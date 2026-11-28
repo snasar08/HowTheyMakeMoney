@@ -384,7 +384,12 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) shovels?\b|\bshovels? (?:as tall as|taller than|the size of) (?:a|the) (?:house|building)"),
+AH_CODE_WORDS = [("slingshot", r"\bslingshots?\b|\bcatapults?\b"),
+                 ("angrybird", r"\bangry birds?\b"),
+                 ("greenpig", r"\bgreen pigs?\b"),
+                 ("hockeystick", r"\bhockey sticks?\b"),
+                 ("puck", r"\bpucks?\b"),
+                 ("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) shovels?\b|\bshovels? (?:as tall as|taller than|the size of) (?:a|the) (?:house|building)"),
                  ("icepop", r"\bice[- ]?pops?\b|\bpopsicles?\b|\bpaletas?\b"),
                  ("eiffeltower", r"\beiffel\b"),
                  ("legobrick", r"\blegos?\b|\b(?:toy|lego|plastic) bricks?\b"),

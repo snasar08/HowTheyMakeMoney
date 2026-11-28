@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -684,6 +684,76 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.035, 0.26, 0.108, "#ffffff", -0.07, 0.5, 0);                               // shine stripe
     sp(o, 0.032, "#e5262f", 0.05, 0.255, 0.0, [1, 1.5, 0.8], 10);                      // drip
     return { g, tick: (t) => { o.rotation.z = 0.12 + Math.sin(t * 2.4) * 0.05; } };
+  },
+  // Nov 28: a wooden Y-shaped slingshot planted in a small stump, two rubber bands pulling back to a leather pouch with a grey stone; the band stretches and snaps forward
+  slingshot: (c) => {
+    const g = new THREE.Group(); const wood = c ?? "#a8672f", dark = "#7a4620";
+    cy(g, 0.12, 0.14, 0.06, "#8a5a32", 0, 0.03, 0, undefined, 14);                                                   // stump
+    cy(g, 0.034, 0.042, 0.3, wood, 0, 0.21, 0, [0, 0, 0], 10);                                                       // stem
+    for (const s of [-1, 1]) {
+      cy(g, 0.03, 0.036, 0.26, wood, s * 0.06, 0.48, 0, [0, 0, -s * 0.45], 10);                                     // fork arms
+      sp(g, 0.034, dark, s * 0.113, 0.6, 0, undefined, 10);                                                          // arm tips
+    }
+    const tipL = new THREE.Vector3(-0.113, 0.6, 0), tipR = new THREE.Vector3(0.113, 0.6, 0);
+    const bands = [tipL, tipR].map((tip) => { const b = new THREE.Group(); b.position.copy(tip); g.add(b); cy(b, 0.011, 0.011, 1, "#c8382c", 0, 0, 0.5, [PI / 2, 0, 0], 8); return b; });
+    const pouch = new THREE.Group(); g.add(pouch);
+    bx(pouch, 0.1, 0.07, 0.025, "#6b3a1e", 0, 0, 0); sp(pouch, 0.04, "#9aa0ac", 0, 0, 0.03, undefined, 12);
+    const z = new THREE.Vector3(0, 0, 1);
+    const set = (back: number) => {
+      pouch.position.set(0, 0.6 - back * 0.25, -back);
+      for (const b of bands) { const d = pouch.position.clone().sub(b.position); const L = d.length(); b.quaternion.setFromUnitVectors(z, d.normalize()); b.scale.set(1, 1, L); }
+    };
+    set(0.18);
+    return { g, tick: (t) => { const u = (t * 0.6) % 1; set(u < 0.8 ? 0.04 + 0.2 * (u / 0.8) : 0.24 - 0.2 * Math.min(1, (u - 0.8) / 0.08)); } };
+  },
+  // Nov 28: a generic round yellow-orange cartoon bird (no copied character art): plump body, small wings, white eyes with two small separate brows, small orange-red beak, tiny tail; hops and squashes
+  angrybird: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.y = 0.17; g.add(o); const body = c ?? "#ffb52e";
+    sp(o, 0.17, body, 0, 0, 0, [1, 0.96, 1], 26);                                                                     // body
+    for (const s of [-1, 1]) {
+      sp(o, 0.045, "#ffffff", s * 0.06, 0.05, 0.14, [1, 1.1, 0.5], 14);                                               // eye white
+      sp(o, 0.018, "#151018", s * 0.054, 0.045, 0.162, undefined, 10);                                                // pupil
+      bx(o, 0.055, 0.016, 0.02, "#7a4a12", s * 0.06, 0.112, 0.15, [0, 0, s * 0.18]);                                   // small brow
+      sp(o, 0.06, "#e89a1c", s * 0.16, -0.02, 0, [0.5, 1, 1.3], 14);                                                   // wing
+    }
+    cone(o, 0.03, 0.07, "#e8590c", 0, -0.02, 0.19, [PI / 2, 0, 0], 12);                                                // beak
+    cone(o, 0.03, 0.07, "#e89a1c", 0, -0.03, -0.18, [-PI / 2, 0, 0], 8);                                               // tiny tail
+    return { g, tick: (t) => { const u = Math.abs(Math.sin(t * 2.6)); g.position.y = u * 0.07; o.scale.set(1 + (1 - u) * 0.05, 1 - (1 - u) * 0.07, 1 + (1 - u) * 0.05); o.rotation.y = Math.sin(t * 1.2) * 0.25; } };
+  },
+  // Nov 28: a round green cartoon pig face (generic): fat green ball, flat lighter snout with two nostrils, small floppy ears, big eyes, tiny brow; snorts and bobs
+  greenpig: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.y = 0.18; g.add(o); const grn = c ?? "#7ac943";
+    sp(o, 0.18, grn, 0, 0, 0, [1.05, 0.95, 1], 26);                                                                   // head
+    const snout = new THREE.Group(); snout.position.set(0, -0.025, 0.17); o.add(snout);
+    cy(snout, 0.07, 0.07, 0.07, "#a5e063", 0, 0, 0, [PI / 2, 0, 0], 18);                                              // snout
+    for (const s of [-1, 1]) cy(snout, 0.014, 0.014, 0.03, "#3f7a1f", s * 0.026, 0, 0.03, [PI / 2, 0, 0], 8);           // nostrils
+    for (const s of [-1, 1]) {
+      sp(o, 0.045, "#ffffff", s * 0.065, 0.06, 0.15, [1, 1.1, 0.5], 14);                                              // eye white
+      sp(o, 0.018, "#151018", s * 0.06, 0.058, 0.172, undefined, 10);                                                 // pupil
+      cone(o, 0.05, 0.085, "#5fae2c", s * 0.13, 0.15, 0.0, [0.2, 0, -s * 0.7], 10);                                    // ear
+    }
+    bx(o, 0.07, 0.016, 0.02, "#2f6a14", -0.06, 0.12, 0.165, [0, 0, -0.25]); bx(o, 0.07, 0.016, 0.02, "#2f6a14", 0.06, 0.12, 0.165, [0, 0, 0.25]);   // small brows
+    return { g, tick: (t) => { o.position.y = 0.18 + Math.sin(t * 2.2) * 0.012; snout.scale.set(1 + Math.max(0, Math.sin(t * 4)) * 0.1, 1 + Math.max(0, Math.sin(t * 4)) * 0.1, 1); o.rotation.z = Math.sin(t * 1.3) * 0.06; } };
+  },
+  // Nov 28: a black ice hockey puck: thick black disc, lighter grey rim band and top face, a second puck leaning against it; the front one slowly spins
+  puck: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const blk = c ?? "#1b1b22";
+    cy(o, 0.11, 0.11, 0.06, blk, 0, 0.03, 0, [0, 0, 0], 28);                                                          // puck
+    cy(o, 0.112, 0.112, 0.016, "#3b3f4c", 0, 0.03, 0, [0, 0, 0], 28);                                                 // rim band
+    cy(o, 0.075, 0.075, 0.004, "#2c303b", 0, 0.062, 0, [0, 0, 0], 24);                                                // top face
+    const p2 = new THREE.Group(); p2.position.set(0.17, 0.12, -0.05); p2.rotation.set(0, 0.4, -1.1); g.add(p2);        // second puck, tipped on its side
+    cy(p2, 0.11, 0.11, 0.06, blk, 0, 0, 0, [0, 0, 0], 28); cy(p2, 0.112, 0.112, 0.016, "#3b3f4c", 0, 0, 0, [0, 0, 0], 28);
+    return { g, tick: (t) => { o.rotation.y = t * 0.8; } };
+  },
+  // Nov 28: a plain hockey stick standing at a lean: long wooden shaft, white tape grip near the top, angled blade with white tape, a little sway
+  hockeystick: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); o.rotation.z = -0.2; g.add(o); const wood = c ?? "#d9a441";
+    bx(o, 0.045, 0.95, 0.032, wood, 0, 0.5, 0);                                                                       // shaft
+    bx(o, 0.05, 0.2, 0.038, "#f4f4f4", 0, 0.88, 0);                                                                   // grip tape
+    bx(o, 0.3, 0.1, 0.034, wood, 0.13, 0.05, 0);                                                                      // blade
+    bx(o, 0.22, 0.08, 0.04, "#f4f4f4", 0.15, 0.05, 0);                                                                // blade tape
+    bx(o, 0.052, 0.04, 0.036, "#1b1b22", 0, 1.0, 0);                                                                  // butt end
+    return { g, tick: (t) => { o.rotation.z = -0.2 + Math.sin(t * 1.6) * 0.03; } };
   },
   // Nov 21: a house-tall shovel standing blade-down in a dirt pile: huge steel blade, long wooden shaft, D-handle, a tiny person for scale
   giantshovel: (c) => {

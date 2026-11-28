@@ -84,7 +84,7 @@
           "place": "classroom",
           "mood": "stern",
           "things": [
-            "rocket"
+            "slingshot"
           ],
           "view": "ws"
         }
@@ -184,7 +184,8 @@
           "place": "studio",
           "mood": "scheme",
           "things": [
-            "bomb"
+            "angrybird",
+            "greenpig"
           ],
           "view": "wide"
         }
@@ -373,7 +374,8 @@
           "place": "garage",
           "mood": "calm",
           "things": [
-            "rocket"
+            "slingshot",
+            "angrybird"
           ],
           "view": "wide"
         },

@@ -5,7 +5,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 
 ## To build
 - [x] set rink (Nov 21, things-test/20261121-p4rink; puck + plain stick are set dressing): an ice hockey rink (white ice, red/blue lines, boards, goal net, stands) for "hockey"/"NHL"/"rink"/"Stanley Cup" lines (169 McDavid is a draft until this exists; it uses stage/throne now)
-- [ ] object puck + hockeystick: a black puck and a plain hockey stick as `things` for off-rink lines (the rink set already shows both)
+- [x] object puck + hockeystick (Nov 28 part 1, things-test/20261128-p1): a black puck and a plain hockey stick as `things` for off-rink lines (the rink set already shows both)
 - [x] object icepop (Nov 21, things-test/20261121-p4obj2): a popsicle on a stick (173 uses box + an ICE POPS card)
 - [x] object noodlecup (Nov 21, things-test/20261121-p4obj): a foam cup of instant noodles with a peeled lid and steam (165 uses coffee)
 - [x] object legobrick (Nov 21, things-test/20261121-p4obj): a chunky 2x4 toy brick with studs, bright colours, plain (no logo) (166 uses crate)
@@ -16,7 +16,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [ ] act guitar: review a "plays guitar" act (not in approved.json yet; object guitar is built) (162)
 - [x] set gridiron + tennis (checked built in sets.ts Nov 21)
 
-- [ ] objects slingshot + angrybird (round red bird, no copied character art: a generic cartoon bird) + greenpig: for 189 Angry Birds (lines 1, 3, 7 now use rocket/bomb stand-ins); swap them into 189's toon `things` once built (Nov 28 part 1)
+- [x] objects slingshot + angrybird (built + tested on things-test/20261128-p1 as a generic yellow bird; puck + hockeystick too; swapped into 189)  (round red bird, no copied character art: a generic cartoon bird) + greenpig: for 189 Angry Birds (lines 1, 3, 7 now use rocket/bomb stand-ins); swap them into 189's toon `things` once built (Nov 28 part 1)
 
 - [ ] set kitchen (restaurant kitchen: stoves, pans, flames, steel counters, hanging pans, chef pass): lines with 'cooking'/'chef'/'kitchen' fall back today (186 Gordon Ramsay reworded to 'frying pan' to avoid it) (Nov 28 part 1)
 ## Done
