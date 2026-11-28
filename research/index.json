@@ -1,0 +1,47 @@
+{
+  "https://www.espn.com/nba/story/_/id/40547744/knicks-jalen-brunson-accepts-1565m-113m-less-25-deal": {
+    "file": "pages/d2bebd30af4c.txt",
+    "fetched_at": "2026-11-28T18:49:01.333637+00:00",
+    "ok": true,
+    "chars": 7140,
+    "status": 200,
+    "final_url": "https://www.espn.com/nba/story/_/id/40547744/knicks-jalen-brunson-accepts-1565m-113m-less-25-deal",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Jalen_Brunson": {
+    "file": "pages/a3c4d3f22b7e.txt",
+    "fetched_at": "2026-11-28T18:49:01.811893+00:00",
+    "ok": true,
+    "chars": 132797,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Jalen_Brunson",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Rick_Brunson": {
+    "file": "pages/6f6e37f095bf.txt",
+    "fetched_at": "2026-11-28T18:49:02.351067+00:00",
+    "ok": true,
+    "chars": 20517,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Rick_Brunson",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/2025%E2%80%9326_New_York_Knicks_season": {
+    "file": "pages/db325d730069.txt",
+    "fetched_at": "2026-11-28T18:49:02.945457+00:00",
+    "ok": true,
+    "chars": 44700,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_New_York_Knicks_season",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.cbssports.com/nba/news/jalen-brunson-contract-knicks-star-leaves-more-than-100m-in-guaranteed-money-on-table-with-extension": {
+    "file": "pages/c9efdf5a3cbd.txt",
+    "fetched_at": "2026-11-28T18:49:03.401703+00:00",
+    "ok": true,
+    "chars": 10562,
+    "status": 200,
+    "final_url": "https://www.cbssports.com/nba/news/jalen-brunson-contract-knicks-star-leaves-more-than-100m-in-guaranteed-money-on-table-with-extension/",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
