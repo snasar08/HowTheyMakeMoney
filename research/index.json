@@ -1,0 +1,47 @@
+{
+  "https://en.wikipedia.org/wiki/Scottie_Scheffler": {
+    "file": "pages/467be606933b.txt",
+    "fetched_at": "2026-11-28T16:18:28.402950+00:00",
+    "ok": true,
+    "chars": 104516,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Scottie_Scheffler",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.pgatour.com/article/news/latest/2024/08/12/scottie-scheffler-finishes-no-1-in-comcast-business-tour-top-10-to-claim-8-million-bonus": {
+    "file": "pages/601c811d9ff2.txt",
+    "fetched_at": "2026-11-28T16:18:28.950213+00:00",
+    "ok": true,
+    "chars": 8259,
+    "status": 200,
+    "final_url": "https://www.pgatour.com/article/news/latest/2024/08/12/scottie-scheffler-finishes-no-1-in-comcast-business-tour-top-10-to-claim-8-million-bonus",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.golfchannel.com/news/scottie-schefflers-remarkable-2024-season-event-results-and-money-earned": {
+    "file": "pages/69ca61ac09ce.txt",
+    "fetched_at": "2026-11-28T16:18:31.570572+00:00",
+    "ok": true,
+    "chars": 4466,
+    "status": 200,
+    "final_url": "https://www.golfchannel.com/news/scottie-schefflers-remarkable-2024-season-event-results-and-money-earned",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://dallasnews.com/sports/golf/2024/09/05/9-scottie-scheffler-stats-detailing-his-historic-2024-big-earnings-tiger-woods-territory": {
+    "file": "pages/80d433143e5d.txt",
+    "fetched_at": "2026-11-28T16:18:32.403607+00:00",
+    "ok": true,
+    "chars": 211,
+    "status": 200,
+    "final_url": "https://www.dallasnews.com/sports/golf/2024/09/05/9-scottie-scheffler-stats-detailing-his-historic-2024-big-earnings-tiger-woods-territory",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.golfmonthly.com/features/how-much-money-has-scottie-scheffler-won-in-2024": {
+    "file": "pages/d0e719f36134.txt",
+    "fetched_at": "2026-11-28T16:18:32.954426+00:00",
+    "ok": true,
+    "chars": 13742,
+    "status": 200,
+    "final_url": "https://www.golfmonthly.com/features/how-much-money-has-scottie-scheffler-won-in-2024",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
