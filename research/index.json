@@ -1,0 +1,41 @@
+{
+  "https://en.wikipedia.org/wiki/Alexander_Ovechkin": {
+    "file": "pages/242bc191e38c.txt",
+    "fetched_at": "2026-11-28T16:23:09.640403+00:00",
+    "ok": true,
+    "chars": 152278,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Alexander_Ovechkin",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Tatyana_Ovechkina": {
+    "file": "pages/8961746df2f4.txt",
+    "fetched_at": "2026-11-28T16:23:10.092643+00:00",
+    "ok": true,
+    "chars": 7110,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Tatyana_Ovechkina",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/List_of_largest_NHL_contracts": {
+    "file": "pages/a57fc4a4b45a.txt",
+    "fetched_at": "2026-11-28T16:23:10.576573+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/List_of_NHL_players_with_1,000_goals_or_more": {
+    "file": "pages/9638c2733e2c.txt",
+    "fetched_at": "2026-11-28T16:23:11.193787+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/List_of_NHL_players_with_600_goals": {
+    "file": "pages/b47a5c1089be.txt",
+    "fetched_at": "2026-11-28T16:23:11.844087+00:00",
+    "ok": true,
+    "chars": 18839,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/List_of_NHL_players_with_600_goals",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
