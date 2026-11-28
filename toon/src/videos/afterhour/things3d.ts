@@ -768,13 +768,13 @@ const B: Record<ThingName, Builder> = {
   },
   // Nov 28: a generic big stone fountain: wide round basin of light stone with blue water, a three-tier central column, water arcs falling from tier to tier, a tall jet on top, gold coins glinting in the water (water bobs, arcs pulse, coins twinkle)
   fountain: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const stone = c ?? "#e6dfcc", dark = "#c9c0a8", wat = "#3db4f2", watL = "#8fdcff", gold = "#ffc425";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const stone = c ?? "#e6dfcc", dark = "#c9c0a8", wat = toonMat("#1f9fe8", { emissive: "#1f9fe8", emissiveIntensity: 0.55 }), watL = toonMat("#6fd0ff", { emissive: "#6fd0ff", emissiveIntensity: 0.5 }), gold = toonMat("#ffc425", { emissive: "#ffb000", emissiveIntensity: 0.6 });
     cy(o, 0.78, 0.82, 0.1, dark, 0, 0.05, 0, [0, 0, 0], 40);                                  // foot step
     cy(o, 0.7, 0.72, 0.26, stone, 0, 0.23, 0, [0, 0, 0], 40);                                 // basin wall
     to(o, 0.7, 0.05, stone, 0, 0.37, 0, [PI / 2, 0, 0]);                                      // rim
-    const water1 = cy(o, 0.64, 0.64, 0.03, wat, 0, 0.33, 0, [0, 0, 0], 40);                    // basin water
-    for (let i = 0; i < 9; i++) {                                                             // coins on the basin floor
-      const a = i * 2.4, r = 0.2 + (i % 4) * 0.1; const cn = cy(o, 0.055, 0.055, 0.012, gold, Math.cos(a) * r, 0.352, Math.sin(a) * r, [i * 0.2, 0, i * 0.15], 14); cn.name = "coin";
+    const water1 = cy(o, 0.66, 0.66, 0.03, wat, 0, 0.395, 0, [0, 0, 0], 40);                    // basin water
+    for (let i = 0; i < 12; i++) {                                                            // coins on the basin floor
+      const a = i * 2.4, r = 0.34 + (i % 3) * 0.1; const cn = cy(o, 0.07, 0.07, 0.016, gold, Math.cos(a) * r, 0.418, Math.sin(a) * r, [0.15 * (i % 3), 0, 0.1 * (i % 4)], 14); cn.name = "coin";
     }
     cy(o, 0.13, 0.17, 0.3, stone, 0, 0.5, 0, [0, 0, 0], 20);                                  // column low
     cy(o, 0.42, 0.3, 0.07, stone, 0, 0.68, 0, [0, 0, 0], 32); to(o, 0.42, 0.03, stone, 0, 0.72, 0, [PI / 2, 0, 0]);   // tier 1 bowl
@@ -791,7 +791,7 @@ const B: Record<ThingName, Builder> = {
     for (let i = 0; i < 8; i++) { const a = new THREE.Group(); a.rotation.y = i * PI / 4 + 0.2; arcs2.add(a); to(a, 0.1, 0.017, watL, 0.31, 0.76, 0, [0, 0, 0], PI); }
     const coins: THREE.Object3D[] = []; o.traverse((m) => { if (m.name === "coin") coins.push(m); });
     return { g, tick: (t) => {
-      water1.position.y = 0.33 + Math.sin(t * 2.4) * 0.008; water2.position.y = 0.715 + Math.sin(t * 2.9 + 1) * 0.006; water3.position.y = 1.08 + Math.sin(t * 3.4 + 2) * 0.005;
+      water1.position.y = 0.395 + Math.sin(t * 2.4) * 0.008; water2.position.y = 0.715 + Math.sin(t * 2.9 + 1) * 0.006; water3.position.y = 1.08 + Math.sin(t * 3.4 + 2) * 0.005;
       jet.scale.y = 1 + Math.sin(t * 5) * 0.08; drop.position.y = 1.69 + Math.sin(t * 5) * 0.03;
       arcs.scale.setScalar(1 + Math.sin(t * 4) * 0.04); arcs2.scale.setScalar(1 + Math.sin(t * 4 + 1.5) * 0.04);
       coins.forEach((m, i) => { const k = 1 + Math.max(0, Math.sin(t * 3 + i * 1.3)) * 0.35; m.scale.set(k, 1, k); });
