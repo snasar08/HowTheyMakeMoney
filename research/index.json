@@ -1,0 +1,26 @@
+{
+  "https://www.cnbc.com/2023/12/23/how-a-40-ounce-cup-turned-stanley-into-a-750-million-a-year-business.html": {
+    "file": "pages/5b89f2dcb0a2.txt",
+    "fetched_at": "2026-11-28T21:20:14.174836+00:00",
+    "ok": true,
+    "chars": 11350,
+    "status": 200,
+    "final_url": "https://www.cnbc.com/make-it/2023/12/23/how-a-40-ounce-cup-turned-stanley-into-a-750-million-a-year-business.html",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Stanley_(drinkware_company)": {
+    "file": "pages/da7f7698bc46.txt",
+    "fetched_at": "2026-11-28T21:20:16.359841+00:00",
+    "ok": true,
+    "chars": 19527,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Stanley_(drinkware_company)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.fastcompany.com/91503591/whats-next-for-stanley-after-quencher-craze": {
+    "file": "pages/a0ae5d13d5e6.txt",
+    "fetched_at": "2026-11-28T21:20:16.855580+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
