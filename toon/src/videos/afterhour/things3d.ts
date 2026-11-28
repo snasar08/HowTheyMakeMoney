@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "fountain";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "fountain";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -754,6 +754,34 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.22, 0.08, 0.04, "#f4f4f4", 0.15, 0.05, 0);                                                                // blade tape
     bx(o, 0.052, 0.04, 0.036, "#1b1b22", 0, 1.0, 0);                                                                  // butt end
     return { g, tick: (t) => { o.rotation.z = -0.2 + Math.sin(t * 1.6) * 0.03; } };
+  },
+  // Nov 28: a generic 3x3 twisting puzzle cube (no logo, no text): 27 black cubies with small gaps, bright stickers (white yellow red orange blue green) in a scrambled pattern, tilted to show three faces; the top layer slowly twists a quarter turn at a time
+  puzzlecube: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.set(0, 0.5, 0); o.rotation.set(0.5, -0.62, 0); g.add(o);
+    const top = new THREE.Group(); o.add(top);
+    const cols = ["#f4f4f4", "#ffd400", "#e5262b", "#ff7a1a", "#1769e0", "#18b04a"];
+    const S = 0.3, st = 0.245, h = S / 2;
+    const faces: { n: V3; r: V3 }[] = [
+      { n: [1, 0, 0], r: [0, PI / 2, 0] }, { n: [-1, 0, 0], r: [0, PI / 2, 0] },
+      { n: [0, 1, 0], r: [PI / 2, 0, 0] }, { n: [0, -1, 0], r: [PI / 2, 0, 0] },
+      { n: [0, 0, 1], r: [0, 0, 0] }, { n: [0, 0, -1], r: [0, 0, 0] },
+    ];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      if (i === 0 && j === 0 && k === 0) continue;
+      const par = j === 1 ? top : o;
+      const cb = new THREE.Group(); cb.position.set(i * S, j * S, k * S); par.add(cb);
+      bx(cb, S * 0.96, S * 0.96, S * 0.96, "#17171d", 0, 0, 0);
+      faces.forEach((f, fi) => {
+        if ((f.n[0] && f.n[0] !== i) || (f.n[1] && f.n[1] !== j) || (f.n[2] && f.n[2] !== k)) return;
+        const ci = (fi * 2 + (i + 1) * 3 + (j + 1) * 5 + (k + 1) * 7 + i * j + j * k * 2) % 6;
+        const col = cols[(ci + 6) % 6];
+        put(cb, new THREE.BoxGeometry(st, st, 0.014), col, f.n[0] * (h + 0.003), f.n[1] * (h + 0.003), f.n[2] * (h + 0.003), f.r, [1, 1, 1], false);
+      });
+    }
+    return { g, tick: (t) => {
+      const u = t * 0.45, n = Math.floor(u), f = u - n, e = f * f * (3 - 2 * f);
+      top.rotation.y = (n + e) * PI / 2;
+    } };
   },
   // Nov 28: a Slinky-style coil spring toy (generic): ~20 silver / blue-grey rings in an arch walking from a top step to the floor; the arch breathes and the coils ripple
   slinky: (c) => {

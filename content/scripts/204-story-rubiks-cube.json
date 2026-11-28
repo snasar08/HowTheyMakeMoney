@@ -74,7 +74,7 @@
           "place": "classroom",
           "mood": "shock",
           "things": [
-            "box"
+            "puzzlecube"
           ],
           "card": {
             "text": "1 MONTH",
@@ -135,7 +135,7 @@
           "place": "garage",
           "mood": "excited",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "card": {
             "text": "27 BLOCKS",
@@ -148,7 +148,7 @@
           "place": "garage",
           "mood": "happy",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "action": "jump",
           "view": "cu"
@@ -185,7 +185,7 @@
           "place": "classroom",
           "mood": "dazed",
           "things": [
-            "box"
+            "puzzlecube"
           ],
           "view": "face"
         },
@@ -234,7 +234,7 @@
           "place": "classroom",
           "mood": "relief",
           "things": [
-            "box"
+            "puzzlecube"
           ],
           "action": "cheer",
           "view": "face"
@@ -271,7 +271,7 @@
           "place": "stall",
           "mood": "proud",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "card": {
             "text": "1977",
@@ -284,7 +284,7 @@
           "place": "showroom",
           "mood": "scheme",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "card": {
             "text": "1979",
@@ -339,7 +339,7 @@
           "place": "showroom",
           "mood": "proud",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "card": {
             "text": "1980",
@@ -447,7 +447,7 @@
           "place": "classroom",
           "mood": "happy",
           "things": [
-            "crate"
+            "puzzlecube"
           ],
           "view": "face"
         }

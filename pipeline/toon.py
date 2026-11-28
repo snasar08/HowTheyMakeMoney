@@ -384,7 +384,8 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
+AH_CODE_WORDS = [("puzzlecube", r"\brubik'?s? cubes?\b|\bpuzzle cubes?\b|\bmagic cubes?\b"),
+                 ("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
                  ("watergun", r"\bwater (?:guns?|blasters?)\b|\bsuper soakers?\b|\bsoakers?\b"),
                  ("slingshot", r"\bslingshots?\b|\bcatapults?\b"),
                  ("angrybird", r"\bangry birds?\b"),
