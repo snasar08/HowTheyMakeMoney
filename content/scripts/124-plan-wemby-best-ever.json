@@ -48,7 +48,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Victor Wembanyama, the tallest star in the league. You want to be the best ever.",
+      "narration": "You're Victor Wembanyama, the tallest star in the league. But you want the best-ever trophy too.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "narration": "Step one, block everything. Nobody can score on you, so you become the first unanimous Defensive Player of the Year.",
+      "narration": "Step one, block every shot at the rim. Nobody scores on you. So you become the first unanimous Defensive Player of the Year.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
