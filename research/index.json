@@ -1,0 +1,32 @@
+{
+  "https://en.wikipedia.org/wiki/Slinky": {
+    "file": "pages/6000060ffeed.txt",
+    "fetched_at": "2026-11-28T18:52:16.116324+00:00",
+    "ok": true,
+    "chars": 20570,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Slinky",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Richard_T._James": {
+    "file": "pages/b18eeee762a5.txt",
+    "fetched_at": "2026-11-28T18:52:16.673940+00:00",
+    "ok": true,
+    "chars": 6817,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Richard_T._James",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.poof-slinky.com/pages/slinky-history": {
+    "file": "pages/8884673fc866.txt",
+    "fetched_at": "2026-11-28T18:52:17.002484+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.si.edu/object/slinky:nmah_1295350": {
+    "file": "pages/7c029ec71372.txt",
+    "fetched_at": "2026-11-28T18:52:17.373486+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
