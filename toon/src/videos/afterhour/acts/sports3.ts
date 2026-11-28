@@ -32,7 +32,8 @@ const posture = (h: Char, p: Post) => {
 };
 const shoulderMid = (h: Char) => { h.root.updateMatrixWorld(true); return wp(h.hand("r").parent!.parent!).add(wp(h.hand("l").parent!.parent!)).multiplyScalar(0.5); };
 const bodyPt = (S: THREE.Vector3, psi: number, x: number, y: number, z: number) => new Vec(x, y, z).applyAxisAngle(UP, psi).add(S);
-const headYaw = (psi: number, k = 0.55) => cl(-k * psi, -0.85, 0.85);
+/** head turns back against the body so the face never points further than ~3/4 profile (~0.45 rad) from the camera */
+const headYaw = (psi: number, k = 0.55) => cl(cl((1 - k) * psi, -0.45, 0.45) - psi, -1.6, 1.6);
 /** ballistic flight with floor bounces, pure function of t (fixed steps) */
 const flight = (p0: THREE.Vector3, v0: THREE.Vector3, t: number, r: number, g = 9.8, e = 0.5, fr = 0.985) => {
   const p = p0.clone(), v = v0.clone(); let tt = 0;
@@ -116,7 +117,7 @@ const golf_swing: ActDef = swing({
     [0, 0, 0, 0.55, 0.35, 0.62, 0.35, 0.62, 0, 0.35], [0.4, 0, 0, 0.55, 0.35, 0.62, 0.35, 0.62, 0, 0.35],
     [0.7, -0.3, -0.4, 0.5, 0.32, 0.58, 0.34, 0.7, -0.03, 0.3], [1.0, -0.55, -0.62, 0.46, 0.3, 0.5, 0.36, 0.82, -0.06, 0.25],
     [1.13, -0.05, -0.5, 0.45, 0.25, 0.42, 0.34, 0.8, 0, 0.3], [TI_G, 0.3, -0.2, 0.42, 0.2, 0.35, 0.3, 0.75, 0.05, 0.3],
-    [1.5, 0.5, 0.2, 0.22, 0.08, 0.15, 0.25, 0.95, 0.08, 0.05], [1.85, 0.55, 0.4, 0.05, 0.03, 0.05, 0.2, 1.05, 0.1, -0.05], [3.2, 0.55, 0.4, 0.05, 0.03, 0.05, 0.2, 1.05, 0.1, -0.05],
+    [1.5, 0.5, 0.2, 0.22, 0.08, 0.15, 0.25, 0.95, 0.08, 0.05], [1.85, 0.45, 0.3, 0.05, 0.03, 0.05, 0.2, 1.05, 0.1, -0.05], [3.2, 0.45, 0.3, 0.05, 0.03, 0.05, 0.2, 1.05, 0.1, -0.05],
   ],
   hands: [
     [0, 0, -0.5, 0.3], [0.4, 0, -0.5, 0.3], [0.6, -0.12, -0.42, 0.32], [0.8, -0.3, -0.05, 0.25], [1.0, -0.18, 0.24, 0.0],
@@ -356,7 +357,7 @@ const hockeyGoal = (root: THREE.Object3D, at: THREE.Vector3, facing: number) => 
 const puckMesh = () => { const g = new THREE.Group(); const m = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 18), toonMat("#1b1b24")); m.add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 18), INK)); g.add(m); return g; };
 const TI_H = 1.15;
 const hockey_shot: ActDef = swing({
-  view: "act", ry0: 0.8, baseOff: [-0.6, -0.1], TI: TI_H, LEN: 1.0, butt: 0.3, grip: [-0.22, 0.14], ballR: 0.05,
+  view: "actc", ry0: 0.8, baseOff: [-0.5, 0.0], TI: TI_H, LEN: 1.0, butt: 0.3, grip: [-0.22, 0.14], ballR: 0.05,
   body: [
     [0, 0, 0, 0.4, 0.3, 0.6, 0.3, 0.6, 0, 0.3], [0.35, 0, 0, 0.4, 0.3, 0.6, 0.3, 0.6, 0, 0.3],
     [0.7, -0.25, -0.4, 0.3, 0.25, 0.55, 0.3, 0.8, -0.03, 0.2], [0.92, -0.45, -0.55, 0.28, 0.22, 0.5, 0.32, 0.9, -0.06, 0.15],
@@ -376,7 +377,7 @@ const hockey_shot: ActDef = swing({
   dress(c, T, _ZB, ballAt) {
     const { root, hero, heroAt: H } = c;
     // the set's own loose puck and stick are in the way: hide those near the hero
-    const GL = ballAt.clone().addScaledVector(T, 3.1); GL.y = 0;
+    const GL = ballAt.clone().addScaledVector(T, 1.9); GL.y = 0;
     const goal = hockeyGoal(root, GL, Math.atan2(-T.x, -T.z));
     const pk = puckMesh(); root.add(pk); const sh = blob(root);
     const burst = spark(root), trl = trail(root, 8, 0.06, "#cfe6ff"), popG = popText(root, "GOAL!", [H[0] + 0.7, 3.3, H[2] - 1.5], 1.5);
