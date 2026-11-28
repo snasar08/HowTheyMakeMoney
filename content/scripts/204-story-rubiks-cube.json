@@ -1,0 +1,473 @@
+{
+  "id": "204",
+  "slug": "story-rubiks-cube",
+  "company": "Rubik's Cube (Erno Rubik)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "1 Month to Solve It, Then 350 Million Sold",
+  "name_card": "You are Erno Rubik",
+  "name_sub": "a true story",
+  "description": "You are Erno Rubik, a design teacher in Budapest. In 1974 you build a twisting cube from wooden blocks, scramble it, and need about a month to solve it. After the 1979 Nuremberg toy fair a toy company orders one million cubes, the Rubik's Cube launches worldwide in 1980, and more than 350 million had sold by 2018.\n\nSources:\n- Smithsonian Magazine: A Brief History of the Rubik's Cube: https://www.smithsonianmag.com/innovation/brief-history-rubiks-cube-180975911/\n- Mental Floss: How Erno Rubik Created the Rubik's Cube: https://www.mentalfloss.com/fun/toys/how-erno-rubik-created-rubiks-cube\n- Wikipedia: Ernő Rubik: https://en.wikipedia.org/wiki/Ern%C5%91_Rubik\n\nFrom these pages: spring 1974 Rubik built his Magic Cube for his students; it took him a month to solve it; the 27-block wooden prototype is in Wikipedia; it appeared in Hungarian toy stores in 1977 and at the 1979 Nuremberg Toy Fair; after five days of negotiations Ideal ordered one million cubes; it reached the international market in 1980; more than 100 million were sold in a little over a year, making Rubik Hungary's first self-made millionaire; more than 350 million sold as of 2018. Not financial advice.\n\n#shorts #rubikscube #history #howtheymakemoney",
+  "tags": [
+    "rubiks cube",
+    "erno rubik",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time a puzzle beats you, remember:",
+  "cta": "Rubik's Cube or Slinky? Pick one.",
+  "cta_question": "Rubik's Cube or Slinky?",
+  "first_comment": "Could you solve it in a month? Be honest 👇",
+  "hero": {
+    "skin": "e8bd98",
+    "hair": "short",
+    "hair_color": "3a2a1a",
+    "beard": "mustache",
+    "outfit": "tee",
+    "shirt": "e8e4d8",
+    "pants": "3b3b4a",
+    "shoes": "111111",
+    "chest": "",
+    "trim": "3b3b4a",
+    "extras": [
+      "glasses"
+    ],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Rubik needed a month to solve his own cube. But it's 1974, and you're Erno Rubik, a design teacher in Budapest. You want your students to see how parts move.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "shock",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "1 MONTH",
+            "kind": "screen",
+            "sub": "TO SOLVE HIS OWN PUZZLE"
+          },
+          "beat": "money",
+          "view": "face"
+        },
+        {
+          "place": "classroom",
+          "mood": "calm",
+          "card": {
+            "text": "1974",
+            "kind": "flip",
+            "sub": "BUDAPEST"
+          },
+          "view": "ws"
+        },
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "books"
+          ],
+          "action": "point",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So you build a cube from 27 small wooden blocks. Then you twist the blocks, and the whole cube turns.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "excited",
+          "things": [
+            "crate"
+          ],
+          "card": {
+            "text": "27 BLOCKS",
+            "kind": "sign",
+            "sub": "MADE OF WOOD"
+          },
+          "view": "low"
+        },
+        {
+          "place": "garage",
+          "mood": "happy",
+          "things": [
+            "crate"
+          ],
+          "action": "jump",
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But then you scramble the colors, and you can't undo it. Now you twist it every day for a month.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "garage",
+          "mood": "nervous",
+          "things": [
+            "clock"
+          ],
+          "card": {
+            "text": "A MONTH",
+            "kind": "white",
+            "sub": "TWISTING EVERY DAY"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Finally, the colors line up, and you solve your own puzzle.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "relief",
+          "things": [
+            "box"
+          ],
+          "action": "cheer",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then, in 1977, your Magic Cube reaches Hungarian toy stores. In 1979, a salesman spots it at a toy fair in Nuremberg.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "proud",
+          "things": [
+            "crate"
+          ],
+          "card": {
+            "text": "1977",
+            "kind": "flip",
+            "sub": "HUNGARIAN TOY STORES"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "scheme",
+          "things": [
+            "crate"
+          ],
+          "card": {
+            "text": "1979",
+            "kind": "flip",
+            "sub": "NUREMBERG TOY FAIR"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "After five days of talks, a toy company orders one million cubes. In 1980, it reaches the world as the Rubik's Cube.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "excited",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "1,000,000 CUBES",
+            "kind": "screen",
+            "sub": "FIRST ORDER"
+          },
+          "beat": "money",
+          "view": "face"
+        },
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "crate"
+          ],
+          "card": {
+            "text": "1980",
+            "kind": "flip",
+            "sub": "WORLD LAUNCH"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then more than 100 million sell in a little over a year. Now you're Hungary's first self-made millionaire.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "100 MILLION",
+            "kind": "screen",
+            "sub": "SOLD IN A LITTLE OVER A YEAR"
+          },
+          "beat": "money",
+          "crowd": 100,
+          "view": "face"
+        },
+        {
+          "place": "mansion",
+          "mood": "laugh",
+          "things": [
+            "coins"
+          ],
+          "action": "fistpump",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "By 2018, more than 350 million cubes had sold. The puzzle that beat you for a month now sits in hands everywhere.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "mustache",
+          "outfit": "tee",
+          "shirt": "e8e4d8",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "350 MILLION",
+            "kind": "screen",
+            "sub": "CUBES SOLD BY 2018"
+          },
+          "beat": "money",
+          "crowd": 200,
+          "view": "wide"
+        },
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "crate"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "length_test": "long",
+  "look": "afterhour",
+  "sources": [
+    {
+      "title": "Smithsonian Magazine: A Brief History of the Rubik's Cube",
+      "url": "https://www.smithsonianmag.com/innovation/brief-history-rubiks-cube-180975911/"
+    },
+    {
+      "title": "Mental Floss: How Erno Rubik Created the Rubik's Cube",
+      "url": "https://www.mentalfloss.com/fun/toys/how-erno-rubik-created-rubiks-cube"
+    },
+    {
+      "title": "Wikipedia: Ernő Rubik",
+      "url": "https://en.wikipedia.org/wiki/Ern%C5%91_Rubik"
+    }
+  ]
+}

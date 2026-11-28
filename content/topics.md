@@ -43,6 +43,9 @@ Brock Purdy, Scottie Scheffler, Play-Doh wallpaper cleaner (story), Travis Hunte
 ## Used (Nov 28 2026 batch, part 2)
 Puka Nacua (177th pick), Carlos Alcaraz (No.1 at 19), Jalen Brunson (113M less), Ryan Kaji (toy videos at 8), Mark Rober (Mars rover to glitter trap), Anthony Edwards shoe on every foot (story plan), Slinky walking spring (story), Super Soaker bathroom test (story), POV coin in the Trevi Fountain, Krispy Kreme Paris doughnuts (whatif)
 
+## Used (Nov 28 2026 batch, part 3)
+Rubik's Cube month-long solve (story)
+
 ## Ranked for the next batches (Oct 29 2026 — teen appeal × curiosity gap × surprising number)
 Write from the top. Casinos dropped (not kid-safe). Skip anything already used above.
 | # | Topic | Angle / hook seed | Est. score |

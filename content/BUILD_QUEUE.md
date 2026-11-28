@@ -8,6 +8,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [x] object slinky: built + tested on things-test/20261128-p2 and -p2merge, swapped into 199 (Nov 28 part 2)
 - [x] object watergun (generic neon toy water blaster): built + tested on things-test/20261128-p2 and -p2merge, swapped into 198 (Nov 28 part 2)
 - [x] object fountain (generic stone fountain, blue water, coins; no statues): built + tested on things-test/20261128-p2fountain, swapped into 201 (Nov 28 part 2)
+- [ ] object puzzlecube (a 3x3 twisting puzzle cube, six bright face colours, generic, no logo; a twist tick): 204 Rubik's Cube shows box/crate stand-ins in every line; swap in once built (Nov 28 part 3)
 - [ ] object rocketshoes (a rocket packed with sneakers): 197 Anthony Edwards plan line 'You launch a rocket full of shoes' shows rocket + shoe today; low priority (Nov 28 part 2)
 - [x] set rink (Nov 21, things-test/20261121-p4rink; puck + plain stick are set dressing): an ice hockey rink (white ice, red/blue lines, boards, goal net, stands) for "hockey"/"NHL"/"rink"/"Stanley Cup" lines (169 McDavid is a draft until this exists; it uses stage/throne now)
 - [x] object puck + hockeystick (Nov 28 part 1, things-test/20261128-p1): a black puck and a plain hockey stick as `things` for off-rink lines (the rink set already shows both)
