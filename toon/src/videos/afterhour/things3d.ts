@@ -799,7 +799,7 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.1, 0.26, 0.11, org, -0.27, 0.11, 0, [0, 0, 0.18]);                                                          // handle
     bx(o, 0.02, 0.09, 0.05, "#2b2b36", -0.18, 0.2, 0);                                                                  // trigger
     const drops: THREE.Mesh[] = [];
-    for (let i = 0; i < 7; i++) drops.push(sp(o, 0.032, "#5ec8ff", 0, 0, 0, undefined, 10));
+    for (let i = 0; i < 7; i++) drops.push(sp(o, 0.045, "#5ec8ff", 0, 0, 0, undefined, 10));
     return { g, tick: (t) => {
       pump.position.x = 0.42 + Math.sin(t * 3) * 0.05;
       for (let i = 0; i < drops.length; i++) {
