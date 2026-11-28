@@ -518,7 +518,7 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
   const rk = racket(); root.add(rk);
   const bl = ball(0.15, "#d4f23a", 0.024), sh = blob(root); root.add(bl);
   const burst = spark(root), trl = trail(root, 12, 0.085, "#f4ffa0");
-  const popA = popText(root, "ACE!", [base.x - 1.9, 3.0, base.z - 0.6], 1.3);
+  const popA = popText(root, "ACE!", [base.x + 0.1, 3.5, base.z - 0.6], 1.3);
   hero.root.rotation.y = ry;
   const body = (t: number) => {
     hero.root.rotation.y = ry + kf(t, [[0, 0], [0.7, -0.18], [TC, 0.1], [1.3, 0.5], [1.7, 0.5]])[0];

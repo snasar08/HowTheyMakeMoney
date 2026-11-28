@@ -1042,11 +1042,16 @@ def ah_shots(plan: dict) -> list:
             # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
             # does his thing in about every other such scene
             want_all = ah_actions._pick_act_all(line_txt, thing_names, place, sc.get("mood", "happy"), sc.get("action"), prev_acts[-3:-1])
-            if not ah_default_blocked(line_txt, thing_names, want_all, sc, ctx.get("sport")):
+            why = ah_default_blocked(line_txt, thing_names, want_all, sc, ctx.get("sport"))
+            # Nov 28 round 3 (Tiger stills: "Nike, 5 years, $40M" had him standing on the golf course): a deal line already
+            # staged in the hero's own sport set plays the sport too; the sign card still shows the deal and its props stay
+            deal_here = (why or "").startswith("deal") and ctx.get("sport") and aset == ah_actions.SPORT_SET.get(ctx["sport"])
+            if not why or deal_here:
                 cand = ah_actions.default_act(ctx.get("sport"), ctx.get("role"), prev_acts[-1] if prev_acts else None, fam_used, line_txt)
                 if cand and ctx.get("sport"):
                     act, default_set = cand, ah_actions.SPORT_SET.get(ctx["sport"])
-                    thing_names = []                                # a prize-money line plays the sport, no coin floating at his hand
+                    if not deal_here:
+                        thing_names = []                            # a prize-money line plays the sport, no coin floating at his hand
                 elif cand and (aset in ah_actions.ACT_SET.get(cand, ((), None))[0] or aset in ("street", "office", "lab", "garage", "studio")):
                     act = cand
         elif act:
