@@ -333,6 +333,189 @@ _BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS]
 assert set(_ALL_TABLE) == set(_BASE_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
 
+# =====================================================================================================================
+# SPORT FAMILIES (Nov 28, owner: "the tennis players should be playing tennis ... for sports players it should look like
+# they're playing sports"). An act used to fire only when a line literally named a move; now an athlete's Short plays the
+# hero's own sport in every scene that has no better picture (toon.ah_shots -> default_act). These act NAMES are fixed:
+# another helper builds the animations under them; a name that is not in approved.json simply drops out (pick_act and
+# default_act only ever return approved kinds), so a half-finished family still works with the acts that exist.
+# ---------------------------------------------------------------------------------------------------------------------
+SPORT_FAMILY: dict[str, list[str]] = {
+    "basketball": ["dribble", "shoot", "dunk", "layup", "block"],
+    "tennis":     ["tennis_serve", "tennis_forehand", "tennis_backhand"],
+    "golf":       ["golf_swing", "golf_putt"],
+    "soccer":     ["kick", "soccer_dribble", "header", "goal_celebrate"],
+    "nfl":        ["qb_throw", "touchdown", "football_catch"],
+    "baseball":   ["bat_swing", "pitch"],
+    "hockey":     ["hockey_shot", "hockey_skate"],
+    "boxing":     ["punch", "boxing_combo"],
+    "racing":     ["race_car"],
+    "gymnastics": ["gym_flip"],
+    "track":      ["sprint", "sprint_finish"],
+    "swim":       ["swim"],
+}
+ANY_SPORT_ACTS = ["trophy_lift"]                 # any athlete lifts the trophy on a trophy / record / title line
+NEW_SPORT_ACTS = ["tennis_forehand", "tennis_backhand", "golf_putt", "soccer_dribble", "header", "football_catch",
+                  "hockey_shot", "hockey_skate", "boxing_combo", "gym_flip", "swim"]
+# the set each sport's acts live in (ACT_SET below mirrors it per act; trophy_lift borrows the hero's)
+SPORT_SET = {"basketball": "court", "tennis": "tennis", "golf": "golf", "soccer": "pitch", "nfl": "gridiron", "baseball": "diamond",
+             "hockey": "rink", "boxing": "ring", "racing": "track", "gymnastics": "gym", "track": "track", "swim": "pool"}
+ACTS = ACTS + [a for a in NEW_SPORT_ACTS if a not in ACTS]
+ACT_POSE.update({"tennis_forehand": "throw", "tennis_backhand": "throw", "golf_putt": "throw", "soccer_dribble": "run", "header": "jump",
+                 "football_catch": "jump", "hockey_shot": "throw", "hockey_skate": "run", "boxing_combo": "throw", "gym_flip": "jump",
+                 "swim": "run"})
+_TENNIS_BALL, _PUCK = {"ball", "tennisball"}, {"puck"}
+ACT_OWN_PROPS.update({"tennis_forehand": _TENNIS_BALL, "tennis_backhand": _TENNIS_BALL, "golf_putt": {"ball", "golfball"},
+                      "soccer_dribble": {"ball", "soccerball"}, "header": {"ball", "soccerball"}, "football_catch": {"ball", "football"},
+                      "hockey_shot": _PUCK, "hockey_skate": _PUCK, "boxing_combo": set(), "gym_flip": set(), "swim": set()})
+for _fam in SPORT_FAMILY.values():
+    for _a in _fam:
+        ACT_OWN_PROPS.setdefault(_a, set())          # punch / sprint ... bring no prop of their own
+ACT_SET.update({"tennis_forehand": (("tennis",), "tennis"), "tennis_backhand": (("tennis",), "tennis"),
+                "golf_putt": (("golf", "field"), "golf"), "soccer_dribble": (("pitch",), "pitch"), "header": (("pitch",), "pitch"),
+                "football_catch": (("gridiron", "pitch"), "gridiron"), "hockey_shot": (("rink",), "rink"), "hockey_skate": (("rink",), "rink"),
+                "boxing_combo": (("ring",), "ring"), "gym_flip": (("gym",), "gym"), "swim": (("pool",), "pool")})
+ACT_VIEW.update({k: "wide" for k in NEW_SPORT_ACTS})
+ACT_VIEW.setdefault("trophy_lift", "wide")
+
+# ---- who is the hero: a sport (athlete) or a role (does their own thing) --------------------------------------------------
+_SPORT_ROLE_RX: list = [(sp, re.compile(rx, re.I)) for sp, rx in [
+    ("golf",       r"\b(?:golf\w*|pga|the masters|ryder cup)\b"),
+    ("tennis",     r"\b(?:tennis|forehands?|backhands?|rackets?|racquets?|wimbledon|us open|australian open|french open|roland garros|grand slams?|atp|wta)\b"),
+    ("hockey",     r"\b(?:hockey|nhl|left winger|right winger|winger|goalie|goaltender|stanley cups?|capitals|oilers)\b"),
+    ("boxing",     r"\b(?:box(?:ing|er|ers)|heavyweight|middleweight|welterweight|ufc|mma|knockouts?|prize ?fighter|fighter)\b"),
+    ("gymnastics", r"\b(?:gymnast\w*|vault(?:er)?|balance beam|uneven bars)\b"),
+    ("swim",       r"\b(?:swimm\w+|freestyle|butterfly stroke|backstroke|breaststroke)\b"),
+    ("nfl",        r"\b(?:nfl|quarterbacks?|linebackers?|wide receivers?|running backs?|super bowl|49ers|touchdowns?|american football)\b"),
+    ("baseball",   r"\b(?:baseball|mlb|pitchers?|sluggers?|home runs?|yankees|dodgers|world series)\b"),
+    ("basketball", r"\b(?:basketball|nba|wnba|point guards?|hoops?)\b"),
+    ("soccer",     r"\b(?:soccer|footballers?|strikers?|midfielders?|goalkeepers?|premier league|la liga|fifa|world cup|champions league)\b"),
+    ("racing",     r"\b(?:f1|formula (?:1|one)|nascar|grand prix|racing drivers?|race car drivers?|racecar|indycar)\b"),
+    ("track",      r"\b(?:sprinters?|sprinting|runners?|marathon\w*|track and field|hurdl\w+|100m|200m)\b"),
+]]
+_SPORT_NAMES = {"golf": ("woods", "scheffler", "mcilroy", "spieth", "koepka", "rahm", "nicklaus"),
+                "tennis": ("serena", "federer", "djokovic", "nadal", "alcaraz", "sinner", "osaka", "sharapova", "gauff", "sabalenka", "venus", "agassi", "sampras", "murray", "swiatek"),
+                "hockey": ("ovechkin", "gretzky", "crosby", "mcdavid", "lemieux"),
+                "boxing": ("canelo", "mayweather", "pacquiao", "fury", "usyk"),
+                "gymnastics": ("biles", "comaneci", "raisman"),
+                "swim": ("phelps", "ledecky", "spitz", "dressel"),
+                "nfl": ("mahomes", "brady", "purdy", "rodgers", "kelce", "burrow"),
+                "baseball": ("ohtani", "betts", "trout", "jeter"),
+                "basketball": ("lebron", "curry", "kobe", "wembanyama", "wemby", "durant", "giannis", "doncic", "jokic", "flagg", "shaq"),
+                "soccer": ("messi", "ronaldo", "neymar", "mbappe", "haaland", "beckham", "vinicius", "bellingham"),
+                "racing": ("verstappen", "senna", "schumacher"),
+                "track": ("bolt", "lyles")}
+# a hero with one of these in the role line is not an athlete (a chef who once played football stays a chef)
+_NOT_ATHLETE_RX = re.compile(r"\b(?:chef|cook|ceo|co-?founder|founder|entrepreneur|billionaire|investor|youtuber|streamer|gamer|influencer|creator|"
+                             r"rapper|singer|musician|songwriter|actor|actress|comedian|designer|inventor|engineer|programmer|author|businessm[ae]n|tycoon|host)\b", re.I)
+
+
+def detect_sport(role_line: str, name_tokens=(), alltxt: str = "", sets=(), athlete: bool = False, hints: dict | None = None) -> str | None:
+    """The hero's sport (a SPORT_FAMILY key) or None.
+    role_line = name card + role line ("Washington Capitals left winger"); name_tokens = lower-case words of the name / slug;
+    alltxt = every sentence; sets = the set names the script uses; athlete = toon.ah_context's athlete flag; hints = ctx flags
+    ("tennis", "soccer") toon already computed. Order: the role line, a famous-name list, then (athletes only) the most
+    mentioned sport in the sentences, then the sets (court -> basketball, rink -> hockey ...)."""
+    role = (role_line or "").lower()
+    for sp, rx in _SPORT_ROLE_RX:
+        if rx.search(role):
+            return sp
+    toks = {t.lower() for t in name_tokens or ()}
+    for sp, names in _SPORT_NAMES.items():
+        if toks & set(names):
+            return sp
+    if _NOT_ATHLETE_RX.search(role) or not athlete:
+        return None
+    hints = hints or {}
+    if hints.get("tennis"):
+        return "tennis"
+    low = (alltxt or "").lower()
+    best = max(((len(rx.findall(low)), -i, sp) for i, (sp, rx) in enumerate(_SPORT_ROLE_RX)), default=(0, 0, None))
+    if best[0] > 0:
+        return best[2]
+    if hints.get("soccer"):
+        return "soccer"
+    by_set = {"court": "basketball", "pitch": "soccer", "gridiron": "nfl", "diamond": "baseball", "tennis": "tennis", "golf": "golf",
+              "rink": "hockey", "ring": "boxing", "track": "track"}
+    for st in sets or ():
+        if st in by_set:
+            return by_set[st]
+    return None
+
+
+# non-athletes who "do their thing": role -> approved acts that fit (a chef has no cooking act yet, so none)
+_ROLE_RX: list = [(r, re.compile(x, re.I)) for r, x in [
+    ("gamer",    r"\b(?:streamer|gamer|esports|twitch|gaming)\b"),
+    ("creator",  r"\b(?:youtuber|youtube|tiktoker|influencer|vlogger|content creator|creator)\b"),
+    ("musician", r"\b(?:singer|rapper|musician|songwriter|guitarist|drummer|pop star|rock star|band)\b"),
+    ("coder",    r"\b(?:programmer|coder|software engineer|developer)\b"),
+]]
+ROLE_FAMILY = {"gamer": ["gaming", "post_video"], "creator": ["post_video"], "musician": ["sing_stage", "guitar"], "coder": ["code_screens"]}
+
+
+_EXEC_RX = re.compile(r"\b(?:ceo|founder|co-?founder|billionaire)\b")
+_TECH_RX = re.compile(r"\b(?:tech|software|chips?|ai|internet|computers?|semiconductors?|nvidia|microsoft|google|apple|meta|openai|tesla|spacex)\b")
+
+
+def detect_role(role_line: str, company: str = "") -> str | None:
+    """creator / gamer / musician / coder role of a non-athlete hero (None: no default act)"""
+    low = f"{role_line or ''} {company or ''}".lower()
+    hits = [r for r, rx in _ROLE_RX if rx.search(low)]
+    if not hits and _EXEC_RX.search(low) and _TECH_RX.search(low):
+        hits = ["coder"]                                    # a tech CEO / founder ("Nvidia co-founder and CEO")
+    if "gamer" in hits and "creator" in hits:
+        return "gamer"
+    return hits[0] if hits else None
+
+
+# a line about a trophy / title / record / medal (or a plain "won" with no money in it) lifts the trophy
+_TROPHY_STRONG_LINE = re.compile(r"\b(?:trophy|trophies|titles?|champions?|championships?|medals?|mvp|records?|golds?|majors?|crown|masters|cup)\b", re.I)
+_TROPHY_WEAK_LINE = re.compile(r"\b(?:won|wins?|winning|beat|beats|defeat\w*)\b", re.I)
+_MONEY_LINE = re.compile(r"\$|\b(?:million|billion|thousand|dollars?|bucks|prize money|bonus|salary|deal|contract|paid|worth|earn\w*|made)\b", re.I)
+
+
+def trophy_line(line: str) -> bool:
+    low = _norm(line)
+    if NEG_RX.search(low) or NEGATIVE_RX.search(low) or _HYPO_RX.search(low):
+        return False
+    if _TROPHY_STRONG_LINE.search(low) and not re.search(r"\b(?:prize money|bonus)\b|\brichest\b|\b(?:record|records)\b.{0,12}\b(?:deal|contract|money|earnings|salary|pay)\b", low):
+        return True
+    return bool(_TROPHY_WEAK_LINE.search(low)) and not _MONEY_LINE.search(low)
+
+
+def act_sports(act: str) -> set:
+    """the sports whose family holds this act (empty: not a sport act, e.g. count_cash / trophy_lift)"""
+    return {sp for sp, fam in SPORT_FAMILY.items() if act in fam}
+
+
+def family_acts(sport: str | None = None, role: str | None = None) -> list:
+    """the hero's act family filtered to approved acts (the sport's family for an athlete, else the role's)"""
+    fam = SPORT_FAMILY.get(sport or "") or (ROLE_FAMILY.get(role or "") if not sport else None) or []
+    ok = approved_acts()
+    return [a for a in fam if a in ok]
+
+
+def default_act(sport: str | None, role: str | None, prev_act: str | None, used: dict, line: str = "") -> str | None:
+    """The act a scene with no act of its own gets ("play your sport by default"), or None.
+    sport / role come from detect_sport / detect_role. prev_act = the previous scene's act (None when it had none);
+    used = {act: count} so far in this Short (updated here). A trophy / record / title line gets trophy_lift (athletes, when
+    approved, at most twice, never back to back). Otherwise the family rotates: least-used act that differs from prev_act, so
+    no act repeats back to back; when only the same act is left (one approved act in the family) the scene stays plain, so it
+    alternates act / no act. A role (gamer, musician ...) acts only after a plain scene: about every other scene."""
+    ok = approved_acts()
+    if sport and "trophy_lift" in ok and prev_act != "trophy_lift" and used.get("trophy_lift", 0) < 2 and trophy_line(line):
+        used["trophy_lift"] = used.get("trophy_lift", 0) + 1
+        return "trophy_lift"
+    fam = family_acts(sport, None if sport else role)
+    if not sport and role and prev_act:
+        return None
+    cand = [a for a in fam if a != prev_act]
+    if not cand:
+        return None
+    pick = min(cand, key=lambda a: (used.get(a, 0), fam.index(a)))
+    used[pick] = used.get(pick, 0) + 1
+    return pick
+
 _NFL_WORDS = re.compile(r"\b(?:nfl|quarterbacks?|qb|touchdowns?|super bowl|end zone|hail mary|gridiron|american football|mahomes|tom brady|patriots|chiefs|cowboys)\b")
 _BASEBALL_WORDS = re.compile(r"\b(?:baseball|mlb|home runs?|homers?|grand slams?|pitchers?|fastballs?|curveballs?|strikeouts?|innings?|mound|batters?|batting|ohtani|yankees|dodgers|world series|outfield|dugout)\b")
 _TENNIS_WORDS = re.compile(r"\b(?:tennis|wimbledon|rackets?|racquets?|us open|serena|djokovic|federer|nadal|alcaraz|sinner|forehands?|backhands?|match point)\b")

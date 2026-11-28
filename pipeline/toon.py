@@ -665,7 +665,14 @@ def ah_context(plan: dict) -> dict:
     sportish = bool(re.search(r"player|sprinter|driver|boxer|fighter|racer|athlete|golfer|swimmer|skater|champion|quarterback|runner", sub))
     athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (plan.get("hero") or {}).get("kit") in ("bball", "soccer") or (sportish and not gamer)
     alltxt = " ".join(str(sc.get("text") or sc.get("line") or "") for sc in plan["scenes"])
-    return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete,
+    role_line = " ".join(str((script or {}).get(k) or "") for k in ("name_card", "name_sub"))
+    tennis = bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan))
+    soccer = bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt)
+    # Nov 28: the hero's sport (famous Shorts only): an athlete plays it in every scene that has no better picture (ah_shots)
+    sport = ah_actions.detect_sport(role_line, ah_hero_tokens(script, plan), alltxt, {x for x in sets if x}, athlete, {"tennis": tennis, "soccer": soccer}) \
+        if (script or {}).get("format") == "famous" else None
+    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") == "famous" else None)
+    return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete, "sport": sport, "role": role,
             "tennis": bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan)), "soccer": bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt),
             "famous": (script or {}).get("format") == "famous", "company": str((script or {}).get("company") or "").lower(),
             "brand": str((plan.get("brand") or {}).get("name") or "").lower()}
@@ -932,10 +939,49 @@ def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
 
 
 
+# Nov 28 ("play your sport by default"): a scene whose own line names a different picture keeps that picture
+AH_DEFAULT_SPORT_THINGS = {"ball", "basketball", "soccerball", "football", "baseball", "tennisball", "golfball", "golfclub", "puck", "trophy",
+                           "medal", "racket", "club", "net", "goal", "hoop", "helmet", "gloves", "glove", "bat", "whistle", "stick", "crown",
+                           "gold_coin", "cup", "coin", "coins", "cash", "cashstack", "money", "goldbar"}   # + money: a prize-money line is still a sport line
+AH_DEFAULT_FAMILY_RX = re.compile(r"\b(?:mom|mum|mama|mother|dad|father|parents?|family|grand(?:ma|pa|mother|father)|wife|husband|brother|sister|girlfriend|boyfriend)\b", re.I)
+AH_DEFAULT_PICTURE_RX = re.compile(r"\b(?:contracts?|sign(?:s|ed|ing)?|extensions?|endorse\w*|sponsor\w*|compan(?:y|ies)|brands?|business\w*|startups?|invest\w*|banks?|stocks?|shares|"
+                                   r"nike|adidas|forbes|dazn|houses?|mansions?|apartments?|villas?|yachts?|jets?|cars?|buy\w*|bought|purchas\w+|stores?|shops?|sell\w*|sold|"
+                                   r"restaurants?|bus|buses|tv|television|movies?|films?|songs?|albums?|school|classroom|day-?care|teacher|ice pops?|food)\b", re.I)
+AH_DEFAULT_ACTS = {a for fam in ah_actions.SPORT_FAMILY.values() for a in fam} | {"trophy_lift"}
+
+
+def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict, sport: str | None = None) -> str | None:
+    """Why a scene must keep its own picture instead of the hero playing his sport (None = the hero may play).
+    want = the act the line itself names if it was switched off (approved.json) or not a sport act."""
+    low = (line or "").lower().replace("\u2019", "'")
+    if sc.get("who") or sc.get("hide") or sc.get("act") == "none":
+        return "script"
+    if AH_RATIO_RX.search(line or ""):
+        return "ratio"
+    if ah_actions.NEGATIVE_RX.search(low) or ah_actions._HYPO_RX.search(low):
+        return "negative/hypothetical"
+    if want and want not in AH_DEFAULT_ACTS:
+        return f"line names {want}"
+    if AH_DEFAULT_FAMILY_RX.search(low):
+        return "family member"
+    if AH_DEFAULT_PICTURE_RX.search(low) or AH_FOOD_RX.search(low) or AH_KITCHEN_RX.search(low) or AH_STORE_RX.search(low) or AH_FARM_RX.search(low):
+        return "deal / company / purchase / place the line names"
+    if sc.get("brand") and sc.get("beat") in ("logo", "sign"):
+        return "brand sign"
+    if ah_scene_set(low) in ("factory", "kitchen", "mountain") or ah_place_set(low) or ah_room_set(low) == "studio":
+        return "place the line names"
+    if any(str(t) not in AH_DEFAULT_SPORT_THINGS for t in thing_names):
+        return "thing the line shows"
+    if any(m not in AH_DEFAULT_SPORT_THINGS for m in ah_words_to_models(line or "")):
+        return "model the line names"
+    return None
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
     prev_acts: list = []
+    fam_used: dict = {}                                             # Nov 28: act -> times used in this Short (the sport family rotates)
     prev_things: set = set()
     ctx = ah_context(plan)
     side = 0
@@ -983,8 +1029,27 @@ def ah_shots(plan: dict) -> list:
                                   sc.get("action"), prev_acts[-2:])
         if act and (outro or (not ctx["athlete"] and (ctx["famous"] or ctx["gamer"]) and ah_actions.ACT_SET.get(act, ((), None))[1] in AH_SPORT_SETS + ("field",))):
             act = None                                              # no sport act for a non-athlete, and no repeat act in the outro
+        if act and ctx.get("sport") and ah_actions.act_sports(act) and ctx["sport"] not in ah_actions.act_sports(act):
+            act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
         if sc.get("act") == "none":
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
+        default_set = None
+        if act == "trophy_lift" and ctx.get("sport"):
+            default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
+        if not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
+            # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
+            # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
+            # does his thing in about every other such scene
+            want_all = ah_actions._pick_act_all(line_txt, thing_names, place, sc.get("mood", "happy"), sc.get("action"), prev_acts[-3:-1])
+            if not ah_default_blocked(line_txt, thing_names, want_all, sc, ctx.get("sport")):
+                cand = ah_actions.default_act(ctx.get("sport"), ctx.get("role"), prev_acts[-1] if prev_acts else None, fam_used, line_txt)
+                if cand and ctx.get("sport"):
+                    act, default_set = cand, ah_actions.SPORT_SET.get(ctx["sport"])
+                    thing_names = []                                # a prize-money line plays the sport, no coin floating at his hand
+                elif cand and (aset in ah_actions.ACT_SET.get(cand, ((), None))[0] or aset in ("street", "office", "lab", "garage", "studio")):
+                    act = cand
+        elif act:
+            fam_used[act] = fam_used.get(act, 0) + 1
         prev_acts.append(act)
         if act:
             pose = ah_actions.ACT_POSE[act]
@@ -1072,7 +1137,7 @@ def ah_shots(plan: dict) -> list:
             big = t3 in AH_BIG
             things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
                            "fit": (3.8 if t3 == "giantshovel" else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
-        for t3 in ([] if outro else ah_words_to_models(line_txt)):   # then library models the sentence's words name
+        for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
             if t3 in seen or t3 in own or (t3 in AH_TIME_THINGS and not AH_TIME_RX.search(line_txt)):
@@ -1108,6 +1173,8 @@ def ah_shots(plan: dict) -> list:
             # purpose: "you dunk from the free throw line ... on the Moon" stays in space (Nov 16 Wemby review)
             if default and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach"):
                 shot["set"] = default
+            if default_set and (shot["set"] not in allowed or not allowed) and shot["set"] != "space":
+                shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)
             if "cam" not in shot:
                 shot["view"] = ah_actions.ACT_VIEW.get(act, "ms")
         # his tempo (30 fps study): a new view about every 1.3 s, so a long sentence becomes several shots of the same
