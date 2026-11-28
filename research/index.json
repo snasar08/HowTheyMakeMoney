@@ -1,0 +1,38 @@
+{
+  "https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/": {
+    "file": "pages/6bdf8dcfbb09.txt",
+    "fetched_at": "2026-11-28T16:18:20.927772+00:00",
+    "ok": true,
+    "chars": 9825,
+    "status": 200,
+    "final_url": "https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Play-Doh": {
+    "file": "pages/576d0a6277bc.txt",
+    "fetched_at": "2026-11-28T16:18:21.492210+00:00",
+    "ok": true,
+    "chars": 19361,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Play-Doh",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.museumofplay.org/?p=7543": {
+    "file": "pages/040602f48a76.txt",
+    "fetched_at": "2026-11-28T16:18:21.916752+00:00",
+    "ok": true,
+    "chars": 13134,
+    "status": 200,
+    "final_url": "https://www.museumofplay.org/blog/the-history-of-play-doh-good-clean-fun/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/National_Toy_Hall_of_Fame": {
+    "file": "pages/eeeea732dd8e.txt",
+    "fetched_at": "2026-11-28T16:18:22.694255+00:00",
+    "ok": true,
+    "chars": 29360,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/National_Toy_Hall_of_Fame",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
