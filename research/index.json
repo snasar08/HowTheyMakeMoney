@@ -1,0 +1,47 @@
+{
+  "https://www.smithsonianmag.com/innovation/brief-history-rubiks-cube-180975911/": {
+    "file": "pages/91a1c200db7a.txt",
+    "fetched_at": "2026-11-28T21:17:13.249562+00:00",
+    "ok": true,
+    "chars": 8851,
+    "status": 200,
+    "final_url": "https://www.smithsonianmag.com/innovation/brief-history-rubiks-cube-180975911/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Ern%C5%91_Rubik": {
+    "file": "pages/be1db04a3873.txt",
+    "fetched_at": "2026-11-28T21:17:13.776182+00:00",
+    "ok": true,
+    "chars": 19675,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Ern%C5%91_Rubik",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Rubik%27s_Cube": {
+    "file": "pages/3292d223341a.txt",
+    "fetched_at": "2026-11-28T21:17:14.230231+00:00",
+    "ok": true,
+    "chars": 80573,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Rubik%27s_Cube",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mentalfloss.com/article/58162/how-erno-rubik-created-rubiks-cube": {
+    "file": "pages/28fb742c464e.txt",
+    "fetched_at": "2026-11-28T21:17:14.690733+00:00",
+    "ok": true,
+    "chars": 7710,
+    "status": 200,
+    "final_url": "https://www.mentalfloss.com/fun/toys/how-erno-rubik-created-rubiks-cube",
+    "content_type": "text/html"
+  },
+  "https://lemelson.mit.edu/resources/erno-rubik": {
+    "file": "pages/339603afd515.txt",
+    "fetched_at": "2026-11-28T21:17:15.854021+00:00",
+    "ok": true,
+    "chars": 6457,
+    "status": 200,
+    "final_url": "https://lemelson.mit.edu/resources/erno-rubik",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
