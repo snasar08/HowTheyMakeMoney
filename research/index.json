@@ -1,0 +1,20 @@
+{
+  "https://en.wikipedia.org/wiki/Lonnie_Johnson_(inventor)": {
+    "file": "pages/d07282644599.txt",
+    "fetched_at": "2026-11-28T18:52:52.647741+00:00",
+    "ok": true,
+    "chars": 14083,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Lonnie_Johnson_(inventor)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Super_Soaker": {
+    "file": "pages/175f22dc3051.txt",
+    "fetched_at": "2026-11-28T18:52:53.179686+00:00",
+    "ok": true,
+    "chars": 23662,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Super_Soaker",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
