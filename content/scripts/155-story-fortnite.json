@@ -39,7 +39,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Epic Games: Fortnite made about 2.4 billion dollars in 2018. But it began in 2011, as a game about building forts. You plan to sell it, for a price.",
+      "narration": "You're Epic Games: Fortnite made about 2.4 billion dollars. But that 2018 haul began in 2011, as a game about building forts. You plan to sell it, for a price.",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -248,5 +248,7 @@
     }
   ],
   "length_test": "short",
-  "look": "afterhour"
+  "look": "afterhour",
+  "first_comment": "What is the first skin you ever bought in a game? Be honest 👇",
+  "hook_rules": "nov23"
 }

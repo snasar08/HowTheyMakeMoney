@@ -26,7 +26,7 @@
   "cta_question": "Music or makeup?",
   "scenes": [
     {
-      "narration": "570 million dollars. Her makeup brand's first 15 months.",
+      "narration": "Rihanna's makeup brand made 570 million dollars. But that was only its first 15 months.",
       "visual": {
         "type": "lowpoly",
         "set": "stage",
@@ -338,5 +338,7 @@
     "socks": "1a1a1a",
     "shoes": "1a1a1a",
     "height": 0.98
-  }
+  },
+  "first_comment": "Would you rather have 14 number-one hits or her makeup empire? 💄",
+  "hook_rules": "nov23"
 }

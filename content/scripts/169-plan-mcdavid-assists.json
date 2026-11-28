@@ -42,7 +42,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Connor McDavid, and on November 15 you tied Wayne Gretzky's record. That's 40 assists in just 22 games.",
+      "narration": "You're Connor McDavid: 40 assists in just 22 games. Now on November 15, you tie Wayne Gretzky's record.",
       "visual": {
         "type": "lowpoly",
         "set": "throne",
@@ -69,19 +69,6 @@
       "toon": [
         {
           "place": "rink",
-          "mood": "proud",
-          "things": [
-            "crown"
-          ],
-          "card": {
-            "text": "NOV 15",
-            "kind": "flip",
-            "sub": "YEAR 2026"
-          },
-          "view": "wide"
-        },
-        {
-          "place": "rink",
           "mood": "excited",
           "crowd": 120,
           "things": [
@@ -93,6 +80,19 @@
             "sub": "22 GAMES"
           },
           "view": "face"
+        },
+        {
+          "place": "rink",
+          "mood": "proud",
+          "things": [
+            "crown"
+          ],
+          "card": {
+            "text": "NOV 15",
+            "kind": "flip",
+            "sub": "YEAR 2026"
+          },
+          "view": "wide"
         }
       ]
     },
@@ -302,5 +302,7 @@
     }
   ],
   "length_test": "short",
-  "look": "afterhour"
+  "look": "afterhour",
+  "first_comment": "Pass or score in the last minute? Tell me your move 🏒",
+  "hook_rules": "nov23"
 }

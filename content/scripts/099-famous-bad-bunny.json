@@ -73,7 +73,7 @@
       ]
     },
     {
-      "narration": "In Puerto Rico, he bagged groceries part-time. And made music.",
+      "narration": "But in Puerto Rico, he bagged groceries part-time. And made music.",
       "visual": {
         "type": "lowpoly",
         "set": "store",
@@ -355,5 +355,7 @@
       "glasses"
     ],
     "height": 1.0
-  }
+  },
+  "first_comment": "What was your very first job? Bagging groceries is a great start 🛒",
+  "hook_rules": "nov23"
 }

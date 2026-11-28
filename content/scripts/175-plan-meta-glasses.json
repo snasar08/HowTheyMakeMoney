@@ -299,5 +299,7 @@
     }
   ],
   "length_test": "long",
-  "look": "afterhour"
+  "look": "afterhour",
+  "first_comment": "What is the one thing you would want smart glasses to remember? 👓",
+  "hook_rules": "nov23"
 }

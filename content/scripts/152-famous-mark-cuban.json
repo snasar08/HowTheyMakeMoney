@@ -38,7 +38,7 @@
   },
   "scenes": [
     {
-      "narration": "Mark Cuban says he made about 4.3 billion dollars selling the Mavericks.",
+      "narration": "Mark Cuban says he made about 4.3 billion dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -177,5 +177,7 @@
       "url": "https://en.wikipedia.org/wiki/Mark_Cuban"
     }
   ],
-  "look": "afterhour"
+  "look": "afterhour",
+  "first_comment": "Garbage bags set the bar. What did you sell as a kid? 😂",
+  "hook_rules": "nov23"
 }

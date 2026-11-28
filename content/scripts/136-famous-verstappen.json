@@ -40,7 +40,7 @@
   },
   "scenes": [
     {
-      "narration": "Max Verstappen raced Formula One at 17, no road license.",
+      "narration": "Verstappen raced Formula One at 17, no road license.",
       "visual": {
         "type": "lowpoly",
         "set": "track",
@@ -202,5 +202,7 @@
       "url": "https://en.wikipedia.org/wiki/2016_Spanish_Grand_Prix"
     }
   ],
-  "look": "afterhour"
+  "look": "afterhour",
+  "first_comment": "Be honest: race F1 at 17 or get your road license first? 🏎️",
+  "hook_rules": "nov23"
 }
