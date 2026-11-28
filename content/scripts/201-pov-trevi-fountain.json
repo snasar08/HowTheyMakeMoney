@@ -1,0 +1,417 @@
+{
+  "id": "201",
+  "slug": "pov-trevi-fountain",
+  "company": "Trevi Fountain",
+  "format": "pov",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 87,
+  "title": "Your 1 Coin Joins 1.5 Million Euros a Year",
+  "pov": "POV: you toss a coin in a fountain",
+  "name_card": "POV: you toss a coin in a fountain",
+  "name_sub": "where the Trevi coins go",
+  "description": "POV: you toss a coin into Rome's Trevi Fountain. Follow it to the charity Caritas.\n\nSources:\n- Wanted in Rome: What does Rome do with all the Trevi Fountain coins?: https://www.wantedinrome.com/news/what-does-rome-do-with-all-the-trevi-fountain-coins.html\n- Wikipedia: Trevi Fountain: https://en.wikipedia.org/wiki/Trevi_Fountain\n- Finestre sull'Arte: Where do the coins from the Trevi Fountain go?: https://www.finestresullarte.info/en/travelnotebooks/2853v_where-do-the-coins-from-the-trevi-fountain-go.php\n\nFrom these pages: about 1.5 million euros a year are thrown in; Caritas has received the coins since 2001 and uses them to help homeless people and families in financial difficulty; 2023 was a record with about 1.6 million euros.\nOur math: 1.5 million euros / 365 days = about 4,100 euros a day; 4,100 / 24 hours = about 170 euros an hour. (Sources also give a rough estimate of 3,000 euros a day; we use the yearly figure.) Not financial advice.\n\n#shorts #rome #trevifountain #howtheymakemoney",
+  "tags": [
+    "trevi fountain",
+    "rome",
+    "caritas",
+    "pov",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "WHERE IT GOES",
+  "loop": "So next time you toss a coin, remember:",
+  "cta": "Make a wish or keep the coin?",
+  "cta_question": "Wish or keep the coin?",
+  "first_comment": "Would you toss in a coin knowing where it goes? Wish or keep it? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2a9d8f",
+    "pants": "3b4a6b",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": [
+      "cap"
+    ]
+  },
+  "scenes": [
+    {
+      "narration": "Tourists toss 1.5 million euros into one fountain. But you only throw one coin.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "€1.5 MILLION",
+            "kind": "screen",
+            "sub": "ABOUT, EVERY YEAR"
+          },
+          "view": "wide",
+          "crowd": 60
+        },
+        {
+          "place": "street",
+          "mood": "calm",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You turn your back to the Trevi Fountain in Rome. You toss a coin over your shoulder. Tradition says it brings you back.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "happy",
+          "card": {
+            "text": "ROME",
+            "kind": "white"
+          },
+          "view": "ms",
+          "crowd": 40
+        },
+        {
+          "place": "street",
+          "mood": "excited",
+          "things": [
+            "coins"
+          ],
+          "view": "low",
+          "journey": "coin to the fountain"
+        },
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [
+            "plane"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then workers scoop the coins out of the pool. Since 2001 the charity Caritas gets them.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "stern",
+          "things": [
+            "box"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "card": {
+            "text": "2001",
+            "kind": "flip"
+          },
+          "things": [
+            "heart"
+          ],
+          "view": "ms",
+          "journey": "coins to Caritas"
+        }
+      ]
+    },
+    {
+      "narration": "All year that adds up to about 1.5 million euros. Split by 365 days, that is about 4,100 euros a day. But split by 24 hours, it is about 170 euros an hour.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "€1.5M",
+            "kind": "screen",
+            "sub": "A YEAR, ABOUT"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "€1.5M",
+              "label": "coins in a year"
+            }
+          ]
+        },
+        {
+          "place": "office",
+          "mood": "scheme",
+          "things": [
+            "chart"
+          ],
+          "view": "ms",
+          "math": [
+            {
+              "op": "÷",
+              "value": "365",
+              "label": "days"
+            },
+            {
+              "op": "=",
+              "value": "about €4,100",
+              "label": "per day",
+              "result": true
+            }
+          ],
+          "card": {
+            "text": "€4,100",
+            "kind": "screen",
+            "sub": "A DAY, ABOUT"
+          }
+        },
+        {
+          "place": "office",
+          "mood": "nervous",
+          "things": [
+            "clock"
+          ],
+          "view": "face",
+          "math": [
+            {
+              "op": "",
+              "value": "about €4,100",
+              "label": "per day"
+            },
+            {
+              "op": "÷",
+              "value": "24",
+              "label": "hours"
+            },
+            {
+              "op": "=",
+              "value": "about €170",
+              "label": "per hour",
+              "result": true
+            }
+          ],
+          "card": {
+            "text": "€170",
+            "kind": "screen",
+            "sub": "AN HOUR, ABOUT"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Caritas uses it to help homeless people and families in need. And in 2023 a record of about 1.6 million euros went to them.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "relief",
+          "things": [
+            "heart"
+          ],
+          "view": "ms",
+          "units": {
+            "thing": "coin",
+            "count": 12,
+            "fill": true,
+            "label": "1.6 million euros"
+          }
+        },
+        {
+          "place": "mansion",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "€1.6 MILLION",
+            "kind": "screen",
+            "sub": "RECORD YEAR, 2023"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So your tiny wish helps real people in Rome.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a9d8f",
+          "pants": "3b4a6b",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "laugh",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wanted in Rome: What does Rome do with all the Trevi Fountain coins?",
+      "url": "https://www.wantedinrome.com/news/what-does-rome-do-with-all-the-trevi-fountain-coins.html"
+    },
+    {
+      "title": "Wikipedia: Trevi Fountain",
+      "url": "https://en.wikipedia.org/wiki/Trevi_Fountain"
+    },
+    {
+      "title": "Finestre sull'Arte: Where do the coins from the Trevi Fountain go?",
+      "url": "https://www.finestresullarte.info/en/travelnotebooks/2853v_where-do-the-coins-from-the-trevi-fountain-go.php"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
