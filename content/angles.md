@@ -168,3 +168,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 193 | Puka Nacua (famous) | 177th pick on a 4.08M four-year rookie deal (about 1M a year), then NFL rookie records 105 catches / 1,486 yards (2023) | 177th pick, $4.08M, ~$1M/yr, 105, 1,486
 194 | Carlos Alcaraz (famous) | world No.1 at 19 (youngest in the Open Era, after the 2022 US Open); started at four at the Murcia club where his dad coached | 19 yrs 130 days, $74.3M prize money, 7 majors, age 23
 192 | Jalen Brunson (famous) | took 113M less on purpose (4 yr 156.5M in July 2024 vs 269M later) so the Knicks could add stars like Towns; 33rd pick, dad undrafted; 2026 title + Finals MVP | $113M, $156.5M, $269M, pick 33
+196 | Ryan Kaji / Ryan's World (famous) | top-earning YouTuber at age 8 from toy-opening videos; Huge Eggs 2B views; Walmart toy line (2018); Forbes No.1 again in 2020 | $26M (2019), 2B views, $29.5M (2020)

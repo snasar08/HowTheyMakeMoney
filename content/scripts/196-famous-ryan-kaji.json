@@ -1,0 +1,274 @@
+{
+  "id": "196",
+  "slug": "famous-ryan-kaji",
+  "company": "Ryan Kaji",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Age 8: $26 Million for Opening Toys",
+  "name_card": "Ryan Kaji",
+  "name_sub": "Ryan's World YouTuber",
+  "description": "Ryan Kaji began making toy videos on YouTube in March 2015 at age 3. Forbes reported he earned 26 million dollars in 2019 at age 8 and 29.5 million dollars in 2020, topping its highest-paid YouTuber list.\n\nSources:\n- Wikipedia: Ryan Kaji: https://en.wikipedia.org/wiki/Ryan_Kaji\n- CBS News: 8-Year-Old Ryan Kaji Made $26M In 2019: https://www.cbsnews.com/losangeles/news/ryan-kaji-forbes-highest-paid-youtube-stars\n- Hypebeast: Forbes names Ryan Kaji highest-paid YouTuber of 2020: https://hypebeast.com/2020/12/ryan-kaji-named-highest-paid-youtuber-forbes\n\nFrom these pages: he started in March 2015 at age 3; Huge Eggs Surprise Toys Challenge has over 2 billion views (as of January 2023); Ryan's World toys first released exclusively at Walmart on August 6, 2018; Forbes estimates 26 million dollars (2019) and 29.5 million dollars (2020), pretax and mostly from merchandise and licensing as well as YouTube. Not financial advice.\n\n#shorts #ryansworld #ryankaji #howtheymakemoney",
+  "tags": [
+    "ryan kaji",
+    "ryan's world",
+    "youtube",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says playing with toys is a waste, remember:",
+  "cta": "Ryan's World or MrBeast? Pick one.",
+  "cta_question": "Ryan's World or MrBeast?",
+  "first_comment": "Toys, eggs and a top-earner crown. Ryan's World or MrBeast? Wrong answers only 👇",
+  "hero": {
+    "skin": "f0c8a0",
+    "hair": "short",
+    "hair_color": "2a1c10",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e63946",
+    "pants": "2b4c7e",
+    "shoes": "ffffff",
+    "chest": "",
+    "height": 0.7
+  },
+  "scenes": [
+    {
+      "narration": "Ryan Kaji earned 26 million dollars at age 8.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$26 MILLION",
+            "kind": "screen",
+            "sub": "2019, AGE 8"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But he started by opening toys on camera.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then his Huge Eggs video passed 2 billion views.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "excited",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "2 BILLION",
+            "kind": "screen",
+            "sub": "VIEWS, ONE VIDEO"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then Walmart began selling Ryan's World toys.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "proud",
+          "things": [
+            "box"
+          ],
+          "brand": {
+            "name": "Walmart",
+            "bg": "0071ce",
+            "fg": "ffc220",
+            "icon": "star"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "And Forbes named him the top earner again.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "In 2020 he made 29.5 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "2a1c10",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e63946",
+          "pants": "2b4c7e",
+          "shoes": "ffffff",
+          "chest": "",
+          "height": 0.7
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "$29.5 MILLION",
+            "kind": "screen",
+            "sub": "2020"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Ryan Kaji",
+      "url": "https://en.wikipedia.org/wiki/Ryan_Kaji"
+    },
+    {
+      "title": "CBS News: 8-Year-Old Ryan Kaji Made $26M In 2019",
+      "url": "https://www.cbsnews.com/losangeles/news/ryan-kaji-forbes-highest-paid-youtube-stars"
+    },
+    {
+      "title": "Hypebeast: Forbes names Ryan Kaji highest-paid YouTuber of 2020",
+      "url": "https://hypebeast.com/2020/12/ryan-kaji-named-highest-paid-youtuber-forbes"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
