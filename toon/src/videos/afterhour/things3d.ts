@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "fountain";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -754,6 +754,28 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.22, 0.08, 0.04, "#f4f4f4", 0.15, 0.05, 0);                                                                // blade tape
     bx(o, 0.052, 0.04, 0.036, "#1b1b22", 0, 1.0, 0);                                                                  // butt end
     return { g, tick: (t) => { o.rotation.z = -0.2 + Math.sin(t * 1.6) * 0.03; } };
+  },
+  // Nov 28: a big 40 oz insulated tumbler (generic, no logo or text): tall pastel body narrowing toward the base, chunky side handle, flat lid with a straw and a steel rim; the whole cup wobbles a touch and the straw bobs
+  tumbler: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o);
+    const col = c ?? "#3fcf9e", dark = "#22906c", steel = "#cfd5de";
+    cy(o, 0.225, 0.145, 0.9, col, 0, 0.45, 0, undefined, 28);                                                           // tapered body
+    cy(o, 0.17, 0.155, 0.03, dark, 0, 0.03, 0, undefined, 24);                                                          // base ring
+    bx(o, 0.03, 0.5, 0.012, "#c8fbe6", -0.15, 0.5, 0.17, [0, 0.55, -0.07]);                                              // shine
+    to(o, 0.218, 0.017, steel, 0, 0.885, 0, [PI / 2, 0, 0]);                                                             // steel rim
+    cy(o, 0.2, 0.208, 0.05, "#f4f6f8", 0, 0.915, 0, undefined, 28);                                                     // flat lid
+    cy(o, 0.06, 0.06, 0.012, "#2a2c36", 0.08, 0.945, 0.03, undefined, 14);                                              // sip hole
+    const hd = new THREE.Group(); hd.position.set(0.27, 0.55, 0); o.add(hd);
+    to(hd, 0.17, 0.045, col, 0, 0, 0, [0, 0, 0], PI * 1.05);                                                             // chunky handle arc
+    hd.rotation.z = -PI * 0.525;
+    const straw = new THREE.Group(); straw.position.set(-0.07, 0.94, -0.02); o.add(straw);
+    cy(straw, 0.026, 0.026, 0.46, "#ff6fa3", 0, 0.23, 0, undefined, 10);                                               // straw
+    cy(straw, 0.03, 0.03, 0.05, "#ffd1e3", 0, 0.46, 0, undefined, 10);                                                 // straw tip
+    straw.rotation.z = 0.12;
+    return { g, tick: (t) => {
+      o.rotation.z = Math.sin(t * 2.1) * 0.025; o.rotation.x = Math.sin(t * 1.7 + 1) * 0.015;
+      straw.rotation.z = 0.12 + Math.sin(t * 3.2) * 0.05;
+    } };
   },
   // Nov 28: a generic 3x3 twisting puzzle cube (no logo, no text): 27 black cubies with small gaps, bright stickers (white yellow red orange blue green) in a scrambled pattern, tilted to show three faces; the top layer slowly twists a quarter turn at a time
   puzzlecube: (c) => {
