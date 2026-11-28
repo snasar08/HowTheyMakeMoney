@@ -1,0 +1,35 @@
+{
+  "https://en.wikipedia.org/wiki/Carlos_Alcaraz": {
+    "file": "pages/a24a4fd6824f.txt",
+    "fetched_at": "2026-11-28T18:48:33.895973+00:00",
+    "ok": true,
+    "chars": 155505,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Carlos_Alcaraz",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/2026_Carlos_Alcaraz_tennis_season": {
+    "file": "pages/059a51839b83.txt",
+    "fetched_at": "2026-11-28T18:48:34.449544+00:00",
+    "ok": true,
+    "chars": 39064,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/2026_Carlos_Alcaraz_tennis_season",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/List_of_ATP_number_1_ranked_singles_tennis_players": {
+    "file": "pages/b862ea738e21.txt",
+    "fetched_at": "2026-11-28T18:48:34.883775+00:00",
+    "ok": true,
+    "chars": 45183,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/List_of_ATP_number_1_ranked_singles_tennis_players",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.atptour.com/en/players/carlos-alcaraz/a0e2/overview": {
+    "file": "pages/d57287fa1693.txt",
+    "fetched_at": "2026-11-28T18:48:35.408143+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
