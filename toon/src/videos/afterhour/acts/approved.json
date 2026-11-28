@@ -41,7 +41,11 @@
     "goal_celebrate",
     "sprint",
     "sprint_finish",
-    "trophy_lift"
+    "trophy_lift",
+    "football_catch",
+    "gym_flip",
+    "swim",
+    "boxing_combo"
   ],
   "off_until_fixed": {
     "film_camera": "camera hides the face"
@@ -54,6 +58,10 @@
     "tennis_serve": "Nov 28 sportB reframed (hero was cropped at frame edge), 12-frame sheet checked: C:/yt/acts/tennis_serve.jpg",
     "qb_throw": "Nov 21 (Saturday part 2): stills checked on things-test/20261121-p2qb run 16: ball low at the chest -> cocked behind the shoulder (face clear) -> effort shout at release -> spiral in flight -> receiver hugs the catch, COMPLETE! at the top after the catch. Passes the SPEC bar (ball brushes the head edge for ~1 frame).",
     "guitar": "Nov 28 (Saturday part 1): reviewed on things-test/20261128-p1guitar (6 stills): both hands on neck and strings, face focus -> shout -> grin in sync, notes fill the air after; closer actsing camera so the stage rail no longer cuts the guitar, shorter strap no longer crosses the face. Strum is small; passes the SPEC bar.",
+    "football_catch": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "gym_flip": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "boxing_combo": "Nov 28 (sportC) re-review: set's front ropes and additive light cones hidden in the act (ropes cut the faces, cones ghosted the boxer's head); side-on actw, clear gap of >= half a head, flash on the pad, pair centred, lean/lunge on the cross.",
     "count_cash": "Nov 28 sportB rebuilt in sports3.ts (right hand peels bills one by one, stack shrinks, pile grows, close view). Sheet checked: C:/yt/acts/count_cash.jpg",
     "tennis_forehand": "Nov 28 sportB sheet checked (12 frames): C:/yt/acts/tennis_forehand.jpg",
     "tennis_backhand": "Nov 28 sportB sheet checked (12 frames): C:/yt/acts/tennis_backhand.jpg",
