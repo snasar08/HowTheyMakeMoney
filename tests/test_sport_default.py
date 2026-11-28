@@ -180,6 +180,12 @@ class Blockers(unittest.TestCase):
                      "In 2026 he swings his golf club past Tiger's money record.", "He scored goal number 895.", "Then came April 2025."):
             self.assertIsNone(self.blocked(line), line)
 
+    def test_numbers_dates_and_money_do_not_block(self):
+        # round 2: a year, a ratio or a money figure is shown by a sign; the hero keeps playing
+        for line in ("But under ten percent of his earnings is prize money.", "In 2019 she won again.",
+                     "Simone Biles made 11 million dollars, zero from prizes.", "Turns out, the money was never the trophies."):
+            self.assertIsNone(self.blocked(line), line)
+
     def test_pictures_the_line_names_win(self):
         for line in ("Alex Ovechkin's mom won 2 Olympic golds, in basketball.",
                      "But as a kid, he sold ice pops on a bus route.",
@@ -188,8 +194,6 @@ class Blockers(unittest.TestCase):
                      "He scrubbed plates there on the night shift.",
                      "Then he quit football for a frying pan.",
                      "She first tried gymnastics at age six, on a day-care trip.",
-                     "But under ten percent of his earnings is prize money.",
-                     "Turns out, the money was never the trophies.",
                      "Imagine you buy a house."):
             self.assertIsNotNone(self.blocked(line), line)
 
@@ -255,3 +259,18 @@ class Plans(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveryFormat(unittest.TestCase):
+    def test_plan_format_athlete_gets_sport_and_never_idles(self):
+        import glob, os
+        f = glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "content", "scripts", "124-plan-*.json"))[0]
+        script = json.load(open(f, encoding="utf-8"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            plan = toon.make_plan(script, None)
+            ctx = toon.ah_context(plan)
+            shots = toon.ah_shots(plan)
+        self.assertEqual(ctx["sport"], "basketball")
+        hero_poses = [s["chars"][0]["pose"] for s in shots if s.get("chars")]
+        self.assertTrue(hero_poses)
+        self.assertLess(hero_poses.count("stand"), len(hero_poses) // 4)

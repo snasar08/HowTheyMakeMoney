@@ -668,9 +668,9 @@ def ah_context(plan: dict) -> dict:
     role_line = " ".join(str((script or {}).get(k) or "") for k in ("name_card", "name_sub"))
     tennis = bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan))
     soccer = bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt)
-    # Nov 28: the hero's sport (famous Shorts only): an athlete plays it in every scene that has no better picture (ah_shots)
+    # Nov 28: the hero's sport (every format, round 2): an athlete plays it in every scene that has no better picture (ah_shots)
     sport = ah_actions.detect_sport(role_line, ah_hero_tokens(script, plan), alltxt, {x for x in sets if x}, athlete, {"tennis": tennis, "soccer": soccer}) \
-        if (script or {}).get("format") == "famous" else None
+        if True else None
     role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") == "famous" else None)
     return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete, "sport": sport, "role": role,
             "tennis": bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan)), "soccer": bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt),
@@ -941,12 +941,15 @@ def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
 
 # Nov 28 ("play your sport by default"): a scene whose own line names a different picture keeps that picture
 AH_DEFAULT_SPORT_THINGS = {"ball", "basketball", "soccerball", "football", "baseball", "tennisball", "golfball", "golfclub", "puck", "trophy",
-                           "medal", "racket", "club", "net", "goal", "hoop", "helmet", "gloves", "glove", "bat", "whistle", "stick", "crown",
-                           "gold_coin", "cup", "coin", "coins", "cash", "cashstack", "money", "goldbar"}   # + money: a prize-money line is still a sport line
+                           "medal", "ring", "rings", "racket", "club", "net", "goal", "hoop", "helmet", "gloves", "glove", "bat", "whistle", "stick", "crown",
+                           "gold_coin", "cup", "coin", "coins", "cash", "cashstack", "money", "goldbar", "calendar", "clock", "sign", "stopwatch", "scoreboard", "timer"}   # + money: a prize-money line is still a sport line
 AH_DEFAULT_FAMILY_RX = re.compile(r"\b(?:mom|mum|mama|mother|dad|father|parents?|family|grand(?:ma|pa|mother|father)|wife|husband|brother|sister|girlfriend|boyfriend)\b", re.I)
-AH_DEFAULT_PICTURE_RX = re.compile(r"\b(?:contracts?|sign(?:s|ed|ing)?|extensions?|endorse\w*|sponsor\w*|compan(?:y|ies)|brands?|business\w*|startups?|invest\w*|banks?|stocks?|shares|"
+AH_DEFAULT_PICTURE_RX = re.compile(r"\b(?:contracts?|sign(?:s|ed|ing)? (?:a |the |with |his |her |their )?(?:deal|contract|extension|papers?|letter|with)|extensions?|endorse\w*|sponsor\w*|compan(?:y|ies)|brands?|business\w*|startups?|invest\w*|banks?|stocks?|shares|"
                                    r"nike|adidas|forbes|dazn|houses?|mansions?|apartments?|villas?|yachts?|jets?|cars?|buy\w*|bought|purchas\w+|stores?|shops?|sell\w*|sold|"
                                    r"restaurants?|bus|buses|tv|television|movies?|films?|songs?|albums?|school|classroom|day-?care|teacher|ice pops?|food)\b", re.I)
+# round 2: only a real loss / failure / sad line keeps its own picture ("zero from prizes", "never", "nobody can score on you" are not sad)
+AH_DEFAULT_NEG_RX = re.compile(r"\b(?:lose|lost|nothing|fail\w*|broke|dead|gone|sued?|scam\w*|worst|quit|resign\w*|fired|cheat\w*|hate\w*|can't|won't|crash\w*|bankrupt\w*|ruin\w*|alone|sad)\b")
+AH_DEFAULT_MONEY_ACTS = {"count_cash", "throw_cash", "stack_gold", "vault"}   # round 2: a money line is still a sport line (the sign shows the figure)
 AH_DEFAULT_ACTS = {a for fam in ah_actions.SPORT_FAMILY.values() for a in fam} | {"trophy_lift"}
 
 
@@ -956,11 +959,9 @@ def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict,
     low = (line or "").lower().replace("\u2019", "'")
     if sc.get("who") or sc.get("hide") or sc.get("act") == "none":
         return "script"
-    if AH_RATIO_RX.search(line or ""):
-        return "ratio"
-    if ah_actions.NEGATIVE_RX.search(low) or ah_actions._HYPO_RX.search(low):
+    if AH_DEFAULT_NEG_RX.search(low) or ah_actions._HYPO_RX.search(low):
         return "negative/hypothetical"
-    if want and want not in AH_DEFAULT_ACTS:
+    if want and want not in AH_DEFAULT_ACTS and want not in AH_DEFAULT_MONEY_ACTS:
         return f"line names {want}"
     if AH_DEFAULT_FAMILY_RX.search(low):
         return "family member"
@@ -1072,6 +1073,11 @@ def ah_shots(plan: dict) -> list:
                     sc = {**sc, "beat": "money"}                        # coins rain too
         if not act and pose == "stand" and sc["n"] > 60:
             pose = "talk"                                           # never a 2 s+ statue: he explains with his hands
+        if not act and ctx.get("sport") and not outro and pose in ("stand", "talk"):
+            # Nov 28 round 2: a sport hero in a scene with no act never freezes: talk / point / cheer / fistpump in turn (face stays visible)
+            pose = ("talk", "point", "fistpump", "cheer")[k % 4]
+            if pose == prev_pose:
+                pose = ("point", "fistpump", "cheer", "talk")[k % 4]
         if outro:
             pose = "cheer" if k % 2 else "wave"                     # the sign-off: waves and cheers, never a replay of an earlier picture
         prev_pose = pose
@@ -1083,10 +1089,13 @@ def ah_shots(plan: dict) -> list:
             crowd_n = max(crowd_n, 3)
         for i in range(crowd_n):     # a few extras behind, cheering/reacting
             chars.append({"look": AH_CROWD[i % len(AH_CROWD)], "at": [(-1) ** i * (1.3 + 0.6 * (i // 2)), 0, -1.6 - 0.9 * (i // 2)],
-                          "pose": "cheer" if (sc.get("action") == "cheer" or outro) else "stand", "expr": "laugh" if i % 2 else "smile"})
+                          "pose": "cheer" if (sc.get("action") == "cheer" or outro or ctx.get("sport")) else "stand", "expr": "laugh" if i % 2 else "smile"})
         for i, (_nm, plk, pex) in enumerate(people):
             sgn = (1 if (side + i) % 2 == 0 else -1) if len(people) == 1 else (-1 if i == 0 else 1)
-            chars.append({"look": plk, "at": [sgn * 1.0, 0, -0.25], "rot": -sgn * 0.4, "pose": "talk" if pex in ("smug", "angry") else "stand",
+            ppose = "talk" if pex in ("smug", "angry") else "stand"
+            if ctx.get("sport"):                                    # Nov 28 round 2: on a sport set the opponent plays the same sport, a coach points, a fan cheers
+                ppose = "point" if "coach" in str(_nm).lower() else (pose if act and pose not in ("stand", "talk") else "cheer")
+            chars.append({"look": plk, "at": [sgn * 1.0, 0, -0.25], "rot": -sgn * 0.4, "pose": ppose,
                           "expr": pex, "who": True})
         if people:
             side += 1
