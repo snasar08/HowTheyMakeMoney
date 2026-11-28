@@ -1,0 +1,47 @@
+{
+  "https://en.wikipedia.org/wiki/Rovio_Entertainment": {
+    "file": "pages/cfe627c5e40a.txt",
+    "fetched_at": "2026-11-28T16:21:16.981148+00:00",
+    "ok": true,
+    "chars": 28436,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Rovio_Entertainment",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Angry_Birds_%28video_game%29": {
+    "file": "pages/1b16ff00d07f.txt",
+    "fetched_at": "2026-11-28T16:21:17.923126+00:00",
+    "ok": true,
+    "chars": 52416,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Angry_Birds_%28video_game%29",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/The_Angry_Birds_Movie": {
+    "file": "pages/f827f92b4856.txt",
+    "fetched_at": "2026-11-28T16:21:18.785926+00:00",
+    "ok": true,
+    "chars": 54537,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/The_Angry_Birds_Movie",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Angry_Birds": {
+    "file": "pages/db2074f36751.txt",
+    "fetched_at": "2026-11-28T16:21:19.291059+00:00",
+    "ok": true,
+    "chars": 77677,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Angry_Birds",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://techcrunch.com/2023/04/17/sega-to-acquire-angry-birds-maker-rovio-for-775m": {
+    "file": "pages/e1d169b33a30.txt",
+    "fetched_at": "2026-11-28T16:21:20.174976+00:00",
+    "ok": true,
+    "chars": 6115,
+    "status": 200,
+    "final_url": "https://techcrunch.com/2023/04/17/sega-to-acquire-angry-birds-maker-rovio-for-775m/",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
