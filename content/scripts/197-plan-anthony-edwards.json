@@ -1,0 +1,422 @@
+{
+  "id": "197",
+  "slug": "plan-anthony-edwards",
+  "company": "Anthony Edwards",
+  "format": "story",
+  "story_mode": "plan",
+  "length_test": "long",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Anthony Edwards: 50 Million to Every Foot",
+  "name_card": "Anthony Edwards",
+  "name_sub": "Timberwolves, a made-up plan",
+  "description": "You're Anthony Edwards: Adidas released your first signature shoe, the AE 1, in December 2023 for 120 dollars, and it became a best seller. Then it gets silly. Every step after the real facts is a made-up plan for fun, not news and not anything Anthony Edwards or Adidas has said or planned.\n\nSources:\n- Wikipedia: Anthony Edwards (basketball): https://en.wikipedia.org/wiki/Anthony_Edwards_(basketball)\n- Hypebeast: Anthony Edwards' first signature sneaker, the adidas AE 1: https://hypebeast.com/2023/9/adidas-ae1-anthony-edwards-first-signature-sneaker-release-info\n- Highsnobiety: Anthony Edwards adidas AE 1 release: https://www.highsnobiety.com/p/anthony-edwards-adidas-ae-1-release\n\nReal (Wikipedia, citing Reuters): Adidas released the AE 1 in 2023, it quickly became a best seller, and Adidas signed him to a multiyear extension reported at around 50 million dollars; he was the first overall pick of the 2020 NBA draft and wears No. 5. Real (Hypebeast, Highsnobiety): the AE 1 \"With Love\" colorway released December 16, 2023 for 120 dollars. Everything after that (signing the whole league, shipping to every country, the rocket, the Moon) is a made-up, hypothetical plan. Not financial advice.\n\n#shorts #anthonyedwards #adidas #howtheymakemoney",
+  "tags": [
+    "anthony edwards",
+    "adidas",
+    "nba",
+    "plan",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "THE PLAN",
+  "loop": "So next time you lace up your shoes, remember:",
+  "cta": "Edwards or Wembanyama? Pick one.",
+  "cta_question": "Edwards or Wembanyama?",
+  "first_comment": "Even the Moon gets your shoe, then you still have to jump. Ant or Wemby? Wrong answers only 👇",
+  "hero": {
+    "skin": "8d5a3b",
+    "hair": "buzz",
+    "hair_color": "111111",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "0c2340",
+    "pants": "0c2340",
+    "trim": "78be20",
+    "socks": "0c2340",
+    "shoes": "f2f2f2",
+    "height": 1.0,
+    "number": 5
+  },
+  "scenes": [
+    {
+      "narration": "You're Anthony Edwards: a shoe deal near 50 million. But it started with one shoe on one shelf.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "shoe"
+          ],
+          "card": {
+            "text": "$50 MILLION",
+            "kind": "screen",
+            "sub": "ADIDAS DEAL, REPORTED"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "calm",
+          "things": [
+            "shoe",
+            "box"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "In 2023, Adidas sold your AE 1 for 120 dollars. Then it became a best seller, so they paid you more.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "happy",
+          "things": [
+            "shoe"
+          ],
+          "card": {
+            "text": "2023",
+            "kind": "flip",
+            "sub": "AE 1, $120"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You want it on every foot on Earth. So you build a shoe in every size.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "scheme",
+          "things": [
+            "globe"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "garage",
+          "mood": "excited",
+          "things": [
+            "shoe"
+          ],
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You sign every player in the league. Now the whole NBA wears your shoe.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "view": "face"
+        },
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "court",
+          "mood": "happy",
+          "things": [
+            "shoe"
+          ],
+          "crowd": 120,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You send a box of shoes to every country. Now every country has your shoe.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "scheme",
+          "view": "face"
+        },
+        {
+          "place": "store",
+          "mood": "stern",
+          "things": [
+            "box",
+            "shoe"
+          ],
+          "view": "ws"
+        },
+        {
+          "place": "street",
+          "mood": "proud",
+          "things": [
+            "globe",
+            "shoe"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You launch a rocket full of shoes. Now even the Moon has your shoe.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "scheme",
+          "view": "face"
+        },
+        {
+          "place": "space",
+          "mood": "excited",
+          "things": [
+            "rocket"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "space",
+          "mood": "laugh",
+          "things": [
+            "shoe"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But everyone just stares at their shoes. So you grab a ball and dunk.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "dazed",
+          "things": [
+            "shoe"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "court",
+          "mood": "excited",
+          "things": [
+            "basketball",
+            "hoop"
+          ],
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "The best shoe on Earth is the one you jump in.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "111111",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "78be20",
+          "socks": "0c2340",
+          "shoes": "f2f2f2",
+          "height": 1.0,
+          "number": 5
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "proud",
+          "things": [
+            "shoe"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Anthony Edwards (basketball)",
+      "url": "https://en.wikipedia.org/wiki/Anthony_Edwards_(basketball)"
+    },
+    {
+      "title": "Hypebeast: Anthony Edwards' first signature sneaker, the adidas AE 1",
+      "url": "https://hypebeast.com/2023/9/adidas-ae1-anthony-edwards-first-signature-sneaker-release-info"
+    },
+    {
+      "title": "Highsnobiety: Anthony Edwards adidas AE 1 release",
+      "url": "https://www.highsnobiety.com/p/anthony-edwards-adidas-ae-1-release"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
