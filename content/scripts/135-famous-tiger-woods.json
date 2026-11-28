@@ -130,7 +130,7 @@
       ]
     },
     {
-      "narration": "Then in 1997, he swings and wins the Masters at twenty-one.",
+      "narration": "Then in 1997, he wins the Masters at twenty-one.",
       "visual": {
         "type": "lowpoly",
         "set": "field",
@@ -302,7 +302,7 @@
           "place": "mansion",
           "mood": "laugh",
           "things": [
-            "cash",
+            "shoe",
             "trophy"
           ],
           "view": "face"
