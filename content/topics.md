@@ -41,7 +41,7 @@ Josh Allen, IShowSpeed, Colonel Sanders / KFC (story), Victor Wembanyama, Simone
 Brock Purdy, Scottie Scheffler, Play-Doh wallpaper cleaner (story), Travis Hunter every-position plan (story plan), Rovio Angry Birds 51 games (story), POV buy a 70 dollar game (Steam cut), Alex Ovechkin, M&M's one day eaten (whatif), Gordon Ramsay, Jensen Huang (Denny's dishwasher)
 
 ## Used (Nov 28 2026 batch, part 2)
-Puka Nacua (177th pick), Carlos Alcaraz (No.1 at 19), Jalen Brunson (113M less), Ryan Kaji (toy videos at 8), Mark Rober (Mars rover to glitter trap), Anthony Edwards shoe on every foot (story plan), Slinky walking spring (story), Super Soaker bathroom test (story), POV coin in the Trevi Fountain
+Puka Nacua (177th pick), Carlos Alcaraz (No.1 at 19), Jalen Brunson (113M less), Ryan Kaji (toy videos at 8), Mark Rober (Mars rover to glitter trap), Anthony Edwards shoe on every foot (story plan), Slinky walking spring (story), Super Soaker bathroom test (story), POV coin in the Trevi Fountain, Krispy Kreme Paris doughnuts (whatif)
 
 ## Ranked for the next batches (Oct 29 2026 — teen appeal × curiosity gap × surprising number)
 Write from the top. Casinos dropped (not kid-safe). Skip anything already used above.
