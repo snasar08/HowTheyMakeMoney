@@ -386,7 +386,7 @@ const cookie: ActDef = { pose: "think", view: "cu", build(ctx) {
   const ring = mk(new THREE.TorusGeometry(R * 0.45, 0.008, 6, 28), "#241209", 0, 0, 0.098, 0); item.add(ring);
   // Nov 26: thick white cream between two dark wafers, so it reads as a sandwich cookie from the side
   const sts = [0, 1, 2].map((n) => { const g = new THREE.Group();
-    g.add(slab(n, R, -0.095, 0.045, DARK, 0.014)); g.add(slab(n, R * 0.95, -0.05, 0.1, CREAM, 0)); g.add(slab(n, R, 0.05, 0.045, DARK, 0.014)); item.add(g); return g; });
+    g.add(slab(n, R, -0.1, 0.035, DARK, 0.014)); g.add(slab(n, R * 0.97, -0.07, 0.14, CREAM, 0)); g.add(slab(n, R, 0.065, 0.035, DARK, 0.014));   // Nov 28: thinner wafers + a fat white filling item.add(g); return g; });
   const C1: Cyc = { t0: 0.1, a: 0.4, h: 0.14, r: 0.26 }, C2: Cyc = { t0: 0.95, a: 0.34, h: 0.14, r: 0.28 }, CYC = [C1, C2];
   const TC1 = C1.t0 + C1.a, TC2 = C2.t0 + C2.a, TS1 = TC1 + 0.1, TS2 = TC2 + 0.1;
   const CR = ["#3a2218", "#241209", "#fff3d6", "#5a3524"];
@@ -409,7 +409,7 @@ const cookie: ActDef = { pose: "think", view: "cu", build(ctx) {
     item.position.copy(heldC.clone().lerp(A1.ctr, k1).lerp(A2.ctr, k2));
     let rot = 0; rot += (A1.rot - rot) * k1; rot += (A2.rot - rot) * k2;
     const kk = Math.max(k1, k2);
-    item.rotation.set(0.35 * (1 - kk), 1.0 * (1 - kk), rot, "ZYX");   // held turned ~55 deg: the white cream band shows from the side
+    item.rotation.set(0.3 * (1 - kk), 1.3 * (1 - kk), rot, "ZYX");   // held turned ~75 deg (Nov 28, 144: the eyes check saw a plain brown disc): the white cream band shows from the side
     sts.forEach((g, i) => { g.visible = i === st; });
     dotM.forEach((m, i) => { let hide = false; for (let d = 0; d < st; d++) if (dots[i].distanceTo(dents[d].c) < dents[d].r * 1.15) hide = true; m.visible = !hide; });
     ring.visible = st === 0;

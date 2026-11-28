@@ -740,6 +740,8 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
         use[s["set"]] = use.get(s["set"], 0) + 1
     for i, s in enumerate(shots):
         outro = s.pop("_outro", False)
+        if outro:
+            s["_outro_f"] = True                                      # Nov 28: ah_frame must still see the outro (it lost the flag here: bystander / third framings emptied the ending)
         if s.get("act") or "cam" in s:
             seen.setdefault(ah_sig(s), i)
             continue
@@ -876,7 +878,7 @@ def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
     def mood_at(sh: dict) -> str:
         return next((c.get("mood", "happy") for c in scenes if c.get("a") is not None and c["a"] <= sh["a"] < c["a"] + c["n"]), "happy")
     for i, s in enumerate(shots):
-        if s.get("act") or "cam" in s or s.get("units") or s.get("journey") or s.get("hud") or s.get("view") == "hook" or s.get("_outro"):
+        if s.get("act") or "cam" in s or s.get("units") or s.get("journey") or s.get("hud") or s.get("view") == "hook" or s.get("_outro") or s.get("_outro_f"):
             hist.append(s.get("view")); continue
         people = [c for c in s["chars"][1:] if c.get("who")]
         txt = s.get("_txt") or ""
@@ -890,7 +892,7 @@ def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
             cands = list(AH_FRAME_PLAIN)
         if s["set"] in AH_NO_LOW:
             cands = [("hi2" if v in ("worm", "wideLow") else v) for v in cands]
-        can_ots = (not s.get("cards") and not s["chars"][1:]) or bool(people)
+        can_ots = bool(people)   # Nov 28: an invented bystander (blurred crowd close-up, hero hidden) is gone; only a named person gets the over-the-shoulder view
         if "ots" in cands and not can_ots:
             cands.remove("ots")
         # a bystander shot needs somebody to react: someone is named, or the line is a reaction line, and at most two per Short
@@ -1161,10 +1163,20 @@ def ah_shots(plan: dict) -> list:
             p["n"] -= short; s["a"] -= short; s["n"] += short
     if "pov" not in plan:
         shots = ah_frame(shots, plan, ctx)
+    # Nov 28: no shot under 12 frames (~0.4 s) is ever emitted: it joins the shot before it (or the one after for the first shot)
+    i = 0
+    while len(shots) > 1 and i < len(shots):
+        s = shots[i]
+        if s["n"] < 12:
+            if i > 0 and shots[i - 1]["a"] + shots[i - 1]["n"] == s["a"]:
+                shots[i - 1]["n"] += s["n"]; del shots[i]; continue
+            if i + 1 < len(shots) and s["a"] + s["n"] == shots[i + 1]["a"]:
+                shots[i + 1]["a"] = s["a"]; shots[i + 1]["n"] += s["n"]; del shots[i]; continue
+        i += 1
     if "pov" in plan:
         shots = pov_shots(plan, shots)
     for sh in shots:
-        sh.pop("_k", None); sh.pop("_txt", None)
+        sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
     return shots

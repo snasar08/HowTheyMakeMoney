@@ -35,7 +35,10 @@ def _analyse(fs: list[str]) -> tuple[list, list, list, list]:
     """gray frames, frame-to-frame differences, shots (start, end) and the automatic scan notes"""
     g = [np.asarray(Image.open(f).convert("L").resize((90, 160)), dtype=np.float32) for f in fs]
     d = [0.0] + [float(np.abs(g[i] - g[i - 1]).mean()) for i in range(1, len(g))]
-    cuts = [0] + [i for i in range(1, len(g)) if d[i] > CUT] + [len(g)]
+    hard = [i for i in range(1, len(g)) if d[i] > CUT]
+    # Nov 28: a whip pan (4-5 blurred frames in a row, each differing from the last) is ONE cut, not five 1-frame shots
+    hard = [c for k, c in enumerate(hard) if k + 1 == len(hard) or hard[k + 1] - c > 2]
+    cuts = [0] + hard + [len(g)]
     shots = [(a, b) for a, b in zip(cuts, cuts[1:]) if b > a]
     notes = []
     still = 0
