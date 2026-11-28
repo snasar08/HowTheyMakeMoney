@@ -1,0 +1,380 @@
+{
+  "id": "191",
+  "slug": "pov-video-game",
+  "company": "Steam",
+  "format": "pov",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 88,
+  "title": "A $70 Game Hands $21 to the Store",
+  "pov": "POV: you buy a 70 dollar video game",
+  "name_card": "POV: you buy a 70 dollar video game",
+  "name_sub": "where your 70 dollars goes",
+  "description": "POV: you buy a 70 dollar game on Steam. Follow the money to the store and the studio.\n\nSources:\n- Wikipedia: Steam (service): https://en.wikipedia.org/wiki/Steam_(service)\n- Wikipedia: Epic Games Store: https://en.wikipedia.org/wiki/Epic_Games_Store\n\n\n#shorts #gaming #steam #howtheymakemoney",
+  "tags": [
+    "video games",
+    "steam",
+    "gaming",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you hit buy, remember:",
+  "cta": "Steam or Epic? Pick one.",
+  "cta_question": "Steam or Epic?",
+  "first_comment": "What is the last game you paid 70 dollars for? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "quiff",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "1b2838",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "66c0f4",
+    "height": 1.0,
+    "extras": [
+      "headband"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Steam (service)",
+      "url": "https://en.wikipedia.org/wiki/Steam_(service)"
+    },
+    {
+      "title": "Wikipedia: Epic Games Store",
+      "url": "https://en.wikipedia.org/wiki/Epic_Games_Store"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "A 70 dollar game gives the store 21 dollars. But the studio that built it never sees those 21.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "controller"
+          ],
+          "card": {
+            "text": "$21",
+            "kind": "screen",
+            "sub": "OF A $70 GAME"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "studio",
+          "mood": "sad",
+          "things": [
+            "laptop"
+          ],
+          "view": "face",
+          "card": {
+            "text": "$21 GONE",
+            "kind": "sign",
+            "sub": "BEFORE THE STUDIO"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You click buy on a 70 dollar game on Steam. Your money flies from your computer to the store.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "happy",
+          "action": "type",
+          "things": [
+            "laptop"
+          ],
+          "brand": {
+            "name": "Steam",
+            "bg": "#1b2838",
+            "fg": "#66c0f4",
+            "icon": "globe"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "$70",
+              "label": "your new game"
+            }
+          ]
+        },
+        {
+          "place": "store",
+          "mood": "calm",
+          "things": [
+            "cash"
+          ],
+          "view": "wide",
+          "journey": "money from your computer to the store"
+        }
+      ]
+    },
+    {
+      "narration": "Steam's standard cut is 30 percent. So 30 percent of 70 dollars is 21 dollars. That leaves 49 dollars for the people who made it.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "30%",
+            "kind": "screen",
+            "sub": "STANDARD CUT"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "×",
+              "value": "30%",
+              "label": "store cut"
+            }
+          ]
+        },
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$21",
+            "kind": "screen",
+            "sub": "TO THE STORE"
+          },
+          "view": "face",
+          "math": [
+            {
+              "op": "=",
+              "value": "$21",
+              "label": "to the store",
+              "result": true
+            }
+          ]
+        },
+        {
+          "place": "studio",
+          "mood": "relief",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$49",
+            "kind": "screen",
+            "sub": "FOR THE MAKERS"
+          },
+          "view": "ms",
+          "math": []
+        }
+      ]
+    },
+    {
+      "narration": "Say a small studio sells 100,000 copies at 70 dollars. That is 7 million dollars. Then the store keeps about 2.1 million.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "studio",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "excited",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "100,000",
+            "kind": "sign",
+            "sub": "COPIES, A MADE-UP EXAMPLE"
+          },
+          "view": "wide",
+          "units": {
+            "thing": "ticket",
+            "count": 12,
+            "fill": true,
+            "label": "100,000 copies"
+          }
+        },
+        {
+          "place": "office",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$7 MILLION",
+            "kind": "screen",
+            "sub": "ALL SALES"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "$7M",
+              "label": "100,000 x $70"
+            },
+            {
+              "op": "×",
+              "value": "30%",
+              "label": "store cut"
+            }
+          ]
+        },
+        {
+          "place": "store",
+          "mood": "nervous",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$2.1M",
+            "kind": "screen",
+            "sub": "STORE KEEPS"
+          },
+          "view": "face",
+          "math": [
+            {
+              "op": "=",
+              "value": "about $2.1M",
+              "label": "store keeps",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Yet Epic's store takes just 12 percent. That is 8 dollars 40 on your game.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "scheme",
+          "things": [
+            "laptop"
+          ],
+          "brand": {
+            "name": "Epic Games",
+            "bg": "#2a2a2a",
+            "fg": "#ffffff",
+            "icon": "star"
+          },
+          "card": {
+            "text": "12%",
+            "kind": "sign",
+            "sub": "EPIC'S CUT"
+          },
+          "view": "ms",
+          "math": []
+        },
+        {
+          "place": "store",
+          "mood": "happy",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$8.40",
+            "kind": "screen",
+            "sub": "INSTEAD OF $21"
+          },
+          "view": "face",
+          "math": [
+            {
+              "op": "",
+              "value": "$70",
+              "label": "your game"
+            },
+            {
+              "op": "×",
+              "value": "12%",
+              "label": "Epic's cut"
+            },
+            {
+              "op": "=",
+              "value": "$8.40",
+              "label": "Epic's share",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "So your 70 dollar game includes 21 dollars of shelf rent.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "laugh",
+          "things": [
+            "controller",
+            "cash"
+          ],
+          "view": "face",
+          "react": [
+            [
+              "dance",
+              "grin"
+            ],
+            [
+              "fistpump",
+              "wink"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
