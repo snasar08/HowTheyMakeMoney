@@ -32,7 +32,10 @@
     "guitar"
   ],
   "off_until_fixed": {
-    "film_camera": "camera hides the face"
+    "film_camera": "camera hides the face",
+    "football_catch": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "gym_flip": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar."
   },
   "approved_notes": {
     "count_cash/sign_contract/throw_cash": "rebuilt Nov 16, reviewed frame by frame, Sam: 'Yes include'",
