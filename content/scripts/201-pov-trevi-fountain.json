@@ -75,7 +75,7 @@
           "mood": "shock",
           "beat": "money",
           "things": [
-            "cashstack"
+            "fountain"
           ],
           "card": {
             "text": "€1.5 MILLION",
@@ -129,12 +129,16 @@
             "kind": "white"
           },
           "view": "ms",
-          "crowd": 40
+          "crowd": 40,
+          "things": [
+            "fountain"
+          ]
         },
         {
           "place": "street",
           "mood": "excited",
           "things": [
+            "fountain",
             "coins"
           ],
           "view": "low",
@@ -180,7 +184,8 @@
           "place": "street",
           "mood": "stern",
           "things": [
-            "box"
+            "fountain",
+            "coins"
           ],
           "view": "wide"
         },

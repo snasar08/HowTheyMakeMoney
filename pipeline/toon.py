@@ -400,7 +400,8 @@ AH_CODE_WORDS = [("slingshot", r"\bslingshots?\b|\bcatapults?\b"),
                  ("baseball", r"\bbaseballs?\b|\bfastballs?\b|\bcurveballs?\b|\bsliders?\b(?=.*\b(?:pitch\w*|baseball)\b)"),
                  ("console", r"\bconsoles?\b|\bplaystations?\b|\bswitch 2\b|\bxbox\b"),
                  ("golfball", r"\bgolf ?balls?\b"),
-                 ("golfclub", r"\bgolf clubs?\b|\bputters?\b|\bclubs?\b(?=.*\bgolf)|\bgolf\b.*\b(?:clubs?|drivers?)\b")]
+                 ("golfclub", r"\bgolf clubs?\b|\bputters?\b|\bclubs?\b(?=.*\bgolf)|\bgolf\b.*\b(?:clubs?|drivers?)\b"),
+                 ("fountain", r"\bfountains?\b|\btrevi\b")]
 
 
 def ah_words_to_models(text: str) -> list:

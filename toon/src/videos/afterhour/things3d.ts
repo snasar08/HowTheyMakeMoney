@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "fountain";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -766,6 +766,37 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.2, 0.05, 0.05, "#9a6a3a", 0, 2.255, 0);
     return { g, tick: (t) => { o.rotation.z = -0.1 + Math.sin(t * 1.5) * 0.015; } };
   },
+  // Nov 28: a generic big stone fountain: wide round basin of light stone with blue water, a three-tier central column, water arcs falling from tier to tier, a tall jet on top, gold coins glinting in the water (water bobs, arcs pulse, coins twinkle)
+  fountain: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const stone = c ?? "#e6dfcc", dark = "#c9c0a8", wat = toonMat("#1f9fe8", { emissive: "#1f9fe8", emissiveIntensity: 0.55 }), watL = toonMat("#6fd0ff", { emissive: "#6fd0ff", emissiveIntensity: 0.5 }), gold = toonMat("#ffc425", { emissive: "#ffb000", emissiveIntensity: 0.6 });
+    cy(o, 0.78, 0.82, 0.1, dark, 0, 0.05, 0, [0, 0, 0], 40);                                  // foot step
+    cy(o, 0.7, 0.72, 0.26, stone, 0, 0.23, 0, [0, 0, 0], 40);                                 // basin wall
+    to(o, 0.7, 0.05, stone, 0, 0.37, 0, [PI / 2, 0, 0]);                                      // rim
+    const water1 = cy(o, 0.66, 0.66, 0.03, wat, 0, 0.395, 0, [0, 0, 0], 40);                    // basin water
+    for (let i = 0; i < 12; i++) {                                                            // coins on the basin floor
+      const a = i * 2.4, r = 0.34 + (i % 3) * 0.1; const cn = cy(o, 0.07, 0.07, 0.016, gold, Math.cos(a) * r, 0.418, Math.sin(a) * r, [0.15 * (i % 3), 0, 0.1 * (i % 4)], 14); cn.name = "coin";
+    }
+    cy(o, 0.13, 0.17, 0.3, stone, 0, 0.5, 0, [0, 0, 0], 20);                                  // column low
+    cy(o, 0.42, 0.3, 0.07, stone, 0, 0.68, 0, [0, 0, 0], 32); to(o, 0.42, 0.03, stone, 0, 0.72, 0, [PI / 2, 0, 0]);   // tier 1 bowl
+    const water2 = cy(o, 0.38, 0.38, 0.02, wat, 0, 0.715, 0, [0, 0, 0], 32);
+    cy(o, 0.08, 0.1, 0.34, stone, 0, 0.88, 0, [0, 0, 0], 16);                                 // column mid
+    cy(o, 0.24, 0.17, 0.06, stone, 0, 1.05, 0, [0, 0, 0], 28); to(o, 0.24, 0.025, stone, 0, 1.085, 0, [PI / 2, 0, 0]); // tier 2 bowl
+    const water3 = cy(o, 0.21, 0.21, 0.02, wat, 0, 1.08, 0, [0, 0, 0], 28);
+    cy(o, 0.05, 0.07, 0.2, stone, 0, 1.19, 0, [0, 0, 0], 14); sp(o, 0.07, stone, 0, 1.32, 0, undefined, 14);   // finial
+    const jet = cy(o, 0.018, 0.03, 0.34, watL, 0, 1.5, 0, [0, 0, 0], 10);                     // top jet
+    const drop = sp(o, 0.045, watL, 0, 1.69, 0, undefined, 10);
+    const arcs = new THREE.Group(); o.add(arcs);                                              // water arcs from the top bowl and from tier 1 down into the water below
+    for (let i = 0; i < 6; i++) { const a = new THREE.Group(); a.rotation.y = i * PI / 3; arcs.add(a); to(a, 0.1, 0.017, watL, 0.12, 1.1, 0, [0, 0, 0], PI); }
+    const arcs2 = new THREE.Group(); o.add(arcs2);
+    for (let i = 0; i < 8; i++) { const a = new THREE.Group(); a.rotation.y = i * PI / 4 + 0.2; arcs2.add(a); to(a, 0.1, 0.017, watL, 0.31, 0.76, 0, [0, 0, 0], PI); }
+    const coins: THREE.Object3D[] = []; o.traverse((m) => { if (m.name === "coin") coins.push(m); });
+    return { g, tick: (t) => {
+      water1.position.y = 0.395 + Math.sin(t * 2.4) * 0.008; water2.position.y = 0.715 + Math.sin(t * 2.9 + 1) * 0.006; water3.position.y = 1.08 + Math.sin(t * 3.4 + 2) * 0.005;
+      jet.scale.y = 1 + Math.sin(t * 5) * 0.08; drop.position.y = 1.69 + Math.sin(t * 5) * 0.03;
+      arcs.scale.setScalar(1 + Math.sin(t * 4) * 0.04); arcs2.scale.setScalar(1 + Math.sin(t * 4 + 1.5) * 0.04);
+      coins.forEach((m, i) => { const k = 1 + Math.max(0, Math.sin(t * 3 + i * 1.3)) * 0.35; m.scale.set(k, 1, k); });
+    } };
+  },
   // Nov 21: a white baseball with two red stitched seams
   baseball: (c) => {
     const g = new THREE.Group(); const R = 0.075; const o = new THREE.Group(); o.position.y = R + 0.01; o.rotation.set(0.55, 0.5, 0.25); g.add(o);
@@ -1140,7 +1171,7 @@ function arrow(col: string, dir: 1 | -1): Built {
 
 // rough sizes help pick outline widths before the object exists
 const OLW = (n: ThingName): number => {
-  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006 };
+  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006, fountain: 0.012 };
   return big[n] ?? 0.0035;
 };
 
