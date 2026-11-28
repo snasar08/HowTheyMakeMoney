@@ -162,3 +162,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 189 | Rovio / Angry Birds (story, history, long) | 51 games, then money for one more: 'pulling back the slingshot' -> Angry Birds was the launch | 51 games, 1B downloads 2012, 110 layoffs 2014, $352M movie 2016, EUR 706M Sega 2023
 191 | Steam / Epic (pov) | POV: buy a 70 dollar game; the store's 30% cut = 21 dollars, 49 left for the makers; made-up 100,000-copy studio; Epic takes 12% = 8.40 | 30%, $21, $49, $7M -> $2.1M, 12%
 184 | Alex Ovechkin (famous) | mother won 2 Olympic basketball golds, he picked hockey: first overall, richest NHL deal yet, 895th goal passes Gretzky | 2 golds (1976, 1980), #1 pick 2004, $124M (2008), 895 goals (Apr 2025)
+190 | M&M's / Mars (whatif) | eat one day of M&M's at one a second: almost 13 years, then 400M more | about 400M a day, 86,400/day at 1/s, ~12.7 years
