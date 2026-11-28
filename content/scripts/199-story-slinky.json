@@ -1,0 +1,299 @@
+{
+  "id": "199",
+  "slug": "story-slinky",
+  "company": "Slinky (James Industries)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "A Dropped Spring Sold 300 Million Slinkys",
+  "name_card": "You are Richard James",
+  "name_sub": "a true story",
+  "description": "You are Richard James, a naval engineer. In 1943 a spring falls off your shelf and keeps walking. With your wife Betty you turn it into the Slinky: in 1945 the first 400 sold out in 90 minutes at Gimbels, and about 300 million sold in its first 60 years.\n\nSources:\n- Wikipedia: Slinky: https://en.wikipedia.org/wiki/Slinky\n- Wikipedia: Richard T. James: https://en.wikipedia.org/wiki/Richard_T._James\n\nFrom these pages: James observed a spring step downward after it fell in 1943; Betty James picked the name from the dictionary; the first 400 units sold in 90 minutes at Gimbels in Philadelphia in 1945 at 1 dollar each; about 300 million were sold in its first 60 years. Not financial advice.\n\n#shorts #slinky #history #howtheymakemoney",
+  "tags": [
+    "slinky",
+    "richard james",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you take a fall, remember:",
+  "cta": "Slinky or Rubik's Cube? Pick one.",
+  "cta_question": "Slinky or Rubik's Cube?",
+  "first_comment": "Nobody bought it standing still. Slinky or Rubik's Cube? Wrong answers only 👇",
+  "hero": {
+    "skin": "e8bd98",
+    "hair": "short",
+    "hair_color": "3a2a1a",
+    "beard": "none",
+    "outfit": "suit",
+    "shirt": "ffffff",
+    "pants": "3b3b4a",
+    "shoes": "111111",
+    "chest": "",
+    "trim": "3b3b4a",
+    "extras": [],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Richard James: one fallen spring, 300 million toys. But in 1943, a spring just falls off your shelf.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "300 MILLION",
+            "kind": "screen",
+            "sub": "SLINKYS SOLD"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "lab",
+          "mood": "nervous",
+          "card": {
+            "text": "1943",
+            "kind": "flip"
+          },
+          "things": [
+            "springshoe"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then it walks down, step by step. So you test steel wire for a whole year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "dazed",
+          "things": [
+            "box"
+          ],
+          "view": "low"
+        },
+        {
+          "place": "lab",
+          "card": {
+            "text": "STEEL WIRE",
+            "kind": "white",
+            "sub": "ONE YEAR OF TESTS"
+          },
+          "mood": "calm",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Your wife Betty finds a name in the dictionary. She says Slinky fits its motion.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "books"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "classroom",
+          "mood": "proud",
+          "card": {
+            "text": "SLINKY",
+            "kind": "white"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then Gimbels lets you set up a ramp in 1945. You show it walking, and all 400 sell in 90 minutes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "excited",
+          "brand": {
+            "name": "Gimbels",
+            "bg": "7a1f2b",
+            "fg": "ffffff",
+            "icon": "cart"
+          },
+          "card": {
+            "text": "1945",
+            "kind": "flip"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "store",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "400 IN 90 MIN",
+            "kind": "screen",
+            "sub": "$1 EACH"
+          },
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "About 300 million Slinkys sold in 60 years. A spring that fell off a shelf kept walking.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8bd98",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3b3b4a",
+          "shoes": "111111",
+          "chest": "",
+          "trim": "3b3b4a",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "proud",
+          "card": {
+            "text": "300 MILLION",
+            "kind": "screen",
+            "sub": "FIRST 60 YEARS"
+          },
+          "things": [
+            "goldbar"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "lab",
+          "mood": "calm",
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Slinky",
+      "url": "https://en.wikipedia.org/wiki/Slinky"
+    },
+    {
+      "title": "Wikipedia: Richard T. James",
+      "url": "https://en.wikipedia.org/wiki/Richard_T._James"
+    }
+  ],
+  "length_test": "short",
+  "look": "afterhour"
+}
