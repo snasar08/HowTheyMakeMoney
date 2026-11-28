@@ -1,0 +1,23 @@
+{
+  "https://en.wikipedia.org/wiki/Anthony_Edwards": {
+    "file": "pages/1987b4a49c2f.txt",
+    "fetched_at": "2026-11-28T18:50:58.282773+00:00",
+    "ok": true,
+    "chars": 3277,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Anthony_Edwards",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Adidas_AE_1": {
+    "file": "pages/f16e0e4f5cb5.txt",
+    "fetched_at": "2026-11-28T18:50:58.786719+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.adidas.com/us/ae-1-shoes": {
+    "file": "pages/dd6582ee297d.txt",
+    "fetched_at": "2026-11-28T18:50:59.300152+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
