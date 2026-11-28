@@ -156,3 +156,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 180 | AMC (pov) | POV: buy movie snacks; snack costs only 19.6c per dollar, $1.34B left, about 111M tickets | $1,671.3M snack sales, $327.0M costs (2025), $8.57 US per patron, $12.09 ticket, 219.4M guests
 181 | Spotify (pov) | POV: pay your bill; almost 70% passes on, scaled to per day and per second (new angle vs 004: 2025 payouts, not the label split) | $12.99/mo, almost 70%, over $11B paid in 2025, over $30M a day, over $340 a second
 182 | Brock Purdy (famous) | last pick of the 2022 draft (262nd, Mr. Irrelevant): 3.7M rookie deal vs 265M extension | 262nd, $3.7M rookie deal, $265M/5 yrs (2025), $181M guaranteed
+183 | Scottie Scheffler (famous) | 62M season (2024) but only 29M was prize money, 25M FedEx Cup bonus, Korn Ferry 2019 start, passes Tiger's money record 2026 | 62M, 29M, 25M, 2019, 2026

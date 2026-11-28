@@ -1,0 +1,270 @@
+{
+ "id": "183",
+ "slug": "famous-scottie-scheffler",
+ "company": "Scottie Scheffler",
+ "format": "famous",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "clean_navy",
+ "status": "ready",
+ "score": 88,
+ "title": "$62 Million a Year, But Only $29M Was Prize",
+ "name_card": "Scottie Scheffler",
+ "name_sub": "PGA Tour golfer",
+ "description": "Scottie Scheffler earned about 62 million dollars on course in 2024, but only about 29 million was official prize money. The FedEx Cup paid a 25 million dollar bonus.\n\nSources:\n- Wikipedia: Scottie Scheffler: https://en.wikipedia.org/wiki/Scottie_Scheffler\n- PGA Tour: https://www.pgatour.com/article/news/latest/2024/08/12/scottie-scheffler-finishes-no-1-in-comcast-business-tour-top-10-to-claim-8-million-bonus\n- Golf Channel: https://www.golfchannel.com/news/scottie-schefflers-remarkable-2024-season-event-results-and-money-earned\n\nFrom Wikipedia (Scottie Scheffler): the 25 million dollar FedEx Cup bonus, an 8 million dollar bonus for leading the regular season and about 29 million dollars of official prize money brought his 2024 on-course earnings to 62 million dollars; in 2019 he won the Korn Ferry Tour points list and earned a PGA Tour card for 2020; in 2026 he became the PGA Tour all-time money leader, passing Tiger Woods' 120,999,166 dollars, with 130,390,661 dollars, not counting bonus money. Not financial advice.\n\n#shorts #scottiescheffler #golf #howtheymakemoney",
+ "tags": [
+  "scottie scheffler",
+  "golf",
+  "pga tour",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HIS MONEY",
+ "loop": "So next time you feel stuck, remember:",
+ "cta": "Scheffler or Tiger? Pick one.",
+ "cta_question": "Scheffler or Tiger?",
+ "first_comment": "62 million in one season, 25 million from one trophy. Scheffler or Tiger? 👇",
+ "hero": {
+  "skin": "e8b894",
+  "hair": "short",
+  "hair_color": "6b4a2b",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "f2f2f2",
+  "pants": "c8c0a8",
+  "shoes": "f2f2f2",
+  "extras": [
+   "cap"
+  ],
+  "height": 1.05
+ },
+ "scenes": [
+  {
+   "narration": "Scottie Scheffler made 62 million dollars in one season. But only 29 million was prize money.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "golf",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "6b4a2b",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "f2f2f2",
+     "pants": "c8c0a8",
+     "shoes": "f2f2f2",
+     "extras": [
+      "cap"
+     ],
+     "height": 1.05
+    }
+   },
+   "toon": [
+    {
+     "place": "golf",
+     "mood": "proud",
+     "beat": "money",
+     "card": {
+      "text": "$62 MILLION",
+      "kind": "screen",
+      "sub": "2024 SEASON"
+     },
+     "things": [
+      "cashstack"
+     ],
+     "view": "ms"
+    },
+    {
+     "place": "golf",
+     "mood": "shock",
+     "card": {
+      "text": "$29 MILLION",
+      "kind": "sign",
+      "sub": "PRIZE MONEY ONLY"
+     },
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "The FedEx Cup trophy paid a 25 million dollar bonus.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "stage",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "6b4a2b",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "f2f2f2",
+     "pants": "c8c0a8",
+     "shoes": "f2f2f2",
+     "extras": [
+      "cap"
+     ],
+     "height": 1.05
+    }
+   },
+   "toon": [
+    {
+     "place": "golf",
+     "mood": "laugh",
+     "things": [
+      "trophy",
+      "cash"
+     ],
+     "card": {
+      "text": "$25 MILLION",
+      "kind": "screen",
+      "sub": "FEDEX CUP BONUS"
+     },
+     "view": "ws"
+    }
+   ]
+  },
+  {
+   "narration": "But in 2019 he was still in golf's minors.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "golf",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "6b4a2b",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "f2f2f2",
+     "pants": "c8c0a8",
+     "shoes": "f2f2f2",
+     "extras": [
+      "cap"
+     ],
+     "height": 1.05
+    }
+   },
+   "toon": [
+    {
+     "place": "golf",
+     "mood": "nervous",
+     "card": {
+      "text": "2019",
+      "kind": "flip",
+      "sub": "KORN FERRY TOUR"
+     },
+     "things": [
+      "golfclub"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "Then he won, and joined the pros.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "6b4a2b",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "f2f2f2",
+     "pants": "c8c0a8",
+     "shoes": "f2f2f2",
+     "extras": [
+      "cap"
+     ],
+     "height": 1.05
+    }
+   },
+   "toon": [
+    {
+     "place": "golf",
+     "mood": "relief",
+     "things": [
+      "letter"
+     ],
+     "card": {
+      "text": "PGA TOUR CARD",
+      "kind": "white",
+      "sub": "EARNED 2019"
+     },
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "In 2026 he swings his golf club past Tiger's money record.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "golf",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "6b4a2b",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "f2f2f2",
+     "pants": "c8c0a8",
+     "shoes": "f2f2f2",
+     "extras": [
+      "cap"
+     ],
+     "height": 1.05
+    }
+   },
+   "toon": [
+    {
+     "place": "golf",
+     "mood": "excited",
+     "things": [
+      "golfclub",
+      "golfball"
+     ],
+     "card": {
+      "text": "#1 ALL TIME",
+      "kind": "sign",
+      "sub": "CAREER PRIZE MONEY"
+     },
+     "view": "wide",
+     "beat": "money"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Scottie Scheffler",
+   "url": "https://en.wikipedia.org/wiki/Scottie_Scheffler"
+  },
+  {
+   "title": "PGA Tour: Scheffler tops Comcast Business TOUR TOP 10",
+   "url": "https://www.pgatour.com/article/news/latest/2024/08/12/scottie-scheffler-finishes-no-1-in-comcast-business-tour-top-10-to-claim-8-million-bonus"
+  },
+  {
+   "title": "Golf Channel: Scheffler's 2024 season earnings",
+   "url": "https://www.golfchannel.com/news/scottie-schefflers-remarkable-2024-season-event-results-and-money-earned"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23"
+}
