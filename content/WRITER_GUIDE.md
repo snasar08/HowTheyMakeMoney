@@ -14,8 +14,23 @@ Formats allowed: `famous`, `whatif`, `story`. Do NOT write `how` or `careers` (p
   best ever. So you ... which leads to ... still not enough?"). Most `plan` Shorts: athletes, or big companies in a
   race (Meta, Amazon, Nvidia). Step one is real and sourced; every later step is clearly imagined with NO made-up
   statistics; the description says in plain words it is a made-up plan, not company news.
-- Story length test this week: half the stories SHORT (25-35 s, 4-5 scenes, `"length_test": "short"`), half LONG
-  (45-60 s, 6-9 scenes, `"length_test": "long"`). Other Shorts: 22-28 s (a real story may run longer).
+- Length test (Nov 28, all formats): every Short so far stalls near 1000 views, the pattern a reference tutorial Sam
+  shared blames on Shorts that are too short (YouTube rewards total seconds watched, not just %). So half of ALL new
+  Shorts are SHORT (25-32 s, 4-5 scenes, `"length_test": "short"`) and half LONG (38-55 s, 7-10 scenes,
+  `"length_test": "long"`). A long Short needs an escalating bridge about every 7 s ("But it gets worse." / "Still not
+  enough?" / "Then ...") so no second is dead; script_check flags 9+ s with no bridge. weekly_mix compares the arms.
+- TOPICS FROM REAL OUTLIERS, never from a blank prompt (Nov 28): an AI asked for "viral ideas" gives everyone the same
+  10 ideas, and YouTube sees a saturated topic and stops testing it. Every new topic starts from a real video in our
+  niche or a next-door one (sports money, creators, brands, gaming, food) posted in the last 7 days whose views are
+  10x+ its channel's subscribers (YouTube / TikTok / Reddit search). Store it: `"outlier": {"url": ..., "views": ...,
+  "subs": ..., "seen": "YYYY-MM-DD"}`. Take the subject or the surprising fact, never their script, title or lines.
+  Skip a topic if a search shows many faceless/AI channels posted the same story this week. Copy a style, never a topic.
+- NO STOCK AI PHRASING (Nov 28): "here's the kicker", "let that sink in", "little did he know", "the rest is history",
+  "game-changer", "it's not just X, it's Y", "fast forward to" and friends read as a template. Write the way a friend
+  tells the story: plain words, real quotes from the sources, concrete nouns. script_check flags them.
+- HOOK TITLE (Nov 28): the `title` is drawn on frame 0 as the hook in 2 big lines with the number and one trigger word
+  in yellow, so keep it to 7 words or fewer, number first or second. Optional `"hook_highlight": ["BEAT"]` picks the
+  yellow words yourself. No dead air: line 1 starts on the first frame.
 - Pick topics with idea `score` 85+ (would a 13-18-year-old stop scrolling?). Sports, games, phones, food, sneakers,
   YouTubers rank high; hotels, B2B, office software rank low. Store it in `score`.
 - Before writing: read `analytics/insights.md`, `content/angles.md` (a repeat company needs a clearly different

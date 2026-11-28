@@ -160,9 +160,11 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         if b in low:
             err.append(f"banned phrase: '{b.strip()}'")
     est = len(spoken.split()) / WPS + 0.4 * len(scenes)
+    if s.get("length_test") == "long" and est < 36:
+        warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
     if not LEN_MIN <= est <= (70 if story else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
-    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous":
+    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")
     for sc in scenes:
         for sent in re.split(r"(?<=[.!?])\s+", sc.get("narration", "")):

@@ -66,3 +66,30 @@ class ScriptCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Nov28Rules(unittest.TestCase):
+    def test_ai_fingerprint_penalised(self):
+        sc, issues = check(script("His dad worked 4 jobs at once. But here's the kicker: he signed a shoe deal. Let that sink in."))
+        self.assertTrue(any("stock AI phrasing" in i for i in issues), issues)
+
+    def test_long_short_needs_bridges(self):
+        flat = " ".join(["He bought a red car with a big shiny gold trophy on the roof."] * 14)
+        _, issues = check(script("His dad worked 4 jobs at once. " + flat, length_test="long"))
+        self.assertTrue(any("no bridge" in i for i in issues), issues)
+        bridged = " ".join(("Then he bought a red car with a big shiny gold trophy on the roof." if i % 2 else
+                            "He bought a red car with a big shiny gold trophy on the roof.") for i in range(14))
+        _, issues = check(script("His dad worked 4 jobs at once. " + bridged, length_test="long"))
+        self.assertFalse(any("no bridge" in i for i in issues), issues)
+
+    def test_long_title_flagged(self):
+        _, issues = check(script(GOOD, title="The 20 Million Dollar Teenager Who Beat Every Single Pro"))
+        self.assertTrue(any("title is" in i and "words" in i for i in issues), issues)
+
+
+class HookHighlight(unittest.TestCase):
+    def test_marks_number_phrase_and_trigger(self):
+        from pipeline.fx import hook_marks
+        w = "THE $33 MILLION TEENAGER WHO BEAT VENUS WILLIAMS".split()
+        self.assertEqual({w[i] for i in hook_marks(w)}, {"$33", "MILLION", "TEENAGER"})
+        self.assertEqual({w[i] for i in hook_marks(w, ["beat"])}, {"BEAT"})

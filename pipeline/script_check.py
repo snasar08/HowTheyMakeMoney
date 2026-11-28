@@ -22,6 +22,16 @@ LINE_MAX = 14
 FRAG_MAX = 4          # a sentence of 1-4 words is a fragment
 TITLE_MAX = 50
 SCORE_BAR = 75
+TITLE_WORDS = 8       # Nov 28: the hook title sits in 2 big lines on frame 0 (fx.hook); 8+ words drop to 3 small lines
+WPS = 2.55            # spoken words per second (pipeline/lint.py)
+BRIDGE_GAP = 9.0      # Nov 28: long Shorts need an escalating bridge about every 7 s; flag gaps over 9 s
+# Nov 28 (Sam's reference tutorial): stock AI phrasing reads as a template; YouTube sees thousands of scripts with it.
+AI_FINGERPRINT = re.compile(
+    r"\b(here'?s the (thing|kicker|twist|catch)|but here'?s the (thing|kicker|twist|catch)|let that sink in|buckle up|"
+    r"game[- ]changer|little did (he|she|they|you) know|in a world where|the rest is history|fast forward to|"
+    r"what happened next|you won'?t believe|plot twist|spoiler alert|and that'?s not all|it'?s not just|"
+    r"isn'?t just .{1,30}, it'?s|changed the game|took the world by storm|a testament to|delve|unlock(ed|ing)? the|"
+    r"secret sauce|stands as|navigat(e|ed|ing) the|revolutioniz\w+|ever-?changing|landscape of)\b", re.I)
 
 BANNED_OPENERS = re.compile(
     r"^\s*(guess (how|what|who)|how (did|do|does|is|are|come|can|could|would)\b|why (did|do|does|is|are)\b|"
@@ -140,7 +150,29 @@ def check(s: dict) -> tuple[int, list[str]]:
     elif not re.search(r"[:,-]\s*$", loop):
         pen += 6
         issues.append("`loop` should end on a lead-in (colon or comma) that runs into line 1")
+    ai = [m.group(0) for _, _, t, _ in sents for m in AI_FINGERPRINT.finditer(t)]
+    if ai:
+        pen += min(15, 5 * len(ai))
+        issues.append(f"stock AI phrasing (say it in plain words of your own): {', '.join(sorted(set(a.lower() for a in ai)))}")
+    secs = sum(wc(t) for _, _, t, _ in sents) / WPS
+    if secs >= 36 or s.get("length_test") == "long":
+        gap, gaps, t0 = 0.0, 0, True
+        for _, _, t, _ in sents:
+            if not t0 and (TURN_START.search(t) or t.endswith("?")):
+                gap = 0.0
+            else:
+                gap += wc(t) / WPS
+            t0 = False
+            if gap > BRIDGE_GAP:
+                gaps += 1
+                gap = 0.0
+        if gaps:
+            pen += min(12, 4 * gaps)
+            issues.append(f"long Short: {gaps} stretch(es) of {BRIDGE_GAP:.0f}+ s with no bridge (start a line with But/Then/Now/So or ask 'Still not enough?')")
     title = s.get("title", "")
+    if len(title.split()) > TITLE_WORDS:
+        pen += 4
+        issues.append(f"title is {len(title.split())} words: the frame-0 hook fits {TITLE_WORDS - 1} or fewer in 2 big lines")
     if len(title) > TITLE_MAX:
         pen += 8
         issues.append(f"title is {len(title)} chars (max {TITLE_MAX})")
