@@ -32,7 +32,8 @@
     "guitar",
     "football_catch",
     "gym_flip",
-    "swim"
+    "swim",
+    "boxing_combo"
   ],
   "off_until_fixed": {
     "film_camera": "camera hides the face"
@@ -47,6 +48,7 @@
     "guitar": "Nov 28 (Saturday part 1): reviewed on things-test/20261128-p1guitar (6 stills): both hands on neck and strings, face focus -> shout -> grin in sync, notes fill the air after; closer actsing camera so the stage rail no longer cuts the guitar, shorter strap no longer crosses the face. Strum is small; passes the SPEC bar.",
     "football_catch": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
     "gym_flip": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
-    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar."
+    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "boxing_combo": "Nov 28 (sportC): side-on actw, boxer and pad-holder face each other with clear space, both faces visible, bigger gloves/pads, lean + lunge on the cross. Heads come close on the cross but do not overlap."
   }
 }

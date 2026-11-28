@@ -128,7 +128,7 @@ const fwdOf = (c: Char) => { const r = c.root.rotation.y; return new Vec(Math.si
 const gloveOn = (c: Char, col: string, cuffCol = "#fafafa") => {
   for (const side of ["r", "l"] as const) {
     const gl = new THREE.Group(), m = mesh(new THREE.SphereGeometry(0.14, 16, 12), toonMat(col, { emissive: col, emissiveIntensity: 0.18 }), 0, -0.01, 0.01); outline(m, 0.02); gl.add(m);
-    gl.add(mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.07, 12), toonMat(cuffCol), 0, 0.12, 0)); gl.scale.setScalar(1.25);
+    gl.add(mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.07, 12), toonMat(cuffCol), 0, 0.12, 0)); gl.scale.setScalar(1.6);
     c.hand(side).add(gl);
   }
 };
@@ -196,19 +196,19 @@ const football_catch: ActDef = { pose: "run", view: "act", build(c: ActCtx): Act
 } };
 
 // ================================================================ boxing_combo: jab, jab, cross at the coach's focus pads, body turning, feet shuffling
-const boxing_combo: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
+const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
   const SY = shY(hero), HY = hero.headY, FL = H[1];
   gloveOn(hero, "#2a5adf", "#fafafa");
-  const hx = H[0] + 0.15, yawT = 1.8, dir = new Vec(Math.sin(yawT), 0, Math.cos(yawT)), left = new Vec(-Math.cos(yawT), 0, Math.sin(yawT));   // dir = hero -> coach, left = the hero's left
-  const reach = reachOf(hero), Dp = reach * 0.86, Dc = Dp + reach * 0.95;
+  const hx = H[0] - 0.75, yawT = PI / 2, dir = new Vec(Math.sin(yawT), 0, Math.cos(yawT)), left = new Vec(-Math.cos(yawT), 0, Math.sin(yawT));   // dir = hero -> coach, left = the hero's left
+  const reach = reachOf(hero), Dp = reach * 0.86, Dc = Dp + reach * 1.6;
   const sy0 = RW(hero, 0, SY, 0).y - hero.root.position.y;       // shoulder height above the floor
   // the coach: holds two focus pads, keeps his distance
-  const coach = makeChar({ body: "#e8a21a", legs: "#26262e", hat: "hair", hair: "#241812", skin: "#7a4a2d", height: 1.3 }); root.add(coach.root);
+  const coach = makeChar({ body: "#e8a21a", legs: "#26262e", hat: "hair", hair: "#241812", skin: "#7a4a2d", height: 1.05 }); root.add(coach.root);
   coach.root.rotation.y = yawT + PI;
   const mkPad = () => {
-    const g = new THREE.Group(); bx(g, 0.38, 0.34, 0.1, "#e03a2e", 0, 0, 0, 0.015);
-    const d = cyl(g, 0.12, 0.02, "#ffd21f", 0, 0, 0.06, 0); d.rotation.x = PI / 2; g.rotation.y = yawT + PI; root.add(g); return g;
+    const g = new THREE.Group(); bx(g, 0.52, 0.46, 0.13, "#e03a2e", 0, 0, 0, 0.015);
+    const d = cyl(g, 0.17, 0.02, "#ffd21f", 0, 0, 0.08, 0); d.rotation.x = PI / 2; g.rotation.y = yawT + PI; root.add(g); return g;
   };
   const padL = mkPad(), padR = mkPad();
   const hits: [number, "l" | "r"][] = [[0.55, "r"], [0.9, "r"], [1.35, "l"], [2.35, "r"], [2.7, "l"]];
@@ -235,25 +235,25 @@ const boxing_combo: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): Ac
   return { tick(t) {
     const s = step(t);
     const jab = Math.max(ext(t, 0), ext(t, 1), ext(t, 3)), crs = Math.max(ext(t, 2), ext(t, 4));
-    hero.root.rotation.y = yawT - 0.85 + 0.1 * jab + 0.5 * crs;
+    hero.root.rotation.y = yawT - 0.6 + 0.08 * jab + 0.4 * crs;
     const bob = 0.1 * Math.sin(t * 13);
-    const lean = 0.14 + 0.1 * jab + 0.14 * crs;
+    const lean = 0.14 + 0.1 * jab + 0.26 * crs;
     rigOf(hero).rotation.set(lean, 0.0, 0);
-    const lunge = 0.06 * jab + 0.1 * crs;
+    const lunge = 0.06 * jab + 0.2 * crs;
     stance(hero, 0.34 + lunge, 0.5 + bob, -0.28 - lunge, 0.55 - bob + 0.06 * crs, lean, 0.13);
     const bp = new Vec(hx, 0, H[2]).addScaledVector(dir, s);
     plant(hero, bp.x, bp.z, FL);
     // coach
     const cp = new Vec(hx, 0, H[2]).addScaledVector(dir, Dc + s * 0.6);
     coach.set(t, "stand", exAt(t, [[0, "smile"], [hw(0), "grin"], [hw(2), "laugh"], [hw(3), "grin"]]));
-    coach.root.rotation.y = yawT + PI; coach.root.position.set(cp.x, FL, cp.z);
+    coach.root.rotation.y = yawT + PI + 0.6; coach.root.position.set(cp.x, FL, cp.z);
     const pl = padPos(t, "l"), pr = padPos(t, "r");
     armW(coach, "l", pr.clone().addScaledVector(dir, 0.12), [-1.0, -0.6, -0.5]);   // coach's left hand is on the hero's right side
     armW(coach, "r", pl.clone().addScaledVector(dir, 0.12), [1.0, -0.6, -0.5]);
     padL.position.copy(pl); padR.position.copy(pr);
     // hero's arms: guard, then straight to the pad
     for (const sd of ["l", "r"] as const) {
-      const sg = sd === "r" ? 1 : -1, guard = RW(hero, sg * 0.17, HY - 0.12 + 0.03 * Math.sin(t * 13 + sg), 0.3 + 0.05 * (sd === "l" ? jab : 0));
+      const sg = sd === "r" ? 1 : -1, guard = RW(hero, sg * 0.3, HY - 0.5 + 0.03 * Math.sin(t * 13 + sg), 0.3 + 0.05 * (sd === "l" ? jab : 0));
       let e = 0; hits.forEach((h, i) => { if (h[1] === sd) e = Math.max(e, ext(t, i)); });
       const tgt = (sd === "l" ? pl : pr).clone().addScaledVector(dir, -0.14);
       armW(hero, sd, guard.lerp(tgt, e), [sg * 0.9, -0.9, -0.3]);
