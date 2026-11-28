@@ -1,0 +1,38 @@
+{
+  "https://en.wikipedia.org/wiki/Gordon_Ramsay": {
+    "file": "pages/a892a6dc1a67.txt",
+    "fetched_at": "2026-11-28T16:25:20.317731+00:00",
+    "ok": true,
+    "chars": 104699,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Gordon_Ramsay",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.biography.com/movies-tv/a70463821/gordon-ramsay-injury": {
+    "file": "pages/b2a4cfed21d3.txt",
+    "fetched_at": "2026-11-28T16:25:20.922284+00:00",
+    "ok": true,
+    "chars": 5526,
+    "status": 200,
+    "final_url": "https://www.biography.com/movies-tv/a70463821/gordon-ramsay-injury",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.fortune.com/europe/2024/05/13/gordon-ramsay-tv-chef-staff-uk-restaurant-empire-losses-triple/": {
+    "file": "pages/d73d0df22c27.txt",
+    "fetched_at": "2026-11-28T16:25:21.410610+00:00",
+    "ok": true,
+    "chars": 6864,
+    "status": 200,
+    "final_url": "https://www.fortune.com/europe/2024/05/13/gordon-ramsay-tv-chef-staff-uk-restaurant-empire-losses-triple/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.forbes.com/profile/gordon-ramsay/": {
+    "file": "pages/3834b32a9012.txt",
+    "fetched_at": "2026-11-28T16:25:28.193319+00:00",
+    "ok": true,
+    "chars": 11162,
+    "status": 200,
+    "final_url": "https://www.forbes.com/profile/gordon-ramsay/",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
