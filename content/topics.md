@@ -37,6 +37,9 @@ George Lucas, Lamar Jackson, Novak Djokovic, Kevin Durant, Son Heung-min, Ed She
 ## Used (Nov 21 2026 batch, part 4)
 Josh Allen, IShowSpeed, Colonel Sanders / KFC (story), Victor Wembanyama, Simone Biles, Canelo Álvarez, Jeff Bezos (parents' bet), Meta smart glasses race (story plan), Domino's (whatif), Connor McDavid plan (story plan), GTA 6 / Rockstar plan (story plan)
 
+## Used (Nov 28 2026 batch, part 1)
+Brock Purdy
+
 ## Ranked for the next batches (Oct 29 2026 — teen appeal × curiosity gap × surprising number)
 Write from the top. Casinos dropped (not kid-safe). Skip anything already used above.
 | # | Topic | Angle / hook seed | Est. score |
