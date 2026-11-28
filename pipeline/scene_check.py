@@ -295,7 +295,7 @@ def check(script: dict) -> tuple[Report, dict]:
             prev_acts.append(kind)
             if "act" in d:
                 dk = d["act"].get("kind") if isinstance(d["act"], dict) else d["act"]
-                if dk not in ah_actions.ACTS:
+                if dk not in ah_actions.ACTS and dk != "none":   # "none" = no act (toon.py honours it, Nov 26)
                     r.add("ERROR", w, f"unknown act '{dk}' (use {', '.join(ah_actions.ACTS)})", line)
             if kind:
                 forced = d.get("action")
