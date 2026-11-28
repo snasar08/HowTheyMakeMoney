@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "Dude Perfect: Trick Shots to $100 Million",
   "name_card": "Dude Perfect",
@@ -303,7 +303,5 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "needs_fix": [
-    "act shoot unclear at frames 416-488: The character stands still while the ball moves independently, lacking a clear shooting animation."
-  ]
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
 }

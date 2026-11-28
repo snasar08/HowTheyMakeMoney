@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 94,
   "title": "You're SGA. 1 Ring Isn't Enough.",
   "name_card": "Shai Gilgeous-Alexander",
@@ -419,8 +419,5 @@
     }
   ],
   "hook_rules": "nov23",
-  "needs_fix": [
-    "act shoot unclear at frames 448-531: The character is standing still on the court and does not perform a shooting motion.",
-    "act post_video unclear at frames 532-559: The character is standing still and does not interact with a phone."
-  ]
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
 }
