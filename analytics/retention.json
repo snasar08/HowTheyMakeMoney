@@ -1,5 +1,5 @@
 {
- "at": "2026-11-27T19:54:57.508274+00:00",
+ "at": "2026-11-28T18:53:31.190653+00:00",
  "shorts": [
   {
    "video": "H8TQsxm7j6c",
@@ -90,8 +90,8 @@
   {
    "video": "zVCmrWszsqY",
    "title": "Ryan Reynolds Got $300 Million for a Phone Company",
-   "views": 1154,
-   "avg_pct": 116.7,
+   "views": 1146,
+   "avg_pct": 116.2,
    "avg_seconds": 30,
    "tags": {
     "script": "139",
@@ -108,16 +108,16 @@
     "post_slot": "19:15",
     "score": 92
    },
-   "engagedViews": 664,
+   "engagedViews": 663,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 57.5,
+   "stayed_pct": 57.9,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_SEARCH": 31,
     "YT_OTHER_PAGE": 23,
     "EXT_URL": 1,
-    "SHORTS": 1090
+    "SHORTS": 1091
    },
    "start": 167,
    "q25": 136,
@@ -125,8 +125,49 @@
    "q75": 103,
    "end": 69,
    "drop_at_pct": 88,
-   "drop_at_s": 22.6,
+   "drop_at_s": 22.7,
    "drop_size": 22
+  },
+  {
+   "video": "N4eIKmdC9To",
+   "title": "A Penny Costs 3.69 Cents to Make",
+   "views": 1146,
+   "avg_pct": 73.9,
+   "avg_seconds": 36,
+   "tags": {
+    "script": "178",
+    "slug": "pov-penny",
+    "topic": "U.S. Mint",
+    "format": "pov",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "statement",
+    "length_s": 49.82,
+    "length_bucket": "38+",
+    "post_at": "2026-11-25T12:15:00-05:00",
+    "post_slot": "12:15",
+    "score": 90
+   },
+   "engagedViews": 709,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 61.9,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 18,
+    "YT_OTHER_PAGE": 20,
+    "EXT_URL": 1,
+    "SHORTS": 1107
+   },
+   "start": 129,
+   "q25": 91,
+   "q50": 71,
+   "q75": 60,
+   "end": 29,
+   "drop_at_pct": 90,
+   "drop_at_s": 43.9,
+   "drop_size": 21
   },
   {
    "video": "QZ0VHeZVcEI",
@@ -174,7 +215,7 @@
   {
    "video": "988e9PFGksE",
    "title": "He Turned Down $20 Million a Year",
-   "views": 1129,
+   "views": 1130,
    "avg_pct": 81.1,
    "avg_seconds": 19,
    "tags": {
@@ -199,7 +240,7 @@
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 0,
-    "YT_SEARCH": 25,
+    "YT_SEARCH": 26,
     "YT_OTHER_PAGE": 10,
     "EXT_URL": 2,
     "SHORTS": 1092
@@ -294,47 +335,6 @@
    "drop_at_pct": 93,
    "drop_at_s": 27.5,
    "drop_size": 21
-  },
-  {
-   "video": "TqsuLch9Bzc",
-   "title": "How Did LeBron Earn $1 Billion While Playing?",
-   "views": 1081,
-   "avg_pct": 55.2,
-   "avg_seconds": 14,
-   "tags": {
-    "script": "051",
-    "slug": "famous-lebron",
-    "topic": "LeBron James",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "question",
-    "title_style": "question",
-    "length_s": 25.27,
-    "length_bucket": "<30",
-    "post_at": "2026-11-12T15:00:00-05:00",
-    "post_slot": "15:00",
-    "score": 90
-   },
-   "engagedViews": 710,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 65.7,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 10,
-    "YT_SEARCH": 12,
-    "YT_OTHER_PAGE": 0,
-    "SHORTS": 1059
-   },
-   "start": 113,
-   "q25": 85,
-   "q50": 48,
-   "q75": 34,
-   "end": 13,
-   "drop_at_pct": 19,
-   "drop_at_s": 4.8,
-   "drop_size": 15
   },
   {
    "video": "t8iSy1RfQlY",
@@ -546,6 +546,47 @@
    "drop_size": 21
   },
   {
+   "video": "9x_20Qe2kkY",
+   "title": "His Card Sold for $8.04 Million. He's 19.",
+   "views": 1046,
+   "avg_pct": 80.2,
+   "avg_seconds": 19,
+   "tags": {
+    "script": "131",
+    "slug": "famous-flagg-card",
+    "topic": "Cooper Flagg",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 23.69,
+    "length_bucket": "<30",
+    "post_at": "2026-11-18T16:30:00-05:00",
+    "post_slot": "16:30",
+    "score": 90
+   },
+   "engagedViews": 557,
+   "shares": 0,
+   "subscribersGained": 1,
+   "stayed_pct": 53.3,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 8,
+    "YT_SEARCH": 43,
+    "YT_OTHER_PAGE": 6,
+    "SHORTS": 989
+   },
+   "start": 130,
+   "q25": 106,
+   "q50": 80,
+   "q75": 67,
+   "end": 31,
+   "drop_at_pct": 84,
+   "drop_at_s": 19.9,
+   "drop_size": 20
+  },
+  {
    "video": "oZgN9jlnT2c",
    "title": "From a Retired Shirt at 17 to \u20ac103 Million",
    "views": 1044,
@@ -588,47 +629,6 @@
    "drop_size": 14
   },
   {
-   "video": "9x_20Qe2kkY",
-   "title": "His Card Sold for $8.04 Million. He's 19.",
-   "views": 1044,
-   "avg_pct": 80.2,
-   "avg_seconds": 19,
-   "tags": {
-    "script": "131",
-    "slug": "famous-flagg-card",
-    "topic": "Cooper Flagg",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 23.69,
-    "length_bucket": "<30",
-    "post_at": "2026-11-18T16:30:00-05:00",
-    "post_slot": "16:30",
-    "score": 90
-   },
-   "engagedViews": 557,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 53.4,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 8,
-    "YT_SEARCH": 41,
-    "YT_OTHER_PAGE": 6,
-    "SHORTS": 989
-   },
-   "start": 130,
-   "q25": 106,
-   "q50": 80,
-   "q75": 67,
-   "end": 31,
-   "drop_at_pct": 84,
-   "drop_at_s": 19.9,
-   "drop_size": 20
-  },
-  {
    "video": "ANr26BqGNNI",
    "title": "From Selling Sunglasses to $228 Million",
    "views": 1035,
@@ -668,6 +668,48 @@
    "drop_at_pct": 23,
    "drop_at_s": 6.2,
    "drop_size": 18
+  },
+  {
+   "video": "tyQJcNfwAeI",
+   "title": "From Zero Scholarship Offers to $330 Million",
+   "views": 1034,
+   "avg_pct": 131.8,
+   "avg_seconds": 36,
+   "tags": {
+    "script": "170",
+    "slug": "famous-josh-allen",
+    "topic": "Josh Allen",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.15,
+    "length_bucket": "<30",
+    "post_at": "2026-11-25T19:45:00-05:00",
+    "post_slot": "19:45",
+    "score": 92
+   },
+   "engagedViews": 596,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 57.6,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "SUBSCRIBER": 1,
+    "YT_SEARCH": 13,
+    "YT_OTHER_PAGE": 8,
+    "EXT_URL": 1,
+    "SHORTS": 1011
+   },
+   "start": 200,
+   "q25": 154,
+   "q50": 127,
+   "q75": 119,
+   "end": 32,
+   "drop_at_pct": 95,
+   "drop_at_s": 26.0,
+   "drop_size": 70
   },
   {
    "video": "FbFAKvKN0cI",
@@ -985,6 +1027,13 @@
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 58.4,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 0,
+    "YT_SEARCH": 23,
+    "YT_OTHER_PAGE": 11,
+    "SHORTS": 956
+   },
    "start": 131,
    "q25": 111,
    "q50": 64,
@@ -1119,54 +1168,10 @@
    "drop_size": 15
   },
   {
-   "video": "S8-8-mNeMZs",
-   "title": "From a Walk-On Offer to $156 Million",
-   "views": 780,
-   "avg_pct": 51.9,
-   "avg_seconds": 14,
-   "tags": {
-    "script": "073",
-    "slug": "famous-curry",
-    "topic": "Stephen Curry",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 26.52,
-    "length_bucket": "<30",
-    "post_at": "2026-11-12T20:00:00-05:00",
-    "post_slot": "20:00",
-    "score": 95
-   },
-   "engagedViews": 398,
-   "shares": 0,
-   "subscribersGained": 2,
-   "stayed_pct": 51.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 11,
-    "RELATED_VIDEO": 1,
-    "YT_OTHER_PAGE": 2,
-    "EXT_URL": 1,
-    "SHORTS": 762
-   },
-   "start": 114,
-   "q25": 76,
-   "q50": 42,
-   "q75": 30,
-   "end": 15,
-   "drop_at_pct": 17,
-   "drop_at_s": 4.6,
-   "drop_size": 24
-  },
-  {
    "video": "r1wJrc10T4I",
    "title": "The Kelce Brothers' $100 Million Podcast",
-   "views": 740,
-   "avg_pct": 80.2,
+   "views": 751,
+   "avg_pct": 80.1,
    "avg_seconds": 20,
    "tags": {
     "script": "137",
@@ -1183,20 +1188,20 @@
     "post_slot": "12:00",
     "score": 92
    },
-   "engagedViews": 391,
+   "engagedViews": 398,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 52.8,
+   "stayed_pct": 53.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "SUBSCRIBER": 1,
     "YT_SEARCH": 12,
-    "YT_OTHER_PAGE": 9,
-    "SHORTS": 718
+    "YT_OTHER_PAGE": 8,
+    "SHORTS": 730
    },
    "start": 143,
    "q25": 106,
-   "q50": 75,
+   "q50": 76,
    "q75": 67,
    "end": 43,
    "drop_at_pct": 30,
@@ -1448,47 +1453,6 @@
    "drop_size": 52
   },
   {
-   "video": "jLD-ouKQ6Eo",
-   "title": "Red Bull Sells 14 Billion Cans a Year",
-   "views": 58,
-   "avg_pct": 65.1,
-   "avg_seconds": 16,
-   "tags": {
-    "script": "056",
-    "slug": "how-redbull",
-    "topic": "Red Bull",
-    "format": "how",
-    "visual_style": "editorial",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 25.71,
-    "length_bucket": "<30",
-    "post_at": "2026-11-12T16:30:00-05:00",
-    "post_slot": "16:30",
-    "score": 91
-   },
-   "engagedViews": 13,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 22.4,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 6,
-    "YT_OTHER_PAGE": 1,
-    "SHORTS": 48
-   },
-   "start": 115,
-   "q25": 100,
-   "q50": 54,
-   "q75": 54,
-   "end": 23,
-   "drop_at_pct": 25,
-   "drop_at_s": 6.1,
-   "drop_size": 31
-  },
-  {
    "video": "qA2xe9JX7uo",
    "title": "Soccer Agents Made $1.37 Billion in 2025",
    "views": 45,
@@ -1519,40 +1483,6 @@
     "YT_SEARCH": 9,
     "EXT_URL": 0,
     "SHORTS": 35
-   }
-  },
-  {
-   "video": "EtG0FpzQuwg",
-   "title": "DoorDash Keeps 47 Cents of a $34 Order",
-   "views": 40,
-   "avg_pct": 47.4,
-   "avg_seconds": 12,
-   "tags": {
-    "script": "052",
-    "slug": "how-doordash",
-    "topic": "DoorDash",
-    "format": "how",
-    "visual_style": "charts3d",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 26.75,
-    "length_bucket": "<30",
-    "post_at": "2026-11-13T12:00:00-05:00",
-    "post_slot": "12:00",
-    "score": 93
-   },
-   "engagedViews": 8,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 20.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 9,
-    "YT_OTHER_PAGE": 0,
-    "SHORTS": 29
    }
   },
   {
@@ -1620,41 +1550,9 @@
    }
   },
   {
-   "video": "GBRwgUPZltY",
-   "title": "54% of US Firefighters Are Volunteers",
-   "views": 8,
-   "avg_pct": 37.5,
-   "avg_seconds": 9,
-   "tags": {
-    "script": "059",
-    "slug": "careers-firefighters",
-    "topic": "Firefighters",
-    "format": "careers",
-    "visual_style": "charts3d",
-    "theme": "clean_navy",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 24.9,
-    "length_bucket": "<30",
-    "post_at": "2026-11-12T18:00:00-05:00",
-    "post_slot": "18:00",
-    "score": 87
-   },
-   "engagedViews": 5,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 62.5,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 2,
-    "SHORTS": 4
-   }
-  },
-  {
    "video": "lRlFE3P3qjc",
    "title": "Nike's Plan: Own Every Dunk, Even on the Moon",
-   "views": 3,
+   "views": 4,
    "avg_pct": 62.4,
    "avg_seconds": 28,
    "tags": {
@@ -1675,39 +1573,14 @@
    "engagedViews": 1,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 33.3,
+   "stayed_pct": 25.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 1,
+    "YT_SEARCH": 2,
     "EXT_URL": 1,
     "NOTIFICATION": 0,
     "SHORTS": 1
    }
-  },
-  {
-   "video": "N4eIKmdC9To",
-   "title": "A Penny Costs 3.69 Cents to Make",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "178",
-    "slug": "pov-penny",
-    "topic": "U.S. Mint",
-    "format": "pov",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 49.82,
-    "length_bucket": "38+",
-    "post_at": "2026-11-25T12:15:00-05:00",
-    "post_slot": "12:15",
-    "score": 90
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
   },
   {
    "video": "-KHmVpLc9pw",
@@ -1729,31 +1602,6 @@
     "post_at": "2026-11-26T12:30:00-05:00",
     "post_slot": "12:30",
     "score": 94
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
-  },
-  {
-   "video": "tyQJcNfwAeI",
-   "title": "From Zero Scholarship Offers to $330 Million",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "170",
-    "slug": "famous-josh-allen",
-    "topic": "Josh Allen",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.15,
-    "length_bucket": "<30",
-    "post_at": "2026-11-25T19:45:00-05:00",
-    "post_slot": "19:45",
-    "score": 92
    },
    "engagedViews": 0,
    "shares": 0,
@@ -1803,6 +1651,56 @@
     "length_bucket": "<30",
     "post_at": "2026-11-26T20:00:00-05:00",
     "post_slot": "20:00",
+    "score": 89
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "OUUNCf_DG1Y",
+   "title": "The $33 Million Teenager Who Beat Venus Williams",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "138",
+    "slug": "famous-coco-gauff",
+    "topic": "Coco Gauff",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 31.09,
+    "length_bucket": "30-38",
+    "post_at": "2026-11-28T13:00:00-05:00",
+    "post_slot": "13:00",
+    "score": 90
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "oEPXxOUL2D4",
+   "title": "What If One Driver Did Every Uber Trip?",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "060",
+    "slug": "whatif-uber",
+    "topic": "Uber",
+    "format": "whatif",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "whatif",
+    "length_s": 26.37,
+    "length_bucket": "<30",
+    "post_at": "2026-11-27T20:15:00-05:00",
+    "post_slot": "20:15",
     "score": 89
    },
    "engagedViews": 0,
