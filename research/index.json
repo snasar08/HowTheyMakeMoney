@@ -1,0 +1,26 @@
+{
+  "https://en.wikipedia.org/wiki/Krispy_Kreme": {
+    "file": "pages/f0978451fc39.txt",
+    "fetched_at": "2026-11-28T18:53:25.821851+00:00",
+    "ok": true,
+    "chars": 50847,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Krispy_Kreme",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.krispykreme.com/about": {
+    "file": "pages/1cd9ace8b803.txt",
+    "fetched_at": "2026-11-28T18:53:26.245661+00:00",
+    "ok": true,
+    "chars": 2850,
+    "status": 200,
+    "final_url": "https://www.krispykreme.com/about",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://investors.krispykreme.com": {
+    "file": "pages/706a9df186b7.txt",
+    "fetched_at": "2026-11-28T18:53:26.769243+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  }
+}
