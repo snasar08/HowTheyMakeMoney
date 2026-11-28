@@ -38,7 +38,7 @@ George Lucas, Lamar Jackson, Novak Djokovic, Kevin Durant, Son Heung-min, Ed She
 Josh Allen, IShowSpeed, Colonel Sanders / KFC (story), Victor Wembanyama, Simone Biles, Canelo Álvarez, Jeff Bezos (parents' bet), Meta smart glasses race (story plan), Domino's (whatif), Connor McDavid plan (story plan), GTA 6 / Rockstar plan (story plan)
 
 ## Used (Nov 28 2026 batch, part 1)
-Brock Purdy, Scottie Scheffler, Play-Doh wallpaper cleaner (story), Travis Hunter every-position plan (story plan), Rovio Angry Birds 51 games (story), POV buy a 70 dollar game (Steam cut), Alex Ovechkin, M&M's one day eaten (whatif), Gordon Ramsay
+Brock Purdy, Scottie Scheffler, Play-Doh wallpaper cleaner (story), Travis Hunter every-position plan (story plan), Rovio Angry Birds 51 games (story), POV buy a 70 dollar game (Steam cut), Alex Ovechkin, M&M's one day eaten (whatif), Gordon Ramsay, Jensen Huang (Denny's dishwasher)
 
 ## Ranked for the next batches (Oct 29 2026 — teen appeal × curiosity gap × surprising number)
 Write from the top. Casinos dropped (not kid-safe). Skip anything already used above.

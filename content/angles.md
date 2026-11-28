@@ -164,3 +164,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 184 | Alex Ovechkin (famous) | mother won 2 Olympic basketball golds, he picked hockey: first overall, richest NHL deal yet, 895th goal passes Gretzky | 2 golds (1976, 1980), #1 pick 2004, $124M (2008), 895 goals (Apr 2025)
 190 | M&M's / Mars (whatif) | eat one day of M&M's at one a second: almost 13 years, then 400M more | about 400M a day, 86,400/day at 1/s, ~12.7 years
 186 | Gordon Ramsay (famous) | Rangers trial, knee smashed in training (1984) -> chef: nine Michelin stars, 35 restaurants, Forbes 70M (2020) | 1984, 9 stars (2026), 35 restaurants, $70M (2020)
+185 | Jensen Huang (famous) | dishwasher at a Denny's at 15; Nvidia started with $600 (3 x $200) in a Denny's booth, 1993; now $143.4B | $600, $200 each, age 15, 1993, $143.4B (Forbes, Nov 2026)
