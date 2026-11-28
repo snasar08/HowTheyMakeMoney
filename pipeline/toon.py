@@ -385,8 +385,8 @@ def ah_models() -> dict:
 
 
 AH_CODE_WORDS = [("slingshot", r"\bslingshots?\b|\bcatapults?\b"),
-                 ("angrybird", r"\bangry birds?\b|\bbirds?\b"),
-                 ("greenpig", r"\bgreen pigs?\b|\bpigs?\b(?! banks?)|\bpiggies\b"),
+                 ("angrybird", r"\bangry birds?\b"),
+                 ("greenpig", r"\bgreen pigs?\b"),
                  ("hockeystick", r"\bhockey sticks?\b"),
                  ("puck", r"\bpucks?\b"),
                  ("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) shovels?\b|\bshovels? (?:as tall as|taller than|the size of) (?:a|the) (?:house|building)"),

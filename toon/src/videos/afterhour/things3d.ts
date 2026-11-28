@@ -706,19 +706,18 @@ const B: Record<ThingName, Builder> = {
     set(0.18);
     return { g, tick: (t) => { const u = (t * 0.6) % 1; set(u < 0.8 ? 0.04 + 0.2 * (u / 0.8) : 0.24 - 0.2 * Math.min(1, (u - 0.8) / 0.08)); } };
   },
-  // Nov 28: a generic round red cartoon bird (no copied character art): fat red body, cream belly, big white eyes, thick angry black brows, small orange beak, head tuft and tail feathers; squashes and hops
+  // Nov 28: a generic round yellow-orange cartoon bird (no copied character art): plump body, small wings, white eyes with two small separate brows, small orange-red beak, tiny tail; hops and squashes
   angrybird: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); o.position.y = 0.18; g.add(o); const red = c ?? "#e5262f";
-    sp(o, 0.18, red, 0, 0, 0, [1, 0.94, 1], 26);                                                                      // body
-    sp(o, 0.12, "#f6e3b8", 0, -0.07, 0.085, [1.05, 0.8, 0.6], 18);                                                    // belly
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.y = 0.17; g.add(o); const body = c ?? "#ffb52e";
+    sp(o, 0.17, body, 0, 0, 0, [1, 0.96, 1], 26);                                                                     // body
     for (const s of [-1, 1]) {
-      sp(o, 0.05, "#ffffff", s * 0.06, 0.05, 0.145, [1, 1.1, 0.5], 14);                                               // eye white
-      sp(o, 0.02, "#151018", s * 0.052, 0.045, 0.172, undefined, 10);                                                 // pupil
-      bx(o, 0.1, 0.03, 0.03, "#151018", s * 0.058, 0.11, 0.165, [0, 0, s * 0.4]);                                     // angry brow (inner end low)
+      sp(o, 0.045, "#ffffff", s * 0.06, 0.05, 0.14, [1, 1.1, 0.5], 14);                                               // eye white
+      sp(o, 0.018, "#151018", s * 0.054, 0.045, 0.162, undefined, 10);                                                // pupil
+      bx(o, 0.055, 0.016, 0.02, "#7a4a12", s * 0.06, 0.112, 0.15, [0, 0, s * 0.18]);                                   // small brow
+      sp(o, 0.06, "#e89a1c", s * 0.16, -0.02, 0, [0.5, 1, 1.3], 14);                                                   // wing
     }
-    cone(o, 0.035, 0.09, "#ffa31a", 0, -0.015, 0.2, [PI / 2, 0, 0], 12);                                              // beak
-    for (let i = -1; i <= 1; i++) cone(o, 0.022, 0.09, red, i * 0.035, 0.19, 0, [0, 0, -i * 0.25], 8);                  // head tuft
-    for (let i = 0; i < 3; i++) bx(o, 0.14, 0.035, 0.03, "#a81820", -0.2, -0.01 + (i - 1) * 0.055, -0.04, [0, 0, (i - 1) * 0.3]);   // tail feathers
+    cone(o, 0.03, 0.07, "#e8590c", 0, -0.02, 0.19, [PI / 2, 0, 0], 12);                                                // beak
+    cone(o, 0.03, 0.07, "#e89a1c", 0, -0.03, -0.18, [-PI / 2, 0, 0], 8);                                               // tiny tail
     return { g, tick: (t) => { const u = Math.abs(Math.sin(t * 2.6)); g.position.y = u * 0.07; o.scale.set(1 + (1 - u) * 0.05, 1 - (1 - u) * 0.07, 1 + (1 - u) * 0.05); o.rotation.y = Math.sin(t * 1.2) * 0.25; } };
   },
   // Nov 28: a round green cartoon pig face (generic): fat green ball, flat lighter snout with two nostrils, small floppy ears, big eyes, tiny brow; snorts and bobs
