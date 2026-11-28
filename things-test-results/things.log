@@ -1,5 +1,5 @@
-bundle 17.4s
+bundle 12.0s
 [40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.[39m
-still 20 14.9s
+still 20 9.0s
 [40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.[39m
-still 70 12.2s
+still 70 8.5s
