@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "rocketshoes" | "fountain";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -777,6 +777,26 @@ const B: Record<ThingName, Builder> = {
       straw.rotation.z = 0.12 + Math.sin(t * 3.2) * 0.05;
     } };
   },
+  // Nov 28: a chunky rocket with an open side hatch packed with bright plain sneakers (no logos); some poke out of the hatch, the flame flickers and the whole rocket bobs a touch
+  rocketshoes: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); const body = c ?? "#f4f4f4"; const hot = "#e5262f";
+    lathe(o, [[0, 0.6], [0.35, 0.6], [0.55, 0.9], [0.58, 1.4], [0.58, 2.3], [0.5, 2.7], [0.35, 3.05]], body, 0, 0.6, 0);
+    lathe(o, [[0.35, 0], [0.22, 0.45], [0.1, 0.8], [0, 0.95]], hot, 0, 3.6, 0);
+    lathe(o, [[0.58, 0], [0.58, 0.25]], hot, 0, 1.0, 0);
+    to(o, 0.585, 0.05, hot, 0, 0.9, 0, [PI / 2, 0, 0]);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + PI / 4 + PI / 2; const f = new THREE.Group(); f.rotation.y = a; o.add(f); ext(f, [[0, 0], [0.7, -0.25], [0.7, 0.3], [0.3, 1.3], [0, 1.4]], 0.07, hot, 0.0, 0.7, 0, [0, 0, 0], 0).position.x = 0.7 + 0.1; }
+    cy(o, 0.28, 0.36, 0.25, "#454a58", 0, 0.5, 0);
+    // open hatch: a dark frame with the shoe pile inside and sticking out the front
+    bx(o, 0.82, 1.0, 0.1, "#8a97a8", 0, 1.95, 0.56);
+    bx(o, 0.68, 0.86, 0.12, "#2a2c3a", 0, 1.95, 0.57);
+    const cols = ["#ff3b3b", "#ffd21f", "#2bb5ff", "#46d36a", "#ff7ad9", "#ff9a1f"];
+    const spots: [number, number, number, number][] = [[-0.17, 1.62, 0.66, 0.1], [0.17, 1.62, 0.7, -0.12], [-0.17, 1.92, 0.68, -0.08], [0.17, 1.95, 0.72, 0.14], [0, 2.24, 0.66, 0.05], [0.0, 1.78, 0.9, 0.0]];
+    spots.forEach((s, i) => { const sh = B.shoe(cols[i], undefined).g; sh.scale.setScalar(2.9); sh.position.set(s[0], s[1], s[2]); sh.rotation.set(0, s[3], i % 2 ? 0.1 : -0.1); o.add(sh); });
+    bx(o, 0.82, 0.07, 0.14, "#8a97a8", 0, 1.43, 0.6);
+    const fl = new THREE.Group(); fl.userData.skip = 1; fl.position.y = 0.4; o.add(fl);
+    const f1 = cone(fl, 0.27, 1.5, glowMat("#ff8a1f", 1.8), 0, -0.7, 0, [PI, 0, 0], 12); const f2 = cone(fl, 0.15, 1.0, glowMat("#fff0a0", 2.4), 0, -0.5, 0, [PI, 0, 0], 12);
+    return { g, tick: (t) => { const k = 1 + 0.18 * Math.sin(t * 38) + 0.1 * Math.sin(t * 23); f1.scale.set(1 - (k - 1) * 0.4, k, 1 - (k - 1) * 0.4); f2.scale.set(1, 1 + 0.25 * Math.sin(t * 31 + 1), 1); o.position.y = Math.sin(t * 2.4) * 0.03; o.rotation.z = Math.sin(t * 1.8) * 0.015; } };
+  },
   // Nov 28: a generic 3x3 twisting puzzle cube (no logo, no text): 27 black cubies with small gaps, bright stickers (white yellow red orange blue green) in a scrambled pattern, tilted to show three faces; the top layer slowly twists a quarter turn at a time
   puzzlecube: (c) => {
     const g = new THREE.Group(); const o = new THREE.Group(); o.position.set(0, 0.5, 0); o.rotation.set(0.5, -0.62, 0); g.add(o);
@@ -1275,7 +1295,7 @@ function arrow(col: string, dir: 1 | -1): Built {
 
 // rough sizes help pick outline widths before the object exists
 const OLW = (n: ThingName): number => {
-  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006, fountain: 0.012 };
+  const big: Partial<Record<ThingName, number>> = { house: 0.14, factory: 0.3, stadium: 0.9, plane: 0.25, yacht: 0.18, bus: 0.07, truck: 0.07, car: 0.04, sportscar: 0.04, rocket: 0.04, rocketshoes: 0.04, hoop: 0.03, shovel: 0.012, pickaxe: 0.012, tv: 0.012, satellite: 0.02, robot: 0.018, arrowup: 0.025, arrowdown: 0.025, chart: 0.012, fire: 0.01, pizza: 0.006, drone: 0.006, crate: 0.012, box: 0.01, giantshovel: 0.03, eiffeltower: 0.008, noodlecup: 0.004, dome: 0.03, chatbot: 0.006, fountain: 0.012 };
   return big[n] ?? 0.0035;
 };
 

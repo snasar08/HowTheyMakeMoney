@@ -346,7 +346,7 @@ def _lib_model_names() -> set:
 
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
-AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel"}
+AH_BIG = {"car", "truck", "bus", "rocket", "rocketshoes", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
 
@@ -384,7 +384,8 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("tumbler", r"\btumblers?\b|\bquenchers?\b"),
+AH_CODE_WORDS = [("rocketshoes", r"\brockets? (?:full of|packed with|loaded with|stuffed with|filled with) (?:shoes|sneakers)\b"),
+                 ("tumbler", r"\btumblers?\b|\bquenchers?\b"),
                  ("puzzlecube", r"\brubik'?s? cubes?\b|\bpuzzle cubes?\b|\bmagic cubes?\b"),
                  ("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
                  ("watergun", r"\bwater (?:guns?|blasters?)\b|\bsuper soakers?\b|\bsoakers?\b"),
