@@ -159,3 +159,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 183 | Scottie Scheffler (famous) | 62M season (2024) but only 29M was prize money, 25M FedEx Cup bonus, Korn Ferry 2019 start, passes Tiger's money record 2026 | 62M, 29M, 25M, 2019, 2026
 188 | Play-Doh / Kutol (story, history, short) | wallpaper cleaner killed by the end of coal heat, a teacher's craft idea saves it; 'wiping the mess away' -> 'the mess pays' | 3B+ cans, 700M+ lb, 1956 rename, $3M General Mills 1965
 187 | Travis Hunter (story, plan, short) | made-up plan: after nearly 1,400 two-way snaps, the Heisman and a 46.65M rookie deal he plays every position, then is the whole team | ~1,400 snaps (2024), Heisman, #2 pick 2025, $46.65M/4 yrs
+189 | Rovio / Angry Birds (story, history, long) | 51 games, then money for one more: 'pulling back the slingshot' -> Angry Birds was the launch | 51 games, 1B downloads 2012, 110 layoffs 2014, $352M movie 2016, EUR 706M Sega 2023

@@ -16,6 +16,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [ ] act guitar: review a "plays guitar" act (not in approved.json yet; object guitar is built) (162)
 - [x] set gridiron + tennis (checked built in sets.ts Nov 21)
 
+- [ ] objects slingshot + angrybird (round red bird, no copied character art: a generic cartoon bird) + greenpig: for 189 Angry Birds (lines 1, 3, 7 now use rocket/bomb stand-ins); swap them into 189's toon `things` once built (Nov 28 part 1)
 
 ## Done
 - [x] set pool (drained pool as a tennis court) + objects guitar, rollercoaster, tested on things-test/20261121-p3, stills checked, Nov 21 part 3
