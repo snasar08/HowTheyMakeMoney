@@ -1,0 +1,38 @@
+{
+  "https://www.euronews.com/travel/2024/03/29/tourists-throw-over-1-million-into-italys-trevi-fountain-each-year-heres-what-happens-to-i": {
+    "file": "pages/7cc29ca99e05.txt",
+    "fetched_at": "2026-11-28T18:53:49.388287+00:00",
+    "ok": true,
+    "chars": 9113,
+    "status": 200,
+    "final_url": "https://www.euronews.com/2024/03/29/tourists-throw-over-1-million-into-italys-trevi-fountain-each-year-heres-what-happens-to-i",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.wantedinrome.com/news/what-does-rome-do-with-all-the-trevi-fountain-coins.html": {
+    "file": "pages/a6a72109a9ca.txt",
+    "fetched_at": "2026-11-28T18:53:49.832662+00:00",
+    "ok": true,
+    "chars": 15188,
+    "status": 200,
+    "final_url": "https://www.wantedinrome.com/news/what-does-rome-do-with-all-the-trevi-fountain-coins.html",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.finestresullarte.info/en/travelnotebooks/2853v_where-do-the-coins-from-the-trevi-fountain-go.php": {
+    "file": "pages/f455e0cb3aa4.txt",
+    "fetched_at": "2026-11-28T18:53:50.802872+00:00",
+    "ok": true,
+    "chars": 6252,
+    "status": 200,
+    "final_url": "https://www.finestresullarte.info/en/travelnotebooks/2853v_where-do-the-coins-from-the-trevi-fountain-go.php",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Trevi_Fountain": {
+    "file": "pages/96ad1815e7b4.txt",
+    "fetched_at": "2026-11-28T18:53:51.738531+00:00",
+    "ok": true,
+    "chars": 32405,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Trevi_Fountain",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
