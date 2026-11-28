@@ -88,7 +88,7 @@
             "kind": "flip"
           },
           "things": [
-            "springshoe"
+            "slinky"
           ],
           "view": "ms"
         }
@@ -122,7 +122,7 @@
           "place": "lab",
           "mood": "dazed",
           "things": [
-            "box"
+            "slinky"
           ],
           "view": "low"
         },
@@ -177,7 +177,10 @@
             "text": "SLINKY",
             "kind": "white"
           },
-          "view": "face"
+          "view": "face",
+          "things": [
+            "slinky"
+          ]
         }
       ]
     },
@@ -218,7 +221,10 @@
             "text": "1945",
             "kind": "flip"
           },
-          "view": "ms"
+          "view": "ms",
+          "things": [
+            "slinky"
+          ]
         },
         {
           "place": "store",
@@ -277,6 +283,7 @@
           "place": "lab",
           "mood": "calm",
           "things": [
+            "slinky",
             "trophy"
           ],
           "view": "face"

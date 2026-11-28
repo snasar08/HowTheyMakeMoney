@@ -71,7 +71,7 @@
           "place": "lab",
           "mood": "proud",
           "things": [
-            "rocket"
+            "watergun"
           ],
           "card": {
             "text": "$200 MILLION",
@@ -125,7 +125,10 @@
             "text": "WATER BLAST",
             "kind": "white",
             "sub": "FROM A TEST NOZZLE"
-          }
+          },
+          "things": [
+            "watergun"
+          ]
         },
         {
           "place": "garage",
@@ -165,7 +168,7 @@
           "place": "garage",
           "mood": "excited",
           "things": [
-            "box"
+            "watergun"
           ],
           "view": "low"
         },
@@ -261,7 +264,10 @@
             "kind": "sign",
             "sub": "1990"
           },
-          "view": "ms"
+          "view": "ms",
+          "things": [
+            "watergun"
+          ]
         },
         {
           "place": "stall",
@@ -271,7 +277,10 @@
             "kind": "sign",
             "sub": "NEW NAME, 1991"
           },
-          "view": "face"
+          "view": "face",
+          "things": [
+            "watergun"
+          ]
         }
       ]
     },
@@ -413,6 +422,7 @@
           "place": "throne",
           "mood": "laugh",
           "things": [
+            "watergun",
             "trophy"
           ],
           "view": "face"
