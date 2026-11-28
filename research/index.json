@@ -19,7 +19,25 @@
   },
   "https://investors.krispykreme.com": {
     "file": "pages/706a9df186b7.txt",
-    "fetched_at": "2026-11-28T18:53:26.769243+00:00",
+    "fetched_at": "2026-11-28T18:54:34.770868+00:00",
+    "ok": true,
+    "chars": 2876,
+    "status": 200,
+    "final_url": "https://investors.krispykreme.com",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://expandedramblings.com/index.php/krispy-kreme-statistics-and-facts": {
+    "file": "pages/0556be3e7e2b.txt",
+    "fetched_at": "2026-11-28T18:54:35.475145+00:00",
+    "ok": true,
+    "chars": 4707,
+    "status": 200,
+    "final_url": "https://expandedramblings.com/index.php/krispy-kreme-statistics-and-facts/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.stocktitan.net/news/DNUT/krispy-kreme-reports-fourth-quarter-and-full-year-2025-financial-l6vnhty4lg6p.html": {
+    "file": "pages/2e3b66d5e878.txt",
+    "fetched_at": "2026-11-28T18:54:36.517913+00:00",
     "ok": false,
     "error": "HTTP 403"
   }
