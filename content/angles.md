@@ -161,3 +161,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 187 | Travis Hunter (story, plan, short) | made-up plan: after nearly 1,400 two-way snaps, the Heisman and a 46.65M rookie deal he plays every position, then is the whole team | ~1,400 snaps (2024), Heisman, #2 pick 2025, $46.65M/4 yrs
 189 | Rovio / Angry Birds (story, history, long) | 51 games, then money for one more: 'pulling back the slingshot' -> Angry Birds was the launch | 51 games, 1B downloads 2012, 110 layoffs 2014, $352M movie 2016, EUR 706M Sega 2023
 191 | Steam / Epic (pov) | POV: buy a 70 dollar game; the store's 30% cut = 21 dollars, 49 left for the makers; made-up 100,000-copy studio; Epic takes 12% = 8.40 | 30%, $21, $49, $7M -> $2.1M, 12%
+184 | Alex Ovechkin (famous) | mother won 2 Olympic basketball golds, he picked hockey: first overall, richest NHL deal yet, 895th goal passes Gretzky | 2 golds (1976, 1980), #1 pick 2004, $124M (2008), 895 goals (Apr 2025)
