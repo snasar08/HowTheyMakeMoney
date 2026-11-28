@@ -71,7 +71,7 @@ const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
   const h = Math.max(0, p.y - r); b.position.set(p.x, 0.035, p.z); b.scale.setScalar(r * (1.25 - 0.1 * Math.min(h, 3)) * 1.1); b.visible = h < 6;
 };
 
-type Ball = { g: THREE.Group; spin: THREE.Group; r: number };
+export type Ball = { g: THREE.Group; spin: THREE.Group; r: number };
 const basketball = (r: number): Ball => {
   const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
   const m = mesh(new THREE.SphereGeometry(r, 28, 18), toonMat("#f5802a")); outline(m, 0.024); spin.add(m);
@@ -84,7 +84,7 @@ const basketball = (r: number): Ball => {
   }
   return { g, spin, r };
 };
-const soccerball = (r: number): Ball => {
+export const soccerball = (r: number): Ball => {
   const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
   const m = mesh(new THREE.SphereGeometry(r, 24, 16), toonMat("#fafafa")); outline(m, 0.024); spin.add(m);
   const ph = (1 + Math.sqrt(5)) / 2, dk = new THREE.MeshBasicMaterial({ color: "#1b1b24", side: THREE.DoubleSide });
@@ -168,7 +168,7 @@ export const starAt = (root: THREE.Object3D, col = "#fff27a") => {
 };
 
 /** hide the set's own loose ball (court / pitch) so only the act's ball is on the floor */
-const clearBall = (c: ActCtx) => {
+export const clearBall = (c: ActCtx) => {
   const b = c.spots.ball; if (!b) return;
   c.root.updateMatrixWorld(true);
   c.root.traverse((o) => {
@@ -382,9 +382,9 @@ const pass: ActDef = { pose: "dribble", view: "actc", build(c) {
 } };
 
 const kick: ActDef = { pose: "run", view: "act", build(c) {
-  const { root, hero, heroAt: H } = c;
+  const { root, hero } = c; const H: [number, number, number] = [c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2]];
   clearBall(c); const g = new THREE.Group(), W = 2.8, D = 1.2, Ht = 1.9; root.add(g);
-  const G0 = new Vec(H[0] + 2.5, 0, H[2] - 1.2); g.position.copy(G0); g.rotation.y = -0.71;
+  const G0 = new Vec(H[0] + 1.9, 0, H[2] - 1.0); g.position.copy(G0); g.rotation.y = -0.71;
   const white = toonMat("#fafafa");
   for (const s of [-1, 1]) { cyl(g, 0.06, Ht, "#fafafa", s * W / 2, Ht / 2, 0, 0.02); cyl(g, 0.045, 1.5, "#fafafa", s * W / 2, 0.75, -D, 0.015); }
   const bar = mesh(new THREE.CylinderGeometry(0.06, 0.06, W, 12), white, 0, Ht, 0); bar.rotation.z = PI / 2; bar.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, W + 0.04, 12), INK)); g.add(bar);
