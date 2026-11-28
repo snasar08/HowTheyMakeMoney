@@ -1,0 +1,279 @@
+{
+  "id": "194",
+  "slug": "famous-carlos-alcaraz",
+  "company": "Carlos Alcaraz",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 88,
+  "title": "No. 1 at 19, From His Dad's Club: $74 Million",
+  "name_card": "Carlos Alcaraz",
+  "name_sub": "Spanish tennis star",
+  "description": "Carlos Alcaraz became the youngest man in the Open Era to be ranked world number one (19 years, 130 days) after winning the 2022 US Open. He started playing at four at the club in Murcia where his father was a coach and administrator.\n\nSources:\n- Wikipedia: Carlos Alcaraz: https://en.wikipedia.org/wiki/Carlos_Alcaraz\n- Wikipedia: 2026 Carlos Alcaraz tennis season: https://en.wikipedia.org/wiki/2026_Carlos_Alcaraz_tennis_season\n- Wikipedia: List of ATP number 1 ranked singles tennis players: https://en.wikipedia.org/wiki/List_of_ATP_number_1_ranked_singles_tennis_players\n\nFrom these pages: he was born in El Palmar, Murcia; started tennis at age four at Real Sociedad Club de Campo de Murcia, where his father was a coach and administrator; won the 2022 US Open and became world number one at 19 years, 130 days; prize money listed at US $74,308,608; seven major titles, the latest the 2026 Australian Open; age 23 (born 5 May 2003). Not financial advice.\n\n#shorts #alcaraz #tennis #howtheymakemoney",
+  "tags": [
+    "carlos alcaraz",
+    "tennis",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says you're too young, remember:",
+  "cta": "Alcaraz or Sinner? Pick one.",
+  "cta_question": "Alcaraz or Sinner?",
+  "first_comment": "From his dad's club to 74 million dollars. Alcaraz or Sinner? Wrong answers only 👇",
+  "hero": {
+    "skin": "d9a77f",
+    "hair": "curly",
+    "hair_color": "2a1a10",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "f2f2f2",
+    "pants": "f2f2f2",
+    "trim": "2a6fdb",
+    "socks": "f2f2f2",
+    "shoes": "111111",
+    "height": 0.98,
+    "number": 1
+  },
+  "scenes": [
+    {
+      "narration": "Carlos Alcaraz was world number one at 19.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "tennis",
+          "mood": "proud",
+          "card": {
+            "text": "NUMBER 1 AT 19",
+            "kind": "sign",
+            "sub": "2022"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But he started at four, at his dad's club.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "calm",
+          "things": [
+            "house"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "He served ball after ball on that tennis court.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "tennis",
+          "mood": "excited",
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then he won the 2022 US Open.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "tennis",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "2022",
+            "kind": "flip",
+            "sub": "US OPEN"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Now he has 74 million dollars in prize money.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "$74 MILLION",
+            "kind": "screen",
+            "sub": "PRIZE MONEY"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "And he is only 23 with seven majors.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "curly",
+          "hair_color": "2a1a10",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "2a6fdb",
+          "socks": "f2f2f2",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "tennis",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "7 MAJORS",
+            "kind": "white",
+            "sub": "AGE 23"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Carlos Alcaraz",
+      "url": "https://en.wikipedia.org/wiki/Carlos_Alcaraz"
+    },
+    {
+      "title": "Wikipedia: 2026 Carlos Alcaraz tennis season",
+      "url": "https://en.wikipedia.org/wiki/2026_Carlos_Alcaraz_tennis_season"
+    },
+    {
+      "title": "Wikipedia: List of ATP number 1 ranked singles tennis players",
+      "url": "https://en.wikipedia.org/wiki/List_of_ATP_number_1_ranked_singles_tennis_players"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
