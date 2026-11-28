@@ -1,0 +1,299 @@
+{
+ "id": "205",
+ "slug": "plan-stanley-cup",
+ "company": "Stanley",
+ "format": "story",
+ "story_mode": "plan",
+ "length_test": "short",
+ "visual_style": "lowpoly",
+ "hook_style": "number",
+ "title_style": "number",
+ "theme": "bold_bright",
+ "status": "ready",
+ "score": 88,
+ "title": "From $73 Million to $750 Million. One Cup",
+ "name_card": "You are Stanley",
+ "name_sub": "a made-up plan",
+ "description": "You're Stanley, and one cup took your sales from 73 million dollars in 2019 to a projected 750 million in 2023. Then it gets silly: every step after the real facts (a tumbler in every hand, one in space, the Moon) is a made-up plan for fun, not company news and not anything Stanley has said or planned.\n\nSources:\n- CNBC: How a 40-ounce cup turned Stanley into a $750 million a year business: https://www.cnbc.com/2023/12/23/how-a-40-ounce-cup-turned-stanley-into-a-750-million-a-year-business.html\n- Wikipedia: Stanley (drinkware company): https://en.wikipedia.org/wiki/Stanley_(drinkware_company)\n\nReal (CNBC): Stanley's revenue went from 73 million dollars in 2019 to 94 million in 2020 and 194 million in 2021, and annual sales were projected to top 750 million in 2023 (a projection, not a reported result); the Quencher launched in 2016 and Stanley stopped restocking and marketing it in 2019; the Buy Guide blog sold Quenchers and they sold out within days; new colors drove sales. Everything else is a made-up plan. Not financial advice.\n\n#shorts #stanley #quencher #howtheymakemoney",
+ "tags": [
+  "stanley",
+  "quencher",
+  "plan",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "THE PLAN",
+ "loop": "So next time you grab a cup, remember:",
+ "cta": "Stanley or a plain cup? Pick one.",
+ "cta_question": "Stanley or a plain cup?",
+ "first_comment": "How many Stanley cups do you own? Be honest 👇",
+ "hero": {
+  "skin": "d9a577",
+  "hair": "short",
+  "hair_color": "2a1d14",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "2f6b4f",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "STANLEY",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "scenes": [
+  {
+   "narration": "You're Stanley: 750 million dollars from one cup. But in 2019, you stopped selling it.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "short",
+     "hair_color": "2a1d14",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "2f6b4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "STANLEY",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "throne",
+     "mood": "proud",
+     "beat": "money",
+     "card": {
+      "text": "$750 MILLION",
+      "kind": "screen",
+      "sub": "STANLEY, 2023 (PROJECTED)"
+     },
+     "things": [
+      "cashstack",
+      "coffee"
+     ],
+     "view": "ms"
+    },
+    {
+     "place": "stall",
+     "mood": "sad",
+     "card": {
+      "text": "2019",
+      "kind": "flip",
+      "sub": "NO MORE CUPS"
+     },
+     "things": [
+      "coffee",
+      "box"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "Then one blog sells your cup, and it sells out in days.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "short",
+     "hair_color": "2a1d14",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "2f6b4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "STANLEY",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "store",
+     "mood": "shock",
+     "things": [
+      "coffee",
+      "phone"
+     ],
+     "crowd": 40,
+     "card": {
+      "text": "SOLD OUT",
+      "kind": "sign"
+     },
+     "view": "wide"
+    }
+   ]
+  },
+  {
+   "narration": "Still not enough? You put a tumbler in every hand. Now every desk has one.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "short",
+     "hair_color": "2a1d14",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "2f6b4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "STANLEY",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "stall",
+     "mood": "scheme",
+     "things": [
+      "idea"
+     ],
+     "view": "face"
+    },
+    {
+     "place": "street",
+     "mood": "excited",
+     "things": [
+      "coffee"
+     ],
+     "crowd": 120,
+     "view": "wide"
+    },
+    {
+     "place": "office",
+     "mood": "laugh",
+     "things": [
+      "coffee",
+      "laptop"
+     ],
+     "view": "ms"
+    }
+   ]
+  },
+  {
+   "narration": "Still not enough? You launch a giant tumbler into space. Now the Moon has a cup holder.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "short",
+     "hair_color": "2a1d14",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "2f6b4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "STANLEY",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "boardroom",
+     "mood": "scheme",
+     "things": [
+      "idea"
+     ],
+     "view": "face"
+    },
+    {
+     "place": "space",
+     "mood": "excited",
+     "things": [
+      "coffee",
+      "rocket"
+     ],
+     "view": "wide"
+    },
+    {
+     "place": "space",
+     "mood": "dazed",
+     "things": [
+      "coffee",
+      "globe"
+     ],
+     "view": "low"
+    }
+   ]
+  },
+  {
+   "narration": "But everyone up there asks for one thing: a new color. So you drop one, and they all want two.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "short",
+     "hair_color": "2a1d14",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "2f6b4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "STANLEY",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "space",
+     "mood": "shock",
+     "things": [
+      "coffee"
+     ],
+     "card": {
+      "text": "NEW COLOR",
+      "kind": "sign"
+     },
+     "view": "face"
+    },
+    {
+     "place": "stall",
+     "mood": "laugh",
+     "things": [
+      "coffee",
+      "cashstack"
+     ],
+     "beat": "money",
+     "view": "face"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "CNBC: How a 40-ounce cup turned Stanley into a $750 million a year business",
+   "url": "https://www.cnbc.com/2023/12/23/how-a-40-ounce-cup-turned-stanley-into-a-750-million-a-year-business.html"
+  },
+  {
+   "title": "Wikipedia: Stanley (drinkware company)",
+   "url": "https://en.wikipedia.org/wiki/Stanley_(drinkware_company)"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23"
+}
