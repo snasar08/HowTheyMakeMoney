@@ -786,16 +786,17 @@ const B: Record<ThingName, Builder> = {
     to(o, 0.585, 0.05, hot, 0, 0.9, 0, [PI / 2, 0, 0]);
     for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + PI / 4 + PI / 2; const f = new THREE.Group(); f.rotation.y = a; o.add(f); ext(f, [[0, 0], [0.7, -0.25], [0.7, 0.3], [0.3, 1.3], [0, 1.4]], 0.07, hot, 0.0, 0.7, 0, [0, 0, 0], 0).position.x = 0.7 + 0.1; }
     cy(o, 0.28, 0.36, 0.25, "#454a58", 0, 0.5, 0);
-    // open hatch: a dark frame with the shoe pile inside and sticking out the front
-    bx(o, 0.82, 1.0, 0.1, "#8a97a8", 0, 1.95, 0.56);
-    bx(o, 0.68, 0.86, 0.12, "#2a2c3a", 0, 1.95, 0.57);
-    const cols = ["#ff3b3b", "#ffd21f", "#2bb5ff", "#46d36a", "#ff7ad9", "#ff9a1f"];
-    const spots: [number, number, number, number][] = [[-0.17, 1.62, 0.66, 0.1], [0.17, 1.62, 0.7, -0.12], [-0.17, 1.92, 0.68, -0.08], [0.17, 1.95, 0.72, 0.14], [0, 2.24, 0.66, 0.05], [0.0, 1.78, 0.9, 0.0]];
-    spots.forEach((s, i) => { const sh = B.shoe(cols[i], undefined).g; sh.scale.setScalar(2.9); sh.position.set(s[0], s[1], s[2]); sh.rotation.set(0, s[3], i % 2 ? 0.1 : -0.1); o.add(sh); });
-    bx(o, 0.82, 0.07, 0.14, "#8a97a8", 0, 1.43, 0.6);
+    // big bulging cargo hatch: dark disc + thick steel rim, sneakers (4.6x the normal size) heaped inside and spilling over the lower rim
+    cy(o, 0.5, 0.5, 0.2, "#2a2c3a", 0, 1.85, 0.5, [PI / 2, 0, 0], 28);
+    to(o, 0.5, 0.075, "#8a97a8", 0, 1.85, 0.6, [0, 0, 0]);
+    const cols = ["#ff3b3b", "#ffd21f", "#2bb5ff", "#46d36a", "#ff7ad9", "#ff9a1f", "#a259ff"];
+    const put1 = (i: number, x: number, y: number, z: number, ry: number, rz: number, sc = 4.6) => { const sh = B.shoe(cols[i % cols.length], undefined).g; sh.scale.setScalar(sc); sh.position.set(x, y, z); sh.rotation.set(0, ry, rz); o.add(sh); return sh; };
+    put1(0, -0.22, 1.62, 0.62, 0.25, 0.1); put1(1, 0.2, 1.66, 0.64, -0.3, -0.12); put1(2, -0.2, 1.98, 0.66, -0.2, 0.3); put1(3, 0.22, 2.0, 0.66, 0.25, -0.35); put1(4, 0.0, 2.3, 0.6, 0.0, 0.0);
+    put1(5, -0.12, 1.28, 0.92, 0.3, -0.5); put1(6, 0.3, 1.2, 0.9, -0.4, 0.45);                       // spilling over the lower rim
+    const fall: THREE.Object3D[] = [put1(1, 0.15, 3.0, 0.3, 0.6, 0.3, 3.4), put1(2, -0.2, 3.3, 0.2, -0.5, -0.4, 3.4)];   // tumbling out of the nose cone
     const fl = new THREE.Group(); fl.userData.skip = 1; fl.position.y = 0.4; o.add(fl);
     const f1 = cone(fl, 0.27, 1.5, glowMat("#ff8a1f", 1.8), 0, -0.7, 0, [PI, 0, 0], 12); const f2 = cone(fl, 0.15, 1.0, glowMat("#fff0a0", 2.4), 0, -0.5, 0, [PI, 0, 0], 12);
-    return { g, tick: (t) => { const k = 1 + 0.18 * Math.sin(t * 38) + 0.1 * Math.sin(t * 23); f1.scale.set(1 - (k - 1) * 0.4, k, 1 - (k - 1) * 0.4); f2.scale.set(1, 1 + 0.25 * Math.sin(t * 31 + 1), 1); o.position.y = Math.sin(t * 2.4) * 0.03; o.rotation.z = Math.sin(t * 1.8) * 0.015; } };
+    return { g, tick: (t) => { const k = 1 + 0.18 * Math.sin(t * 38) + 0.1 * Math.sin(t * 23); f1.scale.set(1 - (k - 1) * 0.4, k, 1 - (k - 1) * 0.4); f2.scale.set(1, 1 + 0.25 * Math.sin(t * 31 + 1), 1); o.position.y = Math.sin(t * 2.4) * 0.03; o.rotation.z = Math.sin(t * 1.8) * 0.015; fall.forEach((f, i) => { const u = ((t * 0.5 + i * 0.5) % 1); f.position.set(0.15 - i * 0.35 + u * (i ? -0.5 : 0.6), 3.1 - u * 1.3, 0.3 + u * 0.6); f.rotation.set(u * 5, 0.6 - i, 0.3 + u * 6); }); } };
   },
   // Nov 28: a generic 3x3 twisting puzzle cube (no logo, no text): 27 black cubies with small gaps, bright stickers (white yellow red orange blue green) in a scrambled pattern, tilted to show three faces; the top layer slowly twists a quarter turn at a time
   puzzlecube: (c) => {
