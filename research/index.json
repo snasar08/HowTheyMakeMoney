@@ -1,0 +1,29 @@
+{
+  "https://en.wikipedia.org/wiki/Jensen_Huang": {
+    "file": "pages/f5b3ff01ae76.txt",
+    "fetched_at": "2026-11-28T16:21:28.170996+00:00",
+    "ok": true,
+    "chars": 50515,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Jensen_Huang",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Nvidia": {
+    "file": "pages/4a7ac65635eb.txt",
+    "fetched_at": "2026-11-28T16:21:28.745658+00:00",
+    "ok": true,
+    "chars": 158170,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Nvidia",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Denny%27s": {
+    "file": "pages/f6e5c363e9a3.txt",
+    "fetched_at": "2026-11-28T16:21:29.316812+00:00",
+    "ok": true,
+    "chars": 32317,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Denny%27s",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
