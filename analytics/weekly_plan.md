@@ -1,4 +1,4 @@
-# This week's mix (2026-11-27)
+# This week's mix (2026-11-28)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -12,8 +12,8 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 | story-history | 0 | – | – | EXPERIMENT |
 | whatif | 2 | 1063.5 | 73% |  |
 | pov | 1 | 1151 | – |  |
-| how | 19 | 110 | 59% | paused |
-| careers | 11 | 30 | 76% | paused |
+| how | 18 | 104.0 | 59% | paused |
+| careers | 10 | 37.5 | 76% | paused |
 
 ## Going viral (top 5, last 21 days)
 
@@ -29,9 +29,9 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 6 views, story-plan: Nike's Plan: Own Every Dunk, Even on the Moon — "Nike wants to own every dunk, even on the Moon. So step one: sign the best young athletes "
 - 8 views, careers: 54% of US Firefighters Are Volunteers — "Who fights the fires in your town? Maybe a volunteer."
 - 12 views, careers: Vets Earn $130,100. Getting In Is the Hard Part — "The typical vet earns 130,100 dollars a year. Getting there is the hard part."
-- 12 views, careers: $885,000: The Lowest NFL Salary in 2026 — "Can you guess the lowest salary an NFL player can earn in 2026?"
+- 13 views, how: Planet Fitness Made $310 Million on Machines — "Who do you think buys all the treadmills at Planet Fitness?"
 
-Look: old 50 Shorts (median 510.0), 3D 14 Shorts (median 1052.5).
+Look: old 48 Shorts (median 595.5), 3D 14 Shorts (median 1052.5).
 
 ## Plan for each Saturday part (10 scripts)
 
