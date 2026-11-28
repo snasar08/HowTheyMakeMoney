@@ -1,0 +1,41 @@
+{
+  "https://www.mashed.com/313583/the-ridiculous-number-of-mms-made-each-day": {
+    "file": "pages/a75c37a65dba.txt",
+    "fetched_at": "2026-11-28T16:23:20.348739+00:00",
+    "ok": true,
+    "chars": 3122,
+    "status": 200,
+    "final_url": "https://www.mashed.com/313583/the-ridiculous-number-of-mms-made-each-day/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.aol.com/article/2016/07/21/heres-an-inside-look-at-how-mandms-are-made/21436665/": {
+    "file": "pages/345e75ebe529.txt",
+    "fetched_at": "2026-11-28T16:23:21.002409+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/M%26M%27s": {
+    "file": "pages/2927c319227e.txt",
+    "fetched_at": "2026-11-28T16:23:21.750694+00:00",
+    "ok": true,
+    "chars": 48335,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/M%26M%27s",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.foodprocessing.com/home/article/11369073/processor-of-the-year-mars-plant-facts": {
+    "file": "pages/c970aeb9d36e.txt",
+    "fetched_at": "2026-11-28T16:23:22.261635+00:00",
+    "ok": true,
+    "chars": 3498,
+    "status": 200,
+    "final_url": "https://www.foodprocessing.com/home/article/11369073/processor-of-the-year-mars-plant-facts",
+    "content_type": "text/html;charset=utf-8"
+  },
+  "https://www.mms.com/en-us/about-mms": {
+    "file": "pages/a1cf9e329300.txt",
+    "fetched_at": "2026-11-28T16:23:22.930775+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
