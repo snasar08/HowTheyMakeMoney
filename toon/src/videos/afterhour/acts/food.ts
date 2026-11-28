@@ -296,7 +296,7 @@ const donut: ActDef = { pose: "think", view: "cu", build(ctx) {
     const m = bx(0.05, 0.016, 0.016, SPK[i % SPK.length], (R + rr * Math.cos(v)) * Math.cos(u), (R + rr * Math.cos(v)) * Math.sin(u), rr * Math.sin(v), 0);
     m.rotation.z = u + Math.PI / 2 + (rnd() - 0.5) * 2.5; return { m, p: m.position.clone() }; });
   spr.forEach((s) => item.add(s.m));
-  // Nov 26: thick white cream between two dark wafers, so it reads as a sandwich cookie from the side
+  // Nov 26 (Nov 28: thinner wafers + a fat white filling): thick white cream between two dark wafers, so it reads as a sandwich cookie from the side
   const sts = [0, 1, 2].map((n) => { const g = new THREE.Group(); g.add(mk(dough(n), "#d99a4e", 0, 0, 0, 0.016)); g.add(mk(glaze(n), "#ff8fc0", 0, 0, 0, 0)); item.add(g); return g; });
   const C1: Cyc = { t0: 0.1, a: 0.4, h: 0.14, r: 0.26 }, C2: Cyc = { t0: 0.95, a: 0.34, h: 0.14, r: 0.28 }, CYC = [C1, C2];
   const TC1 = C1.t0 + C1.a, TC2 = C2.t0 + C2.a, TS1 = TC1 + 0.1, TS2 = TC2 + 0.1;
@@ -384,9 +384,9 @@ const cookie: ActDef = { pose: "think", view: "cu", build(ctx) {
   const dots = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, rr = R * 0.72; return new V3(Math.cos(a) * rr, Math.sin(a) * rr, 0.098); });
   const dotM = dots.map((p) => { const m = mk(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 8).rotateX(Math.PI / 2), "#241209", p.x, p.y, p.z, 0); item.add(m); return m; });
   const ring = mk(new THREE.TorusGeometry(R * 0.45, 0.008, 6, 28), "#241209", 0, 0, 0.098, 0); item.add(ring);
-  // Nov 26: thick white cream between two dark wafers, so it reads as a sandwich cookie from the side
+  // Nov 26 (Nov 28: thinner wafers + a fat white filling): thick white cream between two dark wafers, so it reads as a sandwich cookie from the side
   const sts = [0, 1, 2].map((n) => { const g = new THREE.Group();
-    g.add(slab(n, R, -0.1, 0.035, DARK, 0.014)); g.add(slab(n, R * 0.97, -0.07, 0.14, CREAM, 0)); g.add(slab(n, R, 0.065, 0.035, DARK, 0.014));   // Nov 28: thinner wafers + a fat white filling item.add(g); return g; });
+    g.add(slab(n, R, -0.1, 0.035, DARK, 0.014)); g.add(slab(n, R * 0.97, -0.07, 0.14, CREAM, 0)); g.add(slab(n, R, 0.065, 0.035, DARK, 0.014)); item.add(g); return g; });
   const C1: Cyc = { t0: 0.1, a: 0.4, h: 0.14, r: 0.26 }, C2: Cyc = { t0: 0.95, a: 0.34, h: 0.14, r: 0.28 }, CYC = [C1, C2];
   const TC1 = C1.t0 + C1.a, TC2 = C2.t0 + C2.a, TS1 = TC1 + 0.1, TS2 = TC2 + 0.1;
   const CR = ["#3a2218", "#241209", "#fff3d6", "#5a3524"];
