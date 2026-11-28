@@ -200,8 +200,8 @@ const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): Ac
   const { root, hero, heroAt: H } = c;
   const SY = shY(hero), HY = hero.headY, FL = H[1];
   gloveOn(hero, "#2a5adf", "#fafafa");
-  const hx = H[0] - 0.75, yawT = PI / 2, dir = new Vec(Math.sin(yawT), 0, Math.cos(yawT)), left = new Vec(-Math.cos(yawT), 0, Math.sin(yawT));   // dir = hero -> coach, left = the hero's left
-  const reach = reachOf(hero), Dp = reach * 0.86, Dc = Dp + reach * 1.6;
+  const hx = H[0] - 0.65, yawT = PI / 2, dir = new Vec(Math.sin(yawT), 0, Math.cos(yawT)), left = new Vec(-Math.cos(yawT), 0, Math.sin(yawT));   // dir = hero -> coach, left = the hero's left
+  const reach = reachOf(hero), Dp = reach * 0.86, Dc = Dp + reach * 2.1;
   const sy0 = RW(hero, 0, SY, 0).y - hero.root.position.y;       // shoulder height above the floor
   // the coach: holds two focus pads, keeps his distance
   const coach = makeChar({ body: "#e8a21a", legs: "#26262e", hat: "hair", hair: "#241812", skin: "#7a4a2d", height: 1.05 }); root.add(coach.root);
@@ -218,6 +218,8 @@ const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): Ac
   // footwork: slide in and out along the line of the coach
   const step = (t: number) => kf(t, [[0, -0.3], [0.45, 0.0], [0.7, 0.1], [1.0, 0.0], [1.4, 0.16], [1.85, -0.25], [2.1, -0.3], [2.4, 0.02], [2.75, 0.14]])[0];
   const star = starAt(root);
+  // ring set: hide the front ropes (they cut across the faces) and the additive light cones (they wash out the heads)
+  root.traverse((o) => { const m = o as THREE.Mesh, g = m.geometry as THREE.BufferGeometry | undefined; if (!g) return; if (g.type === "ConeGeometry" && (m.material as THREE.Material).transparent) m.visible = false; if (g.type === "CylinderGeometry" && (g as THREE.CylinderGeometry).parameters.radiusTop === 0.035 && m.position.z > 2) m.visible = false; });
   const pops: ((t0: number, t: number, t1?: number) => void)[] = [
     popText(root, "JAB!", [hx + 0.5, FL + 2.7, H[2] + 1.2], 1.0, "#ffe14a"),
     popText(root, "JAB!", [hx + 0.5, FL + 2.7, H[2] + 1.2], 1.0, "#ffe14a"),
@@ -226,8 +228,8 @@ const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): Ac
     popText(root, "BAM!", [hx + 0.5, FL + 2.7, H[2] + 1.2], 1.2, "#ff5a4a"),
   ];
   const padPos = (t: number, side: "l" | "r") => {
-    const s = step(t), base = new Vec(hx, 0, H[2]).addScaledVector(dir, Dp + s * 0.4);
-    base.y = FL + sy0 + 0.02 + 0.03 * Math.sin(t * 12);
+    const s = step(t), base = new Vec(hx, 0, H[2]).addScaledVector(dir, Dp + s * 1.0);
+    base.y = FL + sy0 - 0.22 + 0.03 * Math.sin(t * 12);
     base.addScaledVector(left, side === "l" ? 0.21 : -0.21);
     for (let i = 0; i < hits.length; i++) if (hits[i][1] === side) base.addScaledVector(dir, 0.1 * bump(t, i));
     return base;
@@ -235,16 +237,17 @@ const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): Ac
   return { tick(t) {
     const s = step(t);
     const jab = Math.max(ext(t, 0), ext(t, 1), ext(t, 3)), crs = Math.max(ext(t, 2), ext(t, 4));
-    hero.root.rotation.y = yawT - 0.6 + 0.08 * jab + 0.4 * crs;
+    hero.root.rotation.y = yawT - 0.6 + 0.08 * jab + 0.3 * crs;
     const bob = 0.1 * Math.sin(t * 13);
-    const lean = 0.14 + 0.1 * jab + 0.26 * crs;
+    const lean = 0.14 + 0.1 * jab + 0.1 * crs;
     rigOf(hero).rotation.set(lean, 0.0, 0);
-    const lunge = 0.06 * jab + 0.2 * crs;
+    const lunge = 0.05 * jab + 0.1 * crs;
     stance(hero, 0.34 + lunge, 0.5 + bob, -0.28 - lunge, 0.55 - bob + 0.06 * crs, lean, 0.13);
     const bp = new Vec(hx, 0, H[2]).addScaledVector(dir, s);
     plant(hero, bp.x, bp.z, FL);
     // coach
-    const cp = new Vec(hx, 0, H[2]).addScaledVector(dir, Dc + s * 0.6);
+    let rc = 0; for (let i = 0; i < hits.length; i++) rc += 0.12 * bump(t, i);
+    const cp = new Vec(hx, 0, H[2]).addScaledVector(dir, Dc + s * 1.0 + rc);
     coach.set(t, "stand", exAt(t, [[0, "smile"], [hw(0), "grin"], [hw(2), "laugh"], [hw(3), "grin"]]));
     coach.root.rotation.y = yawT + PI + 0.6; coach.root.position.set(cp.x, FL, cp.z);
     const pl = padPos(t, "l"), pr = padPos(t, "r");
@@ -253,14 +256,14 @@ const boxing_combo: ActDef = { pose: "stand", view: "actw", build(c: ActCtx): Ac
     padL.position.copy(pl); padR.position.copy(pr);
     // hero's arms: guard, then straight to the pad
     for (const sd of ["l", "r"] as const) {
-      const sg = sd === "r" ? 1 : -1, guard = RW(hero, sg * 0.3, HY - 0.5 + 0.03 * Math.sin(t * 13 + sg), 0.3 + 0.05 * (sd === "l" ? jab : 0));
+      const sg = sd === "r" ? 1 : -1, guard = RW(hero, sg * 0.3, HY - 0.62 + 0.03 * Math.sin(t * 13 + sg), 0.3 + 0.05 * (sd === "l" ? jab : 0));
       let e = 0; hits.forEach((h, i) => { if (h[1] === sd) e = Math.max(e, ext(t, i)); });
       const tgt = (sd === "l" ? pl : pr).clone().addScaledVector(dir, -0.14);
       armW(hero, sd, guard.lerp(tgt, e), [sg * 0.9, -0.9, -0.3]);
     }
     // sparks and pops on each contact
     hits.forEach(([h, sd], i) => {
-      star(h, t, (sd === "l" ? pl : pr).clone().addScaledVector(dir, -0.2).add(new Vec(0, 0.05, 0)), 0.6);
+      star(h, t, (sd === "l" ? pl : pr).clone().addScaledVector(dir, 0.12).add(new Vec(0, -0.05, 0)), 0.4);
       pops[i](h + 0.03, t, h + (i === 2 ? 0.9 : 0.5));
     });
     // head: look at the pads, shout on the hit
