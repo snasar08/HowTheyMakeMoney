@@ -782,7 +782,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Nov 28: a generic chunky toy water blaster (no product design or logo): lime body, big blue water tank on top, yellow barrel with orange nozzle, orange pump grip under the barrel and trigger handle; a short arc of water drops flies from the nozzle
   watergun: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); o.position.set(-0.3, 0, 0); g.add(o);
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.set(-0.5, 0, 0); g.add(o);
     const lime = c ?? "#7be31a", org = "#ff8a1f", yel = "#ffd21f", blue = "#4fc3ff";
     bx(o, 0.62, 0.15, 0.17, lime, 0, 0.3, 0);                                                                           // main body
     bx(o, 0.14, 0.2, 0.17, lime, -0.34, 0.31, 0);                                                                       // rear block
