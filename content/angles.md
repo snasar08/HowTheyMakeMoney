@@ -165,3 +165,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 190 | M&M's / Mars (whatif) | eat one day of M&M's at one a second: almost 13 years, then 400M more | about 400M a day, 86,400/day at 1/s, ~12.7 years
 186 | Gordon Ramsay (famous) | Rangers trial, knee smashed in training (1984) -> chef: nine Michelin stars, 35 restaurants, Forbes 70M (2020) | 1984, 9 stars (2026), 35 restaurants, $70M (2020)
 185 | Jensen Huang (famous) | dishwasher at a Denny's at 15; Nvidia started with $600 (3 x $200) in a Denny's booth, 1993; now $143.4B | $600, $200 each, age 15, 1993, $143.4B (Forbes, Nov 2026)
+193 | Puka Nacua (famous) | 177th pick on a 4.08M four-year rookie deal (about 1M a year), then NFL rookie records 105 catches / 1,486 yards (2023) | 177th pick, $4.08M, ~$1M/yr, 105, 1,486
