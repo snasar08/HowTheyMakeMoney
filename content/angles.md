@@ -157,3 +157,4 @@ clearly different angle, new figures, a new hook, new B-roll and a different sce
 181 | Spotify (pov) | POV: pay your bill; almost 70% passes on, scaled to per day and per second (new angle vs 004: 2025 payouts, not the label split) | $12.99/mo, almost 70%, over $11B paid in 2025, over $30M a day, over $340 a second
 182 | Brock Purdy (famous) | last pick of the 2022 draft (262nd, Mr. Irrelevant): 3.7M rookie deal vs 265M extension | 262nd, $3.7M rookie deal, $265M/5 yrs (2025), $181M guaranteed
 183 | Scottie Scheffler (famous) | 62M season (2024) but only 29M was prize money, 25M FedEx Cup bonus, Korn Ferry 2019 start, passes Tiger's money record 2026 | 62M, 29M, 25M, 2019, 2026
+188 | Play-Doh / Kutol (story, history, short) | wallpaper cleaner killed by the end of coal heat, a teacher's craft idea saves it; 'wiping the mess away' -> 'the mess pays' | 3B+ cans, 700M+ lb, 1956 rename, $3M General Mills 1965
