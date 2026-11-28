@@ -758,10 +758,10 @@ const B: Record<ThingName, Builder> = {
   // Nov 28: a big 40 oz insulated tumbler (generic, no logo or text): tall pastel body narrowing toward the base, chunky side handle, flat lid with a straw and a steel rim; the whole cup wobbles a touch and the straw bobs
   tumbler: (c) => {
     const g = new THREE.Group(); const o = new THREE.Group(); g.add(o);
-    const col = c ?? "#8fe3c4", dark = "#4fb08f", steel = "#cfd5de";
-    cy(o, 0.215, 0.15, 0.86, col, 0, 0.45, 0, undefined, 28);                                                           // tapered body
+    const col = c ?? "#3fcf9e", dark = "#22906c", steel = "#cfd5de";
+    cy(o, 0.225, 0.145, 0.9, col, 0, 0.45, 0, undefined, 28);                                                           // tapered body
     cy(o, 0.17, 0.155, 0.03, dark, 0, 0.03, 0, undefined, 24);                                                          // base ring
-    bx(o, 0.03, 0.5, 0.012, "#d9fff0", -0.15, 0.5, 0.17, [0, 0.55, -0.07]);                                              // shine
+    bx(o, 0.03, 0.5, 0.012, "#c8fbe6", -0.15, 0.5, 0.17, [0, 0.55, -0.07]);                                              // shine
     to(o, 0.218, 0.017, steel, 0, 0.885, 0, [PI / 2, 0, 0]);                                                             // steel rim
     cy(o, 0.2, 0.208, 0.05, "#f4f6f8", 0, 0.915, 0, undefined, 28);                                                     // flat lid
     cy(o, 0.06, 0.06, 0.012, "#2a2c36", 0.08, 0.945, 0.03, undefined, 14);                                              // sip hole
