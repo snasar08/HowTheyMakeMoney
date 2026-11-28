@@ -328,6 +328,7 @@
   "hook_rules": "nov23",
   "needs_fix": [
     "act golf_swing unclear at frames 275-407: The character performs a very stiff, unnatural movement that does not resemble a proper golf swing.",
-    "act count_cash unclear at frames 534-692: The character is just standing still while bills float above a static stack; there is no actual counting action."
+    "act count_cash unclear at frames 534-692: The character is just standing still while bills float above a static stack; there is no actual counting action.",
+    "Nov 28 part 1 toon-test (run 46164750895, release toon-test): still not postable. The renderer's ending (loop line + comment ask) cuts to hero-less shots (empty floor, blurred crowd close-ups, blank set walls); act lines reworded (no golf_swing, no cash stack on the last line); script itself is fine."
   ]
 }

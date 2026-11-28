@@ -258,6 +258,7 @@
   ],
   "hook_rules": "nov23",
   "needs_fix": [
-    "eyes hold: The video ends with a long, static, blank-looking beige screen from frame 660 to 709, which is confusing and feels like a technical error."
+    "eyes hold: The video ends with a long, static, blank-looking beige screen from frame 660 to 709, which is confusing and feels like a technical error.",
+    "Nov 28 part 1 toon-test (run 46164750895, release toon-test): still not postable. The renderer's ending (loop line + comment ask) cuts to hero-less shots (empty floor, blurred crowd close-ups, blank set walls) and a blank beige frame run at ~frames 770-785 during 'So next time you'; script itself is fine."
   ]
 }

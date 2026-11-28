@@ -4,6 +4,7 @@ Objects and sets a script needs that the 3D library does not have yet (content/R
 One line each: `- [ ] set|object NAME: what it must show (script ids that need it)`. Routines build these FIRST; tick and move to Done when merged.
 
 ## To build
+- [ ] PRIORITY renderer: hero-less shots in the ending. toon-test Nov 28 (135, 145, 183 on release toon-test) shows, mostly in the loop line + comment ask: shots with no hero (empty floor, blurred crowd close-ups, bare set walls), a blank beige run in 145 (~f770-785), and many 1-frame whip/flash shots (scenesheet: 135=35, 145=31, 183=13). Suspect the Nov 26 camera rounds (9f4132c/036314b: foreground prop, blocker hiding, varied framings). Fix in toon/ (keep the hero in every shot of the outro, no blank wall framing), re-run toon-test 135 145, then set both back to ready.
 - [x] set rink (Nov 21, things-test/20261121-p4rink; puck + plain stick are set dressing): an ice hockey rink (white ice, red/blue lines, boards, goal net, stands) for "hockey"/"NHL"/"rink"/"Stanley Cup" lines (169 McDavid is a draft until this exists; it uses stage/throne now)
 - [x] object puck + hockeystick (Nov 28 part 1, things-test/20261128-p1): a black puck and a plain hockey stick as `things` for off-rink lines (the rink set already shows both)
 - [x] object icepop (Nov 21, things-test/20261121-p4obj2): a popsicle on a stick (173 uses box + an ICE POPS card)
