@@ -75,7 +75,7 @@
      },
      "things": [
       "cashstack",
-      "coffee"
+      "tumbler"
      ],
      "view": "ms"
     },
@@ -88,7 +88,7 @@
       "sub": "NO MORE CUPS"
      },
      "things": [
-      "coffee",
+      "tumbler",
       "box"
      ],
      "view": "face"
@@ -122,7 +122,7 @@
      "place": "store",
      "mood": "shock",
      "things": [
-      "coffee",
+      "tumbler",
       "phone"
      ],
      "crowd": 40,
@@ -169,7 +169,7 @@
      "place": "street",
      "mood": "excited",
      "things": [
-      "coffee"
+      "tumbler"
      ],
      "crowd": 120,
      "view": "wide"
@@ -178,7 +178,7 @@
      "place": "office",
      "mood": "laugh",
      "things": [
-      "coffee",
+      "tumbler",
       "laptop"
      ],
      "view": "ms"
@@ -220,7 +220,7 @@
      "place": "space",
      "mood": "excited",
      "things": [
-      "coffee",
+      "tumbler",
       "rocket"
      ],
      "view": "wide"
@@ -229,7 +229,7 @@
      "place": "space",
      "mood": "dazed",
      "things": [
-      "coffee",
+      "tumbler",
       "globe"
      ],
      "view": "low"
@@ -263,7 +263,7 @@
      "place": "space",
      "mood": "shock",
      "things": [
-      "coffee"
+      "tumbler"
      ],
      "card": {
       "text": "NEW COLOR",
@@ -275,7 +275,7 @@
      "place": "stall",
      "mood": "laugh",
      "things": [
-      "coffee",
+      "tumbler",
       "cashstack"
      ],
      "beat": "money",
