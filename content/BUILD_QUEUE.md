@@ -13,7 +13,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [x] set factory (Nov 21, things-test/20261121-p4sets): a factory floor (conveyor belts, robot arms, crates, big chimney windows) for "factory" lines (164)
 - [x] set mountain (Nov 21, things-test/20261121-p4sets): a rocky mountain with a mine entrance, cart tracks and gold veins for "mountain"/"mine" lines (164)
 - [x] object giantshovel (Nov 21, things-test/20261121-p4obj2): stands beside the hero, 2x+ taller; 164 uses it
-- [ ] act guitar: review a "plays guitar" act (not in approved.json yet; object guitar is built) (162)
+- [x] act guitar (approved Nov 28 part 1, things-test/20261128-p1guitar): review a "plays guitar" act (not in approved.json yet; object guitar is built) (162)
 - [x] set gridiron + tennis (checked built in sets.ts Nov 21)
 
 - [x] objects slingshot + angrybird (built + tested on things-test/20261128-p1 as a generic yellow bird; puck + hockeystick too; swapped into 189)  (round red bird, no copied character art: a generic cartoon bird) + greenpig: for 189 Angry Birds (lines 1, 3, 7 now use rocket/bomb stand-ins); swap them into 189's toon `things` once built (Nov 28 part 1)
