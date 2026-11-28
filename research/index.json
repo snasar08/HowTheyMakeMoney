@@ -1,0 +1,38 @@
+{
+  "https://en.wikipedia.org/wiki/Travis_Hunter": {
+    "file": "pages/982381bd97ae.txt",
+    "fetched_at": "2026-11-28T16:21:23.549457+00:00",
+    "ok": true,
+    "chars": 39109,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Travis_Hunter",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.nfl.com/news/jaguars-sign-no-2-overall-pick-travis-hunter-to-four-year-rookie-contract": {
+    "file": "pages/7a52fadf456d.txt",
+    "fetched_at": "2026-11-28T16:21:24.057695+00:00",
+    "ok": true,
+    "chars": 7253,
+    "status": 200,
+    "final_url": "https://www.nfl.com/news/jaguars-sign-no-2-overall-pick-travis-hunter-to-four-year-rookie-contract",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.jaguars.com/news/k000321-travis-hunter-s-rookie-contract-is-officially-official": {
+    "file": "pages/ef1b5a48162a.txt",
+    "fetched_at": "2026-11-28T16:21:24.661697+00:00",
+    "ok": true,
+    "chars": 7901,
+    "status": 200,
+    "final_url": "https://www.jaguars.com/news/k000321-travis-hunter-s-rookie-contract-is-officially-official",
+    "content_type": "text/html"
+  },
+  "https://www.on3.com/pro/news/jacksonville-jaguars-sign-travis-hunter-four-year-46-65-million-rookie-contract": {
+    "file": "pages/78e549010c1e.txt",
+    "fetched_at": "2026-11-28T16:21:25.399658+00:00",
+    "ok": true,
+    "chars": 5757,
+    "status": 200,
+    "final_url": "https://www.on3.com/pro/news/jacksonville-jaguars-sign-travis-hunter-four-year-46-65-million-rookie-contract/",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
