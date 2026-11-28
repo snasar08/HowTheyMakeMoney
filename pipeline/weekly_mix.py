@@ -107,7 +107,7 @@ def plan(st: dict) -> tuple[str | None, str, dict]:
     return focus, exp, n
 
 
-TWISTS = [("length", "make half of them short (25-35 s, length_test short) and half long (45-60 s, length_test long)"),
+TWISTS = [("length", "make half of them short (25-32 s, length_test short) and half long (38-55 s with a bridge every ~7 s, length_test long)"),
           ("hook", "open on a surprise number the viewer would not guess (the hook style that wins on this channel)"),
           ("angle", "pick names trending this week (a record, a new contract, a viral moment) instead of evergreen ones")]
 
@@ -161,6 +161,12 @@ def main(argv: list[str]) -> int:
     looks = {k: [r["v48"] for r in win if r["look"] == k and r["v48"] is not None] for k in ("old", "3d")}
     L += ["", f"Look: old {len(looks['old'])} Shorts (median {med(looks['old'])}), 3D {len(looks['3d'])} Shorts "
           f"(median {med(looks['3d'])}){' — too few 3D Shorts yet to compare' if len(looks['3d']) < MIN_N else ''}.", ""]
+    # Nov 28: the length test (short 25-32 s vs long 38-55 s, all formats) — median views at 48 h and % watched per arm
+    arms = {k: [r for r in allr if r.get("length_test") == k and r["v48"] is not None] for k in ("short", "long")}
+    L += [f"Length test: short {len(arms['short'])} Shorts (median {med([r['v48'] for r in arms['short']])} views, "
+          f"{pc(med([r['pct'] for r in arms['short']]))} watched), long {len(arms['long'])} Shorts (median "
+          f"{med([r['v48'] for r in arms['long']])} views, {pc(med([r['pct'] for r in arms['long']]))} watched)"
+          f"{' — too few yet to call' if min(len(arms['short']), len(arms['long'])) < MIN_N else ''}.", ""]
     L += ["## Plan for each Saturday part (10 scripts)", ""]
     for ln in ACTIVE:
         why = " (FOCUS: best views, x1.5)" if ln == focus else f" (EXPERIMENT: least known; twist: {twist[1]})" if ln == exp else ""
