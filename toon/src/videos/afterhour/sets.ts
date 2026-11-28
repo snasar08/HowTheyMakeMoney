@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
-  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink";
+  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen";
 export type SetObj = { root: THREE.Group; lights: THREE.Light[]; fog?: THREE.Fog; bg: string; spots: Record<string, [number, number, number]> };
 
 type V3 = [number, number, number];
@@ -2163,7 +2163,77 @@ function rink(): SetObj {
   return { root: g, lights, fog: new THREE.Fog("#27304c", 45, 110), bg: "#27304c", spots: { spot: [0, 0, 0], goal: [0, 0.7, GZ], puck: [1.2, 0.06, 1.6], stick: [-1.7, 0.05, 1.9], line: [0, 0.02, -4], stands: [0, 4, -24] } };
 }
 
-const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink };
+// ================= KITCHEN (restaurant kitchen: steel counters, stoves with small flames, hanging pans, a chef pass with order tickets, steaming pots) =================
+function kitchen(): SetObj {
+  const g = new THREE.Group();
+  const steel = T("#c9d0d8"), steelD = T("#9aa4b0"), black = T("#1d1f26"), white = T("#f7f7f2");
+  const ZW = -8;
+  plane(g, 24, 30, T("#ffffff", { map: tileTex("#c9c2b4", "#b4ad9e", "#6e695d", 4, 10, 12, 128) }), 0, 0, -4);
+  // walls: white subway tile with a steel splash strip, side walls, ceiling
+  const subway = T("#ffffff", { map: tileTex("#f7f7f2", "#ecebe5", "#b5b2a8", 8, 7, 3, 128) });
+  bx(g, 17, 7, 0.3, subway, 0, 3.5, ZW).castShadow = false;
+  for (const sx of [-1, 1]) bx(g, 0.3, 7, 20, subway, sx * 8.5, 3.5, -2).castShadow = false;
+  bx(g, 17, 0.3, 20, T("#e9e6dc"), 0, 6.9, -2).castShadow = false;
+  bx(g, 17, 1.3, 0.1, steel, 0, 2.2, ZW + 0.2).castShadow = false;
+  // stove line along the back wall: steel base, black top, four burners with small flames and pots
+  bx(g, 9.4, 0.95, 1.4, steel, -1.4, 0.48, ZW + 0.9, 0.025); bx(g, 9.4, 0.1, 1.5, steelD, -1.4, 0.98, ZW + 0.9, 0.02);
+  for (let i = 0; i < 4; i++) {
+    const x = -4.6 + i * 2.1, z = ZW + 0.9;
+    bx(g, 1.8, 0.08, 1.2, black, x, 1.07, z, 0.015);
+    for (const bz of [-0.25, 0.25]) {
+      cy(g, 0.25, 0.25, 0.04, T("#333845"), x, 1.12, z + bz, 0.01, 14);
+      cone(g, 0.11, 0.2, glowMat("#ff8a2a", 2.4), x, 1.24, z + bz, 0, 10); cone(g, 0.06, 0.12, glowMat("#6fd0ff", 2.6), x, 1.22, z + bz, 0, 8);
+    }
+    for (let k = 0; k < 4; k++) cy(g, 0.05, 0.05, 0.08, black, x - 0.6 + k * 0.4, 0.95, z + 0.72, 0.01, 8);   // knobs on the front
+  }
+  // pots and pans on the burners, steam above them
+  const pots: Array<[number, number, number, number]> = [[-4.6, 0.25, 0.42, 0.42], [-2.5, -0.25, 0.36, 0.3], [-0.4, 0.25, 0.4, 0.5], [1.7, -0.25, 0.34, 0.26]];
+  const puffs: It[] = [];
+  for (const [x, dz, r, h] of pots) {
+    const z = ZW + 0.9 + dz;
+    cy(g, r, r * 0.95, h, steel, x, 1.16 + h / 2, z, 0.025, 20); cy(g, r * 1.02, r * 1.02, 0.05, steelD, x, 1.16 + h, z, 0.02, 20);
+    bx(g, 0.5, 0.06, 0.08, black, x + r + 0.2, 1.16 + h * 0.75, z, 0.01); bx(g, 0.5, 0.06, 0.08, black, x - r - 0.2, 1.16 + h * 0.75, z, 0.01);
+    for (let k = 0; k < 4; k++) puffs.push({ x: x + (k % 2 ? 0.1 : -0.08), y: 1.16 + h + 0.35 + k * 0.38, z: z + 0.05, s: 0.17 + k * 0.06 });
+  }
+  inst(g, new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthWrite: false }), puffs, false);
+  // extractor hood over the stoves
+  const hood = bx(g, 9.6, 0.5, 1.7, steel, -1.4, 4.7, ZW + 1.0, 0.025); hood.castShadow = false;
+  bx(g, 8.2, 1.4, 0.9, steelD, -1.4, 5.7, ZW + 0.6, 0.02).castShadow = false; glow(g, 9.0, 0.05, 0.2, "#fff2c0", -1.4, 4.42, ZW + 1.5, 2.2);
+  // hanging pans on a rail
+  bx(g, 9.4, 0.08, 0.08, black, -1.4, 3.7, ZW + 0.45, 0.01);
+  for (let i = 0; i < 9; i++) {
+    const x = -5.4 + i * 1.0, big = i % 3 === 0;
+    cy(g, 0.02, 0.02, 0.35, black, x, 3.5, ZW + 0.45, 0, 6);
+    const pan = cy(g, big ? 0.38 : 0.3, big ? 0.34 : 0.27, 0.07, i % 2 ? steelD : black, x, 3.1, ZW + 0.5, 0.02, 18); pan.rotation.x = PI / 2 - 0.15;
+    bx(g, 0.07, 0.07, 0.5, black, x, 3.45, ZW + 0.5, 0.01).rotation.x = 0.1;
+  }
+  // chef pass on the right: steel counter, heat lamps, plates of food, a rail of order tickets
+  bx(g, 4.6, 1.0, 1.1, steel, 4.6, 0.5, -3.2, 0.025); bx(g, 4.8, 0.1, 1.3, steelD, 4.6, 1.05, -3.2, 0.02);
+  bx(g, 4.8, 0.7, 0.1, steelD, 4.6, 2.2, -3.8, 0.02); glow(g, 4.4, 0.05, 0.6, "#ff7a2a", 4.6, 1.95, -3.35, 2.4);
+  for (const x of [2.5, 6.7]) bx(g, 0.08, 1.2, 0.08, steelD, x, 1.65, -3.7, 0.01);
+  const dishCol = ["#e0603a", "#7fbf4a", "#f2c230", "#c8a060"];
+  for (let i = 0; i < 4; i++) {
+    const x = 3.0 + i * 1.1; cy(g, 0.36, 0.3, 0.05, white, x, 1.13, -3.2, 0.015, 20); cy(g, 0.17, 0.2, 0.12, T(dishCol[i]), x, 1.2, -3.2, 0.01, 12); sp(g, 0.1, T(dishCol[(i + 1) % 4]), x + 0.1, 1.3, -3.15, 0, 8);
+  }
+  bx(g, 4.0, 0.06, 0.1, black, 4.6, 3.1, -3.7, 0.01);
+  const tix = ["#ffffff", "#fff3b0", "#ffffff", "#ffd9d9", "#ffffff", "#d9ecff", "#fff3b0", "#ffffff"];
+  tix.forEach((c, i) => { const x = 2.8 + i * 0.5, h = 0.55 + (i % 3) * 0.1; bx(g, 0.34, h, 0.03, T(c), x, 3.1 - h / 2 - 0.03, -3.7, 0.008); for (let k = 0; k < 3; k++) bx(g, 0.22, 0.02, 0.01, T("#555a66"), x, 3.05 - 0.14 * (k + 1), -3.68); });
+  // prep island on the left: cutting board, vegetables, a knife block
+  bx(g, 3.0, 0.95, 1.2, steel, -5.0, 0.48, -2.6, 0.025); bx(g, 3.2, 0.1, 1.4, steelD, -5.0, 1.0, -2.6, 0.02);
+  bx(g, 1.0, 0.06, 0.6, T("#d9a45a"), -5.4, 1.08, -2.6, 0.01);
+  for (const [dx, c, r] of [[0.1, "#e0452f", 0.12], [0.35, "#59b34a", 0.11], [-0.2, "#f2a23a", 0.1]] as Array<[number, string, number]>) sp(g, r, T(c), -5.4 + dx, 1.2, -2.6, 0.008, 10);
+  bx(g, 0.35, 0.5, 0.25, T("#3a2b26"), -4.2, 1.3, -2.5, 0.015);
+  cy(g, 0.28, 0.25, 0.4, steel, -4.0, 1.25, -2.9, 0.02, 16);
+  // tall steel fridge, wall shelf of pots, a wall clock
+  bx(g, 1.6, 4.2, 1.4, steel, -7.3, 2.1, -6.6, 0.025); bx(g, 0.07, 1.6, 0.12, black, -6.45, 2.4, -5.85, 0.01);
+  bx(g, 3.2, 0.1, 0.5, T("#8a6a44"), 6.0, 3.9, ZW + 0.3, 0.015);
+  for (const [x, r] of [[4.9, 0.3], [5.7, 0.25], [6.5, 0.32]] as V2[]) cy(g, r, r * 0.9, r * 1.1, steel, x, 3.95 + r * 0.6, ZW + 0.3, 0.02, 14);
+  vplane(g, 0.7, 0.7, basic(canvasTex(128, 128, (c) => { c.fillStyle = "#fff"; c.beginPath(); c.arc(64, 64, 60, 0, PI * 2); c.fill(); c.strokeStyle = "#222"; c.lineWidth = 6; c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 26); c.moveTo(64, 64); c.lineTo(92, 78); c.stroke(); })), 2.0, 5.6, ZW + 0.17);
+  const lights = mkLights(["#fff4e0", "#b09a86", 1.35], ["#fff0d8", 2.2, [3, 10, 8]], [["#ffc27a", 30, [-2.5, 3.5, ZW + 2], 10], ["#ff8a3a", 24, [4.6, 2.2, -2.5], 8], ["#fff0d0", 26, [0, 5.5, 1], 12]], 12);
+  return { root: g, lights, fog: new THREE.Fog("#cdbfae", 24, 50), bg: "#3a2a22", spots: { spot: [0, 0, 0], stove: [-1.4, 1.1, ZW + 0.9], pass: [4.6, 1.1, -3.2], pans: [-1.4, 3.1, ZW + 0.5], tickets: [4.6, 2.8, -3.7], island: [-5.0, 1.1, -2.6], fridge: [-7.3, 2.1, -5.9] } };
+}
+
+const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen };
 const CACHE = new Map<SetName, SetObj>();
 
 // ---------- light pools (refgap Nov 26): motivated sources that visibly paint the floor and tint whoever stands in them ----------
@@ -2184,6 +2254,7 @@ const POOLS: Partial<Record<SetName, Pool[]>> = {
   track: [["#fff6d0", -1.2, 0.5, 3.0, 0.5], ["#ff8a5a", 3.0, -1.4, 2.4, 0.35]],
   field: [["#fff0b0", -1.0, 0.4, 3.2, 0.4]], beach: [["#fff0b0", -1.2, 0.4, 3.2, 0.4]],
   mansion: [["#ffcf6b", -2.4, 0.2, 2.4, 0.5], ["#ff4da6", 2.6, -1.4, 2.0, 0.3]],
+  kitchen: [["#ffd9a0", -0.8, 0.2, 2.8, 0.5], ["#ff8a3a", -2.0, -5.6, 2.2, 0.35]],
   gym: [["#fff4d8", 0, 0.2, 3.2, 0.45]], court: [["#fff4d8", 0, 0.2, 3.4, 0.45]], rink: [["#dff0ff", 0, 0.2, 3.4, 0.4]],
 };
 let POOL_TEX: THREE.CanvasTexture | null = null;
