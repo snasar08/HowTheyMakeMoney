@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "delivered",
   "score": 91,
   "title": "Aaron Judge Turned Down $213.5 Million",
   "name_card": "Aaron Judge",
@@ -257,5 +257,34 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-145-famous-aaron-judge",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-145-famous-aaron-judge/145-famous-aaron-judge.mp4",
+    "post_at": "2026-11-29T13:15:00-05:00",
+    "buffer_post": "6b0b526cc2c05b6cf4a7b9c9",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-28T22:15:08.321917+00:00",
+    "seconds": 29.82,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The narration mentions '360 million dollar deal' but the on-screen text displays '360 MILLION' and '360 million dollar deal' inconsistently, and the text is occasionally small or cluttered.",
+        "The transition at frame 470 is abrupt and visually jarring.",
+        "The captioning at the end (frames 720-850) introduces a 'Judge or Ohtani?' poll that is not mentioned in the narration, which is confusing for the viewer."
+      ],
+      "best_fix": "Align the on-screen text to match the narration exactly and remove the 'Judge or Ohtani?' poll to maintain focus on the story.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": null
+    },
+    "scene_scan": [
+      "shot 2 @94: jump inside shot (25) - something teleports?",
+      "shot 2 @95: jump inside shot (25) - something teleports?",
+      "shot 2 @138: jump inside shot (23) - something teleports?",
+      "shot 2 @139: jump inside shot (27) - something teleports?",
+      "shot 3 @200: jump inside shot (27) - something teleports?",
+      "shot 3 @201: jump inside shot (22) - something teleports?"
+    ]
+  }
 }

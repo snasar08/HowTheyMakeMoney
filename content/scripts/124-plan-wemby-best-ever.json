@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 94,
   "title": "Wemby's Plan: 10 Rings, Then the Moon",
   "name_card": "Victor Wembanyama",
@@ -409,5 +409,10 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "needs_fix": [
+    "act shoot unclear at frames 366-423: The character stands still while the ball teleports to the hoop, lacking a shooting animation.",
+    "act lift_weights unclear at frames 653-724: The character is just standing holding the barbell without performing a lifting motion.",
+    "act dunk unclear at frames 887-969: The character is positioned in a way that obscures the actual dunking motion."
+  ]
 }
