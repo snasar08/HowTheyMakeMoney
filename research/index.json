@@ -19,7 +19,7 @@
   },
   "https://www.spotrac.com/nfl/player/_/id/76246/brock-purdy": {
     "file": "pages/dc856070b74b.txt",
-    "fetched_at": "2026-11-28T16:18:33.444932+00:00",
+    "fetched_at": "2026-11-28T16:19:24.338356+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -43,19 +43,19 @@
   },
   "https://www.cbssports.com/nfl/news/brock-purdy-contract-49ers-quarterback-signs-five-year-265-million-extension/": {
     "file": "pages/239dfe12bca0.txt",
-    "fetched_at": "2026-11-28T16:18:34.201246+00:00",
+    "fetched_at": "2026-11-28T16:19:24.734708+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.nfl.com/news/49ers-qb-brock-purdy-agree-to-5-year-265-million-extension": {
     "file": "pages/734f981a195d.txt",
-    "fetched_at": "2026-11-28T16:18:35.025922+00:00",
+    "fetched_at": "2026-11-28T16:19:25.126566+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.49ers.com/news/49ers-sign-qb-brock-purdy-to-contract-extension": {
     "file": "pages/1e0ce5146be3.txt",
-    "fetched_at": "2026-11-28T16:18:36.301875+00:00",
+    "fetched_at": "2026-11-28T16:19:25.526795+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -79,20 +79,74 @@
   },
   "https://sports.yahoo.com/nfl/article/brock-purdy-contract-details-49ers-qb-gets-265-million-extension-215101440.html": {
     "file": "pages/ff5b823d1ad5.txt",
-    "fetched_at": "2026-11-28T16:18:40.849479+00:00",
+    "fetched_at": "2026-11-28T16:19:25.948132+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.sportingnews.com/us/nfl/news/brock-purdy-contract-49ers-extension/": {
     "file": "pages/acd68e1ca4d1.txt",
-    "fetched_at": "2026-11-28T16:18:41.328470+00:00",
+    "fetched_at": "2026-11-28T16:19:26.434236+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.si.com/nfl/brock-purdy-contract-49ers": {
     "file": "pages/203c373f5cb2.txt",
-    "fetched_at": "2026-11-28T16:18:42.272304+00:00",
+    "fetched_at": "2026-11-28T16:19:27.087350+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://www.nfl.com/news/brock-purdy-49ers-agree-to-terms-on-five-year-265-million-extension": {
+    "file": "pages/5d78f63f1fb8.txt",
+    "fetched_at": "2026-11-28T16:19:27.520871+00:00",
+    "ok": true,
+    "chars": 9305,
+    "status": 200,
+    "final_url": "https://www.nfl.com/news/brock-purdy-49ers-agree-to-terms-on-five-year-265-million-extension",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.cbssports.com/nfl/news/brock-purdy-officially-signs-massive-extension-49ers-gm-john-lynch-had-no-idea-how-special-qb-would-become/": {
+    "file": "pages/fa70783a3daa.txt",
+    "fetched_at": "2026-11-28T16:19:28.063015+00:00",
+    "ok": true,
+    "chars": 12427,
+    "status": 200,
+    "final_url": "https://www.cbssports.com/nfl/news/brock-purdy-officially-signs-massive-extension-49ers-gm-john-lynch-had-no-idea-how-special-qb-would-become/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.espn.com/nfl/story?id=45181713": {
+    "file": "pages/a004c0d179b2.txt",
+    "fetched_at": "2026-11-28T16:19:29.743385+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/nfl/story?id=45181713",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://bleacherreport.com/articles/25126864-brock-purdy-49ers-agree-5-year-265m-contract-extension-181m-guaranteed": {
+    "file": "pages/cb88fe354435.txt",
+    "fetched_at": "2026-11-28T16:19:30.070404+00:00",
+    "ok": true,
+    "chars": 6059,
+    "status": 200,
+    "final_url": "https://bleacherreport.com/articles/25126864-brock-purdy-49ers-agree-5-year-265m-contract-extension-181m-guaranteed",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.foxsports.com/articles/nfl/brock-purdy-signs-his-5year-265-million-extension-to-remain-with-the-49ers": {
+    "file": "pages/5a4045dd9deb.txt",
+    "fetched_at": "2026-11-28T16:19:31.747168+00:00",
+    "ok": true,
+    "chars": 6695,
+    "status": 200,
+    "final_url": "https://www.foxsports.com/articles/nfl/brock-purdy-signs-his-5year-265-million-extension-to-remain-with-the-49ers",
+    "content_type": "text/html;charset=utf-8"
+  },
+  "https://www.skysports.com/nfl/news/12040/13369271/brock-purdy-san-francisco-49ers-quarterback-agrees-to-five-year-265m-contract-extension": {
+    "file": "pages/de905c213307.txt",
+    "fetched_at": "2026-11-28T16:19:32.884873+00:00",
+    "ok": true,
+    "chars": 5066,
+    "status": 200,
+    "final_url": "https://www.skysports.com/nfl/news/13369271/brock-purdy-san-francisco-49ers-quarterback-agrees-to-five-year-265m-contract-extension",
+    "content_type": "text/html; charset=UTF-8"
   }
 }
