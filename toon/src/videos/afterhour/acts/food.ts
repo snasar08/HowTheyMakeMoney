@@ -361,7 +361,7 @@ const soda: ActDef = { pose: "think", view: "cu", build(ctx) {
 } };
 
 // ================================================================= COOKIE (plain dark sandwich cookie, no branding)
-const cookieShape = (R: number, dents: { c: V3; r: number }[]) => {
+const cookieShape = (R: number, dents: { c: THREE.Vector3; r: number }[]) => {
   const sh = new THREE.Shape(), N = 72;
   for (let i = 0; i < N; i++) {
     const th = (i / N) * Math.PI * 2, dx = Math.cos(th), dy = Math.sin(th); let rr = R;
