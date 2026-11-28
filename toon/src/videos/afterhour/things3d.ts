@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -754,6 +754,60 @@ const B: Record<ThingName, Builder> = {
     bx(o, 0.22, 0.08, 0.04, "#f4f4f4", 0.15, 0.05, 0);                                                                // blade tape
     bx(o, 0.052, 0.04, 0.036, "#1b1b22", 0, 1.0, 0);                                                                  // butt end
     return { g, tick: (t) => { o.rotation.z = -0.2 + Math.sin(t * 1.6) * 0.03; } };
+  },
+  // Nov 28: a Slinky-style coil spring toy (generic): ~20 silver / blue-grey rings in an arch walking from a top step to the floor; the arch breathes and the coils ripple
+  slinky: (c) => {
+    const g = new THREE.Group(); const N = 20, A = 0.46, R = 0.12;
+    const step = "#c8a46a", stepTop = "#e2c88f";
+    bx(g, 0.9, 0.27, 0.4, step, -0.98, 0.135, 0); bx(g, 0.9, 0.03, 0.4, stepTop, -0.98, 0.285, 0);                      // top step
+    bx(g, 1.2, 0.02, 0.4, step, 0.2, 0.01, 0);                                                                          // floor strip
+    const arch = new THREE.Group(); arch.position.set(0, 0.255, 0); arch.rotation.z = -0.3; g.add(arch);
+    const rings: THREE.Group[] = [];
+    for (let i = 0; i < N; i++) {
+      const rg = new THREE.Group(); arch.add(rg);
+      to(rg, R, 0.014, i % 2 ? "#aebbd2" : "#d4d9e2", 0, 0, 0, [0, PI / 2, 0]);
+      rings.push(rg);
+    }
+    const set = (t: number) => {
+      const k = 1 + Math.sin(t * 2.2) * 0.04;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1), th = PI * (1 - u) + Math.sin(t * 2.2 + i * 0.5) * 0.015;
+        rings[i].position.set(Math.cos(th) * A * k, Math.sin(th) * A * k * 1.05, 0);
+        rings[i].rotation.z = th - PI / 2;
+      }
+      arch.rotation.z = -0.3 + Math.sin(t * 1.1) * 0.02;
+    };
+    set(0);
+    return { g, tick: set };
+  },
+  // Nov 28: a generic chunky toy water blaster (no product design or logo): lime body, big blue water tank on top, yellow barrel with orange nozzle, orange pump grip under the barrel and trigger handle; a short arc of water drops flies from the nozzle
+  watergun: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); o.position.set(-0.3, 0, 0); g.add(o);
+    const lime = c ?? "#7be31a", org = "#ff8a1f", yel = "#ffd21f", blue = "#4fc3ff";
+    bx(o, 0.62, 0.15, 0.17, lime, 0, 0.3, 0);                                                                           // main body
+    bx(o, 0.14, 0.2, 0.17, lime, -0.34, 0.31, 0);                                                                       // rear block
+    cy(o, 0.125, 0.125, 0.5, blue, -0.02, 0.5, 0, [0, 0, PI / 2], 24);                                                  // water tank
+    sp(o, 0.125, blue, -0.27, 0.5, 0, [0.6, 1, 1], 20); sp(o, 0.125, blue, 0.23, 0.5, 0, [0.6, 1, 1], 20);              // tank ends
+    bx(o, 0.34, 0.035, 0.012, "#d6f3ff", -0.02, 0.56, 0.12);                                                            // tank shine
+    cy(o, 0.05, 0.05, 0.05, yel, 0.0, 0.635, 0, undefined, 14);                                                         // fill cap
+    cy(o, 0.04, 0.04, 0.42, yel, 0.5, 0.31, 0, [0, 0, PI / 2], 16);                                                     // barrel
+    cy(o, 0.055, 0.048, 0.07, org, 0.74, 0.31, 0, [0, 0, PI / 2], 16);                                                  // nozzle
+    cy(o, 0.014, 0.014, 0.3, "#b8bcc8", 0.42, 0.2, 0, [0, 0, PI / 2], 8);                                               // pump rod
+    const pump = new THREE.Group(); pump.position.set(0.42, 0.17, 0); o.add(pump);
+    cy(pump, 0.075, 0.075, 0.24, org, 0, 0, 0, [0, 0, PI / 2], 18);                                                     // pump grip
+    for (const x of [-0.07, 0, 0.07]) to(pump, 0.077, 0.01, "#c4620f", x, 0, 0, [0, PI / 2, 0]);                        // grip ridges
+    bx(o, 0.1, 0.26, 0.11, org, -0.27, 0.11, 0, [0, 0, 0.18]);                                                          // handle
+    bx(o, 0.02, 0.09, 0.05, "#2b2b36", -0.18, 0.2, 0);                                                                  // trigger
+    const drops: THREE.Mesh[] = [];
+    for (let i = 0; i < 7; i++) drops.push(sp(o, 0.032, "#5ec8ff", 0, 0, 0, undefined, 10));
+    return { g, tick: (t) => {
+      pump.position.x = 0.42 + Math.sin(t * 3) * 0.05;
+      for (let i = 0; i < drops.length; i++) {
+        const u = (t * 0.9 + i / drops.length) % 1;
+        drops[i].position.set(0.8 + u * 0.55, 0.31 - u * u * 0.2 + u * 0.03, 0);
+        const sc = 0.5 + u * 0.7; drops[i].scale.set(sc * 1.3, sc, sc);
+      }
+    } };
   },
   // Nov 21: a house-tall shovel standing blade-down in a dirt pile: huge steel blade, long wooden shaft, D-handle, a tiny person for scale
   giantshovel: (c) => {
