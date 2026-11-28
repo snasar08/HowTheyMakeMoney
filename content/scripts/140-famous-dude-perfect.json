@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "Dude Perfect: Trick Shots to $100 Million",
   "name_card": "Dude Perfect",
@@ -302,5 +302,8 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act shoot unclear at frames 416-488: The character stands still while the ball moves independently, lacking a clear shooting animation."
+  ]
 }
