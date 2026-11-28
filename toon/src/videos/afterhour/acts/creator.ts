@@ -349,7 +349,7 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
 } };
 
 // ================================================================ 4. guitar
-const guitar: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
+const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.3;
   // the guitar lives in the rig so it follows the body: body at the hip, neck to the player's right (a left-handed player)
