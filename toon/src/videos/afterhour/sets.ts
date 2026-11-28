@@ -1295,7 +1295,7 @@ function tennis(): SetObj {
     sp(tb, 0.11, T("#d6ec3a"), x, 0.11, z, 0.012, 14);
     const sm = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.011, 4, 16), T("#ffffff")); sm.position.set(x, 0.11, z); sm.rotation.set(0.9, 0.4, 0); tb.add(sm);
   }
-  const rk = new THREE.Group(); rk.position.set(-1.5, 0.035, 2.2); rk.rotation.set(0, 0.7, 0); g.add(rk);
+  const rk = new THREE.Group(); rk.position.set(-1.5, 0.035, 2.2); rk.rotation.set(0, 0.7, 0); // Nov 28: not added: a racket lying on the court looked like a dropped prop mid-scene
   const fr = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 24), T("#d6283a")); fr.scale.set(0.82, 1.15, 1); fr.rotation.x = -PI / 2; fr.position.set(0, 0, -0.34); outline(fr, 0.01); rk.add(fr);
   const stg = canvasTex(64, 64, (c) => { c.clearRect(0, 0, 64, 64); c.strokeStyle = "#ffffff"; c.lineWidth = 2; for (let i = 0; i <= 8; i++) { c.beginPath(); c.moveTo(i * 8, 0); c.lineTo(i * 8, 64); c.moveTo(0, i * 8); c.lineTo(64, i * 8); c.stroke(); } });
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.5), new THREE.MeshBasicMaterial({ map: stg, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })); sg.rotation.x = -PI / 2; sg.position.set(0, 0.005, -0.34); rk.add(sg);
@@ -1407,7 +1407,7 @@ function pool(): SetObj {
     sp(tb, 0.11, T("#d6ec3a"), x, 0.11, z, 0.012, 14);
     const sm = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.011, 4, 16), T("#ffffff")); sm.position.set(x, 0.11, z); sm.rotation.set(0.9, 0.4, 0); tb.add(sm);
   }
-  const rk = new THREE.Group(); rk.position.set(-2.4, 0.035, 2.4); rk.rotation.set(0, 0.7, 0); g.add(rk);
+  const rk = new THREE.Group(); rk.position.set(-2.4, 0.035, 2.4); rk.rotation.set(0, 0.7, 0); // Nov 28: not added: a racket lying on the court looked like a dropped prop mid-scene
   const fr = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.025, 8, 24), T("#d6283a")); fr.scale.set(0.82, 1.15, 1); fr.rotation.x = -PI / 2; fr.position.set(0, 0, -0.34); outline(fr, 0.01); rk.add(fr);
   const hd = cy(rk, 0.03, 0.03, 0.38, T("#1b1b22"), 0, 0.01, 0.12, 0.008, 8); hd.rotation.x = PI / 2;
   cy(g, 0.17, 0.15, 0.5, T("#f2c230"), 4.4, 0.25, 1.2, 0.015, 14); cy(g, 0.175, 0.175, 0.06, T("#d6283a"), 4.4, 0.52, 1.2, 0, 14);

@@ -327,7 +327,7 @@ const build = (k: number, s: AhShot): Built => {
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
   }
-  if (s.things?.some((t) => ["basketball", "football", "soccerball", "baseball"].includes(t.name))) {   // a set's own ball (court / pitch) is hidden when the shot already shows a ball thing
+  {   // Nov 28 round 2: loose balls lying on a court / pitch are never shown (they read as dropped props mid-scene); an act or a ball thing brings its own ball
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
     set.root.traverse((o) => { if (o.userData.setBall) { hide.push(o); ev!.add(o); } });
   }
