@@ -505,6 +505,8 @@ AH_STORE_RX = re.compile(r"\b(?:grocer(?:y|ies)|supermarkets?|store clerks?|bagg
 
 # Nov 21: factory floor and mountain / mine sets (164 Nvidia shovels). "mine" alone is a pronoun, so only mine phrases count
 AH_FACTORY_RX = re.compile(r"\b(?:factor(?:y|ies)|assembly lines?|conveyor belts?|production lines?|robot arms?|manufactur\w+)\b", re.I)
+# Nov 28: restaurant kitchen set (186 Gordon Ramsay): chef / cooking / kitchen / Michelin lines stand in the kitchen
+AH_KITCHEN_RX = re.compile(r"\b(?:kitchens?|chefs?|cook(?:s|ed|ing)?|cooks'?|michelin|line cooks?|sous[- ]chefs?|frying pans?|stoves?|restaurant kitchens?)\b", re.I)
 AH_MOUNTAIN_RX = re.compile(r"\b(?:mountains?|(?:gold|coal|silver|copper|salt|diamond) mines?|the mines?|mine (?:shafts?|carts?|entrances?)|mining|(?<!bitcoin )(?<!crypto )(?<!coin )miners?|gold rush|gold veins?)\b", re.I)
 
 
@@ -513,11 +515,13 @@ AH_RINK_RX = re.compile(r"\b(?:hockey|nhl|rinks?|pucks?|stanley cups?|oilers|goa
 
 
 def ah_scene_set(txt: str) -> str | None:
-    """rink / factory / mountain: the place a factory-floor or mine line stands in (None: neither)"""
+    """rink / factory / kitchen / mountain: the place a factory-floor or mine line stands in (None: neither)"""
     if AH_RINK_RX.search(txt):
         return "rink"
     if AH_FACTORY_RX.search(txt):
         return "factory"
+    if AH_KITCHEN_RX.search(txt):
+        return "kitchen"
     if AH_MOUNTAIN_RX.search(txt):
         return "mountain"
     return None
@@ -801,7 +805,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st == "diamond" and AH_BASEBALL_RX.search(txt))   # a baseball line stays on the field
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
-                     or (st in ("rink", "factory", "mountain") and ah_scene_set(txt) == st)
+                     or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
                      or (st == "store" and AH_STORE_RX.search(txt)) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
@@ -941,7 +945,9 @@ def ah_shots(plan: dict) -> list:
             place = next((pl for pl, st in AH_SET.items() if st == aset), place)
         # Nov 17 (Shaq test: "155 Five Guys restaurants" showed a night street): a restaurant / burger / food-chain line is in the diner
         food_line = bool(AH_FOOD_RX.search(sc.get("text") or sc.get("line") or "")) and place not in ("space", "stage", "throne") and not outro
-        if food_line:
+        if AH_KITCHEN_RX.search(sc.get("text") or sc.get("line") or "") and place not in ("space", "stage", "throne") and not outro:
+            aset = "kitchen"                                        # Nov 28: chef / cooking / kitchen lines stand in the restaurant kitchen (before the diner rule)
+        elif food_line:
             aset = "diner"
         elif AH_BASEBALL_RX.search(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
             aset = "diamond"                                        # Nov 18: baseball lines live on the baseball field
