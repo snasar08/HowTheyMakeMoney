@@ -45,7 +45,7 @@
   },
   "scenes": [
     {
-      "narration": "Rubik needed a month to solve his own cube. But it's 1974, and you're Erno Rubik, a design teacher in Budapest. You want your students to see how parts move.",
+      "narration": "Rubik needed a month to solve his own cube. It's 1974, and you're Erno Rubik, a Budapest design teacher. You want your students to see how parts move.",
       "visual": {
         "type": "lowpoly",
         "set": "classroom",
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "narration": "Then, in 1977, your Magic Cube reaches Hungarian toy stores. In 1979, a salesman spots it at a toy fair in Nuremberg.",
+      "narration": "Then, in 1979, a salesman spots it at a toy fair in Nuremberg.",
       "visual": {
         "type": "lowpoly",
         "set": "classroom",
@@ -267,19 +267,6 @@
         }
       },
       "toon": [
-        {
-          "place": "stall",
-          "mood": "proud",
-          "things": [
-            "puzzlecube"
-          ],
-          "card": {
-            "text": "1977",
-            "kind": "flip",
-            "sub": "HUNGARIAN TOY STORES"
-          },
-          "view": "ms"
-        },
         {
           "place": "showroom",
           "mood": "scheme",
