@@ -29,13 +29,13 @@
     "touchdown",
     "tennis_serve",
     "qb_throw",
-    "guitar"
+    "guitar",
+    "football_catch",
+    "gym_flip",
+    "swim"
   ],
   "off_until_fixed": {
-    "film_camera": "camera hides the face",
-    "football_catch": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
-    "gym_flip": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
-    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar."
+    "film_camera": "camera hides the face"
   },
   "approved_notes": {
     "count_cash/sign_contract/throw_cash": "rebuilt Nov 16, reviewed frame by frame, Sam: 'Yes include'",
@@ -44,6 +44,9 @@
     "race_car/touchdown": "Nov 21 (Saturday part 1): stills checked on things-test/20261121-acts: race_car = gritted-teeth effort in the car with speed streaks -> smile + FASTEST LAP; touchdown = ball raised, shout at the end zone -> spike, ball bouncing, arms up, TOUCHDOWN.",
     "tennis_serve": "Nov 21 (Saturday part 2): stills checked on things-test/20261121-p2acts run 14: toss, racket meets ball at the top with a spark, ball trail over the net, effort/shout -> smug grin, ACE! top left. Passes the SPEC bar.",
     "qb_throw": "Nov 21 (Saturday part 2): stills checked on things-test/20261121-p2qb run 16: ball low at the chest -> cocked behind the shoulder (face clear) -> effort shout at release -> spiral in flight -> receiver hugs the catch, COMPLETE! at the top after the catch. Passes the SPEC bar (ball brushes the head edge for ~1 frame).",
-    "guitar": "Nov 28 (Saturday part 1): reviewed on things-test/20261128-p1guitar (6 stills): both hands on neck and strings, face focus -> shout -> grin in sync, notes fill the air after; closer actsing camera so the stage rail no longer cuts the guitar, shorter strap no longer crosses the face. Strum is small; passes the SPEC bar."
+    "guitar": "Nov 28 (Saturday part 1): reviewed on things-test/20261128-p1guitar (6 stills): both hands on neck and strings, face focus -> shout -> grin in sync, notes fill the air after; closer actsing camera so the stage rail no longer cuts the guitar, shorter strap no longer crosses the face. Strum is small; passes the SPEC bar.",
+    "football_catch": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "gym_flip": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar.",
+    "swim": "Nov 28 (sportC): 13-frame contact sheet checked, whole body + prop move with the verb, face visible, camera moves. Passes the bar."
   }
 }
