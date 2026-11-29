@@ -507,6 +507,9 @@ def ah_sport_set(txt: str, ctx: dict | None = None) -> str | None:
 AH_FARM_STRONG_RX = re.compile(r"\b(?:farms?|farmers?|farming|farmland|barns?|crops?|harvest\w*|ranch\w*|vineyards?|grow(?:s|ing)? (?:grapes|corn|wheat|crops))\b", re.I)
 AH_FARM_RX = re.compile(AH_FARM_STRONG_RX.pattern + r"|\btractors?\b", re.I)
 AH_STORE_RX = re.compile(r"\b(?:grocer(?:y|ies)|supermarkets?|store clerks?|baggers?|cashiers?|check-?outs?|checkout counters?)\b", re.I)
+# Nov 29 everyday acts: "Stores like Walmart...", shop, the mall, shelves lines also stand in the (brand-free) store set, never the car showroom
+AH_SHOP_RX = re.compile(r"\b(?:stores?|shops?|shopping|shoppers?|malls?|retail\w*|shelves|aisles?|registers?)\b", re.I)
+AH_SHOP_NEG_RX = re.compile(r"\b(?:app stores?|play stores?|online stores?|web ?stores?|data stores?|store of value|apple store|stores? (?:data|files|energy|memor\w*))\b", re.I)
 
 
 # Nov 21: factory floor and mountain / mine sets (164 Nvidia shovels). "mine" alone is a pronoun, so only mine phrases count
@@ -535,7 +538,7 @@ def ah_scene_set(txt: str) -> str | None:
 
 def ah_place_set(txt: str) -> str | None:
     """the farm / grocery store set a line's words name (None: neither)"""
-    if AH_STORE_RX.search(txt):
+    if AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)):   # Nov 29 everyday acts
         return "store"
     if AH_FARM_RX.search(txt):
         return "farm"
@@ -938,7 +941,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
                      or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
-                     or (st == "store" and AH_STORE_RX.search(txt)) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field
+                     or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
             s["set"] = st = moved[k]
@@ -1209,6 +1212,9 @@ def ah_shots(plan: dict) -> list:
                     act = cand
         elif act:
             fam_used[act] = fam_used.get(act, 0) + 1
+        if (not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
+                and not (ctx.get("sport") and pose not in ("stand", "talk"))):     # Nov 29 round 2: a stat line (card or figure) never leaves the host idle
+            act = ah_actions.number_reaction(line_txt, bool(sc.get("card")), sc.get("mood"), prev_acts[-3:])
         prev_acts.append(act)
         if act:
             pose = ah_actions.ACT_POSE[act]
@@ -1247,10 +1253,10 @@ def ah_shots(plan: dict) -> list:
             crowd_n = max(crowd_n, 3)
         for i in range(crowd_n):     # a few extras behind, cheering/reacting
             chars.append({"look": AH_CROWD[i % len(AH_CROWD)], "at": [(-1) ** i * (1.3 + 0.6 * (i // 2)), 0, -1.6 - 0.9 * (i // 2)],
-                          "pose": "cheer" if (sc.get("action") == "cheer" or outro or ctx.get("sport")) else "stand", "expr": "laugh" if i % 2 else "smile"})
+                          "pose": "cheer" if (sc.get("action") == "cheer" or outro or ctx.get("sport")) else ("wave", "cheer", "point")[(i + k) % 3], "expr": "laugh" if i % 2 else "smile"})   # Nov 29 everyday acts: extras react, never idle
         for i, (_nm, plk, pex) in enumerate(people):
             sgn = (1 if (side + i) % 2 == 0 else -1) if len(people) == 1 else (-1 if i == 0 else 1)
-            ppose = "talk" if pex in ("smug", "angry") else "stand"
+            ppose = "talk" if pex in ("smug", "angry") else ("cheer", "wave")[(i + k) % 2]   # Nov 29 everyday acts: the other person reacts with a gesture
             if ctx.get("sport"):                                    # Nov 28 round 2: on a sport set the opponent plays the same sport, a coach points, a fan cheers
                 ppose = "point" if "coach" in str(_nm).lower() else (pose if act and pose not in ("stand", "talk") else "cheer")
             chars.append({"look": plk, "at": [sgn * 1.0, 0, -0.25], "rot": -sgn * 0.4, "pose": ppose,
@@ -1346,6 +1352,11 @@ def ah_shots(plan: dict) -> list:
                 shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)
             if "cam" not in shot:
                 shot["view"] = ah_actions.ACT_VIEW.get(act, "ms")
+                if act in ah_actions.REACT_ACTS:
+                    shot["view"] = "actc"                            # Nov 29 round 2: far enough that the number sign above the head stays readable and the arms fit
+                    for cd in shot.get("cards") or []:
+                        if cd.get("at") and cd["at"][2] <= -0.5:
+                            cd["at"] = [cd["at"][0], cd["at"][1] + 0.3, cd["at"][2]]      # the sign clears the head and the raised hand; name pops get the room above it
         # his tempo (30 fps study): a new view about every 1.3 s, so a long sentence becomes several shots of the same
         # moment from different angles (medium -> face -> close -> low ...), each with its slow push-in
         # Sam, Nov 16: re-cutting the same moment every ~1.3 s "is a headache": ONE picture per sentence with a smooth
@@ -1571,7 +1582,7 @@ def pov_shots(plan: dict, shots: list) -> list:
             if "cam" in sh or "act" in sh:
                 # the generic repeat-set cameras (high, far: an empty brown garage) and the word-triggered acts (a 5 s "sign contract" close-up
                 # on "tickets", pizza eating on "snacks") are not what a POV line shows: POV cuts its own views
-                sh = {q: v for q, v in sh.items() if q not in ("cam", "act")}
+                sh = {q: v for q, v in sh.items() if q not in ("cam", "act") or (q == "act" and (v or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS)}   # Nov 29 everyday acts: a pay / hand-over / phone / door line keeps its act
             out.append(sh)
             continue
         if k in done:
@@ -1630,6 +1641,9 @@ def pov_shots(plan: dict, shots: list) -> list:
 
     for i, sh in enumerate(res):
         if sh.get("units") or sh.get("journey"):
+            continue
+        if (sh.get("act") or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS:    # Nov 29 everyday acts: the act keeps its own framing
+            seen.add(sig(sh))
             continue
         prev = res[i - 1] if i and res[i - 1]["set"] == sh["set"] and not (res[i - 1].get("units") or res[i - 1].get("journey")) else None
         cur = sh.get("view") or "ms"

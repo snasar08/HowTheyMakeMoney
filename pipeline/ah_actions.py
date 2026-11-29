@@ -320,17 +320,146 @@ _ACT_TABLE2: list[tuple[str, str | None, str]] = [
     ("vault", None, r"fortunes?|vaults?|(?:in|into) the bank|savings|piggy ?bank|stash\w*|nest egg"),
     ("hire", None, r"hir(?:e|es|ed|ing)|employ(?:s|ed|ing)? (?:\w+ ){0,3}(?:people|workers|employees|staff|engineers|players|drivers)|(?:adds?|added) (?:\w+ ){0,2}(?:jobs?|workers|employees|engineers)"),
 ]
+
+# ---- Nov 29 everyday acts (owner: "more than just dancing characters"): the hero DOES the verb of a non-sport line ------------------
+# acts/everyday.ts. hand_over: give a case/box/gift to a person who grabs it; pay_counter: pay a cashier who takes the card and swipes it;
+# toss_drawer: toss a card into a drawer that slides shut; phone_scroll: scroll / tap a phone or an app; open_door: push a door open and
+# walk in; empty_pockets: pull the pockets inside out; shop_browse: pick an item off a shelf and look at it. (sign_contract / handshake_deal
+# / count_cash / throw_cash already exist.) The partner in the act (cashier, receiver) reacts with its own gesture inside the act.
+EVERYDAY_ACTS = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
+ACTS = ACTS + EVERYDAY_ACTS
+ACT_POSE.update({a: "stand" for a in EVERYDAY_ACTS})
+ACT_OWN_PROPS.update({"hand_over": {"briefcase", "box", "boxes", "crate", "gift", "mystery_box"},
+                      "pay_counter": {"cash", "cashstack", "coins", "card", "tradingcard", "creditcard", "giftcard", "phone", "ereader"},
+                      "toss_drawer": {"card", "tradingcard", "giftcard", "letter", "gift"}, "phone_scroll": {"phone", "ereader"},
+                      "open_door": set(), "empty_pockets": {"cash", "cashstack", "coins", "goldbar"}, "shop_browse": {"box", "boxes", "shoe", "gift", "mystery_box"}})
+_EVERYDAY_ANY = _INDOOR + ("street", "store", "farm")
+ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store", "stall", "diner"), "store"), "toss_drawer": (("mansion", "garage", "office", "classroom", "bathroom"), "mansion"),
+                "phone_scroll": (_EVERYDAY_ANY, "office"), "open_door": (_EVERYDAY_ANY, "street"), "empty_pockets": (_EVERYDAY_ANY, "street"), "shop_browse": (("store",), "store")})
+_BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"
+_ACT_TABLE3: list[tuple[str, str | None, str]] = [
+    ("toss_drawer", None, r"(?:junk |kitchen |desk |sock |bedroom |top |bottom )?drawers?"),
+    ("pay_counter", None, r"(?:pay|pays|paid|paying|spend|spends|spent|spending|redeem\w*|swipe\w*|tap|taps|tapped|tapping|" + _BUYWORD + r")"),
+    ("hand_over", None, r"(?:hand|hands|handed|handing|give|gives|gave|giving|given|donate[sd]?|donating|deliver\w*|offer(?:s|ed|ing)?|present(?:s|ed|ing)?|bring(?:s|ing)?|brought)\s+(?:\w+\s+){0,4}?"
+                        r"(?:over|out|(?:box(?:es)?|case|package|parcel|gifts?|presents?|meals?|food|toys?|flowers?|trophy|prize|checks?|cheques?|bags?|stranger|strangers|friends?|kids?|child|children|neighbou?rs?|teachers?|students?|workers?))"),
+    ("phone_scroll", None, r"(?:open|opens|opened|download\w*|install\w*|use|uses|used|using|scroll\w*|check\w*|tap\w*|click\w*|browse\w*|swipe\w*|launch\w*|log(?:s|ged)? in|sign(?:s|ed)? up|order\w*)\s+(?:\w+\s+){0,3}(?:apps?|phones?|smartphones?|screens?|feeds?|notifications?|websites?|sites?|online|subscriptions?)|"
+                           r"(?:your|his|her|their)\s+(?:phone|apps?|screen)|apps?|smartphones?|phones?|notifications?|scroll\w*"),
+    ("open_door", None, r"(?:open|opens|opened|opening|push(?:es|ed|ing)?|knock(?:s|ed|ing)?(?: on)?|unlock\w*|close[sd]?|closing)\s+(?:the |a |your |his |her |their |that |this |front |\w+ )?(?:doors?|gates?)|front doors?|"
+                        r"(?:walk|walks|walked|walking|step|steps|stepped|stepping|enter|enters|entered|entering|go|goes|went|head|heads|headed|stroll\w*|stride\w*)\s+(?:right |straight |back |up |down |\w+ )?(?:in|into|inside|through|to)\s+(?:the |a |your |his |her |their )?(?:store|shop|door|room|building|office|lobby|house|restaurant|mall|market|shop|bank|gate|club|doors)|walks? in\b|steps? inside"),
+    ("empty_pockets", None, r"(?:empty|inside-?out|turn(?:s|ed)? out (?:your |his |her |their )?)\s*pockets?|pockets?|"
+                            r"(?:broke|bankrupt|penniless|flat broke|dead broke|out of (?:money|cash)|no (?:money|cash)|zero dollars|nothing left|last (?:dollar|coin|penny|cent)|every (?:cent|penny|dollar)|spent (?:it all|everything)|lose[sd]? (?:everything|it all|all (?:your|his|her|their) (?:money|cash)))|"
+                            r"(?:run|runs|ran|running) out of (?:money|cash)|lost everything|lose everything"),
+    ("shop_browse", None, r"(?:the |a |an |your |his |her |their |every |each |any |another |that |this |new |first |local |corner |retail |physical |gift )(?:\w+ )?(?:stores?|shops?|supermarkets?|malls?)|"
+                          r"stores? (?:like|such as)|(?:shelves|shelf|aisles?|retailers?|supermarkets?|malls?)|window[- ]shop\w*|shopp(?:ing|ers?)|browse\w*"),
+]
+_BIG_BUY_RX = re.compile(r"\b\d[\d,.]*\s*(?:million|billion|trillion)\b|\b(?:million|billion)s?\b|\$\s?\d{3,}|\b(?:team|club|company|brand|stake|shares|franchise|studio|network|league|land|stadium|island|rights|firm|business|startup|platform|"
+                         r"house|houses|mansion|home|apartment|villa|yacht|jet|plane|helicopter|car|cars|truck|building)\b")
+_EV_SUBJ = re.compile(r"\b(?:you|you're|you'll|he|she|they|we|i|someone|everyone|people|customers?|shoppers?|kids?)\b")
+_EV_HYPO = re.compile(r"\b(?:imagine|pretend|dream\w*|someday|one day|maybe|what if|wonder\w*)\b")
+
+
+def _hit_everyday(kind: str, m, low: str, names: set):
+    """guards for the Nov 29 everyday acts; None = not one of them (the older guards run)"""
+    if kind not in EVERYDAY_ACTS:
+        return None
+    word, before, after = m.group(0), low[:m.start()], low[m.end():]
+    subj = bool(_EV_SUBJ.search(low))
+    near_subj = bool(re.search(r"\b(?:you|he|she|they|we|i|you're|you'll)\s+(?:\w+\s+)?$", before)) or not before.strip()   # "you then pay", or an imperative at the start
+    if kind == "toss_drawer":
+        return not re.search(r"\bcash drawer\b", low)
+    if kind == "pay_counter":
+        if NEG_RX.search(before) or _EV_HYPO.search(low):
+            return False
+        if not near_subj:
+            return False
+        if re.match(r"(?:pay|pays|paid|paying)", word):
+            if re.match(r"\s*(?:attention|off|back|per|taxes?|rent|royalt|dividends?|interest|salary|salaries|wages?|\w+ (?:per|a) (?:hour|year|month|week))\b", after) or re.match(r"\s+(?:you|him|her|them|us|me)\b", after):
+                return False
+        if re.match(r"(?:spend|spent)", word) and re.match(r"\s+(?:\w+\s+){0,2}(?:hours?|minutes?|days?|years?|months?|weeks?|seconds?|time|nights?|decades?|life|lives|summers?)\b", after):
+            return False
+        if re.match(_BUYWORD, word) and (_BIG_BUY_RX.search(after[:70]) or _BIG_BUY_RX.search(before[-30:])):
+            return False       # a big purchase is the sign_contract picture
+        if re.match(r"(?:tap|taps|tapped|tapping|swipe)", word):
+            return bool(re.match(r"\s*(?:to pay|your |a |the |their |his |her |card|phone|[.,!?]|$|and |it\b)", after)) or not after.strip()
+        return True
+    if kind == "hand_over":
+        if not (near_subj or re.match(r"(?:hand|hands|handed|handing)", word)) or NEG_RX.search(before) or _EV_HYPO.search(low):
+            return False
+        if re.search(r"\bgive(?:s|n)?\s+(?:up|back|in|out|way|rise|birth)\b|\bgave (?:up|back|in)\b", word + after[:10]):
+            return False
+        return subj
+    if kind == "phone_scroll":
+        if not (subj or names & {"phone", "ereader"}):
+            return False
+        if re.match(r"(?:apps?|phones?)$", word) and re.search(r"(?:app store|play store|apple|android|iphone|google|samsung|huawei|nokia|phone number|phone maker|phone company)", low):
+            return False
+        if re.match(r"(?:order|check|launch|use)\w*", word) and not re.search(r"\b(?:apps?|phones?|screens?|feeds?|websites?|sites?|online|notifications?|subscriptions?)\b", word + after[:40]):
+            return False
+        return not NEG_RX.search(before)
+    if kind == "open_door":
+        if re.match(r"(?:close|closing)", word) or NEG_RX.search(before):
+            return False
+        return subj or not before.strip() or "door" in word
+    if kind == "empty_pockets":
+        if not subj:
+            return False
+        if re.match(r"pockets?$", word) and re.search(r"\b(?:deep|lined|pocket-?sized|pocket money|pocket change|pockets? (?:millions?|billions?|\$|the|a)\b)", low[max(0, m.start() - 12):m.end() + 14]):
+            return False
+        if re.fullmatch(r"(?:bankrupt|broke)", word) and re.search(r"\b(?:company|business|store|chain|firm|bank|brand|team|club)\b", low):
+            return False
+        return True
+    if kind == "shop_browse":
+        if re.search(r"\b(?:app store|play store|online stores?|data stores?|store of value|stores? (?:data|files|energy|cash|memor)|apple store)\b", low):
+            return False
+        if re.match(r"(?:the |a |an )?(?:\w+ )?(?:stores?|shops?)$", word) and re.match(r"\s+(?:data|files|it|them|energy|cash|memor|values?|information)", after):
+            return False
+        return True
+    return True
+
+
+
+# ---- Nov 29 round 2: number reactions. A stat line (a card or a figure, no other act) never leaves the host idle: he reacts to the number
+REACT_ACTS = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+ACTS = ACTS + REACT_ACTS
+ACT_POSE.update({a: "stand" for a in REACT_ACTS})
+ACT_OWN_PROPS.update({a: set() for a in REACT_ACTS})
+ACT_SET.update({a: ((), None) for a in REACT_ACTS})           # no set of their own: he reacts where the line already stands
+_NUM_RX = re.compile(r"\d|\b(?:million|billion|trillion|thousand|hundred|percent|half|double|triple|twice|dozen|zero|nothing|none)\b", re.I)
+_BIG_RX = re.compile(r"\b(?:\d[\d,.]*\s*(?:million|billion|trillion|thousand)|(?:million|billion|trillion)s?|huge|biggest|largest|record|most|every|all|whole|entire|top|world)\b", re.I)
+_SMALL_RX = re.compile(r"\b(?:cents?|pennies|penny|only|just|least|less|tiny|small|fewer|barely|nothing|none|zero|lose|loses|lost|loss|drop\w*|fee|fees|cost|costs|cut|down)\b", re.I)
+
+
+def number_reaction(line: str, has_card: bool, mood: str | None, prev: list | None = None) -> str | None:
+    """the reaction act for a stat line (None: the line has no number and no card). Big figure: arms wide / jaw drop, small or negative:
+    shrug, otherwise point at the sign. Never the same reaction twice in a row (prev = the last acts)."""
+    txt = line or ""
+    if not (has_card or _NUM_RX.search(txt)):
+        return None
+    big, small = bool(_BIG_RX.search(txt)), bool(_SMALL_RX.search(txt))
+    if mood in ("sad", "dazed") or (small and not big):
+        want = ["shrug_small", "point_up_sign", "jaw_drop_step"]
+    elif big or mood in ("shock", "laugh", "hype"):
+        want = ["arms_wide_big", "jaw_drop_step", "point_up_sign"]
+    else:
+        want = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+    recent = [a for a in (prev or []) if a in REACT_ACTS][-2:]
+    pick = [a for a in want if a not in recent[-1:]]
+    fresh = [a for a in pick if a not in recent]               # not in the last two reactions either, when possible
+    return (fresh or pick or want)[0]
+
+
 # priority order of every act (first that fires wins). Specific before general; a verb that two acts share goes to the
 # act whose context is narrower (film "shoot a video" before basketball shoot, "sign" before "deal", robots before code).
 _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble", "qb_throw", "touchdown", "bat_swing", "pitch",
               "tennis_serve", "golf_swing", "goal_celebrate", "kick", "punch", "sprint_finish", "race_car", "sprint", "lift_weights",
-              "trophy_lift", "drink", "eat", "cash_register", "phone_call", "type_laptop", "stack_gold", "count_cash", "sign_contract",
+              "trophy_lift", "drink", "eat", "toss_drawer", "cash_register", "phone_call", "type_laptop", "stack_gold", "pay_counter", "count_cash", "sign_contract",   # Nov 29 everyday acts: toss_drawer, pay_counter, hand_over
+              "hand_over",
               "handshake_deal", "ring_bell", "ribbon_cut", "hire", "drive_car", "throw_cash", "stock_up", "stock_crash",
               "present_chart", "vault", "card_swipe", "gaming", "streaming", "guitar", "sing_stage", "post_video",
-              "rocket_launch", "robot_build", "code_screens", "build_tools", "unbox"]
-_ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2}
+              "rocket_launch", "robot_build", "code_screens", "build_tools", "open_door", "empty_pockets", "shop_browse", "phone_scroll", "unbox"]
+_ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2 + _ACT_TABLE3}   # Nov 29 everyday acts
 _BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS]
-assert set(_ALL_TABLE) == set(_BASE_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
+assert set(_ALL_TABLE) == set(_BASE_ACTS) - set(REACT_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS) - set(REACT_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
 
 # =====================================================================================================================
@@ -654,6 +783,9 @@ def _act_context(need, low, names, place, basket) -> bool:
 
 def _act_hit(kind: str, m, low: str, names: set, basket: bool) -> bool:
     """per-act sanity once the verb regex and the context agree"""
+    h3 = _hit_everyday(kind, m, low, names)   # Nov 29 everyday acts
+    if h3 is not None:
+        return h3
     h2 = _hit2(kind, m, low, names, basket)
     if h2 is not None:
         return h2
