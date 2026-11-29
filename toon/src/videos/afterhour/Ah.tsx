@@ -13,7 +13,7 @@ import { drawCard, CardSpec } from "./cards";
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { ACTS } from "./acts";
-import { buildPops, tickPops, layoutPops, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
+import { buildPops, tickPops, layoutPops, layoutCards, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
@@ -277,16 +277,17 @@ const build = (k: number, s: AhShot): Built => {
     if (c.scale) ch.root.scale.setScalar(c.scale);   // small figures (a "1 in 10" row)
     root.add(ch.root); return ch;
   });
-  const fitItems: FitItem[] = [];
+  const fitItems: FitItem[] = [], cardItems: (FitItem & { sign: boolean })[] = [];   // Round 4: cards / signs draw over the set and held things, so they get their own face / thing avoidance
   (s.cards ?? []).forEach((c) => {
     const W = 1100, Hh = c.kind === "paper" || c.kind === "tomb" ? 1300 : 700, tex = drawCard(c, W, Hh);
     // far views: the card grows about the top of the hero's head so it stays readable on a phone (and stays above the head)
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false })); m.renderOrder = 15;
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     const hh = (w * Hh) / W;
-    fitItems.push({ pos: m.position, hw: w / 2, hh: hh / 2, set: (k2) => m.scale.multiplyScalar(k2) });
+    const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign" };
+    fitItems.push(fi); cardItems.push(fi);
   });
   const pops = buildPops(s.pops, root, chars[s.subject ?? 0]?.root.position.x ?? 0, ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42, s.cam || s.act ? 1 : s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, fitItems);   // Nov 29 mention pops
   const things: Thing[] = (s.things ?? []).map((t) => {
@@ -356,7 +357,14 @@ const build = (k: number, s: AhShot): Built => {
   { const sj = chars[s.subject ?? 0], sc0 = s.chars[s.subject ?? 0];
     if (sj) {
       const cams = fitInFrame(s, view && VIEWS[view] ? view : s.view, (sj as Char & { headY?: number }).headY ?? 1.55, sj.root.position, sc0?.pose === "sit", fitItems);
-      if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !pops.some((p) => p.g.position === it.pos)), ...(s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [])], chars.map((ch, ci) => ({ pos: new THREE.Vector3(ch.root.position.x, ch.root.position.y + ((ch as Char & { headY?: number }).headY ?? 1.55) * (s.chars[ci]?.scale ?? 1), ch.root.position.z), r: 0.55 * (s.chars[ci]?.scale ?? 1) })), !!s.act);   // Nov 29 mention pops: free spot, no overlap
+      {   // Round 4: cards / signs / pops sit over the set: off faces, held things and the act's raised trophy; a name is never dropped (second sign beside the brand sign)
+        const heads = chars.map((ch, ci) => ({ pos: new THREE.Vector3(ch.root.position.x, ch.root.position.y + ((ch as Char & { headY?: number }).headY ?? 1.55) * (s.chars[ci]?.scale ?? 1), ch.root.position.z), r: 0.55 * (s.chars[ci]?.scale ?? 1) }));
+        const isPop = (it: FitItem) => pops.some((p) => p.g.position === it.pos), isCard = (it: FitItem) => cardItems.some((c) => c === it);
+        const held = fitItems.filter((it) => !isPop(it) && !isCard(it));
+        const actBox = s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [];
+        layoutCards(cardItems, cams, [...held, ...actBox], heads, !!s.act);
+        if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !isPop(it)), ...actBox], heads, !!s.act, cardItems.find((c) => c.sign));   // Nov 29 mention pops: free spot, no overlap
+      }
     } }
   chars.forEach((ch, ci) => {   // contact shadow: a soft dark blob under every standing character (the shadow map alone does not read)
     if (s.chars[ci]?.pose === "sit") return;
