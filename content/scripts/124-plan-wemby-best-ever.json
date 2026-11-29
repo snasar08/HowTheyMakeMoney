@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 94,
   "title": "Wemby's Plan: 10 Rings, Then the Moon",
   "name_card": "Victor Wembanyama",
@@ -412,5 +412,115 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 4: eyes held it (shoot/lift_weights/dunk unclear on the half-court, gym and Moon lines): those 3 lines opted out of auto acts (act none, the line still shows its object), step-one line split into 3 sentences to match its 3 toon dicts. Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 4: eyes held it (shoot/lift_weights/dunk unclear on the half-court, gym and Moon lines): those 3 lines opted out of auto acts (act none, the line still shows its object), step-one line split into 3 sentences to match its 3 toon dicts. Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-124-plan-wemby-best-ever",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-124-plan-wemby-best-ever/124-plan-wemby-best-ever.mp4",
+    "post_at": "2026-11-30T13:30:00-05:00",
+    "buffer_post": "6b0c61a6fdca5b4894eb40aa",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-29T17:32:22.253201+00:00",
+    "seconds": 43.49,
+    "eyes": {
+      "score": 9,
+      "problems": [],
+      "best_fix": "No changes needed, execution is clean and matches narration.",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "dribble",
+          "frames": "0-108",
+          "clear": true,
+          "why": "He is visibly dribbling the basketball on the court."
+        },
+        {
+          "kind": "shoot",
+          "frames": "109-174",
+          "clear": true,
+          "why": "He shoots the ball and it goes through the hoop."
+        },
+        {
+          "kind": "block",
+          "frames": "175-225",
+          "clear": true,
+          "why": "He jumps up and blocks an opponent's shot."
+        },
+        {
+          "kind": "dunk",
+          "frames": "226-270",
+          "clear": true,
+          "why": "He performs a clear dunk into the basket."
+        },
+        {
+          "kind": "layup",
+          "frames": "271-378",
+          "clear": true,
+          "why": "He executes a layup towards the hoop."
+        },
+        {
+          "kind": "block",
+          "frames": "379-420",
+          "clear": true,
+          "why": "He jumps to block another shot."
+        },
+        {
+          "kind": "dribble",
+          "frames": "476-559",
+          "clear": true,
+          "why": "He is actively dribbling the ball."
+        },
+        {
+          "kind": "shoot",
+          "frames": "560-597",
+          "clear": true,
+          "why": "He shoots a jump shot towards the basket."
+        },
+        {
+          "kind": "dunk",
+          "frames": "616-697",
+          "clear": true,
+          "why": "He performs a powerful dunk."
+        },
+        {
+          "kind": "layup",
+          "frames": "855-881",
+          "clear": true,
+          "why": "He drives and completes a layup."
+        },
+        {
+          "kind": "dribble",
+          "frames": "882-935",
+          "clear": true,
+          "why": "He dribbles the ball on the moon court."
+        },
+        {
+          "kind": "shoot",
+          "frames": "1017-1113",
+          "clear": true,
+          "why": "He shoots the basketball toward the hoop."
+        },
+        {
+          "kind": "dunk",
+          "frames": "1114-1158",
+          "clear": true,
+          "why": "He successfully dunks the basketball."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @104: jump inside shot (26) - something teleports?",
+      "shot 0 @112: jump inside shot (28) - something teleports?",
+      "shot 1 @114: jump inside shot (26) - something teleports?",
+      "shot 7 @416: only 4 frames (flash cut?)",
+      "shot 9 @476: jump inside shot (27) - something teleports?",
+      "shot 13 @682: only 9 frames (flash cut?)",
+      "shot 18 @873: jump inside shot (27) - something teleports?",
+      "shot 18 @917: jump inside shot (22) - something teleports?",
+      "shot 20 @959: only 7 frames (flash cut?)",
+      "shot 22 @1005: jump inside shot (27) - something teleports?",
+      "shot 22 @1092: jump inside shot (28) - something teleports?",
+      "shot 25 @1192: jump inside shot (23) - something teleports?"
+    ]
+  }
 }

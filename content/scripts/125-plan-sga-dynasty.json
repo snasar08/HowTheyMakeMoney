@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 94,
   "title": "You're SGA. 1 Ring Isn't Enough.",
   "name_card": "Shai Gilgeous-Alexander",
@@ -419,5 +419,127 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-125-plan-sga-dynasty",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-125-plan-sga-dynasty/125-plan-sga-dynasty.mp4",
+    "post_at": "2026-11-30T21:00:00-05:00",
+    "buffer_post": "6b0c62c03e3c740122d0cb52",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-29T17:37:04.745725+00:00",
+    "seconds": 41.21,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "Small text overlapping UI elements in a few frames around phone posting section"
+      ],
+      "best_fix": "Ensure phone UI elements do not overlap with caption text during the social media posting sequence.",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "dribble",
+          "frames": "0-107",
+          "clear": true,
+          "why": "He is visibly dribbling the basketball on the court."
+        },
+        {
+          "kind": "shoot",
+          "frames": "108-147",
+          "clear": true,
+          "why": "He is shooting the ball towards the basket."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "148-221",
+          "clear": true,
+          "why": "He is holding and lifting a golden trophy overhead."
+        },
+        {
+          "kind": "dunk",
+          "frames": "222-277",
+          "clear": true,
+          "why": "He is dunking the basketball into the hoop."
+        },
+        {
+          "kind": "layup",
+          "frames": "278-313",
+          "clear": true,
+          "why": "He performs a layup towards the hoop."
+        },
+        {
+          "kind": "block",
+          "frames": "314-369",
+          "clear": true,
+          "why": "He jumps up to block an opponent's shot."
+        },
+        {
+          "kind": "shoot",
+          "frames": "469-555",
+          "clear": true,
+          "why": "He shoots a basketball resulting in a swish."
+        },
+        {
+          "kind": "post_video",
+          "frames": "556-585",
+          "clear": true,
+          "why": "He is interacting with a phone to post a video."
+        },
+        {
+          "kind": "dribble",
+          "frames": "586-656",
+          "clear": true,
+          "why": "He is dribbling the basketball again on the court."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "717-832",
+          "clear": true,
+          "why": "He is pointing upwards near the training facility setup."
+        },
+        {
+          "kind": "dunk",
+          "frames": "833-900",
+          "clear": true,
+          "why": "He performs a dunk into the hoop."
+        },
+        {
+          "kind": "layup",
+          "frames": "901-931",
+          "clear": true,
+          "why": "He executes a layup at the hoop."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "932-978",
+          "clear": true,
+          "why": "He lifts another trophy overhead in celebration."
+        },
+        {
+          "kind": "block",
+          "frames": "979-1110",
+          "clear": true,
+          "why": "He jumps to block an opponent's shot during defense."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @103: jump inside shot (24) - something teleports?",
+      "shot 1 @113: jump inside shot (27) - something teleports?",
+      "shot 2 @217: jump inside shot (27) - something teleports?",
+      "shot 9 @553: jump inside shot (27) - something teleports?",
+      "shot 12 @711: jump inside shot (28) - something teleports?",
+      "shot 12 @817: jump inside shot (27) - something teleports?",
+      "shot 15 @960: jump inside shot (26) - something teleports?",
+      "shot 16 @968: 4.4 s long (same picture too long?)",
+      "shot 16 @994: jump inside shot (13) - something teleports?",
+      "shot 16 @995: jump inside shot (16) - something teleports?",
+      "shot 16 @996: jump inside shot (19) - something teleports?",
+      "shot 16 @997: jump inside shot (17) - something teleports?",
+      "shot 16 @998: jump inside shot (15) - something teleports?",
+      "shot 16 @999: jump inside shot (12) - something teleports?",
+      "shot 16 @1090: jump inside shot (24) - something teleports?",
+      "shot 19 @1185: only 5 frames (flash cut?)"
+    ]
+  }
 }
