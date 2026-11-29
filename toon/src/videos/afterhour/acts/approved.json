@@ -45,7 +45,13 @@
     "football_catch",
     "gym_flip",
     "swim",
-    "boxing_combo"
+    "boxing_combo",
+    "hand_over",
+    "pay_counter",
+    "phone_scroll",
+    "open_door",
+    "empty_pockets",
+    "shop_browse"
   ],
   "off_until_fixed": {
     "film_camera": "camera hides the face"
@@ -74,6 +80,12 @@
     "goal_celebrate": "Nov 28 sportB reframed (hero was cropped at frame edge), 12-frame sheet checked: C:/yt/acts/goal_celebrate.jpg",
     "sprint": "Nov 28 sportB checked, passes: C:/yt/acts/sprint.jpg",
     "sprint_finish": "Nov 28 sportB checked, passes: C:/yt/acts/sprint_finish.jpg",
-    "trophy_lift": "Nov 28 sportB checked, passes: C:/yt/acts/trophy_lift.jpg"
+    "trophy_lift": "Nov 28 sportB checked, passes: C:/yt/acts/trophy_lift.jpg",
+    "hand_over": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/hand_over.jpg",
+    "pay_counter": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/pay_counter.jpg",
+    "phone_scroll": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/phone_scroll.jpg",
+    "open_door": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/open_door.jpg",
+    "empty_pockets": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/empty_pockets.jpg",
+    "shop_browse": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/shop_browse.jpg"
   }
 }
