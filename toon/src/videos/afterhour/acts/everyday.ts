@@ -172,24 +172,24 @@ const hand_over: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** pay_counter: the hero hands a card (or bills) across a shop counter, the cashier takes it, swipes it, the terminal says OK and both cheer */
 const pay_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), cash = c.seed % 2 === 1;
-  hero.root.position.set(c.heroAt[0] + 0.3, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.85;
+  hero.root.position.set(c.heroAt[0] + 0.05, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.85;
   const clerk = makeExtra(partnerLook(c.seed + 2, "#2e8b8b", "#2a2f45"));
-  clerk.root.position.set(c.heroAt[0] + 1.6, c.heroAt[1], c.heroAt[2] - 0.62); clerk.root.rotation.y = -0.3; c.root.add(clerk.root);
+  clerk.root.position.set(c.heroAt[0] + 1.8, c.heroAt[1], c.heroAt[2] - 0.62); clerk.root.rotation.y = -0.3; c.root.add(clerk.root);
   // counter (front towards the camera), terminal and a small register on top, a jar of candy
-  bx(G, 1.6, 0.95, 0.6, "#3a4a7a", 1.45, 0.475, -0.05); bx(G, 1.7, 0.06, 0.7, "#efe9d8", 1.45, 0.98, -0.05, 0.015);
-  bx(G, 1.5, 0.07, 0.04, "#f2b630", 1.45, 0.62, 0.26, 0.008);
-  const term = new THREE.Group(); term.position.set(1.55, 1.01, 0.02); term.rotation.y = 0.35; G.add(term);
+  bx(G, 2.5, 0.95, 0.6, "#3a4a7a", 1.5, 0.475, -0.05); bx(G, 2.6, 0.06, 0.7, "#efe9d8", 1.5, 0.98, -0.05, 0.015);
+  bx(G, 2.4, 0.07, 0.04, "#f2b630", 1.5, 0.62, 0.26, 0.008);
+  const term = new THREE.Group(); term.position.set(1.2, 1.01, 0.02); term.rotation.y = 0.35; G.add(term);
   bx(term, 0.1, 0.1, 0.1, "#2a2a32", 0, 0.05, 0, 0.012);
   const tb = bx(term, 0.34, 0.4, 0.06, "#2a2a32", 0, 0.3, 0, 0.016); tb.rotation.x = -0.22;
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.3), lcdMat("PAY", "#0d3a6e", "#bfe3ff")); scr.position.set(0, 0.3, 0.034); scr.rotation.x = -0.22; term.add(scr);
   const okMat = lcdMat("OK", "#0b5a1f", "#c8f7d4"); const payMat = scr.material as THREE.MeshBasicMaterial;
-  bx(G, 0.5, 0.3, 0.4, "#d9d2bf", 2.0, 1.16, -0.1, 0.015); bx(G, 0.34, 0.2, 0.05, "#2a2a32", 2.0, 1.4, -0.22, 0.012);
-  const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 14), toonMat("#bfe3ff", { transparent: true })); jar.position.set(1.15, 1.13, -0.2); outline(jar, 0.012); G.add(jar);
-  for (let i = 0; i < 5; i++) { const b = mesh(new THREE.SphereGeometry(0.04, 8, 6), toonMat(BOXCOLS[i]), 1.15 + (i % 2 - 0.5) * 0.08, 1.06 + Math.floor(i / 2) * 0.07, -0.2); G.add(b); }
+  bx(G, 0.5, 0.3, 0.4, "#d9d2bf", 2.6, 1.16, -0.1, 0.015); bx(G, 0.34, 0.2, 0.05, "#2a2a32", 2.6, 1.4, -0.22, 0.012);
+  const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 14), toonMat("#bfe3ff", { transparent: true })); jar.position.set(1.6, 1.13, -0.2); outline(jar, 0.012); G.add(jar);
+  for (let i = 0; i < 5; i++) { const b = mesh(new THREE.SphereGeometry(0.04, 8, 6), toonMat(BOXCOLS[i]), 1.6 + (i % 2 - 0.5) * 0.08, 1.06 + Math.floor(i / 2) * 0.07, -0.2); G.add(b); }
   const item = cash ? makeBills() : makeCard(); G.add(item);
-  const badge = checkBadge(G, 1.55, 1.85, 0.2, 0.26), ring = ringFx(G, new Vec(1.55, 1.3, 0.3), "#7dff9a"), spark = sparks(G, new Vec(1.55, 1.5, 0.2), 14, c.seed);
+  const badge = checkBadge(G, 1.1, 1.85, 0.2, 0.26), ring = ringFx(G, new Vec(1.1, 1.3, 0.3), "#7dff9a"), spark = sparks(G, new Vec(0.8, 1.5, 0.3), 14, c.seed);
   // loop (0.9 s): hero reaches the card out to the reader, TAP (beep flash + check), leans back with the card, clerk nods and bounces
-  const PER = 0.9, TAPU = 0.3, HOLD = new Vec(0.62, 1.12, 0.4), TAP = new Vec(1.32, 1.2, 0.1);
+  const PER = 0.9, TAPU = 0.3, HOLD = new Vec(0.62, 1.12, 0.4), TAP = new Vec(1.0, 1.2, 0.1);
   const world = (v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
   hero.root.rotation.order = "YXZ";
   return { tick(t) {
@@ -201,14 +201,14 @@ const pay_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     item.position.copy(pos); item.rotation.set(cash ? 0 : -0.3, 0.5, 0.15 * reach);
     // whole body: lean into the tap and shift weight towards the counter, then straighten
     hero.root.rotation.set(0.2 * reach, 0.85 - 0.12 * reach, -0.05 * reach);
-    hero.root.position.set(c.heroAt[0] + 0.3 + 0.12 * reach, c.heroAt[1], c.heroAt[2] + 0.2);
+    hero.root.position.set(c.heroAt[0] + 0.05 + 0.2 * reach, c.heroAt[1], c.heroAt[2] + 0.2);
     const hs = sideTo(hero, world(TAP));
     armW(hero, hs, world(pos), [hs === "r" ? 1 : -1, -0.7, -0.2]);
     const ho = other(hs); armW(hero, ho, lerpV(rest(hero, ho, -0.45, 0.1), world(new Vec(0.3, 1.25, 0.4)), 0.4 * reach));
     // clerk: hand beside the terminal, then arms up on the beep
     const cs = sideTo(clerk, world(TAP)), up = seg(u, TAPU, TAPU + 0.18) - seg(u, 0.7, 0.88);
-    armW(clerk, cs, lerpV(world(new Vec(1.1, 1.12, 0.0)), world(new Vec(1.75, 2.0, -0.35)), up), [cs === "r" ? 1 : -1, -0.6, -0.3]);
-    const co = other(cs); armW(clerk, co, lerpV(rest(clerk, co, -0.3, 0.2), world(new Vec(1.15, 2.0, -0.35)), up));
+    armW(clerk, cs, lerpV(world(new Vec(1.4, 1.12, 0.0)), world(new Vec(2.3, 2.15, -0.35)), up), [cs === "r" ? 1 : -1, -0.6, -0.3]);
+    const co = other(cs); armW(clerk, co, lerpV(rest(clerk, co, -0.3, 0.2), world(new Vec(1.35, 2.15, -0.35)), up));
     clerk.root.position.y = c.heroAt[1] + (u > TAPU ? Math.abs(Math.sin((u - TAPU) * 8)) * 0.08 : 0);
     const a = u - TAPU;
     scr.material = a > 0 && u < 0.8 ? okMat : payMat;
