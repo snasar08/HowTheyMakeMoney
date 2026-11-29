@@ -670,7 +670,7 @@ const goal_celebrate: ActDef = { pose: "stand", view: "actc", build(c: ActCtx): 
   const rnd = seeded(c.seed * 11 + 1), N = 26, turf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 6, 5), toonMat("#3aad52"), N); turf.frustumCulled = false; root.add(turf);
   const tseed = Array.from({ length: N }, () => ({ a: (rnd() - 0.5) * 2.4, v: 1.0 + rnd() * 2.2, vy: 1.6 + rnd() * 2.4, s: 0.5 + rnd() }));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion();
-  const popG = popText(root, "GOAL!", [H[0] - 0.5, H[1] + 3.2, H[2] - 0.2], 1.8);
+  const popG = popText(root, "GOAL!", [H[0] - 1.0, H[1] + 3.2, H[2] - 0.2], 1.5);
   const star = starAt(root, "#ffffff");
   const TIN = 0.4, TD = 0.5, TE = 1.55;   // ball hits the back net, he drops to his knees, slide ends
   const YW = 0.95, dirS = new Vec(Math.sin(YW), 0, Math.cos(YW)), A0 = new Vec(H[0] - 1.55, 0, H[2] - 0.5), A1 = A0.clone().addScaledVector(dirS, 1.1);
