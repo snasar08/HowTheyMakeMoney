@@ -174,7 +174,7 @@ const pay_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), cash = c.seed % 2 === 1;
   hero.root.position.set(c.heroAt[0] + 0.3, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.85;
   const clerk = makeExtra(partnerLook(c.seed + 2, "#2e8b8b", "#2a2f45"));
-  clerk.root.position.set(c.heroAt[0] + 1.3, c.heroAt[1], c.heroAt[2] - 0.62); clerk.root.rotation.y = -0.3; c.root.add(clerk.root);
+  clerk.root.position.set(c.heroAt[0] + 1.6, c.heroAt[1], c.heroAt[2] - 0.62); clerk.root.rotation.y = -0.3; c.root.add(clerk.root);
   // counter (front towards the camera), terminal and a small register on top, a jar of candy
   bx(G, 1.6, 0.95, 0.6, "#3a4a7a", 1.45, 0.475, -0.05); bx(G, 1.7, 0.06, 0.7, "#efe9d8", 1.45, 0.98, -0.05, 0.015);
   bx(G, 1.5, 0.07, 0.04, "#f2b630", 1.45, 0.62, 0.26, 0.008);
@@ -188,32 +188,32 @@ const pay_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   for (let i = 0; i < 5; i++) { const b = mesh(new THREE.SphereGeometry(0.04, 8, 6), toonMat(BOXCOLS[i]), 1.15 + (i % 2 - 0.5) * 0.08, 1.06 + Math.floor(i / 2) * 0.07, -0.2); G.add(b); }
   const item = cash ? makeBills() : makeCard(); G.add(item);
   const badge = checkBadge(G, 1.55, 1.85, 0.2, 0.26), ring = ringFx(G, new Vec(1.55, 1.3, 0.3), "#7dff9a"), spark = sparks(G, new Vec(1.55, 1.5, 0.2), 14, c.seed);
-  const HOLD = new Vec(0.62, 1.05, 0.35), H = new Vec(0.9, 1.15, -0.02), S0 = new Vec(1.42, 1.22, 0.05), S1 = new Vec(1.7, 1.22, 0.05);
-  const TT = 0.72, TS = 1.05, TP = 1.38;
-  const HE: EL = [[0, "smile"], [0.7, "grin"], [TP, "laugh"]], CE: EL = [[0, "neutral"], [0.5, "smile"], [TP, "laugh"]];
+  // loop (0.9 s): hero reaches the card out to the reader, TAP (beep flash + check), leans back with the card, clerk nods and bounces
+  const PER = 0.9, TAPU = 0.3, HOLD = new Vec(0.62, 1.12, 0.4), TAP = new Vec(1.32, 1.2, 0.1);
   const world = (v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
+  hero.root.rotation.order = "YXZ";
   return { tick(t) {
-    const he = ex(t, HE), ce = ex(t, CE);
+    const n = Math.floor(t / PER), u = t - n * PER;
+    const he: Expr = u < TAPU ? "focus" : u < 0.7 ? "grin" : "smile", ce: Expr = u < TAPU ? "neutral" : "smile";
     hero.set(t, "stand", he); clerk.set(t + 0.6, "stand", ce);
-    // item path: hero holds it, extends, clerk takes it to the terminal and swipes
-    const a = seg(t, 0, 0.22), b = seg(t, 0.22, TT), cc = seg(t, TT, TS), d = seg(t, TS, TP - 0.1);
-    const pos = lerpV(lerpV(lerpV(lerpV(new Vec(0.35, 0.95, 0.35), HOLD, a), H, b), S0, cc), S1, d);
-    if (t > TP + 0.1) pos.copy(S1).add(new Vec(0.1, 0.3 + 0.1 * Math.sin((t - TP) * 8) * 0, 0.05).multiplyScalar(seg(t, TP + 0.1, TP + 0.4)));
-    item.position.copy(pos); item.rotation.set(cash ? 0 : -0.3, 0.5, 0);
-    // hero hand follows the item until the clerk has it, then falls back and fist-pumps
-    const hs = sideTo(hero, world(H)), hwrist = lerpV(rest(hero, hs, -0.35, 0.3), world(pos), seg(t, 0, 0.2));
-    const pump = seg(t, TP, TP + 0.3);
-    armW(hero, hs, t < TT + 0.12 ? hwrist : lerpV(world(H), world(new Vec(0.55, 1.95, 0.35)), pump), [hs === "r" ? 1 : -1, -0.7, -0.2]);
-    const ho = other(hs); armW(hero, ho, lerpV(rest(hero, ho, -0.5, 0.1), world(new Vec(0.05, 1.5, 0.3)), pump * 0.0));
-    // clerk: hand waiting at the counter edge, takes the item and swipes it, then both arms up
-    const cs = sideTo(clerk, world(H));
-    const wait = lerpV(rest(clerk, cs, -0.1, 0.35), world(new Vec(0.95, 1.12, -0.08)), seg(t, 0.05, 0.4));
-    const chand = t < TT ? wait : world(pos).add(new Vec(0.04, -0.02, 0));
-    armW(clerk, cs, t < TP + 0.05 ? chand : lerpV(chand, world(new Vec(1.7, 2.1, -0.4)), seg(t, TP + 0.05, TP + 0.35)), [cs === "r" ? 1 : -1, -0.6, -0.3]);
-    const co = other(cs); armW(clerk, co, lerpV(rest(clerk, co, -0.3, 0.2), world(new Vec(1.1, 2.1, -0.4)), seg(t, TP + 0.05, TP + 0.35)));
-    clerk.root.position.y = c.heroAt[1] + (t > TP + 0.35 ? Math.abs(Math.sin((t - TP - 0.35) * 9)) * 0.07 : 0);
-    scr.material = t > TS + 0.25 ? okMat : payMat;
-    popAt(badge, t - TS - 0.25, 1, 0.26); badge.position.y = 1.85 + 0.06 * Math.sin(Math.max(0, t - TS) * 5); ring(t - TS - 0.25); spark(t - TS - 0.25);
+    const reach = seg(u, 0, TAPU - 0.02) - seg(u, 0.5, 0.88), tapDip = Math.sin(cl((u - TAPU + 0.06) / 0.16) * PI) * 0.06;
+    const pos = lerpV(HOLD, TAP, reach); pos.x += tapDip; pos.y += 0.04 * Math.sin(u / PER * PI * 2);
+    item.position.copy(pos); item.rotation.set(cash ? 0 : -0.3, 0.5, 0.15 * reach);
+    // whole body: lean into the tap and shift weight towards the counter, then straighten
+    hero.root.rotation.set(0.2 * reach, 0.85 - 0.12 * reach, -0.05 * reach);
+    hero.root.position.set(c.heroAt[0] + 0.3 + 0.12 * reach, c.heroAt[1], c.heroAt[2] + 0.2);
+    const hs = sideTo(hero, world(TAP));
+    armW(hero, hs, world(pos), [hs === "r" ? 1 : -1, -0.7, -0.2]);
+    const ho = other(hs); armW(hero, ho, lerpV(rest(hero, ho, -0.45, 0.1), world(new Vec(0.3, 1.25, 0.4)), 0.4 * reach));
+    // clerk: hand beside the terminal, then arms up on the beep
+    const cs = sideTo(clerk, world(TAP)), up = seg(u, TAPU, TAPU + 0.18) - seg(u, 0.7, 0.88);
+    armW(clerk, cs, lerpV(world(new Vec(1.1, 1.12, 0.0)), world(new Vec(1.75, 2.0, -0.35)), up), [cs === "r" ? 1 : -1, -0.6, -0.3]);
+    const co = other(cs); armW(clerk, co, lerpV(rest(clerk, co, -0.3, 0.2), world(new Vec(1.15, 2.0, -0.35)), up));
+    clerk.root.position.y = c.heroAt[1] + (u > TAPU ? Math.abs(Math.sin((u - TAPU) * 8)) * 0.08 : 0);
+    const a = u - TAPU;
+    scr.material = a > 0 && u < 0.8 ? okMat : payMat;
+    if (u < 0.8) { popAt(badge, a, 1, 0.2); badge.position.y = 1.85 + 0.06 * Math.sin(Math.max(0, a) * 6); } else badge.visible = false;
+    ring(a); spark(a);
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -496,13 +496,23 @@ const point_up_sign: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
 
 /** jaw_drop_step: leans back, steps back, both hands go to the cheeks (beside the face, never over it) */
 const jaw_drop_step: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
-  return reactRun(c, [[0, "neutral"], [0.12, "shock"], [1.1, "laugh"]], (t, { rig, sy, wob }) => {
-    const k = seg(t, 0.05, 0.4);
-    c.hero.root.position.z -= 0.3 * k + 0.02 * wob * k;
-    c.hero.root.rotation.x = -0.12 * k - 0.02 * wob * k;
+  c.hero.root.rotation.order = "YXZ";
+  // 1.4 s loop: SHOCK (eyes huge) -> whole body jumps back a step, hands up beside the cheeks, mouth wide (jaw drop) -> small re-take: sag forward, snap back again
+  const PER = 1.4, y0 = c.hero.root.position.y, r0 = c.hero.root.rotation.y, z0 = c.hero.root.position.z, x0 = c.hero.root.position.x;
+  return { tick(t) {
+    const u = wrapT(t, PER), rig = rigOf(c.hero), sy = shY(c.hero), wob = Math.sin(t * 9 + c.seed);
+    // step back fast, ease half-way forward (the re-take), then snap back again
+    const kk = seg(u, 0, 0.18) * (1 - 0.5 * seg(u, 0.55, 0.8) + 0.5 * seg(u, 0.8, 0.92)) * (1 - seg(u, 0.95, 1.4));
+    const out = seg(u, 0.5, 0.65) * (1 - seg(u, 0.8, 0.92));   // arms fly out wide in the re-take
+    const expr: Expr = "shock";
+    c.hero.set(t, "stand", expr);
+    const hop = Math.abs(Math.sin(cl(u / 0.22) * PI)) * 0.22 * (u < 0.22 ? 1 : 0) + 0.12 * Math.abs(Math.sin(cl((u - 0.84) / 0.16) * PI)) * (u > 0.84 ? 1 : 0);
+    c.hero.root.position.set(x0, y0 + hop, z0 - 0.75 * kk + 0.03 * wob * kk);
+    c.hero.root.rotation.set(-0.32 * kk - 0.04 * wob * kk, r0, 0.04 * wob * kk);
     for (const s of ["l", "r"] as ("l" | "r")[]) { const sx = s === "r" ? 1 : -1;
-      armW(c.hero, s, rig.localToWorld(new Vec(sx * mix(0.3, 0.46, k), sy + mix(-0.5, 0.26, k) + 0.03 * wob, 0.2)), [sx, 0.2, -0.4]); }
-  });
+      armW(c.hero, s, rig.localToWorld(new Vec(sx * (mix(0.3, 0.5, kk) + 0.4 * out), sy + mix(-0.5, 0.3, kk) - 0.12 * out + 0.04 * wob * kk, 0.2)), [sx, 0.2, -0.4]); }
+    return { pose: "stand", t, expr };
+  } };
 } };
 
 /** arms_wide_big: both arms fly up and out: HUGE, with a bounce */
