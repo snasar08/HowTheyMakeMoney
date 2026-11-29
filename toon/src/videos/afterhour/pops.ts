@@ -97,14 +97,14 @@ const camsWithPush = (cams: THREE.PerspectiveCamera[], act: boolean) => {
   }
   return all;
 };
-type Probe = (pos: THREE.Vector3, hw: number, hh: number, blockers: { pos: THREE.Vector3; hw: number; hh: number; r?: number }[], strict: boolean, loose?: boolean) => boolean;
+type Probe = (pos: THREE.Vector3, hw: number, hh: number, blockers: { pos: THREE.Vector3; hw: number; hh: number; r?: number }[], strict: boolean, loose?: boolean | "row") => boolean;
 const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean): Probe => {
   const all = camsWithPush(cams, act);
   return (pos, hw, hh, blockers, strict, loose) => {
     for (const { c, push } of all) {
       const r = rectOf(c, pos, hw, hh, 0.02);
       if (!r || (push && !strict)) continue;
-      const LX = push ? 0.9 : act ? (loose ? 0.64 : 0.5) : 0.84, YT = push ? 0.88 : act ? (loose ? 0.85 : 0.58) : 0.7;
+      const LX = push ? 0.9 : act ? (loose === "row" ? 0.8 : loose ? 0.6 : 0.5) : loose === "row" ? 0.8 : 0.84, YT = push ? 0.88 : act ? (loose ? 0.85 : 0.58) : 0.7;
       if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < -0.7) return false;
       for (const o of blockers) { const q = o.r ? rectOf(c, o.pos, o.r, o.r, o.r) : rectOf(c, o.pos, o.hw, o.hh, 0.02); if (q && hitR(r, q, o.r ? 0.03 : 0.025)) return false; }
     }
@@ -134,15 +134,23 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
         if (free(pos, hw, hh, [...others, ...hb, ...asB(placed)], pass === 0)) { p.g.position.copy(pos); p.base *= 0.85 ** shrink; p.hw = hw; p.hh = hh; done = true; break; }
       }
     }
-    if (!done && p.sign && anchor) {      // a name next to the first sign: same height, both shrunk until the row is in frame; first clear of the other cards, then (if need be) over them
+    if (!done && p.sign && anchor) {      // a name next to the first sign: same height, both as big as the row allows (up to ~80% of the frame width in the widest camera), shrunk only when it truly does not fit; else a second row
       const asp = p.hw / p.hh, ax = anchor.pos.x, ay0 = anchor.pos.y, az = anchor.pos.z, gap = 0.06, cardsOnly = others.filter((o) => o !== anchor);
-      for (const [pass, dy] of [[0, 0.45], [0, 0], [0, -0.45], [1, 0]] as [number, number][]) for (let i = 0; i < 8 && !done; i++) {
-        const sc = 0.85 ** i, ahw = anchor.hw * sc, ahh = anchor.hh * sc, phh = ahh * 0.85, phw = Math.min(phh * asp, anchor.hw * sc * 1.4), ay = ay0 + dy;
+      const tries: [number, number, boolean][] = [[0, 0.45, false], [0, 0, false], [0, -0.45, false], [1, 0, false], [0, 0, true], [1, 0, true]];   // [pass, dy, stacked]
+      for (const [pass, dy, stacked] of tries) for (let i = 0; i < 14 && !done; i++) {
+        const sc = 0.92 ** i, ahw = anchor.hw * sc, ahh = anchor.hh * sc, phh = ahh * 0.9, phw = Math.min(phh * asp, anchor.hw * sc * 1.6), ay = ay0 + dy;
         const bl = pass === 0 ? [...hb, ...cardsOnly, ...asB(placed)] : [...hb, ...asB(placed)];
-        const total = 2 * ahw + gap + 2 * phw, aPos = new THREE.Vector3(fallbacks ? ax : ax - total / 2 + ahw, fallbacks ? anchor.pos.y : ay, az);
-        const cands = fallbacks ? [1, -1].map((side) => new THREE.Vector3(ax + side * (ahw + gap + phw), aPos.y, az + 0.01)) : [new THREE.Vector3(ax + total / 2 - phw, ay, az + 0.01)];
+        let aPos: THREE.Vector3, cands: THREE.Vector3[];
+        if (stacked) {        // two rows: the name above (then below) the first sign, both centred
+          if (fallbacks) continue;
+          aPos = new THREE.Vector3(ax, ay0, az); cands = [1, -1].map((sd) => new THREE.Vector3(ax, ay0 + sd * (ahh + phh + gap), az + 0.01));
+        } else {
+          const total = 2 * ahw + gap + 2 * phw;
+          aPos = new THREE.Vector3(fallbacks ? ax : ax - total / 2 + ahw, fallbacks ? anchor.pos.y : ay, az);
+          cands = fallbacks ? [1, -1].map((sd) => new THREE.Vector3(ax + sd * (ahw + gap + phw), aPos.y, az + 0.01)) : [new THREE.Vector3(ax + total / 2 - phw, ay, az + 0.01)];
+        }
         for (const c of cands) {
-          if ((fallbacks || free(aPos, ahw, ahh, bl, false, true)) && free(c, phw, phh, bl, false, true)) {
+          if ((fallbacks || free(aPos, ahw, ahh, bl, false, "row")) && free(c, phw, phh, bl, false, "row")) {
             anchor.set?.(sc); anchor.hw *= sc; anchor.hh *= sc; anchor.pos.copy(aPos); fallbacks++;
             const k = phw / p.hw; p.g.position.copy(c); p.base *= k; p.hw = phw; p.hh = phh; done = true; break;
           }
