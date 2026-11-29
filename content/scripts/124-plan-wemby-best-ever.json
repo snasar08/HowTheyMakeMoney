@@ -48,7 +48,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Victor Wembanyama, the tallest star in the league. But you want the best-ever trophy too.",
+      "narration": "You're Victor Wembanyama, the tallest star in the league. But you want to be the best ever.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "narration": "Step one, block every shot at the rim. Nobody scores on you. So you become the first unanimous Defensive Player of the Year.",
+      "narration": "Step one, block everything. Nobody can score on you. So you become the first unanimous Defensive Player of the Year.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -190,7 +190,8 @@
           "place": "court",
           "mood": "scheme",
           "action": "shoot",
-          "view": "wide"
+          "view": "wide",
+          "act": "none"
         },
         {
           "place": "court",
@@ -286,7 +287,8 @@
             "hoop",
             "robot"
           ],
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         },
         {
           "place": "classroom",
@@ -352,7 +354,8 @@
           "place": "space",
           "mood": "laugh",
           "action": "dunk",
-          "view": "wide"
+          "view": "wide",
+          "act": "none"
         }
       ]
     },
@@ -409,5 +412,5 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 4: eyes held it (shoot/lift_weights/dunk unclear on the half-court, gym and Moon lines): those 3 lines opted out of auto acts (act none, the line still shows its object), step-one line split into 3 sentences to match its 3 toon dicts. Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
 }
