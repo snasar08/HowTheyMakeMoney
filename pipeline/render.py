@@ -469,6 +469,8 @@ class Renderer:
             ov = min(g1, b) - max(g0, a)
             if ov > best:
                 best, kind = ov, k
+        if kind is not None and ACT_CAPTION_POS.get(kind) == "high" and g0 < self._hook_dur() + 0.1:
+            return ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
         return 1265 if kind is None else ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
 
     def _draw_tag(self, img: Image.Image):

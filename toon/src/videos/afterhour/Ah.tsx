@@ -447,6 +447,7 @@ const Inner: React.FC = () => {
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
+  if (k === 0) for (const p of b.pops ?? []) if (p.f < HOOK_F) p.f = HOOK_F;   // Round 5: pops wait for the hook title too
   tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
   // Nov 29 (Sam): act popups ("NICE SHOT!", "ACE!", "CHA-CHING!") wait until the frame-0 hook title is gone (render.py _hook_dur <= 1.7 s)
   if (k === 0 && f < HOOK_F && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
@@ -460,7 +461,7 @@ const Inner: React.FC = () => {
   // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
   fx.bloom.intensity = 0.22;
   b.cardMs?.forEach((m) => {
-    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = tl - 0.08 - (whipIn ? WHIP_F / 30 : 0);   // the pop waits for the whip to land
+    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = tl - 0.08 - (whipIn ? WHIP_F / 30 : 0) - (k === 0 ? HOOK_F / 30 : 0);   // the pop waits for the whip to land
     if (m.userData.base === undefined) m.userData.base = m.scale.x;
     const fresh = !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
     let kk = 1, txt = c.text;
