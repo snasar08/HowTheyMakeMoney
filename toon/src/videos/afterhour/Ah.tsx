@@ -13,7 +13,7 @@ import { drawCard, CardSpec } from "./cards";
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { ACTS } from "./acts";
-import { buildPops, tickPops, layoutPops, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
+import { buildPops, tickPops, layoutPops, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
@@ -356,7 +356,7 @@ const build = (k: number, s: AhShot): Built => {
   { const sj = chars[s.subject ?? 0], sc0 = s.chars[s.subject ?? 0];
     if (sj) {
       const cams = fitInFrame(s, view && VIEWS[view] ? view : s.view, (sj as Char & { headY?: number }).headY ?? 1.55, sj.root.position, sc0?.pose === "sit", fitItems);
-      if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !pops.some((p) => p.g.position === it.pos)), ...(s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }] : [])], chars.map((ch, ci) => ({ pos: new THREE.Vector3(ch.root.position.x, ch.root.position.y + ((ch as Char & { headY?: number }).headY ?? 1.55) * (s.chars[ci]?.scale ?? 1), ch.root.position.z), r: 0.55 * (s.chars[ci]?.scale ?? 1) })), !!s.act);   // Nov 29 mention pops: free spot, no overlap
+      if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !pops.some((p) => p.g.position === it.pos)), ...(s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [])], chars.map((ch, ci) => ({ pos: new THREE.Vector3(ch.root.position.x, ch.root.position.y + ((ch as Char & { headY?: number }).headY ?? 1.55) * (s.chars[ci]?.scale ?? 1), ch.root.position.z), r: 0.55 * (s.chars[ci]?.scale ?? 1) })), !!s.act);   // Nov 29 mention pops: free spot, no overlap
     } }
   chars.forEach((ch, ci) => {   // contact shadow: a soft dark blob under every standing character (the shadow map alone does not read)
     if (s.chars[ci]?.pose === "sit") return;

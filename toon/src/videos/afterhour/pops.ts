@@ -124,3 +124,20 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
     if (done) placed.push(p); else p.off = true;
   }
 };
+
+/** The act's own popups ("GOAL!", "CHA-CHING!": meshes with userData.popup, hidden until their moment) as blockers: their whole animated
+ *  extent (scale up to 1.3 and a tilt, so 1.45x of the plane) counts, whether or not they are visible on this frame. */
+export const actPopupBoxes = (root: THREE.Object3D, mine: PopObj[]): { pos: THREE.Vector3; hw: number; hh: number }[] => {
+  const out: { pos: THREE.Vector3; hw: number; hh: number }[] = [];
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !o.userData.popup || mine.some((p) => { let a: THREE.Object3D | null = o; while (a) { if (a === p.g) return true; a = a.parent; } return false; })) return;
+    const g = m.geometry as THREE.PlaneGeometry, pr = g.parameters;
+    if (!pr || !pr.width) return;
+    const pos = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), sc = new THREE.Vector3().setFromMatrixScale(m.matrixWorld);
+    if (pos.y < 0.8) return;
+    out.push({ pos, hw: (pr.width * sc.x * 1.45) / 2, hh: (pr.height * sc.y * 1.45) / 2 });
+  });
+  return out;
+};
