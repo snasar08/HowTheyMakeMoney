@@ -367,7 +367,7 @@ const build = (k: number, s: AhShot): Built => {
         const held = fitItems.filter((it) => !isPop(it) && !isCard(it));
         const actBox = s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [];
         const sjx = sj.root.position, hyy = (sj as Char & { headY?: number }).headY ?? 1.55;
-        const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x + 0.45, sjx.y + hyy + 0.4, sjx.z), hw: 0.5, hh: 0.4 }, ...actPopupBoxes(root, pops, 1.15)] : [];   // the raised trophy / prop (cards only need to clear what is really there)
+        const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x, sjx.y + hyy / 2, sjx.z), hw: 0.4, hh: hyy / 2 + 0.1 }, { pos: new THREE.Vector3(sjx.x + 0.6, sjx.y + hyy + 0.5, sjx.z), hw: 0.7, hh: 0.75 }, ...actPopupBoxes(root, pops, 1.15)] : [];   // the raised trophy / prop (cards only need to clear what is really there)
         layoutCards(cardItems, cams, [...held, ...cardActBox], heads, !!s.act);
         if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !isPop(it)), ...actBox], heads, !!s.act, cardItems.find((c) => c.sign));   // Nov 29 mention pops: free spot, no overlap
       }

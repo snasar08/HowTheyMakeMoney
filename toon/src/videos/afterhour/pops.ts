@@ -13,6 +13,7 @@ type FitLike = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) =>
 export type PopObj = { g: THREE.Group; mats: THREE.MeshBasicMaterial[]; f: number; base: number; hw: number; hh: number; off?: boolean; sign: boolean };
 
 const PW = 700, PH = 260;
+const MIN_CARD_H = 0.105;   // min plate height as a fraction of the frame height (the sign text is then ~4% of it)
 
 /** Build the pops of a shot above the hero's head (and above its cards). `ck` = the far-view growth the cards use. */
 export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX: number, headTop: number, ck: number, fitItems: FitLike[]): PopObj[] => {
@@ -104,7 +105,7 @@ const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean): Probe => {
     for (const { c, push } of all) {
       const r = rectOf(c, pos, hw, hh, 0.02);
       if (!r || (push && !strict)) continue;
-      const LX = push ? 0.9 : act ? (loose === "row" ? 0.8 : loose ? 0.6 : 0.5) : loose === "row" ? 0.8 : 0.84, YT = push ? 0.88 : act ? (loose ? 0.85 : 0.58) : 0.7;
+      const LX = push ? 0.9 : act ? (loose === "row" ? 0.96 : loose ? 0.6 : 0.5) : loose === "row" ? 0.8 : 0.84, YT = push ? 0.88 : act ? (loose ? 0.92 : 0.58) : 0.7;
       if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < -0.7) return false;
       for (const o of blockers) { const q = o.r ? rectOf(c, o.pos, o.r, o.r, o.r) : rectOf(c, o.pos, o.hw, o.hh, 0.02); if (q && hitR(r, q, o.r ? 0.03 : 0.025)) return false; }
     }
@@ -112,9 +113,9 @@ const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean): Probe => {
   };
 };
 const heads2 = (heads: { pos: THREE.Vector3; r: number }[]) => heads.map((h) => ({ pos: h.pos, hw: h.r, hh: h.r, r: h.r }));
-const spiral = (dy0: number, dy1: number) => {
+const spiral = (dy0: number, dy1: number, sx = 0.2) => {
   const cs: [number, number][] = [];
-  for (let dx = -3; dx <= 3.001; dx += 0.2) for (let dy = dy0; dy <= dy1; dy += 0.15) cs.push([dx, dy]);
+  for (let dx = -3; dx <= 3.001; dx += sx) for (let dy = dy0; dy <= dy1; dy += 0.15) cs.push([dx, dy]);
   return cs.sort((a, b) => Math.hypot(a[0], a[1] * 1.3) - Math.hypot(b[0], b[1] * 1.3));
 };
 
@@ -172,17 +173,26 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
 export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], blockers: Box[], heads: { pos: THREE.Vector3; r: number }[], act = false) => {
   if (!cards.length || !cams.length) return;
   const free = makeProbe(cams, act), hb = heads2(heads), pos = new THREE.Vector3();
-  const bl: Box[] = [...blockers];
+  const bl: Box[] = [...blockers], SK = act ? 0.95 : 0.85;
+  // Nov 29 minimum readable size: in a far view (wide / ws, an act's wide framing) a sign must stay readable on a phone: its plate is
+  // at least MIN_H of the frame height in the farthest camera of the shot (text then ~4% of the frame). Scaled up, never shrunk below this.
+  const nonPush = cams.filter((_, i) => i >= 0);
+  const hNdc = (cd: Box, hh: number) => { let m = 9; for (const c of nonPush) { const r = rectOf(c, cd.pos, 0, hh, 0); if (r) m = Math.min(m, (r.y1 - r.y0) / 2); } return m; };
+  for (const cd of cards) {
+    const h0 = hNdc(cd, cd.hh);
+    if (h0 < MIN_CARD_H && h0 > 0.005) { const k = Math.min(2.4, MIN_CARD_H / h0); cd.set?.(k); cd.hw *= k; cd.hh *= k; }
+  }
   for (const cd of cards) {
     const here = [...bl, ...hb];
     if (free(cd.pos, cd.hw, cd.hh, here, false, act)) { bl.push(cd); continue; }
     const base = cd.pos.clone();
     let moved = false;
-    for (let shrink = 0; shrink < 4 && !moved; shrink++) for (const loose of act ? [false, true] : [false]) {      // act shots: the tight act framing first, then a looser one (the act dolly pulls back for the head); then a smaller card
-      const hw = cd.hw * 0.85 ** shrink, hh = cd.hh * 0.85 ** shrink;
-      for (const [dx, dy] of spiral(-0.4, 1.6)) {
+    for (let shrink = 0; shrink < 12 && !moved; shrink++) for (const loose of act ? [false, true, "row" as const] : [false]) {      // act shots: the tight act framing first, then a looser one (the act dolly pulls back for the head); then a smaller card
+      const hw = cd.hw * SK ** shrink, hh = cd.hh * SK ** shrink;
+      if (shrink && hNdc(cd, hh) < MIN_CARD_H * 0.84) break;           // never shrink a card below the readable size
+      for (const [dx, dy] of spiral(act ? -3.6 : -0.4, act ? 2.8 : 1.6, act ? 0.07 : 0.2)) {
         pos.set(base.x + dx, base.y + dy, base.z);
-        if (free(pos, hw, hh, [...here], false, loose)) { cd.pos.copy(pos); if (shrink) { cd.set?.(0.85 ** shrink); cd.hw = hw; cd.hh = hh; } moved = true; break; }
+        if (free(pos, hw, hh, [...here], false, loose)) { cd.pos.copy(pos); if (shrink) { cd.set?.(SK ** shrink); cd.hw = hw; cd.hh = hh; } moved = true; break; }
       }
       if (moved) break;
     }
