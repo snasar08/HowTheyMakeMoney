@@ -972,7 +972,7 @@ AH_THING_ALIAS = {"sandwichcookie": "oreo cookie biscuit", "cookie": "oreo cooki
                   "cash": "cash money dollar dollars bucks paid pay earn salary rich", "coins": "coin coins money", "goldbar": "gold", "lightbulb": "idea bulb",
                   "milk_carton": "milk", "tradingcard": "card cards pokemon", "burger": "burger burgers hamburger food snack", "box": "box boxes package parcel shipped",
                   "newspaper": "news poster newspaper headline"}
-AH_PRONOUN_RX = re.compile(r"(it|one|them|each|those|that|this|these)", re.I)
+AH_PRONOUN_RX = re.compile(r"\b(it|one|them|each|those|that|this|these)\b", re.I)
 
 
 def ah_thing_said(name: str, line: str, carry: set) -> bool:
@@ -992,7 +992,7 @@ def ah_thing_said(name: str, line: str, carry: set) -> bool:
 AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card sits above the head: far views only
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
-AH_FRAME_OTS_RX = re.compile(r"(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)", re.I)
+AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
 AH_TOP_SETS = {"street", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
