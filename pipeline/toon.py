@@ -14,6 +14,7 @@ from . import ah_actions
 import json
 import os
 import re
+import unicodedata
 import shutil
 import sys
 from pathlib import Path
@@ -738,6 +739,119 @@ def ah_people(text: str, ctx: dict) -> list:
     return out
 
 
+# ---- Nov 29 mention pops (Sam: "when something is mentioned it should pop up"): see toon/src/videos/afterhour/pops.ts ----
+AH_POP_COLORS = {"walmart": ("#0071ce", "#ffc220"), "target": ("#cc0000", "#ffffff"), "costco": ("#e31837", "#ffffff"), "apple": ("#2b2b2e", "#ffffff"),
+                 "google": ("#ffffff", "#2a6fdb"), "tesla": ("#1b1b1f", "#e31937"), "microsoft": ("#2f2f33", "#7fba00"), "spotify": ("#121212", "#1ed760"),
+                 "disney": ("#16206b", "#ffffff"), "pepsi": ("#0b3d91", "#ffffff"), "coca-cola": ("#e41e2b", "#ffffff"), "instagram": ("#c13584", "#ffffff"),
+                 "tiktok": ("#111111", "#25f4ee"), "twitch": ("#6441a5", "#ffffff"), "fortnite": ("#3b2a8c", "#fff200"), "minecraft": ("#3f7d20", "#ffffff")}
+AH_POP_PALETTE = [("#ff5a5f", "#ffffff"), ("#2d6cdf", "#ffffff"), ("#ffc83d", "#1b1b22"), ("#18a999", "#ffffff"), ("#8e44ad", "#ffffff"), ("#ff8a3d", "#1b1b22")]
+AH_POP_SKIP = set("i i'm i'll i've i'd mr mrs ms dr the a an it its he she they we you his her this that these those there here yes no ok okay today tomorrow yesterday now then but and so if when while after before".split()) \
+    | set(AH_MONTHS.split("|")) | {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "dollars", "percent"}
+AH_POP_LIST_RX = re.compile(r"((?:[\w'-]+ ){0,1}[\w'-]+)((?:, (?:[\w'-]+ )?[\w'-]+)+),? (?:and|or) ((?:[\w'-]+ )?[\w'-]+)")
+AH_POP_LIST_BAD = re.compile(r"^(?:\d|.*(?:ed|ing|ly)$)")
+AH_POP_LIST_STOP = set("the a an and or of to in on it is was he she they his her this that with for at by as be so but not just also then than more most some any all one two three four five six seven eight nine ten many much very too own other another each every".split())
+
+
+def ah_pops(text: str, a: int, n: int, ctx: dict, thing_names: list, taken: list, own: set, first: bool = False) -> list:
+    """What a sentence mentions, as pops for the renderer: [{kind sign|model, text|model, bg, fg, f}] (f = absolute frame of the word, <= 4 per shot).
+    (a) library models the words name, (b) proper names / brands (capitalised, not at a sentence start; known brands even there), (c) list items.
+    Skips what the shot already shows (`taken` = card / brand texts, `thing_names`), the hero, anyone drawn as a person, pronouns.
+    Only sentence timing exists, so the words are spread over the sentence by position (about WPS 2.55)."""
+    toks = text.replace("’", "'").split()
+    if not toks:
+        return []
+    clean = [re.sub(r"^[^\w$]+|[^\w]+$", "", t) if not re.match(r"^(?:[A-Za-z]\.){2,}[,;:]?$", t) else t.rstrip(",;:") for t in toks]   # "N.B.A." keeps its dots
+    low = [c.lower() for c in clean]
+    start = [i == 0 or toks[i - 1][-1:] in ".!?" for i in range(len(toks))]
+    on_screen = {w for k_, _l, _e in ah_people(text, ctx) for w in re.findall(r"[a-zé]+", str(k_).lower())}
+    hero = set(ctx.get("hero") or ())
+    seen = {str(x).lower() for x in taken if x}
+    shown = " ".join(seen)
+    cand: list = []                                                  # (prio, idx, spec)
+
+    def add(prio, idx, spec, key):
+        key = key.lower()
+        if key in seen or (len(key) >= 3 and key in shown):
+            return
+        seen.add(key); cand.append((prio, idx, spec))
+
+    def sign(name, idx, prio):
+        bg, fg = BRAND_COLORS.get(name.lower()) or AH_POP_COLORS.get(name.lower()) or AH_POP_PALETTE[sum(map(ord, name)) % len(AH_POP_PALETTE)]
+        add(prio, idx, {"kind": "sign", "text": name.upper(), "bg": bg, "fg": fg}, name)
+    i = 0
+    while i < len(toks):                                              # (b) proper names: runs of capitalised words
+        w = clean[i]
+        if not w or not w[0].isupper() or low[i] in AH_POP_SKIP or w.isdigit():
+            i += 1
+            continue
+        j = i
+        while True:
+            if toks[j][-1:] in ",!?;:" or (toks[j][-1:] == "." and not re.match(r"^(?:[A-Za-z]\.){2,}$", toks[j])):
+                break
+            if j + 1 < len(toks) and clean[j + 1] and clean[j + 1][0].isupper() and low[j + 1] not in AH_POP_SKIP:
+                j += 1
+            elif j + 2 < len(toks) and low[j + 1] == "of" and clean[j + 2][:1].isupper():
+                j += 2
+            elif j + 3 < len(toks) and low[j + 1] == "of" and low[j + 2] == "the" and clean[j + 3][:1].isupper():
+                j += 3
+            else:
+                break
+        if start[i] and j > i and not (low[i] in BRAND_COLORS or low[i] in AH_POP_COLORS):
+            i += 1                                                    # a sentence-start word is never part of a name ("One N.B.A. team"), the rest may be
+            continue
+        words = [re.sub(r"'s$", "", c) for c in clean[i:j + 1]]
+        name = " ".join(words)
+        wl = [w2 for x in words for w2 in re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", x.lower()).encode("ascii", "ignore").decode())]   # "Jokić" -> jokic, "Gilgeous-Alexander" -> two tokens
+        known = name.lower() in BRAND_COLORS or name.lower() in AH_POP_COLORS or any(x in BRAND_COLORS or x in AH_POP_COLORS for x in wl)
+        if (start[i] and j == i and not known) or any(x in hero or x in on_screen for x in wl) or len(name) < 3 or len(name) > 24:
+            i = j + 1
+            continue
+        sign(name, i, 0)
+        i = j + 1
+    for i, w in enumerate(low):                                       # known brands written in lower case
+        if w in BRAND_COLORS or w in AH_POP_COLORS:
+            sign(clean[i].capitalize(), i, 0)
+    flat = " ".join(clean)
+    for mt in AH_POP_LIST_RX.finditer(flat):                          # (c) "A, B and C": every item on its own word
+        items = [mt.group(1)] + [x.strip(" ,") for x in mt.group(2).split(",") if x.strip()] + [mt.group(3)]
+        wi = len(flat[:mt.start()].split())
+        for it in items:
+            ws = it.split(); wi += len(ws)
+            last = ws[-1]
+            if last.lower() in AH_POP_LIST_STOP or AH_POP_LIST_BAD.match(last.lower()) or len(last) < 3 or last.lower() in hero or last.lower() in on_screen:
+                continue
+            mdl = ah_words_to_models(last)
+            if mdl and mdl[0] not in AH_BIG and mdl[0] not in thing_names and mdl[0] not in own:
+                add(1, wi - 1, {"kind": "model", "model": mdl[0]}, mdl[0])
+            elif last[0].isupper():
+                sign(last, wi - 1, 0)
+            elif len(items) >= 3:
+                sign(last, wi - 1, 1)
+    for i in range(len(low)):                                         # (a) things with a 3D model
+        for chunk in (low[i] + (low[i + 1] if i + 1 < len(low) else ""), low[i]):
+            if not chunk:
+                continue
+            hit = ah_words_to_models(chunk)
+            if not hit:
+                continue
+            t3 = hit[0]
+            if t3 in AH_BIG or t3 in own or t3 in thing_names or (t3 in AH_TIME_THINGS and not AH_TIME_RX.search(text)) or any(t3 in q or q in t3 for q in thing_names):
+                break
+            if clean[i][:1].isupper() and not start[i]:
+                break                                                 # a capitalised word is a name (sign), not the object
+            add(2, i, {"kind": "model", "model": t3}, t3)
+            break
+    cand.sort(key=lambda c: (c[0], c[1]))
+    multi = {w for _p, _i, sp in cand if sp.get("text") and " " in sp["text"] for w in sp["text"].split()}
+    cand = [c for c in cand if not (c[2].get("text") and " " not in c[2]["text"] and c[2]["text"] in multi)]     # "BURROW" next to "JOE BURROW"
+    pick = sorted(cand[:4], key=lambda c: c[1])
+    out = []
+    for _p, idx, spec in pick:
+        f = a + 6 + round(max(0, n - 16) * idx / max(1, len(toks)))
+        out.append({**spec, "f": max(f, 56) if first else f})
+    return out
+
+
 def ah_sig(s: dict) -> tuple:
     return (s["set"], s.get("view"), tuple(sorted(t["name"] for t in s.get("things") or [])), (s.get("act") or {}).get("kind"),
             tuple(sorted(str(c["look"].get("body")) + str(c["look"].get("text", "")) for c in s["chars"][1:] if c.get("who"))))
@@ -894,7 +1008,7 @@ def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
             hist.append(s.get("view")); continue
         people = [c for c in s["chars"][1:] if c.get("who")]
         txt = s.get("_txt") or ""
-        if s.get("cards"):
+        if s.get("cards") or s.get("pops"):
             cands = list(AH_FRAME_FAR)
         elif people:
             cands = ["ots", "wide", "wideLow", "ws"]
@@ -984,6 +1098,7 @@ def ah_shots(plan: dict) -> list:
     prev_acts: list = []
     fam_used: dict = {}                                             # Nov 28: act -> times used in this Short (the sport family rotates)
     prev_things: set = set()
+    pop_seen: set = set()                                           # Nov 29 mention pops: a name pops once per Short (no picture twice)
     ctx = ah_context(plan)
     side = 0
     for k, sc in enumerate(plan["scenes"]):
@@ -1162,8 +1277,10 @@ def ah_shots(plan: dict) -> list:
             things.append({"name": t3, "at": [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55], "fit": 0.42 if not things else 0.34})
         if outro:
             things = []
+        pops = [] if outro else ah_pops(line_txt, sc["a"], sc["n"], ctx, [t["name"] for t in things] + [str(x) for x in thing_names], [c.get("text", "") for c in cards] + [c.get("sub", "") for c in cards] + [str((sc.get("brand") or {}).get("name") or "")] + sorted(pop_seen), own, first=(k == 0))   # Nov 29 mention pops
+        pop_seen |= {str(q.get("text") or q.get("model")).lower() for q in pops}
         shot = {"a": sc["a"], "n": sc["n"], "set": aset, "view": sc.get("view") or views[k % len(views)],
-                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"coins": True} if sc.get("beat") == "money" else {})}
+                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"coins": True} if sc.get("beat") == "money" else {}), **({"pops": pops} if pops else {})}
         # Rule (Nov 17, owner: "the things that are said are not shown"): a ratio ("one in every ten") is a row of small
         # figures with one lit up, seen from a camera that sees the floor, plus the short number card
         rm = AH_RATIO_RX.search(line_txt)
@@ -1207,11 +1324,11 @@ def ah_shots(plan: dict) -> list:
                  "ws": ["ws", "face"], "wide": ["wide", "face"]}.get(shot["view"], [shot["view"], "face"])
         if people and not act:
             order = ["wide", "ws"]
-        if not act and "cam" not in shot and (shot["things"] or shot["cards"]):
+        if not act and "cam" not in shot and (shot["things"] or shot["cards"] or shot.get("pops")):
             # the thing / card the line names must be in frame: no face / cu on a shot that has one
             shot["view"] = ah_fits_props(shot["view"], True)
             order = [ah_fits_props(o, True) for o in order]
-            if shot["cards"] and not people:                       # a card needs head room above the hero: the wide view has it, ms does not
+            if (shot["cards"] or shot.get("pops")) and not people:   # (Nov 29: pops sit above the head too) a card needs head room above the hero: the wide view has it, ms does not
                 shot["view"] = "wide"; order = ["wide", "ws"]
             if len(set(order)) < 2:
                 order = [order[0], "ws" if order[0] != "ws" else "wide"]

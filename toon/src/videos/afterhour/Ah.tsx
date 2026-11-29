@@ -13,6 +13,7 @@ import { drawCard, CardSpec } from "./cards";
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { ACTS } from "./acts";
+import { buildPops, tickPops, layoutPops, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
@@ -26,7 +27,7 @@ export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot };
-export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean;
+export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3 };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number } };
@@ -73,7 +74,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
 };
 const SHOTS_ = shotsFor(PROPS());
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
-const MODEL_NAMES = [...new Set(SHOTS_.flatMap((s) => [...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? [])]).filter((n) => !isCodeThing(n) && hasModel(n)))];
+const MODEL_NAMES = [...new Set(SHOTS_.flatMap((s) => [...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)]).filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -137,7 +138,7 @@ Object.assign(VIEWS, {
 const NO_TRUCK = new Set(["worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"]);
 const TILT: Record<string, number> = { worm: 0.15, thirdL: 0.08, thirdR: -0.08, hi2: -0.12, ots: -0.05, wideLow: 0.11 };
 
-type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3 };
+type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; pops?: PopObj[] };
 const BUILT = new Map<number, Built>();
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
@@ -203,7 +204,7 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
  *  nudge them along the camera's right/up axes, and shrink them when they are simply too big for the view. */
 type FitItem = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
 const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root: THREE.Vector3, sitting: boolean, items: FitItem[]) => {
-  if (!items.length) return;
+  if (!items.length) return [] as THREE.PerspectiveCamera[];
   const V = s.cam ? { ...s.cam, blur: 4 } : VIEWS[(viewName && VIEWS[viewName]) ? viewName : "ms"] ?? VIEWS.ms;
   const sp: V3 = s.chars[s.subject ?? 0] ? [root.x, root.y, root.z] : [0, 0, 0];
   const drop = (sitting ? Math.max(0, root.y) : root.y) + (sitting ? 0 : headY - 1.55);
@@ -257,6 +258,7 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
       if (!moved) break;
     }
   }
+  return cams;
 };
 
 const build = (k: number, s: AhShot): Built => {
@@ -286,6 +288,7 @@ const build = (k: number, s: AhShot): Built => {
     const hh = (w * Hh) / W;
     fitItems.push({ pos: m.position, hw: w / 2, hh: hh / 2, set: (k2) => m.scale.multiplyScalar(k2) });
   });
+  const pops = buildPops(s.pops, root, chars[s.subject ?? 0]?.root.position.x ?? 0, ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42, s.cam || s.act ? 1 : s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, fitItems);   // Nov 29 mention pops
   const things: Thing[] = (s.things ?? []).map((t) => {
     const th = makeThing(t.name, { color: t.color, text: t.text }), p = spotOf(set, t.at ?? [1.0, 0, 0.4]);
     const fit = (t as AhThing & { fit?: number }).fit;
@@ -351,7 +354,10 @@ const build = (k: number, s: AhShot): Built => {
     }
   }
   { const sj = chars[s.subject ?? 0], sc0 = s.chars[s.subject ?? 0];
-    if (sj) fitInFrame(s, view && VIEWS[view] ? view : s.view, (sj as Char & { headY?: number }).headY ?? 1.55, sj.root.position, sc0?.pose === "sit", fitItems); }
+    if (sj) {
+      const cams = fitInFrame(s, view && VIEWS[view] ? view : s.view, (sj as Char & { headY?: number }).headY ?? 1.55, sj.root.position, sc0?.pose === "sit", fitItems);
+      if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !pops.some((p) => p.g.position === it.pos)), ...(s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }] : [])], chars.map((ch, ci) => ({ pos: new THREE.Vector3(ch.root.position.x, ch.root.position.y + ((ch as Char & { headY?: number }).headY ?? 1.55) * (s.chars[ci]?.scale ?? 1), ch.root.position.z), r: 0.55 * (s.chars[ci]?.scale ?? 1) })));   // Nov 29 mention pops: free spot, no overlap
+    } }
   chars.forEach((ch, ci) => {   // contact shadow: a soft dark blob under every standing character (the shadow map alone does not read)
     if (s.chars[ci]?.pose === "sit") return;
     const mk = (r: number, op: number) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshBasicMaterial({ color: "#10082a", transparent: true, opacity: op, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.set(1, 0.62, 1); m.position.set(0.12, 0.05, 0.05); m.renderOrder = 4; return m; };
@@ -362,7 +368,7 @@ const build = (k: number, s: AhShot): Built => {
     coinGeo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.8, roughness: 0.3, emissive: "#f2c230", emissiveIntensity: 0.4 }), 60);
     root.add(coinGeo);
   }
-  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, run, view, setRoot: set.root, setLights: set.lights, hide, instHide };
+  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops };
   BUILT.set(k, b); return b;
 };
 
@@ -423,6 +429,7 @@ const Inner: React.FC = () => {
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
+  tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
   // Nov 29 (Sam): act popups ("NICE SHOT!", "ACE!", "CHA-CHING!") wait until the frame-0 hook title is gone (render.py _hook_dur <= 1.7 s)
   if (k === 0 && f < HOOK_F && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
   // things pop in on their line (back-eased overshoot) and run their own little motion
