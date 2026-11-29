@@ -113,6 +113,7 @@ for (const [n, [k, dy]] of Object.entries(ACT_CLOSER)) {
   v.from = c(v.from); v.to = c(v.to); v.look = [v.look[0], v.look[1] + dy, v.look[2]];
 }
 const GLIDE_F = 9, WHIP_F = 4, WHIP_YAW = 0.7, WHIP_BLUR = 0.17;
+const HOOK_F = 52;   // frames the frame-0 hook title can stay up (render.py _hook_dur caps it at 1.7 s)
 const lerp = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 // refgap round 2 (Nov 26): the reference camera glides (symmetric ease, never a dead stop): in-out ease mixed with a little linear drift,
 // and the ordinary views travel 1.5x as far (a slow push-in during the hold; the bursts come from the transitions below)
@@ -422,6 +423,8 @@ const Inner: React.FC = () => {
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
+  // Nov 29 (Sam): act popups ("NICE SHOT!", "ACE!", "CHA-CHING!") wait until the frame-0 hook title is gone (render.py _hook_dur <= 1.7 s)
+  if (k === 0 && f < HOOK_F && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
   // things pop in on their line (back-eased overshoot) and run their own little motion
   b.things.forEach((th) => {
     const base = th.root.userData.base as number, u2 = Math.max(0, Math.min(1, (tl - 0.08) / 0.3));

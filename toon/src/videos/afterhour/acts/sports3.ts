@@ -460,7 +460,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
   const flying: THREE.Group[] = []; const rest: THREE.Group[] = [];
   for (let i = 0; i < NB; i++) { const b = fatBill(BW * 0.95); G.add(b); flying.push(b); }
   void rest;
-  const pop = flashPlane(flashTex("CHA-CHING!", "#7dff8f", 640, 170, 92), 0.9, 0.24); G.add(pop); pop.visible = false;
+  const pop = flashPlane(flashTex("CHA-CHING!", "#7dff8f", 640, 170, 92), 0.9, 0.24); G.add(pop); pop.visible = false; (pop.material as THREE.MeshBasicMaterial).depthTest = false; pop.renderOrder = 20;
   const tp = (j: number) => T0 + j * PER;   // grab of bill j
   const cyc = (t: number): number => (((t - T0) / PER) % 1 + 1) % 1;
   const pileOff = (j: number): [number, number, number, number] => [((j * 37) % 11 - 5) * 0.008, ((j * 53) % 9 - 4) * 0.007, (((j * 29) % 13) - 6) * 0.04, j * 0.018 + 0.012];
@@ -500,7 +500,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
       else { const k = sm(Math.min(1, (a - 0.2) / 0.14)); b.position.copy(hp.clone().setY(hp.y)).lerp(dest, k); b.position.y += 0.05 * Math.sin(PI * k); b.rotation.set(mix(0.3, 0, k), mix(0.5, ro * 2, k), mix(0.25, 0, k)); }
     });
     const tEnd = T0 + NB * PER;
-    pop.visible = t > tEnd + 0.1; if (pop.visible) { const a = t - tEnd - 0.1, hd = wp(headOf(hero)!); pop.position.set(hd.x + 0.5, hd.y + 0.6, hd.z + 0.4); pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; }
+    pop.visible = t > tEnd + 0.1; if (pop.visible) { const a = t - tEnd - 0.1, hd = wp(headOf(hero)!); pop.position.set(hd.x - 0.05, hd.y - 0.95, hd.z + 0.6); /* Nov 29: low over the table front, clear of the money sign card and the face */ pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; }
     return { pose: "stand", t, expr: exAt(t, [[0, "focus"], [0.9, "grin"], [tEnd - 0.1, "smug"]]) } as ActPose;
   } };
 } };

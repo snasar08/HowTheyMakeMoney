@@ -149,7 +149,7 @@ export const exAt = (t: number, rows: [number, Expr][]): Expr => { let e = rows[
 export const popText = (root: THREE.Object3D, text: string, pos: V3, w = 1.5, fg = "#ffe14a", bg = "#1b1b24", sub?: string) => {
   const W = 800, H = 320, tex = drawCard({ text, kind: "sign", bg, fg, sub }, W, H);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, depthTest: false }));
-  m.position.set(...pos); m.visible = false; m.renderOrder = 20; root.add(m);
+  m.position.set(...pos); m.visible = false; m.renderOrder = 20; m.userData.popup = true; root.add(m);
   return (t0: number, t: number, t1 = 99) => {
     const a = t - t0; m.visible = a >= 0 && a < t1 - t0; if (!m.visible) return;
     const k = a < 0.16 ? (a / 0.16) * 1.3 : a < 0.3 ? 1.3 - 0.3 * ((a - 0.16) / 0.14) : 1 + 0.02 * Math.sin(a * 9);
