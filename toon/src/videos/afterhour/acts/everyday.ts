@@ -461,4 +461,70 @@ const shop_browse: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const EVERYDAY: Record<string, ActDef> = { hand_over, pay_counter, toss_drawer, phone_scroll, open_door, empty_pockets, shop_browse };
+
+// ---------------------------------------------------------------- number reactions (Nov 29 round 2): the host reacts to the big number sign above him
+// Shared by every stat line that has a card or a figure and no other act. The hero stays under his card (view "ms"): hands go to the sides and the
+// face stays free; nothing rises above head height + 0.35 so the name pops above heads keep their room.
+const reactRun = (c: ActCtx, HE: EL, body: (t: number, o: { rig: THREE.Group; sy: number; wob: number }) => void): ActRun => {
+  const { hero } = c, rig = rigOf(hero), sy = shY(hero);
+  const x0 = hero.root.position.x, y0 = hero.root.position.y, z0 = hero.root.position.z, r0 = hero.root.rotation.y;
+  return { tick(t) {
+    const he = ex(t, HE);
+    hero.set(t, "stand", he);
+    hero.root.position.set(x0, y0, z0); hero.root.rotation.set(0, r0, 0);
+    body(t, { rig, sy, wob: Math.sin(t * 7 + c.seed) });
+    return { pose: "stand", t, expr: he };
+  } };
+};
+const hw = (c: ActCtx, rig: THREE.Group, side: "l" | "r", x: number, y: number, z: number, pole?: V3) => armW(c.hero, side, rig.localToWorld(new Vec(side === "r" ? x : -x, y, z)), pole);
+
+/** point_up_sign: turns towards the number above, points at it with the near hand, looks back at the camera */
+const point_up_sign: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
+  const sgn = c.seed % 2 ? 1 : -1;
+  return reactRun(c, [[0, "neutral"], [0.15, "shock"], [0.85, "smile"], [1.3, "grin"]], (t, { rig, sy, wob }) => {
+    const turn = seg(t, 0, 0.3) * (1 - seg(t, 0.75, 1.05));
+    c.hero.root.rotation.y += sgn * 0.5 * turn;
+    c.hero.root.position.y += 0.03 * Math.max(0, Math.sin(seg(t, 0.2, 0.45) * PI));
+    const up = seg(t, 0.05, 0.4), side: "l" | "r" = sgn > 0 ? "l" : "r", os = other(side);
+    const sx = sgn > 0 ? -1 : 1;
+    // near arm: straight up and out beside the head (never in front of the face)
+    armW(c.hero, side, rig.localToWorld(new Vec(sx * mix(0.3, 0.55, up), sy + mix(-0.55, 0.62, up) + 0.04 * wob * up, 0.1)), [sx, 0, -0.3]);
+    armW(c.hero, os, rest(c.hero, os, -0.5 + 0.05 * wob, 0.12));
+    if (t > 1.0) armW(c.hero, side, rig.localToWorld(new Vec(sx * mix(0.55, 0.62, seg(t, 1.0, 1.3)), sy + 0.5 + 0.1 * Math.sin((t - 1) * 9), 0.1)), [sx, 0, -0.3]);
+  });
+} };
+
+/** jaw_drop_step: leans back, steps back, both hands go to the cheeks (beside the face, never over it) */
+const jaw_drop_step: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
+  return reactRun(c, [[0, "neutral"], [0.12, "shock"], [1.1, "laugh"]], (t, { rig, sy, wob }) => {
+    const k = seg(t, 0.05, 0.4);
+    c.hero.root.position.z -= 0.3 * k + 0.02 * wob * k;
+    c.hero.root.rotation.x = -0.12 * k - 0.02 * wob * k;
+    for (const s of ["l", "r"] as ("l" | "r")[]) { const sx = s === "r" ? 1 : -1;
+      armW(c.hero, s, rig.localToWorld(new Vec(sx * mix(0.3, 0.46, k), sy + mix(-0.5, 0.26, k) + 0.03 * wob, 0.2)), [sx, 0.2, -0.4]); }
+  });
+} };
+
+/** arms_wide_big: both arms fly up and out: HUGE, with a bounce */
+const arms_wide_big: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
+  return reactRun(c, [[0, "neutral"], [0.12, "shock"], [0.5, "laugh"]], (t, { rig, sy, wob }) => {
+    const k = back(cl((t - 0.05) / 0.4));
+    c.hero.root.position.y += 0.05 * Math.abs(Math.sin(t * 5)) * seg(t, 0.3, 0.5);
+    for (const s of ["l", "r"] as ("l" | "r")[]) { const sx = s === "r" ? 1 : -1;
+      armW(c.hero, s, rig.localToWorld(new Vec(sx * mix(0.3, 0.82, k), sy + mix(-0.5, 0.3, k) + 0.05 * wob, 0.1)), [sx, 0.1, -0.2]); }
+  });
+} };
+
+/** shrug_small: shoulders up, palms out, head tilts: only that much? (small, negative or boring figures) */
+const shrug_small: ActDef = { pose: "stand", view: "actc", build(c): ActRun {
+  return reactRun(c, [[0, "neutral"], [0.15, "smug"], [1.2, "sad"]], (t, { rig, sy, wob }) => {
+    const k = seg(t, 0.05, 0.35), sh = Math.sin(t * 6) * 0.5 + 0.5;
+    c.hero.root.position.y += 0.035 * k * sh;
+    c.hero.root.rotation.z = 0.05 * k * Math.sin(t * 3);
+    for (const s of ["l", "r"] as ("l" | "r")[]) { const sx = s === "r" ? 1 : -1;
+      armW(c.hero, s, rig.localToWorld(new Vec(sx * mix(0.3, 0.62, k), sy + mix(-0.5, -0.12, k) + 0.04 * sh * k, 0.3)), [sx, -0.5, -0.2]); }
+    void wob;
+  });
+} };
+
+export const EVERYDAY: Record<string, ActDef> = { point_up_sign, jaw_drop_step, arms_wide_big, shrug_small, hand_over, pay_counter, toss_drawer, phone_scroll, open_door, empty_pockets, shop_browse };

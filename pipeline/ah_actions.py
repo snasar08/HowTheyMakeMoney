@@ -417,6 +417,37 @@ def _hit_everyday(kind: str, m, low: str, names: set):
     return True
 
 
+
+# ---- Nov 29 round 2: number reactions. A stat line (a card or a figure, no other act) never leaves the host idle: he reacts to the number
+REACT_ACTS = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+ACTS = ACTS + REACT_ACTS
+ACT_POSE.update({a: "stand" for a in REACT_ACTS})
+ACT_OWN_PROPS.update({a: set() for a in REACT_ACTS})
+ACT_SET.update({a: ((), None) for a in REACT_ACTS})           # no set of their own: he reacts where the line already stands
+_NUM_RX = re.compile(r"\d|\b(?:million|billion|trillion|thousand|hundred|percent|half|double|triple|twice|dozen|zero|nothing|none)\b", re.I)
+_BIG_RX = re.compile(r"\b(?:\d[\d,.]*\s*(?:million|billion|trillion|thousand)|(?:million|billion|trillion)s?|huge|biggest|largest|record|most|every|all|whole|entire|top|world)\b", re.I)
+_SMALL_RX = re.compile(r"\b(?:cents?|pennies|penny|only|just|least|less|tiny|small|fewer|barely|nothing|none|zero|lose|loses|lost|loss|drop\w*|fee|fees|cost|costs|cut|down)\b", re.I)
+
+
+def number_reaction(line: str, has_card: bool, mood: str | None, prev: list | None = None) -> str | None:
+    """the reaction act for a stat line (None: the line has no number and no card). Big figure: arms wide / jaw drop, small or negative:
+    shrug, otherwise point at the sign. Never the same reaction twice in a row (prev = the last acts)."""
+    txt = line or ""
+    if not (has_card or _NUM_RX.search(txt)):
+        return None
+    big, small = bool(_BIG_RX.search(txt)), bool(_SMALL_RX.search(txt))
+    if mood in ("sad", "dazed") or (small and not big):
+        want = ["shrug_small", "point_up_sign", "jaw_drop_step"]
+    elif big or mood in ("shock", "laugh", "hype"):
+        want = ["arms_wide_big", "jaw_drop_step", "point_up_sign"]
+    else:
+        want = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+    recent = [a for a in (prev or []) if a in REACT_ACTS][-2:]
+    pick = [a for a in want if a not in recent[-1:]]
+    fresh = [a for a in pick if a not in recent]               # not in the last two reactions either, when possible
+    return (fresh or pick or want)[0]
+
+
 # priority order of every act (first that fires wins). Specific before general; a verb that two acts share goes to the
 # act whose context is narrower (film "shoot a video" before basketball shoot, "sign" before "deal", robots before code).
 _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble", "qb_throw", "touchdown", "bat_swing", "pitch",
@@ -428,7 +459,7 @@ _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble
               "rocket_launch", "robot_build", "code_screens", "build_tools", "open_door", "empty_pockets", "shop_browse", "phone_scroll", "unbox"]
 _ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2 + _ACT_TABLE3}   # Nov 29 everyday acts
 _BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS]
-assert set(_ALL_TABLE) == set(_BASE_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
+assert set(_ALL_TABLE) == set(_BASE_ACTS) - set(REACT_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS) - set(REACT_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
 
 # =====================================================================================================================

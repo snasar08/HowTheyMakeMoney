@@ -1059,6 +1059,9 @@ def ah_shots(plan: dict) -> list:
                     act = cand
         elif act:
             fam_used[act] = fam_used.get(act, 0) + 1
+        if (not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
+                and not (ctx.get("sport") and pose not in ("stand", "talk"))):     # Nov 29 round 2: a stat line (card or figure) never leaves the host idle
+            act = ah_actions.number_reaction(line_txt, bool(sc.get("card")), sc.get("mood"), prev_acts[-3:])
         prev_acts.append(act)
         if act:
             pose = ah_actions.ACT_POSE[act]
@@ -1194,6 +1197,11 @@ def ah_shots(plan: dict) -> list:
                 shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)
             if "cam" not in shot:
                 shot["view"] = ah_actions.ACT_VIEW.get(act, "ms")
+                if act in ah_actions.REACT_ACTS:
+                    shot["view"] = "actc"                            # Nov 29 round 2: far enough that the number sign above the head stays readable and the arms fit
+                    for cd in shot.get("cards") or []:
+                        if cd.get("at") and cd["at"][2] <= -0.5:
+                            cd["at"] = [cd["at"][0], cd["at"][1] + 0.3, cd["at"][2]]      # the sign clears the head and the raised hand; name pops get the room above it
         # his tempo (30 fps study): a new view about every 1.3 s, so a long sentence becomes several shots of the same
         # moment from different angles (medium -> face -> close -> low ...), each with its slow push-in
         # Sam, Nov 16: re-cutting the same moment every ~1.3 s "is a headache": ONE picture per sentence with a smooth
@@ -1418,7 +1426,7 @@ def pov_shots(plan: dict, shots: list) -> list:
             if "cam" in sh or "act" in sh:
                 # the generic repeat-set cameras (high, far: an empty brown garage) and the word-triggered acts (a 5 s "sign contract" close-up
                 # on "tickets", pizza eating on "snacks") are not what a POV line shows: POV cuts its own views
-                sh = {q: v for q, v in sh.items() if q not in ("cam", "act") or (q == "act" and (v or {}).get("kind") in ah_actions.EVERYDAY_ACTS)}   # Nov 29 everyday acts: a pay / hand-over / phone / door line keeps its act
+                sh = {q: v for q, v in sh.items() if q not in ("cam", "act") or (q == "act" and (v or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS)}   # Nov 29 everyday acts: a pay / hand-over / phone / door line keeps its act
             out.append(sh)
             continue
         if k in done:
@@ -1478,7 +1486,7 @@ def pov_shots(plan: dict, shots: list) -> list:
     for i, sh in enumerate(res):
         if sh.get("units") or sh.get("journey"):
             continue
-        if (sh.get("act") or {}).get("kind") in ah_actions.EVERYDAY_ACTS:    # Nov 29 everyday acts: the act keeps its own framing
+        if (sh.get("act") or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS:    # Nov 29 everyday acts: the act keeps its own framing
             seen.add(sig(sh))
             continue
         prev = res[i - 1] if i and res[i - 1]["set"] == sh["set"] and not (res[i - 1].get("units") or res[i - 1].get("journey")) else None

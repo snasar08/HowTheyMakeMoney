@@ -51,7 +51,11 @@
     "phone_scroll",
     "open_door",
     "empty_pockets",
-    "shop_browse"
+    "shop_browse",
+    "point_up_sign",
+    "jaw_drop_step",
+    "arms_wide_big",
+    "shrug_small"
   ],
   "off_until_fixed": {
     "film_camera": "camera hides the face"
@@ -86,6 +90,10 @@
     "phone_scroll": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/phone_scroll.jpg",
     "open_door": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/open_door.jpg",
     "empty_pockets": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/empty_pockets.jpg",
-    "shop_browse": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/shop_browse.jpg"
+    "shop_browse": "Nov 29 everyday acts (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/shop_browse.jpg",
+    "point_up_sign": "Nov 29 round 2 number reaction (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/point_up_sign.jpg",
+    "jaw_drop_step": "Nov 29 round 2 number reaction (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/jaw_drop_step.jpg",
+    "arms_wide_big": "Nov 29 round 2 number reaction (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/arms_wide_big.jpg",
+    "shrug_small": "Nov 29 round 2 number reaction (helper C): 12-frame sheet checked, passes: C:/cmp/out/sheetsC/shrug_small.jpg"
   }
 }
