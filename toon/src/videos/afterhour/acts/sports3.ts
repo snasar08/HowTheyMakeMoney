@@ -302,7 +302,7 @@ const header: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun {
   const RY = 0.55, TC = 0.95, base: [number, number] = [H[0] + 0.45, H[2] + 0.1];
   const fw = new Vec(Math.sin(RY), 0, Math.cos(RY));
   const bl = soccerball(0.2), sh = blob(root); root.add(bl.g);
-  const burst = spark(root), trl = trail(root, 10, 0.12, "#ffffff"), popH = popText(root, "WHAT A HEADER!", [H[0] + 0.2, 3.4, H[2] - 1.0], 1.9);
+  const burst = spark(root), trl = trail(root, 10, 0.12, "#ffffff"), popH = popText(root, "WHAT A HEADER!", [H[0] + 0.9, 3.4, H[2] - 1.0], 1.6);
   const BODY = [   // t, yawOff, twist, lean, aR,bR,aL,bL, lift, headPitch
     [0, 0, 0, 0.05, 0.1, 0.25, 0.1, 0.25, 0, 0], [0.3, -0.1, -0.1, 0.0, 0.5, 1.0, 0.5, 1.0, 0, 0], [0.55, -0.15, -0.15, -0.1, 0.7, 1.3, 0.7, 1.3, 0, -0.1],
     [0.7, -0.1, -0.2, -0.3, 0.2, 0.6, 0.2, 0.5, 0.35, -0.3], [0.88, 0, -0.1, -0.35, 0.4, 0.9, 0.4, 0.9, 0.62, -0.25], [TC, 0.05, 0.05, 0.25, 0.5, 1.0, 0.5, 1.0, 0.6, 0.35],
@@ -380,7 +380,7 @@ const hockey_shot: ActDef = swing({
     const GL = ballAt.clone().addScaledVector(T, 1.9); GL.y = 0;
     const goal = hockeyGoal(root, GL, Math.atan2(-T.x, -T.z));
     const pk = puckMesh(); root.add(pk); const sh = blob(root);
-    const burst = spark(root), trl = trail(root, 8, 0.06, "#cfe6ff"), popG = popText(root, "GOAL!", [H[0] + 0.7, 3.3, H[2] - 1.5], 1.5);
+    const burst = spark(root), trl = trail(root, 8, 0.06, "#cfe6ff"), popG = popText(root, "GOAL!", [H[0] + 0.3, 3.3, H[2] - 1.5], 1.4);
     const dist = ballAt.distanceTo(new Vec(GL.x, 0.05, GL.z)), TF = 0.45;
     const pos = (t: number): THREE.Vector3 => {
       if (t < TI_H) return ballAt.clone().setY(0.05);
