@@ -53,3 +53,6 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
   CACHE.set(key, t);
   return t;
 };
+
+// Nov 29 edit style: a counting number card draws a new texture every few frames; the one it leaves is freed
+export const forgetCard = (C: CardSpec, W: number, H: number) => { const k = JSON.stringify([C, W, H]); CACHE.get(k)?.dispose(); CACHE.delete(k); };

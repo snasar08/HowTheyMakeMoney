@@ -9,7 +9,8 @@ import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, Vignett
 import { LensBlur } from "../htmm/lensblur";
 import { makeChar, Char, Look, Pose, Expr } from "./char";
 import { makeSet, SetName } from "./sets";
-import { drawCard, CardSpec } from "./cards";
+import { drawCard, forgetCard, CardSpec } from "./cards";
+import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { ACTS } from "./acts";
@@ -29,7 +30,8 @@ export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: nu
 export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean;
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3 };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
-  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number } };
+  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
+  /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -112,7 +114,7 @@ for (const [n, [k, dy]] of Object.entries(ACT_CLOSER)) {
   const v = VIEWS[n], c = (p: V3): V3 => [v.look[0] + (p[0] - v.look[0]) * k, v.look[1] + (p[1] - v.look[1]) * k + dy, v.look[2] + (p[2] - v.look[2]) * k];
   v.from = c(v.from); v.to = c(v.to); v.look = [v.look[0], v.look[1] + dy, v.look[2]];
 }
-const GLIDE_F = 9, WHIP_F = 4, WHIP_YAW = 0.7, WHIP_BLUR = 0.17;
+const GLIDE_F = 9, WHIP_F = 5, WHIP_YAW = 0.7, WHIP_BLUR = 0.17;
 const HOOK_F = 52;   // frames the frame-0 hook title can stay up (render.py _hook_dur caps it at 1.7 s)
 const lerp = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 // refgap round 2 (Nov 26): the reference camera glides (symmetric ease, never a dead stop): in-out ease mixed with a little linear drift,
@@ -137,7 +139,7 @@ Object.assign(VIEWS, {
 const NO_TRUCK = new Set(["worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"]);
 const TILT: Record<string, number> = { worm: 0.15, thirdL: 0.08, thirdR: -0.08, hi2: -0.12, ots: -0.05, wideLow: 0.11 };
 
-type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3 };
+type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */ };
 const BUILT = new Map<number, Built>();
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
@@ -276,6 +278,7 @@ const build = (k: number, s: AhShot): Built => {
     root.add(ch.root); return ch;
   });
   const fitItems: FitItem[] = [];
+  const cardMs: THREE.Mesh[] = [];   // Nov 29 edit style
   (s.cards ?? []).forEach((c) => {
     const W = 1100, Hh = c.kind === "paper" || c.kind === "tomb" ? 1300 : 700, tex = drawCard(c, W, Hh);
     // far views: the card grows about the top of the hero's head so it stays readable on a phone (and stays above the head)
@@ -283,6 +286,7 @@ const build = (k: number, s: AhShot): Built => {
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
+    m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
     const hh = (w * Hh) / W;
     fitItems.push({ pos: m.position, hw: w / 2, hh: hh / 2, set: (k2) => m.scale.multiplyScalar(k2) });
   });
@@ -362,7 +366,9 @@ const build = (k: number, s: AhShot): Built => {
     coinGeo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.8, roughness: 0.3, emissive: "#f2c230", emissiveIntensity: 0.4 }), 60);
     root.add(coinGeo);
   }
-  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, run, view, setRoot: set.root, setLights: set.lights, hide, instHide };
+  let conf: THREE.InstancedMesh | undefined;   // Nov 29 edit style: confetti behind the hero on a win
+  if (s.fx === "confetti" && !s.act) { conf = makeConfetti(); root.add(conf); }
+  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide };
   BUILT.set(k, b); return b;
 };
 
@@ -401,9 +407,11 @@ const Inner: React.FC = () => {
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
-  const sinceA = f - s.a, glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20;
-  const whipIn = sinceA < WHIP_F && whippable(prevS) && whippable(s) && prevS!.set !== s.set && prevS!.n >= 24 && s.n >= 24;
-  const whipOut = f >= s.a + s.n - WHIP_F && whippable(s) && whippable(nextS) && nextS!.set !== s.set && s.n >= 24 && nextS!.n >= 24;
+  // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq));
+  const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
+  const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
+  const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
   const bp = glide ? build(k - 1, prevS!) : undefined;
   const b = build(k, s);
   // the set objects are shared by every shot using that set: re-attach if a later shot took them, and reset what act shots hid
@@ -431,6 +439,28 @@ const Inner: React.FC = () => {
     const k2 = th.root.userData.pop ? (u2 <= 0 ? 0.001 : 1 + 2.2 * (u2 - 1) ** 3 + 1.2 * (u2 - 1) ** 2) : 1;
     th.root.scale.setScalar(base * Math.max(0.001, k2)); th.tick?.(tl);
   });
+  // Nov 29 edit style: cards pop in (back-eased), plain numbers tick up from 85% in ~1 s then hold, and the beat's ONE effect plays:
+  // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
+  fx.bloom.intensity = 0.22;
+  b.cardMs?.forEach((m) => {
+    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = tl - 0.08 - (whipIn ? WHIP_F / 30 : 0);   // the pop waits for the whip to land
+    if (m.userData.base === undefined) m.userData.base = m.scale.x;
+    const fresh = !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
+    let kk = 1, txt = c.text;
+    if (fresh && !s.hud) {
+      kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
+      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / 1.0)) * 14) / 14);
+    }
+    m.scale.setScalar(bs * Math.max(0.001, kk));
+    const mat = m.material as THREE.MeshBasicMaterial;
+    if (m.userData.txt !== txt) {
+      if (m.userData.txt && m.userData.txt !== c.text) forgetCard({ ...c, text: m.userData.txt }, W, Hh);
+      mat.map = txt === c.text ? drawCard(c, W, Hh) : drawCard({ ...c, text: txt }, W, Hh); m.userData.txt = txt;
+    }
+    const pulse = s.fx === "bloom" && fresh && t > 0 ? Math.max(0, 1 - t / 0.5) : 0;
+    mat.color.setScalar(1 + 1.4 * pulse); if (pulse) fx.bloom.intensity = 0.22 + 0.5 * pulse;
+  });
+  if (b.conf) tickConfetti(b.conf, tl, spotOf(b, s.chars[s.subject ?? 0]?.at));
   // falling coins (deterministic)
   if (b.coinGeo) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
@@ -499,6 +529,7 @@ const Inner: React.FC = () => {
   }
   if (yaw) cam.rotateY(yaw);
   if (!b.run && !b.pov3 && !s.hud) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera
+  if (s.fx === "slam" && !b.run && !b.pov3) { const sk = shake(f - s.a - 1 - (pairWhip(prevS, s, k) ? WHIP_F : 0)); cam.translateX(sk.x); cam.translateY(sk.y); cam.rotateZ(sk.r); }   // Nov 29 edit style
   // camera staging: glued-to-the-lens bystanders / foreground props (after the final camera pose, tilt included)
   if (s.chars.some((c) => c.fg) || (s.things ?? []).some((t) => t.fg)) {
     cam.updateMatrixWorld(true);
