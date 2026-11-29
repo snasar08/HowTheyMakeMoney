@@ -1106,14 +1106,14 @@ def ah_shots(plan: dict) -> list:
             side += 1
         cards = []
         top = 1.97 + (float(chars[0]["look"].get("height") or 1) - 1) * 1.4     # top of the hero's head: cards sit ABOVE it, never behind it
-        if sc.get("card") and sc.get("brand") and sc.get("beat") in ("logo", "sign") and (AH_COUNT_RX.search(line_txt) or AH_FOOD_RX.search(line_txt)):
+        if sc.get("card") and sc.get("brand"):   # Nov 29 (Sam, gift-card Short): a brand the line names always shows its sign, with the number card under it
             # "155 Five Guys restaurants": the brand sign above the head and the number card under it (Nov 17 Shaq test)
             b = sc["brand"]; c = dict(sc["card"]); c.pop("sub", None)
             cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.95, -0.7], "w": 1.15})
-            cards.append({**c, "at": [0.55, top + 0.35, -0.6], "w": 0.62})
+            cards.append({**c, "at": [0.3, top + 0.35, -0.6], "w": 0.62})   # Nov 29: 0.55 cropped at the right edge in close views
         elif sc.get("card"):
             c = dict(sc["card"]); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 0.9})   # above the head, in frame
-        elif sc.get("brand") and sc.get("beat") in ("logo", "sign"):
+        elif sc.get("brand"):
             b = sc["brand"]; cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.5, -0.7], "w": 1.0})
         if food_line and not outro and not act and not any(str(t).lower() in ("burger", "snack", "pizza") for t in thing_names) and re.search(r"burger|restaurant|five guys|fast[- ]?food|chain", line_txt, re.I):
             thing_names = ["burger"] + thing_names                  # the burger itself is on screen when the line is about burgers / a burger chain
