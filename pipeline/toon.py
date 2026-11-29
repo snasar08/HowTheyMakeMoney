@@ -1096,6 +1096,40 @@ def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict,
     return None
 
 
+# ---- Nov 29 edit style: ONE emphasis effect per beat (toon/src/videos/afterhour/editfx.ts draws it) ----
+AH_FX_WIN = re.compile(r"\b(?:records?|won|wins?|winning|champions?|championships?|titles?|gold|first (?:ever|player|person|team)|greatest|history|historic|trophy|crowned|legends?|number one|breaks? the|broke the record|smash\w*|billions?|jackpot|rich\w*)\b", re.I)
+AH_FX_LOSS = re.compile(r"\b(?:lost|lose|loses|losing|loss|losses|crash\w*|collaps\w*|bankrupt\w*|debts?|fired|broke|wasted|ruin\w*|disaster|worst|fell|falls|dropp?\w*|plung\w*|scam\w*|banned|injur\w*|tears|fail\w*|cancel\w*|shut\w*|never again|gone)\b", re.I)
+AH_FX_WINMOOD, AH_FX_LOSSMOOD = ("excited", "proud", "laugh", "relief"), ("shock", "sad", "nervous", "dazed")
+
+
+def ah_fx(shots: list, plan: dict) -> None:
+    """Pick at most ONE effect per line (on its first shot), from the line's words + mood: confetti on wins / records, a slam-in
+    (scale punch + small camera shake) on bad news, a glow on any other card pop-in. Spaced out so they stay special."""
+    last = {"confetti": -9, "slam": -9}
+    seen = set()
+    for i, sh in enumerate(shots):
+        k = sh.get("_k")
+        if k in seen or k is None or sh.get("act") or sh.get("units") or sh.get("journey") or sh.get("hud") or k >= len(plan["scenes"]):
+            continue
+        seen.add(k)
+        sc = plan["scenes"][k]
+        txt, mood = str(sc.get("line") or sh.get("_txt") or ""), sc.get("mood", "happy")
+        if txt.startswith("(outro)"):
+            continue
+        win, loss = AH_FX_WIN.search(txt), AH_FX_LOSS.search(txt)
+        fx = None
+        if loss and not win and mood in AH_FX_LOSSMOOD + ("stern", "scheme") and k - last["slam"] >= 3:
+            fx = "slam"
+        elif win and mood in AH_FX_WINMOOD + ("happy",) and k - last["confetti"] >= 4 and k >= 1:
+            fx = "confetti"
+        elif sh.get("cards"):
+            fx = "bloom"
+        if fx:
+            sh["fx"] = fx
+            if fx in last:
+                last[fx] = k
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1382,6 +1416,7 @@ def ah_shots(plan: dict) -> list:
         i += 1
     if "pov" in plan:
         shots = pov_shots(plan, shots)
+    ah_fx(shots, plan)
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
