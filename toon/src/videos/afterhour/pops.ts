@@ -48,7 +48,7 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
     const x = heroX + (i - (n - 1) / 2) * gap, y = base + (zig && i % 2 ? rowH : 0);
     it.g.position.set(x, y, -0.65);
     it.g.userData.popup = true; it.g.traverse((o) => { o.userData.popup = true; });
-    it.g.traverse((o) => { if (it.p.kind !== "sign") return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = false; mm.depthWrite = false; } });   // drawn over the set and held things
+    it.g.traverse((o) => { if (it.p.kind !== "sign") return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = false; mm.depthWrite = true; } });   // drawn over the set and held things
     root.add(it.g);
     const po: PopObj = { g: it.g, mats: it.mats, f: it.p.f, base: 1, hw: it.w / 2, hh: it.h / 2, sign: it.p.kind === "sign" };
     out.push(po);
@@ -97,14 +97,14 @@ const camsWithPush = (cams: THREE.PerspectiveCamera[], act: boolean) => {
   }
   return all;
 };
-type Probe = (pos: THREE.Vector3, hw: number, hh: number, blockers: { pos: THREE.Vector3; hw: number; hh: number; r?: number }[], strict: boolean) => boolean;
+type Probe = (pos: THREE.Vector3, hw: number, hh: number, blockers: { pos: THREE.Vector3; hw: number; hh: number; r?: number }[], strict: boolean, loose?: boolean) => boolean;
 const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean): Probe => {
   const all = camsWithPush(cams, act);
-  return (pos, hw, hh, blockers, strict) => {
+  return (pos, hw, hh, blockers, strict, loose) => {
     for (const { c, push } of all) {
       const r = rectOf(c, pos, hw, hh, 0.02);
       if (!r || (push && !strict)) continue;
-      const LX = push ? 0.9 : act ? 0.5 : 0.84, YT = push ? 0.88 : act ? 0.58 : 0.7;
+      const LX = push ? 0.9 : act ? (loose ? 0.64 : 0.5) : 0.84, YT = push ? 0.88 : act ? (loose ? 0.85 : 0.58) : 0.7;
       if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < -0.7) return false;
       for (const o of blockers) { const q = o.r ? rectOf(c, o.pos, o.r, o.r, o.r) : rectOf(c, o.pos, o.hw, o.hh, 0.02); if (q && hitR(r, q, o.r ? 0.03 : 0.025)) return false; }
     }
@@ -121,6 +121,7 @@ const spiral = (dy0: number, dy1: number) => {
 export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], others: Box[], heads: { pos: THREE.Vector3; r: number }[], act = false, anchor?: Box) => {
   if (!pops.length || !cams.length) return;
   const free = makeProbe(cams, act), hb = heads2(heads), placed: PopObj[] = [];
+  let fallbacks = 0;
   const asB = (ps: PopObj[]): Box[] => ps.map((o) => ({ pos: o.g.position, hw: o.hw, hh: o.hh }));
   for (const p of pops) {
     const x0 = p.g.position.x, y0 = p.g.position.y, pos = new THREE.Vector3();
@@ -133,16 +134,17 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
         if (free(pos, hw, hh, [...others, ...hb, ...asB(placed)], pass === 0)) { p.g.position.copy(pos); p.base *= 0.85 ** shrink; p.hw = hw; p.hh = hh; done = true; break; }
       }
     }
-    if (!done && p.sign && anchor) {      // a name next to the first sign: same height, both shrunk until the row is in frame
-      const asp = p.hw / p.hh, ax = anchor.pos.x, ay = anchor.pos.y, az = anchor.pos.z, gap = 0.06;
-      for (let i = 0; i < 8 && !done; i++) {
-        const sc = 0.85 ** i, ahw = anchor.hw * sc, ahh = anchor.hh * sc, phh = ahh * 0.85, phw = Math.min(phh * asp, anchor.hw * sc * 1.4);
-        for (const side of [1, -1]) {
-          const cx = ax + side * (ahw + gap + phw);
-          pos.set(cx, ay, az + 0.01);
-          if (free(pos, phw, phh, [...hb, ...asB(placed)], false)) {
-            anchor.set?.(sc); anchor.hw *= sc; anchor.hh *= sc;
-            const k = phw / p.hw; p.g.position.copy(pos); p.base *= k; p.hw = phw; p.hh = phh; done = true; break;
+    if (!done && p.sign && anchor) {      // a name next to the first sign: same height, both shrunk until the row is in frame; first clear of the other cards, then (if need be) over them
+      const asp = p.hw / p.hh, ax = anchor.pos.x, ay0 = anchor.pos.y, az = anchor.pos.z, gap = 0.06, cardsOnly = others.filter((o) => o !== anchor);
+      for (const [pass, dy] of [[0, 0.45], [0, 0], [0, -0.45], [1, 0]] as [number, number][]) for (let i = 0; i < 8 && !done; i++) {
+        const sc = 0.85 ** i, ahw = anchor.hw * sc, ahh = anchor.hh * sc, phh = ahh * 0.85, phw = Math.min(phh * asp, anchor.hw * sc * 1.4), ay = ay0 + dy;
+        const bl = pass === 0 ? [...hb, ...cardsOnly, ...asB(placed)] : [...hb, ...asB(placed)];
+        const total = 2 * ahw + gap + 2 * phw, aPos = new THREE.Vector3(fallbacks ? ax : ax - total / 2 + ahw, fallbacks ? anchor.pos.y : ay, az);
+        const cands = fallbacks ? [1, -1].map((side) => new THREE.Vector3(ax + side * (ahw + gap + phw), aPos.y, az + 0.01)) : [new THREE.Vector3(ax + total / 2 - phw, ay, az + 0.01)];
+        for (const c of cands) {
+          if ((fallbacks || free(aPos, ahw, ahh, bl, false, true)) && free(c, phw, phh, bl, false, true)) {
+            anchor.set?.(sc); anchor.hw *= sc; anchor.hh *= sc; anchor.pos.copy(aPos); fallbacks++;
+            const k = phw / p.hw; p.g.position.copy(c); p.base *= k; p.hw = phw; p.hh = phh; done = true; break;
           }
         }
       }
@@ -165,11 +167,16 @@ export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], block
   const bl: Box[] = [...blockers];
   for (const cd of cards) {
     const here = [...bl, ...hb];
-    if (free(cd.pos, cd.hw, cd.hh, here, false)) { bl.push(cd); continue; }
+    if (free(cd.pos, cd.hw, cd.hh, here, false, act)) { bl.push(cd); continue; }
     const base = cd.pos.clone();
-    for (const [dx, dy] of spiral(-0.4, 1.6)) {
-      pos.set(base.x + dx, base.y + dy, base.z);
-      if (free(pos, cd.hw, cd.hh, [...here], false)) { cd.pos.copy(pos); break; }
+    let moved = false;
+    for (let shrink = 0; shrink < 4 && !moved; shrink++) for (const loose of act ? [false, true] : [false]) {      // act shots: the tight act framing first, then a looser one (the act dolly pulls back for the head); then a smaller card
+      const hw = cd.hw * 0.85 ** shrink, hh = cd.hh * 0.85 ** shrink;
+      for (const [dx, dy] of spiral(-0.4, 1.6)) {
+        pos.set(base.x + dx, base.y + dy, base.z);
+        if (free(pos, hw, hh, [...here], false, loose)) { cd.pos.copy(pos); if (shrink) { cd.set?.(0.85 ** shrink); cd.hw = hw; cd.hh = hh; } moved = true; break; }
+      }
+      if (moved) break;
     }
     bl.push(cd);
   }
@@ -177,7 +184,7 @@ export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], block
 
 /** The act's own popups ("GOAL!", "CHA-CHING!": meshes with userData.popup, hidden until their moment) as blockers: their whole animated
  *  extent (scale up to 1.3 and a tilt, so 1.45x of the plane) counts, whether or not they are visible on this frame. */
-export const actPopupBoxes = (root: THREE.Object3D, mine: PopObj[]): { pos: THREE.Vector3; hw: number; hh: number }[] => {
+export const actPopupBoxes = (root: THREE.Object3D, mine: PopObj[], ext = 1.45): { pos: THREE.Vector3; hw: number; hh: number }[] => {
   const out: { pos: THREE.Vector3; hw: number; hh: number }[] = [];
   root.updateMatrixWorld(true);
   root.traverse((o) => {
@@ -187,7 +194,7 @@ export const actPopupBoxes = (root: THREE.Object3D, mine: PopObj[]): { pos: THRE
     if (!pr || !pr.width) return;
     const pos = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), sc = new THREE.Vector3().setFromMatrixScale(m.matrixWorld);
     if (pos.y < 0.8) return;
-    out.push({ pos, hw: (pr.width * sc.x * 1.45) / 2, hh: (pr.height * sc.y * 1.45) / 2 });
+    out.push({ pos, hw: (pr.width * sc.x * ext) / 2, hh: (pr.height * sc.y * ext) / 2 });
   });
   return out;
 };

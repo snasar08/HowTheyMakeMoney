@@ -283,7 +283,7 @@ const build = (k: number, s: AhShot): Built => {
     // far views: the card grows about the top of the hero's head so it stays readable on a phone (and stays above the head)
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false })); m.renderOrder = 15;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: true })); m.renderOrder = 15;
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     const hh = (w * Hh) / W;
     const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign" };
@@ -362,7 +362,9 @@ const build = (k: number, s: AhShot): Built => {
         const isPop = (it: FitItem) => pops.some((p) => p.g.position === it.pos), isCard = (it: FitItem) => cardItems.some((c) => c === it);
         const held = fitItems.filter((it) => !isPop(it) && !isCard(it));
         const actBox = s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [];
-        layoutCards(cardItems, cams, [...held, ...actBox], heads, !!s.act);
+        const sjx = sj.root.position, hyy = (sj as Char & { headY?: number }).headY ?? 1.55;
+        const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x + 0.45, sjx.y + hyy + 0.4, sjx.z), hw: 0.5, hh: 0.4 }, ...actPopupBoxes(root, pops, 1.15)] : [];   // the raised trophy / prop (cards only need to clear what is really there)
+        layoutCards(cardItems, cams, [...held, ...cardActBox], heads, !!s.act);
         if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !isPop(it)), ...actBox], heads, !!s.act, cardItems.find((c) => c.sign));   // Nov 29 mention pops: free spot, no overlap
       }
     } }
