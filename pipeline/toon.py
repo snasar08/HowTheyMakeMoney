@@ -747,6 +747,10 @@ AH_POP_COLORS = {"walmart": ("#0071ce", "#ffc220"), "target": ("#cc0000", "#ffff
 AH_POP_PALETTE = [("#ff5a5f", "#ffffff"), ("#2d6cdf", "#ffffff"), ("#ffc83d", "#1b1b22"), ("#18a999", "#ffffff"), ("#8e44ad", "#ffffff"), ("#ff8a3d", "#1b1b22")]
 AH_POP_SKIP = set("i i'm i'll i've i'd mr mrs ms dr the a an it its he she they we you his her this that these those there here yes no ok okay today tomorrow yesterday now then but and so if when while after before".split()) \
     | set(AH_MONTHS.split("|")) | {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "dollars", "percent"}
+AH_POP_GEN = set("""earth moon sun black white red blue green yellow orange purple pink brown gray grey gold silver major minor north south east west northern southern eastern western
+    every one two three four five six seven eight nine ten big small new old most first last next second third best worst great good bad young high low top all some many few more less
+    each both either another other such only just even still also well really very much part half full real true total double single final late early later again always never maybe
+    people man men woman women kid kids boy girl world american americans asian european african global national public private official general former""".split())     # plain words that start a run never pop alone, but may sit inside a name ("Formula One")
 AH_POP_LIST_RX = re.compile(r"((?:[\w'-]+ ){0,1}[\w'-]+)((?:, (?:[\w'-]+ )?[\w'-]+)+),? (?:and|or) ((?:[\w'-]+ )?[\w'-]+)")
 AH_POP_LIST_BAD = re.compile(r"^(?:\d|.*(?:ed|ing|ly)$)")
 AH_POP_LIST_STOP = set("the a an and or of to in on it is was he she they his her this that with for at by as be so but not just also then than more most some any all one two three four five six seven eight nine ten many much very too own other another each every".split())
@@ -781,7 +785,7 @@ def ah_pops(text: str, a: int, n: int, ctx: dict, thing_names: list, taken: list
     i = 0
     while i < len(toks):                                              # (b) proper names: runs of capitalised words
         w = clean[i]
-        if not w or not w[0].isupper() or low[i] in AH_POP_SKIP or w.isdigit():
+        if not w or not w[0].isupper() or low[i] in AH_POP_SKIP or low[i] in AH_POP_GEN or w.isdigit():
             i += 1
             continue
         j = i

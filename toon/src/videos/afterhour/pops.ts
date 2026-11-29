@@ -22,10 +22,10 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
   for (const it of fitItems) cardTop = Math.max(cardTop, it.pos.y + it.hh);
   const items = list.map((p) => {
     if (p.kind === "model" && p.model) {
-      const th = makeThing(p.model), s = (0.5 * ck) / Math.max(0.05, th.size);
+      const th = makeThing(p.model), s = (0.7 * ck) / Math.max(0.05, th.size);
       th.root.scale.setScalar(s);
       const g = new THREE.Group(); g.add(th.root);
-      return { p, g, w: 0.55 * ck, h: 0.55 * ck, mats: [] as THREE.MeshBasicMaterial[] };
+      return { p, g, w: 0.77 * ck, h: 0.77 * ck, mats: [] as THREE.MeshBasicMaterial[] };
     }
     let txt = String(p.text ?? "").toUpperCase();
     if (txt.length > 12 && txt.includes(" ")) {   // long names break into two lines at the space nearest the middle (one line would be too small to read on a phone)
@@ -33,7 +33,7 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
       txt = txt.slice(0, at) + "\n" + txt.slice(at + 1);
     }
     const two = txt.includes("\n"), ph = two ? 420 : PH, longest = Math.max(...txt.split("\n").map((l) => l.length));
-    const w = Math.min(1.1, Math.max(0.62, 0.3 + 0.085 * longest)) * ck, h = (w * ph) / PW;
+    const w = Math.min(1.1, Math.max(0.62, 0.3 + 0.085 * longest)) * 1.4 * ck, h = (w * ph) / PW;
     const mat = new THREE.MeshBasicMaterial({ map: drawCard({ text: txt, kind: "sign", bg: p.bg, fg: p.fg }, PW, ph), transparent: true, toneMapped: false });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     const g = new THREE.Group(); g.add(m);
@@ -75,11 +75,12 @@ export const tickPops = (pops: PopObj[] | undefined, f: number) => {
  *  the nearest free spot, shrinks, and as a last resort is dropped. `others` = every non-pop item (cards, held things). */
 type Rect = { x0: number; x1: number; y0: number; y1: number };
 export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], others: { pos: THREE.Vector3; hw: number; hh: number }[],
-                           heads: { pos: THREE.Vector3; r: number }[]) => {
+                           heads: { pos: THREE.Vector3; r: number }[], act = false) => {
   if (!pops.length || !cams.length) return;
   const all: THREE.PerspectiveCamera[] = [];
   for (const c of cams) {
     all.push(c);
+    if (act) continue;                                   // act shots hold one framing (no slow push): fit the plain cameras, with a little more room at the top
     const look = new THREE.Vector3(0, 0, -1).transformDirection(c.matrixWorld).multiplyScalar(6).add(c.position);
     const p = c.clone(); p.position.copy(look).lerp(c.position, 0.78); p.updateMatrixWorld(true); p.updateProjectionMatrix(); (p as THREE.PerspectiveCamera & { push?: boolean }).push = true; all.push(p);
   }
@@ -94,11 +95,11 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
     return { x0, x1, y0, y1 };
   };
   const hit = (a: Rect, b: Rect, m: number) => a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m;
-  const free = (pos: THREE.Vector3, hw: number, hh: number, placed: PopObj[]) => {
+  const free = (pos: THREE.Vector3, hw: number, hh: number, placed: PopObj[], strict: boolean) => {
     for (const c of all) {
       const pushed = !!(c as THREE.PerspectiveCamera & { push?: boolean }).push, r = rect(c, pos, hw, hh, 0.02);
-      if (!r) continue;
-      const LX = pushed ? 0.9 : 0.84, YT = pushed ? 0.88 : 0.7;
+      if (!r || (pushed && !strict)) continue;               // second pass: the slow push-in copy is ignored (a last chance before the pop is dropped)
+      const LX = pushed ? 0.9 : act ? 0.5 : 0.84, YT = pushed ? 0.88 : act ? 0.58 : 0.7;
       if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < -0.7) return false;
       for (const o of others) { const q = rect(c, o.pos, o.hw, o.hh, 0.02); if (q && hit(r, q, 0.025)) return false; }
       for (const h of heads) { const q = rect(c, h.pos, h.r, h.r, h.r); if (q && hit(r, q, 0.03)) return false; }
@@ -110,14 +111,14 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
   for (const p of pops) {
     const x0 = p.g.position.x, y0 = p.g.position.y, pos = new THREE.Vector3();
     let done = false;
-    for (let shrink = 0; shrink < 3 && !done; shrink++) {
+    for (let pass = 0; pass < 2 && !done; pass++) for (let shrink = 0; shrink < 6 && !done; shrink++) {
       const hw = p.hw * 0.85 ** shrink, hh = p.hh * 0.85 ** shrink;
       const cs: [number, number][] = [];
-      for (let dx = -3; dx <= 3.001; dx += 0.2) for (let dy = -1.2; dy <= 1.8; dy += 0.15) cs.push([dx, dy]);
+      for (let dx = -3; dx <= 3.001; dx += 0.2) for (let dy = -1.2; dy <= (act ? 3.2 : 1.8); dy += 0.15) cs.push([dx, dy]);
       cs.sort((a, b) => Math.hypot(a[0], a[1] * 1.3) - Math.hypot(b[0], b[1] * 1.3));
       for (const [dx, dy] of cs) {
         pos.set(x0 + dx, y0 + dy, p.g.position.z);
-        if (free(pos, hw, hh, placed)) { p.g.position.copy(pos); p.base *= 0.85 ** shrink; p.hw = hw; p.hh = hh; done = true; break; }
+        if (free(pos, hw, hh, placed, pass === 0)) { p.g.position.copy(pos); p.base *= 0.85 ** shrink; p.hw = hw; p.hh = hh; done = true; break; }
       }
     }
     if (done) placed.push(p); else p.off = true;
