@@ -148,7 +148,7 @@ export const exAt = (t: number, rows: [number, Expr][]): Expr => { let e = rows[
 /** a cel-style text pop in the world ("SWISH", "+2", "GOAL"): pops with an overshoot at t0 and stays; call the returned fn every tick */
 export const popText = (root: THREE.Object3D, text: string, pos: V3, w = 1.5, fg = "#ffe14a", bg = "#1b1b24", sub?: string) => {
   const W = 800, H = 320, tex = drawCard({ text, kind: "sign", bg, fg, sub }, W, H);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, depthTest: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: true, depthTest: false, fog: false }));
   m.position.set(...pos); m.visible = false; m.renderOrder = 20; m.userData.popup = true; root.add(m);
   return (t0: number, t: number, t1 = 99) => {
     const a = t - t0; m.visible = a >= 0 && a < t1 - t0; if (!m.visible) return;
@@ -409,7 +409,7 @@ const kick: ActDef = { pose: "run", view: "act", build(c) {
   const B = footRel.clone().addScaledVector(d, r + 0.04); B.y = r;
   const aim = new Vec(G0.x, 1.15, G0.z).addScaledVector(new Vec(Math.sin(-0.71), 0, Math.cos(-0.71)), -0.9);
   const Tf = 0.5, Gv = 9.8, vy = (aim.y - r + 0.5 * Gv * Tf * Tf) / Tf;
-  const pop = popText(root, "GOAL!", [G0.x - 0.5, 2.9, G0.z + 0.2], 1.6, "#ffe14a");
+  const pop = popText(root, "GOAL!", [G0.x - 1.0, 2.9, G0.z + 0.2], 1.4, "#ffe14a");
   return { tick(t) {
     pop(tc + Tf - 0.05, t);
     let pose: "run" | "cheer", pt: number;
@@ -496,7 +496,7 @@ const trophy_lift: ActDef = { pose: "cheer", view: "actc", build(c) {
   seed.forEach((s, i) => conf.setColorAt(i, new THREE.Color(cols[i % cols.length])));
   conf.frustumCulled = false; root.add(conf);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new Vec(), sc = new Vec();
-  const pop = popText(root, "CHAMPION!", [H[0] - 0.5, H[1] + 3.1, H[2] + 0.3], 1.4, "#ffe14a");
+  const pop = popText(root, "CHAMPION!", [H[0] - 0.1, H[1] + 3.1, H[2] + 0.3], 1.3, "#ffe14a");
   return { tick(t) {
     pop(0.8, t);
     const lift = seg(t, 0.0, 0.6), SY = shY(hero), HY = hero.headY;
