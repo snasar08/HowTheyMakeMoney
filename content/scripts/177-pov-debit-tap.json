@@ -403,7 +403,12 @@
   "images": {},
   "look": "afterhour",
   "hook_rules": "nov23",
-  "status": "ready",
+  "status": "needs_fix",
   "format": "pov",
-  "visual_style": "lowpoly"
+  "visual_style": "lowpoly",
+  "needs_fix": [
+    "act pay_counter unclear at frames 125-198: The character is standing still holding a cup, not performing a distinct payment action.",
+    "act jaw_drop_step unclear at frames 613-770: The character is standing still with a neutral expression.",
+    "act jaw_drop_step unclear at frames 923-1062: The character is standing still with a neutral expression."
+  ]
 }
