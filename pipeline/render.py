@@ -83,6 +83,7 @@ def three_d_ok() -> bool:
             except Exception as exc:  # noqa: BLE001 — never lose a night over 3D
                 print(f"::warning::[render] 3D unavailable ({exc!r}); using 2D charts")
     return _3d_ok                       # px, progress bar at the top edge
+from .comment_q import MIN_SHOW, choices  # noqa: E402
 CTA_PAUSE = 0.15                     # short beat before the CTA (longer sounded awkward)
 
 _font_cache: dict = {}
@@ -1165,11 +1166,18 @@ class Renderer:
                         continue
                     c_audio, c_timings = tts.synthesize(line)
                     c_speech = len(c_audio) / sr
-                    self.joins.append((i, speech, speech + CTA_PAUSE))
-                    off = speech + CTA_PAUSE
+                    pause = CTA_PAUSE
+                    if name == "loop" and tails.get("cta"):
+                        # Dec 1: the end question stays up >= MIN_SHOW s (it pops on "comment" or the first word)
+                        ct = tails["cta"]
+                        shown_from = next((w.start for w in ct if re.sub(r"\W", "", w.text.lower()).startswith("comment")),
+                                          ct[0].start)
+                        pause = max(CTA_PAUSE, MIN_SHOW + 0.3 - (speech - shown_from))
+                    self.joins.append((i, speech, speech + pause))
+                    off = speech + pause
                     tails[name] = [Word(w.text, w.start + off, w.end + off)
                                    for w in align_words(line, c_timings, c_speech)]
-                    sc.audio = np.concatenate([sc.audio, np.zeros(int(CTA_PAUSE * sr), np.float32), c_audio])
+                    sc.audio = np.concatenate([sc.audio, np.zeros(int(pause * sr), np.float32), c_audio])
                     sc.narration = sc.narration.rstrip() + " " + line
                     sc.words = sc.words + tails[name]
                     speech = off + c_speech
@@ -1185,8 +1193,12 @@ class Renderer:
                 t0 = tail[0].start
                 # overlay clears when the loop line starts, so the replay seam is clean
                 end = tails["loop"][0].start - 0.1 if tails.get("loop") else sc.duration
+                if not tails.get("loop"):   # no loop line: hold the last picture so the question still gets MIN_SHOW s
+                    shown = next((w.start for w in tail if re.sub(r"\W", "", w.text.lower()).startswith("comment")), t0)
+                    sc.duration = max(sc.duration, shown + MIN_SHOW + 0.3)
+                    end = sc.duration
                 self.cta = {"si": i, "start": t0, "end": end, "like": at("like", None),
-                            "sub": at("subscribe", t0 + 0.8), "com": at("comment", t0)}
+                            "sub": at("subscribe", max(t0 + 0.8, at("comment", t0) + 0.4)), "com": at("comment", t0)}   # no "subscribe" word: the button comes after the question bubble pops, never before
             scenes.append(sc)
         scenes[-1].duration += END_HOLD
         for sc in scenes:
@@ -1334,11 +1346,13 @@ class Renderer:
         return img
 
     def _bubble(self, text: str) -> Image.Image:
-        f, fh = font(BOLD, 34), font(BLACK, 48)
+        two = choices(text) is not None   # Dec 1: a two-answer question is the biggest thing on screen
+        f, fh = font(BOLD, 34), font(BLACK, 62 if two else 48)
+        lh = 76 if two else 60
         maxw = SAFE_X1 - SAFE_X0 - 80
         lines = wrap(text[:1].upper() + text[1:], fh, maxw)[:3]
         bw = int(max(f.getlength("COMMENT BELOW"), *(fh.getlength(l) for l in lines)) + 80)
-        bh = 40 + 44 + len(lines) * 60 + 26
+        bh = 40 + 44 + len(lines) * lh + 26
         img = Image.new("RGBA", (bw + 8, bh + 46), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.rounded_rectangle((6, 8, bw + 6, bh + 6), 36, fill=(0, 0, 0, 120))
@@ -1347,7 +1361,7 @@ class Renderer:
         d.text((40, 36), "COMMENT BELOW", font=f, fill=self.theme["accent2"] if self.s.get("theme") == "bold_bright"
                else (230, 33, 23))
         for i, l in enumerate(lines):
-            d.text((40, 84 + i * 60), l, font=fh, fill=(15, 15, 15))
+            d.text((40, 84 + i * lh), l, font=fh, fill=(15, 15, 15))
         return img
 
     @staticmethod

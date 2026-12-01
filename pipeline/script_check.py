@@ -212,6 +212,18 @@ def check(s: dict) -> tuple[int, list[str]]:
         if gaps:
             pen += min(12, 4 * gaps)
             issues.append(f"long Short: {gaps} stretch(es) of {BRIDGE_GAP:.0f}+ s with no bridge (start a line with But/Then/Now/So or ask 'Still not enough?')")
+    from .comment_q import choices, strict, takes_side
+    if strict(s):   # Dec 1 COMMENTS: end on a two-answer question that is spoken, and the channel's comment picks a side
+        ch = choices(s.get("cta_question", ""))
+        if not ch:
+            pen += 8
+            issues.append("end question has no two easy answers (cta_question 'A or B?')")
+        elif ch[0] != "yes" and not all(w.lower() in (s.get("cta") or "").lower() for w in ch):
+            pen += 5
+            issues.append("end question is not spoken (cta must say both answers)")
+        if not takes_side(s.get("first_comment") or "", ch):
+            pen += 4
+            issues.append("first_comment does not pick a side ('X for me: fact. X or Y?')")
     title = s.get("title", "")
     if len(title.split()) > TITLE_WORDS:
         pen += 4

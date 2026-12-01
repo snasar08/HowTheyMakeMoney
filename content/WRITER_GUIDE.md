@@ -87,9 +87,14 @@ Bad line -> better line (all real lines from this repo; the numbers never change
 Other fields:
 - `cta` + `cta_question`: a this-or-that comment question ("Nike or Adidas?"). The last scene never says "Follow for
   more" (the CTA is added automatically).
-- `first_comment` (Nov 22, pipeline/first_comment.py): one line, max 120 characters, creator voice, asks viewers
-  something they want to answer, may add one emoji. Not a copy of `cta_question`: add a twist ("Nike or Adidas? Wrong
-  answers only 👇"). Only numbers that are in the script; no links, @, # or new facts; kid-safe.
+- END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
+  own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
+  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
+- `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
+  characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
+  the 177th pick. Nacua or Chase? 👇", "My vote: wish. Wish or keep the coin?" (an action option: "My vote: x", "I'd say x", "X, no question"), "Yes for me. ...yes or no?". A fact is
+  allowed only if it is about the pick itself. If it does not pick a side, the bot builds one the same way from
+  cta_question. Not a copy of `cta_question` alone: add a twist. No links, @, # or new facts; at most one emoji.
 - Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
