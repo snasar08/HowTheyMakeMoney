@@ -35,7 +35,7 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number } };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -300,7 +300,8 @@ const build = (k: number, s: AhShot): Built => {
   });
   const fitItems: FitItem[] = [], cardItems: (FitItem & { sign: boolean })[] = [];   // Round 4: cards / signs draw over the set and held things, so they get their own face / thing avoidance
   const cardMs: THREE.Mesh[] = [];   // Nov 29 edit style
-  (s.cards ?? []).forEach((c) => {
+  (s.cards ?? []).forEach((c0) => {
+    const c: AhCard = PROPS().tag && s.a < 135 && c0.kind === "paper" ? { ...c0, kind: "sign" } : c0;   // Dec 1 R3: a tall newspaper card in the first 4.4 s (name banner on top) is a short readable sign instead (101 "£155M" sat under the banner, tiny)
     const W = 1100, Hh = c.kind === "paper" || c.kind === "tomb" ? 1300 : 700, tex = drawCard(c, W, Hh);
     // far views: the card grows about the top of the hero's head so it stays readable on a phone (and stays above the head)
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
@@ -593,6 +594,16 @@ const Inner: React.FC = () => {
       if (mx > cap) { root.scale.multiplyScalar(cap / mx); root.updateMatrixWorld(true); }
     });
   }
+  // Dec 1 R3: the yellow name banner (render.py _name: top-left, y 205..~390 px, gone after 4.2 s) must stay clear: a card / popup box (NDC) that touches it moves right of it, else below it
+  const tagFix = (x0: number, x1: number, y0: number, y1: number, xmax: number, ymax: number): [number, number] | null => {
+    const tx = PROPS().tag; if (!tx || f / 30 > 4.3) return null;
+    const bx = (2 * tx) / 1080 - 1, by1 = 1 - (2 * 190) / 1920, by0 = 1 - (2 * 405) / 1920;
+    if (!(x0 < bx && y1 > by0 && y0 < by1)) return null;
+    const opts: [number, number][] = [[bx + 0.02 - x0, 0], [0, by0 - 0.02 - y1]];
+    const ok = opts.filter(([ox, oy]) => x1 + ox <= xmax && y0 + oy >= -0.85 && y1 + oy <= ymax);
+    return ok.length ? ok.sort((a, b2) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b2[0]) - Math.abs(b2[1]))[0] : [0, by0 - 0.02 - y1];
+  };
+  const ovTag = (x0: number, x1: number, y0: number, y1: number) => { const tx = PROPS().tag; return !!tx && f / 30 <= 4.3 && x0 < (2 * tx) / 1080 - 1 && y1 > 1 - (2 * 405) / 1920 && y0 < 1 - (2 * 190) / 1920; };
   if (b.cardMs?.length && !s.hud) {   // Dec 1 R1 safety net: the real camera (act dolly, swings, runs) can differ from the one the cards were laid out for: a card never leaves the frame (170 "$330 MILLION" was cut by the right edge)
     cam.updateMatrixWorld(true);
     const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
@@ -609,6 +620,7 @@ const Inner: React.FC = () => {
       if (!ok || x1 - x0 > 1.76) continue;
       const d = v.copy(m.position).sub(cam.position).dot(fw), mv = (dx: number, dy: number) => { m.position.addScaledVector(rt, dx * d * tf2 * asp).addScaledVector(up, dy * d * tf2); x0 += dx; x1 += dx; y0 += dy; y1 += dy; };
       mv(x1 > 0.88 ? 0.88 - x1 : x0 < -0.88 ? -0.88 - x0 : 0, y1 > 0.8 ? 0.8 - y1 : y0 < -0.78 ? -0.78 - y0 : 0);
+      { const tg = tagFix(x0, x1, y0, y1, 0.88, 0.8); if (tg) mv(tg[0], tg[1]); }   // Dec 1 R3: never over the name banner (top-left, first 4.2 s)
       // faces are never covered: a card on any head box (the real camera moved the head under it) slides up / aside to the nearest clear spot, else it is not drawn on this frame
       const hr = b.chars.map((ch) => { const mp = ch.mouth(); let a0 = 9, a1 = -9, c0 = 9, c1 = -9;
         for (const [px, py] of [[-0.45, 0.6], [0.45, 0.6], [-0.45, -0.12], [0.45, -0.12]]) { v.set(mp.x + px, mp.y + py, mp.z).project(cam); a0 = Math.min(a0, v.x); a1 = Math.max(a1, v.x); c0 = Math.min(c0, v.y); c1 = Math.max(c1, v.y); }
@@ -616,7 +628,9 @@ const Inner: React.FC = () => {
       for (let it = 0; it < 4; it++) {
         const h = hr.find((q) => x0 < q.a1 + 0.02 && x1 > q.a0 - 0.02 && y0 < q.c1 + 0.02 && y1 > q.c0 - 0.02);
         if (!h) break;
-        const opts = [[0, h.c1 + 0.03 - y0], [h.a0 - 0.03 - x1, 0], [h.a1 + 0.03 - x0, 0]].filter(([ox, oy]) => x1 + ox <= 0.9 && x0 + ox >= -0.9 && y1 + oy <= 0.84).sort((a, b2) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b2[0]) - Math.abs(b2[1]));
+        const all3 = [[0, h.c1 + 0.03 - y0], [h.a0 - 0.03 - x1, 0], [h.a1 + 0.03 - x0, 0]].filter(([ox, oy]) => x1 + ox <= 0.9 && x0 + ox >= -0.9 && y1 + oy <= 0.84), byDist = (a: number[], b2: number[]) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b2[0]) - Math.abs(b2[1]);
+        const clr = all3.filter(([ox, oy]) => !ovTag(x0 + ox, x1 + ox, y0 + oy, y1 + oy)).sort(byDist);
+        const opts = clr.length ? clr : all3.sort(byDist);   // off the name banner when possible; else the stat card still shows (the banner may cover a corner of it) rather than vanish
         if (!opts.length) { m.visible = false; break; }
         mv(opts[0][0], opts[0][1]);
         if (it === 3) m.visible = false;
@@ -642,6 +656,7 @@ const Inner: React.FC = () => {
         const d = v.copy(m.position).sub(cam.position).dot(fw), dx = x1 > 0.9 ? 0.9 - x1 : x0 < -0.9 ? -0.9 - x0 : 0, dy = y1 > 0.88 ? 0.88 - y1 : y0 < -0.85 ? -0.85 - y0 : 0;
         m.position.addScaledVector(rt, dx * d * tf2 * asp).addScaledVector(up, dy * d * tf2);
         x0 += dx; x1 += dx; y0 += dy; y1 += dy;
+        { const tg = tagFix(x0, x1, y0, y1, 0.9, 0.88); if (tg) { m.position.addScaledVector(rt, tg[0] * d * tf2 * asp).addScaledVector(up, tg[1] * d * tf2); x0 += tg[0]; x1 += tg[0]; y0 += tg[1]; y1 += tg[1]; } }   // Dec 1 R3: popups stay off the name banner
         // a card ("YOUNGEST") outranks the popup: if they overlap the popup hops above the card, else it is not drawn on this frame
         for (const cm of b.cardMs ?? []) {
           if (!cm.visible) continue;
