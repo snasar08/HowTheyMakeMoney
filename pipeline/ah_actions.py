@@ -268,15 +268,15 @@ ACT_SET = {**{k: (("court",), "court") for k in BASKET_ACTS},
            "race_car": (("track",), "track"), "sprint_finish": (("track",), "track"),
            "lift_weights": (("gym", "stage", "garage"), "gym"),
            "handshake_deal": (("boardroom", "office"), "boardroom"), "ring_bell": (("stage", "office"), "stage"),
-           "ribbon_cut": (("street",), "street"), "stack_gold": (("throne", "office"), "throne"),
+           "ribbon_cut": (("street", "town"), "street"), "stack_gold": (("throne", "office"), "throne"),
            "card_swipe": (("stall",), "stall"), "cash_register": (("stall",), "stall"),
            "stock_up": (("office",), "office"), "stock_crash": (("office",), "office"),
            "vault": (("throne", "office"), "throne"), "hire": (("office", "lab"), "office"),
            "gaming": (("office", "lab"), "office"), "streaming": (("office",), "office"),
            "sing_stage": (("stage",), "stage"), "guitar": (("stage",), "stage"),
-           "film_camera": (("street", "stage"), "street"), "rocket_launch": (("space",), "space"),
+           "film_camera": (("street", "town", "stage"), "street"), "rocket_launch": (("space",), "space"),
            "build_tools": (("garage", "factory"), "garage"), "code_screens": (("lab", "office"), "lab"),
-           "robot_build": (("lab", "factory"), "lab"), "post_video": (("office", "street"), "office"),
+           "robot_build": (("lab", "factory"), "lab"), "post_video": (("office", "street", "town"), "office"),
            **{k: (_INDOOR, "diner") for k in FOOD_ACTS}}   # any indoor set; a generic place (street, bridge ...) becomes the diner
 # camera view: wide for sports, driving, charts, stock moves, rockets; ms for everything else
 ACT_WIDE = set(SPORT_ACTS) | set(SPORT2_ACTS) | {"drive_car", "present_chart", "stock_up", "stock_crash", "rocket_launch"}
@@ -333,7 +333,7 @@ ACT_OWN_PROPS.update({"hand_over": {"briefcase", "box", "boxes", "crate", "gift"
                       "pay_counter": {"cash", "cashstack", "coins", "card", "tradingcard", "creditcard", "giftcard", "phone", "ereader"},
                       "toss_drawer": {"card", "tradingcard", "giftcard", "letter", "gift"}, "phone_scroll": {"phone", "ereader"},
                       "open_door": set(), "empty_pockets": {"cash", "cashstack", "coins", "goldbar"}, "shop_browse": {"box", "boxes", "shoe", "gift", "mystery_box"}})
-_EVERYDAY_ANY = _INDOOR + ("street", "store", "farm")
+_EVERYDAY_ANY = _INDOOR + ("street", "town", "store", "farm")
 ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store", "stall", "diner"), "store"), "toss_drawer": (("mansion", "garage", "office", "classroom", "bathroom"), "mansion"),
                 "phone_scroll": (_EVERYDAY_ANY, "office"), "open_door": (_EVERYDAY_ANY, "street"), "empty_pockets": (_EVERYDAY_ANY, "street"), "shop_browse": (("store",), "store")})
 _BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"

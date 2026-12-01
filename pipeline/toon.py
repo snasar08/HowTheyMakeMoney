@@ -550,12 +550,20 @@ def ah_scene_set(txt: str) -> str | None:
     return None
 
 
-def ah_place_set(txt: str) -> str | None:
-    """the farm / grocery store set a line's words name (None: neither)"""
+# Dec 1 world look round 1: a line about a city / street / neighbourhood / business stands in the real 3D town (toon/src/videos/afterhour/town.ts),
+# by day or (night / neon / club words) as the neon street; the planner almost never picked it before
+AH_CITY_RX = re.compile(r"\b(?:streets?|city|cities|downtown|town|towns|neighbou?rhoods?|main street|avenues?|businesses|business owners?|local shops?|sidewalks?|storefronts?|landlords?|rent|customers?|small business|open(?:ed)? (?:a|his|her|their) (?:shop|store|bar|cafe|restaurant|business))\b", re.I)
+AH_NIGHT_RX = re.compile(r"\b(?:night|nights|neon|club|clubs|bars?|midnight|tonight|late|dark|after dark)\b", re.I)
+
+
+def ah_place_set(txt: str, light: str = "day") -> str | None:
+    """the farm / grocery store / town set a line's words name (None: none)"""
     if AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)):   # Nov 29 everyday acts
         return "store"
     if AH_FARM_RX.search(txt):
         return "farm"
+    if AH_CITY_RX.search(txt):
+        return "street" if (AH_NIGHT_RX.search(txt) or light != "day") else "town"
     return None
 # Nov 18: a gym line stands in the gym, an animation / film studio line in the animation studio (a RECORDING / music studio stays on the stage)
 AH_GYM_RX = re.compile(r"\b(?:gyms?|training (?:centre|center)s?|weight rooms?|workouts?|work(?:s|ed)? out|weightlifting|bodybuild\w*|fitness (?:centre|center|club)s?|treadmills?)\b", re.I)
@@ -1010,7 +1018,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"street", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 
@@ -1224,7 +1232,7 @@ AH_OPEN_END = 140                 # no new opening cut after ~4.7 s: the line's 
 AH_OPEN_PRE = 10                  # frames the clock runs ahead: frame 0 is mid-swing / mid-throw, never the rest pose
 AH_OPEN_ALT = [None, {"k": 0.92, "yaw": 0.3, "dy": -0.05}, {"k": 1.0, "yaw": -0.35, "dy": 0.5}]   # camera moves on top of an act view (closer + from the side / higher from the other side)
 AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.26, "dy": 0.15}, {"k": 1.0, "yaw": -0.28, "dy": 0.4}]   # R3: slightly wider first swing than R1 (0.2); -0.36 hid the stat card; moving in ("k" < 1) lost the stat card   # a card / sign / pop above the head must stay in frame: swing, never move in
-AH_OPEN_MONEY_RX = re.compile(r"[$£€]|(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)", re.I)
+AH_OPEN_MONEY_RX = re.compile(r"[$£€]|\b(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)\b", re.I)
 AH_OPEN_CENTRE = {"qb_throw": 0.55}   # Dec 1 round 2: acts whose hero stands right of centre at frame 0: the camera slides sideways (world x) so he is in the middle
 AH_TAKE_MAX = 66                  # frames: an act take that starts inside the first ~5 s is cut into angles of at most ~2.2 s (no dead picture at the 4 s mark)
 AH_SLIVER = 20                    # Dec 1 R3: frames; a shot shorter than this inside the first 6 s is merged into the one before it
@@ -1368,6 +1376,52 @@ def ah_outro(shots: list, ctx: dict) -> list:
 
 
 
+AH_VAR_ALT = [{"k": 1.0, "yaw": 0.0, "dy": 0.0}, {"k": 0.8, "yaw": 0.45, "dy": -0.15}, {"k": 1.35, "yaw": -0.4, "dy": 0.6}, {"k": 0.7, "yaw": -0.5, "dy": -0.25},
+              {"k": 1.2, "yaw": 0.55, "dy": 0.35}, {"k": 0.9, "yaw": 0.0, "dy": 0.7}]
+AH_VAR_ALT_CARDS = [{"k": 1.0, "yaw": 0.3, "dy": 0.15}, {"k": 1.0, "yaw": -0.3, "dy": 0.45}, {"k": 1.15, "yaw": 0.5, "dy": 0.6}, {"k": 1.15, "yaw": -0.5, "dy": 0.1}, {"k": 1.3, "yaw": 0.0, "dy": 0.7}]
+AH_VAR_VIEWS = ["ms", "wide", "msL", "ws", "msR", "face"]
+
+
+def _ah_altkey(a: dict | None) -> tuple:
+    a = a or {}
+    return (round(float(a.get("k", 1.0)), 1), round(float(a.get("yaw", 0.0)), 1), round(float(a.get("dy", 0.0)), 1))
+
+
+def ah_variety(shots: list) -> None:
+    """Dec 1 world look round 1 (Sam: no picture twice; 170 farm had 4-5 near-identical shots, the contract close-up 6x): a shot whose set + act (or plain
+    pose) already showed in the last 4 shots gets a camera that clearly differs from those (distance k / swing yaw / height dy, and the view when it is
+    a plain shot). Cards / pops above the head keep k >= 1 (they must stay in frame). Mirrored by facemap through the `alt` field."""
+    def kind(s: dict) -> str:
+        return str((s.get("act") or {}).get("kind") or ("plain:" + str((s.get("chars") or [{}])[0].get("pose"))))
+    for i in range(1, len(shots)):
+        s = shots[i]
+        if s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or int(s.get("n", 0)) < 24:
+            continue
+        near = [q for q in shots[max(0, i - 4):i] if q.get("set") == s.get("set") and kind(q) == kind(s) and not q.get("cam")]
+        if not near:
+            continue
+        used = {_ah_altkey(q.get("alt")) for q in near}
+        has_cards = bool(s.get("cards") or s.get("pops") or s.get("things"))
+        pool = AH_VAR_ALT_CARDS if has_cards else AH_VAR_ALT
+        same_view = any(q.get("view") == s.get("view") for q in near)
+        if _ah_altkey(s.get("alt")) in used or same_view and _ah_altkey(s.get("alt")) == (1.0, 0.0, 0.0):
+            def _safe(alt: dict, view: str | None = None) -> bool:
+                try:
+                    from . import guard_layout
+                    t = dict(s, alt=dict(alt), view=view or s.get("view"))
+                    return not guard_layout.check([t])
+                except Exception:  # noqa: BLE001
+                    return True
+            cands = [a for a in pool if _ah_altkey(a) not in used] + [pool[len(near) % len(pool)]]
+            pick = next((a for a in cands if _safe(a)), None)
+            if pick is not None:
+                s["alt"] = dict(pick)
+        if not s.get("act") and any(q.get("view") == s.get("view") for q in near):
+            nv = [v for v in AH_VAR_VIEWS if v not in {q.get("view") for q in near} and not (v == "low" and s.get("set") in AH_NO_LOW)]
+            if nv:
+                s["view"] = nv[0] if not has_cards else (next((v for v in nv if v in ("wide", "ws", "msL", "msR")), s["view"]))
+
+
 def ah_camera(shots: list) -> None:
     """Dec 1 world look (helper B): a shot that arrives in a NEW place (set differs from the shot before) is flagged `arr`: Ah.tsx opens it on a high
     pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
@@ -1457,10 +1511,12 @@ def ah_shots(plan: dict) -> list:
             aset = ah_sport_set(sc.get("text") or sc.get("line") or "", ctx)   # Nov 18: American football -> gridiron, tennis -> tennis court
         elif ah_scene_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
             aset = ah_scene_set(sc.get("text") or sc.get("line") or "")   # Nov 21: factory floor / mountain mine lines stand there
-        elif ah_place_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
-            aset = ah_place_set(sc.get("text") or sc.get("line") or "")   # Nov 18: farm / grocery store lines stand there
+        elif ah_place_set(sc.get("text") or sc.get("line") or "", sc.get("light", "day")) and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
+            aset = ah_place_set(sc.get("text") or sc.get("line") or "", sc.get("light", "day"))   # Nov 18: farm / grocery store lines stand there
         elif ah_room_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "throne") and place not in ("space", "throne") and not outro:
             aset = ah_room_set(sc.get("text") or sc.get("line") or "")        # Nov 18: gym lines -> gym, animation-studio lines -> studio
+        if aset == "street" and sc.get("light", "day") == "day" and not AH_NIGHT_RX.search(sc.get("text") or sc.get("line") or "") and not outro:
+            aset = "town"                                           # Dec 1 world look round 1: a daytime street scene is the saturated low-poly day town (Stickman), the neon street stays for night / evening
         # the hero DOES what the sentence says (Sam, Nov 16: "jump shoes, people should jump"): pipeline/ah_actions
         pose = ah_actions.pick_pose(sc.get("text") or sc.get("line") or "", list(sc.get("things") or []) + list(sc.get("props") or []),
                                     sc.get("mood", "happy"), sc.get("action"), place, prev_pose)
@@ -1498,7 +1554,7 @@ def ah_shots(plan: dict) -> list:
                     act, default_set = cand, ah_actions.SPORT_SET.get(ctx["sport"])
                     if not deal_here:
                         thing_names = []                            # a prize-money line plays the sport, no coin floating at his hand
-                elif cand and (aset in ah_actions.ACT_SET.get(cand, ((), None))[0] or aset in ("street", "office", "lab", "garage", "studio")):
+                elif cand and (aset in ah_actions.ACT_SET.get(cand, ((), None))[0] or aset in ("street", "town", "office", "lab", "garage", "studio")):
                     act = cand
         elif act:
             fam_used[act] = fam_used.get(act, 0) + 1
@@ -1729,6 +1785,7 @@ def ah_shots(plan: dict) -> list:
     ah_name_sign(shots, plan)
     ah_motif(shots, plan)
     ah_camera(shots)                                                # last: motif/outro may move the final shot's set
+    ah_variety(shots)                                               # Dec 1 round 1: a repeated picture gets a clearly different camera
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:

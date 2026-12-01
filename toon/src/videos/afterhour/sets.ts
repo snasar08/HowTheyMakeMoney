@@ -1,6 +1,7 @@
 // Afterhour look: dense cel-shaded sets (see SPEC.md). Everything built in code, deterministic.
 import * as THREE from "three";
 import { buildTown, place as placeModel, glowBox as glowStrip } from "./town";
+import { dressSet } from "./world";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
@@ -2285,6 +2286,6 @@ const addPools = (s: SetObj, name: SetName) => {
 };
 export const makeSet = (name: SetName): SetObj => {
   let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); addPools(s, name); CACHE.set(name, s); }
+  if (!s) { s = BUILD[name](); addPools(s, name); dressSet(name, s); CACHE.set(name, s); }
   return s;
 };

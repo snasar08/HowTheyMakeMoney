@@ -174,6 +174,16 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
         for (const [dx, dy] of cs) { pos.set(x0 + dx, y0 + dy, p.g.position.z); if (free(pos, hw, hh, [...hb, ...asB(placed)], false)) { p.g.position.copy(pos); p.base *= 0.85 ** shrink; p.hw = hw; p.hh = hh; done = true; break; } }
       }
     }
+    if (!done) {                           // Dec 1 world look round 1: every named thing shows up. Act shots dropped most pops (the tight act framing left no free spot): retry with the loose act frame, ignoring cards / held things (never faces, never other pops), shrinking further
+      const cs2 = spiral(-2.4, act ? 4.2 : 2.6, 0.25);
+      for (const loose of [true, "row" as const]) for (let shrink = 0; shrink < 10 && !done; shrink++) {
+        const hw = p.hw * 0.86 ** shrink, hh = p.hh * 0.86 ** shrink;
+        for (const [dx, dy] of cs2) {
+          pos.set(x0 + dx, y0 + dy, p.g.position.z);
+          if (free(pos, hw, hh, [...hb, ...asB(placed)], false, loose)) { p.g.position.copy(pos); p.base *= 0.86 ** shrink; p.hw = hw; p.hh = hh; done = true; break; }
+        }
+      }
+    }
     if (done) placed.push(p); else p.off = true;
   }
 };

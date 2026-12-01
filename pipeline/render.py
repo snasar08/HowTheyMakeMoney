@@ -478,6 +478,40 @@ class Renderer:
             print(f"::warning::[render] act caption spans skipped: {e}")
             return []
 
+    PLACE_FADE = 7   # frames of the dissolve at a change of PLACE (Dec 1 world look round 1: the references cross-fade between places, no hard cut)
+
+    def _place_cuts(self) -> dict:
+        """{first frame of a shot that arrives in a different set: PLACE_FADE}. Only plate looks with real 3D shots; a POV rig / flythrough / explicit camera keeps its own cut."""
+        if getattr(self, "_pc", None) is not None:
+            return self._pc
+        out: dict = {}
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            for i in range(1, len(shots)):
+                a, b = shots[i - 1], shots[i]
+                if a.get("set") and b.get("set") and a["set"] != b["set"] and not (a.get("units") or a.get("journey") or b.get("units") or b.get("journey"))                         and int(b.get("n", 0)) >= 24 and os.environ.get("PLACE_FADE") != "off":
+                    out[int(b["a"])] = self.PLACE_FADE
+        except Exception as e:   # a transition nicety must never cost a post
+            print(f"::warning::[render] place dissolves skipped: {e}")
+        self._pc = out
+        return out
+
+    def _place_dissolve(self, frame: Image.Image, n: int, starts) -> Image.Image:
+        """Frames [c, c + PLACE_FADE) of a shot in a new place: the last picture of the shot before (held) fades out over the live new shot."""
+        if self.plates is None:
+            return frame
+        for c, d in self._place_cuts().items():
+            if c <= n < c + d:
+                gt = (c - 1) / FPS
+                sj = max(0, int(np.searchsorted(starts, gt, side="right") - 1))
+                fr = int(round((gt - float(starts[sj])) * FPS))
+                prev = next((f for dd in (0, -1, 1, -2, 2) if (f := self.plates / f"{sj}_{fr + dd}.jpg").exists()), None)
+                if prev is None:
+                    return frame
+                old = Image.open(prev).convert("RGB").resize(frame.size, Image.LANCZOS)
+                return Image.blend(old, frame, (n - c + 1) / (d + 1))
+        return frame
+
     def _hook_dur(self) -> float:
         """Nov 23: the hook title stays up for the first opening view only (max 1.7 s): it never reaches the cut to the next view."""
         try:
@@ -1402,6 +1436,7 @@ class Renderer:
                 si = min(int(np.searchsorted(starts, gt, side="right") - 1), len(scenes) - 1)
                 sc, t = scenes[si], gt - starts[si]
                 frame, tb = self.draw(sc, si, t)
+                frame = self._place_dissolve(frame, n, starts)
                 lp = self.s.get("visual_style") == "lowpoly"
                 calm = self._calm()
                 ed = self.s.get("visual_style") == "editorial"   # pages move themselves; a drift/3D swing clipped the text and flashed black pages (088)

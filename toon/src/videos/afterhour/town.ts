@@ -86,7 +86,7 @@ const winGridTex = (night: boolean, seed: number, tint: string) => canvasTex(128
   }
 });
 
-const person = (g: THREE.Object3D, x: number, z: number, ry: number, shirt: string, skin: string, s = 1) => {   // faceless distant extra: bean body + round head
+export const person = (g: THREE.Object3D, x: number, z: number, ry: number, shirt: string, skin: string, s = 1) => {   // faceless distant extra: bean body + round head
   const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = ry; p.scale.setScalar(s); p.userData.noFly = true;
   cyl(p, 0.1, 0.1, 0.6, toonMat("#2a2f4a"), 0, 0.3, 0, 0.012, 8);
   const body = cyl(p, 0.2, 0.17, 0.62, toonMat(shirt), 0, 0.92, 0, 0.014, 10); body.castShadow = false;
@@ -97,18 +97,18 @@ const person = (g: THREE.Object3D, x: number, z: number, ry: number, shirt: stri
 
 /** vertical wet-road reflection streak under a light (additive, fades out) */
 let STREAK: THREE.CanvasTexture | null = null;
-const streak = (g: THREE.Object3D, x: number, z: number, color: string, len = 5, w = 0.9, op = 0.55) => {
+export const streak = (g: THREE.Object3D, x: number, z: number, color: string, len = 5, w = 0.9, op = 0.55) => {
   STREAK ??= canvasTex(32, 128, (c) => { const gr = c.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.5, "rgba(255,255,255,0.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 32, 128); const gx = c.createLinearGradient(0, 0, 32, 0); gx.addColorStop(0, "rgba(0,0,0,1)"); gx.addColorStop(0.5, "rgba(0,0,0,0)"); gx.addColorStop(1, "rgba(0,0,0,1)"); c.globalCompositeOperation = "destination-out"; c.fillStyle = gx; c.fillRect(0, 0, 32, 128); });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), new THREE.MeshBasicMaterial({ map: STREAK, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
   m.rotation.x = -PI / 2; m.position.set(x, 0.03, z - len / 2); m.renderOrder = 3; m.userData.noFly = true; m.userData.pool = true; g.add(m); return m;
 };
 /** soft light cone (volumetric look) from a lamp to the ground */
-const cone = (g: THREE.Object3D, x: number, y: number, z: number, color: string, h: number, r: number, op = 0.13) => {
+export const cone = (g: THREE.Object3D, x: number, y: number, z: number, color: string, h: number, r: number, op = 0.13) => {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 20, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
   m.position.set(x, y - h / 2, z); m.userData.noFly = true; m.userData.pool = true; g.add(m); return m;
 };
 
-const lamp = (g: THREE.Object3D, x: number, z: number, night: boolean, col = "#ffcf6b", h = 4.4) => {
+export const lamp = (g: THREE.Object3D, x: number, z: number, night: boolean, col = "#ffcf6b", h = 4.4) => {
   const pole = toonMat("#2a2a36");
   cyl(g, 0.07, 0.1, h, pole, x, h / 2, z, 0.015, 8);
   const arm = Math.sign(-x) * 0.9; bxm(g, 0.9, 0.08, 0.08, pole, x + arm / 2, h, z, 0.01);
@@ -117,9 +117,9 @@ const lamp = (g: THREE.Object3D, x: number, z: number, night: boolean, col = "#f
   glowBox(g, 0.36, 0.05, 0.2, night ? col : "#fff6d0", lx, h - 0.12, z, night ? 3 : 1.2);
   if (night) { cone(g, lx, h - 0.15, z, col, h, 1.35, 0.09); streak(g, lx, z + 1.5, col, 5.5, 1.1, 0.4); }
 };
-const hydrant = (g: THREE.Object3D, x: number, z: number) => { cyl(g, 0.14, 0.17, 0.6, toonMat("#e5233b"), x, 0.32, z, 0.02); ball(g, 0.15, toonMat("#e5233b"), x, 0.66, z, 0.02); };
-const bin = (g: THREE.Object3D, x: number, z: number, c = "#4a8a6a") => { cyl(g, 0.28, 0.24, 0.85, toonMat(c), x, 0.46, z, 0.02); cyl(g, 0.3, 0.3, 0.06, toonMat("#2c4a3a"), x, 0.9, z); };
-const tree = (g: THREE.Object3D, x: number, z: number, s: number, night: boolean, seed: number) => {
+export const hydrant = (g: THREE.Object3D, x: number, z: number) => { cyl(g, 0.14, 0.17, 0.6, toonMat("#e5233b"), x, 0.32, z, 0.02); ball(g, 0.15, toonMat("#e5233b"), x, 0.66, z, 0.02); };
+export const bin = (g: THREE.Object3D, x: number, z: number, c = "#4a8a6a") => { cyl(g, 0.28, 0.24, 0.85, toonMat(c), x, 0.46, z, 0.02); cyl(g, 0.3, 0.3, 0.06, toonMat("#2c4a3a"), x, 0.9, z); };
+export const tree = (g: THREE.Object3D, x: number, z: number, s: number, night: boolean, seed: number) => {
   const r = seeded(seed); cyl(g, 0.1 * s, 0.14 * s, 1.5 * s, toonMat("#6a4a30"), x, 0.75 * s, z, 0.02, 7);
   const cols = night ? ["#2a6a5a", "#2a8a6a", "#3a5aa0"] : ["#3fae4a", "#58c552", "#2f9a42"];
   for (let i = 0; i < 4; i++) ball(g, (0.62 - i * 0.07) * s, toonMat(cols[i % 3]), x + (r() - 0.5) * 0.5 * s, (1.8 + i * 0.4) * s, z + (r() - 0.5) * 0.4 * s, 0.025, 10);
@@ -243,7 +243,7 @@ const DAY_TINT = ["#ffe9c8", "#ffb89a", "#9fd4ff", "#ffd860", "#b4e890", "#e0a8f
 const NIGHT_TINT = ["#9a92ff", "#7aa0ff", "#c07cf0", "#6fd0f0", "#a888ff"];
 const NIGHT_WIN = ["#ffc866", "#ffd9a0", "#ffb050", "#9fe8ff", "#ffc866"];
 /** per-building colour: day gets saturated pastel tints, night gets deep navy/violet with glowing windows. Clones the shared materials. */
-function darken(m: THREE.Object3D, night = true) {
+export function darken(m: THREE.Object3D, night = true) {
   const i = TINT_I++;
   m.traverse((o) => {
     const me = o as THREE.Mesh; if (!me.isMesh) return;
