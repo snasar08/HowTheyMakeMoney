@@ -52,6 +52,13 @@ ACT_CAPTION_POS = {"drive_car": "high", "race_car": "high", "dribble": "high", "
                    "count_cash": "low", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
                    "cash_register": "high", "handshake_deal": "high"}
 ACT_CAPTION_Y = {"low": 1600, "high": 410}     # caption bottom edge (the normal one is 1265)
+# Sports acts (acts/sports*.ts): the hero runs / jumps / swings across the frame, so an act without its own ACT_CAPTION_POS entry keeps
+# the old low band. Every other act (everyday gestures Nov 29: arms_wide_big, point_up_sign, jaw_drop_step, shrug_small, pay_counter,
+# phone_scroll...; creator / food / biz acts) leaves the hero standing where he is: Dec 1 R3: those keep the NORMAL band 1265 (they were
+# sent to 1600 = the Shorts bottom UI, ~75% of all shots now carry such an act) and only the face-aware cost may move the caption.
+SPORT_ACTS = frozenset("dribble shoot dunk layup block pass kick punch sprint qb_throw touchdown bat_swing pitch tennis_serve "
+                       "golf_swing goal_celebrate race_car sprint_finish lift_weights golf_putt tennis_forehand tennis_backhand "
+                       "soccer_dribble header hockey_shot hockey_skate count_cash football_catch boxing_combo gym_flip swim".split())
 FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
 SCENE_GAP = 0.06                     # seconds of silence between scenes
 END_HOLD = 0.7
@@ -473,7 +480,7 @@ class Renderer:
             if ov > best:
                 best, kind = ov, k
         base = 1265
-        if kind is not None:
+        if kind is not None and (kind in ACT_CAPTION_POS or kind in SPORT_ACTS):
             base = ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
             if base < 1000 and g0 < self._hook_dur() + 0.1:
                 base = ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
@@ -512,8 +519,12 @@ class Renderer:
                 except Exception:   # a malformed shot is skipped, the rest still counts
                     continue
                 seen += 1
+                # Dec 1 R3 (091 "75 million just to" over the $75M card, 198 "In 1991 alone it" over "$199 MILLION"): cards / name signs are
+                # laid out at render time (Ah.tsx layoutCards / layoutPops) and float above the hero's head, which the plan cannot tell:
+                # a shot with a card or a pop never gets a caption in the upper half
+                top_block = 1000.0 if (sh.get("cards") or sh.get("pops")) else 0.0
                 for b in bands:
-                    costs[b] += facemap.band_cost(z, b, x0, x1)
+                    costs[b] += facemap.band_cost(z, b, x0, x1) + (top_block if b < 1000 else 0.0)
             if not seen:
                 return base
             cost = {b: costs[b] / seen for b in bands}

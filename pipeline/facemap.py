@@ -57,6 +57,8 @@ _EXTRA = {  # camera round (final values)
 _ACT_CLOSER = {"act": (0.62, -0.25), "actl": (0.64, -0.25), "actw": (0.7, -0.2), "actd": (0.7, -0.25), "actc": (0.7, -0.2),
                "actm": (0.97, -0.08), "actb": (0.9, -0.05), "actsing": (0.85, -0.05), "actf": (0.85, -0.05),
                "actcode": (0.88, 0.0), "actt": (0.75, -0.2)}
+_BARE_ACTS = {"arms_wide_big", "point_up_sign", "jaw_drop_step", "shrug_small", "empty_pockets", "sing_stage"}   # gestures: no prop in the hands
+_STILL_ACTS = {"trophy_lift"}   # popup acts where the hero stays on the spot (the trophy goes up, the head does not travel): no wide head band
 _NO_TRUCK = {"worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"}
 
 
@@ -259,9 +261,11 @@ def zones(s: dict, frame: int) -> dict:
         hy = ry + (1.55 + (height - 1) * 1.55) * sc
         if sit:
             hy = ry + 1.15 * sc
-        hw = 0.42 * sc
+        hw = 0.5 * sc
         # head + neck: ear to ear, hair to chin (+ a margin the caption's own outline needs)
-        b = _box(cam, [(rx + sx * hw, hy + sy, rz + sz * hw) for sx in (-1, 1) for sy in (-0.5 * sc, 0.5 * sc) for sz in (-1, 1)])
+        # Dec 1 R3: measured on stills (192/193/198 close views): the old +-0.5 m box (corners at z +-hw) hung ~170 px below the real chin,
+        # which made the normal band 1265 look "covered" in most shots. Now chin at hy-0.3, hair top at hy+0.45, flat in z.
+        b = _box(cam, [(rx + sx * hw, hy + sy, rz) for sx in (-1, 1) for sy in (-0.3 * sc, 0.45 * sc)])
         if b:
             out["faces"].append(b)
         if i == (s.get("subject") or 0):
@@ -269,7 +273,11 @@ def zones(s: dict, frame: int) -> dict:
             top = ry + (1.25 + (height - 1) * 1.55) * sc
             bot = ry + (0.55 + (height - 1) * 1.1) * sc
             bh = _box(cam, [(rx + sx * 0.62 * sc, y, rz + sz * 0.3) for sx in (-1, 1) for y in (bot, top) for sz in (-1, 1)])
-            if bh:
+            # Dec 1 R3: the arms zone only matters when the hands hold something (a thing of the shot, or an act with a prop): a bare
+            # gesture (arms wide, pointing up, shrug, jaw drop, empty pockets) leaves the torso free for a caption (the normal look)
+            # (a plain shot's held things have their own box below; an act without a prop has nothing in the hands)
+            bare = (not act) or act.get("kind") in _BARE_ACTS
+            if bh and not bare:
                 out["hands"].append(bh)
     for t in s.get("things") or []:
         if t.get("fg"):
@@ -296,7 +304,7 @@ def zones(s: dict, frame: int) -> dict:
                     out["cards"].append((60.0, max(0.0, q[1] - hh), W - 60.0, min(float(H), q[1] + hh)))
     if act and has_popup(act.get("kind", "")):   # the act's own popup ("TOUCHDOWN!") sits above the head, where a high caption goes
         out["cards"].append((140.0, 150.0, 940.0, 650.0))
-    if act and has_popup(act.get("kind", "")):   # the hero runs / jumps / swings: the head can be anywhere along its path -> a wide head band
+    if act and has_popup(act.get("kind", "")) and act.get("kind") not in _STILL_ACTS:   # the hero runs / jumps / swings: the head can be anywhere along its path -> a wide head band
         widened = []
         for b in out["faces"][:1]:
             hh = (b[3] - b[1])
@@ -313,16 +321,19 @@ def zones(s: dict, frame: int) -> dict:
         grown = []
         for b in out["faces"][:1]:
             hh = (b[3] - b[1])
-            grown.append((b[0] - 0.1 * hh, b[1] - 0.15 * hh, b[2] + 0.1 * hh, b[3] + 0.15 * hh))
+            grown.append((b[0] - 0.05 * hh, b[1] - 0.08 * hh, b[2] + 0.05 * hh, b[3] + 0.05 * hh))   # R3: was 0.1 / 0.15 (the chin box already has a margin)
         out["faces"] = grown + out["faces"][1:]
     return out
+
+
+W_FACE, W_THING, W_HANDS, W_CARD = 6.0, 0.15, 0.08, 3.0
 
 
 def band_cost(boxes: dict, y: int, x0: float, x1: float, h: int = 78) -> float:
     """Overlap cost of a caption rectangle (x0..x1, y-h..y) with the zones: a face costs 6x, a held thing 0.6x, the body / arms zone only 0.08x (a caption over the torso is the normal look), a popup 3x, per 1000 px^2."""
     cy0, cy1 = y - h, y + 14
     cost = 0.0
-    for key, wgt in (("faces", 6.0), ("things", 0.6), ("hands", 0.08), ("cards", 3.0)):
+    for key, wgt in (("faces", W_FACE), ("things", W_THING), ("hands", W_HANDS), ("cards", W_CARD)):
         for (a, b, c, d) in boxes.get(key, []):
             ox = min(x1, c) - max(x0, a)
             oy = min(cy1, d) - max(cy0, b)
