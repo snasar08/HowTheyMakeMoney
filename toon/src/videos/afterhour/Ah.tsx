@@ -10,11 +10,11 @@ import { LensBlur } from "../htmm/lensblur";
 import { makeChar, Char, Look, Pose, Expr } from "./char";
 import { makeSet, SetName } from "./sets";
 import { drawCard, forgetCard, CardSpec } from "./cards";
-import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti } from "./editfx";   // Nov 29 edit style
+import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti, noFlyOf, cullFx } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { ACTS } from "./acts";
-import { buildPops, tickPops, layoutPops, layoutCards, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
+import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
@@ -220,7 +220,7 @@ const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: numb
   const sd = a.side ?? 0, c = (p: V3): V3 => [V.look[0] + (p[0] - V.look[0]) * k + sd, V.look[1] + (p[1] - V.look[1]) * k, V.look[2] + (p[2] - V.look[2]) * k];
   return { ...V, from: c(V.from), to: c(V.to) };
 };
-type FitItem = { hide?: boolean; pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
+type FitItem = { hide?: boolean; pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a card / sign: stays above the caption band */ card?: boolean; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
 const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root: THREE.Vector3, sitting: boolean, items: FitItem[]) => {
   if (!items.length) return [] as THREE.PerspectiveCamera[];
   const V = zoomV(s.cam ? { ...s.cam, blur: 4 } : VIEWS[(viewName && VIEWS[viewName]) ? viewName : "ms"] ?? VIEWS.ms, s.act);
@@ -255,8 +255,9 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
           if (v.z > 1) ok = false; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
         }
         if (!ok) continue;
-        if (x1 - x0 > 2 * LX || y1 - y0 > YHI - YLO) { tooBig = true; continue; }
-        const dx = x1 > LX ? LX - x1 : x0 < -LX ? -LX - x0 : 0, dy = y1 > YHI ? YHI - y1 : y0 < YLO ? YLO - y0 : 0;
+        const ylo = it.card ? Math.max(YLO, CARD_FLOOR + sh2) : YLO;
+        if (x1 - x0 > 2 * LX || y1 - y0 > YHI - ylo) { tooBig = true; continue; }
+        const dx = x1 > LX ? LX - x1 : x0 < -LX ? -LX - x0 : 0, dy = y1 > YHI ? YHI - y1 : y0 < ylo ? ylo - y0 : 0;
         let ddx = dx, ddy = dy;
         if (!dx && !dy && it.held && hero) {
           const h = headRect(c), m = 0.07;
@@ -310,7 +311,7 @@ const build = (k: number, s: AhShot): Built => {
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
     const hh = (w * Hh) / W;
-    const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign" };
+    const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign", card: true };
     fitItems.push(fi); cardItems.push(fi);
   });
   const pops = buildPops(s.pops, root, chars[s.subject ?? 0]?.root.position.x ?? 0, ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42, s.cam || s.act ? 1 : s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, fitItems);   // Nov 29 mention pops
@@ -575,6 +576,17 @@ const Inner: React.FC = () => {
     }
     pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
+  if (hero && !b.pov3 && !s.chars[hi]?.fg) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot
+    cam.updateMatrixWorld(true);
+    const mp = hero.mouth(), rp = hero.root.position, hv = new THREE.Vector3(), SAFE = 0.76;
+    let hx0 = 9, hx1 = -9;
+    for (const [x, y, z] of [[mp.x - 0.5, mp.y + 0.1, mp.z], [mp.x + 0.5, mp.y + 0.1, mp.z], [rp.x - 0.4, rp.y + 0.3, rp.z], [rp.x + 0.4, rp.y + 0.3, rp.z]]) { hv.set(x, y, z).project(cam); if (hv.z > 1) continue; hx0 = Math.min(hx0, hv.x); hx1 = Math.max(hx1, hv.x); }
+    if (hx1 > hx0) {
+      const dx = hx1 - hx0 >= 2 * SAFE ? (Math.abs(hx0 + hx1) < 0.06 ? 0 : -(hx0 + hx1) / 2) : hx1 > SAFE ? SAFE - hx1 : hx0 < -SAFE ? -SAFE - hx0 : 0;   // too big for the margins (close hook / face view): centre him
+      if (dx) { const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), dd = hv.set(mp.x, mp.y, mp.z).sub(cam.position).dot(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld)), sh = -dx * dd * Math.tan((cam.fov * Math.PI) / 360) * (1080 / 1920);
+        cam.position.addScaledVector(rt, sh); look = [look[0] + rt.x * sh, look[1] + rt.y * sh, look[2] + rt.z * sh]; cam.lookAt(...look); pos = [cam.position.x, cam.position.y, cam.position.z]; }
+    }
+  }
   if (yaw) cam.rotateY(yaw);
   if (!b.run && !b.pov3 && !s.hud) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera
   if (s.fx === "slam" && !b.run && !b.pov3) { const sk = shake(f - s.a - 1 - (pairWhip(prevS, s, k) ? WHIP_F : 0)); cam.translateX(sk.x); cam.translateY(sk.y); cam.rotateZ(sk.r); }   // Nov 29 edit style
@@ -604,6 +616,16 @@ const Inner: React.FC = () => {
     return ok.length ? ok.sort((a, b2) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b2[0]) - Math.abs(b2[1]))[0] : [0, by0 - 0.02 - y1];
   };
   const ovTag = (x0: number, x1: number, y0: number, y1: number) => { const tx = PROPS().tag; return !!tx && f / 30 <= 4.3 && x0 < (2 * tx) / 1080 - 1 && y1 > 1 - (2 * 405) / 1920 && y0 < 1 - (2 * 190) / 1920; };
+  if (b.coinGeo || b.conf) {   // Dec 1: coins / confetti never over a scoreboard / sign / card (170): culled per instance on the final camera
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const cr: { x0: number; x1: number; y0: number; y1: number }[] = [], vv = new THREE.Vector3();
+    for (const m of b.cardMs ?? []) { if (!m.visible) continue; m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const sx of [0, 1]) for (const sy of [0, 1]) { vv.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, (bb.min.z + bb.max.z) / 2).project(cam); x0 = Math.min(x0, vv.x); x1 = Math.max(x1, vv.x); y0 = Math.min(y0, vv.y); y1 = Math.max(y1, vv.y); }
+      cr.push({ x0, x1, y0, y1 }); }
+    const nf = noFlyOf(b.spots);
+    if (b.coinGeo) cullFx(b.coinGeo, cam, nf, cr);
+    if (b.conf) cullFx(b.conf, cam, nf, cr);
+  }
   if (b.cardMs?.length && !s.hud) {   // Dec 1 R1 safety net: the real camera (act dolly, swings, runs) can differ from the one the cards were laid out for: a card never leaves the frame (170 "$330 MILLION" was cut by the right edge)
     cam.updateMatrixWorld(true);
     const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
@@ -619,7 +641,7 @@ const Inner: React.FC = () => {
       }
       if (!ok || x1 - x0 > 1.76) continue;
       const d = v.copy(m.position).sub(cam.position).dot(fw), mv = (dx: number, dy: number) => { m.position.addScaledVector(rt, dx * d * tf2 * asp).addScaledVector(up, dy * d * tf2); x0 += dx; x1 += dx; y0 += dy; y1 += dy; };
-      mv(x1 > 0.88 ? 0.88 - x1 : x0 < -0.88 ? -0.88 - x0 : 0, y1 > 0.8 ? 0.8 - y1 : y0 < -0.78 ? -0.78 - y0 : 0);
+      mv(x1 > 0.88 ? 0.88 - x1 : x0 < -0.88 ? -0.88 - x0 : 0, y1 > 0.8 ? 0.8 - y1 : y0 < CARD_FLOOR ? CARD_FLOOR - y0 : 0);   // Dec 1: never in the caption's lower band
       { const tg = tagFix(x0, x1, y0, y1, 0.88, 0.8); if (tg) mv(tg[0], tg[1]); }   // Dec 1 R3: never over the name banner (top-left, first 4.2 s)
       // faces are never covered: a card on any head box (the real camera moved the head under it) slides up / aside to the nearest clear spot, else it is not drawn on this frame
       const hr = b.chars.map((ch) => { const mp = ch.mouth(); let a0 = 9, a1 = -9, c0 = 9, c1 = -9;

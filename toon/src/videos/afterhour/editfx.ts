@@ -55,3 +55,30 @@ export const tickConfetti = (m: THREE.InstancedMesh, tl: number, c0: [number, nu
   }
   m.instanceMatrix.needsUpdate = true;
 };
+
+/** Dec 1 (170 coins / chips across the scoreboard and signs): the coin shower and the confetti never draw over a scoreboard / sign: after the
+ *  camera is final each live instance is projected, and one that lands inside a no-fly rectangle (the set's scoreboard / sign / screen / banner
+ *  spots as world boxes, + the cards' own screen rects) is shrunk to nothing on that frame. */
+export type NoFly = { pos: THREE.Vector3; hw: number; hh: number };
+const NOFLY_SPOTS: Record<string, [number, number]> = { scoreboard: [2.6, 1.3], sign: [3.0, 1.3], screen: [2.4, 1.3], banner: [3.0, 1.0], clock: [1.2, 1.2] };
+export const noFlyOf = (spots: Record<string, [number, number, number]>): NoFly[] =>
+  Object.entries(NOFLY_SPOTS).filter(([n]) => spots[n]).map(([n, [hw, hh]]) => ({ pos: new THREE.Vector3(...spots[n]), hw, hh }));
+export const cullFx = (m: THREE.InstancedMesh, cam: THREE.Camera, boxes: NoFly[], rects: { x0: number; x1: number; y0: number; y1: number }[]) => {
+  if (!boxes.length && !rects.length) return;
+  const mt = new THREE.Matrix4(), ps = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3();
+  const rs = boxes.map((b) => {
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      v.set(b.pos.x + sx * b.hw, b.pos.y + sy * b.hh, b.pos.z).project(cam as THREE.PerspectiveCamera); if (v.z > 1) ok = false;
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    return ok ? { x0, x1, y0, y1 } : null;
+  }).filter((r): r is { x0: number; x1: number; y0: number; y1: number } => !!r).concat(rects);
+  if (!rs.length) return;
+  for (let i = 0; i < m.count; i++) {
+    m.getMatrixAt(i, mt); mt.decompose(ps, q, sc); if (sc.x < 0.01) continue;
+    v.copy(ps).project(cam as THREE.PerspectiveCamera); if (v.z > 1) continue;
+    if (rs.some((r) => v.x > r.x0 - 0.04 && v.x < r.x1 + 0.04 && v.y > r.y0 - 0.04 && v.y < r.y1 + 0.04)) { sc.setScalar(0.0001); mt.compose(ps, q, sc); m.setMatrixAt(i, mt); }
+  }
+  m.instanceMatrix.needsUpdate = true;
+};

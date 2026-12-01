@@ -203,7 +203,36 @@ def _camof(s: dict, u: float):
         d = math.dist(pos, look)
         dy = hud["shift"] * 2 * d * math.tan(math.radians(fov) / 2)
         pos = (pos[0], pos[1] + dy, pos[2]); look = (look[0], look[1] + dy, look[2])
+    if subj and not subj.get("fg") and "units" not in s and "journey" not in s:
+        pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15)
     return pos, look, fov
+
+
+HERO_SAFE = 0.76   # NDC: the hero (head width + body) stays inside the 12% side margins (Ah.tsx: camera pan after the final pose)
+
+
+def _hero_pan(pos, look, fov, sp, root_y, hy):
+    """Mirror of the Ah.tsx hero safe-area pan (Dec 1, 184 hockey: the hero stood at the right frame edge in far views)."""
+    cam = Cam(pos, look, fov)
+    pts = [(sp[0] - 0.5, root_y + hy - 0.2, sp[2]), (sp[0] + 0.5, root_y + hy - 0.2, sp[2]), (sp[0] - 0.4, root_y + 0.3, sp[2]), (sp[0] + 0.4, root_y + 0.3, sp[2])]
+    xs = []
+    for p in pts:
+        q = cam.project(p)
+        if q:
+            xs.append(q[0] / W * 2 - 1)
+    if not xs:
+        return pos, look
+    if max(xs) - min(xs) >= 2 * HERO_SAFE:      # too big to fit the margins (a close hook / face view): centre him instead
+        dx = -(max(xs) + min(xs)) / 2
+        if abs(dx) < 0.03:
+            return pos, look
+    else:
+        dx = HERO_SAFE - max(xs) if max(xs) > HERO_SAFE else (-HERO_SAFE - min(xs) if min(xs) < -HERO_SAFE else 0.0)
+    if not dx:
+        return pos, look
+    dd = sum((sp[i] - pos[i]) * cam.fw[i] for i in range(3))
+    sh = -dx * dd * cam.tf * _ASP
+    return (tuple(pos[i] + cam.rt[i] * sh for i in range(3)), tuple(look[i] + cam.rt[i] * sh for i in range(3)))
 
 
 def _box(cam: Cam, pts):
