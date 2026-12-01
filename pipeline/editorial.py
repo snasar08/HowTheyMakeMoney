@@ -248,7 +248,7 @@ def candidates(script):
             out.append(c)
     for p in script.get("photos", []):
         if p.get("photo") and p["photo"] not in by_photo:
-            c = {"name": p.get("caption", ""), "photo": p["photo"], "role": "", "person": False, "scenes": set(),
+            c = {"name": p.get("caption", ""), "photo": p["photo"], "role": "", "person": bool(p.get("person")), "scenes": set(),
                  "toks": _toks(" ".join([p.get("caption", ""), p.get("for", "")]))}
             by_photo[p["photo"]] = c
             out.append(c)
@@ -259,18 +259,19 @@ def pictures(script):
     return candidates(script)
 
 
-def pick(script, si, words, used, faceless=False):
+def pick(script, si, words, used, faceless=False, filler=False):
     """Index of the unused picture that fits the words being said (the narration of this beat). A person's
     photo is only used when the line names them (or their role) or their own scene is playing; a picture
     nothing says anything about never stands in for a person. faceless: only non-person photos (the end
-    question button sits on this beat, so no face may be under it). None when nothing fits."""
+    question button sits on this beat, so no face may be under it). filler: the closing beats may take a
+    non-person picture the words don't name (the Short's own product shots) rather than run dry. None when nothing fits."""
     beat = _toks(" ".join(words))
     best, best_key = None, None
     for i, c in enumerate(candidates(script)):
         if i in used or (faceless and c["person"]):
             continue
         score, own = len(beat & c["toks"]), si in c["scenes"]
-        if score == 0 and c["person"] and not own:
+        if score == 0 and ((c["person"] and not own) or not filler):   # a picture the words say nothing about: only as filler
             continue
         key = (score, own, not c["person"], -i)
         if best_key is None or key > best_key:

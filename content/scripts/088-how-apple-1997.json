@@ -120,11 +120,13 @@
   "photos": [
     {
       "photo": "File:Steve Jobs 2007.jpg",
-      "caption": "Steve Jobs, 2007"
+      "caption": "Steve Jobs, 2007",
+      "person": true
     },
     {
       "photo": "File:Steve Jobs and Bill Gates (522695099).jpg",
-      "caption": "Steve Jobs and Bill Gates"
+      "caption": "Steve Jobs and Bill Gates",
+      "person": true
     },
     {
       "photo": "File:Macintosh 128k Enter Museum.jpg",
@@ -173,6 +175,7 @@
     {
       "photo": "File:Tim Cook (2017, cropped).jpg",
       "caption": "Tim Cook, Apple CEO",
+      "person": true,
       "for": "today now trillion"
     },
     {

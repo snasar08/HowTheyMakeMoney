@@ -328,6 +328,7 @@ def make_beats(words: list[Word], dur: float) -> list[float]:
     return beats
 
 
+_LEAD_WORDS = ("REMEMBER", "KNOW", "THINK", "LISTEN", "IMAGINE", "WATCH", "LOOK")
 ED_BEAT_MAX = 2.1   # editorial: no picture stays on screen longer than this (Dec 1)
 
 
@@ -622,11 +623,22 @@ class Renderer:
         if b == 0 and not tail:
             return ("editorial", "main", b, True)
         words = [w.text for w in sc.words if t0 - 0.02 <= w.start < t1]
-        i = editorial.pick(self.s, si, words, used, faceless=ask)
+        i = editorial.pick(self.s, si, words, used, faceless=ask, filler=tail or ask or si == last)
         if i is None and ask:   # only people left: the question gets a face-free page, never a face
-            return ("wordcard", self._beat_words(sc, b) or "THE QUESTION", b, False)
+            return ("wordcard", self._beat_words(sc, b).rstrip(":;") or "THE QUESTION", b, False)
         if i is None:
-            text = self._beat_words(sc, b)
+            text = self._beat_words(sc, b).rstrip(":;")
+            if len(text.split()) < 2 or text in _LEAD_WORDS:   # a lone word ("DOLLARS", a bare "REMEMBER") borrows the words before it
+                prev = [re.sub(r"[^\w$'.]", "", w.text) for w in sc.words if w.start < t0 - 0.02]
+                text = " ".join(([x for x in prev if x][-2:] + [text]) if text not in _LEAD_WORDS else [x for x in prev if x][-2:]).upper() or text
+            if text and any(text in u or u in text for u in used if isinstance(u, str)):   # the same words twice = the same picture twice
+                i = editorial.pick(self.s, si, words, used, faceless=False, filler=True)
+                if i is not None:
+                    used.add(i)
+                    return ("editorial", f"p:{i}", b, False)
+                text = " ".join(self._beat_words(sc, b).split()[-2:]) if self._beat_words(sc, b) != text else ""
+            if text:
+                used.add(text)
             return ("wordcard", text, b, False) if text else ("editorial", "punch", b, False)
         used.add(i)
         return ("editorial", f"p:{i}" + (":n" if ask else ""), b, False)
@@ -661,7 +673,7 @@ class Renderer:
         words = [w.text for w in sc.words if sc.beats[b] <= w.start < end]
         hit = next((i for i, w in enumerate(words) if any(c.isdigit() for c in w)), None)
         picked = words[hit:hit + 2] if hit is not None else words[-3:]
-        return " ".join(picked).upper().rstrip(".,!?:;")
+        return " ".join(picked).upper().rstrip(".,!?")
 
     def _check_repeats(self, scenes: list[Scene]) -> list[str]:
         """Compare what each shot actually shows. A near-copy gets a different camera move; any
