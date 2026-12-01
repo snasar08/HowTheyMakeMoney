@@ -1215,10 +1215,12 @@ AH_OPEN_STEP = 48                 # frames between the next cuts of the opening 
 AH_OPEN_END = 140                 # no new opening cut after ~4.7 s: the line's own shot change takes over
 AH_OPEN_PRE = 10                  # frames the clock runs ahead: frame 0 is mid-swing / mid-throw, never the rest pose
 AH_OPEN_ALT = [None, {"k": 0.92, "yaw": 0.3, "dy": -0.05}, {"k": 1.0, "yaw": -0.35, "dy": 0.5}]   # camera moves on top of an act view (closer + from the side / higher from the other side)
-AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.2, "dy": 0.15}, {"k": 1.0, "yaw": -0.25, "dy": 0.4}]   # a card / sign / pop above the head must stay in frame: swing, never move in
+AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.26, "dy": 0.15}, {"k": 1.0, "yaw": -0.28, "dy": 0.4}]   # R3: slightly wider first swing than R1 (0.2); -0.36 hid the stat card; moving in ("k" < 1) lost the stat card   # a card / sign / pop above the head must stay in frame: swing, never move in
 AH_OPEN_MONEY_RX = re.compile(r"[$£€]|(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)", re.I)
 AH_OPEN_CENTRE = {"qb_throw": 0.55}   # Dec 1 round 2: acts whose hero stands right of centre at frame 0: the camera slides sideways (world x) so he is in the middle
 AH_TAKE_MAX = 66                  # frames: an act take that starts inside the first ~5 s is cut into angles of at most ~2.2 s (no dead picture at the 4 s mark)
+AH_SLIVER = 20                    # Dec 1 R3: frames; a shot shorter than this inside the first 6 s is merged into the one before it
+AH_TAKE_PLAIN = 84                # Dec 1 R3: a plain (no act) take that starts in the first 5 s and runs >= 2.8 s is cut into new views too (139 / 067 / 177 / 198 held one picture for 2.4+ s)
 AH_TAKE_UNTIL = 150               # only takes that start before this frame (5 s)
 
 
@@ -1262,7 +1264,7 @@ def ah_open(shots: list, plan: dict, ctx: dict) -> list:
     for si, s0 in enumerate(shots):
         free = not (s0.get("units") or s0.get("journey") or s0.get("hud") or (s0.get("cam") and not s0.get("act")) or s0.get("_outro"))
         n, a0 = s0["n"], s0["a"]
-        if not free or (si and not (s0.get("act") and a0 < AH_TAKE_UNTIL and n >= 96)):
+        if not free or (si and not (a0 < AH_TAKE_UNTIL and n >= (96 if s0.get("act") else AH_TAKE_PLAIN))):
             out.append(s0)
             continue
         if si == 0:
@@ -1295,6 +1297,17 @@ def ah_open(shots: list, plan: dict, ctx: dict) -> list:
         out.extend(parts)
     if len(out) > 1 and shots[0]["n"] < AH_OPEN_CUT + 24 and out[0] is shots[0] and out[1]["a"] == out[0]["a"] + out[0]["n"] and not (out[1].get("units") or out[1].get("journey") or out[1].get("hud")):
         out[1]["hit"] = True                                        # a short opener already ends at ~1.5 s: the next picture is still a whip
+    # Dec 1 R3: a sliver of a shot (< 20 frames = 0.65 s) in the first 6 s (101: a 15-frame dribble act, hero tiny at the left edge, empty board above) is not a picture:
+    # the previous shot simply runs on for those frames
+    i = 1
+    while i < len(out):
+        q, pv = out[i], out[i - 1]
+        if (q["a"] < 180 and q["n"] < AH_SLIVER and pv["a"] + pv["n"] == q["a"] and i + 1 < len(out)
+                and not any(x.get(k) for x in (q, pv) for k in ("units", "journey", "hud", "_outro", "cam"))):
+            pv["n"] += q["n"]
+            del out[i]
+            continue
+        i += 1
     return out
 
 
@@ -1950,6 +1963,16 @@ if __name__ == "__main__":
         # only "look": "toon" in a script or TOON_LOOK=toon keeps the old cartoon path
         if script.get("look") != "toon" and os.environ.get("TOON_LOOK") != "toon":
             props["ah"] = {"shots": ah_shots(plan)}       # frames.mjs renders AhShort when the props carry "ah"
+            if script.get("name_card") and script.get("format") != "pov":   # Dec 1 R3: right edge (px) of the yellow name banner (render.py _name); cards / popups stay off it for 4.2 s
+                nm, sb = str(script["name_card"]), str(script.get("name_sub") or "")
+                tg = 70 + max(len(nm) * 47 + 50, len(sb) * 26 + 40) + 20
+                try:                                                  # exact width from render.py's own fonts when available
+                    from . import render as _r
+                    f1 = _r.fit_font(nm.upper(), _r.BLACK, _r.SAFE_X1 - _r.SAFE_X0 - 60, 76, 40)
+                    tg = _r.SAFE_X0 + max(f1.getlength(nm.upper()) + 50, (_r.font(_r.BOLD, 36).getlength(sb.upper()) + 40) if sb else 0) + 20
+                except Exception:
+                    pass
+                props["ah"]["tag"] = int(min(980, tg))
             if "pov" in plan:
                 props["ah"]["pov"] = pov_hud(plan)        # POV format: the pill + math-card overlay timeline
         Path(sys.argv[3]).write_text(json.dumps(props), encoding="utf-8")
