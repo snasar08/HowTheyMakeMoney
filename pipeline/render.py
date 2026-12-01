@@ -1577,7 +1577,8 @@ class Renderer:
         if out < 1.0:
             return
         b = P["bubble"]
-        self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
+        if t >= c["com"] - 0.1:   # Dec 1: before its word the bubble was drawn at the minimum pop size (a tiny COMMENT BELOW on the hero's chest, 190)
+            self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
         if t >= c["sub"] - 0.1:
             click = c["sub"] + 0.5
             sub_img = P["subbed"] if t >= click else P["sub"]

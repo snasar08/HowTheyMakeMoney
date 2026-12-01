@@ -365,7 +365,7 @@ AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in ((
 
 
 _AH_MODELS: dict | None = None
-_AH_STOP = {"sign", "signs", "signed", "signing", "deal", "deals", "the", "a", "an", "and", "or", "of", "to", "in", "on", "it", "is", "was", "he", "she", "they", "his", "her", "this", "that", "with", "for", "at", "by", "as", "be", "so", "but",
+_AH_STOP = {"fires", "sign", "signs", "signed", "signing", "deal", "deals", "the", "a", "an", "and", "or", "of", "to", "in", "on", "it", "is", "was", "he", "she", "they", "his", "her", "this", "that", "with", "for", "at", "by", "as", "be", "so", "but",
            # Nov 18 (overnight scene pass): words that mean something else in a story line ("fans" -> ceiling fan, "can" -> tin can,
            # "cold" -> fridge, "Mickey Mouse" -> computer mouse, "defense", "steps", "stack", "power" ...), and no weapons ever
            "woods", "console", "consoles", "can", "cold", "fan", "fans", "trash", "waste", "mouse", "bar", "base", "bay", "bend", "catch", "chest", "chop", "counter",
@@ -1336,7 +1336,7 @@ def ah_outro(shots: list, ctx: dict) -> list:
     for s in body:
         sets_used[s["set"]] = sets_used.get(s["set"], 0) + 1
         pairs.add((s["set"], s.get("view")))
-    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS]
+    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
     prev = None
     for s in shots:
         if not s.get("_outro_f"):
