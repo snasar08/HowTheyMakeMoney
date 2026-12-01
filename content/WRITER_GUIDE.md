@@ -92,7 +92,7 @@ Other fields:
   vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
 - `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
   characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
-  the 177th pick. Nacua or Chase? 👇", "Going with Wish. Wish or keep the coin?", "Yes for me. ...yes or no?". A fact is
+  the 177th pick. Nacua or Chase? 👇", "My vote: wish. Wish or keep the coin?" (an action option: "My vote: x", "I'd say x", "X, no question"), "Yes for me. ...yes or no?". A fact is
   allowed only if it is about the pick itself. If it does not pick a side, the bot builds one the same way from
   cta_question. Not a copy of `cta_question` alone: add a twist. No links, @, # or new facts; at most one emoji.
 - Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
