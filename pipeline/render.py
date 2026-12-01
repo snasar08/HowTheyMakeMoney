@@ -335,6 +335,21 @@ def make_beats(words: list[Word], dur: float) -> list[float]:
     return beats
 
 
+_LEAD_WORDS = ("REMEMBER", "KNOW", "THINK", "LISTEN", "IMAGINE", "WATCH", "LOOK")
+ED_BEAT_MAX = 2.1   # editorial: no picture stays on screen longer than this (Dec 1)
+
+
+def split_long_beats(beats: list[float], dur: float, cap: float) -> list[float]:
+    """Cut every shot longer than `cap` s into equal parts of at most ~1.9 s (a long pause or a slow word
+    makes make_beats run past BEAT_MAX, and nothing new would show)."""
+    out = []
+    for i, b0 in enumerate(beats):
+        b1 = beats[i + 1] if i + 1 < len(beats) else dur
+        n = int(math.ceil((b1 - b0) / 1.9)) if b1 - b0 > cap else 1
+        out += [round(b0 + (b1 - b0) * k / n, 3) for k in range(n)]
+    return out
+
+
 # (center x, center y, zoom start, zoom end) — zoom is relative to the full image
 VARIANTS = [(0.5, 0.5, 1.0, 1.12), (0.4, 0.42, 1.45, 1.33), (0.6, 0.6, 1.28, 1.45),
             (0.5, 0.33, 1.22, 1.36), (0.44, 0.63, 1.5, 1.38), (0.56, 0.46, 1.12, 1.3)]
@@ -566,7 +581,7 @@ class Renderer:
         v_i = 0
         # per-Short camera offset so two Shorts never share the same sequence of moves
         self._vseed = int(hashlib.sha1(self.s.get("slug", "").encode()).hexdigest(), 16) % 5
-        ed_slot = 0  # editorial: every photo beat gets the next unused picture (Sam: no repeats)
+        ed_used: set = set()  # editorial: pictures already shown (Sam: no repeats)
         for si, sc in enumerate(scenes):
             typ = sc.visual.get("type")
             shots = []
@@ -582,11 +597,8 @@ class Renderer:
                 elif typ == "text":
                     shots.append(("text", None, 0, False) if b % 2 == 0 else
                                  ("textbg", self._next_broll(), (v_i % 5) + 1, False))
-                elif typ == "editorial":  # backstory page: one layout per scene, animated in place
-                    slot = None
-                    if b % 4 in (1, 3):
-                        slot, ed_slot = ed_slot, ed_slot + 1
-                    shots.append(("editorial", slot, b, b == 0))
+                elif typ == "editorial":  # backstory page: the layout once, then a new picture every beat
+                    shots.append(self._editorial_shot(si, sc, b, len(scenes) - 1, ed_used))
                 elif typ == "lowpoly" and three_d_ok():
                     shots.append(("lowpoly", None, b + si * 2 + self._vseed, b == 0))
                 elif three_d_ok() and typ in ("stat", "bars", "donut", "globe"):
@@ -610,6 +622,48 @@ class Renderer:
                 v_i += 1
             sc.shots = shots
         self._unique_pictures(scenes)
+
+    def _editorial_shot(self, si: int, sc: Scene, b: int, last: int, used: set) -> tuple:
+        """Dec 1 (088, the most-viewed Short): the scene's layout shows once (first beat), every other beat is
+        a different picture that fits the words of that beat (editorial.pick), never one twice (a gold slam
+        card of the same number was the same picture again). The end
+        question and the loop line never go back to the layout card (088 showed "$4T+" 3 times) and the
+        end question sits on a picture without a face or name tag. Out of pictures = a word card."""
+        from . import editorial
+        t0 = sc.beats[b]
+        t1 = sc.beats[b + 1] if b + 1 < len(sc.beats) else sc.duration
+        c = getattr(self, "cta", None)
+        tail = bool(c and c["si"] == si and t0 >= c["start"] - 0.3)
+        ask = bool(c and c["si"] == si and c["start"] - 0.3 <= t0 < c["end"])
+        if b == 0 and not tail:
+            return ("editorial", "main", b, True)
+        words = [w.text for w in sc.words if t0 - 0.02 <= w.start < t1]
+        pw = words
+        if len(words) < 2 and (not words or re.sub(r"[^\w]", "", words[0]).upper() in _LEAD_WORDS):   # a lone "remember:" matches by the words before it ("your phone")
+            pw = [w.text for w in sc.words if w.start < t0 - 0.02][-3:] + words
+        i = editorial.pick(self.s, si, pw, used, faceless=ask, filler=tail or ask or si == last)
+        if i is None and ask:   # only people left: the question gets a face-free page, never a face
+            return ("wordcard", self._beat_words(sc, b).rstrip(":;") or "THE QUESTION", b, False)
+        if i is None:
+            text = self._beat_words(sc, b).rstrip(":;")
+            if len(text.split()) < 2 or text in _LEAD_WORDS:   # a lone word ("DOLLARS", a bare "REMEMBER") borrows the words before it
+                prev = [re.sub(r"[^\w$'.]", "", w.text) for w in sc.words if w.start < t0 - 0.02]
+                text = " ".join(([x for x in prev if x][-2:] + [text]) if text not in _LEAD_WORDS else [x for x in prev if x][-2:]).upper() or text
+            parts = [x.strip() for x in re.split(r"(?<=[.?!]) ", text) if x.strip()]
+            if len(parts) > 1:   # a card never spans two sentences ("A FACTORY. A"): keep the longer one
+                text = max(parts, key=lambda x: len(x.split())).rstrip(".")
+            text = text.strip()
+            if text and any(text in u or u in text for u in used if isinstance(u, str)):   # the same words twice = the same picture twice
+                i = editorial.pick(self.s, si, words, used, faceless=False, filler=True)
+                if i is not None:
+                    used.add(i)
+                    return ("editorial", f"p:{i}", b, False)
+                text = " ".join(self._beat_words(sc, b).split()[-2:]) if self._beat_words(sc, b) != text else ""
+            if text:
+                used.add(text)
+            return ("wordcard", text, b, False) if text else ("editorial", "punch", b, False)
+        used.add(i)
+        return ("editorial", f"p:{i}" + (":n" if ask else ""), b, False)
 
     def _unique_pictures(self, scenes: list[Scene]):
         """Sam's rule: no picture twice in a Short. A repeat takes an unused picture when one exists."""
@@ -1153,7 +1207,8 @@ class Renderer:
                     page = editorial.render(self.s, sc.visual, 3.0, 0, 3.0, key)
                     self._base["edcover"] = self._cover_text(page, self.s.get("title", "").upper(), "")
                 return self._base["edcover"].copy(), tb
-            return editorial.render(self.s, sc.visual, t - hold, b, tb - hold, key), tb
+            # the cover already showed the finished number: the page that follows must not count up from 0 again
+            return editorial.render(self.s, sc.visual, t - hold + (0.6 if hold else 0.0), b, tb - hold, key), tb
         if kind == "lowpoly":
             from . import lowpoly
             from .gl3d import run3d
@@ -1271,6 +1326,8 @@ class Renderer:
         scenes[-1].duration += END_HOLD
         for sc in scenes:
             sc.beats = make_beats(sc.words, sc.duration)
+            if self.s.get("visual_style") == "editorial":   # Dec 1: a word-aligned beat can run 2.5 s and a pause adds more
+                sc.beats = split_long_beats(sc.beats, sc.duration, ED_BEAT_MAX)
         self.plan(scenes)
         return scenes
 
@@ -1330,14 +1387,15 @@ class Renderer:
                 frame, tb = self.draw(sc, si, t)
                 lp = self.s.get("visual_style") == "lowpoly"
                 calm = self._calm()
-                if not lp and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] != "image":
+                ed = self.s.get("visual_style") == "editorial"   # pages move themselves; a drift/3D swing clipped the text and flashed black pages (088)
+                if not lp and not ed and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] != "image":
                     frame = fx.drift(frame, tb)  # images already zoom; everything else drifts in
                 if lp:
                     if si > 0 and not calm:  # camera cuts every beat; a zoom-blur marks each new scene
                         frame = fx.zoom_blur(frame, t)
                     if tb < 0.12 and t > 0.2 and not calm:  # and a small punch-in lands every cut inside a scene
                         frame = fx.zoom(frame, 1.05 - 0.05 * ease_out(tb / 0.12))
-                elif TRANSITION_3D and three_d_ok() and gt > 0.05 and tb < 0.18:
+                elif TRANSITION_3D and three_d_ok() and gt > 0.05 and tb < 0.18 and not ed:
                     # 3D swing: the new shot arrives as a card turning in from the side
                     from .gl3d import card, run3d
                     frame = Image.fromarray(run3d(card, frame, tb / 0.18, (si * 7 + int(t * 3)) % 2,
@@ -1358,7 +1416,7 @@ class Renderer:
                     self._hud(frame, scenes, si, t)
                 self._name(frame, gt)
                 self._cta(frame, si, t)
-                if not calm and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] not in ("3d", "alt", "chartzoom", "wordcard"):
+                if not calm and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] not in ("3d", "alt", "chartzoom", "wordcard", "editorial"):
                     self._icon(frame, chunks[si], t, lp)  # never on top of a chart or a word card
                 if not self._cta_low_on(si, t):   # toon look: the comment bubble takes the caption's spot (it shows the same question)
                     self._caption(frame, chunks[si], t, gt)  # after the CTA dim, so captions stay bright
