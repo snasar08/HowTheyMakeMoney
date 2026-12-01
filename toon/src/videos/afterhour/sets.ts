@@ -1,9 +1,10 @@
 // Afterhour look: dense cel-shaded sets (see SPEC.md). Everything built in code, deterministic.
 import * as THREE from "three";
+import { buildTown, place as placeModel, glowBox as glowStrip } from "./town";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
-  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen";
+  | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen" | "town";
 export type SetObj = { root: THREE.Group; lights: THREE.Light[]; fog?: THREE.Fog; bg: string; spots: Record<string, [number, number, number]> };
 
 type V3 = [number, number, number];
@@ -903,7 +904,7 @@ function graveyard(): SetObj {
 }
 
 // ================= STREET =================
-function street(): SetObj {
+function streetOld(): SetObj {
   const g = new THREE.Group();
   const asp = canvasTex(256, 256, (c) => { c.fillStyle = "#2b2d3a"; c.fillRect(0, 0, 256, 256); const r = seeded(81); for (let i = 0; i < 700; i++) { c.fillStyle = r() < 0.5 ? "#353848" : "#222430"; c.fillRect(r() * 256, r() * 256, 3, 3); } });
   plane(g, 6, 70, T("#ffffff", { map: rep(asp, 2, 14) }), 0, 0, -24);
@@ -944,6 +945,10 @@ function street(): SetObj {
   const lights = mkLights(["#7a7ae0", "#22184a", 1.05], ["#c8c8ff", 1.8, [-5, 12, 6]], [["#ffcf6b", 45, [-4.2, 4, 2], 11], ["#ffcf6b", 45, [4.2, 4, -3.5], 11], ["#ffcf6b", 45, [-4.2, 4, -9], 11], ["#ff4da6", 40, [-5.5, 3, -3], 12], ["#37e0ff", 40, [5.5, 3, -6], 12]], 10);
   return { root: g, lights, fog: new THREE.Fog("#241a50", 14, 44), bg: "#1a1240", spots: { road: [0, 0, 0], curbL: [-4.6, 0.2, 0], curbR: [4.6, 0.2, 0], crosswalk: [0, 0, -3.5], shop: [-6, 3.2, -4] } };
 }
+
+function street(): SetObj { return buildTown(true); }
+function town(): SetObj { return buildTown(false); }
+void streetOld;
 
 // ================= BEACH =================
 function beach(): SetObj {
@@ -1773,6 +1778,10 @@ function garage(): SetObj {
   // hanging bulb
   cy(g, 0.01, 0.01, 1.2, T("#222"), 0, 3.2, -1.0, 0, 4); cone(g, 0.32, 0.28, T("#2a2a32"), 0, 2.55, -1.0, 0.012, 14);
   const bulb = glowSp(g, 0.12, "#fff2c0", 0, 2.45, -1.0, 3.2); void bulb;
+  // world look: the car on the lift (Kenney car kit), tube lights on the ceiling, the day street seen through the open door
+  { const c = placeModel(g, "sports_sedan", 1.7, -2.3, PI * 0.5 + 0.25, { l: 3.6 }); if (c) c.m.userData.noFly = true;
+    for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 3], [1.5, 3]] as V2[]) glowStrip(g, 0.12, 0.06, 2.4, "#f4f8ff", x, 3.62, z, 3.2);
+    const t = placeModel(g, "traffic_cone", 3.2, 1.6, 0, { h: 0.6 }); void t; }
   // blank wooden sign above the door
   bx(g, 2.8, 0.7, 0.1, T("#a8672f"), 1.5, 3.3, -4.8, 0.03); bx(g, 2.6, 0.5, 0.02, T("#6e3f1d"), 1.5, 3.3, -4.74);
   // oil can, jack, creeper, paint
@@ -2233,7 +2242,7 @@ function kitchen(): SetObj {
   return { root: g, lights, fog: new THREE.Fog("#cdbfae", 24, 50), bg: "#3a2a22", spots: { spot: [0, 0, 0], stove: [-1.4, 1.1, ZW + 0.9], pass: [4.6, 1.1, -3.2], pans: [-1.4, 3.1, ZW + 0.5], tickets: [4.6, 2.8, -3.7], island: [-5.0, 1.1, -2.6], fridge: [-7.3, 2.1, -5.9] } };
 }
 
-const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen };
+const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town };
 const CACHE = new Map<SetName, SetObj>();
 
 // ---------- light pools (refgap Nov 26): motivated sources that visibly paint the floor and tint whoever stands in them ----------
@@ -2247,7 +2256,8 @@ const POOLS: Partial<Record<SetName, Pool[]>> = {
   lab: [["#37ffd5", 2.0, -1.2, 2.2, 0.45], ["#ff6bd6", -2.4, -1.4, 2.0, 0.4], ["#fff6d0", 0, 0.4, 2.4, 0.3]],
   stall: [["#ffc15a", -0.6, 0.3, 3.0, 0.55], ["#8a78ff", 3.0, -1.0, 2.4, 0.35]],
   graveyard: [["#9cc4ff", -1.8, 0.2, 3.0, 0.5], ["#9cf0b0", 3.0, -1.0, 2.0, 0.3]],                // moon through the mist
-  street: [["#ff4da6", -2.6, -0.8, 2.4, 0.5], ["#37e0ff", 2.8, -1.2, 2.4, 0.45], ["#ffcf6b", 0.2, 0.9, 2.2, 0.4]],   // neon spill + lamp
+  street: [["#ff4da6", -2.6, -0.8, 2.4, 0.5], ["#37e0ff", 2.8, -1.2, 2.4, 0.45], ["#ffcf6b", 0.2, 0.9, 2.2, 0.4]],
+  town: [["#fff4d0", -1.0, 0.4, 2.8, 0.18]],   // neon spill + lamp
   boardroom: [["#ffd36b", 0, -2.2, 2.6, 0.5], ["#6a8cff", -3.0, -1.0, 2.2, 0.4]],
   ring: [["#fff4cc", 0, 0, 3.6, 0.6], ["#ff3d71", 3.2, -1.2, 2.2, 0.35], ["#37e0ff", -3.2, -1.2, 2.2, 0.35]],   // stage spotlight
   stage: [["#fff4cc", 0, 0, 3.4, 0.6], ["#ff4da6", -3.0, -1.0, 2.2, 0.4]],

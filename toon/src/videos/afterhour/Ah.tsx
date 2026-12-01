@@ -13,6 +13,7 @@ import { drawCard, forgetCard, CardSpec } from "./cards";
 import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti, noFlyOf, cullFx } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
+import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { ACTS } from "./acts";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
@@ -78,7 +79,8 @@ const shotsFor = (p: AhProps): AhShot[] => {
 };
 const SHOTS_ = shotsFor(PROPS());
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
-const MODEL_NAMES = [...new Set(SHOTS_.flatMap((s) => [...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)]).filter((n) => !isCodeThing(n) && hasModel(n)))];
+const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set));
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? WORLD_MODELS : []), ...SHOTS_.flatMap((s) => [...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -419,7 +421,7 @@ const Inner: React.FC = () => {
   const { camera, scene, gl } = useThree();
   const fx = useMemo(() => ({
     lens: new LensBlur({ maxCoC: 36, nearScale: 1.0 }),
-    bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.22, luminanceThreshold: 1.2, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 }),
+    bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.4, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 }),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(),
     motion: new MotionBlurEffect(),
@@ -734,11 +736,11 @@ const UnitLabel: React.FC = () => {
 const UNIT_LABEL_TOP = 1180;
 
 export const AhShort: React.FC = () => {
-  const [ready, setReady] = useState(MODEL_NAMES.length === 0);
-  const [handle] = useState(() => (MODEL_NAMES.length ? delayRender("afterhour models") : 0));
+  const [ready, setReady] = useState(MODEL_NAMES.length === 0 && !USES_WORLD);
+  const [handle] = useState(() => (MODEL_NAMES.length || USES_WORLD ? delayRender("afterhour models") : 0));
   useEffect(() => {
-    if (!MODEL_NAMES.length) return;
-    loadModels(MODEL_NAMES).then(() => { setReady(true); continueRender(handle); });
+    if (!MODEL_NAMES.length && !USES_WORLD) return;
+    Promise.all([loadModels(MODEL_NAMES), USES_WORLD ? loadWorldSky() : Promise.resolve()]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
   return (
   <AbsoluteFill style={{ background: "#000" }}>

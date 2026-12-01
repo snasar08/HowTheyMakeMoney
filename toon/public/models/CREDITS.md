@@ -18,6 +18,9 @@ All models in this folder are CC0 1.0 (public domain) by Kenney (https://kenney.
 They are restyled at load time (cel shading + outlines) by toon/src/videos/afterhour/models.ts.
 Run `python toon/scripts/merge_models.py` after adding a pack (merges index.<pack>.json and credits.<pack>.md).
 
+- day_sky.jpg: derived (tone-mapped 1k) from Poly Haven HDRI "Kloppenheim 06 (Pure Sky)" by Greg Zaal, https://polyhaven.com/a/kloppenheim_06_puresky, license CC0.
+- night_sky.jpg: derived (tone-mapped, darkened 1k) from Poly Haven HDRI "Qwantani Night (Pure Sky)" by Greg Zaal and Jarod Guest, https://polyhaven.com/a/qwantani_night_puresky, license CC0.
+
 # Space Kit
 
 - Author: Kenney (https://kenney.nl)
