@@ -54,9 +54,9 @@ _EXTRA = {  # camera round (final values)
     "top": ((0.2, 7.4, 1.5), (0.2, 6.8, 1.3), (0, 0.9, 0.15)),
     "wideLow": ((3.6, 0.7, 9.4), (3.2, 0.75, 8.6), (0, 1.3, 0)),
 }
-_ACT_CLOSER = {"acts": (0.92, -0.12), "act": (0.8, -0.25), "actl": (0.8, -0.25), "actw": (0.85, -0.2), "actd": (0.85, -0.25), "actc": (0.85, -0.2),
-               "actm": (0.97, -0.08), "actb": (0.9, -0.05), "actsing": (0.85, -0.05), "actf": (0.85, -0.05),
-               "actcode": (0.88, 0.0), "actt": (0.88, -0.2)}
+_ACT_CLOSER = {"acts": (1.0, -0.12), "act": (1.0, -0.25), "actl": (1.0, -0.25), "actw": (1.0, -0.2), "actd": (1.0, -0.25), "actc": (1.0, -0.2),
+               "actm": (1.0, -0.08), "actb": (1.0, -0.05), "actsing": (1.0, -0.05), "actf": (1.0, -0.05),
+               "actcode": (1.0, 0.0), "actt": (1.0, -0.2)}
 _BARE_ACTS = {"arms_wide_big", "point_up_sign", "jaw_drop_step", "shrug_small", "empty_pockets", "sing_stage"}   # gestures: no prop in the hands
 _STILL_ACTS = {"trophy_lift"}   # popup acts where the hero stays on the spot (the trophy goes up, the head does not travel): no wide head band
 _NO_TRUCK = {"worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"}

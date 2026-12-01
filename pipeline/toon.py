@@ -626,12 +626,24 @@ AH_REL = {"mom": ("#d96a8a", "#4a2f1c", "", "smile"), "mother": ("#d96a8a", "#4a
           "investor": ("#1f3a2f", "#4a4a4a", "", "smug"), "teammate": ("#3a6ad8", "#2a1a10", "", "grin"),
           "opponent": ("#b02a2a", "#2a1a10", "", "angry"), "referee": ("#222222", "#2a2a2a", "REF", "angry"),
           "co-founder": ("#d8a02a", "#3a2a1c", "", "smile"), "cofounder": ("#d8a02a", "#3a2a1c", "", "smile"),
-          "judge": ("#222222", "#9a9a9a", "", "angry"), "doctor": ("#e8e8f0", "#2a2a2a", "", "neutral")}
+          "judge": ("#222222", "#9a9a9a", "", "angry"), "doctor": ("#e8e8f0", "#2a2a2a", "", "neutral"),
+          # Dec 1 world look round 3: the other person of a line (customer, rival, fan, landlord, cop ...) stands in the shot facing the hero
+          "customer": ("#3a7bd5", "#3a2a1c", "", "smile"), "shopper": ("#d9803a", "#2a1a10", "", "smile"), "buyer": ("#3a7bd5", "#4a4a4a", "", "smile"),
+          "fan": ("#e0343a", "#2a1a10", "", "grin"), "landlord": ("#6a4a2a", "#9a9a9a", "", "smug"), "cop": ("#1b2a5a", "#2a2a2a", "", "angry"),
+          "officer": ("#1b2a5a", "#2a2a2a", "", "angry"), "clerk": ("#2a8f6a", "#3a2a1c", "", "neutral"), "cashier": ("#2a8f6a", "#3a2a1c", "", "smile"),
+          "worker": ("#d98a1f", "#3a2a1c", "", "neutral"), "employee": ("#4a7bd0", "#3a2a1c", "", "neutral"), "lawyer": ("#2a2f3f", "#2a2a2a", "", "smug"),
+          "neighbor": ("#8bc34a", "#5a3b2a", "", "smile"), "neighbour": ("#8bc34a", "#5a3b2a", "", "smile"), "kid": ("#f2a33a", "#3a2a1c", "", "grin"),
+          "competitor": ("#b02a2a", "#2a1a10", "", "angry"), "inventor": ("#e8e8f0", "#c8c8c8", "", "smile"), "engineer": ("#4a7bd0", "#3a2a1c", "", "neutral"),
+          "reporter": ("#6a4a8a", "#2a1a10", "", "neutral"), "partner": ("#d8a02a", "#3a2a1c", "", "smile"), "client": ("#1f3a2f", "#4a4a4a", "", "smug")}
 AH_REL_ALT = {"friends": "friend", "investors": "investor", "teammates": "teammate", "coaches": "coach", "brothers": "brother", "sisters": "sister",
-              "rival": "opponent", "doctors": "doctor"}
+              "rival": "opponent", "doctors": "doctor", "customers": "customer", "shoppers": "shopper", "buyers": "buyer", "fans": "fan", "cops": "cop",
+              "workers": "worker", "employees": "employee", "kids": "kid", "neighbors": "neighbor", "neighbours": "neighbour", "competitors": "competitor",
+              "rivals": "opponent", "clients": "client", "partners": "partner", "engineers": "engineer", "inventors": "inventor", "reporters": "reporter",
+              "lawyers": "lawyer", "landlords": "landlord", "police": "cop"}
 AH_REL_RX = re.compile(r"\b(?:his|her|their|a|an|the|my|your|our)\s+(?:(?:old|new|young|best|first|former|own|famous|big|high school)\s+)*("
                        + "|".join(sorted((re.escape(k) for k in [*AH_REL, *AH_REL_ALT]), key=len, reverse=True))
                        + r")(?:'s)?\b(?!\s+(?:game|company|brand|app|team|product|show|league|rating|ranking|model|idea))", re.I)
+AH_REL_BARE_RX = re.compile(r"\b(customers|shoppers|buyers|fans|workers|employees|kids|neighbou?rs|competitors|rivals|clients|cops|landlords?|lawyers|reporters)\b", re.I)
 AH_PAL = ["#e86a6a", "#5ad0d8", "#8bc34a", "#b48ae0", "#f2a33a", "#4a7bd0", "#d96ab8", "#6ad89a"]
 AH_VIEWS = ["ms", "face", "cu", "low", "ws", "wide"]
 AH_NO_LOW = {"stage", "throne", "ring"}   # raised floors: the low camera ends up inside them
@@ -737,6 +749,9 @@ def ah_people(text: str, ctx: dict) -> list:
     t = (text or "").replace("’", "'")
     cands = []                                                    # (position, key, rel)
     for m in AH_REL_RX.finditer(t):
+        r = m.group(1).lower()
+        cands.append((m.start(1), r, AH_REL_ALT.get(r, r)))
+    for m in AH_REL_BARE_RX.finditer(t):
         r = m.group(1).lower()
         cands.append((m.start(1), r, AH_REL_ALT.get(r, r)))
     comp = {w for c in (ctx.get("company"), ctx.get("brand")) for w in re.findall(r"[a-z0-9]+", c or "") if len(w) >= 3}
@@ -1422,6 +1437,110 @@ def ah_variety(shots: list) -> None:
                 s["view"] = nv[0] if not has_cards else (next((v for v in nv if v in ("wide", "ws", "msL", "msR")), s["view"]))
 
 
+# Dec 1 world look round 3 (coordinator gap 1 + 2): the place is the picture. The hero is ~25-40% of the frame height, on a third, the room / hall / people
+# visible around him; a close view is only an occasional reaction beat (2 of every 8 views, never two in a row, never 5 close ones in a run).
+# Each recipe = (role, k, yaw, dy, dx): k = camera distance x (alt.k), yaw = swing round him, dy = lift, dx = world metres the look point slides sideways
+# (the hero then stands on a third on the OTHER side). The sign of yaw / dx alternates per view (or follows the side the other person stands on).
+AH_WORLD_CYCLE = [("wide", 1.5, 0.30, 0.35, 0.95), ("mid", 1.3, -0.30, 0.15, 0.7), ("wide", 1.65, -0.42, 0.55, 1.05), ("close", 1.0, 0.18, 0.0, 0.0),
+                  ("mid", 1.35, 0.40, 0.25, 0.75), ("wide", 1.55, -0.22, 0.45, 0.9), ("mid", 1.25, 0.24, 0.1, 0.6), ("close", 0.9, -0.2, 0.0, 0.0)]
+AH_WORLD_NARROW = {"bathroom": 0.15, "garage": 0.5, "stall": 0.6, "lab": 0.8}
+AH_WORLD_FAR_VIEWS = {"ws", "wide", "wideL", "wideR", "wideLow", "hi", "hi2"}      # already far: only a mild pull
+AH_WORLD_CLOSE_VIEWS = {"face", "cu"}                                              # these ARE the reaction beats
+AH_WORLD_SKIP_VIEWS = {"hook", "top", "ots"}
+AH_FG_SETS = {"store", "office", "diner", "lab", "kitchen", "classroom", "gym", "studio", "mansion", "boardroom", "garage", "showroom", "factory", "stage", "stall",
+              "street", "town", "gridiron", "tennis", "court", "pitch", "diamond", "boardroom", "farm", "beach", "track", "golf"}
+
+
+def ah_world(shots: list) -> None:
+    """Dec 1 world look round 3: frame every eligible shot as a place shot (see AH_WORLD_CYCLE); every other wide one gets a foreground bystander
+    (back to the lens, partly out of frame at the side away from the hero, never over a face). Cards / pops keep k >= 1. guard_layout-checked."""
+    j = 0
+    close_run = 0
+    last_fg = -9
+    try:
+        from . import guard_layout
+    except Exception:  # noqa: BLE001
+        guard_layout = None
+
+    def safe(t: dict) -> bool:
+        if guard_layout is None:
+            return True
+        try:
+            return not guard_layout.check([t])
+        except Exception:  # noqa: BLE001
+            return True
+    for i, s in enumerate(shots):
+        if s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit") or int(s.get("n", 0)) < 18 or s.get("view") in AH_WORLD_SKIP_VIEWS:
+            continue
+        if int(s.get("a", 0)) == 0:
+            continue                                                  # frame 0 stays the clear hook picture
+        if any(c.get("fg") for c in s["chars"]):
+            continue                                                  # an over-the-shoulder shot is already staged
+        view = s.get("view") or "ms"
+        if view in AH_WORLD_CLOSE_VIEWS and not s.get("act"):
+            close_run += 1
+            if close_run <= 1:
+                j += 1
+                continue                                              # a reaction beat: keep it close (the next one is forced wide)
+        has_cards = bool(s.get("cards") or s.get("pops") or s.get("things"))
+        other = next((c for c in s["chars"][1:] if c.get("who") and c.get("at")), None)
+        flip = 1 if (i % 2 == 0) else -1
+        if other is not None:
+            flip = 1 if other["at"][0] > 0 else -1                    # the hero stands on the side away from the other person
+        picked = None
+        for step in range(len(AH_WORLD_CYCLE)):
+            role, k, yaw, dy, dx = AH_WORLD_CYCLE[(j + step) % len(AH_WORLD_CYCLE)]
+            if role == "close" and (close_run >= 1 or step):
+                continue
+            if view in AH_WORLD_FAR_VIEWS:
+                k = min(k, 1.2)
+            if role == "close" and has_cards:
+                k = max(k, 1.0)
+            sg = flip if (step == 0 or role != "close") else 1
+            nar = AH_WORLD_NARROW.get(s.get("set"), 1.0)                # small rooms: the swung camera would end up behind the side wall
+            yaw, dx = yaw * nar, dx * nar
+            alt = {"k": round(k, 2), "yaw": round(sg * abs(yaw), 2), "dy": dy, "dx": round(sg * dx, 2)}
+            tries = [alt]
+            if role != "close":
+                tries += [dict(alt, k=round(max(1.0, k - 0.2), 2), dx=round(alt["dx"] * 0.6, 2)), dict(alt, k=1.0, dx=round(alt["dx"] * 0.4, 2), yaw=round(alt["yaw"] * 0.5, 2))]
+            hit = next((a for a in tries if safe(dict(s, alt=dict(a)))), None)
+            if hit is not None:
+                picked = (role, hit, j + step)
+                break
+        if picked is None:
+            continue
+        role, hit, jj = picked
+        s["alt"] = dict(hit)
+        j = jj + 1
+        close_run = close_run + 1 if role == "close" else 0
+        # a foreground person at the frame edge (the reference pachinko aisle): wide views of populated sets, never more than every 3rd shot
+        if role == "wide" and not other and len(s["chars"]) <= 2 and i - last_fg >= 3 and s.get("set") in AH_FG_SETS and not (s.get("act") or {}).get("kind") in ("touchdown",):
+            x = -0.84 * (1 if hit["dx"] > 0 else -1)                    # hero is on the opposite side of the look point
+            s["chars"] = s["chars"][:1] + [{"look": AH_CROWD[(i + 2) % len(AH_CROWD)], "at": [0, 0, 0], "pose": "stand", "expr": "smile", "scale": 0.85, "fg": {"x": -x, "y": 0.0, "d": 4.6}}]
+            if not safe(s):
+                s["chars"] = s["chars"][:1]
+            else:
+                last_fg = i
+
+
+def ah_one_plate(shots: list) -> None:
+    """Dec 1 world look round 3 (coordinator gap 4: LARAMI + 1989 hung as two plates): a shot has ONE plate. Two cards merge into one sign board
+    (name line + number line), a card's small sub-line is drawn on the same plate (cards.ts)."""
+    for s in shots:
+        cards = s.get("cards") or []
+        if len(cards) < 2:
+            continue
+        name = next((c for c in cards if c.get("kind") == "sign"), cards[0])
+        rest = [c for c in cards if c is not name]
+        lines = [str(name.get("text", ""))] + [str(c.get("text", "")) for c in rest if c.get("text")]
+        merged = {"text": "\n".join(lines), "kind": "sign", "bg": name.get("bg") or "#241726", "fg": name.get("fg") or "#ffffff",
+                  "at": list(name.get("at") or [0.0, 3.2, -0.7]), "w": max(float(name.get("w") or 1.0), 1.2)}
+        if name.get("sub"):
+            merged["sub"] = name["sub"]
+        merged["at"][1] = min(float(c["at"][1]) for c in cards if c.get("at")) + 0.25 if any(c.get("at") for c in cards) else merged["at"][1]
+        s["cards"] = [merged]
+
+
 def ah_camera(shots: list) -> None:
     """Dec 1 world look (helper B): a shot that arrives in a NEW place (set differs from the shot before) is flagged `arr`: Ah.tsx opens it on a high
     pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
@@ -1784,8 +1903,11 @@ def ah_shots(plan: dict) -> list:
         shots = ah_outro(shots, ctx)
     ah_name_sign(shots, plan)
     ah_motif(shots, plan)
+    ah_one_plate(shots)                                             # round 3: one plate per shot (name + number on the same board)
     ah_camera(shots)                                                # last: motif/outro may move the final shot's set
     ah_variety(shots)                                               # Dec 1 round 1: a repeated picture gets a clearly different camera
+    if "pov" not in plan and os.environ.get("WORLD_CAM") != "off":
+        ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:

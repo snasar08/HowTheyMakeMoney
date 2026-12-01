@@ -22,10 +22,11 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       rr(14, 14, W - 14, H - 14, 36); g.fillStyle = C.bg ?? "#111316"; g.fill(); ink(18);
       rr(34, 34, W - 34, H - 34, 26); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5; g.stroke();
       g.fillStyle = "rgba(255,255,255,0.35)"; for (const [bx, by] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill(); }
+      if (C.sub && lines.length === 1) lines.push(C.sub);   // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
       const sz = (H - 140) / lines.length;
       let left = C.shown === undefined ? 1e9 : C.shown;
       lines.forEach((ln, i) => {
-        const fs = fit(ln, W - 120, sz * 0.82), full = g.measureText(ln).width, x0 = W / 2 - full / 2;
+        const fs = fit(ln, W - 120, sz * (lines.length > 1 && i > 0 ? 0.62 : 0.82)), full = g.measureText(ln).width, x0 = W / 2 - full / 2;
         const part = ln.slice(0, Math.max(0, Math.min(ln.length, Math.floor(left)))); left -= ln.length + 1;
         g.fillStyle = C.fg ?? "#b8f12a"; g.shadowColor = C.fg ?? "#b8f12a"; g.shadowBlur = 18; g.textAlign = "left";
         g.fillText(part, x0, 70 + sz * (i + 0.5));

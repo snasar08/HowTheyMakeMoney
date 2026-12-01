@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { buildTown, place as placeModel, glowBox as glowStrip } from "./town";
 import { dressSet } from "./world";
 import { dressHall } from "./hall";
+import { dressDetail } from "./detail";
 import { populate } from "./crowd";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
@@ -2288,6 +2289,6 @@ const addPools = (s: SetObj, name: SetName) => {
 };
 export const makeSet = (name: SetName): SetObj => {
   let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); addPools(s, name); dressSet(name, s); populate(name, s, dressHall(name, s)); CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
+  if (!s) { s = BUILD[name](); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };
