@@ -48,9 +48,18 @@ ACT_CAPTION_POS = {"drive_car": "high", "race_car": "high", "dribble": "high", "
                    "sprint_finish": "high", "goal_celebrate": "high", "touchdown": "high", "golf_swing": "high",
                    "bat_swing": "high", "pitch": "high", "tennis_serve": "high",
                    # the cash stack / contract are held at belly height and fill the lower third: a low caption sat on them
-                   "count_cash": "high", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
+                   # (Dec 1: count_cash back to low: its close-up puts the money-screen card at the top and a high caption printed over its text)
+                   "count_cash": "low", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
                    "cash_register": "high", "handshake_deal": "high"}
 ACT_CAPTION_Y = {"low": 1600, "high": 410}     # caption bottom edge (the normal one is 1265)
+# Sports acts (acts/sports*.ts): the hero runs / jumps / swings across the frame, so an act without its own ACT_CAPTION_POS entry keeps
+# the old low band. Every other act (everyday gestures Nov 29: arms_wide_big, point_up_sign, jaw_drop_step, shrug_small, pay_counter,
+# phone_scroll...; creator / food / biz acts) leaves the hero standing where he is: Dec 1 R3: those keep the NORMAL band 1265 (they were
+# sent to 1600 = the Shorts bottom UI, ~75% of all shots now carry such an act) and only the face-aware cost may move the caption.
+SPORT_ACTS = frozenset("dribble shoot dunk layup block pass kick punch sprint qb_throw touchdown bat_swing pitch tennis_serve "
+                       "golf_swing goal_celebrate race_car sprint_finish lift_weights golf_putt tennis_forehand tennis_backhand "
+                       "soccer_dribble header hockey_shot hockey_skate count_cash football_catch boxing_combo gym_flip swim".split())
+FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
 SCENE_GAP = 0.06                     # seconds of silence between scenes
 END_HOLD = 0.7
 BEAT_TARGET = float(os.environ.get("BEAT_TARGET", "1.4"))  # seconds per shot
@@ -462,7 +471,7 @@ class Renderer:
             self._calm_v = c
         return c
 
-    def _caption_y(self, g0: float, g1: float) -> int:
+    def _caption_y(self, g0: float, g1: float, txt_w: float | None = None) -> int:
         """Caption bottom edge for a phrase spanning global seconds g0..g1: 1265 normally; if it overlaps an act
         shot (by more than 0.12 s) the whole phrase goes to that act's band (ACT_CAPTION_POS, default low)."""
         best, kind = 0.12, None
@@ -470,9 +479,68 @@ class Renderer:
             ov = min(g1, b) - max(g0, a)
             if ov > best:
                 best, kind = ov, k
-        if kind is not None and ACT_CAPTION_POS.get(kind) == "high" and g0 < self._hook_dur() + 0.1:
-            return ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
-        return 1265 if kind is None else ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+        base = 1265
+        if kind is not None and (kind in ACT_CAPTION_POS or kind in SPORT_ACTS):
+            base = ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+            if base < 1000 and g0 < self._hook_dur() + 0.1:
+                base = ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
+        return self._face_aware_y(g0, g1, txt_w, base)
+
+    CAP_BANDS = (1265, 1600, 1120, 960, 780, 600, 410)   # caption bottom edges the face-aware placement may use (1265 = the normal one).
+    # No 1450: it sat 150 px from 1600 and made the caption twitch between phrases without freeing anything.
+    _fa_warned = False
+
+    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None, base: int = 1265) -> int:
+        """Dec 1 (best-shorts #5): keep the caption off every face (chin included), off the hero's hands / held prop, off the
+        cards and off an act's own popup. The plan knows where the characters stand and which camera filmed them
+        (pipeline/facemap.py re-projects them). `base` = the band wanted anyway (1265, or the act's band): kept unless it
+        really covers something; never leaves the safe area; no plan / any error = base."""
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            if not shots or not FACE_AWARE:
+                return base
+            from . import facemap
+            hw = (txt_w or 700) / 2 + 12
+            x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
+            f0, f1 = g0 * FPS, g1 * FPS
+            frames = sorted({int(f0 + (f1 - f0) * k / 4) for k in range(5)})
+            hook = g0 < self._hook_dur() + 0.1
+            bands = [b for b in self.CAP_BANDS if not (hook and b < 1000)]
+            if base not in bands:
+                bands.append(base)
+            costs = {b: 0.0 for b in bands}
+            seen = 0
+            for f in frames:
+                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
+                if sh is None:
+                    continue
+                try:
+                    z = facemap.zones(sh, f)
+                except Exception:   # a malformed shot is skipped, the rest still counts
+                    continue
+                seen += 1
+                # Dec 1 R3 (091 "75 million just to" over the $75M card, 198 "In 1991 alone it" over "$199 MILLION"): cards / name signs are
+                # laid out at render time (Ah.tsx layoutCards / layoutPops) and float above the hero's head, which the plan cannot tell:
+                # a shot with a card or a pop never gets a caption in the upper half
+                top_block = 1000.0 if (sh.get("cards") or sh.get("pops")) else 0.0
+                for b in bands:
+                    costs[b] += facemap.band_cost(z, b, x0, x1) + (top_block if b < 1000 else 0.0)
+            if not seen:
+                return base
+            cost = {b: costs[b] / seen for b in bands}
+            if cost[base] - min(cost.values()) < 4.0:
+                return base
+            # Round 2: among the bands that are (nearly) as free as the freest one, take the first in the fixed order
+            # (base, then the low band 1600, then upwards): neighbouring phrases then agree instead of flipping 1600 <-> 780
+            # on a few px^2 of difference
+            lo = min(cost.values())
+            order = [base] + [b for b in bands if b != base]
+            return next(b for b in order if cost[b] <= lo + 3.0)
+        except Exception as e:   # a caption nicety must never cost a post
+            if not self._fa_warned:
+                self._fa_warned = True
+                print(f"::warning::[render] face-aware caption skipped: {e}")
+            return base
 
     def _draw_tag(self, img: Image.Image):
         d = ImageDraw.Draw(img, "RGBA")
@@ -1532,10 +1600,14 @@ class Renderer:
         if not show:
             return
         txt = " ".join(w.text for w in show)
+        c_ = getattr(self, "cta", None)
+        if c_ and gt is not None and gt - t + show[0].start >= 0 and txt.rstrip().endswith((":", ",")) and show[-1] is words[-1] and t >= c_["end"] - 0.5:
+            txt = txt.rstrip()[:-1] + "..."   # Dec 1: the loop line never ends on a bare "remember:" - it flows on into line 1
         f = fit_font(txt, BOLD, SAFE_X1 - SAFE_X0 - 120, 62, 38)
         y = 1265
+        d0 = ImageDraw.Draw(frame)
         if gt is not None:   # decided per phrase (its whole span), so a sentence never jumps mid-way
-            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end)
+            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end, d0.textlength(txt, font=f))
         draw_centered(ImageDraw.Draw(frame), (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f, (255, 255, 255), 6, (0, 0, 0))
 
     def _subline(self, frame, chunks, t, gt):
