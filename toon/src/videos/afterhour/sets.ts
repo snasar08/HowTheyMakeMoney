@@ -175,8 +175,8 @@ const shadowBlob = (p: THREE.Object3D, x: number, z: number, rx: number, rz: num
 type PtL = [string, number, V3, number?];
 const mkLights = (hemi: [string, string, number], key: [string, number, V3], pts: PtL[] = [], ext = 9, keyTarget: V3 = [0, 0, 0]) => {
   const L: THREE.Light[] = [];
-  L.push(new THREE.HemisphereLight(hemi[0], hemi[1], hemi[2] * 0.85));
-  const d = new THREE.DirectionalLight(key[0], key[1] * 0.8); d.position.set(...key[2]); d.target.position.set(...keyTarget); d.target.updateMatrixWorld();
+  L.push(new THREE.HemisphereLight(hemi[0], hemi[1], hemi[2] * 0.62));
+  const d = new THREE.DirectionalLight(key[0], key[1] * 1.05); d.position.set(...key[2]); d.target.position.set(...keyTarget); d.target.updateMatrixWorld();
   d.castShadow = true; d.shadow.mapSize.set(2048, 2048);
   const c = d.shadow.camera; c.left = -ext; c.right = ext; c.top = ext; c.bottom = -ext; c.near = 1; c.far = 60;
   d.shadow.bias = -0.0006; d.shadow.normalBias = 0.03; d.shadow.radius = 4;

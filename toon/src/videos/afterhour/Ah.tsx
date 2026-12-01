@@ -17,6 +17,10 @@ import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
 import { ACTS } from "./acts";
+import { SPORTS } from "./acts/sports";
+import { SPORTS2 } from "./acts/sports2";
+import { SPORTS3 } from "./acts/sports3";
+import { SPORTS4 } from "./acts/sports4";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
@@ -160,6 +164,30 @@ const FAR_FOV = new Set(["ws", "wide", "wideL", "wideR", "wideLow", "hi", "hi2"]
 const FAR_OFF = new Set(["ws", "wide", "wideL", "wideR", "hi"]), FAR_OFF_M = 0.6;   // metres the far views slide sideways: the hero stands on a third, the place fills the rest
 const MOVE_SKIP = new Set(["face", "cu", "hook", "low", "worm", "top"]);   // close views only push in
 const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
+// Dec 1 world look round 4 (mirrored in pipeline/facemap.py ROOM_HALF / MIN_HERO_RENDER, checked by pipeline/guard_layout.py):
+// enclosed rooms: |camera x| stays inside the side walls (198 bathroom: a swung camera ended up behind the wall: only a wall in frame);
+// minimum hero size: feet to hair top is at least MIN_HERO of the frame height (0.2 on the arrival crane): the camera dollies in along the camera->hero ray.
+const ROOM_HALF: Record<string, number> = { bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1 };
+// round 4: one dominant colour mood per place (grade.ts multiplies the picture by it) + how much window-shaft / haze the place gets
+const WARM_M: [number, number, number] = [1.09, 1.0, 0.86], COOL_M: [number, number, number] = [0.9, 1.0, 1.1], VIO_M: [number, number, number] = [1.0, 0.9, 1.12];
+const MOOD_NONE = { t: [1, 1, 1] as [number, number, number], beam: 0.3 };
+const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
+  office: { t: WARM_M, beam: 1 }, store: { t: WARM_M, beam: 1 }, diner: { t: WARM_M, beam: 1 }, mansion: { t: WARM_M, beam: 1 }, kitchen: { t: WARM_M, beam: 1 }, classroom: { t: WARM_M, beam: 1 },
+  stall: { t: WARM_M, beam: 0.7 }, studio: { t: WARM_M, beam: 0.8 }, gym: { t: WARM_M, beam: 0.7 }, town: { t: WARM_M, beam: 0.6 }, farm: { t: WARM_M, beam: 0.6 }, beach: { t: WARM_M, beam: 0.6 },
+  lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
+  throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
+};
+const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2;
+const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
+function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
+  const c = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 400); c.position.set(...pos); c.lookAt(...look); c.updateMatrixWorld(true);
+  const top = new THREE.Vector3(sp[0], rootY + hy + 0.45, sp[2]).project(c), bot = new THREE.Vector3(sp[0], rootY, sp[2]).project(c);
+  if (top.z > 1 || bot.z > 1) return pos;
+  const frac = Math.abs(top.y - bot.y) / 2;
+  if (frac >= target || frac < 0.01) return pos;
+  const k = Math.max(0.5, frac / target), cy = rootY + (hy + 0.45) / 2;
+  return [sp[0] + (pos[0] - sp[0]) * k, cy + (pos[1] - cy) * k, sp[2] + (pos[2] - sp[2]) * k];
+}
 const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
 export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
@@ -569,6 +597,12 @@ const Inner: React.FC = () => {
     if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
       pos = [look[0] + (dx * c + dz * sn) * al.k + (al.dx ?? 0), pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k];
       look = [look[0] + (al.dx ?? 0), look[1], look[2]]; }   // Dec 1: swing round the hero / move in or up
+    const rh = ROOM_HALF[ss.set];
+    if (rh && !ss.cam && Math.abs(pos[0]) > rh) pos = [Math.sign(pos[0]) * rh, pos[1], pos[2]];
+    if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind))) {
+      const sitS = subj.pose === "sit";
+      pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : MIN_HERO);
+    }
     return { pos, look, blur: V.blur };
   };
   const cur = camOf(s, b, u);
@@ -747,7 +781,8 @@ const Inner: React.FC = () => {
   fx.grade.beat = k;
   fx.grade.phase = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0;
   scene.background = new THREE.Color(b.bg);
-  scene.fog = b.fog ?? null;
+  scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
+  { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
 

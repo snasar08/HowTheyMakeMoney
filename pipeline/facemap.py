@@ -66,6 +66,9 @@ _MID_FOV = {"ms", "msL", "msR", "thirdL", "thirdR", "ots", "low", "worm"}
 _FAR_OFF, _FAR_OFF_M = {"ws", "wide", "wideL", "wideR", "hi"}, 0.6
 _MOVE_SKIP = {"face", "cu", "hook", "low", "worm", "top"}
 _ARR_K, _ARR_LIFT, _ARR_FRAC, _ARR_MAXD = 0.75, 2.0, 0.55, 11.5
+# Dec 1 world look round 4: enclosed rooms. A camera that swings / pulls out sideways ended up behind the side wall (198 bathroom: only a wall
+# in frame). |camera x| is clamped to the inner side of the walls (mirror of Ah.tsx ROOM_HALF; tests/test_guard_layout.py keeps them equal).
+ROOM_HALF = {"bathroom": 4.2, "garage": 3.9, "classroom": 5.6, "office": 5.1, "diner": 4.6, "lab": 5.1, "gym": 7.6, "studio": 7.6, "mansion": 7.1}
 
 
 def _ordinary(s: dict) -> bool:
@@ -238,6 +241,9 @@ def _camof(s: dict, u: float):
         co, sn = math.cos(al["yaw"]), math.sin(al["yaw"])
         pos = (look[0] + (dx * co + dz * sn) * al["k"] + al.get("dx", 0), pos[1] + (pos[1] - look[1]) * (al["k"] - 1) + al["dy"], look[2] + (-dx * sn + dz * co) * al["k"])
         look = (look[0] + al.get("dx", 0), look[1], look[2])
+    rh = ROOM_HALF.get(s.get("set") or "")
+    if rh and not cam and abs(pos[0]) > rh:
+        pos = (math.copysign(rh, pos[0]),) + tuple(pos[1:])
     hud = s.get("hud")
     fov = fov_of(s)
     if hud and hud.get("shift"):
@@ -245,8 +251,28 @@ def _camof(s: dict, u: float):
         dy = hud["shift"] * 2 * d * math.tan(math.radians(fov) / 2)
         pos = (pos[0], pos[1] + dy, pos[2]); look = (look[0], look[1] + dy, look[2])
     if subj and not subj.get("fg") and "units" not in s and "journey" not in s:
+        runs = bool(act) and has_popup(act.get("kind", "")) and act.get("kind") not in _STILL_ACTS
+        if not cam and not hud and not runs and s.get("view") != "top":
+            pos = _min_size(pos, look, fov, sp, root_y, hy if not sit else 1.15, MIN_HERO_ARR if (s.get("arr") and int(s.get("n", 0)) >= 36) else MIN_HERO_RENDER)
         pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15)
     return pos, look, fov
+
+
+MIN_HERO_RENDER, MIN_HERO_ARR = 0.25, 0.2   # Ah.tsx MIN_HERO / MIN_HERO_ARR: the hero (feet to hair top) is never smaller than this fraction of the frame height (round 4); 0.2 on the arrival crane
+
+
+def _min_size(pos, look, fov, sp, root_y, hy, target=MIN_HERO_RENDER):
+    """Mirror of the Ah.tsx minimum hero size: dolly along the camera -> hero ray (the hero keeps his picture position) until he is MIN_HERO_RENDER tall."""
+    cam = Cam(pos, look, fov)
+    top, bot = cam.project((sp[0], root_y + hy + 0.45, sp[2])), cam.project((sp[0], root_y, sp[2]))
+    if top is None or bot is None:
+        return pos
+    frac = abs(bot[1] - top[1]) / H
+    if frac >= target or frac < 0.01:
+        return pos
+    k = max(0.5, frac / target)
+    c = (sp[0], root_y + (hy + 0.45) / 2, sp[2])
+    return tuple(c[i] + (pos[i] - c[i]) * k for i in range(3))
 
 
 HERO_SAFE = 0.76   # NDC: the hero (head width + body) stays inside the 12% side margins (Ah.tsx: camera pan after the final pose)
@@ -410,3 +436,38 @@ def band_cost(boxes: dict, y: int, x0: float, x1: float, h: int = 78) -> float:
             if ox > 0 and oy > 0:
                 cost += wgt * ox * oy / 1000.0
     return cost
+
+
+def hero_view(s: dict, frame: int) -> dict | None:
+    """Where the hero (subject) really is in the picture at global `frame`: {"vis": all of head + feet project in front of the camera,
+    "in": the whole body (head top .. feet, ear to ear) lies inside the frame, "head_in": the head box lies inside the frame, "frac": body height as a
+    fraction of the frame height (the minimum-size rule), "head": head box}. None when the shot has no hero to judge (POV rigs, units, glued-to-lens)."""
+    chars = s.get("chars") or []
+    if not chars or s.get("units") or s.get("journey") or s.get("hud"):
+        return None
+    hero = chars[min(s.get("subject") or 0, len(chars) - 1)]
+    if hero.get("fg") or not isinstance(hero.get("at"), (list, tuple)):
+        return None
+    n = max(1, int(s.get("n") or 1))
+    u = _ease((frame - int(s.get("a", 0))) / max(1, n - 1))
+    pos, look, fov = _camof(s, u)
+    cam = Cam(pos, look, fov)
+    at = (s.get("act") or {}).get("at") or hero["at"]
+    sc = float(hero.get("scale") or 1)
+    height = float((hero.get("look") or {}).get("height") or 1)
+    sit = hero.get("pose") == "sit"
+    ry = max(0.0, at[1] - 0.55) if sit else at[1]
+    hy = ry + ((1.15 if sit else 1.55 + (height - 1) * 1.55) * sc)
+    top, bot = hy + 0.45 * sc, ry
+    pts = [(at[0] + sx * 0.35 * sc, y, at[2]) for sx in (-1, 1) for y in (top, bot)]
+    qs = [cam.project(p) for p in pts]
+    if any(q is None for q in qs):
+        return {"vis": False, "in": False, "head_in": False, "frac": 0.0, "head": None}
+    ys = [q[1] for q in qs]
+    xs = [q[0] for q in qs]
+    hb = _box(cam, [(at[0] + sx * 0.5 * sc, hy + sy, at[2]) for sx in (-1, 1) for sy in (-0.3 * sc, 0.45 * sc)])
+    hc = cam.project((at[0], hy, at[2]))             # the face centre (mouth level): a close view crops hair and ears on purpose, never the face
+    tol = 0.03
+    head_in = bool(hc) and 0.05 * W <= hc[0] <= 0.95 * W and 0.04 * H <= hc[1] <= 0.96 * H
+    body_in = min(xs) >= -tol * W and max(xs) <= (1 + tol) * W and min(ys) >= -tol * H and max(ys) <= (1 + 0.1) * H   # feet may sit under the caption band edge
+    return {"vis": True, "in": body_in, "head_in": head_in, "frac": (max(ys) - min(ys)) / H, "head": hb}

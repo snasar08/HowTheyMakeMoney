@@ -78,7 +78,8 @@ export const box = (w: number, h: number, d: number, mat: THREE.Material, x = 0,
 const PAINT = new Map<THREE.Material, THREE.Material>();
 export const paintMat = (color: string, opts: Parameters<typeof toonMat>[1] = {}) => {
   const base = toonMat(color, opts);
-  if (opts.map || opts.emissive) return base;
+  if (opts.emissive) return base;
+  const mapped = opts.map ? 1 : 0;   // round 4: tile / canvas-textured surfaces (bathroom, floors) get the grime + mottle layer too, just not a pattern
   let m = PAINT.get(base);
   if (!m) {
     const hsl = { h: 0, s: 0, l: 0 }; new THREE.Color(color).getHSL(hsl);
@@ -88,7 +89,7 @@ export const paintMat = (color: string, opts: Parameters<typeof toonMat>[1] = {}
     const light = hsl.l > 0.5 ? 1 : 0;
     m = base.clone() as THREE.MeshToonMaterial;
     m.onBeforeCompile = (sh) => {
-      sh.defines = { ...(sh.defines || {}), P_WOOD: wood, P_BRICK: brick, P_FABRIC: fabric, P_LIGHT: light };
+      sh.defines = { ...(sh.defines || {}), P_WOOD: wood, P_BRICK: brick, P_FABRIC: fabric, P_LIGHT: light, P_MAPPED: mapped };
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; varying vec3 vWN;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
@@ -98,7 +99,9 @@ float vn2(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f)
 float seam(float t, float w) { float f = abs(fract(t) - 0.5) * 2.0; return smoothstep(1.0 - w, 1.0, f); }   // 1 on the line between two cells`)
         .replace("#include <color_fragment>", `#include <color_fragment>
 { vec3 p = vWP, n = normalize(vWN); bool up = abs(n.y) > 0.6; float k = 1.0;
-#if P_WOOD
+#if P_MAPPED
+  k = 1.0;
+#elif P_WOOD
   vec2 u = up ? p.xz : vec2(p.x + p.z, p.y);                          // planks run along x on tops, along the wall on sides
   float board = floor(u.y * 5.0);
   k = 1.0 - 0.14 * seam(u.y * 5.0, 0.05) - 0.05 * seam(u.x * 0.8 + h21(vec2(board, 1.0)) * 4.0, 0.015)
@@ -115,9 +118,17 @@ float seam(float t, float w) { float f = abs(fract(t) - 0.5) * 2.0; return smoot
   else if (up) { k = 1.0 + (vn2(p.xz * 40.0) - 0.5) * 0.07; }
   else { k = 1.0 + 0.06 * (smoothstep(0.0, 4.5, p.y) - 0.5) + 0.018 * sin(p.y * 9.0) + (vn2(vec2(p.x + p.z, p.y) * 60.0) - 0.5) * 0.03; }
 #endif
-  diffuseColor.rgb *= k; }`);
+  // round 4 (coordinator: "flat saturated paint"): every set surface gets (a) blotchy low-frequency mottling (+-12 %), (b) grime: walls darker toward the floor and under the
+  // ceiling, floors darker toward the room edges (dark corners, light pooling in the middle), (c) near-white paint / floors pulled to a warm off-white (no pure-white floors)
+  float mot = vn2(p.xz * 0.45 + p.y * 0.3) * 0.55 + vn2(p.xy * 1.7 + p.z * 0.6) * 0.30 + vn2(p.zy * 5.0 + p.x) * 0.15;
+  k *= 0.88 + 0.24 * mot;
+  if (up) k *= 1.0 - 0.14 * smoothstep(3.0, 7.0, abs(p.x));
+  else k *= (1.0 - 0.26 * (1.0 - smoothstep(0.0, 1.2, p.y))) * (1.0 - 0.14 * smoothstep(2.4, 4.2, p.y));
+  diffuseColor.rgb *= k;
+  float wh = smoothstep(0.55, 0.95, dot(diffuseColor.rgb, vec3(0.3333)));
+  diffuseColor.rgb *= mix(vec3(1.0), up ? vec3(0.86, 0.82, 0.74) : vec3(0.95, 0.92, 0.86), wh); }`);
     };
-    m.customProgramCacheKey = () => "paint2-" + wood + brick + fabric + light;
+    m.customProgramCacheKey = () => "paint3-" + wood + brick + fabric + light + mapped;
     PAINT.set(base, m);
   }
   return m;
