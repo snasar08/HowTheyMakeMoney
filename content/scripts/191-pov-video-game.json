@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 88,
   "title": "A $70 Game Hands $21 to the Store",
   "pov": "POV: you buy a 70 dollar video game",
@@ -59,7 +59,23 @@
         "set": "store",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -98,7 +114,23 @@
         "set": "office",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -141,7 +173,23 @@
         "set": "boardroom",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -209,7 +257,23 @@
         "set": "studio",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -287,7 +351,23 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -350,7 +430,23 @@
         "set": "store",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1b2838",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "66c0f4",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -376,5 +472,98 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-191-pov-video-game",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-191-pov-video-game/191-pov-video-game.mp4",
+    "post_at": "2026-12-02T12:00:00-05:00",
+    "buffer_post": "6b0e98d07fc55e7fa22df61a",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-01T09:52:16.947476+00:00",
+    "seconds": 40.55,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "minor background clipping during the city road transition frames 268-274"
+      ],
+      "best_fix": "Smooth out the camera transition around frame 270 to avoid background clipping.",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "shop_browse",
+          "frames": "0-102",
+          "clear": true,
+          "why": "Character stands in front of store shelves looking around."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "103-187",
+          "clear": true,
+          "why": "Character shrugs with arms slightly raised in front of counter."
+        },
+        {
+          "kind": "pay_counter",
+          "frames": "188-270",
+          "clear": true,
+          "why": "Character stands at checkout counter interacting."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "342-402",
+          "clear": true,
+          "why": "Character points upward towards the overhead numbers."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "403-508",
+          "clear": true,
+          "why": "Character spreads arms wide in a grand gesture next to money piles."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "509-584",
+          "clear": true,
+          "why": "Character reacts with an open mouth and steps back."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "730-772",
+          "clear": true,
+          "why": "Character points upward towards the store cut percentage."
+        },
+        {
+          "kind": "shop_browse",
+          "frames": "773-837",
+          "clear": true,
+          "why": "Character browsing inside the store setting."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "838-908",
+          "clear": true,
+          "why": "Character gives a small shrug regarding Epic store takes."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "909-973",
+          "clear": true,
+          "why": "Character reacts with surprise, mouth open."
+        },
+        {
+          "kind": "shop_browse",
+          "frames": "974-1101",
+          "clear": true,
+          "why": "Character standing and browsing near store shelves."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @98: jump inside shot (26) - something teleports?",
+      "shot 1 @108: jump inside shot (25) - something teleports?",
+      "shot 6 @337: 5.6 s long (same picture too long?)",
+      "shot 6 @398: jump inside shot (27) - something teleports?",
+      "shot 15 @961: 4.3 s long (same picture too long?)"
+    ]
+  }
 }

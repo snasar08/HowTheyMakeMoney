@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
   "name_card": "Nikola Jokić",
@@ -47,7 +47,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "0e2240",
+          "pants": "0e2240",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "fec524",
+          "number": "15",
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -83,7 +97,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "0e2240",
+          "pants": "0e2240",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "fec524",
+          "number": "15",
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -116,7 +144,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "0e2240",
+          "pants": "0e2240",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "fec524",
+          "number": "15",
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -155,7 +197,21 @@
         "set": "farm",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "0e2240",
+          "pants": "0e2240",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "fec524",
+          "number": "15",
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -183,7 +239,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3222",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "0e2240",
+          "pants": "0e2240",
+          "shoes": "ffffff",
+          "chest": "",
+          "trim": "fec524",
+          "number": "15",
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -209,5 +279,12 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act dribble unclear at frames 0-128: The character is standing still with the ball at his feet, not actively dribbling.",
+    "act arms_wide_big unclear at frames 129-252: The character is standing still with arms out, not performing an active 'big' gesture.",
+    "act shoot unclear at frames 253-402: The character is standing still while the ball moves to the hoop on its own.",
+    "act trophy_lift unclear at frames 403-451: The character is holding the trophy at chest level, not lifting it overhead.",
+    "act dunk unclear at frames 452-563: The character is standing still while the ball moves to the hoop on its own."
+  ]
 }
