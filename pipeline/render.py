@@ -48,7 +48,8 @@ ACT_CAPTION_POS = {"drive_car": "high", "race_car": "high", "dribble": "high", "
                    "sprint_finish": "high", "goal_celebrate": "high", "touchdown": "high", "golf_swing": "high",
                    "bat_swing": "high", "pitch": "high", "tennis_serve": "high",
                    # the cash stack / contract are held at belly height and fill the lower third: a low caption sat on them
-                   "count_cash": "high", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
+                   # (Dec 1: count_cash back to low: its close-up puts the money-screen card at the top and a high caption printed over its text)
+                   "count_cash": "low", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
                    "cash_register": "high", "handshake_deal": "high"}
 ACT_CAPTION_Y = {"low": 1600, "high": 410}     # caption bottom edge (the normal one is 1265)
 FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
@@ -471,48 +472,60 @@ class Renderer:
             ov = min(g1, b) - max(g0, a)
             if ov > best:
                 best, kind = ov, k
-        if kind is not None and ACT_CAPTION_POS.get(kind) == "high" and g0 < self._hook_dur() + 0.1:
-            return ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
+        base = 1265
         if kind is not None:
-            return ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
-        return self._face_aware_y(g0, g1, txt_w)
+            base = ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+            if base < 1000 and g0 < self._hook_dur() + 0.1:
+                base = ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
+        return self._face_aware_y(g0, g1, txt_w, base)
 
-    CAP_BANDS = (1265, 1600, 1450, 1120, 920)   # caption bottom edges the face-aware placement may use (1265 = the normal one)
+    CAP_BANDS = (1265, 1600, 1120, 960, 780, 600, 410)   # caption bottom edges the face-aware placement may use (1265 = the normal one).
+    # No 1450: it sat 150 px from 1600 and made the caption twitch between phrases without freeing anything.
+    _fa_warned = False
 
-    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None) -> int:
-        """Dec 1 (best-shorts #5): keep the caption off every face (chin included) and off the hero's hands / held prop.
-        The plan knows where the characters stand and which camera filmed them (pipeline/facemap.py re-projects them).
-        Stays on the normal band unless it really covers something; never leaves the safe area; no plan = normal band."""
+    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None, base: int = 1265) -> int:
+        """Dec 1 (best-shorts #5): keep the caption off every face (chin included), off the hero's hands / held prop, off the
+        cards and off an act's own popup. The plan knows where the characters stand and which camera filmed them
+        (pipeline/facemap.py re-projects them). `base` = the band wanted anyway (1265, or the act's band): kept unless it
+        really covers something; never leaves the safe area; no plan / any error = base."""
         try:
             shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
             if not shots or not FACE_AWARE:
-                return 1265
+                return base
             from . import facemap
             hw = (txt_w or 700) / 2 + 12
             x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
             f0, f1 = g0 * FPS, g1 * FPS
-            frames = sorted({int(f0 + (f1 - f0) * k / 3) for k in range(4)})
+            frames = sorted({int(f0 + (f1 - f0) * k / 4) for k in range(5)})
             hook = g0 < self._hook_dur() + 0.1
             bands = [b for b in self.CAP_BANDS if not (hook and b < 1000)]
+            if base not in bands:
+                bands.append(base)
             costs = {b: 0.0 for b in bands}
             seen = 0
             for f in frames:
-                sh = next((q for q in shots if q["a"] <= f < q["a"] + q["n"]), None)
-                if sh is None or sh.get("act") or sh.get("hud"):
+                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
+                if sh is None or sh.get("hud"):
                     continue
-                z = facemap.zones(sh, f)
+                try:
+                    z = facemap.zones(sh, f)
+                except Exception:   # a malformed shot is skipped, the rest still counts
+                    continue
                 seen += 1
                 for b in bands:
                     costs[b] += facemap.band_cost(z, b, x0, x1)
             if not seen:
-                return 1265
-            best = min(bands, key=lambda b: costs[b] / seen + 0.006 * abs(b - 1265))
-            if costs[1265] / seen - (costs[best] / seen + 0.006 * abs(best - 1265)) < 3.0:
-                return 1265
+                return base
+            score = lambda b: costs[b] / seen + 0.006 * abs(b - base)
+            best = min(bands, key=score)
+            if costs[base] / seen - score(best) < 4.0:
+                return base
             return best
         except Exception as e:   # a caption nicety must never cost a post
-            print(f"::warning::[render] face-aware caption skipped: {e}")
-            return 1265
+            if not self._fa_warned:
+                self._fa_warned = True
+                print(f"::warning::[render] face-aware caption skipped: {e}")
+            return base
 
     def _draw_tag(self, img: Image.Image):
         d = ImageDraw.Draw(img, "RGBA")

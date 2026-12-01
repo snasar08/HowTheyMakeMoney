@@ -89,6 +89,8 @@ def _build() -> dict:
 VIEWS = _build()
 _ROOT = Path(__file__).resolve().parent.parent
 _ACT_VIEW: dict | None = None
+_DESK_ACTS = {"count_cash"}   # defined in sports*.ts but the hero stays at the desk and there is no popup at the top
+_ACT_SPORT: set = set()      # act kinds defined in acts/sports*.ts: they pop a text ("GOAL!", "TOUCHDOWN!") near the top of the frame
 
 
 def act_view(kind: str) -> str | None:
@@ -100,9 +102,16 @@ def act_view(kind: str) -> str | None:
             try:
                 for m in re.finditer(r"const (\w+): ActDef = \{ pose: \"\w+\", view: \"(\w+)\"", p.read_text(encoding="utf-8")):
                     _ACT_VIEW[m.group(1)] = m.group(2)
+                    if p.stem.startswith("sports"):
+                        _ACT_SPORT.add(m.group(1))
             except Exception:
                 pass
     return _ACT_VIEW.get(kind)
+
+
+def has_popup(kind: str) -> bool:
+    act_view(kind)
+    return kind in _ACT_SPORT and kind not in _DESK_ACTS
 
 
 def _zoomv(V, act):
@@ -208,7 +217,7 @@ def _box(cam: Cam, pts):
 def zones(s: dict, frame: int) -> dict:
     """Pixel boxes (x0, y0, x1, y1) in the 1080x1920 frame for shot s at global frame `frame`:
     {"faces": [...], "hands": [...]}. Faces = every head (chin included); hands = the hero's arm / held-prop zone."""
-    out = {"faces": [], "hands": []}
+    out = {"faces": [], "hands": [], "things": [], "cards": []}
     chars = s.get("chars") or []
     if not chars or s.get("units") or s.get("journey"):
         return out
@@ -252,21 +261,31 @@ def zones(s: dict, frame: int) -> dict:
             r = max(0.22, float(t.get("fit") or 0.4) * 0.6)
             bt = _box(cam, [(at[0] + sx * r, at[1] + sy * r, at[2]) for sx in (-1, 1) for sy in (-1, 1)])
             if bt:
-                out["hands"].append(bt)
-    if act:   # the hero runs / jumps / swings: the head can be anywhere along its path -> a wide head band
+                out["things"].append(bt)
+    # cards are NOT projected: Ah.tsx layoutCards moves them at render time (T-MOBILE sat ~1 m left of its plan spot), the plan's
+    # "at" is only a first guess. Only the act's own popup is a fixed spot.
+    if act and has_popup(act.get("kind", "")):   # the act's own popup ("TOUCHDOWN!") sits above the head, where a high caption goes
+        out["cards"].append((140.0, 150.0, 940.0, 650.0))
+    if act and has_popup(act.get("kind", "")):   # the hero runs / jumps / swings: the head can be anywhere along its path -> a wide head band
         widened = []
         for b in out["faces"][:1]:
             hh = (b[3] - b[1])
             widened.append((60, b[1] - 0.5 * hh, W - 60, b[3] + 0.5 * hh))
         out["faces"] = widened + out["faces"][1:]
+    elif act:   # a desk act (count cash, sign, handshake...): the hero stays put, only the head bobs a little
+        grown = []
+        for b in out["faces"][:1]:
+            hh = (b[3] - b[1])
+            grown.append((b[0] - 0.1 * hh, b[1] - 0.15 * hh, b[2] + 0.1 * hh, b[3] + 0.15 * hh))
+        out["faces"] = grown + out["faces"][1:]
     return out
 
 
 def band_cost(boxes: dict, y: int, x0: float, x1: float, h: int = 78) -> float:
-    """Overlap cost of a caption rectangle (x0..x1, y-h..y) with the zones: a face costs 6x a hand, per 1000 px^2."""
+    """Overlap cost of a caption rectangle (x0..x1, y-h..y) with the zones: a face costs 6x, a held thing 0.6x, the body / arms zone only 0.08x (a caption over the torso is the normal look), a popup 3x, per 1000 px^2."""
     cy0, cy1 = y - h, y + 14
     cost = 0.0
-    for key, wgt in (("faces", 6.0), ("hands", 1.0)):
+    for key, wgt in (("faces", 6.0), ("things", 0.6), ("hands", 0.08), ("cards", 3.0)):
         for (a, b, c, d) in boxes.get(key, []):
             ox = min(x1, c) - max(x0, a)
             oy = min(cy1, d) - max(cy0, b)
