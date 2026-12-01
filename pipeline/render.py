@@ -631,6 +631,10 @@ class Renderer:
             if len(text.split()) < 2 or text in _LEAD_WORDS:   # a lone word ("DOLLARS", a bare "REMEMBER") borrows the words before it
                 prev = [re.sub(r"[^\w$'.]", "", w.text) for w in sc.words if w.start < t0 - 0.02]
                 text = " ".join(([x for x in prev if x][-2:] + [text]) if text not in _LEAD_WORDS else [x for x in prev if x][-2:]).upper() or text
+            parts = [x.strip() for x in re.split(r"(?<=[.?!]) ", text) if x.strip()]
+            if len(parts) > 1:   # a card never spans two sentences ("A FACTORY. A"): keep the longer one
+                text = max(parts, key=lambda x: len(x.split())).rstrip(".")
+            text = text.strip()
             if text and any(text in u or u in text for u in used if isinstance(u, str)):   # the same words twice = the same picture twice
                 i = editorial.pick(self.s, si, words, used, faceless=False, filler=True)
                 if i is not None:
