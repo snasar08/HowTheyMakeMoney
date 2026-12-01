@@ -120,6 +120,8 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
     # Nov 17: calm (3D-look) Shorts get no pop: the 1.35x punch also cropped the top line off
     pop = 1.0 if (gt < 0.04 or not pop_on) else 1.35 - 0.35 * ease_out((gt - 0.04) / 0.25)
     alpha = 1.0 if gt < dur - 0.15 else (dur - gt) / 0.15
+    if not pop_on and gt >= dur - 0.15:   # Dec 1: the title leaves with a hit (it punches toward the lens as the shot whips away), never a slow fade on a still frame
+        pop = 1.0 + 0.28 * ease_out((gt - (dur - 0.15)) / 0.15)
     words = txt.split()
     marks = hook_marks(words, highlight)
     # Nov 28: 2 clean lines when that still gives big text (70+), else up to 3 lines as before

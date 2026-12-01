@@ -32,7 +32,9 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3 };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
-  /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx };
+  /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
+  /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
+  t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number } };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -327,7 +329,9 @@ const build = (k: number, s: AhShot): Built => {
     const at: V3 = [hero.root.position.x, hero.root.position.y, hero.root.position.z];
     if (def.hideHat) hero.showHat(false);
     const V0 = VIEWS[(def.view && VIEWS[def.view] ? def.view : s.view) ?? "ms"] ?? VIEWS.ms;
-    const cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
+    let cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
+    if (s.alt) { const al = s.alt, lk: V3 = s.cam ? s.cam.look : [at[0] + V0.look[0], at[1] + V0.look[1], at[2] + V0.look[2]], dx = cam0[0] - lk[0], dz = cam0[2] - lk[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
+      cam0 = [lk[0] + (dx * c + dz * sn) * al.k, cam0[1] + (cam0[1] - lk[1]) * (al.k - 1) + al.dy, lk[2] + (-dx * sn + dz * c) * al.k]; }   // same swing as camOf: hide what blocks THIS angle
     const ph = pickHidden(set.root, cam0, at, at[1] + 1.55); hide = ph.nodes; instHide = ph.inst;
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
     hide.forEach((n) => ev!.add(n));
@@ -418,13 +422,13 @@ const Inner: React.FC = () => {
   }, [gl, scene, camera, fx]);
   useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; core.render(); }, 1);
 
-  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], tl = (f - s.a) / 30, u = ease((f - s.a) / Math.max(1, s.n - 1));
+  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], ts = (f - s.a) / 30, tl = ts + (s.t0 ?? 0) / 30, u = ease((f - s.a) / Math.max(1, s.n - 1));
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
-  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq));
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
   const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
   const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
@@ -447,10 +451,11 @@ const Inner: React.FC = () => {
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
-  if (k === 0) for (const p of b.pops ?? []) if (p.f < HOOK_F) p.f = HOOK_F;   // Round 5: pops wait for the hook title too
+  const hookF = Math.min(HOOK_F, s.n);   // the title leaves with the first cut (render.py _hook_dur = first shot - 0.05 s)
+  if (k === 0) for (const p of b.pops ?? []) if (p.f < s.a + hookF) p.f = s.a + hookF;   // Round 5: pops wait for the hook title too
   tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
   // Nov 29 (Sam): act popups ("NICE SHOT!", "ACE!", "CHA-CHING!") wait until the frame-0 hook title is gone (render.py _hook_dur <= 1.7 s)
-  if (k === 0 && f < HOOK_F && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
+  if (k === 0 && f < s.a + hookF && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
   // things pop in on their line (back-eased overshoot) and run their own little motion
   b.things.forEach((th) => {
     const base = th.root.userData.base as number, u2 = Math.max(0, Math.min(1, (tl - 0.08) / 0.3));
@@ -461,9 +466,9 @@ const Inner: React.FC = () => {
   // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
   fx.bloom.intensity = 0.22;
   b.cardMs?.forEach((m) => {
-    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = tl - 0.08 - (whipIn ? WHIP_F / 30 : 0) - (k === 0 ? HOOK_F / 30 : 0);   // the pop waits for the whip to land
+    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = ts - 0.08 - (whipIn ? WHIP_F / 30 : 0) - (k === 0 ? hookF / 30 : 0);   // the pop waits for the whip to land
     if (m.userData.base === undefined) m.userData.base = m.scale.x;
-    const fresh = !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
+    const fresh = !!s.hit && k === 1 || !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
     let kk = 1, txt = c.text;
     if (fresh && !s.hud) {
       kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
@@ -506,6 +511,8 @@ const Inner: React.FC = () => {
       pos = [look[0] - (look[0] - pos[0]) * k + rx * side, look[1] - (look[1] - pos[1]) * k, look[2] - (look[2] - pos[2]) * k + rz * side];
       look = [look[0] + rx * side * 0.5, look[1], look[2] + rz * side * 0.5];
     }
+    if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
+      pos = [look[0] + (dx * c + dz * sn) * al.k, pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k]; }   // Dec 1: swing round the hero / move in or up
     return { pos, look, blur: V.blur };
   };
   const cur = camOf(s, b, u);

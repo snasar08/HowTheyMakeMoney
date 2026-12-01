@@ -1133,6 +1133,93 @@ def ah_fx(shots: list, plan: dict) -> None:
                 last[fx] = k
 
 
+# ---- Dec 1 "first second" (goal-dec1.md change 1): frame 0 is already ACTION, the first cut lands within ~1.4 s, the hook title leaves
+# with a whip into a NEW picture, and nothing holds one picture through the 4 s mark (46 Shorts stalled at ~1,000 views, biggest drop ~4 s)
+AH_OPEN_CUT = 42                  # frames: the first cut (~1.4 s); the hook title (render.py _hook_dur = first shot - 0.05 s) leaves with it
+AH_OPEN_STEP = 48                 # frames between the next cuts of the opening take (~1.6 s)
+AH_OPEN_END = 140                 # no new opening cut after ~4.7 s: the line's own shot change takes over
+AH_OPEN_PRE = 10                  # frames the clock runs ahead: frame 0 is mid-swing / mid-throw, never the rest pose
+AH_OPEN_ALT = [None, {"k": 0.92, "yaw": 0.3, "dy": -0.05}, {"k": 1.0, "yaw": -0.35, "dy": 0.5}]   # camera moves on top of an act view (closer + from the side / higher from the other side)
+AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.2, "dy": 0.15}, {"k": 1.0, "yaw": -0.25, "dy": 0.4}]   # a card / sign / pop above the head must stay in frame: swing, never move in
+AH_OPEN_MONEY_RX = re.compile(r"[$£€]|(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)", re.I)
+AH_TAKE_MAX = 66                  # frames: an act take that starts inside the first ~5 s is cut into angles of at most ~2.2 s (no dead picture at the 4 s mark)
+AH_TAKE_UNTIL = 150               # only takes that start before this frame (5 s)
+
+
+def _ah_take_parts(s0: dict, edges: list, pre: int, money: bool) -> list:
+    """The parts of one take [edges[i], edges[i+1]): the same moment (the clock `t0` continues, the act keeps running) seen from a new angle."""
+    import copy
+    parts = []
+    for i in range(len(edges) - 1):
+        p = copy.deepcopy(s0)
+        p["a"], p["n"] = s0["a"] + edges[i], edges[i + 1] - edges[i]
+        p["t0"] = pre + edges[i]
+        p.pop("pops", None)
+        if money:
+            p["coins"] = True
+        if i:
+            p["things"] = [dict(t, pop=False) for t in p.get("things") or []]
+            p.pop("fx", None)
+        if p.get("act"):
+            alts = AH_OPEN_ALT_CARDS if (p.get("cards") or s0.get("pops") or p.get("things") or p["act"].get("kind") in ("count_cash", "throw_cash")) else AH_OPEN_ALT
+            alt = alts[0 if i == 0 else (1 if i % 2 else 2)]
+            if alt:
+                p["alt"] = dict(alt)
+        elif i:
+            prev = parts[-1]["view"]
+            cand = ["wide", "wideL", "wideR", "ws"] if (p.get("things") or p.get("cards")) else ["ms", "face", "msL", "msR", "wide"]
+            cand = [v for v in cand if v != prev and not (v == "low" and p.get("set") in AH_NO_LOW)]
+            p["view"] = cand[(i - 1) % len(cand)]
+        parts.append(p)
+    return parts
+
+
+def ah_open(shots: list, plan: dict, ctx: dict) -> list:
+    """Cut the opening take into ~1.4 s / ~1.6 s pictures of the SAME moment (the act or pose keeps running: `t0` continues the clock, `alt` / the view
+    changes the angle), start it mid-action, rain coins on a money hook, and whip between the parts. Later act takes that start inside the first
+    5 s are cut into angles too (a 3-4 s act take was one picture through the 4 s mark)."""
+    if not shots:
+        return shots
+    out = []
+    for si, s0 in enumerate(shots):
+        free = not (s0.get("units") or s0.get("journey") or s0.get("hud") or (s0.get("cam") and not s0.get("act")) or s0.get("_outro"))
+        n, a0 = s0["n"], s0["a"]
+        if not free or (si and not (s0.get("act") and a0 < AH_TAKE_UNTIL and n >= 96)):
+            out.append(s0)
+            continue
+        if si == 0:
+            cut = AH_OPEN_CUT if n >= AH_OPEN_CUT + 24 else (n - 24 if n >= 54 else 0)
+            bounds = [cut] if cut else []
+            while bounds and bounds[-1] + AH_OPEN_STEP <= AH_OPEN_END and n - (bounds[-1] + AH_OPEN_STEP) >= 28:
+                bounds.append(bounds[-1] + AH_OPEN_STEP)
+            edges = [0] + bounds + [n]
+            pre = AH_OPEN_PRE
+        else:
+            k = -(-n // AH_TAKE_MAX)
+            edges = [round(n * i / k) for i in range(k + 1)]
+            pre = 0
+        money = si == 0 and bool(AH_OPEN_MONEY_RX.search(s0.get("_txt") or ""))
+        parts = _ah_take_parts(s0, edges, pre, money)
+        for p in parts[1:]:
+            p["hit"] = True                                         # the cut between parts is a whip
+        if si == 0:
+            if not parts[0].get("act") and parts[0]["chars"] and parts[0]["chars"][0].get("pose") in ("stand", "talk"):
+                parts[0]["chars"][0]["pose"] = "point"             # the opener is never a standing host: he points at the claim
+            pops = list(s0.get("pops") or [])
+            for q in pops:                                          # the title owns the first picture: a pop lands in the part that holds its (late enough) frame
+                f = max(int(q.get("f", 0)), a0 + (bounds[0] if bounds else 0) + 4)
+                tgt = next((p for p in parts[1:] if p["a"] <= f < p["a"] + p["n"]), parts[-1])
+                tgt.setdefault("pops", []).append(dict(q, f=max(f, tgt["a"] + 4)))
+        else:
+            parts[0]["pops"] = s0.get("pops") or []
+            if not parts[0]["pops"]:
+                parts[0].pop("pops", None)
+        out.extend(parts)
+    if len(out) > 1 and shots[0]["n"] < AH_OPEN_CUT + 24 and out[0] is shots[0] and out[1]["a"] == out[0]["a"] + out[0]["n"] and not (out[1].get("units") or out[1].get("journey") or out[1].get("hud")):
+        out[1]["hit"] = True                                        # a short opener already ends at ~1.5 s: the next picture is still a whip
+    return out
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1428,6 +1515,9 @@ def ah_shots(plan: dict) -> list:
     if "pov" in plan:
         shots = pov_shots(plan, shots)
     ah_fx(shots, plan)
+    shots = ah_open(shots, plan, ctx)
+    if len(shots) > 1 and shots[0].get("fx") and shots[1].get("hit"):
+        shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
