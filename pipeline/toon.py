@@ -44,7 +44,19 @@ def _lum(h: str) -> float:
     return (0.299 * int(h[0:2], 16) + 0.587 * int(h[2:4], 16) + 0.114 * int(h[4:6], 16)) / 255
 
 
-def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "") -> dict:
+def kit_of_script(script: dict | None) -> str | None:
+    """Dec 1 (best-shorts #4): the hero's sport kit from the script's own places and words: baseball (diamond) / football (gridiron) / bball / soccer (None = unknown)"""
+    if not script:
+        return None
+    sets = [(sc.get("visual") or {}).get("set") for sc in script.get("scenes", [])]
+    txt = " ".join([str(script.get("title", "")), str(script.get("name_sub", "")), str(script.get("loop", ""))] + [str(sc.get("narration", "")) for sc in script.get("scenes", [])])
+    score = {"baseball": 3 * sets.count("diamond") + len(AH_BASEBALL_RX.findall(txt)), "football": 3 * sets.count("gridiron") + len(AH_GRID_STRONG_RX.findall(txt)),
+             "bball": 3 * sets.count("court"), "soccer": 3 * sets.count("pitch") + len(AH_SOCCER_RX.findall(txt))}
+    best = max(score, key=lambda k: score[k])
+    return best if score[best] > 0 else None
+
+
+def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "", script: dict | None = None) -> dict:
     """Our hero fields -> the reference character model (jacket / pants / boots / skin / hat / hair / moustache)."""
     s = lp_hero.spec(hero) if hero else lp_hero.spec(lp_hero.auto(slug))
     o = {"jacket": _hex(s.get("shirt"), "e63946"), "pants": _hex(s.get("pants"), "263247"),
@@ -72,7 +84,7 @@ def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "") -
         o["band"] = _hex(s.get("band_color") or s.get("extra_color"), "f4f4f4")
     kind = s.get("outfit")
     if kind == "kit":
-        o["kit"] = "bball" if sport == "court" else "soccer" if sport == "pitch" else "soccer"
+        o["kit"] = "bball" if sport == "court" else "soccer" if sport == "pitch" else kit_of_script(script) or "soccer"
         num = str(s.get("number") or NUMBERS.get(name.lower(), ""))
         if num:
             o["num"] = num
@@ -301,7 +313,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     bg, fg = BRAND_COLORS.get(co.lower(), ("#241726", "#ffffff"))
     brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") != "famous" else None
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
-    hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""))
+    hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if script.get("format") == "pov":
@@ -456,7 +468,9 @@ def ah_look(o: dict) -> dict:
     h = float(o.get("height") or 1)
     if abs(h - 1) > 0.03:
         lk["height"] = round(max(0.85, min(1.35, h)), 2)
-    if o.get("kit") in ("bball", "soccer"):            # athletes in a sleeveless jersey with their number, not a jacket
+    if o.get("kit") in ("baseball", "football"):       # Dec 1: a sleeved team shirt + long pants (baseball) / shoulder pads (football), not a basketball tank
+        lk.update(outfit=o["kit"], trim=o.get("trim", "#ffffff"))
+    elif o.get("kit") in ("bball", "soccer"):            # athletes in a sleeveless jersey with their number, not a jacket
         lk.update(outfit="jersey", trim=o.get("trim", "#ffffff"))
     elif o.get("leather"):
         lk.update(outfit="leather", body="#141414")
@@ -667,7 +681,7 @@ def ah_context(plan: dict) -> dict:
     sub = str((script or {}).get("name_sub") or "").lower()
     gamer = bool(re.search(r"streamer|gamer|esports|twitch", sub)) or "gaming" in sets
     sportish = bool(re.search(r"player|sprinter|driver|boxer|fighter|racer|athlete|golfer|swimmer|skater|champion|quarterback|runner", sub))
-    athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (plan.get("hero") or {}).get("kit") in ("bball", "soccer") or (sportish and not gamer)
+    athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (plan.get("hero") or {}).get("kit") in ("bball", "soccer", "baseball", "football") or (sportish and not gamer)
     alltxt = " ".join(str(sc.get("text") or sc.get("line") or "") for sc in plan["scenes"])
     role_line = " ".join(str((script or {}).get(k) or "") for k in ("name_card", "name_sub"))
     tennis = bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan))
@@ -1133,6 +1147,61 @@ def ah_fx(shots: list, plan: dict) -> None:
                 last[fx] = k
 
 
+AH_STATIC_MAX = 66          # Dec 1 (best-shorts #2): no ordinary shot holds one picture longer than ~2.2 s; a longer one is cut into new VIEWS (never a repeat)
+AH_ACT_MAX = 100            # an act shot longer than ~3.3 s is cut into angles of ~1.8 s
+AH_STATIC_PIECE = 54       # ~1.8 s
+
+
+def ah_cap_static(shots: list) -> list:
+    """Cut every long still shot (no act, no math hud) into pieces of ~1.5-2 s, each from a clearly different view of the same place
+    (distance / side / height differ from the piece before and the shot after). Cards and things keep a far view (head room above the hero)."""
+    out: list = []
+    for i, s in enumerate(shots):
+        if s.get("act") and not s.get("hud") and s["n"] > AH_ACT_MAX:
+            # a long act is ONE continuing action: the pieces keep playing it (act.off = seconds already played) from a new angle (closer / the other side)
+            parts = -(-s["n"] // AH_STATIC_PIECE)
+            for j in range(parts):
+                a0, a1 = s["a"] + round(j * s["n"] / parts), s["a"] + round((j + 1) * s["n"] / parts)
+                sub = {**s, "a": a0, "n": a1 - a0}
+                if j:
+                    zoom, side = [(0.72, 0.7), (0.9, -0.8), (0.78, 0.5)][(j - 1) % 3]
+                    sub["act"] = {**s["act"], "off": round((a0 - s["a"]) / FPS, 3), "zoom": zoom, "side": side}
+                    if sub.get("things"):
+                        sub["things"] = [dict(t, pop=False) for t in sub["things"]]
+                    sub.pop("pops", None)
+                out.append(sub)
+            continue
+        if s["n"] <= AH_STATIC_MAX or s.get("act") or s.get("hud") or s.get("pov3"):
+            out.append(s); continue
+        parts = -(-s["n"] // AH_STATIC_PIECE)
+        far = bool(s.get("things") or s.get("cards") or s.get("pops"))
+        pool = ["wide", "wideL", "wideR", "hi", "ws"] if far else ["ms", "msL", "wide", "face", "msR", "low", "wideR", "hi", "ws", "cu"]
+        prev_view = s.get("view") if "cam" not in s else None
+        nxt = shots[i + 1].get("view") if i + 1 < len(shots) and "cam" not in shots[i + 1] else None
+        for j in range(parts):
+            a0, a1 = s["a"] + round(j * s["n"] / parts), s["a"] + round((j + 1) * s["n"] / parts)
+            sub = {**s, "a": a0, "n": a1 - a0}
+            if j:
+                sub.pop("cam", None)
+                cands = [v for v in pool if _pov_apart(v, prev_view) and not (v == "low" and s["set"] in AH_NO_LOW)]
+                if j == parts - 1 and nxt:
+                    cands = [v for v in cands if _pov_apart(v, nxt)] or cands
+                sub["view"] = cands[0] if cands else pool[0]
+                prev_view = sub["view"]
+                if sub.get("things"):
+                    sub["things"] = [dict(t, pop=False) for t in sub["things"]]
+                sub.pop("pops", None)      # the pop already played in the first piece
+            out.append(sub)
+    # two neighbouring plain shots of one place from the same kind of view are one long static picture: the later one gets a clearly different view
+    for p, s in zip(out, out[1:]):
+        if (s["set"] == p["set"] and not s.get("act") and not p.get("act") and "cam" not in s and not s.get("hud") and s["a"] == p["a"] + p["n"]
+                and s.get("view") and p.get("view") and not _pov_apart(s["view"], p["view"])):
+            far = bool(s.get("things") or s.get("cards") or s.get("pops"))
+            pool = ["wide", "wideL", "wideR", "hi", "ws"] if far else ["ms", "msL", "wide", "face", "msR", "low", "wideR", "hi", "ws", "cu"]
+            s["view"] = next((v for v in pool if _pov_apart(v, p["view"]) and not (v == "low" and s["set"] in AH_NO_LOW)), s["view"])
+    return out
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1415,6 +1484,7 @@ def ah_shots(plan: dict) -> list:
             p["n"] -= short; s["a"] -= short; s["n"] += short
     if "pov" not in plan:
         shots = ah_frame(shots, plan, ctx)
+        shots = ah_cap_static(shots)
     # Nov 28: no shot under 12 frames (~0.4 s) is ever emitted: it joins the shot before it (or the one after for the first shot)
     i = 0
     while len(shots) > 1 and i < len(shots):

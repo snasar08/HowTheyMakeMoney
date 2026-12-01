@@ -9,7 +9,7 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** colour of a shirt / collar showing at the neck */ shirt?: string;
   /** override the jacket colour used when `body` is near black (default #2f2f3a) */ jacket?: string;
   /** 1 = normal; 1.3 = very tall (longer legs, torso and arms; the head stays the same size) */ height?: number;
-  /** "jacket" (default), "jersey" (basketball tank top + shorts, `text` = big number, `trim` colour) or "leather" (black leather jacket) */ outfit?: "jacket" | "jersey" | "leather";
+  /** "jacket" (default), "jersey" (basketball tank top + shorts, `text` = big number, `trim` colour) or "leather" (black leather jacket) */ outfit?: "jacket" | "jersey" | "leather" | "baseball" | "football";
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
@@ -387,6 +387,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   };
   const outfit = look.outfit ?? "jacket";
   const jersey = outfit === "jersey", leather = outfit === "leather";
+  const sportTop = outfit === "baseball" || outfit === "football";   // Dec 1: a sleeved team shirt + long pants (belt, side stripe, number; football adds shoulder pads), not a basketball tank
   const trimCol = look.trim ?? "#ffffff";
   // Nov 17 (Sam: "Shaq should be black"): look.skin tints head, hands, bare arms and legs; very dark tones are lifted a little so the toon ramp still shows a face, not a black ball
   // Nov 26 (owner: realistic skin tones, no egg heads): 8 real tones; no look.skin = a deterministic pick from the character's own look (same character, same tone, every shot); an explicit skin is used as given. Very dark tones get a small lift (keeping hue and saturation, so no ashy grey) and the face strokes get a light rim.
@@ -400,7 +401,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   const sat = (c: string) => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(c).getHSL(h); return h.s > 0.25; };   // coloured, not just dark grey
   // Nov 26: flat saturated clothes: a grey / near-black / washed-out outfit colour becomes a saturated one (picked from the colour itself, so a look keeps its colour every shot)
   const POP = ["#e0443c", "#2f7de1", "#2aa76b", "#f2a21a", "#8a56d8", "#e8548a", "#18aeb0", "#ef7a2a"];
-  const popBody = (() => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(look.body).getHSL(h); if (jersey || leather || (h.s > 0.4 && h.l > 0.25 && h.l < 0.8)) return look.body;
+  const popBody = (() => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(look.body).getHSL(h); if (jersey || leather || sportTop || (h.s > 0.4 && h.l > 0.25 && h.l < 0.8)) return look.body;
     let k = 0; for (const ch of look.body) k = (k * 31 + ch.charCodeAt(0)) >>> 0; return POP[k % POP.length]; })();
   const jacketCol = look.jacket ?? (jersey ? (sat(look.body) ? liftKit(look.body) : dark ? "#26262e" : look.body) : popBody);
   const sleeveCol = shade(jacketCol, 0.2);   // Nov 26: thin near-black sticks like the reference
@@ -506,6 +507,12 @@ function buildChar(look: Look, cheap: boolean): Char {
       fl.rotation.set(-0.15, s * -0.45, s * 0.35); rig.add(fl);
     }
     // Nov 26: flat clothes, no zipper / seams / pockets
+  }
+  if (sportTop && !cheap) {
+    const tm = toonMat(trimCol, { emissive: trimCol, emissiveIntensity: 0.35 });
+    const belt = mesh(new THREE.TorusGeometry(0.2, 0.016, 6, 30), tm, 0, HIP_Y + 0.115, 0); belt.rotation.x = Math.PI / 2; rig.add(belt);
+    if (outfit === "football") for (const s of [-1, 1]) { const pad = outline(mesh(new THREE.SphereGeometry(0.11, 12, 10), bodyMat, s * 0.2, SHOULDER_Y - 0.01, 0), 0.02); pad.scale.set(1.15, 0.8, 1); rig.add(pad); }
+    else rig.add(bodyTube(0, SHOULDER_Y - 0.12, 0.62 + lo, 0.009, tm, 14));   // baseball: button placket
   }
   if (look.text) {
     if (jersey) {
@@ -708,6 +715,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     if (!cheap) knee.add(ball(0.03, um, ot, 10, 8));
     knee.add(tube(0.028, 0.2 * sl, um, ot, rad, 0, -0.11 * sl, 0));
     const foot = ball(0.052, lm, ot, cheap ? 8 : 14, cheap ? 6 : 10, 0, -0.255 * sl, 0.035); foot.scale.set(0.9, 0.65, 1.5); foot.name = "foot"; knee.add(foot);
+    if (sportTop && !cheap) { const tm2 = toonMat(trimCol, { emissive: trimCol, emissiveIntensity: 0.35 }); hip.add(mesh(new THREE.BoxGeometry(0.012, 0.36 * sl, 0.05), tm2, s * 0.034, -0.16 * sl, 0, false)); }   // pants side stripe
     if (jersey) {
       // wide shorts down to the knee, side stripe, long sock
       const sm = toonMat(lcol, { emissive: lcol, emissiveIntensity: 0.3 });

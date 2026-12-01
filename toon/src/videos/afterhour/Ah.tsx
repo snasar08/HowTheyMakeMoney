@@ -29,7 +29,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot };
 export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3 };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx };
@@ -125,6 +125,11 @@ for (const [n, v] of Object.entries(VIEWS)) if (!n.startsWith("act")) v.to = ler
 // refgap round 5: lower camera heights (the reference shoots up at people), more background blur on every ordinary view
 for (const n of ["ms", "msL", "msR", "wide", "wideL", "wideR", "cu", "face"]) { VIEWS[n].from = [VIEWS[n].from[0], VIEWS[n].from[1] - 0.3, VIEWS[n].from[2]]; VIEWS[n].to = [VIEWS[n].to[0], VIEWS[n].to[1] - 0.3, VIEWS[n].to[2]]; }
 for (const [n, b] of Object.entries({ ws: 10, wide: 13, wideL: 13, wideR: 13, ms: 16, msL: 16, msR: 16, cu: 18, face: 20, low: 16, hi: 7 })) VIEWS[n].blur = b;
+// Dec 1 (best-shorts #6): the far views left the hero tiny with 40-45% of the frame empty: pull them in along their own view ray (k < 1 = closer) and aim a little lower
+for (const [n, k] of Object.entries({ ws: 0.8, wide: 0.78, wideL: 0.8, wideR: 0.8 })) {
+  const v = VIEWS[n], dy = -0.18, c = (p: V3): V3 => [v.look[0] + (p[0] - v.look[0]) * k, v.look[1] + (p[1] - v.look[1]) * k, v.look[2] + (p[2] - v.look[2]) * k];
+  v.from = c(v.from); v.to = c(v.to); v.look = [v.look[0], v.look[1] + dy, v.look[2]];
+}
 // camera round (Nov 26, owner: "every shot is the same frontal medium"): angles the director cycles through. Written as final values (no 1.5x travel);
 // the head stays at NDC y +0.1..+0.5 (above the caption band, below the title bar) at every moment of the move (checked with C:/cmp/camC/proj.py)
 Object.assign(VIEWS, {
@@ -204,10 +209,18 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
 
 /** Cards and things must sit fully inside the 9:16 frame (and clear of the top subtitle) at every moment of the shot's camera move:
  *  nudge them along the camera's right/up axes, and shrink them when they are simply too big for the view. */
+/** Dec 1 (best-shorts #2): the 2nd, 3rd ... piece of a long act shot is a new angle of the same moment: closer and / or slid sideways */
+const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number }): T => {
+  if (!a || (!a.zoom && !a.side)) return V;
+  const d0 = Math.hypot(V.from[0] - V.look[0], V.from[2] - V.look[2]);
+  let k = a.zoom ?? 1; if (k < 1 && d0 * k < 3.8) k = d0 < 3.8 ? 1.3 : 3.8 / d0;   // already a close view: pull back instead (a closer piece would crop the face / cards)
+  const sd = a.side ?? 0, c = (p: V3): V3 => [V.look[0] + (p[0] - V.look[0]) * k + sd, V.look[1] + (p[1] - V.look[1]) * k, V.look[2] + (p[2] - V.look[2]) * k];
+  return { ...V, from: c(V.from), to: c(V.to) };
+};
 type FitItem = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
 const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root: THREE.Vector3, sitting: boolean, items: FitItem[]) => {
   if (!items.length) return [] as THREE.PerspectiveCamera[];
-  const V = s.cam ? { ...s.cam, blur: 4 } : VIEWS[(viewName && VIEWS[viewName]) ? viewName : "ms"] ?? VIEWS.ms;
+  const V = zoomV(s.cam ? { ...s.cam, blur: 4 } : VIEWS[(viewName && VIEWS[viewName]) ? viewName : "ms"] ?? VIEWS.ms, s.act);
   const sp: V3 = s.chars[s.subject ?? 0] ? [root.x, root.y, root.z] : [0, 0, 0];
   const drop = (sitting ? Math.max(0, root.y) : root.y) + (sitting ? 0 : headY - 1.55);
   const off = (p: V3): V3 => (s.cam ? p : [p[0] + sp[0], p[1] + drop, p[2] + sp[2]]);
@@ -326,7 +339,7 @@ const build = (k: number, s: AhShot): Built => {
     if (s.act?.at) hero.root.position.set(...s.act.at);
     const at: V3 = [hero.root.position.x, hero.root.position.y, hero.root.position.z];
     if (def.hideHat) hero.showHat(false);
-    const V0 = VIEWS[(def.view && VIEWS[def.view] ? def.view : s.view) ?? "ms"] ?? VIEWS.ms;
+    const V0 = zoomV(VIEWS[(def.view && VIEWS[def.view] ? def.view : s.view) ?? "ms"] ?? VIEWS.ms, s.act);
     const cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
     const ph = pickHidden(set.root, cam0, at, at[1] + 1.55); hide = ph.nodes; instHide = ph.inst;
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
@@ -418,7 +431,7 @@ const Inner: React.FC = () => {
   }, [gl, scene, camera, fx]);
   useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; core.render(); }, 1);
 
-  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], tl = (f - s.a) / 30, u = ease((f - s.a) / Math.max(1, s.n - 1));
+  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], tl = (f - s.a) / 30 + (s.act?.off ?? 0), u = ease((f - s.a) / Math.max(1, s.n - 1));
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
@@ -484,7 +497,7 @@ const Inner: React.FC = () => {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
     const c0 = spotOf(b, s.chars[s.subject ?? 0]?.at);
     for (let i = 0; i < 60; i++) {
-      const ph = (i * 0.618) % 1, y = 4 - ((tl * 2.2 + ph * 4) % 4), x = c0[0] + ((i * 7.31) % 5) - 2.5, z = c0[2] - 0.4 - ((i * 3.17) % 3.2);   // behind the subject: never through the lens (Nov 16 frame check)
+      const ph = (i * 0.618) % 1, y = 4 - ((tl * 2.2 + ph * 4) % 4), x = c0[0] + ((i * 7.31) % 5) - 2.5, z = c0[2] - 1.1 - ((i * 3.17) % 3.2);   // behind the subject: never through the lens (Nov 16 frame check)
       q.setFromEuler(new THREE.Euler(tl * 3 + i, i, tl * 2)); m.compose(new THREE.Vector3(x, y, z), q, sc); b.coinGeo.setMatrixAt(i, m);
     }
     b.coinGeo.instanceMatrix.needsUpdate = true;
@@ -495,7 +508,7 @@ const Inner: React.FC = () => {
     const subj = ss.chars[ss.subject ?? 0], sp = ss.act?.at ?? (subj ? spotOf(bb, subj.at) : ([0, 0, 0] as V3));
     const hy = (bb.chars[ss.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55;   // tall people (height 1.3) carry the head higher
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
-    const V = ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms;
+    const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
     const off = (p: V3): V3 => (ss.cam ? p : [p[0] + sp[0], p[1] + drop, p[2] + sp[2]]);
     let pos = off(lerp(V.from, V.to, uu)), look = off(V.look);
     // refgap round 9: the reference camera never rests: every ordinary hold keeps a slow push-in plus a sideways truck (parallax), with an ease-out burst at the start

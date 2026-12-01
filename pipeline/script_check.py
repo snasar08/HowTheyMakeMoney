@@ -104,6 +104,49 @@ def numbers_of(text: str) -> set[str]:
     return {n.replace(",", "").rstrip(".") for n in NUM.findall(text)}
 
 
+# Dec 1 (best-shorts #7): the end of a Short must fit its story. New scripts (id >= 207 or "story_rules": "dec1") lose points; older ones only get a note (no score change).
+_GENERIC_ANSWERS = {"yes", "no", "worth", "it", "agree", "disagree", "true", "false", "real", "fake", "fair", "unfair", "good", "bad", "smart", "dumb", "more", "less", "same", "other"}
+_LEAD_ONLY = re.compile(r"(remember|know|think|listen|imagine|watch|look|ask yourself|keep in mind|never forget)\s*[:,-]\s*$", re.I)
+
+
+def story_rules_new(s: dict) -> bool:
+    try:
+        return int(re.sub(r"\D", "", str(s.get("id", "0"))) or 0) >= 207 or s.get("story_rules") == "dec1"
+    except ValueError:
+        return False
+
+
+def _words(text: str) -> set[str]:
+    return {_stem(w) for w in re.findall(r"[a-z']+", text.lower()) if len(w) > 2}
+
+
+def story_rules(s: dict) -> list[tuple[int, str]]:
+    """(penalty if strict, message): cta_question fits the story, the loop line is not a bare 'remember:', the loop line's things are shown."""
+    out: list[tuple[int, str]] = []
+    story_txt = " ".join([s.get("title", ""), s.get("description", ""), s.get("name_card", ""), s.get("name_sub", ""), s.get("loop", "")]
+                         + [sc.get("narration", "") for sc in s.get("scenes", [])] + [" ".join(str(x) for x in (sc.get("toon") or [])) for sc in s.get("scenes", [])])
+    story = _words(story_txt)
+    q = re.sub(r"[?!.]", "", s.get("cta_question", "") or "")
+    q = re.sub(r"^.*?:\s*", "", q)                      # "Worth it: yes or no" -> "yes or no"
+    opts = [o.strip() for o in re.split(r"\s+or\s+|/|,", q) if o.strip()]
+    if len(opts) >= 2:
+        for o in opts:
+            keys = [w for w in re.findall(r"[a-z']+", o.lower()) if len(w) > 3 and w not in _GENERIC_ANSWERS and w not in ("would", "which", "pick", "your")]
+            if keys and not any(_stem(k) in story or k in story for k in keys):
+                out.append((5, f"cta_question option '{o}' is not in the story (nothing in the lines, title or description mentions it): ask about what the Short showed"))
+                break
+    loop = (s.get("loop") or "").strip()
+    if loop and _LEAD_ONLY.search(loop):
+        out.append((4, f"`loop` ends on a bare lead-in ('{loop[-22:]}') with no payoff: end it on a concrete image that runs into line 1"))
+    if loop:
+        last = " ".join(sc.get("narration", "") for sc in s.get("scenes", [])[-2:]) + " " + " ".join(str(sc.get("toon")) for sc in s.get("scenes", [])[-2:])
+        shown = _words(last)
+        miss = sorted({_stem(w) for w in re.findall(r"[a-z']+", loop.lower()) if _stem(w) in DRAW and _stem(w) not in shown and _stem(w) not in story - _words(loop)})
+        if miss and not s.get("loop_visual"):
+            out.append((3, f"`loop` names {', '.join(miss)} but no story scene shows it: add `loop_visual` or name something the Short showed"))
+    return out
+
+
 def check(s: dict) -> tuple[int, list[str]]:
     issues: list[str] = []
     pen = 0
@@ -176,6 +219,13 @@ def check(s: dict) -> tuple[int, list[str]]:
     if len(title) > TITLE_MAX:
         pen += 8
         issues.append(f"title is {len(title)} chars (max {TITLE_MAX})")
+    strict_story = story_rules_new(s)
+    for sp, msg in story_rules(s):   # old scripts: a note only (score unchanged), new ones: a penalty
+        if strict_story:
+            pen += sp
+            issues.append(msg)
+        else:
+            issues.append("note (old script, no penalty): " + msg)
     said = numbers_of(" ".join(t for _, _, t, _ in sents) + " " + loop)
     src = " ".join(f"{x.get('title', '')} {x.get('url', '')}" for x in s.get("sources", []))
     known = numbers_of(" ".join([s.get("description", ""), title, src, json.dumps(s.get("notes", ""))]))
