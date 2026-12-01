@@ -227,7 +227,8 @@ class Plans(unittest.TestCase):
 
     def test_today_only_approved_acts_play(self):
         res = self.acts("138", {"tennis_serve"})
-        self.assertTrue(set(a for a, _, _ in res) <= {None, "tennis_serve"})
+        # Nov 29 (85b351d): a stat line with a card or figure and no other act gets a number-reaction gesture, never a sport act
+        self.assertTrue(set(a for a, _, _ in res) <= {None, "tennis_serve"} | set(A.REACT_ACTS))
         self.assertGreaterEqual(sum(1 for a, _, _ in res if a), 2)
 
     def test_no_foreign_sport_acts_and_no_acts_on_family_lines(self):
@@ -236,13 +237,15 @@ class Plans(unittest.TestCase):
                 if A.act_sports(a):                                # a sport act must be the hero's own sport
                     self.assertIn(sport, A.act_sports(a), (a, line))
                 if "mom" in line.lower().split() or "ice pops" in line:
-                    self.assertIsNone(a, line)
+                    # the hero never plays his sport on a family line; since Nov 29 he may only point / react at the line's number card
+                    self.assertTrue(a is None or a in A.REACT_ACTS, line)
 
     def test_a_chef_and_a_ceo_stay_close_to_before(self):
         res = self.acts("186", ALL_FAMILY | {"count_cash"})
-        self.assertEqual([a for a, _, _ in res].count(None), len(res) - 1)             # only the money line (count_cash)
+        self.assertEqual([a for a, _, _ in res if a and a not in A.REACT_ACTS], ["count_cash"])   # only the money line acts; stat lines (card/figure) get a reaction gesture (Nov 29)
+        self.assertGreaterEqual([a for a, _, _ in res].count(None), 2)
         res = self.acts("185", ALL_FAMILY | {"count_cash", "code_screens"})
-        self.assertLessEqual(sum(1 for a, _, _ in res if a), 3)
+        self.assertLessEqual(sum(1 for a, _, _ in res if a and a not in A.REACT_ACTS), 3)
         self.assertFalse(any(a in ALL_FAMILY for a, _, _ in res))
 
     def test_non_famous_formats_are_untouched(self):
