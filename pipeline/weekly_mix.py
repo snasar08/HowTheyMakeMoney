@@ -31,8 +31,8 @@ A = ROOT / "analytics"
 ACTIVE = ["famous-athlete", "famous-other", "story-plan", "story-history", "whatif", "pov"]
 PAUSED = ["how", "careers"]
 BASE = {"famous-athlete": 0.40, "famous-other": 0.14, "story-plan": 0.12, "story-history": 0.10, "whatif": 0.08, "pov": 0.08}
-# Dec 1: athlete-money stories (famous-athlete + sport story-plan) get about half of each part: they are the Shorts with 100%+
-# watched and loops; whatif / plain facts sit at 60-64%. Every other lane still keeps its floor of 1 (Sam: never starve a format).
+# Dec 1: athlete-money stories (famous-athlete + sport story-plan) get about half of each part: they are where the Shorts with 100%+
+# watched and loops come from; whatif / plain facts sit at 60-64%. Every other lane still keeps its floor of 1 (Sam: never starve a format).
 ATHLETE = ("famous-athlete", "story-plan")
 ATHLETE_MIN_SHARE = 0.5
 WINDOW, MIN_N, PER_PART = 21, 3, 10
@@ -181,9 +181,9 @@ def main(argv: list[str]) -> int:
           f"{' — too few yet to call' if min(len(arms['short']), len(arms['long'])) < MIN_N else ''}.", ""]
     L += ["## Plan for each Saturday part (10 scripts)", ""]
     for ln in ACTIVE:
-        why = " (FOCUS: best views, x1.5)" if ln == focus else f" (EXPERIMENT: least known; twist: {twist[1]})" if ln == exp else ""
+        why = " (FOCUS: best views x watched, x1.5)" if ln == focus else f" (EXPERIMENT: least known; twist: {twist[1]})" if ln == exp else ""
         L.append(f"- {ln}: **{n[ln]}**{why}")
-    L += [f"- Athlete-money stories (famous-athlete + story-plan): **{sum(n[l] for l in ATHLETE)}** of {PER_PART} (about half, Dec 1: they hold 100%+ watched).",
+    L += [f"- Athlete-money stories (famous-athlete + story-plan): **{sum(n[l] for l in ATHLETE)}** of {PER_PART} (about half, Dec 1: the best ones watch 100%+ and loop; write story-plan as a sport hero in a kit so the queue's athlete lane fills).",
           "- how / careers: 0 (paused by Sam)", "",
           "Fewer than 10 needed? Keep the ratio, but every active lane still gets at least 1 and the experiment 2.",
           "Write the focus lane like the top 5 above (same hook shape, same kind of person); never copy their lines.", "",

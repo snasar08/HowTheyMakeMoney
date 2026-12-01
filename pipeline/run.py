@@ -48,9 +48,22 @@ ATHLETE_LANES = ("famous-athlete", "story-athlete")
 def lane_of(s: dict) -> str:
     """Queue lane of a script: its format, except athlete-money stories (hero in a kit) which are their own lane."""
     f = s.get("format", "how")
-    if (s.get("hero") or {}).get("outfit") == "kit" and (f == "famous" or (f == "story" and s.get("story_mode") == "plan")):
-        return f + "-athlete"
+    if f == "famous" or (f == "story" and s.get("story_mode") == "plan"):
+        if (s.get("hero") or {}).get("outfit") == "kit":
+            return f + "-athlete"
+        if f == "famous" and _sport_of_famous(s):  # a golfer plays in a tee, not a kit (checked on every ready script Dec 1)
+            return f + "-athlete"
     return f
+
+
+def _sport_of_famous(s: dict) -> bool:
+    try:
+        import re
+        from .ah_actions import detect_sport
+        toks = re.split(r"[^a-z]+", str(s.get("slug") or "").lower())
+        return bool(detect_sport(f"{s.get('name_card', '')} {s.get('name_sub', '')}", toks))
+    except Exception:
+        return False
 
 
 def ready_scripts(recent: list | None = None) -> list[Path]:

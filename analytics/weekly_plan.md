@@ -37,13 +37,13 @@ Length test: short 1 Shorts (median 256 views, 58% watched), long 0 Shorts (medi
 
 ## Plan for each Saturday part (10 scripts)
 
-- famous-athlete: **4** (FOCUS: best views, x1.5)
+- famous-athlete: **4** (FOCUS: best views x watched, x1.5)
 - famous-other: **1**
 - story-plan: **1**
 - story-history: **2** (EXPERIMENT: least known; twist: open on a surprise number the viewer would not guess (the hook style that wins on this channel))
 - whatif: **1**
 - pov: **1**
-- Athlete-money stories (famous-athlete + story-plan): **5** of 10 (about half, Dec 1: they hold 100%+ watched).
+- Athlete-money stories (famous-athlete + story-plan): **5** of 10 (about half, Dec 1: the best ones watch 100%+ and loop; write story-plan as a sport hero in a kit so the queue's athlete lane fills).
 - how / careers: 0 (paused by Sam)
 
 Fewer than 10 needed? Keep the ratio, but every active lane still gets at least 1 and the experiment 2.

@@ -58,6 +58,23 @@ class ShareRule(unittest.TestCase):
         for lane in ("whatif", "pov", "storyhistory", "famoustee"):
             self.assertGreaterEqual(order.count(lane), 2, lane)    # every lane keeps a share
 
+    def test_lane_of_finds_athletes_and_dry_pools_do_not_stall(self):
+        self.assertEqual(R.lane_of({"format": "famous", "hero": {"outfit": "kit"}}), "famous-athlete")
+        self.assertEqual(R.lane_of({"format": "famous", "hero": {"outfit": "tee"}, "slug": "famous-scottie-scheffler",
+                                    "name_card": "Scottie Scheffler", "name_sub": "PGA Tour golfer"}), "famous-athlete")
+        self.assertEqual(R.lane_of({"format": "famous", "hero": {"outfit": "suit"}, "name_card": "Oprah Winfrey"}), "famous")
+        self.assertEqual(R.lane_of({"format": "story", "story_mode": "history", "hero": {"outfit": "kit"}}), "story")
+        for fmts in (("famous",), ("whatif", "pov"), ("famous", "whatif")):   # athlete-only, no athlete, both: all scripts come out once
+            with tempfile.TemporaryDirectory() as d:
+                d = Path(d)
+                n = 0
+                for i, fmt in enumerate(fmts * 3):
+                    (d / f"{fmt}{i}.json").write_text(json.dumps({"status": "ready", "format": fmt, "score": 80 - i, "visual_style": "lowpoly",
+                                                                  "hero": {"outfit": "kit"} if fmt == "famous" else {}}))
+                    n += 1
+                with mock.patch.object(R, "SCRIPTS", d), mock.patch.object(R, "_weights", return_value={}):
+                    self.assertEqual(len(R.ready_scripts([])), n)
+
 
 if __name__ == "__main__":
     unittest.main()

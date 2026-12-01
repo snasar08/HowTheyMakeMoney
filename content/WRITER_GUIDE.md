@@ -261,4 +261,4 @@ Format `pov` (Nov 23): follow what happens to ONE ordinary money action, step by
 - Companies follow section 6 (names and colour signs only); a repeat company needs a new angle in `content/angles.md`.
 - Gate: lint, scene_check, toon_director as in section 8. story_score has a pov branch (story length 42-62 s read 1.2x faster, up to 14 numbers); it still judges hook, turn, pace and ending like any Short.
 
-Mix (Dec 1): about half of every part is athlete-money stories (famous-athlete + sport story-plan, outfit kit): they hold 100%+ watched and loop. The other lanes keep their floor of 1 per part, never 0. weekly_plan.md has the exact counts; the queue (pipeline/run.py ATHLETE_SHARE) posts the same ~50/50 split.
+Mix (Dec 1): about half of every part is athlete-money stories (famous-athlete + sport story-plan, outfit kit): the best of them watch 100%+ and loop (the lane median is lower, about 76%). The other lanes keep their floor of 1 per part, never 0. weekly_plan.md has the exact counts; the queue (pipeline/run.py ATHLETE_SHARE) posts the same ~50/50 split.
