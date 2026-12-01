@@ -34,7 +34,7 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number } };
+  t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number } };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -348,7 +348,7 @@ const build = (k: number, s: AhShot): Built => {
     const V0 = zoomV(VIEWS[(def.view && VIEWS[def.view] ? def.view : s.view) ?? "ms"] ?? VIEWS.ms, s.act);
     let cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
     if (s.alt) { const al = s.alt, lk: V3 = s.cam ? s.cam.look : [at[0] + V0.look[0], at[1] + V0.look[1], at[2] + V0.look[2]], dx = cam0[0] - lk[0], dz = cam0[2] - lk[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
-      cam0 = [lk[0] + (dx * c + dz * sn) * al.k, cam0[1] + (cam0[1] - lk[1]) * (al.k - 1) + al.dy, lk[2] + (-dx * sn + dz * c) * al.k]; }   // same swing as camOf: hide what blocks THIS angle
+      cam0 = [lk[0] + (dx * c + dz * sn) * al.k + (al.dx ?? 0), cam0[1] + (cam0[1] - lk[1]) * (al.k - 1) + al.dy, lk[2] + (-dx * sn + dz * c) * al.k]; }   // same swing as camOf: hide what blocks THIS angle
     const ph = pickHidden(set.root, cam0, at, at[1] + 1.55); hide = ph.nodes; instHide = ph.inst;
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
     hide.forEach((n) => ev!.add(n));
@@ -533,7 +533,8 @@ const Inner: React.FC = () => {
       look = [look[0] + rx * side * 0.5, look[1], look[2] + rz * side * 0.5];
     }
     if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
-      pos = [look[0] + (dx * c + dz * sn) * al.k, pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k]; }   // Dec 1: swing round the hero / move in or up
+      pos = [look[0] + (dx * c + dz * sn) * al.k + (al.dx ?? 0), pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k];
+      look = [look[0] + (al.dx ?? 0), look[1], look[2]]; }   // Dec 1: swing round the hero / move in or up
     return { pos, look, blur: V.blur };
   };
   const cur = camOf(s, b, u);

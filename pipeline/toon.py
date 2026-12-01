@@ -1217,6 +1217,7 @@ AH_OPEN_PRE = 10                  # frames the clock runs ahead: frame 0 is mid-
 AH_OPEN_ALT = [None, {"k": 0.92, "yaw": 0.3, "dy": -0.05}, {"k": 1.0, "yaw": -0.35, "dy": 0.5}]   # camera moves on top of an act view (closer + from the side / higher from the other side)
 AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.2, "dy": 0.15}, {"k": 1.0, "yaw": -0.25, "dy": 0.4}]   # a card / sign / pop above the head must stay in frame: swing, never move in
 AH_OPEN_MONEY_RX = re.compile(r"[$£€]|(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)", re.I)
+AH_OPEN_CENTRE = {"qb_throw": 0.55}   # Dec 1 round 2: acts whose hero stands right of centre at frame 0: the camera slides sideways (world x) so he is in the middle
 AH_TAKE_MAX = 66                  # frames: an act take that starts inside the first ~5 s is cut into angles of at most ~2.2 s (no dead picture at the 4 s mark)
 AH_TAKE_UNTIL = 150               # only takes that start before this frame (5 s)
 
@@ -1238,6 +1239,8 @@ def _ah_take_parts(s0: dict, edges: list, pre: int, money: bool) -> list:
         if p.get("act"):
             alts = AH_OPEN_ALT_CARDS if (p.get("cards") or s0.get("pops") or p.get("things") or p["act"].get("kind") in ("count_cash", "throw_cash")) else AH_OPEN_ALT
             alt = alts[0 if i == 0 else (1 if i % 2 else 2)]
+            if i == 0 and p["act"].get("kind") in AH_OPEN_CENTRE:
+                alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": AH_OPEN_CENTRE[p["act"]["kind"]]}
             if alt:
                 p["alt"] = dict(alt)
         elif i:
