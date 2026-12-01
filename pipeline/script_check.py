@@ -178,9 +178,9 @@ def check(s: dict) -> tuple[int, list[str]]:
         elif ch[0] != "yes" and not all(w.lower() in (s.get("cta") or "").lower() for w in ch):
             pen += 5
             issues.append("end question is not spoken (cta must say both answers)")
-        if not takes_side(s.get("first_comment") or ""):
+        if not takes_side(s.get("first_comment") or "", ch):
             pen += 4
-            issues.append("first_comment does not pick a side ('I say X: reason. X or Y?')")
+            issues.append("first_comment does not pick a side ('X for me: fact. X or Y?')")
     title = s.get("title", "")
     if len(title.split()) > TITLE_WORDS:
         pen += 4

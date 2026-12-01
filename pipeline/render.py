@@ -1198,7 +1198,7 @@ class Renderer:
                     sc.duration = max(sc.duration, shown + MIN_SHOW + 0.3)
                     end = sc.duration
                 self.cta = {"si": i, "start": t0, "end": end, "like": at("like", None),
-                            "sub": at("subscribe", t0 + 0.8), "com": at("comment", t0)}
+                            "sub": at("subscribe", max(t0 + 0.8, at("comment", t0) + 0.4)), "com": at("comment", t0)}   # no "subscribe" word: the button comes after the question bubble pops, never before
             scenes.append(sc)
         scenes[-1].duration += END_HOLD
         for sc in scenes:

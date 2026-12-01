@@ -89,11 +89,12 @@ Other fields:
   more" (the CTA is added automatically).
 - END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
   own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
-  vague ("Worst trade ever?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
-- `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): "I say <A>: <short reason from the script's
-  own lines>. <A> or <B>? Change my mind 👇" (max 120 characters, kid-safe, only numbers that are in the script, never
-  rude). If it does not start with "I say / I pick / Team", the bot builds one that way from cta_question + the last
-  numbered line. Older rule: one line, creator voice, may add one emoji. Not a copy of `cta_question`: add a twist. Only numbers that are in the script; no links, @, # or new facts; kid-safe.
+  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
+- `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
+  characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
+  the 177th pick. Nacua or Chase? 👇", "Going with Wish. Wish or keep the coin?", "Yes for me. ...yes or no?". A fact is
+  allowed only if it is about the pick itself. If it does not pick a side, the bot builds one the same way from
+  cta_question. Not a copy of `cta_question` alone: add a twist. No links, @, # or new facts; at most one emoji.
 - Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.

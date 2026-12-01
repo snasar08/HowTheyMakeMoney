@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-from .comment_q import side_comment, takes_side
+from .comment_q import choices, side_comment, takes_side
 from .comment_replies import BAD_RX, HANDLE, YT, _post, token, yt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +40,7 @@ def ok(t: str) -> bool:
 def comment_text(script: dict) -> str:
     """The script's first_comment if it takes a side, else a side built from its question + last facts, else its first_comment, else its cta_question, else a stock line."""
     fc = (script.get("first_comment") or "").strip()
-    if ok(fc) and takes_side(fc):   # Dec 1: the channel takes one side so people argue with it
+    if ok(fc) and takes_side(fc, choices(script.get("cta_question", ""))):   # Dec 1: the channel takes one side so people argue with it
         return fc
     sc = side_comment(script)
     if sc and ok(sc):
