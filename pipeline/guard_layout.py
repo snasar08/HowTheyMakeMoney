@@ -8,7 +8,7 @@ prove is checked here with the same camera math (pipeline/facemap.py mirrors the
 
   (a) caption vs cards: every shot with cards / signs / pops must keep them above the caption band. The renderer rule (pops.ts CARD_FLOOR,
       Ah.tsx fitInFrame / safety net) is checked against render.py: the card floor must sit above the top of a 2-line caption in the
-      normal band (1265) and the lowest band; a shot with cards must make render.py `_face_aware_y` refuse every upper band.
+      normal band (CAP_BASE) and the lowest band; a shot with cards must make render.py `_face_aware_y` refuse every upper band.
   (b) hero (subject) outside the +-12% side safe area in any shot, sampled at start / middle / end of each shot (facemap projection).
   (c) coin / confetti shots: the renderer must cull the effect over scoreboards / signs / cards (editfx.cullFx wired in Ah.tsx).
 """
@@ -50,8 +50,9 @@ def _rules() -> list[str]:
     if not m:
         out.append("rule(a): pops.ts has no CARD_FLOOR (cards may sit in the caption band)")
     else:
+        from . import render as _render
         floor_px = (1 - float(m.group(1))) / 2 * facemap.H
-        if floor_px > 1265 - 2 * 85:      # 2-line caption in the normal band starts ~170 px above its bottom edge
+        if floor_px > _render.CAP_BASE - 2 * 85:      # 2-line caption in the normal band starts ~170 px above its bottom edge
             out.append(f"rule(a): CARD_FLOOR ({floor_px:.0f}px) is lower than the top of a 2-line caption (1095px)")
     if "CARD_FLOOR" not in ah:
         out.append("rule(a): Ah.tsx does not apply CARD_FLOOR to cards")

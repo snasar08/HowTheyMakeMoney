@@ -38,6 +38,7 @@ FONT_DIR = ROOT / "assets" / "fonts"
 CACHE = Path(os.environ.get("HTMM_CACHE", ROOT / ".cache"))
 SAFE_X0, SAFE_X1 = 70, 950          # keep clear of Shorts' right-side buttons
 CAPTION_Y = 1330                     # above the Shorts title/channel overlay
+CAP_BASE = 1380                      # Dec 1 world look: the normal caption band, bottom edge (a ~84 px caption is then centred ~70% down the frame, like the reference Shorts)
 ZONE_TOP = CAPTION_Y - 100           # caption dead zone: charts/figures stay above this line
 SUBLINE = os.environ.get("SUBLINE", "off") == "on"   # top sentence: OFF (Nov 15: that was YouTube's own CC on the reference, not the creator's)
 SUBLINE_Y = 150
@@ -167,6 +168,22 @@ def draw_centered(draw, cx, y, text, f, fill, stroke=0, stroke_fill=None):
     w = f.getlength(text)
     draw.text((cx - w / 2, y), text, font=f, fill=fill,
               stroke_width=stroke, stroke_fill=stroke_fill)
+
+
+def draw_caption(frame: Image.Image, cx: float, y: float, text: str, f, stroke: int = 4):
+    """Reference caption look: white bold text, thin black outline, soft blurred drop shadow, no box."""
+    from PIL import ImageFilter
+    w = int(f.getlength(text))
+    pad = 40
+    box = (int(cx - w / 2) - pad, int(y) - pad, int(cx + w / 2) + pad, int(y + f.size * 1.3) + pad)
+    layer = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ox, oy = pad, pad
+    ld.text((ox, oy + 6), text, font=f, fill=(0, 0, 0, 170), stroke_width=stroke + 2, stroke_fill=(0, 0, 0, 170))
+    layer = layer.filter(ImageFilter.GaussianBlur(5))
+    ld = ImageDraw.Draw(layer)
+    ld.text((ox, oy), text, font=f, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+    frame.paste(layer, (box[0], box[1]), layer)
 
 
 # ---------------------------------------------------------------- images
@@ -494,18 +511,18 @@ class Renderer:
             ov = min(g1, b) - max(g0, a)
             if ov > best:
                 best, kind = ov, k
-        base = 1265
+        base = CAP_BASE
         if kind is not None and (kind in ACT_CAPTION_POS or kind in SPORT_ACTS):
             base = ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
             if base < 1000 and g0 < self._hook_dur() + 0.1:
                 base = ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
         return self._face_aware_y(g0, g1, txt_w, base)
 
-    CAP_BANDS = (1265, 1600, 1120, 960, 780, 600, 410)   # caption bottom edges the face-aware placement may use (1265 = the normal one).
+    CAP_BANDS = (CAP_BASE, 1600, 1120, 960, 780, 600, 410)   # caption bottom edges the face-aware placement may use (1265 = the normal one).
     # No 1450: it sat 150 px from 1600 and made the caption twitch between phrases without freeing anything.
     _fa_warned = False
 
-    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None, base: int = 1265) -> int:
+    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None, base: int = CAP_BASE) -> int:
         """Dec 1 (best-shorts #5): keep the caption off every face (chin included), off the hero's hands / held prop, off the
         cards and off an act's own popup. The plan knows where the characters stand and which camera filmed them
         (pipeline/facemap.py re-projects them). `base` = the band wanted anyway (1265, or the act's band): kept unless it
@@ -1411,7 +1428,7 @@ class Renderer:
                 if lp and self.s.get("format") != "pov":   # POV format: the "POV: you ..." pill (toon/pov.tsx) is the opening claim, no big hook title over the math cards
                     # the name banner sits at the top (famous format): the title goes under it, not behind it
                     fx.hook(frame, self.s.get("title", ""), gt, font, BLACK, dur=(self._hook_dur() if calm else 0.75),   # calm (3D look): hook claim stays up through the first opening view, gone before the cut to the medium (Nov 23)
-                            y=(410 if self.s.get("name_sub") else 345) if self.s.get("name_card") else 150, pop_on=not calm, highlight=self.s.get("hook_highlight"))   # below the banner + its sub line
+                            y=150 if calm else ((410 if self.s.get("name_sub") else 345) if self.s.get("name_card") else 150), pop_on=not calm, highlight=self.s.get("hook_highlight"), plain=calm)   # below the banner + its sub line
                 if not calm:   # a counter that pops on change is an "edit" too
                     self._hud(frame, scenes, si, t)
                 self._name(frame, gt)
@@ -1641,12 +1658,13 @@ class Renderer:
                       (255, 221, 0), 12, (0, 0, 0))
 
     def _caption_phrase(self, frame, words, t, gt=None):
-        """Story Shorts (Nov 15, Sam's reference @afterhourtheories, every frame studied): small white bold phrases of
-        1-4 words in the lower middle, thin black outline, no highlight colour, no pop; a phrase breaks at punctuation."""
+        """Story Shorts, world look (Dec 1, Ricks Clips / ThatStickmanExplains): bold white sans, thin black outline + soft drop shadow,
+        no box, no highlight, no pop; 1-3 words per chunk (breaks at punctuation), centred ~70% down the frame. The face-aware
+        placement (_caption_y) still moves it off faces / hands / cards."""
         groups, cur = [], []
         for w in words:
             cur.append(w)
-            if len(cur) >= 4 or re.search(r"[.,!?;:]$", w.text) or (len(cur) >= 3 and len(" ".join(x.text for x in cur)) > 18):
+            if len(cur) >= 3 or re.search(r"[.,!?;:]$", w.text) or (len(cur) >= 2 and len(" ".join(x.text for x in cur)) > 15):
                 groups.append(cur)
                 cur = []
         if cur:
@@ -1662,12 +1680,12 @@ class Renderer:
         c_ = getattr(self, "cta", None)
         if c_ and gt is not None and gt - t + show[0].start >= 0 and txt.rstrip().endswith((":", ",")) and show[-1] is words[-1] and t >= c_["end"] - 0.5:
             txt = txt.rstrip()[:-1] + "..."   # Dec 1: the loop line never ends on a bare "remember:" - it flows on into line 1
-        f = fit_font(txt, BOLD, SAFE_X1 - SAFE_X0 - 120, 62, 38)
-        y = 1265
+        f = fit_font(txt, XBOLD, SAFE_X1 - SAFE_X0 - 40, 88, 44)
+        y = CAP_BASE
         d0 = ImageDraw.Draw(frame)
         if gt is not None:   # decided per phrase (its whole span), so a sentence never jumps mid-way
             y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end, d0.textlength(txt, font=f))
-        draw_centered(ImageDraw.Draw(frame), (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f, (255, 255, 255), 6, (0, 0, 0))
+        draw_caption(frame, (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f)
 
     def _subline(self, frame, chunks, t, gt):
         """Nov 15, Sam's reference channel (@afterhourtheories, "mimic his style"): the sentence being said runs
@@ -1731,7 +1749,7 @@ class Renderer:
         and stays ~3 s. Script: "name_card": "CRISTIANO RONALDO", optional "name_sub": "soccer player".
         The name does the identifying; characters never copy a real person's look (STYLE.md)."""
         name = self.s.get("name_card")
-        if not name or gt > 4.2 or self.s.get("format") == "pov":   # pov: name_card only seeds the hero outfit; the toon "POV: you ..." pill is the opener, no yellow banner copy of it  # Sam, Nov 3: name from the very first frame
+        if not name or gt > 4.2 or self.s.get("format") == "pov" or (self._calm() and os.environ.get("NAME_BANNER") != "on"):   # Dec 1 world look: no banner in the body, the name is a sign in the world (toon.py ah_name_sign)   # pov: name_card only seeds the hero outfit; the toon "POV: you ..." pill is the opener, no yellow banner copy of it  # Sam, Nov 3: name from the very first frame
             return
         k = min(1.0, (4.2 - gt) / 0.2)
         d = ImageDraw.Draw(frame)

@@ -1343,6 +1343,9 @@ def ah_outro(shots: list, ctx: dict) -> list:
             prev = s
             continue
         order = sorted(pool, key=lambda st: (sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
+        opening = body[0]["set"] if body else None
+        if s is outs[-1] and opening and opening in AH_ALL_SETS and opening != "space" and not (prev and prev["set"] == opening):
+            order = [opening] + [x for x in order if x != opening]   # Dec 1 world look: the ending returns to the opening place (Ricks' alley), from a new angle
         pick = None
         for st in order:
             views = [v for v in AH_OUTRO_VIEWS if not (v in ("worm", "wideLow", "low") and st in AH_NO_LOW)]
@@ -1370,10 +1373,54 @@ def ah_camera(shots: list) -> None:
     pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
     for i in range(1, len(shots)):
         s, p = shots[i], shots[i - 1]
-        if s.get("set") != p.get("set") or s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit"):
+        if s.get("set") == p.get("set") or s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit"):
             continue
         if int(s.get("n", 0)) >= 36 and (s.get("view") or "ms") not in ("hook", "top"):
             s["arr"] = True
+
+
+def ah_name_sign(shots: list, plan: dict) -> None:
+    """Dec 1 world look: no yellow name banner at the top; who the Short is about is a sign standing in the world (a billboard that writes
+    itself) in the first shot after the hook-title cut. Never when that shot already has 4 pops or already says the name."""
+    try:
+        from . import aivideo
+        nm = str(((aivideo.script_for(str(plan.get("slug") or "")) or {}).get("name_card") or "")).strip()
+    except Exception:  # noqa: BLE001
+        nm = ""
+    if not nm or "pov" in plan or len(shots) < 2 or len(nm) > 24 or len(nm.split()) > 3 or nm.lower().startswith("you") or os.environ.get("NAME_BANNER") == "on":
+        return
+    sh = shots[1]
+    pops = sh.setdefault("pops", [])
+    have = " ".join(str(c.get("text", "")) for c in (sh.get("cards") or []) + pops).upper()
+    if len(pops) >= 4 or nm.upper() in have:
+        return
+    pops.insert(0, {"kind": "sign", "text": nm.upper(), "bg": "#f2b630", "fg": "#1b1b22", "f": sh["a"] + 8})
+
+
+def ah_motif(shots: list, plan: dict) -> None:
+    """Dec 1 world look (Stickman's cat, Ricks' sunglasses seller): a small payoff detail planted early and paid off at the end.
+    Script: "motif": {"thing": "<library model or word>", "plant": <sentence index, default 1>}. The thing pops in the world on the planted
+    sentence (a model pop above the hero) and comes back in the LAST view of the Short, held in the hero's hand (the callback)."""
+    try:
+        from . import aivideo
+        mot = (aivideo.script_for(str(plan.get("slug") or "")) or {}).get("motif")
+    except Exception:  # noqa: BLE001
+        mot = None
+    if not isinstance(mot, dict) or not mot.get("thing") or "pov" in plan or len(shots) < 3:
+        return
+    word = str(mot["thing"]).lower().replace(" ", "")
+    nm = ah_models().get(word) or (ah_words_to_models(word) or [None])[0]
+    if not nm:
+        return
+    want = int(mot.get("plant", 1))
+    plant = next((s for s in shots[1:-1] if s.get("_k", 0) >= want and len(s.get("pops") or []) < 4), None)
+    if plant is not None:
+        plant.setdefault("pops", []).insert(0, {"kind": "model", "model": nm, "f": plant["a"] + 10})
+    last = shots[-1]
+    if last["set"] != shots[0]["set"] and not last.get("act") and "cam" not in last and shots[0]["set"] not in AH_NO_LOW and shots[0]["set"] != "space":
+        last["set"] = shots[0]["set"]                  # the callback happens where the story began
+    if not any(t.get("name") == nm for t in last.get("things") or []):
+        last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5}] + [t for t in (last.get("things") or [])][:1]
 
 
 def ah_shots(plan: dict) -> list:
@@ -1679,7 +1726,9 @@ def ah_shots(plan: dict) -> list:
         shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
     if "pov" not in plan:
         shots = ah_outro(shots, ctx)
-    ah_camera(shots)
+    ah_name_sign(shots, plan)
+    ah_motif(shots, plan)
+    ah_camera(shots)                                                # last: motif/outro may move the final shot's set
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
@@ -2030,7 +2079,7 @@ if __name__ == "__main__":
         # only "look": "toon" in a script or TOON_LOOK=toon keeps the old cartoon path
         if script.get("look") != "toon" and os.environ.get("TOON_LOOK") != "toon":
             props["ah"] = {"shots": ah_shots(plan)}       # frames.mjs renders AhShort when the props carry "ah"
-            if script.get("name_card") and script.get("format") != "pov":   # Dec 1 R3: right edge (px) of the yellow name banner (render.py _name); cards / popups stay off it for 4.2 s
+            if script.get("name_card") and script.get("format") != "pov" and os.environ.get("NAME_BANNER") == "on":   # Dec 1 world look: the banner is OFF (the name is a sign in the world, ah_name_sign); Dec 1 R3: right edge (px) of the yellow name banner (render.py _name); cards / popups stay off it for 4.2 s
                 nm, sb = str(script["name_card"]), str(script.get("name_sub") or "")
                 tg = 70 + max(len(nm) * 47 + 50, len(sb) * 26 + 40) + 20
                 try:                                                  # exact width from render.py's own fonts when available
