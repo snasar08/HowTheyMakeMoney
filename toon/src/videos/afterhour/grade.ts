@@ -31,7 +31,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   float gold = smoothstep(0.82, 1.0, phase);                  // payoff: warm gold wash
   c += vec3(0.09, 0.06, 0.02) * pool * pool * (1.0 - 0.6 * phase + 0.9 * gold);
   c *= mix(vec3(1.0), vec3(1.07, 1.0, 0.86), gold * 0.8);
-  c *= 1.0 - 0.18 * smoothstep(0.55, 1.0, length((uv - vec2(0.5, 0.5)) * vec2(1.0, 0.7)));   // light falls off to the dark edge
+  c *= 1.0 - 0.28 * smoothstep(0.5, 1.0, length((uv - vec2(0.5, 0.5)) * vec2(1.0, 0.7)));   // light falls off to the dark edge
   outputColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(2.2)), inputColor.a);
 }`;
 

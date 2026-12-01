@@ -10,7 +10,7 @@ import { LensBlur } from "../htmm/lensblur";
 import { makeChar, Char, Look, Pose, Expr } from "./char";
 import { makeSet, SetName } from "./sets";
 import { drawCard, forgetCard, CardSpec } from "./cards";
-import { addStand, tickStand, typedCount, Stand } from "./worldtext";   // Dec 1 world look: cards stand on posts, signs write themselves
+import { addStand, tickStand, typedCount, Stand, INDOOR_CEIL } from "./worldtext";   // Dec 1 world look: cards stand on posts, signs write themselves
 import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti, noFlyOf, cullFx } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
@@ -22,6 +22,7 @@ import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
 import { GradeEffect } from "./grade";
+import { tickExtras } from "./crowd";
 import { MotionBlurEffect } from "./motionblur";
 import { InkEffect } from "./ink";
 
@@ -326,12 +327,13 @@ const build = (k: number, s: AhShot): Built => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true })); m.renderOrder = 15;
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
-    if (c.kind !== "tomb") m.userData.stand = addStand(m, w, (w * Hh) / W);   // Dec 1 world look: the card is a billboard standing in the street
+    if (c.kind !== "tomb") m.userData.stand = addStand(m, w, (w * Hh) / W, undefined, INDOOR_CEIL[s.set]);   // Dec 1 world look: the card is a billboard standing in the street
     const hh = (w * Hh) / W;
     const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign", card: true };
     fitItems.push(fi); cardItems.push(fi);
   });
-  const pops = buildPops(s.pops, root, chars[s.subject ?? 0]?.root.position.x ?? 0, ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42, s.cam || s.act ? 1 : s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, fitItems);   // Nov 29 mention pops
+  const pops = buildPops(s.pops, root, chars[s.subject ?? 0]?.root.position.x ?? 0, ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42, s.cam || s.act ? 1 : s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, fitItems, INDOOR_CEIL[s.set]);   // Nov 29 mention pops
+  if (cardMs.some((m) => m.userData.stand)) pops.forEach((p) => { p.noStand = true; });   // round 2: one billboard per shot, a name beside a sign card is a flat tag
   const things: Thing[] = (s.things ?? []).map((t) => {
     const th = makeThing(t.name, { color: t.color, text: t.text }), p = spotOf(set, t.at ?? [1.0, 0, 0.4]);
     const fit = (t as AhThing & { fit?: number }).fit;
@@ -441,13 +443,13 @@ const Inner: React.FC = () => {
     grade: new GradeEffect(),
     motion: new MotionBlurEffect(),
     ink: new InkEffect({ width: 16 }),
-    vig: new VignetteEffect({ offset: 0.35, darkness: 0.3 }),
+    vig: new VignetteEffect({ offset: 0.3, darkness: 0.5 }),
   }), []);
   // refgap round 5: a warm key spot (a real, toon-stepped pool of light on floor and character) + a cool violet fill from the other side (shadow tint)
   const rig = useMemo(() => {
-    const key = new THREE.SpotLight("#fff1cf", 130, 26, 0.5, 0.5, 1.5), fill = new THREE.PointLight("#7a70ff", 16, 16, 1.5), win = new THREE.SpotLight("#d6e6ff", 60, 22, 0.3, 0.7, 1.5), g = new THREE.Group();
+    const key = new THREE.SpotLight("#fff1cf", 130, 26, 0.5, 0.5, 1.5), fill = new THREE.PointLight("#7a70ff", 16, 16, 1.5), win = new THREE.SpotLight("#d6e6ff", 60, 22, 0.3, 0.7, 1.5), rim = new THREE.SpotLight("#ffbf7a", 90, 24, 0.45, 0.8, 1.5), g = new THREE.Group();   // round 2: a warm rim from behind-left (cool "win" from behind-right)
     key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.radius = 3; key.shadow.camera.near = 1; key.shadow.camera.far = 30;   // characters cast a ground shadow
-    g.add(key, key.target, fill, win, win.target); return { g, key, fill, win };
+    g.add(key, key.target, fill, win, win.target, rim, rim.target); return { g, key, fill, win, rim };
   }, []);
   const mp = useMemo(() => ({ pass: null as EffectPass | null }), []);
   const core = useMemo(() => {
@@ -489,6 +491,7 @@ const Inner: React.FC = () => {
     if (apo && i === hi) b.chars[i].set(apo.t ?? tl, apo.pose, apo.expr ?? e, blink);
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
+  tickExtras(b.setRoot, tl);   // round 2: the background people breathe / gesture
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
   const hookF = Math.min(HOOK_F, s.n);   // the title leaves with the first cut (render.py _hook_dur = first shot - 0.05 s)
   if (k === 0) for (const p of b.pops ?? []) if (p.f < s.a + hookF) p.f = s.a + hookF;   // Round 5: pops wait for the hook title too
@@ -737,6 +740,7 @@ const Inner: React.FC = () => {
     rig.fill.position.set(cx + 3.2, 1.8, cz + 2.2);
     { const pl = b.setLights.find((l) => (l as THREE.PointLight).isPointLight); const hl = b.setLights.find((l) => (l as THREE.HemisphereLight).isHemisphereLight);
       rig.fill.color.set("#7a70ff"); if (pl) rig.fill.color.lerp(pl.color, 0.35); if (hl) rig.fill.color.lerp((hl as THREE.HemisphereLight).color, 0.2); rig.fill.intensity = 26; }
+    rig.rim.position.set(cx - 3.4, 3.4, cz - 4.6); rig.rim.target.position.set(cx + 0.2, 1.2, cz); rig.rim.target.updateMatrixWorld(true); rig.rim.intensity = 95 - 35 * ph;
     rig.win.position.set(cx + 4.2, 4.6, cz - 2.6); rig.win.target.position.set(cx - 1.6, 0, cz + 0.4); rig.win.target.updateMatrixWorld(true); rig.win.intensity = 70 - 25 * ph; }
   fx.lens.cInf = blur * 0.6;   // lighter background blur: crisp like the reference
   fx.motion.set(mx, my); if (mp.pass) mp.pass.enabled = Math.abs(mx) + Math.abs(my) > 0.002;

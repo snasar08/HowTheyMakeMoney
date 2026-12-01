@@ -11,13 +11,13 @@ export type PopSpec = { text?: string; model?: string; kind: "sign" | "model"; b
 type V3 = [number, number, number];
 /** same shape as FitItem in Ah.tsx (the frame-fit pass nudges / shrinks items so nothing is cropped) */
 type FitLike = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; held?: boolean };
-export type PopObj = { g: THREE.Group; mats: THREE.MeshBasicMaterial[]; f: number; base: number; hw: number; hh: number; off?: boolean; sign: boolean; stand?: Stand; typed?: { spec: CardSpec; W: number; H: number; shown: number; mat: THREE.MeshBasicMaterial } };
+export type PopObj = { g: THREE.Group; mats: THREE.MeshBasicMaterial[]; f: number; base: number; hw: number; hh: number; off?: boolean; sign: boolean; stand?: Stand; /** the shot already has a sign card on its stand: this name is a flat tag, no second billboard */ noStand?: boolean; typed?: { spec: CardSpec; W: number; H: number; shown: number; mat: THREE.MeshBasicMaterial } };
 
 const PW = 700, PH = 260;
 const MIN_CARD_H = 0.105;   // min plate height as a fraction of the frame height (the sign text is then ~4% of it)
 
 /** Build the pops of a shot above the hero's head (and above its cards). `ck` = the far-view growth the cards use. */
-export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX: number, headTop: number, ck: number, fitItems: FitLike[]): PopObj[] => {
+export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX: number, headTop: number, ck: number, fitItems: FitLike[], ceil?: number): PopObj[] => {
   const list = (specs ?? []).slice(0, 4);
   if (!list.length) return [];
   let cardTop = headTop - 0.42 + 0.25;                       // no card: just above the head
@@ -39,7 +39,7 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
     const mat = new THREE.MeshBasicMaterial({ map: drawCard({ text: txt, kind: "sign", bg: p.bg, fg: p.fg }, PW, ph), transparent: true, toneMapped: false });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     const g = new THREE.Group(); g.add(m);
-    const stand = addStand(g, w, h);   // Dec 1 world look: the name is a billboard standing in the street
+    const stand = addStand(g, w, h, undefined, ceil);   // Dec 1 world look: the name is a billboard standing in the street
     return { p, g, w, h, mats: [mat], stand, typed: { spec: { text: txt, kind: "sign" as const, bg: p.bg, fg: p.fg }, W: PW, H: ph, shown: -1, mat } };
   });
   // zig-zag: neighbours alternate between two rows so four names still fit the width of the frame
@@ -64,9 +64,11 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
 const popScale = (d: number) => (d < 0 ? 0 : d >= 8 ? 1 : d < 5 ? 1.15 * (1 - (1 - d / 5) ** 3) : 1.15 - 0.15 * ((d - 5) / 3));
 
 export const tickPops = (pops: PopObj[] | undefined, f: number) => {
+  // round 2: ONE text object in focus: of the name signs that are up, only the newest is drawn (the older ones yield)
+  let newest: PopObj | undefined; for (const p of pops ?? []) if (p.sign && f - p.f >= 0 && !p.off && (!newest || p.f >= newest.f)) newest = p;
   for (const p of pops ?? []) {
     const d = f - p.f, k = popScale(d);
-    p.g.visible = k > 0.001 && !p.off;
+    p.g.visible = k > 0.001 && !p.off && (!p.sign || !newest || p === newest);
     p.g.scale.setScalar(Math.max(0.001, k * p.base));
     const glow = d >= 0 ? Math.max(0, 1 - d / 12) : 0;      // bloom: the plate burns brighter than white for a moment (the bloom pass picks it up)
     for (const m of p.mats) m.color.setScalar(1 + 1.6 * glow);
@@ -77,7 +79,7 @@ export const tickPops = (pops: PopObj[] | undefined, f: number) => {
         T.mat.map = drawCard(sh >= full ? T.spec : { ...T.spec, shown: sh }, T.W, T.H); T.mat.needsUpdate = true; T.shown = sh;
       }
     }
-    if (p.stand) tickStand(p.stand, p.g, p.base);
+    if (p.stand) { tickStand(p.stand, p.g, p.base); if (p.noStand) p.stand.g.visible = false; }
   }
 };
 

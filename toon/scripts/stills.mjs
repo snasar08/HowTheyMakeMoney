@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
+import { acquire } from "./renderlock.mjs";
+const release = await acquire();   // one Short at a time
 const [id, prefix, frames, scale = "0.5", propsFile0] = process.argv.slice(2);
 const propsFile = propsFile0 && propsFile0 !== "-" ? propsFile0 : null;
 const inputProps = propsFile ? JSON.parse(fs.readFileSync(propsFile, "utf8")) : {};
@@ -24,3 +26,4 @@ for (const f of frames.split(",").map(Number)) {
     console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
   } catch (e) { console.log("FAILED", f, String(e).slice(0, 1500)); }
 }
+release();

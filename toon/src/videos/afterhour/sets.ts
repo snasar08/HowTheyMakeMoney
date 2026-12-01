@@ -2,6 +2,8 @@
 import * as THREE from "three";
 import { buildTown, place as placeModel, glowBox as glowStrip } from "./town";
 import { dressSet } from "./world";
+import { dressHall } from "./hall";
+import { populate } from "./crowd";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
@@ -2286,6 +2288,6 @@ const addPools = (s: SetObj, name: SetName) => {
 };
 export const makeSet = (name: SetName): SetObj => {
   let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); addPools(s, name); dressSet(name, s); CACHE.set(name, s); }
+  if (!s) { s = BUILD[name](); addPools(s, name); dressSet(name, s); populate(name, s, dressHall(name, s)); CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };

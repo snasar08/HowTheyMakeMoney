@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderFrames, selectComposition } from "@remotion/renderer";
+import { acquire } from "./renderlock.mjs";
+const release = await acquire("toon-start", 5 * 60 * 1000);   // parallel shards / Shorts start one after another (port clashes), then run together
 const [id0, propsFile, outDir, shardS, shardsS, scale = "0.5"] = process.argv.slice(2);
 const shard = Number(shardS), shards = Number(shardsS);
 const inputProps = JSON.parse(fs.readFileSync(propsFile, "utf8"));
@@ -14,6 +16,7 @@ const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), public
 const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions, timeoutInMilliseconds: 300000 });
 // films: props.split = frame boundaries weighted by render cost (pipeline/film2d.py split), used when it matches the shard count
 const sp = Array.isArray(inputProps.split) && inputProps.split.length === shards + 1 ? inputProps.split : null;
+release();
 const total = composition.durationInFrames, start = sp ? sp[shard] : Math.floor((total * shard) / shards), end = sp ? Math.min(total, sp[shard + 1]) : Math.floor((total * (shard + 1)) / shards);
 const dir = path.join(outDir, String(shard));
 fs.mkdirSync(dir, { recursive: true });

@@ -5,7 +5,8 @@
 // Deterministic. Models must be preloaded (DRESS_MODELS via Ah.tsx); a missing model is skipped, never fatal.
 import * as THREE from "three";
 import { toonMat, seeded } from "./common";
-import { place, person, tree, darken, glowBox, skyDome } from "./town";
+import { place, tree, darken, glowBox, skyDome } from "./town";
+import { addExtra } from "./crowd";
 import { hasModel } from "./models";
 import type { SetObj, SetName } from "./sets";
 
@@ -64,10 +65,10 @@ export const lowRow = (g: THREE.Object3D, o: { night: boolean; x0: number; x1: n
 };
 
 const SHIRTS = ["#e5233b", "#2a9df4", "#ffc21f", "#7cff6b", "#c77dff", "#ff8a1a", "#ffffff", "#2a2a3a"];
-const SKINS = ["#8d5a3a", "#d9a074", "#5e3a26", "#f0c8a0", "#a86f4a", "#c58c5e"];
-/** faceless colour-coded extras at the given spots [x, z, yaw] */
+/** colour-coded background people at the given spots [x, z, yaw]: round-two upgrade, they are OUR characters (face, outline, realistic varied skin tones), see crowd.ts */
 export const extras = (g: THREE.Object3D, spots: [number, number, number][], seed = 3, shirts: string[] = SHIRTS, y = 0, s = 1) => {
-  spots.forEach(([x, z, ry], i) => { const p = person(g, x, z, ry, shirts[(i + seed) % shirts.length], SKINS[(i * 2 + seed) % SKINS.length], s * (0.92 + ((i * 7 + seed) % 5) * 0.03)); p.position.y = y; });
+  const r = seeded(seed * 31 + 5);
+  spots.forEach(([x, z, ry], i) => { addExtra(g, { x, z, ry, role: "athlete", r, body: shirts[(i + seed) % shirts.length], y, s: s * (0.94 + ((i * 7 + seed) % 5) * 0.03) }); });
 };
 
 /** parked cars [model, x, z, yaw, length] */
@@ -112,7 +113,7 @@ const backWindow = (night: boolean, plane: V3, z: number): Dress => (s) => {
   hidePlaneAt(s.root, ...plane);
   skyDome(s.root, night, night ? 0.6 : 2.1);
   skyline(s.root, { night, x0: -60, x1: 60, z, seed: 37, hMin: 16, hMax: 44, row: 1.2 });
-  lowRow(s.root, { night, x0: -40, x1: 40, z: z + 9, seed: 9 });
+  lowRow(s.root, { night, x0: -40, x1: 40, z: z + 9, seed: 9 });   // (z + 9: stays behind the office hall end)
 };
 
 const SIDE = ["#e5233b", "#ffffff", "#2a7de0", "#ffc21f", "#7b3fe4", "#2a2a3a"];
@@ -130,7 +131,7 @@ const DRESS: Partial<Record<SetName, Dress>> = {
   golf: outdoor(false, -90, { seed: 61, trees: true }),
   track: outdoor(true, -60, { seed: 71 }),
   beach: outdoor(false, -80, { seed: 81 }),
-  office: backWindow(false, [0, 3.0, -9.8], -24),
+  office: backWindow(false, [0, 3.0, -9.8], -38),   // round 2: the deep hall (hall.ts) runs to z -23, the city stands beyond it
   stall: (s) => {
     outdoor(true, -36, { seed: 21, hMax: 40 })(s);
     lowRow(s.root, { night: true, x0: -40, x1: 40, z: -27, seed: 6 });
