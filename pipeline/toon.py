@@ -256,7 +256,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             lo, hi = ranges[i]
             lo, hi = max(0, lo - 2), hi + 2          # render.py may ask one frame off either end
         else:
-            lo, hi = 0, int((len(sc.get("narration", "").split()) / 2.6 + 0.6) * FPS)
+            lo, hi = 0, int((len(sc.get("narration", "").split()) / float(os.environ.get("TOON_WPS", "2.6")) + 0.6) * FPS)
         n = hi - lo + 1
         ss = sents[i]
         w = [max(1, prosody.syllables(x)) for x in ss]
@@ -359,7 +359,7 @@ def _lib_model_names() -> set:
 
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
-AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel"}
+AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
 
@@ -1148,7 +1148,7 @@ def ah_fx(shots: list, plan: dict) -> None:
 
 
 AH_STATIC_MAX = 66          # Dec 1 (best-shorts #2): no ordinary shot holds one picture longer than ~2.2 s; a longer one is cut into new VIEWS (never a repeat)
-AH_ACT_MAX = 100            # an act shot longer than ~3.3 s is cut into angles of ~1.8 s
+AH_ACT_MAX = 70             # Dec 1 R3: an act shot longer than ~2.3 s is cut into angles of ~1.5-1.8 s (was 100: a 3 s act take stayed one picture)
 AH_STATIC_PIECE = 54       # ~1.8 s
 
 
@@ -1157,14 +1157,15 @@ def ah_cap_static(shots: list) -> list:
     (distance / side / height differ from the piece before and the shot after). Cards and things keep a far view (head room above the hero)."""
     out: list = []
     for i, s in enumerate(shots):
-        if s.get("act") and not s.get("hud") and s["n"] > AH_ACT_MAX:
+        if s.get("act") and not (s.get("units") or s.get("journey")) and s["n"] > AH_ACT_MAX:
             # a long act is ONE continuing action: the pieces keep playing it (act.off = seconds already played) from a new angle (closer / the other side)
             parts = -(-s["n"] // AH_STATIC_PIECE)
             for j in range(parts):
                 a0, a1 = s["a"] + round(j * s["n"] / parts), s["a"] + round((j + 1) * s["n"] / parts)
                 sub = {**s, "a": a0, "n": a1 - a0}
                 if j:
-                    zoom, side = [(0.72, 0.7), (0.9, -0.8), (0.78, 0.5)][(j - 1) % 3]
+                    # R3: clearly different angles (a piece with a bit more zoom was still "the same picture"); under the POV math cards the camera must not move closer (head under the cards): sideways only
+                    zoom, side = ([(1.0, 1.3), (1.0, -1.4), (1.0, 0.7)] if s.get("hud") else [(0.7, 1.3), (0.95, -1.5), (0.78, 0.8)])[(j - 1) % 3]
                     sub["act"] = {**s["act"], "off": round((s["act"].get("off") or 0) + (a0 - s["a"]) / FPS, 3), "zoom": zoom, "side": side}
                     for kk in ("fx", "hit", "alt", "coins"):
                         sub.pop(kk, None)
@@ -1198,6 +1199,13 @@ def ah_cap_static(shots: list) -> list:
                     sub["things"] = [dict(t, pop=False) for t in sub["things"]]
                 sub.pop("pops", None)      # the pop already played in the first piece
             out.append(sub)
+    # R3: two neighbouring ACT shots (two sentences) of the same act from the same view and angle are one long still picture (202: two "shoot" takes = 3.3 s): the later one gets a new angle
+    for p, s in zip(out, out[1:]):
+        pa, sa = p.get("act") or {}, s.get("act") or {}
+        if (pa and sa and pa.get("kind") == sa.get("kind") and s["set"] == p["set"] and s["a"] == p["a"] + p["n"] and "cam" not in s and not (s.get("units") or s.get("journey"))
+                and s.get("view") == p.get("view") and (pa.get("zoom"), pa.get("side")) == (sa.get("zoom"), sa.get("side")) and s.get("alt") == p.get("alt")):
+            zoom, side = ([(1.0, 1.3), (1.0, -1.4)] if s.get("hud") else [(0.7, 1.3), (0.95, -1.5)])[0 if (sa.get("side") or 0) <= 0 else 1]
+            s["act"] = {**sa, "zoom": zoom, "side": side}
     # two neighbouring plain shots of one place from the same kind of view are one long static picture: the later one gets a clearly different view
     for p, s in zip(out, out[1:]):
         if (s["set"] == p["set"] and not s.get("act") and not p.get("act") and "cam" not in s and not s.get("hud") and s["a"] == p["a"] + p["n"]
@@ -1596,8 +1604,7 @@ def ah_shots(plan: dict) -> list:
         shots = pov_shots(plan, shots)
     ah_fx(shots, plan)
     shots = ah_open(shots, plan, ctx)                               # ONE cutting system: ah_open owns the first ~5 s (cut at 1.4 s, the act continues via t0) ...
-    if "pov" not in plan:
-        shots = ah_cap_static(shots)                                # ... ah_cap_static then cuts whatever is still longer than ~2.2 s (act pieces continue via act.off)
+    shots = ah_cap_static(shots)                                    # ... ah_cap_static then cuts whatever is still longer than ~2.2 s (act pieces continue via act.off)
     if len(shots) > 1 and shots[0].get("fx") and shots[1].get("hit"):
         shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
     for sh in shots:

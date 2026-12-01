@@ -44,7 +44,7 @@ class PovTest(unittest.TestCase):
         self.assertEqual(shots[-1]["a"] + shots[-1]["n"], plan["total"])
         self.assertTrue(any(s.get("units") for s in shots) and any(s.get("journey") for s in shots))
         self.assertTrue(all(s["n"] <= 90 for s in shots))              # views switch every ~1.7 s (journey pieces up to ~2.7 s)
-        sigs = [(s["set"], s.get("view"), json.dumps(s.get("units") or s.get("journey") or "", sort_keys=True), tuple(t["name"] for t in s["things"]), s["a"] if s["chars"] == [] else 0) for s in shots]
+        sigs = [(s["set"], s.get("view"), json.dumps(s.get("units") or s.get("journey") or "", sort_keys=True), tuple(t["name"] for t in s["things"]), s["a"] if s["chars"] == [] else 0, json.dumps(s.get("act") or "", sort_keys=True), json.dumps(s.get("alt") or "", sort_keys=True)) for s in shots]   # R3: act pieces are new angles (act.zoom/side)
         self.assertEqual(len(sigs), len(set(sigs)))                    # no picture twice
         for s in shots:
             if s.get("hud"):
