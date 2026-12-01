@@ -51,6 +51,7 @@ ACT_CAPTION_POS = {"drive_car": "high", "race_car": "high", "dribble": "high", "
                    "count_cash": "high", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
                    "cash_register": "high", "handshake_deal": "high"}
 ACT_CAPTION_Y = {"low": 1600, "high": 410}     # caption bottom edge (the normal one is 1265)
+FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
 SCENE_GAP = 0.06                     # seconds of silence between scenes
 END_HOLD = 0.7
 BEAT_TARGET = float(os.environ.get("BEAT_TARGET", "1.4"))  # seconds per shot
@@ -462,7 +463,7 @@ class Renderer:
             self._calm_v = c
         return c
 
-    def _caption_y(self, g0: float, g1: float) -> int:
+    def _caption_y(self, g0: float, g1: float, txt_w: float | None = None) -> int:
         """Caption bottom edge for a phrase spanning global seconds g0..g1: 1265 normally; if it overlaps an act
         shot (by more than 0.12 s) the whole phrase goes to that act's band (ACT_CAPTION_POS, default low)."""
         best, kind = 0.12, None
@@ -472,7 +473,46 @@ class Renderer:
                 best, kind = ov, k
         if kind is not None and ACT_CAPTION_POS.get(kind) == "high" and g0 < self._hook_dur() + 0.1:
             return ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
-        return 1265 if kind is None else ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+        if kind is not None:
+            return ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+        return self._face_aware_y(g0, g1, txt_w)
+
+    CAP_BANDS = (1265, 1600, 1450, 1120, 920)   # caption bottom edges the face-aware placement may use (1265 = the normal one)
+
+    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None) -> int:
+        """Dec 1 (best-shorts #5): keep the caption off every face (chin included) and off the hero's hands / held prop.
+        The plan knows where the characters stand and which camera filmed them (pipeline/facemap.py re-projects them).
+        Stays on the normal band unless it really covers something; never leaves the safe area; no plan = normal band."""
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            if not shots or not FACE_AWARE:
+                return 1265
+            from . import facemap
+            hw = (txt_w or 700) / 2 + 12
+            x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
+            f0, f1 = g0 * FPS, g1 * FPS
+            frames = sorted({int(f0 + (f1 - f0) * k / 3) for k in range(4)})
+            hook = g0 < self._hook_dur() + 0.1
+            bands = [b for b in self.CAP_BANDS if not (hook and b < 1000)]
+            costs = {b: 0.0 for b in bands}
+            seen = 0
+            for f in frames:
+                sh = next((q for q in shots if q["a"] <= f < q["a"] + q["n"]), None)
+                if sh is None or sh.get("act") or sh.get("hud"):
+                    continue
+                z = facemap.zones(sh, f)
+                seen += 1
+                for b in bands:
+                    costs[b] += facemap.band_cost(z, b, x0, x1)
+            if not seen:
+                return 1265
+            best = min(bands, key=lambda b: costs[b] / seen + 0.006 * abs(b - 1265))
+            if costs[1265] / seen - (costs[best] / seen + 0.006 * abs(best - 1265)) < 3.0:
+                return 1265
+            return best
+        except Exception as e:   # a caption nicety must never cost a post
+            print(f"::warning::[render] face-aware caption skipped: {e}")
+            return 1265
 
     def _draw_tag(self, img: Image.Image):
         d = ImageDraw.Draw(img, "RGBA")
@@ -1532,10 +1572,14 @@ class Renderer:
         if not show:
             return
         txt = " ".join(w.text for w in show)
+        c_ = getattr(self, "cta", None)
+        if c_ and gt is not None and gt - t + show[0].start >= 0 and txt.rstrip().endswith((":", ",")) and show[-1] is words[-1] and t >= c_["end"] - 0.5:
+            txt = txt.rstrip()[:-1] + "..."   # Dec 1: the loop line never ends on a bare "remember:" - it flows on into line 1
         f = fit_font(txt, BOLD, SAFE_X1 - SAFE_X0 - 120, 62, 38)
         y = 1265
+        d0 = ImageDraw.Draw(frame)
         if gt is not None:   # decided per phrase (its whole span), so a sentence never jumps mid-way
-            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end)
+            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end, d0.textlength(txt, font=f))
         draw_centered(ImageDraw.Draw(frame), (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f, (255, 255, 255), 6, (0, 0, 0))
 
     def _subline(self, frame, chunks, t, gt):

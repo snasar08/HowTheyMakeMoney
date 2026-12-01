@@ -1298,6 +1298,52 @@ def ah_open(shots: list, plan: dict, ctx: dict) -> list:
     return out
 
 
+# Dec 1 (best-shorts #1): the loop line ("So next time ... remember:") replayed OLD rooms and views and the last picture was a dangling
+# "remember:" over one of them. The outro pieces now get a room + camera nobody in the Short used before (rooms the Short never visited first),
+# the hero cheers / waves with a crowd behind him, and no piece repeats another (set, view) pair.
+AH_OUTRO_SETS = ["stage", "mansion", "beach", "street", "showroom", "boardroom", "lab", "office", "space"]
+AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wideLow", "ws", "wide"]
+
+
+def ah_outro(shots: list, ctx: dict) -> list:
+    outs = [s for s in shots if s.get("_outro_f")]
+    if not outs:
+        return shots
+    body = [s for s in shots if not s.get("_outro_f")]
+    sets_used: dict = {}
+    pairs: set = set()
+    for s in body:
+        sets_used[s["set"]] = sets_used.get(s["set"], 0) + 1
+        pairs.add((s["set"], s.get("view")))
+    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS]
+    prev = None
+    for s in shots:
+        if not s.get("_outro_f"):
+            prev = s
+            continue
+        order = sorted(pool, key=lambda st: (sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
+        pick = None
+        for st in order:
+            views = [v for v in AH_OUTRO_VIEWS if not (v in ("worm", "wideLow", "low") and st in AH_NO_LOW)]
+            v = next((v for v in views if (st, v) not in pairs and v != (prev or {}).get("view")), None)
+            if v:
+                pick = (st, v)
+                break
+        if not pick:
+            continue
+        st, v = pick
+        s["set"], s["view"] = st, v
+        for k in ("cam", "act", "alt", "hit", "fx", "t0", "pops"):
+            s.pop(k, None)
+        s["cards"], s["things"] = [], []
+        s["outro"] = True
+        sets_used[st] = sets_used.get(st, 0) + 1
+        pairs.add((st, v))
+        prev = s
+    return shots
+
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1600,6 +1646,8 @@ def ah_shots(plan: dict) -> list:
         shots = ah_cap_static(shots)                                # ... ah_cap_static then cuts whatever is still longer than ~2.2 s (act pieces continue via act.off)
     if len(shots) > 1 and shots[0].get("fx") and shots[1].get("hit"):
         shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
+    if "pov" not in plan:
+        shots = ah_outro(shots, ctx)
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
