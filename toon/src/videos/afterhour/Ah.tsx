@@ -105,7 +105,7 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actd: { from: [0.5, 2.2, 10.2], to: [0.5, 2.2, 9.5], look: [0.5, 2.0, 0], blur: 1 },
   actc: { from: [0, 1.9, 9.4], to: [0, 1.9, 8.7], look: [0, 1.8, 0], blur: 1 },
   actm: { from: [0.8, 1.5, 7.4], to: [0.8, 1.5, 6.8], look: [0.75, 1.2, 0], blur: 1 },
-  acttd: { from: [0.9, 1.45, 6.0], to: [0.9, 1.45, 5.5], look: [0.8, 1.1, 0], blur: 1 },   // Dec 1 R1: touchdown run toward the lens: the hero is ~1/3 of the frame height at the start of the run (was a speck in actm)
+  acttd: { from: [1.2, 1.45, 6.0], to: [1.2, 1.45, 5.5], look: [1.15, 1.1, 0], blur: 1 },   // Dec 1 R1: touchdown run toward the lens: the hero is ~1/3 of the frame height at the start of the run (was a speck in actm)
   actb: { from: [0.8, 1.15, 8.4], to: [0.8, 1.15, 7.8], look: [0.8, 0.95, 0], blur: 1 },   // build_tools (Nov 26): hero AND the whole wooden house frame he nails, not a crop of one post
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
@@ -305,7 +305,7 @@ const build = (k: number, s: AhShot): Built => {
     // far views: the card grows about the top of the hero's head so it stays readable on a phone (and stays above the head)
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: true })); m.renderOrder = 15;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true })); m.renderOrder = 15;
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
     const hh = (w * Hh) / W;
@@ -619,6 +619,38 @@ const Inner: React.FC = () => {
         if (!opts.length) { m.visible = false; break; }
         mv(opts[0][0], opts[0][1]);
         if (it === 3) m.visible = false;
+      }
+    }
+  }
+  if (!s.hud) {   // Dec 1 R2: the act's own popups ("CHAMPION!", "TOUCHDOWN!") sit at a world spot: a swung / zoomed camera pushed them half out of the frame (170 f700): slide them back inside
+    const pm: THREE.Object3D[] = ((b as unknown as { popMs?: THREE.Object3D[] }).popMs ??= (() => { const o: THREE.Object3D[] = []; b.root.traverse((q) => { if (q.userData.popup && (q as THREE.Mesh).isMesh) o.push(q); }); return o; })());
+    if (pm.length) {
+      cam.updateMatrixWorld(true);
+      const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+      const tf2 = Math.tan((cam.fov * Math.PI) / 360), asp = 1080 / 1920, v = new THREE.Vector3();
+      for (const m of pm) {
+        if (!m.userData.p0) m.userData.p0 = m.position.clone(); else m.position.copy(m.userData.p0 as THREE.Vector3);
+        if (!m.visible) continue;
+        m.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(m); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+        for (const sx of [0, 1]) for (const sy of [0, 1]) for (const sz of [0, 1]) {
+          v.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, sz ? bb.max.z : bb.min.z).project(cam); if (v.z > 1) ok = false;
+          x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+        }
+        if (!ok || x1 - x0 > 1.76) continue;
+        const d = v.copy(m.position).sub(cam.position).dot(fw), dx = x1 > 0.9 ? 0.9 - x1 : x0 < -0.9 ? -0.9 - x0 : 0, dy = y1 > 0.88 ? 0.88 - y1 : y0 < -0.85 ? -0.85 - y0 : 0;
+        m.position.addScaledVector(rt, dx * d * tf2 * asp).addScaledVector(up, dy * d * tf2);
+        x0 += dx; x1 += dx; y0 += dy; y1 += dy;
+        // a card ("YOUNGEST") outranks the popup: if they overlap the popup hops above the card, else it is not drawn on this frame
+        for (const cm of b.cardMs ?? []) {
+          if (!cm.visible) continue;
+          const cb = new THREE.Box3().setFromObject(cm); let c0 = 9, c1 = -9, e0 = 9, e1 = -9;
+          for (const sx of [0, 1]) for (const sy of [0, 1]) { v.set(sx ? cb.max.x : cb.min.x, sy ? cb.max.y : cb.min.y, cm.position.z).project(cam); c0 = Math.min(c0, v.x); c1 = Math.max(c1, v.x); e0 = Math.min(e0, v.y); e1 = Math.max(e1, v.y); }
+          if (x0 < c1 + 0.02 && x1 > c0 - 0.02 && y0 < e1 + 0.02 && y1 > e0 - 0.02) {
+            const up2 = e1 + 0.03 - y0;
+            if (y1 + up2 <= 0.9) { m.position.addScaledVector(up, up2 * d * tf2); y0 += up2; y1 += up2; } else m.visible = false;
+          }
+        }
       }
     }
   }

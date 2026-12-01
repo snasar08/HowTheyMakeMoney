@@ -49,7 +49,7 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
     const x = heroX + (i - (n - 1) / 2) * gap, y = base + (zig && i % 2 ? rowH : 0);
     it.g.position.set(x, y, -0.65);
     it.g.userData.popup = true; it.g.traverse((o) => { o.userData.popup = true; });
-    it.g.traverse((o) => { if (it.p.kind !== "sign") return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = false; mm.depthWrite = true; } });   // drawn over the set and held things
+    it.g.traverse((o) => { if (it.p.kind !== "sign") return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = true; mm.depthFunc = THREE.AlwaysDepth; mm.depthWrite = true; } });   // drawn over the set and held things
     root.add(it.g);
     const po: PopObj = { g: it.g, mats: it.mats, f: it.p.f, base: 1, hw: it.w / 2, hh: it.h / 2, sign: it.p.kind === "sign" };
     out.push(po);

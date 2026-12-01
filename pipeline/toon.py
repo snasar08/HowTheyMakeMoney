@@ -1413,6 +1413,8 @@ def ah_shots(plan: dict) -> list:
         crowd_n = min(6, int(sc.get("crowd") or 0) // 5) if not people else min(2, int(sc.get("crowd") or 0) // 15)
         if outro:
             crowd_n = max(crowd_n, 3)
+        if act == "touchdown":
+            crowd_n = 0     # Dec 1 R2: the run-toward-the-lens view is only ~2 m wide: extras at +-1.3 m were cut in half by the frame edge
         for i in range(crowd_n):     # a few extras behind, cheering/reacting
             chars.append({"look": AH_CROWD[i % len(AH_CROWD)], "at": [(-1) ** i * (1.3 + 0.6 * (i // 2)), 0, -1.6 - 0.9 * (i // 2)],
                           "pose": "cheer" if (sc.get("action") == "cheer" or outro or ctx.get("sport")) else ("wave", "cheer", "point")[(i + k) % 3], "expr": "laugh" if i % 2 else "smile"})   # Nov 29 everyday acts: extras react, never idle
