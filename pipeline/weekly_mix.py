@@ -30,7 +30,11 @@ ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "analytics"
 ACTIVE = ["famous-athlete", "famous-other", "story-plan", "story-history", "whatif", "pov"]
 PAUSED = ["how", "careers"]
-BASE = {"famous-athlete": 0.45, "famous-other": 0.2, "story-plan": 0.15, "story-history": 0.12, "whatif": 0.08, "pov": 0.12}
+BASE = {"famous-athlete": 0.40, "famous-other": 0.14, "story-plan": 0.12, "story-history": 0.10, "whatif": 0.08, "pov": 0.08}
+# Dec 1: athlete-money stories (famous-athlete + sport story-plan) get about half of each part: they are the Shorts with 100%+
+# watched and loops; whatif / plain facts sit at 60-64%. Every other lane still keeps its floor of 1 (Sam: never starve a format).
+ATHLETE = ("famous-athlete", "story-plan")
+ATHLETE_MIN_SHARE = 0.5
 WINDOW, MIN_N, PER_PART = 21, 3, 10
 LOOK_3D = "2026-11-18"   # every format renders in the 3D afterhour look from this date (scripts with look=toon opt out)
 
@@ -90,7 +94,8 @@ def lane_stats(rs: list[dict]) -> dict:
 
 def plan(st: dict) -> tuple[str | None, str, dict]:
     measured = [l for l in ACTIVE if st[l]["n"] >= MIN_N and st[l]["v48"] is not None]
-    focus = max(measured, key=lambda l: (st[l]["v48"], st[l]["pct"] or 0)) if measured else None
+    # focus = best views weighted by how much of the Short people watch (views alone sit at ~1,000 for every lane)
+    focus = max(measured, key=lambda l: (st[l]["v48"] * min(1.3, (st[l]["pct"] or 60) / 70), st[l]["pct"] or 0)) if measured else None
     exp = min([l for l in ACTIVE if l != focus], key=lambda l: (st[l]["n"], -BASE[l]))
     share = dict(BASE)
     if focus:
@@ -104,6 +109,13 @@ def plan(st: dict) -> tuple[str | None, str, dict]:
         n[big] -= 1
     while sum(n.values()) < PER_PART:
         n[focus or "famous-athlete"] += 1
+    need = int(ATHLETE_MIN_SHARE * PER_PART)   # athlete-money lanes together: at least half
+    while sum(n[l] for l in ATHLETE) < need:
+        give = [l for l in ACTIVE if l not in ATHLETE and n[l] > (2 if l == exp else 1)]
+        if not give:
+            break
+        n[max(give, key=lambda l: n[l])] -= 1
+        n["famous-athlete"] += 1
     return focus, exp, n
 
 
@@ -171,7 +183,8 @@ def main(argv: list[str]) -> int:
     for ln in ACTIVE:
         why = " (FOCUS: best views, x1.5)" if ln == focus else f" (EXPERIMENT: least known; twist: {twist[1]})" if ln == exp else ""
         L.append(f"- {ln}: **{n[ln]}**{why}")
-    L += ["- how / careers: 0 (paused by Sam)", "",
+    L += [f"- Athlete-money stories (famous-athlete + story-plan): **{sum(n[l] for l in ATHLETE)}** of {PER_PART} (about half, Dec 1: they hold 100%+ watched).",
+          "- how / careers: 0 (paused by Sam)", "",
           "Fewer than 10 needed? Keep the ratio, but every active lane still gets at least 1 and the experiment 2.",
           "Write the focus lane like the top 5 above (same hook shape, same kind of person); never copy their lines.", "",
           "## Last week's bet", ""]

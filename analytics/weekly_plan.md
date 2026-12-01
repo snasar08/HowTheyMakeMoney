@@ -6,11 +6,11 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 22 | 1043.0 | 76% |  |
+| famous-athlete | 22 | 1043.0 | 76% | FOCUS |
 | famous-other | 10 | 1038.0 | 76% |  |
 | story-plan | 2 | 249.0 | 76% |  |
 | story-history | 1 | 256 | 58% | EXPERIMENT |
-| whatif | 4 | 1097.5 | 62% | FOCUS |
+| whatif | 4 | 1097.5 | 62% |  |
 | pov | 1 | 1151 | 74% |  |
 | how | 9 | 98 | 68% | paused |
 | careers | 10 | 37.5 | 72% | paused |
@@ -37,12 +37,13 @@ Length test: short 1 Shorts (median 256 views, 58% watched), long 0 Shorts (medi
 
 ## Plan for each Saturday part (10 scripts)
 
-- famous-athlete: **3**
-- famous-other: **2**
+- famous-athlete: **4** (FOCUS: best views, x1.5)
+- famous-other: **1**
 - story-plan: **1**
 - story-history: **2** (EXPERIMENT: least known; twist: open on a surprise number the viewer would not guess (the hook style that wins on this channel))
-- whatif: **1** (FOCUS: best views, x1.5)
+- whatif: **1**
 - pov: **1**
+- Athlete-money stories (famous-athlete + story-plan): **5** of 10 (about half, Dec 1: they hold 100%+ watched).
 - how / careers: 0 (paused by Sam)
 
 Fewer than 10 needed? Keep the ratio, but every active lane still gets at least 1 and the experiment 2.
