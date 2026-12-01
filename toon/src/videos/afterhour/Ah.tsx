@@ -34,7 +34,7 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number } };
+  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number } };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -113,7 +113,7 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
 /** Nov 16 (owner: the acted hero was ~1/8 of the frame): pull each act view in along its own view ray (k < 1 = closer) and aim lower, so the whole body fills ~45% of the frame height; the head-in-frame guard below still backs off for jumps */
-const ACT_CLOSER: Record<string, [number, number]> = { acts: [0.8, -0.12], act: [0.62, -0.25], actl: [0.64, -0.25], actw: [0.7, -0.2], actd: [0.7, -0.25], actc: [0.7, -0.2], actm: [0.97, -0.08], actb: [0.9, -0.05], actsing: [0.85, -0.05], actf: [0.85, -0.05], actcode: [0.88, 0], actt: [0.75, -0.2] };
+const ACT_CLOSER: Record<string, [number, number]> = { acts: [0.92, -0.12], act: [0.8, -0.25], actl: [0.8, -0.25], actw: [0.85, -0.2], actd: [0.85, -0.25], actc: [0.85, -0.2], actm: [0.97, -0.08], actb: [0.9, -0.05], actsing: [0.85, -0.05], actf: [0.85, -0.05], actcode: [0.88, 0], actt: [0.88, -0.2] };
 for (const [n, [k, dy]] of Object.entries(ACT_CLOSER)) {
   const v = VIEWS[n], c = (p: V3): V3 => [v.look[0] + (p[0] - v.look[0]) * k, v.look[1] + (p[1] - v.look[1]) * k + dy, v.look[2] + (p[2] - v.look[2]) * k];
   v.from = c(v.from); v.to = c(v.to); v.look = [v.look[0], v.look[1] + dy, v.look[2]];
@@ -147,6 +147,18 @@ Object.assign(VIEWS, {
 /** views that hold their composition (no sideways truck: he must not drift off the third) and the roll (dutch tilt, rad) each one leans into */
 const NO_TRUCK = new Set(["worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"]);
 const TILT: Record<string, number> = { worm: 0.15, thirdL: 0.08, thirdR: -0.08, hi2: -0.12, ots: -0.05, wideLow: 0.11 };
+
+// Dec 1 WORLD LOOK camera (helper B): a wider lens for the far views (the place is the picture, the hero sits small inside it), a slightly wider lens for the mediums,
+// ordinary shots alternate push-in / pull-back / crane, far views put the hero on a third, and a shot that arrives in a NEW place opens on a high pulled-back
+// establishing view that cranes down into its own pose. pipeline/facemap.py mirrors every number below (_fov_of, _move_of, _FAR_OFF) for the face / safe-area logic.
+const FAR_FOV = new Set(["ws", "wide", "wideL", "wideR", "wideLow", "hi", "hi2"]), MID_FOV = new Set(["ms", "msL", "msR", "thirdL", "thirdR", "ots", "low", "worm"]);
+const FAR_OFF = new Set(["ws", "wide", "wideL", "wideR", "hi"]), FAR_OFF_M = 0.6;   // metres the far views slide sideways: the hero stands on a third, the place fills the rest
+const MOVE_SKIP = new Set(["face", "cu", "hook", "low", "worm", "top"]);   // close views only push in
+const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
+const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
+export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
+/** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
+const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 
 type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[] };
 const BUILT = new Map<number, Built>();
@@ -227,7 +239,7 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
   const sp: V3 = s.chars[s.subject ?? 0] ? [root.x, root.y, root.z] : [0, 0, 0];
   const drop = (sitting ? Math.max(0, root.y) : root.y) + (sitting ? 0 : headY - 1.55);
   const off = (p: V3): V3 => (s.cam ? p : [p[0] + sp[0], p[1] + drop, p[2] + sp[2]]);
-  const fov = s.view === "face" ? 38 : 40, tf = Math.tan((fov * Math.PI) / 360), asp = 1080 / 1920;
+  const fov = fovOf(s), tf = Math.tan((fov * Math.PI) / 360), asp = 1080 / 1920;
   const cams = [0, 0.75, 1].map((t) => {
     const c = new THREE.PerspectiveCamera(fov, asp, 0.1, 400);
     let ps = off(lerp(V.from, V.to, t)); const lk = off(V.look);
@@ -530,9 +542,17 @@ const Inner: React.FC = () => {
     if (!ss.cam && !ss.act && !ss.hud && !bb.pov3 && !bb.run) {
       const d = 0.55 * uu + 0.45 * (1 - (1 - uu) ** 3), dir = ((ss.a >> 1) & 1) ? 1 : -1;
       const dx = look[0] - pos[0], dz = look[2] - pos[2], L = Math.hypot(dx, dz) || 1, rx = dz / L, rz = -dx / L, side = NO_TRUCK.has(ss.view ?? "") ? 0 : dir * 1.0 * (d - 0.5);
-      const k = 1 - 0.3 * d;
-      pos = [look[0] - (look[0] - pos[0]) * k + rx * side, look[1] - (look[1] - pos[1]) * k, look[2] - (look[2] - pos[2]) * k + rz * side];
-      look = [look[0] + rx * side * 0.5, look[1], look[2] + rz * side * 0.5];
+      const mv = moveOf(ss), q = ss.arr && ss.n >= 36 ? Math.max(0, 1 - uu / ARR_FRAC) ** 2 : 0;
+      let k = mv === "pull" ? 0.72 + 0.3 * d : mv === "crane" ? 1 - 0.1 * d : 1 - 0.3 * d, lift = mv === "crane" ? 1.3 * (d - 0.3) : 0;
+      k += ARR_K * q; lift += ARR_LIFT * q;   // arrival: establishing view first
+      if (q > 0) { const dist = Math.hypot(look[0] - pos[0], look[2] - pos[2]); if (dist * k > ARR_MAXD) k = Math.max(1 - 0.3 * d, ARR_MAXD / dist); }
+      const fo = FAR_OFF.has(ss.view ?? "") ? dir * FAR_OFF_M : 0;
+      pos = [look[0] - (look[0] - pos[0]) * k + rx * (side + fo), look[1] - (look[1] - pos[1]) * k + lift, look[2] - (look[2] - pos[2]) * k + rz * (side + fo)];
+      look = [look[0] + rx * (side * 0.5 + fo), look[1], look[2] + rz * (side * 0.5 + fo)];
+    }
+    else if (ss.arr && ss.act && ss.n >= 36 && !ss.cam) {   // an act that arrives in a new place also opens on the establishing crane (the act's own framing guard runs after this)
+      const q = Math.max(0, 1 - uu / ARR_FRAC) ** 2, dist = Math.hypot(look[0] - pos[0], look[2] - pos[2]), k = Math.min(1 + ARR_K * q, Math.max(1, ARR_MAXD / dist));
+      pos = [look[0] - (look[0] - pos[0]) * k, look[1] - (look[1] - pos[1]) * k + ARR_LIFT * q, look[2] - (look[2] - pos[2]) * k];
     }
     if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
       pos = [look[0] + (dx * c + dz * sn) * al.k + (al.dx ?? 0), pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k];
@@ -556,7 +576,7 @@ const Inner: React.FC = () => {
   let blur = cur.blur;
   const ul = (f - s.a) / Math.max(1, s.n - 1);   // linear 0..1 inside the shot (the POV rigs ease for themselves)
   if (b.pov3) { const c3 = b.pov3.cam(ul); pos = [...c3.from] as V3; look = [...c3.look] as V3; blur = c3.blur; }
-  cam.fov = s.view === "face" ? 38 : 40; cam.near = 0.1; cam.far = 400; cam.updateProjectionMatrix();
+  cam.fov = fovOf(s); cam.near = 0.1; cam.far = 400; cam.updateProjectionMatrix();
   cam.position.set(...pos); cam.lookAt(...look);
   if (s.hud?.shift) {   // the math cards cover the top: pan the whole picture down by a fraction of the frame height
     const d = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]), dy = s.hud.shift * 2 * d * Math.tan((cam.fov * Math.PI) / 360);
