@@ -10,6 +10,7 @@ import { LensBlur } from "../htmm/lensblur";
 import { makeChar, Char, Look, Pose, Expr } from "./char";
 import { makeSet, SetName } from "./sets";
 import { drawCard, forgetCard, CardSpec } from "./cards";
+import { addStand, tickStand, typedCount, Stand } from "./worldtext";   // Dec 1 world look: cards stand on posts, signs write themselves
 import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti, noFlyOf, cullFx } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
@@ -310,6 +311,7 @@ const build = (k: number, s: AhShot): Built => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true })); m.renderOrder = 15;
     const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
+    if (c.kind !== "tomb") m.userData.stand = addStand(m, w, (w * Hh) / W);   // Dec 1 world look: the card is a billboard standing in the street
     const hh = (w * Hh) / W;
     const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign", card: true };
     fitItems.push(fi); cardItems.push(fi);
@@ -499,11 +501,15 @@ const Inner: React.FC = () => {
     }
     m.scale.setScalar(bs * Math.max(0.001, kk));
     const mat = m.material as THREE.MeshBasicMaterial;
-    if (m.userData.txt !== txt) {
-      if (m.userData.txt && m.userData.txt !== c.text) forgetCard({ ...c, text: m.userData.txt }, W, Hh);
-      mat.map = txt === c.text ? drawCard(c, W, Hh) : drawCard({ ...c, text: txt }, W, Hh); m.userData.txt = txt;
+    let shown: number | undefined;   // Dec 1: a sign writes itself letter by letter while it pops in
+    if (fresh && !s.hud && (c.kind ?? "sign") === "sign" && !parseCount(c.text)) { const nn = c.text.replace(/\n/g, "").length, sh = typedCount(nn, Math.round(Math.max(0, t) * 30), 0); if (sh < nn) shown = sh; }
+    const key = shown === undefined ? txt : `${txt}${shown}`;
+    if (m.userData.txt !== key) {
+      const old = m.userData.spec as CardSpec | undefined; if (old) forgetCard(old, W, Hh);
+      const spec: CardSpec = shown !== undefined ? { ...c, shown } : txt === c.text ? c : { ...c, text: txt };
+      mat.map = drawCard(spec, W, Hh); m.userData.txt = key; m.userData.spec = spec === c ? undefined : spec;
     }
-    const pulse = s.fx === "bloom" && fresh && t > 0 ? Math.max(0, 1 - t / 0.5) : 0;
+        const pulse = s.fx === "bloom" && fresh && t > 0 ? Math.max(0, 1 - t / 0.5) : 0;
     mat.color.setScalar(1 + 1.4 * pulse); if (pulse) fx.bloom.intensity = 0.22 + 0.5 * pulse;
   });
   if (b.conf) tickConfetti(b.conf, tl, spotOf(b, s.chars[s.subject ?? 0]?.at));
@@ -699,6 +705,7 @@ const Inner: React.FC = () => {
       }
     }
   }
+  for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
   fx.lens.nearScale = (s.things ?? []).some((t) => t.fg) ? 0.3 : s.chars.some((c) => c.fg) ? 0.6 : 1.0;   // soft, never a smear
   fx.lens.focus = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
   { const ph = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0, cx = look[0], cz = look[2];

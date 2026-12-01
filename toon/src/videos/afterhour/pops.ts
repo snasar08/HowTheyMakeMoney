@@ -3,14 +3,15 @@
 // Signs are plain bold text on a coloured plate (no logos); models come from the things loader. The director (pipeline/toon.py ah_pops)
 // decides what pops and when (`f` = absolute frame of the word).
 import * as THREE from "three";
-import { drawCard } from "./cards";
+import { drawCard, forgetCard, CardSpec } from "./cards";
+import { addStand, tickStand, typedCount, Stand } from "./worldtext";
 import { makeThing } from "./things3d";
 
 export type PopSpec = { text?: string; model?: string; kind: "sign" | "model"; bg?: string; fg?: string; f: number };
 type V3 = [number, number, number];
 /** same shape as FitItem in Ah.tsx (the frame-fit pass nudges / shrinks items so nothing is cropped) */
 type FitLike = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; held?: boolean };
-export type PopObj = { g: THREE.Group; mats: THREE.MeshBasicMaterial[]; f: number; base: number; hw: number; hh: number; off?: boolean; sign: boolean };
+export type PopObj = { g: THREE.Group; mats: THREE.MeshBasicMaterial[]; f: number; base: number; hw: number; hh: number; off?: boolean; sign: boolean; stand?: Stand; typed?: { spec: CardSpec; W: number; H: number; shown: number; mat: THREE.MeshBasicMaterial } };
 
 const PW = 700, PH = 260;
 const MIN_CARD_H = 0.105;   // min plate height as a fraction of the frame height (the sign text is then ~4% of it)
@@ -38,7 +39,8 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
     const mat = new THREE.MeshBasicMaterial({ map: drawCard({ text: txt, kind: "sign", bg: p.bg, fg: p.fg }, PW, ph), transparent: true, toneMapped: false });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     const g = new THREE.Group(); g.add(m);
-    return { p, g, w, h, mats: [mat] };
+    const stand = addStand(g, w, h);   // Dec 1 world look: the name is a billboard standing in the street
+    return { p, g, w, h, mats: [mat], stand, typed: { spec: { text: txt, kind: "sign" as const, bg: p.bg, fg: p.fg }, W: PW, H: ph, shown: -1, mat } };
   });
   // zig-zag: neighbours alternate between two rows so four names still fit the width of the frame
   const n = items.length, rowH = Math.max(...items.map((i) => i.h)) * 1.12, zig = n >= 3;
@@ -49,9 +51,9 @@ export const buildPops = (specs: PopSpec[] | undefined, root: THREE.Group, heroX
     const x = heroX + (i - (n - 1) / 2) * gap, y = base + (zig && i % 2 ? rowH : 0);
     it.g.position.set(x, y, -0.65);
     it.g.userData.popup = true; it.g.traverse((o) => { o.userData.popup = true; });
-    it.g.traverse((o) => { if (it.p.kind !== "sign") return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = true; mm.depthFunc = THREE.AlwaysDepth; mm.depthWrite = true; } });   // drawn over the set and held things
+    it.g.traverse((o) => { if (it.p.kind !== "sign" || o.userData.stand) return; o.renderOrder = 18; const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm)) { mm.depthTest = true; mm.depthFunc = THREE.AlwaysDepth; mm.depthWrite = true; } });   // drawn over the set and held things
     root.add(it.g);
-    const po: PopObj = { g: it.g, mats: it.mats, f: it.p.f, base: 1, hw: it.w / 2, hh: it.h / 2, sign: it.p.kind === "sign" };
+    const po: PopObj = { g: it.g, mats: it.mats, f: it.p.f, base: 1, hw: it.w / 2, hh: it.h / 2, sign: it.p.kind === "sign", stand: (it as { stand?: Stand }).stand, typed: (it as { typed?: PopObj["typed"] }).typed };
     out.push(po);
     fitItems.push({ pos: it.g.position, hw: it.w / 2, hh: it.h / 2, set: (k) => { po.base *= k; po.hw *= k; po.hh *= k; } });
   });
@@ -68,6 +70,14 @@ export const tickPops = (pops: PopObj[] | undefined, f: number) => {
     p.g.scale.setScalar(Math.max(0.001, k * p.base));
     const glow = d >= 0 ? Math.max(0, 1 - d / 12) : 0;      // bloom: the plate burns brighter than white for a moment (the bloom pass picks it up)
     for (const m of p.mats) m.color.setScalar(1 + 1.6 * glow);
+    if (p.typed && p.g.visible) {   // the sign writes itself letter by letter on its word
+      const T = p.typed, full = T.spec.text.replace(/\n/g, "").length, sh = typedCount(full, f, p.f);
+      if (sh !== T.shown) {
+        if (T.shown > 0 && T.shown < full) forgetCard({ ...T.spec, shown: T.shown }, T.W, T.H);
+        T.mat.map = drawCard(sh >= full ? T.spec : { ...T.spec, shown: sh }, T.W, T.H); T.mat.needsUpdate = true; T.shown = sh;
+      }
+    }
+    if (p.stand) tickStand(p.stand, p.g, p.base);
   }
 };
 

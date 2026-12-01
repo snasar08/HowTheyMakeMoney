@@ -99,6 +99,31 @@ Other fields:
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
 
+## 2b. World look: place, cast, payoff (Dec 1, Sam: copy Ricks Clips + ThatStickmanExplains)
+The picture is a real little 3D world and the camera travels through it. Write so the planner can do that:
+- EACH SENTENCE MOVES TO A NEW LITERAL PLACE that shows the thing it names (keys on a wall, a rent notice on a door, a calendar,
+  a queue at a cafe, cobwebbed tools in a garage, a stadium, a boardroom). Name the place or the object in the sentence
+  ("at the cash register", "in the garage", "on the front door") so the set follows; never two sentences in a row in one room.
+  Never use a sentence only to talk: if nothing can be drawn there, give it a place word and an object.
+- SET UP THE CAST ONCE, VISUALLY. When a second or third character first appears, say who they are by what they wear or where they
+  stand ("the baker in the red apron", "the landlord upstairs"); they keep that costume colour and that place in every later
+  line (the renderer colour-codes the person; do not rename them mid-story).
+- PLANT AND PAY OFF. Plant one small, drawable detail early (a cat on the wall, sunglasses on a stall, a coin in a shoe, an umbrella)
+  and pay it off in the LAST line. Script field `"motif": {"thing": "umbrella", "plant": 1}` (thing = a model in toon/public/models;
+  plant = the sentence index it appears on): it pops in the world on that sentence and comes back, in the hero's hand, in the final view,
+  which is moved back to the opening place. The payoff line must mention it ("and the umbrella? still in his hand.").
+- ENDING = RETURN TO THE OPENING PLACE or SHOW THE PAYOFF. The last view is where the story began, seen from a new angle (the ending
+  of an explainer is the payoff number on its in-world board, never a "like and subscribe").
+- STORY SHAPES TO FAVOUR (all still about how people / companies make money):
+  1. SECOND-PERSON LOOPHOLE EXPLAINER: "You win the contract. But the counter won't move. ..." You do the thing, the catch shows
+     up as an object (a counter, a fee, a notice), you find the loophole, the number flips. 5-8 sentences, one place each.
+  2. SHORT FABLE WITH A CAST AND A CALLBACK: a small town, 2-3 colour-coded characters (the baker, the banker, the kid with the
+     lemonade stand), a rule or price that changes, a cost nobody planned for, and a last line that calls back the planted
+     detail. Real number(s) sourced as usual; the fable stands for a real mechanism, and the description says so.
+- TEXT LIVES IN THE WORLD (renderer, no work for you): names, years, numbers, brands are signs / billboards / boards standing in the
+  scene, written letter by letter on their word; numbers count up on the board. There is no top title, no name banner and no label
+  card after frame 0, so do not rely on them: say the name and the number in the sentence. Captions are 1-3 big white words.
+
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
   status in the first 2 sentences. No setup before it.

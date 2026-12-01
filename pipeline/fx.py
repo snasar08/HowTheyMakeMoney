@@ -112,7 +112,7 @@ def hook_marks(words: list[str], forced: list[str] | None = None) -> set[int]:
 
 
 def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: float = 0.75, y: int = 150, pop_on: bool = True,
-         highlight: list[str] | None = None):
+         highlight: list[str] | None = None, plain: bool = False):
     if not ON or not title or gt >= dur:
         return
     txt = title.upper()
@@ -123,7 +123,7 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
     if not pop_on and gt >= dur - 0.15:   # Dec 1: the title leaves with a hit (it punches toward the lens as the shot whips away), never a slow fade on a still frame
         pop = 1.0 + 0.28 * ease_out((gt - (dur - 0.15)) / 0.15)
     words = txt.split()
-    marks = hook_marks(words, highlight)
+    marks = set() if plain else hook_marks(words, highlight)   # plain (world look): white text, thin outline, soft shadow, no yellow
     # Nov 28: 2 clean lines when that still gives big text (70+), else up to 3 lines as before
     def wrap(f):
         lines, cur = [], []
@@ -146,9 +146,15 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
         tw = f.getlength(" ".join(words[i] for i in ln))
         x = (W - tw) / 2
         for i in ln:
-            d.text((x, ly), words[i], font=f, fill=HOOK_YELLOW if i in marks else (255, 255, 255), stroke_width=12, stroke_fill=(0, 0, 0))
+            d.text((x, ly), words[i], font=f, fill=HOOK_YELLOW if i in marks else (255, 255, 255), stroke_width=7 if plain else 12, stroke_fill=(0, 0, 0))
             x += f.getlength(words[i]) + sp
         ly += int(f.size * 1.08)
+    if plain:   # soft drop shadow under the lettering
+        from PIL import ImageFilter
+        al = lay.getchannel("A").point(lambda a: int(a * 0.62)).filter(ImageFilter.GaussianBlur(6))
+        sh2 = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+        sh2.putalpha(al.transform(al.size, Image.AFFINE, (1, 0, 0, 0, 1, -6)))   # shifted 6 px down
+        lay = Image.alpha_composite(sh2, lay)
     if pop != 1:
         nw, nh = int(W * pop), int(560 * pop)
         lay = lay.resize((nw, nh), Image.BILINEAR).crop(((nw - W) // 2, (nh - 560) // 2,
