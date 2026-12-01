@@ -155,6 +155,45 @@ def gate(script: dict, info: dict) -> list[str]:
     return out
 
 
+def guards(script: dict, video: Path) -> list[str]:
+    """Dec 1 (Sam: "there shouldn't be any bugs at all ... the whole goal of this is automation"): machine bug
+    checks on every Short, no person needed. Plan guards (guard_cards: doubled cards, early end bubble, stray or
+    floating props; guard_layout: captions over cards, hero outside the safe area, effects over signs) and a scan
+    of the finished video (guard_frames: empty frames, sliver shots, repeated pictures). Any finding holds the
+    Short (needs_fix, the next ready Short takes the slot; the Saturday routine fixes the cause). A checker that
+    crashes only warns, so a Short is never lost to the checker itself. GUARDS=warn makes them warn-only."""
+    import importlib
+    out = []
+    if any(s.get("visual", {}).get("type") == "lowpoly" for s in script.get("scenes", [])):
+        try:
+            from .guard_cards import plan_for_script
+            plan = plan_for_script(script)
+        except Exception as e:  # noqa: BLE001
+            plan = None
+            print(f"::warning title=guards::plan failed {e!r}")
+        for name in ("guard_cards", "guard_layout"):
+            if plan is None:
+                break
+            try:
+                mod = importlib.import_module(f".{name}", __package__)
+            except ImportError:
+                continue
+            try:
+                out += [f"{name}: {p}" for p in mod.check(plan)]
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning title={name}::{e!r}")
+    try:
+        from .guard_frames import check as frames_check
+        out += [f"guard_frames: {p}" for p in frames_check(str(video))]
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=guard_frames::{e!r}")
+    if out and os.environ.get("GUARDS") == "warn":
+        for p in out:
+            print(f"::warning title=guard::{p}")
+        return []
+    return out
+
+
 def contact_sheet(video: Path, times: list[float], out: Path):
     """Real frames from the finished MP4, side by side (for quick review)."""
     import subprocess
@@ -225,7 +264,7 @@ def run_remake(jobs: list, args) -> int:
         try:
             info = render_script(path, video)
             print(f"[remake] rendered {video.name}: {info['seconds']}s")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:
                 from . import eyes
                 seen = eyes.look(video, script)
@@ -361,7 +400,7 @@ def main() -> int:
                 print(f"[check] {path.stem}: audio OK (longest breath {info.get('longest_breath')}s)")
             elif os.environ.get("AUDIO_CHECK") == "strict" and not args.dry:
                 raise RuntimeError(f"audio check failed: {len(info['audio_issues'])} issue(s)")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:   # Nov 13: a vision model looks at the finished Short (warn-only unless EYES=strict)
                 from . import eyes
                 seen = eyes.look(video, script)
