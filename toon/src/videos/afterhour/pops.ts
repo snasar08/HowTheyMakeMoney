@@ -99,14 +99,14 @@ const camsWithPush = (cams: THREE.PerspectiveCamera[], act: boolean) => {
   return all;
 };
 type Probe = (pos: THREE.Vector3, hw: number, hh: number, blockers: { pos: THREE.Vector3; hw: number; hh: number; r?: number }[], strict: boolean, loose?: boolean | "row") => boolean;
-const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean): Probe => {
+const makeProbe = (cams: THREE.PerspectiveCamera[], act: boolean, floor = -0.7): Probe => {
   const all = camsWithPush(cams, act);
   return (pos, hw, hh, blockers, strict, loose) => {
     for (const { c, push } of all) {
       const r = rectOf(c, pos, hw, hh, 0.02);
       if (!r || (push && !strict)) continue;
       const LX = push ? 0.9 : act ? (loose === "row" ? 0.96 : loose ? 0.6 : 0.5) : loose === "row" ? 0.8 : 0.84, YT = push ? 0.88 : act ? (loose ? 0.92 : 0.58) : 0.7;
-      if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < -0.7) return false;
+      if (r.x0 < -LX || r.x1 > LX || r.y1 > YT || r.y0 < floor) return false;
       for (const o of blockers) { const q = o.r ? rectOf(c, o.pos, o.r, o.r, o.r) : rectOf(c, o.pos, o.hw, o.hh, 0.02); if (q && hitR(r, q, o.r ? 0.03 : 0.025)) return false; }
     }
     return true;
@@ -170,9 +170,10 @@ export const layoutPops = (pops: PopObj[], cams: THREE.PerspectiveCamera[], othe
 
 /** Cards / brand signs are drawn on top of the set (depthTest off), so they must never sit on a face, a held thing or the act's raised trophy:
  *  a card that overlaps one slides up / sideways to the nearest free spot (it stays put when it is already free). */
+export const CARD_FLOOR = -0.1;   // Dec 1 (192 "$113 MILLION" under the caption): cards / signs stay above NDC y -0.1 (px ~1056); the caption owns the lower band (render.py _face_aware_y: bands 1265 / 1600 when a shot has cards)
 export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], blockers: Box[], heads: { pos: THREE.Vector3; r: number }[], act = false) => {
   if (!cards.length || !cams.length) return;
-  const free = makeProbe(cams, act), hb = heads2(heads), pos = new THREE.Vector3();
+  const free = makeProbe(cams, act, CARD_FLOOR), hb = heads2(heads), pos = new THREE.Vector3();
   const bl: Box[] = [...blockers], SK = act ? 0.95 : 0.85;
   // Nov 29 minimum readable size: in a far view (wide / ws, an act's wide framing) a sign must stay readable on a phone: its plate is
   // at least MIN_H of the frame height in the farthest camera of the shot (text then ~4% of the frame). Scaled up, never shrunk below this.

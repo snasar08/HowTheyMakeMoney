@@ -537,9 +537,9 @@ class Renderer:
                 # Dec 1 R3 (091 "75 million just to" over the $75M card, 198 "In 1991 alone it" over "$199 MILLION"): cards / name signs are
                 # laid out at render time (Ah.tsx layoutCards / layoutPops) and float above the hero's head, which the plan cannot tell:
                 # a shot with a card or a pop never gets a caption in the upper half
-                top_block = 1000.0 if (sh.get("cards") or sh.get("pops")) else 0.0
+                top_block = 1200.0 if (sh.get("cards") or sh.get("pops")) else 0.0
                 for b in bands:
-                    costs[b] += facemap.band_cost(z, b, x0, x1) + (top_block if b < 1000 else 0.0)
+                    costs[b] += facemap.band_cost(z, b, x0, x1) + (top_block if b < 1200 else 0.0)
             if not seen:
                 return base
             cost = {b: costs[b] / seen for b in bands}
