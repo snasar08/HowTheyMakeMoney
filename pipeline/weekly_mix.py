@@ -10,7 +10,8 @@ how, careers (paused by Sam: shown, never planned). Per lane, over Shorts posted
 at least 48 h old: median views at 48 h, median % watched (retention.json), count.
 
 The plan:
-- FOCUS = the measured lane (>= MIN_N Shorts in the window) with the best median 48 h views: its share x1.5.
+- FOCUS = the measured lane (>= MIN_N Shorts in the window) with the best median 48 h views x watched% (Dec 1): its share x1.5.
+- ATHLETE (Dec 1, Sam): famous-athlete + story-plan together get at least half of each part; the floors below still hold.
 - EXPERIMENT = the active lane we know least about (fewest measured Shorts, not the focus): at least 2 per part,
   plus one twist to try (hook, length or angle) so we learn something new each week.
 - FLOOR: every active lane keeps at least 1 script per part. Nothing is ever dropped.
@@ -31,7 +32,7 @@ A = ROOT / "analytics"
 ACTIVE = ["famous-athlete", "famous-other", "story-plan", "story-history", "whatif", "pov"]
 PAUSED = ["how", "careers"]
 BASE = {"famous-athlete": 0.40, "famous-other": 0.14, "story-plan": 0.12, "story-history": 0.10, "whatif": 0.08, "pov": 0.08}
-# Dec 1: athlete-money stories (famous-athlete + sport story-plan) get about half of each part: they are where the Shorts with 100%+
+# Dec 1 (Sam): athlete-money stories (famous-athlete + sport story-plan) get about half of each part: they are where the Shorts with 100%+
 # watched and loops come from; whatif / plain facts sit at 60-64%. Every other lane still keeps its floor of 1 (Sam: never starve a format).
 ATHLETE = ("famous-athlete", "story-plan")
 ATHLETE_MIN_SHARE = 0.5

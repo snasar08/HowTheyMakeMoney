@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import traceback
@@ -39,7 +40,7 @@ def _weights() -> dict:
 SHARE_WINDOW = 6       # posts of history the share rule looks back over
 STARTING_WEIGHT = {"pov": 1.0}  # new formats start at a full share (Nov 23) so they post soon without starving the others
 MIN_SHARE_WEIGHT = 0.6  # Sam, Nov 22: "every video gets love" - a weak format still gets at least this weight
-ATHLETE_SHARE = 0.5     # Dec 1: athlete-money stories (famous kit + sport plan) get ~half of the slots while any are ready (the
+ATHLETE_SHARE = 0.5     # Dec 1 (Sam: beat the ~1,000-view plateau): athlete-money stories (famous kit + sport plan) get ~half of the slots while any are ready (the
                         # best retention on the channel: 100%+ watched, loops). The other lanes SHARE the other half by their
                         # data weights, each still >= MIN_SHARE_WEIGHT, so no format is ever starved.
 ATHLETE_LANES = ("famous-athlete", "story-athlete")
@@ -58,7 +59,6 @@ def lane_of(s: dict) -> str:
 
 def _sport_of_famous(s: dict) -> bool:
     try:
-        import re
         from .ah_actions import detect_sport
         toks = re.split(r"[^a-z]+", str(s.get("slug") or "").lower())
         return bool(detect_sport(f"{s.get('name_card', '')} {s.get('name_sub', '')}", toks))
