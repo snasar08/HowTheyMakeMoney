@@ -87,9 +87,13 @@ Bad line -> better line (all real lines from this repo; the numbers never change
 Other fields:
 - `cta` + `cta_question`: a this-or-that comment question ("Nike or Adidas?"). The last scene never says "Follow for
   more" (the CTA is added automatically).
-- `first_comment` (Nov 22, pipeline/first_comment.py): one line, max 120 characters, creator voice, asks viewers
-  something they want to answer, may add one emoji. Not a copy of `cta_question`: add a twist ("Nike or Adidas? Wrong
-  answers only 👇"). Only numbers that are in the script; no links, @, # or new facts; kid-safe.
+- END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
+  own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
+  vague ("Worst trade ever?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
+- `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): "I say <A>: <short reason from the script's
+  own lines>. <A> or <B>? Change my mind 👇" (max 120 characters, kid-safe, only numbers that are in the script, never
+  rude). If it does not start with "I say / I pick / Team", the bot builds one that way from cta_question + the last
+  numbered line. Older rule: one line, creator voice, may add one emoji. Not a copy of `cta_question`: add a twist. Only numbers that are in the script; no links, @, # or new facts; kid-safe.
 - Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
