@@ -623,7 +623,10 @@ class Renderer:
         if b == 0 and not tail:
             return ("editorial", "main", b, True)
         words = [w.text for w in sc.words if t0 - 0.02 <= w.start < t1]
-        i = editorial.pick(self.s, si, words, used, faceless=ask, filler=tail or ask or si == last)
+        pw = words
+        if len(words) < 2 and (not words or re.sub(r"[^\w]", "", words[0]).upper() in _LEAD_WORDS):   # a lone "remember:" matches by the words before it ("your phone")
+            pw = [w.text for w in sc.words if w.start < t0 - 0.02][-3:] + words
+        i = editorial.pick(self.s, si, pw, used, faceless=ask, filler=tail or ask or si == last)
         if i is None and ask:   # only people left: the question gets a face-free page, never a face
             return ("wordcard", self._beat_words(sc, b).rstrip(":;") or "THE QUESTION", b, False)
         if i is None:
