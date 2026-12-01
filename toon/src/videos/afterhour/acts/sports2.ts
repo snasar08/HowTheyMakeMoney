@@ -274,7 +274,7 @@ const touchdown: ActDef = { pose: "run", view: "acttd", build(c: ActCtx): ActRun
     const sg = new THREE.Group(); sg.position.set(H[0] + 0.3, 0, gl + 1.3); sg.rotation.y = 0.35; root.add(sg);
     bx(sg, 0.08, 0.5, 0.08, "#2a2a32", -0.5, 0.25, 0, 0.012); bx(sg, 0.08, 0.5, 0.08, "#2a2a32", 0.5, 0.25, 0, 0.012);
     const tex = drawCard({ text: "END ZONE", kind: "sign", bg: "#7a2aa8", fg: "#ffd21f" }, 800, 320);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.56), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); pl.position.set(0, 0.78, 0.03); sg.add(pl); }
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.56), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); pl.position.set(0, 0.78, 0.03); pl.userData.noFly = true; sg.add(pl); }
   const popTD = popText(root, "TOUCHDOWN!", [H[0] + 1.3, H[1] + 3.3, gl + 1.6], 1.9);
   paint(root, 12, 9, "#1f7d3c", H[0] + 1.4, gl + 4.5 + 0.0, 0.022);   // Dec 1 R1: end zone = dark grass, not purple
   paint(root, 12, 0.16, "#ffffff", H[0] + 1.4, gl, 0.03);

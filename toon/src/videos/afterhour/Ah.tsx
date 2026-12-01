@@ -622,6 +622,13 @@ const Inner: React.FC = () => {
     for (const m of b.cardMs ?? []) { if (!m.visible) continue; m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
       for (const sx of [0, 1]) for (const sy of [0, 1]) { vv.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, (bb.min.z + bb.max.z) / 2).project(cam); x0 = Math.min(x0, vv.x); x1 = Math.max(x1, vv.x); y0 = Math.min(y0, vv.y); y1 = Math.max(y1, vv.y); }
       cr.push({ x0, x1, y0, y1 }); }
+    scene.traverse((o) => {   // act signs / text pops (END ZONE, SWISH, neon signs) are no-fly too: userData.noFly
+      if (!o.userData.noFly || !(o as THREE.Mesh).isMesh) return;
+      for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return;
+      o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const sx of [0, 1]) for (const sy of [0, 1]) for (const sz of [0, 1]) { vv.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, sz ? bb.max.z : bb.min.z).project(cam); x0 = Math.min(x0, vv.x); x1 = Math.max(x1, vv.x); y0 = Math.min(y0, vv.y); y1 = Math.max(y1, vv.y); }
+      if (vv.z <= 1) cr.push({ x0, x1, y0, y1 });
+    });
     const nf = noFlyOf(b.spots);
     if (b.coinGeo) cullFx(b.coinGeo, cam, nf, cr);
     if (b.conf) cullFx(b.conf, cam, nf, cr);
