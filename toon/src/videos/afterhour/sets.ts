@@ -1197,7 +1197,7 @@ function gridiron(): SetObj {
   const ft = canvasTex(W, H, (c) => {
     const nb = 24; for (let i = 0; i < nb; i++) { c.fillStyle = i % 2 ? "#2f9a46" : "#3aad52"; c.fillRect(X(EZ) + i * 5 * YD * sx, 0, 5 * YD * sx + 1, H); }
     c.fillStyle = "#2a8a40"; c.fillRect(0, 0, X(EZ), H);
-    c.fillStyle = "#b3263a"; c.fillRect(X(EZ), 0, X(GX) - X(EZ), H);                                // end zone in a team colour
+    c.fillStyle = "#1f7d3c"; c.fillRect(X(EZ), 0, X(GX) - X(EZ), H);                                // end zone: dark grass (a red one turned purple under the night grade, 170 foreground)
     c.fillStyle = "#ffffff"; c.strokeStyle = "#ffffff"; c.lineWidth = 7;
     c.strokeRect(X(EZ), Z(Z0) + 4, X(X1) - X(EZ), Z(Z1) - Z(Z0) - 8);                                // end line + sidelines
     for (let k = 0; GX + k * 5 * YD < X1; k++) { const x = GX + k * 5 * YD; c.lineWidth = k === 0 ? 10 : 6; c.beginPath(); c.moveTo(X(x), Z(Z0)); c.lineTo(X(x), Z(Z1)); c.stroke(); }

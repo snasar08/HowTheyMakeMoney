@@ -76,7 +76,7 @@ export const tickPops = (pops: PopObj[] | undefined, f: number) => {
  *  the nearest free spot and shrinks. A NAME is never dropped (Round 4): if it still has no free spot it becomes a second sign beside the
  *  shot's first sign card (same height, both shrunk until the row fits); only models and act-shot names without a sign card are dropped. */
 type Rect = { x0: number; x1: number; y0: number; y1: number };
-type Box = { pos: THREE.Vector3; hw: number; hh: number; set?: (k: number) => void };
+type Box = { pos: THREE.Vector3; hw: number; hh: number; set?: (k: number) => void; hide?: boolean };
 const _v = new THREE.Vector3();
 const rectOf = (c: THREE.PerspectiveCamera, p: THREE.Vector3, hw: number, hh: number, hz: number): Rect | null => {
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
@@ -196,6 +196,18 @@ export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], block
       }
       if (moved) break;
     }
+    if (!moved && heads.length) {   // Dec 1 R1: nothing nearby was free (the card used to stay at its spot, often half out of frame): try straight above the hero's head, shrinking, with the loosest frame
+      const h0 = heads[0], hw0 = cd.hw, hh0 = cd.hh;
+      for (let shrink = 0; shrink < 8 && !moved; shrink++) {
+        const hw = hw0 * 0.88 ** shrink, hh = hh0 * 0.88 ** shrink;
+        if (shrink && hNdc(cd, hh) < MIN_CARD_H * 0.7) break;
+        for (const dy of [0.2, 0.5, 0.8, 1.1, 1.5, 2.0]) for (const dxx of [0, -0.5, 0.5]) {
+          pos.set(h0.pos.x + dxx, h0.pos.y + h0.r + hh + dy, cd.pos.z);
+          if (free(pos, hw, hh, [...bl.slice(blockers.length), ...hb], false, "row")) { cd.pos.copy(pos); if (shrink) { cd.set?.(0.88 ** shrink); cd.hw = hw; cd.hh = hh; } moved = true; break; }
+        }
+      }
+    }
+    if (!moved && !free(cd.pos, cd.hw, cd.hh, hb, false, act ? "row" : false)) cd.hide = true;   // Dec 1 R1: no free spot that clears the face (a close-up fills the frame): the card is not drawn on this piece (faces are never covered; it showed in the piece before)
     bl.push(cd);
   }
 };

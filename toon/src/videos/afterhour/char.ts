@@ -709,13 +709,14 @@ function buildChar(look: Look, cheap: boolean): Char {
     const lcol = jersey ? legLit : shade(legCol, 0.4);
     const lm = toonMat(lcol, { emissive: lcol, emissiveIntensity: 0.3 });
     const um = jersey ? skinMat : lm;   // bare legs below the shorts
-    if (!cheap) hip.add(ball(0.032, um, ot, 10, 8));
-    hip.add(tube(0.03, 0.26 * sl, um, ot, rad, 0, -0.14 * sl, 0));
+    const pw = sportTop ? 1.6 : 1;   // Dec 1 R1: sport pants are real trouser legs (thicker), not bare sticks
+    if (!cheap) hip.add(ball(0.032 * pw, um, ot, 10, 8));
+    hip.add(tube(0.03 * pw, 0.26 * sl, um, ot, rad, 0, -0.14 * sl, 0));
     const knee = new THREE.Group(); knee.position.y = -0.28 * sl; hip.add(knee);
-    if (!cheap) knee.add(ball(0.03, um, ot, 10, 8));
-    knee.add(tube(0.028, 0.2 * sl, um, ot, rad, 0, -0.11 * sl, 0));
+    if (!cheap) knee.add(ball(0.03 * pw, um, ot, 10, 8));
+    knee.add(tube(0.028 * pw, 0.2 * sl, um, ot, rad, 0, -0.11 * sl, 0));
     const foot = ball(0.052, lm, ot, cheap ? 8 : 14, cheap ? 6 : 10, 0, -0.255 * sl, 0.035); foot.scale.set(0.9, 0.65, 1.5); foot.name = "foot"; knee.add(foot);
-    if (sportTop && !cheap) { const tm2 = toonMat(trimCol, { emissive: trimCol, emissiveIntensity: 0.35 }); hip.add(mesh(new THREE.BoxGeometry(0.012, 0.36 * sl, 0.05), tm2, s * 0.034, -0.16 * sl, 0, false)); }   // pants side stripe
+    if (sportTop && !cheap) { const stripeCol = Math.abs(lum(trimCol) - lum(legCol)) < 0.25 ? look.body : trimCol, tm2 = toonMat(stripeCol, { emissive: stripeCol, emissiveIntensity: 0.35 }); hip.add(mesh(new THREE.BoxGeometry(0.014, 0.36 * sl, 0.06), tm2, s * 0.05, -0.16 * sl, 0, false)); }   // pants side stripe
     if (jersey) {
       // wide shorts down to the knee, side stripe, long sock
       const sm = toonMat(lcol, { emissive: lcol, emissiveIntensity: 0.3 });

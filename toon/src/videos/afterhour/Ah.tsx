@@ -32,7 +32,9 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
-  /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx };
+  /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
+  /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
+  t0?: number; hit?: boolean; alt?: { k: number; yaw: number; dy: number } };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -103,6 +105,7 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actd: { from: [0.5, 2.2, 10.2], to: [0.5, 2.2, 9.5], look: [0.5, 2.0, 0], blur: 1 },
   actc: { from: [0, 1.9, 9.4], to: [0, 1.9, 8.7], look: [0, 1.8, 0], blur: 1 },
   actm: { from: [0.8, 1.5, 7.4], to: [0.8, 1.5, 6.8], look: [0.75, 1.2, 0], blur: 1 },
+  acttd: { from: [0.9, 1.45, 6.0], to: [0.9, 1.45, 5.5], look: [0.8, 1.1, 0], blur: 1 },   // Dec 1 R1: touchdown run toward the lens: the hero is ~1/3 of the frame height at the start of the run (was a speck in actm)
   actb: { from: [0.8, 1.15, 8.4], to: [0.8, 1.15, 7.8], look: [0.8, 0.95, 0], blur: 1 },   // build_tools (Nov 26): hero AND the whole wooden house frame he nails, not a crop of one post
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
@@ -217,7 +220,7 @@ const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: numb
   const sd = a.side ?? 0, c = (p: V3): V3 => [V.look[0] + (p[0] - V.look[0]) * k + sd, V.look[1] + (p[1] - V.look[1]) * k, V.look[2] + (p[2] - V.look[2]) * k];
   return { ...V, from: c(V.from), to: c(V.to) };
 };
-type FitItem = { pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
+type FitItem = { hide?: boolean; pos: THREE.Vector3; hw: number; hh: number; set: (k: number) => void; /** a prop held by the hero: it must never overlap the head (Sam's rule: nothing covers a face) */ held?: boolean };
 const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root: THREE.Vector3, sitting: boolean, items: FitItem[]) => {
   if (!items.length) return [] as THREE.PerspectiveCamera[];
   const V = zoomV(s.cam ? { ...s.cam, blur: 4 } : VIEWS[(viewName && VIEWS[viewName]) ? viewName : "ms"] ?? VIEWS.ms, s.act);
@@ -227,7 +230,10 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
   const fov = s.view === "face" ? 38 : 40, tf = Math.tan((fov * Math.PI) / 360), asp = 1080 / 1920;
   const cams = [0, 0.75, 1].map((t) => {
     const c = new THREE.PerspectiveCamera(fov, asp, 0.1, 400);
-    c.position.set(...off(lerp(V.from, V.to, t))); c.lookAt(...off(V.look)); c.updateMatrixWorld(true); c.updateProjectionMatrix(); return c;
+    let ps = off(lerp(V.from, V.to, t)); const lk = off(V.look);
+    if (s.alt) { const al = s.alt, dx = ps[0] - lk[0], dz = ps[2] - lk[2], co = Math.cos(al.yaw), sn = Math.sin(al.yaw);   // Dec 1 R1: lay the cards out for the swung camera the shot is really filmed from
+      ps = [lk[0] + (dx * co + dz * sn) * al.k, ps[1] + (ps[1] - lk[1]) * (al.k - 1) + al.dy, lk[2] + (-dx * sn + dz * co) * al.k]; }
+    c.position.set(...ps); c.lookAt(...lk); c.updateMatrixWorld(true); c.updateProjectionMatrix(); return c;
   });
   const sh2 = 2 * (s.hud?.shift ?? 0), LX = 0.84, YLO = -0.7 + sh2, YHI = (s.hud ? s.hud.ndc + sh2 : s.view === "hook" ? 0.34 : 0.66), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
   // the head box (a cube around the head sphere, a margin for hair) in world space: held props are pushed out of it, sideways first, then down
@@ -340,7 +346,9 @@ const build = (k: number, s: AhShot): Built => {
     const at: V3 = [hero.root.position.x, hero.root.position.y, hero.root.position.z];
     if (def.hideHat) hero.showHat(false);
     const V0 = zoomV(VIEWS[(def.view && VIEWS[def.view] ? def.view : s.view) ?? "ms"] ?? VIEWS.ms, s.act);
-    const cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
+    let cam0: V3 = s.cam ? s.cam.from : [at[0] + (V0.from[0] + V0.to[0]) / 2, at[1] + (V0.from[1] + V0.to[1]) / 2, at[2] + (V0.from[2] + V0.to[2]) / 2];
+    if (s.alt) { const al = s.alt, lk: V3 = s.cam ? s.cam.look : [at[0] + V0.look[0], at[1] + V0.look[1], at[2] + V0.look[2]], dx = cam0[0] - lk[0], dz = cam0[2] - lk[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
+      cam0 = [lk[0] + (dx * c + dz * sn) * al.k, cam0[1] + (cam0[1] - lk[1]) * (al.k - 1) + al.dy, lk[2] + (-dx * sn + dz * c) * al.k]; }   // same swing as camOf: hide what blocks THIS angle
     const ph = pickHidden(set.root, cam0, at, at[1] + 1.55); hide = ph.nodes; instHide = ph.inst;
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
     hide.forEach((n) => ev!.add(n));
@@ -381,7 +389,10 @@ const build = (k: number, s: AhShot): Built => {
         const actBox = s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [];
         const sjx = sj.root.position, hyy = (sj as Char & { headY?: number }).headY ?? 1.55;
         const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x, sjx.y + hyy / 2, sjx.z), hw: 0.4, hh: hyy / 2 + 0.1 }, { pos: new THREE.Vector3(sjx.x + 0.6, sjx.y + hyy + 0.5, sjx.z), hw: 0.7, hh: 0.75 }, ...actPopupBoxes(root, pops, 1.15)] : [];   // the raised trophy / prop (cards only need to clear what is really there)
-        layoutCards(cardItems, cams, [...held, ...cardActBox], heads, !!s.act);
+        const sbSpec = s.set === "diamond" ? { n: "sign", hw: 2.9, hh: 1.2 } : s.set === "court" ? { n: "scoreboard", hw: 2.3, hh: 1.1 } : undefined;   // Dec 1 R1: a paper / stat card never sits on the stadium scoreboard (091 "HIS BIRTHDAY" over the score)
+        const sbBox = sbSpec && (set.spots as Record<string, V3>)[sbSpec.n] ? [{ pos: new THREE.Vector3(...(set.spots as Record<string, V3>)[sbSpec.n]), hw: sbSpec.hw, hh: sbSpec.hh }] : [];
+        layoutCards(cardItems, cams, [...held, ...cardActBox, ...(cardItems.some((c) => c.sign) ? [] : sbBox)], heads, !!s.act);
+        cardItems.forEach((it, ci) => { if (it.hide && cardMs[ci]) cardMs[ci].userData.hide = true; });
         if (pops.length) layoutPops(pops, cams, [...fitItems.filter((it) => !isPop(it)), ...actBox], heads, !!s.act, cardItems.find((c) => c.sign));   // Nov 29 mention pops: free spot, no overlap
       }
     } }
@@ -431,13 +442,13 @@ const Inner: React.FC = () => {
   }, [gl, scene, camera, fx]);
   useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; core.render(); }, 1);
 
-  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], tl = (f - s.a) / 30 + (s.act?.off ?? 0), u = ease((f - s.a) / Math.max(1, s.n - 1));
+  const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], ts = (f - s.a) / 30, tl = ts + (s.t0 ?? 0) / 30 + (s.act?.off ?? 0), u = ease((f - s.a) / Math.max(1, s.n - 1));
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
-  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq));
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
   const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
   const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
@@ -460,10 +471,11 @@ const Inner: React.FC = () => {
     else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
   });
   b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
-  if (k === 0) for (const p of b.pops ?? []) if (p.f < HOOK_F) p.f = HOOK_F;   // Round 5: pops wait for the hook title too
+  const hookF = Math.min(HOOK_F, s.n);   // the title leaves with the first cut (render.py _hook_dur = first shot - 0.05 s)
+  if (k === 0) for (const p of b.pops ?? []) if (p.f < s.a + hookF) p.f = s.a + hookF;   // Round 5: pops wait for the hook title too
   tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
   // Nov 29 (Sam): act popups ("NICE SHOT!", "ACE!", "CHA-CHING!") wait until the frame-0 hook title is gone (render.py _hook_dur <= 1.7 s)
-  if (k === 0 && f < HOOK_F && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
+  if (k === 0 && f < s.a + hookF && b.run) b.root.traverse((o) => { if (o.userData.popup) o.visible = false; });
   // things pop in on their line (back-eased overshoot) and run their own little motion
   b.things.forEach((th) => {
     const base = th.root.userData.base as number, u2 = Math.max(0, Math.min(1, (tl - 0.08) / 0.3));
@@ -474,9 +486,10 @@ const Inner: React.FC = () => {
   // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
   fx.bloom.intensity = 0.22;
   b.cardMs?.forEach((m) => {
-    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = tl - 0.08 - (whipIn ? WHIP_F / 30 : 0) - (k === 0 ? HOOK_F / 30 : 0);   // the pop waits for the whip to land
+    const { c, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, t = ts - 0.08 - (whipIn ? WHIP_F / 30 : 0) - (k === 0 ? hookF / 30 : 0);   // the pop waits for the whip to land
     if (m.userData.base === undefined) m.userData.base = m.scale.x;
-    const fresh = !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
+    m.visible = !m.userData.hide;
+    const fresh = !!s.hit && k === 1 || !(prevS && prevS.a + prevS.n === s.a && prevS.cards?.some((pc) => pc.text === c.text)), bs = m.userData.base as number;
     let kk = 1, txt = c.text;
     if (fresh && !s.hud) {
       kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
@@ -519,6 +532,8 @@ const Inner: React.FC = () => {
       pos = [look[0] - (look[0] - pos[0]) * k + rx * side, look[1] - (look[1] - pos[1]) * k, look[2] - (look[2] - pos[2]) * k + rz * side];
       look = [look[0] + rx * side * 0.5, look[1], look[2] + rz * side * 0.5];
     }
+    if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
+      pos = [look[0] + (dx * c + dz * sn) * al.k, pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k]; }   // Dec 1: swing round the hero / move in or up
     return { pos, look, blur: V.blur };
   };
   const cur = camOf(s, b, u);
@@ -576,6 +591,36 @@ const Inner: React.FC = () => {
       const sz = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()), cap = 0.3 * 2 * t.fg.d * tf2, mx = Math.max(sz.x, sz.y, sz.z);
       if (mx > cap) { root.scale.multiplyScalar(cap / mx); root.updateMatrixWorld(true); }
     });
+  }
+  if (b.cardMs?.length && !s.hud) {   // Dec 1 R1 safety net: the real camera (act dolly, swings, runs) can differ from the one the cards were laid out for: a card never leaves the frame (170 "$330 MILLION" was cut by the right edge)
+    cam.updateMatrixWorld(true);
+    const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+    const tf2 = Math.tan((cam.fov * Math.PI) / 360), asp = 1080 / 1920, v = new THREE.Vector3();
+    for (const m of b.cardMs) {
+      if (!m.visible) continue;
+      if (!m.userData.p0) m.userData.p0 = m.position.clone(); else m.position.copy(m.userData.p0 as THREE.Vector3);
+      m.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(m); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+      for (const sx of [0, 1]) for (const sy of [0, 1]) for (const sz of [0, 1]) {
+        v.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, sz ? bb.max.z : bb.min.z).project(cam); if (v.z > 1) ok = false;
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+      }
+      if (!ok || x1 - x0 > 1.76) continue;
+      const d = v.copy(m.position).sub(cam.position).dot(fw), mv = (dx: number, dy: number) => { m.position.addScaledVector(rt, dx * d * tf2 * asp).addScaledVector(up, dy * d * tf2); x0 += dx; x1 += dx; y0 += dy; y1 += dy; };
+      mv(x1 > 0.88 ? 0.88 - x1 : x0 < -0.88 ? -0.88 - x0 : 0, y1 > 0.8 ? 0.8 - y1 : y0 < -0.78 ? -0.78 - y0 : 0);
+      // faces are never covered: a card on any head box (the real camera moved the head under it) slides up / aside to the nearest clear spot, else it is not drawn on this frame
+      const hr = b.chars.map((ch) => { const mp = ch.mouth(); let a0 = 9, a1 = -9, c0 = 9, c1 = -9;
+        for (const [px, py] of [[-0.45, 0.6], [0.45, 0.6], [-0.45, -0.12], [0.45, -0.12]]) { v.set(mp.x + px, mp.y + py, mp.z).project(cam); a0 = Math.min(a0, v.x); a1 = Math.max(a1, v.x); c0 = Math.min(c0, v.y); c1 = Math.max(c1, v.y); }
+        return { a0, a1, c0, c1 }; });
+      for (let it = 0; it < 4; it++) {
+        const h = hr.find((q) => x0 < q.a1 + 0.02 && x1 > q.a0 - 0.02 && y0 < q.c1 + 0.02 && y1 > q.c0 - 0.02);
+        if (!h) break;
+        const opts = [[0, h.c1 + 0.03 - y0], [h.a0 - 0.03 - x1, 0], [h.a1 + 0.03 - x0, 0]].filter(([ox, oy]) => x1 + ox <= 0.9 && x0 + ox >= -0.9 && y1 + oy <= 0.84).sort((a, b2) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b2[0]) - Math.abs(b2[1]));
+        if (!opts.length) { m.visible = false; break; }
+        mv(opts[0][0], opts[0][1]);
+        if (it === 3) m.visible = false;
+      }
+    }
   }
   fx.lens.nearScale = (s.things ?? []).some((t) => t.fg) ? 0.3 : s.chars.some((c) => c.fg) ? 0.6 : 1.0;   // soft, never a smear
   fx.lens.focus = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);

@@ -266,7 +266,7 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
 } };
 
 // ---------------------------------------------------------------- touchdown
-const touchdown: ActDef = { pose: "run", view: "actm", build(c: ActCtx): ActRun {
+const touchdown: ActDef = { pose: "run", view: "acttd", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
   const SY = shY(hero), HY = hero.headY;
   const gl = H[2] - 1.3;       // goal line z
@@ -276,9 +276,9 @@ const touchdown: ActDef = { pose: "run", view: "actm", build(c: ActCtx): ActRun 
     const tex = drawCard({ text: "END ZONE", kind: "sign", bg: "#7a2aa8", fg: "#ffd21f" }, 800, 320);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.56), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); pl.position.set(0, 0.78, 0.03); sg.add(pl); }
   const popTD = popText(root, "TOUCHDOWN!", [H[0] + 1.3, H[1] + 3.3, gl + 1.6], 1.9);
-  paint(root, 12, 9, "#7a2aa8", H[0] + 1.4, gl + 4.5 + 0.0, 0.022);
+  paint(root, 12, 9, "#1f7d3c", H[0] + 1.4, gl + 4.5 + 0.0, 0.022);   // Dec 1 R1: end zone = dark grass, not purple
   paint(root, 12, 0.16, "#ffffff", H[0] + 1.4, gl, 0.03);
-  for (let i = 0; i < 6; i++) paint(root, 0.3, 8.8, "#9b4bd0", H[0] - 2.6 + i * 1.9, gl + 4.5, 0.026);
+  for (let i = 0; i < 6; i++) paint(root, 0.3, 8.8, "#35a653", H[0] - 2.6 + i * 1.9, gl + 4.5, 0.026);
   yardLines(root, H[0] + 1.4, gl - 6.4, gl - 1.6, 1.6, 12);
   for (const x of [-1.4, 4.2]) { const p = bx(root, 0.16, 0.5, 0.16, "#ff7a1a", H[0] + x, 0.25, gl, 0.02); p.castShadow = true; }
   const fb = football(1.15), sh = blob(root); root.add(fb.g);
