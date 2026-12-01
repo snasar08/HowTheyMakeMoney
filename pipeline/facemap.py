@@ -54,12 +54,38 @@ _EXTRA = {  # camera round (final values)
     "top": ((0.2, 7.4, 1.5), (0.2, 6.8, 1.3), (0, 0.9, 0.15)),
     "wideLow": ((3.6, 0.7, 9.4), (3.2, 0.75, 8.6), (0, 1.3, 0)),
 }
-_ACT_CLOSER = {"act": (0.62, -0.25), "actl": (0.64, -0.25), "actw": (0.7, -0.2), "actd": (0.7, -0.25), "actc": (0.7, -0.2),
+_ACT_CLOSER = {"acts": (0.92, -0.12), "act": (0.8, -0.25), "actl": (0.8, -0.25), "actw": (0.85, -0.2), "actd": (0.85, -0.25), "actc": (0.85, -0.2),
                "actm": (0.97, -0.08), "actb": (0.9, -0.05), "actsing": (0.85, -0.05), "actf": (0.85, -0.05),
-               "actcode": (0.88, 0.0), "actt": (0.75, -0.2)}
+               "actcode": (0.88, 0.0), "actt": (0.88, -0.2)}
 _BARE_ACTS = {"arms_wide_big", "point_up_sign", "jaw_drop_step", "shrug_small", "empty_pockets", "sing_stage"}   # gestures: no prop in the hands
 _STILL_ACTS = {"trophy_lift"}   # popup acts where the hero stays on the spot (the trophy goes up, the head does not travel): no wide head band
 _NO_TRUCK = {"worm", "thirdL", "thirdR", "hi2", "ots", "wideLow", "top"}
+# Dec 1 world look camera (mirror of Ah.tsx FAR_FOV / MID_FOV / FAR_OFF / moveOf / arrival crane)
+_FAR_FOV = {"ws", "wide", "wideL", "wideR", "wideLow", "hi", "hi2"}
+_MID_FOV = {"ms", "msL", "msR", "thirdL", "thirdR", "ots", "low", "worm"}
+_FAR_OFF, _FAR_OFF_M = {"ws", "wide", "wideL", "wideR", "hi"}, 0.6
+_MOVE_SKIP = {"face", "cu", "hook", "low", "worm", "top"}
+_ARR_K, _ARR_LIFT, _ARR_FRAC, _ARR_MAXD = 0.75, 2.0, 0.55, 11.5
+
+
+def _ordinary(s: dict) -> bool:
+    return not (s.get("act") or s.get("hud") or s.get("units") or s.get("journey") or s.get("cam"))
+
+
+def fov_of(s: dict) -> float:
+    v = s.get("view")
+    if v == "face":
+        return 38
+    if not _ordinary(s):
+        return 44 if s.get("act") else 40
+    return 54 if v in _FAR_FOV else 46 if v in _MID_FOV else 40
+
+
+def move_of(s: dict) -> str:
+    if (s.get("view") or "") in _MOVE_SKIP:
+        return "push"
+    h = (int(s.get("a", 0)) * 7 + 3) % 10
+    return "push" if (h < 5 or h == 9) else "pull" if h < 7 else "crane"
 
 
 def _lerp(a, b, u):
@@ -188,9 +214,24 @@ def _camof(s: dict, u: float):
         L = math.hypot(dx, dz) or 1
         rx, rz = dz / L, -dx / L
         side = 0 if (s.get("view") in _NO_TRUCK) else direc * 1.0 * (d - 0.5)
-        k = 1 - 0.3 * d
-        pos = (look[0] - (look[0] - pos[0]) * k + rx * side, look[1] - (look[1] - pos[1]) * k, look[2] - (look[2] - pos[2]) * k + rz * side)
-        look = (look[0] + rx * side * 0.5, look[1], look[2] + rz * side * 0.5)
+        mv = move_of(s)
+        q = max(0.0, 1 - u / _ARR_FRAC) ** 2 if (s.get("arr") and int(s.get("n", 0)) >= 36) else 0.0
+        k = 0.72 + 0.3 * d if mv == "pull" else 1 - 0.1 * d if mv == "crane" else 1 - 0.3 * d
+        lift = 1.3 * (d - 0.3) if mv == "crane" else 0.0
+        k += _ARR_K * q
+        lift += _ARR_LIFT * q
+        if q > 0:
+            dist = math.hypot(look[0] - pos[0], look[2] - pos[2])
+            if dist * k > _ARR_MAXD:
+                k = max(1 - 0.3 * d, _ARR_MAXD / dist)
+        fo = direc * _FAR_OFF_M if (s.get("view") in _FAR_OFF) else 0.0
+        pos = (look[0] - (look[0] - pos[0]) * k + rx * (side + fo), look[1] - (look[1] - pos[1]) * k + lift, look[2] - (look[2] - pos[2]) * k + rz * (side + fo))
+        look = (look[0] + rx * (side * 0.5 + fo), look[1], look[2] + rz * (side * 0.5 + fo))
+    elif s.get("arr") and act and int(s.get("n", 0)) >= 36 and not cam:
+        q = max(0.0, 1 - u / _ARR_FRAC) ** 2
+        dist = math.hypot(look[0] - pos[0], look[2] - pos[2]) or 1.0
+        k = min(1 + _ARR_K * q, max(1.0, _ARR_MAXD / dist))
+        pos = (look[0] - (look[0] - pos[0]) * k, look[1] - (look[1] - pos[1]) * k + _ARR_LIFT * q, look[2] - (look[2] - pos[2]) * k)
     al = s.get("alt")
     if al:
         dx, dz = pos[0] - look[0], pos[2] - look[2]
@@ -198,7 +239,7 @@ def _camof(s: dict, u: float):
         pos = (look[0] + (dx * co + dz * sn) * al["k"] + al.get("dx", 0), pos[1] + (pos[1] - look[1]) * (al["k"] - 1) + al["dy"], look[2] + (-dx * sn + dz * co) * al["k"])
         look = (look[0] + al.get("dx", 0), look[1], look[2])
     hud = s.get("hud")
-    fov = 38 if s.get("view") == "face" else 40
+    fov = fov_of(s)
     if hud and hud.get("shift"):
         d = math.dist(pos, look)
         dy = hud["shift"] * 2 * d * math.tan(math.radians(fov) / 2)

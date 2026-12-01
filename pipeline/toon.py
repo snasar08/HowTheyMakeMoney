@@ -1365,6 +1365,17 @@ def ah_outro(shots: list, ctx: dict) -> list:
 
 
 
+def ah_camera(shots: list) -> None:
+    """Dec 1 world look (helper B): a shot that arrives in a NEW place (set differs from the shot before) is flagged `arr`: Ah.tsx opens it on a high
+    pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
+    for i in range(1, len(shots)):
+        s, p = shots[i], shots[i - 1]
+        if s.get("set") != p.get("set") or s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit"):
+            continue
+        if int(s.get("n", 0)) >= 36 and (s.get("view") or "ms") not in ("hook", "top"):
+            s["arr"] = True
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1668,6 +1679,7 @@ def ah_shots(plan: dict) -> list:
         shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
     if "pov" not in plan:
         shots = ah_outro(shots, ctx)
+    ah_camera(shots)
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
