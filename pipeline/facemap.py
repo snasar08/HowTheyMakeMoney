@@ -214,10 +214,28 @@ def _box(cam: Cam, pts):
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+def _overlay_boxes(s: dict) -> list:
+    """2D overlays of the POV format (toon/src/videos/afterhour/pov.tsx, Ah.tsx UnitLabel) as fixed pixel boxes: the math-card stack
+    (x 210..870, y 285 down to the bottom the plan's hud.ndc keeps props under) and the unit-row label card (top 1180, ~110 px tall, centred)."""
+    out = []
+    try:
+        hud = s.get("hud")
+        if isinstance(hud, dict) and isinstance(hud.get("ndc"), (int, float)):
+            out.append((210.0, 285.0, 870.0, max(300.0, (1 - float(hud["ndc"])) * 960.0)))
+        u = s.get("units")
+        if isinstance(u, dict) and u.get("label"):
+            w = min(960.0, 68.0 + 31.0 * len(str(u["label"])))
+            out.append(((W - w) / 2, 1170.0, (W + w) / 2, 1295.0))
+    except Exception:
+        pass
+    return out
+
+
 def zones(s: dict, frame: int) -> dict:
     """Pixel boxes (x0, y0, x1, y1) in the 1080x1920 frame for shot s at global frame `frame`:
     {"faces": [...], "hands": [...]}. Faces = every head (chin included); hands = the hero's arm / held-prop zone."""
     out = {"faces": [], "hands": [], "things": [], "cards": []}
+    out["cards"].extend(_overlay_boxes(s))      # POV: the math-card stack (top) and the yellow unit label (y ~1180-1290) are 2D overlays
     chars = s.get("chars") or []
     if not chars or s.get("units") or s.get("journey"):
         return out
@@ -262,8 +280,20 @@ def zones(s: dict, frame: int) -> dict:
             bt = _box(cam, [(at[0] + sx * r, at[1] + sy * r, at[2]) for sx in (-1, 1) for sy in (-1, 1)])
             if bt:
                 out["things"].append(bt)
-    # cards are NOT projected: Ah.tsx layoutCards moves them at render time (T-MOBILE sat ~1 m left of its plan spot), the plan's
-    # "at" is only a first guess. Only the act's own popup is a fixed spot.
+    # Cards: Ah.tsx layoutCards moves them at render time (T-MOBILE sat ~1 m left of its plan spot), so the plan's "at" is only a first
+    # guess. Dec 1 R2: project the guess anyway but trust it only for its height: a full-width band at the card's projected y (+- a
+    # card height and 0.35 m), so a caption never lands on a card that floats at head height or above (139 count_cash: T-MOBILE).
+    if not s.get("hud"):
+        dist = math.dist(pos, look) or 1.0
+        ppm = H / (2 * dist * math.tan(math.radians(fov) / 2))
+        for c in s.get("cards") or []:
+            at = c.get("at")
+            if isinstance(at, (list, tuple)) and len(at) == 3 and at[1] >= 1.8:
+                q = cam.project((at[0] + (act["at"][0] if act and act.get("at") else 0), at[1], at[2]))
+                if q:
+                    hw = max(0.5, float(c.get("w") or 0.8)) * ppm
+                    hh = 0.3 * float(c.get("w") or 0.8) * ppm + 0.35 * ppm
+                    out["cards"].append((60.0, max(0.0, q[1] - hh), W - 60.0, min(float(H), q[1] + hh)))
     if act and has_popup(act.get("kind", "")):   # the act's own popup ("TOUCHDOWN!") sits above the head, where a high caption goes
         out["cards"].append((140.0, 150.0, 940.0, 650.0))
     if act and has_popup(act.get("kind", "")):   # the hero runs / jumps / swings: the head can be anywhere along its path -> a wide head band
@@ -272,7 +302,14 @@ def zones(s: dict, frame: int) -> dict:
             hh = (b[3] - b[1])
             widened.append((60, b[1] - 0.5 * hh, W - 60, b[3] + 0.5 * hh))
         out["faces"] = widened + out["faces"][1:]
-    elif act:   # a desk act (count cash, sign, handshake...): the hero stays put, only the head bobs a little
+    elif act and act.get("kind") == "count_cash":
+        # Dec 1 R2: measured on 139 stills: the box (hy +-0.5 m) is ~90 px too low at the chin and the hero hardly moves: no growth
+        # (the grown box reached y 1541 and pushed the caption off the free bottom band onto the T-MOBILE card).
+        # "CHA-CHING!" (sports3.ts) pops at act time > 2.97 s, just under the chin / over the cash stack (y ~1380-1510)
+        t_act = float(act.get("off") or 0) + (frame - int(s.get("a", 0))) / FPS
+        if t_act > 2.95:
+            out["cards"].append((60.0, 1400.0, 1020.0, 1540.0))
+    elif act:   # a desk act (sign, handshake...): the hero stays put, only the head bobs a little
         grown = []
         for b in out["faces"][:1]:
             hh = (b[3] - b[1])

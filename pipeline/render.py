@@ -505,7 +505,7 @@ class Renderer:
             seen = 0
             for f in frames:
                 sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
-                if sh is None or sh.get("hud"):
+                if sh is None:
                     continue
                 try:
                     z = facemap.zones(sh, f)
@@ -516,11 +516,15 @@ class Renderer:
                     costs[b] += facemap.band_cost(z, b, x0, x1)
             if not seen:
                 return base
-            score = lambda b: costs[b] / seen + 0.006 * abs(b - base)
-            best = min(bands, key=score)
-            if costs[base] / seen - score(best) < 4.0:
+            cost = {b: costs[b] / seen for b in bands}
+            if cost[base] - min(cost.values()) < 4.0:
                 return base
-            return best
+            # Round 2: among the bands that are (nearly) as free as the freest one, take the first in the fixed order
+            # (base, then the low band 1600, then upwards): neighbouring phrases then agree instead of flipping 1600 <-> 780
+            # on a few px^2 of difference
+            lo = min(cost.values())
+            order = [base] + [b for b in bands if b != base]
+            return next(b for b in order if cost[b] <= lo + 3.0)
         except Exception as e:   # a caption nicety must never cost a post
             if not self._fa_warned:
                 self._fa_warned = True
