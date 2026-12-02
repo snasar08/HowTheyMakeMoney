@@ -26,5 +26,5 @@ Built Dec 1 by 3 helpers (camera / world+light / captions+flow) then review roun
 ## Not done yet / known weak
 - Not rendered end to end in the cloud before Dec 2 03:50 UTC; the place dissolve was never checked in a real video.
 - Farm barn and some sets (throne, stage, showroom) still flat; running sports acts keep the hero ~16-18% tall.
-- Kenney Roads/Suburban/Industrial packs not added (kenney.nl blocks scripted downloads; do not work around it).
+- Kenney Roads/Suburban/Industrial packs ARE added (Dec 2, toon/public/models/roads, suburban, industrial; GLB + Textures/colormap.png) but not wired in yet: roads tiles under town/street, suburban houses for home/neighbourhood scenes, industrial for factory/warehouse sets (register in models.ts like the city kit).
 - The look is not live on main until a cloud test is checked every scene. When clean: fast-forward main, send Sam small copies (540 wide, crf 28).
