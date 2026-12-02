@@ -89,7 +89,12 @@ Other fields:
   more" (the CTA is added automatically).
 - END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
   own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
-  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). `cta` SPEAKS it with both answers ("Nacua or Chase? Pick one."). The bubble stays up >= 2 s.
+  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). The bubble stays up >= 2 s.
+- SILENT END ASK (Dec 2, 1000-view jail: in 18 of 27 Shorts the biggest drop sat in the last 20% = the spoken "comment and
+  subscribe" ending, so viewers left before the loop line): render.py CTA_MODE=silent (default) no longer SPEAKS `cta` and has
+  no subscribe click. The `cta_question` bubble pops over the LAST STORY LINE's final 2 s, then the `loop` line plays at once.
+  So: the last story line must still be strong while the bubble is up (the payoff, not a summary), and `cta_question` is the
+  only ask (keep `cta` filled for CTA_MODE=spoken). An argument people can pick a side in beats a quiz question.
 - `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
   characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
   the 177th pick. Nacua or Chase? 👇", "My vote: wish. Wish or keep the coin?" (an action option: "My vote: x", "I'd say x", "X, no question"), "Yes for me. ...yes or no?". A fact is

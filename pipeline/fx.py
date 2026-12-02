@@ -123,7 +123,9 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
     if not pop_on and gt >= dur - 0.15:   # Dec 1: the title leaves with a hit (it punches toward the lens as the shot whips away), never a slow fade on a still frame
         pop = 1.0 + 0.28 * ease_out((gt - (dur - 0.15)) / 0.15)
     words = txt.split()
-    marks = set() if plain else hook_marks(words, highlight)   # plain (world look): white text, thin outline, soft shadow, no yellow
+    marks = hook_marks(words, highlight)
+    if plain:   # plain (world look): white text, thin outline, soft shadow; Dec 2 (1000-view jail, 35-47% swipe away in the first second): the number phrase alone stays yellow so the big number is the first thing read
+        marks = {i for i in marks if any(ch.isdigit() for ch in words[i]) or words[i].strip(".,!?:;\"'()") in _SCALE}
     # Nov 28: 2 clean lines when that still gives big text (70+), else up to 3 lines as before
     def wrap(f):
         lines, cur = [], []

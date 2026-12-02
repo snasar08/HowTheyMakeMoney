@@ -32,6 +32,8 @@ def lines_for(script: dict) -> list[str]:
     src = (ROOT / "pipeline" / "render.py").read_text(encoding="utf-8")
     m = re.search(r'CTA_LINE = os\.environ\.get\("CTA_LINE", "([^"]+)"\)', src)
     cta = " ".join(p.strip() for p in script.get("cta", os.environ.get("CTA_LINE", m.group(1))).split("|") if p.strip())
+    if os.environ.get("CTA_MODE", "silent") == "silent":   # Dec 2: render.py no longer speaks the end ask (CTA_MODE)
+        cta = ""
     return [sc["narration"] for sc in script["scenes"]] + [cta, (script.get("loop") or "").strip()]
 
 

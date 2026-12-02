@@ -1,5 +1,8 @@
 name: Saturday comment replies
 
+# Dec 2 (1000-view jail: ~0 comments per Short): a light daily run answers the newest comments (last 2 days, up to 25) within
+# hours, so a Short's own test window still sees the channel talking back; the Saturday run stays the big one (top 100, 7 days).
+
 # Sam, Nov 18: every Saturday answer the week's comments (top 100 by likes) with a short human reply (1-10 words).
 # pipeline/comment_replies.py: YouTube Data API (Buffer's API has no comment calls) + one free Gemini text call.
 # Needs secrets YTC_CLIENT_ID / YTC_CLIENT_SECRET / YTC_REFRESH_TOKEN (pipeline/comment_auth.py); without them it
@@ -7,6 +10,7 @@ name: Saturday comment replies
 on:
   schedule:
     - cron: "0 22 * * 6"   # Saturday ~5 PM New York (GitHub may start it later)
+    - cron: "17 1 * * 0-5"   # daily early run (~8 PM New York), not on Saturday
   push:
     branches: ["comments-test"]
   workflow_dispatch:
@@ -35,6 +39,8 @@ jobs:
           YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
           YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
           COMMENT_DRY: ${{ github.ref == 'refs/heads/comments-test' && '1' || '' }}
+          REPLY_TOP: ${{ github.event.schedule == '17 1 * * 0-5' && '25' || '100' }}
+          REPLY_DAYS: ${{ github.event.schedule == '17 1 * * 0-5' && '2' || '7' }}
         run: python -m pipeline.comment_replies
       - name: Save the reply log to main
         if: github.ref != 'refs/heads/comments-test'

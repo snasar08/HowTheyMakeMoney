@@ -29,7 +29,7 @@ YT = "https://www.googleapis.com/youtube/v3/"
 GEM = "https://generativelanguage.googleapis.com/v1beta"
 MODELS = [m for m in os.environ.get("REPLY_MODELS", "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m]
 HANDLE = "@HowTheyMakeMoneyDaily"
-TOP, DAYS, MAXW = 100, 7, 10
+TOP, DAYS, MAXW = int(os.environ.get("REPLY_TOP", "100")), int(os.environ.get("REPLY_DAYS", "7")), 10   # Dec 2: the daily early run answers the newest few (REPLY_TOP 25, REPLY_DAYS 2)
 SPAM_RX = re.compile(r"https?://|www\.|\.com\b|sub ?4 ?sub|check (out )?my|telegram|whats ?app|crypto|giveaway|onlyfans", re.I)
 BAD_RX = re.compile(r"\b(kill\w*|die|dies|dead|hate\w*|stupid|idiot\w*|dumb|sex\w*|porn\w*|drugs?|weed|guns?|f+u+c+k\w*|shit\w*|bitch\w*|damn|hell|ass|asses)\b", re.I)
 
