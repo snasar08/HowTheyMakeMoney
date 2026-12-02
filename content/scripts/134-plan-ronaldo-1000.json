@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 93,
   "title": "You're Ronaldo. You Need 1,000 Goals.",
   "name_card": "Cristiano Ronaldo",
@@ -53,7 +53,21 @@
           "ball"
         ],
         "stat": "980+",
-        "stat_sub": "career goals"
+        "stat_sub": "career goals",
+        "hero": {
+          "skin": "c89a72",
+          "hair": "quiff",
+          "hair_color": "15110e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "fcd116",
+          "pants": "0b2a6f",
+          "trim": "0b2a6f",
+          "socks": "fcd116",
+          "shoes": "f4f4f4",
+          "height": 1.1,
+          "number": 7
+        }
       },
       "toon": [
         {
@@ -95,7 +109,21 @@
           "ball"
         ],
         "stat": "STEP 1",
-        "stat_sub": "never miss a penalty"
+        "stat_sub": "never miss a penalty",
+        "hero": {
+          "skin": "c89a72",
+          "hair": "quiff",
+          "hair_color": "15110e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "fcd116",
+          "pants": "0b2a6f",
+          "trim": "0b2a6f",
+          "socks": "fcd116",
+          "shoes": "f4f4f4",
+          "height": 1.1,
+          "number": 7
+        }
       },
       "toon": [
         {
@@ -129,7 +157,21 @@
           "ball"
         ],
         "stat": "STEP 2",
-        "stat_sub": "headers only"
+        "stat_sub": "headers only",
+        "hero": {
+          "skin": "c89a72",
+          "hair": "quiff",
+          "hair_color": "15110e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "fcd116",
+          "pants": "0b2a6f",
+          "trim": "0b2a6f",
+          "socks": "fcd116",
+          "shoes": "f4f4f4",
+          "height": 1.1,
+          "number": 7
+        }
       },
       "toon": [
         {
@@ -160,7 +202,21 @@
           "ball"
         ],
         "stat": "999",
-        "stat_sub": "one to go"
+        "stat_sub": "one to go",
+        "hero": {
+          "skin": "c89a72",
+          "hair": "quiff",
+          "hair_color": "15110e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "fcd116",
+          "pants": "0b2a6f",
+          "trim": "0b2a6f",
+          "socks": "fcd116",
+          "shoes": "f4f4f4",
+          "height": 1.1,
+          "number": 7
+        }
       },
       "toon": [
         {
@@ -200,7 +256,21 @@
         ],
         "stat": "1,000",
         "stat_sub": "the plan",
-        "hud": "1,000"
+        "hud": "1,000",
+        "hero": {
+          "skin": "c89a72",
+          "hair": "quiff",
+          "hair_color": "15110e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "fcd116",
+          "pants": "0b2a6f",
+          "trim": "0b2a6f",
+          "socks": "fcd116",
+          "shoes": "f4f4f4",
+          "height": 1.1,
+          "number": 7
+        }
       },
       "toon": [
         {
@@ -246,5 +316,119 @@
     }
   ],
   "length_test": "short",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-134-plan-ronaldo-1000",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-134-plan-ronaldo-1000/134-plan-ronaldo-1000.mp4",
+    "post_at": "2026-12-03T19:15:00-05:00",
+    "buffer_post": "6b10182b25f3f2f3dc96b42a",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-02T13:07:55.214953+00:00",
+    "seconds": 32.82,
+    "eyes": {
+      "score": 9,
+      "problems": [],
+      "best_fix": "None",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "kick",
+          "frames": "0-110",
+          "clear": true,
+          "why": "Character kicks the ball into the net."
+        },
+        {
+          "kind": "goal_celebrate",
+          "frames": "111-241",
+          "clear": true,
+          "why": "Character celebrates after scoring."
+        },
+        {
+          "kind": "soccer_dribble",
+          "frames": "242-282",
+          "clear": true,
+          "why": "Character dribbles the ball forward."
+        },
+        {
+          "kind": "header",
+          "frames": "283-364",
+          "clear": true,
+          "why": "Character hits the ball with his head."
+        },
+        {
+          "kind": "kick",
+          "frames": "365-501",
+          "clear": true,
+          "why": "Character kicks the ball."
+        },
+        {
+          "kind": "goal_celebrate",
+          "frames": "502-544",
+          "clear": true,
+          "why": "Character performs a goal celebration."
+        },
+        {
+          "kind": "kick",
+          "frames": "613-669",
+          "clear": true,
+          "why": "Character takes a penalty kick."
+        },
+        {
+          "kind": "soccer_dribble",
+          "frames": "670-738",
+          "clear": true,
+          "why": "Character dribbles down the pitch."
+        },
+        {
+          "kind": "pay_counter",
+          "frames": "739-789",
+          "clear": true,
+          "why": "Character stands at a store checkout counter."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @41: jump inside shot (24) - something teleports?",
+      "shot 1 @42: jump inside shot (23) - something teleports?",
+      "shot 1 @44: jump inside shot (16) - something teleports?",
+      "shot 1 @45: jump inside shot (23) - something teleports?",
+      "shot 1 @46: jump inside shot (25) - something teleports?",
+      "shot 1 @47: jump inside shot (22) - something teleports?",
+      "shot 2 @172: jump inside shot (19) - something teleports?",
+      "shot 2 @173: jump inside shot (26) - something teleports?",
+      "shot 2 @174: jump inside shot (25) - something teleports?",
+      "shot 2 @175: jump inside shot (25) - something teleports?",
+      "shot 2 @176: jump inside shot (20) - something teleports?",
+      "shot 2 @177: jump inside shot (24) - something teleports?",
+      "shot 2 @178: jump inside shot (26) - something teleports?",
+      "shot 3 @182: jump inside shot (23) - something teleports?",
+      "shot 3 @237: jump inside shot (24) - something teleports?",
+      "shot 4 @242: jump inside shot (17) - something teleports?",
+      "shot 4 @243: jump inside shot (20) - something teleports?",
+      "shot 4 @244: jump inside shot (16) - something teleports?",
+      "shot 5 @316: jump inside shot (18) - something teleports?",
+      "shot 5 @317: jump inside shot (23) - something teleports?",
+      "shot 5 @318: jump inside shot (24) - something teleports?",
+      "shot 5 @319: jump inside shot (22) - something teleports?",
+      "shot 5 @320: jump inside shot (17) - something teleports?",
+      "shot 5 @321: jump inside shot (25) - something teleports?",
+      "shot 5 @322: jump inside shot (28) - something teleports?",
+      "shot 6 @326: jump inside shot (24) - something teleports?",
+      "shot 6 @357: jump inside shot (24) - something teleports?",
+      "shot 7 @364: jump inside shot (25) - something teleports?",
+      "shot 8 @452: jump inside shot (20) - something teleports?",
+      "shot 8 @453: jump inside shot (27) - something teleports?",
+      "shot 9 @456: jump inside shot (22) - something teleports?",
+      "shot 9 @457: jump inside shot (24) - something teleports?",
+      "shot 9 @458: jump inside shot (15) - something teleports?",
+      "shot 9 @459: jump inside shot (18) - something teleports?",
+      "shot 9 @460: jump inside shot (19) - something teleports?",
+      "shot 9 @461: jump inside shot (19) - something teleports?",
+      "shot 9 @492: jump inside shot (18) - something teleports?",
+      "shot 9 @493: jump inside shot (17) - something teleports?",
+      "shot 9 @494: jump inside shot (18) - something teleports?",
+      "shot 9 @495: jump inside shot (21) - something teleports?"
+    ]
+  }
 }
