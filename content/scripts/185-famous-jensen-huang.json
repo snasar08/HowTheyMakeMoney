@@ -1,0 +1,262 @@
+{
+  "id": "185",
+  "slug": "famous-jensen-huang",
+  "company": "Jensen Huang",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "status": "ready",
+  "score": 88,
+  "title": "$600 and a Denny's Booth: Now $143 Billion",
+  "name_card": "Jensen Huang",
+  "name_sub": "Nvidia co-founder and CEO",
+  "description": "Jensen Huang's first job at 15 was washing dishes at a Denny's. In 1993 Nvidia began with 600 dollars of starting cash. In November 2026 Forbes estimated his net worth at 143.4 billion dollars.\n\nSources:\n- Wikipedia: Jensen Huang: https://en.wikipedia.org/wiki/Jensen_Huang\n\nFrom Wikipedia (Jensen Huang): his first job, at 15, was at a local Denny's as a dishwasher, busboy and waiter; he co-founded Nvidia with Chris Malachowsky and Curtis Priem from a Denny's in San Jose in 1993; each of the three put in 200 dollars, so Nvidia's initial capital was 600 dollars; as of November 2026 Forbes estimates his net worth at 143.4 billion dollars. Not financial advice.\n\n#shorts #jensenhuang #nvidia #howtheymakemoney",
+  "tags": [
+    "jensen huang",
+    "nvidia",
+    "dennys",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time you wash dishes at your job, remember:",
+  "cta": "Nvidia or Apple? Pick one.",
+  "cta_question": "Nvidia or Apple?",
+  "first_comment": "600 dollars to 143.4 billion. Would you wash dishes for that? 👇",
+  "hero": {
+    "skin": "e3b98f",
+    "hair": "short",
+    "hair_color": "9a9a9a",
+    "beard": "none",
+    "outfit": "suit",
+    "shirt": "151515",
+    "pants": "151515",
+    "shoes": "151515",
+    "tie": "151515",
+    "height": 0.98,
+    "jacket": "leather"
+  },
+  "scenes": [
+    {
+      "narration": "Jensen Huang started Nvidia with just 600 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "9a9a9a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "calm",
+          "brand": {
+            "name": "Nvidia",
+            "bg": "76b900",
+            "fg": "111111",
+            "icon": "chip"
+          },
+          "card": {
+            "text": "$600",
+            "kind": "screen",
+            "sub": "NVIDIA'S FIRST CASH"
+          },
+          "things": [
+            "cash"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But at 15, he washed dishes at a Denny's.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "9a9a9a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "dazed",
+          "things": [
+            "coffee"
+          ],
+          "brand": {
+            "name": "Denny's",
+            "bg": "f6c500",
+            "fg": "c8102e"
+          },
+          "view": "face",
+          "card": {
+            "text": "AGE 15",
+            "kind": "flip",
+            "sub": "FIRST JOB"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "He scrubbed plates there on the night shift.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "9a9a9a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [
+            "clock"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then in 1993 he met two friends at a Denny's booth. They each paid 200 dollars for Nvidia.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "9a9a9a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "happy",
+          "card": {
+            "text": "1993",
+            "kind": "flip",
+            "sub": "DENNY'S BOOTH"
+          },
+          "things": [
+            "coffee"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "things": [
+            "chip"
+          ],
+          "card": {
+            "text": "$200 EACH",
+            "kind": "screen",
+            "sub": "3 FOUNDERS"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "Now Forbes says he is worth 143.4 billion dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "9a9a9a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "$143.4 BILLION",
+            "kind": "screen",
+            "sub": "FORBES, NOV 2026"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Jensen Huang",
+      "url": "https://en.wikipedia.org/wiki/Jensen_Huang"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

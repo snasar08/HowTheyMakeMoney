@@ -90,14 +90,14 @@ PLACE_NEEDS = [
     ("courtroom", r"courtroom|\bjudge\b|\bjury\b|\btrial\b|lawsuit|\bsued?\b|\bsuing\b|\blawyers?\b|attorney", ("courtroom",)),
     ("studio", r"recording studio|\bstudio\b|\bbooth\b|podcast|\bbroadcast|film set|\bmovie set", ("studio",)),
     ("casino", r"casino|slot machines?|poker|blackjack|roulette|\bgambl\w+|\bVegas\b", ("casino",)),
-    ("ship", r"\bships?\b|cargo|\bcruise\b|\bnavy\b|\bports?\b|harbou?r|\bdocks?\b|\bboats?\b|\bsailors?\b|\bfleet of ships", ("ship", "yacht", "harbor", "dock")),
+    ("ship", r"\bships?\b|cargo|\bcruise\b|\bnavy\b|\bports?\b|harbou?r|\bdocks?\b|\bboats?\b|\bsailors?\b|\bfleet of ships", ("ship", "yacht", "harbor", "dock", "port")),
     ("bank", r"\bbanks?\b|\bvault\b|\bteller\b|\bATM\b", ("bank", "vault")),
     ("store", r"supermarket|grocery|\bmall\b|\bstores?\b|\bshops?\b|checkout|\baisles?\b", ("store", "shop", "supermarket")),
     ("hotel", r"\bhotels?\b|\bresort\b|\blobby\b", ("hotel", "resort")),
     ("prison", r"prison|\bjail\b|\bcell\b|inmate|behind bars", ("prison",)),
     ("library", r"library|librarian", ("library",)),
     ("church", r"\bchurch\b|\bchapel\b|cathedral|\btemple\b|\bmosque\b", ("church", "temple")),
-    ("castle", r"\bcastle\b|\bpalace\b|\bknights?\b|medieval", ("castle", "palace")),
+    ("castle", r"\bcastle\b|\bpalace\b|\bknights?\b|medieval", ("castle", "palace", "throne")),
     ("forest", r"\bforest\b|\bjungle\b|\bwoods\b|\bcamp(?:ing|site)?\b|\btrees?\b|rainforest", ("forest", "jungle")),
     ("desert", r"\bdesert\b|\bsahara\b|\bdunes?\b|\boasis\b", ("desert",)),
     ("mountain", r"\bmountains?\b|\bpeak\b|\bsummit\b|\bcliff\b|\bclimb(?:er|ers|ing)?\b|\bski(?:ing|s)?\b|\bslopes?\b|\bsnowboard\w*", ("mountain", "slope")),
@@ -108,6 +108,9 @@ PLACE_NEEDS = [
     ("bowling", r"bowling alley|\bbowling\b|\bstrikes? pins?\b", ("bowling",)),
     ("racetrack", r"race ?track|formula (?:1|one)|\bF1\b|grand prix|nascar|\bpit stop\b|race car", ("track", "racetrack")),
     ("train", r"\btrains?\b|railway|railroad|subway|\bmetro\b|train station", ("train", "station")),
+    ("themepark", r"theme parks?|amusement parks?|roller ?coasters?|ferris wheels?", ("themepark",)),
+    ("arcade", r"\barcades?\b|claw machines?|pinball", ("arcade",)),
+    ("suburb", r"suburbs?|suburban|front yards?|backyards?|driveways?|cul-de-sacs?", ("suburb",)),
     ("plane", r"\bairplanes?\b|\bplanes?\b|\bjets?\b|\bairlines?\b|in the air|\bflight\b", ("airport", "plane", "cabin")),
     ("lab_science", r"\bnasa\b|\bmission control\b|launch ?pad|\bobservatory\b", ("space", "launchpad")),
     ("school", r"\bclassroom\b|\bschool\b|\bteacher\b|\bstudents?\b|\bcampus\b|\buniversity\b|\bcollege\b|\bhomework\b", ("classroom",)),
@@ -295,7 +298,7 @@ def check(script: dict) -> tuple[Report, dict]:
             prev_acts.append(kind)
             if "act" in d:
                 dk = d["act"].get("kind") if isinstance(d["act"], dict) else d["act"]
-                if dk not in ah_actions.ACTS:
+                if dk not in ah_actions.ACTS and dk != "none":   # "none" = no act (toon.py honours it, Nov 26)
                     r.add("ERROR", w, f"unknown act '{dk}' (use {', '.join(ah_actions.ACTS)})", line)
             if kind:
                 forced = d.get("action")

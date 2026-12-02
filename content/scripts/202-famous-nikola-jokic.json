@@ -1,0 +1,266 @@
+{
+ "id": "202",
+ "slug": "famous-nikola-jokic",
+ "company": "Nikola Jokic",
+ "format": "famous",
+ "visual_style": "lowpoly",
+ "hook_style": "number",
+ "title_style": "number",
+ "theme": "dark_neon",
+ "status": "ready",
+ "score": 90,
+ "title": "Pick 41 During a Taco Ad. Now $264 Million",
+ "name_card": "Nikola Jokic",
+ "name_sub": "Denver Nuggets center",
+ "description": "Nikola Jokic was picked 41st overall by the Denver Nuggets on June 26, 2014, while a Taco Bell commercial aired on the ESPN telecast and his pick appeared on a news ticker. He won NBA MVP in 2021, 2022 and 2024 and Finals MVP in 2023, and he is the lowest-drafted player to win either award. On July 1, 2022 he agreed to a five-year, 264 million dollar supermax extension, the richest deal in NBA history at the time. Not financial advice.\n\nSources:\n- Wikipedia: Nikola Jokic: https://en.wikipedia.org/wiki/Nikola_Joki%C4%87\n- Wikipedia: 2014 NBA draft: https://en.wikipedia.org/wiki/2014_NBA_draft\n\n#shorts #nba #nuggets #howtheymakemoney",
+ "tags": [
+  "nikola jokic",
+  "nuggets",
+  "nba",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "PICK 41",
+ "loop": "So next time someone says you will never make it, remember:",
+ "cta": "Pick 41 or the max contract?",
+ "cta_question": "Pick 41 or the max contract?",
+ "first_comment": "Pick 41 to 264 million dollars. Who is your next draft steal? 👇",
+ "hero": {
+  "skin": "d9a577",
+  "hair": "long",
+  "hair_color": "4a3320",
+  "beard": "full",
+  "outfit": "kit",
+  "shirt": "0e2240",
+  "pants": "0e2240",
+  "trim": "fec524",
+  "socks": "fec524",
+  "shoes": "f4f4f4",
+  "height": 1.1,
+  "number": 15
+ },
+ "scenes": [
+  {
+   "narration": "Nikola Jokic went 41st, during a Taco Bell ad.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "court",
+     "mood": "shock",
+     "card": {
+      "text": "PICK 41",
+      "kind": "sign",
+      "sub": "2014 NBA DRAFT"
+     },
+     "things": [
+      "basketball"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "But now he has a 264 million dollar deal.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "boardroom",
+     "mood": "proud",
+     "beat": "money",
+     "card": {
+      "text": "$264 MILLION",
+      "kind": "screen",
+      "sub": "HIS DEAL, 2022"
+     },
+     "things": [
+      "cashstack"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "On June 26, 2014, the TV showed a burrito commercial. His name was just a tiny ticker.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "diner",
+     "mood": "dazed",
+     "things": [
+      "tv",
+      "burger"
+     ],
+     "card": {
+      "text": "JUNE 26, 2014",
+      "kind": "flip",
+      "sub": "DRAFT NIGHT"
+     },
+     "view": "wide"
+    },
+    {
+     "place": "court",
+     "mood": "sad",
+     "card": {
+      "text": "NIKOLA JOKIC, 41ST",
+      "kind": "paper",
+      "sub": "TINY TICKER"
+     },
+     "view": "low"
+    }
+   ]
+  },
+  {
+   "narration": "Then he shoots, and he wins MVP three times.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "court",
+     "mood": "laugh",
+     "card": {
+      "text": "3 MVPS",
+      "kind": "sign",
+      "sub": "2021, 2022, 2024"
+     },
+     "things": [
+      "trophy",
+      "basketball"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "So he signs the deal, and then he wins the title.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "boardroom",
+     "mood": "calm",
+     "things": [
+      "ring",
+      "trophy"
+     ],
+     "card": {
+      "text": "2023 CHAMPION",
+      "kind": "flip",
+      "sub": "FINALS MVP"
+     },
+     "view": "face"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Nikola Jokic",
+   "url": "https://en.wikipedia.org/wiki/Nikola_Joki%C4%87"
+  },
+  {
+   "title": "Wikipedia: 2014 NBA draft",
+   "url": "https://en.wikipedia.org/wiki/2014_NBA_draft"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23"
+}

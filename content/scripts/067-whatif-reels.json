@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "statement",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "delivered",
   "score": 88,
   "title": "One Day of Reels Would Take 4,400 Years",
   "description": "Reels got over 140 billion views a day in 2022. Try watching one day.\n\nSources:\n- Wikipedia: Instagram: https://en.wikipedia.org/wiki/Instagram\n\nWikipedia (Instagram): in September 2022, Instagram Reels generated over 140 billion views daily. Our math: 140 billion / 86,400 seconds = about 1.6 million views a second; one second per view = 140 billion seconds, about 4,400 years; starting in 2026, you'd finish after the year 6400. Not financial advice.\n\n#shorts #instagram #reels #howtheymakemoney",
@@ -35,7 +35,17 @@
           "phone"
         ],
         "stat": "140 BILLION",
-        "stat_sub": "of Reels views"
+        "stat_sub": "of Reels views",
+        "hero": {
+          "skin": "brown",
+          "hair": "ponytail",
+          "hair_color": "5a3a20",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "8e5bd0",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -81,7 +91,17 @@
         ],
         "stat": "ONE DAY",
         "stat_sub": "views a day, 2022",
-        "hud": "140B"
+        "hud": "140B",
+        "hero": {
+          "skin": "brown",
+          "hair": "ponytail",
+          "hair_color": "5a3a20",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "8e5bd0",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -114,7 +134,17 @@
           "phone"
         ],
         "stat": "1.6 MILLION",
-        "stat_sub": "views every second"
+        "stat_sub": "views every second",
+        "hero": {
+          "skin": "brown",
+          "hair": "ponytail",
+          "hair_color": "5a3a20",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "8e5bd0",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -160,7 +190,17 @@
           "headset"
         ],
         "stat": "~4,400 YEARS",
-        "stat_sub": "of nonstop watching"
+        "stat_sub": "of nonstop watching",
+        "hero": {
+          "skin": "brown",
+          "hair": "ponytail",
+          "hair_color": "5a3a20",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "8e5bd0",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -192,7 +232,17 @@
         ],
         "stat": "YEAR 6400+",
         "stat_sub": "when you'd finish",
-        "hud": "YEAR 6400"
+        "hud": "YEAR 6400",
+        "hero": {
+          "skin": "brown",
+          "hair": "ponytail",
+          "hair_color": "5a3a20",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "8e5bd0",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -216,5 +266,82 @@
       "url": "https://en.wikipedia.org/wiki/Instagram"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-067-whatif-reels",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-067-whatif-reels/067-whatif-reels.mp4",
+    "post_at": "2026-12-01T13:45:00-05:00",
+    "buffer_post": "6b0e97fa29cd78e84c5c5a76",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-01T09:48:43.107374+00:00",
+    "seconds": 29.9,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "Camera slightly clips through the environment during quick scene transitions."
+      ],
+      "best_fix": "Smooth out camera movement during scene transitions to avoid clipping.",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-116",
+          "clear": true,
+          "why": "Character stands with arms wide open."
+        },
+        {
+          "kind": "post_video",
+          "frames": "117-240",
+          "clear": true,
+          "why": "Character is interacting with a giant smartphone."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "241-337",
+          "clear": true,
+          "why": "Character performs a small shrug gesture."
+        },
+        {
+          "kind": "post_video",
+          "frames": "394-440",
+          "clear": true,
+          "why": "Character interacts with a smartphone again."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "441-487",
+          "clear": true,
+          "why": "Character holds arms wide open."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "537-614",
+          "clear": true,
+          "why": "Character does a shrug gesture near tombstones."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "615-773",
+          "clear": true,
+          "why": "Character points upward towards signs."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @0: 4.0 s long (same picture too long?)",
+      "shot 0 @112: jump inside shot (23) - something teleports?",
+      "shot 1 @121: 4.1 s long (same picture too long?)",
+      "shot 1 @122: jump inside shot (24) - something teleports?",
+      "shot 6 @441: jump inside shot (23) - something teleports?",
+      "shot 6 @478: jump inside shot (25) - something teleports?",
+      "shot 7 @481: only 9 frames (flash cut?)",
+      "shot 8 @525: jump inside shot (27) - something teleports?",
+      "shot 8 @526: jump inside shot (27) - something teleports?",
+      "shot 8 @527: jump inside shot (27) - something teleports?",
+      "shot 10 @609: 5.3 s long (same picture too long?)",
+      "shot 10 @758: jump inside shot (21) - something teleports?",
+      "shot 10 @762: jump inside shot (23) - something teleports?"
+    ]
+  }
 }

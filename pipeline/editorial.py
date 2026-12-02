@@ -13,6 +13,7 @@ Script: "tag": "COMPANY BACKSTORY" (default). Photos are free-license Commons fi
 from __future__ import annotations
 
 import math
+import re
 
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
@@ -167,36 +168,49 @@ def _zoom(img, k, cx, cy):
     return img.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + w, y0 + h))
 
 
-def _people(script):
-    seen, out = set(), []
-    for sc in script.get("scenes", []):
-        for p in sc.get("visual", {}).get("people", []):
-            if p.get("photo") and p["name"] not in seen:
-                seen.add(p["name"])
-                out.append(p)
-    return out
+def _fit_photo(src, tb, y_mid=840):
+    """Full-screen photo with a slow push. A portrait photo fills the frame; a landscape one is shown
+    whole (nobody is cropped out of a group shot, Dec 1) over a blurred, darkened copy of itself."""
+    sw, sh = src.size
+    if sw / sh <= 1.1:
+        img = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.3))
+        return _zoom(img, 1.04 + 0.05 * min(1.0, tb / 2.0), W / 2, H * 0.4), True
+    bg = ImageOps.fit(src, (W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)
+    img = Image.blend(bg, Image.new("RGB", (W, H), BG), 0.55)
+    h = int(W * sh / sw)
+    img.paste(src.resize((W, h), Image.LANCZOS), (0, int(y_mid - h / 2)))
+    return _zoom(img, 1.0 + 0.05 * min(1.0, tb / 2.0), W / 2, y_mid), False
 
 
-def _portrait(p, tb):
-    """Full-screen photo with a slow push and a name lower-third."""
-    src = _photo(p)
-    img = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.3))
-    img = _zoom(img, 1.04 + 0.05 * min(1.0, tb / 2.0), W / 2, H * 0.4)
-    shade = Image.new("L", (1, 256))
-    for y in range(256):
-        shade.putpixel((0, y), int(230 * max(0.0, (y - 110) / 146) ** 1.4))
-    img.paste(Image.new("RGB", (W, H), BG), (0, 0), shade.resize((W, H)))
+def _portrait(p, tb, noname=False):
+    """Photo with a name tag: lower third on a portrait photo, above the picture on a whole landscape one.
+    noname (the end question sits on this beat): no tag, so the SUBSCRIBE button never covers it."""
+    img, full = _fit_photo(_photo(p), tb)
     d = ImageDraw.Draw(img)
+    if full:
+        shade = Image.new("L", (1, 256))
+        for y in range(256):
+            shade.putpixel((0, y), int(230 * max(0.0, (y - 110) / 146) ** 1.4))
+        img.paste(Image.new("RGB", (W, H), BG), (0, 0), shade.resize((W, H)))
+        d = ImageDraw.Draw(img)
+        y = 1040
+    else:
+        y = 318
+    if noname:
+        return img
     f = fit_font(p["name"].upper(), BLACK, SAFE_X1 - SAFE_X0, 96 if len(p["name"]) < 18 else 64, 40)
-    d.text((SAFE_X0, 1040), p["name"].upper(), font=f, fill=INK)
+    if not full:
+        f = fit_font(p["name"].upper(), BLACK, SAFE_X1 - SAFE_X0, 72, 36)
+    d.text((SAFE_X0, y), p["name"].upper(), font=f, fill=INK, stroke_width=3, stroke_fill=BG)
     if p.get("role"):
-        d.text((SAFE_X0, 1040 + f.size + 14), p["role"].upper(), font=font(BOLD, 34), fill=GOLD)
+        d.text((SAFE_X0, y + f.size + 10), p["role"].upper(), font=font(BOLD, 34), fill=GOLD, stroke_width=2, stroke_fill=BG)
     return img
 
 
 def _punch(v, tb):
     """The scene's key line as a full-color slam card (gold page, black type)."""
-    text = v.get("stat") or v.get("headline") or (v.get("points") or [[""]])[-1][0]
+    last = (v.get("points") or [["", ""]])[-1]
+    text = v.get("stat") or v.get("headline") or f"{last[0]} {last[1]}".strip()
     img = Image.new("RGB", (W, H), GOLD)
     d = ImageDraw.Draw(img)
     f = fit_font(text, BLACK, SAFE_X1 - SAFE_X0, 220, 80)
@@ -208,30 +222,76 @@ def _punch(v, tb):
     return _zoom(img, 1.0 + 0.03 * min(1.0, tb / 1.5), W / 2, H / 2)
 
 
-def pictures(script):
-    """Every usable picture in the Short, each once: the people (scene order), then the script's
-    "photos" list. Photo beats take these in order, so no picture is ever shown twice."""
-    out, seen = [], set()
-    cands = [p for sc in script.get("scenes", []) for p in sc.get("visual", {}).get("people", [])]
-    cands += [{"name": p.get("caption", ""), "photo": p["photo"]} for p in script.get("photos", [])]
-    for p in cands:
-        if p.get("photo") and p["photo"] not in seen and _photo(p) is not None:
-            seen.add(p["photo"])
-            out.append(p)
+_STOP = set("the a an of and to in on at for it its is was were be as with by from that this then now first one two new old over past more "
+            "which who his her their they he she you your so but or not out up how what about next time".split())
+
+
+def _toks(text: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9$]+", (text or "").lower()) if len(w) > 1 and w not in _STOP}
+
+
+def candidates(script):
+    """Every usable picture in the Short, each once: the people (scene order), then the script's "photos"
+    list. No network here (the photo is fetched when its frame is drawn). Each carries the words that say
+    what it shows (name, role, caption, optional "for" keywords) and the scenes whose people list has it."""
+    out, by_photo = [], {}
+    for si, sc in enumerate(script.get("scenes", [])):
+        for p in sc.get("visual", {}).get("people", []):
+            if not p.get("photo"):
+                continue
+            if p["photo"] in by_photo:
+                by_photo[p["photo"]]["scenes"].add(si)
+                continue
+            c = {"name": p.get("name", ""), "photo": p["photo"], "role": p.get("role", ""), "person": True, "scenes": {si},
+                 "toks": _toks(" ".join([p.get("name", ""), p.get("role", ""), p.get("for", "")]))}
+            by_photo[p["photo"]] = c
+            out.append(c)
+    for p in script.get("photos", []):
+        if p.get("photo") and p["photo"] not in by_photo:
+            c = {"name": p.get("caption", ""), "photo": p["photo"], "role": "", "person": bool(p.get("person")), "scenes": set(),
+                 "toks": _toks(" ".join([p.get("caption", ""), p.get("for", "")]))}
+            by_photo[p["photo"]] = c
+            out.append(c)
     return out
 
 
-def render(script: dict, v: dict, t: float, b: int = 0, tb: float = 0.0, slot: int | None = None) -> Image.Image:
-    """One frame. Every beat (~1.4 s) switches the view (Sam, Nov 3: more switches, more pictures,
-    and no picture twice): the layout, a full-screen photo, a punch-in on the layout, the next photo.
-    `slot` is this beat's place in the Short's photo order (render.plan); once the pictures run
-    out, photo beats become a gold slam card or an off-center framing instead of a repeat."""
-    step = b % 4
-    if step == 0:
-        return _main(script, v, t)
-    if step in (1, 3):
-        pics = pictures(script)
-        if slot is not None and slot < len(pics):
-            return _portrait(pics[slot], tb)
-        return _punch(v, tb) if step == 1 else _zoom(_main(script, v, t + 5), 1.1, W * 0.42, 700)
-    return _zoom(_main(script, v, t + 5), 1.22 + 0.04 * min(1.0, tb / 1.4), W / 2, 640)
+def pictures(script):
+    return candidates(script)
+
+
+def pick(script, si, words, used, faceless=False, filler=False):
+    """Index of the unused picture that fits the words being said (the narration of this beat). A person's
+    photo is only used when the line names them (or their role) or their own scene is playing; a picture
+    nothing says anything about never stands in for a person. faceless: only non-person photos (the end
+    question button sits on this beat, so no face may be under it). filler: the closing beats may take a
+    non-person picture the words don't name (the Short's own product shots) rather than run dry. None when nothing fits."""
+    beat = _toks(" ".join(words))
+    best, best_key = None, None
+    for i, c in enumerate(candidates(script)):
+        if i in used or (faceless and c["person"]):
+            continue
+        score, own = len(beat & c["toks"]), si in c["scenes"]
+        if score == 0 and ((c["person"] and not own) or not filler):   # a picture the words say nothing about: only as filler
+            continue
+        key = (score, own, not c["person"], -i)
+        if best_key is None or key > best_key:
+            best, best_key = i, key
+    return best
+
+
+def render(script: dict, v: dict, t: float, b: int = 0, tb: float = 0.0, slot=None) -> Image.Image:
+    """One frame. Every beat (<= ~2 s) switches the view (Sam, Nov 3: more switches, more pictures, and no
+    picture twice). `slot` is render.plan's choice for this beat: "main" (the layout), "punch" (the key line
+    as a gold slam card) or "p:<n>[:n]" (candidate n as a full-screen photo; ":n" = without name tag).
+    A photo that can't be fetched becomes the slam card. The old b%4 cycle (layout, photo, zoom of the
+    same layout, photo) is gone: it showed one layout up to 3 times in a scene."""
+    if isinstance(slot, str) and slot.startswith("p:"):
+        parts = slot.split(":")
+        pics = candidates(script)
+        i = int(parts[1])
+        if i < len(pics) and _photo(pics[i]) is not None:
+            return _portrait(pics[i], tb, noname=len(parts) > 2)
+        return _punch(v, tb)
+    if slot == "punch":
+        return _punch(v, tb)
+    return _main(script, v, t)

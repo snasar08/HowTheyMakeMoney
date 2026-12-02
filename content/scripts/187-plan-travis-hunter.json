@@ -1,0 +1,243 @@
+{
+ "id": "187",
+ "slug": "plan-travis-hunter",
+ "company": "Travis Hunter",
+ "format": "story",
+ "story_mode": "plan",
+ "visual_style": "lowpoly",
+ "hook_style": "number",
+ "title_style": "number",
+ "theme": "bold_bright",
+ "status": "ready",
+ "score": 88,
+ "title": "Travis Hunter: 1,400 Snaps, Then 46.65M",
+ "name_card": "Travis Hunter",
+ "name_sub": "Jaguars, a made-up plan",
+ "description": "You're Travis Hunter: nearly 1,400 snaps on offense and defense in 2024, a Heisman, a second overall pick and a 46.65 million dollar rookie deal. Then it gets silly. The steps after the real facts are a made-up plan for fun, not news and not anything Travis Hunter has said or planned.\n\nSources:\n- Wikipedia: Travis Hunter: https://en.wikipedia.org/wiki/Travis_Hunter\n- NFL.com: https://www.nfl.com/news/jaguars-sign-no-2-overall-pick-travis-hunter-to-four-year-rookie-contract\n- On3: https://www.on3.com/pro/news/jacksonville-jaguars-sign-travis-hunter-four-year-46-65-million-rookie-contract\n\nReal (Wikipedia): he played nearly 1,400 scrimmage snaps on offense and defense in the 2024 regular season, 382 more than any other player in the country, and won the 2024 Heisman Trophy; the Jaguars selected him second overall in the 2025 NFL draft and he wears No. 12. Real (On3, reported): a four-year, 46.65 million dollar rookie contract with a 30.57 million dollar signing bonus. Everything after that is a made-up, hypothetical plan. Not financial advice.\n\n#shorts #travishunter #jaguars #howtheymakemoney",
+ "tags": [
+  "travis hunter",
+  "jaguars",
+  "nfl",
+  "plan",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "THE PLAN",
+ "loop": "So next time someone says pick one position, remember:",
+ "cta": "Hunter on offense or defense?",
+ "cta_question": "Offense or defense?",
+ "first_comment": "1,400 snaps, then 46.65 million dollars. Offense or defense for Hunter? 👇",
+ "hero": {
+  "skin": "8d5a3b",
+  "hair": "short",
+  "hair_color": "111111",
+  "beard": "none",
+  "outfit": "kit",
+  "shirt": "006778",
+  "pants": "111111",
+  "trim": "d7a22a",
+  "socks": "006778",
+  "shoes": "111111",
+  "height": 1.05,
+  "number": 12
+ },
+ "scenes": [
+  {
+   "narration": "You're Travis Hunter: nearly 1,400 snaps, offense and defense. So you win the Heisman, and the Jaguars draft you second.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
+   },
+   "toon": [
+    {
+     "place": "gridiron",
+     "mood": "proud",
+     "things": [
+      "football"
+     ],
+     "card": {
+      "text": "1,400 SNAPS",
+      "kind": "screen",
+      "sub": "OFFENSE + DEFENSE"
+     },
+     "view": "ms"
+    },
+    {
+     "place": "stage",
+     "mood": "happy",
+     "things": [
+      "trophy"
+     ],
+     "card": {
+      "text": "2024",
+      "kind": "flip",
+      "sub": "HEISMAN, THEN 2ND PICK"
+     },
+     "view": "wide",
+     "crowd": 80
+    }
+   ]
+  },
+  {
+   "narration": "Now they pay you 46.65 million dollars over four years.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "$46.65M",
+    "stat_sub": "four years"
+   },
+   "toon": [
+    {
+     "place": "boardroom",
+     "mood": "shock",
+     "beat": "money",
+     "things": [
+      "cashstack"
+     ],
+     "card": {
+      "text": "$46.65 MILLION",
+      "kind": "screen",
+      "sub": "JAGUARS, 4 YEARS"
+     },
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "But two positions aren't enough. So you play every position.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "STEP 1",
+    "stat_sub": "every position"
+   },
+   "toon": [
+    {
+     "place": "gridiron",
+     "mood": "scheme",
+     "things": [
+      "football"
+     ],
+     "card": {
+      "text": "2 POSITIONS",
+      "kind": "sign",
+      "sub": "NOT ENOUGH"
+     },
+     "view": "face"
+    },
+    {
+     "place": "gridiron",
+     "mood": "excited",
+     "action": "run",
+     "things": [
+      "football"
+     ],
+     "crowd": 120,
+     "view": "wide"
+    }
+   ]
+  },
+  {
+   "narration": "Still not enough? You throw a touchdown pass, then catch it. Now the whole team is you, eleven Travis Hunters.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "STEP 2",
+    "stat_sub": "the whole team"
+   },
+   "toon": [
+    {
+     "place": "gridiron",
+     "mood": "dazed",
+     "things": [
+      "football"
+     ],
+     "card": {
+      "text": "STILL NOT ENOUGH?",
+      "kind": "white",
+      "sub": "THE PLAN"
+     },
+     "view": "face"
+    },
+    {
+     "place": "gridiron",
+     "mood": "excited",
+     "things": [
+      "football"
+     ],
+     "view": "wide"
+    },
+    {
+     "place": "gridiron",
+     "mood": "laugh",
+     "crowd": 200,
+     "things": [
+      "football",
+      "trophy"
+     ],
+     "view": "ws"
+    }
+   ]
+  },
+  {
+   "narration": "The final score: you against you, and you win.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "YOU VS YOU",
+    "stat_sub": "you win"
+   },
+   "toon": [
+    {
+     "place": "gridiron",
+     "mood": "proud",
+     "things": [
+      "trophy",
+      "football"
+     ],
+     "card": {
+      "text": "YOU 1, YOU 0",
+      "kind": "screen",
+      "sub": "FINAL SCORE"
+     },
+     "view": "face",
+     "crowd": 120
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Travis Hunter",
+   "url": "https://en.wikipedia.org/wiki/Travis_Hunter"
+  },
+  {
+   "title": "NFL.com: Jaguars sign No. 2 overall pick Travis Hunter to four-year rookie contract",
+   "url": "https://www.nfl.com/news/jaguars-sign-no-2-overall-pick-travis-hunter-to-four-year-rookie-contract"
+  },
+  {
+   "title": "On3: Jaguars sign Travis Hunter to four-year, $46.65 million rookie contract",
+   "url": "https://www.on3.com/pro/news/jacksonville-jaguars-sign-travis-hunter-four-year-46-65-million-rookie-contract"
+  }
+ ],
+ "length_test": "short",
+ "look": "afterhour",
+ "hook_rules": "nov23"
+}

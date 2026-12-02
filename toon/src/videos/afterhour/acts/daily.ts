@@ -125,7 +125,7 @@ const billTex = () => BILLTEX ?? (BILLTEX = canvasTex(256, 128, (g) => {
   g.fillStyle = "#2a8a48"; g.font = "bold 28px Arial"; g.fillText("100", 44, 34); g.fillText("100", 212, 96);
 }));
 /** a big readable bill: green slab + $ face on both sides, lying flat (face up +y), w wide */
-const fatBill = (w = 0.44) => {
+export const fatBill = (w = 0.44) => {
   const g = new THREE.Group(), h = w / 2;
   g.add(bx(w, 0.014, h, "#35a456", 0, 0, 0, 0.012));
   for (const s of [1, -1]) {
@@ -135,12 +135,12 @@ const fatBill = (w = 0.44) => {
   return g;
 };
 const wrap = (a: number) => ((((a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
-const flashTex = (txt: string, col: string, w = 384, h = 160, size = 96) => canvasTex(w, h, (g) => {
+export const flashTex = (txt: string, col: string, w = 384, h = 160, size = 96) => canvasTex(w, h, (g) => {
   g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${size}px Arial Black, Arial, sans-serif`; g.lineJoin = "round";
   g.lineWidth = 22; g.strokeStyle = "#151018"; g.strokeText(txt, w / 2, h / 2 + 4); g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 4);
 });
-const flashPlane = (tex: THREE.Texture, w: number, h: number) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.renderOrder = 5; return m;
+export const flashPlane = (tex: THREE.Texture, w: number, h: number) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); m.renderOrder = 5; m.userData.popup = true; return m;
 };
 const flickBob = (head: THREE.Object3D | undefined, k: number, amp = 0.1) => { if (head) { head.rotation.x += amp * k; head.position.y -= 0.02 * k; } };
 

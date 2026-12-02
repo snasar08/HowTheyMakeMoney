@@ -1,0 +1,306 @@
+{
+  "id": "188",
+  "slug": "story-play-doh",
+  "company": "Play-Doh (Hasbro)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "A Failing Wallpaper Cleaner Sold 3 Billion Cans",
+  "name_card": "You are Kutol Products",
+  "name_sub": "a true story",
+  "description": "You run Kutol Products, a Cincinnati firm that makes putty to wipe soot off wallpaper. When homes stop burning coal, sales collapse. Then a teacher gives the putty to kids, and it becomes Play-Doh.\n\nSources:\n- Smithsonian Magazine: The Accidental Invention of Play-Doh: https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/\n- Wikipedia: Play-Doh: https://en.wikipedia.org/wiki/Play-Doh\n- The Strong National Museum of Play: The History of Play-Doh: https://www.museumofplay.org/blog/the-history-of-play-doh-good-clean-fun/\n\nFrom the cited pages: Play-Doh has sold more than 3 billion cans since 1956, more than 700 million pounds (Smithsonian, citing Fortune); sooty buildup faded as homes moved from coal to oil, gas and electricity; Kay Zufall, a nursery school teacher, tested it with children and suggested the name; in 1965 General Mills bought Rainbow Crafts for $3 million; Hasbro acquired the brand in 1991 (Wikipedia). Not financial advice.\n\n#shorts #playdoh #history #howtheymakemoney",
+  "tags": [
+    "play-doh",
+    "hasbro",
+    "kutol",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time something looks useless, remember:",
+  "cta": "Play-Doh or slime? Pick one.",
+  "cta_question": "Play-Doh or slime?",
+  "first_comment": "Play-Doh or slime? Wrong answers only 👇",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "4a3320",
+    "beard": "none",
+    "outfit": "suit",
+    "shirt": "ffffff",
+    "pants": "3a4a6a",
+    "shoes": "2a2a2a",
+    "tie": "c0392b",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Your wallpaper cleaner sold 3 billion toy cans. But you're Kutol, a Cincinnati firm wiping soot off walls.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3a4a6a",
+          "shoes": "2a2a2a",
+          "tie": "c0392b",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "shock",
+          "card": {
+            "text": "3 BILLION CANS",
+            "kind": "screen",
+            "sub": "OF TOYS"
+          },
+          "view": "face",
+          "beat": "money"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "box"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then coal homes switch to gas and oil. Walls stay clean, so your cleaner sits unsold.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3a4a6a",
+          "shoes": "2a2a2a",
+          "tie": "c0392b",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "sad",
+          "things": [
+            "fire"
+          ],
+          "card": {
+            "text": "1950s",
+            "kind": "flip",
+            "sub": "COAL IS GONE"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "stall",
+          "mood": "nervous",
+          "things": [
+            "arrowdown"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now teacher Kay Zufall gives your cleaner to kids. They mold it into shapes, so in 1956 you rename it Play-Doh.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3a4a6a",
+          "shoes": "2a2a2a",
+          "tie": "c0392b",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "box"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "proud",
+          "card": {
+            "text": "1956",
+            "kind": "flip",
+            "sub": "PLAY-DOH"
+          },
+          "brand": {
+            "name": "PLAY-DOH",
+            "bg": "e8272b",
+            "fg": "ffffff",
+            "icon": "star"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "In 1965 General Mills buys you for 3 million dollars. Now Hasbro owns it, with over 700 million pounds sold.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3a4a6a",
+          "shoes": "2a2a2a",
+          "tie": "c0392b",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "card": {
+            "text": "$3 MILLION",
+            "kind": "screen",
+            "sub": "GENERAL MILLS, 1965"
+          },
+          "things": [
+            "cash"
+          ],
+          "view": "ms",
+          "beat": "money"
+        },
+        {
+          "place": "store",
+          "mood": "excited",
+          "card": {
+            "text": "700 MILLION LBS",
+            "kind": "screen",
+            "sub": "HASBRO"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "You once wiped the mess away. Now kids make the mess, and the mess pays.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "throne",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "ffffff",
+          "pants": "3a4a6a",
+          "shoes": "2a2a2a",
+          "tie": "c0392b",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "books"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "classroom",
+          "mood": "laugh",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Smithsonian Magazine: The Accidental Invention of Play-Doh",
+      "url": "https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/"
+    },
+    {
+      "title": "Wikipedia: Play-Doh",
+      "url": "https://en.wikipedia.org/wiki/Play-Doh"
+    },
+    {
+      "title": "The Strong National Museum of Play: The History of Play-Doh",
+      "url": "https://www.museumofplay.org/blog/the-history-of-play-doh-good-clean-fun/"
+    }
+  ],
+  "length_test": "short",
+  "look": "afterhour"
+}

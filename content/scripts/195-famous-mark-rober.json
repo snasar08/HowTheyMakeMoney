@@ -1,0 +1,237 @@
+{
+  "id": "195",
+  "slug": "famous-mark-rober",
+  "company": "Mark Rober",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 87,
+  "title": "7 Years on a Mars Rover. Then a Glitter Trap",
+  "name_card": "Mark Rober",
+  "name_sub": "Engineer and YouTuber",
+  "description": "Mark Rober worked nine years at NASA's Jet Propulsion Laboratory, seven of them on the Curiosity Mars rover, then became a YouTuber. His 2018 glitter trap video for package thieves got 25 million views in one day. In 2022 he launched CrunchLabs, which sells build boxes for kids. As of November 2026 his channel has 87.5 million subscribers. Not financial advice.\n\nSources:\n- Wikipedia: Mark Rober: https://en.wikipedia.org/wiki/Mark_Rober\n- Wikipedia: CrunchLabs: https://en.wikipedia.org/wiki/CrunchLabs\n\n#shorts #youtube #science #howtheymakemoney",
+  "tags": [
+    "mark rober",
+    "crunchlabs",
+    "nasa",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS PATH",
+  "loop": "So next time you build something wild, remember:",
+  "cta": "NASA or YouTube?",
+  "cta_question": "NASA or YouTube?",
+  "first_comment": "From a Mars rover to a glitter trap. What should he build next? 👇",
+  "hero": {
+    "skin": "e0ac85",
+    "hair": "short",
+    "hair_color": "5a3a22",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2b6cb0",
+    "pants": "3a3f4a",
+    "shoes": "eeeeee",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Mark Rober spent 7 years building a Mars rover.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b6cb0",
+          "pants": "3a3f4a",
+          "shoes": "eeeeee",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "proud",
+          "things": [
+            "robot"
+          ],
+          "card": {
+            "text": "7 YEARS",
+            "kind": "sign",
+            "sub": "MARS ROVER AT NASA"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But his biggest video hit was a glitter trap.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "studio",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b6cb0",
+          "pants": "3a3f4a",
+          "shoes": "eeeeee",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "scheme",
+          "things": [
+            "camera"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "He built it for porch thieves: 25 million views in one day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b6cb0",
+          "pants": "3a3f4a",
+          "shoes": "eeeeee",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "excited",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "25 MILLION VIEWS",
+            "kind": "screen",
+            "sub": "IN ONE DAY"
+          },
+          "beat": "money",
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then in 2022 he started CrunchLabs, selling build boxes for kids.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b6cb0",
+          "pants": "3a3f4a",
+          "shoes": "eeeeee",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "happy",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "2022",
+            "kind": "flip",
+            "sub": "CRUNCHLABS"
+          },
+          "brand": {
+            "name": "CrunchLabs",
+            "bg": "f5c518",
+            "fg": "222222",
+            "icon": "bolt"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Now his channel has 87.5 million subscribers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b6cb0",
+          "pants": "3a3f4a",
+          "shoes": "eeeeee",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "87.5 MILLION",
+            "kind": "screen",
+            "sub": "SUBSCRIBERS, 2026"
+          },
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Mark Rober",
+      "url": "https://en.wikipedia.org/wiki/Mark_Rober"
+    },
+    {
+      "title": "Wikipedia: CrunchLabs",
+      "url": "https://en.wikipedia.org/wiki/CrunchLabs"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

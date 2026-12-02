@@ -160,9 +160,11 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         if b in low:
             err.append(f"banned phrase: '{b.strip()}'")
     est = len(spoken.split()) / WPS + 0.4 * len(scenes)
+    if s.get("length_test") == "long" and est < 36:
+        warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
     if not LEN_MIN <= est <= (70 if story else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
-    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous":
+    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")
     for sc in scenes:
         for sent in re.split(r"(?<=[.!?])\s+", sc.get("narration", "")):
@@ -212,7 +214,18 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
             err.append("first_comment has a link, @ or # (not allowed)")
         elif "?" not in fc:
             warn.append("first_comment should ask viewers something (end with a question)")
-    elif s.get("status") == "ready":
+    if s.get("status") in ("ready", "draft"):   # Dec 1 COMMENTS: two easy answers, spoken, and the channel picks a side
+        from .comment_q import choices, strict, takes_side
+        ch, q = choices(s.get("cta_question", "")), s.get("cta_question", "")
+        msg = []
+        if not ch:
+            msg.append(f"cta_question {q!r} has no two easy answers (write 'A or B?' tied to this Short's number/story)")
+        elif ch[0] != "yes" and not all(w.lower() in (s.get("cta") or "").lower() for w in (ch[0], ch[1])):
+            msg.append("cta (the spoken last line) does not say both answers of cta_question")
+        if fc and strict(s) and not takes_side(fc, choices(s.get("cta_question", ""))):
+            msg.append("first_comment does not pick a side (start 'Nacua for me: <short fact about Nacua from the script>.' or 'Going with Nacua.' or 'Yes for me.')")
+        (err if strict(s) and fc is not None else warn).extend(msg)
+    if fc is None and s.get("status") == "ready":
         warn.append("no first_comment (the channel's own comment when it posts; see WRITER_GUIDE)")
     return err, warn
 

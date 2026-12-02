@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import traceback
@@ -39,6 +40,30 @@ def _weights() -> dict:
 SHARE_WINDOW = 6       # posts of history the share rule looks back over
 STARTING_WEIGHT = {"pov": 1.0}  # new formats start at a full share (Nov 23) so they post soon without starving the others
 MIN_SHARE_WEIGHT = 0.6  # Sam, Nov 22: "every video gets love" - a weak format still gets at least this weight
+ATHLETE_SHARE = 0.5     # Dec 1 (Sam: beat the ~1,000-view plateau): athlete-money stories (famous kit + sport plan) get ~half of the slots while any are ready (the
+                        # best retention on the channel: 100%+ watched, loops). The other lanes SHARE the other half by their
+                        # data weights, each still >= MIN_SHARE_WEIGHT, so no format is ever starved.
+ATHLETE_LANES = ("famous-athlete", "story-athlete")
+
+
+def lane_of(s: dict) -> str:
+    """Queue lane of a script: its format, except athlete-money stories (hero in a kit) which are their own lane."""
+    f = s.get("format", "how")
+    if f == "famous" or (f == "story" and s.get("story_mode") == "plan"):
+        if (s.get("hero") or {}).get("outfit") == "kit":
+            return f + "-athlete"
+        if f == "famous" and _sport_of_famous(s):  # a golfer plays in a tee, not a kit (checked on every ready script Dec 1)
+            return f + "-athlete"
+    return f
+
+
+def _sport_of_famous(s: dict) -> bool:
+    try:
+        from .ah_actions import detect_sport
+        toks = re.split(r"[^a-z]+", str(s.get("slug") or "").lower())
+        return bool(detect_sport(f"{s.get('name_card', '')} {s.get('name_sub', '')}", toks))
+    except Exception:
+        return False
 
 
 def ready_scripts(recent: list | None = None) -> list[Path]:
@@ -56,26 +81,36 @@ def ready_scripts(recent: list | None = None) -> list[Path]:
         try:
             s = json.loads(p.read_text(encoding="utf-8"))
             if s.get("status") == "ready":
-                pools.setdefault(s.get("format", "how"), []).append(
+                pools.setdefault(lane_of(s), []).append(
                     (-float(s.get("score", 0)), p.name, p, s.get("visual_style", "charts3d")))
         except json.JSONDecodeError:
             print(f"[run] skipping invalid JSON: {p.name}")
     for v in pools.values():
         v.sort(key=lambda x: (x[0], x[1]))
-    share = {f: max(float(w.get(f, STARTING_WEIGHT.get(f, 1.0))), MIN_SHARE_WEIGHT) for f in pools}
+    share = {f: max(float(w.get(f.split("-")[0], STARTING_WEIGHT.get(f.split("-")[0], 1.0))), MIN_SHARE_WEIGHT) for f in pools}
     hist = list(recent if recent is not None else recent_formats(SHARE_WINDOW))[-SHARE_WINDOW:]
     out = []
     while any(pools.values()):
         live = [f for f, v in pools.items() if v]
-        total = sum(share[f] for f in live)
+        sh = dict(share)
+        ath = [f for f in live if f in ATHLETE_LANES]
+        rest = [f for f in live if f not in ATHLETE_LANES]
+        if ath and rest:  # athlete lanes together get ATHLETE_SHARE of the picks, split by their data weights; the rest split the remainder
+            a, r = sum(sh[f] for f in ath), sum(sh[f] for f in rest)
+            for f in ath:
+                sh[f] *= ATHLETE_SHARE / a
+            for f in rest:
+                sh[f] *= (1 - ATHLETE_SHARE) / r
+        total = sum(sh[f] for f in live)
         n = len(hist) + 1
         last_fmt, last_look = hist[-1] if hist else (None, None)
+        last_fmt = last_fmt.split("-")[0] if last_fmt else None  # never the same FORMAT twice in a row
 
         def behind(f):  # how far this format is behind its fair share of the next n posts
-            return share[f] / total * n - sum(1 for x, _ in hist if x == f)
+            return sh[f] / total * n - sum(1 for x, _ in hist if x == f)
 
-        cands = [f for f in live if f != last_fmt] or live
-        fmt = max(cands, key=lambda f: (behind(f), share[f], -pools[f][0][0]))
+        cands = [f for f in live if f.split("-")[0] != last_fmt] or live
+        fmt = max(cands, key=lambda f: (behind(f), sh[f], -pools[f][0][0]))
         pool = pools[fmt]
         it = next((x for x in pool if x[3] != last_look), pool[0])
         pool.remove(it)
@@ -85,12 +120,12 @@ def ready_scripts(recent: list | None = None) -> list[Path]:
 
 
 def recent_formats(n: int = 2) -> list[tuple[str, str]]:
-    """(format, visual_style) of the last n scheduled posts (to alternate against)."""
+    """(lane, visual_style) of the last n scheduled posts (to alternate against)."""
     rows = []
     for p in SCRIPTS.glob("*.json"):
         s = json.loads(p.read_text(encoding="utf-8"))
         if (s.get("delivered") or {}).get("post_at"):
-            rows.append((s["delivered"]["post_at"], (s.get("format", "how"), s.get("visual_style", "charts3d"))))
+            rows.append((s["delivered"]["post_at"], (lane_of(s), s.get("visual_style", "charts3d"))))
     return [f for _, f in sorted(rows)[-n:]]
 
 
@@ -117,6 +152,45 @@ def gate(script: dict, info: dict) -> list[str]:
     out += [f"chart covers captions ({p})" for p in script_overlaps(script)]
     if len(info.get("blank_frames") or []) > 2:
         out.append(f"blank frames at {info['blank_frames'][:5]} s")
+    return out
+
+
+def guards(script: dict, video: Path) -> list[str]:
+    """Dec 1 (Sam: "there shouldn't be any bugs at all ... the whole goal of this is automation"): machine bug
+    checks on every Short, no person needed. Plan guards (guard_cards: doubled cards, early end bubble, stray or
+    floating props; guard_layout: captions over cards, hero outside the safe area, effects over signs) and a scan
+    of the finished video (guard_frames: empty frames, sliver shots, repeated pictures). Any finding holds the
+    Short (needs_fix, the next ready Short takes the slot; the Saturday routine fixes the cause). A checker that
+    crashes only warns, so a Short is never lost to the checker itself. GUARDS=warn makes them warn-only."""
+    import importlib
+    out = []
+    if any(s.get("visual", {}).get("type") == "lowpoly" for s in script.get("scenes", [])):
+        try:
+            from .guard_cards import plan_for_script
+            plan = plan_for_script(script)
+        except Exception as e:  # noqa: BLE001
+            plan = None
+            print(f"::warning title=guards::plan failed {e!r}")
+        for name in ("guard_cards", "guard_layout"):
+            if plan is None:
+                break
+            try:
+                mod = importlib.import_module(f".{name}", __package__)
+            except ImportError:
+                continue
+            try:
+                out += [f"{name}: {p}" for p in mod.check(plan)]
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning title={name}::{e!r}")
+    try:
+        from .guard_frames import check as frames_check
+        out += [f"guard_frames: {p}" for p in frames_check(str(video))]
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=guard_frames::{e!r}")
+    if out and os.environ.get("GUARDS") == "warn":
+        for p in out:
+            print(f"::warning title=guard::{p}")
+        return []
     return out
 
 
@@ -190,7 +264,7 @@ def run_remake(jobs: list, args) -> int:
         try:
             info = render_script(path, video)
             print(f"[remake] rendered {video.name}: {info['seconds']}s")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:
                 from . import eyes
                 seen = eyes.look(video, script)
@@ -326,7 +400,7 @@ def main() -> int:
                 print(f"[check] {path.stem}: audio OK (longest breath {info.get('longest_breath')}s)")
             elif os.environ.get("AUDIO_CHECK") == "strict" and not args.dry:
                 raise RuntimeError(f"audio check failed: {len(info['audio_issues'])} issue(s)")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:   # Nov 13: a vision model looks at the finished Short (warn-only unless EYES=strict)
                 from . import eyes
                 seen = eyes.look(video, script)

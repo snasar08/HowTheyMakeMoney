@@ -1,0 +1,2 @@
+- day_sky.jpg: derived (tone-mapped 1k) from Poly Haven HDRI "Kloppenheim 06 (Pure Sky)" by Greg Zaal, https://polyhaven.com/a/kloppenheim_06_puresky, license CC0.
+- night_sky.jpg: derived (tone-mapped, darkened 1k) from Poly Haven HDRI "Qwantani Night (Pure Sky)" by Greg Zaal and Jarod Guest, https://polyhaven.com/a/qwantani_night_puresky, license CC0.

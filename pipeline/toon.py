@@ -12,8 +12,10 @@ from __future__ import annotations
 
 from . import ah_actions
 import json
+import math
 import os
 import re
+import unicodedata
 import shutil
 import sys
 from pathlib import Path
@@ -43,11 +45,23 @@ def _lum(h: str) -> float:
     return (0.299 * int(h[0:2], 16) + 0.587 * int(h[2:4], 16) + 0.114 * int(h[4:6], 16)) / 255
 
 
-def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "") -> dict:
+def kit_of_script(script: dict | None) -> str | None:
+    """Dec 1 (best-shorts #4): the hero's sport kit from the script's own places and words: baseball (diamond) / football (gridiron) / bball / soccer (None = unknown)"""
+    if not script:
+        return None
+    sets = [(sc.get("visual") or {}).get("set") for sc in script.get("scenes", [])]
+    txt = " ".join([str(script.get("title", "")), str(script.get("name_sub", "")), str(script.get("loop", ""))] + [str(sc.get("narration", "")) for sc in script.get("scenes", [])])
+    score = {"baseball": 3 * sets.count("diamond") + len(AH_BASEBALL_RX.findall(txt)), "football": 3 * sets.count("gridiron") + len(AH_GRID_STRONG_RX.findall(txt)),
+             "bball": 3 * sets.count("court"), "soccer": 3 * sets.count("pitch") + len(AH_SOCCER_RX.findall(txt))}
+    best = max(score, key=lambda k: score[k])
+    return best if score[best] > 0 else None
+
+
+def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "", script: dict | None = None) -> dict:
     """Our hero fields -> the reference character model (jacket / pants / boots / skin / hat / hair / moustache)."""
     s = lp_hero.spec(hero) if hero else lp_hero.spec(lp_hero.auto(slug))
     o = {"jacket": _hex(s.get("shirt"), "e63946"), "pants": _hex(s.get("pants"), "263247"),
-         "boots": _hex(s.get("shoes"), "f4f4f4"), "skin": _hex(s.get("skin"), "light")}
+         "boots": _hex(s.get("shoes"), "f4f4f4"), "skin": _hex(s.get("skin"), "light") if hero else ""}   # Nov 26: no hero in the script = no skin, the renderer spreads tones over all 8 evenly
     extras = s.get("extras") or []
     hair = s.get("hair") or "short"
     if "cap" in extras:
@@ -71,7 +85,7 @@ def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "") -
         o["band"] = _hex(s.get("band_color") or s.get("extra_color"), "f4f4f4")
     kind = s.get("outfit")
     if kind == "kit":
-        o["kit"] = "bball" if sport == "court" else "soccer" if sport == "pitch" else "soccer"
+        o["kit"] = "bball" if sport == "court" else "soccer" if sport == "pitch" else kit_of_script(script) or "soccer"
         num = str(s.get("number") or NUMBERS.get(name.lower(), ""))
         if num:
             o["num"] = num
@@ -243,7 +257,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             lo, hi = ranges[i]
             lo, hi = max(0, lo - 2), hi + 2          # render.py may ask one frame off either end
         else:
-            lo, hi = 0, int((len(sc.get("narration", "").split()) / 2.6 + 0.6) * FPS)
+            lo, hi = 0, int((len(sc.get("narration", "").split()) / float(os.environ.get("TOON_WPS", "2.6")) + 0.6) * FPS)
         n = hi - lo + 1
         ss = sents[i]
         w = [max(1, prosody.syllables(x)) for x in ss]
@@ -300,7 +314,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     bg, fg = BRAND_COLORS.get(co.lower(), ("#241726", "#ffffff"))
     brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") != "famous" else None
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
-    hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""))
+    hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if script.get("format") == "pov":
@@ -311,7 +325,10 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
 # ---- afterhour look (Nov 16): the same per-sentence plan as real-3D shots for the AhShort composition ----
 AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
           "court": "court", "pitch": "pitch", "diamond": "diamond", "gridiron": "gridiron", "tennis": "tennis", "golf": "golf", "pool": "pool", "gym": "gym", "studio": "studio", "farm": "farm", "store": "store", "stage": "stage", "space": "space", "street": "street", "bridge": "street",
-          "quay": "beach", "road": "track"}
+          "quay": "beach", "road": "track",
+          # Dec 2: kit-built places (kits.ts) and their aliases
+          "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
+          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "castle": "throne", "palace": "throne"}
 AH_EXPR = {"happy": "smile", "laugh": "laugh", "shock": "shock", "nervous": "shock", "proud": "smug", "stern": "angry",
            "scheme": "smug", "relief": "smile", "dazed": "sad", "sad": "sad", "calm": "neutral", "excited": "grin"}
 AH_POSE = {"cheer": "cheer", "walk": "walk", "run": "walk", "work": "point", "interact": "point", "wave": "wave", "idle": "stand"}
@@ -346,13 +363,13 @@ def _lib_model_names() -> set:
 
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
-AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel"}
-AH_CROWD = [{"body": c, "hat": "hair", "hair": h} for c, h in (("#e86a6a", "#3a2a20"), ("#5ad0d8", "#8a5a2a"), ("#8bc34a", "#1a1a1a"),
-            ("#b48ae0", "#3a2a20"), ("#f2a33a", "#5a3b2a"), ("#4a7bd0", "#1a1a1a"))]
+AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
+AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
+            ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
 
 
 _AH_MODELS: dict | None = None
-_AH_STOP = {"sign", "signs", "signed", "signing", "deal", "deals", "the", "a", "an", "and", "or", "of", "to", "in", "on", "it", "is", "was", "he", "she", "they", "his", "her", "this", "that", "with", "for", "at", "by", "as", "be", "so", "but",
+_AH_STOP = {"fires", "sign", "signs", "signed", "signing", "deal", "deals", "the", "a", "an", "and", "or", "of", "to", "in", "on", "it", "is", "was", "he", "she", "they", "his", "her", "this", "that", "with", "for", "at", "by", "as", "be", "so", "but",
            # Nov 18 (overnight scene pass): words that mean something else in a story line ("fans" -> ceiling fan, "can" -> tin can,
            # "cold" -> fridge, "Mickey Mouse" -> computer mouse, "defense", "steps", "stack", "power" ...), and no weapons ever
            "woods", "console", "consoles", "can", "cold", "fan", "fans", "trash", "waste", "mouse", "bar", "base", "bay", "bend", "catch", "chest", "chop", "counter",
@@ -384,7 +401,16 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) shovels?\b|\bshovels? (?:as tall as|taller than|the size of) (?:a|the) (?:house|building)"),
+AH_CODE_WORDS = [("tumbler", r"\btumblers?\b|\bquenchers?\b"),
+                 ("puzzlecube", r"\brubik'?s? cubes?\b|\bpuzzle cubes?\b|\bmagic cubes?\b"),
+                 ("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
+                 ("watergun", r"\bwater (?:guns?|blasters?)\b|\bsuper soakers?\b|\bsoakers?\b"),
+                 ("slingshot", r"\bslingshots?\b|\bcatapults?\b"),
+                 ("angrybird", r"\bangry birds?\b"),
+                 ("greenpig", r"\bgreen pigs?\b"),
+                 ("hockeystick", r"\bhockey sticks?\b"),
+                 ("puck", r"\bpucks?\b"),
+                 ("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) shovels?\b|\bshovels? (?:as tall as|taller than|the size of) (?:a|the) (?:house|building)"),
                  ("icepop", r"\bice[- ]?pops?\b|\bpopsicles?\b|\bpaletas?\b"),
                  ("eiffeltower", r"\beiffel\b"),
                  ("legobrick", r"\blegos?\b|\b(?:toy|lego|plastic) bricks?\b"),
@@ -395,7 +421,8 @@ AH_CODE_WORDS = [("giantshovel", r"\b(?:giant|huge|enormous|house-tall|massive) 
                  ("baseball", r"\bbaseballs?\b|\bfastballs?\b|\bcurveballs?\b|\bsliders?\b(?=.*\b(?:pitch\w*|baseball)\b)"),
                  ("console", r"\bconsoles?\b|\bplaystations?\b|\bswitch 2\b|\bxbox\b"),
                  ("golfball", r"\bgolf ?balls?\b"),
-                 ("golfclub", r"\bgolf clubs?\b|\bputters?\b|\bclubs?\b(?=.*\bgolf)|\bgolf\b.*\b(?:clubs?|drivers?)\b")]
+                 ("golfclub", r"\bgolf clubs?\b|\bputters?\b|\bclubs?\b(?=.*\bgolf)|\bgolf\b.*\b(?:clubs?|drivers?)\b"),
+                 ("fountain", r"\bfountains?\b|\btrevi\b")]
 
 
 def ah_words_to_models(text: str) -> list:
@@ -419,7 +446,7 @@ def ah_words_to_models(text: str) -> list:
     return out
 
 
-AH_SKIN_TONES = {"light": "#ffd19f", "medium": "#c68642", "tan": "#e0ac7e", "brown": "#a8744a", "dark": "#6b4a32"}
+AH_SKIN_TONES = {"light": "#f1c9a0", "medium": "#c68a5a", "tan": "#d09a6a", "brown": "#94603a", "dark": "#5f3d29"}
 
 
 def ah_look(o: dict) -> dict:
@@ -434,10 +461,10 @@ def ah_look(o: dict) -> dict:
         lk["glasses"] = "shades" if o.get("hat") == "crown" else "round"
     if o.get("beard"):   # Nov 17 (Sam on Shaq: "doesn't really look like him"): his goatee
         lk.update(beard=o["beard"], beardCol=o.get("beardCol", "#2a1d16"))
-    sk = (o.get("skin") or "").lower()               # Nov 17 (Sam: "Shaq should be black"): the hero's skin tone; plain "light" keeps the white style
+    sk = (o.get("skin") or "").lower()               # Nov 17 (Sam: "Shaq should be black"): the hero's skin tone
     sk = AH_SKIN_TONES.get(sk.lstrip("#"), sk)      # names (light/medium/tan/brown/dark) or hex
-    if sk.startswith("#") and sk not in ("#f5c9a0", "#ffd19f"):   # the unset default ("light") keeps the white style
-        lk["skin"] = sk
+    if sk.startswith("#"):   # Nov 26: realistic tones; an unset skin stays unset (the renderer picks a stable varied tone), "light" is a real light tone
+        lk["skin"] = "#f1c9a0" if sk in ("#f5c9a0", "#ffd19f") else sk
     if o.get("num"):
         lk["text"] = str(o["num"])
     elif o.get("chest") and hat != "hardhat":
@@ -445,7 +472,9 @@ def ah_look(o: dict) -> dict:
     h = float(o.get("height") or 1)
     if abs(h - 1) > 0.03:
         lk["height"] = round(max(0.85, min(1.35, h)), 2)
-    if o.get("kit") in ("bball", "soccer"):            # athletes in a sleeveless jersey with their number, not a jacket
+    if o.get("kit") in ("baseball", "football"):       # Dec 1: a sleeved team shirt + long pants (baseball) / shoulder pads (football), not a basketball tank
+        lk.update(outfit=o["kit"], trim=o.get("trim", "#ffffff"))
+    elif o.get("kit") in ("bball", "soccer"):            # athletes in a sleeveless jersey with their number, not a jacket
         lk.update(outfit="jersey", trim=o.get("trim", "#ffffff"))
     elif o.get("leather"):
         lk.update(outfit="leather", body="#141414")
@@ -496,10 +525,15 @@ def ah_sport_set(txt: str, ctx: dict | None = None) -> str | None:
 AH_FARM_STRONG_RX = re.compile(r"\b(?:farms?|farmers?|farming|farmland|barns?|crops?|harvest\w*|ranch\w*|vineyards?|grow(?:s|ing)? (?:grapes|corn|wheat|crops))\b", re.I)
 AH_FARM_RX = re.compile(AH_FARM_STRONG_RX.pattern + r"|\btractors?\b", re.I)
 AH_STORE_RX = re.compile(r"\b(?:grocer(?:y|ies)|supermarkets?|store clerks?|baggers?|cashiers?|check-?outs?|checkout counters?)\b", re.I)
+# Nov 29 everyday acts: "Stores like Walmart...", shop, the mall, shelves lines also stand in the (brand-free) store set, never the car showroom
+AH_SHOP_RX = re.compile(r"\b(?:stores?|shops?|shopping|shoppers?|malls?|retail\w*|shelves|aisles?|registers?)\b", re.I)
+AH_SHOP_NEG_RX = re.compile(r"\b(?:app stores?|play stores?|online stores?|web ?stores?|data stores?|store of value|apple store|stores? (?:data|files|energy|memor\w*))\b", re.I)
 
 
 # Nov 21: factory floor and mountain / mine sets (164 Nvidia shovels). "mine" alone is a pronoun, so only mine phrases count
 AH_FACTORY_RX = re.compile(r"\b(?:factor(?:y|ies)|assembly lines?|conveyor belts?|production lines?|robot arms?|manufactur\w+)\b", re.I)
+# Nov 28: restaurant kitchen set (186 Gordon Ramsay): chef / cooking / kitchen / Michelin lines stand in the kitchen
+AH_KITCHEN_RX = re.compile(r"\b(?:kitchens?|chefs?|cook(?:s|ed|ing)?|cooks'?|michelin|line cooks?|sous[- ]chefs?|frying pans?|stoves?|restaurant kitchens?)\b", re.I)
 AH_MOUNTAIN_RX = re.compile(r"\b(?:mountains?|(?:gold|coal|silver|copper|salt|diamond) mines?|the mines?|mine (?:shafts?|carts?|entrances?)|mining|(?<!bitcoin )(?<!crypto )(?<!coin )miners?|gold rush|gold veins?)\b", re.I)
 
 
@@ -508,22 +542,56 @@ AH_RINK_RX = re.compile(r"\b(?:hockey|nhl|rinks?|pucks?|stanley cups?|oilers|goa
 
 
 def ah_scene_set(txt: str) -> str | None:
-    """rink / factory / mountain: the place a factory-floor or mine line stands in (None: neither)"""
+    """rink / factory / kitchen / mountain: the place a factory-floor or mine line stands in (None: neither)"""
     if AH_RINK_RX.search(txt):
         return "rink"
     if AH_FACTORY_RX.search(txt):
         return "factory"
+    if AH_KITCHEN_RX.search(txt):
+        return "kitchen"
     if AH_MOUNTAIN_RX.search(txt):
         return "mountain"
     return None
 
 
-def ah_place_set(txt: str) -> str | None:
-    """the farm / grocery store set a line's words name (None: neither)"""
-    if AH_STORE_RX.search(txt):
+# Dec 1 world look round 1: a line about a city / street / neighbourhood / business stands in the real 3D town (toon/src/videos/afterhour/town.ts),
+# by day or (night / neon / club words) as the neon street; the planner almost never picked it before
+AH_CITY_RX = re.compile(r"\b(?:streets?|city|cities|downtown|town|towns|neighbou?rhoods?|main street|avenues?|businesses|business owners?|local shops?|sidewalks?|storefronts?|landlords?|rent|customers?|small business|open(?:ed)? (?:a|his|her|their) (?:shop|store|bar|cafe|restaurant|business))\b", re.I)
+AH_NIGHT_RX = re.compile(r"\b(?:night|nights|neon|club|clubs|bars?|midnight|tonight|late|dark|after dark)\b", re.I)
+
+
+# Dec 2 (Sam): places built from the Kenney kits (toon/src/videos/afterhour/kits.ts): a line that names one stands in that real 3D place
+AH_KIT_PLACES = [
+    ("themepark", re.compile(r"\b(?:theme parks?|amusement parks?|roller ?coasters?|disney ?(?:land|world)|six flags|ferris wheels?|water parks?|fun ?fairs?)\b", re.I)),
+    ("arcade", re.compile(r"\b(?:arcades?|claw machines?|pinball|skee-?ball|prize tickets?|arcade cabinets?)\b", re.I)),
+    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|docks(?!\w)|the docks?|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
+    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?|railroads?|subways?|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every))|train (?:tracks?|rides?|tickets?|platforms?))\b", re.I)),
+    ("throne", re.compile(r"\b(?:castles?|palaces?|medieval|throne rooms?|royal courts?)\b", re.I)),
+    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|family homes?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
+]
+
+
+def ah_kit_place(txt: str) -> str | None:
+    """the kit-built place (theme park, arcade, port, station, castle, suburb) a line names (None: none)"""
+    for st, rx in AH_KIT_PLACES:
+        if rx.search(txt):
+            return st
+    return None
+
+
+def ah_place_set(txt: str, light: str = "day") -> str | None:
+    """the farm / grocery store / town set a line's words name (None: none)"""
+    kit = ah_kit_place(txt)
+    if kit and kit != "throne":    # castle lines go through the throne rule below (it is excluded from moves away from space/stage/throne)
+        return kit
+    if AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)):   # Nov 29 everyday acts
         return "store"
     if AH_FARM_RX.search(txt):
         return "farm"
+    if AH_CITY_RX.search(txt):
+        return "street" if (AH_NIGHT_RX.search(txt) or light != "day") else "town"
+    if kit == "throne":
+        return "throne"
     return None
 # Nov 18: a gym line stands in the gym, an animation / film studio line in the animation studio (a RECORDING / music studio stays on the stage)
 AH_GYM_RX = re.compile(r"\b(?:gyms?|training (?:centre|center)s?|weight rooms?|workouts?|work(?:s|ed)? out|weightlifting|bodybuild\w*|fitness (?:centre|center|club)s?|treadmills?)\b", re.I)
@@ -559,20 +627,20 @@ california orlando boston ai ceo cfo ipo wikipedia internet monster energy red b
 christmas thanksgiving easter god""".split())
 AH_PERSON_CTX = re.compile(r"(?:\bwith|\bagainst|\bvs\.?|\bversus|\balongside|\bnamed|\bcalled|\bmet|\bmeets|\bbeat|\bbeats|\bbeating|\bfacing|\bfaced|\bthan|\bbehind|\bsigns?|\bsigned|\bhires?|\bhired|\bfires?|\bfired)\s+$")
 # people the voice names that everyone knows: (number, body, trim) for athletes; plain tones for the rest
-AH_PEOPLE_ATH = {"lebron": ("23", "#fdb927", "#552583", "#8a5a3c"), "jordan": ("23", "#ce1141", "#111111", "#6b4428"), "kobe": ("24", "#fdb927", "#552583", "#8a5a3c"),
-                 "curry": ("30", "#1d428a", "#ffc72c", "#a8744a"), "shaq": ("34", "#552583", "#fdb927", "#4a3020"), "shaquille": ("34", "#552583", "#fdb927", "#4a3020"),
+AH_PEOPLE_ATH = {"lebron": ("23", "#fdb927", "#552583", "#7a4a30"), "jordan": ("23", "#ce1141", "#111111", "#6b4428"), "kobe": ("24", "#fdb927", "#552583", "#8a5a3c"),
+                 "curry": ("30", "#1d428a", "#ffc72c", "#a8744a"), "shaq": ("34", "#552583", "#fdb927", "#5a3825"), "shaquille": ("34", "#552583", "#fdb927", "#5a3825"),
                  "durant": ("35", "#1d1160", "#e56020", "#8a5a3c"), "giannis": ("34", "#00471b", "#eee1c6", "#6b4428"), "wembanyama": ("1", "#222222", "#c4ced4", "#6b4428"),
-                 "wemby": ("1", "#222222", "#c4ced4", "#6b4428"), "messi": ("10", "#75aadb", "#ffffff", "#e0ac7e"), "ronaldo": ("7", "#c8102e", "#ffffff", "#d9a273"),
-                 "mbappe": ("10", "#1a2a6c", "#ffffff", "#6b4428"), "mbappé": ("10", "#1a2a6c", "#ffffff", "#6b4428"), "neymar": ("10", "#f7d117", "#1a8a3a", "#c68642"),
-                 "haaland": ("9", "#6cabdd", "#ffffff", "#f1c9a0"), "mahomes": ("15", "#e31837", "#ffb81c", "#a8744a"), "brady": ("12", "#d50a0a", "#ffffff", "#e8b890"),
-                 "ohtani": ("17", "#005a9c", "#ffffff", "#e0ac7e"), "bolt": ("9", "#2a8f3a", "#f7d117", "#4a3020"), "doncic": ("77", "#00538c", "#ffffff", "#e8b890"),
-                 "tatum": ("0", "#007a33", "#ffffff", "#8a5a3c"), "salah": ("11", "#c8102e", "#ffffff", "#c68642"), "yamal": ("19", "#a50044", "#004d98", "#c68642")}
+                 "wemby": ("1", "#222222", "#c4ced4", "#6b4428"), "messi": ("10", "#75aadb", "#ffffff", "#e3b184"), "ronaldo": ("7", "#c8102e", "#ffffff", "#e3b184"),
+                 "mbappe": ("10", "#1a2a6c", "#ffffff", "#6b4428"), "mbappé": ("10", "#1a2a6c", "#ffffff", "#6b4428"), "neymar": ("10", "#f7d117", "#1a8a3a", "#c68a5a"),
+                 "haaland": ("9", "#6cabdd", "#ffffff", "#f6d7c3"), "mahomes": ("15", "#e31837", "#ffb81c", "#a8744a"), "brady": ("12", "#d50a0a", "#ffffff", "#e8b890"),
+                 "ohtani": ("17", "#005a9c", "#ffffff", "#e0ac7e"), "bolt": ("9", "#2a8f3a", "#f7d117", "#6b4428"), "doncic": ("77", "#00538c", "#ffffff", "#e8b890"),
+                 "tatum": ("0", "#007a33", "#ffffff", "#8a5a3c"), "salah": ("11", "#c8102e", "#ffffff", "#b97d4f"), "yamal": ("19", "#a50044", "#004d98", "#b97d4f")}
 AH_PEOPLE_PLAIN = {"drake": ("#2a2a36", "#1a1a1a", "#a8744a"), "rihanna": ("#7a2a4a", "#2a1a1a", "#8a5a3c"), "beyonce": ("#c9a227", "#2a1a1a", "#a8744a"),
-                   "beyoncé": ("#c9a227", "#2a1a1a", "#a8744a"), "kanye": ("#3a3a3a", "#1a1a1a", "#a8744a"), "eminem": ("#555555", "#d8c27a", "#f1c9a0"),
-                   "snoop": ("#4a6aa8", "#1a1a1a", "#6b4428"), "bieber": ("#7a7a8a", "#6a4a2a", "#f1c9a0"), "swift": ("#e8d8a8", "#c9a227", "#f1c9a0"),
+                   "beyoncé": ("#c9a227", "#2a1a1a", "#a8744a"), "kanye": ("#3a3a3a", "#1a1a1a", "#a8744a"), "eminem": ("#555555", "#d8c27a", "#f6d7c3"),
+                   "snoop": ("#4a6aa8", "#1a1a1a", "#6b4428"), "bieber": ("#7a7a8a", "#6a4a2a", "#f6d7c3"), "swift": ("#e8d8a8", "#c9a227", "#f6d7c3"),
                    "bezos": ("#2a3a4a", "#4a4a4a", "#e8b890"), "musk": ("#1a1a24", "#2a1a1a", "#f1c9a0"), "zuckerberg": ("#6a6a72", "#4a2f1c", "#f1c9a0"),
                    "obama": ("#1f2f4f", "#6a6a6a", "#8a5a3c"), "trump": ("#1f2f4f", "#d8b84a", "#e8b890"), "oprah": ("#8a3a5a", "#1a1a1a", "#6b4428"),
-                   "mrbeast": ("#2a8fd8", "#2a1a10", "#e8b890"), "pewdiepie": ("#c43a3a", "#d8b84a", "#f1c9a0"), "shroud": ("#3a4a3a", "#2a2a2a", "#e8b890"),
+                   "mrbeast": ("#2a8fd8", "#2a1a10", "#e8b890"), "pewdiepie": ("#c43a3a", "#d8b84a", "#f6d7c3"), "shroud": ("#3a4a3a", "#2a2a2a", "#e8b890"),
                    "tfue": ("#1a1a24", "#2a1a10", "#e8b890"), "faker": ("#7a1a1a", "#1a1a1a", "#e0ac7e"), "serena": ("#f4f4f4", "#1a1a1a", "#6b4428"), "clark": ("#fdb927", "#1a1a1a", "#f1c9a0")}
 # "his mom", "a coach", "the boss": (body, hair, chest text, expression) so the viewer sees the relation
 AH_REL = {"mom": ("#d96a8a", "#4a2f1c", "", "smile"), "mother": ("#d96a8a", "#4a2f1c", "", "smile"), "mum": ("#d96a8a", "#4a2f1c", "", "smile"),
@@ -586,12 +654,24 @@ AH_REL = {"mom": ("#d96a8a", "#4a2f1c", "", "smile"), "mother": ("#d96a8a", "#4a
           "investor": ("#1f3a2f", "#4a4a4a", "", "smug"), "teammate": ("#3a6ad8", "#2a1a10", "", "grin"),
           "opponent": ("#b02a2a", "#2a1a10", "", "angry"), "referee": ("#222222", "#2a2a2a", "REF", "angry"),
           "co-founder": ("#d8a02a", "#3a2a1c", "", "smile"), "cofounder": ("#d8a02a", "#3a2a1c", "", "smile"),
-          "judge": ("#222222", "#9a9a9a", "", "angry"), "doctor": ("#e8e8f0", "#2a2a2a", "", "neutral")}
+          "judge": ("#222222", "#9a9a9a", "", "angry"), "doctor": ("#e8e8f0", "#2a2a2a", "", "neutral"),
+          # Dec 1 world look round 3: the other person of a line (customer, rival, fan, landlord, cop ...) stands in the shot facing the hero
+          "customer": ("#3a7bd5", "#3a2a1c", "", "smile"), "shopper": ("#d9803a", "#2a1a10", "", "smile"), "buyer": ("#3a7bd5", "#4a4a4a", "", "smile"),
+          "fan": ("#e0343a", "#2a1a10", "", "grin"), "landlord": ("#6a4a2a", "#9a9a9a", "", "smug"), "cop": ("#1b2a5a", "#2a2a2a", "", "angry"),
+          "officer": ("#1b2a5a", "#2a2a2a", "", "angry"), "clerk": ("#2a8f6a", "#3a2a1c", "", "neutral"), "cashier": ("#2a8f6a", "#3a2a1c", "", "smile"),
+          "worker": ("#d98a1f", "#3a2a1c", "", "neutral"), "employee": ("#4a7bd0", "#3a2a1c", "", "neutral"), "lawyer": ("#2a2f3f", "#2a2a2a", "", "smug"),
+          "neighbor": ("#8bc34a", "#5a3b2a", "", "smile"), "neighbour": ("#8bc34a", "#5a3b2a", "", "smile"), "kid": ("#f2a33a", "#3a2a1c", "", "grin"),
+          "competitor": ("#b02a2a", "#2a1a10", "", "angry"), "inventor": ("#e8e8f0", "#c8c8c8", "", "smile"), "engineer": ("#4a7bd0", "#3a2a1c", "", "neutral"),
+          "reporter": ("#6a4a8a", "#2a1a10", "", "neutral"), "partner": ("#d8a02a", "#3a2a1c", "", "smile"), "client": ("#1f3a2f", "#4a4a4a", "", "smug")}
 AH_REL_ALT = {"friends": "friend", "investors": "investor", "teammates": "teammate", "coaches": "coach", "brothers": "brother", "sisters": "sister",
-              "rival": "opponent", "doctors": "doctor"}
+              "rival": "opponent", "doctors": "doctor", "customers": "customer", "shoppers": "shopper", "buyers": "buyer", "fans": "fan", "cops": "cop",
+              "workers": "worker", "employees": "employee", "kids": "kid", "neighbors": "neighbor", "neighbours": "neighbour", "competitors": "competitor",
+              "rivals": "opponent", "clients": "client", "partners": "partner", "engineers": "engineer", "inventors": "inventor", "reporters": "reporter",
+              "lawyers": "lawyer", "landlords": "landlord", "police": "cop"}
 AH_REL_RX = re.compile(r"\b(?:his|her|their|a|an|the|my|your|our)\s+(?:(?:old|new|young|best|first|former|own|famous|big|high school)\s+)*("
                        + "|".join(sorted((re.escape(k) for k in [*AH_REL, *AH_REL_ALT]), key=len, reverse=True))
                        + r")(?:'s)?\b(?!\s+(?:game|company|brand|app|team|product|show|league|rating|ranking|model|idea))", re.I)
+AH_REL_BARE_RX = re.compile(r"\b(customers|shoppers|buyers|fans|workers|employees|kids|neighbou?rs|competitors|rivals|clients|cops|landlords?|lawyers|reporters)\b", re.I)
 AH_PAL = ["#e86a6a", "#5ad0d8", "#8bc34a", "#b48ae0", "#f2a33a", "#4a7bd0", "#d96ab8", "#6ad89a"]
 AH_VIEWS = ["ms", "face", "cu", "low", "ws", "wide"]
 AH_NO_LOW = {"stage", "throne", "ring"}   # raised floors: the low camera ends up inside them
@@ -649,9 +729,16 @@ def ah_context(plan: dict) -> dict:
     sub = str((script or {}).get("name_sub") or "").lower()
     gamer = bool(re.search(r"streamer|gamer|esports|twitch", sub)) or "gaming" in sets
     sportish = bool(re.search(r"player|sprinter|driver|boxer|fighter|racer|athlete|golfer|swimmer|skater|champion|quarterback|runner", sub))
-    athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (plan.get("hero") or {}).get("kit") in ("bball", "soccer") or (sportish and not gamer)
+    athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (plan.get("hero") or {}).get("kit") in ("bball", "soccer", "baseball", "football") or (sportish and not gamer)
     alltxt = " ".join(str(sc.get("text") or sc.get("line") or "") for sc in plan["scenes"])
-    return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete,
+    role_line = " ".join(str((script or {}).get(k) or "") for k in ("name_card", "name_sub"))
+    tennis = bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan))
+    soccer = bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt)
+    # Nov 28: the hero's sport (every format, round 2): an athlete plays it in every scene that has no better picture (ah_shots)
+    sport = ah_actions.detect_sport(role_line, ah_hero_tokens(script, plan), alltxt, {x for x in sets if x}, athlete, {"tennis": tennis, "soccer": soccer}) \
+        if True else None
+    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") == "famous" else None)
+    return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete, "sport": sport, "role": role,
             "tennis": bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan)), "soccer": bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt),
             "famous": (script or {}).get("format") == "famous", "company": str((script or {}).get("company") or "").lower(),
             "brand": str((plan.get("brand") or {}).get("name") or "").lower()}
@@ -692,6 +779,9 @@ def ah_people(text: str, ctx: dict) -> list:
     for m in AH_REL_RX.finditer(t):
         r = m.group(1).lower()
         cands.append((m.start(1), r, AH_REL_ALT.get(r, r)))
+    for m in AH_REL_BARE_RX.finditer(t):
+        r = m.group(1).lower()
+        cands.append((m.start(1), r, AH_REL_ALT.get(r, r)))
     comp = {w for c in (ctx.get("company"), ctx.get("brand")) for w in re.findall(r"[a-z0-9]+", c or "") if len(w) >= 3}
     for m in re.finditer(r"\b[A-ZÉ][A-Za-zé']+(?:\s+[A-ZÉ][A-Za-zé'.]+)*", t):
         name = m.group(0)
@@ -717,6 +807,123 @@ def ah_people(text: str, ctx: dict) -> list:
     return out
 
 
+# ---- Nov 29 mention pops (Sam: "when something is mentioned it should pop up"): see toon/src/videos/afterhour/pops.ts ----
+AH_POP_COLORS = {"walmart": ("#0071ce", "#ffc220"), "target": ("#cc0000", "#ffffff"), "costco": ("#e31837", "#ffffff"), "apple": ("#2b2b2e", "#ffffff"),
+                 "google": ("#ffffff", "#2a6fdb"), "tesla": ("#1b1b1f", "#e31937"), "microsoft": ("#2f2f33", "#7fba00"), "spotify": ("#121212", "#1ed760"),
+                 "disney": ("#16206b", "#ffffff"), "pepsi": ("#0b3d91", "#ffffff"), "coca-cola": ("#e41e2b", "#ffffff"), "instagram": ("#c13584", "#ffffff"),
+                 "tiktok": ("#111111", "#25f4ee"), "twitch": ("#6441a5", "#ffffff"), "fortnite": ("#3b2a8c", "#fff200"), "minecraft": ("#3f7d20", "#ffffff")}
+AH_POP_PALETTE = [("#ff5a5f", "#ffffff"), ("#2d6cdf", "#ffffff"), ("#ffc83d", "#1b1b22"), ("#18a999", "#ffffff"), ("#8e44ad", "#ffffff"), ("#ff8a3d", "#1b1b22")]
+AH_POP_SKIP = set("i i'm i'll i've i'd mr mrs ms dr the a an it its he she they we you his her this that these those there here yes no ok okay today tomorrow yesterday now then but and so if when while after before".split()) \
+    | set(AH_MONTHS.split("|")) | {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "dollars", "percent"}
+AH_POP_GEN = set("""earth moon sun black white red blue green yellow orange purple pink brown gray grey gold silver major minor north south east west northern southern eastern western
+    every one two three four five six seven eight nine ten big small new old most first last next second third best worst great good bad young high low top all some many few more less
+    each both either another other such only just even still also well really very much part half full real true total double single final late early later again always never maybe
+    people man men woman women kid kids boy girl world american americans asian european african global national public private official general former""".split())     # plain words that start a run never pop alone, but may sit inside a name ("Formula One")
+AH_POP_LIST_RX = re.compile(r"((?:[\w'-]+ ){0,1}[\w'-]+)((?:, (?:[\w'-]+ )?[\w'-]+)+),? (?:and|or) ((?:[\w'-]+ )?[\w'-]+)")
+AH_POP_LIST_BAD = re.compile(r"^(?:\d|.*(?:ed|ing|ly)$)")
+AH_POP_LIST_STOP = set("the a an and or of to in on it is was he she they his her this that with for at by as be so but not just also then than more most some any all one two three four five six seven eight nine ten many much very too own other another each every".split())
+
+
+def ah_pops(text: str, a: int, n: int, ctx: dict, thing_names: list, taken: list, own: set, first: bool = False) -> list:
+    """What a sentence mentions, as pops for the renderer: [{kind sign|model, text|model, bg, fg, f}] (f = absolute frame of the word, <= 4 per shot).
+    (a) library models the words name, (b) proper names / brands (capitalised, not at a sentence start; known brands even there), (c) list items.
+    Skips what the shot already shows (`taken` = card / brand texts, `thing_names`), the hero, anyone drawn as a person, pronouns.
+    Only sentence timing exists, so the words are spread over the sentence by position (about WPS 2.55)."""
+    toks = text.replace("’", "'").split()
+    if not toks:
+        return []
+    clean = [re.sub(r"^[^\w$]+|[^\w]+$", "", t) if not re.match(r"^(?:[A-Za-z]\.){2,}[,;:]?$", t) else t.rstrip(",;:") for t in toks]   # "N.B.A." keeps its dots
+    low = [c.lower() for c in clean]
+    start = [i == 0 or toks[i - 1][-1:] in ".!?" for i in range(len(toks))]
+    on_screen = {w for k_, _l, _e in ah_people(text, ctx) for w in re.findall(r"[a-zé]+", str(k_).lower())}
+    hero = set(ctx.get("hero") or ())
+    seen = {str(x).lower() for x in taken if x}
+    shown = " ".join(seen)
+    cand: list = []                                                  # (prio, idx, spec)
+
+    def add(prio, idx, spec, key):
+        key = key.lower()
+        if key in seen or (len(key) >= 3 and key in shown):
+            return
+        seen.add(key); cand.append((prio, idx, spec))
+
+    def sign(name, idx, prio):
+        bg, fg = BRAND_COLORS.get(name.lower()) or AH_POP_COLORS.get(name.lower()) or AH_POP_PALETTE[sum(map(ord, name)) % len(AH_POP_PALETTE)]
+        add(prio, idx, {"kind": "sign", "text": name.upper(), "bg": bg, "fg": fg}, name)
+    i = 0
+    while i < len(toks):                                              # (b) proper names: runs of capitalised words
+        w = clean[i]
+        if not w or not w[0].isupper() or low[i] in AH_POP_SKIP or low[i] in AH_POP_GEN or w.isdigit():
+            i += 1
+            continue
+        j = i
+        while True:
+            if toks[j][-1:] in ",!?;:" or (toks[j][-1:] == "." and not re.match(r"^(?:[A-Za-z]\.){2,}$", toks[j])):
+                break
+            if j + 1 < len(toks) and clean[j + 1] and clean[j + 1][0].isupper() and low[j + 1] not in AH_POP_SKIP:
+                j += 1
+            elif j + 2 < len(toks) and low[j + 1] == "of" and clean[j + 2][:1].isupper():
+                j += 2
+            elif j + 3 < len(toks) and low[j + 1] == "of" and low[j + 2] == "the" and clean[j + 3][:1].isupper():
+                j += 3
+            else:
+                break
+        if start[i] and j > i and not (low[i] in BRAND_COLORS or low[i] in AH_POP_COLORS):
+            i += 1                                                    # a sentence-start word is never part of a name ("One N.B.A. team"), the rest may be
+            continue
+        words = [re.sub(r"'s$", "", c) for c in clean[i:j + 1]]
+        name = " ".join(words)
+        wl = [w2 for x in words for w2 in re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", x.lower()).encode("ascii", "ignore").decode())]   # "Jokić" -> jokic, "Gilgeous-Alexander" -> two tokens
+        known = name.lower() in BRAND_COLORS or name.lower() in AH_POP_COLORS or any(x in BRAND_COLORS or x in AH_POP_COLORS for x in wl)
+        if (start[i] and j == i and not known) or any(x in hero or x in on_screen for x in wl) or len(name) < 3 or len(name) > 24:
+            i = j + 1
+            continue
+        sign(name, i, 0)
+        i = j + 1
+    for i, w in enumerate(low):                                       # known brands written in lower case
+        if w in BRAND_COLORS or w in AH_POP_COLORS:
+            sign(clean[i].capitalize(), i, 0)
+    flat = " ".join(clean)
+    for mt in AH_POP_LIST_RX.finditer(flat):                          # (c) "A, B and C": every item on its own word
+        items = [mt.group(1)] + [x.strip(" ,") for x in mt.group(2).split(",") if x.strip()] + [mt.group(3)]
+        wi = len(flat[:mt.start()].split())
+        for it in items:
+            ws = it.split(); wi += len(ws)
+            last = ws[-1]
+            if last.lower() in AH_POP_LIST_STOP or AH_POP_LIST_BAD.match(last.lower()) or len(last) < 3 or last.lower() in hero or last.lower() in on_screen:
+                continue
+            mdl = ah_words_to_models(last)
+            if mdl and mdl[0] not in AH_BIG and mdl[0] not in thing_names and mdl[0] not in own:
+                add(1, wi - 1, {"kind": "model", "model": mdl[0]}, mdl[0])
+            elif last[0].isupper():
+                sign(last, wi - 1, 0)
+            elif len(items) >= 3:
+                sign(last, wi - 1, 1)
+    for i in range(len(low)):                                         # (a) things with a 3D model
+        for chunk in (low[i] + (low[i + 1] if i + 1 < len(low) else ""), low[i]):
+            if not chunk:
+                continue
+            hit = ah_words_to_models(chunk)
+            if not hit:
+                continue
+            t3 = hit[0]
+            if t3 in AH_BIG or t3 in own or t3 in thing_names or (t3 in AH_TIME_THINGS and not AH_TIME_RX.search(text)) or any(t3 in q or q in t3 for q in thing_names):
+                break
+            if clean[i][:1].isupper() and not start[i]:
+                break                                                 # a capitalised word is a name (sign), not the object
+            add(2, i, {"kind": "model", "model": t3}, t3)
+            break
+    cand.sort(key=lambda c: (c[0], c[1]))
+    multi = {w for _p, _i, sp in cand if sp.get("text") and " " in sp["text"] for w in sp["text"].split()}
+    cand = [c for c in cand if not (c[2].get("text") and " " not in c[2]["text"] and c[2]["text"] in multi)]     # "BURROW" next to "JOE BURROW"
+    pick = sorted(cand[:4], key=lambda c: c[1])
+    out = []
+    for _p, idx, spec in pick:
+        f = a + 6 + round(max(0, n - 16) * idx / max(1, len(toks)))
+        out.append({**spec, "f": max(f, 56) if first else f})
+    return out
+
+
 def ah_sig(s: dict) -> tuple:
     return (s["set"], s.get("view"), tuple(sorted(t["name"] for t in s.get("things") or [])), (s.get("act") or {}).get("kind"),
             tuple(sorted(str(c["look"].get("body")) + str(c["look"].get("text", "")) for c in s["chars"][1:] if c.get("who"))))
@@ -731,6 +938,8 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
         use[s["set"]] = use.get(s["set"], 0) + 1
     for i, s in enumerate(shots):
         outro = s.pop("_outro", False)
+        if outro:
+            s["_outro_f"] = True                                      # Nov 28: ah_frame must still see the outro (it lost the flag here: bystander / third framings emptied the ending)
         if s.get("act") or "cam" in s:
             seen.setdefault(ah_sig(s), i)
             continue
@@ -796,8 +1005,9 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st == "diamond" and AH_BASEBALL_RX.search(txt))   # a baseball line stays on the field
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
-                     or (st in ("rink", "factory", "mountain") and ah_scene_set(txt) == st)
-                     or (st == "store" and AH_STORE_RX.search(txt)) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field
+                     or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
+                     or (st in ("port", "station", "arcade", "themepark", "suburb") and ah_kit_place(txt) == st)
+                     or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
             s["set"] = st = moved[k]
@@ -826,10 +1036,793 @@ def ah_spread(shots: list, ctx: dict) -> list:
     return shots
 
 
+# ---- Nov 26 camera round: framing director (angles, second character, foreground prop) + "show only what the line says"
+AH_THING_ALIAS = {"sandwichcookie": "oreo cookie biscuit", "cookie": "oreo cookie biscuit", "cashstack": "cash money dollar dollars bucks paid pay earn salary rich",
+                  "cash": "cash money dollar dollars bucks paid pay earn salary rich", "coins": "coin coins money", "goldbar": "gold", "lightbulb": "idea bulb",
+                  "milk_carton": "milk", "tradingcard": "card cards pokemon", "burger": "burger burgers hamburger food snack", "box": "box boxes package parcel shipped",
+                  "newspaper": "news poster newspaper headline"}
+AH_PRONOUN_RX = re.compile(r"\b(it|one|them|each|those|that|this|these)\b", re.I)
+
+
+def ah_thing_said(name: str, line: str, carry: set) -> bool:
+    """a prop is on screen only when the sentence names it (Nov 26: a pie in a cookie line, a cookie in "Sounds easy ...");
+    a prop shown in the line before stays when this one points back at it ("twist it first")"""
+    low = line.lower(); ws = re.findall(r"[a-z]+", low)
+    toks = set(AH_THING_ALIAS.get(name, "").split()) | {name.lower(), *re.split(r"[_ ]", name.lower())}
+    toks |= {k.lower() for k, v in AH_THING.items() if v == name}
+    toks |= {w for w, v in ah_models().items() if v == name and len(w) > 2}
+    for w in ws:
+        for t in toks:
+            if len(t) >= 3 and (w == t or w.rstrip("s") == t.rstrip("s") or (len(t) >= 5 and len(w) >= 5 and w[:5] == t[:5])):
+                return True
+    return name in carry and bool(AH_PRONOUN_RX.search(line))
+
+
+AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card sits above the head: far views only
+AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
+AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
+AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
+AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
+
+
+def ah_frame(shots: list, plan: dict, ctx: dict) -> list:
+    """Shot director, camera side: a varied sequence of framings (worm / third / high / over-the-shoulder / low wide / foreground prop),
+    never the same framing twice in a row, least-used first. A close view never meets a card (the head would sit on it); a foreground
+    prop or bystander is glued to the lens at a screen corner, away from the face (see Ah.tsx `fg`). Deterministic."""
+    used: dict = {}; hist: list = []; ots_n = 0; top_done = False
+    scenes = plan.get("scenes") or []
+
+    def mood_at(sh: dict) -> str:
+        return next((c.get("mood", "happy") for c in scenes if c.get("a") is not None and c["a"] <= sh["a"] < c["a"] + c["n"]), "happy")
+    for i, s in enumerate(shots):
+        if s.get("act") or "cam" in s or s.get("units") or s.get("journey") or s.get("hud") or s.get("view") == "hook" or s.get("_outro") or s.get("_outro_f"):
+            hist.append(s.get("view")); continue
+        people = [c for c in s["chars"][1:] if c.get("who")]
+        txt = s.get("_txt") or ""
+        if s.get("cards") or s.get("pops"):
+            cands = list(AH_FRAME_FAR)
+        elif people:
+            cands = ["ots", "wide", "wideLow", "ws"]
+        elif s.get("things"):
+            cands = list(AH_FRAME_PROPS)
+        else:
+            cands = list(AH_FRAME_PLAIN)
+        if s["set"] in AH_NO_LOW:
+            cands = [("hi2" if v in ("worm", "wideLow") else v) for v in cands]
+        can_ots = bool(people)   # Nov 28: an invented bystander (blurred crowd close-up, hero hidden) is gone; only a named person gets the over-the-shoulder view
+        if "ots" in cands and not can_ots:
+            cands.remove("ots")
+        # a bystander shot needs somebody to react: someone is named, or the line is a reaction line, and at most two per Short
+        want_ots = bool(people) or (can_ots and not s.get("things") and ots_n < 2 and (AH_FRAME_OTS_RX.search(txt) or (i >= 3 and i < len(shots) - 2 and mood_at(s) in AH_BYSTANDER)))
+        if not want_ots and "ots" in cands and not people:
+            cands.remove("ots")
+        # overhead shot (reference style) for table / desk / counting lines: at most once per Short, never twice in a row, never over a card or bystander
+        if not top_done and s.get("things") and not s.get("cards") and not people and not s["chars"][1:] and txt and AH_TOP_RX.search(txt)                 and "top" not in hist[-1:] and s["set"] in AH_TOP_SETS and i >= 1:
+            s["view"] = "top"; top_done = True; used["top"] = 1; hist.append("top"); continue
+        recent = hist[-2:]
+        order = sorted(dict.fromkeys(cands), key=lambda v: (v in recent, v == "ots" and not want_ots, -(v == "ots" and want_ots), used.get(v, 0), cands.index(v)))
+        pick = next((v for v in order if v != (hist[-1] if hist else None) and (s["set"], v) not in used.get("_sv", set())), order[0])
+        s["view"] = pick
+        used[pick] = used.get(pick, 0) + 1
+        used.setdefault("_sv", set()).add((s["set"], pick))
+        hist.append(pick)
+        if pick == "ots":
+            ots_n += 1
+            spot = {"x": -0.7, "y": 0.0, "d": 3.3}   # x=-1.2 left only a sliver of him in frame: his body centre stays inside the edge
+            if people:
+                people[0]["fg"] = spot; people[0]["at"] = [0, 0, 0]; people[0]["scale"] = 0.85; people[0]["pose"] = "stand"
+            else:
+                ex, ps = AH_BYSTANDER.get(mood_at(s), ("smile", "stand"))
+                s["chars"] = s["chars"][:1] + [{"look": AH_CROWD[(i + ots_n) % len(AH_CROWD)], "at": [0, 0, 0], "pose": ps, "expr": ex, "scale": 0.85, "fg": spot}]
+        elif pick in ("thirdL", "thirdR") and s.get("things"):
+            # the line's prop in the foreground, on the side away from him, low and soft (never in front of the face)
+            t0 = s["things"][0]
+            if t0["name"] not in AH_BIG:
+                x = 0.62 if pick == "thirdL" else -0.62
+                s["things"] = [dict(t0, fg={"x": x, "y": -0.62, "d": 1.7}, fit=0.15, at=[0, 0, 0], pop=False)] + s["things"][1:]
+    return shots
+
+
+
+# Nov 28 ("play your sport by default"): a scene whose own line names a different picture keeps that picture
+AH_DEFAULT_SPORT_THINGS = {"ball", "basketball", "soccerball", "football", "baseball", "tennisball", "golfball", "golfclub", "puck", "trophy",
+                           "medal", "ring", "rings", "racket", "club", "net", "goal", "hoop", "helmet", "gloves", "glove", "bat", "whistle", "stick", "crown",
+                           "gold_coin", "cup", "coin", "coins", "cash", "cashstack", "money", "goldbar", "calendar", "clock", "sign", "stopwatch", "scoreboard", "timer"}   # + money: a prize-money line is still a sport line
+AH_DEFAULT_FAMILY_RX = re.compile(r"\b(?:mom|mum|mama|mother|dad|father|parents?|family|grand(?:ma|pa|mother|father)|wife|husband|brother|sister|girlfriend|boyfriend)\b", re.I)
+AH_DEFAULT_PICTURE_RX = re.compile(r"\b(?:contracts?|sign(?:s|ed|ing)? (?:a |the |with |his |her |their )?(?:deal|contract|extension|papers?|letter|with)|extensions?|endorse\w*|sponsor\w*|compan(?:y|ies)|brands?|business\w*|startups?|invest\w*|banks?|stocks?|shares|"
+                                   r"nike|adidas|forbes|dazn|houses?|mansions?|apartments?|villas?|yachts?|jets?|cars?|buy\w*|bought|purchas\w+|stores?|shops?|sell\w*|sold|"
+                                   r"restaurants?|bus|buses|tv|television|movies?|films?|songs?|albums?|school|classroom|day-?care|teacher|ice pops?|food)\b", re.I)
+# round 2: only a real loss / failure / sad line keeps its own picture ("zero from prizes", "never", "nobody can score on you" are not sad)
+AH_DEFAULT_NEG_RX = re.compile(r"\b(?:lose|lost|nothing|fail\w*|broke|dead|gone|sued?|scam\w*|worst|quit|resign\w*|fired|cheat\w*|hate\w*|can't|won't|crash\w*|bankrupt\w*|ruin\w*|alone|sad)\b")
+AH_DEFAULT_MONEY_ACTS = {"count_cash", "throw_cash", "stack_gold", "vault"}   # round 2: a money line is still a sport line (the sign shows the figure)
+AH_DEFAULT_ACTS = {a for fam in ah_actions.SPORT_FAMILY.values() for a in fam} | {"trophy_lift"}
+
+
+def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict, sport: str | None = None) -> str | None:
+    """Why a scene must keep its own picture instead of the hero playing his sport (None = the hero may play).
+    want = the act the line itself names if it was switched off (approved.json) or not a sport act."""
+    low = (line or "").lower().replace("\u2019", "'")
+    if sc.get("who") or sc.get("hide") or sc.get("act") == "none":
+        return "script"
+    if AH_DEFAULT_NEG_RX.search(low) or ah_actions._HYPO_RX.search(low):
+        return "negative/hypothetical"
+    if want and want not in AH_DEFAULT_ACTS and want not in AH_DEFAULT_MONEY_ACTS:
+        return f"line names {want}"
+    if AH_DEFAULT_FAMILY_RX.search(low):
+        return "family member"
+    if AH_DEFAULT_PICTURE_RX.search(low) or AH_FOOD_RX.search(low) or AH_KITCHEN_RX.search(low) or AH_STORE_RX.search(low) or AH_FARM_RX.search(low):
+        return "deal / company / purchase / place the line names"
+    if sc.get("brand") and sc.get("beat") in ("logo", "sign"):
+        return "brand sign"
+    if ah_scene_set(low) in ("factory", "kitchen", "mountain") or ah_place_set(low) or ah_room_set(low) == "studio":
+        return "place the line names"
+    if any(str(t) not in AH_DEFAULT_SPORT_THINGS for t in thing_names):
+        return "thing the line shows"
+    if any(m not in AH_DEFAULT_SPORT_THINGS for m in ah_words_to_models(line or "")):
+        return "model the line names"
+    return None
+
+
+# ---- Nov 29 edit style: ONE emphasis effect per beat (toon/src/videos/afterhour/editfx.ts draws it) ----
+AH_FX_WIN = re.compile(r"\b(?:records?|won|wins?|winning|champions?|championships?|titles?|gold|first (?:ever|player|person|team)|greatest|history|historic|trophy|crowned|legends?|number one|breaks? the|broke the record|smash\w*|billions?|jackpot|rich\w*)\b", re.I)
+AH_FX_LOSS = re.compile(r"\b(?:lost|lose|loses|losing|loss|losses|crash\w*|collaps\w*|bankrupt\w*|debts?|fired|broke|wasted|ruin\w*|disaster|worst|fell|falls|dropp?\w*|plung\w*|scam\w*|banned|injur\w*|tears|fail\w*|cancel\w*|shut\w*|never again|gone)\b", re.I)
+AH_FX_WINMOOD, AH_FX_LOSSMOOD = ("excited", "proud", "laugh", "relief"), ("shock", "sad", "nervous", "dazed")
+
+
+def ah_fx(shots: list, plan: dict) -> None:
+    """Pick at most ONE effect per line (on its first shot), from the line's words + mood: confetti on wins / records, a slam-in
+    (scale punch + small camera shake) on bad news, a glow on any other card pop-in. Spaced out so they stay special."""
+    last = {"confetti": -9, "slam": -9}
+    seen = set()
+    for i, sh in enumerate(shots):
+        k = sh.get("_k")
+        if k in seen or k is None or sh.get("act") or sh.get("units") or sh.get("journey") or sh.get("hud") or k >= len(plan["scenes"]):
+            continue
+        seen.add(k)
+        sc = plan["scenes"][k]
+        txt, mood = str(sc.get("line") or sh.get("_txt") or ""), sc.get("mood", "happy")
+        if txt.startswith("(outro)"):
+            continue
+        win, loss = AH_FX_WIN.search(txt), AH_FX_LOSS.search(txt)
+        fx = None
+        if loss and not win and mood in AH_FX_LOSSMOOD + ("stern", "scheme") and k - last["slam"] >= 3:
+            fx = "slam"
+        elif win and mood in AH_FX_WINMOOD + ("happy",) and k - last["confetti"] >= 4 and k >= 1:
+            fx = "confetti"
+        elif sh.get("cards"):
+            fx = "bloom"
+        if fx:
+            sh["fx"] = fx
+            if fx in last:
+                last[fx] = k
+
+
+AH_STATIC_MAX = 66          # Dec 1 (best-shorts #2): no ordinary shot holds one picture longer than ~2.2 s; a longer one is cut into new VIEWS (never a repeat)
+AH_ACT_MAX = 70             # Dec 1 R3: an act shot longer than ~2.3 s is cut into angles of ~1.5-1.8 s (was 100: a 3 s act take stayed one picture)
+AH_STATIC_PIECE = 54       # ~1.8 s
+
+
+def ah_cap_static(shots: list) -> list:
+    """Cut every long still shot (no act, no math hud) into pieces of ~1.5-2 s, each from a clearly different view of the same place
+    (distance / side / height differ from the piece before and the shot after). Cards and things keep a far view (head room above the hero)."""
+    out: list = []
+    for i, s in enumerate(shots):
+        if s.get("act") and not (s.get("units") or s.get("journey")) and s["n"] > AH_ACT_MAX:
+            # a long act is ONE continuing action: the pieces keep playing it (act.off = seconds already played) from a new angle (closer / the other side)
+            parts = -(-s["n"] // AH_STATIC_PIECE)
+            for j in range(parts):
+                a0, a1 = s["a"] + round(j * s["n"] / parts), s["a"] + round((j + 1) * s["n"] / parts)
+                sub = {**s, "a": a0, "n": a1 - a0}
+                if j:
+                    # R3: clearly different angles (a piece with a bit more zoom was still "the same picture"); under the POV math cards the camera must not move closer (head under the cards): sideways only
+                    zoom, side = ([(1.0, 1.3), (1.0, -1.4), (1.0, 0.7)] if s.get("hud") else [(0.7, 1.3), (0.95, -1.5), (0.78, 0.8)])[(j - 1) % 3]
+                    sub["act"] = {**s["act"], "off": round((s["act"].get("off") or 0) + (a0 - s["a"]) / FPS, 3), "zoom": zoom, "side": side}
+                    for kk in ("fx", "hit", "alt", "coins"):
+                        sub.pop(kk, None)
+                    if sub.get("things"):
+                        sub["things"] = [dict(t, pop=False) for t in sub["things"]]
+                    sub.pop("pops", None)
+                out.append(sub)
+            continue
+        if s["n"] <= AH_STATIC_MAX or s.get("act") or s.get("hud") or s.get("pov3"):
+            out.append(s); continue
+        parts = -(-s["n"] // AH_STATIC_PIECE)
+        far = bool(s.get("things") or s.get("cards") or s.get("pops"))
+        pool = ["wide", "wideL", "wideR", "hi", "ws"] if far else ["ms", "msL", "wide", "face", "msR", "low", "wideR", "hi", "ws", "cu"]
+        prev_view = s.get("view") if "cam" not in s else None
+        nxt = shots[i + 1].get("view") if i + 1 < len(shots) and "cam" not in shots[i + 1] else None
+        for j in range(parts):
+            a0, a1 = s["a"] + round(j * s["n"] / parts), s["a"] + round((j + 1) * s["n"] / parts)
+            sub = {**s, "a": a0, "n": a1 - a0}
+            if j:
+                sub.pop("cam", None)
+                for kk in ("fx", "hit", "alt", "coins"):
+                    sub.pop(kk, None)
+                if "t0" in sub:
+                    sub["t0"] = s["t0"] + (a0 - s["a"])
+                cands = [v for v in pool if _pov_apart(v, prev_view) and not (v == "low" and s["set"] in AH_NO_LOW)]
+                if j == parts - 1 and nxt:
+                    cands = [v for v in cands if _pov_apart(v, nxt)] or cands
+                sub["view"] = cands[0] if cands else pool[0]
+                prev_view = sub["view"]
+                if sub.get("things"):
+                    sub["things"] = [dict(t, pop=False) for t in sub["things"]]
+                sub.pop("pops", None)      # the pop already played in the first piece
+            out.append(sub)
+    # R3: two neighbouring ACT shots (two sentences) of the same act from the same view and angle are one long still picture (202: two "shoot" takes = 3.3 s): the later one gets a new angle
+    for p, s in zip(out, out[1:]):
+        pa, sa = p.get("act") or {}, s.get("act") or {}
+        if (pa and sa and pa.get("kind") == sa.get("kind") and s["set"] == p["set"] and s["a"] == p["a"] + p["n"] and "cam" not in s and not (s.get("units") or s.get("journey"))
+                and s.get("view") == p.get("view") and (pa.get("zoom"), pa.get("side")) == (sa.get("zoom"), sa.get("side")) and s.get("alt") == p.get("alt")):
+            zoom, side = ([(1.0, 1.3), (1.0, -1.4)] if s.get("hud") else [(0.7, 1.3), (0.95, -1.5)])[0 if (sa.get("side") or 0) <= 0 else 1]
+            s["act"] = {**sa, "zoom": zoom, "side": side}
+    # two neighbouring plain shots of one place from the same kind of view are one long static picture: the later one gets a clearly different view
+    for p, s in zip(out, out[1:]):
+        if (s["set"] == p["set"] and not s.get("act") and not p.get("act") and "cam" not in s and not s.get("hud") and s["a"] == p["a"] + p["n"]
+                and s.get("view") and p.get("view") and not _pov_apart(s["view"], p["view"])):
+            far = bool(s.get("things") or s.get("cards") or s.get("pops"))
+            pool = ["wide", "wideL", "wideR", "hi", "ws"] if far else ["ms", "msL", "wide", "face", "msR", "low", "wideR", "hi", "ws", "cu"]
+            s["view"] = next((v for v in pool if _pov_apart(v, p["view"]) and not (v == "low" and s["set"] in AH_NO_LOW)), s["view"])
+    return out
+
+
+# ---- Dec 1 "first second" (goal-dec1.md change 1): frame 0 is already ACTION, the first cut lands within ~1.4 s, the hook title leaves
+# with a whip into a NEW picture, and nothing holds one picture through the 4 s mark (46 Shorts stalled at ~1,000 views, biggest drop ~4 s)
+AH_OPEN_CUT = 42                  # frames: the first cut (~1.4 s); the hook title (render.py _hook_dur = first shot - 0.05 s) leaves with it
+AH_OPEN_STEP = 48                 # frames between the next cuts of the opening take (~1.6 s)
+AH_OPEN_END = 140                 # no new opening cut after ~4.7 s: the line's own shot change takes over
+AH_OPEN_PRE = 10                  # frames the clock runs ahead: frame 0 is mid-swing / mid-throw, never the rest pose
+AH_OPEN_ALT = [None, {"k": 0.92, "yaw": 0.3, "dy": -0.05}, {"k": 1.0, "yaw": -0.35, "dy": 0.5}]   # camera moves on top of an act view (closer + from the side / higher from the other side)
+AH_OPEN_ALT_CARDS = [None, {"k": 1.0, "yaw": 0.26, "dy": 0.15}, {"k": 1.0, "yaw": -0.28, "dy": 0.4}]   # R3: slightly wider first swing than R1 (0.2); -0.36 hid the stat card; moving in ("k" < 1) lost the stat card   # a card / sign / pop above the head must stay in frame: swing, never move in
+AH_OPEN_MONEY_RX = re.compile(r"[$£€]|\b(?:million|billion|trillion|thousand|dollars?|cash|paid|pays?|salary|worth)\b", re.I)
+AH_OPEN_CENTRE = {"qb_throw": 0.55}   # Dec 1 round 2: acts whose hero stands right of centre at frame 0: the camera slides sideways (world x) so he is in the middle
+AH_TAKE_MAX = 66                  # frames: an act take that starts inside the first ~5 s is cut into angles of at most ~2.2 s (no dead picture at the 4 s mark)
+AH_SLIVER = 20                    # Dec 1 R3: frames; a shot shorter than this inside the first 6 s is merged into the one before it
+AH_TAKE_PLAIN = 84                # Dec 1 R3: a plain (no act) take that starts in the first 5 s and runs >= 2.8 s is cut into new views too (139 / 067 / 177 / 198 held one picture for 2.4+ s)
+AH_TAKE_UNTIL = 150               # only takes that start before this frame (5 s)
+
+
+def _ah_take_parts(s0: dict, edges: list, pre: int, money: bool) -> list:
+    """The parts of one take [edges[i], edges[i+1]): the same moment (the clock `t0` continues, the act keeps running) seen from a new angle."""
+    import copy
+    parts = []
+    for i in range(len(edges) - 1):
+        p = copy.deepcopy(s0)
+        p["a"], p["n"] = s0["a"] + edges[i], edges[i + 1] - edges[i]
+        p["t0"] = pre + edges[i]
+        p.pop("pops", None)
+        if money:
+            p["coins"] = True
+        if i:
+            p["things"] = [dict(t, pop=False) for t in p.get("things") or []]
+            p.pop("fx", None)
+        if p.get("act"):
+            alts = AH_OPEN_ALT_CARDS if (p.get("cards") or s0.get("pops") or p.get("things") or p["act"].get("kind") in ("count_cash", "throw_cash")) else AH_OPEN_ALT
+            alt = alts[0 if i == 0 else (1 if i % 2 else 2)]
+            if i == 0 and p["act"].get("kind") in AH_OPEN_CENTRE:
+                alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": AH_OPEN_CENTRE[p["act"]["kind"]]}
+            if alt:
+                p["alt"] = dict(alt)
+        elif i:
+            prev = parts[-1]["view"]
+            cand = ["wide", "wideL", "wideR", "ws"] if (p.get("things") or p.get("cards")) else ["ms", "face", "msL", "msR", "wide"]
+            cand = [v for v in cand if v != prev and not (v == "low" and p.get("set") in AH_NO_LOW)]
+            p["view"] = cand[(i - 1) % len(cand)]
+        parts.append(p)
+    return parts
+
+
+def ah_open(shots: list, plan: dict, ctx: dict) -> list:
+    """Cut the opening take into ~1.4 s / ~1.6 s pictures of the SAME moment (the act or pose keeps running: `t0` continues the clock, `alt` / the view
+    changes the angle), start it mid-action, rain coins on a money hook, and whip between the parts. Later act takes that start inside the first
+    5 s are cut into angles too (a 3-4 s act take was one picture through the 4 s mark)."""
+    if not shots:
+        return shots
+    out = []
+    for si, s0 in enumerate(shots):
+        free = not (s0.get("units") or s0.get("journey") or s0.get("hud") or (s0.get("cam") and not s0.get("act")) or s0.get("_outro"))
+        n, a0 = s0["n"], s0["a"]
+        if not free or (si and not (a0 < AH_TAKE_UNTIL and n >= (96 if s0.get("act") else AH_TAKE_PLAIN))):
+            out.append(s0)
+            continue
+        if si == 0:
+            cut = AH_OPEN_CUT if n >= AH_OPEN_CUT + 24 else (n - 24 if n >= 54 else 0)
+            bounds = [cut] if cut else []
+            while bounds and bounds[-1] + AH_OPEN_STEP <= AH_OPEN_END and n - (bounds[-1] + AH_OPEN_STEP) >= 28:
+                bounds.append(bounds[-1] + AH_OPEN_STEP)
+            edges = [0] + bounds + [n]
+            pre = AH_OPEN_PRE
+        else:
+            k = -(-n // AH_TAKE_MAX)
+            edges = [round(n * i / k) for i in range(k + 1)]
+            pre = 0
+        money = si == 0 and bool(AH_OPEN_MONEY_RX.search(s0.get("_txt") or ""))
+        parts = _ah_take_parts(s0, edges, pre, money)
+        for p in parts[1:]:
+            p["hit"] = True                                         # the cut between parts is a whip
+        if si == 0:
+            if not parts[0].get("act") and parts[0]["chars"] and parts[0]["chars"][0].get("pose") in ("stand", "talk"):
+                parts[0]["chars"][0]["pose"] = "point"             # the opener is never a standing host: he points at the claim
+            pops = list(s0.get("pops") or [])
+            for q in pops:                                          # the title owns the first picture: a pop lands in the part that holds its (late enough) frame
+                f = max(int(q.get("f", 0)), a0 + (bounds[0] if bounds else 0) + 4)
+                tgt = next((p for p in parts[1:] if p["a"] <= f < p["a"] + p["n"]), parts[-1])
+                tgt.setdefault("pops", []).append(dict(q, f=max(f, tgt["a"] + 4)))
+        else:
+            parts[0]["pops"] = s0.get("pops") or []
+            if not parts[0]["pops"]:
+                parts[0].pop("pops", None)
+        out.extend(parts)
+    if len(out) > 1 and shots[0]["n"] < AH_OPEN_CUT + 24 and out[0] is shots[0] and out[1]["a"] == out[0]["a"] + out[0]["n"] and not (out[1].get("units") or out[1].get("journey") or out[1].get("hud")):
+        out[1]["hit"] = True                                        # a short opener already ends at ~1.5 s: the next picture is still a whip
+    # Dec 1 R3: a sliver of a shot (< 20 frames = 0.65 s) in the first 6 s (101: a 15-frame dribble act, hero tiny at the left edge, empty board above) is not a picture:
+    # the previous shot simply runs on for those frames
+    i = 1
+    while i < len(out):
+        q, pv = out[i], out[i - 1]
+        if (q["a"] < 180 and q["n"] < AH_SLIVER and pv["a"] + pv["n"] == q["a"] and i + 1 < len(out)
+                and not any(x.get(k) for x in (q, pv) for k in ("units", "journey", "hud", "_outro", "cam"))):
+            pv["n"] += q["n"]
+            del out[i]
+            continue
+        i += 1
+    return out
+
+
+# Dec 1 (best-shorts #1): the loop line ("So next time ... remember:") replayed OLD rooms and views and the last picture was a dangling
+# "remember:" over one of them. The outro pieces now get a room + camera nobody in the Short used before (rooms the Short never visited first),
+# the hero cheers / waves with a crowd behind him, and no piece repeats another (set, view) pair.
+AH_OUTRO_SETS = ["stage", "mansion", "beach", "street", "showroom", "boardroom", "lab", "office", "space"]
+AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wideLow", "ws", "wide"]
+
+
+def ah_outro(shots: list, ctx: dict) -> list:
+    outs = [s for s in shots if s.get("_outro_f")]
+    if not outs:
+        return shots
+    body = [s for s in shots if not s.get("_outro_f")]
+    sets_used: dict = {}
+    pairs: set = set()
+    for s in body:
+        sets_used[s["set"]] = sets_used.get(s["set"], 0) + 1
+        pairs.add((s["set"], s.get("view")))
+    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
+    prev = None
+    for s in shots:
+        if not s.get("_outro_f"):
+            prev = s
+            continue
+        order = sorted(pool, key=lambda st: (sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
+        opening = body[0]["set"] if body else None
+        if s is outs[-1] and opening and opening in AH_ALL_SETS and opening != "space" and not (prev and prev["set"] == opening):
+            order = [opening] + [x for x in order if x != opening]   # Dec 1 world look: the ending returns to the opening place (Ricks' alley), from a new angle
+        pick = None
+        for st in order:
+            views = [v for v in AH_OUTRO_VIEWS if not (v in ("worm", "wideLow", "low") and st in AH_NO_LOW)]
+            v = next((v for v in views if (st, v) not in pairs and v != (prev or {}).get("view")), None)
+            if v:
+                pick = (st, v)
+                break
+        if not pick:
+            continue
+        st, v = pick
+        s["set"], s["view"] = st, v
+        for k in ("cam", "act", "alt", "hit", "fx", "t0", "pops"):
+            s.pop(k, None)
+        s["cards"], s["things"] = [], []
+        s["outro"] = True
+        sets_used[st] = sets_used.get(st, 0) + 1
+        pairs.add((st, v))
+        prev = s
+    return shots
+
+
+
+AH_VAR_ALT = [{"k": 1.0, "yaw": 0.0, "dy": 0.0}, {"k": 0.8, "yaw": 0.45, "dy": -0.15}, {"k": 1.35, "yaw": -0.4, "dy": 0.6}, {"k": 0.7, "yaw": -0.5, "dy": -0.25},
+              {"k": 1.2, "yaw": 0.55, "dy": 0.35}, {"k": 0.9, "yaw": 0.0, "dy": 0.7}]
+AH_VAR_ALT_CARDS = [{"k": 1.0, "yaw": 0.3, "dy": 0.15}, {"k": 1.0, "yaw": -0.3, "dy": 0.45}, {"k": 1.15, "yaw": 0.5, "dy": 0.6}, {"k": 1.15, "yaw": -0.5, "dy": 0.1}, {"k": 1.3, "yaw": 0.0, "dy": 0.7}]
+AH_VAR_VIEWS = ["ms", "wide", "msL", "ws", "msR", "face"]
+
+
+def _ah_altkey(a: dict | None) -> tuple:
+    a = a or {}
+    return (round(float(a.get("k", 1.0)), 1), round(float(a.get("yaw", 0.0)), 1), round(float(a.get("dy", 0.0)), 1))
+
+
+def ah_variety(shots: list) -> None:
+    """Dec 1 world look round 1 (Sam: no picture twice; 170 farm had 4-5 near-identical shots, the contract close-up 6x): a shot whose set + act (or plain
+    pose) already showed in the last 4 shots gets a camera that clearly differs from those (distance k / swing yaw / height dy, and the view when it is
+    a plain shot). Cards / pops above the head keep k >= 1 (they must stay in frame). Mirrored by facemap through the `alt` field."""
+    def kind(s: dict) -> str:
+        return str((s.get("act") or {}).get("kind") or ("plain:" + str((s.get("chars") or [{}])[0].get("pose"))))
+    for i in range(1, len(shots)):
+        s = shots[i]
+        if s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or int(s.get("n", 0)) < 24:
+            continue
+        near = [q for q in shots[max(0, i - 4):i] if q.get("set") == s.get("set") and kind(q) == kind(s) and not q.get("cam")]
+        if not near:
+            continue
+        used = {_ah_altkey(q.get("alt")) for q in near}
+        has_cards = bool(s.get("cards") or s.get("pops") or s.get("things"))
+        pool = AH_VAR_ALT_CARDS if has_cards else AH_VAR_ALT
+        same_view = any(q.get("view") == s.get("view") for q in near)
+        if _ah_altkey(s.get("alt")) in used or same_view and _ah_altkey(s.get("alt")) == (1.0, 0.0, 0.0):
+            def _safe(alt: dict, view: str | None = None) -> bool:
+                try:
+                    from . import guard_layout
+                    t = dict(s, alt=dict(alt), view=view or s.get("view"))
+                    return not guard_layout.check([t])
+                except Exception:  # noqa: BLE001
+                    return True
+            cands = [a for a in pool if _ah_altkey(a) not in used] + [pool[len(near) % len(pool)]]
+            pick = next((a for a in cands if _safe(a)), None)
+            if pick is not None:
+                s["alt"] = dict(pick)
+        if not s.get("act") and any(q.get("view") == s.get("view") for q in near):
+            nv = [v for v in AH_VAR_VIEWS if v not in {q.get("view") for q in near} and not (v == "low" and s.get("set") in AH_NO_LOW)]
+            if nv:
+                s["view"] = nv[0] if not has_cards else (next((v for v in nv if v in ("wide", "ws", "msL", "msR")), s["view"]))
+
+
+# Dec 1 world look round 3 (coordinator gap 1 + 2): the place is the picture. The hero is ~25-40% of the frame height, on a third, the room / hall / people
+# visible around him; a close view is only an occasional reaction beat (2 of every 8 views, never two in a row, never 5 close ones in a run).
+# Each recipe = (role, k, yaw, dy, dx): k = camera distance x (alt.k), yaw = swing round him, dy = lift, dx = world metres the look point slides sideways
+# (the hero then stands on a third on the OTHER side). The sign of yaw / dx alternates per view (or follows the side the other person stands on).
+AH_WORLD_CYCLE = [("wide", 1.5, 0.30, 0.35, 0.95), ("mid", 1.3, -0.30, 0.15, 0.7), ("wide", 1.65, -0.42, 0.55, 1.05), ("close", 1.0, 0.18, 0.0, 0.0),
+                  ("mid", 1.35, 0.40, 0.25, 0.75), ("wide", 1.55, -0.22, 0.45, 0.9), ("mid", 1.25, 0.24, 0.1, 0.6), ("close", 0.9, -0.2, 0.0, 0.0)]
+AH_WORLD_NARROW = {"bathroom": 0.15, "garage": 0.5, "stall": 0.6, "lab": 0.8}
+AH_WORLD_FAR_VIEWS = {"ws", "wide", "wideL", "wideR", "wideLow", "hi", "hi2"}      # already far: only a mild pull
+AH_WORLD_CLOSE_VIEWS = {"face", "cu"}                                              # these ARE the reaction beats
+AH_WORLD_SKIP_VIEWS = {"hook", "top", "ots"}
+AH_FG_SETS = {"store", "office", "diner", "lab", "kitchen", "classroom", "gym", "studio", "mansion", "boardroom", "garage", "showroom", "factory", "stage", "stall",
+              "street", "town", "gridiron", "tennis", "court", "pitch", "diamond", "boardroom", "farm", "beach", "track", "golf"}
+
+
+def ah_world(shots: list) -> None:
+    """Dec 1 world look round 3: frame every eligible shot as a place shot (see AH_WORLD_CYCLE); every other wide one gets a foreground bystander
+    (back to the lens, partly out of frame at the side away from the hero, never over a face). Cards / pops keep k >= 1. guard_layout-checked."""
+    j = 0
+    close_run = 0
+    last_fg = -9
+    try:
+        from . import guard_layout
+    except Exception:  # noqa: BLE001
+        guard_layout = None
+
+    def safe(t: dict) -> bool:
+        if guard_layout is None:
+            return True
+        try:
+            return not guard_layout.check([t])
+        except Exception:  # noqa: BLE001
+            return True
+    for i, s in enumerate(shots):
+        if s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit") or int(s.get("n", 0)) < 18 or s.get("view") in AH_WORLD_SKIP_VIEWS:
+            continue
+        if int(s.get("a", 0)) == 0:
+            continue                                                  # frame 0 stays the clear hook picture
+        if any(c.get("fg") for c in s["chars"]):
+            continue                                                  # an over-the-shoulder shot is already staged
+        view = s.get("view") or "ms"
+        if view in AH_WORLD_CLOSE_VIEWS and not s.get("act"):
+            close_run += 1
+            if close_run <= 1:
+                j += 1
+                continue                                              # a reaction beat: keep it close (the next one is forced wide)
+        has_cards = bool(s.get("cards") or s.get("pops") or s.get("things"))
+        other = next((c for c in s["chars"][1:] if c.get("who") and c.get("at")), None)
+        flip = 1 if (i % 2 == 0) else -1
+        if other is not None:
+            flip = 1 if other["at"][0] > 0 else -1                    # the hero stands on the side away from the other person
+        picked = None
+        for step in range(len(AH_WORLD_CYCLE)):
+            role, k, yaw, dy, dx = AH_WORLD_CYCLE[(j + step) % len(AH_WORLD_CYCLE)]
+            if role == "close" and (close_run >= 1 or step):
+                continue
+            if view in AH_WORLD_FAR_VIEWS:
+                k = min(k, 1.2)
+            if role == "close" and has_cards:
+                k = max(k, 1.0)
+            sg = flip if (step == 0 or role != "close") else 1
+            nar = AH_WORLD_NARROW.get(s.get("set"), 1.0)                # small rooms: the swung camera would end up behind the side wall
+            yaw, dx = yaw * nar, dx * nar
+            alt = {"k": round(k, 2), "yaw": round(sg * abs(yaw), 2), "dy": dy, "dx": round(sg * dx, 2)}
+            tries = [alt]
+            if role != "close":
+                tries += [dict(alt, k=round(max(1.0, k - 0.2), 2), dx=round(alt["dx"] * 0.6, 2)), dict(alt, k=1.0, dx=round(alt["dx"] * 0.4, 2), yaw=round(alt["yaw"] * 0.5, 2))]
+            hit = next((a for a in tries if safe(dict(s, alt=dict(a)))), None)
+            if hit is not None:
+                picked = (role, hit, j + step)
+                break
+        if picked is None:
+            continue
+        role, hit, jj = picked
+        s["alt"] = dict(hit)
+        j = jj + 1
+        close_run = close_run + 1 if role == "close" else 0
+        # a foreground person at the frame edge (the reference pachinko aisle): wide views of populated sets, never more than every 3rd shot
+        if role == "wide" and not other and len(s["chars"]) <= 2 and i - last_fg >= 3 and s.get("set") in AH_FG_SETS and not (s.get("act") or {}).get("kind") in ("touchdown",):
+            x = -0.84 * (1 if hit["dx"] > 0 else -1)                    # hero is on the opposite side of the look point
+            s["chars"] = s["chars"][:1] + [{"look": AH_CROWD[(i + 2) % len(AH_CROWD)], "at": [0, 0, 0], "pose": "stand", "expr": "smile", "scale": 0.85, "fg": {"x": -x, "y": 0.0, "d": 4.6}}]
+            if not safe(s):
+                s["chars"] = s["chars"][:1]
+            else:
+                last_fg = i
+
+
+AH_DIST_VIEWS = ["wide", "ms", "msL", "msR", "wideL", "wideR", "hi", "low", "face", "ws", "thirdL", "thirdR", "hi2", "wideLow"]
+AH_DIST_ALTS = [(k, yaw, dy) for k in (1.0, 1.35, 1.8, 0.75, 0.55, 2.3) for yaw in (0.0, 0.45, -0.45, 0.8, -0.8, 0.2, -0.2) for dy in (0.0, 0.45, 0.9, 1.6, 2.4, -0.3)]
+
+
+def ah_distinct(shots: list) -> None:
+    """Dec 1 world look round 5 (Sam: no picture twice): every view change inside one place looks clearly different from the last two views of that
+    place (facemap.pic_distinct: hero size x1.3, or 30 deg round the hero, or 12 deg camera pitch). A shot that repeats gets the cheapest change
+    that is clearly different: another angle (swing yaw either side, up to ~60 deg), another height, another size, or (non-act shots) another view
+    preset. Cards / pops / hero guards (guard_layout) must still pass; reaction close-ups never two in a row. Best effort: no candidate = unchanged."""
+    try:
+        from . import facemap, guard_layout
+    except Exception:  # noqa: BLE001
+        return
+    sigs: list = [None] * len(shots)
+
+    def ok_shot(s: dict) -> bool:
+        return not (s.get("cam") or s.get("units") or s.get("journey")) and bool(s.get("chars"))      # round 6: POV math-card (hud) shots are re-framed too
+
+    def sig(s: dict):
+        return facemap.pic_sig(s, allow_hud=True) if ok_shot(s) else None
+
+    def hud_clear(s: dict) -> bool:
+        """round 6: under a math-card stack the hero's head box stays below the stack, inside the frame, body fully in frame, not tiny (start / middle / end)"""
+        h = s.get("hud")
+        if not h:
+            return True
+        n = max(1, int(s.get("n") or 1))
+        for fr in sorted({int(s.get("a", 0)), int(s.get("a", 0)) + n // 2, int(s.get("a", 0)) + n - 1}):
+            try:
+                hv = facemap.hero_view(s, fr, allow_hud=True)
+            except Exception:  # noqa: BLE001
+                return False
+            if hv is None or not hv.get("vis") or not hv.get("head_in") or not hv.get("head"):
+                return False
+            if hv["head"][1] < (1 - float(h.get("ndc", 1))) * 960.0 + 14 or (hv["frac"] < 0.6 and not hv["in"]) or hv["frac"] < 0.17:
+                return False
+        return True
+    for i, s in enumerate(shots):
+        sigs[i] = sig(s)
+        if i == 0 or not ok_shot(s) or sigs[i] is None:
+            continue
+        prev = []
+        for j in range(i - 1, max(-1, i - 3), -1):
+            if shots[j].get("set") != s.get("set"):
+                break
+            prev.append(j)
+        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
+            continue
+        base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
+        views = ([s.get("view")] if s.get("act") else [s.get("view")] + [v for v in (_pov_views(s) if s.get("hud") else AH_DIST_VIEWS) if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)])
+        cands = []
+        for vi, v in enumerate(views):
+            for (k, yaw, dy) in AH_DIST_ALTS:
+                if abs(yaw) > 0.5 and s.get("set") in ("street", "town"):
+                    continue                                   # a wide swing in a street ends up inside a building (177 @964: wall only)
+                cost = vi * 1.2 + abs(k - base.get("k", 1.0)) + abs(dy - base.get("dy", 0.0)) * 0.5 + abs(yaw) * 0.6 + (0.4 if k < 1.0 else 0.0)
+                cands.append((cost, vi, v, {"k": k, "yaw": yaw, "dy": dy, "dx": float(base.get("dx", 0.0)) * (1 if yaw >= 0 else -1) * 0.5}))
+        cands.sort(key=lambda c: c[0])
+        prev_close = any((sigs[j] or (0,))[0] >= 0.6 for j in prev)
+        for cost, vi, v, alt in cands:
+            t = dict(s, view=v, alt=dict(alt))
+            g = sig(t)
+            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in prev if sigs[j] is not None):
+                continue
+            if g[0] >= 0.6 and prev_close:
+                continue
+            try:
+                if guard_layout.check([t]) or not hud_clear(t):
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+            s["view"], s["alt"] = v, dict(alt)
+            sigs[i] = g
+            break
+
+
+# Dec 1 world look round 6 (coordinator item 3): CUTAWAY INSERTS. When a sentence names an object (a held product, a sign / board, money, a phone) an
+# occasional short insert view frames that object close (the hero is out of frame or only his body below the face, never a cropped face). At most
+# 1 view in 6, never two inserts within 5 views, never on the first / last two views, an arrival, a running sports act or a POV rig. The insert is an
+# explicit `cam` shot flagged `insert` (Ah.tsx skips the hero-in-frame guards for it, guard_layout skips the hero checks): a gentle push in on the object.
+AH_INSERT_EVERY = 6
+AH_INSERT_NO_SETS = {"stall"}                 # a post / counter stands between the lens and the object in the stall (198 @1124)
+
+
+def _insert_targets(s: dict) -> list:
+    """[(world point, size m, label)] of the named objects of a shot: held things / props and sign cards, nearest-to-hand first"""
+    out: list = []
+    for t in s.get("things") or []:
+        at = t.get("at")
+        if isinstance(at, (list, tuple)) and len(at) == 3 and not t.get("fg"):
+            out.append((tuple(float(x) for x in at), max(0.3, float(t.get("fit") or 0.5)), "thing:" + str(t.get("name"))))
+    for c in s.get("cards") or []:
+        at = c.get("at")
+        if isinstance(at, (list, tuple)) and len(at) == 3 and c.get("kind") not in ("paper", "tomb"):
+            out.append((tuple(float(x) for x in at), max(0.8, float(c.get("w") or 1.6)), "card:" + str(c.get("text", ""))[:12]))
+    return out
+
+
+def _insert_cam(s: dict, tgt: tuple, size: float):
+    """a close camera on `tgt` whose picture keeps the whole object inside the frame (upper-middle, above the caption band) and the hero's head either
+    fully out of the frame or fully in it above the caption band and clear of the object. Returns {"from","to","look"} or None."""
+    try:
+        from . import facemap
+    except Exception:  # noqa: BLE001
+        return None
+    fov = 44.0 if s.get("act") else 40.0
+    tf = math.tan(math.radians(fov) / 2)
+    d0 = max(1.25, size / (2 * tf * facemap._ASP * 0.6))
+    rh = facemap.ROOM_HALF.get(s.get("set") or "")
+    n = max(1, int(s.get("n") or 1))
+    flip = 1 if (int(s.get("a", 0)) >> 1) & 1 else -1
+    for fk in (1.0, 1.25, 0.85):
+        for sgn in (flip, -flip):
+            for yaw in (0.5, 0.3, 0.7):
+                for dyl in (0.0, -0.3, -0.6, -0.9, -1.2):
+                    d = d0 * fk
+                    p = 0.1
+                    to = (tgt[0] + sgn * d * math.sin(yaw) * math.cos(p), tgt[1] + d * math.sin(p), tgt[2] + d * math.cos(yaw) * math.cos(p))
+                    fr = (tgt[0] + (to[0] - tgt[0]) * 1.12, tgt[1] + (to[1] - tgt[1]) * 1.12, tgt[2] + (to[2] - tgt[2]) * 1.12)
+                    if rh and max(abs(fr[0]), abs(to[0])) > rh - 0.3:
+                        continue
+                    look = (tgt[0], tgt[1] + dyl, tgt[2])
+                    t = dict(s, cam={"from": list(fr), "to": list(to), "look": list(look)}, insert=True)
+                    t.pop("alt", None)
+                    ok = True
+                    for fi in sorted({int(s.get("a", 0)), int(s.get("a", 0)) + n // 2, int(s.get("a", 0)) + n - 1}):
+                        u = facemap._ease((fi - int(s.get("a", 0))) / max(1, n - 1))
+                        pos, lk, fv = facemap._camof(t, u)
+                        cam = facemap.Cam(pos, lk, fv)
+                        hs = size / 2
+                        pts = [cam.project((tgt[0] + sx * hs * 0.8, tgt[1] + sy * hs * 0.5, tgt[2])) for sx in (-1, 1) for sy in (-1, 1)]
+                        if any(q is None for q in pts):
+                            ok = False
+                            break
+                        xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+                        if min(xs) < 0.06 * facemap.W or max(xs) > 0.94 * facemap.W or min(ys) < 0.14 * facemap.H or max(ys) > 0.6 * facemap.H:
+                            ok = False
+                            break
+                        hv = facemap.hero_view(t, fi)
+                        hb = (hv or {}).get("head")
+                        if hv and hv.get("vis") and hb:
+                            out = hb[2] < 0 or hb[0] > facemap.W or hb[3] < 0 or hb[1] > facemap.H
+                            bb = hv.get("body")
+                            if out and bb:   # Dec 2 (r6 201 "one fountain"): the head left the frame but a giant headless torso filled the top: the body must leave too
+                                ix = max(0.0, min(bb[2], facemap.W) - max(bb[0], 0.0))
+                                iy = max(0.0, min(bb[3], facemap.H) - max(bb[1], 0.0))
+                                out = ix * iy < 0.04 * facemap.W * facemap.H
+                            inside = hb[0] >= 0.04 * facemap.W and hb[2] <= 0.96 * facemap.W and hb[1] >= 0.03 * facemap.H and hb[3] <= 0.64 * facemap.H
+                            clear = hb[2] < min(xs) or hb[0] > max(xs) or hb[3] < min(ys) or hb[1] > max(ys)
+                            if not (out or (inside and clear)):
+                                ok = False
+                                break
+                    if ok:
+                        return {"from": [round(x, 3) for x in fr], "to": [round(x, 3) for x in to], "look": [round(x, 3) for x in look]}
+    return None
+
+
+def ah_cutaway(shots: list) -> None:
+    last = -99
+    done = 0
+    cap = len(shots) // AH_INSERT_EVERY
+    for i, s in enumerate(shots):
+        if done >= cap or i < 2 or i >= len(shots) - 2 or i - last <= AH_INSERT_EVERY - 1:
+            continue
+        if (s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("arr") or s.get("hit") or s.get("_outro") or s.get("_outro_f")
+                or s.get("view") in ("hook", "top") or int(s.get("n", 0)) < 26 or not s.get("chars") or shots[i - 1].get("insert") or shots[i - 1].get("cam")):
+            continue
+        k = (s.get("act") or {}).get("kind")
+        if k and facemap_has_popup(k):
+            continue
+        if shots[i - 1].get("set") != s.get("set") or s.get("set") in AH_INSERT_NO_SETS:
+            continue                                               # an insert belongs inside a place, not on the arrival
+        pref = "card" if done % 2 else "thing"                  # alternate the subject: a sign close-up, then a product close-up
+        for tgt, size, _lab in sorted(_insert_targets(s), key=lambda q: 0 if q[2].startswith(pref) else 1):
+            cam = _insert_cam(s, tgt, size)
+            if cam:
+                s["cam"], s["insert"] = cam, True
+                s.pop("alt", None)
+                last = i
+                done += 1
+                break
+
+
+def facemap_has_popup(kind: str) -> bool:
+    try:
+        from . import facemap
+        return facemap.has_popup(kind) and kind not in facemap._STILL_ACTS
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def ah_one_plate(shots: list) -> None:
+    """Dec 1 world look round 3 (coordinator gap 4: LARAMI + 1989 hung as two plates): a shot has ONE plate. Two cards merge into one sign board
+    (name line + number line), a card's small sub-line is drawn on the same plate (cards.ts)."""
+    for s in shots:
+        cards = s.get("cards") or []
+        if len(cards) < 2:
+            continue
+        name = next((c for c in cards if c.get("kind") == "sign"), cards[0])
+        rest = [c for c in cards if c is not name]
+        lines = [str(name.get("text", ""))] + [str(c.get("text", "")) for c in rest if c.get("text")]
+        merged = {"text": "\n".join(lines), "kind": "sign", "bg": name.get("bg") or "#241726", "fg": name.get("fg") or "#ffffff",
+                  "at": list(name.get("at") or [0.0, 3.2, -0.7]), "w": max(float(name.get("w") or 1.0), 1.2)}
+        if name.get("sub"):
+            merged["sub"] = name["sub"]
+        merged["at"][1] = min(float(c["at"][1]) for c in cards if c.get("at")) + 0.25 if any(c.get("at") for c in cards) else merged["at"][1]
+        s["cards"] = [merged]
+
+
+def ah_camera(shots: list) -> None:
+    """Dec 1 world look (helper B): a shot that arrives in a NEW place (set differs from the shot before) is flagged `arr`: Ah.tsx opens it on a high
+    pulled-back establishing view and cranes down into its own pose (pipeline/facemap.py mirrors it). Only ordinary shots (no act / POV rig / explicit camera)."""
+    for i in range(1, len(shots)):
+        s, p = shots[i], shots[i - 1]
+        if s.get("set") == p.get("set") or s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("hit"):
+            continue
+        if int(s.get("n", 0)) >= 36 and (s.get("view") or "ms") not in ("hook", "top"):
+            s["arr"] = True
+
+
+def ah_name_sign(shots: list, plan: dict) -> None:
+    """Dec 1 world look: no yellow name banner at the top; who the Short is about is a sign standing in the world (a billboard that writes
+    itself) in the first shot after the hook-title cut. Never when that shot already has 4 pops or already says the name."""
+    try:
+        from . import aivideo
+        nm = str(((aivideo.script_for(str(plan.get("slug") or "")) or {}).get("name_card") or "")).strip()
+    except Exception:  # noqa: BLE001
+        nm = ""
+    if not nm or "pov" in plan or len(shots) < 2 or len(nm) > 24 or len(nm.split()) > 3 or nm.lower().startswith("you") or os.environ.get("NAME_BANNER") == "on":
+        return
+    sh = shots[1]
+    pops = sh.setdefault("pops", [])
+    have = " ".join(str(c.get("text", "")) for c in (sh.get("cards") or []) + pops).upper()
+    if len(pops) >= 4 or nm.upper() in have:
+        return
+    pops.insert(0, {"kind": "sign", "text": nm.upper(), "bg": "#f2b630", "fg": "#1b1b22", "f": sh["a"] + 8})
+
+
+def ah_motif(shots: list, plan: dict) -> None:
+    """Dec 1 world look (Stickman's cat, Ricks' sunglasses seller): a small payoff detail planted early and paid off at the end.
+    Script: "motif": {"thing": "<library model or word>", "plant": <sentence index, default 1>}. The thing pops in the world on the planted
+    sentence (a model pop above the hero) and comes back in the LAST view of the Short, held in the hero's hand (the callback)."""
+    try:
+        from . import aivideo
+        mot = (aivideo.script_for(str(plan.get("slug") or "")) or {}).get("motif")
+    except Exception:  # noqa: BLE001
+        mot = None
+    if not isinstance(mot, dict) or not mot.get("thing") or "pov" in plan or len(shots) < 3:
+        return
+    word = str(mot["thing"]).lower().replace(" ", "")
+    nm = ah_models().get(word) or (ah_words_to_models(word) or [None])[0]
+    if not nm:
+        return
+    want = int(mot.get("plant", 1))
+    plant = next((s for s in shots[1:-1] if s.get("_k", 0) >= want and len(s.get("pops") or []) < 4), None)
+    if plant is not None:
+        plant.setdefault("pops", []).insert(0, {"kind": "model", "model": nm, "f": plant["a"] + 10})
+    last = shots[-1]
+    if last["set"] != shots[0]["set"] and not last.get("act") and "cam" not in last and shots[0]["set"] not in AH_NO_LOW and shots[0]["set"] != "space":
+        last["set"] = shots[0]["set"]                  # the callback happens where the story began
+    if not any(t.get("name") == nm for t in last.get("things") or []):
+        last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5}] + [t for t in (last.get("things") or [])][:1]
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
     prev_acts: list = []
+    fam_used: dict = {}                                             # Nov 28: act -> times used in this Short (the sport family rotates)
+    prev_things: set = set()
+    pop_seen: set = set()                                           # Nov 29 mention pops: a name pops once per Short (no picture twice)
     ctx = ah_context(plan)
     side = 0
     for k, sc in enumerate(plan["scenes"]):
@@ -845,7 +1838,9 @@ def ah_shots(plan: dict) -> list:
             place = next((pl for pl, st in AH_SET.items() if st == aset), place)
         # Nov 17 (Shaq test: "155 Five Guys restaurants" showed a night street): a restaurant / burger / food-chain line is in the diner
         food_line = bool(AH_FOOD_RX.search(sc.get("text") or sc.get("line") or "")) and place not in ("space", "stage", "throne") and not outro
-        if food_line:
+        if AH_KITCHEN_RX.search(sc.get("text") or sc.get("line") or "") and place not in ("space", "stage", "throne") and not outro:
+            aset = "kitchen"                                        # Nov 28: chef / cooking / kitchen lines stand in the restaurant kitchen (before the diner rule)
+        elif food_line:
             aset = "diner"
         elif AH_BASEBALL_RX.search(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
             aset = "diamond"                                        # Nov 18: baseball lines live on the baseball field
@@ -855,10 +1850,12 @@ def ah_shots(plan: dict) -> list:
             aset = ah_sport_set(sc.get("text") or sc.get("line") or "", ctx)   # Nov 18: American football -> gridiron, tennis -> tennis court
         elif ah_scene_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
             aset = ah_scene_set(sc.get("text") or sc.get("line") or "")   # Nov 21: factory floor / mountain mine lines stand there
-        elif ah_place_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
-            aset = ah_place_set(sc.get("text") or sc.get("line") or "")   # Nov 18: farm / grocery store lines stand there
+        elif ah_place_set(sc.get("text") or sc.get("line") or "", sc.get("light", "day")) and aset not in ("space", "stage", "throne") and place not in ("space", "stage", "throne") and not outro:
+            aset = ah_place_set(sc.get("text") or sc.get("line") or "", sc.get("light", "day"))   # Nov 18: farm / grocery store lines stand there
         elif ah_room_set(sc.get("text") or sc.get("line") or "") and aset not in ("space", "throne") and place not in ("space", "throne") and not outro:
             aset = ah_room_set(sc.get("text") or sc.get("line") or "")        # Nov 18: gym lines -> gym, animation-studio lines -> studio
+        if aset == "street" and sc.get("light", "day") == "day" and not AH_NIGHT_RX.search(sc.get("text") or sc.get("line") or "") and not outro:
+            aset = "town"                                           # Dec 1 world look round 1: a daytime street scene is the saturated low-poly day town (Stickman), the neon street stays for night / evening
         # the hero DOES what the sentence says (Sam, Nov 16: "jump shoes, people should jump"): pipeline/ah_actions
         pose = ah_actions.pick_pose(sc.get("text") or sc.get("line") or "", list(sc.get("things") or []) + list(sc.get("props") or []),
                                     sc.get("mood", "happy"), sc.get("action"), place, prev_pose)
@@ -867,12 +1864,42 @@ def ah_shots(plan: dict) -> list:
         line_txt = sc.get("text") or sc.get("line") or ""
         if not AH_TIME_RX.search(line_txt):                         # a clock / calendar only for a real date or time ("in 2019", "3 a.m.")
             thing_names = [t for t in thing_names if str(t).lower() not in AH_TIME_THINGS]
+        if not outro and not sc.get("act") and not (sc.get("action") and sc.get("action") != "stand"):   # Nov 26: show only what the line says
+            thing_names = [t for t in thing_names if ah_thing_said(str(t), line_txt, prev_things)]
+        prev_things = {str(t) for t in thing_names}
         act = ah_actions.pick_act(sc.get("text") or sc.get("line") or "", thing_names, place, sc.get("mood", "happy"),
                                   sc.get("action"), prev_acts[-2:])
         if act and (outro or (not ctx["athlete"] and (ctx["famous"] or ctx["gamer"]) and ah_actions.ACT_SET.get(act, ((), None))[1] in AH_SPORT_SETS + ("field",))):
             act = None                                              # no sport act for a non-athlete, and no repeat act in the outro
+        if act and ctx.get("sport") and ah_actions.act_sports(act) and ctx["sport"] not in ah_actions.act_sports(act):
+            act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
         if sc.get("act") == "none":
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
+        default_set = None
+        if act == "trophy_lift" and ctx.get("sport"):
+            default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
+        if not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
+            # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
+            # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
+            # does his thing in about every other such scene
+            want_all = ah_actions._pick_act_all(line_txt, thing_names, place, sc.get("mood", "happy"), sc.get("action"), prev_acts[-3:-1])
+            why = ah_default_blocked(line_txt, thing_names, want_all, sc, ctx.get("sport"))
+            # Nov 28 round 3 (Tiger stills: "Nike, 5 years, $40M" had him standing on the golf course): a deal line already
+            # staged in the hero's own sport set plays the sport too; the sign card still shows the deal and its props stay
+            deal_here = (why or "").startswith("deal") and ctx.get("sport") and aset == ah_actions.SPORT_SET.get(ctx["sport"])
+            if not why or deal_here:
+                cand = ah_actions.default_act(ctx.get("sport"), ctx.get("role"), prev_acts[-1] if prev_acts else None, fam_used, line_txt)
+                if cand and ctx.get("sport"):
+                    act, default_set = cand, ah_actions.SPORT_SET.get(ctx["sport"])
+                    if not deal_here:
+                        thing_names = []                            # a prize-money line plays the sport, no coin floating at his hand
+                elif cand and (aset in ah_actions.ACT_SET.get(cand, ((), None))[0] or aset in ("street", "town", "office", "lab", "garage", "studio")):
+                    act = cand
+        elif act:
+            fam_used[act] = fam_used.get(act, 0) + 1
+        if (not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
+                and not (ctx.get("sport") and pose not in ("stand", "talk"))):     # Nov 29 round 2: a stat line (card or figure) never leaves the host idle
+            act = ah_actions.number_reaction(line_txt, bool(sc.get("card")), sc.get("mood"), prev_acts[-3:])
         prev_acts.append(act)
         if act:
             pose = ah_actions.ACT_POSE[act]
@@ -895,6 +1922,11 @@ def ah_shots(plan: dict) -> list:
                     sc = {**sc, "beat": "money"}                        # coins rain too
         if not act and pose == "stand" and sc["n"] > 60:
             pose = "talk"                                           # never a 2 s+ statue: he explains with his hands
+        if not act and ctx.get("sport") and not outro and pose in ("stand", "talk"):
+            # Nov 28 round 2: a sport hero in a scene with no act never freezes: talk / point / cheer / fistpump in turn (face stays visible)
+            pose = ("talk", "point", "fistpump", "cheer")[k % 4]
+            if pose == prev_pose:
+                pose = ("point", "fistpump", "cheer", "talk")[k % 4]
         if outro:
             pose = "cheer" if k % 2 else "wave"                     # the sign-off: waves and cheers, never a replay of an earlier picture
         prev_pose = pose
@@ -904,25 +1936,30 @@ def ah_shots(plan: dict) -> list:
         crowd_n = min(6, int(sc.get("crowd") or 0) // 5) if not people else min(2, int(sc.get("crowd") or 0) // 15)
         if outro:
             crowd_n = max(crowd_n, 3)
+        if act == "touchdown":
+            crowd_n = 0     # Dec 1 R2: the run-toward-the-lens view is only ~2 m wide: extras at +-1.3 m were cut in half by the frame edge
         for i in range(crowd_n):     # a few extras behind, cheering/reacting
             chars.append({"look": AH_CROWD[i % len(AH_CROWD)], "at": [(-1) ** i * (1.3 + 0.6 * (i // 2)), 0, -1.6 - 0.9 * (i // 2)],
-                          "pose": "cheer" if (sc.get("action") == "cheer" or outro) else "stand", "expr": "laugh" if i % 2 else "smile"})
+                          "pose": "cheer" if (sc.get("action") == "cheer" or outro or ctx.get("sport")) else ("wave", "cheer", "point")[(i + k) % 3], "expr": "laugh" if i % 2 else "smile"})   # Nov 29 everyday acts: extras react, never idle
         for i, (_nm, plk, pex) in enumerate(people):
             sgn = (1 if (side + i) % 2 == 0 else -1) if len(people) == 1 else (-1 if i == 0 else 1)
-            chars.append({"look": plk, "at": [sgn * 1.0, 0, -0.25], "rot": -sgn * 0.4, "pose": "talk" if pex in ("smug", "angry") else "stand",
+            ppose = "talk" if pex in ("smug", "angry") else ("cheer", "wave")[(i + k) % 2]   # Nov 29 everyday acts: the other person reacts with a gesture
+            if ctx.get("sport"):                                    # Nov 28 round 2: on a sport set the opponent plays the same sport, a coach points, a fan cheers
+                ppose = "point" if "coach" in str(_nm).lower() else (pose if act and pose not in ("stand", "talk") else "cheer")
+            chars.append({"look": plk, "at": [sgn * 1.0, 0, -0.25], "rot": -sgn * 0.4, "pose": ppose,
                           "expr": pex, "who": True})
         if people:
             side += 1
         cards = []
         top = 1.97 + (float(chars[0]["look"].get("height") or 1) - 1) * 1.4     # top of the hero's head: cards sit ABOVE it, never behind it
-        if sc.get("card") and sc.get("brand") and sc.get("beat") in ("logo", "sign") and (AH_COUNT_RX.search(line_txt) or AH_FOOD_RX.search(line_txt)):
+        if sc.get("card") and sc.get("brand"):   # Nov 29 (Sam, gift-card Short): a brand the line names always shows its sign, with the number card under it
             # "155 Five Guys restaurants": the brand sign above the head and the number card under it (Nov 17 Shaq test)
             b = sc["brand"]; c = dict(sc["card"]); c.pop("sub", None)
             cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.95, -0.7], "w": 1.15})
-            cards.append({**c, "at": [0.55, top + 0.35, -0.6], "w": 0.62})
+            cards.append({**c, "at": [0.3, top + 0.35, -0.6], "w": 0.62})   # Nov 29: 0.55 cropped at the right edge in close views
         elif sc.get("card"):
-            c = dict(sc["card"]); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 0.9})   # above the head, in frame
-        elif sc.get("brand") and sc.get("beat") in ("logo", "sign"):
+            c = dict(sc["card"]); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 1.4 if act else 0.9})   # above the head, in frame (Dec 1 R1: an act shot is a wide picture: the number card is bigger so it reads on a phone, 170 "$330 MILLION")
+        elif sc.get("brand"):
             b = sc["brand"]; cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.5, -0.7], "w": 1.0})
         if food_line and not outro and not act and not any(str(t).lower() in ("burger", "snack", "pizza") for t in thing_names) and re.search(r"burger|restaurant|five guys|fast[- ]?food|chain", line_txt, re.I):
             thing_names = ["burger"] + thing_names                  # the burger itself is on screen when the line is about burgers / a burger chain
@@ -960,7 +1997,7 @@ def ah_shots(plan: dict) -> list:
             big = t3 in AH_BIG
             things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
                            "fit": (3.8 if t3 == "giantshovel" else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
-        for t3 in ([] if outro else ah_words_to_models(line_txt)):   # then library models the sentence's words name
+        for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
             if t3 in seen or t3 in own or (t3 in AH_TIME_THINGS and not AH_TIME_RX.search(line_txt)):
@@ -971,8 +2008,10 @@ def ah_shots(plan: dict) -> list:
             things.append({"name": t3, "at": [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55], "fit": 0.42 if not things else 0.34})
         if outro:
             things = []
+        pops = [] if outro else ah_pops(line_txt, sc["a"], sc["n"], ctx, [t["name"] for t in things] + [str(x) for x in thing_names], [c.get("text", "") for c in cards] + [c.get("sub", "") for c in cards] + [str((sc.get("brand") or {}).get("name") or "")] + sorted(pop_seen), own, first=(k == 0))   # Nov 29 mention pops
+        pop_seen |= {str(q.get("text") or q.get("model")).lower() for q in pops}
         shot = {"a": sc["a"], "n": sc["n"], "set": aset, "view": sc.get("view") or views[k % len(views)],
-                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"coins": True} if sc.get("beat") == "money" else {})}
+                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"coins": True} if sc.get("beat") == "money" else {}), **({"pops": pops} if pops else {})}
         # Rule (Nov 17, owner: "the things that are said are not shown"): a ratio ("one in every ten") is a row of small
         # figures with one lit up, seen from a camera that sees the floor, plus the short number card
         rm = AH_RATIO_RX.search(line_txt)
@@ -996,8 +2035,15 @@ def ah_shots(plan: dict) -> list:
             # purpose: "you dunk from the free throw line ... on the Moon" stays in space (Nov 16 Wemby review)
             if default and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach"):
                 shot["set"] = default
+            if default_set and (shot["set"] not in allowed or not allowed) and shot["set"] != "space":
+                shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)
             if "cam" not in shot:
                 shot["view"] = ah_actions.ACT_VIEW.get(act, "ms")
+                if act in ah_actions.REACT_ACTS:
+                    shot["view"] = "actc"                            # Nov 29 round 2: far enough that the number sign above the head stays readable and the arms fit
+                    for cd in shot.get("cards") or []:
+                        if cd.get("at") and cd["at"][2] <= -0.5:
+                            cd["at"] = [cd["at"][0], cd["at"][1] + 0.3, cd["at"][2]]      # the sign clears the head and the raised hand; name pops get the room above it
         # his tempo (30 fps study): a new view about every 1.3 s, so a long sentence becomes several shots of the same
         # moment from different angles (medium -> face -> close -> low ...), each with its slow push-in
         # Sam, Nov 16: re-cutting the same moment every ~1.3 s "is a headache": ONE picture per sentence with a smooth
@@ -1014,11 +2060,11 @@ def ah_shots(plan: dict) -> list:
                  "ws": ["ws", "face"], "wide": ["wide", "face"]}.get(shot["view"], [shot["view"], "face"])
         if people and not act:
             order = ["wide", "ws"]
-        if not act and "cam" not in shot and (shot["things"] or shot["cards"]):
+        if not act and "cam" not in shot and (shot["things"] or shot["cards"] or shot.get("pops")):
             # the thing / card the line names must be in frame: no face / cu on a shot that has one
             shot["view"] = ah_fits_props(shot["view"], True)
             order = [ah_fits_props(o, True) for o in order]
-            if shot["cards"] and not people:                       # a card needs head room above the hero: the wide view has it, ms does not
+            if (shot["cards"] or shot.get("pops")) and not people:   # (Nov 29: pops sit above the head too) a card needs head room above the hero: the wide view has it, ms does not
                 shot["view"] = "wide"; order = ["wide", "ws"]
             if len(set(order)) < 2:
                 order = [order[0], "ws" if order[0] != "ws" else "wide"]
@@ -1054,10 +2100,38 @@ def ah_shots(plan: dict) -> list:
         short = 12 - s["n"]
         if short > 0 and p["n"] - short >= 30 and not s.get("act") and not p.get("act") and s["a"] == p["a"] + p["n"]:
             p["n"] -= short; s["a"] -= short; s["n"] += short
+    if "pov" not in plan:
+        shots = ah_frame(shots, plan, ctx)
+    # Nov 28: no shot under 12 frames (~0.4 s) is ever emitted: it joins the shot before it (or the one after for the first shot)
+    i = 0
+    while len(shots) > 1 and i < len(shots):
+        s = shots[i]
+        if s["n"] < 12:
+            if i > 0 and shots[i - 1]["a"] + shots[i - 1]["n"] == s["a"]:
+                shots[i - 1]["n"] += s["n"]; del shots[i]; continue
+            if i + 1 < len(shots) and s["a"] + s["n"] == shots[i + 1]["a"]:
+                shots[i + 1]["a"] = s["a"]; shots[i + 1]["n"] += s["n"]; del shots[i]; continue
+        i += 1
     if "pov" in plan:
         shots = pov_shots(plan, shots)
+    ah_fx(shots, plan)
+    shots = ah_open(shots, plan, ctx)                               # ONE cutting system: ah_open owns the first ~5 s (cut at 1.4 s, the act continues via t0) ...
+    shots = ah_cap_static(shots)                                    # ... ah_cap_static then cuts whatever is still longer than ~2.2 s (act pieces continue via act.off)
+    if len(shots) > 1 and shots[0].get("fx") and shots[1].get("hit"):
+        shots[1]["fx"] = shots[0].pop("fx")                         # the glow / slam lands with the cards, after the hook title
+    if "pov" not in plan:
+        shots = ah_outro(shots, ctx)
+    ah_name_sign(shots, plan)
+    ah_motif(shots, plan)
+    ah_one_plate(shots)                                             # round 3: one plate per shot (name + number on the same board)
+    ah_camera(shots)                                                # last: motif/outro may move the final shot's set
+    ah_variety(shots)                                               # Dec 1 round 1: a repeated picture gets a clearly different camera
+    if "pov" not in plan and os.environ.get("WORLD_CAM") != "off":
+        ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
+    ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
+    ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     for sh in shots:
-        sh.pop("_k", None); sh.pop("_txt", None)
+        sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
     return shots
@@ -1210,7 +2284,7 @@ def pov_shots(plan: dict, shots: list) -> list:
             if "cam" in sh or "act" in sh:
                 # the generic repeat-set cameras (high, far: an empty brown garage) and the word-triggered acts (a 5 s "sign contract" close-up
                 # on "tickets", pizza eating on "snacks") are not what a POV line shows: POV cuts its own views
-                sh = {q: v for q, v in sh.items() if q not in ("cam", "act")}
+                sh = {q: v for q, v in sh.items() if q not in ("cam", "act") or (q == "act" and (v or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS)}   # Nov 29 everyday acts: a pay / hand-over / phone / door line keeps its act
             out.append(sh)
             continue
         if k in done:
@@ -1269,6 +2343,9 @@ def pov_shots(plan: dict, shots: list) -> list:
 
     for i, sh in enumerate(res):
         if sh.get("units") or sh.get("journey"):
+            continue
+        if (sh.get("act") or {}).get("kind") in ah_actions.EVERYDAY_ACTS + ah_actions.REACT_ACTS:    # Nov 29 everyday acts: the act keeps its own framing
+            seen.add(sig(sh))
             continue
         prev = res[i - 1] if i and res[i - 1]["set"] == sh["set"] and not (res[i - 1].get("units") or res[i - 1].get("journey")) else None
         cur = sh.get("view") or "ms"
@@ -1403,6 +2480,16 @@ if __name__ == "__main__":
         # only "look": "toon" in a script or TOON_LOOK=toon keeps the old cartoon path
         if script.get("look") != "toon" and os.environ.get("TOON_LOOK") != "toon":
             props["ah"] = {"shots": ah_shots(plan)}       # frames.mjs renders AhShort when the props carry "ah"
+            if script.get("name_card") and script.get("format") != "pov" and os.environ.get("NAME_BANNER") == "on":   # Dec 1 world look: the banner is OFF (the name is a sign in the world, ah_name_sign); Dec 1 R3: right edge (px) of the yellow name banner (render.py _name); cards / popups stay off it for 4.2 s
+                nm, sb = str(script["name_card"]), str(script.get("name_sub") or "")
+                tg = 70 + max(len(nm) * 47 + 50, len(sb) * 26 + 40) + 20
+                try:                                                  # exact width from render.py's own fonts when available
+                    from . import render as _r
+                    f1 = _r.fit_font(nm.upper(), _r.BLACK, _r.SAFE_X1 - _r.SAFE_X0 - 60, 76, 40)
+                    tg = _r.SAFE_X0 + max(f1.getlength(nm.upper()) + 50, (_r.font(_r.BOLD, 36).getlength(sb.upper()) + 40) if sb else 0) + 20
+                except Exception:
+                    pass
+                props["ah"]["tag"] = int(min(980, tg))
             if "pov" in plan:
                 props["ah"]["pov"] = pov_hud(plan)        # POV format: the pill + math-card overlay timeline
         Path(sys.argv[3]).write_text(json.dumps(props), encoding="utf-8")

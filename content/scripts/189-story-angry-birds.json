@@ -1,0 +1,413 @@
+{
+  "id": "189",
+  "slug": "story-angry-birds",
+  "company": "Rovio (Angry Birds)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 90,
+  "title": "51 Games Later, One Bird Made Rovio Famous",
+  "name_card": "You are Rovio",
+  "name_sub": "a true story",
+  "description": "You are Rovio, a Finnish game studio. You build 51 games, then bet your last funds on one more: Angry Birds.\n\nSources:\n- Wikipedia: Angry Birds (video game): https://en.wikipedia.org/wiki/Angry_Birds_%28video_game%29\n- Wikipedia: Rovio Entertainment: https://en.wikipedia.org/wiki/Rovio_Entertainment\n- Wikipedia: The Angry Birds Movie: https://en.wikipedia.org/wiki/The_Angry_Birds_Movie\n- TechCrunch: Sega to acquire Rovio: https://techcrunch.com/2023/04/17/sega-to-acquire-angry-birds-maker-rovio-for-775m\n\nFrom the cited pages: before Angry Birds Rovio developed 51 games, and by 2009 had the funds to make only one game; in 2003 three Helsinki University of Technology students won a mobile game competition and set up the company; Angry Birds was released in December 2009; the series reached its one billionth download in May 2012; The Angry Birds Movie (2016) grossed $352.3 million (352 million dollars) worldwide; in December 2014 Rovio laid off 110 employees; in 2023 Sega bought Rovio in a tender offer of 706 million euros. Not financial advice.\n\n#shorts #angrybirds #history #howtheymakemoney",
+  "tags": [
+    "angry birds",
+    "rovio",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you feel stuck, remember:",
+  "cta": "Angry Birds or Fruit Ninja? Pick one.",
+  "cta_question": "Angry Birds or Fruit Ninja?",
+  "first_comment": "Which Angry Birds bird was your favorite? Red for me 👇",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "d9b36a",
+    "beard": "stubble",
+    "outfit": "hoodie",
+    "shirt": "c0392b",
+    "pants": "2a3a5a",
+    "shoes": "f2f2f2",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Rovio: 51 games made, funds for one more. But a slingshot only flies after you pull it back.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "nervous",
+          "card": {
+            "text": "51 GAMES",
+            "kind": "screen",
+            "sub": "MADE SO FAR"
+          },
+          "things": [
+            "controller"
+          ],
+          "view": "face",
+          "beat": "money"
+        },
+        {
+          "place": "classroom",
+          "mood": "stern",
+          "things": [
+            "slingshot"
+          ],
+          "view": "ws"
+        }
+      ]
+    },
+    {
+      "narration": "In 2003 three students from Helsinki win a mobile game contest. So the three of you start a company. Then you build games for other publishers, like Electronic Arts.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "proud",
+          "card": {
+            "text": "2003",
+            "kind": "flip",
+            "sub": "HELSINKI"
+          },
+          "things": [
+            "trophy"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "excited",
+          "things": [
+            "laptop"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "brand": {
+            "name": "EA",
+            "bg": "1a1a1a",
+            "fg": "ffffff",
+            "icon": "bolt"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "By 2009 you have money for just one game. Your team of ten sketches angry birds that fling at green pigs.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "sad",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "studio",
+          "mood": "scheme",
+          "things": [
+            "angrybird",
+            "greenpig"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "In December 2009 you release Angry Birds. Then in 2012 your games hit one billion downloads.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "excited",
+          "card": {
+            "text": "DEC 2009",
+            "kind": "flip",
+            "sub": "ANGRY BIRDS"
+          },
+          "things": [
+            "phone"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "shock",
+          "card": {
+            "text": "1 BILLION",
+            "kind": "screen",
+            "sub": "DOWNLOADS, 2012"
+          },
+          "view": "face",
+          "beat": "money"
+        }
+      ]
+    },
+    {
+      "narration": "But your next games sell worse. In 2014 you lay off 110 people.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "sad",
+          "things": [
+            "arrowdown"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "office",
+          "mood": "nervous",
+          "card": {
+            "text": "110 JOBS",
+            "kind": "screen",
+            "sub": "CUT IN 2014"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "So you bet on your own movie. In 2016 it earns 352 million dollars worldwide.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "studio",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "studio",
+          "mood": "proud",
+          "things": [
+            "camera"
+          ],
+          "view": "low"
+        },
+        {
+          "place": "showroom",
+          "mood": "laugh",
+          "card": {
+            "text": "$352 MILLION",
+            "kind": "screen",
+            "sub": "THE ANGRY BIRDS MOVIE"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face",
+          "beat": "money"
+        }
+      ]
+    },
+    {
+      "narration": "In 2023 Sega buys you for 706 million euros. Those 51 games were you pulling back the slingshot. Angry Birds was the launch.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "throne",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "d9b36a",
+          "beard": "stubble",
+          "outfit": "hoodie",
+          "shirt": "c0392b",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "card": {
+            "text": "€706 MILLION",
+            "kind": "screen",
+            "sub": "SEGA, 2023"
+          },
+          "things": [
+            "cash"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "garage",
+          "mood": "calm",
+          "things": [
+            "slingshot",
+            "angrybird"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "throne",
+          "mood": "happy",
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Angry Birds (video game)",
+      "url": "https://en.wikipedia.org/wiki/Angry_Birds_%28video_game%29"
+    },
+    {
+      "title": "Wikipedia: Rovio Entertainment",
+      "url": "https://en.wikipedia.org/wiki/Rovio_Entertainment"
+    },
+    {
+      "title": "Wikipedia: The Angry Birds Movie",
+      "url": "https://en.wikipedia.org/wiki/The_Angry_Birds_Movie"
+    },
+    {
+      "title": "TechCrunch: Sega to acquire Angry Birds-maker Rovio",
+      "url": "https://techcrunch.com/2023/04/17/sega-to-acquire-angry-birds-maker-rovio-for-775m"
+    }
+  ],
+  "length_test": "long",
+  "look": "afterhour"
+}

@@ -1,0 +1,268 @@
+{
+  "id": "184",
+  "slug": "famous-alex-ovechkin",
+  "company": "Alex Ovechkin",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Mom Won 2 Golds. He Broke Gretzky's Record",
+  "name_card": "Alex Ovechkin",
+  "name_sub": "Washington Capitals left winger",
+  "description": "Alex Ovechkin's mother won two Olympic gold medals in basketball. He picked hockey, signed a 124 million dollar deal in 2008, and in April 2025 scored his 895th goal to pass Wayne Gretzky.\n\nSources:\n- Wikipedia: Alexander Ovechkin: https://en.wikipedia.org/wiki/Alexander_Ovechkin\n- Wikipedia: Tatyana Ovechkina: https://en.wikipedia.org/wiki/Tatyana_Ovechkina\n\nFrom Wikipedia (Alexander Ovechkin): his mother Tatyana Ovechkina is a two-time Olympic gold medalist (1976, 1980) in basketball; the Capitals selected him first overall in the 2004 NHL entry draft; on 10 January 2008 he signed a 13-year contract extension worth $124 million, the richest in NHL history at the time; he overtook Wayne Gretzky in career goals in April 2025 (the NHL reported his 895th goal on 6 April 2025); Gretzky had said he was cheering for Ovechkin to break his record. Not financial advice.\n\n#shorts #ovechkin #nhl #howtheymakemoney",
+  "tags": [
+    "alex ovechkin",
+    "washington capitals",
+    "nhl",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says you picked the wrong sport, remember:",
+  "cta": "Ovechkin or Gretzky? Pick one.",
+  "cta_question": "Ovechkin or Gretzky?",
+  "first_comment": "Mom won gold in basketball, he broke a hockey record. Whose sport did you pick? 🏒",
+  "hero": {
+    "skin": "e8b896",
+    "hair": "short",
+    "hair_color": "5a3a22",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "c8102e",
+    "pants": "041e42",
+    "trim": "ffffff",
+    "socks": "041e42",
+    "shoes": "111111",
+    "height": 1.05,
+    "number": 8
+  },
+  "scenes": [
+    {
+      "narration": "Alex Ovechkin's mom won 2 Olympic golds, in basketball. But her son picked hockey, and chased a record.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "041e42",
+          "trim": "ffffff",
+          "socks": "041e42",
+          "shoes": "111111",
+          "height": 1.05,
+          "number": 8
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "proud",
+          "things": [
+            "medal",
+            "basketball"
+          ],
+          "card": {
+            "text": "2 GOLDS",
+            "kind": "sign",
+            "sub": "MOM, OLYMPIC BASKETBALL"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "rink",
+          "mood": "scheme",
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then Washington drafted him first overall.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "041e42",
+          "trim": "ffffff",
+          "socks": "041e42",
+          "shoes": "111111",
+          "height": 1.05,
+          "number": 8
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "happy",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "1ST",
+            "kind": "sign",
+            "sub": "OVERALL PICK, 2004"
+          },
+          "view": "ms",
+          "crowd": 60
+        }
+      ]
+    },
+    {
+      "narration": "In 2008 he signed the richest NHL deal yet: 124 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "041e42",
+          "trim": "ffffff",
+          "socks": "041e42",
+          "shoes": "111111",
+          "height": 1.05,
+          "number": 8
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$124 MILLION",
+            "kind": "screen",
+            "sub": "RICHEST IN NHL, 2008"
+          },
+          "beat": "money",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then came April 2025. He scored goal number 895.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "041e42",
+          "trim": "ffffff",
+          "socks": "041e42",
+          "shoes": "111111",
+          "height": 1.05,
+          "number": 8
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "excited",
+          "card": {
+            "text": "2025",
+            "kind": "flip",
+            "sub": "APRIL"
+          },
+          "view": "wide",
+          "crowd": 80
+        },
+        {
+          "place": "rink",
+          "mood": "laugh",
+          "card": {
+            "text": "895",
+            "kind": "screen",
+            "sub": "CAREER GOALS"
+          },
+          "view": "low",
+          "crowd": 120
+        }
+      ]
+    },
+    {
+      "narration": "That passed Wayne Gretzky for most goals ever.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "c8102e",
+          "pants": "041e42",
+          "trim": "ffffff",
+          "socks": "041e42",
+          "shoes": "111111",
+          "height": 1.05,
+          "number": 8
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "view": "wide",
+          "crowd": 200
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Alexander Ovechkin",
+      "url": "https://en.wikipedia.org/wiki/Alexander_Ovechkin"
+    },
+    {
+      "title": "Wikipedia: Tatyana Ovechkina",
+      "url": "https://en.wikipedia.org/wiki/Tatyana_Ovechkina"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

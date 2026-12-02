@@ -38,6 +38,7 @@ FONT_DIR = ROOT / "assets" / "fonts"
 CACHE = Path(os.environ.get("HTMM_CACHE", ROOT / ".cache"))
 SAFE_X0, SAFE_X1 = 70, 950          # keep clear of Shorts' right-side buttons
 CAPTION_Y = 1330                     # above the Shorts title/channel overlay
+CAP_BASE = 1380                      # Dec 1 world look: the normal caption band, bottom edge (a ~84 px caption is then centred ~70% down the frame, like the reference Shorts)
 ZONE_TOP = CAPTION_Y - 100           # caption dead zone: charts/figures stay above this line
 SUBLINE = os.environ.get("SUBLINE", "off") == "on"   # top sentence: OFF (Nov 15: that was YouTube's own CC on the reference, not the creator's)
 SUBLINE_Y = 150
@@ -48,9 +49,18 @@ ACT_CAPTION_POS = {"drive_car": "high", "race_car": "high", "dribble": "high", "
                    "sprint_finish": "high", "goal_celebrate": "high", "touchdown": "high", "golf_swing": "high",
                    "bat_swing": "high", "pitch": "high", "tennis_serve": "high",
                    # the cash stack / contract are held at belly height and fill the lower third: a low caption sat on them
-                   "count_cash": "high", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
+                   # (Dec 1: count_cash back to low: its close-up puts the money-screen card at the top and a high caption printed over its text)
+                   "count_cash": "low", "sign_contract": "high", "throw_cash": "high", "stack_gold": "high",
                    "cash_register": "high", "handshake_deal": "high"}
 ACT_CAPTION_Y = {"low": 1600, "high": 410}     # caption bottom edge (the normal one is 1265)
+# Sports acts (acts/sports*.ts): the hero runs / jumps / swings across the frame, so an act without its own ACT_CAPTION_POS entry keeps
+# the old low band. Every other act (everyday gestures Nov 29: arms_wide_big, point_up_sign, jaw_drop_step, shrug_small, pay_counter,
+# phone_scroll...; creator / food / biz acts) leaves the hero standing where he is: Dec 1 R3: those keep the NORMAL band 1265 (they were
+# sent to 1600 = the Shorts bottom UI, ~75% of all shots now carry such an act) and only the face-aware cost may move the caption.
+SPORT_ACTS = frozenset("dribble shoot dunk layup block pass kick punch sprint qb_throw touchdown bat_swing pitch tennis_serve "
+                       "golf_swing goal_celebrate race_car sprint_finish lift_weights golf_putt tennis_forehand tennis_backhand "
+                       "soccer_dribble header hockey_shot hockey_skate count_cash football_catch boxing_combo gym_flip swim".split())
+FACE_AWARE = os.environ.get("FACE_AWARE_CAPTIONS", "on") == "on"   # Dec 1: captions dodge faces / hands (pipeline/facemap.py)
 SCENE_GAP = 0.06                     # seconds of silence between scenes
 END_HOLD = 0.7
 BEAT_TARGET = float(os.environ.get("BEAT_TARGET", "1.4"))  # seconds per shot
@@ -83,6 +93,7 @@ def three_d_ok() -> bool:
             except Exception as exc:  # noqa: BLE001 — never lose a night over 3D
                 print(f"::warning::[render] 3D unavailable ({exc!r}); using 2D charts")
     return _3d_ok                       # px, progress bar at the top edge
+from .comment_q import MIN_SHOW, choices  # noqa: E402
 CTA_PAUSE = 0.15                     # short beat before the CTA (longer sounded awkward)
 
 _font_cache: dict = {}
@@ -157,6 +168,22 @@ def draw_centered(draw, cx, y, text, f, fill, stroke=0, stroke_fill=None):
     w = f.getlength(text)
     draw.text((cx - w / 2, y), text, font=f, fill=fill,
               stroke_width=stroke, stroke_fill=stroke_fill)
+
+
+def draw_caption(frame: Image.Image, cx: float, y: float, text: str, f, stroke: int = 4):
+    """Reference caption look: white bold text, thin black outline, soft blurred drop shadow, no box."""
+    from PIL import ImageFilter
+    w = int(f.getlength(text))
+    pad = 40
+    box = (int(cx - w / 2) - pad, int(y) - pad, int(cx + w / 2) + pad, int(y + f.size * 1.3) + pad)
+    layer = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ox, oy = pad, pad
+    ld.text((ox, oy + 6), text, font=f, fill=(0, 0, 0, 170), stroke_width=stroke + 2, stroke_fill=(0, 0, 0, 170))
+    layer = layer.filter(ImageFilter.GaussianBlur(5))
+    ld = ImageDraw.Draw(layer)
+    ld.text((ox, oy), text, font=f, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+    frame.paste(layer, (box[0], box[1]), layer)
 
 
 # ---------------------------------------------------------------- images
@@ -325,6 +352,21 @@ def make_beats(words: list[Word], dur: float) -> list[float]:
     return beats
 
 
+_LEAD_WORDS = ("REMEMBER", "KNOW", "THINK", "LISTEN", "IMAGINE", "WATCH", "LOOK")
+ED_BEAT_MAX = 2.1   # editorial: no picture stays on screen longer than this (Dec 1)
+
+
+def split_long_beats(beats: list[float], dur: float, cap: float) -> list[float]:
+    """Cut every shot longer than `cap` s into equal parts of at most ~1.9 s (a long pause or a slow word
+    makes make_beats run past BEAT_MAX, and nothing new would show)."""
+    out = []
+    for i, b0 in enumerate(beats):
+        b1 = beats[i + 1] if i + 1 < len(beats) else dur
+        n = int(math.ceil((b1 - b0) / 1.9)) if b1 - b0 > cap else 1
+        out += [round(b0 + (b1 - b0) * k / n, 3) for k in range(n)]
+    return out
+
+
 # (center x, center y, zoom start, zoom end) — zoom is relative to the full image
 VARIANTS = [(0.5, 0.5, 1.0, 1.12), (0.4, 0.42, 1.45, 1.33), (0.6, 0.6, 1.28, 1.45),
             (0.5, 0.33, 1.22, 1.36), (0.44, 0.63, 1.5, 1.38), (0.56, 0.46, 1.12, 1.3)]
@@ -436,6 +478,40 @@ class Renderer:
             print(f"::warning::[render] act caption spans skipped: {e}")
             return []
 
+    PLACE_FADE = 7   # frames of the dissolve at a change of PLACE (Dec 1 world look round 1: the references cross-fade between places, no hard cut)
+
+    def _place_cuts(self) -> dict:
+        """{first frame of a shot that arrives in a different set: PLACE_FADE}. Only plate looks with real 3D shots; a POV rig / flythrough / explicit camera keeps its own cut."""
+        if getattr(self, "_pc", None) is not None:
+            return self._pc
+        out: dict = {}
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            for i in range(1, len(shots)):
+                a, b = shots[i - 1], shots[i]
+                if a.get("set") and b.get("set") and a["set"] != b["set"] and not (a.get("units") or a.get("journey") or b.get("units") or b.get("journey"))                         and int(b.get("n", 0)) >= 24 and os.environ.get("PLACE_FADE") != "off":
+                    out[int(b["a"])] = self.PLACE_FADE
+        except Exception as e:   # a transition nicety must never cost a post
+            print(f"::warning::[render] place dissolves skipped: {e}")
+        self._pc = out
+        return out
+
+    def _place_dissolve(self, frame: Image.Image, n: int, starts) -> Image.Image:
+        """Frames [c, c + PLACE_FADE) of a shot in a new place: the last picture of the shot before (held) fades out over the live new shot."""
+        if self.plates is None:
+            return frame
+        for c, d in self._place_cuts().items():
+            if c <= n < c + d:
+                gt = (c - 1) / FPS
+                sj = max(0, int(np.searchsorted(starts, gt, side="right") - 1))
+                fr = int(round((gt - float(starts[sj])) * FPS))
+                prev = next((f for dd in (0, -1, 1, -2, 2) if (f := self.plates / f"{sj}_{fr + dd}.jpg").exists()), None)
+                if prev is None:
+                    return frame
+                old = Image.open(prev).convert("RGB").resize(frame.size, Image.LANCZOS)
+                return Image.blend(old, frame, (n - c + 1) / (d + 1))
+        return frame
+
     def _hook_dur(self) -> float:
         """Nov 23: the hook title stays up for the first opening view only (max 1.7 s): it never reaches the cut to the next view."""
         try:
@@ -461,7 +537,7 @@ class Renderer:
             self._calm_v = c
         return c
 
-    def _caption_y(self, g0: float, g1: float) -> int:
+    def _caption_y(self, g0: float, g1: float, txt_w: float | None = None) -> int:
         """Caption bottom edge for a phrase spanning global seconds g0..g1: 1265 normally; if it overlaps an act
         shot (by more than 0.12 s) the whole phrase goes to that act's band (ACT_CAPTION_POS, default low)."""
         best, kind = 0.12, None
@@ -469,7 +545,68 @@ class Renderer:
             ov = min(g1, b) - max(g0, a)
             if ov > best:
                 best, kind = ov, k
-        return 1265 if kind is None else ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+        base = CAP_BASE
+        if kind is not None and (kind in ACT_CAPTION_POS or kind in SPORT_ACTS):
+            base = ACT_CAPTION_Y[ACT_CAPTION_POS.get(kind, "low")]
+            if base < 1000 and g0 < self._hook_dur() + 0.1:
+                base = ACT_CAPTION_Y["low"]   # Nov 29: the frame-0 hook title owns the top band; a "high" act caption sat on it
+        return self._face_aware_y(g0, g1, txt_w, base)
+
+    CAP_BANDS = (CAP_BASE, 1600, 1120, 960, 780, 600, 410)   # caption bottom edges the face-aware placement may use (1265 = the normal one).
+    # No 1450: it sat 150 px from 1600 and made the caption twitch between phrases without freeing anything.
+    _fa_warned = False
+
+    def _face_aware_y(self, g0: float, g1: float, txt_w: float | None, base: int = CAP_BASE) -> int:
+        """Dec 1 (best-shorts #5): keep the caption off every face (chin included), off the hero's hands / held prop, off the
+        cards and off an act's own popup. The plan knows where the characters stand and which camera filmed them
+        (pipeline/facemap.py re-projects them). `base` = the band wanted anyway (1265, or the act's band): kept unless it
+        really covers something; never leaves the safe area; no plan / any error = base."""
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            if not shots or not FACE_AWARE:
+                return base
+            from . import facemap
+            hw = (txt_w or 700) / 2 + 12
+            x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
+            f0, f1 = g0 * FPS, g1 * FPS
+            frames = sorted({int(f0 + (f1 - f0) * k / 4) for k in range(5)})
+            hook = g0 < self._hook_dur() + 0.1
+            bands = [b for b in self.CAP_BANDS if not (hook and b < 1000)]
+            if base not in bands:
+                bands.append(base)
+            costs = {b: 0.0 for b in bands}
+            seen = 0
+            for f in frames:
+                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
+                if sh is None:
+                    continue
+                try:
+                    z = facemap.zones(sh, f)
+                except Exception:   # a malformed shot is skipped, the rest still counts
+                    continue
+                seen += 1
+                # Dec 1 R3 (091 "75 million just to" over the $75M card, 198 "In 1991 alone it" over "$199 MILLION"): cards / name signs are
+                # laid out at render time (Ah.tsx layoutCards / layoutPops) and float above the hero's head, which the plan cannot tell:
+                # a shot with a card or a pop never gets a caption in the upper half
+                top_block = 1200.0 if (sh.get("cards") or sh.get("pops")) else 0.0
+                for b in bands:
+                    costs[b] += facemap.band_cost(z, b, x0, x1) + (top_block if b < 1200 else 0.0)
+            if not seen:
+                return base
+            cost = {b: costs[b] / seen for b in bands}
+            if cost[base] - min(cost.values()) < 4.0:
+                return base
+            # Round 2: among the bands that are (nearly) as free as the freest one, take the first in the fixed order
+            # (base, then the low band 1600, then upwards): neighbouring phrases then agree instead of flipping 1600 <-> 780
+            # on a few px^2 of difference
+            lo = min(cost.values())
+            order = [base] + [b for b in bands if b != base]
+            return next(b for b in order if cost[b] <= lo + 3.0)
+        except Exception as e:   # a caption nicety must never cost a post
+            if not self._fa_warned:
+                self._fa_warned = True
+                print(f"::warning::[render] face-aware caption skipped: {e}")
+            return base
 
     def _draw_tag(self, img: Image.Image):
         d = ImageDraw.Draw(img, "RGBA")
@@ -495,7 +632,7 @@ class Renderer:
         v_i = 0
         # per-Short camera offset so two Shorts never share the same sequence of moves
         self._vseed = int(hashlib.sha1(self.s.get("slug", "").encode()).hexdigest(), 16) % 5
-        ed_slot = 0  # editorial: every photo beat gets the next unused picture (Sam: no repeats)
+        ed_used: set = set()  # editorial: pictures already shown (Sam: no repeats)
         for si, sc in enumerate(scenes):
             typ = sc.visual.get("type")
             shots = []
@@ -511,11 +648,8 @@ class Renderer:
                 elif typ == "text":
                     shots.append(("text", None, 0, False) if b % 2 == 0 else
                                  ("textbg", self._next_broll(), (v_i % 5) + 1, False))
-                elif typ == "editorial":  # backstory page: one layout per scene, animated in place
-                    slot = None
-                    if b % 4 in (1, 3):
-                        slot, ed_slot = ed_slot, ed_slot + 1
-                    shots.append(("editorial", slot, b, b == 0))
+                elif typ == "editorial":  # backstory page: the layout once, then a new picture every beat
+                    shots.append(self._editorial_shot(si, sc, b, len(scenes) - 1, ed_used))
                 elif typ == "lowpoly" and three_d_ok():
                     shots.append(("lowpoly", None, b + si * 2 + self._vseed, b == 0))
                 elif three_d_ok() and typ in ("stat", "bars", "donut", "globe"):
@@ -539,6 +673,48 @@ class Renderer:
                 v_i += 1
             sc.shots = shots
         self._unique_pictures(scenes)
+
+    def _editorial_shot(self, si: int, sc: Scene, b: int, last: int, used: set) -> tuple:
+        """Dec 1 (088, the most-viewed Short): the scene's layout shows once (first beat), every other beat is
+        a different picture that fits the words of that beat (editorial.pick), never one twice (a gold slam
+        card of the same number was the same picture again). The end
+        question and the loop line never go back to the layout card (088 showed "$4T+" 3 times) and the
+        end question sits on a picture without a face or name tag. Out of pictures = a word card."""
+        from . import editorial
+        t0 = sc.beats[b]
+        t1 = sc.beats[b + 1] if b + 1 < len(sc.beats) else sc.duration
+        c = getattr(self, "cta", None)
+        tail = bool(c and c["si"] == si and t0 >= c["start"] - 0.3)
+        ask = bool(c and c["si"] == si and c["start"] - 0.3 <= t0 < c["end"])
+        if b == 0 and not tail:
+            return ("editorial", "main", b, True)
+        words = [w.text for w in sc.words if t0 - 0.02 <= w.start < t1]
+        pw = words
+        if len(words) < 2 and (not words or re.sub(r"[^\w]", "", words[0]).upper() in _LEAD_WORDS):   # a lone "remember:" matches by the words before it ("your phone")
+            pw = [w.text for w in sc.words if w.start < t0 - 0.02][-3:] + words
+        i = editorial.pick(self.s, si, pw, used, faceless=ask, filler=tail or ask or si == last)
+        if i is None and ask:   # only people left: the question gets a face-free page, never a face
+            return ("wordcard", self._beat_words(sc, b).rstrip(":;") or "THE QUESTION", b, False)
+        if i is None:
+            text = self._beat_words(sc, b).rstrip(":;")
+            if len(text.split()) < 2 or text in _LEAD_WORDS:   # a lone word ("DOLLARS", a bare "REMEMBER") borrows the words before it
+                prev = [re.sub(r"[^\w$'.]", "", w.text) for w in sc.words if w.start < t0 - 0.02]
+                text = " ".join(([x for x in prev if x][-2:] + [text]) if text not in _LEAD_WORDS else [x for x in prev if x][-2:]).upper() or text
+            parts = [x.strip() for x in re.split(r"(?<=[.?!]) ", text) if x.strip()]
+            if len(parts) > 1:   # a card never spans two sentences ("A FACTORY. A"): keep the longer one
+                text = max(parts, key=lambda x: len(x.split())).rstrip(".")
+            text = text.strip()
+            if text and any(text in u or u in text for u in used if isinstance(u, str)):   # the same words twice = the same picture twice
+                i = editorial.pick(self.s, si, words, used, faceless=False, filler=True)
+                if i is not None:
+                    used.add(i)
+                    return ("editorial", f"p:{i}", b, False)
+                text = " ".join(self._beat_words(sc, b).split()[-2:]) if self._beat_words(sc, b) != text else ""
+            if text:
+                used.add(text)
+            return ("wordcard", text, b, False) if text else ("editorial", "punch", b, False)
+        used.add(i)
+        return ("editorial", f"p:{i}" + (":n" if ask else ""), b, False)
 
     def _unique_pictures(self, scenes: list[Scene]):
         """Sam's rule: no picture twice in a Short. A repeat takes an unused picture when one exists."""
@@ -1082,7 +1258,8 @@ class Renderer:
                     page = editorial.render(self.s, sc.visual, 3.0, 0, 3.0, key)
                     self._base["edcover"] = self._cover_text(page, self.s.get("title", "").upper(), "")
                 return self._base["edcover"].copy(), tb
-            return editorial.render(self.s, sc.visual, t - hold, b, tb - hold, key), tb
+            # the cover already showed the finished number: the page that follows must not count up from 0 again
+            return editorial.render(self.s, sc.visual, t - hold + (0.6 if hold else 0.0), b, tb - hold, key), tb
         if kind == "lowpoly":
             from . import lowpoly
             from .gl3d import run3d
@@ -1163,11 +1340,18 @@ class Renderer:
                         continue
                     c_audio, c_timings = tts.synthesize(line)
                     c_speech = len(c_audio) / sr
-                    self.joins.append((i, speech, speech + CTA_PAUSE))
-                    off = speech + CTA_PAUSE
+                    pause = CTA_PAUSE
+                    if name == "loop" and tails.get("cta"):
+                        # Dec 1: the end question stays up >= MIN_SHOW s (it pops on "comment" or the first word)
+                        ct = tails["cta"]
+                        shown_from = next((w.start for w in ct if re.sub(r"\W", "", w.text.lower()).startswith("comment")),
+                                          ct[0].start)
+                        pause = max(CTA_PAUSE, MIN_SHOW + 0.3 - (speech - shown_from))
+                    self.joins.append((i, speech, speech + pause))
+                    off = speech + pause
                     tails[name] = [Word(w.text, w.start + off, w.end + off)
                                    for w in align_words(line, c_timings, c_speech)]
-                    sc.audio = np.concatenate([sc.audio, np.zeros(int(CTA_PAUSE * sr), np.float32), c_audio])
+                    sc.audio = np.concatenate([sc.audio, np.zeros(int(pause * sr), np.float32), c_audio])
                     sc.narration = sc.narration.rstrip() + " " + line
                     sc.words = sc.words + tails[name]
                     speech = off + c_speech
@@ -1183,12 +1367,18 @@ class Renderer:
                 t0 = tail[0].start
                 # overlay clears when the loop line starts, so the replay seam is clean
                 end = tails["loop"][0].start - 0.1 if tails.get("loop") else sc.duration
+                if not tails.get("loop"):   # no loop line: hold the last picture so the question still gets MIN_SHOW s
+                    shown = next((w.start for w in tail if re.sub(r"\W", "", w.text.lower()).startswith("comment")), t0)
+                    sc.duration = max(sc.duration, shown + MIN_SHOW + 0.3)
+                    end = sc.duration
                 self.cta = {"si": i, "start": t0, "end": end, "like": at("like", None),
-                            "sub": at("subscribe", t0 + 0.8), "com": at("comment", t0)}
+                            "sub": at("subscribe", max(t0 + 0.8, at("comment", t0) + 0.4)), "com": at("comment", t0)}   # no "subscribe" word: the button comes after the question bubble pops, never before
             scenes.append(sc)
         scenes[-1].duration += END_HOLD
         for sc in scenes:
             sc.beats = make_beats(sc.words, sc.duration)
+            if self.s.get("visual_style") == "editorial":   # Dec 1: a word-aligned beat can run 2.5 s and a pause adds more
+                sc.beats = split_long_beats(sc.beats, sc.duration, ED_BEAT_MAX)
         self.plan(scenes)
         return scenes
 
@@ -1246,16 +1436,18 @@ class Renderer:
                 si = min(int(np.searchsorted(starts, gt, side="right") - 1), len(scenes) - 1)
                 sc, t = scenes[si], gt - starts[si]
                 frame, tb = self.draw(sc, si, t)
+                frame = self._place_dissolve(frame, n, starts)
                 lp = self.s.get("visual_style") == "lowpoly"
                 calm = self._calm()
-                if not lp and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] != "image":
+                ed = self.s.get("visual_style") == "editorial"   # pages move themselves; a drift/3D swing clipped the text and flashed black pages (088)
+                if not lp and not ed and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] != "image":
                     frame = fx.drift(frame, tb)  # images already zoom; everything else drifts in
                 if lp:
                     if si > 0 and not calm:  # camera cuts every beat; a zoom-blur marks each new scene
                         frame = fx.zoom_blur(frame, t)
                     if tb < 0.12 and t > 0.2 and not calm:  # and a small punch-in lands every cut inside a scene
                         frame = fx.zoom(frame, 1.05 - 0.05 * ease_out(tb / 0.12))
-                elif TRANSITION_3D and three_d_ok() and gt > 0.05 and tb < 0.18:
+                elif TRANSITION_3D and three_d_ok() and gt > 0.05 and tb < 0.18 and not ed:
                     # 3D swing: the new shot arrives as a card turning in from the side
                     from .gl3d import card, run3d
                     frame = Image.fromarray(run3d(card, frame, tb / 0.18, (si * 7 + int(t * 3)) % 2,
@@ -1271,12 +1463,12 @@ class Renderer:
                 if lp and self.s.get("format") != "pov":   # POV format: the "POV: you ..." pill (toon/pov.tsx) is the opening claim, no big hook title over the math cards
                     # the name banner sits at the top (famous format): the title goes under it, not behind it
                     fx.hook(frame, self.s.get("title", ""), gt, font, BLACK, dur=(self._hook_dur() if calm else 0.75),   # calm (3D look): hook claim stays up through the first opening view, gone before the cut to the medium (Nov 23)
-                            y=(410 if self.s.get("name_sub") else 345) if self.s.get("name_card") else 150, pop_on=not calm)   # below the banner + its sub line
+                            y=150 if calm else ((410 if self.s.get("name_sub") else 345) if self.s.get("name_card") else 150), pop_on=not calm, highlight=self.s.get("hook_highlight"), plain=calm)   # below the banner + its sub line
                 if not calm:   # a counter that pops on change is an "edit" too
                     self._hud(frame, scenes, si, t)
                 self._name(frame, gt)
                 self._cta(frame, si, t)
-                if not calm and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] not in ("3d", "alt", "chartzoom", "wordcard"):
+                if not calm and sc.shots[max(0, bisect.bisect_right(sc.beats, t) - 1)][0] not in ("3d", "alt", "chartzoom", "wordcard", "editorial"):
                     self._icon(frame, chunks[si], t, lp)  # never on top of a chart or a word card
                 if not self._cta_low_on(si, t):   # toon look: the comment bubble takes the caption's spot (it shows the same question)
                     self._caption(frame, chunks[si], t, gt)  # after the CTA dim, so captions stay bright
@@ -1332,11 +1524,13 @@ class Renderer:
         return img
 
     def _bubble(self, text: str) -> Image.Image:
-        f, fh = font(BOLD, 34), font(BLACK, 48)
+        two = choices(text) is not None   # Dec 1: a two-answer question is the biggest thing on screen
+        f, fh = font(BOLD, 34), font(BLACK, 62 if two else 48)
+        lh = 76 if two else 60
         maxw = SAFE_X1 - SAFE_X0 - 80
         lines = wrap(text[:1].upper() + text[1:], fh, maxw)[:3]
         bw = int(max(f.getlength("COMMENT BELOW"), *(fh.getlength(l) for l in lines)) + 80)
-        bh = 40 + 44 + len(lines) * 60 + 26
+        bh = 40 + 44 + len(lines) * lh + 26
         img = Image.new("RGBA", (bw + 8, bh + 46), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.rounded_rectangle((6, 8, bw + 6, bh + 6), 36, fill=(0, 0, 0, 120))
@@ -1345,7 +1539,7 @@ class Renderer:
         d.text((40, 36), "COMMENT BELOW", font=f, fill=self.theme["accent2"] if self.s.get("theme") == "bold_bright"
                else (230, 33, 23))
         for i, l in enumerate(lines):
-            d.text((40, 84 + i * 60), l, font=fh, fill=(15, 15, 15))
+            d.text((40, 84 + i * lh), l, font=fh, fill=(15, 15, 15))
         return img
 
     @staticmethod
@@ -1435,7 +1629,8 @@ class Renderer:
         if out < 1.0:
             return
         b = P["bubble"]
-        self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
+        if t >= c["com"] - 0.1:   # Dec 1: before its word the bubble was drawn at the minimum pop size (a tiny COMMENT BELOW on the hero's chest, 190)
+            self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
         if t >= c["sub"] - 0.1:
             click = c["sub"] + 0.5
             sub_img = P["subbed"] if t >= click else P["sub"]
@@ -1498,12 +1693,13 @@ class Renderer:
                       (255, 221, 0), 12, (0, 0, 0))
 
     def _caption_phrase(self, frame, words, t, gt=None):
-        """Story Shorts (Nov 15, Sam's reference @afterhourtheories, every frame studied): small white bold phrases of
-        1-4 words in the lower middle, thin black outline, no highlight colour, no pop; a phrase breaks at punctuation."""
+        """Story Shorts, world look (Dec 1, Ricks Clips / ThatStickmanExplains): bold white sans, thin black outline + soft drop shadow,
+        no box, no highlight, no pop; 1-3 words per chunk (breaks at punctuation), centred ~70% down the frame. The face-aware
+        placement (_caption_y) still moves it off faces / hands / cards."""
         groups, cur = [], []
         for w in words:
             cur.append(w)
-            if len(cur) >= 4 or re.search(r"[.,!?;:]$", w.text) or (len(cur) >= 3 and len(" ".join(x.text for x in cur)) > 18):
+            if len(cur) >= 3 or re.search(r"[.,!?;:]$", w.text) or (len(cur) >= 2 and len(" ".join(x.text for x in cur)) > 15):
                 groups.append(cur)
                 cur = []
         if cur:
@@ -1516,11 +1712,15 @@ class Renderer:
         if not show:
             return
         txt = " ".join(w.text for w in show)
-        f = fit_font(txt, BOLD, SAFE_X1 - SAFE_X0 - 120, 62, 38)
-        y = 1265
+        c_ = getattr(self, "cta", None)
+        if c_ and gt is not None and gt - t + show[0].start >= 0 and txt.rstrip().endswith((":", ",")) and show[-1] is words[-1] and t >= c_["end"] - 0.5:
+            txt = txt.rstrip()[:-1] + "..."   # Dec 1: the loop line never ends on a bare "remember:" - it flows on into line 1
+        f = fit_font(txt, XBOLD, SAFE_X1 - SAFE_X0 - 40, 88, 44)
+        y = CAP_BASE
+        d0 = ImageDraw.Draw(frame)
         if gt is not None:   # decided per phrase (its whole span), so a sentence never jumps mid-way
-            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end)
-        draw_centered(ImageDraw.Draw(frame), (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f, (255, 255, 255), 6, (0, 0, 0))
+            y = self._caption_y(gt - t + show[0].start, gt - t + show[-1].end, d0.textlength(txt, font=f))
+        draw_caption(frame, (SAFE_X0 + SAFE_X1) / 2, y - f.size // 2, txt, f)
 
     def _subline(self, frame, chunks, t, gt):
         """Nov 15, Sam's reference channel (@afterhourtheories, "mimic his style"): the sentence being said runs
@@ -1584,7 +1784,7 @@ class Renderer:
         and stays ~3 s. Script: "name_card": "CRISTIANO RONALDO", optional "name_sub": "soccer player".
         The name does the identifying; characters never copy a real person's look (STYLE.md)."""
         name = self.s.get("name_card")
-        if not name or gt > 4.2 or self.s.get("format") == "pov":   # pov: name_card only seeds the hero outfit; the toon "POV: you ..." pill is the opener, no yellow banner copy of it  # Sam, Nov 3: name from the very first frame
+        if not name or gt > 4.2 or self.s.get("format") == "pov" or (self._calm() and os.environ.get("NAME_BANNER") != "on"):   # Dec 1 world look: no banner in the body, the name is a sign in the world (toon.py ah_name_sign)   # pov: name_card only seeds the hero outfit; the toon "POV: you ..." pill is the opener, no yellow banner copy of it  # Sam, Nov 3: name from the very first frame
             return
         k = min(1.0, (4.2 - gt) / 0.2)
         d = ImageDraw.Draw(frame)

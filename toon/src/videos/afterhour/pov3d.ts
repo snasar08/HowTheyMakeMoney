@@ -368,12 +368,17 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
   // lamp posts + trees along the route
   for (let k = 0; k < 40; k++) { const p = at(k / 40), n = new THREE.Vector3(-tan(k / 40).z, 0, tan(k / 40).x).normalize(); const s = k % 2 ? 1 : -1; cym(root, 0.07, 0.09, 3.6, T("#4a4f5e"), p.x + n.x * 2.7 * s, 1.8, p.z + n.z * 2.7 * s, 0.02, 8); spm(root, 0.22, glowMat("#ffe9a0", 1.4), p.x + n.x * 2.7 * s, 3.7, p.z + n.z * 2.7 * s); }
   // town life (Nov 24): trees along the route, cars driving on the roads, people on the kerbs
+  const nearCam: THREE.Object3D[] = [];   // Dec 2: roadside trees vanish when the lens comes within 3 m (the low side rig swings 3.6 m off the route)
+  const RS: THREE.Vector3[] = []; for (let i = 0; i <= 240; i++) RS.push(at(-0.05 + 1.1 * i / 240));
+  const nearRoute = (x: number, z: number, r: number) => RS.some((q) => Math.hypot(q.x - x, q.z - z) < r);
+  const onRoad = (x: number, z: number, m: number) => { const ex = Math.abs(x - Math.round(x / PITCH) * PITCH), ez = Math.abs(z - Math.round(z / PITCH) * PITCH); return ex < ROAD / 2 + m || ez < ROAD / 2 + m; };
   const normalAt = (t: number) => { const tn = tan(t); return new THREE.Vector3(-tn.z, 0, tn.x).normalize(); };
   for (let k = 0; k < 44; k++) {
     const t = k / 44 + R() * 0.01, p = at(t), n = normalAt(t), sd = k % 2 ? 1 : -1, o = ROAD / 2 + 1.6 + R() * 1.4;
     const tx = p.x + n.x * o * sd, tz = p.z + n.z * o * sd;
     if (Math.hypot(tx - lx, tz - lz) < 9) continue;
-    const ts = 0.8 + R() * 0.6; cym(root, 0.2 * ts, 0.28 * ts, 1.2 * ts, T("#8a5a30"), tx, 0.6 * ts, tz, 0.02, 8); add(root, new THREE.ConeGeometry(1.1 * ts, 2.4 * ts, 10), T(R() < 0.7 ? "#2fae4f" : "#4fc46a"), tx, 2.3 * ts, tz, 0.03);
+    if (nearRoute(tx, tz, ROAD / 2 + 1.4) || onRoad(tx, tz, 1.4)) continue;   // Dec 2 (r6 177/201): at corners the curved route ran the lens into a cone tree (half the frame green)
+    const ts = 0.8 + R() * 0.6; nearCam.push(cym(root, 0.2 * ts, 0.28 * ts, 1.2 * ts, T("#8a5a30"), tx, 0.6 * ts, tz, 0.02, 8), add(root, new THREE.ConeGeometry(1.1 * ts, 2.4 * ts, 10), T(R() < 0.7 ? "#2fae4f" : "#4fc46a"), tx, 2.3 * ts, tz, 0.03));
   }
   const carCols = ["#ff5d73", "#ffd166", "#5db4ff", "#ffffff", "#7ed957", "#c3a6ff", "#ff9a3c"], wheelM = T("#23252f");
   const cars: { g: THREE.Group; alongX: boolean; line: number; lane: number; c0: number; dir: number; sp: number }[] = [];
@@ -436,6 +441,7 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
   };
   const tick = (u: number, camPos: THREE.Vector3) => {
     const g = g0(u), t = tOf(g), P = at(t), arrived = clamp((g - ARR) / (1 - ARR));
+    for (const m of nearCam) m.visible = Math.hypot(m.position.x - camPos.x, m.position.z - camPos.z) > 3.0;
     obj.position.copy(P); obj.lookAt(camPos); obj.rotation.z += Math.sin(g * 40) * 0.08;
     // Nov 24: nothing may cover the town: the followed object stays <= ~20% of the frame width, chips <= ~9% (frame width at distance d = 0.41 d)
     const cap = (w: number, pos: THREE.Vector3, share: number) => Math.min(1, (share * 0.41 * pos.distanceTo(camPos)) / w);
