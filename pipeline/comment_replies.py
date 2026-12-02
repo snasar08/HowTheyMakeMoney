@@ -141,7 +141,17 @@ def write_replies(batch: list[dict]) -> dict:
 
 
 LOCAL_MODEL = os.environ.get("REPLY_LOCAL_MODEL", "Qwen/Qwen2.5-1.5B-Instruct")   # Apache-2.0, ~3 GB, runs on the runner's CPU
-LOCAL_RULES = PROMPT.split("Return JSON only")[0].strip()
+LOCAL_RULES = PROMPT.split("Return JSON only")[0].strip() + """
+
+Examples (comment -> reply):
+"Allen for sure, nobody throws like him" -> "allen gang, that arm is unreal"
+"do mr beast next" -> "good pick, noted"
+"why do they still make pennies??" -> "honestly a great question"
+"this channel is underrated" -> "means a lot, thank you"
+"that is NOT aaron judge lol" -> "fair, our cartoon version tries its best"
+"i would get so sick lol" -> "same, my stomach hurts just thinking"
+The commenter is a viewer, never the famous person in the Short. Never explain why something happens."""
+LOCAL_BAD_RX = re.compile(r"\b(skip\w*|because|since|actually|i'?m an? |as an ai)\b", re.I)
 
 
 def write_replies_local(batch: list[dict]) -> dict:
@@ -173,7 +183,8 @@ def write_replies_local(batch: list[dict]) -> dict:
         except Exception as e:  # noqa: BLE001  one bad comment never stops the run
             print(f"::warning title=comment replies::local model failed on {c['id']}: {e!r}"[:300])
             continue
-        out[c["id"]] = re.sub(r"^(reply|creator|me)\s*:\s*", "", txt, flags=re.I)
+        txt = re.sub(r"^(reply|creator|me)\s*:\s*", "", txt, flags=re.I).strip().strip('"')
+        out[c["id"]] = "SKIP" if LOCAL_BAD_RX.search(txt) or (c["title"].split() and txt.lower().startswith("thanks " + c["title"].split()[0].lower())) else txt
     print(f"[comments] {len(out)} replies written locally by {LOCAL_MODEL}")
     return out
 
@@ -216,11 +227,13 @@ def main() -> int:
     if os.environ.get("REPLY_ENGINE", "gemini") == "local":   # free, no key, on the runner (the daily run)
         if dry:   # the dry run also answers a few made-up comments, so the tone can be checked even on a quiet week
             demo = [{"id": f"demo{i}", "title": t, "text": x} for i, (t, x) in enumerate([
-                ("From Zero Scholarship Offers to $330 Million", "Allen for sure, nobody throws like him"),
-                ("What If You Ate All 40 Billion Oreos?", "i would get so sick lol"),
-                ("A Penny Costs 3.69 Cents to Make", "wait so why do they still make pennies??"),
-                ("Ryan Reynolds Got $300 Million for a Phone Company", "do mr beast next"),
-                ("The $33 Million Teenager Who Beat Venus Williams", "this channel is underrated")])]
+                ("From Zero Scholarship Offers to $330 Million", "Mahomes is better and its not close"),
+                ("What If You Ate All 40 Billion Oreos?", "how long would that even take"),
+                ("A Penny Costs 3.69 Cents to Make", "my teacher showed us this in class"),
+                ("Ryan Reynolds Got $300 Million for a Phone Company", "deadpool is so rich now"),
+                ("The $33 Million Teenager Who Beat Venus Williams", "coco is my favorite player"),
+                ("He Owned 155 Five Guys Restaurants", "five guys fries are the best"),
+                ("27 Billion Dollars Sit in Unused Gift Cards", "i have like 3 of those in my drawer")])]
             dd = write_replies_local(demo)
             for c in demo:
                 print(f"::notice title=demo reply::{c['text']!r} -> {dd.get(c['id'])!r} -> kept: {clean(dd.get(c['id'], ''), set())!r}")
