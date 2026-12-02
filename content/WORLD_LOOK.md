@@ -28,3 +28,19 @@ Built Dec 1 by 3 helpers (camera / world+light / captions+flow) then review roun
 - Farm barn and some sets (throne, stage, showroom) still flat; running sports acts keep the hero ~16-18% tall.
 - Kenney Roads/Suburban/Industrial packs ARE added (Dec 2, toon/public/models/roads, suburban, industrial; GLB + Textures/colormap.png) but not wired in yet: roads tiles under town/street, suburban houses for home/neighbourhood scenes, industrial for factory/warehouse sets (register in models.ts like the city kit).
 - The look is not live on main until a cloud test is checked every scene. When clean: fast-forward main, send Sam small copies (540 wide, crf 28).
+
+## Model packs on disk (Kenney CC0, toon/public/models/<folder>, GLB + Textures/colormap.png)
+Wired in: city, car-kit, toy-car-kit, furniture, food-kit, space, survival.
+Added Dec 2, NOT wired in yet (register in models.ts like the city kit, then use in sets/town):
+- roads, suburban, industrial: street tiles, houses/neighbourhoods, factories/warehouses
+- mini-shop: small shop interiors and counters (store/brand topics)
+- factory: conveyor belts, machines (how-it's-made topics)
+- castle: walls, towers, throne-room pieces (kings, history, the flat throne set)
+- arcade: arcade machines, claw machines (game/arcade money topics)
+- nature: trees, rocks, fields, rivers (farm, outdoors, travel)
+- train, watercraft, racing: trains/stations, boats/ports, race tracks
+- coaster: theme-park rides (theme-park money topics)
+- arena: small stadium/stage pieces (sports, concerts, the flat stage set)
+- retro-urban: old brick town (history, "back then" scenes)
+- holiday: seasonal props (holiday-season topics)
+When a script's place matches one of these, build the set from the pack instead of flat boxes.
