@@ -237,6 +237,11 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
+    for d, line in zip(direction, flat):
+        # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
+        # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
+        if d.get("place") == "showroom" and not re.search(r"(" + AH_ALT_FIT["showroom"] + r")", line, re.I):
+            d["place"] = "boardroom"
     di = 0
     prev_things: list = []
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
@@ -363,6 +368,7 @@ def _lib_model_names() -> set:
 
 
 AH_ALL_THINGS = AH_ALL_THINGS | _lib_model_names()
+AH_LANDMARK = {"fountain", "dome"}
 AH_BIG = {"car", "truck", "bus", "rocket", "factory", "stadium", "plane", "yacht", "house", "dome", "giantshovel", "fountain"}
 AH_CROWD = [{"body": c, "hat": "hair", "hair": h, "skin": sk} for c, h, sk in (("#e86a6a", "#3a2a20", "#e8bf94"), ("#5ad0d8", "#8a5a2a", "#84492a"), ("#8bc34a", "#1a1a1a", "#f3cfbf"),
             ("#b48ae0", "#3a2a20", "#c28a46"), ("#f2a33a", "#5a3b2a", "#32180e"), ("#4a7bd0", "#1a1a1a", "#a8683a"))]   # Nov 26: palette tones, no white heads
@@ -1378,6 +1384,14 @@ AH_OUTRO_SETS = ["stage", "mansion", "beach", "street", "showroom", "boardroom",
 AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wideLow", "ws", "wide"]
 
 
+# Dec 2 (r13 review): the ending went to an unrelated purple concert stage in most Shorts ("So next time you see Josh Allen..."
+# on a stage). The outro now picks, in order: a room the words fit, then a room from the story seen from a NEW camera (callback),
+# then a fresh room; stage / throne only when the words ask for them. The (set, view) pair still never repeats.
+def _ah_outro_fits(st: str, txt: str) -> bool:
+    rx = AH_PLACE_WORDS.get(st) or AH_ALT_FIT.get(st)
+    return bool(txt and rx and re.search(r"(" + rx + r")", txt, re.I))
+
+
 def ah_outro(shots: list, ctx: dict) -> list:
     outs = [s for s in shots if s.get("_outro_f")]
     if not outs:
@@ -1388,13 +1402,16 @@ def ah_outro(shots: list, ctx: dict) -> list:
     for s in body:
         sets_used[s["set"]] = sets_used.get(s["set"], 0) + 1
         pairs.add((s["set"], s.get("view")))
-    pool = [x for x in AH_OUTRO_SETS if x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
+    story = [x for x in dict.fromkeys(b["set"] for b in body) if x in AH_ALL_SETS and x != "space" and x not in AH_DARK_SETS]
+    pool = story + [x for x in AH_OUTRO_SETS if x not in story and x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
     prev = None
     for s in shots:
         if not s.get("_outro_f"):
             prev = s
             continue
-        order = sorted(pool, key=lambda st: (sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
+        txt = s.get("_txt", "")
+        order = sorted(pool, key=lambda st: (not _ah_outro_fits(st, txt), not sets_used.get(st), st in ("stage", "throne"),
+                                             sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
         opening = body[0]["set"] if body else None
         if s is outs[-1] and opening and opening in AH_ALL_SETS and opening != "space" and not (prev and prev["set"] == opening):
             order = [opening] + [x for x in order if x != opening]   # Dec 1 world look: the ending returns to the opening place (Ricks' alley), from a new angle
@@ -1995,8 +2012,9 @@ def ah_shots(plan: dict) -> list:
                 continue
             seen.add(t3)
             big = t3 in AH_BIG
-            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
-                           "fit": (3.8 if t3 == "giantshovel" else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
+            land = t3 in AH_LANDMARK   # Dec 2 (r13 201 Trevi): "one fountain" was a knee-high bowl beside the hero; a landmark stands big BEHIND him
+            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.3, 0, -3.2] if land else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
+                           "fit": (3.8 if t3 == "giantshovel" else 3.0 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
         for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
