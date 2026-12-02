@@ -192,7 +192,7 @@ export function port(): SetObj {
   for (let i = -6; i <= 6; i++) { if (Math.abs(i * 4) < 3) continue; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.6, 10), toonMat("#2c2c34")); b.position.set(i * 4, 0.3, -2.6); b.castShadow = true; g.add(b); }
   for (let i = 0; i < 18; i++) box(g, 0.14, 0.02, 1.6, toonMat("#f2c230"), -14 + i * 1.6, 0.012, 6.5).rotation.y = PI / 2;   // painted lane line
   // the cargo ship along the quay, a second one further out, a tug, a speed boat, a sail boat, buoys
-  kp(g, "k_boat_ship_cargo_a", 4.2, -2, -0.9, -10.5, PI / 2);
+  kp(g, "k_boat_ship_cargo_a", 4.2, -15, -0.9, -13, PI / 2 + 0.35);   // Dec 2 stills: behind the hero its hull was a flat navy wall; off to the left the harbour shows
   kp(g, "k_boat_ship_cargo_b", 3.4, 24, -0.9, -38, PI / 2 + 0.3);
   kp(g, "k_boat_boat_tug_a", 2.4, 18, -0.9, -8, -PI / 2);
   kp(g, "k_boat_boat_speed_a", 1.6, -18, -0.9, -16, 0.8); kp(g, "k_boat_boat_sail_a", 2.0, -30, -0.9, -30, 0.3);
@@ -208,7 +208,7 @@ export function port(): SetObj {
   flat(g, 160, 30, paintMat("#ffffff", { map: noise("#a4a09a", ["#96928c", "#b0aca4"], 300, 33, 12, 3) }), 0, 0.0, -72);
   const L = lights(["#e8f4ff", "#8aa0b0", 1.35], ["#fff2d8", 2.6, [-8, 16, 10]], [["#ffffff", 20, [0, 6, 6], 22]], 18);
   return { root: g, lights: L, fog: new THREE.Fog("#cfe6f6", 50, 160), bg: "#9ccff2",
-    spots: { spot: [0, 0, 0], dock: [0, 0, 0], ship: [-2, 5, -10.5], containers: [-7.5, 2.6, 1.2], water: [0, -0.9, -8], boat: [18, 0.5, -8], sign: [0, 6.5, -9.6] } };
+    spots: { spot: [0, 0, 0], dock: [0, 0, 0], ship: [-15, 5, -13], containers: [-7.5, 2.6, 1.2], water: [0, -0.9, -8], boat: [18, 0.5, -8], sign: [0, 6.5, -9.6] } };
 }
 
 /** a train station: platform with a canopy, benches and lamps, a train standing at the platform edge, rails into the distance, the city behind */
@@ -316,7 +316,7 @@ export function suburb(): SetObj {
   house(-10.5, 2.5, 0); house(10.5, 3.0, 0);
   for (let i = -3; i <= 3; i++) house(i * 12.5 + 2, -24, PI);
   // driveways, fences, planters, trees, cars
-  for (const sx of [-1, 1]) { kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0); kp(g, "k_suburb_fence_1x3", 6.4, sx * 3.4, 0, 3.6, PI / 2); }
+  for (const sx of [-1, 1]) { kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0); kp(g, "k_suburb_fence_1x3", 6.4, sx * 7.2, 0, 1.6, PI / 2); }   // Dec 2 stills: at x 3.4 z 3.6 the fence stood between the lens and the hero
   kp(g, "k_suburb_fence_low", 6.0, -3.0, 0, -1.9, 0); kp(g, "k_suburb_planter", 2.2, 3.2, 0, -1.4, 0);
   for (const [n, x, z, u] of [["k_suburb_tree_large", -4.4, -1.6, 7.4], ["k_suburb_tree_large", 16, -2, 7.8], ["k_suburb_tree_small", -17, 0.5, 5], ["k_suburb_tree_large", -6, -19, 7.6], ["k_suburb_tree_small", 9, -19, 5.4], ["k_suburb_tree_large", 22, -19.5, 8]] as Array<[string, number, number, number]>)
     kp(g, n, u, x, 0, z, x);
