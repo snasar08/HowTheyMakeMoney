@@ -64,7 +64,7 @@ export const KIT_MODELS: Record<string, string[]> = {
   themepark: ["k_coaster_coaster_hanging_looping", "k_coaster_coaster_hanging_straight", "k_coaster_coaster_hanging_straight_hill_complete", "k_coaster_coaster_hanging_corner_large",
     "k_coaster_support_large", "k_coaster_park_entrance", "k_coaster_stall_food", "k_coaster_stall_drinks", "k_coaster_stall_information", "k_coaster_tree", "k_coaster_tree_large",
     "k_coaster_bench", "k_coaster_trash", "k_coaster_flowers", "k_coaster_path_straight", "k_coaster_ride_entrance", "k_coaster_train_monorail"],
-  suburb: [...HOUSES, "k_suburb_tree_large", "k_suburb_tree_small", "k_suburb_fence_1x3", "k_suburb_fence_low", "k_suburb_planter", "k_suburb_driveway_long",
+  suburb: [...HOUSES, "k_suburb_tree_large", "k_suburb_tree_small", "k_suburb_driveway_long",
     "k_roads_road_straight", "k_roads_light_curved", "sedan", "hatchback", "suv", "van"],
 };
 export const KIT_SETS = ["port", "station", "arcade", "themepark", "suburb"] as const;
@@ -198,6 +198,11 @@ const clearLane = (root: THREE.Object3D) => {
   };
   root.children.slice().forEach(visit);
   drop.forEach((n) => n.parent?.remove(n));
+  console.log("[kitClear] dropped", drop.length);
+  root.updateMatrixWorld(true);
+  root.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; _cb.setFromObject(m); _cb.getSize(_cs);
+    if (_cb.max.y > 0.25 && _cb.max.x > -0.5 && _cb.min.x < 3 && _cb.max.z > -2.5 && _cb.min.z < 6)
+      console.log("[kitLane]", m.name || "-", (m.parent?.name || "-"), (m.parent?.parent?.name || "-"), _cb.min.toArray().map((v) => v.toFixed(1)).join(","), _cb.max.toArray().map((v) => v.toFixed(1)).join(",")); });
 };
 
 // ---------------- new sets built from the kits ----------------
@@ -340,8 +345,7 @@ export function suburb(): SetObj {
   house(-10.5, 2.5, 0); house(10.5, 3.0, 0);
   for (let i = -3; i <= 3; i++) house(i * 12.5 + 2, -24, PI);
   // driveways, fences, planters, trees, cars
-  for (const sx of [-1, 1]) { kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0); kp(g, "k_suburb_fence_1x3", 6.4, sx * 9.5, 0, -2.6, 0); }   // Dec 2 stills r1-r4: run along x behind the drives, never along the lens line
-  kp(g, "k_suburb_fence_low", 6.0, -3.0, 0, -1.9, 0); kp(g, "k_suburb_planter", 2.2, 3.2, 0, -1.4, 0);
+  for (const sx of [-1, 1]) kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0);   // Dec 2 stills r1-r5: a fence beside the hero survived every move; the suburb has no fence or planter pieces now
   for (const [n, x, z, u] of [["k_suburb_tree_large", -4.4, -1.6, 7.4], ["k_suburb_tree_large", 16, -2, 7.8], ["k_suburb_tree_small", -17, 0.5, 5], ["k_suburb_tree_large", -6, -19, 7.6], ["k_suburb_tree_small", 9, -19, 5.4], ["k_suburb_tree_large", 22, -19.5, 8]] as Array<[string, number, number, number]>)
     kp(g, n, u, x, 0, z, x);
   for (const [n, x, z, ry] of [["sedan", 5.8, -0.6, 0.1], ["hatchback", -14, -12.4, PI / 2], ["suv", 12, -7.6, -PI / 2], ["van", -7, -18.8, 0]] as Array<[string, number, number, number]>) {
