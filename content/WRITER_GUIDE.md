@@ -99,6 +99,20 @@ Other fields:
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
 
+## 2a. Interesting topics (Dec 2, Sam: "make the topics more interesting")
+The two reference Shorts (16.5M and 478k views on 3k subs) won on the IDEA before the look. Their titles: "The Window That Breaks
+Japan's Gambling Law", "Why the Best Mechanic in Town Went Broke". Every topic must pass at least 2 of these, or it is dropped:
+- PARADOX: something that sounds impossible or backwards ("the best mechanic went broke", "the free app that made $10B",
+  "the team that lost and got paid more"). The title states the paradox; the Short resolves it.
+- HIDDEN MECHANISM / LOOPHOLE: a real rule, trick or system most people never noticed (the prize window, the "free" check-up,
+  why stadium water costs $8, how a card company earns when you pay with it). The viewer learns how money actually moves.
+- A PLACE YOU CAN PICTURE: it happens somewhere concrete (a counter, a garage, a casino aisle, a locker room), so the world look has
+  something to show; abstract topics ("inflation explained") fail this.
+- A TWIST AT THE END: the last line flips what the viewer thought (the rival had to copy him; the loophole was legal all along).
+Title = the paradox or the mystery in under 8 words, never a plain fact ("Josh Allen's contract" -> "Why the Bills Paid More Than
+the Contract Says"). Famous-athlete money stories still lead the mix: find the paradox or the hidden mechanism inside them.
+Write the 2 tests it passes into the angles.md line (e.g. "paradox+mechanism").
+
 ## 2b. World look: place, cast, payoff (Dec 1, Sam: copy Ricks Clips + ThatStickmanExplains)
 The picture is a real little 3D world and the camera travels through it. Write so the planner can do that:
 - EACH SENTENCE MOVES TO A NEW LITERAL PLACE that shows the thing it names (keys on a wall, a rent notice on a door, a calendar,
