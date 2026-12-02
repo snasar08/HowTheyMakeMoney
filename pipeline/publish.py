@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.error
@@ -30,7 +31,7 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo(os.environ.get("CHANNEL_TZ", "America/New_York"))
 # Daily posting times (local). One slot per video rendered in a run.
-SLOTS = [s.strip() for s in os.environ.get("POST_SLOTS", "12:00,15:00,16:30,18:00,20:00").split(",") if s.strip()]
+SLOTS = [s.strip() for s in os.environ.get("POST_SLOTS", "12:00,19:00").split(",") if s.strip()]
 # Nothing is rendered or delivered by the nightly run before this date (New York).
 POST_START = dt.date.fromisoformat(os.environ.get("POST_START") or "2026-10-27")
 BUFFER_API = "https://api.buffer.com"
@@ -41,7 +42,42 @@ def posting_started(now: dt.datetime | None = None) -> bool:
     return (now or dt.datetime.now(TZ)).date() >= POST_START
 
 
-MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "5"))
+MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "2"))
+# Sam, Nov 19: on a day a long-form film posts (pipeline.films, every 3 days), only 1 Short + the film.
+FILM_DAY_SHORTS = int(os.environ.get("FILM_DAY_SHORTS", "1"))
+
+
+def film_days(now: dt.datetime | None = None) -> set[dt.date]:
+    try:
+        from . import films
+        return films.film_days(now or dt.datetime.now(TZ))
+    except Exception as exc:  # noqa: BLE001  (never block Shorts over the film queue)
+        print(f"::warning title=film days::{exc!r}")
+        return set()
+
+
+def day_cap(day: dt.date, fdays: set[dt.date]) -> int:
+    """Shorts allowed on this New York date: MAX_PER_DAY, or FILM_DAY_SHORTS on a film day."""
+    return min(MAX_PER_DAY, FILM_DAY_SHORTS) if day in fdays else MAX_PER_DAY
+# Buffer free plan, Nov 19 2026: at most 2 YouTube posts in any rolling 24 h (status.buffer.com), else
+# the post fails with "daily posting limit". Slots are nudged later in NUDGE_MIN steps (up to NUDGE_MAX_MIN)
+# so no 24 h window ever holds more than ROLLING_MAX posts. Nov 21 (Sam: "post throughout the day"): no margin;
+# a 24.25 h window can never fit 2 posts a day, so it pushed both into the evening, 15 min apart.
+ROLLING_MAX = int(os.environ.get("ROLLING_MAX", "2"))
+# Nov 24: Buffer free plan = 2 YouTube posts per rolling 24 h, and Buffer publishes a little late, so a post
+# exactly 24 h after the one two back failed ("daily posting limit"). Keep 15 min of margin past 24 h.
+ROLLING_WIN = dt.timedelta(hours=float(os.environ.get("ROLLING_H", "24.25")))
+NUDGE_MIN = int(os.environ.get("NUDGE_MIN", "15"))
+NUDGE_MAX_MIN = int(os.environ.get("NUDGE_MAX_MIN", "120"))
+SAME_DAY_GAP = dt.timedelta(hours=float(os.environ.get("SAME_DAY_GAP_H", "4")))
+
+
+def rolling_ok(t: dt.datetime, others) -> bool:
+    """True if adding a post at t keeps every ROLLING_WIN window at <= ROLLING_MAX posts."""
+    near = sorted([x for x in others if abs(x - t) < ROLLING_WIN] + [t])
+    return all(sum(1 for y in near if p <= y < p + ROLLING_WIN) <= ROLLING_MAX for p in near)
+
+
 # render only for open slots this far ahead; the evening run fills tomorrow, the backup run tops up
 HORIZON_H = float(os.environ.get("SLOT_HORIZON_H", "36"))
 
@@ -60,12 +96,13 @@ def taken_slots(scripts: list[dict]) -> dict[dt.datetime, str]:
 def publish_slots(n: int, now: dt.datetime | None = None, taken=None, horizon_h: float | None = None
                   ) -> list[dt.datetime]:
     """Up to n free posting times: never sooner than MIN_LEAD_MIN (default 20) minutes from now,
-    never a slot that already has a post, never more than MAX_PER_DAY posts on one day. A slot
+    never a slot that already has a post, never more than MAX_PER_DAY posts on one day (1 on a film day). A slot
     that has passed (late run) simply isn't offered; the next free slot is used instead."""
     now = now or dt.datetime.now(TZ)
     taken = taken or {}
     lead = dt.timedelta(minutes=int(os.environ.get("MIN_LEAD_MIN", "20")))
     end = now + dt.timedelta(hours=horizon_h) if horizon_h else None
+    fdays = film_days(now)
     per_day: dict[dt.date, int] = {}
     for t in taken:
         per_day[t.date()] = per_day.get(t.date(), 0) + 1
@@ -75,11 +112,23 @@ def publish_slots(n: int, now: dt.datetime | None = None, taken=None, horizon_h:
             break
         for s in SLOTS:
             hh, mm = map(int, s.split(":"))
-            t = dt.datetime.combine(day, dt.time(hh, mm), TZ)
-            if len(out) >= n or t <= now + lead or t in taken or (end and t > end):
+            base = dt.datetime.combine(day, dt.time(hh, mm), TZ)
+            if len(out) >= n:
                 continue
-            if per_day.get(day, 0) >= MAX_PER_DAY:
+            if per_day.get(day, 0) >= day_cap(day, fdays):
                 break
+            t = None
+            for k in range(0, NUDGE_MAX_MIN + 1, NUDGE_MIN):
+                c = base + dt.timedelta(minutes=k)
+                if c <= now + lead or c in taken or (end and c > end) or c.date() != day:
+                    continue
+                if any(x.date() == day and abs(x - c) < SAME_DAY_GAP for x in list(taken) + out):
+                    continue   # Nov 21, Sam: spread through the day, never two posts minutes apart
+                if rolling_ok(c, list(taken) + out):
+                    t = c
+                    break
+            if t is None:
+                continue
             out.append(t)
             per_day[day] = per_day.get(day, 0) + 1
         day += dt.timedelta(days=1)
@@ -248,9 +297,90 @@ def _buffer(video: Path, script: dict, when: dt.datetime) -> dict:
               f"status={check.get('status')}")
         return {**rel, "mode": "buffer", "buffer_post": post["id"], "buffer_status": check.get("status")}
     except Exception as exc:
-        print(f"::warning title=Buffer failed for {script['id']}::{exc} — left as a GitHub Release "
+        err = scrub_error(f"{type(exc).__name__}: {exc}")
+        print(f"::warning title=Buffer failed for {script['id']}::{err} — left as a GitHub Release "
               f"to post by hand")
-        return rel
+        return {**rel, "buffer_error": err}
+
+
+_SECRET_RES = [
+    re.compile(r"(?i)(authorization|bearer|api[_-]?key|token|secret|password)(\"?\s*[:=]?\s*\"?)(bearer\s+)?[A-Za-z0-9._~+/=-]{8,}"),
+    re.compile(r"(?:gh[pousr]_|github_pat_|sk-|AIza|ya29\.)[A-Za-z0-9_.-]{8,}"),
+    re.compile(r"[A-Za-z0-9_-]{32,}"),   # any long opaque blob
+]
+
+
+def scrub_error(text: str, limit: int = 600) -> str:
+    """Error text safe to commit to a public repo: anything key/token-like is masked, and the env's own
+    BUFFER_API_KEY value (if set) is removed outright."""
+    text = str(text)
+    key = os.environ.get("BUFFER_API_KEY")
+    if key:
+        text = text.replace(key, "[redacted]")
+    for rx in _SECRET_RES:
+        text = rx.sub(lambda m: (m.group(1) + m.group(2) + "[redacted]") if m.re is _SECRET_RES[0] else "[redacted]", text)
+    return text[:limit]
+
+
+HEAL_MIN_LEAD = dt.timedelta(minutes=20)
+BUFFER_QUEUE_LIMIT = 10   # Buffer free plan: 10 scheduled posts per channel
+
+
+def count_queued(scripts: list[dict], now: dt.datetime | None = None) -> int:
+    """Future posts already booked on Buffer according to our records."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    n = 0
+    for s in scripts:
+        d = s.get("delivered") or {}
+        if d.get("mode") == "buffer" and d.get("buffer_post") and d.get("post_at"):
+            if dt.datetime.fromisoformat(d["post_at"]) > now:
+                n += 1
+    return n
+
+
+def log_queue(scripts: list[dict], now: dt.datetime | None = None) -> int:
+    n = count_queued(scripts, now)
+    print(f"[publish] Buffer queue (from records): {n} future post(s) scheduled "
+          f"(free plan allows {BUFFER_QUEUE_LIMIT} per channel)")
+    if n >= BUFFER_QUEUE_LIMIT - 1:
+        print(f"::warning title=Buffer queue near its limit::{n} future posts scheduled; the free plan "
+              f"allows {BUFFER_QUEUE_LIMIT}, further createPost calls may be rejected")
+    return n
+
+
+def heal_release_posts(paths: list[Path], now: dt.datetime | None = None) -> int:
+    """Retry Buffer for records that fell back to a GitHub Release while their slot is still ahead.
+    Same release asset, SAME post_at; records that already have a buffer_post are never touched."""
+    if os.environ.get("UPLOAD_MODE", "release") != "buffer":
+        return 0
+    now = now or dt.datetime.now(dt.timezone.utc)
+    healed = 0
+    for path in paths:
+        try:
+            script = json.loads(Path(path).read_text(encoding="utf-8"))
+            d = script.get("delivered") or {}
+            if d.get("mode") != "release" or d.get("buffer_post") or not d.get("asset_url") or not d.get("post_at"):
+                continue
+            when = dt.datetime.fromisoformat(d["post_at"])
+            if when - now <= HEAL_MIN_LEAD:
+                continue
+            try:
+                post = buffer_schedule(d["asset_url"], script, when)
+                check = buffer_post(post["id"])
+            except Exception as exc:  # noqa: BLE001
+                err = scrub_error(f"{type(exc).__name__}: {exc}")
+                print(f"::warning title=Buffer retry failed for {script['id']}::{err}")
+                d["buffer_error"] = err
+                Path(path).write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                continue
+            d.pop("buffer_error", None)
+            d.update(mode="buffer", buffer_post=post["id"], buffer_status=check.get("status"))
+            Path(path).write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            healed += 1
+            print(f"[publish] healed {script['id']}: now on Buffer as {post['id']} for {when.isoformat()}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"::warning title=heal skipped {Path(path).stem}::{scrub_error(exc)}")
+    return healed
 
 
 def _youtube(video: Path, script: dict, when: dt.datetime) -> dict:

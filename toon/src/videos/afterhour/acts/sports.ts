@@ -71,7 +71,7 @@ const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
   const h = Math.max(0, p.y - r); b.position.set(p.x, 0.035, p.z); b.scale.setScalar(r * (1.25 - 0.1 * Math.min(h, 3)) * 1.1); b.visible = h < 6;
 };
 
-type Ball = { g: THREE.Group; spin: THREE.Group; r: number };
+export type Ball = { g: THREE.Group; spin: THREE.Group; r: number };
 const basketball = (r: number): Ball => {
   const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
   const m = mesh(new THREE.SphereGeometry(r, 28, 18), toonMat("#f5802a")); outline(m, 0.024); spin.add(m);
@@ -84,7 +84,7 @@ const basketball = (r: number): Ball => {
   }
   return { g, spin, r };
 };
-const soccerball = (r: number): Ball => {
+export const soccerball = (r: number): Ball => {
   const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
   const m = mesh(new THREE.SphereGeometry(r, 24, 16), toonMat("#fafafa")); outline(m, 0.024); spin.add(m);
   const ph = (1 + Math.sqrt(5)) / 2, dk = new THREE.MeshBasicMaterial({ color: "#1b1b24", side: THREE.DoubleSide });
@@ -120,7 +120,7 @@ const makeHoop = (rim: THREE.Vector3, face: number, R = 0.3): Hoop => {
   const top = 0.75;
   cyl(g, 0.09, rim.y + top, "#8f97a6", 0, (top - rim.y) / 2, bz - 1.4);
   bx(g, 0.14, 0.14, 1.4, "#8f97a6", 0, 0.55, bz - 0.72, 0.015);
-  bx(g, 0.75, 1.2, 0.75, "#2a3b9c", 0, -rim.y + 0.6, bz - 1.4);
+  bx(g, 0.7, 0.45, 0.7, "#2a3b9c", 0, -rim.y + 0.225, bz - 1.4);   // Nov 24: a low pole pad (the tall one read as a pedestal the shoe stood on)
   const strands: THREE.Mesh[] = [], sm_ = new THREE.MeshBasicMaterial({ color: "#ffffff" }), sg = new THREE.CylinderGeometry(0.009, 0.009, 1, 5);
   for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(sg, sm_); g.add(m); strands.push(m); }
   const A = new Vec(), B = new Vec();
@@ -148,8 +148,8 @@ export const exAt = (t: number, rows: [number, Expr][]): Expr => { let e = rows[
 /** a cel-style text pop in the world ("SWISH", "+2", "GOAL"): pops with an overshoot at t0 and stays; call the returned fn every tick */
 export const popText = (root: THREE.Object3D, text: string, pos: V3, w = 1.5, fg = "#ffe14a", bg = "#1b1b24", sub?: string) => {
   const W = 800, H = 320, tex = drawCard({ text, kind: "sign", bg, fg, sub }, W, H);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, depthTest: false }));
-  m.position.set(...pos); m.visible = false; m.renderOrder = 20; root.add(m);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: true, depthTest: false, fog: false }));
+  m.position.set(...pos); m.visible = false; m.renderOrder = 20; m.userData.popup = true; m.userData.noFly = true; root.add(m);
   return (t0: number, t: number, t1 = 99) => {
     const a = t - t0; m.visible = a >= 0 && a < t1 - t0; if (!m.visible) return;
     const k = a < 0.16 ? (a / 0.16) * 1.3 : a < 0.3 ? 1.3 - 0.3 * ((a - 0.16) / 0.14) : 1 + 0.02 * Math.sin(a * 9);
@@ -168,7 +168,7 @@ export const starAt = (root: THREE.Object3D, col = "#fff27a") => {
 };
 
 /** hide the set's own loose ball (court / pitch) so only the act's ball is on the floor */
-const clearBall = (c: ActCtx) => {
+export const clearBall = (c: ActCtx) => {
   const b = c.spots.ball; if (!b) return;
   c.root.updateMatrixWorld(true);
   c.root.traverse((o) => {
@@ -281,7 +281,9 @@ const rimMove = (mode: "dunk" | "layup"): ActDef => ({ pose: "run", view: "actd"
   const Tf = 0.5, G = 13.5, vy = (rim.y - ball0.y + 0.5 * G * Tf * Tf) / Tf, vT = vy - G * Tf;
   const tRel = RUN + tR - T0;   // shot time of the release
   const pop = popText(root, mode === "dunk" ? "SLAM!" : "+2", [rim.x + 0.5, rim.y + 1.0, rim.z + 0.3], 1.2, "#ffffff", mode === "dunk" ? "#d3202f" : "#d3202f");
-  return { tick(t) {
+  const LOOP = tRel + (mode === "dunk" ? 1.55 : 1.8);   // Nov 24: a long shot repeats the whole run-jump-slam (it used to stand at the hoop after one dunk)
+  return { tick(t0) {
+    const t = t0 < LOOP ? t0 : t0 % LOOP;
     pop(mode === "dunk" ? tRel : tRel + Tf - 0.05, t);
     let pose: "run" | "dunk", pt: number;
     if (t < RUN) { hero.root.position.set(jx - f0.x * 1.7 * (1 - t / RUN), H[1], jz - f0.z * 1.7 * (1 - t / RUN)); pose = "run"; pt = t; }
@@ -380,9 +382,9 @@ const pass: ActDef = { pose: "dribble", view: "actc", build(c) {
 } };
 
 const kick: ActDef = { pose: "run", view: "act", build(c) {
-  const { root, hero, heroAt: H } = c;
+  const { root, hero } = c; const H: [number, number, number] = [c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2]];
   clearBall(c); const g = new THREE.Group(), W = 2.8, D = 1.2, Ht = 1.9; root.add(g);
-  const G0 = new Vec(H[0] + 2.5, 0, H[2] - 1.2); g.position.copy(G0); g.rotation.y = -0.71;
+  const G0 = new Vec(H[0] + 1.9, 0, H[2] - 1.0); g.position.copy(G0); g.rotation.y = -0.71;
   const white = toonMat("#fafafa");
   for (const s of [-1, 1]) { cyl(g, 0.06, Ht, "#fafafa", s * W / 2, Ht / 2, 0, 0.02); cyl(g, 0.045, 1.5, "#fafafa", s * W / 2, 0.75, -D, 0.015); }
   const bar = mesh(new THREE.CylinderGeometry(0.06, 0.06, W, 12), white, 0, Ht, 0); bar.rotation.z = PI / 2; bar.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, W + 0.04, 12), INK)); g.add(bar);
@@ -396,9 +398,9 @@ const kick: ActDef = { pose: "run", view: "act", build(c) {
   // heading towards the goal; sample the right foot to find when it is furthest forward and where the ball must sit
   const d = new Vec(G0.x - H[0], 0, G0.z - H[2]).normalize(), rot = Math.atan2(d.x, d.z); hero.root.rotation.y = rot;
   const rig = rigOf(hero);
-  const hips = rig.children.filter((o) => o.type === "Group" && Math.abs(Math.abs(o.position.x) - 0.125) < 1e-3 && o.children.length >= 3);
+  const hips = rig.children.filter((o) => o.type === "Group" && o.name === "hip" && o.children.length >= 3);
   const hipR = hips.find((o) => o.position.x > 0) ?? hips[0], knee = hipR.children.find((o) => o.type === "Group")!;
-  const foot = knee.children.find((o) => o.type === "Mesh" && Math.abs(o.scale.z - 1.6) < 1e-6) ?? knee;
+  const foot = knee.children.find((o) => o.name === "foot") ?? knee;
   const V = 2.2;
   let tc = 0.4285, best = -9;
   for (let t = 0.2; t < 0.7; t += 1 / 120) { hero.set(t, "run", "smile"); const f = wp(foot).sub(new Vec(H[0], 0, H[2])).dot(d) - V * (0.4285 - t) * -1 * 0; if (f > best) { best = f; tc = t; } }
@@ -407,7 +409,7 @@ const kick: ActDef = { pose: "run", view: "act", build(c) {
   const B = footRel.clone().addScaledVector(d, r + 0.04); B.y = r;
   const aim = new Vec(G0.x, 1.15, G0.z).addScaledVector(new Vec(Math.sin(-0.71), 0, Math.cos(-0.71)), -0.9);
   const Tf = 0.5, Gv = 9.8, vy = (aim.y - r + 0.5 * Gv * Tf * Tf) / Tf;
-  const pop = popText(root, "GOAL!", [G0.x - 0.5, 2.9, G0.z + 0.2], 1.6, "#ffe14a");
+  const pop = popText(root, "GOAL!", [G0.x - 1.0, 2.9, G0.z + 0.2], 1.4, "#ffe14a");
   return { tick(t) {
     pop(tc + Tf - 0.05, t);
     let pose: "run" | "cheer", pt: number;
@@ -494,7 +496,7 @@ const trophy_lift: ActDef = { pose: "cheer", view: "actc", build(c) {
   seed.forEach((s, i) => conf.setColorAt(i, new THREE.Color(cols[i % cols.length])));
   conf.frustumCulled = false; root.add(conf);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new Vec(), sc = new Vec();
-  const pop = popText(root, "CHAMPION!", [H[0] - 0.5, H[1] + 3.1, H[2] + 0.3], 1.4, "#ffe14a");
+  const pop = popText(root, "CHAMPION!", [H[0] - 0.1, H[1] + 3.1, H[2] + 0.3], 1.3, "#ffe14a");
   return { tick(t) {
     pop(0.8, t);
     const lift = seg(t, 0.0, 0.6), SY = shY(hero), HY = hero.headY;

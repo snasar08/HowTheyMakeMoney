@@ -30,14 +30,104 @@ PEOPLE = re.compile(r"\b(person|people|man|woman|couple|family|shopper|worker|ca
                     r"customer|customers|crowd|fan|player|gamer|chef|pilot|student|friend|parent|teenager|kid|traveler|barista|technician|engineer|runner|clerk|singer|crew|rider|employee|adult)s?\b", re.I)
 
 
+POV_THINGS = ("bathtub", "lightbulb", "house", "coin", "cup", "phone", "truck", "ticket")
+POV_OPS = ("", "+", "−", "×", "÷", "=")
+
+
+def pov_unspoken_numbers(s: dict) -> list[str]:
+    """pov (Nov 24, Sam: the mint video "voice hits" were off): a big card shows the number the voice says AT THAT
+    MOMENT. When a scene has as many toon beats as sentences, a card's number must be spoken in its own sentence
+    (a number said one sentence earlier, or never said, makes the card hit on the wrong words)."""
+    out = []
+    num = re.compile(r"\d[\d,]*(?:\.\d+)?")
+    for si, sc in enumerate(s.get("scenes", [])):
+        sents = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z])", sc.get("narration", "").strip()) if x]
+        beats = sc.get("toon") or []
+        if len(sents) != len(beats):
+            continue
+        for bi, (sent, b) in enumerate(zip(sents, beats)):
+            card = (b.get("card") or {}).get("text", "")
+            said = {n.replace(",", "") for n in num.findall(sent)}
+            said |= {f"{d}.{c.zfill(2)}" for d, c in re.findall(r"(\d+) dollars? and (\d+) cents?", sent)}  # "12 dollars and 99 cents" = 12.99
+            said |= {str(i) for i, w in enumerate(("zero one two three four five six seven eight nine ten").split())
+                     if re.search(rf"\b{w}\b", sent, re.I)}
+            for n in num.findall(card):
+                if n.replace(",", "") not in said:
+                    out.append(f"scene {si + 1} beat {bi + 1}: card {card!r} shows {n} but that sentence never says it")
+    return out
+
+
+def lint_pov(s: dict) -> list[str]:
+    """pov format (Nov 23): top-level "pov" line plus optional per-sentence math / units / journey."""
+    err = []
+    pov = s.get("pov")
+    if s.get("format") == "pov":
+        if not isinstance(pov, str) or not pov.strip():
+            err.append('pov format needs a top-level "pov": "POV: you ..."')
+    if pov is not None:
+        if not isinstance(pov, str) or not pov.startswith("POV: you "):
+            err.append(f'"pov" must start with "POV: you " (got {pov!r})')
+        elif len(pov) > 40:
+            err.append(f'"pov" is {len(pov)} chars (max 40)')
+    for i, sc in enumerate(s.get("scenes", [])):
+        for j, t in enumerate(sc.get("toon") or []):
+            if not isinstance(t, dict):
+                continue
+            w = f"scene {i + 1} sentence {j + 1}"
+            m = t.get("math")
+            if m is not None:
+                if not isinstance(m, list):
+                    err.append(f"{w}: math must be a list")
+                else:
+                    for k, it in enumerate(m):
+                        if not isinstance(it, dict) or it.get("op", "") not in POV_OPS:
+                            err.append(f"{w}: math[{k}] op must be one of '', +, −, ×, ÷, = (got {it.get('op') if isinstance(it, dict) else it!r})")
+                            continue
+                        if not isinstance(it.get("value"), str) or not it["value"] or len(it["value"]) > 14:
+                            err.append(f"{w}: math[{k}] value must be a non-empty string of 14 chars or fewer")
+                        lab = it.get("label", "")
+                        if not isinstance(lab, str) or len(lab) > 22:
+                            err.append(f"{w}: math[{k}] label must be a string of 22 chars or fewer")
+                        if "result" in it and not isinstance(it["result"], bool):
+                            err.append(f"{w}: math[{k}] result must be true/false")
+            u = t.get("units")
+            if u is not None:
+                if not isinstance(u, dict) or u.get("thing") not in POV_THINGS:
+                    err.append(f"{w}: units.thing must be one of {' / '.join(POV_THINGS)}")
+                else:
+                    c = u.get("count")
+                    if not isinstance(c, int) or isinstance(c, bool) or not 1 <= c <= 20:
+                        err.append(f"{w}: units.count must be an integer 1-20 (got {c!r})")
+                    if "fill" in u and not isinstance(u["fill"], bool):
+                        err.append(f"{w}: units.fill must be true/false")
+                    lab = u.get("label")
+                    if lab is not None and (not isinstance(lab, str) or not lab.strip() or len(lab) > 24):
+                        err.append(f"{w}: units.label must be a non-empty string of 24 chars or fewer (exact words from the narration)")
+                    elif isinstance(lab, str):
+                        nums = re.findall(r"\d[\d,]*(?:\.\d+)?", lab)
+                        spoken = " ".join(x.get("narration", "") for x in s.get("scenes", [])).replace(",", "")
+                        for n in nums:
+                            if n.replace(",", "") not in spoken:
+                                err.append(f'{w}: units.label number "{n}" is not in the narration (never invent numbers)')
+            if "journey" in t and not isinstance(t["journey"], str):
+                err.append(f"{w}: journey must be a string")
+            if "react" in t:
+                from .toon_director import POV_EXPRS, POV_POSES
+                r = t["react"]
+                if not isinstance(r, list) or not r or not all(isinstance(x, list) and len(x) == 2 and x[0] in POV_POSES and x[1] in POV_EXPRS for x in r):
+                    err.append(f"{w}: react must be a list of [pose, face] pairs (poses {'/'.join(POV_POSES)}; faces {'/'.join(POV_EXPRS)})")
+    return err
+
+
 def lint(s: dict) -> tuple[list[str], list[str]]:
     err, warn = [], []
     scenes = s.get("scenes", [])
     narr = re.sub(r"(?<![A-Za-z])B:\s*", "", " ".join(sc.get("narration", "") for sc in scenes))
     spoken = narr + " " + s.get("loop", "") + " Comment which brand we should do next, and subscribe."
     first = scenes[0]["narration"] if scenes else ""
-    if s.get("format") not in ("how", "whatif", "careers", "famous", "story"):
-        err.append(f"format must be how / whatif / careers / famous / story (got {s.get('format')!r})")
+    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov"):
+        err.append(f"format must be how / whatif / careers / famous / story / pov (got {s.get('format')!r})")
+    err += lint_pov(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")
     if s.get("visual_style") == "lowpoly" and s.get("status") == "ready" and not LOWPOLY_LIVE:
@@ -70,9 +160,11 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         if b in low:
             err.append(f"banned phrase: '{b.strip()}'")
     est = len(spoken.split()) / WPS + 0.4 * len(scenes)
+    if s.get("length_test") == "long" and est < 36:
+        warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
     if not LEN_MIN <= est <= (70 if story else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
-    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous":
+    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")
     for sc in scenes:
         for sent in re.split(r"(?<=[.!?])\s+", sc.get("narration", "")):
@@ -88,7 +180,7 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         need = min(10, int(est / 1.4 / 2))  # photo beats past the pool become slam cards, never repeats
         if len(pics) < need:
             warn.append(f"only {len(pics)} photos for ~{need} photo beats (add to `photos`; no repeats)")
-    if s.get("visual_style") == "lowpoly" and s.get("format") not in ("whatif", "famous", "story"):
+    if s.get("visual_style") == "lowpoly" and s.get("format") not in ("whatif", "famous", "story", "pov"):
         warn.append("low-poly is meant for whatif / famous Shorts")
     if s.get("status") == "ready" and s.get("visual_style") not in ("lowpoly", "editorial"):
         imgs = s.get("images", {})
@@ -112,6 +204,29 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         need = int(spoken / 2.6 / 3)  # about one new picture every 3 s; word cards fill the rest
         if len(s.get("images", {})) < need:
             warn.append(f"only {len(s.get('images', {}))} images for ~{need} needed (no picture twice in a Short)")
+    fc = s.get("first_comment")
+    if fc is not None:   # Nov 22, Sam: the channel's own comment under every Short (pipeline/first_comment.py)
+        if not isinstance(fc, str) or not fc.strip():
+            err.append("first_comment is empty")
+        elif len(fc) > 120:
+            err.append(f"first_comment is {len(fc)} characters (max 120)")
+        elif re.search(r"https?://|www\.|@|#", fc):
+            err.append("first_comment has a link, @ or # (not allowed)")
+        elif "?" not in fc:
+            warn.append("first_comment should ask viewers something (end with a question)")
+    if s.get("status") in ("ready", "draft"):   # Dec 1 COMMENTS: two easy answers, spoken, and the channel picks a side
+        from .comment_q import choices, strict, takes_side
+        ch, q = choices(s.get("cta_question", "")), s.get("cta_question", "")
+        msg = []
+        if not ch:
+            msg.append(f"cta_question {q!r} has no two easy answers (write 'A or B?' tied to this Short's number/story)")
+        elif ch[0] != "yes" and not all(w.lower() in (s.get("cta") or "").lower() for w in (ch[0], ch[1])):
+            msg.append("cta (the spoken last line) does not say both answers of cta_question")
+        if fc and strict(s) and not takes_side(fc, choices(s.get("cta_question", ""))):
+            msg.append("first_comment does not pick a side (start 'Nacua for me: <short fact about Nacua from the script>.' or 'Going with Nacua.' or 'Yes for me.')")
+        (err if strict(s) and fc is not None else warn).extend(msg)
+    if fc is None and s.get("status") == "ready":
+        warn.append("no first_comment (the channel's own comment when it posts; see WRITER_GUIDE)")
     return err, warn
 
 

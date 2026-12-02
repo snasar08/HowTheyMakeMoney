@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "./common";
 
-export type CardSpec = { text: string; kind?: "sign" | "screen" | "paper" | "flip" | "tomb" | "white"; sub?: string; bg?: string; fg?: string };
+export type CardSpec = { text: string; kind?: "sign" | "screen" | "paper" | "flip" | "tomb" | "white"; sub?: string; bg?: string; fg?: string; shown?: number /* Dec 1: sign writes itself, this many letters so far (layout uses the full text) */ };
 const CACHE = new Map<string, THREE.Texture>();
 
 export const drawCard = (C: CardSpec, W: number, H: number) => {
@@ -18,9 +18,21 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const ink = (lw: number) => { g.lineWidth = lw; g.strokeStyle = "#141018"; g.stroke(); };
     if (kind === "sign") {
+      // Dec 1 world look: a painted billboard / board face (inner rim, corner bolts), letters written one by one when `shown` is set
       rr(14, 14, W - 14, H - 14, 36); g.fillStyle = C.bg ?? "#111316"; g.fill(); ink(18);
+      rr(34, 34, W - 34, H - 34, 26); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5; g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.35)"; for (const [bx, by] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill(); }
+      if (C.sub && lines.length === 1) lines.push(C.sub);   // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
       const sz = (H - 140) / lines.length;
-      lines.forEach((ln, i) => { fit(ln, W - 120, sz * 0.82); g.fillStyle = C.fg ?? "#b8f12a"; g.shadowColor = C.fg ?? "#b8f12a"; g.shadowBlur = 18; g.fillText(ln, W / 2, 70 + sz * (i + 0.5)); g.shadowBlur = 0; });
+      let left = C.shown === undefined ? 1e9 : C.shown;
+      lines.forEach((ln, i) => {
+        const fs = fit(ln, W - 120, sz * (lines.length > 1 && i > 0 ? 0.62 : 0.82)), full = g.measureText(ln).width, x0 = W / 2 - full / 2;
+        const part = ln.slice(0, Math.max(0, Math.min(ln.length, Math.floor(left)))); left -= ln.length + 1;
+        g.fillStyle = C.fg ?? "#b8f12a"; g.shadowColor = C.fg ?? "#b8f12a"; g.shadowBlur = 18; g.textAlign = "left";
+        g.fillText(part, x0, 70 + sz * (i + 0.5));
+        if (C.shown !== undefined && part.length > 0 && part.length < ln.length) g.fillRect(x0 + g.measureText(part).width + 6, 70 + sz * (i + 0.5) - fs * 0.4, 9, fs * 0.8);   // pen caret while it writes
+        g.textAlign = "center"; g.shadowBlur = 0;
+      });
     } else if (kind === "screen") {
       rr(14, 14, W - 14, H - 14, 50); g.fillStyle = "#d9d6cf"; g.fill(); ink(18);
       rr(70, 70, W - 70, H - 70, 24); g.fillStyle = C.bg ?? "#0c1a12"; g.fill(); ink(10);
@@ -53,3 +65,6 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
   CACHE.set(key, t);
   return t;
 };
+
+// Nov 29 edit style: a counting number card draws a new texture every few frames; the one it leaves is freed
+export const forgetCard = (C: CardSpec, W: number, H: number) => { const k = JSON.stringify([C, W, H]); CACHE.get(k)?.dispose(); CACHE.delete(k); };

@@ -14,35 +14,134 @@ Formats allowed: `famous`, `whatif`, `story`. Do NOT write `how` or `careers` (p
   best ever. So you ... which leads to ... still not enough?"). Most `plan` Shorts: athletes, or big companies in a
   race (Meta, Amazon, Nvidia). Step one is real and sourced; every later step is clearly imagined with NO made-up
   statistics; the description says in plain words it is a made-up plan, not company news.
-- Story length test this week: half the stories SHORT (25-35 s, 4-5 scenes, `"length_test": "short"`), half LONG
-  (45-60 s, 6-9 scenes, `"length_test": "long"`). Other Shorts: 22-28 s (a real story may run longer).
+- Length test (Nov 28, all formats): every Short so far stalls near 1000 views, the pattern a reference tutorial Sam
+  shared blames on Shorts that are too short (YouTube rewards total seconds watched, not just %). So half of ALL new
+  Shorts are SHORT (25-32 s, 4-5 scenes, `"length_test": "short"`) and half LONG (38-55 s, 7-10 scenes,
+  `"length_test": "long"`). A long Short needs an escalating bridge about every 7 s ("But it gets worse." / "Still not
+  enough?" / "Then ...") so no second is dead; script_check flags 9+ s with no bridge. weekly_mix compares the arms.
+- TOPICS FROM REAL OUTLIERS, never from a blank prompt (Nov 28): an AI asked for "viral ideas" gives everyone the same
+  10 ideas, and YouTube sees a saturated topic and stops testing it. Every new topic starts from a real video in our
+  niche or a next-door one (sports money, creators, brands, gaming, food) posted in the last 7 days whose views are
+  10x+ its channel's subscribers (YouTube / TikTok / Reddit search). Store it: `"outlier": {"url": ..., "views": ...,
+  "subs": ..., "seen": "YYYY-MM-DD"}`. Take the subject or the surprising fact, never their script, title or lines.
+  Skip a topic if a search shows many faceless/AI channels posted the same story this week. Copy a style, never a topic.
+- NO STOCK AI PHRASING (Nov 28): "here's the kicker", "let that sink in", "little did he know", "the rest is history",
+  "game-changer", "it's not just X, it's Y", "fast forward to" and friends read as a template. Write the way a friend
+  tells the story: plain words, real quotes from the sources, concrete nouns. script_check flags them.
+- HOOK TITLE (Nov 28): the `title` is drawn on frame 0 as the hook in 2 big lines with the number and one trigger word
+  in yellow, so keep it to 7 words or fewer, number first or second. Optional `"hook_highlight": ["BEAT"]` picks the
+  yellow words yourself. No dead air: line 1 starts on the first frame.
 - Pick topics with idea `score` 85+ (would a 13-18-year-old stop scrolling?). Sports, games, phones, food, sneakers,
   YouTubers rank high; hotels, B2B, office software rank low. Store it in `score`.
 - Before writing: read `analytics/insights.md`, `content/angles.md` (a repeat company needs a clearly different
   angle, new figures, new hook), and the best examples: `119-plan-nike.json` (the owner's favourite), 118, 120, 123,
   124. After writing, add one line per script to `content/angles.md`: `NNN | company | angle | key figures`.
 
-## 2. Hooks and pacing
-- Line 1 = the most surprising number or fact, 12 words or fewer, said first, on the overlay and in the title.
-  A question is optional (if used, put the number in it: "How much of your 34 dollar order ...").
-- Line 2 = the payoff or a sharper twist. Never setup, never a repeat of line 1. Viewers leave at 4-5 s.
-- Title carries the number ("From Selling Japan's Shoes to $46.3 Billion"). Person stories with a low start and a
-  dated number are the channel's fastest. Do not write more than 1 in 6 question titles.
-- Short sentences, but full ones: 6-14 words. Never two 2-4 word fragments in a row (Nov 17 review of the posted
-  Ninja Short: 6 of its 14 sentences were fragments like "That year?" / "By his own guess.", each read with a
-  falling pitch and a 0.7 s gap, so it sounded chopped). Calm, plain English, no hype words ("insane", "crazy").
-- Line one says WHO by name ("Ninja got paid 1 million dollars ..."), never only "him"/"he".
-- Time words must match the dates: "months earlier", "that same year", "a year later" only when the sourced dates
-  say so; otherwise say the year ("Back in 2017 ...").
-- Say the thing plainly so the voice can't blur it: "a rival game called Apex Legends", not "A rival to Fortnite"
-  (heard as "Arrival"). Every format now renders in the 3D look, so every line needs a picture (section 4).
-- Every few lines flips the one before it. Use 2-4 numbers, each sourced. Spell numbers for speech: "46.3 billion
-  dollars", "57 percent" ($ is allowed; it is spoken as dollars).
-- `loop`: one short line spoken last that leads back into line 1 ("So next time you lace up your shoes, remember:").
-- `cta` + `cta_question`: a this-or-that comment question ("Nike or Adidas?"). The last scene never says "Follow
-  for more" (the CTA is added automatically).
+## 2. Narration: fast, pulling, drawable (read this twice)
+Target sound: fast @afterhourtheories-style narration. Short full sentences, every line pulls into the next, every
+noun is something the 3D video can show, one clear payoff, and an ending that loops into line 1.
+
+What the data say (analytics/retention.md + insights.md, Nov 26, 90 Shorts): every Short stalls near 1000 views; the
+biggest drop (-13 to -17 pts) is at 4-5 s, right as line 1 ends. Surprise/number hooks median 1020 / 270 views at 48 h,
+question hooks 15. Number titles 1007, statement 33, question 18. Under 30 s: 781 views, 30-38 s: 15 (stories may run
+longer, but only if every line pulls). Best 25%-watched: "His dad worked up to 4 jobs at once. Now he earns 100
+million dollars a year." (118%), "A game company paid him 1 million dollars. To play its game." (112%). Worst: "Guess
+how much ..." (69-83%), "What if Nike's best store isn't even a Nike store?" (63%), "How did [company] ...?" (39-85%).
+
+The seven rules (pipeline/script_check.py scores them):
+1. HOOK: line 1 is 9 words or fewer (about 3.5 s). WHO by name + ONE number + a contradiction or low start (paid to
+   play, turned down, cut, zero offers, no license). A person with an odd concrete detail beats a company or a quiz.
+   Never open with "Guess how much", "How did / Why does [company] ...", "What if X isn't X", "Did you know".
+   A question is fine only if the number is in it and it is about a person. A year goes on a flip card, not in line 1.
+2. OPEN LOOP: line 2 starts by 3.5 s with But / Now / Then / So or a question and opens a gap ("but that's not how he
+   got rich"). Do not answer it before second 6. No setup, date talk or background before second 6.
+3. PULL: every line ends leaning into the next (a "but", a question, an unfinished step). Every few lines flips the
+   one before it. "Still not enough?" is the pull line of `plan` Shorts: use it, then give the bigger next step.
+4. LINE SHAPE: 6-14 words, one picture per sentence, calm plain English, no hype words ("insane", "crazy"). Never two
+   fragments of 4 words or fewer in a row ("That year?" / "By his own guess." read with a falling pitch and a 0.7 s gap,
+   it sounds chopped). Never 15+ words: the splitter breaks it at commas and the toon count drifts.
+5. DRAWABLE: every line names something that can be drawn: a person, a number, a shoe, a court, a burger, a contract, a
+   brand. Abstract words (success, journey, legacy, dream, future, growth, strategy) give the picture nothing: swap them
+   for the object or the act ("you sign the contract", not "you secure your future").
+6. ONE PAYOFF: one number or twist the whole Short builds to, 2-4 numbers in total, each sourced, spelled for speech
+   ("46.3 billion dollars", "57 percent"; $ is fine). Say the thing plainly so the voice can't blur it ("a rival game
+   called Apex Legends", not "A rival to Fortnite"). Time words ("a year later") only when the dates say so.
+7. LOOP ENDING: `loop` is the last spoken line and ends on a lead-in (colon or comma) that runs word for word into line 1
+   ("So next time someone says you're too young, remember:" + "You're Coco Gauff ..."). Never just "So remember:".
+Line one says WHO by name ("Ninja got paid 1 million dollars ..."), never only "him"/"he".
+
+Bad line -> better line (all real lines from this repo; the numbers never change, only the wording):
+| Bad (why) | Better |
+|---|---|
+| "You're Nvidia, and in one quarter you made 115.8 billion dollars." (12 words, hook late) | "You're Nvidia: 115.8 billion dollars in one quarter." |
+| "You have to eat every Oreo made in a year: 40 billion." (12) | "You must eat 40 billion Oreos, a year's worth." |
+| "Max Verstappen raced in Formula One at 17, without a road license." (12) | "Verstappen raced Formula One at 17, no road license." |
+| "George Lucas took only 150,000 dollars ..." then "He later sold his company for 4.05 billion." (no gap) | same hook, then "But he later sold his company for 4.05 billion." |
+| "You're Shai Gilgeous-Alexander. Picked 11th, traded twice, then you win MVP and the title in the same year." (3-word fragment, 15-word line) | "You're Shai Gilgeous-Alexander, the 11th pick. But you're traded twice. Then you win MVP and the title in one year." |
+| "You are Ken Kutaragi, and your PlayStation sold over 102 million units." (12, filler "you are ... and") | "You're Ken Kutaragi: PlayStation sold over 102 million units." |
+| "In April 2026, Kevin Durant's company bought a 515 acre amusement park." (date eats the hook) | "Kevin Durant's company bought a 515 acre amusement park." then the date in line 2 |
+| loop "So remember:" (leads nowhere) | "So next time you ride a roller coaster, remember:" |
+| "Guess how much ..." / "How did [company] ...?" | the number first: "A game company paid him 1 million dollars. To play its game." |
+| "It's all about the journey and success." (nothing to draw) | "You sign the contract. You count the cash." |
+
+Other fields:
+- `cta` + `cta_question`: a this-or-that comment question ("Nike or Adidas?"). The last scene never says "Follow for
+  more" (the CTA is added automatically).
+- END QUESTION (Dec 1, goal COMMENTS; comments were ~0): `cta_question` is ALWAYS two easy answers tied to this Short's
+  own number or story ("Nacua or Chase?", "Pick 41 or the max contract?"; a yes/no like "Was it worth it?" also works), never
+  vague ("Worst trade ever?": write "Luka's trade: worst ever, yes or no?"). The bubble stays up >= 2 s.
+- SILENT END ASK (Dec 2, 1000-view jail: in 18 of 27 Shorts the biggest drop sat in the last 20% = the spoken "comment and
+  subscribe" ending, so viewers left before the loop line): render.py CTA_MODE=silent (default) no longer SPEAKS `cta` and has
+  no subscribe click. The `cta_question` bubble pops over the LAST STORY LINE's final 2 s, then the `loop` line plays at once.
+  So: the last story line must still be strong while the bubble is up (the payoff, not a summary), and `cta_question` is the
+  only ask (keep `cta` filled for CTA_MODE=spoken). An argument people can pick a side in beats a quiz question.
+- `first_comment` (Nov 22, pipeline/first_comment.py; Dec 1: PICKS A SIDE): sounds like a real fan, one line, max 120
+  characters, kid-safe, only numbers that are in the script, never rude. Pick one answer: "Nacua for me: Puka Nacua was
+  the 177th pick. Nacua or Chase? 👇", "My vote: wish. Wish or keep the coin?" (an action option: "My vote: x", "I'd say x", "X, no question"), "Yes for me. ...yes or no?". A fact is
+  allowed only if it is about the pick itself. If it does not pick a side, the bot builds one the same way from
+  cta_question. Not a copy of `cta_question` alone: add a twist. No links, @, # or new facts; at most one emoji.
+- Title: the number + the contradiction, 50 characters or fewer, at most 1 in 6 questions.
 - Vary `hook_style` (question / number / whatif / challenge / surprise) and `title_style` (question / number /
   statement / whatif). No two Shorts in a row share format + theme + hook style.
+
+## 2a. Interesting topics (Dec 2, Sam: "make the topics more interesting")
+The two reference Shorts (16.5M and 478k views on 3k subs) won on the IDEA before the look. Their titles: "The Window That Breaks
+Japan's Gambling Law", "Why the Best Mechanic in Town Went Broke". Every topic must pass at least 2 of these, or it is dropped:
+- PARADOX: something that sounds impossible or backwards ("the best mechanic went broke", "the free app that made $10B",
+  "the team that lost and got paid more"). The title states the paradox; the Short resolves it.
+- HIDDEN MECHANISM / LOOPHOLE: a real rule, trick or system most people never noticed (the prize window, the "free" check-up,
+  why stadium water costs $8, how a card company earns when you pay with it). The viewer learns how money actually moves.
+- A PLACE YOU CAN PICTURE: it happens somewhere concrete (a counter, a garage, a casino aisle, a locker room), so the world look has
+  something to show; abstract topics ("inflation explained") fail this.
+- A TWIST AT THE END: the last line flips what the viewer thought (the rival had to copy him; the loophole was legal all along).
+Title = the paradox or the mystery in under 8 words, never a plain fact ("Josh Allen's contract" -> "Why the Bills Paid More Than
+the Contract Says"). Famous-athlete money stories still lead the mix: find the paradox or the hidden mechanism inside them.
+Write the 2 tests it passes into the angles.md line (e.g. "paradox+mechanism").
+
+## 2b. World look: place, cast, payoff (Dec 1, Sam: copy Ricks Clips + ThatStickmanExplains)
+The picture is a real little 3D world and the camera travels through it. Write so the planner can do that:
+- EACH SENTENCE MOVES TO A NEW LITERAL PLACE that shows the thing it names (keys on a wall, a rent notice on a door, a calendar,
+  a queue at a cafe, cobwebbed tools in a garage, a stadium, a boardroom). Name the place or the object in the sentence
+  ("at the cash register", "in the garage", "on the front door") so the set follows; never two sentences in a row in one room.
+  Never use a sentence only to talk: if nothing can be drawn there, give it a place word and an object.
+- SET UP THE CAST ONCE, VISUALLY. When a second or third character first appears, say who they are by what they wear or where they
+  stand ("the baker in the red apron", "the landlord upstairs"); they keep that costume colour and that place in every later
+  line (the renderer colour-codes the person; do not rename them mid-story).
+- PLANT AND PAY OFF. Plant one small, drawable detail early (a cat on the wall, sunglasses on a stall, a coin in a shoe, an umbrella)
+  and pay it off in the LAST line. Script field `"motif": {"thing": "umbrella", "plant": 1}` (thing = a model in toon/public/models;
+  plant = the sentence index it appears on): it pops in the world on that sentence and comes back, in the hero's hand, in the final view,
+  which is moved back to the opening place. The payoff line must mention it ("and the umbrella? still in his hand.").
+- ENDING = RETURN TO THE OPENING PLACE or SHOW THE PAYOFF. The last view is where the story began, seen from a new angle (the ending
+  of an explainer is the payoff number on its in-world board, never a "like and subscribe").
+- STORY SHAPES TO FAVOUR (all still about how people / companies make money):
+  1. SECOND-PERSON LOOPHOLE EXPLAINER: "You win the contract. But the counter won't move. ..." You do the thing, the catch shows
+     up as an object (a counter, a fee, a notice), you find the loophole, the number flips. 5-8 sentences, one place each.
+  2. SHORT FABLE WITH A CAST AND A CALLBACK: a small town, 2-3 colour-coded characters (the baker, the banker, the kid with the
+     lemonade stand), a rule or price that changes, a cost nobody planned for, and a last line that calls back the planted
+     detail. Real number(s) sourced as usual; the fable stands for a real mechanism, and the description says so.
+- TEXT LIVES IN THE WORLD (renderer, no work for you): names, years, numbers, brands are signs / billboards / boards standing in the
+  scene, written letter by letter on their word; numbers count up on the board. There is no top title, no name banner and no label
+  card after frame 0, so do not rely on them: say the name and the number in the sentence. Captions are 1-3 big white words.
 
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
@@ -67,9 +166,9 @@ narration. Count with:
 `python -c "from pipeline import tts; print(len(tts.sentences(tts.speakable('NARRATION'))))"`.
 The picture must SHOW what the sentence says. Fields (all optional; use only these values):
 - `place` (Nov 18: any 3D set by name): throne office diner lab stall field ring track graveyard boardroom street
-  beach court pitch diamond gridiron tennis farm store gym studio stage space garage classroom bathroom mansion showroom (old names still work: servers=lab,
+  beach court pitch diamond gridiron tennis golf pool rink factory kitchen mountain farm store gym studio stage space garage classroom bathroom mansion showroom (old names still work: servers=lab,
   road=track, quay=beach, bridge=street). court = basketball; pitch = soccer; diamond = baseball; gridiron = American
-  football (NFL, quarterback, touchdown, Super Bowl; sentence words pick it automatically); tennis = tennis court (Wimbledon, US Open, racket); farm = barn, tractor, crops, harvest; store = grocery store, cashier, bagger; gym = weights, workout, training centre; studio = animation / film studio, cartoons, animators (a RECORDING studio stays on stage); track = sprinting; ring =
+  football (NFL, quarterback, touchdown, Super Bowl; sentence words pick it automatically); tennis = tennis court (Wimbledon, US Open, racket); golf = golf course (golf, the Masters, putt, fairway, PGA, birdie); rink = ice hockey rink (hockey, NHL, puck, Stanley Cup, Oilers, on the ice; red centre line, goal, boards and glass, crowd); pool = an empty swimming pool ("swimming pool", "pool"; tennis net, ladder, tiled walls); kitchen = restaurant kitchen (kitchen, chef, cooking, Michelin; steel counters, stoves with flames, hanging pans, chef pass with order tickets); factory = factory floor (factory, assembly line, conveyor belt, robot arms; the `factory` OBJECT is a separate small model); mountain = rocky mountain with a mine entrance, cart tracks and gold veins (mountain, mine, miners, gold rush); farm = barn, tractor, crops, harvest; store = grocery store, cashier, bagger; gym = weights, workout, training centre; studio = animation / film studio, cartoons, animators (a RECORDING studio stays on stage); track = sprinting; ring =
   boxing/wrestling; garage = a humble start; throne = the crown moment; lab = AI / data centre; diner = food;
   boardroom/office = deals; mansion = wealth; stall/showroom = shops and products; classroom = school/childhood;
   stage = music/shows; graveyard ONLY for a real ending/death line. Check: `python -m pipeline.ah_table <file>`.
@@ -80,7 +179,7 @@ The picture must SHOW what the sentence says. Fields (all optional; use only the
   cash cashstack coins goldbar trophy medal crown ring car sportscar bus truck rocket phone laptop tv monitor clock
   books letter newspaper briefcase shovel pickaxe box crate basketball football soccerball hoop mic headset controller burger
   pizza coffee plant robot drone satellite globe house factory stadium plane yacht chart arrowup arrowdown lightbulb
-  lock key heart bomb fire camera chatbot glasses dumbbell hanger dome (+ old names sneakerbus idea poster). The renderer also adds models from the line's
+  lock key heart bomb fire camera chatbot glasses dumbbell hanger dome console golfball golfclub horse baseball guitar rollercoaster noodlecup (noodles, ramen, cup noodles) legobrick (lego, brick) eiffeltower (eiffel) giantshovel (a house-tall shovel; plain `shovel` stays the normal one) icepop (ice pop, popsicle, paleta) slingshot (catapult) angrybird (angry bird) greenpig (green pig) puck (hockey puck) hockeystick (hockey stick) slinky (spring toy, coil spring) tumbler (tumbler, quencher, 40 oz cup) puzzlecube (rubik's cube, puzzle cube, magic cube) watergun (water gun, water blaster, super soaker, soaker) fountain (fountain, Trevi) (roller coaster, amusement park, theme park) (+ old names sneakerbus idea poster). The renderer also adds models from the line's
   words (max 2). Use `things` not `props` for a football (props "ball" draws a basketball); "football" is the American ball, soccer = "soccerball" (balls on the pitch set become one automatically).
 - `mood`: happy laugh shock nervous proud stern scheme relief dazed sad calm excited. Match the line (shock at a
   big number, sad at a setback, laugh at a win).
@@ -163,7 +262,7 @@ Top level (all required unless noted): `id` (string "NNN"), `slug`, `company`, `
 (`history`|`plan`, story only), `visual_style: "lowpoly"`, `hook_style`, `title_style`, `theme` (dark_neon /
 bold_bright / clean_navy; rotate), `status: "ready"`, `score`, `title`, `name_card`, `name_sub`, `description`
 (story + "Sources:" list + the cited facts + "#shorts #topic #howtheymakemoney"; a `plan` says it is made up),
-`tags`, `images: {}`, `loop`, `cta`, `cta_question`, `hero`, `scenes` (5-9), `sources`, `length_test` (story only),
+`tags`, `images: {}`, `loop`, `cta`, `cta_question`, `first_comment`, `hero`, `scenes` (5-9), `sources`, `length_test` (story only),
 `look: "afterhour"` (story only).
 `hero`: `{skin hex, hair short|buzz|bald|quiff|long|bangs|ponytail|bun|afro|curly|mohawk, hair_color, beard
 none|stubble|full|goatee|mustache, outfit tee|kit|suit|hoodie|dress, shirt, pants, shoes, chest, trim, number,
@@ -171,63 +270,24 @@ extras [glasses|cap|headband], height}` (hex colours without #).
 Each scene: `narration`, `visual` (`type: "lowpoly"`, `set` city|court|pitch|office|stage|..., `action`, `crowd`,
 `props`), `toon` (one dict per sentence).
 
-Annotated story example (trimmed from 119-plan-nike; JSON has no comments, so the notes are below it):
-```json
-{ "id": "119", "slug": "plan-nike", "company": "Nike", "format": "story", "story_mode": "history",
-  "visual_style": "lowpoly", "hook_style": "number", "title_style": "number", "theme": "bold_bright",
-  "status": "ready", "score": 94, "title": "From Selling Japan's Shoes to $46.3 Billion",
-  "name_card": "You are Nike", "name_sub": "a true story",
-  "description": "You're Nike, and you want to own the whole shoe game.\n\nSources:\n- Wikipedia: Nike, Inc.: https://en.wikipedia.org/wiki/Nike,_Inc.\n\nFrom the cited page: founded January 25, 1964 ... fiscal 2025 revenue was $46.3 billion. Not financial advice.\n\n#shorts #nike #howtheymakemoney",
-  "tags": ["nike", "story", "shorts"], "images": {},
-  "loop": "So next time you lace up your shoes, remember:",
-  "cta": "Nike or Adidas? Comment your pick.", "cta_question": "Nike or Adidas?",
-  "hero": {"skin": "d9a577", "hair": "short", "hair_color": "2a1d14", "beard": "none", "outfit": "tee",
-           "shirt": "111111", "pants": "2b2f3a", "shoes": "f4f4f4", "chest": "NIKE", "trim": "ffffff", "height": 1.0},
-  "scenes": [
-    { "narration": "You are Nike, and you make 46.3 billion dollars a year. But it's 1964, and you don't make shoes. You sell someone else's, shipped from Japan.",
-      "visual": {"type": "lowpoly", "set": "city", "action": "idle", "crowd": 0, "props": ["boxes"]},
-      "toon": [
-        {"place": "throne", "mood": "proud", "brand": {"name": "Nike", "bg": "#111111", "fg": "#ffffff", "icon": "swoosh"},
-         "card": {"text": "$46.3 BILLION", "kind": "screen", "sub": "NIKE, EVERY YEAR"}, "view": "ms"},
-        {"place": "stall", "mood": "nervous", "card": {"text": "1964", "kind": "flip", "sub": "YEAR"}, "view": "ms"},
-        {"place": "stall", "mood": "scheme", "props": ["boxes"], "card": {"text": "MADE IN JAPAN", "kind": "white", "fg": "#c0353a"}, "view": "face"} ] },
-    { "narration": "Then, your co-founder pours rubber into his wife's waffle iron. That's your first real sole. In 1971, you get a new name. Nike.",
-      "visual": {"type": "lowpoly", "set": "office", "action": "work", "crowd": 0, "props": []},
-      "toon": [
-        {"place": "garage", "mood": "excited", "action": "work", "things": ["shoe"], "view": "ms"},
-        {"place": "garage", "mood": "laugh", "things": ["shoe"], "view": "face"},
-        {"place": "garage", "mood": "calm", "card": {"text": "1971", "kind": "flip", "sub": "YEAR"}, "view": "ms"},
-        {"place": "garage", "beat": "logo", "mood": "proud", "brand": {"name": "Nike", "bg": "#111111", "fg": "#ffffff", "icon": "swoosh"}, "view": "ms"} ] },
-    { "narration": "Then, in 1984, you bet on a rookie. Michael Jordan. His shoe becomes its own brand.",
-      "visual": {"type": "lowpoly", "set": "court", "action": "cheer", "crowd": 200, "props": ["ball"]},
-      "toon": [
-        {"place": "court", "mood": "scheme", "card": {"text": "1984", "kind": "flip", "sub": "YEAR"}, "view": "ms"},
-        {"place": "court", "mood": "proud", "action": "cheer", "crowd": 30, "view": "face",
-         "who": {"jacket": "#c8102e", "pants": "#c8102e", "boots": "#ffffff", "hat": "hair", "style": "buzz", "hair": "#1a1a1a", "skin": "#6b4226", "kit": "bball", "num": "23", "trim": "#111111"}},
-        {"place": "court", "mood": "excited", "things": ["shoe"], "crowd": 30, "view": "ms", "who": {"...": "same as above"}} ] }
-  ],
-  "sources": [{"title": "Wikipedia: Nike, Inc.", "url": "https://en.wikipedia.org/wiki/Nike,_Inc."}],
-  "length_test": "short", "look": "afterhour" }
-```
-What the example does right:
-- Scene 1: three sentences, three dicts. The first has the big number as a `screen` card plus the brand sign, the
-  year is a `flip` card, the twist ("you sell someone else's") is a `face` close-up.
-- Every year said in a line has a flip card; every money line has a screen card or a money beat.
-- Sentence 2 of scene 2 repeats `shoe` but changes mood and `view`, so the picture still changes.
-- `who` swaps the character for the Jordan lines (kit + real number 23, no team logo art).
-- `things` only names what the line says; `brand` appears when Nike is named or renamed.
+Worked example: read `content/scripts/119-plan-nike.json` (the owner's favourite). What it does right: scene 1 has three
+sentences and three toon dicts; the first has the big number as a `screen` card plus the brand sign, the year is a
+`flip` card, the twist is a `face` close-up. Every year said has a flip card, every money line a screen card or money
+beat. A repeated `thing` changes mood and `view` so the picture still changes. `who` swaps the character for the Jordan
+lines (kit + real number 23, no logo art). `brand` appears when Nike is named or renamed.
 
 ## 8. Quality gate (run in this order, fix, then commit and push after EVERY finished script)
 ```bash
 python -m pipeline.lint content/scripts/NNN-slug.json          # 0 errors, fix most warnings
 python -m pipeline.story_score content/scripts/NNN-slug.json   # 80+ (rewrite anything under)
 python -m pipeline.scene_check content/scripts/NNN-slug.json   # 0 errors, scene score 85+
+python -m pipeline.script_check content/scripts/NNN-slug.json  # craft score 75+ (rule 2 hook, loop, drawable lines)
 python -m pipeline.toon_director content/scripts/NNN-slug.json # prints the scene it will draw for each sentence: read it
 ```
 - scene_check ERRORs must be fixed (wrong toon count, unknown value, missing object, a number or brand not shown).
   WARNs: fix the ones that name a real problem (repeat, mention not shown, empty run); "objects to build" lists what
   to hand to the object builder.
-- A script passes only with sources opened, lint 0 errors, story score 80+, scene_check 0 errors, one `toon` dict
+- A script passes only with sources opened, lint 0 errors, story score 80+, script_check 75+ (rewrite the flagged lines, never the facts), scene_check 0 errors, one `toon` dict
   per sentence. Then set `status: "ready"` and push to `main`. Otherwise leave `status: "draft"`.
 - Start each part by reading `git log` and finishing anything half done (an open research branch, a draft missing a
   check). Fix any `status: "needs_fix"` script first (its reasons are in `needs_fix`), then set it back to `ready`.
@@ -240,3 +300,14 @@ python -m pipeline.toon_director content/scripts/NNN-slug.json # prints the scen
 - Never leave `status: "ready"` on a script that fails a check.
 - Never change posting schedule, upload mode, voice, or a paused format without Sam.
 - Keep everything inside free tiers; never add a paid service.
+
+## 10. `pov` Shorts ("POV: you do an everyday money thing")
+Format `pov` (Nov 23): follow what happens to ONE ordinary money action, step by step through a cartoon town, with the math built up on screen. 45-60 s, 5-6 scenes; the toon rules of section 4 apply (one dict per sentence, no commas inside long sentences, no "U.S." with periods: the splitter breaks on both).
+- Beats: hook (line 1 <= 9 words, a surprising number or contradiction about the action, no question) -> the action (you tap / pick up / pay) -> journey (the money or data travels to whoever gets paid) -> math stack (2-3 operations) -> scale up (per day / year / country) -> relatable units -> a light kid-safe joke that loops back to line 1 (`loop` leads word for word into it). Line 2 starts with But / Then.
+- Top level: `"format": "pov"`, `"pov": "POV: you ..."` (<= 40 chars), `"hook_rules": "nov23"`, `visual_style: "lowpoly"`, `look: "afterhour"`.
+- Per sentence (all optional): `"math": [{"op": "", "value": "$5.00", "label": "your coffee"}, {"op": "x", "value": "2.5%", "label": "swipe fee"}, {"op": "=", "value": "12.5c", "label": "to the card network", "result": true}]` (cards ADD to those already shown; `"math": []` clears, so put the clear on the sentence before a fresh stack; labels <= 22 chars); `"units": {"thing": "bathtub|lightbulb|house|coin|cup|phone|truck|ticket", "count": N, "fill": true, "label": "114 billion pennies"}` (`count` = how many objects are DRAWN: an integer 1-20, it is never the real number; the optional `label` (<= 24 chars) is the real figure in the narration's exact words, shown as a yellow card above the row; every number in a label must also be in the narration and the sources, never invented); `"journey": "<object> to <place>"`.
+- Sourcing: every number on screen and in the voice comes from a page you opened and lists in `sources`; the math must be right and written out in the description under "Our math:"; say "about" for rounded results; a made-up example amount ("say your coffee costs 5 dollars") is fine only if the description says it is made up and the math uses the real rule (a fee formula), not an average that would not fit it.
+- Companies follow section 6 (names and colour signs only); a repeat company needs a new angle in `content/angles.md`.
+- Gate: lint, scene_check, toon_director as in section 8. story_score has a pov branch (story length 42-62 s read 1.2x faster, up to 14 numbers); it still judges hook, turn, pace and ending like any Short.
+
+Mix (Dec 1): about half of every part is athlete-money stories (famous-athlete + sport story-plan, outfit kit): the best of them watch 100%+ and loop (the lane median is lower, about 76%). The other lanes keep their floor of 1 per part, never 0. weekly_plan.md has the exact counts; the queue (pipeline/run.py ATHLETE_SHARE) posts the same ~50/50 split.

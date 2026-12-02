@@ -120,27 +120,33 @@
   "photos": [
     {
       "photo": "File:Steve Jobs 2007.jpg",
-      "caption": "Steve Jobs, 2007"
+      "caption": "Steve Jobs, 2007",
+      "person": true
     },
     {
       "photo": "File:Steve Jobs and Bill Gates (522695099).jpg",
-      "caption": "Steve Jobs and Bill Gates"
+      "caption": "Steve Jobs and Bill Gates",
+      "person": true
     },
     {
       "photo": "File:Macintosh 128k Enter Museum.jpg",
-      "caption": "The first Macintosh, 1984"
+      "caption": "The first Macintosh, 1984",
+      "for": "macintosh 1984"
     },
     {
       "photo": "File:IMac G3 Bondi Blue, three-quarters view.png",
-      "caption": "The first iMac, 1998"
+      "caption": "The first iMac, 1998",
+      "for": "colorful computer imac"
     },
     {
       "photo": "File:Imac G3 Blueberry side.jpg",
-      "caption": "iMac G3"
+      "caption": "iMac G3",
+      "for": "colorful computer sold imac"
     },
     {
       "photo": "File:IMac G3 greenhouse.jpg",
-      "caption": "iMac colors"
+      "caption": "iMac colors",
+      "for": "colorful computer sold imac"
     },
     {
       "photo": "File:The New iPod classic (1511209190).jpg",
@@ -148,23 +154,54 @@
     },
     {
       "photo": "File:First iPhone Macworld 2007 DSCF1286.agr.jpg",
-      "caption": "The first iPhone, 2007"
+      "caption": "The first iPhone, 2007",
+      "for": "phone iphone"
     },
     {
-      "photo": "File:Original iPhone docked.jpg",
-      "caption": "The original iPhone"
+      "photo": "File:IPhone First Generation 8GB (3677961514).jpg",
+      "caption": "The original iPhone",
+      "for": "phone iphone"
+    },
+    {
+      "photo": "File:IPhone 4 - noscreen.jpg",
+      "caption": "An iPhone 4, 2010",
+      "for": "phone iphone"
     },
     {
       "photo": "File:Apple Infinite Loop Aerial.jpg",
-      "caption": "Apple's old campus"
+      "caption": "Apple's old campus",
+      "for": "1997 apple worth low point"
     },
     {
       "photo": "File:Aerial view of Apple Park dllu.jpg",
-      "caption": "Apple Park"
+      "caption": "Apple Park",
+      "for": "trillion worth company value today"
     },
     {
       "photo": "File:Tim Cook (2017, cropped).jpg",
-      "caption": "Tim Cook, Apple CEO"
+      "caption": "Tim Cook, Apple CEO",
+      "person": true,
+      "for": "today now trillion"
+    },
+    {
+      "photo": "File:Apple Newton MessagePad (1993) - Computer History Museum.jpg",
+      "caption": "The Apple Newton, 1993",
+      "for": "sales rocky"
+    },
+    {
+      "photo": "File:Apple II, 1977, Computer History Museum.jpg",
+      "caption": "The Apple II, 1977",
+      "for": "sales rocky"
+    },
+    {
+      "photo": "File:MacBook Air.jpg",
+      "caption": "A MacBook Air",
+      "for": "computer company worth"
+    },
+    {
+      "photo": "File:Apple Watch Sport.jpg",
+      "caption": "An Apple Watch",
+      "for": "trillion worth company value"
     }
   ],
   "sources": [

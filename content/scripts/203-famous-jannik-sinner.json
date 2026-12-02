@@ -1,0 +1,246 @@
+{
+  "id": "203",
+  "slug": "famous-jannik-sinner",
+  "company": "Jannik Sinner",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "He Left Home at 13 at 35 kg: $70 Million",
+  "name_card": "Jannik Sinner",
+  "name_sub": "Italian tennis star",
+  "description": "Jannik Sinner grew up in the Dolomites as one of Italy's top junior ski racers (national giant slalom champion at age seven). At 13 he gave up skiing and football for tennis, weighing 35 kg, and moved to Bordighera to train. He finished 2024 as the first Italian ever to be year-end world number one and won Wimbledon in 2025, the first Italian to do so.\n\nSources:\n- Wikipedia: Jannik Sinner: https://en.wikipedia.org/wiki/Jannik_Sinner\n- Wikipedia: 2026 Jannik Sinner tennis season: https://en.wikipedia.org/wiki/2026_Jannik_Sinner_tennis_season\n- Tennis.com: Sinner passes 60 million dollars: https://prod.tennis.com/news/articles/jannik-sinner-surpasses-60-million-dollars-in-career-prize-money-following-indian-wells\n\nFrom these pages: born 16 August 2001 in South Tyrol; national giant slalom title at seven (2008); at 13 gave up skiing for tennis, 35 kg, moved alone to Bordighera; year-end world number one in 2024 (first Italian); first Italian Wimbledon champion (2025); five majors; career prize money listed at US $70,675,661;  Not financial advice.\n\n#shorts #sinner #tennis #howtheymakemoney",
+  "tags": [
+    "jannik sinner",
+    "tennis",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says you're too small, remember:",
+  "cta": "Sinner or Alcaraz? Pick one.",
+  "cta_question": "Sinner or Alcaraz?",
+  "first_comment": "From ski racer to 70 million dollars. Sinner or Alcaraz? Wrong answers only 👇",
+  "hero": {
+    "skin": "f0c8a8",
+    "hair": "short",
+    "hair_color": "c8561e",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "f2f2f2",
+    "pants": "f2f2f2",
+    "trim": "e8541e",
+    "socks": "f2f2f2",
+    "shoes": "f2f2f2",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Jannik Sinner left home at 13, weighing 35 kilograms.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "c8561e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "e8541e",
+          "socks": "f2f2f2",
+          "shoes": "f2f2f2",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "nervous",
+          "beat": "walk",
+          "card": {
+            "text": "35 KILOGRAMS",
+            "kind": "sign",
+            "sub": "AGE 13"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But he was a ski racer first.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "c8561e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "e8541e",
+          "socks": "f2f2f2",
+          "shoes": "f2f2f2",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mountain",
+          "mood": "scheme",
+          "action": "run",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "He won a national giant slalom title at seven. Then he picked tennis, and served his way up.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "c8561e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "e8541e",
+          "socks": "f2f2f2",
+          "shoes": "f2f2f2",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mountain",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "NATIONAL TITLE",
+            "kind": "white",
+            "sub": "AGE 7"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "tennis",
+          "mood": "excited",
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "Now he's world number one, with five majors.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "c8561e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "e8541e",
+          "socks": "f2f2f2",
+          "shoes": "f2f2f2",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "throne",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "5 MAJORS",
+            "kind": "white",
+            "sub": "WORLD NUMBER 1"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "And today he has won about 70 million dollars in prize money.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "tennis",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "short",
+          "hair_color": "c8561e",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "f2f2f2",
+          "pants": "f2f2f2",
+          "trim": "e8541e",
+          "socks": "f2f2f2",
+          "shoes": "f2f2f2",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$70 MILLION",
+            "kind": "screen",
+            "sub": "PRIZE MONEY"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Jannik Sinner",
+      "url": "https://en.wikipedia.org/wiki/Jannik_Sinner"
+    },
+    {
+      "title": "Wikipedia: 2026 Jannik Sinner tennis season",
+      "url": "https://en.wikipedia.org/wiki/2026_Jannik_Sinner_tennis_season"
+    },
+    {
+      "title": "Tennis.com: Sinner passes 60 million dollars",
+      "url": "https://prod.tennis.com/news/articles/jannik-sinner-surpasses-60-million-dollars-in-career-prize-money-following-indian-wells"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

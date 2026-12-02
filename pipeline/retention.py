@@ -50,6 +50,57 @@ def _report(tok: str, **q) -> list:
         return json.load(r).get("rows", [])
 
 
+EXTRA = ("engagedViews", "shares", "subscribersGained")
+
+
+def _try(tok: str, **q) -> list | None:
+    """Like _report, but None instead of an exception (a metric this channel can't get must not break the report)."""
+    try:
+        return _report(tok, **q)
+    except Exception as exc:  # noqa: BLE001 - HTTPError, URLError, bad JSON
+        print(f"[retention] optional query skipped ({getattr(exc, 'code', type(exc).__name__)}): {q.get('metrics')}"
+              f"{' by ' + q['dimensions'] if q.get('dimensions') else ''}")
+        return None
+
+
+def extra_metrics(tok: str, vid: str, start: str, end: str, views: int) -> dict:
+    """engagedViews/shares/subscribersGained (each optional) plus the views split by traffic source."""
+    base = dict(startDate=start, endDate=end, filters=f"video=={vid}")
+    out: dict = {}
+    rows = _try(tok, metrics=",".join(EXTRA), **base)
+    if rows:
+        out.update(zip(EXTRA, rows[0]))
+    else:  # one of them may be unsupported: ask one by one
+        for m in EXTRA:
+            r = _try(tok, metrics=m, **base)
+            if r:
+                out[m] = r[0][0]
+    if out.get("engagedViews") is not None and views:
+        out["stayed_pct"] = round(100 * out["engagedViews"] / views, 1)
+    src = _try(tok, metrics="views", dimensions="insightTrafficSourceType", **base)
+    if src:
+        out["traffic"] = {r[0]: int(r[1]) for r in src}
+    return {k: (int(v) if isinstance(v, float) and k in EXTRA else v) for k, v in out.items()}
+
+
+STAYED_GOAL = 70.0   # Dec 2 (1000-view jail): share of viewers who do not swipe away (engagedViews / views); ours sat at 53-65%
+
+
+def summary_lines(rows: list) -> list:
+    """Dec 2: the three numbers that decide whether a Short leaves the ~1,000-view test: stayed (not swiped away), where the
+    biggest drop sits (the end ask at 80-95% was the most common), and shares."""
+    st = sorted(r["stayed_pct"] for r in rows if r.get("stayed_pct") is not None)
+    if not st:
+        return []
+    med = st[len(st) // 2]
+    late = [r for r in rows if r.get("drop_at_pct") is not None]
+    end_drops = sum(1 for r in late if r["drop_at_pct"] >= 80)
+    shares = sum(int(r.get("shares") or 0) for r in rows)
+    return [f"**Stayed (did not swipe away): median {med}% over {len(st)} Shorts, goal {STAYED_GOAL:.0f}%+** "
+            f"(best {st[-1]}%, worst {st[0]}%). Biggest drop in the last 20% of the Short: {end_drops} of {len(late)}. "
+            f"Shares: {shares} in total.", ""]
+
+
 def main() -> int:
     v = _creds()
     if not v:
@@ -85,6 +136,7 @@ def main() -> int:
         views, pct, secs = tot[0]
         row = {"video": vid, "title": x["title"], "views": int(views), "avg_pct": round(pct, 1),
                "avg_seconds": int(secs), "tags": x.get("tags", {})}
+        row.update(extra_metrics(tok, vid, start, end, int(views)))
         length = (x.get("tags") or {}).get("seconds") or (secs / pct * 100 if pct else 0)
         if len(curve) >= 50:
             c = {round(r[0], 2): r[1] for r in curve}
@@ -103,18 +155,21 @@ def main() -> int:
              f"Shorts from the last {DAYS} days, most viewed first. 'Still watching' is the share of viewers at "
              "that point of the video (over 100% at the start means replays). 'Biggest drop' is where the most "
              "viewers leave in one 5% stretch.", "",
-             "| Title | Views | Avg watched | Start | 25% | 50% | 75% | End | Biggest drop |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| Title | Views | Stayed | Shares | Avg watched | Start | 25% | 50% | 75% | End | Biggest drop |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines[2:2] = summary_lines(rows)
     for r in rows:
+        st = f"{r['stayed_pct']}%" if r.get("stayed_pct") is not None else "?"
+        sh = r.get("shares", "?")
         if "q50" in r:
-            lines.append(f"| {r['title']} | {r['views']} | {r['avg_pct']}% ({r['avg_seconds']} s) | {r['start']}% | "
+            lines.append(f"| {r['title']} | {r['views']} | {st} | {sh} | {r['avg_pct']}% ({r['avg_seconds']} s) | {r['start']}% | "
                          f"{r['q25']}% | {r['q50']}% | {r['q75']}% | {r['end']}% | "
-                         f"-{r['drop_size']} pts at {r['drop_at_s']} s |")
+                         f"-{r['drop_size']} pts at {r['drop_at_s']} s ({r['drop_at_pct']}%) |")
         else:
-            lines.append(f"| {r['title']} | {r['views']} | {r['avg_pct']}% ({r['avg_seconds']} s) | "
+            lines.append(f"| {r['title']} | {r['views']} | {st} | {sh} | {r['avg_pct']}% ({r['avg_seconds']} s) | "
                          "not enough views for a curve | | | | | |")
     (OUT / "retention.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:14]))
+    print("\n".join(lines[:90]))
     return 0
 
 

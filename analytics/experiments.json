@@ -1,0 +1,44 @@
+[
+ {
+  "at": "2026-11-21T16:06+00:00",
+  "focus": "famous-athlete",
+  "experiment": "story-plan",
+  "twist": "angle",
+  "counts": {
+   "famous-athlete": 4,
+   "famous-other": 2,
+   "story-plan": 2,
+   "story-history": 1,
+   "whatif": 1
+  },
+  "baseline": {
+   "famous-athlete": 1040,
+   "famous-other": 1010.5,
+   "story-plan": null,
+   "story-history": null,
+   "whatif": 20
+  }
+ },
+ {
+  "at": "2026-11-28T16:15+00:00",
+  "focus": "famous-athlete",
+  "experiment": "story-history",
+  "twist": "length",
+  "counts": {
+   "famous-athlete": 3,
+   "famous-other": 2,
+   "story-plan": 1,
+   "story-history": 2,
+   "whatif": 1,
+   "pov": 1
+  },
+  "baseline": {
+   "famous-athlete": 1042,
+   "famous-other": 1023,
+   "story-plan": 6,
+   "story-history": null,
+   "whatif": 1063.5,
+   "pov": 1151
+  }
+ }
+]

@@ -29,7 +29,7 @@ YT = "https://www.googleapis.com/youtube/v3/"
 GEM = "https://generativelanguage.googleapis.com/v1beta"
 MODELS = [m for m in os.environ.get("REPLY_MODELS", "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m]
 HANDLE = "@HowTheyMakeMoneyDaily"
-TOP, DAYS, MAXW = 100, 7, 10
+TOP, DAYS, MAXW = int(os.environ.get("REPLY_TOP", "100")), int(os.environ.get("REPLY_DAYS", "7")), 10   # Dec 2: the daily early run answers the newest few (REPLY_TOP 25, REPLY_DAYS 2)
 SPAM_RX = re.compile(r"https?://|www\.|\.com\b|sub ?4 ?sub|check (out )?my|telegram|whats ?app|crypto|giveaway|onlyfans", re.I)
 BAD_RX = re.compile(r"\b(kill\w*|die|dies|dead|hate\w*|stupid|idiot\w*|dumb|sex\w*|porn\w*|drugs?|weed|guns?|f+u+c+k\w*|shit\w*|bitch\w*|damn|hell|ass|asses)\b", re.I)
 
@@ -140,6 +140,39 @@ def write_replies(batch: list[dict]) -> dict:
     return {}
 
 
+LOCAL_MODEL = os.environ.get("REPLY_LOCAL_MODEL", "Qwen/Qwen2.5-1.5B-Instruct")   # Apache-2.0, ~3 GB, runs on the runner's CPU
+LOCAL_RULES = PROMPT.split("Return JSON only")[0].strip()
+
+
+def write_replies_local(batch: list[dict]) -> dict:
+    """Dec 2 (Sam: the daily run must cost nothing and need no key): a small open model on the GitHub runner's CPU writes the
+    replies one comment at a time (REPLY_ENGINE=local). Same rules and the same clean() filter as the Gemini path."""
+    if not batch:
+        return {}
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=comment replies::local model not installed: {e!r}"[:300])
+        return {}
+    torch.manual_seed(7)
+    tok = AutoTokenizer.from_pretrained(LOCAL_MODEL)
+    model = AutoModelForCausalLM.from_pretrained(LOCAL_MODEL, torch_dtype=torch.float32)
+    model.eval()
+    out = {}
+    for c in batch:
+        msgs = [{"role": "system", "content": LOCAL_RULES + "\nAnswer with the reply text only (or SKIP)."},
+                {"role": "user", "content": f'Short: "{c["title"][:80]}"\nComment: "{c["text"][:300]}"\nYour reply:'}]
+        ids = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt")
+        with torch.no_grad():
+            gen = model.generate(ids, max_new_tokens=24, do_sample=True, temperature=0.8, top_p=0.9,
+                                 pad_token_id=tok.eos_token_id)
+        txt = tok.decode(gen[0][ids.shape[1]:], skip_special_tokens=True).strip().split("\n")[0]
+        out[c["id"]] = re.sub(r"^(reply|creator|me)\s*:\s*", "", txt, flags=re.I)
+    print(f"[comments] {len(out)} replies written locally by {LOCAL_MODEL}")
+    return out
+
+
 def clean(reply: str, used: set) -> str | None:
     r = re.sub(r"\s+", " ", str(reply or "")).strip().strip('"')
     if not r or r.upper().startswith("SKIP"):
@@ -175,8 +208,11 @@ def main() -> int:
     batch = pick(ch, comments, done)
     print(f"[comments] {len(comments)} comments in the last {DAYS} days, {len(batch)} to answer (top {TOP} by likes)")
     drafts = {}
-    for i in range(0, len(batch), 50):                     # 2 Gemini calls at most
-        drafts.update(write_replies(batch[i:i + 50]))
+    if os.environ.get("REPLY_ENGINE", "gemini") == "local":   # free, no key, on the runner (the daily run)
+        drafts.update(write_replies_local(batch))
+    else:
+        for i in range(0, len(batch), 50):                     # 2 Gemini calls at most
+            drafts.update(write_replies(batch[i:i + 50]))
     used: set = set()
     posted = skipped = failed = 0
     for c in batch:

@@ -1,0 +1,195 @@
+{
+  "id": "190",
+  "slug": "whatif-mms",
+  "company": "M&M's (Mars)",
+  "format": "whatif",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "400 Million M&M's a Day. Could You Eat Them?",
+  "name_card": "What if you ate a day of M&M's",
+  "name_sub": "M&M's, one day of candy",
+  "description": "What if you had to eat every M&M made in one day, one a second? We did the math.\n\nSources:\n- Mashed: The Ridiculous Number Of M&M's Made Each Day (citing NJ Spotlight): https://www.mashed.com/313583/the-ridiculous-number-of-mms-made-each-day\n\nFrom the cited page: according to NJ Spotlight, there are 400 million M&M's made daily (a secondhand estimate, so we say about). Our math: 400,000,000 M&M's at one a second = 400,000,000 seconds. One day has 86,400 seconds, so you eat 86,400 M&M's a day. 400,000,000 / 86,400 = about 4,630 days = about 12.7 years, almost 13 years (a made-up scenario with no sleep, no breaks and no chewing time). Not financial advice.\n\n#shorts #mms #candy #whatif #howtheymakemoney",
+  "tags": [
+    "m&ms",
+    "mars",
+    "candy",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you grab a handful of candy, remember:",
+  "cta": "M&M's or Skittles? Pick one.",
+  "cta_question": "M&M's or Skittles?",
+  "first_comment": "Could you eat 86,400 M&M's in a day? Wrong answers only 👇",
+  "hud_label": "YEARS TO EAT ONE DAY",
+  "hero": {
+    "skin": "e0ac80",
+    "hair": "short",
+    "hair_color": "3a2a1a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "f5c518",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "e31837",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "About 400 million M&M's are made every day. But what if you had to eat them all?",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "beat": "money",
+          "things": [
+            "chocolate"
+          ],
+          "brand": {
+            "name": "M&M'S",
+            "bg": "#e31837",
+            "fg": "#f5c518"
+          },
+          "card": {
+            "text": "400 MILLION",
+            "kind": "screen",
+            "sub": "M&M'S A DAY"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "diner",
+          "mood": "shock",
+          "things": [
+            "cookie"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Say you eat one M&M every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "calm",
+          "things": [
+            "clock",
+            "chocolate"
+          ],
+          "card": {
+            "text": "1 PER SECOND",
+            "kind": "screen",
+            "sub": "YOUR SPEED"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "That's 86,400 M&M's a day, and you never sleep.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "nervous",
+          "action": "eat",
+          "things": [
+            "chocolate"
+          ],
+          "card": {
+            "text": "86,400",
+            "kind": "screen",
+            "sub": "M&M'S IN 24 HOURS"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But one day of M&M's takes you almost 13 years.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [
+            "clock"
+          ],
+          "card": {
+            "text": "ALMOST 13 YEARS",
+            "kind": "screen",
+            "sub": "FOR ONE DAY OF M&M'S"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then tomorrow, 400 million more get made.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cookie"
+          ],
+          "card": {
+            "text": "400 MILLION MORE",
+            "kind": "screen",
+            "sub": "TOMORROW"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Mashed: The Ridiculous Number Of M&M's Made Each Day",
+      "url": "https://www.mashed.com/313583/the-ridiculous-number-of-mms-made-each-day"
+    }
+  ],
+  "look": "afterhour"
+}

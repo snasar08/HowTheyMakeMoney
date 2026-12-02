@@ -1,0 +1,289 @@
+{
+  "id": "144",
+  "slug": "whatif-oreo-year",
+  "company": "Oreo",
+  "format": "whatif",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "delivered",
+  "score": 90,
+  "title": "What If You Ate All 40 Billion Oreos?",
+  "name_card": "What if you ate every Oreo",
+  "name_sub": "one year of cookies",
+  "description": "What if you had to eat every Oreo cookie made in a year? Mondelez reported that about 40 billion Oreos were being produced worldwide each year by 2017 (per Wikipedia). At one cookie per second, 40 billion seconds is about 1,270 years. That is simple math for fun, not a real challenge, and the number is from 2017.\n\nSources:\n- Wikipedia: Oreo: https://en.wikipedia.org/wiki/Oreo\n\n#shorts #oreo #whatif #howtheymakemoney",
+  "tags": [
+    "oreo",
+    "whatif",
+    "food",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "OREOS A YEAR",
+  "loop": "Next time you twist an Oreo, remember:",
+  "cta": "Oreo or Chips Ahoy? Comment your pick.",
+  "cta_question": "Oreo or Chips Ahoy?",
+  "first_comment": "Twist, lick, dunk: how do you eat an Oreo? 👇",
+  "hero": {
+    "skin": "c68a5e",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "1d4ed8",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 0.85
+  },
+  "scenes": [
+    {
+      "narration": "You must eat 40 billion Oreos, a year's worth.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1d4ed8",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 0.85
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "shock",
+          "brand": {
+            "name": "OREO",
+            "bg": "#2a2f3a",
+            "fg": "#ffffff"
+          },
+          "things": [
+            "sandwichcookie"
+          ],
+          "card": {
+            "text": "40 BILLION",
+            "kind": "screen",
+            "sub": "OREOS A YEAR, 2017"
+          },
+          "view": "ms",
+          "act": "none"
+        }
+      ]
+    },
+    {
+      "narration": "So you eat one cookie every second, dipping each one in milk. Sounds easy, until you do the math.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1d4ed8",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 0.85
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "happy",
+          "things": [
+            "sandwichcookie",
+            "milk_carton"
+          ],
+          "view": "ws"
+        },
+        {
+          "place": "diner",
+          "mood": "dazed",
+          "things": [
+            "sandwichcookie",
+            "clock"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Even without stopping, you finish in about 1,270 years.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1d4ed8",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 0.85
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "card": {
+            "text": "1,270 YEARS",
+            "kind": "screen",
+            "sub": "ONE A SECOND"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But next year's 40 billion are already baking.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1d4ed8",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 0.85
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "nervous",
+          "things": [
+            "box",
+            "sandwichcookie"
+          ],
+          "card": {
+            "text": "40 BILLION",
+            "kind": "screen",
+            "sub": "MORE, NEXT YEAR"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So you'd never catch up. Just eat one, and twist it first.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1d4ed8",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 0.85
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "sad",
+          "view": "face"
+        },
+        {
+          "place": "street",
+          "mood": "laugh",
+          "things": [
+            "sandwichcookie"
+          ],
+          "view": "cu",
+          "act": "none"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Oreo",
+      "url": "https://en.wikipedia.org/wiki/Oreo"
+    }
+  ],
+  "hook_rules": "nov23",
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-144-whatif-oreo-year",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-144-whatif-oreo-year/144-whatif-oreo-year.mp4",
+    "post_at": "2026-11-29T20:45:00-05:00",
+    "buffer_post": "6b0b536a64285fb3373ff64e",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-28T22:19:22.352318+00:00",
+    "seconds": 26.87,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "The character is eating a generic sandwich cookie, but the narration specifically mentions 'Oreos' which is a trademarked brand name.",
+        "The visual representation of the cookie is a generic dark sandwich cookie, which is acceptable for a low-poly style but borders on brand representation."
+      ],
+      "best_fix": "Ensure the cookie design remains strictly generic (no embossed patterns or text) to avoid potential trademark issues while keeping the current animation.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "eat_cookie",
+          "frames": "121-242",
+          "clear": true,
+          "why": "The character is clearly holding and eating a dark sandwich cookie with white filling."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 3 @123: only 4 frames (flash cut?)",
+      "shot 5 @172: jump inside shot (27) - something teleports?",
+      "shot 5 @206: jump inside shot (27) - something teleports?",
+      "shot 12 @581: jump inside shot (25) - something teleports?"
+    ]
+  }
+}

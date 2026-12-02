@@ -88,6 +88,7 @@ const restyle = (scene: THREE.Group): THREE.Group => {
     me.add(o); inner.add(me);
   }
   inner.scale.setScalar(k);
+  out.userData.native = 1 / k;   // Dec 2: the longest side in the pack's own units, so modular kit pieces (kits.ts) tile at one scale
   return out;
 };
 
@@ -111,3 +112,9 @@ export const makeModelGroup = (name: string): THREE.Group | null => {
   return t.clone();
 };
 export const MODEL_SIZE = TARGET;
+/** Dec 2: a loaded kit piece at `unit` metres per pack unit (modular tiles line up); null when it is not loaded (never fatal) */
+export const makeKitPiece = (name: string, unit: number): THREE.Group | null => {
+  const t = TEMPLATES.get(name); if (!t) return null;
+  const m = t.clone(); m.scale.setScalar((t.userData.native ?? 1) * unit); m.userData.noFly = true;
+  return m;
+};

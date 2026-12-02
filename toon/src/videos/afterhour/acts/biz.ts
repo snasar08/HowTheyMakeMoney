@@ -91,7 +91,7 @@ const glowPlane = (parent: THREE.Object3D, w: number, x: number, y: number, z: n
 const textSign = (parent: THREE.Object3D, text: string, w: number, bg: string, fg: string, x: number, y: number, z: number, kind: "sign" | "white" = "sign") => {
   const W = 1100, H = 700, tex = drawCard({ text, kind, bg, fg }, W, H);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide }));
-  m.position.set(x, y, z); m.visible = false; m.renderOrder = 6; parent.add(m); return m;
+  m.position.set(x, y, z); m.visible = false; m.renderOrder = 6; m.userData.noFly = true; parent.add(m); return m;
 };
 const popAt = (o: THREE.Object3D, a: number, k = 1, dur = 0.3) => { o.visible = a >= 0; o.scale.setScalar(k * back(a / dur)); };
 /** thing scaled to height h, standing on y = 0 of the returned group */

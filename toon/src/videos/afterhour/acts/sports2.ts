@@ -12,14 +12,14 @@ import type { ActDef, ActCtx, ActRun, ActPose } from "./types";
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
 const PI = Math.PI;
-const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const seg = (t: number, a: number, b: number) => sm((t - a) / (b - a));
-const wp = (o: THREE.Object3D) => o.getWorldPosition(new Vec());
-const rigOf = (c: Char) => c.root.children[0] as THREE.Group;
+export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+export const seg = (t: number, a: number, b: number) => sm((t - a) / (b - a));
+export const wp = (o: THREE.Object3D) => o.getWorldPosition(new Vec());
+export const rigOf = (c: Char) => c.root.children[0] as THREE.Group;
 /** keyframes [t, v...] (sorted), eased in/out between keys */
-const kf = (t: number, rows: number[][]): number[] => {
+export const kf = (t: number, rows: number[][]): number[] => {
   if (t <= rows[0][0]) return rows[0].slice(1);
   for (let i = 0; i < rows.length - 1; i++) {
     const A = rows[i], B = rows[i + 1];
@@ -28,7 +28,7 @@ const kf = (t: number, rows: number[][]): number[] => {
   return rows[rows.length - 1].slice(1);
 };
 /** same, linear between keys (continuous motion) */
-const kl = (t: number, rows: number[][]): number[] => {
+export const kl = (t: number, rows: number[][]): number[] => {
   if (t <= rows[0][0]) return rows[0].slice(1);
   for (let i = 0; i < rows.length - 1; i++) {
     const A = rows[i], B = rows[i + 1];
@@ -52,41 +52,41 @@ function ik(c: Char, side: "l" | "r", tgt: THREE.Vector3, pole: V3) {
   _q.copy(sh.quaternion).invert(); _q2.setFromUnitVectors(DOWN, hp.sub(E).normalize());
   el.quaternion.copy(_q.multiply(_q2));
 }
-const shY = (c: Char) => c.hand("r").parent!.parent!.position.y;
+export const shY = (c: Char) => c.hand("r").parent!.parent!.position.y;
 const dpole = (side: "l" | "r"): V3 => (side === "r" ? [1.2, -0.7, -0.3] : [-1.2, -0.7, -0.3]);
 /** hand to a rig-space point (x signed: +x = the rig's right) */
-const armRig = (c: Char, side: "l" | "r", p: THREE.Vector3 | V3, pole?: V3) => {
+export const armRig = (c: Char, side: "l" | "r", p: THREE.Vector3 | V3, pole?: V3) => {
   const v = Array.isArray(p) ? new Vec(...p) : p;
   ik(c, side, v, pole ?? dpole(side));
 };
 /** hand to a world point */
-const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
+export const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
   c.root.updateMatrixWorld(true);
   ik(c, side, rigOf(c).worldToLocal(p.clone()), pole ?? dpole(side));
 };
 /** rig space -> world */
-const RW = (c: Char, x: number, y: number, z: number) => { c.root.updateMatrixWorld(true); return rigOf(c).localToWorld(new Vec(x, y, z)); };
+export const RW = (c: Char, x: number, y: number, z: number) => { c.root.updateMatrixWorld(true); return rigOf(c).localToWorld(new Vec(x, y, z)); };
 
 // ---------------------------------------------------------------- legs: custom stances + planting the feet so any lean stays on the ground
 type Legs = { hR: THREE.Object3D; kR: THREE.Object3D; hL: THREE.Object3D; kL: THREE.Object3D; sl: number };
 const LEGS = new WeakMap<Char, Legs>();
-const legsOf = (c: Char): Legs => {
+export const legsOf = (c: Char): Legs => {
   let L = LEGS.get(c); if (L) return L;
   const rig = rigOf(c);
-  const hips = rig.children.filter((o) => o.type === "Group" && Math.abs(Math.abs(o.position.x) - 0.125) < 1e-3 && o.children.length >= 3);
+  const hips = rig.children.filter((o) => o.type === "Group" && o.name === "hip" && o.children.length >= 3);
   const hR = hips.find((o) => o.position.x > 0) ?? hips[0], hL = hips.find((o) => o.position.x < 0) ?? hips[1];
   const kn = (h: THREE.Object3D) => h.children.find((o) => o.type === "Group")!;
   L = { hR, hL, kR: kn(hR), kL: kn(hL), sl: hR.position.y / 0.55 };
   LEGS.set(c, L); return L;
 };
 /** thigh forward a (rad), knee bend b, optional outward spread; the lean `lean` of the rig is cancelled so thighs are measured in the world */
-const stance = (c: Char, aR: number, bR: number, aL: number, bL: number, lean = 0, spread = 0.06) => {
+export const stance = (c: Char, aR: number, bR: number, aL: number, bL: number, lean = 0, spread = 0.06) => {
   const L = legsOf(c);
   L.hR.rotation.set(-aR - lean, 0, spread); L.kR.rotation.x = bR; L.hL.rotation.set(-aL - lean, 0, -spread); L.kL.rotation.x = bL;
 };
 const SOLE = 0.015;
 /** put the feet's midpoint at (ax, az) with the lowest sole (or knee) on `floor`: call after the root yaw, rig lean and legs are set */
-const plant = (c: Char, ax: number, az: number, mode: "feet" | "knees" = "feet", floor = 0) => {
+export const plant = (c: Char, ax: number, az: number, mode: "feet" | "knees" = "feet", floor = 0) => {
   const L = legsOf(c), r = c.root; r.position.set(ax, 0, az); r.updateMatrixWorld(true);
   const a = L.kR.localToWorld(new Vec(0, -0.255 * L.sl, 0)), b = L.kL.localToWorld(new Vec(0, -0.255 * L.sl, 0));
   let ymin: number, mx: number, mz: number;
@@ -95,37 +95,37 @@ const plant = (c: Char, ax: number, az: number, mode: "feet" | "knees" = "feet",
   r.position.x += ax - mx; r.position.z += az - mz; r.position.y += floor - ymin;
   r.updateMatrixWorld(true);
 };
-const yawOf = (dx: number, dz: number) => Math.atan2(dx, dz);
+export const yawOf = (dx: number, dz: number) => Math.atan2(dx, dz);
 
 // ---------------------------------------------------------------- props
-const INK = new THREE.MeshBasicMaterial({ color: "#151018", side: THREE.BackSide });
-const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, cast = true) => {
+export const INK = new THREE.MeshBasicMaterial({ color: "#151018", side: THREE.BackSide });
+export const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, cast = true) => {
   const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; return o;
 };
-const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.02) => {
+export const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.02) => {
   const m = mesh(new THREE.BoxGeometry(w, h, d), typeof col === "string" ? toonMat(col) : col, x, y, z);
   if (ink) m.add(new THREE.Mesh(new THREE.BoxGeometry(w + ink * 2, h + ink * 2, d + ink * 2), INK));
   parent.add(m); return m;
 };
-const cyl = (parent: THREE.Object3D, r: number, h: number, col: string, x: number, y: number, z: number, ink = 0.02, rt = r) => {
+export const cyl = (parent: THREE.Object3D, r: number, h: number, col: string, x: number, y: number, z: number, ink = 0.02, rt = r) => {
   const m = mesh(new THREE.CylinderGeometry(rt, r, h, 16), toonMat(col), x, y, z);
   if (ink) m.add(new THREE.Mesh(new THREE.CylinderGeometry(rt + ink, r + ink, h + ink * 2, 16), INK));
   parent.add(m); return m;
 };
 /** flat paint on the ground (a plane lying at y, centred at x,z) */
-const paint = (parent: THREE.Object3D, w: number, d: number, col: string, x: number, z: number, y = 0.025, ry = 0) => {
+export const paint = (parent: THREE.Object3D, w: number, d: number, col: string, x: number, z: number, y = 0.025, ry = 0) => {
   const m = mesh(new THREE.PlaneGeometry(w, d), toonMat(col), x, y, z, false); m.rotation.x = -PI / 2; m.rotation.z = ry; m.receiveShadow = true; parent.add(m); return m;
 };
 const BLOB = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.34, depthWrite: false });
-const blob = (parent: THREE.Object3D) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24), BLOB); m.rotation.x = -PI / 2; m.position.y = 0.035; m.renderOrder = 2; parent.add(m); return m; };
-const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
+export const blob = (parent: THREE.Object3D) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24), BLOB); m.rotation.x = -PI / 2; m.position.y = 0.035; m.renderOrder = 2; parent.add(m); return m; };
+export const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
   const h = Math.max(0, p.y - r); b.position.set(p.x, 0.035, p.z); b.scale.setScalar(r * (1.25 - 0.1 * Math.min(h, 3)) * 1.1); b.visible = h < 6;
 };
 const Z = new Vec(0, 0, 1), Y = new Vec(0, 1, 0);
-const aimZ = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Z, d.clone().normalize()); };
-const aimY = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Y, d.clone().normalize()); };
-const ball = (r: number, col: string, ink = 0.022) => { const m = mesh(new THREE.SphereGeometry(r, 22, 14), toonMat(col)); outline(m, ink); return m; };
-const fall = (y0: number, v0: number, t: number, r: number, g = 14, e = 0.5) => {
+export const aimZ = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Z, d.clone().normalize()); };
+export const aimY = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Y, d.clone().normalize()); };
+export const ball = (r: number, col: string, ink = 0.022) => { const m = mesh(new THREE.SphereGeometry(r, 22, 14), toonMat(col)); outline(m, ink); return m; };
+export const fall = (y0: number, v0: number, t: number, r: number, g = 14, e = 0.5) => {
   let y = y0, v = v0, tt = 0;
   while (tt < t - 1e-9) {
     const h = Math.min(1 / 240, t - tt); v -= g * h; y += v * h;
@@ -135,10 +135,10 @@ const fall = (y0: number, v0: number, t: number, r: number, g = 14, e = 0.5) => 
   return y;
 };
 /** projectile from p0 to p1 in time T with an arc of extra height `hh` (parabola through both), s in 0..1 */
-const arc = (p0: THREE.Vector3, p1: THREE.Vector3, s: number, hh: number) => new Vec(mix(p0.x, p1.x, s), mix(p0.y, p1.y, s) + 4 * hh * s * (1 - s), mix(p0.z, p1.z, s));
+export const arc = (p0: THREE.Vector3, p1: THREE.Vector3, s: number, hh: number) => new Vec(mix(p0.x, p1.x, s), mix(p0.y, p1.y, s) + 4 * hh * s * (1 - s), mix(p0.z, p1.z, s));
 
 /** an American football, long axis = local +z; spin = group to roll about the axis */
-const football = (L = 1) => {
+export const football = (L = 1) => {
   const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
   const m = mesh(new THREE.SphereGeometry(1, 24, 16), toonMat("#9a5a28")); m.scale.set(0.17 * L, 0.17 * L, 0.3 * L);
   const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), INK); hull.scale.setScalar(1.13); m.add(hull); spin.add(m);
@@ -160,7 +160,7 @@ const yardLines = (parent: THREE.Object3D, cx: number, z0: number, z1: number, s
   for (let z = z0; z <= z1 + 1e-6; z += step) paint(parent, w, 0.1, "#f4f7f0", cx, z, 0.024);
 };
 /** pop of sparks at a point (flat star facing the camera): burst(t0, t, pos) */
-const spark = (parent: THREE.Object3D, col = "#fff2a0") => {
+export const spark = (parent: THREE.Object3D, col = "#fff2a0") => {
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
   for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2, b = mesh(new THREE.BoxGeometry(0.34, 0.07, 0.02), m, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, false); b.rotation.z = a; g.add(b); }
   const core = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })); g.add(core);
@@ -171,14 +171,14 @@ const spark = (parent: THREE.Object3D, col = "#fff2a0") => {
   };
 };
 /** fading trail of balls following a path function */
-const trail = (parent: THREE.Object3D, n: number, r: number, col = "#ffffff") => {
+export const trail = (parent: THREE.Object3D, n: number, r: number, col = "#ffffff") => {
   const ms: THREE.Mesh[] = [];
   for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5 * (1 - i / n), toneMapped: false, depthWrite: false })); m.visible = false; parent.add(m); ms.push(m); }
   return (path: (t: number) => THREE.Vector3 | null, t: number, dt: number) => {
     ms.forEach((m, i) => { const p = path(t - (i + 1) * dt); m.visible = !!p; if (p) { m.position.copy(p); m.scale.setScalar(1 - 0.6 * i / n); } });
   };
 };
-const JERSEY = (body: string, text: string, trim = "#ffffff", extra: Partial<Look> = {}): Look => ({ body, legs: body, outfit: "jersey", text, trim, height: 1.3, ...extra });
+export const JERSEY = (body: string, text: string, trim = "#ffffff", extra: Partial<Look> = {}): Look => ({ body, legs: body, outfit: "jersey", text, trim, height: 1.3, ...extra });
 const hatOf = (c: Char) => rigOf(c).children.find((o) => !(o as THREE.Mesh).isMesh === false && Math.abs(o.position.x) < 1e-3 && Math.abs(o.position.y - c.headY) < 0.06);
 
 // ================================================================ American football
@@ -188,12 +188,12 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
   const SY = shY(hero), HY = hero.headY;
   yardLines(root, H[0] + 1.4, H[2] - 11, H[2] + 4, 1.6, 12);
   goalPost(root, H[0] + 1.4, H[2] - 9);
-  const fb = football(1.7), sh = blob(root); root.add(fb.g);
+  const fb = football(1.45), sh = blob(root); root.add(fb.g);
   const trl = trail(root, 8, 0.16, "#ffffff");
   const rcv = makeChar(JERSEY("#d8342c", "88", "#fafafa")); root.add(rcv.root);
-  const Q0 = [H[0] + 2.0, H[2] + 0.35], Q1 = [H[0] + 2.5, H[2] + 0.05];
-  const RS = [H[0] - 1.15, H[2] - 3.2], RC = [H[0] + 0.3, H[2] - 0.9], TR = 0.96, TC = 1.7;
-  const pop = popText(root, "COMPLETE!", [RC[0] - 0.3, H[1] + 3.2, RC[1] + 0.8], 1.6);
+  const Q0 = [H[0] + 1.7, H[2] + 0.35], Q1 = [H[0] + 2.0, H[2] + 0.05];   // Nov 21: a step left of the sideline down-marker so it never hides the arm
+  const RS = [H[0] - 0.7, H[2] - 3.2], RC = [H[0] + 0.6, H[2] - 0.9], TR = 0.96, TC = 1.7;
+  const pop = popText(root, "COMPLETE!", [RC[0] + 0.8, H[1] + 3.3, RC[1] + 0.8], 1.4);   // Nov 21: top of the frame, between the two players (above both heads), only after the catch
   const qbPose = (t: number): ActPose => (t < 0.52 ? { pose: "walk", t: -t * 0.95 } : { pose: "stand", t });
   const rcvAt = (t: number) => {
     const k = cl(t / TC, 0, 1.18), x = mix(RS[0], RC[0], k), z = mix(RS[1], RC[1], k);
@@ -215,7 +215,7 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
     L.kR.rotation.x = mix(r0[2], L.kR.rotation.x, w); L.kL.rotation.x = mix(r0[3], L.kL.rotation.x, w);
     const a = kl(t, [[0, Q0[0], Q0[1]], [0.55, Q1[0], Q1[1]]]);
     plant(hero, a[0], a[1]);
-    const Bq = kf(t, [[0, 0, SY - 0.32, 0.42], [0.5, 0, SY - 0.32, 0.42], [0.78, 0.3, HY + 0.12, -0.08], [TR, 0.2, HY + 0.55, 0.5]]);
+    const Bq = kf(t, [[0, 0, SY - 0.32, 0.42], [0.5, 0, SY - 0.32, 0.42], [0.64, 0.5, SY - 0.1, -0.1], [0.78, 0.55, SY + 0.15, -0.35], [TR, 0.4, HY + 0.6, 0.2]]);
     const follow = kf(t, [[TR, 0.32, HY + 0.5, 0.55], [1.2, 0.0, SY - 0.2, 0.62], [1.55, -0.12, SY - 0.5, 0.4]]);
     const held = t < TR, rp = held ? [Bq[0] + 0.12, Bq[1] - 0.02, Bq[2] - 0.02] : follow;
     armRig(hero, "r", new Vec(rp[0], rp[1], rp[2]), held && t > 0.5 ? [1.2, 0.3, -0.8] : [1.1, -0.5, -0.4]);
@@ -226,12 +226,12 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
   };
   // where the ball leaves the hand and where the receiver's hands are at the catch
   hero.set(TR, "stand", "grin"); qb(TR);
-  const Prel = RW(hero, 0.2, HY + 0.55, 0.5);
+  const Prel = RW(hero, 0.4, HY + 0.6, 0.2);
   rcvAt(TC); rcv.root.updateMatrixWorld(true);
   const SYr = shY(rcv), Pcatch = RW(rcv, 0, SYr - 0.02, 0.6);
   return { tick(t) {
     const pp = { ...qbPose(t), expr: exAt(t, [[0, "focus"], [0.6, "effort"], [TR - 0.1, "shout"], [TR + 0.35, "grin"], [TC, "laugh"]]) };
-    pop(TC + 0.1, t);
+    pop(TC + 0.45, t);
     // receiver
     rcvAt(t);
     const got = t >= TC;
@@ -242,7 +242,7 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
     qb(t);
     let axis = new Vec();
     if (t < TR) {
-      const Bq = kf(t, [[0, 0, SY - 0.32, 0.42], [0.5, 0, SY - 0.32, 0.42], [0.78, 0.3, HY + 0.12, -0.08], [TR, 0.2, HY + 0.55, 0.5]]);
+      const Bq = kf(t, [[0, 0, SY - 0.32, 0.42], [0.5, 0, SY - 0.32, 0.42], [0.64, 0.5, SY - 0.1, -0.1], [0.78, 0.55, SY + 0.15, -0.35], [TR, 0.4, HY + 0.6, 0.2]]);
       bp.copy(RW(hero, Bq[0], Bq[1], Bq[2]));
       const fw = RW(hero, 0, 0.2, 1).sub(RW(hero, 0, 0, 0)).normalize(), tg = Pcatch.clone().sub(bp).normalize();
       axis.copy(fw).lerp(tg, seg(t, 0.45, 0.85)).normalize();
@@ -266,7 +266,7 @@ const qb_throw: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun 
 } };
 
 // ---------------------------------------------------------------- touchdown
-const touchdown: ActDef = { pose: "run", view: "actm", build(c: ActCtx): ActRun {
+const touchdown: ActDef = { pose: "run", view: "acttd", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
   const SY = shY(hero), HY = hero.headY;
   const gl = H[2] - 1.3;       // goal line z
@@ -274,11 +274,11 @@ const touchdown: ActDef = { pose: "run", view: "actm", build(c: ActCtx): ActRun 
     const sg = new THREE.Group(); sg.position.set(H[0] + 0.3, 0, gl + 1.3); sg.rotation.y = 0.35; root.add(sg);
     bx(sg, 0.08, 0.5, 0.08, "#2a2a32", -0.5, 0.25, 0, 0.012); bx(sg, 0.08, 0.5, 0.08, "#2a2a32", 0.5, 0.25, 0, 0.012);
     const tex = drawCard({ text: "END ZONE", kind: "sign", bg: "#7a2aa8", fg: "#ffd21f" }, 800, 320);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.56), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); pl.position.set(0, 0.78, 0.03); sg.add(pl); }
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.56), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); pl.position.set(0, 0.78, 0.03); pl.userData.noFly = true; sg.add(pl); }
   const popTD = popText(root, "TOUCHDOWN!", [H[0] + 1.3, H[1] + 3.3, gl + 1.6], 1.9);
-  paint(root, 12, 9, "#7a2aa8", H[0] + 1.4, gl + 4.5 + 0.0, 0.022);
+  paint(root, 12, 9, "#1f7d3c", H[0] + 1.4, gl + 4.5 + 0.0, 0.022);   // Dec 1 R1: end zone = dark grass, not purple
   paint(root, 12, 0.16, "#ffffff", H[0] + 1.4, gl, 0.03);
-  for (let i = 0; i < 6; i++) paint(root, 0.3, 8.8, "#9b4bd0", H[0] - 2.6 + i * 1.9, gl + 4.5, 0.026);
+  for (let i = 0; i < 6; i++) paint(root, 0.3, 8.8, "#35a653", H[0] - 2.6 + i * 1.9, gl + 4.5, 0.026);
   yardLines(root, H[0] + 1.4, gl - 6.4, gl - 1.6, 1.6, 12);
   for (const x of [-1.4, 4.2]) { const p = bx(root, 0.16, 0.5, 0.16, "#ff7a1a", H[0] + x, 0.25, gl, 0.02); p.castShadow = true; }
   const fb = football(1.15), sh = blob(root); root.add(fb.g);
@@ -483,7 +483,7 @@ const pitch: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun {
 } };
 
 // ================================================================ tennis
-const racket = () => {
+export const racket = () => {
   const g = new THREE.Group();
   bx(g, 0.05, 0.4, 0.05, "#2a2a32", 0, 0.2, 0, 0.012).geometry = new THREE.CylinderGeometry(0.026, 0.026, 0.4, 10);
   const head = new THREE.Group(); head.position.y = 0.66; head.scale.set(1, 1.28, 1); g.add(head);
@@ -497,26 +497,28 @@ const racket = () => {
 const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
   const SY = shY(hero), HY = hero.headY, TC = 1.0, TT = 0.5;
-  const S = new Vec(-0.85, 0, -0.52).normalize(), Pp = new Vec(0.52, 0, -0.85).normalize();   // serve direction (left, away), across the court
-  const base = new Vec(H[0] + 2.4, 0, H[2] + 0.5);
+  const S = new Vec(-0.7, 0, -0.71).normalize(), Pp = new Vec(0.71, 0, -0.7).normalize();   // serve direction (left, away), across the court
+  const base = new Vec(H[0] + 1.9, 0, H[2] + 0.5);
+  const NETD = 2.1, LAND = 3.7, TL = 0.6, PHI = Math.atan2(-Pp.z, Pp.x);   // net 2.6 m out (inside the frame), ball lands 4.7 m out in the far court
   const ry = yawOf(-Pp.x, -Pp.z);
   // court lines + net
-  paint(root, 9, 0.06, "#fafafa", base.x, base.z, 0.026).rotation.z = Math.atan2(S.z, S.x) * 0 + 0;
+  paint(root, 9, 0.06, "#fafafa", base.x, base.z, 0.026, PHI);
   const cg = new THREE.Group(); cg.position.copy(base); cg.rotation.y = Math.atan2(-S.z, S.x) * 0 + 0; root.add(cg);
   const toLocal = (v: THREE.Vector3) => v;
   void toLocal;
-  const net = new THREE.Group(); const nc = base.clone().addScaledVector(S, 4.0); net.position.copy(nc); net.rotation.y = yawOf(Pp.x, Pp.z) - PI / 2 + PI / 2 * 0; root.add(net);
+  const net = new THREE.Group(); const nc = base.clone().addScaledVector(S, NETD); net.position.copy(nc); net.rotation.y = yawOf(Pp.x, Pp.z) - PI / 2 + PI / 2 * 0; root.add(net);
   net.rotation.y = Math.atan2(Pp.x, Pp.z) + PI / 2;
   const NW = 4.4;
   for (const s of [-1, 1]) cyl(net, 0.05, 1.15, "#2a2a32", s * NW / 2, 0.57, 0, 0.015);
   const nt = canvasTex(128, 32, (x) => { x.fillStyle = "rgba(0,0,0,0)"; x.clearRect(0, 0, 128, 32); x.strokeStyle = "#f2f2f2"; x.lineWidth = 2; for (let i = 0; i <= 32; i++) { x.beginPath(); x.moveTo(i * 4, 0); x.lineTo(i * 4, 32); x.stroke(); } for (let j = 0; j <= 8; j++) { x.beginPath(); x.moveTo(0, j * 4); x.lineTo(128, j * 4); x.stroke(); } });
   const nm = new THREE.Mesh(new THREE.PlaneGeometry(NW, 1.0), new THREE.MeshBasicMaterial({ map: nt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, toneMapped: false })); nm.position.y = 0.58; net.add(nm);
   bx(net, NW, 0.09, 0.03, "#fafafa", 0, 1.1, 0, 0.012);
-  paint(root, 6, 0.06, "#fafafa", base.x + S.x * 6.5, base.z + S.z * 6.5, 0.026, 0).rotation.z = Math.atan2(Pp.z, Pp.x) * 0 + 0;
+  paint(root, 5, 0.06, "#fafafa", base.x + S.x * LAND, base.z + S.z * LAND, 0.026, PHI);
+  paint(root, 5, 0.06, "#fafafa", base.x + S.x * (LAND - 1.5), base.z + S.z * (LAND - 1.5), 0.026, PHI);
   const rk = racket(); root.add(rk);
   const bl = ball(0.15, "#d4f23a", 0.024), sh = blob(root); root.add(bl);
-  const burst = spark(root), trl = trail(root, 7, 0.07, "#f4ffa0");
-  const popA = popText(root, "ACE!", [base.x - 1.55, 3.0, base.z - 0.6], 1.2);
+  const burst = spark(root), trl = trail(root, 12, 0.085, "#f4ffa0");
+  const popA = popText(root, "ACE!", [base.x + 0.1, 3.5, base.z - 0.6], 1.3);
   hero.root.rotation.y = ry;
   const body = (t: number) => {
     hero.root.rotation.y = ry + kf(t, [[0, 0], [0.7, -0.18], [TC, 0.1], [1.3, 0.5], [1.7, 0.5]])[0];
@@ -528,25 +530,28 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
     plant(hero, base.x, base.z);
     hero.root.position.y += 0.2 * air;
   };
-  const handR = (t: number) => kf(t, [[0, 0.3, SY - 0.4, 0.28], [0.5, 0.3, SY - 0.3, 0.3], [0.72, 0.32, HY + 0.12, -0.08], [0.86, 0.15, HY - 0.15, -0.32], [TC, 0.1, HY + 0.78, 0.18], [1.2, -0.22, SY - 0.1, 0.5], [1.55, -0.3, SY - 0.45, 0.35]]);
+  const handR = (t: number) => kf(t, [[0, 0.3, SY - 0.4, 0.28], [0.5, 0.3, SY - 0.3, 0.3], [0.72, 0.32, HY + 0.12, -0.08], [0.86, 0.15, HY - 0.15, -0.32], [TC, 0.1, HY + 0.78, 0.18], [1.26, -0.22, SY - 0.1, 0.5], [1.6, -0.3, SY - 0.45, 0.35]]);
   const RD = (t: number) => {   // racket direction as (forward S, up, lateral Pp) components
-    const k = kf(t, [[0, 0.5, -0.5, 0.2], [0.5, 0.3, 0.7, 0.2], [0.72, -0.2, 1.0, 0.0], [0.86, -0.1, -0.5, 0.7], [TC, 0.35, 0.93, 0.1], [1.2, 0.8, -0.3, -0.5], [1.55, 0.2, -0.9, -0.4]]);
+    const k = kf(t, [[0, 0.5, -0.5, 0.2], [0.5, 0.3, 0.7, 0.2], [0.72, -0.2, 1.0, 0.0], [0.86, -0.1, -0.5, 0.7], [TC, 0.35, 0.93, 0.1], [1.26, 0.8, -0.3, -0.5], [1.6, 0.2, -0.9, -0.4]]);
     return S.clone().multiplyScalar(k[0]).add(new Vec(0, k[1], 0)).addScaledVector(Pp, k[2]).normalize();
   };
   hero.set(TC, "stand", "grin"); body(TC);
-  const hcr = handR(TC), hwC = RW(hero, hcr[0], hcr[1], hcr[2]), dC = RD(TC), Pc = hwC.clone().addScaledVector(dC, 0.67);
+  const hcr = handR(TC), hwC = RW(hero, hcr[0], hcr[1], hcr[2]), dC = RD(TC), Pc = hwC.clone().addScaledVector(dC, 0.6);   // ball meets the strings, upper half of the racket head
   const tl = (t: number) => { const lh = RW(hero, -0.25, SY - 0.35, 0.3); return lh; };
   void tl;
   hero.set(TT, "stand", "grin"); body(TT);
   const Prl = RW(hero, -0.18, SY + 0.35, 0.2);
   const Tc = TC - TT, G = 9.8, vy = (Pc.y - Prl.y + 0.5 * G * Tc * Tc) / Tc;
-  const vs = S.clone().multiplyScalar(9).add(new Vec(0, -2.2, 0));
+  const Lp = base.clone().addScaledVector(S, LAND); Lp.y = 0.1;
+  const vh = new Vec(Lp.x - Pc.x, 0, Lp.z - Pc.z).multiplyScalar(1 / TL), vy0 = -1.2, cc = (Pc.y + vy0 * TL - 0.1) / (TL * TL);
   const ballPos = (t: number): THREE.Vector3 | null => {
     if (t < TC) {
       if (t < TT) return null;
       const a = t - TT, s = a / Tc; return new Vec(mix(Prl.x, Pc.x, s), Prl.y + vy * a - 0.5 * G * a * a, mix(Prl.z, Pc.z, s));
     }
-    const a = t - TC; return new Vec(Pc.x + vs.x * a, Math.max(0.1, Pc.y + vs.y * a - 0.5 * 4 * a * a), Pc.z + vs.z * a);
+    const a = t - TC;   // over the net, down into the far court, one small bounce, rolling on
+    if (a < TL) return new Vec(Pc.x + vh.x * a, Pc.y + vy0 * a - cc * a * a, Pc.z + vh.z * a);
+    const b = a - TL; return new Vec(Lp.x + vh.x * 0.8 * b, Math.max(0.1, 0.1 + 2.2 * b - 5 * b * b), Lp.z + vh.z * 0.8 * b);
   };
   return { tick(t) {
     body(t);
@@ -559,8 +564,8 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
     const p = ballPos(t) ?? RW(hero, -0.16, SY - 0.36 + 0.0, 0.3).add(new Vec(0, 0.14, 0));
     bl.position.copy(p); bl.rotation.set(t * 5, 0, t * 3); dropShadow(sh, p, 0.1);
     trl((tt) => (tt >= TC ? ballPos(tt) : null), t, 0.025);
-    burst(TC, t, Pc, 1.3); popA(TC + 0.4, t);
-    return { pose: "stand", t, expr: exAt(t, [[0, "focus"], [0.8, "effort"], [TC + 0.15, "smug"]]) };
+    burst(TC, t, Pc, 0.8); popA(TC + 0.55, t);
+    return { pose: "stand", t, expr: exAt(t, [[0, "focus"], [0.78, "effort"], [TC - 0.04, "shout"], [TC + 0.16, "smug"], [TC + 0.9, "grin"]]) };
   } };
 } };
 
@@ -641,7 +646,7 @@ const golf_swing: ActDef = { pose: "stand", view: "actc", build(c: ActCtx): ActR
 
 // ================================================================ soccer: goal celebration, knee slide
 const goal_celebrate: ActDef = { pose: "stand", view: "actc", build(c: ActCtx): ActRun {
-  const { root, hero, heroAt: H } = c;
+  const { root, hero } = c; const H: [number, number, number] = [c.heroAt[0] + 1.0, c.heroAt[1], c.heroAt[2]];
   const SY = shY(hero);
   const W = 2.8, D = 1.5, Ht = 1.9;
   const G0 = new Vec(H[0] + 0.6, 0, H[2] - 1.0), gry = -0.7;   // mouth turned towards the camera and left: we look into it at an angle
@@ -665,7 +670,7 @@ const goal_celebrate: ActDef = { pose: "stand", view: "actc", build(c: ActCtx): 
   const rnd = seeded(c.seed * 11 + 1), N = 26, turf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 6, 5), toonMat("#3aad52"), N); turf.frustumCulled = false; root.add(turf);
   const tseed = Array.from({ length: N }, () => ({ a: (rnd() - 0.5) * 2.4, v: 1.0 + rnd() * 2.2, vy: 1.6 + rnd() * 2.4, s: 0.5 + rnd() }));
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion();
-  const popG = popText(root, "GOAL!", [H[0] + 0.6, H[1] + 3.2, H[2] - 0.2], 1.8);
+  const popG = popText(root, "GOAL!", [H[0] - 1.0, H[1] + 3.2, H[2] - 0.2], 1.5);
   const star = starAt(root, "#ffffff");
   const TIN = 0.4, TD = 0.5, TE = 1.55;   // ball hits the back net, he drops to his knees, slide ends
   const YW = 0.95, dirS = new Vec(Math.sin(YW), 0, Math.cos(YW)), A0 = new Vec(H[0] - 1.55, 0, H[2] - 0.5), A1 = A0.clone().addScaledVector(dirS, 1.1);

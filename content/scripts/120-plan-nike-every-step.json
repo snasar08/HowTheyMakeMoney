@@ -8,12 +8,12 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 95,
-  "title": "Nike's Master Plan to Own Every Dunk",
+  "title": "Nike's Plan: Own Every Dunk, Even on the Moon",
   "name_card": "Nike",
   "name_sub": "a hypothetical master plan",
-  "description": "Nike wants to take over the whole shoe game. So it starts with athletes.\n\nThis is a made-up, hypothetical master plan for fun: imagined steps, not Nike news or anything Nike has announced.\n\n#shorts #nike #whatif #howtheymakemoney",
+  "description": "Nike wants to own every dunk, even on the Moon. So it starts with athletes.\n\nThis is a made-up, hypothetical master plan for fun: imagined steps, not Nike news or anything Nike has announced.\n\n#shorts #nike #whatif #howtheymakemoney",
   "tags": [
     "nike",
     "what if",
@@ -25,6 +25,7 @@
   "loop": "So next time you see someone dunk, remember:",
   "cta": "Would you wear dunk shoes? Comment yes or no.",
   "cta_question": "Dunk shoes: yes or no?",
+  "first_comment": "Would you wear shoes that launch you into a dunk? Yes or no 👇",
   "hero": {
     "skin": "d9a577",
     "hair": "short",
@@ -40,7 +41,7 @@
   },
   "scenes": [
     {
-      "narration": "Nike wants to take over the whole shoe game. So it finds the best young athletes and signs them before anyone else.",
+      "narration": "Nike wants to own every dunk, even on the Moon. So step one: sign the best young athletes first.",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -48,11 +49,24 @@
         "crowd": 0,
         "props": [],
         "stat": "THE PLAN",
-        "stat_sub": "own the shoe game"
+        "stat_sub": "own the shoe game",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
-          "place": "street",
+          "place": "space",
           "mood": "scheme",
           "brand": {
             "name": "NIKE",
@@ -60,10 +74,13 @@
             "fg": "#ffffff"
           },
           "beat": "sign",
+          "things": [
+            "hoop"
+          ],
           "view": "ms"
         },
         {
-          "place": "court",
+          "place": "boardroom",
           "mood": "scheme",
           "things": [
             "letter"
@@ -83,7 +100,20 @@
           "ball"
         ],
         "stat": "STEP 1",
-        "stat_sub": "sign them first"
+        "stat_sub": "sign them first",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -141,7 +171,20 @@
           "ball"
         ],
         "stat": "STEP 2",
-        "stat_sub": "shoes that make you dunk"
+        "stat_sub": "shoes that make you dunk",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -177,7 +220,20 @@
         "crowd": 300,
         "props": [],
         "stat": "STEP 3",
-        "stat_sub": "its own league"
+        "stat_sub": "its own league",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -219,7 +275,20 @@
           "car"
         ],
         "stat": "STEP 4",
-        "stat_sub": "sneaker buses"
+        "stat_sub": "sneaker buses",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -252,7 +321,20 @@
           "rocket"
         ],
         "stat": "STEP 5",
-        "stat_sub": "a court on the Moon"
+        "stat_sub": "a court on the Moon",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -292,7 +374,20 @@
         "crowd": 300,
         "props": [],
         "stat": "EVERY DUNK",
-        "stat_sub": "the whole plan"
+        "stat_sub": "the whole plan",
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "111111",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NIKE",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -314,7 +409,9 @@
       "url": "https://en.wikipedia.org/wiki/Nike,_Inc."
     }
   ],
-  "aivideo": [
+  "aivideo_note": "Nov 15 2026: one premium Short (Sam). 9 Higgsfield Seedance 2.5 clips, 5 s each, 9:16, no logos/real people in prompts; 315 credits. Nov 26: clips switched OFF (key renamed aivideo_off) because the AI shoes show a real Nike/Jordan-style logo (eyes check); renders in the 3D toon look instead. Rename back only with logo-free clips.",
+  "hook_rules": "nov23",
+  "aivideo_off": [
     {
       "url": "assets/aivideo/120/c1.mp4",
       "lines": [
@@ -378,5 +475,7 @@
       ]
     }
   ],
-  "aivideo_note": "Nov 15 2026: one premium Short (Sam). 9 Higgsfield Seedance 2.5 clips, 5 s each, 9:16, no logos/real people in prompts; 315 credits."
+  "needs_fix": [
+    "Nov 26: Sam's AI-video clips show a Nike-like logo, so aivideo is off and the 3D toon version passes checks. Held until Sam picks: post the toon version, or get logo-free AI clips."
+  ]
 }

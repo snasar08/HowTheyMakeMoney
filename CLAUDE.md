@@ -11,9 +11,19 @@ their money, told as fast 3D cartoon stories with an AI voice. Owner: Sam (snasa
 
 ## Sam's rules (never break)
 - Free tiers only. Claude never creates, sees or types an API key or secret: Sam adds secrets himself.
-- Never change post times (12:00, 15:00, 16:30, 18:00, 20:00 ET), posts/day (5), upload mode or the voice without Sam.
-- Voice: Gemini TTS **Umbriel, +1.5 semitones** (`GEMINI_PITCH_ST`). Free tier = 10 requests/day per model
-  (one request voices a whole Short); add no extra voice requests.
+- Never change post times, posts/day, upload mode or the voice without Sam. Now (Sam, Nov 19): **2 a day, 12:00 + 19:00 ET**
+  (nudged up to 2 h later so no 24 h holds 3) while Buffer free caps YouTube at 2 per rolling 24 h; back to 5 a day
+  (7:00, 12:00, 15:30, 19:00, 22:00) only when Sam says, after Buffer lifts the cap.
+- Voice (Nov 26, Sam disliked Umbriel): Microsoft Edge neural voice **en-US-AndrewMultilingualNeural**, rate +18%,
+  pitch +8Hz (`EDGE_VOICE`, `EDGE_RATE`, `EDGE_PITCH` in pipeline/tts.py; free, no key, no daily quota; chosen by
+  bench/voice_pick.py + voice_tune.py scores). Flow (Nov 26): the whole narration is ONE edge-tts call (no sentence/breath splits, one rate), words from
+  WordBoundary, pauses capped at 0.22 s (0.32 after a question), light per-sentence pace/loudness leveling (`FLOW_TAG`, `FLOW_SCOPE`, `FLOW_LEVEL` in tts.py). **Channel voice since Nov 26 evening = Gemini Puck (Sam: "lock 2 in"), `VOICE_SOURCE=geminiflow` (default in every job): whole narration in ONE free Gemini TTS request (`GEMINI_FLOW_VOICE`, `GEMINI_FLOW_PITCH_ST` 0), Whisper timings, lines cut with split_lines; on quota/error/no match that Short falls back to ElevenLabs Adam (key present), else Edge Andrew. Never change without Sam.** **ElevenLabs (Nov 26, Sam bought Starter, ~30k chars/month):** when secret `ELEVENLABS_API_KEY` is set (only the voice/prepass steps get it) and `VOICE_SOURCE` is unset, `VOICE_SOURCE=eleven`: same one-call flow via `pipeline/eleven.py` (with-timestamps, vars `ELEVEN_VOICE_ID` default Adam, `ELEVEN_MODEL`, `ELEVEN_SPEED` 1.1; cache by hash; quota check; any error or too few chars -> Edge Andrew for that Short). Sample: push branch `eleven-sample`. `VOICE_SOURCE=gemini|qwen` brings back the old voices (Gemini free
+  tier = 10 requests/day per model). Fallback if the voice is not ready: Kokoro.
+  **Voice checker (Nov 26):** `pipeline/voice_check.py` (`check`, `polish`, `best`, `to_markdown`) scores a whole read (hard problems = fall back, soft = warn);
+  `voice_prepass.gemini_takes` runs up to `VOICE_MAX_TAKES` (3) Gemini takes per Short, stops at ok + score >= `VOICE_GOOD` (85), retakes with `report.hint` added to the style,
+  stops retaking on a quota error, falls back (ElevenLabs is cancelled -> Edge Andrew) when the best take is not ok. Reports: `.cache/voice/report-<id>.json|md`, step summary, `::notice`/`::warning`.
+  Workflow `voice-check.yml` (07:30 UTC, or dispatch with `ids`) pre-voices the next 2 Shorts into the same `actions/cache` key the nightly voice job uses (no double quota) and
+  uploads `voice-<id>.mp3` + `report.md` to the GitHub release `voice-check`.
 - Kid-safe. Never invent numbers: every figure comes from a source page actually opened, listed in `sources`.
 - No copied logo art, crests, real jersey designs or other creators' lines. Brand names in plain lettering are fine.
 - **Check every scene** before calling a video good (Sam, Nov 18: "not frame by frame but enough to check what's
@@ -45,6 +55,8 @@ their money, told as fast 3D cartoon stories with an AI voice. Owner: Sam (snasa
   has the same name); MP4s land on release `toon-test`. New 3D objects: branch `things-test/<date>`.
 - Checks after every render: clarity (Whisper), audio, quality gate (`run.gate`), **eyes** (`pipeline/eyes.py`,
   free Gemini looks at every frame, holds bad Shorts as `needs_fix`).
+- Comment replies: `comments.yml` Saturdays answers the week's top 100 comments (1-10 words, `pipeline/comment_replies.py`,
+  YouTube API: Buffer has no comment API). Needs secrets YTC_* from `pipeline/comment_auth.py`; branch `comments-test` = dry run.
 - Analytics: `stats.yml` daily -> analytics/insights.md, health.md, retention.md. "How are the Shorts doing" ->
   `python -m pipeline.now`.
 - Formats now: `famous` (most; athletes and big names, real dated earnings), `story` (history / plan), some `whatif`.

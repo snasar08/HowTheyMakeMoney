@@ -25,6 +25,27 @@ Tom Brady, Erling Haaland, Neymar, Caitlin Clark, Rihanna (Fenty), Ninja, Kai Ce
 ## Used (Nov 14 2026 batch, part 2)
 Juan Soto, Faker, Roger Federer, Magic Johnson, Bad Bunny, Mohamed Salah (famous); Netflix vs Blockbuster, Nintendo playing cards (editorial); Pokémon cards, Switch stack (whatif); orthodontists (careers); Crocs (how). Researched and skipped: Victor Wembanyama and Simone Biles (no sourced money figures on their pages), Selena Gomez / Rare Beauty (too close to part 1's Rihanna makeup angle), Aaron Judge (too close to Mahomes' late-round pick story), Novak Djokovic (third tennis star in the queue; good story: trained in an empty swimming pool, $197M prize money, for a later batch), Monster Beverage (juice in 1935, Coca-Cola's $2.15B stake, $8.29B revenue 2025: energy drink for a teen audience, skipped for now), Mark Rober (no money figures).
 
+## Used (Nov 21 2026 batch, part 1)
+PlayStation born from Nintendo's walk-out (story), Cade Cunningham perfect-game plan (story plan), Kelce brothers podcast, Ryan Reynolds Mint Mobile + Wrexham, Oreo year whatif, Aaron Judge bet on himself, Nintendo Switch 2 race plan, Max Verstappen, Coco Gauff, Dude Perfect, Tiger Woods
+
+## Used (Nov 21 2026 batch, part 2)
+Fortnite free battle royale (story), Nikola Jokić, Luka Dončić, Paul Skenes, Selena Gomez, Mark Cuban, Shai Gilgeous-Alexander, Red Bull cans around Earth (whatif), Netflix couch-stadium plan (story plan), James Harden 51-point plan (story plan)
+
+## Used (Nov 21 2026 batch, part 3)
+George Lucas, Lamar Jackson, Novak Djokovic, Kevin Durant, Son Heung-min, Ed Sheeran, Nvidia shovels plan (story plan), Ja'Marr Chase plan (story plan), Momofuku Ando instant noodles (story), LEGO bricks per person (whatif)
+
+## Used (Nov 21 2026 batch, part 4)
+Josh Allen, IShowSpeed, Colonel Sanders / KFC (story), Victor Wembanyama, Simone Biles, Canelo Álvarez, Jeff Bezos (parents' bet), Meta smart glasses race (story plan), Domino's (whatif), Connor McDavid plan (story plan), GTA 6 / Rockstar plan (story plan)
+
+## Used (Nov 28 2026 batch, part 1)
+Brock Purdy, Scottie Scheffler, Play-Doh wallpaper cleaner (story), Travis Hunter every-position plan (story plan), Rovio Angry Birds 51 games (story), POV buy a 70 dollar game (Steam cut), Alex Ovechkin, M&M's one day eaten (whatif), Gordon Ramsay, Jensen Huang (Denny's dishwasher)
+
+## Used (Nov 28 2026 batch, part 2)
+Puka Nacua (177th pick), Carlos Alcaraz (No.1 at 19), Jalen Brunson (113M less), Ryan Kaji (toy videos at 8), Mark Rober (Mars rover to glitter trap), Anthony Edwards shoe on every foot (story plan), Slinky walking spring (story), Super Soaker bathroom test (story), POV coin in the Trevi Fountain, Krispy Kreme Paris doughnuts (whatif)
+
+## Used (Nov 28 2026 batch, part 3)
+Rubik's Cube month-long solve (story), Nikola Jokic (pick 41 during a Taco Bell ad), Jannik Sinner (ski racer to No.1), Oprah Winfrey (last-place show to owner), Stanley Quencher tumbler everywhere (story plan)
+
 ## Ranked for the next batches (Oct 29 2026 — teen appeal × curiosity gap × surprising number)
 Write from the top. Casinos dropped (not kid-safe). Skip anything already used above.
 | # | Topic | Angle / hook seed | Est. score |
@@ -195,3 +216,28 @@ generic (STYLE.md "Real people and brands"): no faces, hair, outfits or signatur
 
 ## Used (Nov 16 2026 refill)
 Shaquille O'Neal (Five Guys), Vinícius Júnior, Jude Bellingham, Cooper Flagg (card) (famous); Lamborghini, Walt Disney / Oswald (story history); Cristiano Ronaldo 1,000 goals (story plan). Skipped: Kobe Bryant / BodyArmor (no opened source for the stake: the BodyArmor Wikipedia URL redirects to the body-armor article).
+
+## World-look candidates (Dec 2)
+Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`
+(re-run it on your own wording). No figures are stated here on purpose: the writer finds and sources every number, date and
+rule before the script uses it, and drops the topic if the paradox cannot be sourced or does not pay off. Format:
+title | the paradox / mechanism | place(s) to show | what must be sourced. Athlete money first, then companies, then fables.
+Never repeat angles.md; if a name already has a script, only the new angle below counts.
+
+1. Why the Mets Still Pay Bonilla Every July | a team agreed on purpose to pay a player long after he left, by moving the pay to later | ballpark mailbox, team office, a calendar | the deferred-pay terms of that contract, payment dates, how long it runs
+2. Why Cutting a Star Costs Teams More | NFL dead cap: releasing a player can leave more on the books than keeping him | locker room, front-office desk, a cap board | the dead-cap rule, one real named cut with its cap hit
+3. Why Stadium Water Costs So Much | the venue rule bars outside drinks, so the concession counter sets the price | concession counter, gate bag check, a cooler | a real venue's policy and price, who runs the concessions
+4. Why Mbappé's First Club Still Gets Paid | training-compensation and solidarity payments send transfer money back to every club a player grew up at | village pitch, transfer desk | the FIFA rule, which clubs got paid on a real transfer
+5. Why F1's Last Place Team Still Gets Paid | the prize fund is split by a contract formula, so the slowest garage still gets a cut | pit garage, podium, a prize board | how the split works for the current season, one team's share
+6. Why Olympic Host Cities Lose Money Every Time | stadiums and villages cost more than tickets and TV bring in, yet cities keep bidding | empty stadium, athletes' village, a bidding room | a real host city's cost vs income (independent audit), why bids continue
+7. Why Losing on Purpose Pays in the NBA | the draft lottery gives the worst records the best odds, so a bad season can be a plan | empty arena, lottery stage, bench | lottery odds rule, one real rebuild that paid off and one that did not
+8. Why Golf Pays Stars to Merely Show Up | tournaments pay appearance fees because one star fills the course and the TV hours | tee box, crowd rope, a sponsor tent | a named event's fee policy or a reported fee, what the star must do for it
+9. Why Baseball Hides Its Best Prospect | service-time rule: a month more in the minors can save a team a whole year of the player's contract rights | minor-league dugout, bus, a call-up room | the service-time rule, one real called-up-late case with dates
+10. Why Teams Still Pay Stars They Traded | NHL salary retention: the old team keeps part of the contract so the trade fits the other team's cap | arena hallway, trade-deadline desk, a cap board | the retention rule and limits, one real trade
+11. Why Hotels Hide Fees Until Checkout | a resort fee is added at the front desk after the booking page showed a lower price | hotel front desk, a room key, a booking screen | the fee rule (and any new price-display rule), a real chain's fee
+12. Why Airport Shops Cost More Than Town | the shop pays rent as a share of sales at the terminal, so the traveler pays the rent | terminal gate, shop counter, a security line | how airport concession rents work, one real contract or report
+13. Why Dealers Lose on Cars, Win on Repairs | the showroom brings customers in, the repair bay earns the profit | showroom, repair bay, a service desk | the dealers' profit split by department (industry data), source and year
+14. The Town Where Free Bread Broke the Bakery (fable) | the razor-and-blades trick backwards: give away the part people stop buying, and the part that earns never arrives; motif: a loaf | bakery counter, town square, the baker in a red apron and the neighbour in blue | the real pricing model the fable stands for (a razor or printer example) with a source, and say in the description it is a fable
+15. Why Paying for Rat Tails Backfired (fable) | a bounty rewards the wrong thing, so people breed what the rule wanted gone (the cobra effect); motif: one rat in a hat | town square, a back-yard cage, the town clerk | the real history and how well it is documented (say "the story goes" if disputed), what the economics term means
+
+Skipped on purpose (already in angles.md): anything on Salah, Josh Allen, Brunson, Wembanyama, Purdy, Puka Nacua, Scheffler, Jokic, Messi, Ronaldo, Tiger, Curry.

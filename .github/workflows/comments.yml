@@ -1,5 +1,10 @@
 name: Saturday comment replies
 
+# Dec 2 (1000-view jail: ~0 comments per Short): a light daily run answers the newest comments (last 2 days, up to 25) within
+# hours, so a Short's own test window still sees the channel talking back; the Saturday run stays the big one (top 100, 7 days).
+# The daily run (and the comments-test dry run) writes its replies with a small open model on the runner's own CPU
+# (REPLY_ENGINE=local, Qwen2.5-1.5B-Instruct, cached): free, no key, no Claude, no Gemini quota.
+
 # Sam, Nov 18: every Saturday answer the week's comments (top 100 by likes) with a short human reply (1-10 words).
 # pipeline/comment_replies.py: YouTube Data API (Buffer's API has no comment calls) + one free Gemini text call.
 # Needs secrets YTC_CLIENT_ID / YTC_CLIENT_SECRET / YTC_REFRESH_TOKEN (pipeline/comment_auth.py); without them it
@@ -7,6 +12,7 @@ name: Saturday comment replies
 on:
   schedule:
     - cron: "0 22 * * 6"   # Saturday ~5 PM New York (GitHub may start it later)
+    - cron: "17 1 * * 0-5"   # daily early run (~8 PM New York), not on Saturday
   push:
     branches: ["comments-test"]
   workflow_dispatch:
@@ -21,12 +27,24 @@ concurrency:
 jobs:
   reply:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Local reply model (daily run and dry run)
+        id: local
+        if: github.event.schedule == '17 1 * * 0-5' || github.ref == 'refs/heads/comments-test'
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers>=4.44" "accelerate"
+          echo "engine=local" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.local.outputs.engine == 'local'
+        with:
+          path: ~/.cache/huggingface
+          key: reply-model-qwen2.5-1.5b
       - name: Reply to the week's comments
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
@@ -35,6 +53,9 @@ jobs:
           YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
           YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
           COMMENT_DRY: ${{ github.ref == 'refs/heads/comments-test' && '1' || '' }}
+          REPLY_ENGINE: ${{ steps.local.outputs.engine || 'gemini' }}
+          REPLY_TOP: ${{ steps.local.outputs.engine == 'local' && '25' || '100' }}
+          REPLY_DAYS: ${{ github.event.schedule == '17 1 * * 0-5' && '2' || '7' }}
         run: python -m pipeline.comment_replies
       - name: Save the reply log to main
         if: github.ref != 'refs/heads/comments-test'

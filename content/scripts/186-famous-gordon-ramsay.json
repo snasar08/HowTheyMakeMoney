@@ -1,0 +1,271 @@
+{
+ "id": "186",
+ "slug": "famous-gordon-ramsay",
+ "company": "Gordon Ramsay",
+ "format": "famous",
+ "visual_style": "lowpoly",
+ "hook_style": "number",
+ "title_style": "number",
+ "theme": "bold_bright",
+ "status": "ready",
+ "score": 88,
+ "title": "Gordon Ramsay: Busted Knee, Then $70 Million",
+ "name_card": "Gordon Ramsay",
+ "name_sub": "Chef and TV star",
+ "description": "Gordon Ramsay had a trial with Rangers and badly hurt his knee in 1984. Forbes later counted his 2020 earnings at 70 million dollars.\n\nSources:\n- Wikipedia: Gordon Ramsay: https://en.wikipedia.org/wiki/Gordon_Ramsay\n- Forbes: Gordon Ramsay profile: https://www.forbes.com/profile/gordon-ramsay/\n- Biography.com: https://www.biography.com/movies-tv/a70463821/gordon-ramsay-injury\n\nFrom Wikipedia (Gordon Ramsay): in mid-1984 he had a trial with Rangers and seriously injured his knee in training; after a knee injury he gave up football and turned to cooking; his restaurant group has won 17 Michelin stars overall and holds nine as of 2026. From Forbes (June 4, 2020): the only chef on the Celebrity 100, Ramsay had 35 restaurants worldwide and 2020 Celebrity 100 earnings of 70 million dollars. Not financial advice.\n\n#shorts #gordonramsay #chef #howtheymakemoney",
+ "tags": [
+  "gordon ramsay",
+  "chef",
+  "restaurants",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HIS RISE",
+ "loop": "So next time a setback ends your plan, remember:",
+ "cta": "Football or cooking? Pick one.",
+ "cta_question": "Football or cooking?",
+ "first_comment": "Busted knee, then 70 million dollars. Football or cooking? 👇",
+ "hero": {
+  "skin": "e8b894",
+  "hair": "short",
+  "hair_color": "d9b36c",
+  "beard": "none",
+  "outfit": "suit",
+  "shirt": "f4f4f4",
+  "pants": "f4f4f4",
+  "trim": "f4f4f4",
+  "shoes": "111111",
+  "chest": "",
+  "height": 1.0
+ },
+ "scenes": [
+  {
+   "narration": "Gordon Ramsay: wrecked knee, then 70 million dollars. But first he tried out for Rangers.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "pitch",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "d9b36c",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "f4f4f4",
+     "pants": "f4f4f4",
+     "trim": "f4f4f4",
+     "shoes": "111111",
+     "chest": "",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "pitch",
+     "mood": "sad",
+     "things": [
+      "soccerball"
+     ],
+     "card": {
+      "text": "70 MILLION",
+      "kind": "screen",
+      "sub": "2020 EARNINGS"
+     },
+     "view": "face",
+     "beat": "money"
+    },
+    {
+     "place": "pitch",
+     "mood": "excited",
+     "action": "run",
+     "things": [
+      "soccerball"
+     ],
+     "crowd": 60,
+     "view": "wide"
+    }
+   ]
+  },
+  {
+   "narration": "In 1984 he smashed his knee in training.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "pitch",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "d9b36c",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "f4f4f4",
+     "pants": "f4f4f4",
+     "trim": "f4f4f4",
+     "shoes": "111111",
+     "chest": "",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "pitch",
+     "mood": "sad",
+     "things": [
+      "soccerball"
+     ],
+     "card": {
+      "text": "1984",
+      "kind": "flip",
+      "sub": "RANGERS TRIAL"
+     },
+     "view": "ms"
+    }
+   ]
+  },
+  {
+   "narration": "Then he quit football for a frying pan.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "diner",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "d9b36c",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "f4f4f4",
+     "pants": "f4f4f4",
+     "trim": "f4f4f4",
+     "shoes": "111111",
+     "chest": "",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "diner",
+     "mood": "happy",
+     "things": [
+      "burger"
+     ],
+     "view": "ms"
+    }
+   ]
+  },
+  {
+   "narration": "Now his restaurant group holds nine Michelin stars.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "diner",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "d9b36c",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "f4f4f4",
+     "pants": "f4f4f4",
+     "trim": "f4f4f4",
+     "shoes": "111111",
+     "chest": "",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "diner",
+     "mood": "proud",
+     "things": [
+      "trophy"
+     ],
+     "card": {
+      "text": "9 STARS",
+      "kind": "sign",
+      "sub": "MICHELIN, AS OF 2026"
+     },
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "In 2020 he had 35 restaurants. Forbes said he earned 70 million dollars.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "boardroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b894",
+     "hair": "short",
+     "hair_color": "d9b36c",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "f4f4f4",
+     "pants": "f4f4f4",
+     "trim": "f4f4f4",
+     "shoes": "111111",
+     "chest": "",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "shock",
+     "things": [
+      "globe",
+      "house"
+     ],
+     "card": {
+      "text": "35",
+      "kind": "screen",
+      "sub": "RESTAURANTS, 2020"
+     },
+     "view": "wide"
+    },
+    {
+     "place": "boardroom",
+     "mood": "laugh",
+     "beat": "money",
+     "things": [
+      "cashstack"
+     ],
+     "card": {
+      "text": "$70 MILLION",
+      "kind": "screen",
+      "sub": "FORBES, 2020"
+     },
+     "view": "face"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Gordon Ramsay",
+   "url": "https://en.wikipedia.org/wiki/Gordon_Ramsay"
+  },
+  {
+   "title": "Forbes: Gordon Ramsay profile (2020 Celebrity 100)",
+   "url": "https://www.forbes.com/profile/gordon-ramsay/"
+  },
+  {
+   "title": "Biography.com: Gordon Ramsay's injury",
+   "url": "https://www.biography.com/movies-tv/a70463821/gordon-ramsay-injury"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23"
+}

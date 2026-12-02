@@ -1,0 +1,445 @@
+{
+  "id": "198",
+  "slug": "story-super-soaker",
+  "company": "Super Soaker (Lonnie Johnson)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "A NASA Engineer's Bathroom Test Made $200M",
+  "name_card": "You are Lonnie Johnson",
+  "name_sub": "a true story",
+  "description": "In 1985 NASA and Air Force engineer Lonnie Johnson shot a powerful stream of water in his bathroom while testing a cooling system, and built a pressurized water toy prototype from PVC pipe and a soda bottle. He met toy company Larami in 1989; it went on sale in 1990 as the Power Drencher, and in 1991 as the Super Soaker it made 200 million dollars in sales that year. In November 2013 he was awarded nearly 73 million dollars in unpaid royalties from Hasbro; cumulative sales approached 1 billion dollars. Not financial advice.\n\nSources:\n- Wikipedia: Super Soaker: https://en.wikipedia.org/wiki/Super_Soaker\n- Wikipedia: Lonnie Johnson (inventor): https://en.wikipedia.org/wiki/Lonnie_Johnson_(inventor)\n\n#shorts #inventor #supersoaker #howtheymakemoney",
+  "tags": [
+    "super soaker",
+    "lonnie johnson",
+    "nasa",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you feel the pressure, remember:",
+  "cta": "Super Soaker or Nerf? Pick one.",
+  "cta_question": "Super Soaker or Nerf?",
+  "first_comment": "A fridge test made a toy worth 200 million. Best water toy ever? 👇",
+  "hero": {
+    "skin": "6b4428",
+    "hair": "buzz",
+    "hair_color": "1a1208",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2a6f97",
+    "pants": "2a3a5a",
+    "shoes": "f2f2f2",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Lonnie Johnson: NASA engineer, 200 million dollar toy. But it starts in 1985, in your bathroom.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "proud",
+          "things": [
+            "watergun"
+          ],
+          "card": {
+            "text": "$200 MILLION",
+            "kind": "screen",
+            "sub": "ONE TOY"
+          },
+          "beat": "money",
+          "view": "ms"
+        },
+        {
+          "place": "bathroom",
+          "mood": "nervous",
+          "card": {
+            "text": "1985",
+            "kind": "flip",
+            "sub": "COOLING TEST"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Suddenly a nozzle blasts a powerful stream of water. Then you start turning that blast into a toy.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "bathroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "bathroom",
+          "mood": "shock",
+          "view": "face",
+          "card": {
+            "text": "WATER BLAST",
+            "kind": "white",
+            "sub": "FROM A TEST NOZZLE"
+          },
+          "things": [
+            "watergun"
+          ]
+        },
+        {
+          "place": "garage",
+          "mood": "scheme",
+          "things": [
+            "lightbulb"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So you build a prototype from PVC pipe and a soda bottle. But making it yourself costs too much.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "excited",
+          "things": [
+            "watergun"
+          ],
+          "view": "low"
+        },
+        {
+          "place": "boardroom",
+          "mood": "sad",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "For years you pitch toy companies, and none says yes. Then in 1989 you meet Larami at a toy fair.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "things": [
+            "letter"
+          ],
+          "view": "ws"
+        },
+        {
+          "place": "store",
+          "mood": "happy",
+          "card": {
+            "text": "1989",
+            "kind": "flip",
+            "sub": "NEW YORK TOY FAIR"
+          },
+          "brand": {
+            "name": "Larami",
+            "bg": "e63946",
+            "fg": "ffffff",
+            "icon": "star"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1990 it hits stores as the Power Drencher. Then it gets a new name: Super Soaker.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "calm",
+          "card": {
+            "text": "POWER DRENCHER",
+            "kind": "sign",
+            "sub": "1990"
+          },
+          "view": "ms",
+          "things": [
+            "watergun"
+          ]
+        },
+        {
+          "place": "stall",
+          "mood": "excited",
+          "card": {
+            "text": "SUPER SOAKER",
+            "kind": "sign",
+            "sub": "NEW NAME, 1991"
+          },
+          "view": "face",
+          "things": [
+            "watergun"
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "In 1991 alone it makes 200 million dollars in sales. But in 2013 you find Hasbro underpaid your royalties.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "laugh",
+          "beat": "money",
+          "card": {
+            "text": "$200 MILLION",
+            "kind": "screen",
+            "sub": "SALES IN 1991"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "brand": {
+            "name": "Hasbro",
+            "bg": "1d4ed8",
+            "fg": "ffffff",
+            "icon": "star"
+          },
+          "card": {
+            "text": "2013",
+            "kind": "flip",
+            "sub": "UNDERPAID ROYALTIES"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So you file a claim, and you are awarded nearly 73 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "relief",
+          "beat": "money",
+          "card": {
+            "text": "$73 MILLION",
+            "kind": "screen",
+            "sub": "ROYALTIES AWARDED"
+          },
+          "things": [
+            "briefcase"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "By then Super Soaker has sold close to 1 billion dollars. All the pressure you pumped up finally pays off.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "6b4428",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2a6f97",
+          "pants": "2a3a5a",
+          "shoes": "f2f2f2",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "proud",
+          "beat": "sign",
+          "card": {
+            "text": "$1 BILLION",
+            "kind": "screen",
+            "sub": "SUPER SOAKER SALES"
+          },
+          "things": [
+            "goldbar"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "throne",
+          "mood": "laugh",
+          "things": [
+            "watergun",
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Super Soaker",
+      "url": "https://en.wikipedia.org/wiki/Super_Soaker"
+    },
+    {
+      "title": "Wikipedia: Lonnie Johnson (inventor)",
+      "url": "https://en.wikipedia.org/wiki/Lonnie_Johnson_(inventor)"
+    }
+  ],
+  "length_test": "long",
+  "look": "afterhour"
+}

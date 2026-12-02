@@ -5,11 +5,11 @@
   "format": "whatif",
   "visual_style": "lowpoly",
   "hook_style": "number",
-  "title_style": "whatif",
+  "title_style": "statement",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 88,
-  "title": "What If One Person Watched All of Netflix?",
+  "title": "One Viewer Watching 95 Billion Hours of Netflix",
   "description": "Netflix streamed over 95 billion hours in six months. Now picture one viewer.\n\nSources:\n- Netflix: What We Watched the First Half of 2025 (July 17 2025): https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025\n\nNetflix reported over 95 billion hours watched from January to June 2025. 95 billion hours divided by 8,766 hours in a year = about 10.8 million years (our math). Not financial advice.\n\n#shorts #netflix #whatif #howtheymakemoney",
   "tags": [
     "netflix",
@@ -23,6 +23,7 @@
   "loop": "So next time you hit next episode, remember:",
   "cta": "Binge it or one a night? Comment below.",
   "cta_question": "Binge it or one a night?",
+  "first_comment": "What's the longest you've ever binged a show? 👇",
   "scenes": [
     {
       "narration": "Netflix streamed over 95 billion hours in six months. Now picture one viewer.",
@@ -36,7 +37,17 @@
         ],
         "stat": "95 BILLION",
         "stat_sub": "hours in six months",
-        "hud": "0 HOURS"
+        "hud": "0 HOURS",
+        "hero": {
+          "skin": "light",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e63946",
+          "pants": "2c4a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -64,7 +75,7 @@
       ]
     },
     {
-      "narration": "Just January to June 2025. One person. Every hour.",
+      "narration": "One viewer has to watch every hour from January to June 2025. How long would that take?",
       "visual": {
         "type": "lowpoly",
         "set": "stage",
@@ -73,7 +84,17 @@
         "props": [],
         "stat": "1 VIEWER",
         "stat_sub": "every hour watched",
-        "hud": "95B HOURS"
+        "hud": "95B HOURS",
+        "hero": {
+          "skin": "light",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e63946",
+          "pants": "2c4a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -86,12 +107,6 @@
             "kind": "paper"
           },
           "mood": "calm"
-        },
-        {
-          "place": "street",
-          "mood": "stern",
-          "crowd": 0,
-          "view": "cu"
         },
         {
           "place": "lab",
@@ -116,7 +131,17 @@
         ],
         "stat": "10.8 MILLION",
         "stat_sub": "years, nonstop",
-        "hud": "10.8M YEARS"
+        "hud": "10.8M YEARS",
+        "hero": {
+          "skin": "light",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e63946",
+          "pants": "2c4a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -146,7 +171,17 @@
         "crowd": 300,
         "props": [],
         "stat": "145 MILLION",
-        "stat_sub": "views, #1 show"
+        "stat_sub": "views, #1 show",
+        "hero": {
+          "skin": "light",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e63946",
+          "pants": "2c4a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -176,7 +211,17 @@
           "phone"
         ],
         "stat": "WATCH = STAY",
-        "stat_sub": "Netflix's own words"
+        "stat_sub": "Netflix's own words",
+        "hero": {
+          "skin": "light",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e63946",
+          "pants": "2c4a3a",
+          "shoes": "f4f4f4"
+        }
       },
       "toon": [
         {
@@ -208,5 +253,12 @@
       "title": "Netflix: What We Watched the First Half of 2025 (July 17 2025)",
       "url": "https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025"
     }
+  ],
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act arms_wide_big unclear at frames 0-110: The character is standing still with arms at their sides.",
+    "act jaw_drop_step unclear at frames 159-311: The character is standing still at a desk.",
+    "act arms_wide_big unclear at frames 375-492: The character is standing still in front of a tombstone.",
+    "act post_video unclear at frames 493-632: The character is holding a phone but not performing a distinct posting motion."
   ]
 }

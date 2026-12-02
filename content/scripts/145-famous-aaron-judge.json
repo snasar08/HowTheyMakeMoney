@@ -1,0 +1,290 @@
+{
+  "id": "145",
+  "slug": "famous-aaron-judge",
+  "company": "Aaron Judge",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "status": "delivered",
+  "score": 91,
+  "title": "Aaron Judge Turned Down $213.5 Million",
+  "name_card": "Aaron Judge",
+  "name_sub": "baseball star",
+  "description": "Before the 2022 season, the Yankees offered Aaron Judge a seven-year, $213.5 million extension (per GM Brian Cashman). Judge did not sign it, played 2022 on a one-year deal, and hit 62 home runs, the American League single-season record. After the season he re-signed with the Yankees on a nine-year, $360 million contract. He was born April 26, 1992 and adopted one day later.\n\nSources:\n- Wikipedia: Aaron Judge: https://en.wikipedia.org/wiki/Aaron_Judge\n\nNot financial advice.\n\n#shorts #aaronjudge #yankees #howtheymakemoney",
+  "tags": [
+    "aaron judge",
+    "yankees",
+    "baseball",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS BET",
+  "loop": "So next time you doubt yourself, remember:",
+  "cta": "Judge or Ohtani? Comment your pick.",
+  "cta_question": "Judge or Ohtani?",
+  "first_comment": "Would you turn down 213.5 million dollars to bet on yourself? 👇",
+  "hero": {
+    "skin": "c08a62",
+    "hair": "short",
+    "hair_color": "1a1210",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "f4f4f4",
+    "pants": "f4f4f4",
+    "trim": "0c2340",
+    "socks": "0c2340",
+    "shoes": "111111",
+    "height": 1.3,
+    "number": 99
+  },
+  "scenes": [
+    {
+      "narration": "Aaron Judge turned down 213.5 million dollars. Then he bet on one season.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c08a62",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "f4f4f4",
+          "pants": "f4f4f4",
+          "trim": "0c2340",
+          "socks": "0c2340",
+          "shoes": "111111",
+          "height": 1.3,
+          "number": 99
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "stern",
+          "beat": "money",
+          "card": {
+            "text": "$213.5 MILLION",
+            "kind": "screen",
+            "sub": "OFFER, NOT SIGNED"
+          },
+          "view": "face"
+        },
+        {
+          "place": "diamond",
+          "mood": "scheme",
+          "card": {
+            "text": "1 SEASON",
+            "kind": "sign",
+            "sub": "2022"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "In 2022, he hit 62 home runs, a new American League record.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 120,
+        "props": [],
+        "hero": {
+          "skin": "c08a62",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "f4f4f4",
+          "pants": "f4f4f4",
+          "trim": "0c2340",
+          "socks": "0c2340",
+          "shoes": "111111",
+          "height": 1.3,
+          "number": 99
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "excited",
+          "things": [
+            "stadium"
+          ],
+          "card": {
+            "text": "62",
+            "kind": "sign",
+            "sub": "HOME RUNS"
+          },
+          "crowd": 120,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then he signed a nine-year, 360 million dollar deal.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c08a62",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "f4f4f4",
+          "pants": "f4f4f4",
+          "trim": "0c2340",
+          "socks": "0c2340",
+          "shoes": "111111",
+          "height": 1.3,
+          "number": 99
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$360 MILLION",
+            "kind": "screen",
+            "sub": "NINE YEARS"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "As a baby, he was adopted by two teachers. Now he is the captain of the Yankees.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 200,
+        "props": [],
+        "hero": {
+          "skin": "c08a62",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "f4f4f4",
+          "pants": "f4f4f4",
+          "trim": "0c2340",
+          "socks": "0c2340",
+          "shoes": "111111",
+          "height": 1.3,
+          "number": 99
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "books"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "diamond",
+          "mood": "proud",
+          "brand": {
+            "name": "YANKEES",
+            "bg": "#0c2340",
+            "fg": "#ffffff"
+          },
+          "things": [
+            "trophy"
+          ],
+          "crowd": 200,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Turns out, the safest bet was on himself.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "throne",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c08a62",
+          "hair": "short",
+          "hair_color": "1a1210",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "f4f4f4",
+          "pants": "f4f4f4",
+          "trim": "0c2340",
+          "socks": "0c2340",
+          "shoes": "111111",
+          "height": 1.3,
+          "number": 99
+        }
+      },
+      "toon": [
+        {
+          "place": "throne",
+          "mood": "laugh",
+          "things": [
+            "crown"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Aaron Judge",
+      "url": "https://en.wikipedia.org/wiki/Aaron_Judge"
+    }
+  ],
+  "hook_rules": "nov23",
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-145-famous-aaron-judge",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-145-famous-aaron-judge/145-famous-aaron-judge.mp4",
+    "post_at": "2026-11-29T13:15:00-05:00",
+    "buffer_post": "6b0b526cc2c05b6cf4a7b9c9",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-28T22:15:08.321917+00:00",
+    "seconds": 29.82,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The narration mentions '360 million dollar deal' but the on-screen text displays '360 MILLION' and '360 million dollar deal' inconsistently, and the text is occasionally small or cluttered.",
+        "The transition at frame 470 is abrupt and visually jarring.",
+        "The captioning at the end (frames 720-850) introduces a 'Judge or Ohtani?' poll that is not mentioned in the narration, which is confusing for the viewer."
+      ],
+      "best_fix": "Align the on-screen text to match the narration exactly and remove the 'Judge or Ohtani?' poll to maintain focus on the story.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": null
+    },
+    "scene_scan": [
+      "shot 2 @94: jump inside shot (25) - something teleports?",
+      "shot 2 @95: jump inside shot (25) - something teleports?",
+      "shot 2 @138: jump inside shot (23) - something teleports?",
+      "shot 2 @139: jump inside shot (27) - something teleports?",
+      "shot 3 @200: jump inside shot (27) - something teleports?",
+      "shot 3 @201: jump inside shot (22) - something teleports?"
+    ]
+  }
+}

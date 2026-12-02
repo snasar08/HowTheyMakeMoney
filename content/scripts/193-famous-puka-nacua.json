@@ -1,0 +1,259 @@
+{
+  "id": "193",
+  "slug": "famous-puka-nacua",
+  "company": "Puka Nacua",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 88,
+  "title": "Pick 177, $4.08M Deal: Then a Rookie Record",
+  "name_card": "Puka Nacua",
+  "name_sub": "Los Angeles Rams receiver",
+  "description": "Puka Nacua was the 177th pick (5th round) of the 2023 NFL draft and signed a four-year rookie contract worth 4.08 million dollars. In his first season he caught 105 passes for 1,486 yards, an NFL rookie record.\n\nSources:\n- Wikipedia: Puka Nacua: https://en.wikipedia.org/wiki/Puka_Nacua\n\nFrom this page: selected 177th overall in 2023; signed June 20, 2023 a four-year rookie contract worth $4.08 million; rookie year 105 receptions for 1,486 yards, breaking the old rookie marks (104 catches, 1,473 yards); he wears number 12 since 2025 (17 as a rookie). Our math: 4.08 million dollars / 4 years = about 1.02 million dollars a year. Not financial advice.\n\n#shorts #pukanacua #rams #howtheymakemoney",
+  "tags": [
+    "puka nacua",
+    "rams",
+    "nfl",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says you were picked too late, remember:",
+  "cta": "Nacua or Chase? Pick one.",
+  "cta_question": "Nacua or Chase?",
+  "first_comment": "Pick 177 beat every rookie ever. Nacua or Chase? Wrong answers only 👇",
+  "hero": {
+    "skin": "b98a6a",
+    "hair": "long",
+    "hair_color": "1a1209",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "003594",
+    "pants": "ffd100",
+    "trim": "ffd100",
+    "socks": "003594",
+    "shoes": "111111",
+    "height": 0.98,
+    "number": 12
+  },
+  "scenes": [
+    {
+      "narration": "Puka Nacua was the 177th pick. Then he broke an NFL rookie record.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b98a6a",
+          "hair": "long",
+          "hair_color": "1a1209",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "003594",
+          "pants": "ffd100",
+          "trim": "ffd100",
+          "socks": "003594",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 12
+        }
+      },
+      "toon": [
+        {
+          "place": "gridiron",
+          "mood": "sad",
+          "card": {
+            "text": "PICK 177",
+            "kind": "sign",
+            "sub": "5TH ROUND, 2023"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "gridiron",
+          "mood": "shock",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "ROOKIE RECORD",
+            "kind": "sign",
+            "sub": "NFL"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But his rookie deal paid 4.08 million dollars total.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b98a6a",
+          "hair": "long",
+          "hair_color": "1a1209",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "003594",
+          "pants": "ffd100",
+          "trim": "ffd100",
+          "socks": "003594",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 12
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$4.08 MILLION",
+            "kind": "screen",
+            "sub": "4-YEAR ROOKIE DEAL"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "That is only about 1 million dollars a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b98a6a",
+          "hair": "long",
+          "hair_color": "1a1209",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "003594",
+          "pants": "ffd100",
+          "trim": "ffd100",
+          "socks": "003594",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 12
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "laugh",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$1 MILLION",
+            "kind": "screen",
+            "sub": "PER YEAR, ABOUT"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then he caught 105 passes as a rookie.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b98a6a",
+          "hair": "long",
+          "hair_color": "1a1209",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "003594",
+          "pants": "ffd100",
+          "trim": "ffd100",
+          "socks": "003594",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 12
+        }
+      },
+      "toon": [
+        {
+          "place": "gridiron",
+          "mood": "excited",
+          "things": [
+            "football"
+          ],
+          "card": {
+            "text": "105 CATCHES",
+            "kind": "sign",
+            "sub": "2023"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "That was 1,486 yards, more than any rookie ever.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "b98a6a",
+          "hair": "long",
+          "hair_color": "1a1209",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "003594",
+          "pants": "ffd100",
+          "trim": "ffd100",
+          "socks": "003594",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 12
+        }
+      },
+      "toon": [
+        {
+          "place": "gridiron",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "1,486 YARDS",
+            "kind": "screen",
+            "sub": "ROOKIE RECORD"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Puka Nacua",
+      "url": "https://en.wikipedia.org/wiki/Puka_Nacua"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

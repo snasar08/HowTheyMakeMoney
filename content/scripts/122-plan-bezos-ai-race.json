@@ -5,7 +5,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "images": {},
   "hud_label": "THE AI RACE",
   "id": "122",
@@ -25,6 +25,7 @@
   "loop": "So next time a box shows up at your door, remember:",
   "cta": "Amazon or Meta in the AI race? Comment your pick.",
   "cta_question": "Amazon or Meta?",
+  "first_comment": "Never built the best chatbot, still wins the AI race. Genius or sneaky? 👇",
   "hero": {
     "skin": "e8bc92",
     "hair": "bald",
@@ -38,7 +39,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Jeff Bezos, and the AI race started without you. Everyone's chatbot runs on somebody's computers.",
+      "narration": "You're Bezos, and you never won the AI race. So why does every AI company still pay you rent?",
       "visual": {
         "type": "lowpoly",
         "set": "city",
@@ -46,7 +47,18 @@
         "crowd": 0,
         "props": [],
         "stat": "THE AI RACE",
-        "stat_sub": "it started without you"
+        "stat_sub": "it started without you",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -62,7 +74,7 @@
           "mood": "scheme",
           "things": [
             "laptop",
-            "gpu"
+            "cash"
           ],
           "view": "ms"
         }
@@ -77,7 +89,18 @@
         "crowd": 0,
         "props": [],
         "stat": "2023",
-        "stat_sub": "rent out every AI"
+        "stat_sub": "rent out every AI",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -115,7 +138,18 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 1",
-        "stat_sub": "everyone pays rent"
+        "stat_sub": "everyone pays rent",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -152,7 +186,18 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 2",
-        "stat_sub": "it orders for you"
+        "stat_sub": "it orders for you",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -192,7 +237,18 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 3",
-        "stat_sub": "ten minute delivery"
+        "stat_sub": "ten minute delivery",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -228,7 +284,18 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 4",
-        "stat_sub": "delivery to the Moon"
+        "stat_sub": "delivery to the Moon",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -265,7 +332,18 @@
         "crowd": 0,
         "props": [],
         "stat": "THE PLAN",
-        "stat_sub": "sell the track"
+        "stat_sub": "sell the track",
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "2b3a55",
+          "pants": "2b3a55",
+          "shoes": "1a1a1a",
+          "tie": "3f6fb5",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -294,5 +372,13 @@
       "title": "Wikipedia: Amazon Bedrock",
       "url": "https://en.wikipedia.org/wiki/Amazon_Bedrock"
     }
+  ],
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act point_up_sign unclear at frames 280-373: The character is standing and gesturing but not clearly pointing at a sign.",
+    "act drive_car unclear at frames 688-736: The character is sitting in a car, but the car is not moving and he is not actively driving.",
+    "act point_up_sign unclear at frames 784-864: The character is standing and looking around, not pointing at a sign.",
+    "act rocket_launch unclear at frames 898-970: The character is standing in front of a rocket that is not launching.",
+    "act arms_wide_big unclear at frames 971-1003: The character is standing with arms slightly out, not performing a wide gesture."
   ]
 }

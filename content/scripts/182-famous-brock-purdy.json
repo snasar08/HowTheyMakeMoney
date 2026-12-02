@@ -1,0 +1,263 @@
+{
+  "id": "182",
+  "slug": "famous-brock-purdy",
+  "company": "Brock Purdy",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 90,
+  "title": "Pick 262, Last in the Draft: Now $265 Million",
+  "name_card": "Brock Purdy",
+  "name_sub": "San Francisco 49ers quarterback",
+  "description": "Brock Purdy was the very last pick (262nd) of the 2022 NFL draft, called Mr. Irrelevant. In 2025 he signed a five-year, 265 million dollar extension with the 49ers.\n\nSources:\n- Wikipedia: Brock Purdy: https://en.wikipedia.org/wiki/Brock_Purdy\n- NFL.com: Brock Purdy, 49ers agree to terms on five-year, $265 million extension: https://www.nfl.com/news/brock-purdy-49ers-agree-to-terms-on-five-year-265-million-extension\n- Sky Sports: Purdy agrees five-year, $265m extension: https://www.skysports.com/nfl/news/12040/13369271/brock-purdy-san-francisco-49ers-quarterback-agrees-to-five-year-265m-contract-extension\n\nFrom these pages: the 49ers selected Purdy with the final pick (262nd overall) of the 2022 NFL draft, making him that year's Mr. Irrelevant; he wears number 13; he signed a rookie contract worth 3.7 million dollars; on May 20, 2025 he signed a five-year, 265 million dollar extension, with 181 million dollars in total guarantees. Not financial advice.\n\n#shorts #brockpurdy #49ers #howtheymakemoney",
+  "tags": [
+    "brock purdy",
+    "49ers",
+    "nfl",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS RISE",
+  "loop": "So next time someone says you're last in line, remember:",
+  "cta": "Purdy or Mahomes? Pick one.",
+  "cta_question": "Purdy or Mahomes?",
+  "first_comment": "Last pick, then 265 million dollars. Purdy or Mahomes? Wrong answers only 👇",
+  "hero": {
+    "skin": "d9a77f",
+    "hair": "short",
+    "hair_color": "4a3320",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "aa0000",
+    "pants": "b3995d",
+    "trim": "b3995d",
+    "socks": "aa0000",
+    "shoes": "111111",
+    "height": 0.98,
+    "number": 13
+  },
+  "scenes": [
+    {
+      "narration": "Brock Purdy was pick 262, last in the draft. Now he has a 265 million dollar deal.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "gridiron",
+          "mood": "sad",
+          "card": {
+            "text": "PICK 262",
+            "kind": "sign",
+            "sub": "LAST IN THE DRAFT, 2022"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "$265 MILLION",
+            "kind": "screen",
+            "sub": "49ERS DEAL, 2025"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But his rookie contract was worth only 3.7 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$3.7 MILLION",
+            "kind": "screen",
+            "sub": "4-YEAR ROOKIE DEAL"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then he threw touchdowns and won game after game.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "gridiron",
+          "mood": "excited",
+          "things": [
+            "football"
+          ],
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "So the 49ers gave him a five year extension.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "happy",
+          "things": [
+            "key"
+          ],
+          "card": {
+            "text": "5 YEARS",
+            "kind": "white",
+            "sub": "NEW CONTRACT"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Now 181 million dollars of it is locked in.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "$181 MILLION",
+            "kind": "screen",
+            "sub": "LOCKED IN"
+          },
+          "things": [
+            "goldbar"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Brock Purdy",
+      "url": "https://en.wikipedia.org/wiki/Brock_Purdy"
+    },
+    {
+      "title": "NFL.com: Purdy, 49ers agree to terms on five-year, $265 million extension",
+      "url": "https://www.nfl.com/news/brock-purdy-49ers-agree-to-terms-on-five-year-265-million-extension"
+    },
+    {
+      "title": "Sky Sports: Purdy agrees five-year $265m extension",
+      "url": "https://www.skysports.com/nfl/news/12040/13369271/brock-purdy-san-francisco-49ers-quarterback-agrees-to-five-year-265m-contract-extension"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}

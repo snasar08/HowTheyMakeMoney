@@ -349,7 +349,7 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
 } };
 
 // ================================================================ 4. guitar
-const guitar: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
+const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.3;
   // the guitar lives in the rig so it follows the body: body at the hip, neck to the player's right (a left-handed player)
@@ -369,7 +369,7 @@ const guitar: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
   const strings: THREE.Mesh[] = [];
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#f2f2fa" })); m.position.set(0.28, -0.022 + i * 0.015 + 0.0, 0.082); gt.add(m); strings.push(m); }
   // strap
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.55, -0.0); strap.rotation.z = -0.4; gt.add(strap);
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.26, -0.0); strap.rotation.z = -0.4; gt.add(strap);
   const notes = [noteTex("#ffffff", false), noteTex("#ffd23a", true), noteTex("#ff6fd8", false), noteTex("#5affc8", true), noteTex("#6fa8ff", false)];
   const fn = floaters(root, notes, 9, 0.34, { x: H[0] + 0.7, y: H[1] + 1.4, z: H[2] + 0.5, spread: 0.6, rise: 1.9, life: 1.5, drift: 0.2, wob: 0.15 });
   const fh = floaters(root, [heartTex("#ff4d6d")], 3, 0.22, { x: H[0] + 1.3, y: H[1] + 1.2, z: H[2] + 0.5, spread: 0.4, rise: 1.5, life: 1.3, start: 0.3 });
@@ -496,7 +496,7 @@ const rocket_launch: ActDef = { pose: "cheer", view: "actc", build(c: ActCtx): A
 } };
 
 // ================================================================ 7. build_tools
-const build_tools: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
+const build_tools: ActDef = { pose: "stand", view: "actb", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
   hero.root.rotation.y = 0.7; hero.root.position.set(H[0] - 0.05, H[1], H[2] - 0.05);
   const G = group(root, H[0], H[1], H[2]); blob(G, 1.3, 1.5, 0.45);

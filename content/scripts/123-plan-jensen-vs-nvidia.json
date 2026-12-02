@@ -8,11 +8,11 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 95,
   "images": {},
   "hud_label": "THE PLAN",
-  "title": "He Built Nvidia for 33 Years. Now He Wants to Beat It.",
+  "title": "Quit After 33 Years. Now He Wants to Beat Nvidia.",
   "name_card": "Jensen Huang",
   "name_sub": "a hypothetical plan to beat Nvidia",
   "description": "You're Jensen Huang. You built Nvidia for 33 years, then resigned. Now you want to beat it.\n\nReal (Bloomberg, November 10, 2026): Huang disclosed the relationship in a memo to employees (\"I was unfaithful to my wife\"); Nvidia shares slid as much as 8.8 percent that Monday, at one point erasing almost $400 billion in market value; the board is forming a committee of independent directors to investigate; there is no known succession plan. Nvidia was co-founded by Huang in 1993. Nvidia announced on November 12, 2026 that Huang stepped down as CEO and left the board after 33 years (Al Jazeera/Reuters); CFO Colette Kress is interim CEO. Everything after his resignation is a made-up, hypothetical plan for fun: imagined steps, not news and not anything Huang or Nvidia has said or planned.\n\nSources:\n- Bloomberg via the Jefferson City News Tribune: Nvidia probe into CEO affair raises thorny questions for AI: https://www.newstribune.com/news/2026/nov/10/nvidia-probe-into-ceo-affair-raises-thorny/\n- Wikipedia: Nvidia: https://en.wikipedia.org/wiki/Nvidia\n\n#shorts #nvidia #jensenhuang #howtheymakemoney",
@@ -25,6 +25,7 @@
   "loop": "So next time someone says a CEO is finished, remember:",
   "cta": "Could Jensen beat his own company? Comment yes or no.",
   "cta_question": "Could he beat Nvidia?",
+  "first_comment": "Could Jensen beat his own company? Yes or no 👇",
   "hero": {
     "skin": "e3b98f",
     "hair": "short",
@@ -40,7 +41,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Jensen Huang. You built Nvidia for 33 years. Then you admit you cheated on your wife, and you resign.",
+      "narration": "You're Jensen Huang. After 33 years, you resign from the company you built. It all started with one memo to your staff.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -48,7 +49,20 @@
         "crowd": 0,
         "props": [],
         "stat": "33 YEARS",
-        "stat_sub": "then you resign"
+        "stat_sub": "then you resign",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -87,7 +101,20 @@
         "crowd": 0,
         "props": [],
         "stat": "THE PLAN",
-        "stat_sub": "beat Nvidia"
+        "stat_sub": "beat Nvidia",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -100,7 +127,9 @@
           "mood": "scheme",
           "card": {
             "text": "NVIDIA",
-            "kind": "sign"
+            "kind": "sign",
+            "bg": "#1d2433",
+            "fg": "#ffffff"
           },
           "view": "ms"
         },
@@ -121,7 +150,8 @@
             "laptop",
             "chip"
           ],
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         }
       ]
     },
@@ -134,7 +164,20 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 2",
-        "stat_sub": "steal the small labs"
+        "stat_sub": "steal the small labs",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -166,7 +209,20 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 3",
-        "stat_sub": "a chip in every phone"
+        "stat_sub": "a chip in every phone",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -198,7 +254,20 @@
         "crowd": 0,
         "props": [],
         "stat": "STEP 4",
-        "stat_sub": "bigger than Nvidia"
+        "stat_sub": "bigger than Nvidia",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -235,7 +304,20 @@
         "crowd": 0,
         "props": [],
         "stat": "THE PLAN",
-        "stat_sub": "beat your own company"
+        "stat_sub": "beat your own company",
+        "hero": {
+          "skin": "e3b98f",
+          "hair": "short",
+          "hair_color": "3a3a3a",
+          "beard": "none",
+          "outfit": "suit",
+          "shirt": "151515",
+          "pants": "151515",
+          "shoes": "151515",
+          "tie": "151515",
+          "height": 0.98,
+          "jacket": "leather"
+        }
       },
       "toon": [
         {
@@ -247,7 +329,9 @@
           ],
           "card": {
             "text": "NVIDIA",
-            "kind": "sign"
+            "kind": "sign",
+            "bg": "#1d2433",
+            "fg": "#ffffff"
           },
           "view": "ms"
         }
@@ -267,5 +351,33 @@
       "title": "Wikipedia: Nvidia",
       "url": "https://en.wikipedia.org/wiki/Nvidia"
     }
-  ]
+  ],
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-123-plan-jensen-vs-nvidia",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-123-plan-jensen-vs-nvidia/123-plan-jensen-vs-nvidia.mp4",
+    "post_at": "2026-11-27T12:45:00-05:00",
+    "buffer_post": "6b0882cc1fa40915828de566",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-11-26T19:04:45.221204+00:00",
+    "seconds": 37.09,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The text 'JENSEN HUANG' at the top of the screen is cut off/partially obscured by the UI in several frames.",
+        "The character's facial expressions are somewhat repetitive throughout the middle section.",
+        "The transition between the '1993' calendar and the garage scene is slightly abrupt."
+      ],
+      "best_fix": "Adjust the vertical positioning of the top text header to ensure it remains fully visible within the safe zone of all mobile screens.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": null
+    },
+    "scene_scan": [
+      "shot 18 @925: jump inside shot (24) - something teleports?",
+      "shot 19 @989: jump inside shot (16) - something teleports?",
+      "shot 21 @1103: jump inside shot (14) - something teleports?",
+      "shot 21 @1104: jump inside shot (14) - something teleports?"
+    ]
+  }
 }

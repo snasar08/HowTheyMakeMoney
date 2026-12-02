@@ -241,9 +241,9 @@ BIZ_ACTS = ["handshake_deal", "ring_bell", "ribbon_cut", "stack_gold", "card_swi
 CREATOR_ACTS = ["gaming", "streaming", "sing_stage", "guitar", "film_camera", "rocket_launch", "build_tools", "code_screens",
                 "robot_build", "post_video"]
 # food-specific variants of eat / drink (Nov 16): chosen from the food named in the line or in `things` (see _food_act)
-FOOD_ACTS = ["eat_pizza", "eat_fries", "eat_icecream", "eat_donut", "drink_soda"]
+FOOD_ACTS = ["eat_pizza", "eat_fries", "eat_icecream", "eat_donut", "eat_cookie", "drink_soda"]
 ACTS = ACTS + SPORT2_ACTS + BIZ_ACTS + CREATOR_ACTS + FOOD_ACTS
-ACT_POSE.update({"eat_pizza": "stand", "eat_fries": "stand", "eat_icecream": "stand", "eat_donut": "stand", "drink_soda": "stand",
+ACT_POSE.update({"eat_pizza": "stand", "eat_fries": "stand", "eat_icecream": "stand", "eat_donut": "stand", "eat_cookie": "stand", "drink_soda": "stand",
                  "qb_throw": "throw", "touchdown": "run", "bat_swing": "throw", "pitch": "throw", "tennis_serve": "throw",
                  "golf_swing": "throw", "goal_celebrate": "cheer", "race_car": "sit", "sprint_finish": "cheer", "lift_weights": "cheer",
                  "handshake_deal": "point", "ring_bell": "cheer", "ribbon_cut": "point", "stack_gold": "count", "card_swipe": "point",
@@ -251,7 +251,7 @@ ACT_POSE.update({"eat_pizza": "stand", "eat_fries": "stand", "eat_icecream": "st
                  "gaming": "type", "streaming": "talk", "sing_stage": "cheer", "guitar": "cheer", "film_camera": "point",
                  "rocket_launch": "cheer", "build_tools": "dig", "code_screens": "type", "robot_build": "point", "post_video": "cheer"})
 ACT_OWN_PROPS.update({"eat_pizza": {"pizza", "slice"}, "eat_fries": {"fries", "chips", "snack"}, "eat_icecream": {"icecream", "ice cream", "cone"},
-                      "eat_donut": {"donut", "doughnut"}, "drink_soda": {"soda", "cola", "coke", "milkshake", "smoothie"},
+                      "eat_donut": {"donut", "doughnut"}, "eat_cookie": {"cookie", "oreo", "biscuit", "sandwichcookie"}, "drink_soda": {"soda", "cola", "coke", "milkshake", "smoothie"},
                       "qb_throw": _BALL, "touchdown": _BALL, "bat_swing": _BALL, "pitch": _BALL, "tennis_serve": _BALL,
                       "golf_swing": _BALL, "goal_celebrate": _BALL, "race_car": {"car"}, "lift_weights": {"dumbbell"},
                       "stack_gold": {"goldbar"}, "cash_register": {"cash", "cashstack", "coins"},
@@ -260,23 +260,23 @@ ACT_OWN_PROPS.update({"eat_pizza": {"pizza", "slice"}, "eat_fries": {"fries", "c
                       "robot_build": {"robot"}, "code_screens": {"laptop", "computer", "monitor"}, "post_video": {"phone"},
                       "card_swipe": {"phone"}})
 # the set an act needs: (allowed sets, the set used when the shot's own place is not allowed). No entry = keep the place.
-_INDOOR = ("diner", "stall", "office", "boardroom", "lab", "garage", "mansion", "classroom", "bathroom", "showroom", "stage", "throne")
+_INDOOR = ("arcade", "diner", "stall", "office", "boardroom", "lab", "garage", "mansion", "classroom", "bathroom", "showroom", "stage", "throne")
 ACT_SET = {**{k: (("court",), "court") for k in BASKET_ACTS},
            "kick": (("pitch",), "pitch"), "punch": (("ring",), "ring"), "sprint": (("track",), "track"),
            "qb_throw": (("gridiron", "pitch"), "gridiron"), "touchdown": (("gridiron", "pitch"), "gridiron"), "tennis_serve": (("tennis",), "tennis"), "goal_celebrate": (("pitch",), "pitch"),
-           "bat_swing": (("diamond", "field"), "diamond"), "pitch": (("diamond", "field"), "diamond"), "golf_swing": (("field",), "field"),
+           "bat_swing": (("diamond", "field"), "diamond"), "pitch": (("diamond", "field"), "diamond"), "golf_swing": (("golf", "field"), "golf"),
            "race_car": (("track",), "track"), "sprint_finish": (("track",), "track"),
            "lift_weights": (("gym", "stage", "garage"), "gym"),
            "handshake_deal": (("boardroom", "office"), "boardroom"), "ring_bell": (("stage", "office"), "stage"),
-           "ribbon_cut": (("street",), "street"), "stack_gold": (("throne", "office"), "throne"),
+           "ribbon_cut": (("street", "town"), "street"), "stack_gold": (("throne", "office"), "throne"),
            "card_swipe": (("stall",), "stall"), "cash_register": (("stall",), "stall"),
            "stock_up": (("office",), "office"), "stock_crash": (("office",), "office"),
            "vault": (("throne", "office"), "throne"), "hire": (("office", "lab"), "office"),
            "gaming": (("office", "lab"), "office"), "streaming": (("office",), "office"),
            "sing_stage": (("stage",), "stage"), "guitar": (("stage",), "stage"),
-           "film_camera": (("street", "stage"), "street"), "rocket_launch": (("space",), "space"),
-           "build_tools": (("garage",), "garage"), "code_screens": (("lab", "office"), "lab"),
-           "robot_build": (("lab",), "lab"), "post_video": (("office", "street"), "office"),
+           "film_camera": (("street", "town", "stage"), "street"), "rocket_launch": (("space",), "space"),
+           "build_tools": (("garage", "factory"), "garage"), "code_screens": (("lab", "office"), "lab"),
+           "robot_build": (("lab", "factory"), "lab"), "post_video": (("office", "street", "town"), "office"),
            **{k: (_INDOOR, "diner") for k in FOOD_ACTS}}   # any indoor set; a generic place (street, bridge ...) becomes the diner
 # camera view: wide for sports, driving, charts, stock moves, rockets; ms for everything else
 ACT_WIDE = set(SPORT_ACTS) | set(SPORT2_ACTS) | {"drive_car", "present_chart", "stock_up", "stock_crash", "rocket_launch"}
@@ -320,18 +320,330 @@ _ACT_TABLE2: list[tuple[str, str | None, str]] = [
     ("vault", None, r"fortunes?|vaults?|(?:in|into) the bank|savings|piggy ?bank|stash\w*|nest egg"),
     ("hire", None, r"hir(?:e|es|ed|ing)|employ(?:s|ed|ing)? (?:\w+ ){0,3}(?:people|workers|employees|staff|engineers|players|drivers)|(?:adds?|added) (?:\w+ ){0,2}(?:jobs?|workers|employees|engineers)"),
 ]
+
+# ---- Nov 29 everyday acts (owner: "more than just dancing characters"): the hero DOES the verb of a non-sport line ------------------
+# acts/everyday.ts. hand_over: give a case/box/gift to a person who grabs it; pay_counter: pay a cashier who takes the card and swipes it;
+# toss_drawer: toss a card into a drawer that slides shut; phone_scroll: scroll / tap a phone or an app; open_door: push a door open and
+# walk in; empty_pockets: pull the pockets inside out; shop_browse: pick an item off a shelf and look at it. (sign_contract / handshake_deal
+# / count_cash / throw_cash already exist.) The partner in the act (cashier, receiver) reacts with its own gesture inside the act.
+EVERYDAY_ACTS = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
+ACTS = ACTS + EVERYDAY_ACTS
+ACT_POSE.update({a: "stand" for a in EVERYDAY_ACTS})
+ACT_OWN_PROPS.update({"hand_over": {"briefcase", "box", "boxes", "crate", "gift", "mystery_box"},
+                      "pay_counter": {"cash", "cashstack", "coins", "card", "tradingcard", "creditcard", "giftcard", "phone", "ereader"},
+                      "toss_drawer": {"card", "tradingcard", "giftcard", "letter", "gift"}, "phone_scroll": {"phone", "ereader"},
+                      "open_door": set(), "empty_pockets": {"cash", "cashstack", "coins", "goldbar"}, "shop_browse": {"box", "boxes", "shoe", "gift", "mystery_box"}})
+_EVERYDAY_ANY = _INDOOR + ("street", "town", "store", "farm")
+ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store", "stall", "diner"), "store"), "toss_drawer": (("mansion", "garage", "office", "classroom", "bathroom"), "mansion"),
+                "phone_scroll": (_EVERYDAY_ANY, "office"), "open_door": (_EVERYDAY_ANY, "street"), "empty_pockets": (_EVERYDAY_ANY, "street"), "shop_browse": (("store",), "store")})
+_BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"
+_ACT_TABLE3: list[tuple[str, str | None, str]] = [
+    ("toss_drawer", None, r"(?:junk |kitchen |desk |sock |bedroom |top |bottom )?drawers?"),
+    ("pay_counter", None, r"(?:pay|pays|paid|paying|spend|spends|spent|spending|redeem\w*|swipe\w*|tap|taps|tapped|tapping|" + _BUYWORD + r")"),
+    ("hand_over", None, r"(?:hand|hands|handed|handing|give|gives|gave|giving|given|donate[sd]?|donating|deliver\w*|offer(?:s|ed|ing)?|present(?:s|ed|ing)?|bring(?:s|ing)?|brought)\s+(?:\w+\s+){0,4}?"
+                        r"(?:over|out|(?:box(?:es)?|case|package|parcel|gifts?|presents?|meals?|food|toys?|flowers?|trophy|prize|checks?|cheques?|bags?|stranger|strangers|friends?|kids?|child|children|neighbou?rs?|teachers?|students?|workers?))"),
+    ("phone_scroll", None, r"(?:open|opens|opened|download\w*|install\w*|use|uses|used|using|scroll\w*|check\w*|tap\w*|click\w*|browse\w*|swipe\w*|launch\w*|log(?:s|ged)? in|sign(?:s|ed)? up|order\w*)\s+(?:\w+\s+){0,3}(?:apps?|phones?|smartphones?|screens?|feeds?|notifications?|websites?|sites?|online|subscriptions?)|"
+                           r"(?:your|his|her|their)\s+(?:phone|apps?|screen)|apps?|smartphones?|phones?|notifications?|scroll\w*"),
+    ("open_door", None, r"(?:open|opens|opened|opening|push(?:es|ed|ing)?|knock(?:s|ed|ing)?(?: on)?|unlock\w*|close[sd]?|closing)\s+(?:the |a |your |his |her |their |that |this |front |\w+ )?(?:doors?|gates?)|front doors?|"
+                        r"(?:walk|walks|walked|walking|step|steps|stepped|stepping|enter|enters|entered|entering|go|goes|went|head|heads|headed|stroll\w*|stride\w*)\s+(?:right |straight |back |up |down |\w+ )?(?:in|into|inside|through|to)\s+(?:the |a |your |his |her |their )?(?:store|shop|door|room|building|office|lobby|house|restaurant|mall|market|shop|bank|gate|club|doors)|walks? in\b|steps? inside"),
+    ("empty_pockets", None, r"(?:empty|inside-?out|turn(?:s|ed)? out (?:your |his |her |their )?)\s*pockets?|pockets?|"
+                            r"(?:broke|bankrupt|penniless|flat broke|dead broke|out of (?:money|cash)|no (?:money|cash)|zero dollars|nothing left|last (?:dollar|coin|penny|cent)|every (?:cent|penny|dollar)|spent (?:it all|everything)|lose[sd]? (?:everything|it all|all (?:your|his|her|their) (?:money|cash)))|"
+                            r"(?:run|runs|ran|running) out of (?:money|cash)|lost everything|lose everything"),
+    ("shop_browse", None, r"(?:the |a |an |your |his |her |their |every |each |any |another |that |this |new |first |local |corner |retail |physical |gift )(?:\w+ )?(?:stores?|shops?|supermarkets?|malls?)|"
+                          r"stores? (?:like|such as)|(?:shelves|shelf|aisles?|retailers?|supermarkets?|malls?)|window[- ]shop\w*|shopp(?:ing|ers?)|browse\w*"),
+]
+_BIG_BUY_RX = re.compile(r"\b\d[\d,.]*\s*(?:million|billion|trillion)\b|\b(?:million|billion)s?\b|\$\s?\d{3,}|\b(?:team|club|company|brand|stake|shares|franchise|studio|network|league|land|stadium|island|rights|firm|business|startup|platform|"
+                         r"house|houses|mansion|home|apartment|villa|yacht|jet|plane|helicopter|car|cars|truck|building)\b")
+_EV_SUBJ = re.compile(r"\b(?:you|you're|you'll|he|she|they|we|i|someone|everyone|people|customers?|shoppers?|kids?)\b")
+_EV_HYPO = re.compile(r"\b(?:imagine|pretend|dream\w*|someday|one day|maybe|what if|wonder\w*)\b")
+
+
+def _hit_everyday(kind: str, m, low: str, names: set):
+    """guards for the Nov 29 everyday acts; None = not one of them (the older guards run)"""
+    if kind not in EVERYDAY_ACTS:
+        return None
+    word, before, after = m.group(0), low[:m.start()], low[m.end():]
+    subj = bool(_EV_SUBJ.search(low))
+    near_subj = bool(re.search(r"\b(?:you|he|she|they|we|i|you're|you'll)\s+(?:\w+\s+)?$", before)) or not before.strip()   # "you then pay", or an imperative at the start
+    if kind == "toss_drawer":
+        return not re.search(r"\bcash drawer\b", low)
+    if kind == "pay_counter":
+        if NEG_RX.search(before) or _EV_HYPO.search(low):
+            return False
+        if not near_subj:
+            return False
+        if re.match(r"(?:pay|pays|paid|paying)", word):
+            if re.match(r"\s*(?:attention|off|back|per|taxes?|rent|royalt|dividends?|interest|salary|salaries|wages?|\w+ (?:per|a) (?:hour|year|month|week))\b", after) or re.match(r"\s+(?:you|him|her|them|us|me)\b", after):
+                return False
+        if re.match(r"(?:spend|spent)", word) and re.match(r"\s+(?:\w+\s+){0,2}(?:hours?|minutes?|days?|years?|months?|weeks?|seconds?|time|nights?|decades?|life|lives|summers?)\b", after):
+            return False
+        if re.match(_BUYWORD, word) and (_BIG_BUY_RX.search(after[:70]) or _BIG_BUY_RX.search(before[-30:])):
+            return False       # a big purchase is the sign_contract picture
+        if re.match(r"(?:tap|taps|tapped|tapping|swipe)", word):
+            return bool(re.match(r"\s*(?:to pay|your |a |the |their |his |her |card|phone|[.,!?]|$|and |it\b)", after)) or not after.strip()
+        return True
+    if kind == "hand_over":
+        if not (near_subj or re.match(r"(?:hand|hands|handed|handing)", word)) or NEG_RX.search(before) or _EV_HYPO.search(low):
+            return False
+        if re.search(r"\bgive(?:s|n)?\s+(?:up|back|in|out|way|rise|birth)\b|\bgave (?:up|back|in)\b", word + after[:10]):
+            return False
+        return subj
+    if kind == "phone_scroll":
+        if not (subj or names & {"phone", "ereader"}):
+            return False
+        if re.match(r"(?:apps?|phones?)$", word) and re.search(r"(?:app store|play store|apple|android|iphone|google|samsung|huawei|nokia|phone number|phone maker|phone company)", low):
+            return False
+        if re.match(r"(?:order|check|launch|use)\w*", word) and not re.search(r"\b(?:apps?|phones?|screens?|feeds?|websites?|sites?|online|notifications?|subscriptions?)\b", word + after[:40]):
+            return False
+        return not NEG_RX.search(before)
+    if kind == "open_door":
+        if re.match(r"(?:close|closing)", word) or NEG_RX.search(before):
+            return False
+        return subj or not before.strip() or "door" in word
+    if kind == "empty_pockets":
+        if not subj:
+            return False
+        if re.match(r"pockets?$", word) and re.search(r"\b(?:deep|lined|pocket-?sized|pocket money|pocket change|pockets? (?:millions?|billions?|\$|the|a)\b)", low[max(0, m.start() - 12):m.end() + 14]):
+            return False
+        if re.fullmatch(r"(?:bankrupt|broke)", word) and re.search(r"\b(?:company|business|store|chain|firm|bank|brand|team|club)\b", low):
+            return False
+        return True
+    if kind == "shop_browse":
+        if re.search(r"\b(?:app store|play store|online stores?|data stores?|store of value|stores? (?:data|files|energy|cash|memor)|apple store)\b", low):
+            return False
+        if re.match(r"(?:the |a |an )?(?:\w+ )?(?:stores?|shops?)$", word) and re.match(r"\s+(?:data|files|it|them|energy|cash|memor|values?|information)", after):
+            return False
+        return True
+    return True
+
+
+
+# ---- Nov 29 round 2: number reactions. A stat line (a card or a figure, no other act) never leaves the host idle: he reacts to the number
+REACT_ACTS = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+ACTS = ACTS + REACT_ACTS
+ACT_POSE.update({a: "stand" for a in REACT_ACTS})
+ACT_OWN_PROPS.update({a: set() for a in REACT_ACTS})
+ACT_SET.update({a: ((), None) for a in REACT_ACTS})           # no set of their own: he reacts where the line already stands
+_NUM_RX = re.compile(r"\d|\b(?:million|billion|trillion|thousand|hundred|percent|half|double|triple|twice|dozen|zero|nothing|none)\b", re.I)
+_BIG_RX = re.compile(r"\b(?:\d[\d,.]*\s*(?:million|billion|trillion|thousand)|(?:million|billion|trillion)s?|huge|biggest|largest|record|most|every|all|whole|entire|top|world)\b", re.I)
+_SMALL_RX = re.compile(r"\b(?:cents?|pennies|penny|only|just|least|less|tiny|small|fewer|barely|nothing|none|zero|lose|loses|lost|loss|drop\w*|fee|fees|cost|costs|cut|down)\b", re.I)
+
+
+def number_reaction(line: str, has_card: bool, mood: str | None, prev: list | None = None) -> str | None:
+    """the reaction act for a stat line (None: the line has no number and no card). Big figure: arms wide / jaw drop, small or negative:
+    shrug, otherwise point at the sign. Never the same reaction twice in a row (prev = the last acts)."""
+    txt = line or ""
+    if not (has_card or _NUM_RX.search(txt)):
+        return None
+    big, small = bool(_BIG_RX.search(txt)), bool(_SMALL_RX.search(txt))
+    if mood in ("sad", "dazed") or (small and not big):
+        want = ["shrug_small", "point_up_sign", "jaw_drop_step"]
+    elif big or mood in ("shock", "laugh", "hype"):
+        want = ["arms_wide_big", "jaw_drop_step", "point_up_sign"]
+    else:
+        want = ["point_up_sign", "jaw_drop_step", "arms_wide_big", "shrug_small"]
+    recent = [a for a in (prev or []) if a in REACT_ACTS][-2:]
+    pick = [a for a in want if a not in recent[-1:]]
+    fresh = [a for a in pick if a not in recent]               # not in the last two reactions either, when possible
+    return (fresh or pick or want)[0]
+
+
 # priority order of every act (first that fires wins). Specific before general; a verb that two acts share goes to the
 # act whose context is narrower (film "shoot a video" before basketball shoot, "sign" before "deal", robots before code).
 _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble", "qb_throw", "touchdown", "bat_swing", "pitch",
               "tennis_serve", "golf_swing", "goal_celebrate", "kick", "punch", "sprint_finish", "race_car", "sprint", "lift_weights",
-              "trophy_lift", "drink", "eat", "cash_register", "phone_call", "type_laptop", "stack_gold", "count_cash", "sign_contract",
+              "trophy_lift", "drink", "eat", "toss_drawer", "cash_register", "phone_call", "type_laptop", "stack_gold", "pay_counter", "count_cash", "sign_contract",   # Nov 29 everyday acts: toss_drawer, pay_counter, hand_over
+              "hand_over",
               "handshake_deal", "ring_bell", "ribbon_cut", "hire", "drive_car", "throw_cash", "stock_up", "stock_crash",
               "present_chart", "vault", "card_swipe", "gaming", "streaming", "guitar", "sing_stage", "post_video",
-              "rocket_launch", "robot_build", "code_screens", "build_tools", "unbox"]
-_ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2}
+              "rocket_launch", "robot_build", "code_screens", "build_tools", "open_door", "empty_pockets", "shop_browse", "phone_scroll", "unbox"]
+_ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2 + _ACT_TABLE3}   # Nov 29 everyday acts
 _BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS]
-assert set(_ALL_TABLE) == set(_BASE_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
+assert set(_ALL_TABLE) == set(_BASE_ACTS) - set(REACT_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS) - set(REACT_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
+
+# =====================================================================================================================
+# SPORT FAMILIES (Nov 28, owner: "the tennis players should be playing tennis ... for sports players it should look like
+# they're playing sports"). An act used to fire only when a line literally named a move; now an athlete's Short plays the
+# hero's own sport in every scene that has no better picture (toon.ah_shots -> default_act). These act NAMES are fixed:
+# another helper builds the animations under them; a name that is not in approved.json simply drops out (pick_act and
+# default_act only ever return approved kinds), so a half-finished family still works with the acts that exist.
+# ---------------------------------------------------------------------------------------------------------------------
+SPORT_FAMILY: dict[str, list[str]] = {
+    "basketball": ["dribble", "shoot", "dunk", "layup", "block"],
+    "tennis":     ["tennis_serve", "tennis_forehand", "tennis_backhand"],
+    "golf":       ["golf_swing", "golf_putt"],
+    "soccer":     ["kick", "soccer_dribble", "header", "goal_celebrate"],
+    "nfl":        ["qb_throw", "touchdown", "football_catch"],
+    "baseball":   ["bat_swing", "pitch"],
+    "hockey":     ["hockey_shot", "hockey_skate"],
+    "boxing":     ["punch", "boxing_combo"],
+    "racing":     ["race_car"],
+    "gymnastics": ["gym_flip"],
+    "track":      ["sprint", "sprint_finish"],
+    "swim":       ["swim"],
+}
+ANY_SPORT_ACTS = ["trophy_lift"]                 # any athlete lifts the trophy on a trophy / record / title line
+NEW_SPORT_ACTS = ["tennis_forehand", "tennis_backhand", "golf_putt", "soccer_dribble", "header", "football_catch",
+                  "hockey_shot", "hockey_skate", "boxing_combo", "gym_flip", "swim"]
+# the set each sport's acts live in (ACT_SET below mirrors it per act; trophy_lift borrows the hero's)
+SPORT_SET = {"basketball": "court", "tennis": "tennis", "golf": "golf", "soccer": "pitch", "nfl": "gridiron", "baseball": "diamond",
+             "hockey": "rink", "boxing": "ring", "racing": "track", "gymnastics": "gym", "track": "track", "swim": "pool"}
+ACTS = ACTS + [a for a in NEW_SPORT_ACTS if a not in ACTS]
+ACT_POSE.update({"tennis_forehand": "throw", "tennis_backhand": "throw", "golf_putt": "throw", "soccer_dribble": "run", "header": "jump",
+                 "football_catch": "jump", "hockey_shot": "throw", "hockey_skate": "run", "boxing_combo": "throw", "gym_flip": "jump",
+                 "swim": "run"})
+_TENNIS_BALL, _PUCK = {"ball", "tennisball"}, {"puck"}
+ACT_OWN_PROPS.update({"tennis_forehand": _TENNIS_BALL, "tennis_backhand": _TENNIS_BALL, "golf_putt": {"ball", "golfball"},
+                      "soccer_dribble": {"ball", "soccerball"}, "header": {"ball", "soccerball"}, "football_catch": {"ball", "football"},
+                      "hockey_shot": _PUCK, "hockey_skate": _PUCK, "boxing_combo": set(), "gym_flip": set(), "swim": set()})
+for _fam in SPORT_FAMILY.values():
+    for _a in _fam:
+        ACT_OWN_PROPS.setdefault(_a, set())          # punch / sprint ... bring no prop of their own
+ACT_SET.update({"tennis_forehand": (("tennis",), "tennis"), "tennis_backhand": (("tennis",), "tennis"),
+                "golf_putt": (("golf", "field"), "golf"), "soccer_dribble": (("pitch",), "pitch"), "header": (("pitch",), "pitch"),
+                "football_catch": (("gridiron", "pitch"), "gridiron"), "hockey_shot": (("rink",), "rink"), "hockey_skate": (("rink",), "rink"),
+                "boxing_combo": (("ring",), "ring"), "gym_flip": (("gym",), "gym"), "swim": (("pool",), "pool")})
+ACT_VIEW.update({k: "wide" for k in NEW_SPORT_ACTS})
+ACT_VIEW.setdefault("trophy_lift", "wide")
+
+# ---- who is the hero: a sport (athlete) or a role (does their own thing) --------------------------------------------------
+_SPORT_ROLE_RX: list = [(sp, re.compile(rx, re.I)) for sp, rx in [
+    ("golf",       r"\b(?:golf\w*|pga|the masters|ryder cup)\b"),
+    ("tennis",     r"\b(?:tennis|forehands?|backhands?|rackets?|racquets?|wimbledon|us open|australian open|french open|roland garros|grand slams?|atp|wta)\b"),
+    ("hockey",     r"\b(?:hockey|nhl|left winger|right winger|winger|goalie|goaltender|stanley cups?|capitals|oilers)\b"),
+    ("boxing",     r"\b(?:box(?:ing|er|ers)|heavyweight|middleweight|welterweight|ufc|mma|knockouts?|prize ?fighter|fighter)\b"),
+    ("gymnastics", r"\b(?:gymnast\w*|vault(?:er)?|balance beam|uneven bars)\b"),
+    ("swim",       r"\b(?:swimm\w+|freestyle|butterfly stroke|backstroke|breaststroke)\b"),
+    ("nfl",        r"\b(?:nfl|quarterbacks?|linebackers?|wide receivers?|running backs?|super bowl|49ers|touchdowns?|american football)\b"),
+    ("baseball",   r"\b(?:baseball|mlb|pitchers?|sluggers?|home runs?|yankees|dodgers|world series)\b"),
+    ("basketball", r"\b(?:basketball|nba|wnba|point guards?|hoops?)\b"),
+    ("soccer",     r"\b(?:soccer|footballers?|strikers?|midfielders?|goalkeepers?|premier league|la liga|fifa|world cup|champions league)\b"),
+    ("racing",     r"\b(?:f1|formula (?:1|one)|nascar|grand prix|racing drivers?|race car drivers?|racecar|indycar)\b"),
+    ("track",      r"\b(?:sprinters?|sprinting|runners?|marathon\w*|track and field|hurdl\w+|100m|200m)\b"),
+]]
+_SPORT_NAMES = {"golf": ("woods", "scheffler", "mcilroy", "spieth", "koepka", "rahm", "nicklaus"),
+                "tennis": ("serena", "federer", "djokovic", "nadal", "alcaraz", "sinner", "osaka", "sharapova", "gauff", "sabalenka", "venus", "agassi", "sampras", "murray", "swiatek"),
+                "hockey": ("ovechkin", "gretzky", "crosby", "mcdavid", "lemieux"),
+                "boxing": ("canelo", "mayweather", "pacquiao", "fury", "usyk"),
+                "gymnastics": ("biles", "comaneci", "raisman"),
+                "swim": ("phelps", "ledecky", "spitz", "dressel"),
+                "nfl": ("mahomes", "brady", "purdy", "rodgers", "kelce", "burrow"),
+                "baseball": ("ohtani", "betts", "trout", "jeter"),
+                "basketball": ("lebron", "curry", "kobe", "wembanyama", "wemby", "durant", "giannis", "doncic", "jokic", "flagg", "shaq"),
+                "soccer": ("messi", "ronaldo", "neymar", "mbappe", "haaland", "beckham", "vinicius", "bellingham"),
+                "racing": ("verstappen", "senna", "schumacher"),
+                "track": ("bolt", "lyles")}
+# a hero with one of these in the role line is not an athlete (a chef who once played football stays a chef)
+_NOT_ATHLETE_RX = re.compile(r"\b(?:chef|cook|ceo|co-?founder|founder|entrepreneur|billionaire|investor|youtuber|streamer|gamer|influencer|creator|"
+                             r"rapper|singer|musician|songwriter|actor|actress|comedian|designer|inventor|engineer|programmer|author|businessm[ae]n|tycoon|host)\b", re.I)
+
+
+def detect_sport(role_line: str, name_tokens=(), alltxt: str = "", sets=(), athlete: bool = False, hints: dict | None = None) -> str | None:
+    """The hero's sport (a SPORT_FAMILY key) or None.
+    role_line = name card + role line ("Washington Capitals left winger"); name_tokens = lower-case words of the name / slug;
+    alltxt = every sentence; sets = the set names the script uses; athlete = toon.ah_context's athlete flag; hints = ctx flags
+    ("tennis", "soccer") toon already computed. Order: the role line, a famous-name list, then (athletes only) the most
+    mentioned sport in the sentences, then the sets (court -> basketball, rink -> hockey ...)."""
+    role = (role_line or "").lower()
+    for sp, rx in _SPORT_ROLE_RX:
+        if rx.search(role):
+            return sp
+    toks = {t.lower() for t in name_tokens or ()}
+    for sp, names in _SPORT_NAMES.items():
+        if toks & set(names):
+            return sp
+    if _NOT_ATHLETE_RX.search(role) or not athlete:
+        return None
+    hints = hints or {}
+    if hints.get("tennis"):
+        return "tennis"
+    low = (alltxt or "").lower()
+    best = max(((len(rx.findall(low)), -i, sp) for i, (sp, rx) in enumerate(_SPORT_ROLE_RX)), default=(0, 0, None))
+    if best[0] > 0:
+        return best[2]
+    if hints.get("soccer"):
+        return "soccer"
+    by_set = {"court": "basketball", "pitch": "soccer", "gridiron": "nfl", "diamond": "baseball", "tennis": "tennis", "golf": "golf",
+              "rink": "hockey", "ring": "boxing", "track": "track"}
+    for st in sets or ():
+        if st in by_set:
+            return by_set[st]
+    return None
+
+
+# non-athletes who "do their thing": role -> approved acts that fit (a chef has no cooking act yet, so none)
+_ROLE_RX: list = [(r, re.compile(x, re.I)) for r, x in [
+    ("gamer",    r"\b(?:streamer|gamer|esports|twitch|gaming)\b"),
+    ("creator",  r"\b(?:youtuber|youtube|tiktoker|influencer|vlogger|content creator|creator)\b"),
+    ("musician", r"\b(?:singer|rapper|musician|songwriter|guitarist|drummer|pop star|rock star|band)\b"),
+    ("coder",    r"\b(?:programmer|coder|software engineer|developer)\b"),
+]]
+ROLE_FAMILY = {"gamer": ["gaming", "post_video"], "creator": ["post_video"], "musician": ["sing_stage", "guitar"], "coder": ["code_screens"]}
+
+
+_EXEC_RX = re.compile(r"\b(?:ceo|founder|co-?founder|billionaire)\b")
+_TECH_RX = re.compile(r"\b(?:tech|software|chips?|ai|internet|computers?|semiconductors?|nvidia|microsoft|google|apple|meta|openai|tesla|spacex)\b")
+
+
+def detect_role(role_line: str, company: str = "") -> str | None:
+    """creator / gamer / musician / coder role of a non-athlete hero (None: no default act)"""
+    low = f"{role_line or ''} {company or ''}".lower()
+    hits = [r for r, rx in _ROLE_RX if rx.search(low)]
+    if not hits and _EXEC_RX.search(low) and _TECH_RX.search(low):
+        hits = ["coder"]                                    # a tech CEO / founder ("Nvidia co-founder and CEO")
+    if "gamer" in hits and "creator" in hits:
+        return "gamer"
+    return hits[0] if hits else None
+
+
+# a line about a trophy / title / record / medal (or a plain "won" with no money in it) lifts the trophy
+_TROPHY_STRONG_LINE = re.compile(r"\b(?:trophy|trophies|titles?|champions?|championships?|medals?|mvp|records?|golds?|majors?|crown|masters|cup)\b", re.I)
+_TROPHY_WEAK_LINE = re.compile(r"\b(?:won|wins?|winning|beat|beats|defeat\w*)\b", re.I)
+_MONEY_LINE = re.compile(r"\$|\b(?:million|billion|thousand|dollars?|bucks|prize money|bonus|salary|deal|contract|paid|worth|earn\w*|made)\b", re.I)
+
+
+def trophy_line(line: str) -> bool:
+    low = _norm(line)
+    if NEG_RX.search(low) or NEGATIVE_RX.search(low) or _HYPO_RX.search(low):
+        return False
+    if _TROPHY_STRONG_LINE.search(low) and not re.search(r"\b(?:prize money|bonus)\b|\brichest\b|\b(?:record|records)\b.{0,12}\b(?:deal|contract|money|earnings|salary|pay)\b", low):
+        return True
+    return bool(_TROPHY_WEAK_LINE.search(low)) and not _MONEY_LINE.search(low)
+
+
+def act_sports(act: str) -> set:
+    """the sports whose family holds this act (empty: not a sport act, e.g. count_cash / trophy_lift)"""
+    return {sp for sp, fam in SPORT_FAMILY.items() if act in fam}
+
+
+def family_acts(sport: str | None = None, role: str | None = None) -> list:
+    """the hero's act family filtered to approved acts (the sport's family for an athlete, else the role's)"""
+    fam = SPORT_FAMILY.get(sport or "") or (ROLE_FAMILY.get(role or "") if not sport else None) or []
+    ok = approved_acts()
+    return [a for a in fam if a in ok]
+
+
+def default_act(sport: str | None, role: str | None, prev_act: str | None, used: dict, line: str = "") -> str | None:
+    """The act a scene with no act of its own gets ("play your sport by default"), or None.
+    sport / role come from detect_sport / detect_role. prev_act = the previous scene's act (None when it had none);
+    used = {act: count} so far in this Short (updated here). A trophy / record / title line gets trophy_lift (athletes, when
+    approved, at most twice, never back to back). Otherwise the family rotates: least-used act that differs from prev_act, so
+    no act repeats back to back; when only the same act is left (one approved act in the family) the scene stays plain, so it
+    alternates act / no act. A role (gamer, musician ...) acts only after a plain scene: about every other scene."""
+    ok = approved_acts()
+    if sport and "trophy_lift" in ok and prev_act != "trophy_lift" and used.get("trophy_lift", 0) < 2 and trophy_line(line):
+        used["trophy_lift"] = used.get("trophy_lift", 0) + 1
+        return "trophy_lift"
+    fam = family_acts(sport, None if sport else role)
+    if not sport and role and prev_act:
+        return None
+    cand = [a for a in fam if a != prev_act]
+    if not cand:
+        return None
+    pick = min(cand, key=lambda a: (used.get(a, 0), fam.index(a)))
+    used[pick] = used.get(pick, 0) + 1
+    return pick
 
 _NFL_WORDS = re.compile(r"\b(?:nfl|quarterbacks?|qb|touchdowns?|super bowl|end zone|hail mary|gridiron|american football|mahomes|tom brady|patriots|chiefs|cowboys)\b")
 _BASEBALL_WORDS = re.compile(r"\b(?:baseball|mlb|home runs?|homers?|grand slams?|pitchers?|fastballs?|curveballs?|strikeouts?|innings?|mound|batters?|batting|ohtani|yankees|dodgers|world series|outfield|dugout)\b")
@@ -419,8 +731,8 @@ def _hit2(kind, m, low, names, basket):
 
 
 
-_FOOD_THINGS = {"burger", "pizza", "snack", "coffee", "fries", "icecream", "donut", "slice"}
-_FOOD_BIG = {"burger", "pizza", "fries", "icecream", "donut"}
+_FOOD_THINGS = {"burger", "pizza", "snack", "coffee", "fries", "icecream", "donut", "slice", "cookie", "sandwichcookie"}
+_FOOD_BIG = {"burger", "pizza", "fries", "icecream", "donut", "cookie", "sandwichcookie"}
 _FOOD_WORDS = re.compile(r"\b(?:burgers?|fries|pizzas?|sandwich\w*|tacos?|nuggets?|meals?|food|lunch|dinner|breakfast|snacks?|chicken|hot dogs?|donuts?|doughnuts?|cookies?|fast food|french fries|ice cream|gelato|ice cream cones?|slices?|sundaes?|potato chips)\b")
 _DRINK_WORDS = re.compile(r"\b(?:coffee|latte|tea|soda|cola|coke|pepsi|coca-cola|soft drinks?|milkshakes?|shakes?|lemonade|beer|juice|drinks?|milk|smoothies?)\b")
 _CHART_THINGS = {"chart", "chartup", "arrowup", "arrowdown", "graph", "stock"}
@@ -471,6 +783,9 @@ def _act_context(need, low, names, place, basket) -> bool:
 
 def _act_hit(kind: str, m, low: str, names: set, basket: bool) -> bool:
     """per-act sanity once the verb regex and the context agree"""
+    h3 = _hit_everyday(kind, m, low, names)   # Nov 29 everyday acts
+    if h3 is not None:
+        return h3
     h2 = _hit2(kind, m, low, names, basket)
     if h2 is not None:
         return h2
@@ -558,6 +873,7 @@ _PIZZA_RX = re.compile(r"\bpizzas?\b|\bslices?\b")
 _FRIES_RX = re.compile(r"\bfries\b|\bfrench fries\b|\bpotato chips\b|\bbags? of chips\b|\b(?:eat\w*|munch\w*|crunch\w*|snack\w*|sell\w*|sold|serv\w*) (?:\w+ )?chips\b|\bfish and chips\b")
 _ICE_RX = re.compile(r"\bice[- ]?creams?\b|\bgelato\b|\bcones?\b|\bsundaes?\b|\bpopsicles?\b")
 _DONUT_RX = re.compile(r"\bdo(?:ugh)?nuts?\b")
+_COOKIE_RX = re.compile(r"\b(?:cookies?|oreos?|biscuits?)\b")
 _SODA_RX = re.compile(r"\bsoda\b|\bcola\b|\bcoke\b|\bpepsi\b|\bcoca-cola\b|\bsoft drinks?\b|\bmilkshakes?\b|\bshakes?\b|\bsmoothies?\b|\blemonade\b|\bfizzy\b")
 
 
@@ -577,6 +893,8 @@ def _food_act(kind: str, low: str, names: set) -> str:
         return "eat_icecream"
     if names & {"donut"} or _DONUT_RX.search(low):
         return "eat_donut"
+    if names & {"cookie", "oreo", "sandwichcookie"} or _COOKIE_RX.search(low):
+        return "eat_cookie"
     return kind
 
 
@@ -753,6 +1071,7 @@ if __name__ == "__main__":
     assert A("You grab a bag of french fries.", ["fries"], "stall", "", None, None) == "eat_fries"
     assert A("You eat ice cream on the beach.", [], "quay", "", None, None) == "eat_icecream"
     assert A("You take a bite of a donut.", [], "stall", "", None, None) == "eat_donut"
+    assert A("You have to eat every Oreo made in a year.", ["cookie"], "diner", "", None, None) == "eat_cookie"
     assert A("You drink a cold Coke.", [], "street", "", None, None) == "drink_soda"
     assert A("You sell soda.", ["soda"], "stall", "", None, None) == "drink_soda"
     assert A("You sip a milkshake.", [], "stall", "", None, None) == "drink_soda"

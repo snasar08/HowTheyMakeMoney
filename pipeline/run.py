@@ -9,20 +9,21 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import traceback
 from pathlib import Path
 
-from .publish import HORIZON_H, POST_START, deliver, posting_started, publish_slots, taken_slots
-from .render import render_script
+from .publish import HORIZON_H, POST_START, deliver, heal_release_posts, log_queue, posting_started, publish_slots, taken_slots
+from .render import NewLookMissing, render_script
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "content" / "scripts"
 OUT = ROOT / "out"
 
 
-FORMATS = ("how", "whatif", "careers", "famous", "story")
+FORMATS = ("how", "whatif", "careers", "famous", "story", "pov")
 WEIGHTS = ROOT / "analytics" / "format_weights.json"  # written by pipeline/insights.py
 
 
@@ -36,47 +37,95 @@ def _weights() -> dict:
         return {}
 
 
-def ready_scripts(recent: list[str] | None = None) -> list[Path]:
-    """Ready scripts in posting order. Priority = virality `score` × the format's performance
-    weight (analytics/format_weights.json, 1.0 until there's enough data); then greedily pick so
-    the format differs from the previous post (formats alternate day to day)."""
-    items = []
+SHARE_WINDOW = 6       # posts of history the share rule looks back over
+STARTING_WEIGHT = {"pov": 1.0}  # new formats start at a full share (Nov 23) so they post soon without starving the others
+MIN_SHARE_WEIGHT = 0.6  # Sam, Nov 22: "every video gets love" - a weak format still gets at least this weight
+ATHLETE_SHARE = 0.5     # Dec 1 (Sam: beat the ~1,000-view plateau): athlete-money stories (famous kit + sport plan) get ~half of the slots while any are ready (the
+                        # best retention on the channel: 100%+ watched, loops). The other lanes SHARE the other half by their
+                        # data weights, each still >= MIN_SHARE_WEIGHT, so no format is ever starved.
+ATHLETE_LANES = ("famous-athlete", "story-athlete")
+
+
+def lane_of(s: dict) -> str:
+    """Queue lane of a script: its format, except athlete-money stories (hero in a kit) which are their own lane."""
+    f = s.get("format", "how")
+    if f == "famous" or (f == "story" and s.get("story_mode") == "plan"):
+        if (s.get("hero") or {}).get("outfit") == "kit":
+            return f + "-athlete"
+        if f == "famous" and _sport_of_famous(s):  # a golfer plays in a tee, not a kit (checked on every ready script Dec 1)
+            return f + "-athlete"
+    return f
+
+
+def _sport_of_famous(s: dict) -> bool:
+    try:
+        from .ah_actions import detect_sport
+        toks = re.split(r"[^a-z]+", str(s.get("slug") or "").lower())
+        return bool(detect_sport(f"{s.get('name_card', '')} {s.get('name_sub', '')}", toks))
+    except Exception:
+        return False
+
+
+def ready_scripts(recent: list | None = None) -> list[Path]:
+    """Ready scripts in posting order.
+
+    Sam, Nov 22: keep the boost, but share. The boost (analytics/format_weights.json, 1.0 for a
+    format with no data, never below MIN_SHARE_WEIGHT) now sets each format's SHARE of posts
+    instead of multiplying scores, so a boosted format posts more often but never crowds the
+    others out. Each pick goes to the format furthest behind its share (counting the last
+    SHARE_WINDOW posts), never the same format twice in a row when another one is ready; inside
+    a format the highest `score` goes first (and a different look than the last post if possible)."""
     w = _weights()
+    pools: dict[str, list] = {}
     for p in sorted(SCRIPTS.glob("*.json")):
         try:
             s = json.loads(p.read_text(encoding="utf-8"))
             if s.get("status") == "ready":
-                fmt = s.get("format", "how")
-                items.append([float(s.get("score", 0)) * float(w.get(fmt, 1.0)), p.name, p, fmt,
-                              s.get("visual_style", "charts3d")])
+                pools.setdefault(lane_of(s), []).append(
+                    (-float(s.get("score", 0)), p.name, p, s.get("visual_style", "charts3d")))
         except json.JSONDecodeError:
             print(f"[run] skipping invalid JSON: {p.name}")
-    items.sort(key=lambda x: (-x[0], x[1]))
-    last = (recent or [(None, None)])[-1]
-    looks = [look for _, look in (recent or [])][-LOWPOLY_GAP:]
+    for v in pools.values():
+        v.sort(key=lambda x: (x[0], x[1]))
+    share = {f: max(float(w.get(f.split("-")[0], STARTING_WEIGHT.get(f.split("-")[0], 1.0))), MIN_SHARE_WEIGHT) for f in pools}
+    hist = list(recent if recent is not None else recent_formats(SHARE_WINDOW))[-SHARE_WINDOW:]
     out = []
+    while any(pools.values()):
+        live = [f for f, v in pools.items() if v]
+        sh = dict(share)
+        ath = [f for f in live if f in ATHLETE_LANES]
+        rest = [f for f in live if f not in ATHLETE_LANES]
+        if ath and rest:  # athlete lanes together get ATHLETE_SHARE of the picks, split by their data weights; the rest split the remainder
+            a, r = sum(sh[f] for f in ath), sum(sh[f] for f in rest)
+            for f in ath:
+                sh[f] *= ATHLETE_SHARE / a
+            for f in rest:
+                sh[f] *= (1 - ATHLETE_SHARE) / r
+        total = sum(sh[f] for f in live)
+        n = len(hist) + 1
+        last_fmt, last_look = hist[-1] if hist else (None, None)
+        last_fmt = last_fmt.split("-")[0] if last_fmt else None  # never the same FORMAT twice in a row
 
-    def ok(it):  # Sam, Nov 9: low-poly looks empty; at most one in every LOWPOLY_GAP + 1 posts
-        return it[4] != "lowpoly" or "lowpoly" not in looks
+        def behind(f):  # how far this format is behind its fair share of the next n posts
+            return sh[f] / total * n - sum(1 for x, _ in hist if x == f)
 
-    while items:  # differ from the previous post in format AND look if possible, else format only
-        pick = (next((it for it in items if ok(it) and it[3] != last[0] and it[4] != last[1]), None)
-                or next((it for it in items if ok(it) and it[3] != last[0]), None)
-                or next((it for it in items if ok(it)), items[0]))
-        items.remove(pick)
-        out.append(pick[2])
-        last = (pick[3], pick[4])
-        looks = (looks + [pick[4]])[-LOWPOLY_GAP:]
+        cands = [f for f in live if f.split("-")[0] != last_fmt] or live
+        fmt = max(cands, key=lambda f: (behind(f), sh[f], -pools[f][0][0]))
+        pool = pools[fmt]
+        it = next((x for x in pool if x[3] != last_look), pool[0])
+        pool.remove(it)
+        out.append(it[2])
+        hist = (hist + [(fmt, it[3])])[-SHARE_WINDOW:]
     return out
 
 
 def recent_formats(n: int = 2) -> list[tuple[str, str]]:
-    """(format, visual_style) of the last n scheduled posts (to alternate against)."""
+    """(lane, visual_style) of the last n scheduled posts (to alternate against)."""
     rows = []
     for p in SCRIPTS.glob("*.json"):
         s = json.loads(p.read_text(encoding="utf-8"))
         if (s.get("delivered") or {}).get("post_at"):
-            rows.append((s["delivered"]["post_at"], (s.get("format", "how"), s.get("visual_style", "charts3d"))))
+            rows.append((s["delivered"]["post_at"], (lane_of(s), s.get("visual_style", "charts3d"))))
     return [f for _, f in sorted(rows)[-n:]]
 
 
@@ -103,6 +152,45 @@ def gate(script: dict, info: dict) -> list[str]:
     out += [f"chart covers captions ({p})" for p in script_overlaps(script)]
     if len(info.get("blank_frames") or []) > 2:
         out.append(f"blank frames at {info['blank_frames'][:5]} s")
+    return out
+
+
+def guards(script: dict, video: Path) -> list[str]:
+    """Dec 1 (Sam: "there shouldn't be any bugs at all ... the whole goal of this is automation"): machine bug
+    checks on every Short, no person needed. Plan guards (guard_cards: doubled cards, early end bubble, stray or
+    floating props; guard_layout: captions over cards, hero outside the safe area, effects over signs) and a scan
+    of the finished video (guard_frames: empty frames, sliver shots, repeated pictures). Any finding holds the
+    Short (needs_fix, the next ready Short takes the slot; the Saturday routine fixes the cause). A checker that
+    crashes only warns, so a Short is never lost to the checker itself. GUARDS=warn makes them warn-only."""
+    import importlib
+    out = []
+    if any(s.get("visual", {}).get("type") == "lowpoly" for s in script.get("scenes", [])):
+        try:
+            from .guard_cards import plan_for_script
+            plan = plan_for_script(script)
+        except Exception as e:  # noqa: BLE001
+            plan = None
+            print(f"::warning title=guards::plan failed {e!r}")
+        for name in ("guard_cards", "guard_layout"):
+            if plan is None:
+                break
+            try:
+                mod = importlib.import_module(f".{name}", __package__)
+            except ImportError:
+                continue
+            try:
+                out += [f"{name}: {p}" for p in mod.check(plan)]
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning title={name}::{e!r}")
+    try:
+        from .guard_frames import check as frames_check
+        out += [f"guard_frames: {p}" for p in frames_check(str(video))]
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning title=guard_frames::{e!r}")
+    if out and os.environ.get("GUARDS") == "warn":
+        for p in out:
+            print(f"::warning title=guard::{p}")
+        return []
     return out
 
 
@@ -147,10 +235,13 @@ def remake_jobs() -> list | None:
     now = dt.datetime.now(dt.timezone.utc)
     out = []
     for i in ids:
+        i, _, move_to = i.partition("@")   # Nov 21: "137@2026-11-23T12:00-05:00" books the remake at a new time
         for p in SCRIPTS.glob(f"{i}-*.json"):
             s = json.loads(p.read_text(encoding="utf-8"))
             d = s.get("delivered") or {}
             when = dt.datetime.fromisoformat(d["post_at"]) if d.get("post_at") else None
+            if when and move_to:
+                when = dt.datetime.fromisoformat(move_to)
             if s.get("status") != "delivered" or not d.get("buffer_post") or not when or when <= now + dt.timedelta(minutes=25):
                 print(f"[remake] skip {p.stem}: not a future Buffer post")
                 continue
@@ -173,7 +264,7 @@ def run_remake(jobs: list, args) -> int:
         try:
             info = render_script(path, video)
             print(f"[remake] rendered {video.name}: {info['seconds']}s")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:
                 from . import eyes
                 seen = eyes.look(video, script)
@@ -196,13 +287,34 @@ def run_remake(jobs: list, args) -> int:
                 continue
             save_cover(video, ROOT / "analytics" / "covers" / f"{path.stem}.jpg")
             result = deliver(video, script, when)
+            old_gone = False
+            if not result.get("buffer_post") and result.get("asset_url") and old.get("buffer_post"):
+                # Nov 21: Buffer allows 2 YouTube posts a day, so a full day refuses the new post while the old one
+                # is still booked. The old one is the old look (never post it, Sam), so free its slot and book again.
+                P.buffer_delete(old["buffer_post"])
+                old_gone = True
+                print(f"[remake] deleted old Buffer post {old['buffer_post']} to free the day")
+                try:
+                    post = P.buffer_schedule(result["asset_url"], script, when)
+                    check = P.buffer_post(post["id"])
+                    result = {**result, "mode": "buffer", "buffer_post": post["id"], "buffer_status": check.get("status")}
+                except Exception as e:  # noqa: BLE001
+                    script["status"] = "needs_fix"
+                    script["needs_fix"] = [f"remake: new-look video is ready at {result.get('release')} but Buffer "
+                                           f"would not book it for {when:%a %b %d %H:%M} ({e}); old post was deleted. "
+                                           f"Book it in Buffer or set it back to ready."]
+                    path.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n")
+                    print(f"::error title={path.stem} remake::{script['needs_fix'][0]}")
+                    bad += 1
+                    continue
             if not result.get("buffer_post"):
                 raise RuntimeError(f"new post not booked: {result}")
-            try:
-                P.buffer_delete(old["buffer_post"])
-                print(f"[remake] deleted old Buffer post {old['buffer_post']}")
-            except Exception as e:  # noqa: BLE001  two posts in one slot is better than none; say so loudly
-                print(f"::error title={path.stem} remake::new post booked but old post {old['buffer_post']} NOT deleted: {e!r}")
+            if not old_gone:
+                try:
+                    P.buffer_delete(old["buffer_post"])
+                    print(f"[remake] deleted old Buffer post {old['buffer_post']}")
+                except Exception as e:  # noqa: BLE001  two posts in one slot is better than none; say so loudly
+                    print(f"::error title={path.stem} remake::new post booked but old post {old['buffer_post']} NOT deleted: {e!r}")
             script["status"] = "delivered"
             script["delivered"] = {**result, "rendered_at": dt.datetime.now(dt.timezone.utc).isoformat(), "seconds": info["seconds"],
                                    "remade_from": old.get("buffer_post"), **({"eyes": info["eyes"]} if info.get("eyes") else {}),
@@ -227,7 +339,16 @@ def main() -> int:
         print(f"[run] posting starts {POST_START} (New York); nothing to do yet")
         return 0
 
-    queue = ready_scripts(recent_formats(LOWPOLY_GAP))
+    if not args.dry and not args.plan_ids and os.environ.get("UPLOAD_MODE") == "buffer":
+        try:  # Nov 24: records that fell back to a Release get another try at Buffer, same slot
+            n = heal_release_posts(sorted(SCRIPTS.glob("*.json")))
+            if n:
+                print(f"[run] re-booked {n} release-mode post(s) on Buffer")
+            log_queue([json.loads(p.read_text(encoding="utf-8")) for p in SCRIPTS.glob("*.json")])
+        except Exception as exc:  # noqa: BLE001  never block tonight's run
+            print(f"::warning title=buffer self-heal::{exc!r}")
+
+    queue = ready_scripts(recent_formats(SHARE_WINDOW))
     remake = remake_jobs()
     if remake is not None:              # Nov 18: re-render already scheduled Shorts in the new look, same slots
         return run_remake(remake, args)
@@ -279,7 +400,7 @@ def main() -> int:
                 print(f"[check] {path.stem}: audio OK (longest breath {info.get('longest_breath')}s)")
             elif os.environ.get("AUDIO_CHECK") == "strict" and not args.dry:
                 raise RuntimeError(f"audio check failed: {len(info['audio_issues'])} issue(s)")
-            blockers = gate(script, info)
+            blockers = gate(script, info) + guards(script, video)
             try:   # Nov 13: a vision model looks at the finished Short (warn-only unless EYES=strict)
                 from . import eyes
                 seen = eyes.look(video, script)
@@ -315,6 +436,18 @@ def main() -> int:
                                    **({"scene_scan": info["scene_scan"]} if info.get("scene_scan") else {})}
             path.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n")
             print(f"[run] delivered {path.stem}: {result}")
+        except NewLookMissing as e:  # Nov 21 (Sam): never the old look. Failed render -> needs_fix (the Saturday routine fixes it)
+            if e.kind == "fail" and not args.dry:
+                script = json.loads(path.read_text())
+                script["status"] = "needs_fix"
+                script["needs_fix"] = [f"{e} (not posted; render it again in the new look)"]
+                path.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n")
+                failures += 1
+                print(f"::error title={path.stem} not posted::{e}; moved to needs_fix")
+            else:
+                print(f"::warning title={path.stem} not posted::{e}; stays ready")
+            if spares:
+                jobs.append((spares.pop(0), when))
         except Exception:  # keep going; the failed script stays 'ready' for next run
             failures += 1
             traceback.print_exc()

@@ -1,0 +1,193 @@
+{
+  "id": "200",
+  "slug": "whatif-krispy-kreme",
+  "company": "Krispy Kreme",
+  "format": "whatif",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "dark_neon",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 87,
+  "title": "45,000 Doughnuts a Day. Could You Eat Them?",
+  "name_card": "What if you ate a day of doughnuts",
+  "name_sub": "Krispy Kreme, one shop's day",
+  "description": "What if you had to eat every doughnut one Krispy Kreme shop makes in a day, one a minute? We did the math.\n\nSources:\n- Wikipedia: Krispy Kreme: https://en.wikipedia.org/wiki/Krispy_Kreme\n\nFrom the cited page: Krispy Kreme's first Paris store, opened in December 2023, was expected to make 45,000 doughnuts per day (an expectation, so we say about). Our math: 45,000 doughnuts at one a minute = 45,000 minutes. 45,000 / 60 = 750 hours. 750 / 24 = about 31 days (a made-up scenario, not company news).\n\n#shorts #krispykreme #doughnuts #howtheymakemoney",
+  "tags": [
+    "krispy kreme",
+    "doughnuts",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "DAYS TO EAT ONE DAY",
+  "loop": "So next time you grab a doughnut, remember:",
+  "cta": "Krispy Kreme or Dunkin'? Pick one.",
+  "cta_question": "Krispy Kreme or Dunkin'?",
+  "first_comment": "Could you eat 60 doughnuts in one hour? Wrong answers only 👇",
+  "hero": {
+    "skin": "e0ac80",
+    "hair": "short",
+    "hair_color": "3a2a1a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2e8b3e",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "f4f4f4",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "One Paris Krispy Kreme planned 45,000 doughnuts a day. But what if you had to eat them all?",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "beat": "money",
+          "things": [
+            "donut"
+          ],
+          "brand": {
+            "name": "KRISPY KREME",
+            "bg": "#2e8b3e",
+            "fg": "#ffffff"
+          },
+          "card": {
+            "text": "45,000",
+            "kind": "screen",
+            "sub": "DOUGHNUTS A DAY"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "kitchen",
+          "mood": "shock",
+          "things": [
+            "donut"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Say you eat one doughnut every minute.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "calm",
+          "things": [
+            "clock",
+            "donut"
+          ],
+          "card": {
+            "text": "1 PER MINUTE",
+            "kind": "screen",
+            "sub": "YOUR SPEED"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "That's 60 doughnuts an hour, and you never sleep.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [
+            "donut"
+          ],
+          "card": {
+            "text": "60 AN HOUR",
+            "kind": "screen",
+            "sub": "NO SLEEP"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But one day of doughnuts takes you about 31 days.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [
+            "clock"
+          ],
+          "card": {
+            "text": "ABOUT 31 DAYS",
+            "kind": "screen",
+            "sub": "FOR ONE DAY OF DOUGHNUTS"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then tomorrow, 45,000 more come out hot.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "kitchen",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "donut"
+          ],
+          "card": {
+            "text": "45,000 MORE",
+            "kind": "screen",
+            "sub": "TOMORROW"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Krispy Kreme",
+      "url": "https://en.wikipedia.org/wiki/Krispy_Kreme"
+    }
+  ],
+  "look": "afterhour"
+}

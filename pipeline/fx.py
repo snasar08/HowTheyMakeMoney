@@ -80,7 +80,39 @@ def burst(frame: Image.Image, cx: float, cy: float, t: float, seed: int = 0, dur
 
 
 # ---- hook title
-def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: float = 0.75, y: int = 150, pop_on: bool = True):
+HOOK_YELLOW = (255, 214, 10)
+# Nov 28 (Sam's reference tutorial: "split the hook into 2 clean lines, highlight the 2 most emotional trigger words"):
+# words that carry the surprise. The money/number phrase is always one of the two.
+HOOK_TRIGGERS = {"BEAT", "BEATS", "BROKE", "BROKEST", "FREE", "NEVER", "FIRED", "LOST", "LOSES", "RICHEST", "SECRET", "BANNED",
+                 "ONLY", "FIRST", "LAST", "NOBODY", "NOTHING", "ZERO", "RECORD", "TEENAGER", "KID", "MOM", "DAD", "BILLIONAIRE",
+                 "MILLIONAIRE", "BANKRUPT", "DEBT", "FAILED", "QUIT", "REJECTED", "WORST", "BEST", "EVER", "SECONDS", "OVERNIGHT",
+                 "WORTH", "RICH", "POOR", "STOLE", "HIDDEN", "TRAPPED", "PAID"}
+_SCALE = {"THOUSAND", "MILLION", "MILLIONS", "BILLION", "BILLIONS", "TRILLION", "K", "M", "B"}
+
+
+def hook_marks(words: list[str], forced: list[str] | None = None) -> set[int]:
+    """Indexes of the words drawn in yellow: the first money/number phrase (with its MILLION/BILLION) + one trigger word.
+    `forced` (script "hook_highlight") wins when given. At most 2 highlights (a number phrase counts as one)."""
+    clean = [w.strip(".,!?:;\"'()").upper() for w in words]
+    if forced:
+        want = {f.upper() for f in forced}
+        return {i for i, w in enumerate(clean) if w in want}
+    marks: set[int] = set()
+    for i, w in enumerate(clean):
+        if any(ch.isdigit() for ch in w):
+            marks.add(i)
+            if i + 1 < len(clean) and clean[i + 1] in _SCALE:
+                marks.add(i + 1)
+            break
+    for i, w in enumerate(clean):
+        if w in HOOK_TRIGGERS and i not in marks:
+            marks.add(i)
+            break
+    return marks
+
+
+def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: float = 0.75, y: int = 150, pop_on: bool = True,
+         highlight: list[str] | None = None, plain: bool = False):
     if not ON or not title or gt >= dur:
         return
     txt = title.upper()
@@ -88,26 +120,43 @@ def hook(frame: Image.Image, title: str, gt: float, font_fn, black: str, dur: fl
     # Nov 17: calm (3D-look) Shorts get no pop: the 1.35x punch also cropped the top line off
     pop = 1.0 if (gt < 0.04 or not pop_on) else 1.35 - 0.35 * ease_out((gt - 0.04) / 0.25)
     alpha = 1.0 if gt < dur - 0.15 else (dur - gt) / 0.15
-    for size in (92, 80, 70, 60):  # biggest size that fits in 3 lines
-        f = font_fn(black, size)
-        lines, cur = [], ""
-        for w in txt.split():
-            test = (cur + " " + w).strip()
-            if f.getlength(test) > 940 and cur:
+    if not pop_on and gt >= dur - 0.15:   # Dec 1: the title leaves with a hit (it punches toward the lens as the shot whips away), never a slow fade on a still frame
+        pop = 1.0 + 0.28 * ease_out((gt - (dur - 0.15)) / 0.15)
+    words = txt.split()
+    marks = hook_marks(words, highlight)
+    if plain:   # plain (world look): white text, thin outline, soft shadow; Dec 2 (1000-view jail, 35-47% swipe away in the first second): the number phrase alone stays yellow so the big number is the first thing read
+        marks = {i for i in marks if any(ch.isdigit() for ch in words[i]) or words[i].strip(".,!?:;\"'()") in _SCALE}
+    # Nov 28: 2 clean lines when that still gives big text (70+), else up to 3 lines as before
+    def wrap(f):
+        lines, cur = [], []
+        for i in range(len(words)):
+            if cur and f.getlength(" ".join(words[j] for j in cur + [i])) > 940:
                 lines.append(cur)
-                cur = w
+                cur = [i]
             else:
-                cur = test
-        lines.append(cur)
-        if len(lines) <= 3:
-            break
+                cur = cur + [i]
+        return lines + [cur]
+    lays = [(font_fn(black, size), size) for size in (92, 80, 70, 60)]
+    lays = [(f, wrap(f), size) for f, size in lays]
+    pick = next((x for x in lays if len(x[1]) <= 2 and x[2] >= 70), None) or next((x for x in lays if len(x[1]) <= 3), lays[-1])
+    f, lines = pick[0], pick[1]
     lay = Image.new("RGBA", (W, 560), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     ly = 40   # was "y", which overwrote the caller's y: the title landed wherever its last line ended (Nov 17)
+    sp = f.getlength(" ")
     for ln in lines[:4]:
-        tw = f.getlength(ln)
-        d.text(((W - tw) / 2, ly), ln, font=f, fill=(255, 255, 255), stroke_width=12, stroke_fill=(0, 0, 0))
+        tw = f.getlength(" ".join(words[i] for i in ln))
+        x = (W - tw) / 2
+        for i in ln:
+            d.text((x, ly), words[i], font=f, fill=HOOK_YELLOW if i in marks else (255, 255, 255), stroke_width=7 if plain else 12, stroke_fill=(0, 0, 0))
+            x += f.getlength(words[i]) + sp
         ly += int(f.size * 1.08)
+    if plain:   # soft drop shadow under the lettering
+        from PIL import ImageFilter
+        al = lay.getchannel("A").point(lambda a: int(a * 0.62)).filter(ImageFilter.GaussianBlur(6))
+        sh2 = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+        sh2.putalpha(al.transform(al.size, Image.AFFINE, (1, 0, 0, 0, 1, -6)))   # shifted 6 px down
+        lay = Image.alpha_composite(sh2, lay)
     if pop != 1:
         nw, nh = int(W * pop), int(560 * pop)
         lay = lay.resize((nw, nh), Image.BILINEAR).crop(((nw - W) // 2, (nh - 560) // 2,
