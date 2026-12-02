@@ -163,11 +163,16 @@ def write_replies_local(batch: list[dict]) -> dict:
     for c in batch:
         msgs = [{"role": "system", "content": LOCAL_RULES + "\nAnswer with the reply text only (or SKIP)."},
                 {"role": "user", "content": f'Short: "{c["title"][:80]}"\nComment: "{c["text"][:300]}"\nYour reply:'}]
-        ids = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt")
-        with torch.no_grad():
-            gen = model.generate(ids, max_new_tokens=24, do_sample=True, temperature=0.8, top_p=0.9,
-                                 pad_token_id=tok.eos_token_id)
-        txt = tok.decode(gen[0][ids.shape[1]:], skip_special_tokens=True).strip().split("\n")[0]
+        try:
+            enc = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt", return_dict=True)
+            ids = enc["input_ids"]   # newer transformers return a BatchEncoding, not a tensor
+            with torch.no_grad():
+                gen = model.generate(ids, attention_mask=enc.get("attention_mask"), max_new_tokens=24, do_sample=True,
+                                     temperature=0.8, top_p=0.9, pad_token_id=tok.eos_token_id)
+            txt = tok.decode(gen[0][ids.shape[1]:], skip_special_tokens=True).strip().split("\n")[0]
+        except Exception as e:  # noqa: BLE001  one bad comment never stops the run
+            print(f"::warning title=comment replies::local model failed on {c['id']}: {e!r}"[:300])
+            continue
         out[c["id"]] = re.sub(r"^(reply|creator|me)\s*:\s*", "", txt, flags=re.I)
     print(f"[comments] {len(out)} replies written locally by {LOCAL_MODEL}")
     return out
@@ -209,6 +214,16 @@ def main() -> int:
     print(f"[comments] {len(comments)} comments in the last {DAYS} days, {len(batch)} to answer (top {TOP} by likes)")
     drafts = {}
     if os.environ.get("REPLY_ENGINE", "gemini") == "local":   # free, no key, on the runner (the daily run)
+        if dry:   # the dry run also answers a few made-up comments, so the tone can be checked even on a quiet week
+            demo = [{"id": f"demo{i}", "title": t, "text": x} for i, (t, x) in enumerate([
+                ("From Zero Scholarship Offers to $330 Million", "Allen for sure, nobody throws like him"),
+                ("What If You Ate All 40 Billion Oreos?", "i would get so sick lol"),
+                ("A Penny Costs 3.69 Cents to Make", "wait so why do they still make pennies??"),
+                ("Ryan Reynolds Got $300 Million for a Phone Company", "do mr beast next"),
+                ("The $33 Million Teenager Who Beat Venus Williams", "this channel is underrated")])]
+            dd = write_replies_local(demo)
+            for c in demo:
+                print(f"::notice title=demo reply::{c['text']!r} -> {dd.get(c['id'])!r} -> kept: {clean(dd.get(c['id'], ''), set())!r}")
         drafts.update(write_replies_local(batch))
     else:
         for i in range(0, len(batch), 50):                     # 2 Gemini calls at most
