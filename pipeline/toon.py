@@ -564,10 +564,10 @@ AH_NIGHT_RX = re.compile(r"\b(?:night|nights|neon|club|clubs|bars?|midnight|toni
 AH_KIT_PLACES = [
     ("themepark", re.compile(r"\b(?:theme parks?|amusement parks?|roller ?coasters?|disney ?(?:land|world)|six flags|ferris wheels?|water parks?|fun ?fairs?)\b", re.I)),
     ("arcade", re.compile(r"\b(?:arcades?|claw machines?|pinball|skee-?ball|prize tickets?|arcade cabinets?)\b", re.I)),
-    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|docks(?!\w)|the docks?|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
-    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?|railroads?|subways?|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every))|train (?:tracks?|rides?|tickets?|platforms?))\b", re.I)),
-    ("throne", re.compile(r"\b(?:castles?|palaces?|medieval|throne rooms?|royal courts?)\b", re.I)),
-    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|family homes?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
+    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|the docks\b|at the dock\b|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
+    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?(?! of)|railroads?\b(?! of)|subway (?:stations?|platforms?|trains?)|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every|tracks? of))|train (?:tracks?\b(?! of)|rides?|tickets?|platforms?))\b", re.I)),
+    ("throne", re.compile(r"\b(?:castles?|royal palaces?|the palace\b(?!\s(?-i:[A-Z]))|medieval|throne rooms?|royal courts?)\b", re.I)),
+    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)\b(?! (?:loans?|runs?|equity|insurance|depot|alone))|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
 ]
 
 
