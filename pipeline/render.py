@@ -1416,6 +1416,7 @@ class Renderer:
         audio = np.concatenate([np.pad(sc.audio, (0, int(round(sc.duration * sr)) - len(sc.audio)))
                                 for sc in scenes])
         starts = np.cumsum([0] + [sc.duration for sc in scenes])
+        self._starts = starts   # Dec 2: the silent end ask looks up faces by global frame
         cuts = sorted({float(starts[i] + b) for i, sc in enumerate(scenes) for b in sc.beats} - {0.0})
         voice = audio.copy()
         if music.MUSIC_GAIN > 0:  # original synthesized bed, ducked under the voice
@@ -1623,6 +1624,53 @@ class Renderer:
         return bool(self.plates is not None and c and c["like"] is None and si == c["si"] and not c.get("silent")
                     and c["com"] - 0.1 <= t <= c["end"])   # caption stays until the bubble pops (silent ask: the caption always stays)
 
+    SILENT_TOPS = (1025, 1405, 880, 740, 600, 460)   # bubble top edges the silent end ask may use, nearest the normal spot first
+
+    def _silent_top(self, c: dict, bh: int, base: int) -> int:
+        """Dec 2 (r8 review, 170 + 198): on an end close-up the silent question bubble sat on the hero's chin / mouth. Pick the
+        first top edge (normal spot first) whose bubble is off every face and off the caption, using pipeline/facemap.py over the
+        2 s it is up. Worked out once per Short; no plan / any error = base."""
+        if "top" in c:
+            return c["top"]
+        c["top"] = base
+        try:
+            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
+            starts = getattr(self, "_starts", None)
+            if not shots or not FACE_AWARE or starts is None:
+                return base
+            from . import facemap
+            g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
+            cap = self._caption_y(g0, g1)
+            cap0, cap1 = cap - 100, cap + 20   # caption rectangle (bottom edge cap, ~84 px text)
+            hw = (SAFE_X1 - SAFE_X0) / 2
+            x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
+            zs = []
+            for k in range(6):
+                f = int((g0 + (g1 - g0) * k / 5) * FPS)
+                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
+                if sh is not None:
+                    try:
+                        zs.append(facemap.zones(sh, f))
+                    except Exception:
+                        pass
+            if not zs:
+                return base
+            pad = 30   # air between the bubble and a chin
+            best = None
+            for top in self.SILENT_TOPS:
+                if top + bh > 1600 or (top < cap1 and top + bh > cap0):
+                    continue   # off the Shorts bottom UI and never on the caption
+                faces = sum(facemap.band_cost({"faces": z.get("faces", [])}, top + bh + pad, x0, x1, h=bh + 2 * pad) for z in zs)
+                if faces < 1.0:
+                    c["top"] = top
+                    return top
+                if best is None or faces < best[0]:
+                    best = (faces, top)
+            c["top"] = best[1] if best else base
+        except Exception as e:   # a placement nicety must never cost a post
+            print(f"::warning::[render] silent ask placement skipped: {e}")
+        return c["top"]
+
     def _cta_end(self, frame: Image.Image, c: dict, t: float):
         """Comment bubble pops on "comment", then SUBSCRIBE gets clicked → SUBSCRIBED."""
         if not hasattr(self, "_cta_parts"):
@@ -1640,6 +1688,8 @@ class Renderer:
         top = CTA_LOW_Y if low else CTA_Y
         if c.get("silent"):   # the line is still being spoken: no dim, the bubble sits above the caption band
             top = (CTA_LOW_Y - 190) if low else CTA_Y
+            if low:
+                top = self._silent_top(c, P["bubble"].height, top)
         a = 0 if c.get("silent") else int((45 if low else 110) * fade * out) // 10 * 10
         if ("ctadim", a) not in self._base:
             self._base[("ctadim", a)] = Image.new("RGBA", (W, H), (0, 0, 0, a))
