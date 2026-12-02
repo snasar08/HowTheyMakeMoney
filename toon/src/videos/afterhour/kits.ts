@@ -174,6 +174,9 @@ const UPGRADE: Record<string, (s: SetObj) => void> = {
 export const kitSet = (name: string, s: SetObj) => {
   const f = UPGRADE[name];
   if (f) try { f(s); } catch (e) { console.warn("kit failed", name, String(e)); }
+};
+/** run last in makeSet (after the dressing and the extras): see clearLane */
+export const kitClear = (name: string, s: SetObj) => {
   if ((KIT_SETS as readonly string[]).includes(name)) try { clearLane(s.root); } catch (e) { console.warn("kit clear failed", name, String(e)); }
 };
 /** Dec 2 cloud stills (suburb fence beside the hero, twice): in the kit-built places nothing taller than an ankle stands on the hero's spot or in the
@@ -182,13 +185,16 @@ const _cb = new THREE.Box3(), _cs = new THREE.Vector3();
 const clearLane = (root: THREE.Object3D) => {
   root.updateMatrixWorld(true);
   const drop: THREE.Object3D[] = [];
-  for (const n of root.children) {
-    if ((n as THREE.Light).isLight) continue;
-    _cb.setFromObject(n); if (_cb.isEmpty()) continue; _cb.getSize(_cs);
-    if (_cb.max.y < 0.25 || Math.max(_cs.x, _cs.z) > 7) continue;
-    if (_cb.max.x > -2.4 && _cb.min.x < 2.4 && _cb.max.z > -2.2 && _cb.min.z < 12) drop.push(n);
-  }
-  drop.forEach((n) => root.remove(n));
+  const visit = (n: THREE.Object3D) => {
+    if ((n as THREE.Light).isLight) return;
+    _cb.setFromObject(n); if (_cb.isEmpty()) return; _cb.getSize(_cs);
+    if (_cb.max.y < 0.25) return;
+    if (!(_cb.max.x > -2.4 && _cb.min.x < 2.4 && _cb.max.z > -2.2 && _cb.min.z < 12)) return;
+    if (Math.max(_cs.x, _cs.z) > 7) { if (_cs.y > 0.3) n.children.slice().forEach(visit); return; }   // big groups: look inside; flat floors / roads stay
+    drop.push(n);
+  };
+  root.children.slice().forEach(visit);
+  drop.forEach((n) => n.parent?.remove(n));
 };
 
 // ---------------- new sets built from the kits ----------------
