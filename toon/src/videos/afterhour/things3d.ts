@@ -137,17 +137,17 @@ const B: Record<ThingName, Builder> = {
       x.fillStyle = c ?? "#5fbf6a"; x.fillRect(0, 0, 320, 140); x.strokeStyle = "#1f6a34"; x.lineWidth = 7; x.strokeRect(10, 10, 300, 120);
       x.beginPath(); x.arc(160, 70, 46, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke();
       x.fillStyle = "#1f6a34"; x.font = "900 64px Arial Black, Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 160, 74);
-      x.font = "900 30px Arial"; for (const [px, py] of [[44, 38], [276, 38], [44, 104], [276, 104]]) x.fillText("$", px, py);
+      x.font = "900 30px Arial"; for (const [px, py] of [[44, 38], [276, 38], [44, 104], [276, 104]]) x.fillText(text && text.length === 1 ? text : "$", px, py);
     });
     bx(g, 0.156, 0.07, 0.003, "#3f9a55", 0, 0.035, 0);
     plane(g, 0.15, 0.065, flat(tex), 0, 0.035, 0.0017); plane(g, 0.15, 0.065, flat(tex), 0, 0.035, -0.0017, [0, PI, 0]);
     return { g };
   },
-  cashstack: (c) => {
+  cashstack: (c, text) => {
     const g = new THREE.Group();
     const tex = canvasTex(256, 128, (x) => {
       x.fillStyle = c ?? "#5fbf6a"; x.fillRect(0, 0, 256, 128); x.strokeStyle = "#1f6a34"; x.lineWidth = 6; x.strokeRect(8, 8, 240, 112);
-      x.beginPath(); x.arc(128, 64, 34, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke(); x.fillStyle = "#1f6a34"; x.font = "900 48px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", 128, 68);
+      x.beginPath(); x.arc(128, 64, 34, 0, PI * 2); x.fillStyle = "#a6e3ac"; x.fill(); x.stroke(); x.fillStyle = "#1f6a34"; x.font = "900 48px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 128, 68);
     });
     const side = toonMat("#d8e8d0"); const top = flat(tex);
     const brick = (x: number, y: number, z: number, ry: number) => {
@@ -160,7 +160,7 @@ const B: Record<ThingName, Builder> = {
     brick(-0.04, 0.062, 0, 0.1); brick(0.04, 0.062, 0.0, -0.1); brick(0, 0.104, 0, 0.3);
     return { g };
   },
-  coins: (c) => {
+  coins: (c, text) => {
     const g = new THREE.Group(); const n = 70; const geo = new THREE.CylinderGeometry(0.0125, 0.0125, 0.005, 16);
     const col = c ?? "#ffc928"; const mat = metalMat(col, 0.3);
     const im = new THREE.InstancedMesh(geo, mat, n); const io = new THREE.InstancedMesh(geo, INK, n);
@@ -172,7 +172,7 @@ const B: Record<ThingName, Builder> = {
     }
     im.castShadow = true; g.add(im, io);
     // hero coins standing at the front
-    const tex = canvasTex(128, 128, (x) => { x.fillStyle = "#ffd84a"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#b8860b"; x.font = "900 90px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", 64, 70); });
+    const tex = canvasTex(128, 128, (x) => { x.fillStyle = "#ffd84a"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#b8860b"; x.font = "900 90px Arial Black"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text ?? "$", 64, 70); });
     for (const [x, z, a] of [[0.03, 0.09, 0.2], [-0.035, 0.1, -0.15]] as [number, number, number][]) {
       const k = new THREE.Group(); k.position.set(x, 0.035, z); k.rotation.set(0, a, 0); g.add(k);
       cy(k, 0.032, 0.032, 0.008, mat, 0, 0, 0, [PI / 2, 0, 0], 24); disc(k, 0.027, flat(tex), 0, 0, 0.0045);

@@ -240,7 +240,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     for d, line in zip(direction, flat):
         # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
         # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
-        if d.get("place") == "showroom" and not re.search(r"(" + AH_ALT_FIT["showroom"] + r")", line, re.I):
+        if d.get("place") == "showroom" and not re.search(r"\b(" + AH_ALT_FIT["showroom"] + r")\b", line, re.I):
             d["place"] = "boardroom"
     di = 0
     prev_things: list = []
@@ -1392,7 +1392,7 @@ def _ah_outro_fits(st: str, txt: str) -> bool:
     if st in ("stage", "throne"):   # r14 201: an outro piece carries its SOURCE line ("a record of 1.6 million"), not the loop words: "record" is no reason for a concert stage
         return False
     rx = AH_PLACE_WORDS.get(st) or AH_ALT_FIT.get(st)
-    return bool(txt and rx and re.search(r"(" + rx + r")", txt, re.I))
+    return bool(txt and rx and re.search(r"\b(" + rx + r")\b", txt, re.I))
 
 
 def ah_outro(shots: list, ctx: dict) -> list:
@@ -1840,6 +1840,18 @@ def ah_motif(shots: list, plan: dict) -> None:
         last["things"] = [{"name": nm, "at": [0.55, 0.85, 0.55], "fit": 0.5}] + [t for t in (last.get("things") or [])][:1]
 
 
+AH_CURRENCY = [("€", r"€|\beuros?\b"), ("£", r"£|\bpounds? sterling\b|\bquid\b"), ("¥", r"¥|\byen\b"), ("₹", r"₹|\brupees?\b")]
+
+
+def ah_currency(txt: str) -> str:
+    """the money sign a Short talks in: the first currency the words name wins; dollars (or none) stay $"""
+    hits = [(m.start(), sym) for sym, rx in AH_CURRENCY for m in [re.search(rx, txt, re.I)] if m]
+    usd = re.search(r"\$|\bdollars?\b", txt, re.I)
+    if not hits or (usd and usd.start() < min(hits)[0]):
+        return "$"
+    return min(hits)[1]
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -2155,7 +2167,13 @@ def ah_shots(plan: dict) -> list:
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
+    # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
+    cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:
+        if cur != "$":
+            for t in sh.get("things") or []:
+                if t.get("name") in ("coins", "cashstack") or (t.get("name") == "cash" and not t.get("text")):
+                    t["text"] = cur
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
