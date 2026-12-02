@@ -5,7 +5,7 @@ import { dressSet } from "./world";
 import { dressHall } from "./hall";
 import { dressDetail } from "./detail";
 import { populate } from "./crowd";
-import { kitSet, port, station, arcade, themepark, suburb } from "./kits";
+import { kitSet, kitClear, port, station, arcade, themepark, suburb } from "./kits";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
@@ -2340,6 +2340,6 @@ const addPools = (s: SetObj, name: SetName) => {
 };
 export const makeSet = (name: SetName): SetObj => {
   let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
+  if (!s) { s = BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };
