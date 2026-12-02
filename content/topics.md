@@ -216,3 +216,28 @@ generic (STYLE.md "Real people and brands"): no faces, hair, outfits or signatur
 
 ## Used (Nov 16 2026 refill)
 Shaquille O'Neal (Five Guys), Vinícius Júnior, Jude Bellingham, Cooper Flagg (card) (famous); Lamborghini, Walt Disney / Oswald (story history); Cristiano Ronaldo 1,000 goals (story plan). Skipped: Kobe Bryant / BodyArmor (no opened source for the stake: the BodyArmor Wikipedia URL redirects to the body-armor article).
+
+## World-look candidates (Dec 2)
+Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`
+(re-run it on your own wording). No figures are stated here on purpose: the writer finds and sources every number, date and
+rule before the script uses it, and drops the topic if the paradox cannot be sourced or does not pay off. Format:
+title | the paradox / mechanism | place(s) to show | what must be sourced. Athlete money first, then companies, then fables.
+Never repeat angles.md; if a name already has a script, only the new angle below counts.
+
+1. Why the Mets Still Pay Bonilla Every July | a team agreed on purpose to pay a player long after he left, by moving the pay to later | ballpark mailbox, team office, a calendar | the deferred-pay terms of that contract, payment dates, how long it runs
+2. Why Cutting a Star Costs Teams More | NFL dead cap: releasing a player can leave more on the books than keeping him | locker room, front-office desk, a cap board | the dead-cap rule, one real named cut with its cap hit
+3. Why Stadium Water Costs So Much | the venue rule bars outside drinks, so the concession counter sets the price | concession counter, gate bag check, a cooler | a real venue's policy and price, who runs the concessions
+4. Why Mbappé's First Club Still Gets Paid | training-compensation and solidarity payments send transfer money back to every club a player grew up at | village pitch, transfer desk | the FIFA rule, which clubs got paid on a real transfer
+5. Why F1's Last Place Team Still Gets Paid | the prize fund is split by a contract formula, so the slowest garage still gets a cut | pit garage, podium, a prize board | how the split works for the current season, one team's share
+6. Why Olympic Host Cities Lose Money Every Time | stadiums and villages cost more than tickets and TV bring in, yet cities keep bidding | empty stadium, athletes' village, a bidding room | a real host city's cost vs income (independent audit), why bids continue
+7. Why Losing on Purpose Pays in the NBA | the draft lottery gives the worst records the best odds, so a bad season can be a plan | empty arena, lottery stage, bench | lottery odds rule, one real rebuild that paid off and one that did not
+8. Why Golf Pays Stars to Merely Show Up | tournaments pay appearance fees because one star fills the course and the TV hours | tee box, crowd rope, a sponsor tent | a named event's fee policy or a reported fee, what the star must do for it
+9. Why Baseball Hides Its Best Prospect | service-time rule: a month more in the minors can save a team a whole year of the player's contract rights | minor-league dugout, bus, a call-up room | the service-time rule, one real called-up-late case with dates
+10. Why Teams Still Pay Stars They Traded | NHL salary retention: the old team keeps part of the contract so the trade fits the other team's cap | arena hallway, trade-deadline desk, a cap board | the retention rule and limits, one real trade
+11. Why Hotels Hide Fees Until Checkout | a resort fee is added at the front desk after the booking page showed a lower price | hotel front desk, a room key, a booking screen | the fee rule (and any new price-display rule), a real chain's fee
+12. Why Airport Shops Cost More Than Town | the shop pays rent as a share of sales at the terminal, so the traveler pays the rent | terminal gate, shop counter, a security line | how airport concession rents work, one real contract or report
+13. Why Dealers Lose on Cars, Win on Repairs | the showroom brings customers in, the repair bay earns the profit | showroom, repair bay, a service desk | the dealers' profit split by department (industry data), source and year
+14. The Town Where Free Bread Broke the Bakery (fable) | the razor-and-blades trick backwards: give away the part people stop buying, and the part that earns never arrives; motif: a loaf | bakery counter, town square, the baker in a red apron and the neighbour in blue | the real pricing model the fable stands for (a razor or printer example) with a source, and say in the description it is a fable
+15. Why Paying for Rat Tails Backfired (fable) | a bounty rewards the wrong thing, so people breed what the rule wanted gone (the cobra effect); motif: one rat in a hat | town square, a back-yard cage, the town clerk | the real history and how well it is documented (say "the story goes" if disputed), what the economics term means
+
+Skipped on purpose (already in angles.md): anything on Salah, Josh Allen, Brunson, Wembanyama, Purdy, Puka Nacua, Scheffler, Jokic, Messi, Ronaldo, Tiger, Curry.
