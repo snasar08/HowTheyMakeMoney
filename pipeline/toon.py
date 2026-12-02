@@ -242,6 +242,13 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
         if d.get("place") == "showroom" and not re.search(r"\b(" + AH_ALT_FIT["showroom"] + r")\b", line, re.I):
             d["place"] = "boardroom"
+    # Dec 3 (201 Trevi: Rome shots in a modern street with cars): when the story itself is set in an old city
+    # (company / title / tags name Rome, Trevi, a piazza...), its generic outdoor streets become the old town
+    topic = " ".join(str(script.get(k) or "") for k in ("company", "title", "name_sub")) + " " + " ".join(script.get("tags") or [])
+    if ah_kit_place(topic) == "oldtown":
+        for d in direction:
+            if d.get("place") in ("town", "street"):
+                d["place"] = "oldtown"
     di = 0
     prev_things: list = []
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
