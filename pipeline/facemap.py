@@ -68,7 +68,7 @@ _MOVE_SKIP = {"face", "cu", "hook", "low", "worm", "top"}
 _ARR_K, _ARR_LIFT, _ARR_FRAC, _ARR_MAXD = 0.75, 2.0, 0.55, 11.5
 # Dec 1 world look round 4: enclosed rooms. A camera that swings / pulls out sideways ended up behind the side wall (198 bathroom: only a wall
 # in frame). |camera x| is clamped to the inner side of the walls (mirror of Ah.tsx ROOM_HALF; tests/test_guard_layout.py keeps them equal).
-ROOM_HALF = {"bathroom": 4.2, "garage": 3.9, "classroom": 5.6, "office": 5.1, "diner": 4.6, "lab": 5.1, "gym": 7.6, "studio": 7.6, "mansion": 7.1}
+ROOM_HALF = {"bathroom": 4.2, "garage": 3.9, "classroom": 5.6, "office": 5.1, "diner": 4.6, "lab": 5.1, "gym": 7.6, "studio": 7.6, "mansion": 7.1, "store": 6.6, "boardroom": 5.2}
 
 
 def _ordinary(s: dict) -> bool:
@@ -471,3 +471,36 @@ def hero_view(s: dict, frame: int) -> dict | None:
     head_in = bool(hc) and 0.05 * W <= hc[0] <= 0.95 * W and 0.04 * H <= hc[1] <= 0.96 * H
     body_in = min(xs) >= -tol * W and max(xs) <= (1 + tol) * W and min(ys) >= -tol * H and max(ys) <= (1 + 0.1) * H   # feet may sit under the caption band edge
     return {"vis": True, "in": body_in, "head_in": head_in, "frac": (max(ys) - min(ys)) / H, "head": hb}
+
+
+# ---- Dec 1 world look round 5: "no picture twice" ----
+PIC_SIZE_RATIO, PIC_BEARING, PIC_PITCH = 1.45, 38.0, 16.0   # two views of one place differ clearly when ANY of: hero size x1.45, camera 38 deg round the hero, camera pitch 16 deg
+
+
+def pic_sig(s: dict):
+    """(hero frame fraction, bearing deg of the camera round the hero, pitch deg) at the middle of the shot, or None when the shot has no ordinary hero
+    (POV rigs, units, glued-to-lens)."""
+    n = max(1, int(s.get("n") or 1))
+    fr = int(s.get("a", 0)) + n // 2
+    try:
+        hv = hero_view(s, fr)
+    except Exception:
+        return None
+    if hv is None:
+        return None
+    chars = s.get("chars") or []
+    hero = chars[min(s.get("subject") or 0, len(chars) - 1)]
+    at = (s.get("act") or {}).get("at") or hero["at"]
+    pos, look, fov = _camof(s, _ease((fr - int(s.get("a", 0))) / max(1, n - 1)))
+    dx, dz = pos[0] - at[0], pos[2] - at[2]
+    return (hv["frac"], math.degrees(math.atan2(dx, dz)), math.degrees(math.atan2(pos[1] - (at[1] + 1.2), math.hypot(dx, dz) or 1e-6))
+            )
+
+
+def pic_distinct(a, b) -> bool:
+    """True when two picture signatures (pic_sig) are clearly different pictures: another size, another side / angle, or another height."""
+    if a is None or b is None:
+        return True
+    big, small = max(a[0], b[0]), max(1e-3, min(a[0], b[0]))
+    dB = abs((a[1] - b[1] + 180) % 360 - 180)
+    return big / small >= PIC_SIZE_RATIO or dB >= PIC_BEARING or abs(a[2] - b[2]) >= PIC_PITCH

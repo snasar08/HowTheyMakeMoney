@@ -1523,6 +1523,65 @@ def ah_world(shots: list) -> None:
                 last_fg = i
 
 
+AH_DIST_VIEWS = ["wide", "ms", "msL", "msR", "wideL", "wideR", "hi", "low", "face", "ws", "thirdL", "thirdR", "hi2", "wideLow"]
+AH_DIST_ALTS = [(k, yaw, dy) for k in (1.0, 1.35, 1.8, 0.75, 0.55, 2.3) for yaw in (0.0, 0.45, -0.45, 0.8, -0.8, 0.2, -0.2) for dy in (0.0, 0.45, 0.9, 1.6, 2.4, -0.3)]
+
+
+def ah_distinct(shots: list) -> None:
+    """Dec 1 world look round 5 (Sam: no picture twice): every view change inside one place looks clearly different from the last two views of that
+    place (facemap.pic_distinct: hero size x1.3, or 30 deg round the hero, or 12 deg camera pitch). A shot that repeats gets the cheapest change
+    that is clearly different: another angle (swing yaw either side, up to ~60 deg), another height, another size, or (non-act shots) another view
+    preset. Cards / pops / hero guards (guard_layout) must still pass; reaction close-ups never two in a row. Best effort: no candidate = unchanged."""
+    try:
+        from . import facemap, guard_layout
+    except Exception:  # noqa: BLE001
+        return
+    sigs: list = [None] * len(shots)
+
+    def ok_shot(s: dict) -> bool:
+        return not (s.get("cam") or s.get("hud") or s.get("units") or s.get("journey")) and bool(s.get("chars"))
+
+    def sig(s: dict):
+        return facemap.pic_sig(s) if ok_shot(s) else None
+    for i, s in enumerate(shots):
+        sigs[i] = sig(s)
+        if i == 0 or not ok_shot(s) or sigs[i] is None:
+            continue
+        prev = []
+        for j in range(i - 1, max(-1, i - 3), -1):
+            if shots[j].get("set") != s.get("set"):
+                break
+            prev.append(j)
+        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
+            continue
+        base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
+        views = [s.get("view")] if s.get("act") else [s.get("view")] + [v for v in AH_DIST_VIEWS if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)]
+        cands = []
+        for vi, v in enumerate(views):
+            for (k, yaw, dy) in AH_DIST_ALTS:
+                if abs(yaw) > 0.5 and s.get("set") in ("street", "town"):
+                    continue                                   # a wide swing in a street ends up inside a building (177 @964: wall only)
+                cost = vi * 1.2 + abs(k - base.get("k", 1.0)) + abs(dy - base.get("dy", 0.0)) * 0.5 + abs(yaw) * 0.6 + (0.4 if k < 1.0 else 0.0)
+                cands.append((cost, vi, v, {"k": k, "yaw": yaw, "dy": dy, "dx": float(base.get("dx", 0.0)) * (1 if yaw >= 0 else -1) * 0.5}))
+        cands.sort(key=lambda c: c[0])
+        prev_close = any((sigs[j] or (0,))[0] >= 0.6 for j in prev)
+        for cost, vi, v, alt in cands:
+            t = dict(s, view=v, alt=dict(alt))
+            g = sig(t)
+            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in prev if sigs[j] is not None):
+                continue
+            if g[0] >= 0.6 and prev_close:
+                continue
+            try:
+                if guard_layout.check([t]):
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+            s["view"], s["alt"] = v, dict(alt)
+            sigs[i] = g
+            break
+
+
 def ah_one_plate(shots: list) -> None:
     """Dec 1 world look round 3 (coordinator gap 4: LARAMI + 1989 hung as two plates): a shot has ONE plate. Two cards merge into one sign board
     (name line + number line), a card's small sub-line is drawn on the same plate (cards.ts)."""
@@ -1908,6 +1967,7 @@ def ah_shots(plan: dict) -> list:
     ah_variety(shots)                                               # Dec 1 round 1: a repeated picture gets a clearly different camera
     if "pov" not in plan and os.environ.get("WORLD_CAM") != "off":
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
+    ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
