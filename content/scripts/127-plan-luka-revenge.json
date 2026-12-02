@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 94,
   "title": "Dallas Traded You. Now Make Them Regret It.",
   "name_card": "Luka Doncic",
@@ -366,5 +366,8 @@
       ]
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "guard_frames: repeat: picture at 8.3s shown again at 20.3s"
+  ]
 }
