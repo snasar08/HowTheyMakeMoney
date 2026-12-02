@@ -211,6 +211,8 @@ const pickHidden = (setRoot: THREE.Object3D, cam: V3, hero: V3, headY: number, s
     if (_sz.y < 0.9 && Math.max(_sz.x, _sz.z) >= 1.5) return false;      // floor, rug, platform, bench: the hero may stand on it
     if (strict && (_bx.max.y < 0.5 || _bx.min.y > 2.6)) return false;   // plain shots: only what really stands in the line of sight
     if (_bx.max.y < 0.12 || _bx.min.y > 3.2) return false;               // paint on the floor, overhead lights
+    // Dec 2 (r6 198 "remember..."): the lens sat INSIDE a parked taxi (dark frames) - anything around or right beside the camera itself is clutter
+    if (cam[0] > _bx.min.x - 0.6 && cam[0] < _bx.max.x + 0.6 && cam[2] > _bx.min.z - 0.6 && cam[2] < _bx.max.z + 0.6 && cam[1] < _bx.max.y + 0.6 && cam[1] > _bx.min.y - 0.6) return true;
     if (!strict && _bx.max.x > hero[0] - 1.5 && _bx.min.x < hero[0] + 1.5 && _bx.max.z > hero[2] - 1.5 && _bx.min.z < hero[2] + 1.5) return true;   // within 1.5 m of the act area
     const cx = (_bx.min.x + _bx.max.x) / 2, cz = (_bx.min.z + _bx.max.z) / 2, tt = ((cx - cam[0]) * dx + (cz - cam[2]) * dz) / len2;
     if (tt <= 0.02 || tt >= 0.97) return false;
@@ -416,9 +418,12 @@ const build = (k: number, s: AhShot): Built => {
     const base: V3 = s.cam ? [0, 0, 0] : [hp.x, hp.y + hy0 - 1.55, hp.z], map = new Map<THREE.InstancedMesh, Set<number>>(), ev = EVER_HIDDEN.get(set.root) ?? new Set<THREE.Object3D>(), ei = EVER_INST.get(set.root) ?? new Set<THREE.InstancedMesh>();
     EVER_HIDDEN.set(set.root, ev); EVER_INST.set(set.root, ei);
     const look1: V3 = [base[0] + V1.look[0], base[1] + V1.look[1], base[2] + V1.look[2]];
-    for (const [t, kk] of [[0, 1], [1, 1], [0, 0.7], [1, 0.7]]) {
+    // Dec 2: also test the variety swing (s.alt, same maths as the act path above) and a pulled-back / far-slid lens: the camera that renders is not just the plain view
+    const swing = (c: V3): V3 => { if (!s.alt) return c; const al = s.alt, dx = c[0] - look1[0], dz = c[2] - look1[2], co = Math.cos(al.yaw), sn = Math.sin(al.yaw);
+      return [look1[0] + (dx * co + dz * sn) * al.k + (al.dx ?? 0), c[1] + (c[1] - look1[1]) * (al.k - 1) + al.dy, look1[2] + (-dx * sn + dz * co) * al.k]; };
+    for (const [t, kk] of [[0, 1], [1, 1], [0, 0.7], [1, 0.7], [0, 1.3], [1, 1.3], [0.5, 1]]) {
       const q = lerp(V1.from, V1.to, t), c: V3 = [base[0] + q[0], base[1] + q[1], base[2] + q[2]];
-      const c2: V3 = [look1[0] + (c[0] - look1[0]) * kk, look1[1] + (c[1] - look1[1]) * kk, look1[2] + (c[2] - look1[2]) * kk];
+      const c2: V3 = swing([look1[0] + (c[0] - look1[0]) * kk, look1[1] + (c[1] - look1[1]) * kk, look1[2] + (c[2] - look1[2]) * kk]);
       const ph = pickHidden(set.root, c2, [hp.x, hp.y, hp.z], hy0, true);
       for (const n of ph.nodes) if (!hide.includes(n)) { hide.push(n); ev.add(n); }
       for (const h of ph.inst) { let m = map.get(h.mesh); if (!m) map.set(h.mesh, m = new Set()); h.idx.forEach((i) => m!.add(i)); ei.add(h.mesh); }

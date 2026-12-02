@@ -1694,6 +1694,11 @@ def _insert_cam(s: dict, tgt: tuple, size: float):
                         hb = (hv or {}).get("head")
                         if hv and hv.get("vis") and hb:
                             out = hb[2] < 0 or hb[0] > facemap.W or hb[3] < 0 or hb[1] > facemap.H
+                            bb = hv.get("body")
+                            if out and bb:   # Dec 2 (r6 201 "one fountain"): the head left the frame but a giant headless torso filled the top: the body must leave too
+                                ix = max(0.0, min(bb[2], facemap.W) - max(bb[0], 0.0))
+                                iy = max(0.0, min(bb[3], facemap.H) - max(bb[1], 0.0))
+                                out = ix * iy < 0.04 * facemap.W * facemap.H
                             inside = hb[0] >= 0.04 * facemap.W and hb[2] <= 0.96 * facemap.W and hb[1] >= 0.03 * facemap.H and hb[3] <= 0.64 * facemap.H
                             clear = hb[2] < min(xs) or hb[0] > max(xs) or hb[3] < min(ys) or hb[1] > max(ys)
                             if not (out or (inside and clear)):

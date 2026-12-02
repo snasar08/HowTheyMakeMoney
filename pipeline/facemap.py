@@ -470,7 +470,7 @@ def hero_view(s: dict, frame: int, allow_hud: bool = False) -> dict | None:
     tol = 0.03
     head_in = bool(hc) and 0.05 * W <= hc[0] <= 0.95 * W and 0.04 * H <= hc[1] <= 0.96 * H
     body_in = min(xs) >= -tol * W and max(xs) <= (1 + tol) * W and min(ys) >= -tol * H and max(ys) <= (1 + 0.1) * H   # feet may sit under the caption band edge
-    return {"vis": True, "in": body_in, "head_in": head_in, "frac": (max(ys) - min(ys)) / H, "head": hb}
+    return {"vis": True, "in": body_in, "head_in": head_in, "frac": (max(ys) - min(ys)) / H, "head": hb, "body": (min(xs), min(ys), max(xs), max(ys))}
 
 
 # ---- Dec 1 world look round 5: "no picture twice" ----
