@@ -3594,7 +3594,7 @@
   "file": "nature/bridge_center_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_center_stone_ound": {
+ "k_nat_bridge_center_stone_round": {
   "file": "nature/bridge_center_stoneRound.glb",
   "pack": "kenney-nature"
  },
@@ -3602,7 +3602,7 @@
   "file": "nature/bridge_center_wood.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_center_wood_ound": {
+ "k_nat_bridge_center_wood_round": {
   "file": "nature/bridge_center_woodRound.glb",
   "pack": "kenney-nature"
  },
@@ -3610,7 +3610,7 @@
   "file": "nature/bridge_side_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_side_stone_ound": {
+ "k_nat_bridge_side_stone_round": {
   "file": "nature/bridge_side_stoneRound.glb",
   "pack": "kenney-nature"
  },
@@ -3618,7 +3618,7 @@
   "file": "nature/bridge_side_wood.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_side_wood_ound": {
+ "k_nat_bridge_side_wood_round": {
   "file": "nature/bridge_side_woodRound.glb",
   "pack": "kenney-nature"
  },
@@ -3626,15 +3626,15 @@
   "file": "nature/bridge_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_stone_arrow": {
+ "k_nat_bridge_stone_narrow": {
   "file": "nature/bridge_stoneNarrow.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_stone_ound": {
+ "k_nat_bridge_stone_round": {
   "file": "nature/bridge_stoneRound.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_stone_ound_arrow": {
+ "k_nat_bridge_stone_round_narrow": {
   "file": "nature/bridge_stoneRoundNarrow.glb",
   "pack": "kenney-nature"
  },
@@ -3642,15 +3642,15 @@
   "file": "nature/bridge_wood.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_wood_arrow": {
+ "k_nat_bridge_wood_narrow": {
   "file": "nature/bridge_woodNarrow.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_wood_ound": {
+ "k_nat_bridge_wood_round": {
   "file": "nature/bridge_woodRound.glb",
   "pack": "kenney-nature"
  },
- "k_nat_bridge_wood_ound_arrow": {
+ "k_nat_bridge_wood_round_narrow": {
   "file": "nature/bridge_woodRoundNarrow.glb",
   "pack": "kenney-nature"
  },
@@ -3686,68 +3686,68 @@
   "file": "nature/canoe_paddle.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_alf_rock": {
-  "file": "nature/cliff_blockHalf_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_alf_stone": {
-  "file": "nature/cliff_blockHalf_stone.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_ave_rock": {
+ "k_nat_cliff_block_cave_rock": {
   "file": "nature/cliff_blockCave_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_ave_stone": {
+ "k_nat_cliff_block_cave_stone": {
   "file": "nature/cliff_blockCave_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_iagonal_rock": {
+ "k_nat_cliff_block_diagonal_rock": {
   "file": "nature/cliff_blockDiagonal_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_iagonal_stone": {
+ "k_nat_cliff_block_diagonal_stone": {
   "file": "nature/cliff_blockDiagonal_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_lope_alf_alls_rock": {
-  "file": "nature/cliff_blockSlopeHalfWalls_rock.glb",
+ "k_nat_cliff_block_half_rock": {
+  "file": "nature/cliff_blockHalf_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_lope_alf_alls_stone": {
-  "file": "nature/cliff_blockSlopeHalfWalls_stone.glb",
+ "k_nat_cliff_block_half_stone": {
+  "file": "nature/cliff_blockHalf_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_lope_alls_rock": {
-  "file": "nature/cliff_blockSlopeWalls_rock.glb",
+ "k_nat_cliff_block_quarter_rock": {
+  "file": "nature/cliff_blockQuarter_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_block_lope_alls_stone": {
-  "file": "nature/cliff_blockSlopeWalls_stone.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_lope_rock": {
-  "file": "nature/cliff_blockSlope_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_lope_stone": {
-  "file": "nature/cliff_blockSlope_stone.glb",
+ "k_nat_cliff_block_quarter_stone": {
+  "file": "nature/cliff_blockQuarter_stone.glb",
   "pack": "kenney-nature"
  },
  "k_nat_cliff_block_rock": {
   "file": "nature/cliff_block_rock.glb",
   "pack": "kenney-nature"
  },
+ "k_nat_cliff_block_slope_half_walls_rock": {
+  "file": "nature/cliff_blockSlopeHalfWalls_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_block_slope_half_walls_stone": {
+  "file": "nature/cliff_blockSlopeHalfWalls_stone.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_block_slope_rock": {
+  "file": "nature/cliff_blockSlope_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_block_slope_stone": {
+  "file": "nature/cliff_blockSlope_stone.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_block_slope_walls_rock": {
+  "file": "nature/cliff_blockSlopeWalls_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_block_slope_walls_stone": {
+  "file": "nature/cliff_blockSlopeWalls_stone.glb",
+  "pack": "kenney-nature"
+ },
  "k_nat_cliff_block_stone": {
   "file": "nature/cliff_block_stone.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_uarter_rock": {
-  "file": "nature/cliff_blockQuarter_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_block_uarter_stone": {
-  "file": "nature/cliff_blockQuarter_stone.glb",
   "pack": "kenney-nature"
  },
  "k_nat_cliff_cave_rock": {
@@ -3758,44 +3758,36 @@
   "file": "nature/cliff_cave_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_arge_rock": {
-  "file": "nature/cliff_cornerLarge_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_corner_arge_stone": {
-  "file": "nature/cliff_cornerLarge_stone.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_corner_nner_arge_rock": {
+ "k_nat_cliff_corner_inner_large_rock": {
   "file": "nature/cliff_cornerInnerLarge_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_nner_arge_stone": {
+ "k_nat_cliff_corner_inner_large_stone": {
   "file": "nature/cliff_cornerInnerLarge_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_nner_op_rock": {
-  "file": "nature/cliff_cornerInnerTop_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_corner_nner_op_stone": {
-  "file": "nature/cliff_cornerInnerTop_stone.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_corner_nner_rock": {
+ "k_nat_cliff_corner_inner_rock": {
   "file": "nature/cliff_cornerInner_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_nner_stone": {
+ "k_nat_cliff_corner_inner_stone": {
   "file": "nature/cliff_cornerInner_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_op_rock": {
-  "file": "nature/cliff_cornerTop_rock.glb",
+ "k_nat_cliff_corner_inner_top_rock": {
+  "file": "nature/cliff_cornerInnerTop_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_corner_op_stone": {
-  "file": "nature/cliff_cornerTop_stone.glb",
+ "k_nat_cliff_corner_inner_top_stone": {
+  "file": "nature/cliff_cornerInnerTop_stone.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_corner_large_rock": {
+  "file": "nature/cliff_cornerLarge_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_corner_large_stone": {
+  "file": "nature/cliff_cornerLarge_stone.glb",
   "pack": "kenney-nature"
  },
  "k_nat_cliff_corner_rock": {
@@ -3806,6 +3798,14 @@
   "file": "nature/cliff_corner_stone.glb",
   "pack": "kenney-nature"
  },
+ "k_nat_cliff_corner_top_rock": {
+  "file": "nature/cliff_cornerTop_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_corner_top_stone": {
+  "file": "nature/cliff_cornerTop_stone.glb",
+  "pack": "kenney-nature"
+ },
  "k_nat_cliff_diagonal_rock": {
   "file": "nature/cliff_diagonal_rock.glb",
   "pack": "kenney-nature"
@@ -3814,19 +3814,19 @@
   "file": "nature/cliff_diagonal_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_half_orner_nner_rock": {
+ "k_nat_cliff_half_corner_inner_rock": {
   "file": "nature/cliff_halfCornerInner_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_half_orner_nner_stone": {
+ "k_nat_cliff_half_corner_inner_stone": {
   "file": "nature/cliff_halfCornerInner_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_half_orner_rock": {
+ "k_nat_cliff_half_corner_rock": {
   "file": "nature/cliff_halfCorner_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_half_orner_stone": {
+ "k_nat_cliff_half_corner_stone": {
   "file": "nature/cliff_halfCorner_stone.glb",
   "pack": "kenney-nature"
  },
@@ -3850,19 +3850,19 @@
   "file": "nature/cliff_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_steps_orner_nner_rock": {
+ "k_nat_cliff_steps_corner_inner_rock": {
   "file": "nature/cliff_stepsCornerInner_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_steps_orner_nner_stone": {
+ "k_nat_cliff_steps_corner_inner_stone": {
   "file": "nature/cliff_stepsCornerInner_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_steps_orner_rock": {
+ "k_nat_cliff_steps_corner_rock": {
   "file": "nature/cliff_stepsCorner_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_steps_orner_stone": {
+ "k_nat_cliff_steps_corner_stone": {
   "file": "nature/cliff_stepsCorner_stone.glb",
   "pack": "kenney-nature"
  },
@@ -3878,11 +3878,11 @@
   "file": "nature/cliff_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_top_iagonal_rock": {
+ "k_nat_cliff_top_diagonal_rock": {
   "file": "nature/cliff_topDiagonal_rock.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_top_iagonal_stone": {
+ "k_nat_cliff_top_diagonal_stone": {
   "file": "nature/cliff_topDiagonal_stone.glb",
   "pack": "kenney-nature"
  },
@@ -3894,20 +3894,20 @@
   "file": "nature/cliff_top_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_cliff_waterfall_op_rock": {
-  "file": "nature/cliff_waterfallTop_rock.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_cliff_waterfall_op_stone": {
-  "file": "nature/cliff_waterfallTop_stone.glb",
-  "pack": "kenney-nature"
- },
  "k_nat_cliff_waterfall_rock": {
   "file": "nature/cliff_waterfall_rock.glb",
   "pack": "kenney-nature"
  },
  "k_nat_cliff_waterfall_stone": {
   "file": "nature/cliff_waterfall_stone.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_waterfall_top_rock": {
+  "file": "nature/cliff_waterfallTop_rock.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_cliff_waterfall_top_stone": {
+  "file": "nature/cliff_waterfallTop_stone.glb",
   "pack": "kenney-nature"
  },
  "k_nat_crop_carrot": {
@@ -3926,47 +3926,71 @@
   "file": "nature/crop_turnip.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_bamboo_tage": {
+ "k_nat_crops_bamboo_stage_a": {
+  "file": "nature/crops_bambooStageA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_bamboo_stage_b": {
   "file": "nature/crops_bambooStageB.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_corn_tage": {
+ "k_nat_crops_corn_stage_a": {
+  "file": "nature/crops_cornStageA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_corn_stage_b": {
+  "file": "nature/crops_cornStageB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_corn_stage_c": {
+  "file": "nature/crops_cornStageC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_corn_stage_d": {
   "file": "nature/crops_cornStageD.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_dirt_ingle": {
-  "file": "nature/crops_dirtSingle.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_crops_dirt_ouble_ow": {
+ "k_nat_crops_dirt_double_row": {
   "file": "nature/crops_dirtDoubleRow.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_dirt_ouble_ow_nd": {
-  "file": "nature/crops_dirtDoubleRowEnd.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_crops_dirt_ouble_ow_orner": {
+ "k_nat_crops_dirt_double_row_corner": {
   "file": "nature/crops_dirtDoubleRowCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_dirt_ow": {
+ "k_nat_crops_dirt_double_row_end": {
+  "file": "nature/crops_dirtDoubleRowEnd.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_dirt_row": {
   "file": "nature/crops_dirtRow.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_dirt_ow_nd": {
-  "file": "nature/crops_dirtRowEnd.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_crops_dirt_ow_orner": {
+ "k_nat_crops_dirt_row_corner": {
   "file": "nature/crops_dirtRowCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_leafs_tage": {
+ "k_nat_crops_dirt_row_end": {
+  "file": "nature/crops_dirtRowEnd.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_dirt_single": {
+  "file": "nature/crops_dirtSingle.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_leafs_stage_a": {
+  "file": "nature/crops_leafsStageA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_leafs_stage_b": {
   "file": "nature/crops_leafsStageB.glb",
   "pack": "kenney-nature"
  },
- "k_nat_crops_wheat_tage": {
+ "k_nat_crops_wheat_stage_a": {
+  "file": "nature/crops_wheatStageA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_crops_wheat_stage_b": {
   "file": "nature/crops_wheatStageB.glb",
   "pack": "kenney-nature"
  },
@@ -3974,7 +3998,7 @@
   "file": "nature/fence_bend.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_bend_enter": {
+ "k_nat_fence_bend_center": {
   "file": "nature/fence_bendCenter.glb",
   "pack": "kenney-nature"
  },
@@ -3990,7 +4014,7 @@
   "file": "nature/fence_planks.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_planks_ouble": {
+ "k_nat_fence_planks_double": {
   "file": "nature/fence_planksDouble.glb",
   "pack": "kenney-nature"
  },
@@ -3998,35 +4022,59 @@
   "file": "nature/fence_simple.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_simple_enter": {
+ "k_nat_fence_simple_center": {
   "file": "nature/fence_simpleCenter.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_simple_iagonal": {
+ "k_nat_fence_simple_diagonal": {
   "file": "nature/fence_simpleDiagonal.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_simple_iagonal_enter": {
+ "k_nat_fence_simple_diagonal_center": {
   "file": "nature/fence_simpleDiagonalCenter.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_simple_igh": {
+ "k_nat_fence_simple_high": {
   "file": "nature/fence_simpleHigh.glb",
   "pack": "kenney-nature"
  },
- "k_nat_fence_simple_ow": {
+ "k_nat_fence_simple_low": {
   "file": "nature/fence_simpleLow.glb",
   "pack": "kenney-nature"
  },
- "k_nat_flower_purple": {
+ "k_nat_flower_purple_a": {
+  "file": "nature/flower_purpleA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_purple_b": {
+  "file": "nature/flower_purpleB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_purple_c": {
   "file": "nature/flower_purpleC.glb",
   "pack": "kenney-nature"
  },
- "k_nat_flower_red": {
+ "k_nat_flower_red_a": {
+  "file": "nature/flower_redA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_red_b": {
+  "file": "nature/flower_redB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_red_c": {
   "file": "nature/flower_redC.glb",
   "pack": "kenney-nature"
  },
- "k_nat_flower_yellow": {
+ "k_nat_flower_yellow_a": {
+  "file": "nature/flower_yellowA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_yellow_b": {
+  "file": "nature/flower_yellowB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_flower_yellow_c": {
   "file": "nature/flower_yellowC.glb",
   "pack": "kenney-nature"
  },
@@ -4042,7 +4090,7 @@
   "file": "nature/grass_leafs.glb",
   "pack": "kenney-nature"
  },
- "k_nat_grass_leafs_arge": {
+ "k_nat_grass_leafs_large": {
   "file": "nature/grass_leafsLarge.glb",
   "pack": "kenney-nature"
  },
@@ -4050,116 +4098,116 @@
   "file": "nature/ground_grass.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_end": {
+ "k_nat_ground_path_bend": {
   "file": "nature/ground_pathBend.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_end_ank": {
+ "k_nat_ground_path_bend_bank": {
   "file": "nature/ground_pathBendBank.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_ide": {
-  "file": "nature/ground_pathSide.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_ide_pen": {
-  "file": "nature/ground_pathSideOpen.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_ile": {
-  "file": "nature/ground_pathTile.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_nd": {
-  "file": "nature/ground_pathEnd.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_nd_losed": {
-  "file": "nature/ground_pathEndClosed.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_ocks": {
-  "file": "nature/ground_pathRocks.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_orner": {
+ "k_nat_ground_path_corner": {
   "file": "nature/ground_pathCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_orner_mall": {
+ "k_nat_ground_path_corner_small": {
   "file": "nature/ground_pathCornerSmall.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_pen": {
-  "file": "nature/ground_pathOpen.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_plit": {
-  "file": "nature/ground_pathSplit.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_path_ross": {
+ "k_nat_ground_path_cross": {
   "file": "nature/ground_pathCross.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_path_traight": {
+ "k_nat_ground_path_end": {
+  "file": "nature/ground_pathEnd.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_end_closed": {
+  "file": "nature/ground_pathEndClosed.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_open": {
+  "file": "nature/ground_pathOpen.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_rocks": {
+  "file": "nature/ground_pathRocks.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_side": {
+  "file": "nature/ground_pathSide.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_side_open": {
+  "file": "nature/ground_pathSideOpen.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_split": {
+  "file": "nature/ground_pathSplit.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_path_straight": {
   "file": "nature/ground_pathStraight.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_end": {
+ "k_nat_ground_path_tile": {
+  "file": "nature/ground_pathTile.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_bend": {
   "file": "nature/ground_riverBend.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_end_ank": {
+ "k_nat_ground_river_bend_bank": {
   "file": "nature/ground_riverBendBank.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_ide": {
-  "file": "nature/ground_riverSide.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_ide_pen": {
-  "file": "nature/ground_riverSideOpen.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_ile": {
-  "file": "nature/ground_riverTile.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_nd": {
-  "file": "nature/ground_riverEnd.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_nd_losed": {
-  "file": "nature/ground_riverEndClosed.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_ocks": {
-  "file": "nature/ground_riverRocks.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_orner": {
+ "k_nat_ground_river_corner": {
   "file": "nature/ground_riverCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_orner_mall": {
+ "k_nat_ground_river_corner_small": {
   "file": "nature/ground_riverCornerSmall.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_pen": {
-  "file": "nature/ground_riverOpen.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_plit": {
-  "file": "nature/ground_riverSplit.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_ground_river_ross": {
+ "k_nat_ground_river_cross": {
   "file": "nature/ground_riverCross.glb",
   "pack": "kenney-nature"
  },
- "k_nat_ground_river_traight": {
+ "k_nat_ground_river_end": {
+  "file": "nature/ground_riverEnd.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_end_closed": {
+  "file": "nature/ground_riverEndClosed.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_open": {
+  "file": "nature/ground_riverOpen.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_rocks": {
+  "file": "nature/ground_riverRocks.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_side": {
+  "file": "nature/ground_riverSide.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_side_open": {
+  "file": "nature/ground_riverSideOpen.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_split": {
+  "file": "nature/ground_riverSplit.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_straight": {
   "file": "nature/ground_riverStraight.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_ground_river_tile": {
+  "file": "nature/ground_riverTile.glb",
   "pack": "kenney-nature"
  },
  "k_nat_hanging_moss": {
@@ -4186,7 +4234,7 @@
   "file": "nature/log_stack.glb",
   "pack": "kenney-nature"
  },
- "k_nat_log_stack_arge": {
+ "k_nat_log_stack_large": {
   "file": "nature/log_stackLarge.glb",
   "pack": "kenney-nature"
  },
@@ -4194,84 +4242,84 @@
   "file": "nature/mushroom_red.glb",
   "pack": "kenney-nature"
  },
- "k_nat_mushroom_red_all": {
-  "file": "nature/mushroom_redTall.glb",
+ "k_nat_mushroom_red_group": {
+  "file": "nature/mushroom_redGroup.glb",
   "pack": "kenney-nature"
  },
- "k_nat_mushroom_red_roup": {
-  "file": "nature/mushroom_redGroup.glb",
+ "k_nat_mushroom_red_tall": {
+  "file": "nature/mushroom_redTall.glb",
   "pack": "kenney-nature"
  },
  "k_nat_mushroom_tan": {
   "file": "nature/mushroom_tan.glb",
   "pack": "kenney-nature"
  },
- "k_nat_mushroom_tan_all": {
-  "file": "nature/mushroom_tanTall.glb",
+ "k_nat_mushroom_tan_group": {
+  "file": "nature/mushroom_tanGroup.glb",
   "pack": "kenney-nature"
  },
- "k_nat_mushroom_tan_roup": {
-  "file": "nature/mushroom_tanGroup.glb",
+ "k_nat_mushroom_tan_tall": {
+  "file": "nature/mushroom_tanTall.glb",
   "pack": "kenney-nature"
  },
  "k_nat_path_stone": {
   "file": "nature/path_stone.glb",
   "pack": "kenney-nature"
  },
- "k_nat_path_stone_ircle": {
+ "k_nat_path_stone_circle": {
   "file": "nature/path_stoneCircle.glb",
   "pack": "kenney-nature"
  },
- "k_nat_path_stone_nd": {
-  "file": "nature/path_stoneEnd.glb",
+ "k_nat_path_stone_corner": {
+  "file": "nature/path_stoneCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_path_stone_orner": {
-  "file": "nature/path_stoneCorner.glb",
+ "k_nat_path_stone_end": {
+  "file": "nature/path_stoneEnd.glb",
   "pack": "kenney-nature"
  },
  "k_nat_path_wood": {
   "file": "nature/path_wood.glb",
   "pack": "kenney-nature"
  },
- "k_nat_path_wood_nd": {
-  "file": "nature/path_woodEnd.glb",
+ "k_nat_path_wood_corner": {
+  "file": "nature/path_woodCorner.glb",
   "pack": "kenney-nature"
  },
- "k_nat_path_wood_orner": {
-  "file": "nature/path_woodCorner.glb",
+ "k_nat_path_wood_end": {
+  "file": "nature/path_woodEnd.glb",
   "pack": "kenney-nature"
  },
  "k_nat_plant_bush": {
   "file": "nature/plant_bush.glb",
   "pack": "kenney-nature"
  },
- "k_nat_plant_bush_arge": {
-  "file": "nature/plant_bushLarge.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_plant_bush_arge_riangle": {
-  "file": "nature/plant_bushLargeTriangle.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_plant_bush_etailed": {
+ "k_nat_plant_bush_detailed": {
   "file": "nature/plant_bushDetailed.glb",
   "pack": "kenney-nature"
  },
- "k_nat_plant_bush_mall": {
+ "k_nat_plant_bush_large": {
+  "file": "nature/plant_bushLarge.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_plant_bush_large_triangle": {
+  "file": "nature/plant_bushLargeTriangle.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_plant_bush_small": {
   "file": "nature/plant_bushSmall.glb",
   "pack": "kenney-nature"
  },
- "k_nat_plant_bush_riangle": {
+ "k_nat_plant_bush_triangle": {
   "file": "nature/plant_bushTriangle.glb",
   "pack": "kenney-nature"
  },
- "k_nat_plant_flat_all": {
-  "file": "nature/plant_flatTall.glb",
+ "k_nat_plant_flat_short": {
+  "file": "nature/plant_flatShort.glb",
   "pack": "kenney-nature"
  },
- "k_nat_plant_flat_hort": {
-  "file": "nature/plant_flatShort.glb",
+ "k_nat_plant_flat_tall": {
+  "file": "nature/plant_flatTall.glb",
   "pack": "kenney-nature"
  },
  "k_nat_platform_beach": {
@@ -4294,23 +4342,123 @@
   "file": "nature/pot_small.glb",
   "pack": "kenney-nature"
  },
- "k_nat_rock_large": {
+ "k_nat_rock_large_a": {
+  "file": "nature/rock_largeA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_large_b": {
+  "file": "nature/rock_largeB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_large_c": {
+  "file": "nature/rock_largeC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_large_d": {
+  "file": "nature/rock_largeD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_large_e": {
+  "file": "nature/rock_largeE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_large_f": {
   "file": "nature/rock_largeF.glb",
   "pack": "kenney-nature"
  },
- "k_nat_rock_small": {
-  "file": "nature/rock_smallI.glb",
+ "k_nat_rock_small_a": {
+  "file": "nature/rock_smallA.glb",
   "pack": "kenney-nature"
  },
- "k_nat_rock_small_lat": {
+ "k_nat_rock_small_b": {
+  "file": "nature/rock_smallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_c": {
+  "file": "nature/rock_smallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_d": {
+  "file": "nature/rock_smallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_e": {
+  "file": "nature/rock_smallE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_f": {
+  "file": "nature/rock_smallF.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_flat_a": {
+  "file": "nature/rock_smallFlatA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_flat_b": {
+  "file": "nature/rock_smallFlatB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_flat_c": {
   "file": "nature/rock_smallFlatC.glb",
   "pack": "kenney-nature"
  },
- "k_nat_rock_small_op": {
+ "k_nat_rock_small_g": {
+  "file": "nature/rock_smallG.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_h": {
+  "file": "nature/rock_smallH.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_i": {
+  "file": "nature/rock_smallI.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_top_a": {
+  "file": "nature/rock_smallTopA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_small_top_b": {
   "file": "nature/rock_smallTopB.glb",
   "pack": "kenney-nature"
  },
- "k_nat_rock_tall": {
+ "k_nat_rock_tall_a": {
+  "file": "nature/rock_tallA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_b": {
+  "file": "nature/rock_tallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_c": {
+  "file": "nature/rock_tallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_d": {
+  "file": "nature/rock_tallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_e": {
+  "file": "nature/rock_tallE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_f": {
+  "file": "nature/rock_tallF.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_g": {
+  "file": "nature/rock_tallG.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_h": {
+  "file": "nature/rock_tallH.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_i": {
+  "file": "nature/rock_tallI.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_rock_tall_j": {
   "file": "nature/rock_tallJ.glb",
   "pack": "kenney-nature"
  },
@@ -4326,7 +4474,7 @@
   "file": "nature/statue_column.glb",
   "pack": "kenney-nature"
  },
- "k_nat_statue_column_amaged": {
+ "k_nat_statue_column_damaged": {
   "file": "nature/statue_columnDamaged.glb",
   "pack": "kenney-nature"
  },
@@ -4342,23 +4490,123 @@
   "file": "nature/statue_ring.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stone_large": {
+ "k_nat_stone_large_a": {
+  "file": "nature/stone_largeA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_large_b": {
+  "file": "nature/stone_largeB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_large_c": {
+  "file": "nature/stone_largeC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_large_d": {
+  "file": "nature/stone_largeD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_large_e": {
+  "file": "nature/stone_largeE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_large_f": {
   "file": "nature/stone_largeF.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stone_small": {
-  "file": "nature/stone_smallI.glb",
+ "k_nat_stone_small_a": {
+  "file": "nature/stone_smallA.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stone_small_lat": {
+ "k_nat_stone_small_b": {
+  "file": "nature/stone_smallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_c": {
+  "file": "nature/stone_smallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_d": {
+  "file": "nature/stone_smallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_e": {
+  "file": "nature/stone_smallE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_f": {
+  "file": "nature/stone_smallF.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_flat_a": {
+  "file": "nature/stone_smallFlatA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_flat_b": {
+  "file": "nature/stone_smallFlatB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_flat_c": {
   "file": "nature/stone_smallFlatC.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stone_small_op": {
+ "k_nat_stone_small_g": {
+  "file": "nature/stone_smallG.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_h": {
+  "file": "nature/stone_smallH.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_i": {
+  "file": "nature/stone_smallI.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_top_a": {
+  "file": "nature/stone_smallTopA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_small_top_b": {
   "file": "nature/stone_smallTopB.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stone_tall": {
+ "k_nat_stone_tall_a": {
+  "file": "nature/stone_tallA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_b": {
+  "file": "nature/stone_tallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_c": {
+  "file": "nature/stone_tallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_d": {
+  "file": "nature/stone_tallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_e": {
+  "file": "nature/stone_tallE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_f": {
+  "file": "nature/stone_tallF.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_g": {
+  "file": "nature/stone_tallG.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_h": {
+  "file": "nature/stone_tallH.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_i": {
+  "file": "nature/stone_tallI.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_stone_tall_j": {
   "file": "nature/stone_tallJ.glb",
   "pack": "kenney-nature"
  },
@@ -4366,7 +4614,7 @@
   "file": "nature/stump_old.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stump_old_all": {
+ "k_nat_stump_old_tall": {
   "file": "nature/stump_oldTall.glb",
   "pack": "kenney-nature"
  },
@@ -4374,7 +4622,7 @@
   "file": "nature/stump_round.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stump_round_etailed": {
+ "k_nat_stump_round_detailed": {
   "file": "nature/stump_roundDetailed.glb",
   "pack": "kenney-nature"
  },
@@ -4382,27 +4630,27 @@
   "file": "nature/stump_square.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stump_square_etailed": {
+ "k_nat_stump_square_detailed": {
   "file": "nature/stump_squareDetailed.glb",
   "pack": "kenney-nature"
  },
- "k_nat_stump_square_etailed_ide": {
+ "k_nat_stump_square_detailed_wide": {
   "file": "nature/stump_squareDetailedWide.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tent_detailed_losed": {
+ "k_nat_tent_detailed_closed": {
   "file": "nature/tent_detailedClosed.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tent_detailed_pen": {
+ "k_nat_tent_detailed_open": {
   "file": "nature/tent_detailedOpen.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tent_small_losed": {
+ "k_nat_tent_small_closed": {
   "file": "nature/tent_smallClosed.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tent_small_pen": {
+ "k_nat_tent_small_open": {
   "file": "nature/tent_smallOpen.glb",
   "pack": "kenney-nature"
  },
@@ -4482,48 +4730,112 @@
   "file": "nature/tree_palm.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_palm_all": {
-  "file": "nature/tree_palmTall.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_tree_palm_end": {
+ "k_nat_tree_palm_bend": {
   "file": "nature/tree_palmBend.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_palm_etailed_all": {
-  "file": "nature/tree_palmDetailedTall.glb",
-  "pack": "kenney-nature"
- },
- "k_nat_tree_palm_etailed_hort": {
+ "k_nat_tree_palm_detailed_short": {
   "file": "nature/tree_palmDetailedShort.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_palm_hort": {
+ "k_nat_tree_palm_detailed_tall": {
+  "file": "nature/tree_palmDetailedTall.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_palm_short": {
   "file": "nature/tree_palmShort.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_all": {
-  "file": "nature/tree_pineTallD.glb",
+ "k_nat_tree_palm_tall": {
+  "file": "nature/tree_palmTall.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_all_detailed": {
-  "file": "nature/tree_pineTallD_detailed.glb",
+ "k_nat_tree_pine_default_a": {
+  "file": "nature/tree_pineDefaultA.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_efault": {
+ "k_nat_tree_pine_default_b": {
   "file": "nature/tree_pineDefaultB.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_mall": {
-  "file": "nature/tree_pineSmallD.glb",
+ "k_nat_tree_pine_ground_a": {
+  "file": "nature/tree_pineGroundA.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_ound": {
+ "k_nat_tree_pine_ground_b": {
+  "file": "nature/tree_pineGroundB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_a": {
+  "file": "nature/tree_pineRoundA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_b": {
+  "file": "nature/tree_pineRoundB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_c": {
+  "file": "nature/tree_pineRoundC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_d": {
+  "file": "nature/tree_pineRoundD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_e": {
+  "file": "nature/tree_pineRoundE.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_round_f": {
   "file": "nature/tree_pineRoundF.glb",
   "pack": "kenney-nature"
  },
- "k_nat_tree_pine_round": {
-  "file": "nature/tree_pineGroundB.glb",
+ "k_nat_tree_pine_small_a": {
+  "file": "nature/tree_pineSmallA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_small_b": {
+  "file": "nature/tree_pineSmallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_small_c": {
+  "file": "nature/tree_pineSmallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_small_d": {
+  "file": "nature/tree_pineSmallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_a": {
+  "file": "nature/tree_pineTallA.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_a_detailed": {
+  "file": "nature/tree_pineTallA_detailed.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_b": {
+  "file": "nature/tree_pineTallB.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_b_detailed": {
+  "file": "nature/tree_pineTallB_detailed.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_c": {
+  "file": "nature/tree_pineTallC.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_c_detailed": {
+  "file": "nature/tree_pineTallC_detailed.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_d": {
+  "file": "nature/tree_pineTallD.glb",
+  "pack": "kenney-nature"
+ },
+ "k_nat_tree_pine_tall_d_detailed": {
+  "file": "nature/tree_pineTallD_detailed.glb",
   "pack": "kenney-nature"
  },
  "k_nat_tree_plateau": {
@@ -4586,23 +4898,23 @@
   "file": "nature/tree_thin_fall.glb",
   "pack": "kenney-nature"
  },
- "k_race_banner_ower_ed": {
-  "file": "racing/bannerTowerRed.glb",
-  "pack": "kenney-racing"
- },
- "k_race_banner_ower_reen": {
+ "k_race_banner_tower_green": {
   "file": "racing/bannerTowerGreen.glb",
   "pack": "kenney-racing"
  },
- "k_race_barrier_all": {
-  "file": "racing/barrierWall.glb",
+ "k_race_banner_tower_red": {
+  "file": "racing/bannerTowerRed.glb",
   "pack": "kenney-racing"
  },
- "k_race_barrier_ed": {
+ "k_race_barrier_red": {
   "file": "racing/barrierRed.glb",
   "pack": "kenney-racing"
  },
- "k_race_barrier_hite": {
+ "k_race_barrier_wall": {
+  "file": "racing/barrierWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_barrier_white": {
   "file": "racing/barrierWhite.glb",
   "pack": "kenney-racing"
  },
@@ -4610,15 +4922,15 @@
   "file": "racing/billboard.glb",
   "pack": "kenney-racing"
  },
- "k_race_billboard_ouble_exclusive": {
+ "k_race_billboard_double_exclusive": {
   "file": "racing/billboardDouble_exclusive.glb",
   "pack": "kenney-racing"
  },
- "k_race_billboard_ow": {
+ "k_race_billboard_low": {
   "file": "racing/billboardLow.glb",
   "pack": "kenney-racing"
  },
- "k_race_billboard_ower": {
+ "k_race_billboard_lower": {
   "file": "racing/billboardLower.glb",
   "pack": "kenney-racing"
  },
@@ -4626,143 +4938,143 @@
   "file": "racing/camera_exclusive.glb",
   "pack": "kenney-racing"
  },
- "k_race_fence_traight": {
-  "file": "racing/fenceStraight.glb",
-  "pack": "kenney-racing"
- },
- "k_race_fence_urved": {
+ "k_race_fence_curved": {
   "file": "racing/fenceCurved.glb",
   "pack": "kenney-racing"
  },
- "k_race_flag_ankco": {
-  "file": "racing/flagTankco.glb",
+ "k_race_fence_straight": {
+  "file": "racing/fenceStraight.glb",
   "pack": "kenney-racing"
  },
- "k_race_flag_ed": {
-  "file": "racing/flagRed.glb",
-  "pack": "kenney-racing"
- },
- "k_race_flag_heckers": {
+ "k_race_flag_checkers": {
   "file": "racing/flagCheckers.glb",
   "pack": "kenney-racing"
  },
- "k_race_flag_heckers_mall": {
+ "k_race_flag_checkers_small": {
   "file": "racing/flagCheckersSmall.glb",
   "pack": "kenney-racing"
  },
- "k_race_flag_reen": {
+ "k_race_flag_green": {
   "file": "racing/flagGreen.glb",
   "pack": "kenney-racing"
  },
- "k_race_grand_tand": {
+ "k_race_flag_red": {
+  "file": "racing/flagRed.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_flag_tankco": {
+  "file": "racing/flagTankco.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_grand_stand": {
   "file": "racing/grandStand.glb",
   "pack": "kenney-racing"
  },
- "k_race_grand_tand_ound": {
-  "file": "racing/grandStandRound.glb",
+ "k_race_grand_stand_awning": {
+  "file": "racing/grandStandAwning.glb",
   "pack": "kenney-racing"
  },
- "k_race_grand_tand_overed": {
+ "k_race_grand_stand_covered": {
   "file": "racing/grandStandCovered.glb",
   "pack": "kenney-racing"
  },
- "k_race_grand_tand_overed_ound": {
+ "k_race_grand_stand_covered_round": {
   "file": "racing/grandStandCoveredRound.glb",
   "pack": "kenney-racing"
  },
- "k_race_grand_tand_wning": {
-  "file": "racing/grandStandAwning.glb",
+ "k_race_grand_stand_round": {
+  "file": "racing/grandStandRound.glb",
   "pack": "kenney-racing"
  },
  "k_race_grass": {
   "file": "racing/grass.glb",
   "pack": "kenney-racing"
  },
- "k_race_light_ed": {
-  "file": "racing/lightRed.glb",
-  "pack": "kenney-racing"
- },
- "k_race_light_ed_ouble": {
-  "file": "racing/lightRedDouble.glb",
-  "pack": "kenney-racing"
- },
- "k_race_light_olored": {
+ "k_race_light_colored": {
   "file": "racing/lightColored.glb",
   "pack": "kenney-racing"
  },
- "k_race_light_ost_arge": {
-  "file": "racing/lightPostLarge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_light_ost_exclusive": {
+ "k_race_light_post_exclusive": {
   "file": "racing/lightPost_exclusive.glb",
   "pack": "kenney-racing"
  },
- "k_race_light_ost_odern": {
+ "k_race_light_post_large": {
+  "file": "racing/lightPostLarge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_light_post_modern": {
   "file": "racing/lightPostModern.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_light_red": {
+  "file": "racing/lightRed.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_light_red_double": {
+  "file": "racing/lightRedDouble.glb",
   "pack": "kenney-racing"
  },
  "k_race_overhead": {
   "file": "racing/overhead.glb",
   "pack": "kenney-racing"
  },
- "k_race_overhead_ights": {
+ "k_race_overhead_lights": {
   "file": "racing/overheadLights.glb",
   "pack": "kenney-racing"
  },
- "k_race_overhead_ound": {
+ "k_race_overhead_round": {
   "file": "racing/overheadRound.glb",
   "pack": "kenney-racing"
  },
- "k_race_overhead_ound_olored": {
+ "k_race_overhead_round_colored": {
   "file": "racing/overheadRoundColored.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_arage": {
+ "k_race_pits_garage": {
   "file": "racing/pitsGarage.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_arage_losed": {
+ "k_race_pits_garage_closed": {
   "file": "racing/pitsGarageClosed.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_arage_orner": {
+ "k_race_pits_garage_corner": {
   "file": "racing/pitsGarageCorner.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_ffice": {
+ "k_race_pits_office": {
   "file": "racing/pitsOffice.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_ffice_oof": {
-  "file": "racing/pitsOfficeRoof.glb",
+ "k_race_pits_office_corner": {
+  "file": "racing/pitsOfficeCorner.glb",
   "pack": "kenney-racing"
  },
- "k_race_pits_ffice_orner": {
-  "file": "racing/pitsOfficeCorner.glb",
+ "k_race_pits_office_roof": {
+  "file": "racing/pitsOfficeRoof.glb",
   "pack": "kenney-racing"
  },
  "k_race_pylon": {
   "file": "racing/pylon.glb",
   "pack": "kenney-racing"
  },
- "k_race_race_ar_ed": {
-  "file": "racing/raceCarRed.glb",
-  "pack": "kenney-racing"
- },
- "k_race_race_ar_hite": {
-  "file": "racing/raceCarWhite.glb",
-  "pack": "kenney-racing"
- },
- "k_race_race_ar_range": {
-  "file": "racing/raceCarOrange.glb",
-  "pack": "kenney-racing"
- },
- "k_race_race_ar_reen": {
+ "k_race_race_car_green": {
   "file": "racing/raceCarGreen.glb",
   "pack": "kenney-racing"
  },
- "k_race_radar_quipment": {
+ "k_race_race_car_orange": {
+  "file": "racing/raceCarOrange.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_race_car_red": {
+  "file": "racing/raceCarRed.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_race_car_white": {
+  "file": "racing/raceCarWhite.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_radar_equipment": {
   "file": "racing/radarEquipment.glb",
   "pack": "kenney-racing"
  },
@@ -4770,7 +5082,7 @@
   "file": "racing/rail.glb",
   "pack": "kenney-racing"
  },
- "k_race_rail_ouble": {
+ "k_race_rail_double": {
   "file": "racing/railDouble.glb",
   "pack": "kenney-racing"
  },
@@ -4778,259 +5090,259 @@
   "file": "racing/ramp.glb",
   "pack": "kenney-racing"
  },
- "k_race_road_amp": {
-  "file": "racing/roadRamp.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_amp_all": {
-  "file": "racing/roadRampWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_amp_ong": {
-  "file": "racing/roadRampLong.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_amp_ong_all": {
-  "file": "racing/roadRampLongWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_amp_ong_urved": {
-  "file": "racing/roadRampLongCurved.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_amp_ong_urved_all": {
-  "file": "racing/roadRampLongCurvedWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_ide": {
-  "file": "racing/roadSide.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_it_arage": {
-  "file": "racing/roadPitGarage.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_it_ntry": {
-  "file": "racing/roadPitEntry.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_it_traight": {
-  "file": "racing/roadPitStraight.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_it_traight_ong": {
-  "file": "racing/roadPitStraightLong.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_nd": {
-  "file": "racing/roadEnd.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge": {
-  "file": "racing/roadCornerLarge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_all": {
-  "file": "racing/roadCornerLargeWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_all_nner": {
-  "file": "racing/roadCornerLargeWallInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_and": {
-  "file": "racing/roadCornerLargeSand.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_and_nner": {
-  "file": "racing/roadCornerLargeSandInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_order": {
-  "file": "racing/roadCornerLargeBorder.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arge_order_nner": {
-  "file": "racing/roadCornerLargeBorderInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger": {
-  "file": "racing/roadCornerLarger.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_all": {
-  "file": "racing/roadCornerLargerWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_all_nner": {
-  "file": "racing/roadCornerLargerWallInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_and": {
-  "file": "racing/roadCornerLargerSand.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_and_nner": {
-  "file": "racing/roadCornerLargerSandInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_order": {
-  "file": "racing/roadCornerLargerBorder.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_arger_order_nner": {
-  "file": "racing/roadCornerLargerBorderInner.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_mall": {
-  "file": "racing/roadCornerSmall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_mall_all": {
-  "file": "racing/roadCornerSmallWall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_mall_and": {
-  "file": "racing/roadCornerSmallSand.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_mall_order": {
-  "file": "racing/roadCornerSmallBorder.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_mall_quare": {
-  "file": "racing/roadCornerSmallSquare.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_ridge_arge": {
-  "file": "racing/roadCornerBridgeLarge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_ridge_arger": {
-  "file": "racing/roadCornerBridgeLarger.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_orner_ridge_mall": {
-  "file": "racing/roadCornerBridgeSmall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit": {
-  "file": "racing/roadSplit.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit_arge": {
-  "file": "racing/roadSplitLarge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit_arger": {
-  "file": "racing/roadSplitLarger.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit_mall": {
-  "file": "racing/roadSplitSmall.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit_ound": {
-  "file": "racing/roadSplitRound.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_plit_ound_arge": {
-  "file": "racing/roadSplitRoundLarge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_rossing": {
-  "file": "racing/roadCrossing.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_tart": {
-  "file": "racing/roadStart.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_tart_ositions": {
-  "file": "racing/roadStartPositions.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight": {
-  "file": "racing/roadStraight.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_kew": {
-  "file": "racing/roadStraightSkew.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ong": {
-  "file": "racing/roadStraightLong.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ong_id": {
-  "file": "racing/roadStraightLongMid.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ong_ump": {
-  "file": "racing/roadStraightLongBump.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ong_ump_ound": {
-  "file": "racing/roadStraightLongBumpRound.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ridge": {
-  "file": "racing/roadStraightBridge.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ridge_id": {
-  "file": "racing/roadStraightBridgeMid.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_ridge_tart": {
-  "file": "racing/roadStraightBridgeStart.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_traight_rrow": {
-  "file": "racing/roadStraightArrow.glb",
-  "pack": "kenney-racing"
- },
- "k_race_road_ump": {
+ "k_race_road_bump": {
   "file": "racing/roadBump.glb",
   "pack": "kenney-racing"
  },
- "k_race_road_urved": {
+ "k_race_road_corner_bridge_large": {
+  "file": "racing/roadCornerBridgeLarge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_bridge_larger": {
+  "file": "racing/roadCornerBridgeLarger.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_bridge_small": {
+  "file": "racing/roadCornerBridgeSmall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large": {
+  "file": "racing/roadCornerLarge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_border": {
+  "file": "racing/roadCornerLargeBorder.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_border_inner": {
+  "file": "racing/roadCornerLargeBorderInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_sand": {
+  "file": "racing/roadCornerLargeSand.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_sand_inner": {
+  "file": "racing/roadCornerLargeSandInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_wall": {
+  "file": "racing/roadCornerLargeWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_large_wall_inner": {
+  "file": "racing/roadCornerLargeWallInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger": {
+  "file": "racing/roadCornerLarger.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_border": {
+  "file": "racing/roadCornerLargerBorder.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_border_inner": {
+  "file": "racing/roadCornerLargerBorderInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_sand": {
+  "file": "racing/roadCornerLargerSand.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_sand_inner": {
+  "file": "racing/roadCornerLargerSandInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_wall": {
+  "file": "racing/roadCornerLargerWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_larger_wall_inner": {
+  "file": "racing/roadCornerLargerWallInner.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_small": {
+  "file": "racing/roadCornerSmall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_small_border": {
+  "file": "racing/roadCornerSmallBorder.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_small_sand": {
+  "file": "racing/roadCornerSmallSand.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_small_square": {
+  "file": "racing/roadCornerSmallSquare.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_corner_small_wall": {
+  "file": "racing/roadCornerSmallWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_crossing": {
+  "file": "racing/roadCrossing.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_curved": {
   "file": "racing/roadCurved.glb",
   "pack": "kenney-racing"
  },
- "k_race_road_urved_plit": {
+ "k_race_road_curved_split": {
   "file": "racing/roadCurvedSplit.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_end": {
+  "file": "racing/roadEnd.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_pit_entry": {
+  "file": "racing/roadPitEntry.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_pit_garage": {
+  "file": "racing/roadPitGarage.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_pit_straight": {
+  "file": "racing/roadPitStraight.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_pit_straight_long": {
+  "file": "racing/roadPitStraightLong.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp": {
+  "file": "racing/roadRamp.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp_long": {
+  "file": "racing/roadRampLong.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp_long_curved": {
+  "file": "racing/roadRampLongCurved.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp_long_curved_wall": {
+  "file": "racing/roadRampLongCurvedWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp_long_wall": {
+  "file": "racing/roadRampLongWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_ramp_wall": {
+  "file": "racing/roadRampWall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_side": {
+  "file": "racing/roadSide.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split": {
+  "file": "racing/roadSplit.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split_large": {
+  "file": "racing/roadSplitLarge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split_larger": {
+  "file": "racing/roadSplitLarger.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split_round": {
+  "file": "racing/roadSplitRound.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split_round_large": {
+  "file": "racing/roadSplitRoundLarge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_split_small": {
+  "file": "racing/roadSplitSmall.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_start": {
+  "file": "racing/roadStart.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_start_positions": {
+  "file": "racing/roadStartPositions.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight": {
+  "file": "racing/roadStraight.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_arrow": {
+  "file": "racing/roadStraightArrow.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_bridge": {
+  "file": "racing/roadStraightBridge.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_bridge_mid": {
+  "file": "racing/roadStraightBridgeMid.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_bridge_start": {
+  "file": "racing/roadStraightBridgeStart.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_long": {
+  "file": "racing/roadStraightLong.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_long_bump": {
+  "file": "racing/roadStraightLongBump.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_long_bump_round": {
+  "file": "racing/roadStraightLongBumpRound.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_long_mid": {
+  "file": "racing/roadStraightLongMid.glb",
+  "pack": "kenney-racing"
+ },
+ "k_race_road_straight_skew": {
+  "file": "racing/roadStraightSkew.glb",
   "pack": "kenney-racing"
  },
  "k_race_tent": {
   "file": "racing/tent.glb",
   "pack": "kenney-racing"
  },
- "k_race_tent_losed": {
+ "k_race_tent_closed": {
   "file": "racing/tentClosed.glb",
   "pack": "kenney-racing"
  },
- "k_race_tent_losed_ong": {
+ "k_race_tent_closed_long": {
   "file": "racing/tentClosedLong.glb",
   "pack": "kenney-racing"
  },
- "k_race_tent_ong": {
+ "k_race_tent_long": {
   "file": "racing/tentLong.glb",
   "pack": "kenney-racing"
  },
- "k_race_tent_oof": {
+ "k_race_tent_roof": {
   "file": "racing/tentRoof.glb",
   "pack": "kenney-racing"
  },
- "k_race_tent_oof_ouble": {
+ "k_race_tent_roof_double": {
   "file": "racing/tentRoofDouble.glb",
   "pack": "kenney-racing"
  },
- "k_race_tree_arge": {
+ "k_race_tree_large": {
   "file": "racing/treeLarge.glb",
   "pack": "kenney-racing"
  },
- "k_race_tree_mall": {
+ "k_race_tree_small": {
   "file": "racing/treeSmall.glb",
   "pack": "kenney-racing"
  },
@@ -5886,7 +6198,7 @@
   "file": "roads/tile-slant.glb",
   "pack": "kenney-roads"
  },
- "k_roads_tile_slant_igh": {
+ "k_roads_tile_slant_high": {
   "file": "roads/tile-slantHigh.glb",
   "pack": "kenney-roads"
  },

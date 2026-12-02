@@ -15,7 +15,7 @@ for folder, short in PACKS.items():
     for f in sorted(p.glob("*.glb")):
         if SKIP.search(f.stem):
             continue
-        key = "k_" + short + "_" + re.sub(r"[^a-z0-9]+", "_", re.sub(r"([a-z])([A-Z])", r"\1_\2", f.stem)).strip("_").lower()
+        key = "k_" + short + "_" + re.sub(r"[^a-z0-9]+", "_", re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", f.stem).lower()).strip("_")
         idx[key] = {"file": f"{folder}/{f.name}", "pack": f"kenney-{folder}"}
 (d / "index.kits.json").write_text(json.dumps(idx, indent=1, sort_keys=True), encoding="utf8")
 (d / "credits.kits.md").write_text("\n".join(credits) + "\n", encoding="utf8")
