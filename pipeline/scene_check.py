@@ -110,6 +110,7 @@ PLACE_NEEDS = [
     ("train", r"\btrains?\b|railway|railroad|subway|\bmetro\b|train station", ("train", "station")),
     ("themepark", r"theme parks?|amusement parks?|roller ?coasters?|ferris wheels?", ("themepark",)),
     ("arcade", r"\barcades?\b|claw machines?|pinball", ("arcade",)),
+    ("oldtown", r"\brome\b|\bitaly\b|\bprague\b|\btrevi\b|colosseum|piazzas?|town squares?|old towns?|cobble-?stones?|\bvenice\b", ("oldtown",)),
     ("suburb", r"suburbs?|suburban|front yards?|backyards?|driveways?|cul-de-sacs?", ("suburb",)),
     ("plane", r"\bairplanes?\b|\bplanes?\b|\bjets?\b|\bairlines?\b|in the air|\bflight\b", ("airport", "plane", "cabin")),
     ("lab_science", r"\bnasa\b|\bmission control\b|launch ?pad|\bobservatory\b", ("space", "launchpad")),

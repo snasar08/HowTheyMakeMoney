@@ -333,7 +333,7 @@ AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "g
           "quay": "beach", "road": "track",
           # Dec 2: kit-built places (kits.ts) and their aliases
           "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
-          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "castle": "throne", "palace": "throne"}
+          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "oldtown": "oldtown", "old_town": "oldtown", "piazza": "oldtown", "castle": "throne", "palace": "throne"}
 AH_EXPR = {"happy": "smile", "laugh": "laugh", "shock": "shock", "nervous": "shock", "proud": "smug", "stern": "angry",
            "scheme": "smug", "relief": "smile", "dazed": "sad", "sad": "sad", "calm": "neutral", "excited": "grin"}
 AH_POSE = {"cheer": "cheer", "walk": "walk", "run": "walk", "work": "point", "interact": "point", "wave": "wave", "idle": "stand"}
@@ -573,12 +573,15 @@ AH_KIT_PLACES = [
     ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|the docks\b|at the dock\b|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
     ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?(?! of)|railroads?\b(?! of)|subway (?:stations?|platforms?|trains?)|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every|tracks? of))|train (?:tracks?\b(?! of)|rides?|tickets?|platforms?))\b", re.I)),
     ("throne", re.compile(r"\b(?:castles?|royal palaces?|the palace\b(?!\s(?-i:[A-Z]))|medieval|throne rooms?|royal courts?)\b", re.I)),
+    ("oldtown", re.compile(r"\b(?:rome|italy|prague|trevi|colosseum|piazzas?|town squares?|old towns?(?! road)|cobble-?stones?|cobbled (?:streets?|roads?|lanes?|alleys?)|venice(?! beach)|athens(?!,? (?:georgia|ga|ohio|alabama|tennessee|texas)\b)"
+                           r"|roman (?:empire|emperors?|ruins?|forum|republic|legions?|gladiators?|holiday|piazzas?|streets?)|italian (?:piazzas?|towns?|streets?|cit(?:y|ies)|villages?)|paris (?:streets?|caf[eé]s?)|streets of paris"
+                           r"|(?:in|to|visit(?:s|ed|ing)?|streets of|city of|from) florence(?! (?:nightingale|pugh|welch|griffith|henderson|foster)))\b", re.I)),
     ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)\b(?! (?:loans?|runs?|equity|insurance|depot|alone))|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
 ]
 
 
 def ah_kit_place(txt: str) -> str | None:
-    """the kit-built place (theme park, arcade, port, station, castle, suburb) a line names (None: none)"""
+    """the kit-built place (theme park, arcade, port, station, castle, suburb, old town) a line names (None: none)"""
     for st, rx in AH_KIT_PLACES:
         if rx.search(txt):
             return st
@@ -1013,7 +1016,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
                      or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
-                     or (st in ("port", "station", "arcade", "themepark", "suburb") and ah_kit_place(txt) == st)
+                     or (st in ("port", "station", "arcade", "themepark", "suburb", "oldtown") and ah_kit_place(txt) == st)
                      or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
@@ -1069,7 +1072,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"port", "station", "themepark", "suburb", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 

@@ -2,7 +2,7 @@
 // sets into real modular 3D places, restyled like every library model (models.ts: cel shading + ink outline):
 //   upgrades:  town/street (road tiles, traffic lights, street lamps), throne (castle walls, towers, banners), stage (arena columns, statues, bleachers),
 //              showroom + store (mini-shop + city-commercial pieces), factory (factory machines inside, industrial plant outside), farm (nature crops/trees)
-//   new sets:  port (watercraft + containers), station (train + rails + platform), arcade, themepark (coaster kit), suburb (suburban houses + road tiles)
+//   new sets:  port (watercraft + containers), station (train + rails + platform), arcade, themepark (coaster kit), suburb (suburban houses + road tiles), oldtown (old European piazza from the Retro Urban kit)
 // Pieces load only when a shot uses the set (KIT_MODELS via Ah.tsx); a missing or failed piece is skipped, never fatal (makeKitPiece returns null).
 // Rule for every placement: keep the hero zone clear (|x| < 2.6 for z > -2.6) so nothing ever covers a face.
 import * as THREE from "three";
@@ -66,9 +66,13 @@ export const KIT_MODELS: Record<string, string[]> = {
     "k_coaster_bench", "k_coaster_trash", "k_coaster_flowers", "k_coaster_path_straight", "k_coaster_ride_entrance", "k_coaster_train_monorail"],
   suburb: [...HOUSES, "k_suburb_tree_large", "k_suburb_tree_small", "k_suburb_driveway_long",
     "k_roads_road_straight", "k_roads_light_curved", "sedan", "hatchback", "suv", "van"],
+  oldtown: ["k_retro_wall_a", "k_retro_wall_a_window", "k_retro_wall_a_door", "k_retro_wall_a_painted", "k_retro_wall_b_window", "k_retro_wall_b_door", "k_retro_wall_a_flat_window",
+    "k_retro_wall_a_roof", "k_retro_wall_a_roof_slant", "k_retro_wall_b_roof_slant", "k_retro_wall_a_corner_painted", "k_retro_door_type_a", "k_retro_door_type_b",
+    "k_retro_detail_awning_wide", "k_retro_detail_awning_small", "k_retro_balcony_type_a", "k_retro_window_wide_type_a", "k_retro_detail_bench", "k_retro_detail_light_single",
+    "k_retro_detail_light_double", "k_retro_tree_park_large", "k_retro_tree_large", "k_retro_tree_shrub"],
 };
-export const KIT_SETS = ["port", "station", "arcade", "themepark", "suburb"] as const;
-export const KIT_OUTDOOR = ["port", "station", "themepark", "suburb"];
+export const KIT_SETS = ["port", "station", "arcade", "themepark", "suburb", "oldtown"] as const;
+export const KIT_OUTDOOR = ["port", "station", "themepark", "suburb", "oldtown"];
 
 // ---------------- upgrades of the existing sets (added after the hand-built set, before dressing) ----------------
 const roads = (s: SetObj, night: boolean) => {
@@ -352,6 +356,46 @@ export function suburb(): SetObj {
   const L = lights(["#f4faff", "#7ab060", 1.35], ["#fff4d6", 2.7, [-7, 15, 9]], [["#ffffff", 18, [0, 6, 6], 22]], 18);
   return { root: g, lights: L, fog: new THREE.Fog("#d4ecff", 50, 150), bg: "#90ccff",
     spots: { spot: [0, 0, 0], yard: [0, 0, 0], house: [-10.5, 2.5, 2.5], road: [0, 0, -10], mailbox: [-2.9, 1.25, -2.6], street: [0, 0, -10], sign: [0, 5.5, -24] } };
+}
+
+/** an old European piazza (Dec 2): warm cobbles, 2-4 storey plaster buildings with windows, doors, awnings and balconies across the back and down both sides,
+ *  lamps, benches and potted trees, golden light. The middle (hero at 0,0 and the open ground at x -1.3, z -3.2 for a fountain or landmark) stays empty. */
+export function oldtown(): SetObj {
+  const g = new THREE.Group();
+  skyDome(g, false, 0.5);
+  ground(g, "#cdb48a", ["#bfa57b", "#dcc59d", "#b09468", "#d6bd92"], 300, 300, -60, 81);
+  // the piazza: a lighter cobbled square with a darker band around it
+  flat(g, 30, 26, paintMat("#ffffff", { map: noise("#d8c29a", ["#c8ae84", "#e4d0aa", "#bda076", "#d0b88e"], 1400, 82, 9, 8) }), 0, 0.006, -2);
+  // one building = a stack of 1 m-cube wall pieces (ground floor: door or window + awning, upper floors: windows and balconies) under a slanted roof, facing `ry`
+  const U = 3.0, r = seeded(83);
+  const GROUND = ["k_retro_wall_a_door", "k_retro_wall_a_window", "k_retro_wall_b_window", "k_retro_wall_a_window", "k_retro_wall_b_door"];
+  const UPPER = ["k_retro_wall_a_window", "k_retro_wall_b_window", "k_retro_wall_a_painted", "k_retro_wall_a_window"];
+  const building = (x: number, z: number, ry: number, storeys: number) => {
+    const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; g.add(b);
+    for (let i = 0; i < storeys; i++) {
+      const n = i === 0 ? GROUND[Math.floor(r() * GROUND.length)] : UPPER[Math.floor(r() * UPPER.length)];
+      kp(b, n, U, 0, i * U, 0, 0);
+      if (i === 0) kp(b, r() < 0.5 ? "k_retro_detail_awning_wide" : "k_retro_detail_awning_small", U * (r() < 0.5 ? 1 : 0.9), 0, U * 0.62, U * 0.5 + U * 0.15, 0);
+      else if (i === 1 && r() < 0.6) kp(b, "k_retro_balcony_type_a", U, 0, i * U + 0.02, U * 0.5 + U * 0.14, 0);
+    }
+    kp(b, r() < 0.7 ? "k_retro_wall_a_roof_slant" : "k_retro_wall_b_roof_slant", U, 0, storeys * U, 0, 0);
+  };
+  // across the back: a continuous street wall just behind the fountain's ground (front faces at z = -7.4)
+  for (let i = -6; i <= 6; i++) building(i * U, -9, 0, 2 + Math.floor(r() * 3));
+  // down both sides (front faces at |x| = 6.6, turned to look in at the square)
+  for (const sx of [-1, 1]) for (const z of [4.6, 1.6, -1.4, -4.4]) building(sx * 8.1, z, sx > 0 ? -PI / 2 : PI / 2, 2 + Math.floor(r() * 3));
+  // a second, taller row behind the first so the gaps between roofs are never sky-only
+  for (let i = -5; i <= 5; i++) building(i * U + 1.5, -12.3, 0, 3 + Math.floor(r() * 2));
+  // street lamps, benches and trees at the edges of the square (never in the middle)
+  for (const sx of [-1, 1]) {
+    kp(g, "k_retro_detail_light_single", 3.6, sx * 5.2, 0, 2.6, sx > 0 ? PI : 0); kp(g, "k_retro_detail_light_double", 3.6, sx * 5.2, 0, -5.4, sx > 0 ? PI : 0);
+    kp(g, "k_retro_detail_bench", 1.8, sx * 5.0, 0, -1.4, sx > 0 ? -PI / 2 : PI / 2);
+    kp(g, "k_retro_tree_park_large", 5.2, sx * 5.4, 0, 6.4, sx * 2); kp(g, "k_retro_tree_large", 5.6, sx * 5.6, 0, -6.2, sx);
+    kp(g, "k_retro_tree_shrub", 1.5, sx * 4.4, 0, 4.4, sx);
+  }
+  const L = lights(["#ffe8c4", "#b8905a", 1.3], ["#ffcf8a", 2.7, [-8, 13, 10]], [["#ffb85c", 14, [-5.2, 3.4, 2.6], 16], ["#ffb85c", 14, [5.2, 3.4, -5.4], 16], ["#ffd9a0", 12, [0, 6, 6], 22]], 18);
+  return { root: g, lights: L, fog: new THREE.Fog("#f0d6aa", 40, 130), bg: "#f2d9ae",
+    spots: { spot: [0, 0, 0], piazza: [0, 0, 0], square: [0, 0, 0], fountain: [-1.3, 0, -3.2], landmark: [-1.3, 0, -3.2], street: [0, 0, -8], sign: [0, 6, -9] } };
 }
 
 export const clearZone = clearOfHero;
