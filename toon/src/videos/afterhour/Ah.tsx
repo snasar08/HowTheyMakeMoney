@@ -36,7 +36,7 @@ type V3 = [number, number, number];
 export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
-export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot };
+export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
@@ -378,14 +378,14 @@ const build = (k: number, s: AhShot): Built => {
     // Nov 17 (Ninja test: the grown cash stack / controller covered his face): a held thing never sits in front of the
     // hero's head or torso — slide it out to the hero's side until its box clears the body column
     const hero0 = chars[s.subject ?? 0];
-    if (fit && hero0 && t.name !== "giantshovel" && !t.fg) {
+    if (fit && hero0 && t.name !== "giantshovel" && !t.fg && !t.bg) {
       const hx = hero0.root.position.x, clear = 0.36 * (hero0.root.scale.x || 1);
       const left = bb.min.x - hx;
       if (left < clear) { th.root.position.x += clear - left; th.root.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(th.root); }
     }
     const bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
     const r = Math.max(0.1, (fit ? fit * fitK : th.size * sc) * 0.6), hw0 = bs.x / 2 + Math.abs(bc.x - th.root.position.x), hh0 = bs.y / 2 + Math.abs(bc.y - th.root.position.y);
-    if (!s.act && !t.fg && t.name !== "giantshovel") fitItems.push({ held: !!hero0, pos: th.root.position, hw: Math.max(r, hw0), hh: Math.max(r, hh0), set: (k2) => { th.root.userData.base *= k2; th.root.scale.setScalar(th.root.userData.base); } });
+    if (!s.act && !t.fg && !t.bg && t.name !== "giantshovel") fitItems.push({ held: !!hero0, pos: th.root.position, hw: Math.max(r, hw0), hh: Math.max(r, hh0), set: (k2) => { th.root.userData.base *= k2; th.root.scale.setScalar(th.root.userData.base); } });
     return th;
   });
 

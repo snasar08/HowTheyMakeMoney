@@ -953,7 +953,8 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
             AH_ROOM_GROUP if (s["set"] in AH_ROOM_GROUP and not ctx.get("athlete")) else [s["set"]]
         views = ["wide", "ws"] if any(c.get("who") for c in s["chars"][1:]) else             ["wide", "ws"] if s.get("cards") else ["ms", "ws", "wide"] if s.get("things") else AH_VIEWS
         if outro:
-            cands = sorted(((st, v) for st in group for v in views), key=lambda sv: (use.get(sv[0], 0), AH_VIEWS.index(sv[1])))
+            # Dec 2 (r14 201 POV): the outro took the never-used purple concert stage; stage / throne go last
+            cands = sorted(((st, v) for st in group for v in views), key=lambda sv: (sv[0] in ("stage", "throne"), use.get(sv[0], 0), AH_VIEWS.index(sv[1])))
         else:
             cands = [(s["set"], v) for v in views] + [(st, v) for st in group if st != s["set"] for v in views]
         want = [(st, v) for st, v in cands if ah_sig({**s, "set": st, "view": v}) not in seen]
@@ -1004,7 +1005,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
     ncam = 0
     for i, s in enumerate(shots):
         k, st = s.get("_k", i), s["set"]
-        outro = s.get("_outro_seen")
+        outro = s.get("_outro_seen") or s.get("_outro_f")   # Dec 2 (r14 201): an outro callback keeps its story room (ah_spread sent "a record of 1.6 million" to the concert stage)
         txt = s.get("_txt", "")
         bound = bool(s.get("act") or "cam" in s or outro or any(str(t["name"]) in AH_SPORT_BOUND for t in s.get("things") or [])
                      or s["chars"][0].get("pose") in ("shoot", "dunk", "jump", "run")
@@ -1388,6 +1389,8 @@ AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wi
 # on a stage). The outro now picks, in order: a room the words fit, then a room from the story seen from a NEW camera (callback),
 # then a fresh room; stage / throne only when the words ask for them. The (set, view) pair still never repeats.
 def _ah_outro_fits(st: str, txt: str) -> bool:
+    if st in ("stage", "throne"):   # r14 201: an outro piece carries its SOURCE line ("a record of 1.6 million"), not the loop words: "record" is no reason for a concert stage
+        return False
     rx = AH_PLACE_WORDS.get(st) or AH_ALT_FIT.get(st)
     return bool(txt and rx and re.search(r"(" + rx + r")", txt, re.I))
 
@@ -1433,6 +1436,10 @@ def ah_outro(shots: list, ctx: dict) -> list:
         sets_used[st] = sets_used.get(st, 0) + 1
         pairs.add((st, v))
         prev = s
+    # Dec 2 (r14 139): the last outro piece was 18 frames (guard "short shot"); a piece under ~0.8 s joins the one before it
+    if len(outs) > 1 and outs[-1].get("n", 99) < 24 and outs[-2] in shots and shots.index(outs[-1]) == shots.index(outs[-2]) + 1:
+        outs[-2]["n"] += outs[-1]["n"]
+        shots = [x for x in shots if x is not outs[-1]]
     return shots
 
 
@@ -2014,7 +2021,7 @@ def ah_shots(plan: dict) -> list:
             big = t3 in AH_BIG
             land = t3 in AH_LANDMARK   # Dec 2 (r13 201 Trevi): "one fountain" was a knee-high bowl beside the hero; a landmark stands big BEHIND him
             things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-1.3, 0, -3.2] if land else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
-                           "fit": (3.8 if t3 == "giantshovel" else 3.0 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34)})   # held at hand height, in frame (a trading card must be big enough to read)
+                           "fit": (3.8 if t3 == "giantshovel" else 3.0 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
         for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
