@@ -1643,7 +1643,7 @@ class Renderer:
     SILENT_SCALE = 0.8   # the silent ask bubble is drawn at 80% so it fits between the caption and the Shorts bottom UI
 
     def _silent_top(self, c: dict, bh: int, base: int, bw: int = 560) -> int:
-        """Dec 2 (r10 review): the face map is ~40-120 px off from the real render, so picking a 'face-free' slot from it kept
+        """Dec 2 (r10 review; caption band CAP_BASE 1380): the face map is ~40-120 px off from the real render, so picking a 'face-free' slot from it kept
         landing the silent question bubble on a chin (170), a mouth (101), a small hero (095) or a sign label (177). The one
         spot that was clear in every r8-r10 end shot is the floor right under the caption: the bubble box sits 22 px under
         the caption's bottom edge. If that would run into the Shorts bottom UI (caption already in the low band), it sits
@@ -1661,7 +1661,8 @@ class Renderer:
             # 22 px gap let it sit on "COMMENT BELOW" (177). Keep 72 px under it / 60 px over its top.
             box = bh - int(round(46 * self.SILENT_SCALE))   # the image includes the tail + shadow below the white box
             under = cap + 72
-            c["top"] = under if under + box <= 1610 else max(300, cap - 60 - box)
+            tail = bh - box   # the tail + shadow hang below the white box; above the caption they must clear its outline too
+            c["top"] = under if under + box <= 1610 else max(300, cap - 60 - box - tail - 4)
         except Exception as e:   # a placement nicety must never cost a post
             print(f"::warning::[render] silent ask placement skipped: {e}")
         return c["top"]
