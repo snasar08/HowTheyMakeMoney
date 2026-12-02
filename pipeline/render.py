@@ -1624,69 +1624,24 @@ class Renderer:
         return bool(self.plates is not None and c and c["like"] is None and si == c["si"] and not c.get("silent")
                     and c["com"] - 0.1 <= t <= c["end"])   # caption stays until the bubble pops (silent ask: the caption always stays)
 
-    SILENT_TOPS = (1025, 1405, 880, 740, 600, 460)   # bubble top edges the silent end ask may use, nearest the normal spot first
-
     def _silent_top(self, c: dict, bh: int, base: int, bw: int = 560) -> int:
-        """Dec 2 (r8 review, 170 + 198): on an end close-up the silent question bubble sat on the hero's chin / mouth. Pick the
-        first top edge (normal spot first) whose bubble is off every face and off the caption, using pipeline/facemap.py over the
-        2 s it is up. Worked out once per Short; no plan / any error = base."""
+        """Dec 2 (r10 review): the face map is ~40-120 px off from the real render, so picking a 'face-free' slot from it kept
+        landing the silent question bubble on a chin (170), a mouth (101), a small hero (095) or a sign label (177). The one
+        spot that was clear in every r8-r10 end shot is the floor right under the caption: the bubble box sits 22 px under
+        the caption's bottom edge. If that would run into the Shorts bottom UI (caption already in the low band), it sits
+        right above the caption instead. No plan / any error = base."""
         if "top" in c:
             return c["top"]
         c["top"] = base
         try:
-            shots = ((getattr(self, "_props", None) or {}).get("ah") or {}).get("shots") or []
             starts = getattr(self, "_starts", None)
-            if not shots or not FACE_AWARE or starts is None:
+            if starts is None:
                 return base
-            from . import facemap
             g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
             cap = self._caption_y(g0, g1)
-            cap0, cap1 = cap - 100, cap + 20   # caption rectangle (bottom edge cap, ~84 px text)
-            zs, cards = [], False
-            for k in range(6):
-                f = int((g0 + (g1 - g0) * k / 5) * FPS)
-                sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
-                if sh is not None:
-                    cards = cards or bool(sh.get("cards") or sh.get("pops"))
-                    try:
-                        zs.append(facemap.zones(sh, f))
-                    except Exception:
-                        pass
-            if not zs:
-                return base
-            pad = 60   # air between the bubble and a chin (r9 198: the plan put the chin ~40 px higher than the render)
-            # r9: signs and pops float above the head where the plan cannot see them, so with any in the shot the bubble
-            # never goes up there (same rule as the face-aware caption).
-            low = max((b[3] for z in zs for b in z.get("faces", []) if b[2] - b[0] > 250), default=0)
-            tops = list(self.SILENT_TOPS)
-            if low:   # r9 (170, 198): the slot between the close-up chin and the caption
-                tops.insert(1, int(low) + pad)
-
-            def covered(top):
-                """r9: how much face the bubble (its real width, plus air) hides; a crowd face counts once 15% of it is under the
-                bubble, so a crowd head peeking behind its edge does not push the bubble up onto the signs (095 / 101 / 190)."""
-                bx0, bx1, by0, by1 = W / 2 - bw / 2 - pad, W / 2 + bw / 2 + pad, top - pad, top + bh + pad
-                n = 0.0
-                for z in zs:
-                    for (a, b, cc, d) in z.get("faces", []):
-                        ox, oy = min(bx1, cc) - max(bx0, a), min(by1, d) - max(by0, b)
-                        area = max(1.0, (cc - a) * (d - b))
-                        big = cc - a > 250   # a close-up face: any overlap counts (r9 170: 25 px over the chin)
-                        if ox > 0 and oy > 0 and (big or ox * oy > 0.15 * area):
-                            n += ox * oy / area
-                return n
-
-            best = None
-            for top in tops:
-                if top + bh > 1600 or (top < cap1 and top + bh > cap0) or (cards and top < 1000):
-                    continue   # off the Shorts bottom UI, never on the caption, never up among the signs
-                faces = covered(top)
-                if faces <= 0:
-                    c["top"] = top
-                    return top
-                if best is None or faces < best[0]:
-                    best = (faces, top)
-            c["top"] = best[1] if best else base
+            box = bh - 46   # the image includes the tail + shadow below the white box
+            under = cap + 22
+            c["top"] = under if under + box <= 1610 else max(300, cap - 100 - 24 - bh)
         except Exception as e:   # a placement nicety must never cost a post
             print(f"::warning::[render] silent ask placement skipped: {e}")
         return c["top"]
