@@ -544,6 +544,22 @@ class Renderer:
         return c
 
     def _caption_y(self, g0: float, g1: float, txt_w: float | None = None) -> int:
+        """Dec 2 (r12, 095): while the silent end ask bubble is up, every caption phrase that overlaps it keeps one band (the
+        band the bubble was placed against); otherwise a phrase falling in an act shot dropped to the low band onto the bubble."""
+        c = getattr(self, "cta", None)
+        starts = getattr(self, "_starts", None)
+        if c and c.get("silent") and starts is not None and self.plates is not None:
+            try:
+                w0, w1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
+                if min(g1, w1) - max(g0, w0) > 0:
+                    if "cap" not in c:
+                        c["cap"] = self._caption_y0(w0, w1)
+                    return c["cap"]
+            except Exception:
+                pass
+        return self._caption_y0(g0, g1, txt_w)
+
+    def _caption_y0(self, g0: float, g1: float, txt_w: float | None = None) -> int:
         """Caption bottom edge for a phrase spanning global seconds g0..g1: 1265 normally; if it overlaps an act
         shot (by more than 0.12 s) the whole phrase goes to that act's band (ACT_CAPTION_POS, default low)."""
         best, kind = 0.12, None
@@ -1640,7 +1656,7 @@ class Renderer:
             if starts is None:
                 return base
             g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
-            cap = self._caption_y(g0, g1)
+            cap = self._caption_y(g0, g1)   # the locked band for the whole ask window
             # r11 full-res check: the caption text (88 px font, drawn from cap-44, outline + drop shadow) reaches ~cap+60, so a
             # 22 px gap let it sit on "COMMENT BELOW" (177). Keep 72 px under it / 60 px over its top.
             box = bh - int(round(46 * self.SILENT_SCALE))   # the image includes the tail + shadow below the white box
