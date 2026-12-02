@@ -1,4 +1,4 @@
-# This week's mix (2026-12-01)
+# This week's mix (2026-12-02)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -6,20 +6,20 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 22 | 1043.0 | 76% | FOCUS |
-| famous-other | 10 | 1038.0 | 76% |  |
+| famous-athlete | 22 | 1043.0 | 79% | FOCUS |
+| famous-other | 9 | 1053 | 76% |  |
 | story-plan | 2 | 249.0 | 76% |  |
 | story-history | 1 | 256 | 58% | EXPERIMENT |
-| whatif | 4 | 1097.5 | 62% |  |
-| pov | 1 | 1151 | 74% |  |
-| how | 9 | 98 | 68% | paused |
-| careers | 10 | 37.5 | 72% | paused |
+| whatif | 5 | 1101 | 64% |  |
+| pov | 2 | 1109.0 | 67% |  |
+| how | 9 | 98 | – | paused |
+| careers | 9 | 45 | – | paused |
 
 ## Going viral (top 5, last 21 days)
 
 - 1302 views, famous-athlete, old look: **The 180 Million Euro Teenager** — "A club paid 180 million euros for a teenager. The most expensive teen ever."
-- 1255 views, famous-athlete, old look: **From a Napkin Contract to $1.1 Billion** — "Why was a soccer star's first contract written on a napkin?"
-- 1208 views, how, old look, 76% watched: **From $2.46 Billion to $4 Trillion** — "In 1997, all of Apple was worth 2.46 billion dollars. Today? Over 4 trillion."
+- 1208 views, how, old look: **From $2.46 Billion to $4 Trillion** — "In 1997, all of Apple was worth 2.46 billion dollars. Today? Over 4 trillion."
+- 1191 views, famous-athlete, 3d look, 72% watched: **Aaron Judge Turned Down $213.5 Million** — "Aaron Judge turned down 213.5 million dollars. Then he bet on one season."
 - 1166 views, famous-athlete, old look: **From a $2.5M Shoe Deal to $4.7 Billion** — "Why is a retired player still getting richer?"
 - 1164 views, famous-athlete, 3d look, 123% watched: **From Zero Scholarship Offers to $330 Million** — "Josh Allen got zero college scholarship offers. Now the Bills pay him 330 million dollars."
 
@@ -31,7 +31,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 18 views, careers: App Builders Earn a Median of $135,980 — "You tap apps all day. But what do their builders earn?"
 - 19 views, how: $8.2 Billion From a Card, Not a Seat — "Delta got 8.2 billion dollars in 2025. Just from a credit card."
 
-Look: old 39 Shorts (median 781), 3D 20 Shorts (median 1062.5).
+Look: old 36 Shorts (median 799.5), 3D 23 Shorts (median 1067).
 
 Length test: short 1 Shorts (median 256 views, 58% watched), long 0 Shorts (median None views, – watched) — too few yet to call.
 
@@ -52,5 +52,5 @@ Write the focus lane like the top 5 above (same hook shape, same kind of person)
 ## Last week's bet
 
 - Bet of 2026-11-28: focus **famous-athlete**, experiment **story-history** (length).
-  - famous-athlete: too early (0 Shorts with 48 h stats since then).
+  - famous-athlete: too early (1 Shorts with 48 h stats since then).
   - story-history: too early (0 Shorts with 48 h stats since then).
