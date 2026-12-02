@@ -112,7 +112,7 @@ def check(plan) -> list[str]:
     lo, hi = SAFE_FRAC * W - _TOL, (1 - SAFE_FRAC) * W + _TOL
     for i, s in enumerate(shots):
         chars = s.get("chars") or []
-        if not chars or s.get("hud") or s.get("units") or s.get("journey"):
+        if not chars or s.get("hud") or s.get("units") or s.get("journey") or s.get("insert"):    # round 6: a cutaway insert frames the object, the hero may be out of frame
             continue
         problems += hero_problems(s, i)
         hero = chars[min(s.get("subject") or 0, len(chars) - 1)]

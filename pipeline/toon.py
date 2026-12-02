@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from . import ah_actions
 import json
+import math
 import os
 import re
 import unicodedata
@@ -1539,10 +1540,27 @@ def ah_distinct(shots: list) -> None:
     sigs: list = [None] * len(shots)
 
     def ok_shot(s: dict) -> bool:
-        return not (s.get("cam") or s.get("hud") or s.get("units") or s.get("journey")) and bool(s.get("chars"))
+        return not (s.get("cam") or s.get("units") or s.get("journey")) and bool(s.get("chars"))      # round 6: POV math-card (hud) shots are re-framed too
 
     def sig(s: dict):
-        return facemap.pic_sig(s) if ok_shot(s) else None
+        return facemap.pic_sig(s, allow_hud=True) if ok_shot(s) else None
+
+    def hud_clear(s: dict) -> bool:
+        """round 6: under a math-card stack the hero's head box stays below the stack, inside the frame, body fully in frame, not tiny (start / middle / end)"""
+        h = s.get("hud")
+        if not h:
+            return True
+        n = max(1, int(s.get("n") or 1))
+        for fr in sorted({int(s.get("a", 0)), int(s.get("a", 0)) + n // 2, int(s.get("a", 0)) + n - 1}):
+            try:
+                hv = facemap.hero_view(s, fr, allow_hud=True)
+            except Exception:  # noqa: BLE001
+                return False
+            if hv is None or not hv.get("vis") or not hv.get("head_in") or not hv.get("head"):
+                return False
+            if hv["head"][1] < (1 - float(h.get("ndc", 1))) * 960.0 + 14 or (hv["frac"] < 0.6 and not hv["in"]) or hv["frac"] < 0.17:
+                return False
+        return True
     for i, s in enumerate(shots):
         sigs[i] = sig(s)
         if i == 0 or not ok_shot(s) or sigs[i] is None:
@@ -1555,7 +1573,7 @@ def ah_distinct(shots: list) -> None:
         if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
             continue
         base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
-        views = [s.get("view")] if s.get("act") else [s.get("view")] + [v for v in AH_DIST_VIEWS if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)]
+        views = ([s.get("view")] if s.get("act") else [s.get("view")] + [v for v in (_pov_views(s) if s.get("hud") else AH_DIST_VIEWS) if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)])
         cands = []
         for vi, v in enumerate(views):
             for (k, yaw, dy) in AH_DIST_ALTS:
@@ -1573,13 +1591,123 @@ def ah_distinct(shots: list) -> None:
             if g[0] >= 0.6 and prev_close:
                 continue
             try:
-                if guard_layout.check([t]):
+                if guard_layout.check([t]) or not hud_clear(t):
                     continue
             except Exception:  # noqa: BLE001
                 continue
             s["view"], s["alt"] = v, dict(alt)
             sigs[i] = g
             break
+
+
+# Dec 1 world look round 6 (coordinator item 3): CUTAWAY INSERTS. When a sentence names an object (a held product, a sign / board, money, a phone) an
+# occasional short insert view frames that object close (the hero is out of frame or only his body below the face, never a cropped face). At most
+# 1 view in 6, never two inserts within 5 views, never on the first / last two views, an arrival, a running sports act or a POV rig. The insert is an
+# explicit `cam` shot flagged `insert` (Ah.tsx skips the hero-in-frame guards for it, guard_layout skips the hero checks): a gentle push in on the object.
+AH_INSERT_EVERY = 6
+AH_INSERT_NO_SETS = {"stall"}                 # a post / counter stands between the lens and the object in the stall (198 @1124)
+
+
+def _insert_targets(s: dict) -> list:
+    """[(world point, size m, label)] of the named objects of a shot: held things / props and sign cards, nearest-to-hand first"""
+    out: list = []
+    for t in s.get("things") or []:
+        at = t.get("at")
+        if isinstance(at, (list, tuple)) and len(at) == 3 and not t.get("fg"):
+            out.append((tuple(float(x) for x in at), max(0.3, float(t.get("fit") or 0.5)), "thing:" + str(t.get("name"))))
+    for c in s.get("cards") or []:
+        at = c.get("at")
+        if isinstance(at, (list, tuple)) and len(at) == 3 and c.get("kind") not in ("paper", "tomb"):
+            out.append((tuple(float(x) for x in at), max(0.8, float(c.get("w") or 1.6)), "card:" + str(c.get("text", ""))[:12]))
+    return out
+
+
+def _insert_cam(s: dict, tgt: tuple, size: float):
+    """a close camera on `tgt` whose picture keeps the whole object inside the frame (upper-middle, above the caption band) and the hero's head either
+    fully out of the frame or fully in it above the caption band and clear of the object. Returns {"from","to","look"} or None."""
+    try:
+        from . import facemap
+    except Exception:  # noqa: BLE001
+        return None
+    fov = 44.0 if s.get("act") else 40.0
+    tf = math.tan(math.radians(fov) / 2)
+    d0 = max(1.25, size / (2 * tf * facemap._ASP * 0.6))
+    rh = facemap.ROOM_HALF.get(s.get("set") or "")
+    n = max(1, int(s.get("n") or 1))
+    flip = 1 if (int(s.get("a", 0)) >> 1) & 1 else -1
+    for fk in (1.0, 1.25, 0.85):
+        for sgn in (flip, -flip):
+            for yaw in (0.5, 0.3, 0.7):
+                for dyl in (0.0, -0.3, -0.6, -0.9, -1.2):
+                    d = d0 * fk
+                    p = 0.1
+                    to = (tgt[0] + sgn * d * math.sin(yaw) * math.cos(p), tgt[1] + d * math.sin(p), tgt[2] + d * math.cos(yaw) * math.cos(p))
+                    fr = (tgt[0] + (to[0] - tgt[0]) * 1.12, tgt[1] + (to[1] - tgt[1]) * 1.12, tgt[2] + (to[2] - tgt[2]) * 1.12)
+                    if rh and max(abs(fr[0]), abs(to[0])) > rh - 0.3:
+                        continue
+                    look = (tgt[0], tgt[1] + dyl, tgt[2])
+                    t = dict(s, cam={"from": list(fr), "to": list(to), "look": list(look)}, insert=True)
+                    t.pop("alt", None)
+                    ok = True
+                    for fi in sorted({int(s.get("a", 0)), int(s.get("a", 0)) + n // 2, int(s.get("a", 0)) + n - 1}):
+                        u = facemap._ease((fi - int(s.get("a", 0))) / max(1, n - 1))
+                        pos, lk, fv = facemap._camof(t, u)
+                        cam = facemap.Cam(pos, lk, fv)
+                        hs = size / 2
+                        pts = [cam.project((tgt[0] + sx * hs * 0.8, tgt[1] + sy * hs * 0.5, tgt[2])) for sx in (-1, 1) for sy in (-1, 1)]
+                        if any(q is None for q in pts):
+                            ok = False
+                            break
+                        xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+                        if min(xs) < 0.06 * facemap.W or max(xs) > 0.94 * facemap.W or min(ys) < 0.14 * facemap.H or max(ys) > 0.6 * facemap.H:
+                            ok = False
+                            break
+                        hv = facemap.hero_view(t, fi)
+                        hb = (hv or {}).get("head")
+                        if hv and hv.get("vis") and hb:
+                            out = hb[2] < 0 or hb[0] > facemap.W or hb[3] < 0 or hb[1] > facemap.H
+                            inside = hb[0] >= 0.04 * facemap.W and hb[2] <= 0.96 * facemap.W and hb[1] >= 0.03 * facemap.H and hb[3] <= 0.64 * facemap.H
+                            clear = hb[2] < min(xs) or hb[0] > max(xs) or hb[3] < min(ys) or hb[1] > max(ys)
+                            if not (out or (inside and clear)):
+                                ok = False
+                                break
+                    if ok:
+                        return {"from": [round(x, 3) for x in fr], "to": [round(x, 3) for x in to], "look": [round(x, 3) for x in look]}
+    return None
+
+
+def ah_cutaway(shots: list) -> None:
+    last = -99
+    done = 0
+    cap = len(shots) // AH_INSERT_EVERY
+    for i, s in enumerate(shots):
+        if done >= cap or i < 2 or i >= len(shots) - 2 or i - last <= AH_INSERT_EVERY - 1:
+            continue
+        if (s.get("cam") or s.get("hud") or s.get("units") or s.get("journey") or s.get("arr") or s.get("hit") or s.get("_outro") or s.get("_outro_f")
+                or s.get("view") in ("hook", "top") or int(s.get("n", 0)) < 26 or not s.get("chars") or shots[i - 1].get("insert") or shots[i - 1].get("cam")):
+            continue
+        k = (s.get("act") or {}).get("kind")
+        if k and facemap_has_popup(k):
+            continue
+        if shots[i - 1].get("set") != s.get("set") or s.get("set") in AH_INSERT_NO_SETS:
+            continue                                               # an insert belongs inside a place, not on the arrival
+        pref = "card" if done % 2 else "thing"                  # alternate the subject: a sign close-up, then a product close-up
+        for tgt, size, _lab in sorted(_insert_targets(s), key=lambda q: 0 if q[2].startswith(pref) else 1):
+            cam = _insert_cam(s, tgt, size)
+            if cam:
+                s["cam"], s["insert"] = cam, True
+                s.pop("alt", None)
+                last = i
+                done += 1
+                break
+
+
+def facemap_has_popup(kind: str) -> bool:
+    try:
+        from . import facemap
+        return facemap.has_popup(kind) and kind not in facemap._STILL_ACTS
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def ah_one_plate(shots: list) -> None:
@@ -1968,6 +2096,7 @@ def ah_shots(plan: dict) -> list:
     if "pov" not in plan and os.environ.get("WORLD_CAM") != "off":
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
+    ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     for sh in shots:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:

@@ -42,7 +42,7 @@ export type AhShot = { a: number; n: number; set: SetName; view?: string; subjec
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number } };
+  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -632,7 +632,7 @@ const Inner: React.FC = () => {
   if (b.pov3) b.pov3.tick(ul, cam.position);
   // act shots: the hero's whole head (jumps included) stays in frame: dolly back along the view ray until it is
   const hero = b.chars[hi];
-  if (b.run && hero) {
+  if (b.run && hero && !s.insert) {
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {
       cam.updateMatrixWorld(true);
@@ -642,7 +642,7 @@ const Inner: React.FC = () => {
     }
     pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
-  if (hero && !b.pov3 && !s.chars[hi]?.fg) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot
+  if (hero && !b.pov3 && !s.chars[hi]?.fg && !s.insert) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot
     cam.updateMatrixWorld(true);
     const mp = hero.mouth(), rp = hero.root.position, hv = new THREE.Vector3(), SAFE = 0.76;
     let hx0 = 9, hx1 = -9;

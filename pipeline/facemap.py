@@ -438,12 +438,12 @@ def band_cost(boxes: dict, y: int, x0: float, x1: float, h: int = 78) -> float:
     return cost
 
 
-def hero_view(s: dict, frame: int) -> dict | None:
+def hero_view(s: dict, frame: int, allow_hud: bool = False) -> dict | None:
     """Where the hero (subject) really is in the picture at global `frame`: {"vis": all of head + feet project in front of the camera,
     "in": the whole body (head top .. feet, ear to ear) lies inside the frame, "head_in": the head box lies inside the frame, "frac": body height as a
     fraction of the frame height (the minimum-size rule), "head": head box}. None when the shot has no hero to judge (POV rigs, units, glued-to-lens)."""
     chars = s.get("chars") or []
-    if not chars or s.get("units") or s.get("journey") or s.get("hud"):
+    if not chars or s.get("units") or s.get("journey") or (s.get("hud") and not allow_hud):
         return None
     hero = chars[min(s.get("subject") or 0, len(chars) - 1)]
     if hero.get("fg") or not isinstance(hero.get("at"), (list, tuple)):
@@ -477,13 +477,13 @@ def hero_view(s: dict, frame: int) -> dict | None:
 PIC_SIZE_RATIO, PIC_BEARING, PIC_PITCH = 1.45, 38.0, 16.0   # two views of one place differ clearly when ANY of: hero size x1.45, camera 38 deg round the hero, camera pitch 16 deg
 
 
-def pic_sig(s: dict):
+def pic_sig(s: dict, allow_hud: bool = False):
     """(hero frame fraction, bearing deg of the camera round the hero, pitch deg) at the middle of the shot, or None when the shot has no ordinary hero
     (POV rigs, units, glued-to-lens)."""
     n = max(1, int(s.get("n") or 1))
     fr = int(s.get("a", 0)) + n // 2
     try:
-        hv = hero_view(s, fr)
+        hv = hero_view(s, fr, allow_hud)
     except Exception:
         return None
     if hv is None:

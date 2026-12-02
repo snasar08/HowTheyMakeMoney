@@ -140,7 +140,7 @@ const DRESS: Partial<Record<SetName, Dress>> = {
   farm: (s) => {
     hideFlatBackdrops(s.root); skyDome(s.root, false, 1.4);
     const r = seeded(14);
-    for (let i = 0; i < 18; i++) place(s.root, i % 3 ? "tall_tree" : "autumn_tree_tall", -40 + i * 4.6 + r() * 2, -24 - r() * 10, r() * 6, { h: 6 + r() * 4 });
+    for (let i = 0; i < 18; i++) place(s.root, i % 3 ? "tall_tree" : "autumn_tree_tall", -40 + i * 4.6 + r() * 2, -19 - r() * 5, r() * 6, { h: 6 + r() * 4 });
     place(s.root, "tractor", 3.4, -9, 2.6, { l: 3.6 }); place(s.root, "wood_pile", -3.6, -6.5, 0.4, { h: 1.1 }); place(s.root, "wood_barrel", 4.6, -6, 0, { h: 0.9 });
     place(s.root, "signpost", -4.2, 0.5, 0.5, { h: 1.9 });
     extras(s.root, [[7, -14, 0.3], [-8, -16, -0.2]], 4, ["#e5233b", "#2a9df4"], 0, 0.9);

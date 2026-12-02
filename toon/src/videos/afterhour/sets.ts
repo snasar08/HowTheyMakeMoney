@@ -581,26 +581,59 @@ function farm(): SetObj {
     for (let i = 0; i < 14; i++) bx(g, 0.12, 1.15, 0.12, wood, sxn * 2.35, 0.57, 6 - i * 1.6, 0.015);
     bx(g, 0.07, 0.1, 22, wood, sxn * 2.35, 0.9, -5, 0.01); bx(g, 0.07, 0.1, 22, wood, sxn * 2.35, 0.5, -5, 0.01);
   }
-  // red barn (gable roof, white trim, X doors, hay-loft window)
-  const barn = new THREE.Group(); barn.position.set(-4.4, 0, -10.5); barn.rotation.y = 0.35; g.add(barn);
-  bx(barn, 6, 3.4, 4.6, red, 0, 1.7, 0, 0.03);
-  for (let i = 0; i < 6; i++) bx(barn, 0.04, 3.2, 0.04, redD, -2.5 + i, 1.7, 2.33);
-  const gab = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-3, 0); s.lineTo(3, 0); s.lineTo(0, 2.2); s.closePath(); return s; })()), red);
-  gab.position.set(0, 3.4, 2.31); barn.add(gab);
+  // Round 6: the barn, silo, house and windmill are real solid 3D (volumes with depth, overhanging roofs, lean-to, side windows, ladder), not a painted front
+  const barn = new THREE.Group(); barn.position.set(-5.2, 0, -11.5); barn.rotation.y = 0.55; barn.scale.setScalar(1.25); g.add(barn);
+  const stone = T("#8d8a84"), roofM = T("#5d6270"), dark = T("#2a1c1a");
+  bx(barn, 6.2, 0.45, 5.4, stone, 0, 0.22, 0, 0.02);                       // stone footing
+  bx(barn, 6, 3.4, 5.2, red, 0, 2.0, 0, 0.03);                             // main volume
+  for (let i = 0; i < 12; i++) bx(barn, 0.05, 3.3, 0.05, redD, -2.75 + i * 0.5, 2.0, 2.64);   // board seams, front
+  for (let i = 0; i < 10; i++) bx(barn, 0.05, 3.3, 0.05, redD, 3.04, 2.0, -2.3 + i * 0.5);
+  const gab = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s2 = new THREE.Shape(); s2.moveTo(-3, 0); s2.lineTo(3, 0); s2.lineTo(0, 2.2); s2.closePath(); return s2; })()), red);
+  gab.position.set(0, 3.7, 2.61); barn.add(gab);
+  const gab2 = gab.clone(); gab2.position.z = -2.61; gab2.rotation.y = PI; barn.add(gab2);
   for (const sx2 of [-1, 1]) {
-    const rf = bx(barn, 3.75, 0.26, 5.0, T("#6a6f7c"), sx2 * 1.52, 4.52, 0, 0.025); rf.rotation.z = -sx2 * 0.62;
-    const tr = bx(barn, 0.1, 0.1, 0.1, white, 0, 0, 0); tr.visible = false;
+    const rf = bx(barn, 3.75, 0.26, 6.2, roofM, sx2 * 1.52, 4.82, 0, 0.025); rf.rotation.z = -sx2 * 0.62;   // roof slopes overhang the walls (front + back)
+    const tm = bx(barn, 3.8, 0.12, 0.1, white, sx2 * 1.5, 4.82, 3.1); tm.rotation.z = -sx2 * 0.62;
   }
-  bx(barn, 0.18, 0.18, 5.05, white, 0, 5.62, 0);
-  for (const sx2 of [-1, 1]) { const tm = bx(barn, 3.8, 0.12, 0.1, white, sx2 * 1.5, 4.52, 2.4); tm.rotation.z = -sx2 * 0.62; }
-  bx(barn, 2.5, 2.6, 0.16, white, 0, 1.3, 2.34, 0.02); bx(barn, 2.2, 2.4, 0.1, redD, 0, 1.3, 2.4);
-  for (const rz of [0.78, -0.78]) bx(barn, 0.14, 3.0, 0.08, white, 0, 1.3, 2.46).rotation.z = rz;
-  bx(barn, 0.1, 2.4, 0.08, white, 0, 1.3, 2.47);
-  bx(barn, 1.0, 1.0, 0.14, white, 0, 4.1, 2.38, 0.02); bx(barn, 0.76, 0.76, 0.1, T("#3a2a28"), 0, 4.1, 2.44);
-  // silo
-  cy(g, 1.15, 1.15, 6.4, T("#cfd8e0"), 2.6, 3.2, -11.2, 0.03, 24);
-  const dome = sp(g, 1.15, T("#9aa7b4"), 2.6, 6.4, -11.2, 0.03, 20); dome.scale.y = 0.65;
-  for (let i = 0; i < 5; i++) cy(g, 1.19, 1.19, 0.1, T("#8e9aa8"), 2.6, 1.0 + i * 1.2, -11.2, 0, 24);
+  bx(barn, 0.2, 0.2, 6.25, white, 0, 5.92, 0);                             // ridge
+  bx(barn, 0.7, 0.6, 0.7, white, 0, 6.2, -0.4, 0.02); cone(barn, 0.55, 0.5, roofM, 0, 6.7, -0.4, 0.02, 4);   // cupola
+  bx(barn, 0.04, 0.5, 0.04, dark, 0, 7.25, -0.4); bx(barn, 0.5, 0.06, 0.04, dark, 0.1, 7.38, -0.4);        // weathervane
+  // big double doors with frame depth, X braces and a hay-loft hoist
+  bx(barn, 2.9, 2.9, 0.22, white, 0, 1.75, 2.64, 0.02); bx(barn, 2.5, 2.6, 0.12, redD, 0, 1.65, 2.74);
+  for (const rz of [0.78, -0.78]) { bx(barn, 0.14, 3.0, 0.1, white, -0.62, 1.65, 2.84).rotation.z = rz; bx(barn, 0.14, 3.0, 0.1, white, 0.62, 1.65, 2.84).rotation.z = rz; }
+  bx(barn, 0.1, 2.6, 0.1, white, 0, 1.65, 2.85);
+  bx(barn, 1.1, 1.1, 0.2, white, 0, 4.4, 2.64, 0.02); bx(barn, 0.82, 0.82, 0.12, dark, 0, 4.4, 2.74);
+  bx(barn, 0.12, 0.12, 1.0, wood, 0, 5.15, 3.0); bx(barn, 0.04, 0.5, 0.04, dark, 0, 4.85, 3.5);                // hoist beam + rope
+  // side wall: windows with shutters, a lean-to shed with its own roof, a door
+  for (const wz of [-1.4, 0.4, 1.8]) { bx(barn, 0.16, 0.9, 0.7, white, 3.0, 2.7, wz, 0.01); bx(barn, 0.1, 0.66, 0.5, T("#9fd4ec", { emissive: "#6fb0d0", emissiveIntensity: 0.4 }), 3.07, 2.7, wz); bx(barn, 0.08, 0.8, 0.2, T("#3a7a4a"), 3.1, 2.7, wz - 0.42); bx(barn, 0.08, 0.8, 0.2, T("#3a7a4a"), 3.1, 2.7, wz + 0.42); }
+  const shed = new THREE.Group(); shed.position.set(4.6, 0, -0.6); barn.add(shed);
+  bx(shed, 3.0, 2.0, 3.8, redD, 0, 1.0, 0, 0.03); const sr = bx(shed, 3.4, 0.2, 4.2, roofM, 0.1, 2.35, 0, 0.02); sr.rotation.z = -0.28;
+  bx(shed, 1.1, 1.5, 0.12, wood, 0, 0.75, 1.95); bx(shed, 0.1, 1.5, 0.14, white, 0, 0.75, 1.97);
+  // silo: ringed concrete, ladder, conical roof, a feed hopper at the base
+  cy(g, 1.15, 1.2, 7.2, T("#cfd8e0"), 2.2, 3.6, -13.6, 0.03, 24);
+  for (let i = 0; i < 7; i++) cy(g, 1.19, 1.19, 0.1, T("#8e9aa8"), 2.2, 0.8 + i * 1.05, -13.6, 0, 24);
+  cone(g, 1.4, 1.6, T("#9aa7b4"), 2.2, 8.0, -13.6, 0.03, 24); sp(g, 0.16, T("#6e7a86"), 2.2, 8.9, -13.6, 0, 8);
+  bx(g, 0.12, 7.0, 0.06, T("#4a4a52"), 1.15, 3.6, -12.58); bx(g, 0.12, 7.0, 0.06, T("#4a4a52"), 1.5, 3.6, -12.56);
+  for (let i = 0; i < 14; i++) bx(g, 0.5, 0.05, 0.05, T("#4a4a52"), 1.32, 0.4 + i * 0.5, -12.55);
+  cy(g, 0.55, 0.3, 0.9, T("#aab4be"), 3.8, 0.9, -12.3, 0.02, 12);
+  // farmhouse: white clapboard, porch with posts, chimney, lit windows (right of the road, further back)
+  const house = new THREE.Group(); house.position.set(9.5, 0, -12); house.rotation.y = -0.5; g.add(house);
+  bx(house, 5.0, 2.8, 3.6, T("#f4eee0"), 0, 1.4, 0, 0.03); bx(house, 5.2, 0.3, 3.8, stone, 0, 0.15, 0);
+  for (const sx2 of [-1, 1]) { const rf = bx(house, 3.1, 0.2, 4.0, T("#a8473a"), sx2 * 1.2, 3.4, 0, 0.025); rf.rotation.z = -sx2 * 0.5; }
+  bx(house, 0.6, 1.4, 0.6, T("#a85a44"), 1.6, 4.2, -0.6, 0.02);
+  for (const wx of [-1.6, 1.4]) { bx(house, 0.9, 1.0, 0.12, white, wx, 1.6, 1.84, 0.01); bx(house, 0.7, 0.8, 0.08, T("#ffe3a0", { emissive: "#ffd070", emissiveIntensity: 0.9 }), wx, 1.6, 1.9); }
+  bx(house, 0.9, 1.7, 0.1, T("#3a6a8a"), 0, 0.95, 1.86); bx(house, 5.4, 0.12, 1.4, wood, 0, 0.42, 2.5); bx(house, 5.6, 0.14, 1.6, T("#a8473a"), 0, 2.2, 2.5);
+  for (const px of [-2.5, 0, 2.5]) bx(house, 0.12, 1.8, 0.12, white, px, 1.3, 3.1);
+  // windmill (water pump tower)
+  const wm = new THREE.Group(); wm.position.set(-11.5, 0, -6.5); g.add(wm);
+  for (const [lx, lz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) { const leg = bx(wm, 0.1, 6.2, 0.1, wood, lx * 0.8, 3.1, lz * 0.8); leg.rotation.set(lz * 0.09, 0, -lx * 0.09); }
+  for (const hy of [1.5, 3.1, 4.7]) bx(wm, 1.0 - hy * 0.07, 0.07, 0.07, wood, 0, hy, 0.5 - hy * 0.03);
+  sp(wm, 0.22, T("#ccd2d8"), 0, 6.4, 0.6, 0.02, 10);
+  for (let i = 0; i < 8; i++) { const bl = bx(wm, 0.34, 1.5, 0.04, T("#e4e8ee"), 0, 0, 0, 0.01); bl.position.set(Math.sin(i * PI / 4) * 0.95, 6.4 + Math.cos(i * PI / 4) * 0.95, 0.62); bl.rotation.z = -i * PI / 4; }
+  // paddock: fenced pen with a trough
+  for (let i = 0; i < 9; i++) bx(g, 0.12, 1.0, 0.12, wood, 5.5 + i * 0.95, 0.5, -3.4, 0.015);
+  bx(g, 8.4, 0.08, 0.08, wood, 9.5, 0.85, -3.4); bx(g, 8.4, 0.08, 0.08, wood, 9.5, 0.45, -3.4);
+  bx(g, 1.4, 0.4, 0.5, wood, 8.5, 0.25, -5.5, 0.02); bx(g, 1.2, 0.06, 0.34, T("#6fb5e0"), 8.5, 0.43, -5.5);
   // hay: round bales beside the fence + a stack of square bales near the barn
   const hay = T("#e3b64a"), hayD = T("#c7952c");
   for (const [x, z, s] of [[-3.5, 1.6, 1], [-4.4, -0.4, 1], [-3.7, -2.4, 1.1]] as V3[]) {
@@ -610,12 +643,28 @@ function farm(): SetObj {
   for (const [x, y, z] of [[4.0, 0.25, 3.2], [5.0, 0.25, 3.2], [4.5, 0.75, 3.2], [4.0, 0.25, 2.5]] as V3[]) {
     bx(g, 0.95, 0.5, 0.55, hay, x, y, z, 0.02); bx(g, 0.05, 0.52, 0.57, T("#6a4a22"), x - 0.22, y, z); bx(g, 0.05, 0.52, 0.57, T("#6a4a22"), x + 0.22, y, z);
   }
-  // trees, hills, sky
-  tree(g, -8.8, -3.5, 1.5, 5, "#6b4a2a"); tree(g, 12.5, -3, 1.3, 6, "#6b4a2a");
-  for (const [x, z, r, c] of [[-26, -52, 16, "#5fb04c"], [4, -58, 20, "#4d9d42"], [34, -50, 16, "#68b856"], [-6, -48, 10, "#6bc05a"]] as Array<[number, number, number, string]>) { const h = sp(g, r, T(c), x, -r * 0.55, z, 0, 16); h.scale.z = 0.5; }
-  vplane(g, 300, 120, basic(gradTex([[0, "#cfeaff"], [0.45, "#8ecbff"], [1, "#4a9be8"]], 8, 256), 1, false), 0, 40, -75);
+  // trees at several depths + REAL rolling hills: a displaced terrain mesh with a patchwork of fields (green, gold, ploughed) so the far view has relief and parallax
+  tree(g, -8.8, -3.5, 1.5, 5, "#6b4a2a"); tree(g, 12.5, -3, 1.3, 6, "#6b4a2a"); tree(g, 6.4, -8, 1.2, 4.6, "#6b4a2a"); tree(g, -12, -13, 1.6, 6, "#6b4a2a"); tree(g, 15.5, -14, 1.5, 6.4, "#6b4a2a"); tree(g, -15, -2, 1.3, 5, "#6b4a2a");
+  const fieldTex = canvasTex(512, 512, (c) => {
+    const r = seeded(77); const cols = ["#5db84a", "#6fcb57", "#d9b84a", "#c8a53c", "#4aa63c", "#8a6a3a", "#79c85c"];
+    for (let i = 0; i < 40; i++) { c.fillStyle = cols[Math.floor(r() * cols.length)]; const x = r() * 512, y = r() * 512, w = 60 + r() * 150, h = 40 + r() * 110, a = (r() - 0.5) * 0.7; c.save(); c.translate(x, y); c.rotate(a); c.fillRect(-w / 2, -h / 2, w, h); c.strokeStyle = "rgba(0,0,0,0.10)"; c.lineWidth = 2; for (let k = -h / 2; k < h / 2; k += 7) { c.beginPath(); c.moveTo(-w / 2, k); c.lineTo(w / 2, k); c.stroke(); } c.restore(); }
+    c.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 300; i++) c.fillRect(r() * 512, r() * 512, 3, 3);
+  });
+  rep(fieldTex, 4, 2);
+  const hg = new THREE.PlaneGeometry(260, 110, 90, 40); hg.rotateX(-PI / 2);
+  {
+    const pa = hg.getAttribute("position");
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i), z = pa.getZ(i) - 78, d = Math.max(0, (-z - 24) / 30), t = Math.min(1, d), sm = t * t * (3 - 2 * t);
+      const hh = sm * (5.5 + 4.5 * Math.sin(x * 0.045 + 1.2) + 3.5 * Math.sin(x * 0.11 + z * 0.06) + 2.5 * Math.sin(z * 0.13 - x * 0.03)) + Math.max(0, d - 1) * 3.2;
+      pa.setY(i, Math.max(-0.05, hh)); pa.setZ(i, z);
+    }
+    hg.computeVertexNormals();
+  }
+  const hills = new THREE.Mesh(hg, T("#ffffff", { map: fieldTex })); hills.position.y = 0.02; hills.receiveShadow = true; g.add(hills);
+  // a row of poplars along the field edge on the hills: depth cues
+  for (let i = 0; i < 16; i++) { const px = -42 + i * 5.4 + (i % 3) * 1.1, pz = -29 - (i % 4) * 2.2, py = 6.0 + Math.sin(px * 0.045 + 1.2) * 0.9; cy(g, 0.12, 0.2, 1.2, T("#6b4a2a"), px, py, pz, 0, 6); cone(g, 0.8, 4.2, T(i % 2 ? "#3f9a45" : "#58b24f"), px, py + 2.3, pz, 0.02, 8); }
   glowSp(g, 3.2, "#fff3b0", -22, 26, -70, 1.4);
-  for (const [cx, cyy, cs] of [[-30, 28, 1.2], [14, 34, 1.6], [42, 24, 1.0], [-4, 42, 1.1]] as V3[]) for (let i = 0; i < 5; i++) { const m = sp(g, 3 * cs, T("#ffffff", { emissive: "#c8d8ee", emissiveIntensity: 0.6 }), cx + (i - 2) * 3.4 * cs, cyy + (i % 2) * 1.2, -72, 0, 12); m.scale.set(1.3, 0.7, 0.5); }
   const lights = mkLights(["#f4faff", "#7ab060", 1.3], ["#fff4d6", 2.6, [-7, 14, 9]], [["#ffffff", 22, [0, 6, 6], 22]], 14);
   return { root: g, lights, fog: new THREE.Fog("#cfeaff", 45, 130), bg: "#8ecbff", spots: { spot: [0, 0, 0], road: [0, 0, -4], barn: [-4.4, 0, -8], hay: [-3.5, 1.2, 1.6], silo: [2.6, 3, -11] } };
 }
