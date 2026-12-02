@@ -16,6 +16,7 @@ import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
+import { KIT_MODELS, KIT_OUTDOOR } from "./kits";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
 import { SPORTS2 } from "./acts/sports2";
@@ -86,8 +87,8 @@ const shotsFor = (p: AhProps): AhShot[] => {
 };
 const SHOTS_ = shotsFor(PROPS());
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
-const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never));
-const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
+const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -167,7 +168,7 @@ const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
 // Dec 1 world look round 4 (mirrored in pipeline/facemap.py ROOM_HALF / MIN_HERO_RENDER, checked by pipeline/guard_layout.py):
 // enclosed rooms: |camera x| stays inside the side walls (198 bathroom: a swung camera ended up behind the wall: only a wall in frame);
 // minimum hero size: feet to hair top is at least MIN_HERO of the frame height (0.2 on the arrival crane): the camera dollies in along the camera->hero ray.
-const ROOM_HALF: Record<string, number> = { bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2 };
+const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2 };
 // round 4: one dominant colour mood per place (grade.ts multiplies the picture by it) + how much window-shaft / haze the place gets
 const WARM_M: [number, number, number] = [1.09, 1.0, 0.86], COOL_M: [number, number, number] = [0.9, 1.0, 1.1], VIO_M: [number, number, number] = [1.0, 0.9, 1.12];
 const MOOD_NONE = { t: [1, 1, 1] as [number, number, number], beam: 0.3 };
