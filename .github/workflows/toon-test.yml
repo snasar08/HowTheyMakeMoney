@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 env:
   HTMM_CACHE: ${{ github.workspace }}/.cache
@@ -23,6 +24,7 @@ env:
 
 jobs:
   voice:
+    if: false   # r11: make-only, reuses run 46895769676
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -52,9 +54,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: voice
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: .cache/voice/
           retention-days: 2
   plan:
+    if: false   # r11: make-only, reuses run 46895769676
     needs: voice
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -71,6 +76,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: voice
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: .cache/voice
       - run: |
           # toon/test_id.txt may list several ids (space separated): one plan per Short, all rendered by the 12 machines
@@ -85,9 +92,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: toon-plan
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: tp/
           retention-days: 2
   frames:
+    if: false   # r11: make-only, reuses run 46895769676
     needs: plan
     strategy:
       fail-fast: false
@@ -113,6 +123,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: toon-plan
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: tp
       - working-directory: toon
         run: |
@@ -145,14 +157,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: voice
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: .cache/voice
       - uses: actions/download-artifact@v4
         with:
           name: toon-plan
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: tp
       - uses: actions/download-artifact@v4
         with:
           pattern: toon-frames-*
+          run-id: 46895769676
+          github-token: ${{ github.token }}
           path: frames
           merge-multiple: true
       - run: |
@@ -164,5 +182,5 @@ jobs:
           done
       - if: always()
         run: |
-          gh release view toon-test --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create toon-test --repo "$GITHUB_REPOSITORY" --title "Toon look tests" --notes "Test renders of the toon look. Nothing here is posted." --prerelease
-          gh release upload toon-test --repo "$GITHUB_REPOSITORY" out/*.mp4 run.log tp/director.txt --clobber
+          gh release view toon-test-r11 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create toon-test-r11 --repo "$GITHUB_REPOSITORY" --title "Toon look tests" --notes "Test renders of the toon look. Nothing here is posted." --prerelease
+          gh release upload toon-test-r11 --repo "$GITHUB_REPOSITORY" out/*.mp4 run.log tp/director.txt --clobber
