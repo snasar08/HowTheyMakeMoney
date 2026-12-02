@@ -172,8 +172,23 @@ const UPGRADE: Record<string, (s: SetObj) => void> = {
 };
 /** add the kit pieces to a hand-built set (sets.ts makeSet, right after BUILD); a failure only logs */
 export const kitSet = (name: string, s: SetObj) => {
-  const f = UPGRADE[name]; if (!f) return;
-  try { f(s); } catch (e) { console.warn("kit failed", name, String(e)); }
+  const f = UPGRADE[name];
+  if (f) try { f(s); } catch (e) { console.warn("kit failed", name, String(e)); }
+  if ((KIT_SETS as readonly string[]).includes(name)) try { clearLane(s.root); } catch (e) { console.warn("kit clear failed", name, String(e)); }
+};
+/** Dec 2 cloud stills (suburb fence beside the hero, twice): in the kit-built places nothing taller than an ankle stands on the hero's spot or in the
+ *  lane between him and the camera (|x| < 2.4, z from -2.2 to 12). Floors, roads and big backdrops (footprint > 7 m) stay. */
+const _cb = new THREE.Box3(), _cs = new THREE.Vector3();
+const clearLane = (root: THREE.Object3D) => {
+  root.updateMatrixWorld(true);
+  const drop: THREE.Object3D[] = [];
+  for (const n of root.children) {
+    if ((n as THREE.Light).isLight) continue;
+    _cb.setFromObject(n); if (_cb.isEmpty()) continue; _cb.getSize(_cs);
+    if (_cb.max.y < 0.25 || Math.max(_cs.x, _cs.z) > 7) continue;
+    if (_cb.max.x > -2.4 && _cb.min.x < 2.4 && _cb.max.z > -2.2 && _cb.min.z < 12) drop.push(n);
+  }
+  drop.forEach((n) => root.remove(n));
 };
 
 // ---------------- new sets built from the kits ----------------
@@ -192,7 +207,7 @@ export function port(): SetObj {
   for (let i = -6; i <= 6; i++) { if (Math.abs(i * 4) < 3) continue; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.6, 10), toonMat("#2c2c34")); b.position.set(i * 4, 0.3, -2.6); b.castShadow = true; g.add(b); }
   for (let i = 0; i < 18; i++) box(g, 0.14, 0.02, 1.6, toonMat("#f2c230"), -14 + i * 1.6, 0.012, 6.5).rotation.y = PI / 2;   // painted lane line
   // the cargo ship along the quay, a second one further out, a tug, a speed boat, a sail boat, buoys
-  kp(g, "k_boat_ship_cargo_a", 4.2, -15, -0.9, -13, PI / 2 + 0.35);   // Dec 2 stills: behind the hero its hull was a flat navy wall; off to the left the harbour shows
+  kp(g, "k_boat_ship_cargo_a", 2.4, -16, -0.9, -24, PI / 2 + 0.35);   // Dec 2 stills: behind the hero its hull was a flat navy wall; off to the left the harbour shows
   kp(g, "k_boat_ship_cargo_b", 3.4, 24, -0.9, -38, PI / 2 + 0.3);
   kp(g, "k_boat_boat_tug_a", 2.4, 18, -0.9, -8, -PI / 2);
   kp(g, "k_boat_boat_speed_a", 1.6, -18, -0.9, -16, 0.8); kp(g, "k_boat_boat_sail_a", 2.0, -30, -0.9, -30, 0.3);
@@ -208,7 +223,7 @@ export function port(): SetObj {
   flat(g, 160, 30, paintMat("#ffffff", { map: noise("#a4a09a", ["#96928c", "#b0aca4"], 300, 33, 12, 3) }), 0, 0.0, -72);
   const L = lights(["#e8f4ff", "#8aa0b0", 1.35], ["#fff2d8", 2.6, [-8, 16, 10]], [["#ffffff", 20, [0, 6, 6], 22]], 18);
   return { root: g, lights: L, fog: new THREE.Fog("#cfe6f6", 50, 160), bg: "#9ccff2",
-    spots: { spot: [0, 0, 0], dock: [0, 0, 0], ship: [-15, 5, -13], containers: [-7.5, 2.6, 1.2], water: [0, -0.9, -8], boat: [18, 0.5, -8], sign: [0, 6.5, -9.6] } };
+    spots: { spot: [0, 0, 0], dock: [0, 0, 0], ship: [-16, 4, -24], containers: [-7.5, 2.6, 1.2], water: [0, -0.9, -8], boat: [18, 0.5, -8], sign: [0, 6.5, -9.6] } };
 }
 
 /** a train station: platform with a canopy, benches and lamps, a train standing at the platform edge, rails into the distance, the city behind */
