@@ -447,3 +447,5 @@ Audit of the Shorts delivered Nov 24-25 (049, 094, 119, 170, 178) by contact she
 
 ## Dec 2 2026: 1000-view jail + local comment model (full handoff: docs/HANDOFF_2026-12-02.md)
 Silent end ask (CTA_MODE=silent default: no spoken comment/subscribe, question bubble over the last line's final 2 s, face/sign-aware spot via facemap, loop right after); yellow number in the plain hook title; retention.md Stayed/Shares + 70% goal; daily early comment replies on a free local model (Qwen2.5-1.5B on the runner, REPLY_ENGINE=local), Saturday stays Gemini; ROUTINE.md jail scoreboard / NEWS / EXPERIMENT SCORE; WRITER_GUIDE silent end ask. Cloud checks r8-r10.
+
+- Dec 2 (late): silent ask bubble = 22 px under the caption (above it when the caption is in the low band); face-map slot picking failed twice in real renders (r9, r10). r11 (make-only, reusing r10 frames) clean in all 8; main fast-forwarded to 9b02eb2.
