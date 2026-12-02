@@ -1626,7 +1626,7 @@ class Renderer:
 
     SILENT_TOPS = (1025, 1405, 880, 740, 600, 460)   # bubble top edges the silent end ask may use, nearest the normal spot first
 
-    def _silent_top(self, c: dict, bh: int, base: int) -> int:
+    def _silent_top(self, c: dict, bh: int, base: int, bw: int = 560) -> int:
         """Dec 2 (r8 review, 170 + 198): on an end close-up the silent question bubble sat on the hero's chin / mouth. Pick the
         first top edge (normal spot first) whose bubble is off every face and off the caption, using pipeline/facemap.py over the
         2 s it is up. Worked out once per Short; no plan / any error = base."""
@@ -1642,26 +1642,46 @@ class Renderer:
             g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
             cap = self._caption_y(g0, g1)
             cap0, cap1 = cap - 100, cap + 20   # caption rectangle (bottom edge cap, ~84 px text)
-            hw = (SAFE_X1 - SAFE_X0) / 2
-            x0, x1 = (SAFE_X0 + SAFE_X1) / 2 - hw, (SAFE_X0 + SAFE_X1) / 2 + hw
-            zs = []
+            zs, cards = [], False
             for k in range(6):
                 f = int((g0 + (g1 - g0) * k / 5) * FPS)
                 sh = next((q for q in shots if q.get("a", 1e9) <= f < q.get("a", 0) + q.get("n", 0)), None)
                 if sh is not None:
+                    cards = cards or bool(sh.get("cards") or sh.get("pops"))
                     try:
                         zs.append(facemap.zones(sh, f))
                     except Exception:
                         pass
             if not zs:
                 return base
-            pad = 30   # air between the bubble and a chin
+            pad = 60   # air between the bubble and a chin (r9 198: the plan put the chin ~40 px higher than the render)
+            # r9: signs and pops float above the head where the plan cannot see them, so with any in the shot the bubble
+            # never goes up there (same rule as the face-aware caption).
+            low = max((b[3] for z in zs for b in z.get("faces", []) if b[2] - b[0] > 250), default=0)
+            tops = list(self.SILENT_TOPS)
+            if low:   # r9 (170, 198): the slot between the close-up chin and the caption
+                tops.insert(1, int(low) + pad)
+
+            def covered(top):
+                """r9: how much face the bubble (its real width, plus air) hides; a crowd face counts once 15% of it is under the
+                bubble, so a crowd head peeking behind its edge does not push the bubble up onto the signs (095 / 101 / 190)."""
+                bx0, bx1, by0, by1 = W / 2 - bw / 2 - pad, W / 2 + bw / 2 + pad, top - pad, top + bh + pad
+                n = 0.0
+                for z in zs:
+                    for (a, b, cc, d) in z.get("faces", []):
+                        ox, oy = min(bx1, cc) - max(bx0, a), min(by1, d) - max(by0, b)
+                        area = max(1.0, (cc - a) * (d - b))
+                        big = cc - a > 250   # a close-up face: any overlap counts (r9 170: 25 px over the chin)
+                        if ox > 0 and oy > 0 and (big or ox * oy > 0.15 * area):
+                            n += ox * oy / area
+                return n
+
             best = None
-            for top in self.SILENT_TOPS:
-                if top + bh > 1600 or (top < cap1 and top + bh > cap0):
-                    continue   # off the Shorts bottom UI and never on the caption
-                faces = sum(facemap.band_cost({"faces": z.get("faces", [])}, top + bh + pad, x0, x1, h=bh + 2 * pad) for z in zs)
-                if faces < 1.0:
+            for top in tops:
+                if top + bh > 1600 or (top < cap1 and top + bh > cap0) or (cards and top < 1000):
+                    continue   # off the Shorts bottom UI, never on the caption, never up among the signs
+                faces = covered(top)
+                if faces <= 0:
                     c["top"] = top
                     return top
                 if best is None or faces < best[0]:
@@ -1689,7 +1709,7 @@ class Renderer:
         if c.get("silent"):   # the line is still being spoken: no dim, the bubble sits above the caption band
             top = (CTA_LOW_Y - 190) if low else CTA_Y
             if low:
-                top = self._silent_top(c, P["bubble"].height, top)
+                top = self._silent_top(c, P["bubble"].height, top, P["bubble"].width)
         a = 0 if c.get("silent") else int((45 if low else 110) * fade * out) // 10 * 10
         if ("ctadim", a) not in self._base:
             self._base[("ctadim", a)] = Image.new("RGBA", (W, H), (0, 0, 0, a))
