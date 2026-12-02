@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "17 Pitches at 100 MPH: A Cadet's $9.2 Million",
   "name_card": "Paul Skenes",
@@ -47,7 +47,21 @@
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -86,7 +100,21 @@
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -112,7 +140,21 @@
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -135,7 +177,21 @@
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -173,7 +229,21 @@
         "set": "diamond",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8c4a0",
+          "hair": "short",
+          "hair_color": "4a3020",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "111111",
+          "pants": "111111",
+          "trim": "fdb827",
+          "socks": "fdb827",
+          "shoes": "111111",
+          "height": 1.15,
+          "number": 30
+        }
       },
       "toon": [
         {
@@ -195,5 +265,11 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act arms_wide_big unclear at frames 0-104: The character is standing still and not performing the arms wide action.",
+    "act shrug_small unclear at frames 105-274: The character is standing still and not performing a shrug.",
+    "act jaw_drop_step unclear at frames 375-504: The character is standing still and not performing a jaw drop step.",
+    "act point_up_sign unclear at frames 591-668: The character is standing still and not pointing up."
+  ]
 }

@@ -1624,6 +1624,8 @@ class Renderer:
         return bool(self.plates is not None and c and c["like"] is None and si == c["si"] and not c.get("silent")
                     and c["com"] - 0.1 <= t <= c["end"])   # caption stays until the bubble pops (silent ask: the caption always stays)
 
+    SILENT_SCALE = 0.8   # the silent ask bubble is drawn at 80% so it fits between the caption and the Shorts bottom UI
+
     def _silent_top(self, c: dict, bh: int, base: int, bw: int = 560) -> int:
         """Dec 2 (r10 review): the face map is ~40-120 px off from the real render, so picking a 'face-free' slot from it kept
         landing the silent question bubble on a chin (170), a mouth (101), a small hero (095) or a sign label (177). The one
@@ -1639,9 +1641,11 @@ class Renderer:
                 return base
             g0, g1 = float(starts[c["si"]]) + c["start"], float(starts[c["si"]]) + c["end"]
             cap = self._caption_y(g0, g1)
-            box = bh - 46   # the image includes the tail + shadow below the white box
-            under = cap + 22
-            c["top"] = under if under + box <= 1610 else max(300, cap - 100 - 24 - bh)
+            # r11 full-res check: the caption text (88 px font, drawn from cap-44, outline + drop shadow) reaches ~cap+60, so a
+            # 22 px gap let it sit on "COMMENT BELOW" (177). Keep 72 px under it / 60 px over its top.
+            box = bh - int(round(46 * self.SILENT_SCALE))   # the image includes the tail + shadow below the white box
+            under = cap + 72
+            c["top"] = under if under + box <= 1610 else max(300, cap - 60 - box)
         except Exception as e:   # a placement nicety must never cost a post
             print(f"::warning::[render] silent ask placement skipped: {e}")
         return c["top"]
@@ -1663,8 +1667,11 @@ class Renderer:
         top = CTA_LOW_Y if low else CTA_Y
         if c.get("silent"):   # the line is still being spoken: no dim, the bubble sits above the caption band
             top = (CTA_LOW_Y - 190) if low else CTA_Y
+            if "bubble_s" not in P:
+                bb = P["bubble"]
+                P["bubble_s"] = bb.resize((int(bb.width * self.SILENT_SCALE), int(bb.height * self.SILENT_SCALE)), Image.LANCZOS)
             if low:
-                top = self._silent_top(c, P["bubble"].height, top, P["bubble"].width)
+                top = self._silent_top(c, P["bubble_s"].height, top, P["bubble_s"].width)
         a = 0 if c.get("silent") else int((45 if low else 110) * fade * out) // 10 * 10
         if ("ctadim", a) not in self._base:
             self._base[("ctadim", a)] = Image.new("RGBA", (W, H), (0, 0, 0, a))
@@ -1672,7 +1679,7 @@ class Renderer:
         frame.paste(dim, (0, 0), dim)
         if out < 1.0:
             return
-        b = P["bubble"]
+        b = P["bubble_s"] if c.get("silent") else P["bubble"]
         if t >= c["com"] - 0.1:   # Dec 1: before its word the bubble was drawn at the minimum pop size (a tiny COMMENT BELOW on the hero's chest, 190)
             self._pop(frame, b, W / 2, top + b.height / 2, (t - c["com"] + 0.1) / 0.3)
         if t >= c["sub"] - 0.1:
