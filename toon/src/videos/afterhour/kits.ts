@@ -190,7 +190,10 @@ const clearLane = (root: THREE.Object3D) => {
     _cb.setFromObject(n); if (_cb.isEmpty()) return; _cb.getSize(_cs);
     if (_cb.max.y < 0.25) return;
     if (!(_cb.max.x > -2.4 && _cb.min.x < 2.4 && _cb.max.z > -2.2 && _cb.min.z < 12)) return;
-    if (Math.max(_cs.x, _cs.z) > 7) { if (_cs.y > 0.3) n.children.slice().forEach(visit); return; }   // big groups: look inside; flat floors / roads stay
+    if (Math.max(_cs.x, _cs.z) > 7) {
+      if (_cs.y > 0.25 && _cs.y < 3 && Math.min(_cs.x, _cs.z) < 1.5) { drop.push(n); return; }   // Dec 2 stills r4: a long fence / low wall line crossing the lane is not a backdrop
+      if (_cs.y > 0.3) n.children.slice().forEach(visit); return;   // big groups: look inside; flat floors / roads stay
+    }
     drop.push(n);
   };
   root.children.slice().forEach(visit);
@@ -337,7 +340,7 @@ export function suburb(): SetObj {
   house(-10.5, 2.5, 0); house(10.5, 3.0, 0);
   for (let i = -3; i <= 3; i++) house(i * 12.5 + 2, -24, PI);
   // driveways, fences, planters, trees, cars
-  for (const sx of [-1, 1]) { kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0); kp(g, "k_suburb_fence_1x3", 6.4, sx * 7.2, 0, 1.6, PI / 2); }   // Dec 2 stills: at x 3.4 z 3.6 the fence stood between the lens and the hero
+  for (const sx of [-1, 1]) { kp(g, "k_suburb_driveway_long", 10, sx * 5.8, 0.014, -0.4, 0); kp(g, "k_suburb_fence_1x3", 6.4, sx * 9.5, 0, -2.6, 0); }   // Dec 2 stills r1-r4: run along x behind the drives, never along the lens line
   kp(g, "k_suburb_fence_low", 6.0, -3.0, 0, -1.9, 0); kp(g, "k_suburb_planter", 2.2, 3.2, 0, -1.4, 0);
   for (const [n, x, z, u] of [["k_suburb_tree_large", -4.4, -1.6, 7.4], ["k_suburb_tree_large", 16, -2, 7.8], ["k_suburb_tree_small", -17, 0.5, 5], ["k_suburb_tree_large", -6, -19, 7.6], ["k_suburb_tree_small", 9, -19, 5.4], ["k_suburb_tree_large", 22, -19.5, 8]] as Array<[string, number, number, number]>)
     kp(g, n, u, x, 0, z, x);
