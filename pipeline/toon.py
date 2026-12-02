@@ -325,7 +325,10 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
 # ---- afterhour look (Nov 16): the same per-sentence plan as real-3D shots for the AhShort composition ----
 AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
           "court": "court", "pitch": "pitch", "diamond": "diamond", "gridiron": "gridiron", "tennis": "tennis", "golf": "golf", "pool": "pool", "gym": "gym", "studio": "studio", "farm": "farm", "store": "store", "stage": "stage", "space": "space", "street": "street", "bridge": "street",
-          "quay": "beach", "road": "track"}
+          "quay": "beach", "road": "track",
+          # Dec 2: kit-built places (kits.ts) and their aliases
+          "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
+          "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "castle": "throne", "palace": "throne"}
 AH_EXPR = {"happy": "smile", "laugh": "laugh", "shock": "shock", "nervous": "shock", "proud": "smug", "stern": "angry",
            "scheme": "smug", "relief": "smile", "dazed": "sad", "sad": "sad", "calm": "neutral", "excited": "grin"}
 AH_POSE = {"cheer": "cheer", "walk": "walk", "run": "walk", "work": "point", "interact": "point", "wave": "wave", "idle": "stand"}
@@ -557,14 +560,38 @@ AH_CITY_RX = re.compile(r"\b(?:streets?|city|cities|downtown|town|towns|neighbou
 AH_NIGHT_RX = re.compile(r"\b(?:night|nights|neon|club|clubs|bars?|midnight|tonight|late|dark|after dark)\b", re.I)
 
 
+# Dec 2 (Sam): places built from the Kenney kits (toon/src/videos/afterhour/kits.ts): a line that names one stands in that real 3D place
+AH_KIT_PLACES = [
+    ("themepark", re.compile(r"\b(?:theme parks?|amusement parks?|roller ?coasters?|disney ?(?:land|world)|six flags|ferris wheels?|water parks?|fun ?fairs?)\b", re.I)),
+    ("arcade", re.compile(r"\b(?:arcades?|claw machines?|pinball|skee-?ball|prize tickets?|arcade cabinets?)\b", re.I)),
+    ("port", re.compile(r"\b(?:(?<!air)ports? of|(?:sea|shipping|container|cargo) ?ports?|harbou?rs?|docks(?!\w)|the docks?|shipyards?|shipping containers?|cargo ships?|container ships?|ferr(?:y|ies)|tugboats?)\b", re.I)),
+    ("station", re.compile(r"\b(?:train stations?|railway(?: stations?)?|railroads?|subways?|metro stations?|bullet trains?|freight trains?|steam trains?|(?:on|off|the|a) trains?(?! (?:hard|daily|every))|train (?:tracks?|rides?|tickets?|platforms?))\b", re.I)),
+    ("throne", re.compile(r"\b(?:castles?|palaces?|medieval|throne rooms?|royal courts?)\b", re.I)),
+    ("suburb", re.compile(r"\b(?:suburbs?|suburban|front (?:yards?|lawns?|porch(?:es)?)|backyards?|driveways?|cul-de-sacs?|picket fences?|family homes?|(?:bought|buys|buy) (?:a|his|her|their|your) (?:first |new |dream )?(?:house|home)|neighbou?rs?'? (?:houses?|yards?))\b", re.I)),
+]
+
+
+def ah_kit_place(txt: str) -> str | None:
+    """the kit-built place (theme park, arcade, port, station, castle, suburb) a line names (None: none)"""
+    for st, rx in AH_KIT_PLACES:
+        if rx.search(txt):
+            return st
+    return None
+
+
 def ah_place_set(txt: str, light: str = "day") -> str | None:
     """the farm / grocery store / town set a line's words name (None: none)"""
+    kit = ah_kit_place(txt)
+    if kit and kit != "throne":    # castle lines go through the throne rule below (it is excluded from moves away from space/stage/throne)
+        return kit
     if AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)):   # Nov 29 everyday acts
         return "store"
     if AH_FARM_RX.search(txt):
         return "farm"
     if AH_CITY_RX.search(txt):
         return "street" if (AH_NIGHT_RX.search(txt) or light != "day") else "town"
+    if kit == "throne":
+        return "throne"
     return None
 # Nov 18: a gym line stands in the gym, an animation / film studio line in the animation studio (a RECORDING / music studio stays on the stage)
 AH_GYM_RX = re.compile(r"\b(?:gyms?|training (?:centre|center)s?|weight rooms?|workouts?|work(?:s|ed)? out|weightlifting|bodybuild\w*|fitness (?:centre|center|club)s?|treadmills?)\b", re.I)
@@ -979,6 +1006,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
                      or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
+                     or (st in ("port", "station", "arcade", "themepark", "suburb") and ah_kit_place(txt) == st)
                      or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
         if k in moved:
@@ -1034,7 +1062,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 

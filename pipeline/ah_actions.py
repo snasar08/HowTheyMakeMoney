@@ -260,7 +260,7 @@ ACT_OWN_PROPS.update({"eat_pizza": {"pizza", "slice"}, "eat_fries": {"fries", "c
                       "robot_build": {"robot"}, "code_screens": {"laptop", "computer", "monitor"}, "post_video": {"phone"},
                       "card_swipe": {"phone"}})
 # the set an act needs: (allowed sets, the set used when the shot's own place is not allowed). No entry = keep the place.
-_INDOOR = ("diner", "stall", "office", "boardroom", "lab", "garage", "mansion", "classroom", "bathroom", "showroom", "stage", "throne")
+_INDOOR = ("arcade", "diner", "stall", "office", "boardroom", "lab", "garage", "mansion", "classroom", "bathroom", "showroom", "stage", "throne")
 ACT_SET = {**{k: (("court",), "court") for k in BASKET_ACTS},
            "kick": (("pitch",), "pitch"), "punch": (("ring",), "ring"), "sprint": (("track",), "track"),
            "qb_throw": (("gridiron", "pitch"), "gridiron"), "touchdown": (("gridiron", "pitch"), "gridiron"), "tennis_serve": (("tennis",), "tennis"), "goal_celebrate": (("pitch",), "pitch"),
