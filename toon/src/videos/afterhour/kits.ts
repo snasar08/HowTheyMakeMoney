@@ -100,6 +100,14 @@ const throne = (s: SetObj) => {
     }
     kp(g, "k_castle_flag_wide", 2.2, sx * 4.8, 5.6, -10.2, 0);
   }
+  // Dec 2 (WORLD_LOOK gap): a normal shot looked past the throne at the purple panel wall and read as a machine room, not a castle.
+  // A stone castle wall now runs across the back on both sides of the throne (the centre stays open for the banner card + orb),
+  // with pillars between the walls and a long banner on each wing.
+  for (const sx of [-1, 1]) {
+    for (const x of [5.6, 8.6]) kp(g, "k_castle_wall", U, sx * x, 0, -9.9, 0);
+    for (const x of [4.1, 7.1, 10.1]) kp(g, "k_castle_wall_pillar", U, sx * x, 0, -9.8, 0);
+    kp(g, "k_castle_flag_banner_long", 2.0, sx * 7.1, 0.3, -9.4, 0);
+  }
 };
 
 const stage = (s: SetObj) => {
