@@ -34,6 +34,7 @@ Built Dec 1 by 3 helpers (camera / world+light / captions+flow) then review roun
 
 ## Not done yet / known weak
 - Throne: castle walls sit at the sides; a medium shot still reads as the purple machinery backdrop. Needs a castle back wall / gate behind the throne.
+- Throne room (Dec 2 stills run 70): the castle back wall was tried and reverted: every view (ws, ms, hi, wideL, wideR, lo) is filled by the GPU throne itself (black fan blocks), so the wall never shows. The "machine" look IS the throne; making it a royal/castle throne is an art decision for Sam.
 - Running sports acts keep the hero ~16-18% tall. Farm barn still flat-ish.
 - The 8 test ids never use port / station / arcade / themepark / suburb: only stills checked them; watch the first real Short that does.
 - Main has the look; send Sam small copies (540 wide, crf 28) of the toon-test-r7 videos.
