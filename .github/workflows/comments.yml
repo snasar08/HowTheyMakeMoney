@@ -12,7 +12,7 @@ name: Saturday comment replies
 on:
   schedule:
     - cron: "0 22 * * 6"   # Saturday ~5 PM New York (GitHub may start it later)
-    - cron: "17 1 * * 0-5"   # daily early run (~8 PM New York), not on Saturday
+    - cron: "17 1 * * 0-5"   # daily early run: 01:17 UTC on UTC days 0-5 (Sun-Fri; none on UTC Saturday) = 8:17 PM New York Sat-Thu; the big run is Sat 22:00 UTC
   push:
     branches: ["comments-test"]
   workflow_dispatch:
@@ -58,7 +58,7 @@ jobs:
           REPLY_DAYS: ${{ github.event.schedule == '17 1 * * 0-5' && '2' || '7' }}
         run: python -m pipeline.comment_replies
       - name: Save the reply log to main
-        if: github.ref != 'refs/heads/comments-test'
+        if: always() && github.ref != 'refs/heads/comments-test'
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
