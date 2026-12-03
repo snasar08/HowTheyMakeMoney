@@ -11,7 +11,7 @@ import { makeThing } from "./things3d";
 type V3 = [number, number, number];
 export type UnitsSpec = { thing: string; count: number; fill?: boolean; u0: number; u1: number; rig: number };
 /** rig: 0 behind the object, 1 low chase, 2 aerial, 3 head-on, 4 departure (from the start shop), 5 arrival (the landmark facade) */
-export type JourneySpec = { obj: string; to: string; from?: string; u0: number; u1: number; rig: number; seed: number; dur?: number };   // dur: frames of the whole flythrough (all its views): the route is sized so the object never speeds past ~8 m/s (the scene scan calls a frame-to-frame change > 28 a cut: 12 m/s was still flagged)
+export type JourneySpec = { obj: string; to: string; from?: string; u0: number; u1: number; rig: number; seed: number; dur?: number; old?: boolean };   // dur: frames of the whole flythrough (all its views): the route is sized so the object never speeds past ~8 m/s (the scene scan calls a frame-to-frame change > 28 a cut: 12 m/s was still flagged)
 export type CamOut = { from: V3; look: V3; blur: number; fov?: number };
 export type Pov3 = {
   root: THREE.Group; lights: THREE.Light[]; bg: string; fog?: THREE.Fog;
@@ -179,14 +179,18 @@ export const buildUnits = (sp: UnitsSpec): Pov3 => {
 const PITCH = 16, ROAD = 5;
 const PASTELS = ["#ff8fa3", "#ffd166", "#7bdff2", "#b2f7a0", "#c3a6ff", "#ffb677", "#9ec5ff", "#f6e7c1"];
 const winTex = new Map<string, THREE.Texture>();
-const windows = (col: string) => {
-  let t = winTex.get(col);
+const OLD_PLASTER = ["#e8b77a", "#d98f5c", "#f0d29a", "#e3a66d", "#f2dcb4", "#cf8a63"];   // Dec 3: an old Italian town (Rome stories): ochre plaster, green shutters
+const windows = (col: string, old = false) => {
+  let t = winTex.get(col + (old ? "o" : ""));
   if (!t) {
     t = canvasTex(64, 128, (c) => {
       c.fillStyle = col; c.fillRect(0, 0, 64, 128); const r = seeded(col.charCodeAt(1) * 7 + col.charCodeAt(3));
-      for (let y = 6; y < 120; y += 20) for (let x = 6; x < 60; x += 20) { c.fillStyle = r() < 0.35 ? "#ffe9a0" : "#5a78a8"; c.fillRect(x, y, 12, 12); }
+      for (let y = 6; y < 120; y += 20) for (let x = 6; x < 60; x += 20) {
+        if (old) { c.fillStyle = "#3f7d5a"; c.fillRect(x - 3, y - 1, 18, 15); c.fillStyle = "#2a2430"; c.fillRect(x + 1, y + 1, 10, 11); c.fillStyle = "#f4ead8"; c.fillRect(x - 3, y + 14, 18, 2); continue; }
+        c.fillStyle = r() < 0.35 ? "#ffe9a0" : "#5a78a8"; c.fillRect(x, y, 12, 12);
+      }
     });
-    t.magFilter = THREE.NearestFilter; winTex.set(col, t);
+    t.magFilter = THREE.NearestFilter; winTex.set(col + (old ? "o" : ""), t);
   }
   return t;
 };
@@ -263,6 +267,18 @@ const landmark = (kind: string, label?: string): Landmark => {
     for (let i = 0; i < 10; i++) bxm(g, 1.0, 0.18, 2.6, T(i % 2 ? "#ffffff" : "#ff5d73"), -4.5 + i, 4.2 - 0.04 * (i % 2), 4.6, 0.015);
     bxm(g, 7, 2.4, 0.12, glowMat("#9fe7ff", 1.1), -0.6, 2.2, 3.55); bxm(g, 1.6, 2.9, 0.14, T("#8a5a30"), 3.6, 1.45, 3.6);
     const sg = signMesh(label ?? "SHOP", "#ff5d73", "#ffffff", 5, 1.1); sg.position.set(0, 5.6, 3.6); g.add(sg);
+  } else if (kind === "fountain") {   // Dec 3 (201 Rome): an old stone fountain: a palace wall with columns and a statue niche, water falling into a wide basin
+    bxm(g, 15, 9, 3, T("#efe3c8"), 0, 4.5, -3.2, 0.05); bxm(g, 16, 1.4, 3.6, T("#e3d6b8"), 0, 9.7, -3.2, 0.04);
+    for (const x of [-6, -3.6, 3.6, 6]) cym(g, 0.45, 0.45, 8, T("#fffaf0"), x, 4.6, -1.5, 0.03, 16);
+    bxm(g, 3.2, 6, 0.4, T("#cdbb94"), 0, 5, -1.6, 0.03); cym(g, 0.55, 0.7, 2.4, T("#fbf6ea"), 0, 4.4, -1.1, 0.03, 12); spm(g, 0.5, T("#fbf6ea"), 0, 6, -1.1, 0.03);
+    bxm(g, 6, 2.2, 1.6, T("#d9ccb0"), 0, 1.1, -0.6, 0.04); bxm(g, 4, 2.4, 0.15, glowMat("#8fe3ff", 1.0), 0, 1.6, 0.3);
+    cym(g, 6.6, 6.6, 0.9, T("#e6dcc6"), 0, 0.45, 3.2, 0.04, 40); cym(g, 6.2, 6.2, 0.1, glowMat("#5fc8f0", 0.8), 0, 0.92, 3.2, 0, 40);
+    const coinTop = cym(g, 1.0, 1.0, 0.25, T("#ffc928", { emissive: "#ffc928", emissiveIntensity: 0.5 }), 0, 3.2, 3.2, 0.03, 28); coinTop.rotation.x = PI / 2; spin.push(coinTop);
+  } else if (kind === "dome") {   // Dec 3: in an old town the money's destination is a plaster palace with a dome, not a glowing tower
+    bxm(g, 12, 7, 9, T("#f0d29a"), 0, 3.5, 0, 0.05); bxm(g, 12.6, 0.8, 9.6, T("#f4ead8"), 0, 7.2, 0, 0.04);
+    for (let i = 0; i < 4; i++) cym(g, 0.45, 0.45, 6, T("#fffaf0"), -3.6 + i * 2.4, 3.6, 4.8, 0.03, 16);
+    bxm(g, 1.8, 3, 0.2, T("#6b4a2a"), 0, 1.5, 4.55, 0.02);
+    cym(g, 3.2, 3.2, 2, T("#f2dcb4"), 0, 8.6, 0, 0.04, 24); spm(g, 3.1, T("#8fb3a6"), 0, 9.6, 0, 0.04); spm(g, 0.5, T("#ffc928"), 0, 12.9, 0, 0.02);
   } else if (kind === "house") {
     const th = makeThing("house"), k = 9 / Math.max(0.01, th.size) * 0.8; th.root.scale.setScalar(k); g.add(th.root);
   } else {   // "hub": a tall tower with glowing rings (the network / the place the money goes)
@@ -281,7 +297,8 @@ const landmark = (kind: string, label?: string): Landmark => {
 };
 
 const kindOfPlace = (to: string) =>
-  /federal|reserve|fed|vault/i.test(to) ? "vault"
+  /fountain/i.test(to) ? "fountain"
+  : /federal|reserve|fed|vault/i.test(to) ? "vault"
   : /bank|treasur/i.test(to) ? "bank"
   : /mint|factory|plant|mill/i.test(to) ? "mint"
   : /theat|cinema|movie|film|register|amc/i.test(to) ? "cinema"
@@ -316,8 +333,8 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
   const root = new THREE.Group(), R = seeded(sp.seed * 977 + 13);
   // ground, roads and dashes
   const X0 = -4, X1 = 5, Z0 = -9, Z1 = 2;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), T("#86d46f")); ground.rotation.x = -PI / 2; ground.position.y = -0.02; root.add(ground);
-  const road = T("#50566a"), dash = T("#f3e6a0");
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), T(sp.old ? "#cdb68e" : "#86d46f")); ground.rotation.x = -PI / 2; ground.position.y = -0.02; root.add(ground);
+  const road = T(sp.old ? "#a8957a" : "#50566a"), dash = T(sp.old ? "#b9a68a" : "#f3e6a0");
   for (let i = X0; i <= X1; i++) { const r = add(root, new THREE.PlaneGeometry(ROAD, (Z1 - Z0 + 2) * PITCH), road, i * PITCH, 0.01, (Z0 + Z1) / 2 * PITCH); r.rotation.x = -PI / 2; }
   for (let j = Z0; j <= Z1; j++) { const r = add(root, new THREE.PlaneGeometry((X1 - X0 + 2) * PITCH, ROAD), road, (X0 + X1) / 2 * PITCH, 0.012, j * PITCH); r.rotation.x = -PI / 2; }
   for (let i = X0; i <= X1; i++) for (let z = Z1 * PITCH; z > Z0 * PITCH; z -= 4) { const d = add(root, new THREE.PlaneGeometry(0.22, 1.8), dash, i * PITCH, 0.02, z); d.rotation.x = -PI / 2; }
@@ -357,11 +374,11 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
     }
     const nb = 1 + Math.floor(R() * 2), wUnit = (bx1 - bx0) / nb;
     for (let k = 0; k < nb; k++) {
-      const w = wUnit - 0.9, d = (bz1 - bz0) * (0.7 + 0.25 * R()), h = 4 + R() * 12 * (0.4 + (Math.abs(i) < 2 ? 0.8 : 0.3)), col = PASTELS[Math.floor(R() * PASTELS.length)];
-      const wt = windows(col).clone(); wt.needsUpdate = true; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3.2)));
+      const w = wUnit - 0.9, d = (bz1 - bz0) * (0.7 + 0.25 * R()), h0 = 4 + R() * 12 * (0.4 + (Math.abs(i) < 2 ? 0.8 : 0.3)), h = sp.old ? 4 + (h0 - 4) * 0.25 : h0, col = sp.old ? OLD_PLASTER[Math.floor(R() * OLD_PLASTER.length)] : PASTELS[Math.floor(R() * PASTELS.length)];
+      const wt = windows(col, sp.old).clone(); wt.needsUpdate = true; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(Math.max(1, Math.round(w / (sp.old ? 8 : 3))), Math.max(1, Math.round(h / (sp.old ? 14 : 3.2))));   // old town: ~3 m between windows (a dense grid read as an office block)
       const wm = new THREE.MeshToonMaterial({ map: wt }), top = T(col);
       const b = add(root, new THREE.BoxGeometry(w, h, d), [wm, wm, top, top, wm, wm], bx0 + wUnit * (k + 0.5), h / 2, czB + (R() - 0.5) * 1.2, 0.05);
-      if (R() < 0.45) add(root, new THREE.ConeGeometry(Math.min(w, d) * 0.62, 2.2 + R() * 1.6, 4), T("#e0553f"), b.position.x, h + 1.2, b.position.z, 0.04).rotation.y = PI / 4;
+      if (R() < (sp.old ? 0.8 : 0.45)) add(root, new THREE.ConeGeometry(Math.min(w, d) * 0.62, sp.old ? 1.4 + R() * 0.8 : 2.2 + R() * 1.6, 4), T(sp.old ? "#c4623a" : "#e0553f"), b.position.x, h + 1.2, b.position.z, 0.04).rotation.y = PI / 4;
       used.push([b.position.x, h, b.position.z]);
     }
   }
@@ -382,7 +399,7 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
   }
   const carCols = ["#ff5d73", "#ffd166", "#5db4ff", "#ffffff", "#7ed957", "#c3a6ff", "#ff9a3c"], wheelM = T("#23252f");
   const cars: { g: THREE.Group; alongX: boolean; line: number; lane: number; c0: number; dir: number; sp: number }[] = [];
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < (sp.old ? 0 : 22); i++) {   // Dec 3: no traffic in the old town (it read as a modern street)
     const g = new THREE.Group(), col = carCols[Math.floor(R() * carCols.length)], van = R() < 0.25;
     bxm(g, 1.9, 0.75, 4.1, T(col), 0, 0.7, 0, 0.03); bxm(g, 1.65, 0.65, van ? 3.0 : 2.1, T(van ? col : "#dff4ff"), 0, 1.35, van ? -0.4 : -0.2, 0.03);
     bxm(g, 1.5, 0.12, 0.05, glowMat("#fff4b0", 1.4), 0, 0.75, 2.07); bxm(g, 1.5, 0.12, 0.05, glowMat("#ff4a4a", 1.2), 0, 0.75, -2.07);
@@ -401,7 +418,7 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
     g.position.copy(base); root.add(g); folk.push({ g, base, ph: R() * 6.28, d: tan(t).clone(), sd: R() < 0.5 ? -1 : 1 });
   }
   // landmark
-  const endKind = kindOfPlace(sp.to);
+  const endKind = ((k) => (sp.old && k === "hub" ? "dome" : k))(kindOfPlace(sp.to));
   const lm = landmark(endKind, labelOf(sp.to)); lm.g.position.set(lx, 0, lz); lm.g.rotation.y = side > 0 ? -PI / 2 : PI / 2; root.add(lm.g);
   // the start: a little shop / house / factory at the first corner, where the money leaves (Nov 24 round 2: the journey starts where the action happens)
   let startKind = sp.from ? kindOfPlace(sp.from) : "shop";
@@ -469,5 +486,5 @@ export const buildJourney = (sp: JourneySpec): Pov3 => {
     }
     coinsM.instanceMatrix.needsUpdate = true;
   };
-  return { root, lights, bg: "#9ad8ff", fog: new THREE.Fog("#bfe6ff", 46, 150), cam, tick };
+  return { root, lights, bg: "#9ad8ff", fog: new THREE.Fog(sp.old ? "#f3dcb8" : "#bfe6ff", 46, 150), cam, tick };
 };
