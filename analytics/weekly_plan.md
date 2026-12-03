@@ -1,4 +1,4 @@
-# This week's mix (2026-12-02)
+# This week's mix (2026-12-03)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -6,14 +6,14 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 22 | 1043.0 | 79% | FOCUS |
-| famous-other | 9 | 1053 | 76% |  |
-| story-plan | 2 | 249.0 | 76% |  |
+| famous-athlete | 22 | 1043.0 | 80% | FOCUS |
+| famous-other | 8 | 1058.5 | 76% |  |
+| story-plan | 4 | 753.5 | 60% |  |
 | story-history | 1 | 256 | 58% | EXPERIMENT |
 | whatif | 5 | 1101 | 64% |  |
 | pov | 2 | 1109.0 | 67% |  |
 | how | 9 | 98 | – | paused |
-| careers | 9 | 45 | – | paused |
+| careers | 7 | 45 | – | paused |
 
 ## Going viral (top 5, last 21 days)
 
@@ -31,7 +31,7 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 - 18 views, careers: App Builders Earn a Median of $135,980 — "You tap apps all day. But what do their builders earn?"
 - 19 views, how: $8.2 Billion From a Card, Not a Seat — "Delta got 8.2 billion dollars in 2025. Just from a credit card."
 
-Look: old 36 Shorts (median 799.5), 3D 23 Shorts (median 1067).
+Look: old 33 Shorts (median 818), 3D 25 Shorts (median 1067).
 
 Length test: short 1 Shorts (median 256 views, 58% watched), long 0 Shorts (median None views, – watched) — too few yet to call.
 
