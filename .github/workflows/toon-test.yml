@@ -164,5 +164,5 @@ jobs:
           done
       - if: always()
         run: |
-          gh release view toon-test-r17 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create toon-test-r17 --repo "$GITHUB_REPOSITORY" --title "Toon look tests r17" --notes "Test renders of the toon look. Nothing here is posted." --prerelease
-          gh release upload toon-test-r17 --repo "$GITHUB_REPOSITORY" out/*.mp4 run.log tp/director.txt --clobber
+          gh release view toon-test-r18 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create toon-test-r18 --repo "$GITHUB_REPOSITORY" --title "Toon look tests r18" --notes "Test renders of the toon look. Nothing here is posted." --prerelease
+          gh release upload toon-test-r18 --repo "$GITHUB_REPOSITORY" out/*.mp4 run.log tp/director.txt --clobber
