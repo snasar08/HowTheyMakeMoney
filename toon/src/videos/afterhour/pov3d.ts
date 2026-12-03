@@ -9,7 +9,7 @@ import { toonMat, glowMat, outline, seeded, canvasTex } from "./common";
 import { makeThing } from "./things3d";
 
 type V3 = [number, number, number];
-export type UnitsSpec = { thing: string; count: number; fill?: boolean; u0: number; u1: number; rig: number };
+export type UnitsSpec = { thing: string; count: number; fill?: boolean; u0: number; u1: number; rig: number; old?: boolean };
 /** rig: 0 behind the object, 1 low chase, 2 aerial, 3 head-on, 4 departure (from the start shop), 5 arrival (the landmark facade) */
 export type JourneySpec = { obj: string; to: string; from?: string; u0: number; u1: number; rig: number; seed: number; dur?: number; old?: boolean };   // dur: frames of the whole flythrough (all its views): the route is sized so the object never speeds past ~8 m/s (the scene scan calls a frame-to-frame change > 28 a cut: 12 m/s was still flagged)
 export type CamOut = { from: V3; look: V3; blur: number; fov?: number };
@@ -121,22 +121,22 @@ const unitItem = (thing: string): Item => {
 export const buildUnits = (sp: UnitsSpec): Pov3 => {
   const root = new THREE.Group(), N = Math.max(1, Math.min(24, sp.count)), proto = unitItem(sp.thing);
   // a real town street: paved road with lane dashes, kerbs, sidewalks, pastel buildings on both sides, lamps and trees
-  const road = T("#5a6075"), kerb = T("#d9d6cf"), walk = T("#e9e2d2"), grass = T("#86d46f");
+  const road = T(sp.old ? "#a8957a" : "#5a6075"), kerb = T("#d9d6cf"), walk = T(sp.old ? "#d9c7a4" : "#e9e2d2"), grass = T(sp.old ? "#cdb68e" : "#86d46f");   // Dec 3: old town (Rome) = stone paving
   const flat = (w: number, d: number, m: THREE.Material, x: number, y: number, z: number) => { const r = add(root, new THREE.PlaneGeometry(w, d), m, x, y, z); r.rotation.x = -PI / 2; return r; };
   flat(300, 300, grass, 0, -0.02, -60);
   flat(7, 140, road, 0, 0.01, -50);
   for (const sx of [-1, 1]) { flat(5, 140, walk, sx * 6, 0.02, -50); bxm(root, 0.25, 0.14, 140, kerb, sx * 3.6, 0.06, -50, 0.01); }
-  for (let z = 8; z > -90; z -= 3.2) for (const x of [-1.8, 1.8]) flat(0.16, 1.4, T("#f3e6a0"), x, 0.02, z);
+  for (let z = 8; z > -90; z -= 3.2) for (const x of [-1.8, 1.8]) if (!sp.old) flat(0.16, 1.4, T("#f3e6a0"), x, 0.02, z);
   const R = seeded(77);
   for (const sx of [-1, 1]) {
     let z = 4;
     while (z > -80) {
-      const w = 5 + R() * 3, h = 5 + R() * 11, col = PASTELS[Math.floor(R() * PASTELS.length)];
-      const wt = windows(col).clone(); wt.needsUpdate = true; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3.2)));
+      const w = 5 + R() * 3, h0 = 5 + R() * 11, h = sp.old ? 5 + (h0 - 5) * 0.3 : h0, c0 = PASTELS[Math.floor(R() * PASTELS.length)], col = sp.old ? OLD_PLASTER[PASTELS.indexOf(c0) % OLD_PLASTER.length] : c0;
+      const wt = windows(col, sp.old).clone(); wt.needsUpdate = true; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(Math.max(1, Math.round(w / (sp.old ? 8 : 3))), Math.max(1, Math.round(h / (sp.old ? 14 : 3.2))));
       const wm = new THREE.MeshToonMaterial({ map: wt }), top = T(col), cx = sx * (8.5 + 4.2), cz = z - w / 2;
       const b = add(root, new THREE.BoxGeometry(8, h, w - 0.4), [wm, wm, top, top, wm, wm], cx, h / 2, cz, 0.05);
-      add(root, new THREE.BoxGeometry(2.2, 0.16, w - 0.6), T(["#ff5d73", "#ffffff", "#5db4ff"][Math.floor(R() * 3)]), sx * 8.2, 2.9, cz, 0.015);   // awning over the sidewalk
-      if (R() < 0.5) add(root, new THREE.ConeGeometry(4.6, 2.2, 4), T("#e0553f"), b.position.x, h + 1.1, b.position.z, 0.04).rotation.y = PI / 4;
+      add(root, new THREE.BoxGeometry(2.2, 0.16, w - 0.6), T((sp.old ? ["#3f7d5a", "#f4ead8", "#c4623a"] : ["#ff5d73", "#ffffff", "#5db4ff"])[Math.floor(R() * 3)]), sx * 8.2, 2.9, cz, 0.015);   // awning over the sidewalk
+      if (R() < (sp.old ? 0.85 : 0.5)) add(root, new THREE.ConeGeometry(4.6, sp.old ? 1.5 : 2.2, 4), T(sp.old ? "#c4623a" : "#e0553f"), b.position.x, h + 1.1, b.position.z, 0.04).rotation.y = PI / 4;
       z -= w;
     }
     for (let z2 = 3; z2 > -80; z2 -= 9) {
@@ -172,7 +172,7 @@ export const buildUnits = (sp: UnitsSpec): Pov3 => {
       it.fill(sp.fill === false ? 1 : clamp((g - t0 - 0.04) / 0.32)); it.spin?.(g * 6 + i * 0.4);
     });
   };
-  return { root, lights, bg: "#bfe6ff", fog: new THREE.Fog("#bfe6ff", 28, 90), cam, tick };
+  return { root, lights, bg: "#bfe6ff", fog: new THREE.Fog(sp.old ? "#f3dcb8" : "#bfe6ff", 28, 90), cam, tick };
 };
 
 // ============================================================ JOURNEY ============================================================
