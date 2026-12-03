@@ -17,7 +17,7 @@ import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
 import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
-import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
+import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
@@ -358,9 +358,13 @@ const build = (k: number, s: AhShot): Built => {
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true })); m.renderOrder = 15;
-    const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
+    const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck;
+    let p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]];
+    const bR = s.set === "buildroom" && !s.cam, hr0 = chars[s.subject ?? 0]?.root.position;
+    if (bR && hr0) p = [hr0.x + (((s.a >> 1) & 1) ? 1 : -1) * (0.5 + w / 2), headTop - 0.35, hr0.z - 0.1];   // Dec 3 round 2: a card hangs in the air BESIDE the hero's head (like Montra's $15), not on rods above him
+    m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
-    if (c.kind !== "tomb") m.userData.stand = addStand(m, w, (w * Hh) / W, undefined, INDOOR_CEIL[s.set]);   // Dec 1 world look: the card is a billboard standing in the street
+    if (c.kind !== "tomb" && s.set !== "buildroom") m.userData.stand = addStand(m, w, (w * Hh) / W, undefined, INDOOR_CEIL[s.set]);   // Dec 1 world look: the card is a billboard standing in the street
     const hh = (w * Hh) / W;
     const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign", card: true };
     fitItems.push(fi); cardItems.push(fi);
@@ -618,6 +622,11 @@ const Inner: React.FC = () => {
     if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind))) {
       const sitS = subj.pose === "sit";
       pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : MIN_HERO);
+    }
+    if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
+      const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
+      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42);
+      return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
     return { pos, look, blur: V.blur };
   };

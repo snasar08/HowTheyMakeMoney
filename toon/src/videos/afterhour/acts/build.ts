@@ -147,20 +147,38 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const mocap_suit: ActDef = { pose: "stand", view: "actm", hideHat: true, build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]);
-  const dots: THREE.Mesh[] = []; const rnd = seeded(c.seed * 5 + 1);
-  const dg = new THREE.SphereGeometry(0.035, 8, 6), dm = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
-  for (let i = 0; i < 22; i++) { const d = new THREE.Mesh(dg, dm); G.add(d); dots.push(d); }
-  const cams = [-1.7, 1.7].map((x) => { const g = new THREE.Group(); g.position.set(x, 1.9, -0.4); bx(g, 0.22, 0.16, 0.3, "#2b2b33", 0, 0, 0, 0.012); bx(g, 0.08, 0.08, 0.06, "#e5233b", 0, 0, 0.16, 0); bx(g, 0.05, 1.9, 0.05, "#3a3a44", 0, -0.95, 0, 0); g.rotation.y = -Math.sign(x) * 0.9; G.add(g); return g; });
-  void cams;
-  const spots: V3[] = Array.from({ length: 22 }, () => [(rnd() - 0.5) * 0.34, 0.15 + rnd() * 1.25, (rnd() - 0.5) * 0.2]);
+  const rig = rigOf(hero), rnd = seeded(c.seed * 5 + 1);
+  // Dec 3 round 2: a real suit. Dark navy sleeves, torso and legs over the whole body, then big white marker dots (and a few orange ping-pong balls) ON the suit. Everything hangs on the rig, so it spins / jumps with him.
+  const SUIT = "#1b2340", dm = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), om = new THREE.MeshBasicMaterial({ color: "#ff7a1a", toneMapped: false });
+  const dg = new THREE.SphereGeometry(0.05, 10, 8), og = new THREE.SphereGeometry(0.07, 10, 8);
+  const suitMat = toonMat(SUIT), cyl = (par: THREE.Object3D, r: number, h: number, x: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, h, 14), suitMat); m.position.set(x, y, z); par.add(m); return m; };
+  const dot = (par: THREE.Object3D, x: number, y: number, z: number, big = false) => { const d = new THREE.Mesh(big ? og : dg, big ? om : dm); d.position.set(x, y, z); par.add(d); return d; };
+  const torso = new THREE.Group(); rig.add(torso);
+  const tm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 14), suitMat); tm.position.set(0, 0.95, 0); tm.scale.set(1.15, 1, 0.8); torso.add(tm);
+  for (const sx of [-1, 1]) cyl(torso, 0.085, 0.5, sx * 0.1, 0.34, 0);   // legs (standing)
+  for (const [x, y] of [[-0.1, 1.2], [0.1, 1.2], [0, 1.05], [-0.14, 0.9], [0.14, 0.9], [0, 0.78], [-0.1, 0.55], [0.1, 0.55], [-0.1, 0.3], [0.1, 0.3], [-0.1, 0.1], [0.1, 0.1]]) dot(torso, x * 1.15, y, 0.17 * 0.8 + 0.05, y > 1.1 && x > 0);
+  for (const [x, y] of [[-0.12, 1.25], [0.12, 1.25], [0, 0.9]]) dot(torso, x, y, -0.17);
+  for (const sd of ["l", "r"] as const) {   // sleeves on the arms (upper arm on the shoulder, forearm on the elbow), dots on both
+    const hand = hero.hand(sd), el = hand.parent!, sh = el.parent!, L1 = el.position.length(), L2 = hand.position.length();
+    cyl(sh, 0.062, L1, 0, -L1 / 2, 0); cyl(el, 0.055, L2 * 0.85, 0, -L2 * 0.45, 0);
+    dot(sh, 0, -L1 * 0.5, 0.07); dot(sh, 0.05, -L1 * 0.5, -0.05); dot(el, 0, -L2 * 0.25, 0.065); dot(el, 0, -L2 * 0.62, 0.065, true);
+  }
+  // the camera rig: two tripods with big lenses on both sides, a third overhead, red tally lights
+  const camRig = (x: number, y: number, z: number, ry: number, sc = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); G.add(g);
+    for (const a of [0, 2.1, 4.2]) { const l = bx(g, 0.04, y, 0.04, "#3a3a44", Math.cos(a) * 0.2, y / 2, Math.sin(a) * 0.2, 0); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); }
+    const hd = new THREE.Group(); hd.position.set(0, y, 0); hd.rotation.y = ry; hd.scale.setScalar(sc); g.add(hd);
+    bx(hd, 0.34, 0.26, 0.42, "#2b2b33", 0, 0.1, 0, 0.015); const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 16), toonMat("#111118")); lens.rotation.x = PI / 2; lens.position.set(0, 0.1, 0.3); hd.add(lens);
+    bx(hd, 0.07, 0.07, 0.04, "#e5233b", 0.1, 0.26, 0.2, 0); const tl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#ff3030", toneMapped: false })); tl.position.set(0.1, 0.26, 0.2); hd.add(tl);
+    return hd; };
+  const cams = [camRig(-1.05, 1.35, -0.5, 0.75), camRig(1.05, 1.35, -0.5, -0.75), camRig(0, 1.7, -1.3, 0, 1.15)];
+  const spots: V3[] = Array.from({ length: 1 }, () => [0, 0, 0]); void spots; void rnd;
   const MOVES: [number, number][] = [[0.3, 1.0], [1.3, 2.0], [2.3, 3.2]];   // arm wave, step, spin (kid-safe: a dance, not a fight)
   const HE: EL = [[0, "focus"], [1.3, "effort"], [2.3, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const rig = rigOf(hero), sp = seg(t, 2.3, 3.2);
     hero.root.rotation.set(0, 0.2 + sp * PI * 2, 0);
-    // dots follow the body: torso/legs fixed in rig space
-    dots.forEach((d, i) => { d.position.copy(rig.localToWorld(new Vec(...spots[i]))).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); d.scale.setScalar(0.85 + 0.15 * Math.sin(t * 6 + i)); });
+    cams.forEach((cm, i) => { cm.rotation.z = Math.sin(t * 2 + i) * 0.04; });
     const p1 = sm((t - MOVES[0][0]) / 0.25) - sm((t - MOVES[0][0] - 0.35) / 0.3);
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, new Vec(0.45, 1.3, 0.95)), cl(p1)), [1, -0.6, -0.3]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.35, 0.3), world(c, new Vec(-0.3, 1.3, 0.4)), 0.7 * cl(p1) + 0.3 * sp), [-1, -0.6, -0.3]);
