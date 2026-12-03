@@ -242,6 +242,11 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
         if d.get("place") == "showroom" and not re.search(r"\b(" + AH_ALT_FIT["showroom"] + r")\b", line, re.I):
             d["place"] = "boardroom"
+        # Dec 3 (r18 160: "bought a 515 acre amusement park" played in the castle throne room): a line that names a kit-built place
+        # (theme park, port, station, arcade, suburb, old town) is played there, whatever room the director picked
+        kit = ah_kit_place(line)
+        if kit and kit != "throne" and d.get("place") != kit and d.get("place") not in AH_SPORT_SETS:
+            d["place"] = kit
     # Dec 3 (201 Trevi: Rome shots in a modern street with cars): when the story itself is set in an old city
     # (company / title / tags name Rome, Trevi, a piazza...), its generic outdoor streets become the old town
     topic = " ".join(str(script.get(k) or "") for k in ("company", "title", "name_sub")) + " " + " ".join(script.get("tags") or [])
