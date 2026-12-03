@@ -443,7 +443,7 @@ function buildroom(): SetObj {
       if ((th.symbol ?? (th.kit === "tech" ? "chip" : "ball")) === "chip") { c.strokeRect(r - k * 0.7, sy - k * 0.7, k * 1.4, k * 1.4); for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(r + i * k * 0.45, sy - k * 0.7); c.lineTo(r + i * k * 0.45, sy - k); c.moveTo(r + i * k * 0.45, sy + k * 0.7); c.lineTo(r + i * k * 0.45, sy + k); c.stroke(); } }
       else { c.beginPath(); c.arc(r, sy, k, 0, PI * 2); c.stroke(); c.beginPath(); c.moveTo(r - k, sy); c.lineTo(r + k, sy); c.moveTo(r, sy - k); c.lineTo(r, sy + k); c.stroke(); c.beginPath(); c.arc(r - k * 1.5, sy, k * 0.9, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(r + k * 1.5, sy, k * 0.9, PI - 0.9, PI + 0.9); c.stroke(); }
       c.font = `900 ${size / (((th.team ?? "").length > 8) ? 8 : 6)}px "Arial Black", Arial`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(th.team ?? "", r, r * 1.42); });
-    if (th.team) vplane(g, 1.6, 1.6, basic(badge(256), 1.05, false), V % 2 ? -1.0 : 1.0, 4.9, -6.94);   // the badge plaque on the back wall beside the door
+    if (th.team) vplane(g, 2.6, 2.6, basic(badge(256), 1.05, false), V % 2 ? -1.6 : 1.6, 4.55, -6.94);   // Dec 4: >= 15% of the 16 m wall (was 1.6 m = 10%)   // the badge plaque on the back wall beside the door
     // back wall type (variant, visible from every hero camera): 0 windows + skyline, 1 big colour blocks in his colours, 2 a trophy wall with shelves
     const BW = V % 3;
     if (BW === 1) for (const sx of [-1, 1]) [[2.2, 1.5, main], [3.7, 1.5, acc], [5.2, 1.5, "#ffffff"], [6.7, 1.5, main]].forEach(([x, w, col], i) => bx(g, w as number, H - 0.4, 0.05, T(col as string), sx * (x as number) * (sx > 0 ? 1 : 1) + (sx < 0 && i % 2 ? 0 : 0), (H - 0.4) / 2 + 0.2, -6.9).castShadow = false);
@@ -475,6 +475,8 @@ function buildroom(): SetObj {
       const bsx = V % 5 === 1 ? 1 : -1;
       if (V % 5 === 3) for (const z of [-0.5, 1.6, 3.4]) { bx(g, 0.5, 0.12, 0.5, T("#d9d2c4"), hs * 6.4, 0.48, z, 0.02); cy(g, 0.05, 0.05, 0.45, T("#6e5a46"), hs * 6.4, 0.23, z); }   // stools
       else { bx(g, 0.5, 0.12, 4.6, T("#d9d2c4"), bsx * 6.4, 0.48, 1.4, 0.02); for (const z of [-0.6, 3.4]) bx(g, 0.45, 0.45, 0.12, T("#6e5a46"), bsx * 6.4, 0.23, z); }   // his bench
+      { const hsl = { h: 0, s: 0, l: 0 }; new THREE.Color(main).getHSL(hsl); const con = hsl.l > 0.5 ? "#15151c" : "#ffffff";      // Dec 4: a thick high-contrast ring round the floor circle, so it reads on any floor
+        const ringM = new THREE.Mesh(new THREE.CircleGeometry(2.55, 48), new THREE.MeshBasicMaterial({ color: con, toneMapped: false })); ringM.rotation.x = -PI / 2; ringM.position.set(0, 0.022, 0.3); ringM.receiveShadow = false; g.add(ringM); }
       plane(g, 4.2, 4.2, new THREE.MeshBasicMaterial({ map: badge(512), transparent: true, toneMapped: false }), 0, 0.03, 0.3);   // floor logo circle: plain text only
       // teammates in the team colours (jersey main / accent, shorts the other way), different skin tones
       figure(bsx * 6.3, 0.3, main, acc, SKIN[V % 5], true, -bsx * PI / 2); figure(bsx * 6.3, 2.4, acc, main, SKIN[(V + 2) % 5], true, -bsx * PI / 2); figure(-bsx * 5.6, -3.8, main, acc, SKIN[(V + 3) % 5], false, bsx * 0.9);

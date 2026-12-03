@@ -1941,7 +1941,7 @@ def live_piece_act(piece: dict | None, line: str = "") -> str:
     return next((a for rx, a in LIVE_PIECE_ACT if re.search(rx, nm)), "carry_box")
 
 
-LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
@@ -1987,7 +1987,10 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
     for s in shots:       # act arguments come from the LINE (a figure on the counter / paper, his surname + the pick number on the board), never from a fixed script
         kind = (s.get("act") or {}).get("kind")
         line = str(s.get("_txt") or s.get("text") or "")
-        if s.get("build") and kind in ("watch_counter", "sign_at_desk", "slap_card"):
+        if live and s.get("build") and kind == "watch_counter" and any((c.get("look") or {}).get("outfit") == "jersey" for c in s.get("chars") or []):
+            s["act"] = {**s["act"], "kind": "bump_screen"}      # Dec 4: an athlete DOES something to his number screen: throws / kicks a ball at it and the number bumps up
+            kind = "bump_screen"
+        if s.get("build") and kind in ("watch_counter", "bump_screen", "sign_at_desk", "slap_card"):
             fig = live_figure(line)
             if kind == "slap_card":
                 pick = re.search(r"\b(\d+)(?:st|nd|rd|th)\b", line)
@@ -2010,6 +2013,17 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         for s in shots:      # desk / board acts: the camera stays on the side where the desk, the hands and the board are visible (no back-of-the-head shots)
             if s.get("build") and (s.get("act") or {}).get("kind") in ("sign_at_desk", "slap_card", "type_code") and s.get("alt"):
                 s["alt"] = {**s["alt"], "yaw": max(-0.28, min(0.28, s["alt"].get("yaw", 0)))}
+        for s in shots:      # Dec 4 (measured on the RENDER by probe.ts / quality_gates.py): no foreground bystander heads, kits keep their brand colour, no pulled-back lens that shrinks him
+            s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or not c.get("fg")]
+            for c in s["chars"]:
+                lk = c.get("look") or {}
+                if lk.get("outfit") == "jersey":
+                    lk["flat"] = True
+            if s.get("alt") and "cam" not in s:
+                al = s["alt"]
+                s["alt"] = {**al, "k": min(al.get("k", 1.0), 0.85), "dy": min(al.get("dy", 0.0), 0.25), "dx": max(-0.4, min(0.4, al.get("dx", 0.0)))}
+            if not s.get("build") and "cam" not in s and s.get("view") in ("wide", "wideL", "wideR", "ws"):
+                s["view"] = "ms"
         trip_alts = [None, {"yaw": 0.55, "k": 0.62, "dy": 0.0}, {"yaw": -0.35, "k": 0.78, "dy": -0.9}]
         j = 0
         for i, s in enumerate(shots):
