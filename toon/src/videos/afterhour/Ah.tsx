@@ -341,7 +341,7 @@ const build = (k: number, s: AhShot): Built => {
     const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
     BUILT.set(k, nb); return nb;
   }
-  const set = makeSet(s.set), root = new THREE.Group();
+  const set = makeSet(s.set, s.build?.theme), root = new THREE.Group();
   root.add(set.root); set.lights.forEach((l) => root.add(l));
   const chars = s.chars.map((c) => {
     const ch = makeChar(c.look), p = spotOf(set, c.at);

@@ -6,7 +6,7 @@ import { toonMat } from "./common";
 
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
-export type AhBuild = { pieces: AhBuildPiece[]; add?: number };
+export type AhBuild = { pieces: AhBuildPiece[]; add?: number; theme?: import("./sets").RoomTheme };
 export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number };
 export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 

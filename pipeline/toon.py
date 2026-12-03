@@ -237,7 +237,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
-    build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
+    live = script.get("format") == "live"            # Dec 3 style 2 LIVE IT: a famous person's home room (dressed for HIM) + literal-picture trips, same engine as build
+    build = script.get("format") in ("build", "live")          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
         if build and d.get("place") == "buildroom":
             continue
@@ -260,7 +261,12 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     di = 0
     prev_things: list = []
     room: list = []          # build format: every piece added so far, in order
-    shown = 0                # pieces already on screen in an earlier buildroom shot
+    theme = None
+    if live:
+        from . import room_kits
+        home = room_kits.live_home(script)
+        room, theme = [dict(x) for x in home["base"]], home["theme"]      # his own props are in the room from the first shot
+    shown = len(room)        # pieces already on screen in an earlier buildroom shot
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
     vsets = [sc["visual"].get("set") for _, sc in scenes]
     sport = "court" if "court" in vsets else "pitch" if "pitch" in vsets else None
@@ -305,7 +311,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                 room.append({q: pc[q] for q in ("name", "at", "scale", "rot", "text") if q in pc})
             bld = None
             if build and place == "buildroom":
-                bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1}
+                bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1, **({"theme": theme} if theme else {})}
                 shown = len(room)
             given = d.get("things") or []
             if how != "script":   # the AI's things only when the line names them (it drew a power plant for "stayed in Brazil")
@@ -342,13 +348,15 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     slug = f"{script.get('id', '')}-{script.get('slug', '')}"
     co = script.get("company", "")
     bg, fg = BRAND_COLORS.get(co.lower(), ("#241726", "#ffffff"))
-    brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") != "famous" else None
+    brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") not in ("famous", "live") else None
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
         plan["build"] = True
+    if live:
+        plan["live"] = True
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan
@@ -773,10 +781,10 @@ def ah_context(plan: dict) -> dict:
     # Nov 28: the hero's sport (every format, round 2): an athlete plays it in every scene that has no better picture (ah_shots)
     sport = ah_actions.detect_sport(role_line, ah_hero_tokens(script, plan), alltxt, {x for x in sets if x}, athlete, {"tennis": tennis, "soccer": soccer}) \
         if True else None
-    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") == "famous" else None)
+    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") in ("famous", "live") else None)
     return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete, "sport": sport, "role": role,
             "tennis": bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan)), "soccer": bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt),
-            "famous": (script or {}).get("format") == "famous", "company": str((script or {}).get("company") or "").lower(),
+            "famous": (script or {}).get("format") in ("famous", "live"), "company": str((script or {}).get("company") or "").lower(),
             "brand": str((plan.get("brand") or {}).get("name") or "").lower()}
 
 
@@ -1909,7 +1917,12 @@ def piece_act(piece: dict | None) -> str:
     return "carry_box"
 
 
-def ah_build(shots: list) -> None:
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+                                   "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
+                                   "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
+
+
+def ah_build(shots: list, live: bool = False) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
     seen: set = set()
@@ -1934,7 +1947,7 @@ def ah_build(shots: list) -> None:
         k = s.get("_k")
         cur = (s.get("act") or {}).get("kind")
         if k not in line_act:
-            line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
+            line_act[k] = cur if cur in (LIVE_ROOM_ACTS if live else BUILD_USE_ACTS) else piece_act((b.get("pieces") or [None])[-1])
         if cur != line_act[k]:
             s["act"] = {"kind": line_act[k]}
         j = j + 1 if prev is not None and prev.get("_k") == k else 0
@@ -1944,7 +1957,7 @@ def ah_build(shots: list) -> None:
             s["view"] = BUILD_VIEW_CYCLE[(BUILD_VIEW_CYCLE.index(v0) + j) % len(BUILD_VIEW_CYCLE)]
         prev = s
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
-    if shots and shots[-1].get("build"):
+    if shots and shots[-1].get("build") and not live:       # a LIVE Short ends IN his room, full of what he won
         last = shots[-1]
         out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
         if last["n"] >= 24:
@@ -2026,8 +2039,8 @@ def ah_shots(plan: dict) -> list:
         default_set = None
         if act == "trophy_lift" and ctx.get("sport"):
             default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
-        if plan.get("build"):
-            pass                                                    # build format: acts come from the script only (no default sport / emote acts)
+        if plan.get("build") and not (plan.get("live") and place != "buildroom"):
+            pass                                                    # build format: acts come from the script only; a LIVE trip out of the home room plays his sport like a famous Short (no default sport / emote acts)
         elif not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
             # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
             # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
@@ -2282,7 +2295,7 @@ def ah_shots(plan: dict) -> list:
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
-        ah_build(shots)
+        ah_build(shots, bool(plan.get("live")))
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

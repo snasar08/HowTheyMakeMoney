@@ -408,28 +408,31 @@ function office(): SetObj {
 // ================= BUILDROOM (Dec 3, BUILD format) =================
 // One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
 // Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
+// Dec 3 LIVE format: every person gets his own room colours (pipeline/room_kits.py live_theme); no theme = the warm studio
+export type RoomTheme = { wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string };
+let ROOM_THEME: RoomTheme = {};
 function buildroom(): SetObj {
-  const g = new THREE.Group();
-  const WALL = "#f6e7d0", TRIM = "#8c5a3a", WOOD = "#7a4a2a", H = 6.5;
-  plane(g, 16, 22, T("#ffffff", { map: woodTex("#e2b878", "#d3a565", 3, 4, 6) }), 0, 0, 3.0);
-  plane(g, 4.6, 3.4, T("#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
-  plane(g, 4.0, 2.8, T("#8fc2b8"), 0, 0.016, 0.3);
+  const g = new THREE.Group(), th = ROOM_THEME;
+  const WALL = th.wall ?? "#f6e7d0", TRIM = th.trim ?? "#8c5a3a", WOOD = th.wood ?? "#7a4a2a", H = 6.5, STRIPE = th.stripe ?? "#e8b48a";
+  plane(g, 16, 22, T("#ffffff", { map: woodTex(th.floorA ?? "#e2b878", th.floorB ?? "#d3a565", 3, 4, th.planks ?? 6) }), 0, 0, 3.0);
+  plane(g, 4.6, 3.4, T(th.rug ?? "#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
+  plane(g, 4.0, 2.8, T(th.rug2 ?? "#8fc2b8"), 0, 0.016, 0.3);
   plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
   // back wall with the door opening
   const wl = T(WALL);
   const back = (w: number, h: number, x: number, y: number) => { bx(g, w, h, 0.3, wl, x, y, -7.15).castShadow = false; };
   back(6.4, H, -4.8, H / 2); back(6.4, H, 4.8, H / 2); back(3.2, H - 3.4, 0, 3.4 + (H - 3.4) / 2);
   bx(g, 0.2, 3.5, 0.34, T(WOOD), -1.7, 1.75, -7.12, 0.02); bx(g, 0.2, 3.5, 0.34, T(WOOD), 1.7, 1.75, -7.12, 0.02); bx(g, 3.6, 0.2, 0.34, T(WOOD), 0, 3.5, -7.12, 0.02);
-  vplane(g, 12, 6, basic(skylineTex([[0, "#ffb27a"], [0.55, "#ffe0a8"], [1, "#fff6dc"]], 7, "#8e7a8a"), 1.05, false), 0, 2.8, -11);   // the street outside
+  vplane(g, 12, 6, basic(skylineTex(th.sky ? [[0, th.sky[0]], [0.55, th.sky[1]], [1, th.sky[2]]] : [[0, "#ffb27a"], [0.55, "#ffe0a8"], [1, "#fff6dc"]], 7, "#8e7a8a"), 1.05, false), 0, 2.8, -11);   // the street outside
   // side walls (rear part + the long run to the camera) and the ceiling
   for (const sx of [-1, 1]) { const w = bx(g, 0.3, H, 22, wl, sx * 8.15, H / 2, 3.0); w.castShadow = false; }
-  plane(g, 16, 22, T("#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
+  plane(g, 16, 22, T(th.ceil ?? "#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
   for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
   // skirting + a warm wainscot stripe
   bx(g, 16, 0.22, 0.12, T(TRIM), 0, 0.11, -6.94).castShadow = false;
   for (const sx of [-1, 1]) bx(g, 0.12, 0.22, 22, T(TRIM), sx * 7.94, 0.11, 3.0).castShadow = false;
-  bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), 4.8, 1.0, -6.97).castShadow = false;
-  for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T("#e8b48a"), sx * 7.97, 1.0, 3.0).castShadow = false;
+  bx(g, 6.4, 0.5, 0.06, T(STRIPE), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T(STRIPE), 4.8, 1.0, -6.97).castShadow = false;
+  for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T(STRIPE), sx * 7.97, 1.0, 3.0).castShadow = false;
   // windows: frame + sky glass + sill (side walls, and two tall ones on the back wall beside the door)
   const sky = basic(gradTex([[0, "#bfe4ff"], [0.6, "#e6f5ff"], [1, "#fff0c8"]], 8, 128), 1.1, false);
   const win = (x: number, y: number, z: number, ry: number, w: number, h: number) => {
@@ -444,7 +447,7 @@ function buildroom(): SetObj {
   win(-7.0, 2.9, -6.93, 0, 1.4, 2.6); win(7.0, 2.9, -6.93, 0, 1.4, 2.6);
   // a sunny light shaft through each side window and a pair of potted plants by the door (always there: a studio, not a stage)
   for (const sx of [-1, 1]) beam(g, "#fff1c8", [sx * 7.6, 4.0, 4.0], [sx * 3.2, 0, 2.2], 1.7, 0.06);
-  plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, "#7a5cff");
+  plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, th.plant2 ?? "#7a5cff");
   const lights = mkLights(["#fff3e0", "#d9b58e", 1.55], ["#fff0d6", 2.3, [5, 11, 9]], [["#fff0d0", 30, [0, 5.8, -1], 14], ["#fff0d0", 26, [0, 5.8, -5], 14], ["#ffe2b0", 26, [-5, 5.0, 2], 12], ["#ffe2b0", 26, [5, 5.0, 2], 12]], 13);
   const spots: Record<string, V3> = {
     hero: [0, 0, 0], spot: [0, 0, 0], door: [0, 0, -6.2], workL: [-1.7, 0, -1.6], workR: [1.7, 0, -1.6], outside: [0, 0, -9.4],
@@ -2390,8 +2393,10 @@ const addPools = (s: SetObj, name: SetName) => {
     sp.position.set(x - 0.8, 5.6, z - 1.6); sp.target.position.set(x, 0, z); sp.target.updateMatrixWorld(true); s.lights.push(sp, sp.target as unknown as THREE.Light);
   });
 };
-export const makeSet = (name: SetName): SetObj => {
-  let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
+export const makeSet = (name: SetName, theme?: RoomTheme): SetObj => {
+  const key = (name === "buildroom" && theme ? `buildroom:${JSON.stringify(theme)}` : name) as SetName;
+  if (name === "buildroom") ROOM_THEME = theme ?? {};
+  let s = CACHE.get(key);
+  if (!s) { s = BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(key, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };
