@@ -10,7 +10,7 @@ Without a recorded plan the scene lengths are estimated from the words (for look
 """
 from __future__ import annotations
 
-from . import ah_actions
+from . import ah_actions, world_format
 import json
 import math
 import os
@@ -237,6 +237,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
+    world = script.get("format") == "world"          # Dec 3 style 3: every line a literal picture at world scale (world_format.py)
     build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
         if build and d.get("place") == "buildroom":
@@ -284,7 +285,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         ss = sents[i]
         w = [max(1, prosody.syllables(x)) for x in ss]
         tail = 0
-        if k == len(scenes) - 1 and rate and not build:       # a build Short ends in its room (pull-back), never the montage outro
+        if k == len(scenes) - 1 and rate and not build and not world:       # a build Short ends in its room (pull-back), never the montage outro
             need = int(sum(w) * rate * 1.1) + 6
             if n - need > FPS * 1.5:
                 tail, n = n - need, need
@@ -321,6 +322,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                         **{k: d[k] for k in ("card", "view", "who", "hide", "crowdO", "act") if d.get(k)},
                         **({"act": d["use"]} if build and d.get("use") and not d.get("act") else {}),
                         **({"build": bld} if bld else {}),
+                        **({"world": {"picture": d.get("picture") or ss[j], "label": world_format._label(d, ss[j])}, "move": d.get("move")} if world else {}),
                         **{k: d[k] for k in ("math", "units", "journey", "react") if k in d},      # POV format (Nov 24)
                         "things": (prev_things := things_for(ss[j], given, prev_things)), "line": ss[j][:80], "text": ss[j]})
             a += m
@@ -349,6 +351,9 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
         plan["build"] = True
+    if world:
+        plan["world"] = True
+        plan["world_theme"] = world_format.world_theme(script)
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan
@@ -2283,6 +2288,8 @@ def ah_shots(plan: dict) -> list:
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
         ah_build(shots)
+    if plan.get("world"):
+        return world_format.world_shots(plan, shots)               # Dec 3 style 3: one world, one continuous camera (worldpic.ts)
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

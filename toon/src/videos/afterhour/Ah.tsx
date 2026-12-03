@@ -26,6 +26,7 @@ import { SPORTS3 } from "./acts/sports3";
 import { SPORTS4 } from "./acts/sports4";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
+import { buildWorld, WorldFull } from "./worldpic";   // Dec 3 style 3 WORLD
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
 import { GradeEffect } from "./grade";
@@ -42,7 +43,7 @@ export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: nu
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
-  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
+  units?: UnitsSpec & { label?: string }; journey?: JourneySpec; /** Dec 3 WORLD format: one continuous-camera world per Short (worldpic.ts) */ world?: { line: number; full: WorldFull }; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
@@ -191,8 +192,8 @@ function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: numb
   const k = Math.max(0.5, frac / target), cy = rootY + (hy + 0.45) / 2;
   return [sp[0] + (pos[0] - sp[0]) * k, cy + (pos[1] - cy) * k, sp[2] + (pos[2] - sp[2]) * k];
 }
-const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
-export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
+const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam && !s.world;
+export const fovOf = (s: AhShot): number => s.world ? 44 : !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
 const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 
@@ -335,6 +336,12 @@ const fitInFrame = (s: AhShot, viewName: string | undefined, headY: number, root
 
 const build = (k: number, s: AhShot): Built => {
   const hit = BUILT.get(k); if (hit) return hit;
+  if (s.world) {   // Dec 3 WORLD format: every shot of the Short is a window on ONE world with ONE continuous camera
+    const p3 = buildWorld(s.world.full, s.a, s.n), root = new THREE.Group();
+    root.add(p3.root); p3.lights.forEach((l) => root.add(l));
+    const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
+    BUILT.set(k, nb); return nb;
+  }
   if (s.units || s.journey) {   // POV shots without a hero: a row of objects / a flythrough (pov3d.ts)
     const p3 = s.units ? buildUnits(s.units) : buildJourney(s.journey!), root = new THREE.Group();
     root.add(p3.root); p3.lights.forEach((l) => root.add(l));
@@ -505,7 +512,7 @@ const Inner: React.FC = () => {
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
   // Different set: a whip pan (the last/first 4 frames swing right, blurred) so the cut hides inside the blur. Acts, POV rigs and explicit cams keep their own motion.
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
-  const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
+  const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud && !x.world, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud && !x.world;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
   const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
