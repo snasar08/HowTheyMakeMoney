@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 MIN_HERO = 30.0            # % of the frame height
-MAX_SMALL_SHARE = 0.25     # more than one shot per 4 below MIN_HERO fails
+MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
 OCCLUDER_AREA = 0.08
 IDLE_MOTION = 0.18         # metres over 0.6 s
 
@@ -65,7 +65,7 @@ def check(probes: list[dict]) -> dict:
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
         if hs and statistics.median(hs) < MIN_HERO:
             small.append(sh)
-    if small and len(small) / max(1, len(by_shot)) > MAX_SMALL_SHARE:
+    if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
         for sh in small:
             fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {MIN_HERO}%"})
     hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
@@ -74,6 +74,51 @@ def check(probes: list[dict]) -> dict:
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
+
+
+def _hue(r, g, b):
+    import colorsys
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return h * 360, s, v
+
+
+def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+    """Sample the hero's torso pixels in the still and compare to the kit colour the plan asked for (look.body of a jersey): white / grey or a far hue = fail."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        sh, f, h = p.get("shot"), p.get("f"), p.get("hero")
+        if not h or p.get("insert") or sh is None or not (0 <= sh < len(shots)):
+            continue
+        ch = (shots[sh].get("chars") or [{}])[0].get("look") or {}
+        want = str(ch.get("body") or "")
+        if ch.get("outfit") != "jersey" or not want.startswith("#") or len(want) != 7:
+            continue
+        img = Path(f"{prefix}{f}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        x0, y0, x1, y1 = h["box"]
+        bw, bh = x1 - x0, y1 - y0
+        cx, top = (x0 + x1) / 2, y1
+        box = (max(0, int((cx - 0.12 * bw + 1) / 2 * W)), max(0, int((1 - (top - 0.5 * bh)) / 2 * H)), min(W, int((cx + 0.12 * bw + 1) / 2 * W)), min(H, int((1 - (top - 0.62 * bh)) / 2 * H)))
+        if box[2] - box[0] < 3 or box[3] - box[1] < 3:
+            continue
+        px = [c for c in im.crop(box).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70]      # drop the dark number / outline
+        if not px:
+            continue
+        r, g, b = (sum(c[i] for c in px) / len(px) for i in range(3))
+        hh, ss, _ = _hue(r, g, b)
+        wr, wg, wb = (int(want[i:i + 2], 16) for i in (1, 3, 5))
+        wh, ws, _ = _hue(wr, wg, wb)
+        dh = min(abs(hh - wh), 360 - abs(hh - wh))
+        if ws > 0.15 and (ss < 0.12 or dh > 45):
+            fails.append({"rule": "jersey_colour", "shot": sh, "frame": f, "detail": f"torso hue {hh:.0f} sat {ss:.2f} vs kit {want} hue {wh:.0f}"})
+    return fails
 
 
 SIT_ACTS = ("sign_at_desk", "type_code")
@@ -88,9 +133,10 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         by.setdefault(x["rule"], set()).add(x["shot"])
     for i in sorted(by.get("hero_small", set()) | by.get("hero_off_frame", set())):
         if 0 <= i < len(shots) and not shots[i].get("cam"):
-            a = {**(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}), "k": 0.62}
-            shots[i]["alt"] = a
-            done.append(f"shot {i}: dolly in (k 0.62)")
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            k = max(0.4, round((shots[i].get("alt") or {}).get("k", 1.0) * 0.75, 3))   # stepwise: each round dollies 25% closer
+            shots[i]["alt"] = {**a, "k": k}
+            done.append(f"shot {i}: dolly in (k {k})")
     for i in sorted(by.get("occlusion", set())):
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0}
@@ -113,14 +159,19 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     return done
 
 
-def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 3, scale: str = "0.4") -> dict:
+def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
     verdict: dict = {}
     for r in range(rounds):
         subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
-        verdict = check(load(f"{prefix}probe.json"))
+        probes = load(f"{prefix}probe.json")
+        verdict = check(probes)
+        cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        verdict["fails"] += check_colour(probes, prefix, cur)
+        verdict["ok"] = not verdict["fails"]
+        verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"]:

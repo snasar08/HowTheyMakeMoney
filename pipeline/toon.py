@@ -2014,14 +2014,17 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
             if s.get("build") and (s.get("act") or {}).get("kind") in ("sign_at_desk", "slap_card", "type_code") and s.get("alt"):
                 s["alt"] = {**s["alt"], "yaw": max(-0.28, min(0.28, s["alt"].get("yaw", 0)))}
         for s in shots:      # Dec 4 (measured on the RENDER by probe.ts / quality_gates.py): no foreground bystander heads, kits keep their brand colour, no pulled-back lens that shrinks him
-            s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or not c.get("fg")]
+            keep = (s.get("act") or {}).get("kind") in ("handshake_deal", "hand_over", "high_five", "chest_bump")      # a bystander stays only when he DOES something with the hero
+            s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or (keep and not c.get("fg"))]
+            if (s.get("act") or {}).get("kind") == "sign_at_desk" and (s.get("build") or {}).get("theme"):
+                s["act"] = {**s["act"], "color": s["build"]["theme"].get("main") or "#2a6fd6"}
             for c in s["chars"]:
                 lk = c.get("look") or {}
                 if lk.get("outfit") == "jersey":
                     lk["flat"] = True
             if s.get("alt") and "cam" not in s:
                 al = s["alt"]
-                s["alt"] = {**al, "k": min(al.get("k", 1.0), 0.85), "dy": min(al.get("dy", 0.0), 0.25), "dx": max(-0.4, min(0.4, al.get("dx", 0.0)))}
+                s["alt"] = {**al, "k": min(al.get("k", 1.0), 0.75), "dy": min(al.get("dy", 0.0), 0.25), "dx": max(-0.4, min(0.4, al.get("dx", 0.0)))}
             if not s.get("build") and "cam" not in s and s.get("view") in ("wide", "wideL", "wideR", "ws"):
                 s["view"] = "ms"
         trip_alts = [None, {"yaw": 0.55, "k": 0.62, "dy": 0.0}, {"yaw": -0.35, "k": 0.78, "dy": -0.9}]

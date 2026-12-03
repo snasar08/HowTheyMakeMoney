@@ -86,7 +86,9 @@ const paperTex = (title: string, amount: string, p: number) => canvasTex(256, 33
 /** sign_at_desk: he walks to the desk, sits, the pen moves over the paper (the amount on it), then the signed paper flies up onto the wall and stars burst */
 const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
   const { hero } = c, G = grp(c), arg = c.arg ?? {}, amount = arg.text ?? "", title = arg.text2 ?? "DEAL";
-  bx(G, 0.5, 0.05, 0.5, "#e8e8f0", -0.55, 0.5, 0, 0.012); bx(G, 0.5, 0.6, 0.06, "#e8e8f0", -0.9, 0.85, -0.05, 0.012); bx(G, 0.06, 0.5, 0.06, "#6b6f80", -0.55, 0.25, 0, 0.01);   // chair (always spawned with the sign act, light so it reads, a leg to the floor)
+  const CH = arg.color ?? "#2a6fd6";   // Dec 4: a real office chair in his brand colour: fat seat, tall back, two arm rests, post, five-star base
+  bx(G, 0.62, 0.1, 0.6, CH, -0.55, 0.48, 0, 0.02); bx(G, 0.6, 0.78, 0.1, CH, -0.9, 0.95, -0.02, 0.02); for (const z of [-0.3, 0.3]) bx(G, 0.5, 0.07, 0.07, "#1b1c24", -0.6, 0.72, z, 0.01);
+  bx(G, 0.09, 0.3, 0.09, "#1b1c24", -0.55, 0.28, 0, 0.01); for (let i = 0; i < 5; i++) { const a = i * 1.2566, b2 = bx(G, 0.5, 0.05, 0.07, "#1b1c24", -0.55 + Math.cos(a) * 0.22, 0.06, Math.sin(a) * 0.22, 0.01); b2.rotation.y = -a; }   // chair (always spawned with the sign act, light so it reads, a leg to the floor)
   bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.3, 0.39, 0, 0.02);          // desk
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshBasicMaterial({ toneMapped: false })); G.add(sheet);
   const wall = c.spots.wall2 ?? c.spots.wall1 ?? [c.heroAt[0] + 3, 1.6, c.heroAt[2] - 3], WL = new Vec(wall[0] - c.heroAt[0], wall[1] - c.heroAt[1] + 0.3, wall[2] - c.heroAt[2] + 0.2);
@@ -98,7 +100,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     // walk in from the left, then turn and sit
     const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w), fz = sitting ? 0 : 0;
     hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : t < T3 ? -0.55 : -0.55 + (t - T3) * 0.0), c.heroAt[1] - (t >= T1 && t < T3 ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0) + fz);
-    hero.root.rotation.y = t < T1 ? mix(1.4, 0.6, w) : 0.6;   // turned toward the lens so the number on his chest stays readable
+    hero.root.rotation.y = t < T1 ? mix(1.4, 0.25, w) : 0.25;   // turned toward the lens so the number on his chest stays readable
     const pose = t < T1 ? "walk" : t < T3 ? "sit" : "cheer";
     hero.set(t, pose, he);
     // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
@@ -120,7 +122,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
 /** bump_screen (Dec 4): a number screen on his wall and he DOES something to it: he throws / kicks a ball at it three times and the number bumps up on every hit (arg.text = the figure, arg.text2 = label) */
 const bump_screen: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), arg = c.arg ?? {};
-  hero.root.rotation.y = 0.35;
+  hero.root.rotation.y = 0.0;
   bx(G, 2.0, 1.1, 0.12, "#14141c", 0.8, 1.9, -0.4, 0.02);
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;

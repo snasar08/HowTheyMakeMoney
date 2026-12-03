@@ -4,7 +4,7 @@ import type { Char, Pose, Expr } from "../char";
 import type { SetName } from "../sets";
 
 export type ActCtx = { root: THREE.Group; hero: Char; heroAt: [number, number, number]; set: SetName;
-  spots: Record<string, [number, number, number]>; seed: number; /** the shot's act fields: text / text2 (an amount, a name, a pick number ...) */ arg?: { text?: string; text2?: string } };
+  spots: Record<string, [number, number, number]>; seed: number; /** the shot's act fields: text / text2 (an amount, a name, a pick number ...) */ arg?: { text?: string; text2?: string; color?: string } };
 /** a pose with its own clock: lets an act hold a pose's last frame or start it mid-way (t defaults to the shot time) */
 export type ActPose = { pose: Pose; t?: number; expr?: Expr };
 /** t = seconds into the shot; may override the hero pose per frame. Ah calls tick twice per frame (once before the hero is
