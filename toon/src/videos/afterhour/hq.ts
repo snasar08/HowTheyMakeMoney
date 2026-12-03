@@ -3,12 +3,15 @@
 // a wall shape, a furniture family and a unique centerpiece. Shape, family and centerpiece are picked by words in the brand block and, when the writer gives none,
 // by a hash of the brand name, so two companies never share a layout. Called from sets.ts buildroom(hq).
 import * as THREE from "three";
+import SLOTS from "./wallslots.json";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
 
 export type Hq = { name: string; text: string; colors: { dark: string; accent: string; mid: string; light: string }; shape: "hall" | "chamfer" | "alcove" | "arches"; family: "slab" | "round" | "bench" | "pod";
   center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower"; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; seed: number; key: string };
 
 const PI = Math.PI;
+/** centre + size of a wall slot (wallslots.json is the one list of wall rects; pipeline test checks they never overlap) */
+const slot = (id: string) => { const q = (SLOTS.slots as { id: string; u: number[]; v: number[] }[]).find((x) => x.id === id)!; return { u: (q.u[0] + q.u[1]) / 2, v: (q.v[0] + q.v[1]) / 2, w: q.u[1] - q.u[0], h: q.v[1] - q.v[0] }; };
 export const hex = (c: string) => new THREE.Color(c);
 export const mixHex = (a: string, b: string, k: number) => "#" + hex(a).lerp(hex(b), k).getHexString();
 export const lumOf = (c: string) => { const o = hex(c); return 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b; };
@@ -129,16 +132,16 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
 export const hqDecor = (g: THREE.Group, hq: Hq) => {
   const P = hqPalette(hq), H = 6.5, name = hq.text.toUpperCase();
   shape(g, hq, P); centerpiece(g, hq, P);
-  // the name, big and plain: above the door on the back wall, and on both side walls
-  wallText(g, name, 3.6, 0.62, P.accent, null, 0, 4.7, -6.96); wallText(g, name, 3.2, 0.55, P.accent, null, -5.0, 3.0, -6.96); wallText(g, name, 3.2, 0.55, P.accent, null, 5.0, 3.0, -6.96);
-  for (const z of [-3.5, 0.5]) { wallText(g, name, 3.0, 0.52, P.accent, null, -7.96, 4.4, z, PI / 2); wallText(g, name, 3.0, 0.52, P.accent, null, 7.96, 4.4, z, -PI / 2); }
-  // badges (generic symbol + plain name) on the walls and as a floor decal
-  { for (const x of [-2.9, 2.9, -6.4, 6.4]) { const bw = badgePlane(hq, 1.3); bw.position.set(x, 4.6, -6.94); g.add(bw); }
-    for (const sx of [-1, 1]) { const b = badgePlane(hq, 1.5); b.position.set(sx * 7.93, 2.9, 3.6); b.rotation.y = -sx * PI / 2; g.add(b); }
+  // the name, big and plain, each item in its own wall slot (never under the clock, never cut by a neighbour): back wall row above the door + both side walls
+  { const t = slot("text_main"), tl = slot("text_l"), tr = slot("text_r"); wallText(g, name, t.w, t.h, P.accent, null, t.u, t.v, -6.96); wallText(g, name, tl.w, tl.h, P.accent, null, tl.u, tl.v, -6.96); wallText(g, name, tr.w, tr.h, P.accent, null, tr.u, tr.v, -6.96);
+    for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) for (const id of ["text_a_", "text_b_"]) { const q = slot(id + sd); wallText(g, name, q.w, q.h, P.accent, null, sx * 7.96, q.v, q.u, ry); }
+    // badges (generic symbol + plain name) on the walls and as a floor decal
+    for (const id of ["badge_l", "badge_r"]) { const q = slot(id), b = badgePlane(hq, Math.min(q.w, q.h / 1.25)); b.position.set(q.u, q.v, -6.94); g.add(b); }
+    for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("badge_" + sd), b = badgePlane(hq, Math.min(q.w, q.h / 1.25)); b.position.set(sx * 7.93, q.v, q.u); b.rotation.y = ry; g.add(b); }
     const fl = badgePlane(hq, 3.6, false); fl.rotation.x = -PI / 2; fl.position.set(0, 0.02, -2.9); g.add(fl); }
   // accent band round the walls + brand light strips on the ceiling
   bxm(g, 16, 0.35, 0.06, P.accent, 0, 1.55, -6.95); for (const sx of [-1, 1]) bxm(g, 0.06, 0.35, 22, P.accent, sx * 7.96, 1.55, 3.0);
-  bxm(g, 16, 0.1, 0.05, P.accent, 0, 4.1, -6.93, 0, true);
+  bxm(g, 16, 0.08, 0.05, P.accent, 0, 3.74, -6.93, 0, true);
   for (const x of [-4.6, -1.5, 1.5, 4.6]) bxm(g, 0.35, 0.05, 20, P.accent, x, H - 0.06, 2.5, 0, true);
   const rr = seeded(hq.seed);
   // carpet: a bold brand pattern (stripes / diamonds / rings by seed) so the floor is never plain
@@ -152,7 +155,7 @@ export const hqDecor = (g: THREE.Group, hq: Hq) => {
   const car = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: ctex, toneMapped: false })); car.rotation.x = -PI / 2; car.position.set(0, 0.006, 3); car.material.color.setScalar(0.78); g.add(car);
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 12), new THREE.MeshBasicMaterial({ color: P.accent, toneMapped: false })); lane.rotation.x = -PI / 2; lane.position.set(0, 0.009, -2); lane.material.color.multiplyScalar(0.8); g.add(lane);   // a runner in the brand colour from the door to the hero
   const lane2 = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), new THREE.MeshBasicMaterial({ color: P.carpet, toneMapped: false })); lane2.rotation.x = -PI / 2; lane2.position.set(0, 0.011, -2); g.add(lane2);
-  if (hq.details.includes("banners")) for (const sx of [-1, 1]) for (const z of [-5, 0.5, 5]) { const b = bxm(g, 0.05, 2.2, 0.9, P.accent, sx * 7.9, 3.4, z); void b; wallText(g, name.slice(0, 3), 0.8, 0.5, P.dark, null, sx * 7.86, 3.4, z, sx > 0 ? -PI / 2 : PI / 2); }
-  if (hq.details.includes("mural")) { const mt = canvasTex(512, 256, (c) => { c.fillStyle = P.dark; c.fillRect(0, 0, 512, 256); for (let i = 0; i < 9; i++) { c.fillStyle = [P.accent, P.mid, P.light][i % 3]; c.fillRect(rr() * 460, rr() * 200, 30 + rr() * 80, 30 + rr() * 60); } }); const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); m.position.set(-7.9, 2.3, 5.0); m.rotation.y = PI / 2; g.add(m); }
+  if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); wallText(g, name.slice(0, 3), q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }
+  if (hq.details.includes("mural")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd), mt = canvasTex(256, 360, (c) => { c.fillStyle = P.dark; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 8; i++) { c.fillStyle = [P.accent, P.mid, P.light][i % 3]; c.fillRect(rr() * 200, rr() * 300, 30 + rr() * 60, 30 + rr() * 50); } }); const m = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); m.position.set(sx * 7.93, q.v, q.u); m.rotation.y = ry; g.add(m); }
   void toonMat;
 };

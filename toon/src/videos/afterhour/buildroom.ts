@@ -19,7 +19,7 @@ const WALL_ROT: Record<string, number> = { wall1: 0, wall2: 0, wall3: Math.PI / 
 /** small gadgets stand on a little table so they read from the camera (a laptop on the floor is a speck) */
 const PEDESTAL = new Set(["laptop", "phone", "controller", "console", "headset", "mic", "camera", "cash", "cashstack", "coins", "goldbar", "chip", "gpu", "glasses", "medal", "crown", "ring", "key", "lock", "clock", "lightbulb", "legobrick", "puzzlecube", "coffee", "tradingcard", "notebookpc", "keyboard", "pcmouse", "desklamp", "tablelamp", "mug", "coffee_cup", "trophy", "globe", "robot", "drone", "chatbot", "books", "letter", "briefcase", "hanger", "satellite"]);
 const BIG: Record<string, number> = { car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
-const fitOf = (p: AhBuildPiece): number => (p.scale ?? 1) * (/^wall/.test(p.at) ? 2.1 : PEDESTAL.has(p.name) ? 0.95 : BIG[p.name] ?? 1.55);
+const fitOf = (p: AhBuildPiece): number => /^wall/.test(p.at) ? Math.min(3.0, (p.scale ?? 1) * 2.1) : (p.scale ?? 1) * ( PEDESTAL.has(p.name) ? 0.95 : BIG[p.name] ?? 1.55);
 
 
 
@@ -58,7 +58,7 @@ const deskWorker = (g: THREE.Group, thRoot: THREE.Object3D, k: number, idx: numb
   thRoot.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(thRoot), gw = new THREE.Vector3(); g.getWorldPosition(gw);
   const top = Math.min(0.95, Math.max(0.7, bb.max.y - gw.y)), dep = Math.max(0.7, bb.max.z - bb.min.z), r = seeded(idx * 29 + 11);
-  const look = lookFor(r, "worker", hq ? [hq.colors.accent, hq.colors.mid, hq.colors.light][idx % 3] : SHIRTS[(idx * 3 + 1) % SHIRTS.length]);
+  const look = lookFor(r, "worker", hq ? [hq.colors.accent, hq.colors.dark][idx % 2] : SHIRTS[(idx * 3 + 1) % SHIRTS.length]);
   if (hq) { look.text = hq.text.toUpperCase().slice(0, 9); look.trim = hq.colors.dark; }   // shirts carry the name (plain text)
   const ch = makeExtra(look), zc = -(dep / 2) - 0.32;
   ch.root.position.set(0, -0.12, zc); ch.root.rotation.y = 0; ch.root.scale.setScalar(1.05); ch.root.userData.noFly = true; ch.root.userData.extra = true;
@@ -113,7 +113,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && (pc.name === "desk" || pc.name === "workbench"), th = own ? { root: brandDesk(build.hq!), size: 2 } : makeThing(pc.name, { text: pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && (pc.name === "desk" || pc.name === "workbench"), th = own ? { root: brandDesk(build.hq!), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows

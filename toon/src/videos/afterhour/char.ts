@@ -197,17 +197,9 @@ function drawFace0(g: CanvasRenderingContext2D, e: Expr, blink: boolean) {
       openMouth(g, CX, M - 42, 118, 150, true, true, false);
       break;
     }
-    case "focus": {   // narrowed eyes, brows pulled in, tongue poking out the side of the mouth
-      for (const s of [-1, 1]) {
-        const x = CX + s * EX;
-        if (blink) { blinkEye(g, x, EY); continue; }
-        g.save(); g.beginPath(); g.rect(x - 40, EY - 6, 80, 60); g.clip(); dotEye(g, x, EY + 8, 23, 29); g.restore();
-        line(g, 17); g.beginPath(); g.moveTo(x - 34, EY - 5); g.lineTo(x + 34, EY - 5); g.stroke();
-      }
-      brow(g, CX - EX - 34, 100, CX - EX + 30, 118, -2, 17); brow(g, CX + EX - 30, 118, CX + EX + 34, 100, -2, 17);
-      g.fillStyle = "#ee5566"; g.beginPath(); g.moveTo(CX + 8, M + 6); g.quadraticCurveTo(CX + 70, M + 4, CX + 74, M + 38); g.quadraticCurveTo(CX + 62, M + 62, CX + 38, M + 44); g.quadraticCurveTo(CX + 14, M + 34, CX + 8, M + 6); g.fill();
-      line(g, 11); g.stroke(); line(g, 8); g.beginPath(); g.moveTo(CX + 48, M + 14); g.lineTo(CX + 50, M + 40); g.stroke();
-      line(g, 16); g.beginPath(); g.moveTo(CX - 36, M + 4); g.quadraticCurveTo(CX - 8, M + 12, CX + 12, M + 4); g.stroke();
+    case "focus": {   // Dec 3: calm concentration: open eyes, brows level and a touch raised, small flat mouth (no squint, no scowl, no tongue)
+      eyes(); brow(g, CX - EX - 26, 104, CX - EX + 26, 106, 0, 14); brow(g, CX + EX - 26, 106, CX + EX + 26, 104, 0, 14);
+      line(g, 15); g.beginPath(); g.moveTo(CX - 24, M + 14); g.lineTo(CX + 24, M + 14); g.stroke();
       break;
     }
     case "gulp":

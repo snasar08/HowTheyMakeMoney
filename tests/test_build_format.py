@@ -188,3 +188,39 @@ def test_act_text_is_fitted_to_its_panel():
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert len(re.findall(r"\.fillText\(", src)) == 1 and "export const ftext" in src   # all prop text goes through ftext (shrinks to the panel)
     assert "ftext(g2, \"$\" + (v / 100).toFixed(2) + \"B\"" in src
+
+
+def test_wall_slots_never_overlap():
+    """Every wall item (door, screens, clock, badges, brand text, windows, shelves) owns a rect; no two rects on one wall intersect and all lie on the wall."""
+    d = json.loads((ROOT / "toon/src/videos/afterhour/wallslots.json").read_text(encoding="utf-8"))
+    by: dict = {}
+    for s in d["slots"]:
+        w = d["walls"][s["wall"]]
+        assert w["u"][0] <= s["u"][0] < s["u"][1] <= w["u"][1] and w["v"][0] <= s["v"][0] < s["v"][1] <= w["v"][1], s["id"]
+        by.setdefault(s["wall"], []).append(s)
+    for wall, items in by.items():
+        for i, a in enumerate(items):
+            for b in items[i + 1:]:
+                inter = a["u"][0] < b["u"][1] and b["u"][0] < a["u"][1] and a["v"][0] < b["v"][1] and b["v"][0] < a["v"][1]
+                assert not inter, f"{wall}: {a['id']} overlaps {b['id']}"
+    assert {"text_main", "clock", "badge_l", "door"} <= {s["id"] for s in d["slots"]}
+
+
+def test_act_labels_are_not_hardcoded_to_one_script():
+    """process bug (LEGO test): the push_button board said PRE-ORDERS on a bricks-per-second line; labels come from the line's card (ACT_BRAND.label)."""
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert "PRE-ORDERS" not in src and "DAY ONE" not in src.replace("DAY ONE SALES", "") and "ACT_BRAND.label" in src
+
+
+def test_kit_acts_are_build_acts():
+    from pipeline import room_kits as rk
+    for kit, table in rk.KITS.items():
+        for word, (_n, _k, act) in table.items():
+            assert act in toon.BUILD_USE_ACTS, f"{kit}/{word}: {act} is not a hands-on build act"
+
+
+def test_lego_micro_routine_script_plans_without_tuning():
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    assert lint.lint(s)[0] == []
+    shots = toon.ah_shots(toon.make_plan(s))
+    assert toon.build_idle_errors(shots) == [] and any(x.get("build", {}).get("hq", {}).get("text") == "LEGO" for x in shots)

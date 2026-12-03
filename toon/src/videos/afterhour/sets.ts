@@ -443,23 +443,20 @@ function buildroom(hq?: Hq): SetObj {
     bx(wg, 0.08, h, 0.08, T(WOOD), 0, 0, 0.05); bx(wg, w, 0.08, 0.08, T(WOOD), 0, 0, 0.05);
     bx(wg, w + 0.5, 0.1, 0.3, T("#f3e3c8"), 0, -h / 2 - 0.16, 0.12);
   };
-  for (const z of [1.8, 6.4]) { win(-7.93, 2.9, z, PI / 2, 2.6, 2.4); win(7.93, 2.9, z, -PI / 2, 2.6, 2.4); }
-  win(-7.0, 2.9, -6.93, 0, 1.4, 2.6); win(7.0, 2.9, -6.93, 0, 1.4, 2.6);
+  for (const z of [1.8, 6.4]) { win(-7.93, 3.1, z, PI / 2, 2.6, 2.4); win(7.93, 3.1, z, -PI / 2, 2.6, 2.4); }   // wall slots (wallslots.json): windows only on the side walls, none on the back wall
   // a sunny light shaft through each side window and a pair of potted plants by the door (always there: a studio, not a stage)
   for (const sx of [-1, 1]) beam(g, "#fff1c8", [sx * 7.6, 4.0, 4.0], [sx * 3.2, 0, 2.2], 1.7, 0.06);
   plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, "#7a5cff");
   // Dec 3 round 2: a lived-in room (Montra: the place is full): shelves with books, posters, a clock, a water cooler, a sofa corner, more plants. All off the piece spots and the door lane.
   const shelf = (x: number, z: number, ry: number) => {
     const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry; g.add(sg);
-    bx(sg, 1.7, 2.1, 0.45, T("#8a5a36"), 0, 1.05, 0, 0.02);
+    bx(sg, 1.3, 1.7, 0.45, T("#8a5a36"), 0, 0.85, 0, 0.02);
     const bc = ["#e5233b", "#2a9df4", "#ffc21f", "#3fbf6a", "#c77dff", "#ff8a1a", "#f2f2f2"], rr = seeded(Math.round(x * 10 + z));
-    for (const y of [0.45, 1.0, 1.55]) { bx(sg, 1.62, 0.05, 0.4, T("#5a3a22"), 0, y - 0.22, 0.02); let bxp = -0.74; while (bxp < 0.72) { const w = 0.07 + rr() * 0.08, h = 0.28 + rr() * 0.2; bx(sg, w, h, 0.28, T(bc[Math.floor(rr() * bc.length)]), bxp + w / 2, y - 0.195 + h / 2, 0.08); bxp += w + 0.015; } }
+    for (const y of [0.42, 0.9, 1.4]) { bx(sg, 1.22, 0.05, 0.4, T("#5a3a22"), 0, y - 0.22, 0.02); let bxp = -0.54; while (bxp < 0.52) { const w = 0.07 + rr() * 0.08, h = 0.28 + rr() * 0.2; bx(sg, w, h, 0.28, T(bc[Math.floor(rr() * bc.length)]), bxp + w / 2, y - 0.195 + h / 2, 0.08); bxp += w + 0.015; } }
   };
-  shelf(-7.62, -1.2, PI / 2); shelf(7.62, -1.2, -PI / 2); shelf(-7.62, 3.4, PI / 2); shelf(7.62, 3.4, -PI / 2);
+  shelf(-7.62, 4.1, PI / 2); shelf(7.62, 4.1, -PI / 2);
   const poster = (x: number, y: number, z: number, ry: number, c1: string, c2: string, w = 0.9, h = 1.25) => { const pg = new THREE.Group(); pg.position.set(x, y, z); pg.rotation.y = ry; g.add(pg); bx(pg, w + 0.1, h + 0.1, 0.04, T("#3a2a20"), 0, 0, 0); bx(pg, w, h, 0.05, T(c1), 0, 0, 0.01); bx(pg, w * 0.7, h * 0.35, 0.06, T(c2), 0, h * 0.18, 0.015); bx(pg, w * 0.7, h * 0.1, 0.06, T("#fff4e0"), 0, -h * 0.25, 0.015); };
-  poster(-6.9, 2.4, -6.9, 0, "#2a7de0", "#ffc21f"); poster(6.9, 2.4, -6.9, 0, "#e5233b", "#fff4e0"); poster(-2.9, 2.6, -6.9, 0, "#3fbf6a", "#fff4e0", 0.8, 1.1); poster(2.9, 2.6, -6.9, 0, "#7a5cff", "#ffc21f", 0.8, 1.1);
-  poster(-7.85, 2.4, 0.2, PI / 2, "#ff8a1a", "#2a2a3a"); poster(7.85, 2.4, 0.2, -PI / 2, "#37c8c8", "#fff4e0");
-  { const ck = new THREE.Group(); ck.position.set(0, 4.7, -6.9); g.add(ck); cy(ck, 0.45, 0.45, 0.08, T("#fff7ea"), 0, 0, 0.03, 0.02).rotation.x = PI / 2; bx(ck, 0.05, 0.3, 0.03, T("#222"), 0, 0.12, 0.09); bx(ck, 0.22, 0.04, 0.03, T("#222"), 0.1, 0, 0.09); }
+  { const ck = new THREE.Group(); ck.position.set(0, 5.8, -6.9); g.add(ck); cy(ck, 0.45, 0.45, 0.08, T("#fff7ea"), 0, 0, 0.03, 0.02).rotation.x = PI / 2; bx(ck, 0.05, 0.3, 0.03, T("#222"), 0, 0.12, 0.09); bx(ck, 0.22, 0.04, 0.03, T("#222"), 0.1, 0, 0.09); }
   { const wc = new THREE.Group(); wc.position.set(-7.1, 0, -5.9); g.add(wc); bx(wc, 0.5, 1.0, 0.5, T("#e8eef2"), 0, 0.5, 0, 0.02); cy(wc, 0.17, 0.17, 0.5, T("#7fd0ff"), 0, 1.25, 0, 0.02); bx(wc, 0.1, 0.1, 0.1, T("#e5233b"), 0.12, 0.9, 0.27); }
   { const sf = new THREE.Group(); sf.position.set(7.0, 0, 6.0); sf.rotation.y = -PI / 2; g.add(sf); bx(sf, 2.2, 0.45, 0.9, T("#c44b3a"), 0, 0.28, 0, 0.02); bx(sf, 2.2, 0.8, 0.25, T("#c44b3a"), 0, 0.65, -0.35, 0.02); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), -1.05, 0.5, 0); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), 1.05, 0.5, 0); }
   plant(g, -7.2, -3.0, 1.1); plant(g, 7.2, -3.0, 1.1, "#2a9df4"); plant(g, -7.1, 1.0, 1.0, "#ffc21f"); plant(g, 7.1, 1.0, 1.0, "#e5233b");

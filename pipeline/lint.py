@@ -160,8 +160,10 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     if s.get("visual_style") == "lowpoly" and s.get("status") == "ready" and not LOWPOLY_LIVE:
         err.append("low-poly style isn't approved for the daily pipeline yet (Sam)")
     story = s.get("format") == "story"   # Nov 15: "You're X..." stories, one beat per sentence, up to ~65 s
-    if not (5 <= len(scenes) <= (9 if story else 6)):
-        err.append(f"{len(scenes)} scenes (want 5–{9 if story else 6})")
+    bld = s.get("format") == "build"     # Dec 3: a build Short is 5-12 lines (one piece per line)
+    lo, hi = (5, 12) if bld else (5, 9 if story else 6)
+    if not (lo <= len(scenes) <= hi):
+        err.append(f"{len(scenes)} scenes (want {lo}–{hi})")
     # Nov 11: the opening is the surprising number or fact (question openings were the weakest group
     # and the biggest drop comes right after the opening line); a question is allowed, not required
     first_sent = re.split(r"(?<=[.!?])\s+", first.strip())[0]
@@ -189,7 +191,7 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     est = len(spoken.split()) / WPS + 0.4 * len(scenes)
     if s.get("length_test") == "long" and est < 36:
         warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
-    if not LEN_MIN <= est <= (70 if story else LEN_MAX):
+    if not LEN_MIN <= est <= (70 if story or bld else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
     elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")

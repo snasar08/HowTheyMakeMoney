@@ -76,7 +76,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -285,20 +285,21 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const mate = makeExtra(partnerLook(c.seed + 4, "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] + 0.1); mate.root.rotation.y = -1.2; c.root.add(mate.root);
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] + 0.1); mate.root.rotation.y = -1.2; c.root.add(mate.root);
   bx(G, 1.2, 0.06, 0.6, "#c79a62", 1.45, 0.78, -0.3, 0.02); bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
   const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
-  const TW = 1.0, TH = 1.15, HE: EL = [[0, "smile"], [TH, "laugh"]];
-  const HIGH = new Vec(0.3, 1.95, 0.1);
+  const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
+  const HIGH = new Vec(0.2, 2.15, 0.1);
   return { tick(t) {
     const he = ex(t, HE), k = seg(t, 0, TW), pose = t < TW ? "walk" : "stand";
     hero.set(t, pose, he); mate.set(t + 0.4, "stand", ex(t, [[0, "smile"], [TH, "laugh"]]));
-    hero.root.position.set(c.heroAt[0] + mix(-1.5, -0.35, k), c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
-    const up = seg(t, TW - 0.2, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
+    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
+    mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
+    const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0, 0))), up), [1, -0.6, -0.2]);
     armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
     armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
-    mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.07 : 0);
+    mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
     star(t - TH); star2(t - TH - 0.25);
     return { pose, t, expr: he };
   } };
@@ -317,7 +318,7 @@ const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 1.5, 0.8, 0.08, "#14141c", 0.9, 1.95, -0.36, 0.02);
   let last = -1;
   const draw = (fill: number, lit: boolean) => { const q = Math.round(fill * 40) + (lit ? 100 : 0); if (q === last) return; last = q;
-    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = "#cfe8d8"; ftext(g2, "PRE-ORDERS", 256, 60, 440, 70, 800);
+    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = "#cfe8d8"; ftext(g2, (ACT_BRAND.label ?? "COUNT").toUpperCase(), 256, 60, 440, 70, 800);
     g2.fillStyle = "#1f3b66"; g2.fillRect(40, 130, 432, 70); g2.fillStyle = lit ? "#ffd84a" : "#3ee07a"; g2.fillRect(40, 130, 432 * fill, 70); tex.needsUpdate = true; };
   const star = sparks(G, new Vec(0.5, 1.7, 0.1), 10, c.seed + 8), coin = sparks(G, new Vec(0.5, 1.4, 0.2), 8, c.seed + 9, "coin");
   const HE: EL = [[0, "focus"], [1.2, "grin"], [2.4, "laugh"]];
@@ -341,7 +342,7 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 0.12, 2.3, 0.2, "#6a4a30", -0.2, 1.15, -0.9, 0.015); bx(G, 0.12, 2.3, 0.2, "#6a4a30", 2.0, 1.15, -0.9, 0.015); bx(G, 2.3, 0.12, 0.2, "#6a4a30", 0.9, 2.35, -0.9, 0.015);
   const rA = bx(G, 1.1, 0.12, 0.03, "#e5233b", 0.35, 1.2, -0.3, 0.01), rB = bx(G, 1.1, 0.12, 0.03, "#e5233b", 1.45, 1.2, -0.3, 0.01);
   for (const x of [-0.2, 2.0]) { bx(G, 0.08, 1.2, 0.08, "#c0c0c8", x + (x < 0 ? -0.1 : 0.1), 0.6, -0.3, 0.01); bx(G, 0.2, 0.2, 0.05, "#e5233b", x + (x < 0 ? 0.0 : 0.0), 1.2, -0.3, 0.01); }
-  const fans = [[-1.3, 0.2, 0.6], [2.8, 0.2, -0.6], [3.4, 0.5, -0.9]].map(([x, z, ry], i) => { const f = makeExtra(partnerLook(c.seed + 10 + i, ["#2a9df4", "#ffc21f", "#c77dff"][i])); f.root.position.set(c.heroAt[0] + x, c.heroAt[1], c.heroAt[2] + z); f.root.rotation.y = ry; c.root.add(f.root); return f; });
+  const fans = [[-1.3, 0.2, 0.6], [2.8, 0.2, -0.6], [3.4, 0.5, -0.9]].map(([x, z, ry], i) => { const f = makeExtra(partnerLook(c.seed + 10 + i, i === 1 ? (ACT_BRAND.dark ?? "#ffc21f") : (ACT_BRAND.accent ?? "#2a9df4"))); f.root.position.set(c.heroAt[0] + x, c.heroAt[1], c.heroAt[2] + z); f.root.rotation.y = ry; c.root.add(f.root); return f; });
   const scis = new THREE.Group(); G.add(scis);
   const bl1 = bx(scis, 0.04, 0.32, 0.01, "#d8dce6", 0, 0.1, 0, 0.006), bl2 = bx(scis, 0.04, 0.32, 0.01, "#d8dce6", 0, 0.1, 0, 0.006);
   const star = sparks(G, new Vec(0.9, 1.5, -0.1), 18, c.seed + 3), conf = sparks(G, new Vec(0.9, 2.1, -0.1), 14, c.seed + 5);
@@ -365,7 +366,7 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256; const g2 = cv.getContext("2d")!;
-  g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 256, 256); g2.fillStyle = "#ffd84a"; ftext(g2, "$", 128, 120, 200, 220); g2.fillStyle = "#8fa3b5"; ftext(g2, "DAY ONE", 128, 226, 200, 40, 700);
+  g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 256, 256); g2.fillStyle = "#ffd84a"; ftext(g2, "$", 128, 120, 200, 220); g2.fillStyle = "#8fa3b5"; ftext(g2, "SALES", 128, 226, 200, 40, 700);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   bx(G, 1.1, 1.1, 0.08, "#14141c", 0.2, 2.15, -0.7, 0.02);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.2, 2.15, -0.65); G.add(face);

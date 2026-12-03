@@ -349,6 +349,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") != "famous" else None
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
+    if hq:   # Dec 3 round 3: the hero wears the company colours (shirt = accent, trim = dark) with the name as plain text on the chest
+        hero = {**hero, "jacket": hq["colors"]["accent"], "trim": hq["colors"]["dark"], "pants": hq["colors"]["dark"], "chest": hq["text"].upper()[:6]}
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
