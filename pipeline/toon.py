@@ -1401,6 +1401,8 @@ AH_OUTRO_VIEWS = ["thirdL", "thirdR", "hi2", "wideL", "wideR", "ms", "worm", "wi
 def _ah_outro_fits(st: str, txt: str) -> bool:
     if st in ("stage", "throne"):   # r14 201: an outro piece carries its SOURCE line ("a record of 1.6 million"), not the loop words: "record" is no reason for a concert stage
         return False
+    if txt and st in dict(AH_KIT_PLACES) and ah_kit_place(txt) == st:   # r16 160: "next time you ride a roller coaster" -> the theme park, not the office
+        return True
     rx = AH_PLACE_WORDS.get(st) or AH_ALT_FIT.get(st)
     return bool(txt and rx and re.search(r"\b(" + rx + r")\b", txt, re.I))
 
