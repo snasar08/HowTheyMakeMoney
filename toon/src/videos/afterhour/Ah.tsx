@@ -40,7 +40,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; text?: string; text2?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
@@ -180,7 +180,7 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
-const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2;
+const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
 function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
   const c = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 400); c.position.set(...pos); c.lookAt(...look); c.updateMatrixWorld(true);
@@ -410,7 +410,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
+    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act });
     view = def.view;
   }
   {   // Nov 28 round 2: loose balls lying on a court / pitch are never shown (they read as dropped props mid-scene); an act or a ball thing brings its own ball
@@ -617,7 +617,7 @@ const Inner: React.FC = () => {
     if (rh && !ss.cam && Math.abs(pos[0]) > rh) pos = [Math.sign(pos[0]) * rh, pos[1], pos[2]];
     if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind))) {
       const sitS = subj.pose === "sit";
-      pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : MIN_HERO);
+      pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : ss.build ? MIN_HERO_LIVE : MIN_HERO);
     }
     return { pos, look, blur: V.blur };
   };

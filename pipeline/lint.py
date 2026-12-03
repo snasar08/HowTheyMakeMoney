@@ -149,6 +149,20 @@ def lint_live(s: dict) -> list[str]:
                 err.append(f"live scene {i + 1} direction {j + 1} has no act: he must DO the line's verb")
             if not t.get("place"):
                 err.append(f"live scene {i + 1} direction {j + 1} has no place")
+            from .room_kits import LIVE_MOVING_ACTS
+            if t.get("act") and t.get("act") != "none" and t["act"] not in LIVE_MOVING_ACTS:
+                err.append(f"live scene {i + 1} direction {j + 1}: act {t['act']!r} is a stand / emote, use a moving act ({', '.join(LIVE_MOVING_ACTS[:8])} ...)")
+    from . import room_kits
+    led = room_kits.ledger_load()
+    err += room_kits.ledger_check(led)
+    own = [e for e in led if str(e.get("script_id")) == str(s.get("id"))]
+    if not own:
+        err.append(f'live: script {s.get("id")} is not in content/kit_ledger.json: room_kits.ledger_save(room_kits.ledger_record(kit, brand, id))')
+    b = s.get("brand")
+    if not isinstance(b, dict) or not b.get("name") or len([c for c in (b.get("colors") or []) if c]) < 2:
+        err.append('live: the script needs a "brand" block: {"name", "colors": [main, accent], "props", "wall_text", "hq", "centerpiece", "hq_details"} (+ "number" for an athlete)')
+    elif (s.get("hero") or {}).get("outfit") == "kit" and not b.get("number"):
+        err.append("live: an athlete's brand block needs his jersey number")
     if not re.match(r"\s*you['’]re",(s.get("scenes") or [{}])[0].get("narration", ""), re.I):
         err.append("live: the first line must start with \"You're <person>\"")
     return err

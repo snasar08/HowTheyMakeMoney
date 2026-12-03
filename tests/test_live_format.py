@@ -46,7 +46,7 @@ def test_every_shot_acts_and_athlete_plays_his_sport():
     assert all(s["set"] == "buildroom" for s in room)
     for p, q in zip(shots, shots[1:]):
         if p["set"] == "buildroom" and q["set"] == "buildroom" and p["act"]["kind"] == q["act"]["kind"] and "cam" not in q:
-            assert p.get("view") != q.get("view")                          # a line's cuts never repeat the framing
+            assert (p.get("view"), p.get("alt")) != (q.get("view"), q.get("alt"))      # a line's cuts never repeat the picture
 
 
 def test_two_people_look_different():
@@ -70,3 +70,75 @@ def test_other_formats_untouched():
     s["format"] = "famous"
     plan = toon.make_plan(s)
     assert not plan.get("live") and not plan.get("build") and not any(x.get("build") for x in plan["scenes"])
+
+
+def test_acts_move_and_planner_replaces_stand_or_emote():
+    s = json.loads(json.dumps(SCRIPT))
+    s["scenes"][3]["toon"][0]["act"] = "arms_wide_big"            # an emote
+    assert any("stand / emote" in e for e in lint.lint_live(s))
+    shots = toon.ah_shots(toon.make_plan(s))                      # the planner swaps it for the act tied to the newest piece (the draft board)
+    assert not any((x.get("act") or {}).get("kind") in ("arms_wide_big", "shrug_small", "jaw_drop_step", "point_up_sign") for x in shots)
+    assert {(x.get("act") or {}).get("kind") for x in shots if x.get("build")} <= set(room_kits.LIVE_MOVING_ACTS)
+    plan = toon.make_plan(SCRIPT)
+    kinds = [x["act"]["kind"] for x in toon.ah_shots(plan) if x.get("build")]
+    assert "sign_at_desk" in kinds and "slap_card" in kinds and "trophy_lift" in kinds
+
+
+def test_act_args_come_from_the_line_and_brand_number():
+    shots = toon.ah_shots(toon.make_plan(SCRIPT))
+    sign = next(x for x in shots if x["act"]["kind"] == "sign_at_desk")
+    slap = next(x for x in shots if x["act"]["kind"] == "slap_card")
+    assert sign["act"]["text"] == "$156.5M" and slap["act"]["text"] == "BRUNSON" and slap["act"]["text2"] == "33"
+    assert toon.live_figure("Soon the studio has 4,711 people in twelve offices.") == "4,711" and toon.live_figure("It made 3.79 billion dollars.") == "$3.79B"
+    assert toon.live_figure("In 2019 it began.") == ""
+    s = json.loads(json.dumps(SCRIPT))
+    s["hero"]["number"] = 1
+    s["brand"]["number"] = "11"
+    assert toon.make_plan(s)["hero"]["num"] == "11"               # the number comes from the brand block
+
+
+def test_locker_kit_and_hero_big_in_room():
+    h = room_kits.live_home(SCRIPT)["theme"]
+    assert h["kit"] == "locker" and h["team"] == "KNICKS" and h["name"] == "BRUNSON" and h["num"] == "11" and h["main"] == "#1f5fae"
+    huang = room_kits.live_home({**SCRIPT, "brand": {"name": "NVIDIA", "colors": ["#111111", "#76b900"], "hq": "tech_office"}})["theme"]
+    assert huang["kit"] == "tech" and huang["accent"] == "#76b900"
+    shots = toon.ah_shots(toon.make_plan(SCRIPT))
+    assert not [x for x in shots if x.get("build") and x.get("view") in ("wide", "wideL", "wideR", "ws", "hi", "top")]
+    trip = [x for x in shots if x["set"] == "court"]
+    assert len({str(x.get("alt")) for x in trip}) == len(trip)    # the court cuts are different pictures
+
+
+def test_kit_ledger_rules():
+    L = [{"script_id": "222", "brand": "KNICKS", "kit": "locker", "variant": 0}]
+    assert room_kits.ledger_check(L) == []
+    assert room_kits.pick_variant("locker", "KNICKS", 230, L) == 0                       # the Knicks room stays the Knicks room
+    v = room_kits.pick_variant("locker", "SPURS", 223, L)
+    assert v != 0                                                                        # a new brand never repeats the last variant
+    L2 = room_kits.ledger_record("locker", "SPURS", 223, L)
+    assert [e["variant"] for e in L2 if e["script_id"] == "223"] == [v] and room_kits.ledger_record("locker", "SPURS", 223, L2) == L2
+    bad = L + [{"script_id": "223", "brand": "SPURS", "kit": "locker", "variant": 0}]
+    assert room_kits.ledger_check(bad) and "back to back" in room_kits.ledger_check(bad)[0]       # hard rule
+    ok_same_brand = L + [{"script_id": "223", "brand": "KNICKS", "kit": "locker", "variant": 0}]
+    assert room_kits.ledger_check(ok_same_brand) == []
+    assert room_kits.brand_repeat("locker", "KNICKS", 223, L) == 1 and room_kits.brand_repeat("locker", "SPURS", 223, L) == 0
+    other_kit = L + [{"script_id": "223", "brand": "NVIDIA", "kit": "tech", "variant": 0}]
+    assert room_kits.ledger_check(other_kit) == []
+    # many brands in a row: never the same variant twice consecutively
+    led = []
+    for i, b in enumerate(["A", "B", "C", "D", "E", "F", "G", "H"]):
+        led = room_kits.ledger_record("locker", b, 300 + i, led)
+    assert room_kits.ledger_check(led) == [] and len({e["variant"] for e in led}) == room_kits.VARIANTS
+
+
+def test_variant_changes_geometry_inputs_and_same_brand_changes_camera(tmp_path):
+    a = room_kits.live_home({**SCRIPT, "id": "250"}, [])["theme"]["variant"]
+    b = room_kits.live_home({**SCRIPT, "id": "250"}, [{"script_id": "249", "brand": "SPURS", "kit": "locker", "variant": a}])["theme"]["variant"]
+    assert a != b
+    flipped = room_kits.live_home({**SCRIPT, "id": "250"}, [{"script_id": "100", "brand": "KNICKS", "kit": "locker", "variant": 1}])
+    assert flipped["theme"]["variant"] == 1 and flipped["base"] != room_kits.live_home({**SCRIPT, "id": "250"}, [{"script_id": "100", "brand": "KNICKS", "kit": "locker", "variant": 0}])["base"]
+    assert room_kits.ledger_check() == []                                                # the committed ledger obeys the rule
+    s2 = {**SCRIPT, "id": "223"}
+    shots0 = toon.ah_shots(toon.make_plan(SCRIPT))
+    shots1 = toon.ah_shots(toon.make_plan(s2))                                          # the same brand right after itself (223 follows 222)
+    assert toon.make_plan(s2).get("live_rep") == 1
+    assert [x.get("view") for x in shots0 if x.get("build")] != [x.get("view") for x in shots1 if x.get("build")]

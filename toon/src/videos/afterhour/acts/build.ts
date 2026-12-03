@@ -180,9 +180,13 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.94), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -0.33); G.add(face);
   let last = "";
+  // Dec 3: the figure comes from the line (arg.text, e.g. "$143.4B" / "32.5M" / "4,711") + arg.text2 as the small label; no text = the old Rockstar sales counter
+  const ARG = c.arg?.text ? /^(\D*?)([\d,]*\.?\d+)(.*)$/.exec(c.arg.text) : null, DEC = ARG ? (ARG[2].split(".")[1] ?? "").length : 2;
+  const TOP = ARG ? parseFloat(ARG[2].replace(/,/g, "")) : 3.79, LAB = ARG ? (c.arg?.text2 ?? "") : "DAY ONE SALES";
+  const fmt = (x: number) => ARG ? ARG[1] + x.toLocaleString("en-US", { minimumFractionDigits: DEC, maximumFractionDigits: DEC }) + ARG[3] : "$" + x.toFixed(2) + "B";
   const draw = (v: number, done: boolean) => { const s = Math.round(v) + ":" + done; if (s === last) return; last = s;
     g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; g2.font = '900 150px "Arial Black", Arial, sans-serif'; g2.textAlign = "center"; g2.textBaseline = "middle";
-    g2.fillText("$" + (v / 100).toFixed(2) + "B", 256, 110); g2.fillStyle = "#8fa3b5"; g2.font = '700 38px Arial, sans-serif'; g2.fillText("DAY ONE SALES", 256, 218); tex.needsUpdate = true; };
+    const tx = fmt(TOP * v / 379); if (tx.length > 7) g2.font = '900 ' + Math.floor(150 * 7 / tx.length) + 'px "Arial Black", Arial, sans-serif'; g2.fillText(tx, 256, 110); g2.fillStyle = "#8fa3b5"; g2.font = '700 38px Arial, sans-serif'; g2.fillText(LAB, 256, 218); tex.needsUpdate = true; };
   const conf = sparks(G, new Vec(0.8, 1.6, 0.2), 18, c.seed), coin = sparks(G, new Vec(0.4, 1.4, 0.4), 10, c.seed + 3, "coin");
   const TD = 2.0, HE: EL = [[0, "neutral"], [0.4, "shock"], [TD, "laugh"]];
   return { tick(t) {

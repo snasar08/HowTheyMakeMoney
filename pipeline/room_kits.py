@@ -174,7 +174,7 @@ def live_field(script: dict) -> str:
     return next((f for f, rx in LIVE_FIELDS if re.search(rx, txt)), "default")
 
 
-def live_home(script: dict) -> dict:
+def live_home(script: dict, ledger: list | None = None) -> dict:
     """{"field", "theme", "base"}: room colours from the person's own hero colours (team kit / signature shirt) + the field's floor and sky,
     and the base props that are HIS (his sport's ball, his name on a banner, his instrument / camera / chip). Same script -> same room."""
     row = live_org(script)
@@ -193,6 +193,11 @@ def live_home(script: dict) -> dict:
              "stripe": acc, "floorA": fa, "floorB": fb, "planks": planks, "rug": main, "rug2": mix(main, "#ffffff", 0.3),
              "ceil": mix("#ffffff", main, 0.08) if not dark else mix("#20202a", main, 0.2), "sky": list(sky), "plant2": acc}
     num = (script.get("hero") or {}).get("number")
+    kit_name = field if field in ("locker", "tech") else ""
+    bname = str(row[0] if row else script.get("company") or "")
+    variant = pick_variant(field, bname, script.get("id", 0), ledger)
+    rep = brand_repeat(field, bname, script.get("id", 0), ledger)
+    theme.update({"kit": kit_name, "main": main, "accent": acc, "variant": variant, "symbol": str((script.get("brand") or {}).get("symbol") or ("chip" if field == "tech" else "ball")), **live_theme_text(script, row)})
     name = str(row[0] if row else script.get("name_card") or script.get("company") or "").upper()[:16]
     if row and field == "locker" and num:
         name = f"{name} {num}"                                    # his team's locker room, his number (plain text)
@@ -207,4 +212,100 @@ def live_home(script: dict) -> dict:
     if row and field in ("tech", "film", "creator", "music") and not any(b["name"] == "k_arena_banner" for b in base):
         base = [{"name": "k_arena_banner", "at": "wall3", "text": name}] + base     # the company name as a plain text banner
     base = base + (list(row[4]) if row else [])
-    return {"field": field, "theme": theme, "base": base, "org": row[0] if row else None}
+    if variant % 2:                                   # the centrepiece / base props change side with the variant: a different room, not a recolour
+        flip = {"p3": "p4", "p4": "p3", "p5": "p6", "p6": "p5", "wall1": "wall2", "wall2": "wall1", "wall3": "wall4", "wall4": "wall3"}
+        base = [{**b, "at": flip.get(b["at"], b["at"])} for b in base]
+    return {"field": field, "theme": theme, "base": base, "org": row[0] if row else None, "variant": variant, "rep": rep}
+
+
+# Dec 3 LIVE round 2: acts that really MOVE the hero with his room's piece; anything else (stand / emotes) fails lint and is replaced by the planner
+LIVE_MOVING_ACTS = ("sign_at_desk", "slap_card", "trophy_lift", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
+                    "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "dribble", "shoot", "layup", "dunk",
+                    "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
+                    "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")
+
+
+def live_theme_text(script: dict, row) -> dict:
+    """the plain-text strings of his room: team / company (brand name), his surname, his number (brand block "number" first)"""
+    b = script.get("brand") if isinstance(script.get("brand"), dict) else {}
+    num = str(b.get("number") or (script.get("hero") or {}).get("number") or "")
+    nm = str(script.get("name_card") or script.get("company") or "").replace("You are ", "").strip().split(" ")
+    return {"team": str(row[0] if row else script.get("company") or "").upper()[:14], "name": (nm[-1] if nm else "").upper()[:10], "num": num}
+
+
+# ---- Dec 3 kit ledger: a reused room must never look the same twice in a row ----
+import json as _json
+from pathlib import Path as _Path
+
+LEDGER_PATH = _Path(__file__).resolve().parent.parent / "content" / "kit_ledger.json"
+VARIANTS = 5          # real layout variants per kit (sets.ts buildroom: arrangement / bench / floor pattern / ceiling / centrepiece side)
+
+
+def _sid(e: dict) -> int:
+    return int(re.sub(r"\D", "", str(e.get("script_id", "0"))) or 0)
+
+
+def ledger_load(path=None) -> list:
+    try:
+        d = _json.loads(_Path(path or LEDGER_PATH).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return d if isinstance(d, list) else d.get("entries", [])
+
+
+def ledger_save(entries: list, path=None) -> None:
+    _Path(path or LEDGER_PATH).write_text(_json.dumps(sorted(entries, key=_sid), indent=2) + "\n", encoding="utf-8")
+
+
+def pick_variant(kit: str, brand: str, script_id, ledger: list | None = None, n: int = VARIANTS) -> int:
+    """This script's own entry wins; a brand that used this kit before keeps ITS variant (the Knicks room stays the Knicks room); otherwise a variant
+    different from the kit's LAST used one (and from the next scripts' one, by script id order), least used first."""
+    led = ledger_load() if ledger is None else ledger
+    sid, brand = _sid({"script_id": script_id}), str(brand).upper()
+    for e in led:
+        if _sid(e) == sid and e.get("kit") == kit:
+            return int(e["variant"]) % n
+    for e in led:
+        if e.get("kit") == kit and str(e.get("brand", "")).upper() == brand:
+            return int(e["variant"]) % n
+    used = sorted([e for e in led if e.get("kit") == kit], key=_sid)
+    before = [e for e in used if _sid(e) < sid]
+    after = [e for e in used if _sid(e) > sid]
+    avoid = set()
+    if before:
+        avoid.add(int(before[-1]["variant"]) % n)
+    if after:
+        avoid.add(int(after[0]["variant"]) % n)
+    counts = {v: sum(1 for e in used if int(e["variant"]) % n == v) for v in range(n)}
+    return min((v for v in range(n) if v not in avoid), key=lambda v: (counts[v], v), default=0)
+
+
+def ledger_record(kit: str, brand: str, script_id, ledger: list | None = None, path=None) -> list:
+    """add (or keep) this script's entry; returns the new ledger (save it with ledger_save)"""
+    led = list(ledger_load(path) if ledger is None else ledger)
+    if not any(_sid(e) == _sid({"script_id": script_id}) and e.get("kit") == kit for e in led):
+        led.append({"script_id": str(script_id), "brand": str(brand).upper(), "kit": kit, "variant": pick_variant(kit, brand, script_id, led)})
+    return led
+
+
+def ledger_check(ledger: list | None = None) -> list[str]:
+    """HARD RULE: the same kit with the same variant never in two consecutive scripts (by script id) unless it is the same brand"""
+    led = sorted(ledger_load() if ledger is None else ledger, key=_sid)
+    err = []
+    for kit in sorted({e.get("kit") for e in led}):
+        seq = [e for e in led if e.get("kit") == kit]
+        for a, b in zip(seq, seq[1:]):
+            if a["variant"] == b["variant"] and str(a.get("brand", "")).upper() != str(b.get("brand", "")).upper():
+                err.append(f"kit {kit}: scripts {a['script_id']} ({a.get('brand')}) and {b['script_id']} ({b.get('brand')}) use the same variant {a['variant']} back to back")
+    return err
+
+
+def brand_repeat(kit: str, brand: str, script_id, ledger: list | None = None) -> int:
+    """how many scripts right before this one used this kit for this same brand (0 = none); > 0 means: new camera path + new props, so it is still not identical"""
+    led = sorted(ledger_load() if ledger is None else ledger, key=_sid)
+    sid, run = _sid({"script_id": script_id}), 0
+    for e in reversed([e for e in led if e.get("kit") == kit and _sid(e) < sid]):
+        if str(e.get("brand", "")).upper() != str(brand).upper():
+            break
+        run += 1
+    return run

@@ -107,7 +107,7 @@
         {
           "place": "buildroom",
           "mood": "calm",
-          "act": "sign_contract",
+          "act": "sign_at_desk",
           "card": {
             "text": "$156.5 MILLION",
             "kind": "screen",
@@ -195,7 +195,7 @@
         {
           "place": "buildroom",
           "mood": "proud",
-          "act": "point_map",
+          "act": "slap_card",
           "card": {
             "text": "PICK 33",
             "kind": "sign",

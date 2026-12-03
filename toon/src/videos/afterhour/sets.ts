@@ -409,7 +409,7 @@ function office(): SetObj {
 // One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
 // Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
 // Dec 3 LIVE format: every person gets his own room colours (pipeline/room_kits.py live_theme); no theme = the warm studio
-export type RoomTheme = { wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string };
+export type RoomTheme = { wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string };
 let ROOM_THEME: RoomTheme = {};
 function buildroom(): SetObj {
   const g = new THREE.Group(), th = ROOM_THEME;
@@ -428,6 +428,60 @@ function buildroom(): SetObj {
   for (const sx of [-1, 1]) { const w = bx(g, 0.3, H, 22, wl, sx * 8.15, H / 2, 3.0); w.castShadow = false; }
   plane(g, 16, 22, T(th.ceil ?? "#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
   for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
+  // ---- Dec 3 LIVE: the person's OWN kit (not a recolour): "locker" = his team's locker room, "tech" = a company floor with racks and light bars.
+  // th.variant (0..4, chosen by pipeline/room_kits.py from the kit ledger) changes the REAL layout: locker arrangement, bench / stools, floor pattern, ceiling, centrepiece side.
+  if (th.kit === "locker" || th.kit === "tech") {
+    const main = th.main ?? "#1f5fae", acc = th.accent ?? "#f58426", V = th.variant ?? 0, txt = (str: string, w: number, h: number, bg: string | null, fg: string, size: number) => basic(canvasTex(w, h, (c) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); } c.fillStyle = fg; c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(str, w / 2, h / 2 + 4); }), 1.05, false);
+    if (th.team) { vplane(g, 5.6, 1.2, txt(th.team, 1024, 220, null, acc, th.team.length > 9 ? 150 : 190), V % 2 ? 4.8 : -4.8, 5.1, -6.95); vplane(g, 5.6, 0.7, txt(th.kit === "locker" ? (th.name ?? "") : "", 1024, 130, null, "#ffffff", 110), V % 2 ? -4.8 : 4.8, 5.3, -6.95); }
+    // floor pattern (variant): plain / checker / stripes, painted over the planks in the team colours
+    if (V % 3) plane(g, 12, 14, new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.fillStyle = V % 3 === 1 ? acc : main; c.globalAlpha = 0.28; if (V % 3 === 1) { for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) if ((x + y) % 2) c.fillRect(x * 32, y * 32, 32, 32); } else for (let x = 0; x < 8; x += 2) c.fillRect(x * 32, 0, 32, 256); }), transparent: true, toneMapped: false, depthWrite: false }), 0, 0.006, 1.0);
+    // ceiling (variant): beams across the room on odd variants
+    if (V % 2) for (const z of [-5, -1.5, 2, 5.5]) bx(g, 16, 0.3, 0.35, T(th.trim ?? "#444444"), 0, H - 0.2, z).castShadow = false;
+    // the BADGE (no real or look-alike logo, ever): his colours + a generic symbol (ball / chip) + the name as plain text
+    const badge = (size: number) => canvasTex(size, size, (c) => { const r = size / 2; c.fillStyle = main; c.beginPath(); c.arc(r, r, r - 2, 0, PI * 2); c.fill(); c.strokeStyle = acc; c.lineWidth = size / 14; c.beginPath(); c.arc(r, r, r * 0.88, 0, PI * 2); c.stroke();
+      c.strokeStyle = "#ffffff"; c.fillStyle = "#ffffff"; c.lineWidth = size / 40; const sy = r * 0.78, k = r * 0.34;
+      if ((th.symbol ?? (th.kit === "tech" ? "chip" : "ball")) === "chip") { c.strokeRect(r - k * 0.7, sy - k * 0.7, k * 1.4, k * 1.4); for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(r + i * k * 0.45, sy - k * 0.7); c.lineTo(r + i * k * 0.45, sy - k); c.moveTo(r + i * k * 0.45, sy + k * 0.7); c.lineTo(r + i * k * 0.45, sy + k); c.stroke(); } }
+      else { c.beginPath(); c.arc(r, sy, k, 0, PI * 2); c.stroke(); c.beginPath(); c.moveTo(r - k, sy); c.lineTo(r + k, sy); c.moveTo(r, sy - k); c.lineTo(r, sy + k); c.stroke(); c.beginPath(); c.arc(r - k * 1.5, sy, k * 0.9, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(r + k * 1.5, sy, k * 0.9, PI - 0.9, PI + 0.9); c.stroke(); }
+      c.font = `900 ${size / (((th.team ?? "").length > 8) ? 8 : 6)}px "Arial Black", Arial`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(th.team ?? "", r, r * 1.42); });
+    if (th.team) vplane(g, 1.6, 1.6, basic(badge(256), 1.05, false), V % 2 ? -1.0 : 1.0, 4.9, -6.94);   // the badge plaque on the back wall beside the door
+    const SKIN = ["#8d5a3b", "#d9a577", "#5a3a28", "#c68642", "#f1c27d"], figure = (x: number, z: number, body: string, legs: string, skin: string, sit: boolean, ry: number) => {
+      const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = ry; g.add(f);
+      const y0 = sit ? 0.5 : 0; cy(f, 0.19, 0.17, 0.62, T(body), 0, y0 + 0.95, 0, 0.012, 12); cy(f, 0.15, 0.15, sit ? 0.3 : 0.7, T(legs), 0, y0 + (sit ? 0.55 : 0.4), sit ? 0.12 : 0, 0.012, 10);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), T(skin)); hd.position.set(0, y0 + 1.5, 0); hd.castShadow = true; f.add(hd); outline(hd, 0.012);
+    };
+    if (th.kit === "locker") {
+      // arrangement: 0 both walls, 1 left wall only + right bench, 2 right wall only + left bench, 3 two tiers on both walls, 4 open cubbies both walls
+      const sides = V % 5 === 1 ? [-1] : V % 5 === 2 ? [1] : [-1, 1], tiers = V % 5 === 3 ? 2 : 1, lk = T(main), lk2 = T(acc);
+      for (const sx of sides) for (let i = 0; i < 9; i++) {
+        const z = -6.0 + i * 1.12; if (z > -4.3 && z < -2.5) continue;
+        for (let tr = 0; tr < tiers; tr++) {
+          const hh = tiers === 2 ? 1.25 : 2.5, y = tr * hh + hh / 2;
+          bx(g, 0.75, hh, 1.0, V % 5 === 4 ? T("#202830") : lk, sx * 7.6, y, z, 0.02).castShadow = false;
+          bx(g, 0.06, hh - 0.3, 0.85, V % 5 === 4 ? lk2 : lk2, sx * 7.22, y, z).castShadow = false;
+          if (V % 5 !== 4) vplane(g, 0.42, 0.42, basic(badge(64), 1.05, false), sx * 7.19, y - 0.1, z, -sx * PI / 2);   // his badge on every locker door
+        }
+      }
+      const hz = -1.0, hs = sides[0]; bx(g, 0.1, 0.5, 1.0, T(acc), hs * 7.2, 3.0, hz, 0.02);
+      vplane(g, 0.9, 0.9, txt(th.num ?? "", 256, 256, null, "#ffffff", 200), hs * 7.12, 3.0, hz, -hs * PI / 2);
+      vplane(g, 0.9, 0.3, txt(th.name ?? "", 512, 150, acc, "#ffffff", 100), hs * 7.12, 2.55, hz, -hs * PI / 2);
+      const bsx = V % 5 === 1 ? 1 : -1;
+      if (V % 5 === 3) for (const z of [-0.5, 1.6, 3.4]) { bx(g, 0.5, 0.12, 0.5, T("#d9d2c4"), hs * 6.4, 0.48, z, 0.02); cy(g, 0.05, 0.05, 0.45, T("#6e5a46"), hs * 6.4, 0.23, z); }   // stools
+      else { bx(g, 0.5, 0.12, 4.6, T("#d9d2c4"), bsx * 6.4, 0.48, 1.4, 0.02); for (const z of [-0.6, 3.4]) bx(g, 0.45, 0.45, 0.12, T("#6e5a46"), bsx * 6.4, 0.23, z); }   // his bench
+      plane(g, 4.2, 4.2, new THREE.MeshBasicMaterial({ map: badge(512), transparent: true, toneMapped: false }), 0, 0.03, 0.3);   // floor logo circle: plain text only
+      // teammates in the team colours (jersey main / accent, shorts the other way), different skin tones
+      figure(bsx * 6.3, 0.3, main, acc, SKIN[V % 5], true, -bsx * PI / 2); figure(bsx * 6.3, 2.4, acc, main, SKIN[(V + 2) % 5], true, -bsx * PI / 2); figure(-bsx * 5.6, -3.8, main, acc, SKIN[(V + 3) % 5], false, bsx * 0.9);
+    } else {
+      // racks with green status lights (left, right or both by variant), light bars on the ceiling, a glass wall
+      const sides = V % 5 === 1 ? [1] : V % 5 === 2 ? [-1, 1] : [-1];
+      for (const sx of sides) for (let i = 0; i < 7; i++) { const z = -5.6 + i * 1.3; if (z > -4.3 && z < -2.5) continue;
+        bx(g, 0.9, V % 5 === 3 ? 1.8 : 2.7, 1.0, T("#15181c"), sx * 7.5, V % 5 === 3 ? 0.9 : 1.35, z, 0.02).castShadow = false;
+        for (let v = 0; v < (V % 5 === 3 ? 5 : 8); v++) glow(g, 0.04, 0.05, 0.5, acc, sx * 7.0, 0.5 + v * 0.3, z, 2.2);
+      }
+      for (const x of V % 2 ? [-4, 0, 4] : [-3, 3]) glow(g, 0.12, 0.06, 15, acc, x, H - 0.1, 3, 2.0);
+      bx(g, 0.1, 3.0, 8.0, T("#0c1a12"), V % 5 === 1 ? -7.6 : 7.6, 1.5, 0.5).castShadow = false;
+      figure(-1 * (sides[0] ?? -1) * 5.4, -3.6, "#1a1d22", "#15181c", SKIN[V % 5], false, 0.6); figure((sides[0] ?? -1) * 5.6, 1.0, "#22262c", acc, SKIN[(V + 1) % 5], false, -0.6);   // workers in his colours
+    }
+  }
   // skirting + a warm wainscot stripe
   bx(g, 16, 0.22, 0.12, T(TRIM), 0, 0.11, -6.94).castShadow = false;
   for (const sx of [-1, 1]) bx(g, 0.12, 0.22, 22, T(TRIM), sx * 7.94, 0.11, 3.0).castShadow = false;
