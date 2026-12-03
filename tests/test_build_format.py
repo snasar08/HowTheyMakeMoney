@@ -89,7 +89,6 @@ def test_every_buildroom_shot_uses_the_newest_piece_and_never_emotes():
     s = _script()
     s["scenes"].insert(2, _line("Soon the studio has 4,711 people in twelve offices around the world today.", "buildroom"))
     s["scenes"][1]["toon"][0]["add"] = [{"name": "desk", "at": "p1"}, {"name": "pcmonitor", "at": "p1"}]
-    s["scenes"][-1]["toon"][0]["act"] = "arms_wide_big"       # an emote in a build Short is replaced
     shots = toon.ah_shots(toon.make_plan(s))
     room = [x for x in shots if x.get("build")]
     assert room and all(x.get("act") and x["act"]["kind"] in toon.BUILD_USE_ACTS for x in room)
@@ -106,7 +105,7 @@ def test_piece_act_map():
     assert pa({"name": "desk"}) == "type_code" and pa({"name": "pcmonitor"}) == "type_code"
     assert pa({"name": "flatscreen", "text": "CITY MAP"}) == "point_map" and pa({"name": "map"}) == "point_map"
     assert pa({"name": "k_fac_screen_wide", "text": "$3.79B"}) == "watch_counter"
-    assert pa({"name": "kitchencounter"}) == "hand_disc" and pa({"name": "wood_box_large"}) == "carry_box"
+    assert pa({"name": "kitchencounter"}) == "push_button" and pa({"name": "wood_box_large"}) == "carry_box"
     assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "carry_box" and pa(None) == "carry_box"
 
 
@@ -116,3 +115,76 @@ def test_build_short_ends_outside_like_it_began():
     assert last["set"] in ("street", "town") and last["view"] == "wide" and last["act"]["kind"] == "open_door" and not last.get("build")
     assert last["set"] == first["set"] and shots[-2]["set"] == "buildroom"
     assert last["a"] == shots[-2]["a"] + shots[-2]["n"]
+
+
+# ---------------- Dec 3 round 3 ----------------
+import json
+import re
+from pathlib import Path
+
+from pipeline import brand_hq, lint
+
+ROOT = Path(__file__).resolve().parent.parent
+BRAND_A = {"name": "Rockstar Games", "colors": ["#0d0d0d", "#FCAF17"], "props": ["slab desks"], "wall_text": "ROCKSTAR", "hq": "black glass loft with a stage",
+           "centerpiece": "giant gold star", "badge": "game controller", "hq_details": ["neon strips"]}
+BRAND_B = {"name": "LEGO", "colors": ["#D01012", "#FFD500"], "props": ["round tables"], "wall_text": "LEGO", "hq": "open warehouse of bricks",
+           "centerpiece": "tower of bricks", "badge": "brick", "hq_details": ["banners"]}
+
+
+def test_idle_act_in_a_buildroom_shot_fails():
+    s = _script()
+    s["scenes"][1]["toon"][0]["act"] = "cheer"
+    try:
+        toon.ah_shots(toon.make_plan(s))
+    except ValueError as e:
+        assert "idle act" in str(e)
+    else:
+        raise AssertionError("a cheer act in the buildroom must fail the plan")
+    assert toon.build_idle_errors([{"a": 0, "build": {"pieces": []}, "act": {"kind": "arms_wide_big"}}])
+    assert not toon.build_idle_errors([{"a": 0, "build": {"pieces": []}, "act": {"kind": "push_button"}}])
+
+
+def test_lint_rejects_idle_act_and_missing_brand():
+    s = _script()
+    s["scenes"][1]["toon"][0]["act"] = "stand"
+    errs = lint.lint_build(s)
+    assert any("idle" in e for e in errs) and any("brand" in e for e in errs)
+
+
+def test_real_script_every_buildroom_shot_is_hands_on_and_card_matches_line():
+    s = json.loads((ROOT / "content/scripts/221-build-rockstar.json").read_text(encoding="utf-8"))
+    assert lint.lint_build(s) == []
+    plan = toon.make_plan(s)
+    shots = toon.ah_shots(plan)
+    assert toon.build_idle_errors(shots) == []
+    narr = " ".join(sc["narration"] for sc in s["scenes"]).replace(",", "")
+    seen = 0
+    for sh in shots:   # every number on a card is a number the script's lines actually say (the render only rolls it up to this string)
+        for c in sh.get("cards") or []:
+            for num in re.findall(r"\d[\d,.]*\d|\d", c["text"]):
+                seen += 1
+                assert num.replace(",", "") in narr, f"card {c['text']!r} says {num} but no line does"
+    assert seen >= 4
+
+
+def test_brand_block_makes_two_clearly_different_hqs():
+    a, b = brand_hq.hq_for({"brand": BRAND_A}), brand_hq.hq_for({"brand": BRAND_B})
+    assert a["colors"]["accent"] == "#fcaf17" and a["colors"]["dark"] == "#0d0d0d"
+    assert (a["shape"], a["family"], a["center"]) != (b["shape"], b["family"], b["center"])
+    assert a["center"] != b["center"] and a["badge"] != b["badge"] and a["key"] != b["key"]
+    assert a["text"] == "ROCKSTAR" and brand_hq.hq_for({"brand": {"name": "Zed", "colors": ["#112233", "#ddeeff"], "wall_text": "ZED", "hq": "x", "centerpiece": "y"}})["shape"] in brand_hq.SHAPES
+    assert brand_hq.errors({**BRAND_A, "logo": "x.png"}) and brand_hq.errors({"name": "x"})
+
+
+def test_plan_carries_hq_on_every_buildroom_shot():
+    s = _script()
+    s["brand"] = BRAND_A
+    plan = toon.make_plan(s)
+    rooms = [x for x in plan["scenes"] if x.get("build")]
+    assert rooms and all(x["build"]["hq"]["text"] == "ROCKSTAR" for x in rooms)
+
+
+def test_act_text_is_fitted_to_its_panel():
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert len(re.findall(r"\.fillText\(", src)) == 1 and "export const ftext" in src   # all prop text goes through ftext (shrinks to the panel)
+    assert "ftext(g2, \"$\" + (v / 100).toFixed(2) + \"B\"" in src

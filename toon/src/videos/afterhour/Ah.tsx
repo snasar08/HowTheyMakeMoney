@@ -17,6 +17,7 @@ import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
 import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
+import { ACT_BRAND } from "./acts/build";
 import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
@@ -341,7 +342,7 @@ const build = (k: number, s: AhShot): Built => {
     const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
     BUILT.set(k, nb); return nb;
   }
-  const set = makeSet(s.set), root = new THREE.Group();
+  const set = makeSet(s.set, s.build?.hq), root = new THREE.Group();
   root.add(set.root); set.lights.forEach((l) => root.add(l));
   const chars = s.chars.map((c) => {
     const ch = makeChar(c.look), p = spotOf(set, c.at);
@@ -414,6 +415,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
   }
@@ -511,9 +513,9 @@ const Inner: React.FC = () => {
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
-  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && !(p.set === "buildroom" && q.set === "buildroom") && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 3 round 3: never a whip or blur inside the buildroom   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
-  const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
+  const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && s.set !== "buildroom" && prevS!.n >= 20 && !pairWhip(prevS, s, k);
   const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
   const bp = glide ? build(k - 1, prevS!) : undefined;
   const b = build(k, s);
@@ -559,7 +561,7 @@ const Inner: React.FC = () => {
     let kk = 1, txt = c.text;
     if (fresh && !s.hud) {
       kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
-      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / 1.0)) * 14) / 14);
+      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / (s.set === "buildroom" ? 0.55 : 1.0))) * 14) / 14);
     }
     m.scale.setScalar(bs * Math.max(0.001, kk));
     const mat = m.material as THREE.MeshBasicMaterial;
@@ -791,6 +793,12 @@ const Inner: React.FC = () => {
     }
   }
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
+  if (s.set === "buildroom" && hero && !s.insert) {   // Dec 3 round 3 check: in the buildroom the hero is always fully in frame (head, feet, shoulders)
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const hp = hero.root.position, hv = new THREE.Vector3(), mp = hero.mouth(); let bad = false;
+    for (const [x, y, z] of [[hp.x, hp.y + 0.05, hp.z], [mp.x, mp.y + 0.55, mp.z], [mp.x - 0.4, mp.y - 0.4, mp.z], [mp.x + 0.4, mp.y - 0.4, mp.z]]) { hv.set(x, y, z).project(cam); if (hv.z > 1 || Math.abs(hv.x) > 0.97 || hv.y > 0.97 || hv.y < -0.97) bad = true; }
+    if (bad) console.warn(`HEROCLIP f${f} shot ${s.a}`);
+  }
   fx.lens.nearScale = (s.things ?? []).some((t) => t.fg) ? 0.3 : s.chars.some((c) => c.fg) ? 0.6 : 1.0;   // soft, never a smear
   fx.lens.focus = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
   { const ph = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0, cx = look[0], cz = look[2];

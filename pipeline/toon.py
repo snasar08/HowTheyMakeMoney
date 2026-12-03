@@ -11,6 +11,7 @@ Without a recorded plan the scene lengths are estimated from the words (for look
 from __future__ import annotations
 
 from . import ah_actions
+from . import brand_hq
 import json
 import math
 import os
@@ -260,6 +261,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     di = 0
     prev_things: list = []
     room: list = []          # build format: every piece added so far, in order
+    hq = brand_hq.hq_for(script) if build else None     # Dec 3 round 3: the company's own HQ (colours, shape, furniture family, centerpiece, badge)
     shown = 0                # pieces already on screen in an earlier buildroom shot
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
     vsets = [sc["visual"].get("set") for _, sc in scenes]
@@ -306,6 +308,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             bld = None
             if build and place == "buildroom":
                 bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1}
+                if hq:
+                    bld["hq"] = hq
                 shown = len(room)
             given = d.get("things") or []
             if how != "script":   # the AI's things only when the line names them (it drew a power plant for "stayed in Brazil")
@@ -1890,9 +1894,23 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "hand_disc"), (r"box|box_|_box|crate", "carry_box"),
-             (r"desk|pcmonitor|computer|laptop", "type_code"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door")
+PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+             (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart")
+# an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
+BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
+
+
+def build_idle_errors(shots: list) -> list[str]:
+    """Plan check (fails the build): every buildroom shot has a hands-on act from BUILD_USE_ACTS; stand / emote / cheer acts are errors."""
+    out = []
+    for i, s in enumerate(shots):
+        if not s.get("build"):
+            continue
+        k = (s.get("act") or {}).get("kind") if isinstance(s.get("act"), dict) else s.get("act")
+        if not k or k in BUILD_IDLE_ACTS or k not in BUILD_USE_ACTS:
+            out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
+    return out
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
 
 
@@ -1933,6 +1951,8 @@ def ah_build(shots: list) -> None:
             continue
         k = s.get("_k")
         cur = (s.get("act") or {}).get("kind")
+        if cur and cur not in BUILD_USE_ACTS:
+            raise ValueError(f"build plan: buildroom shot at frame {s.get('a')} has the idle act {cur!r} (stand / emote / cheer is never allowed): use one of {BUILD_USE_ACTS}")
         if k not in line_act:
             line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
         if cur != line_act[k]:

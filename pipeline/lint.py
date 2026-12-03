@@ -119,16 +119,23 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "open_door")
+
+
 def lint_build(s: dict) -> list[str]:
     """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
     if s.get("format") != "build":
         return []
     err, scenes = [], s.get("scenes", [])
+    from . import brand_hq
+    err += brand_hq.errors(s.get("brand"))
     for i, sc in enumerate(scenes):
         dirs = sc.get("toon") or []
         if not dirs:
             err.append(f"build scene {i + 1} has no toon direction")
         for j, t in enumerate(dirs):
+            if t.get("place") == "buildroom" and t.get("act") and t["act"] not in BUILD_HANDS_ON:
+                err.append(f"build scene {i + 1} direction {j + 1}: act {t['act']!r} is idle (stand / emote / cheer): use a hands-on act ({', '.join(BUILD_HANDS_ON)})")
             if not t.get("add") and not t.get("act"):
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":

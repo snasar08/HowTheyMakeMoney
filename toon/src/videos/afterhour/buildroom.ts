@@ -6,11 +6,12 @@ import { toonMat, canvasTex, seeded, outline } from "./common";
 import { makeExtra } from "./char";
 import type { Char } from "./char";
 import { lookFor } from "./crowd";
+import { Hq, badgePlane } from "./hq";
 
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
-export type AhBuild = { pieces: AhBuildPiece[]; add?: number };
-export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker };
+export type AhBuild = { pieces: AhBuildPiece[]; add?: number; hq?: Hq };
+export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean };
 export type DeskWorker = { ch: Char; deskTop: number; kb: number; ph: number };
 export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 
@@ -20,6 +21,19 @@ const PEDESTAL = new Set(["laptop", "phone", "controller", "console", "headset",
 const BIG: Record<string, number> = { car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
 const fitOf = (p: AhBuildPiece): number => (p.scale ?? 1) * (/^wall/.test(p.at) ? 2.1 : PEDESTAL.has(p.name) ? 0.95 : BIG[p.name] ?? 1.55);
 
+
+
+const VEH = new Set(["car", "sportscar", "bus", "truck", "van", "taxi", "bike", "scooter", "cart", "trolley"]);   // wheeled in through the door, not popped
+/** the company's own desk (hq.family): never the stock desk model */
+const brandDesk = (hq: Hq): THREE.Group => {
+  const g = new THREE.Group(), C = hq.colors, top = 0.78;
+  const add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
+  if (hq.family === "round") { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.07, 28), toonMat(C.accent)); t.position.y = top; outline(t, 0.02); g.add(t); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, top, 14), toonMat(C.dark)); l.position.y = top / 2; outline(l, 0.02); g.add(l); }
+  else if (hq.family === "bench") { add(2.7, 0.07, 0.75, C.mid, 0, top, 0); add(2.7, 0.04, 0.78, C.accent, 0, top - 0.06, 0); for (const x of [-1.25, 0, 1.25]) add(0.06, top, 0.7, C.dark, x, top / 2, 0); }
+  else if (hq.family === "pod") { add(2.0, 0.07, 1.0, C.light, 0, top, 0); add(2.0, 0.9, 0.06, C.dark, 0, top + 0.47, -0.5); add(2.04, 0.06, 0.08, C.accent, 0, top + 0.94, -0.5); add(0.06, top, 0.9, C.dark, -0.9, top / 2, 0); add(0.06, top, 0.9, C.dark, 0.9, top / 2, 0); }
+  else { add(2.0, 0.08, 0.95, C.dark, 0, top, 0); add(2.04, 0.04, 0.99, C.accent, 0, top - 0.06, 0); add(0.08, top, 0.9, C.accent, -0.9, top / 2, 0); add(0.08, top, 0.9, C.accent, 0.9, top / 2, 0); }
+  return g;
+};
 
 // ---------------- desk workers: every desk gets a seated coworker typing at it (varied skin tones and shirts) ----------------
 const SHIRTS = ["#4a6fa5", "#e5233b", "#3f7f6a", "#ffc21f", "#c77dff", "#e8e8ee", "#ff8a1a", "#2a9df4", "#a5513a", "#3fbf6a"];
@@ -40,11 +54,12 @@ function ik(c: Char, side: "l" | "r", tgt: THREE.Vector3, pole: V3) {
 const mb = (parent: THREE.Object3D, w: number, h: number, d: number, col: string, x: number, y: number, z: number, ink = 0.015) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toonMat(col)); m.position.set(x, y, z); m.castShadow = true; if (ink) outline(m, ink); parent.add(m); return m;
 };
-const deskWorker = (g: THREE.Group, thRoot: THREE.Object3D, k: number, idx: number): DeskWorker => {
+const deskWorker = (g: THREE.Group, thRoot: THREE.Object3D, k: number, idx: number, hq?: Hq): DeskWorker => {
   thRoot.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(thRoot), gw = new THREE.Vector3(); g.getWorldPosition(gw);
   const top = Math.min(0.95, Math.max(0.7, bb.max.y - gw.y)), dep = Math.max(0.7, bb.max.z - bb.min.z), r = seeded(idx * 29 + 11);
-  const look = lookFor(r, "worker", SHIRTS[(idx * 3 + 1) % SHIRTS.length]);
+  const look = lookFor(r, "worker", hq ? [hq.colors.accent, hq.colors.mid, hq.colors.light][idx % 3] : SHIRTS[(idx * 3 + 1) % SHIRTS.length]);
+  if (hq) { look.text = hq.text.toUpperCase().slice(0, 9); look.trim = hq.colors.dark; }   // shirts carry the name (plain text)
   const ch = makeExtra(look), zc = -(dep / 2) - 0.32;
   ch.root.position.set(0, -0.12, zc); ch.root.rotation.y = 0; ch.root.scale.setScalar(1.05); ch.root.userData.noFly = true; ch.root.userData.extra = true;
   g.add(ch.root);
@@ -56,6 +71,10 @@ const deskWorker = (g: THREE.Group, thRoot: THREE.Object3D, k: number, idx: numb
   const rr = seeded(idx * 7 + 5), cols = ["#35e08a", "#5aff9a", "#b6ff6a", "#7affd8", "#e8fff0"];
   const tex = canvasTex(256, 170, (c2) => { c2.fillStyle = "#07120c"; c2.fillRect(0, 0, 256, 170); for (let i = 0; i < 12; i++) { c2.fillStyle = cols[Math.floor(rr() * cols.length)]; c2.fillRect(12 + Math.floor(rr() * 3) * 16, 10 + i * 13, 40 + rr() * 150, 7); } });
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.36, 0.03); mon.add(scr);
+  if (hq) {   // a brand mug with the badge on the desk
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.12, 14), toonMat(hq.colors.accent)); mug.position.set(-mx * 0.8, top + 0.06, -dep * 0.05); outline(mug, 0.008); g.add(mug);
+    const bp = badgePlane(hq, 0.1, false); bp.position.set(-mx * 0.8, top + 0.06, -dep * 0.05 + 0.072); g.add(bp);
+  }
   return { ch, deskTop: top, kb: -dep * 0.1, ph: r() * 6 };
 };
 const _t = new THREE.Vector3();
@@ -94,7 +113,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const th = makeThing(pc.name, { text: pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && (pc.name === "desk" || pc.name === "workbench"), th = own ? { root: brandDesk(build.hq!), size: 2 } : makeThing(pc.name, { text: pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
@@ -108,7 +127,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const hiddenMon = (pc.name === "pcmonitor" || pc.name === "monitor") && build.pieces.some((o) => o.at === pc.at && (o.name === "desk" || o.name === "workbench"));
     let worker: DeskWorker | undefined;
     if (hiddenMon) th.root.visible = false;
-    if (!wall && (pc.name === "desk" || pc.name === "workbench")) worker = deskWorker(g, th.root, k, idx);
+    if (!wall && (pc.name === "desk" || pc.name === "workbench")) worker = deskWorker(g, th.root, k, idx, build.hq);
     if (wall && /screen|tv|flat|monitor/.test(pc.name)) wallScreen(g, th.root, idx, pc.text);
     g.updateMatrixWorld(true);
     const bb = hiddenMon ? new THREE.Box3(new THREE.Vector3(sp[0], 0, sp[2]), new THREE.Vector3(sp[0], 0, sp[2])) : new THREE.Box3().setFromObject(g);
@@ -118,14 +137,20 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
       const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: "#fff4e0", transparent: true, opacity: 0, depthWrite: false, fog: false }));
       m.visible = false; m.userData.a = (i / 7) * Math.PI * 2 + 0.4; m.userData.w = bw; m.renderOrder = 6; root.add(m); m.position.set(sp[0], sp[1], sp[2]); puff.push(m);
     }
-    return { g, puff, idx, name: pc.name, at: pc.at, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y, cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, r: hiddenMon ? 0 : bw / 2, hidden: hiddenMon, worker };
+    return { g, puff, idx, name: pc.name, at: pc.at, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y, cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, r: hiddenMon ? 0 : bw / 2, hidden: hiddenMon, worker, home: [sp[0], sp[1], sp[2]], veh: VEH.has(pc.name) };
   });
 };
 
 /** pieces with idx >= add pop in (scale 0 -> 1.1 -> 1 in ~0.4 s, staggered, with a dust puff) unless `fresh` is false (a later shot of the same line: already there) */
 export const tickPieces = (pieces: BuildPiece[] | undefined, add: number, fresh: boolean, ts: number) => {
   for (const p of pieces ?? []) {
-    const isNew = fresh && add >= 0 && p.idx >= add, t = ts - 0.12 - (p.idx - add) * 0.16, u = Math.max(0, Math.min(1, t / 0.42));
+    const isNew = fresh && add >= 0 && p.idx >= add, t = ts - 0.12 - (p.idx - add) * 0.16;
+    if (p.veh && p.home) {   // a vehicle is wheeled in through the door, then settles (no pop)
+      const w = isNew ? Math.max(0, Math.min(1, t / 1.0)) : 1, e = 1 - (1 - w) ** 2;
+      p.g.scale.setScalar(1); p.g.visible = !isNew || t > -0.001; p.g.position.set(p.home[0] * e, p.home[1], -6.3 + (p.home[2] + 6.3) * e); p.g.rotation.z = isNew && w < 1 ? Math.sin(w * 18) * 0.02 : 0; p.puff.forEach((m) => { m.visible = false; });
+      continue;
+    }
+    const u = Math.max(0, Math.min(1, t / 0.42));
     const k = !isNew ? 1 : u <= 0 ? 0.001 : u < 0.65 ? 1.1 * Math.sin((u / 0.65) * Math.PI / 2) : 1.1 - 0.1 * ((u - 0.65) / 0.35);
     p.g.scale.setScalar(Math.max(0.001, k)); p.g.visible = !isNew || t > -0.001;
     if (p.worker && p.g.visible) tickWorker(p.g, p.worker, ts);
@@ -165,7 +190,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

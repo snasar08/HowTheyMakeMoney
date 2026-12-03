@@ -148,7 +148,8 @@
             "text": "4,711",
             "kind": "screen",
             "sub": "PEOPLE"
-          }
+          },
+          "act": "high_five"
         }
       ]
     },
@@ -242,7 +243,8 @@
             "text": "DEC 2023",
             "kind": "flip",
             "sub": "FIRST TRAILER"
-          }
+          },
+          "act": "point_map"
         },
         {
           "place": "buildroom",
@@ -253,7 +255,7 @@
               "at": "p6"
             }
           ],
-          "act": "hand_disc",
+          "act": "push_button",
           "view": "ms",
           "card": {
             "text": "32.5 MILLION",
@@ -289,7 +291,7 @@
         {
           "place": "store",
           "mood": "shock",
-          "act": "open_door",
+          "act": "cut_ribbon",
           "view": "wide",
           "card": {
             "text": "2026",
@@ -309,7 +311,7 @@
               "scale": 2.2
             }
           ],
-          "act": "watch_counter",
+          "act": "cash_cart",
           "view": "ms",
           "card": {
             "text": "$3.79 BILLION",
@@ -344,7 +346,7 @@
       "toon": [
         {
           "place": "buildroom",
-          "act": "arms_wide_big",
+          "act": "high_five",
           "view": "wide"
         },
         {
@@ -366,5 +368,23 @@
     }
   ],
   "length_test": "short",
-  "look": "afterhour"
+  "look": "afterhour",
+  "brand": {
+    "name": "Rockstar Games",
+    "colors": [
+      "#0d0d0d",
+      "#FCAF17"
+    ],
+    "props": [
+      "slab desks"
+    ],
+    "wall_text": "ROCKSTAR",
+    "hq": "black glass loft with a stage along the back wall",
+    "centerpiece": "giant gold star",
+    "badge": "game controller",
+    "hq_details": [
+      "neon strips",
+      "mural wall"
+    ]
+  }
 }

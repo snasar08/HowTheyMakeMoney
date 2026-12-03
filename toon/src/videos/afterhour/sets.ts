@@ -5,6 +5,7 @@ import { dressSet } from "./world";
 import { dressHall } from "./hall";
 import { dressDetail } from "./detail";
 import { populate } from "./crowd";
+import { Hq, hqPalette, hqDecor } from "./hq";
 import { kitSet, kitClear, port, station, arcade, themepark, suburb, oldtown } from "./kits";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
@@ -408,12 +409,14 @@ function office(): SetObj {
 // ================= BUILDROOM (Dec 3, BUILD format) =================
 // One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
 // Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
-function buildroom(): SetObj {
+function buildroom(hq?: Hq): SetObj {
   const g = new THREE.Group();
-  const WALL = "#f6e7d0", TRIM = "#8c5a3a", WOOD = "#7a4a2a", H = 6.5;
+  const HP = hq ? hqPalette(hq) : null;   // Dec 3 round 3: the company's own HQ (hq.ts) instead of the plain beige studio
+  const WALL = HP ? HP.wall : "#f6e7d0", TRIM = HP ? HP.trim : "#8c5a3a", WOOD = HP ? HP.accent : "#7a4a2a", H = 6.5;
+  if (HP) plane(g, 16, 22, T(HP.carpet), 0, 0, 3.0); else {
   plane(g, 16, 22, T("#ffffff", { map: woodTex("#e2b878", "#d3a565", 3, 4, 6) }), 0, 0, 3.0);
   plane(g, 4.6, 3.4, T("#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
-  plane(g, 4.0, 2.8, T("#8fc2b8"), 0, 0.016, 0.3);
+  plane(g, 4.0, 2.8, T("#8fc2b8"), 0, 0.016, 0.3); }
   plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
   // back wall with the door opening
   const wl = T(WALL);
@@ -423,13 +426,13 @@ function buildroom(): SetObj {
   vplane(g, 12, 6, basic(skylineTex([[0, "#ffb27a"], [0.55, "#ffe0a8"], [1, "#fff6dc"]], 7, "#8e7a8a"), 1.05, false), 0, 2.8, -11);   // the street outside
   // side walls (rear part + the long run to the camera) and the ceiling
   for (const sx of [-1, 1]) { const w = bx(g, 0.3, H, 22, wl, sx * 8.15, H / 2, 3.0); w.castShadow = false; }
-  plane(g, 16, 22, T("#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
+  plane(g, 16, 22, T(HP ? HP.ceil : "#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
   for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
   // skirting + a warm wainscot stripe
   bx(g, 16, 0.22, 0.12, T(TRIM), 0, 0.11, -6.94).castShadow = false;
   for (const sx of [-1, 1]) bx(g, 0.12, 0.22, 22, T(TRIM), sx * 7.94, 0.11, 3.0).castShadow = false;
-  bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), 4.8, 1.0, -6.97).castShadow = false;
-  for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T("#e8b48a"), sx * 7.97, 1.0, 3.0).castShadow = false;
+  bx(g, 6.4, 0.5, 0.06, T(HP ? HP.dark : "#e8b48a"), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T(HP ? HP.dark : "#e8b48a"), 4.8, 1.0, -6.97).castShadow = false;
+  for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T(HP ? HP.dark : "#e8b48a"), sx * 7.97, 1.0, 3.0).castShadow = false;
   // windows: frame + sky glass + sill (side walls, and two tall ones on the back wall beside the door)
   const sky = basic(gradTex([[0, "#bfe4ff"], [0.6, "#e6f5ff"], [1, "#fff0c8"]], 8, 128), 1.1, false);
   const win = (x: number, y: number, z: number, ry: number, w: number, h: number) => {
@@ -468,6 +471,7 @@ function buildroom(): SetObj {
     p9: [4.9, 0, 0.8], p10: [-4.9, 0, 0.8], p11: [5.4, 0, -5.9], p12: [-5.4, 0, -5.9],
     wall1: [-4.3, 1.3, -6.85], wall2: [4.3, 1.3, -6.85], wall3: [-7.85, 1.3, -3.4], wall4: [7.85, 1.3, -3.4],
   };
+  if (hq) hqDecor(g, hq);
   return { root: g, lights, fog: new THREE.Fog("#f6e6cc", 30, 70), bg: "#f6e6cc", spots };
 }
 
@@ -2364,7 +2368,7 @@ function kitchen(): SetObj {
 }
 
 const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town, port, station, arcade, themepark, suburb, oldtown, buildroom };
-const CACHE = new Map<SetName, SetObj>();
+const CACHE = new Map<string, SetObj>();
 
 // ---------- light pools (refgap Nov 26): motivated sources that visibly paint the floor and tint whoever stands in them ----------
 // each pool = a real SpotLight (penumbra, colours characters + walls) + an additive soft-gradient decal on the floor (reads under software GL too)
@@ -2405,8 +2409,9 @@ const addPools = (s: SetObj, name: SetName) => {
     sp.position.set(x - 0.8, 5.6, z - 1.6); sp.target.position.set(x, 0, z); sp.target.updateMatrixWorld(true); s.lights.push(sp, sp.target as unknown as THREE.Light);
   });
 };
-export const makeSet = (name: SetName): SetObj => {
-  let s = CACHE.get(name);
-  if (!s) { s = BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(name, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
+export const makeSet = (name: SetName, hq?: Hq): SetObj => {
+  const ck = hq && name === "buildroom" ? `${name}|${hq.key}` : name;
+  let s = CACHE.get(ck);
+  if (!s) { s = name === "buildroom" && hq ? buildroom(hq) : BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(ck, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };
