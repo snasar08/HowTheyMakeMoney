@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "He Took $250 Million, Not $300 Million",
   "name_card": "Victor Wembanyama",
@@ -286,5 +286,14 @@
       "url": "https://www.foxsports.com/articles/nba/victor-wembanyama-san-antonio-spurs-agree-on-5year-extension-that-could-top-250m-ap-source-says"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act dribble unclear at frames 0-152: The character is standing still with the ball at their feet, not actively dribbling.",
+    "act shoot unclear at frames 153-235: The character is standing still while the ball teleports into the hoop.",
+    "act dunk unclear at frames 236-309: The character is standing still while the ball teleports into the hoop.",
+    "act layup unclear at frames 310-421: The character is standing still and not performing a layup motion.",
+    "act block unclear at frames 422-473: The character is standing still and not jumping to block.",
+    "act dribble unclear at frames 474-576: The character is standing still with the ball at their feet.",
+    "act block unclear at frames 577-691: The character is standing still and not jumping to block."
+  ]
 }

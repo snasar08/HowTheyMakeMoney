@@ -8,7 +8,7 @@
   "hook_style": "challenge",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
   "name_card": "You are Cade Cunningham",
@@ -49,7 +49,21 @@
         "crowd": 40,
         "props": [
           "ball"
-        ]
+        ],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -88,7 +102,21 @@
         "crowd": 40,
         "props": [
           "ball"
-        ]
+        ],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -118,7 +146,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 30,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -145,7 +187,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 80,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -174,7 +230,21 @@
         "set": "gym",
         "action": "idle",
         "crowd": 30,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -209,7 +279,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 200,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -240,7 +324,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 150,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -266,7 +364,21 @@
         "set": "court",
         "action": "idle",
         "crowd": 150,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "short",
+          "hair_color": "141010",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "1d42ba",
+          "pants": "1d42ba",
+          "shoes": "f4f4f4",
+          "socks": "f4f4f4",
+          "trim": "c8102e",
+          "number": 2,
+          "height": 1.15
+        }
       },
       "toon": [
         {
@@ -291,5 +403,10 @@
   "length_test": "long",
   "look": "afterhour",
   "first_comment": "Zero turnovers all game, could you do it? Share your worst turnover 😅",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act dribble unclear at frames 0-100: Character is performing a dribbling motion but there is no basketball present.",
+    "act dribble unclear at frames 1115-1218: Character is performing a dribbling motion but there is no basketball present.",
+    "act layup unclear at frames 1292-1399: Character performs a layup motion but there is no basketball present."
+  ]
 }
