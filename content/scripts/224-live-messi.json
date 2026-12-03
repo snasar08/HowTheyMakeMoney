@@ -1,0 +1,314 @@
+{
+  "id": "224",
+  "slug": "live-messi",
+  "company": "Lionel Messi",
+  "format": "live",
+  "story_mode": "live",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 85,
+  "title": "You're Messi: 74 Points and Back-to-Back MVPs",
+  "name_card": "You are Lionel Messi",
+  "name_sub": "soccer player",
+  "tags": [
+    "lionel messi",
+    "inter miami",
+    "mls",
+    "live-it",
+    "you-are",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS TEAM",
+  "loop": "So next time you chase a record, remember:",
+  "cta": "Messi or Ronaldo? Comment your pick.",
+  "cta_question": "Messi or Ronaldo?",
+  "first_comment": "Messi for me: his Miami won the 2025 MLS Cup 3 to 1. Messi or Ronaldo? Comment your pick.",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "4a3224",
+    "beard": "full",
+    "beard_color": "4a3224",
+    "outfit": "kit",
+    "shirt": "f7b5cd",
+    "pants": "111111",
+    "trim": "111111",
+    "socks": "f7b5cd",
+    "shoes": "111111",
+    "height": 0.95,
+    "number": 10
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Lionel Messi",
+      "url": "https://en.wikipedia.org/wiki/Lionel_Messi"
+    },
+    {
+      "title": "Wikipedia: Inter Miami CF",
+      "url": "https://en.wikipedia.org/wiki/Inter_Miami_CF"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "INTER MIAMI",
+    "colors": [
+      "#f7b5cd",
+      "#111111",
+      "#ffffff"
+    ],
+    "props": [
+      "soccerball"
+    ],
+    "wall_text": [
+      "INTER MIAMI"
+    ],
+    "hq": "locker_room",
+    "centerpiece": "trophy",
+    "hq_details": [
+      "k_arena_statue",
+      "k_arena_banner"
+    ],
+    "number": "10",
+    "symbol": "ball"
+  },
+  "scenes": [
+    {
+      "narration": "You're Lionel Messi, and in 2023 you sign with Inter Miami.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "act": "sign_at_desk",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "You score nine goals in your first six games.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "pitch",
+          "beat": "walk",
+          "mood": "happy",
+          "act": "soccer_dribble",
+          "things": [
+            "soccerball"
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Then you win the club's first trophy, the Leagues Cup.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "act": "handshake_deal",
+          "add": [
+            {
+              "name": "trophy",
+              "at": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "In 2024 your team sets an MLS record with 74 points.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "act": "watch_counter",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall1",
+              "text": "MLS RECORD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "You are named MLS MVP, then win it again in 2025.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "laugh",
+          "act": "soccer_dribble",
+          "add": [
+            {
+              "name": "medal",
+              "at": "p3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Then you win the 2025 MLS Cup final, 3 to 1.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "4a3224",
+          "beard": "full",
+          "beard_color": "4a3224",
+          "outfit": "kit",
+          "shirt": "f7b5cd",
+          "pants": "111111",
+          "trim": "111111",
+          "socks": "f7b5cd",
+          "shoes": "111111",
+          "height": 0.95,
+          "number": 10
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "laugh",
+          "act": "raise_trophy",
+          "add": [
+            {
+              "name": "k_arena_trophy",
+              "at": "p5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

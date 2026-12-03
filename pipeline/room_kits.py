@@ -189,7 +189,10 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
     if not str(acc).startswith("#"):
         acc = "#" + str(acc)
     dark = field in ("music", "creator", "film") or sum(_rgb(main)) < 200       # a black-and-green company room is dark
-    theme = {"wall": mix(wall0, main, 0.42 if not dark else 0.35) if sum(_rgb(main)) >= 200 else mix("#2a2f2a", acc, 0.12), "trim": mix(main, "#000000", 0.45), "wood": mix(main, "#000000", 0.55),
+    black = sum(_rgb(main)) < 200       # a black / white / silver brand: neutral light floor + charcoal walls (no olive tint from the warm lights)
+    if black and field == "locker":
+        fa, fb = "#c9ccd2", "#b4b8bf"
+    theme = {"wall": mix(wall0, main, 0.42 if not dark else 0.35) if not black else mix("#3a3c40", acc, 0.18), "trim": mix(main, "#000000", 0.45), "wood": mix(main, "#000000", 0.55),
              "stripe": acc, "floorA": fa, "floorB": fb, "planks": planks, "rug": main, "rug2": mix(main, "#ffffff", 0.3),
              "ceil": mix("#ffffff", main, 0.08) if not dark else mix("#20202a", main, 0.2), "sky": list(sky), "plant2": acc}
     num = (script.get("hero") or {}).get("number")
@@ -219,7 +222,7 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
 
 
 # Dec 3 LIVE round 2: acts that really MOVE the hero with his room's piece; anything else (stand / emotes) fails lint and is replaced by the planner
-LIVE_MOVING_ACTS = ("sign_at_desk", "slap_card", "trophy_lift", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
+LIVE_MOVING_ACTS = ("sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
                     "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "dribble", "shoot", "layup", "dunk",
                     "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
                     "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")

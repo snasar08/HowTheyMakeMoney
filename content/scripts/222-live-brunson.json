@@ -27,7 +27,7 @@
   "loop": "So next time someone says take the money, remember:",
   "cta": "Take the money or bet on the team?",
   "cta_question": "Take the money or bet on the team?",
-  "first_comment": "He left 113 million on the table and got a ring. Would you? 👇",
+  "first_comment": "Bet on the team for me: Brunson took 113 million dollars less on purpose. Take the money or bet on the team?",
   "hero": {
     "skin": "8d5a3b",
     "hair": "buzz",
@@ -154,7 +154,7 @@
         {
           "place": "court",
           "mood": "scheme",
-          "act": "shoot",
+          "act": "dunk",
           "things": [
             "basketball"
           ],
@@ -237,7 +237,7 @@
         {
           "place": "buildroom",
           "mood": "laugh",
-          "act": "trophy_lift",
+          "act": "raise_trophy",
           "card": {
             "text": "FINALS MVP",
             "kind": "sign",

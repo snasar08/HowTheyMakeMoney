@@ -81,7 +81,7 @@ def test_acts_move_and_planner_replaces_stand_or_emote():
     assert {(x.get("act") or {}).get("kind") for x in shots if x.get("build")} <= set(room_kits.LIVE_MOVING_ACTS)
     plan = toon.make_plan(SCRIPT)
     kinds = [x["act"]["kind"] for x in toon.ah_shots(plan) if x.get("build")]
-    assert "sign_at_desk" in kinds and "slap_card" in kinds and "trophy_lift" in kinds
+    assert "sign_at_desk" in kinds and "slap_card" in kinds and "raise_trophy" in kinds
 
 
 def test_act_args_come_from_the_line_and_brand_number():
@@ -142,3 +142,51 @@ def test_variant_changes_geometry_inputs_and_same_brand_changes_camera(tmp_path)
     shots1 = toon.ah_shots(toon.make_plan(s2))                                          # the same brand right after itself (223 follows 222)
     assert toon.make_plan(s2).get("live_rep") == 1
     assert [x.get("view") for x in shots0 if x.get("build")] != [x.get("view") for x in shots1 if x.get("build")]
+
+
+def test_round3_trophy_celebration_and_whips():
+    from pathlib import Path as P
+    ts = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
+    assert "raise_trophy" in ts and "LIFTS it overhead" in ts and "SETS it down" in ts            # lift overhead, then set it on the shelf
+    assert "trophy_lift" not in room_kits.LIVE_MOVING_ACTS and "raise_trophy" in room_kits.LIVE_MOVING_ACTS
+    s = json.loads(json.dumps(SCRIPT))
+    for act in ("trophy_lift", "goal_celebrate", "arms_wide_big"):
+        s["scenes"][4]["toon"][0]["act"] = act
+        assert any("stand / emote" in e for e in lint.lint_live(s)), act       # a celebrate / cheer without an object interaction fails lint
+    ah = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "!(p.build && q.build)" in ah                                          # no whip blur between two shots of one room
+    shots = toon.ah_shots(toon.make_plan(SCRIPT))
+    for p_, q_ in zip(shots, shots[1:]):
+        if p_.get("build") and q_.get("build"):
+            assert p_["set"] == q_["set"] == "buildroom"                          # (the renderer hard-cuts / glides, never whips, between these)
+
+
+def test_desk_acts_keep_the_camera_on_the_hands():
+    shots = toon.ah_shots(toon.make_plan(SCRIPT))
+    for x in shots:
+        if (x.get("act") or {}).get("kind") in ("sign_at_desk", "slap_card") and x.get("alt"):
+            assert abs(x["alt"]["yaw"]) <= 0.28 + 1e-9                           # never behind his head
+
+
+def test_variants_are_visible_and_dark_brands_read_black_white():
+    src = (ROOT / "toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
+    assert "const BW = V % 3" in src and "trophy wall" in src and "foreground bench" in src          # back wall type, ceiling lights, foreground bench
+    knicks = room_kits.live_home(SCRIPT, [])
+    spurs = room_kits.live_home({**SCRIPT, "id": "223", "brand": {"name": "SPURS", "colors": ["#111111", "#c4ced4"], "hq": "locker_room", "number": "1"}},
+                                [{"script_id": "222", "brand": "KNICKS", "kit": "locker", "variant": 0}])
+    assert spurs["theme"]["variant"] != knicks["theme"]["variant"]
+    w = spurs["theme"]["wall"].lstrip("#")
+    r_, g_, b_ = (int(w[i:i + 2], 16) for i in (0, 2, 4))
+    assert max(r_, g_, b_) - min(r_, g_, b_) < 24 and spurs["theme"]["floorA"] == "#c9ccd2"       # neutral grey: no olive tint
+
+
+def test_messi_micro_routine_script_plans_without_hand_tuning():
+    s = json.loads((ROOT / "content/scripts/224-live-messi.json").read_text(encoding="utf-8"))
+    assert lint.lint_live(s) == [] and room_kits.ledger_check() == []
+    plan = toon.make_plan(s)
+    assert plan["hero"]["num"] == "10"
+    shots = toon.ah_shots(plan)
+    assert all(x.get("act") for x in shots) and any(x["set"] == "pitch" for x in shots)
+    th = next(x for x in shots if x.get("build"))["build"]["theme"]
+    assert th["main"] == "#f7b5cd" and th["accent"] == "#111111" and th["num"] == "10" and th["team"] == "INTER MIAMI"
+    assert th["variant"] != room_kits.live_home(SCRIPT)["theme"]["variant"]

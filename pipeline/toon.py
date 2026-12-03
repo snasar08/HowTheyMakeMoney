@@ -1919,7 +1919,7 @@ def piece_act(piece: dict | None) -> str:
     return "carry_box"
 
 
-LIVE_PIECE_ACT = [(r"trophy|medal|cup|crown", "trophy_lift"), (r"desk|table", "sign_at_desk"), (r"chart|board|screen|map|poster|banner", "point_map"),
+LIVE_PIECE_ACT = [(r"trophy|medal|cup|crown", "raise_trophy"), (r"desk|table", "sign_at_desk"), (r"chart|board|screen|map|poster|banner", "point_map"),
                   (r"basketball|ball|hoop", "dribble"), (r"cash|coin|gold", "count_cash"), (r"box|crate", "carry_box")]
 FIG_RX = re.compile(r"(\$|€|£)?\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|thousand|percent|%|b\b|m\b|k\b)?", re.I)
 
@@ -1941,7 +1941,7 @@ def live_piece_act(piece: dict | None, line: str = "") -> str:
     return next((a for rx, a in LIVE_PIECE_ACT if re.search(rx, nm)), "carry_box")
 
 
-LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("sign_at_desk", "slap_card", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
@@ -2007,6 +2007,9 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         for s in shots:
             if s.get("build") and s.get("view") in wide_to and "cam" not in s:
                 s["view"] = wide_to[s["view"]]
+        for s in shots:      # desk / board acts: the camera stays on the side where the desk, the hands and the board are visible (no back-of-the-head shots)
+            if s.get("build") and (s.get("act") or {}).get("kind") in ("sign_at_desk", "slap_card", "type_code") and s.get("alt"):
+                s["alt"] = {**s["alt"], "yaw": max(-0.28, min(0.28, s["alt"].get("yaw", 0)))}
         trip_alts = [None, {"yaw": 0.55, "k": 0.62, "dy": 0.0}, {"yaw": -0.35, "k": 0.78, "dy": -0.9}]
         j = 0
         for i, s in enumerate(shots):

@@ -339,9 +339,9 @@ ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store"
 # ---- Dec 3 BUILD acts (acts/build.ts): the hero USES the piece the line added to the buildroom studio. Named only by the script's "act" key
 # (no regex table entries). type_code: desk + typing; point_map: marker on a city map board; mocap_suit: dotted suit move; watch_counter: big sales
 # counter ticking up + cheer; carry_box: walk in through a door with a box; hand_disc: game box handed over a counter.
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "sign_at_desk", "slap_card"]   # the last two: LIVE acts (acts/live.ts)
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "sign_at_desk", "slap_card", "raise_trophy"]   # the last two: LIVE acts (acts/live.ts)
 ACTS = ACTS + BUILD_ACTS
-ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "sign_at_desk": "sit", "slap_card": "stand"})
+ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "sign_at_desk": "sit", "slap_card": "stand", "raise_trophy": "stand"})
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
 # Dec 3 LIVE acts (acts/live.ts): the hero MOVES with a piece of his room. sign_at_desk: walks to the desk, sits, signs, the paper flies up onto the wall;

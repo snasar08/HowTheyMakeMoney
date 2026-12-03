@@ -8,6 +8,7 @@ import { toonMat, outline, canvasTex, seeded } from "../common";
 import { makeExtra } from "../char";
 import type { Char, Look, Expr } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
+import { makeThing } from "../things3d";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -97,7 +98,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     // walk in from the left, then turn and sit
     const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w), fz = sitting ? 0 : 0;
     hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : t < T3 ? -0.55 : -0.55 + (t - T3) * 0.0), c.heroAt[1] - (t >= T1 && t < T3 ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0) + fz);
-    hero.root.rotation.y = t < T1 ? mix(1.4, 0.95, w) : 0.95;
+    hero.root.rotation.y = t < T1 ? mix(1.4, 0.6, w) : 0.6;   // turned toward the lens so the number on his chest stays readable
     const pose = t < T1 ? "walk" : t < T3 ? "sit" : "cheer";
     hero.set(t, pose, he);
     // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
@@ -134,7 +135,7 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const w = seg(t, 0, T1), he: Expr = t < T2 ? "focus" : "laugh";
     hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.3, w), c.heroAt[1], c.heroAt[2] + mix(0.5, 0.1, w));
     const pose = t < T1 ? "walk" : "stand"; hero.set(t, pose, he);
-    const hand = lerpV(world(c, new Vec(-0.2, 1.2, 0.3)), world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
+    const hand = lerpV(world(c, new Vec(0.55, 0.95, 0.2)), world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
     const slapped = t >= T2 - 0.12;
     card.position.copy(slapped ? target.clone().add(new Vec(0, 0, 0.02)) : hand.clone().sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1)));
     if (t < T2 - 0.12) armW(hero, "r", hand, [1, -0.5, -0.3]); else { const up = seg(t, T2 + 0.1, T2 + 0.5); armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2, 0.3)), up), [1, -0.6, -0.3]); }
@@ -144,4 +145,33 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const LIVE: Record<string, ActDef> = { sign_at_desk, slap_card };
+/** raise_trophy: he picks the trophy off its stand, LIFTS it overhead with both hands (shout, confetti, a little shake), then walks to the shelf and SETS it down there */
+const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), th = makeThing("trophy");
+  const SC = 1.8; th.root.scale.setScalar(SC); G.add(th.root);
+  bx(G, 0.5, 0.6, 0.5, "#6b4a2a", 0.2, 0.3, 0.2, 0.02);                                   // the stand he lifts it from
+  bx(G, 1.5, 0.08, 0.5, "#8a5a36", 1.9, 1.15, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 1.2, 0.58, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 2.6, 0.58, -0.1, 0.02);   // the shelf he sets it on
+  for (const x of [1.5, 2.3]) { const m = makeThing("trophy"); m.root.scale.setScalar(0.7); m.root.position.set(x, 1.19, -0.1); G.add(m.root); }
+  const conf = sparks(G, new Vec(0.2, 2.5, 0.2), 22, c.seed), conf2 = sparks(G, new Vec(1.8, 1.9, 0.1), 12, c.seed + 5);
+  const A = 0.7, B = 1.7, C = 2.7, D = 3.6;      // pick up, lift overhead, walk to the shelf, set it down
+  return { tick(t) {
+    const w = seg(t, C - 0.1, D - 0.5), pose = t >= C - 0.1 && t < D - 0.5 ? "walk" : "stand";
+    const he: Expr = t < A ? "focus" : t < C ? "shout" : "grin";
+    hero.root.position.set(c.heroAt[0] + mix(0, 1.3, w) - 0.1, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = t >= C - 0.1 ? mix(0.5, 1.2, w) * (t < D ? 1 : 0.8) : 0.3;
+    hero.set(t, pose, he);
+    const hx = hero.root.position.x - c.heroAt[0];
+    // trophy path: stand -> chest -> overhead (shake) -> carried -> shelf
+    const lift = seg(t, A, B), carry = seg(t, C, D - 0.5), put = seg(t, D - 0.5, D);
+    const p = new Vec(0.2, 0.75, 0.2);
+    p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin(t * 10) * 0.04 * (t > B && t < C ? 1 : 0), 0.3), lift);
+    if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
+    th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;
+    const hold = t < D, off = put * 0.0;
+    if (hold) { armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]); }
+    else { const dn = seg(t, D, D + 0.4); armW(hero, "r", lerpV(world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), rest(hero, "r", -0.5, 0.15), dn), [1, -0.6, -0.3]); armW(hero, "l", lerpV(world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), rest(hero, "l", -0.5, 0.15), dn), [-1, -0.6, -0.3]); }
+    conf(t - (B + 0.1)); conf2(t - D);
+    return { pose, t, expr: he };
+  } };
+} };
+
+export const LIVE: Record<string, ActDef> = { sign_at_desk, slap_card, raise_trophy };

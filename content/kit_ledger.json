@@ -4,5 +4,11 @@
     "brand": "KNICKS",
     "kit": "locker",
     "variant": 0
+  },
+  {
+    "script_id": "224",
+    "brand": "INTER MIAMI",
+    "kit": "locker",
+    "variant": 1
   }
 ]

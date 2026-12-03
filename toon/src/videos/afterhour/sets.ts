@@ -444,6 +444,14 @@ function buildroom(): SetObj {
       else { c.beginPath(); c.arc(r, sy, k, 0, PI * 2); c.stroke(); c.beginPath(); c.moveTo(r - k, sy); c.lineTo(r + k, sy); c.moveTo(r, sy - k); c.lineTo(r, sy + k); c.stroke(); c.beginPath(); c.arc(r - k * 1.5, sy, k * 0.9, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(r + k * 1.5, sy, k * 0.9, PI - 0.9, PI + 0.9); c.stroke(); }
       c.font = `900 ${size / (((th.team ?? "").length > 8) ? 8 : 6)}px "Arial Black", Arial`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(th.team ?? "", r, r * 1.42); });
     if (th.team) vplane(g, 1.6, 1.6, basic(badge(256), 1.05, false), V % 2 ? -1.0 : 1.0, 4.9, -6.94);   // the badge plaque on the back wall beside the door
+    // back wall type (variant, visible from every hero camera): 0 windows + skyline, 1 big colour blocks in his colours, 2 a trophy wall with shelves
+    const BW = V % 3;
+    if (BW === 1) for (const sx of [-1, 1]) [[2.2, 1.5, main], [3.7, 1.5, acc], [5.2, 1.5, "#ffffff"], [6.7, 1.5, main]].forEach(([x, w, col], i) => bx(g, w as number, H - 0.4, 0.05, T(col as string), sx * (x as number) * (sx > 0 ? 1 : 1) + (sx < 0 && i % 2 ? 0 : 0), (H - 0.4) / 2 + 0.2, -6.9).castShadow = false);
+    if (BW === 2) for (const sx of [-1, 1]) { bx(g, 5.2, 3.6, 0.05, T("#15181f"), sx * 4.7, 2.2, -6.9).castShadow = false;
+      for (let r = 0; r < 4; r++) { bx(g, 5.0, 0.06, 0.25, T(acc), sx * 4.7, 0.9 + r * 0.8, -6.8).castShadow = false; for (let i = 0; i < 6; i++) cy(g, 0.1, 0.07, 0.34, T(i % 2 ? "#e8c24a" : "#d9dde3"), sx * 4.7 - 2.1 + i * 0.84, 1.1 + r * 0.8, -6.8, 0.01, 8); } }
+    // ceiling lights (variant) and a foreground bench row on some variants
+    if (V % 3 === 2) for (const x of [-3.5, 3.5]) glow(g, 3.2, 0.1, 0.3, acc, x, H - 0.3, -1.5, 2.0);
+    if (V % 5 === 1 || V % 5 === 3) { bx(g, 2.8, 0.1, 0.5, T("#d9d2c4"), V % 2 ? 2.4 : -2.4, 0.46, 2.4, 0.02); for (const dx of [-1.2, 1.2]) bx(g, 0.1, 0.44, 0.45, T(main), (V % 2 ? 2.4 : -2.4) + dx, 0.22, 2.4); }
     const SKIN = ["#8d5a3b", "#d9a577", "#5a3a28", "#c68642", "#f1c27d"], figure = (x: number, z: number, body: string, legs: string, skin: string, sit: boolean, ry: number) => {
       const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = ry; g.add(f);
       const y0 = sit ? 0.5 : 0; cy(f, 0.19, 0.17, 0.62, T(body), 0, y0 + 0.95, 0, 0.012, 12); cy(f, 0.15, 0.15, sit ? 0.3 : 0.7, T(legs), 0, y0 + (sit ? 0.55 : 0.4), sit ? 0.12 : 0, 0.012, 10);
