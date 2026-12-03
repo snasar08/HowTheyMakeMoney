@@ -170,7 +170,7 @@ def act_for(sc: dict, theme: dict) -> dict:
 
 
 KIT = {"tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthT", "acthO", "acthT2", "acthOL", "acthT3", "acthO3"]    # top-down / over-the-shoulder: face out of frame, hands in the middle
+CLOSE_VIEWS = ["acthT", "acthO", "acthTT", "acthT2", "acthOL", "acthOT", "acthT3", "acthO3", "acthTTa", "acthOTL", "acthTTb"]    # top-down / over-the-shoulder: face out of frame, hands in the middle
 MID_VIEWS = ["actmid", "actmidL", "actmidR"]                                 # the result: whole head with headroom
 ACT_FOV = 44.0                                                               # Ah.tsx fovOf for an act shot
 HEAD_C, HEAD_R = (0.0, 1.55, 0.0), 0.33                                      # the recurring person's head (centre, radius, metres)
@@ -237,11 +237,12 @@ def hands_problems(shots: list) -> list[str]:
     return out
 
 
-def _pick(cands: list, last: list, used: set, kind: str) -> str:
+def _pick(cands: list, last: list, used: set, kind: str, count: dict) -> str:
+    """The least-used view that is not one of the last two and not yet used with this act (so nothing repeats while a fresh picture exists)."""
     ok = [v for v in cands if view_ok(v)] or cands
     for pool in ([v for v in ok if v not in last[-2:] and (kind, v) not in used], [v for v in ok if v not in last[-2:]], ok):
         if pool:
-            return pool[0]
+            return min(pool, key=lambda v: (count.get(v, 0), ok.index(v)))
     return ok[0]
 
 
@@ -250,7 +251,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     (never idle), carries the theme. The FIRST shot is a mid-shot (the establishing picture: wall sign, shelf, queue), then every 2nd-3rd shot is the mid-shot of the
     result (the act's `_mid` twin). Close-ups rotate top-down / over-the-shoulder cameras so no composition repeats (hands_problems)."""
     th = plan.get("hands") or {}
-    run, cyc, hv, lastv, used = 0, 0, 0, [], set()
+    run, cyc, lastv, used, count = 0, 0, [], set(), {}
     first = True
     for s in shots:
         a = s.get("act") or {}
@@ -275,7 +276,9 @@ def ah_hands(shots: list, plan: dict) -> None:
             run = 0
         first = False
         a["kind"] = base + ("_mid" if mid else "")
-        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"])
+        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"], count)
+        count[s["view"]] = count.get(s["view"], 0) + 1
+        a["arg"] = dict(a.get("arg") or {}, view=s["view"])                            # per shot copy: the queue only stands in the default mid-shot
         used.add((a["kind"], s["view"]))
         lastv.append(s["view"])
         s["act"] = a

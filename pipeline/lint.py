@@ -71,8 +71,8 @@ def lint_hands(s: dict) -> list[str]:
             err.append("hands brand block needs colors: at least one #rrggbb")
         if not str(b.get("hq") or "").strip():
             err.append('hands brand block needs "hq" (the place kind: bank, shop, cafe, cinema, studio, lab ...)')
-    text = (s.get("description") or "") + " " + " ".join(sc.get("narration", "") for sc in s.get("scenes", []))
-    flat = text.replace(",", "")
+    cited = re.split(r"Our math", s.get("description") or "")[0]   # only what the sources say; derived "Our math" figures and made-up examples stay in the narration
+    flat = cited.replace(",", "")
     for i, sc in enumerate(s.get("scenes", [])):
         for j, t in enumerate(sc.get("toon") or []):
             w = f"scene {i + 1} sentence {j + 1}"
@@ -80,8 +80,8 @@ def lint_hands(s: dict) -> list[str]:
                 err.append(f"{w}: hands format needs both a step verb and a hands object (e.g. \"step\": \"tap\", \"hands\": \"card\")")
                 continue
             num = re.search(r"\d[\d.,]*", str((t.get("card") or {}).get("text") or ""))
-            if num and num.group(0).strip(".,").replace(",", "") not in flat:
-                err.append(f"{w}: card number {t['card']['text']!r} is not in the script's own text (sources / narration): drop it")
+            if num and not re.search(r"(?<![\d])" + re.escape(num.group(0).strip(".,").replace(",", "")) + r"(?![\d])", flat):
+                err.append(f"{w}: card number {t['card']['text']!r} is not in the script's cited source text (the part of the description before 'Our math'): drop it")
     return err
 
 

@@ -31,7 +31,7 @@ def test_plan_every_shot_is_a_hand_act_with_cadence():
     for m in kinds:                                                                   # a mid-shot result at least every 3 close-ups
         run = 0 if m else run + 1
         assert run <= 3
-    assert all(s["view"] in ("acth", "acthp", "actmid") for s in sh)
+    assert hands.hands_problems(sh) == []                                             # head rule, no repeated picture, cadence, nothing loose
     assert len({s["act"]["kind"].replace("_mid", "") for s in sh}) >= 5               # the library is really used
 
 
@@ -77,3 +77,41 @@ def test_workspace_is_laid_out_per_brand():
     assert c["centerpiece"] == "" and c["details"]                      # unknown names are dropped, details fall back to a seeded pick
     arg = hands.act_for({"step": "tap", "hands": "card"}, a)["arg"]
     assert arg["name"] == "Alpha" and arg["centerpiece"] == "phone" and arg["details"] == ["screens", "posters"]
+
+
+def test_head_rule_and_views():
+    assert all(hands.view_ok(v) for v in hands.CLOSE_VIEWS + hands.MID_VIEWS)
+    assert hands.head_seen("actmid")[0] >= 0.999 and hands.head_seen("acthT")[0] <= hands.MAX_HEAD_SEEN
+    from pipeline import facemap
+    facemap.VIEWS["bogus_close"] = [(0.1, 1.55, 2.4), (0.1, 1.5, 2.2), (0, 1.5, 0)]            # a front face close-up: the giant head fills the frame
+    assert not hands.view_ok("bogus_close")
+    facemap.VIEWS["bogus_mid"] = [(0.1, 1.8, 2.2), (0.1, 1.8, 2.0), (0, 2.1, 0)]               # a mid-shot that cuts the head at the top
+    hands.MID_VIEWS.append("bogus_mid")
+    try:
+        assert not hands.view_ok("bogus_mid")
+    finally:
+        hands.MID_VIEWS.remove("bogus_mid")
+        facemap.VIEWS.pop("bogus_close"); facemap.VIEWS.pop("bogus_mid")
+
+
+def test_repeated_picture_is_flagged():
+    sh = toon.ah_shots(toon.make_plan(_script()))
+    bad = [dict(s) for s in sh]
+    bad[1] = dict(bad[1], view=bad[0]["view"])
+    assert hands.hands_problems(bad)
+    bad = [dict(s) for s in sh]
+    bad[0] = dict(bad[0], cards=[{"text": "9"}])
+    assert hands.hands_problems(bad)
+
+
+def test_lint_hands_numbers_and_tags():
+    d = json.loads((ROOT / "content/scripts/224-hands-debit-tap.json").read_text(encoding="utf-8"))
+    assert lint.lint_hands(d) == []
+    nums = [t["card"]["text"] for sc in d["scenes"] for t in sc["toon"] if t.get("card")]
+    assert set(nums) <= {"34¢", "21¢", "100.7B", "$34.12B"}, nums               # only figures that are in the sources
+    d["scenes"][0]["toon"][0]["card"] = {"text": "$4.79", "kind": "screen"}                          # a made-up example number
+    assert any("cited source" in e for e in lint.lint_hands(d))
+    d["scenes"][0]["toon"][0].pop("step")
+    assert any("step verb" in e for e in lint.lint_hands(d))
+    d.pop("brand")
+    assert any("brand" in e for e in lint.lint_hands(d))

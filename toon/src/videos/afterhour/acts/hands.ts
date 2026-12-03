@@ -55,12 +55,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk" };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -75,10 +75,20 @@ const pattern = (kind: number, c1: string, c2: string, w = 256, h = 256, n = 8) 
 const pmat = (kind: number, c1: string, c2: string, rep = 1) => { const t = pattern(kind, c1, c2); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); };
 const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 const thingH = (name: string, h: number, color?: string, text?: string) => { const th = makeThing(name, { color, text }), g = new THREE.Group(); th.root.scale.setScalar(h / th.size); g.add(th.root); return g; };
+/** the brand BADGE: its colours + a generic symbol (never a real logo) + the name as plain small text; shown on the terminal, card, pouch, packaging, apron */
+const badge = (th: Required<HTheme>, w: number, text = true) => new THREE.Mesh(new THREE.PlaneGeometry(w, w * (text ? 1.0 : 0.8)), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, map: canvasTex(256, text ? 256 : 205, (g) => {
+  g.fillStyle = th.mat; g.beginPath(); g.arc(128, text ? 108 : 102, 96, 0, PI * 2); g.fill(); g.strokeStyle = th.accent; g.lineWidth = 12; g.beginPath(); g.arc(128, text ? 108 : 102, 84, 0, PI * 2); g.stroke();
+  g.fillStyle = th.accent; const cx = 128, cy0 = text ? 108 : 102, k = th.seed % 5;
+  if (k === 0) { g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 22 : 52, a = -PI / 2 + i * PI / 5; g.lineTo(cx + Math.cos(a) * r, cy0 + Math.sin(a) * r); } g.fill(); }          // star
+  else if (k === 1) { g.beginPath(); g.moveTo(cx + 8, cy0 - 56); g.lineTo(cx - 34, cy0 + 8); g.lineTo(cx - 2, cy0 + 8); g.lineTo(cx - 10, cy0 + 56); g.lineTo(cx + 36, cy0 - 12); g.lineTo(cx + 4, cy0 - 12); g.fill(); }   // bolt
+  else if (k === 2) { g.beginPath(); g.moveTo(cx, cy0 - 56); g.lineTo(cx + 46, cy0); g.lineTo(cx, cy0 + 56); g.lineTo(cx - 46, cy0); g.fill(); }   // diamond
+  else if (k === 3) { g.beginPath(); g.arc(cx, cy0, 46, 0, PI * 2); g.fill(); g.fillStyle = th.mat; g.beginPath(); g.arc(cx + 16, cy0 - 8, 36, 0, PI * 2); g.fill(); }  // crescent
+  else { g.fillRect(cx - 48, cy0 - 12, 96, 24); g.fillRect(cx - 12, cy0 - 48, 24, 96); }                                                           // plus
+  if (text) { g.fillStyle = "#10131c"; g.font = "900 34px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.fillText(th.name.toUpperCase().slice(0, 10), 128, 246, 240); } }) }));
 /** a packaged box with the brand's name as plain text on the front */
 function pack(p: THREE.Object3D, th: Required<HTheme>, x: number, y: number, z: number, w: number, h: number, d: number, i: number) {
   const col = i % 2 ? th.mat : th.accent, g = new THREE.Group(); g.position.set(x, y, z); p.add(g);
-  bx(g, w, h, d, col, 0, h / 2, 0, 0.012); const l = label(th.name.toUpperCase().slice(0, 12), w * 0.85, h * 0.35, col, i % 2 ? th.tcol : "#10131c", 70); l.position.set(0, h * 0.55, d / 2 + 0.003); g.add(l);
+  bx(g, w, h, d, col, 0, h / 2, 0, 0.012); const l = badge(th, Math.min(w, h) * 0.7, false); l.position.set(0, h * 0.55, d / 2 + 0.003); g.add(l);
 }
 
 /** the table, the mat, the brand's wall behind, details and a centerpiece: laid out differently for every brand (seeded by its name) */
@@ -103,6 +113,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   bx(G, W0, 0.5, 0.08, th.table, 0, 0.25, wz + 0.05, 0.01);                                                         // skirting
   const sgn = rnd() < 0.5 ? -1 : 1;
   const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, 2.3, wz + 0.04); G.add(sign);
+  const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, 2.3, wz + 0.05); G.add(wb);
   if (th.walls[1]) { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); G.add(s2); }
   const det = th.details.length ? th.details : ["shelves", "screens"];
   det.slice(0, 3).forEach((d, i) => {
@@ -122,7 +133,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) pack(G, th, sgn * 0.2 - 0.8 + k * 0.32, 0.97 + r * 0.55, wz + 0.2, 0.24, 0.2 + ((k + r) % 2) * 0.08, 0.18, k + r);
     const mk = (i: number) => { const e = makeExtra({ body: [th.accent2, th.mat, th.accent][i % 3], legs: "#2a2f45", skin: ["#8d5524", "#e0ac69", "#c68642"][(th.seed + i) % 3], hat: "hair", hair: ["#1a1410", "#5a3a1a"][i % 2] } as Look);
       e.root.position.set(c.heroAt[0] + (-sgn) * (0.55 + i * 0.45), c.heroAt[1], c.heroAt[2] + 1.9 + i * 0.6); e.root.rotation.y = PI + (-sgn) * 0.35; c.root.add(e.root); extras.push(e); };
-    mk(0); mk(1); mk(2);                                                                                                                                // the queue
+    if (th.view === "actmid") { mk(0); mk(1); mk(2); }                                                                                                                                // the queue
   } else if (th.kit === "bar") {
     bx(G, 0.5, 0.42, 0.32, th.mat, -sgn * 0.78, TY + 0.21, 0.2, 0.012); bx(G, 0.4, 0.1, 0.34, th.accent, -sgn * 0.78, TY + 0.47, 0.2, 0.012); cy(G, 0.025, 0.1, "#2b2b33", -sgn * 0.78, TY + 0.3, 0.38, 0.006);
     for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, sgn * (0.6 + i * 0.12), TY + 0.055, 0.2, 0.008, 0.035);                                 // a rack of cups
@@ -237,10 +248,10 @@ const tap: Body = (c, th, G, hero) => {
   const scr = bx(term, 0.22, 0.012, 0.085, "#0e1018", 0, 0.085, -0.04, 0); const okM = new THREE.MeshBasicMaterial({ color: th.accent2, toneMapped: false }); const idleM = scr.material as THREE.Material;
   for (let i = 0; i < 9; i++) bx(term, 0.04, 0.012, 0.03, "#8f93a3", -0.07 + (i % 3) * 0.07, 0.076, 0.03 + Math.floor(i / 3) * 0.035, 0);
   const tick = bx(term, 0.07, 0.014, 0.02, "#0b3d1e", 0, 0.092, -0.04, 0); tick.visible = false;
-  const lt = label(th.name.toUpperCase().slice(0, 10), 0.2, 0.04, "#0e1018", th.accent, 60); lt.position.set(0, 0.0705, 0.1); lt.rotation.x = -0.3; term.add(lt); lt.position.set(0, 0.04, 0.122); lt.rotation.x = 0;   // the brand name, small, on the terminal front
+  const lt = badge(th, 0.06, false); lt.position.set(0.1, 0.04, 0.122); term.add(lt); const lt2 = label(th.name.toUpperCase().slice(0, 10), 0.14, 0.03, "#2b2d38", th.accent, 54); lt2.position.set(-0.03, 0.04, 0.122); term.add(lt2);   // the brand name, small, on the terminal front
   const card = new THREE.Group(); G.add(card);
   if (/phone/i.test(th.obj)) { bx(card, 0.1, 0.014, 0.19, "#22252e", 0, 0, 0, 0.005); bx(card, 0.085, 0.015, 0.16, th.accent2, 0, 0.001, 0, 0); }          // pay by phone
-  else { bx(card, 0.2, 0.012, 0.125, th.accent, 0, 0, 0, 0.005); bx(card, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); cy(card, 0.02, 0.014, "#f6c21f", -0.06, 0, 0.03, 0); const cl2 = label(th.name.toUpperCase().slice(0, 8), 0.12, 0.03, th.accent, "#10131c", 60); cl2.rotation.x = -PI / 2; cl2.position.set(0.0, 0.0075, 0.03); card.add(cl2); }
+  else { bx(card, 0.2, 0.012, 0.125, th.accent, 0, 0, 0, 0.005); bx(card, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); cy(card, 0.02, 0.014, "#f6c21f", -0.06, 0, 0.03, 0); const cl2 = badge(th, 0.06, false); cl2.rotation.x = -PI / 2; cl2.position.set(0.05, 0.0075, 0.0); card.add(cl2); }
   const spk = sparks(G, new Vec(T.x, TY + 0.2, T.z), 8, c.seed, th.accent2);
   return (t) => {
     const come = seg(t, 0, 0.55), p = (k: number) => Math.max(0, Math.sin(cl((t - k) / 0.28) * PI));
@@ -282,7 +293,7 @@ const hide: Body = (c, th, G, hero) => {
   const pouch = new THREE.Group(); pouch.position.copy(Pz); G.add(pouch);
   bx(pouch, 0.3, 0.2, 0.2, th.mat, 0, 0.1, 0, 0.012); bx(pouch, 0.3, 0.025, 0.2, th.accent, 0, 0.19, 0, 0.008);
   const flap = new THREE.Group(); flap.position.set(0, 0.2, -0.1); pouch.add(flap); bx(flap, 0.3, 0.02, 0.22, th.accent, 0, 0.01, 0.11, 0.01);
-  const lb = label(th.name.toUpperCase().slice(0, 8), 0.22, 0.06, th.mat, th.tcol, 60); lb.position.set(0, 0.08, 0.102); pouch.add(lb);
+  const lb = badge(th, 0.1, true); lb.position.set(0, 0.09, 0.102); pouch.add(lb);
   const spk = sparks(G, new Vec(Pz.x, TY + 0.3, Pz.z), 8, c.seed, th.accent2);
   return (t) => {
     const a = seg(t, 0.0, 0.45), b = seg(t, 0.45, 1.15), fold = seg(t, 1.25, 1.65), pat = t > 1.7 ? Math.sin((t - 1.7) * 16) * 0.02 * (1 - seg(t, 2.2, 2.5)) : 0;
