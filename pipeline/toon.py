@@ -1419,12 +1419,17 @@ def ah_outro(shots: list, ctx: dict) -> list:
         pairs.add((s["set"], s.get("view")))
     story = [x for x in dict.fromkeys(b["set"] for b in body) if x in AH_ALL_SETS and x != "space" and x not in AH_DARK_SETS]
     pool = story + [x for x in AH_OUTRO_SETS if x not in story and x in AH_ALL_SETS and (x != "space" or sets_used.get("space"))]   # Dec 1 (091): the moon set floats a big Earth beside the head; the ending only goes there if the story did
+    kit = ah_kit_place(str(((ctx or {}).get("script") or {}).get("loop") or ""))
+    if kit and kit in AH_ALL_SETS and kit not in pool and kit not in ("throne",):
+        pool.append(kit)   # the loop names a place ("ride a roller coaster"): it may end there even if the story never went
     prev = None
     for s in shots:
         if not s.get("_outro_f"):
             prev = s
             continue
-        txt = s.get("_txt", "")
+        # r17 160: the outro pieces carry their source text, not the loop line, so "next time you ride a roller coaster" never
+        # reached the fit check (ending in the office); the script's loop line is read here too
+        txt = (s.get("_txt", "") + " " + str(((ctx or {}).get("script") or {}).get("loop") or "")).strip()
         order = sorted(pool, key=lambda st: (not _ah_outro_fits(st, txt), not sets_used.get(st), st in ("stage", "throne"),
                                              sets_used.get(st, 0), bool(prev and prev["set"] == st), pool.index(st)))
         opening = body[0]["set"] if body else None

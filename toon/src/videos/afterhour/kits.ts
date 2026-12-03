@@ -397,20 +397,20 @@ export function oldtown(): SetObj {
   // across the back: a continuous street wall just behind the fountain's ground (front faces at z = -7.4)
   for (let i = -7; i <= 7; i++) building(i * U, -15, 0, 2 + Math.floor(r() * 3));
   // down both sides (front faces at |x| = 6.6, turned to look in at the square)
-  for (const sx of [-1, 1]) for (const z of [4.6, 1.6, -1.4, -4.4, -7.4, -10.4, -13.4]) building(sx * 7.4, z, sx > 0 ? -PI / 2 : PI / 2, 2 + Math.floor(r() * 3));
+  for (const sx of [-1, 1]) for (const z of [4.6, 1.6, -1.4, -4.4, -7.4, -10.4, -13.4]) building(sx * 10.6, z, sx > 0 ? -PI / 2 : PI / 2, 2 + Math.floor(r() * 3));
   // Dec 3 (r16 201 "You turn your back to the fountain": the reverse view saw blocky trees and black void): a closed square, a street wall behind the camera too
   // kept well clear of the cameras (a lens inside a building sees its dark inside): wider sides behind the hero, the closing wall far back
-  for (const sx of [-1, 1]) for (const z of [7.6, 10.6, 13.6, 16.6, 19.6]) building(sx * 10.4, z, sx > 0 ? -PI / 2 : PI / 2, 2 + Math.floor(r() * 3));
-  for (let i = -7; i <= 7; i++) building(i * U, 23, PI, 2 + Math.floor(r() * 3));
+  for (const sx of [-1, 1]) for (const z of [7.6, 10.6, 13.6, 16.6, 19.6, 22.6, 25.6, 28.6, 31.6]) building(sx * 12.6, z, sx > 0 ? -PI / 2 : PI / 2, 2 + Math.floor(r() * 3));
+  for (let i = -7; i <= 7; i++) building(i * U, 34, PI, 2 + Math.floor(r() * 3));
   // a second, taller row behind the first so the gaps between roofs are never sky-only
   for (let i = -6; i <= 6; i++) building(i * U + 1.5, -18.3, 0, 3 + Math.floor(r() * 2));
   // street lamps, benches and trees at the edges of the square (never in the middle)
   for (const sx of [-1, 1]) {
-    kp(g, "k_retro_detail_light_single", 3.6, sx * 5.2, 0, 2.6, sx > 0 ? PI : 0); kp(g, "k_retro_detail_light_double", 3.6, sx * 5.2, 0, -5.4, sx > 0 ? PI : 0);
+    kp(g, "k_retro_detail_light_single", 3.6, sx * 5.2, 0, 2.6, sx > 0 ? PI : 0); kp(g, "k_retro_detail_light_double", 3.6, sx * 5.2, 0, -11.5, sx > 0 ? PI : 0);
     kp(g, "k_retro_detail_bench", 1.8, sx * 5.0, 0, -1.4, sx > 0 ? -PI / 2 : PI / 2);
 
   }
-  const L = lights(["#ffe8c4", "#b8905a", 1.3], ["#ffcf8a", 2.7, [-8, 13, 10]], [["#ffb85c", 14, [-5.2, 3.4, 2.6], 16], ["#ffb85c", 14, [5.2, 3.4, -5.4], 16], ["#ffd9a0", 12, [0, 6, 6], 22]], 18);
+  const L = lights(["#ffe8c4", "#b8905a", 1.3], ["#ffcf8a", 2.7, [-8, 13, 10]], [["#ffb85c", 14, [-5.2, 3.4, 2.6], 16], ["#ffb85c", 14, [5.2, 3.4, -11.5], 16], ["#ffd9a0", 12, [0, 6, 6], 22]], 18);
   return { root: g, lights: L, fog: new THREE.Fog("#f0d6aa", 40, 130), bg: "#f2d9ae",
     spots: { spot: [0, 0, 0], piazza: [0, 0, 0], square: [0, 0, 0], fountain: [-1.3, 0, -3.2], landmark: [-1.3, 0, -3.2], street: [0, 0, -10], sign: [0, 5.5, -9] } };
 }
