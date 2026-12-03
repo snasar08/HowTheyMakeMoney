@@ -122,21 +122,20 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
   actcode: { from: [0.3, 1.6, 5.2], to: [0.3, 1.6, 4.7], look: [0.2, 1.4, 0], blur: 1 },     // seated coder, middle screen + DEPLOY button
-  // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
-  acthT: { from: [0.0, 2.8, 1.35], to: [0.0, 2.7, 1.4], look: [0.0, 0.86, 0.92], blur: 1 },
-  acthT2: { from: [1.5, 2.4, 1.1], to: [1.4, 2.3, 1.15], look: [0.22, 0.86, 0.8], blur: 1 },
-  acthT3: { from: [-1.5, 2.4, 1.1], to: [-1.4, 2.3, 1.15], look: [-0.22, 0.86, 0.8], blur: 1 },
-  acthO: { from: [1.4, 1.7, -0.3], to: [1.3, 1.65, -0.2], look: [-0.1, 0.86, 0.8], blur: 1 },
-  acthOL: { from: [-1.4, 1.7, -0.3], to: [-1.3, 1.65, -0.2], look: [0.1, 0.86, 0.8], blur: 1 },
-  acthO3: { from: [1.2, 2.1, -0.2], to: [1.1, 2.0, -0.1], look: [0.0, 0.86, 0.8], blur: 1 },
-  acthTT: { from: [0.0, 2.0, 1.15], to: [0.0, 1.9, 1.2], look: [0.0, 0.86, 0.66], blur: 1 },
-  acthTTa: { from: [0.5, 2.0, 1.2], to: [0.45, 1.9, 1.25], look: [0.05, 0.86, 0.68], blur: 1 },
-  acthTTb: { from: [-0.5, 2.0, 1.2], to: [-0.45, 1.9, 1.25], look: [-0.05, 0.86, 0.68], blur: 1 },
+  acthT: { from: [0.0, 2.1, 0.95], to: [0.0, 2.0, 0.97], look: [0.0, 0.86, 0.66], blur: 1 },
+  acthTa: { from: [0.15, 2.4, 1.0], to: [0.15, 2.3, 1.0], look: [0.15, 0.86, 0.68], blur: 1 },
+  acthTb: { from: [-0.15, 1.85, 0.9], to: [-0.15, 1.8, 0.92], look: [-0.15, 0.86, 0.66], blur: 1 },
+  acthTc: { from: [0.0, 2.7, 1.4], to: [0.0, 2.6, 1.4], look: [0.0, 0.86, 1.0], blur: 1 },
+  acthO: { from: [1.4, 1.7, -0.3], to: [1.3, 1.65, -0.2], look: [-0.1, 0.86, 1.1], blur: 1 },
+  acthOL: { from: [-1.4, 1.7, -0.3], to: [-1.3, 1.65, -0.2], look: [0.1, 0.86, 1.1], blur: 1 },
+  acthO3: { from: [1.2, 2.1, -0.2], to: [1.1, 2.0, -0.1], look: [0.2, 0.86, 0.8], blur: 1 },
   acthOT: { from: [1.3, 1.5, 0.1], to: [1.2, 1.46, 0.15], look: [0.28, 0.9, 0.7], blur: 1 },
   acthOTL: { from: [-1.3, 1.5, 0.1], to: [-1.2, 1.46, 0.15], look: [-0.28, 0.9, 0.7], blur: 1 },
-  actmid: { from: [0.35, 1.75, 4.3], to: [0.3, 1.7, 3.9], look: [0.1, 1.2, 0.3], blur: 1 },
-  actmidL: { from: [-1.1, 1.7, 4.1], to: [-0.95, 1.65, 3.8], look: [0.0, 1.2, 0.3], blur: 1 },
-  actmidR: { from: [1.2, 1.65, 3.9], to: [1.05, 1.62, 3.6], look: [-0.05, 1.2, 0.3], blur: 1 },
+  actmid: { from: [0.0, 1.7, 4.4], to: [0.0, 1.65, 4.0], look: [0.0, 1.2, 0.3], blur: 1 },
+  actmidL: { from: [-2.5, 1.7, 3.4], to: [-2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
+  actmidR: { from: [2.5, 1.7, 3.4], to: [2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
+  actmidH: { from: [0.4, 3.0, 3.8], to: [0.35, 2.9, 3.5], look: [0.0, 1.0, 0.3], blur: 1 },
+  // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
 /** Dec 1 R3 (world look): k is 1.0 now (the Nov 16 pull-in made the acted hero ~45% of the frame; the place shot is the default, see toon.py ah_world). Nov 16 (owner: the acted hero was ~1/8 of the frame): pull each act view in along its own view ray (k < 1 = closer) and aim lower, so the whole body fills ~45% of the frame height; the head-in-frame guard below still backs off for jumps */
@@ -686,7 +685,7 @@ const Inner: React.FC = () => {
     }
   }
   if (yaw) cam.rotateY(yaw);
-  if (!b.run && !b.pov3 && !s.hud) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera
+  if (!b.run && !b.pov3 && !s.hud && !HANDS) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera
   if (s.fx === "slam" && !b.run && !b.pov3) { const sk = shake(f - s.a - 1 - (pairWhip(prevS, s, k) ? WHIP_F : 0)); cam.translateX(sk.x); cam.translateY(sk.y); cam.rotateZ(sk.r); }   // Nov 29 edit style
   // camera staging: glued-to-the-lens bystanders / foreground props (after the final camera pose, tilt included)
   if (s.chars.some((c) => c.fg) || (s.things ?? []).some((t) => t.fg)) {

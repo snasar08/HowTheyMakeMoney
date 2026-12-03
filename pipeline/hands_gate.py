@@ -1,0 +1,143 @@
+"""HANDS preview gate: one still per shot, Gemini (free tier, key from the GEMINI_API_KEY env var only, never printed) says whether the picture shows what the step
+sentence expects (the object clearly, filling a third of the frame, nothing in front of it). A mismatch swaps the camera (then the kit) and the shot is re-rendered.
+
+    python -m pipeline.hands_gate <plan.json> <out_prefix> [--rounds 2]     -> writes <plan.json> (swaps applied) and <out_prefix>report.json, prints pass / fail per shot
+
+There is no pipeline/expect.py in this tree, so expect_for() derives the expect sentence from the line's step / hands tags (the same words the writer gave).
+Exit 0 = every shot passed, 1 = a shot still fails after the swaps, 2 = no key / no answer (NOT verified: the caller must say so).
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from . import hands
+
+API = "https://generativelanguage.googleapis.com/v1beta"
+MODELS = [m for m in os.environ.get("EYES_MODELS", "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m]
+TOON = Path(__file__).resolve().parent.parent / "toon"
+
+EXPECT = {
+    "tap": "a hand holding a bank card (or phone) against a payment terminal whose screen shows a green check mark",
+    "stack": "hands stacking {obj} into a neat pile on the table",
+    "pour": "a hand pouring {obj} from a container into a cup or bowl",
+    "press": "a finger pressing the keys of a keypad / payment keypad, with a lit display",
+    "hide": "a hand dropping {obj} into a pouch or box",
+    "open": "hands opening a box or cash box with something inside",
+    "fold": "hands folding a sheet of paper in half along a crease",
+    "write": "a hand with a pen writing on a receipt or paper",
+}
+
+
+def expect_for(shot: dict) -> str:
+    a = shot.get("act") or {}
+    kind = str(a.get("kind") or "").replace(hands.ACT_PREFIX, "").replace("_mid", "")
+    obj = str((a.get("arg") or {}).get("obj") or "the items")
+    base = EXPECT.get(kind, "hands doing the step").format(obj=obj)
+    if str(a.get("kind") or "").endswith("_mid"):
+        return f"a wider shot of a person at a counter after the step is done: {base}; the whole head is visible"
+    return f"{base}; the object fills at least a third of the frame and nothing is in front of the hands or the object"
+
+
+def frames_of(plan: dict) -> list[int]:
+    return [int(s["a"] + s["n"] * 0.55) for s in plan["ah"]["shots"]]
+
+
+def render(plan_path: Path, prefix: str, frames: list[int]) -> None:
+    env = dict(os.environ, GL=os.environ.get("GL", "angle"))
+    subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, ",".join(str(f) for f in frames), "0.4", str(plan_path)], cwd=TOON, env=env, check=True)
+
+
+def ask(img: Path, expect: str) -> dict | None:
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return None
+    prompt = ("You check one frame of a vertical cartoon video. Expected: " + expect + ". Answer JSON only: "
+              '{"match": true|false, "object_share": "under 15%"|"15-30%"|"30% or more", "blocked": true|false, "why": "one short sentence"}. '
+              "match is true only if the expected object / action is clearly recognisable. blocked is true if something in the foreground covers the hands or the object.")
+    body = {"contents": [{"parts": [{"text": prompt}, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(img.read_bytes()).decode()}}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}
+    for m in MODELS:
+        req = urllib.request.Request(f"{API}/models/{m}:generateContent", data=json.dumps(body).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                res = json.loads(r.read())
+            t = "".join(p.get("text", "") for c in res.get("candidates", []) for p in c.get("content", {}).get("parts", []))
+            return json.loads(t[t.find("{"):t.rfind("}") + 1])
+        except (urllib.error.URLError, ValueError, KeyError):
+            continue
+    return None
+
+
+def passed(r: dict | None, mid: bool) -> bool:
+    if not r:
+        return False
+    if mid:
+        return bool(r.get("match")) and not r.get("blocked")
+    return bool(r.get("match")) and not r.get("blocked") and r.get("object_share") != "under 15%"
+
+
+KIT_SWAP = {"checkout": "desk", "desk": "parcel", "parcel": "bar", "bar": "desk"}
+
+
+def swap(shots: list, i: int, tried: dict) -> str:
+    """Auto-swap for a failed shot: the next camera of its kind that the plan rules allow (not equal to its neighbours); the second failure swaps the kit as well."""
+    s = shots[i]
+    a = s["act"]
+    mid = str(a["kind"]).endswith("_mid")
+    pool = [v for v in (hands.MID_VIEWS if mid else hands.CLOSE_VIEWS) if hands.view_ok(v)]
+    near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
+    done = tried.setdefault(i, {s["view"]})
+    cand = [v for v in pool if v not in near and v not in done]
+    if cand:
+        v = cand[0]
+        done.add(v)
+        s["view"] = v
+        from . import facemap
+        a["arg"] = dict(a["arg"], view=v, cam=[list(p) for p in facemap.VIEWS[v]])
+        return f"camera -> {v}"
+    k = KIT_SWAP.get(a["arg"].get("kit", "desk"), "desk")
+    a["arg"] = dict(a["arg"], kit=k)
+    return f"kit -> {k}"
+
+
+def main(argv: list[str]) -> int:
+    plan_path, prefix = Path(argv[0]), argv[1]
+    rounds = int(argv[argv.index("--rounds") + 1]) if "--rounds" in argv else 2
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    shots = plan["ah"]["shots"]
+    todo, tried, report = list(range(len(shots))), {}, {}
+    for rd in range(rounds + 1):
+        fr = frames_of(plan)
+        render(plan_path, prefix, [fr[i] for i in todo])
+        again = []
+        for i in todo:
+            r = ask(Path(f"{prefix}{fr[i]}.jpg"), expect_for(shots[i]))
+            ok = passed(r, str(shots[i]["act"]["kind"]).endswith("_mid"))
+            report[i] = {"shot": i, "act": shots[i]["act"]["kind"], "view": shots[i]["view"], "kit": shots[i]["act"]["arg"].get("kit"), "pass": ok, "round": rd, "answer": r}
+            print(f"shot {i:2d} {shots[i]['act']['kind']:16s} {shots[i]['view']:9s} {'PASS' if ok else ('FAIL' if r else 'NO ANSWER')}  {(r or {}).get('why', '')}", flush=True)
+            if not ok and r:
+                again.append(i)
+        if not again or rd == rounds:
+            break
+        for i in again:
+            report[i]["swap"] = swap(shots, i, tried)
+        plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        todo = again
+    Path(f"{prefix}report.json").write_text(json.dumps(list(report.values()), ensure_ascii=False, indent=1), encoding="utf-8")
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+    if any(v["answer"] is None for v in report.values()):
+        print("GATE NOT RUN: no GEMINI_API_KEY in the environment (or no answer): shots are unverified", flush=True)
+        return 2
+    return 0 if all(v["pass"] for v in report.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -115,3 +115,40 @@ def test_lint_hands_numbers_and_tags():
     assert any("step verb" in e for e in lint.lint_hands(d))
     d.pop("brand")
     assert any("brand" in e for e in lint.lint_hands(d))
+
+
+def test_round3_cameras_and_cull():
+    from pipeline import facemap
+    # top-down: pitch 60-85 and x aligned (roll 0, no keystone); every view passes the head rule
+    for v in hands.CLOSE_VIEWS + hands.MID_VIEWS:
+        assert hands.view_ok(v), v
+    assert hands.pitch_ok("acthT")
+    bad = dict(facemap.VIEWS)
+    facemap.VIEWS["acthTbad"] = ((0.4, 2.0, 1.0), (0.4, 2.0, 1.0), (0.0, 0.86, 0.66))     # x not aligned
+    try:
+        assert not hands.pitch_ok("acthTbad")
+    finally:
+        del facemap.VIEWS["acthTbad"]
+    # consecutive mids must differ by angle or height
+    assert all(hands.mid_apart(a, b) for a in hands.MID_VIEWS for b in hands.MID_VIEWS if a != b)
+    shots = [{"act": {"kind": "hand_tap_mid", "arg": {}}, "view": "actmid"}, {"act": {"kind": "hand_tap", "arg": {}}, "view": "acthT"},
+             {"act": {"kind": "hand_pour_mid", "arg": {}}, "view": "actmid"}]
+    assert any("same angle" in p or "repeats" in p for p in hands.hands_problems(shots))
+    # the renderer culls foreground clutter per camera; the camera travels with the act, the queue stands behind the hero
+    ts = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts/hands.ts").read_text(encoding="utf-8")
+    assert "function cull(" in ts and "const CULL = 0.03" in ts and "c.heroAt[2] - 0.5 - i * 0.15" in ts
+    sc = json.loads(Path("content/scripts/225-hands-paper-plane.json").read_text(encoding="utf-8"))
+    p = {"ah": {"shots": toon.ah_shots(toon.make_plan(sc))}}
+    assert all("cam" in s["act"]["arg"] for s in p["ah"]["shots"])
+    assert hands.hands_problems(p["ah"]["shots"]) == []
+    # fold is a real act, not a fallback
+    assert hands.step_kind("fold", "paper") == "fold"
+
+
+def test_gate_expect_sentences_and_no_key():
+    from pipeline import hands_gate
+    e = hands_gate.expect_for({"act": {"kind": "hand_tap", "arg": {"obj": "card"}}})
+    assert "terminal" in e and "third of the frame" in e
+    assert hands_gate.passed({"match": True, "blocked": False, "object_share": "30% or more"}, False)
+    assert not hands_gate.passed({"match": True, "blocked": False, "object_share": "under 15%"}, False)
+    assert not hands_gate.passed(None, True)

@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import re
 
-KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write")
+KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold")
 ACT_PREFIX = "hand_"
 CYCLE = (2, 3, 2)          # close-ups between two mid-shot results: 2, 3, 2, 2, 3 ...
 
 # step verb -> act (first match wins; the object tag decides when the verb is generic)
-_VERB = [("pour", r"pour|fill|drip|spill|brew|splash|refill|serve|mix|stir"),
+_VERB = [("fold", r"fold|crease|bend|origami|flatten|unfold"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|serve|mix|stir"),
          ("tap", r"tap|swipe|pay|scan|insert|check ?out|touch|charge|buy|purchase"),
          ("press", r"press|push|click|dial|type|enter|order|call|choose|select|text|scroll|play|subscribe|log|sign in|punch|key"),
          ("hide", r"hide|pocket|slip|stash|sneak|tuck|keep|pocketing|conceal|bury|skim"),
@@ -169,11 +169,13 @@ def act_for(sc: dict, theme: dict) -> dict:
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
-KIT = {"tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthT", "acthO", "acthTT", "acthT2", "acthOL", "acthOT", "acthT3", "acthO3", "acthTTa", "acthOTL", "acthTTb"]    # top-down / over-the-shoulder: face out of frame, hands in the middle
-MID_VIEWS = ["actmid", "actmidL", "actmidR"]                                 # the result: whole head with headroom
+KIT = {"fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+CLOSE_VIEWS = ["acthT", "acthO", "acthTa", "acthOL", "acthTb", "acthOT", "acthTc", "acthO3", "acthOTL"]    # top-down (pitch 60-85, axis aligned) / over-the-shoulder: face out of frame, hands in the middle
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the result: whole head with headroom; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+TOP_PITCH = (60.0, 85.0)                                                     # top-down cameras (acthT*): degrees below the horizon, camera x == look x so the table edges stay level
+MID_AZ, MID_DY = 25.0, 0.8
 ACT_FOV = 44.0                                                               # Ah.tsx fovOf for an act shot
-HEAD_C, HEAD_R = (0.0, 1.55, 0.0), 0.33                                      # the recurring person's head (centre, radius, metres)
+HEAD_C, HEAD_R = (0.0, 1.5, 0.12), 0.46                                      # the recurring person's head (centre, radius, metres)
 MAX_HEAD_SEEN = 0.15                                                         # a close-up shows at most this share of the head (a sliver at the edge)
 
 
@@ -188,7 +190,7 @@ def head_seen(view: str) -> tuple[float, float]:
     for p in (f, t):
         fw = [lk[i] - p[i] for i in range(3)]
         n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
-        rt = [fw[2], 0.0, -fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
+        rt = [-fw[2], 0.0, fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
         up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]]
         v = [HEAD_C[i] - p[i] for i in range(3)]
         z = sum(v[i] * fw[i] for i in range(3))
@@ -203,8 +205,29 @@ def head_seen(view: str) -> tuple[float, float]:
     return hi if view not in MID_VIEWS else lo, top
 
 
+def pitch_ok(view: str) -> bool:
+    """Top-down cameras (acthT*): pitch 60-85 degrees and x aligned with the look point (so no roll / keystone), over their whole move."""
+    import math
+    from . import facemap
+    if not view.startswith("acthT"):
+        return True
+    f, t, lk = facemap.VIEWS[view]
+    return all(abs(p[0] - lk[0]) < 1e-6 and TOP_PITCH[0] <= math.degrees(math.atan2(p[1] - lk[1], math.hypot(p[0] - lk[0], p[2] - lk[2]))) <= TOP_PITCH[1] for p in (f, t))
+
+
+def mid_apart(a: str, b: str) -> bool:
+    """Two mid-shot cameras are different pictures: 25+ degrees of azimuth around the hero, or 0.8 m of height."""
+    import math
+    from . import facemap
+    pa, pb = facemap.VIEWS[a][0], facemap.VIEWS[b][0]
+    d = abs(math.degrees(math.atan2(pa[0], pa[2]) - math.atan2(pb[0], pb[2])))
+    return d >= MID_AZ or abs(pa[1] - pb[1]) >= MID_DY
+
+
 def view_ok(view: str) -> bool:
-    """Camera rule: a hands close-up shows the face at most as a sliver; a mid-shot shows the WHOLE head with headroom (never cut at the top)."""
+    """Camera rule: a hands close-up shows the face at most as a sliver (top-down ones also pitch 60-85); a mid-shot shows the WHOLE head with headroom (never cut at the top)."""
+    if not pitch_ok(view):
+        return False
     seen, top = head_seen(view)
     return (seen >= 0.999 and top <= 0.85) if view in MID_VIEWS else seen <= MAX_HEAD_SEEN
 
@@ -213,6 +236,7 @@ def hands_problems(shots: list) -> list[str]:
     """Plan check for a HANDS Short: every shot a hand act, head rules, no repeated picture, a mid-shot result at least every 3 close-ups."""
     out, close_run, seen_pairs = [], 0, {}
     last: list = []
+    last_mid = None
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -225,9 +249,14 @@ def hands_problems(shots: list) -> list[str]:
             out.append(f"shot {i}: {k} used with view {v}")
         if v in last[-2:]:
             out.append(f"shot {i}: view {v} repeats one of the last two shots")
-        if (k, v) in seen_pairs:
-            out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[(k, v)]}")
-        seen_pairs[(k, v)] = i
+        pic = (k, v, int((s["act"].get("arg") or {}).get("var", 0)) % 2)             # the 2nd time a camera / act pair comes back the room is mirrored (a different picture)
+        if pic in seen_pairs:
+            out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[pic]}")
+        seen_pairs[pic] = i
+        if v in MID_VIEWS:
+            if last_mid and not mid_apart(last_mid, v):
+                out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
+            last_mid = v
         last.append(v)
         close_run = 0 if k.endswith("_mid") else close_run + 1
         if close_run > 3:
@@ -237,9 +266,11 @@ def hands_problems(shots: list) -> list[str]:
     return out
 
 
-def _pick(cands: list, last: list, used: set, kind: str, count: dict) -> str:
+def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None) -> str:
     """The least-used view that is not one of the last two and not yet used with this act (so nothing repeats while a fresh picture exists)."""
     ok = [v for v in cands if view_ok(v)] or cands
+    if prev_mid and cands[0] in MID_VIEWS:
+        ok = [v for v in ok if mid_apart(prev_mid, v)] or ok
     for pool in ([v for v in ok if v not in last[-2:] and (kind, v) not in used], [v for v in ok if v not in last[-2:]], ok):
         if pool:
             return min(pool, key=lambda v: (count.get(v, 0), ok.index(v)))
@@ -252,7 +283,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     result (the act's `_mid` twin). Close-ups rotate top-down / over-the-shoulder cameras so no composition repeats (hands_problems)."""
     th = plan.get("hands") or {}
     run, cyc, lastv, used, count = 0, 0, [], set(), {}
-    first = True
+    first, prev_mid, seen_n = True, None, []
     for s in shots:
         a = s.get("act") or {}
         k = str(a.get("kind") or "")
@@ -276,9 +307,15 @@ def ah_hands(shots: list, plan: dict) -> None:
             run = 0
         first = False
         a["kind"] = base + ("_mid" if mid else "")
-        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"], count)
+        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"], count, prev_mid if mid else None)
+        if mid:
+            prev_mid = s["view"]
         count[s["view"]] = count.get(s["view"], 0) + 1
-        a["arg"] = dict(a.get("arg") or {}, view=s["view"])                            # per shot copy: the queue only stands in the default mid-shot
+        from . import facemap
+        a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])                            # per shot copy: the queue only stands in the default mid-shot
+        nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
+        seen_n.append((a["kind"], s["view"]))
+        a["arg"]["var"] = nth                                                             # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
         used.add((a["kind"], s["view"]))
         lastv.append(s["view"])
         s["act"] = a

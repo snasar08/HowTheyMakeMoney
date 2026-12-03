@@ -1,0 +1,252 @@
+{
+ "id": "225",
+ "slug": "hands-paper-plane",
+ "company": "Paper plane records",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Fold A Paper Plane That Flies 98 Metres",
+ "name_card": "Hands-on: the farthest paper plane",
+ "name_sub": "record flights, folded",
+ "description": "The farthest paper plane flight on record is 98.43 metres (322.9 feet), thrown by Liu Liwen indoors in Shanghai on 28 December 2025 after more than six months of testing. In 2012 Joe Ayoob threw 69.14 metres (226 feet 10 inches) with a design by John Collins. The classic dart is a nose-heavy triangle thrown like a dart, and a well-built paper plane travels 12 feet across the ground for every foot it drops.\n\nSources:\n- Wikipedia: Paper plane https://en.wikipedia.org/wiki/Paper_plane\n\nOur math: none, only the figures above.\n#shorts #paperplane #howtheymakemoney",
+ "tags": [
+  "paper plane",
+  "world record",
+  "science",
+  "shorts"
+ ],
+ "loop": "So next time you fold one, remember:",
+ "cta": "Dart or glider? Pick one.",
+ "cta_question": "Dart or glider?",
+ "first_comment": "Dart for me: a nose-heavy triangle wins. Which fold are you?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2b6cb0",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Paper plane (Distance section)",
+   "url": "https://en.wikipedia.org/wiki/Paper_plane"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Beat the world record with one sheet of paper. The record flew 98.43 metres, thrown indoors in Shanghai on 28 December 2025.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper"
+    },
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "record on paper",
+     "card": {
+      "text": "98.43 m",
+      "kind": "screen",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Its team spent more than six months testing the design. The 2012 record, 69.14 metres, used a design by John Collins.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper"
+    },
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "paper",
+     "card": {
+      "text": "69.14 m",
+      "kind": "screen",
+      "sub": ""
+     }
+    }
+   ]
+  },
+  {
+   "narration": "The classic dart is a nose-heavy triangle, thrown like a dart. Fold the sheet in half, then open it to show the centre crease.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper"
+    },
+    {
+     "mood": "happy",
+     "step": "open",
+     "hands": "paper"
+    }
+   ]
+  },
+  {
+   "narration": "Fold both top corners to the crease and press every edge flat.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "corners"
+    }
+   ]
+  },
+  {
+   "narration": "A good paper plane travels 12 feet across the ground for every foot it drops.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper",
+     "card": {
+      "text": "12 ft",
+      "kind": "screen",
+      "sub": ""
+     }
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "PAPER LAB",
+  "colors": [
+   "#2b8a9e",
+   "#ffd23f",
+   "#ff6b4a"
+  ],
+  "props": [
+   "books",
+   "plant"
+  ],
+  "wall_text": [
+   "PAPER LAB",
+   "FOLD FAR"
+  ],
+  "hq": "school",
+  "centerpiece": "globe",
+  "hq_details": [
+   "posters",
+   "window"
+  ]
+ }
+}
