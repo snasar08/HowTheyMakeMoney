@@ -106,12 +106,7 @@
         {
           "mood": "happy",
           "step": "pour",
-          "hands": "coffee",
-          "card": {
-            "text": "$5",
-            "kind": "screen",
-            "sub": ""
-          }
+          "hands": "coffee"
         },
         {
           "mood": "happy",
@@ -161,12 +156,7 @@
         {
           "mood": "happy",
           "step": "hide",
-          "hands": "cash",
-          "card": {
-            "text": "$4.79",
-            "kind": "screen",
-            "sub": ""
-          }
+          "hands": "cash"
         }
       ]
     },
@@ -218,7 +208,7 @@
           "step": "stack",
           "hands": "cash",
           "card": {
-            "text": "$34B",
+            "text": "$34.12B",
             "kind": "screen",
             "sub": ""
           }
@@ -251,22 +241,12 @@
         {
           "mood": "happy",
           "step": "write",
-          "hands": "paper",
-          "card": {
-            "text": "$93M",
-            "kind": "screen",
-            "sub": ""
-          }
+          "hands": "paper"
         },
         {
           "mood": "happy",
           "step": "stack",
-          "hands": "coins",
-          "card": {
-            "text": "$1,000",
-            "kind": "screen",
-            "sub": ""
-          }
+          "hands": "coins"
         },
         {
           "mood": "happy",

@@ -6,7 +6,8 @@
 import * as THREE from "three";
 import { toonMat, glowMat, outline, canvasTex, seeded } from "../common";
 import { makeThing } from "../things3d";
-import type { Char, Expr } from "../char";
+import { makeExtra } from "../char";
+import type { Char, Expr, Look } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
 
 type V3 = [number, number, number];
@@ -54,12 +55,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[] };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [] };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -113,8 +114,26 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     else if (d === "window") { bx(G, 1.1, 1.0, 0.04, "#bfe6ff", x0 - 0.3, 1.5, wz + 0.04, 0.012); bx(G, 0.04, 1.0, 0.05, th.table, x0 - 0.3, 1.5, wz + 0.05, 0); bx(G, 1.1, 0.04, 0.05, th.table, x0 - 0.3, 1.5, wz + 0.05, 0); }
     else if (d === "banner") { bx(G, 0.5, 1.4, 0.03, th.accent, x0 - 0.2, 1.6, wz + 0.04, 0.01); const t = label(th.name.toUpperCase().slice(0, 8), 0.42, 0.3, th.accent, "#10131c", 80); t.position.set(x0 - 0.2, 1.8, wz + 0.06); G.add(t); }
   });
-  // --- plain-text name on the table front (colours + text only: no logos)
-  if (th.text && v !== 1) { const f = label(th.text.toUpperCase(), 1.0, 0.2, th.mat, th.tcol, 80); f.position.set(0, 0.6, 1.125); G.add(f); }
+  // --- the place that fits the step: checkout counter + shelf + queue (tap), coffee bar (pour), desk with a monitor and lamp (press / write), parcel counter (open / stack / hide)
+  const extras: Char[] = [];
+  if (th.kit === "checkout") {
+    bx(G, 0.5, 0.05, 0.3, th.accent, -sgn * 0.8, TY + 0.025, 0.22, 0.01); bx(G, 0.16, 0.2, 0.12, th.mat, -sgn * 0.8, TY + 0.15, 0.2, 0.01);          // scanner + card reader stand
+    for (let r = 0; r < 3; r++) bx(G, 1.9, 0.04, 0.3, th.table, sgn * 0.2, 0.95 + r * 0.55, wz + 0.2, 0.01);                                        // a shelf wall of goods
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) pack(G, th, sgn * 0.2 - 0.8 + k * 0.32, 0.97 + r * 0.55, wz + 0.2, 0.24, 0.2 + ((k + r) % 2) * 0.08, 0.18, k + r);
+    const mk = (i: number) => { const e = makeExtra({ body: [th.accent2, th.mat, th.accent][i % 3], legs: "#2a2f45", skin: ["#8d5524", "#e0ac69", "#c68642"][(th.seed + i) % 3], hat: "hair", hair: ["#1a1410", "#5a3a1a"][i % 2] } as Look);
+      e.root.position.set(c.heroAt[0] + (-sgn) * (0.55 + i * 0.45), c.heroAt[1], c.heroAt[2] + 1.9 + i * 0.6); e.root.rotation.y = PI + (-sgn) * 0.35; c.root.add(e.root); extras.push(e); };
+    mk(0); mk(1); mk(2);                                                                                                                                // the queue
+  } else if (th.kit === "bar") {
+    bx(G, 0.5, 0.42, 0.32, th.mat, -sgn * 0.78, TY + 0.21, 0.2, 0.012); bx(G, 0.4, 0.1, 0.34, th.accent, -sgn * 0.78, TY + 0.47, 0.2, 0.012); cy(G, 0.025, 0.1, "#2b2b33", -sgn * 0.78, TY + 0.3, 0.38, 0.006);
+    for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, sgn * (0.6 + i * 0.12), TY + 0.055, 0.2, 0.008, 0.035);                                 // a rack of cups
+  } else if (th.kit === "desk") {
+    const m = label(["OK", "BAR"][th.seed % 2], 0.5, 0.32, "#0e1018", th.accent2, 110); m.position.set(-sgn * 0.8, TY + 0.36, 0.21); G.add(m); bx(G, 0.54, 0.36, 0.03, th.table, -sgn * 0.8, TY + 0.36, 0.2, 0.008); bx(G, 0.06, 0.2, 0.06, th.table, -sgn * 0.8, TY + 0.1, 0.2, 0);
+    bx(G, 0.26, 0.04, 0.34, "#f7f4ea", sgn * 0.82, TY + 0.02, 0.3, 0.006); bx(G, 0.24, 0.03, 0.32, th.accent, sgn * 0.82, TY + 0.055, 0.31, 0.006);                          // paper tray
+  } else {
+    bx(G, 0.34, 0.22, 0.26, th.mat, -sgn * 0.8, TY + 0.11, 0.22, 0.012); bx(G, 0.34, 0.035, 0.27, th.accent, -sgn * 0.8, TY + 0.23, 0.22, 0.01);                              // parcels
+    pack(G, th, sgn * 0.82, TY, 0.24, 0.26, 0.2, 0.18, 1);
+  }
+  G.userData.extras = extras;
   // --- the brand's centerpiece (a thing from our library) and its packaging, side seeded by the name
   if (th.centerpiece) { const cp = thingH(th.centerpiece, 0.42, th.accent); cp.position.set(-sgn * 0.78, TY, 0.3); G.add(cp); }
   for (let i = 0; i < 2; i++) pack(G, th, sgn * (0.8 + i * 0.28), TY, 0.22 + i * 0.05, 0.22, 0.14 + i * 0.05, 0.16, i);
@@ -137,7 +156,7 @@ function deco(G: THREE.Object3D, kind: string, x: number, y: number, z: number, 
   else if (kind === "cup") { cy(g, 0.06, 0.13, "#f4f1ea", 0, 0.065, 0, 0.01, 0.045); cy(g, 0.062, 0.04, th.accent, 0, 0.07, 0, 0); }
 }
 
-const HE: [number, Expr][] = [[0, "focus"], [1.6, "grin"]];
+const HE: [number, Expr][] = [[0, "neutral"], [0.9, "smile"], [1.8, "grin"]];
 const expr = (t: number): Expr => { let e = HE[0][1]; for (const [a, x] of HE) if (t >= a) e = x; return e; };
 const MID_T = 2.0;   // the _mid twin starts here: the action is done and the result holds
 
@@ -218,7 +237,10 @@ const tap: Body = (c, th, G, hero) => {
   const scr = bx(term, 0.22, 0.012, 0.085, "#0e1018", 0, 0.085, -0.04, 0); const okM = new THREE.MeshBasicMaterial({ color: th.accent2, toneMapped: false }); const idleM = scr.material as THREE.Material;
   for (let i = 0; i < 9; i++) bx(term, 0.04, 0.012, 0.03, "#8f93a3", -0.07 + (i % 3) * 0.07, 0.076, 0.03 + Math.floor(i / 3) * 0.035, 0);
   const tick = bx(term, 0.07, 0.014, 0.02, "#0b3d1e", 0, 0.092, -0.04, 0); tick.visible = false;
-  const card = new THREE.Group(); G.add(card); bx(card, 0.2, 0.012, 0.125, th.accent, 0, 0, 0, 0.005); bx(card, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); cy(card, 0.02, 0.014, "#f6c21f", -0.06, 0, 0.03, 0);
+  const lt = label(th.name.toUpperCase().slice(0, 10), 0.2, 0.04, "#0e1018", th.accent, 60); lt.position.set(0, 0.0705, 0.1); lt.rotation.x = -0.3; term.add(lt); lt.position.set(0, 0.04, 0.122); lt.rotation.x = 0;   // the brand name, small, on the terminal front
+  const card = new THREE.Group(); G.add(card);
+  if (/phone/i.test(th.obj)) { bx(card, 0.1, 0.014, 0.19, "#22252e", 0, 0, 0, 0.005); bx(card, 0.085, 0.015, 0.16, th.accent2, 0, 0.001, 0, 0); }          // pay by phone
+  else { bx(card, 0.2, 0.012, 0.125, th.accent, 0, 0, 0, 0.005); bx(card, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); cy(card, 0.02, 0.014, "#f6c21f", -0.06, 0, 0.03, 0); const cl2 = label(th.name.toUpperCase().slice(0, 8), 0.12, 0.03, th.accent, "#10131c", 60); cl2.rotation.x = -PI / 2; cl2.position.set(0.0, 0.0075, 0.03); card.add(cl2); }
   const spk = sparks(G, new Vec(T.x, TY + 0.2, T.z), 8, c.seed, th.accent2);
   return (t) => {
     const come = seg(t, 0, 0.55), p = (k: number) => Math.max(0, Math.sin(cl((t - k) / 0.28) * PI));
@@ -254,18 +276,22 @@ const press: Body = (c, th, G, hero) => {
   };
 };
 
-/** hide: the hand picks the item off the table, walks it to the hip and tucks it in the pocket, then pats it */
+/** hide: the hand picks the item up, drops it into a brand-coloured pouch on the table, folds the flap over it and pats it shut */
 const hide: Body = (c, th, G, hero) => {
-  const it = item(th, 0); G.add(it); const S = new Vec(0.0, TY + 0.014, 0.6);
-  const pk = () => { const rig = rigOf(hero); hero.root.updateMatrixWorld(true); return rig.localToWorld(new Vec(0.3, c.heroAt[1] + 0.95, 0.12)).sub(new Vec(c.heroAt[0], 0, c.heroAt[2])); };
+  const it = item(th, 0); G.add(it); const S = new Vec(-0.12, TY + 0.014, 0.6), Pz = new Vec(0.3, TY, 0.6);
+  const pouch = new THREE.Group(); pouch.position.copy(Pz); G.add(pouch);
+  bx(pouch, 0.3, 0.2, 0.2, th.mat, 0, 0.1, 0, 0.012); bx(pouch, 0.3, 0.025, 0.2, th.accent, 0, 0.19, 0, 0.008);
+  const flap = new THREE.Group(); flap.position.set(0, 0.2, -0.1); pouch.add(flap); bx(flap, 0.3, 0.02, 0.22, th.accent, 0, 0.01, 0.11, 0.01);
+  const lb = label(th.name.toUpperCase().slice(0, 8), 0.22, 0.06, th.mat, th.tcol, 60); lb.position.set(0, 0.08, 0.102); pouch.add(lb);
+  const spk = sparks(G, new Vec(Pz.x, TY + 0.3, Pz.z), 8, c.seed, th.accent2);
   return (t) => {
-    const p = pk(); p.y = Math.max(0.78, p.y); const a = seg(t, 0.0, 0.5), b = seg(t, 0.5, 1.35), pat = t > 1.5 ? Math.sin((t - 1.5) * 16) * 0.025 * (1 - seg(t, 2.1, 2.4)) : 0;
-    const lift = new Vec(0.1, TY + 0.3, 0.45), pos = lerpV(lerpV(new Vec(S.x, TY + 0.2, S.z), lift, a), new Vec(p.x, p.y + 0.06, p.z + 0.1), b);
-    it.position.copy(lerpV(S, pos, a)); it.position.y = Math.max(TY + 0.014, it.position.y - 0.12);
-    it.rotation.set(0, 0.4 * a, b * 0.9); const s = 1 - seg(t, 1.2, 1.45); it.scale.setScalar(Math.max(0.001, s)); it.visible = s > 0.02;
-    const handAt = t < 1.45 ? W(c, it.position.x + 0.01, it.position.y + 0.1, it.position.z + 0.03) : W(c, p.x + pat, p.y + 0.04, p.z + 0.1);
-    const off = W(c, -0.3, TY + 0.15, 0.55), hs = sideTo(hero, W(c, p.x, 1, 0.1));
-    armW(hero, hs, handAt); armW(hero, other(hs), off);
+    const a = seg(t, 0.0, 0.45), b = seg(t, 0.45, 1.15), fold = seg(t, 1.25, 1.65), pat = t > 1.7 ? Math.sin((t - 1.7) * 16) * 0.02 * (1 - seg(t, 2.2, 2.5)) : 0;
+    const over = new Vec(Pz.x, TY + 0.36, Pz.z), mid = lerpV(new Vec(S.x, TY + 0.014, S.z), new Vec(S.x + 0.1, TY + 0.25, S.z), a), pos = lerpV(mid, over, b);
+    const drop = seg(t, 1.0, 1.25); pos.y = mix(pos.y, TY + 0.1, drop); it.position.copy(pos); it.rotation.set(0, 0.5 * b, 0.3 * b);
+    it.visible = drop < 0.98; flap.rotation.x = -1.4 * (1 - fold);
+    const hp = t < 1.25 ? W(c, pos.x, pos.y + 0.1, pos.z + 0.04) : W(c, Pz.x + pat, TY + 0.3 - 0.1 * fold + 0.0, Pz.z + 0.05);
+    twoHands(hero, W(c, -0.35, TY + 0.12, 0.55), hp);
+    spk(t - 1.65);
   };
 };
 
@@ -305,8 +331,8 @@ const write: Body = (c, th, G, hero) => {
   };
 };
 
-const BODY: Record<string, { body: Body; view: string }> = { pour: { body: pour, view: "acth" }, stack: { body: stack, view: "acth" }, tap: { body: tap, view: "acth" },
-  press: { body: press, view: "acth" }, hide: { body: hide, view: "acthp" }, open: { body: open, view: "acth" }, write: { body: write, view: "acth" } };
+const BODY: Record<string, { body: Body; view: string }> = { pour: { body: pour, view: "acthT" }, stack: { body: stack, view: "acthT" }, tap: { body: tap, view: "acthT" },
+  press: { body: press, view: "acthT" }, hide: { body: hide, view: "acthT" }, open: { body: open, view: "acthT" }, write: { body: write, view: "acthT" } };
 
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? "actmid" : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th);
@@ -318,7 +344,8 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const tt = mid ? t + MID_T : t;
     entry.position.set(0.9 * (1 - seg(tt, 0.0, 0.42)), 0, 0.35 * (1 - seg(tt, 0.0, 0.42)));
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
-    hero.set(tt, "stand", expr(tt)); run(tt); return { pose: "stand", t: tt, expr: expr(tt) };
+    hero.set(tt, "stand", expr(tt)); run(tt);
+    (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones return { pose: "stand", t: tt, expr: expr(tt) };
   } };
 } });
 

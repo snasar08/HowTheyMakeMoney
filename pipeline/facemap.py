@@ -44,9 +44,16 @@ _V = {  # name: (from, to, look)  -- base presets of Ah.tsx VIEWS (before the tr
     "actf": ((0.45, 1.6, 6.3), (0.4, 1.6, 5.8), (0.35, 1.4, 0)),
     "actcode": ((0.3, 1.6, 5.2), (0.3, 1.6, 4.7), (0.2, 1.4, 0)),
     "actt": ((0.3, 2.0, 8.0), (0.3, 2.0, 7.4), (0.3, 1.9, 0)),
-    "acth": ((0.05, 1.75, 2.75), (0.05, 1.6, 2.4), (0, 0.8, 0.6)),      # HANDS format (acts/hands.ts)
-    "acthp": ((0.25, 1.65, 2.9), (0.25, 1.5, 2.5), (0.12, 0.95, 0.4)),
+    # HANDS format (acts/hands.ts)
+    "acthT": ((0.0, 2.8, 1.35), (0.0, 2.7, 1.4), (0.0, 0.86, 0.92)),
+    "acthT2": ((1.5, 2.4, 1.1), (1.4, 2.3, 1.15), (0.22, 0.86, 0.8)),
+    "acthT3": ((-1.5, 2.4, 1.1), (-1.4, 2.3, 1.15), (-0.22, 0.86, 0.8)),
+    "acthO": ((1.4, 1.7, -0.3), (1.3, 1.65, -0.2), (-0.1, 0.86, 0.8)),
+    "acthOL": ((-1.4, 1.7, -0.3), (-1.3, 1.65, -0.2), (0.1, 0.86, 0.8)),
+    "acthO3": ((1.2, 2.1, -0.2), (1.1, 2.0, -0.1), (0.0, 0.86, 0.8)),
     "actmid": ((0.35, 1.75, 4.3), (0.3, 1.7, 3.9), (0.1, 1.2, 0.3)),
+    "actmidL": ((-1.1, 1.7, 4.1), (-0.95, 1.65, 3.8), (0.0, 1.2, 0.3)),
+    "actmidR": ((1.2, 1.65, 3.9), (1.05, 1.62, 3.6), (-0.05, 1.2, 0.3)),
 }
 _EXTRA = {  # camera round (final values)
     "worm": ((1.3, 0.3, 6.0), (1.1, 0.35, 5.5), (0, 1.05, 0)),
@@ -141,7 +148,7 @@ def act_view(kind: str) -> str | None:
             except Exception:
                 pass
     if kind.startswith("hand_"):          # acts/hands.ts builds its defs in a factory (no literal ActDef): close-up views by name
-        return "actmid" if kind.endswith("_mid") else "acthp" if kind == "hand_hide" else "acth"
+        return "actmid" if kind.endswith("_mid") else "acthT"
     return _ACT_VIEW.get(kind)
 
 

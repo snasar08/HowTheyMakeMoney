@@ -520,7 +520,7 @@ ACT_SET.update({"tennis_forehand": (("tennis",), "tennis"), "tennis_backhand": (
                 "boxing_combo": (("ring",), "ring"), "gym_flip": (("gym",), "gym"), "swim": (("pool",), "pool")})
 ACT_VIEW.update({k: "wide" for k in NEW_SPORT_ACTS})
 ACT_VIEW.setdefault("trophy_lift", "wide")
-ACT_VIEW.update({a: ("actmid" if a.endswith("_mid") else "acthp" if a == "hand_hide" else "acth") for a in HAND_ACTS})
+ACT_VIEW.update({a: ("actmid" if a.endswith("_mid") else "acthT") for a in HAND_ACTS})
 
 # ---- who is the hero: a sport (athlete) or a role (does their own thing) --------------------------------------------------
 _SPORT_ROLE_RX: list = [(sp, re.compile(rx, re.I)) for sp, rx in [

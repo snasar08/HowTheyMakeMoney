@@ -165,16 +165,93 @@ def act_for(sc: dict, theme: dict) -> dict:
         num = str(cd["text"])[:8]
     obj = str(sc.get("hands") or "")
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
-    arg.update(obj=obj[:24], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
+    arg.update(kit=KIT.get(kind, "parcel"), obj=obj[:24], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
+KIT = {"tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+CLOSE_VIEWS = ["acthT", "acthO", "acthT2", "acthOL", "acthT3", "acthO3"]    # top-down / over-the-shoulder: face out of frame, hands in the middle
+MID_VIEWS = ["actmid", "actmidL", "actmidR"]                                 # the result: whole head with headroom
+ACT_FOV = 44.0                                                               # Ah.tsx fovOf for an act shot
+HEAD_C, HEAD_R = (0.0, 1.55, 0.0), 0.33                                      # the recurring person's head (centre, radius, metres)
+MAX_HEAD_SEEN = 0.15                                                         # a close-up shows at most this share of the head (a sliver at the edge)
+
+
+def head_seen(view: str) -> tuple[float, float]:
+    """(worst share of the head visible, highest head-top in NDC y) over the shot's whole camera move: from the view table in facemap (same numbers as Ah.tsx VIEWS)."""
+    import math
+    from . import facemap
+    f, t, lk = facemap.VIEWS[view]
+    worst, top = 0.0, -9.0
+    th, asp = math.tan(math.radians(ACT_FOV / 2)), 1080 / 1920
+    lo, hi = 9.0, 0.0
+    for p in (f, t):
+        fw = [lk[i] - p[i] for i in range(3)]
+        n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
+        rt = [fw[2], 0.0, -fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
+        up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]]
+        v = [HEAD_C[i] - p[i] for i in range(3)]
+        z = sum(v[i] * fw[i] for i in range(3))
+        if z <= 0.05:
+            frac, ty = 0.0, -9.0
+        else:
+            x, y = sum(v[i] * rt[i] for i in range(3)) / (z * th * asp), sum(v[i] * up[i] for i in range(3)) / (z * th)
+            rx, ry = HEAD_R / (z * th * asp), HEAD_R / (z * th)
+            ix, iy = max(0.0, min(x + rx, 1) - max(x - rx, -1)), max(0.0, min(y + ry, 1) - max(y - ry, -1))
+            frac, ty = ix * iy / (4 * rx * ry), y + ry
+        lo, hi, top = min(lo, frac), max(hi, frac), max(top, ty)
+    return hi if view not in MID_VIEWS else lo, top
+
+
+def view_ok(view: str) -> bool:
+    """Camera rule: a hands close-up shows the face at most as a sliver; a mid-shot shows the WHOLE head with headroom (never cut at the top)."""
+    seen, top = head_seen(view)
+    return (seen >= 0.999 and top <= 0.85) if view in MID_VIEWS else seen <= MAX_HEAD_SEEN
+
+
+def hands_problems(shots: list) -> list[str]:
+    """Plan check for a HANDS Short: every shot a hand act, head rules, no repeated picture, a mid-shot result at least every 3 close-ups."""
+    out, close_run, seen_pairs = [], 0, {}
+    last: list = []
+    for i, s in enumerate(shots):
+        k = str((s.get("act") or {}).get("kind") or "")
+        v = s.get("view")
+        if not k.startswith(ACT_PREFIX):
+            out.append(f"shot {i}: not a hand act ({k or 'none'})")
+            continue
+        if v not in CLOSE_VIEWS + MID_VIEWS or not view_ok(v):
+            out.append(f"shot {i}: view {v} breaks the head rule (close-ups: face out of frame; mids: whole head with headroom)")
+        if (k.endswith("_mid")) != (v in MID_VIEWS):
+            out.append(f"shot {i}: {k} used with view {v}")
+        if v in last[-2:]:
+            out.append(f"shot {i}: view {v} repeats one of the last two shots")
+        if (k, v) in seen_pairs:
+            out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[(k, v)]}")
+        seen_pairs[(k, v)] = i
+        last.append(v)
+        close_run = 0 if k.endswith("_mid") else close_run + 1
+        if close_run > 3:
+            out.append(f"shot {i}: more than 3 close-ups without a mid-shot result")
+        if s.get("cards") or s.get("things"):
+            out.append(f"shot {i}: loose cards / things (numbers belong on the object)")
+    return out
+
+
+def _pick(cands: list, last: list, used: set, kind: str) -> str:
+    ok = [v for v in cands if view_ok(v)] or cands
+    for pool in ([v for v in ok if v not in last[-2:] and (kind, v) not in used], [v for v in ok if v not in last[-2:]], ok):
+        if pool:
+            return pool[0]
+    return ok[0]
+
+
 def ah_hands(shots: list, plan: dict) -> None:
-    """Whatever the generic passes did: every shot is in the topic's own room with the one recurring person, shows hand acts only (never idle),
-    carries the topic theme, and every 2nd-3rd shot is the mid-shot of the result (the act's `_mid` twin: wider camera, already at the result)."""
+    """Whatever the generic passes did: every shot is in the brand's own workspace with the one recurring person (brand-coloured shirt), shows hand acts only
+    (never idle), carries the theme. The FIRST shot is a mid-shot (the establishing picture: wall sign, shelf, queue), then every 2nd-3rd shot is the mid-shot of the
+    result (the act's `_mid` twin). Close-ups rotate top-down / over-the-shoulder cameras so no composition repeats (hands_problems)."""
     th = plan.get("hands") or {}
-    run = 0
-    cyc = 0
+    run, cyc, hv, lastv, used = 0, 0, 0, [], set()
+    first = True
     for s in shots:
         a = s.get("act") or {}
         k = str(a.get("kind") or "")
@@ -182,16 +259,23 @@ def ah_hands(shots: list, plan: dict) -> None:
             continue
         s["set"] = th.get("set", s.get("set"))
         s["chars"] = s["chars"][:1]
-        for q in ("cards", "things", "pops", "outro", "build", "fx", "hit", "alt", "cam", "coins"):
+        if th.get("hero") and s["chars"]:
+            s["chars"][0]["look"] = dict(s["chars"][0]["look"], jacket=th["mat"])        # the shirt is the brand colour, whatever the colour pass thinks of it
+        for q in ("cards", "things", "pops", "outro", "build", "fx", "hit", "alt", "cam", "coins", "arr", "t0"):
             s.pop(q, None)
         s["cards"], s["things"] = [], []
+        for q in ("zoom", "side"):
+            a.pop(q, None)                                                         # the views below ARE the variety (a piece never zooms / slides off its composition)
         base = k[:-4] if k.endswith("_mid") else k
         run += 1
-        if run > CYCLE[cyc % len(CYCLE)]:
-            a["kind"] = base + "_mid"
+        mid = first or run > CYCLE[cyc % len(CYCLE)]
+        if mid and not first:
+            run, cyc = 0, cyc + 1
+        if first:
             run = 0
-            cyc += 1
-        else:
-            a["kind"] = base
-        s["view"] = "actmid" if a["kind"].endswith("_mid") else ("acthp" if base == "hand_hide" else "acth")
+        first = False
+        a["kind"] = base + ("_mid" if mid else "")
+        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"])
+        used.add((a["kind"], s["view"]))
+        lastv.append(s["view"])
         s["act"] = a

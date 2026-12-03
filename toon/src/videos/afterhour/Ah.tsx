@@ -122,9 +122,16 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
   actcode: { from: [0.3, 1.6, 5.2], to: [0.3, 1.6, 4.7], look: [0.2, 1.4, 0], blur: 1 },     // seated coder, middle screen + DEPLOY button
-  acth: { from: [0.05, 1.75, 2.75], to: [0.05, 1.6, 2.4], look: [0, 0.8, 0.6], blur: 1 },     // HANDS close-up: both hands + the object on the table (portrait frame: ~1.1 m wide at the table)
-  acthp: { from: [0.25, 1.65, 2.9], to: [0.25, 1.5, 2.5], look: [0.12, 0.95, 0.4], blur: 1 },   // HANDS: hand to the hip pocket, table edge below
-  actmid: { from: [0.35, 1.75, 4.3], to: [0.3, 1.7, 3.9], look: [0.1, 1.2, 0.3], blur: 1 },   // HANDS mid-shot: the person to the waist + the result on the table
+  // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
+  acthT: { from: [0.0, 2.8, 1.35], to: [0.0, 2.7, 1.4], look: [0.0, 0.86, 0.92], blur: 1 },
+  acthT2: { from: [1.5, 2.4, 1.1], to: [1.4, 2.3, 1.15], look: [0.22, 0.86, 0.8], blur: 1 },
+  acthT3: { from: [-1.5, 2.4, 1.1], to: [-1.4, 2.3, 1.15], look: [-0.22, 0.86, 0.8], blur: 1 },
+  acthO: { from: [1.4, 1.7, -0.3], to: [1.3, 1.65, -0.2], look: [-0.1, 0.86, 0.8], blur: 1 },
+  acthOL: { from: [-1.4, 1.7, -0.3], to: [-1.3, 1.65, -0.2], look: [0.1, 0.86, 0.8], blur: 1 },
+  acthO3: { from: [1.2, 2.1, -0.2], to: [1.1, 2.0, -0.1], look: [0.0, 0.86, 0.8], blur: 1 },
+  actmid: { from: [0.35, 1.75, 4.3], to: [0.3, 1.7, 3.9], look: [0.1, 1.2, 0.3], blur: 1 },
+  actmidL: { from: [-1.1, 1.7, 4.1], to: [-0.95, 1.65, 3.8], look: [0.0, 1.2, 0.3], blur: 1 },
+  actmidR: { from: [1.2, 1.65, 3.9], to: [1.05, 1.62, 3.6], look: [-0.05, 1.2, 0.3], blur: 1 },
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
 /** Dec 1 R3 (world look): k is 1.0 now (the Nov 16 pull-in made the acted hero ~45% of the frame; the place shot is the default, see toon.py ah_world). Nov 16 (owner: the acted hero was ~1/8 of the frame): pull each act view in along its own view ray (k < 1 = closer) and aim lower, so the whole body fills ~45% of the frame height; the head-in-frame guard below still backs off for jumps */
@@ -590,7 +597,7 @@ const Inner: React.FC = () => {
     const subj = ss.chars[ss.subject ?? 0], sp = ss.act?.at ?? (subj ? spotOf(bb, subj.at) : ([0, 0, 0] as V3));
     const hy = (bb.chars[ss.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55;   // tall people (height 1.3) carry the head higher
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
-    const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
+    const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(ss.act?.kind.startsWith("hand_") && ss.view?.startsWith("act") && VIEWS[ss.view] ? ss.view : bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
     if (bb.pieces && bb.bsol && !ss.cam && !ss.act && !ss.hud && subj && !subj.fg && subj.pose !== "sit") {   // Dec 3 BUILD: hero AND the newest piece in frame
       const bc = buildCam(bb.bsol, ss.view ?? "ms", ss.a, ss.build?.add ?? -1, [sp[0], rootY, sp[2]], hy, fovOf(ss), bb.pieces, uu);
       if (bc) return { pos: bc.pos, look: bc.look, blur: V.blur };

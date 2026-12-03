@@ -57,6 +57,34 @@ def pov_unspoken_numbers(s: dict) -> list[str]:
     return out
 
 
+def lint_hands(s: dict) -> list[str]:
+    """hands format (Dec 3, style 4): a brand block, a step + hands tag on EVERY sentence, and every number on a card must appear verbatim in the script's own text (sources / narration)."""
+    if s.get("format") != "hands":
+        return []
+    err = []
+    b = s.get("brand")
+    if not isinstance(b, dict) or not str(b.get("name") or "").strip():
+        err.append('hands format needs a top-level "brand": {"name", "colors": ["#hex", ...], "props": [...], "wall_text": [...], "hq": "<place kind>"}')
+    else:
+        cols = [c for c in (b.get("colors") or []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))]
+        if not cols:
+            err.append("hands brand block needs colors: at least one #rrggbb")
+        if not str(b.get("hq") or "").strip():
+            err.append('hands brand block needs "hq" (the place kind: bank, shop, cafe, cinema, studio, lab ...)')
+    text = (s.get("description") or "") + " " + " ".join(sc.get("narration", "") for sc in s.get("scenes", []))
+    flat = text.replace(",", "")
+    for i, sc in enumerate(s.get("scenes", [])):
+        for j, t in enumerate(sc.get("toon") or []):
+            w = f"scene {i + 1} sentence {j + 1}"
+            if not isinstance(t, dict) or not str(t.get("step") or "").strip() or not str(t.get("hands") or "").strip():
+                err.append(f"{w}: hands format needs both a step verb and a hands object (e.g. \"step\": \"tap\", \"hands\": \"card\")")
+                continue
+            num = re.search(r"\d[\d.,]*", str((t.get("card") or {}).get("text") or ""))
+            if num and num.group(0).strip(".,").replace(",", "") not in flat:
+                err.append(f"{w}: card number {t['card']['text']!r} is not in the script's own text (sources / narration): drop it")
+    return err
+
+
 def lint_pov(s: dict) -> list[str]:
     """pov format (Nov 23): top-level "pov" line plus optional per-sentence math / units / journey."""
     err = []
@@ -147,6 +175,7 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build", "hands"):
         err.append(f"format must be how / whatif / careers / famous / story / pov / build / hands (got {s.get('format')!r})")
     err += lint_pov(s)
+    err += lint_hands(s)
     err += lint_build(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")
