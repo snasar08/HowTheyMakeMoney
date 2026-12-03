@@ -1889,6 +1889,26 @@ def ah_currency(txt: str) -> str:
     return min(hits)[1]
 
 
+# Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
+PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "hand_disc"), (r"box|box_|_box|crate", "carry_box"),
+             (r"desk|pcmonitor|computer|laptop", "type_code"), (r"flatscreen|screen|map|board|poster", "point_map")]
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door")
+BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
+
+
+def piece_act(piece: dict | None) -> str:
+    """The act that USES this piece (desk -> type_code, map / screen -> point_map, a screen with a number -> watch_counter ...); carry_box otherwise."""
+    if not piece:
+        return "carry_box"
+    nm = str(piece.get("name") or "").lower()
+    for rx, act in PIECE_ACT:
+        if re.search(rx, nm):
+            if act == "point_map" and re.search(r"\d", str(piece.get("text") or "")):
+                return "watch_counter"
+            return act
+    return "carry_box"
+
+
 def ah_build(shots: list) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
@@ -1903,6 +1923,41 @@ def ah_build(shots: list) -> None:
         if k in seen:
             s["build"] = {**b, "add": -1}
         seen.add(k)
+    # every buildroom shot USES the newest piece: no shot without an action, never an emote; a line's cuts keep ONE act and alternate framing
+    line_act: dict = {}
+    prev, j = None, 0
+    for s in shots:
+        b = s.get("build")
+        if not b:
+            prev = None
+            continue
+        k = s.get("_k")
+        cur = (s.get("act") or {}).get("kind")
+        if k not in line_act:
+            line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
+        if cur != line_act[k]:
+            s["act"] = {"kind": line_act[k]}
+        j = j + 1 if prev is not None and prev.get("_k") == k else 0
+        if j and prev.get("view") == s.get("view") and "cam" not in s:
+            first = next((x for x in shots if x.get("_k") == k and x.get("build")), s)
+            v0 = first.get("view") if first.get("view") in BUILD_VIEW_CYCLE else "ms"
+            s["view"] = BUILD_VIEW_CYCLE[(BUILD_VIEW_CYCLE.index(v0) + j) % len(BUILD_VIEW_CYCLE)]
+        prev = s
+    # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
+    if shots and shots[-1].get("build"):
+        last = shots[-1]
+        out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
+        if last["n"] >= 24:
+            h = max(12, min(last["n"] // 2, 40))
+            door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
+                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "wide", "act": {"kind": "open_door"},
+                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": []}
+            last["n"] -= h
+            shots.append(door)
+        else:
+            last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
+            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [],
+                         "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
 
 
 def ah_shots(plan: dict) -> list:

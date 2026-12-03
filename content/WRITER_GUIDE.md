@@ -311,3 +311,12 @@ Format `pov` (Nov 23): follow what happens to ONE ordinary money action, step by
 - Gate: lint, scene_check, toon_director as in section 8. story_score has a pov branch (story length 42-62 s read 1.2x faster, up to 14 numbers); it still judges hook, turn, pace and ending like any Short.
 
 Mix (Dec 1): about half of every part is athlete-money stories (famous-athlete + sport story-plan, outfit kit): the best of them watch 100%+ and loop (the lane median is lower, about 76%). The other lanes keep their floor of 1 per part, never 0. weekly_plan.md has the exact counts; the queue (pipeline/run.py ATHLETE_SHARE) posts the same ~50/50 split.
+
+## 11. `build` Shorts ("You're X, build Y": one room that keeps getting built)
+Format `build` (Dec 3), 30-45 s, 10-12 lines, "you're X" second person. Same schema as `story`, plus `"format": "build"`, `"story_mode": "build"`, `visual_style: "lowpoly"`, `look: "afterhour"`.
+- Every scene has at least one toon direction and EVERY direction has an `add` or an `act` (nobody idles). `"place": "buildroom"` is the home room; a trip out (`store`, `street`) comes back on the next line.
+- Line 1 opens OUTSIDE (`"place": "street"`, view wide, the building front). The last line is "Congratulations, you've built <X>." (pull-back to outside).
+- `add` = `[{"name": <word>, "at": "p1".."p12" | "wall1".."wall4"}]` and `act` = how the hero uses the newest piece. Use `python -c "from pipeline.room_kits import resolve; print(resolve('soda machine','restaurant'))"` to turn a plain word into a real piece + act. Kits: game_studio, restaurant, store, factory, sports_team, tech_company; unknown words fall back, never fail.
+- Acts: type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc (+ everyday: hand_over, pay_counter, shop_browse, open_door). Floor pieces `p1..p12`, screens/maps `wall1..wall4`.
+- Facts only from real sources, kid-safe, names as text only. Gate: lint (checks idles, outside opening, ending), scene_check, toon_director.
+Example scene: `{"narration": "You need a place where games get made, so you carry in the first desk.", "toon": [{"place": "buildroom", "mood": "happy", "add": [{"name": "desk", "at": "p1"}], "act": "type_code", "view": "wide"}]}`

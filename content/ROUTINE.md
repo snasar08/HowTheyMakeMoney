@@ -31,6 +31,8 @@ USAGE (Sam, Nov 17: "add the same usage skills ... this way it's more efficient"
 7. PART 1 ONLY, MONTHLY REPORT (first Saturday of the month only): open a GitHub issue 'Monthly report YYYY-MM' as described in docs/HISTORY.md "Weekly script batch" step 8.
 8. PART 4 ONLY (the last part): FIRST fix every guard hold (step 2 GUARD HOLDS: every script with status needs_fix and a guard_* reason, all of them, before anything else) and list each one in the summary as fixed or still held with why; then re-run lint, story_score and scene_check over every script the chain saved today and fix anything that slipped through; build everything in content/BUILD_QUEUE.md and anything earlier parts left unbuilt (step 6). Your summary covers the WHOLE day (read today's git log): scripts by all parts, queue size, objects built, anything that needs Sam.
 
+BUILD MIX (Dec 3): write about half of each batch as format "build" (WRITER_GUIDE section 11, "You're X, build Y"; pieces via pipeline/room_kits.py, no extra research beyond the usual sources); lint checks it.
+
 Finish with a short summary: scripts saved this part (ids, topics, format), anything dropped and why, objects built or left on a branch, queue size, helper problems, and anything that needs Sam.
 
 9. PAUSED CHECK FIRST: if the file content/films2d/PAUSED exists (Sam, Nov 20: films wait for the YouTube API audit), SKIP this whole step: write no film. FILMS, PARTS 2 AND 3 ONLY (Sam, Nov 19: "we'll start posting those once every 3 days as a long form video, and it will be created through the Saturday routine"). Each of these two parts writes ONE long-form 2D film, so the queue holds 2 new films a week and never runs dry (one posts every 3 days, see docs/FILMS.md). Do it after this part's scripts are saved.
