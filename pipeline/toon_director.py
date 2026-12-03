@@ -141,6 +141,9 @@ def clean(sc: dict) -> dict:
         out["act"] = "none"        # opt this line out of the auto mini-scene
     elif isinstance(sc.get("act"), str) and sc["act"].strip():
         out["use"] = sc["act"].strip()[:40]    # Dec 3 build format: the act the hero plays with the newest piece (read by toon.make_plan only for "build" scripts)
+    for hk in ("step", "hands"):               # Dec 3 HANDS format: the step verb and the object the hands hold (free code maps them to a close-up hand act)
+        if isinstance(sc.get(hk), str) and sc[hk].strip():
+            out[hk] = sc[hk].strip()[:40]
     if isinstance(sc.get("add"), list):        # Dec 3 build format: pieces this line adds to the room [{"name", "at", scale?, rot?, text?}]
         out["add"] = [x for x in sc["add"] if isinstance(x, dict) and x.get("name")][:6]
     if isinstance(sc.get("who"), dict):

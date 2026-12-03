@@ -344,6 +344,12 @@ ACTS = ACTS + BUILD_ACTS
 ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand"})
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
+# ---- Dec 3 HANDS acts (acts/hands.ts, pipeline/hands.py): close-ups of hands doing the step + `_mid` twins (mid-shot of the result). Named by the HANDS format code only.
+HAND_ACTS = [f"hand_{k}{m}" for k in ("pour", "stack", "tap", "press", "hide", "open", "write") for m in ("", "_mid")]
+ACTS = ACTS + HAND_ACTS
+ACT_POSE.update({a: "stand" for a in HAND_ACTS})
+ACT_OWN_PROPS.update({a: set() for a in HAND_ACTS})
+ACT_SET.update({a: (_EVERYDAY_ANY, "office") for a in HAND_ACTS})
 _BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"
 _ACT_TABLE3: list[tuple[str, str | None, str]] = [
     ("toss_drawer", None, r"(?:junk |kitchen |desk |sock |bedroom |top |bottom )?drawers?"),
@@ -466,7 +472,7 @@ _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble
               "present_chart", "vault", "card_swipe", "gaming", "streaming", "guitar", "sing_stage", "post_video",
               "rocket_launch", "robot_build", "code_screens", "build_tools", "open_door", "empty_pockets", "shop_browse", "phone_scroll", "unbox"]
 _ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2 + _ACT_TABLE3}   # Nov 29 everyday acts
-_BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS and k not in BUILD_ACTS]   # BUILD_ACTS are named by the script only (no regex)
+_BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS and k not in BUILD_ACTS and k not in HAND_ACTS]   # BUILD_ACTS are named by the script only (no regex)
 assert set(_ALL_TABLE) == set(_BASE_ACTS) - set(REACT_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS) - set(REACT_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
 
@@ -514,6 +520,7 @@ ACT_SET.update({"tennis_forehand": (("tennis",), "tennis"), "tennis_backhand": (
                 "boxing_combo": (("ring",), "ring"), "gym_flip": (("gym",), "gym"), "swim": (("pool",), "pool")})
 ACT_VIEW.update({k: "wide" for k in NEW_SPORT_ACTS})
 ACT_VIEW.setdefault("trophy_lift", "wide")
+ACT_VIEW.update({a: ("actmid" if a.endswith("_mid") else "acthp" if a == "hand_hide" else "acth") for a in HAND_ACTS})
 
 # ---- who is the hero: a sport (athlete) or a role (does their own thing) --------------------------------------------------
 _SPORT_ROLE_RX: list = [(sp, re.compile(rx, re.I)) for sp, rx in [

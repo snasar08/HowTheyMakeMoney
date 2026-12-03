@@ -237,6 +237,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
+    hands = script.get("format") == "hands"          # Dec 3 style 4: close-ups of hands doing the step (pipeline/hands.py)
     build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
         if build and d.get("place") == "buildroom":
@@ -284,7 +285,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         ss = sents[i]
         w = [max(1, prosody.syllables(x)) for x in ss]
         tail = 0
-        if k == len(scenes) - 1 and rate and not build:       # a build Short ends in its room (pull-back), never the montage outro
+        if k == len(scenes) - 1 and rate and not build and not hands:       # a build Short ends in its room (pull-back), never the montage outro
             need = int(sum(w) * rate * 1.1) + 6
             if n - need > FPS * 1.5:
                 tail, n = n - need, need
@@ -318,7 +319,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                         **({"brand": _brand(d["brand"])} if d.get("brand") else {"brand": _brand(v["brand"])} if v.get("brand") else {}),
                         # Nov 15 (afterhour style): a text card in the scene (date sign, money screen that flips, headline,
                         # tombstone...), a fixed view ("face" close-up etc.), a different character for this line, hide the hero
-                        **{k: d[k] for k in ("card", "view", "who", "hide", "crowdO", "act") if d.get(k)},
+                        **{k: d[k] for k in ("card", "view", "who", "hide", "crowdO", "act", "step", "hands") if d.get(k)},
                         **({"act": d["use"]} if build and d.get("use") and not d.get("act") else {}),
                         **({"build": bld} if bld else {}),
                         **{k: d[k] for k in ("math", "units", "journey", "react") if k in d},      # POV format (Nov 24)
@@ -349,6 +350,10 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
         plan["build"] = True
+    if hands:
+        from . import hands as _hands
+        plan["hands"] = _hands.hands_theme(script)
+        plan["hero"] = outfit(plan["hands"]["hero"], script.get("slug", ""), "", script.get("name_card", ""), script)    # the one recurring person: look from the topic
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan
@@ -2021,13 +2026,17 @@ def ah_shots(plan: dict) -> list:
             act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
         if plan.get("build") and sc.get("act") and sc["act"] != "none":
             act = str(sc["act"])                                    # Dec 3 build format: the hero USES the newest piece (type_code, point_map ...), named by the script
-        if sc.get("act") == "none":
+        if plan.get("hands"):
+            from . import hands as _hands
+            hact = _hands.act_for(sc, plan["hands"])                # Dec 3 HANDS format: the step verb + object -> the closest hand act, never idle
+            act = hact["kind"]
+        if sc.get("act") == "none" and not plan.get("hands"):
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
         default_set = None
         if act == "trophy_lift" and ctx.get("sport"):
             default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
-        if plan.get("build"):
-            pass                                                    # build format: acts come from the script only (no default sport / emote acts)
+        if plan.get("build") or plan.get("hands"):
+            pass                                                    # build / hands format: acts come from the script only (no default sport / emote acts)
         elif not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
             # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
             # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
@@ -2047,7 +2056,7 @@ def ah_shots(plan: dict) -> list:
                     act = cand
         elif act:
             fam_used[act] = fam_used.get(act, 0) + 1
-        if (not plan.get("build") and not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
+        if (not plan.get("build") and not plan.get("hands") and not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
                 and not (ctx.get("sport") and pose not in ("stand", "talk"))):     # Nov 29 round 2: a stat line (card or figure) never leaves the host idle
             act = ah_actions.number_reaction(line_txt, bool(sc.get("card")), sc.get("mood"), prev_acts[-3:])
         prev_acts.append(act)
@@ -2180,7 +2189,7 @@ def ah_shots(plan: dict) -> list:
                 prev_set = shots[-1]["set"] if shots else None
                 shot["set"] = prev_set if prev_set and prev_set not in AH_DARK_SETS else "office"
         if act:
-            shot["act"] = {"kind": act}
+            shot["act"] = {"kind": act, **({"arg": hact["arg"]} if plan.get("hands") else {})}
             allowed, default = ah_actions.ACT_SET.get(act, ((), None))
             # the act's own world (court / pitch / ring / track / field ...), but never over a place the story CHOSE on
             # purpose: "you dunk from the free throw line ... on the Moon" stays in space (Nov 16 Wemby review)
@@ -2283,6 +2292,9 @@ def ah_shots(plan: dict) -> list:
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
         ah_build(shots)
+    if plan.get("hands"):
+        from . import hands as _hands
+        _hands.ah_hands(shots, plan)
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

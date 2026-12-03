@@ -40,7 +40,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; /** HANDS format: topic theme for the table / items */ arg?: Record<string, unknown>; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
@@ -122,6 +122,9 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
   actcode: { from: [0.3, 1.6, 5.2], to: [0.3, 1.6, 4.7], look: [0.2, 1.4, 0], blur: 1 },     // seated coder, middle screen + DEPLOY button
+  acth: { from: [0.05, 1.75, 2.75], to: [0.05, 1.6, 2.4], look: [0, 0.8, 0.6], blur: 1 },     // HANDS close-up: both hands + the object on the table (portrait frame: ~1.1 m wide at the table)
+  acthp: { from: [0.25, 1.65, 2.9], to: [0.25, 1.5, 2.5], look: [0.12, 0.95, 0.4], blur: 1 },   // HANDS: hand to the hip pocket, table edge below
+  actmid: { from: [0.35, 1.75, 4.3], to: [0.3, 1.7, 3.9], look: [0.1, 1.2, 0.3], blur: 1 },   // HANDS mid-shot: the person to the waist + the result on the table
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
 /** Dec 1 R3 (world look): k is 1.0 now (the Nov 16 pull-in made the acted hero ~45% of the frame; the place shot is the default, see toon.py ah_world). Nov 16 (owner: the acted hero was ~1/8 of the frame): pull each act view in along its own view ray (k < 1 = closer) and aim lower, so the whole body fills ~45% of the frame height; the head-in-frame guard below still backs off for jumps */
@@ -410,7 +413,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
+    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act?.arg });
     view = def.view;
   }
   {   // Nov 28 round 2: loose balls lying on a court / pitch are never shown (they read as dropped props mid-scene); an act or a ball thing brings its own ball
@@ -615,7 +618,7 @@ const Inner: React.FC = () => {
       look = [look[0] + (al.dx ?? 0), look[1], look[2]]; }   // Dec 1: swing round the hero / move in or up
     const rh = ROOM_HALF[ss.set];
     if (rh && !ss.cam && Math.abs(pos[0]) > rh) pos = [Math.sign(pos[0]) * rh, pos[1], pos[2]];
-    if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind))) {
+    if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind)) && !ss.act?.kind.startsWith("hand_")) {
       const sitS = subj.pose === "sit";
       pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : MIN_HERO);
     }
@@ -648,7 +651,8 @@ const Inner: React.FC = () => {
   if (b.pov3) b.pov3.tick(ul, cam.position);
   // act shots: the hero's whole head (jumps included) stays in frame: dolly back along the view ray until it is
   const hero = b.chars[hi];
-  if (b.run && hero && !s.insert) {
+  const HANDS = !!s.act?.kind.startsWith("hand_");   // HANDS format: the tight hands close-up must stay tight (head out of frame on purpose)
+  if (b.run && hero && !s.insert && !HANDS) {
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {
       cam.updateMatrixWorld(true);
@@ -658,7 +662,7 @@ const Inner: React.FC = () => {
     }
     pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
-  if (hero && !b.pov3 && !s.chars[hi]?.fg && !s.insert) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot
+  if (hero && !b.pov3 && !s.chars[hi]?.fg && !s.insert && !HANDS) {   // Dec 1 (184 hockey: the hero stood at the right frame edge in far views): the whole hero (head width + body) stays inside the 12% side margins: pan the camera sideways (camera right axis) by the overshoot
     cam.updateMatrixWorld(true);
     const mp = hero.mouth(), rp = hero.root.position, hv = new THREE.Vector3(), SAFE = 0.76;
     let hx0 = 9, hx1 = -9;
