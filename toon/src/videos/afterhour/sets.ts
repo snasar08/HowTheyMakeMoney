@@ -10,7 +10,7 @@ import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box }
 
 export type SetName = "throne" | "office" | "diner" | "lab" | "stall" | "field" | "ring" | "track" | "graveyard" | "boardroom" | "street" | "beach"
   | "court" | "pitch" | "diamond" | "gridiron" | "tennis" | "golf" | "pool" | "gym" | "studio" | "farm" | "store" | "stage" | "space" | "garage" | "classroom" | "bathroom" | "mansion" | "showroom" | "factory" | "mountain" | "rink" | "kitchen" | "town"
-  | "port" | "station" | "arcade" | "themepark" | "suburb" | "oldtown";   // Dec 2: built from the Kenney kits (kits.ts)
+  | "port" | "station" | "arcade" | "themepark" | "suburb" | "oldtown" | "buildroom";   // Dec 2: built from the Kenney kits (kits.ts)
 export type SetObj = { root: THREE.Group; lights: THREE.Light[]; fog?: THREE.Fog; bg: string; spots: Record<string, [number, number, number]> };
 
 type V3 = [number, number, number];
@@ -403,6 +403,57 @@ function office(): SetObj {
   for (let i = 0; i < 8; i++) bx(g, 0.4, 0.02, 0.3, T("#fff"), 2.2 + (i % 3) * 0.12, 0.015 + i * 0.0, 3 - i * 0.05).rotation.y = i * 0.7;
   const lights = mkLights(["#dff6ff", "#8a9aaa", 1.4], ["#fff2d8", 2.4, [4, 10, 7]], [["#fffbe0", 28, [0, 4.6, 1], 12], ["#fffbe0", 28, [0, 4.6, -5], 12], ["#ffb36b", 30, [-4, 3.5, -8], 12]], 10);
   return { root: g, lights, fog: new THREE.Fog("#cfe9ee", 20, 45), bg: "#bfe3e8", spots: { desk: [0, 0, 0], chair: [0, 0.5, -0.35], clock: [3.0, 4.6, -8.3], corkboard: [-5.3, 2.4, -3], screen: [0.6, 1.4, -1.85], window: [0, 3, -9.5] } };
+}
+
+// ================= BUILDROOM (Dec 3, BUILD format) =================
+// One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
+// Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
+function buildroom(): SetObj {
+  const g = new THREE.Group();
+  const WALL = "#f6e7d0", TRIM = "#8c5a3a", WOOD = "#7a4a2a", H = 6.5;
+  plane(g, 16, 22, T("#ffffff", { map: woodTex("#e2b878", "#d3a565", 3, 4, 6) }), 0, 0, 3.0);
+  plane(g, 4.6, 3.4, T("#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
+  plane(g, 4.0, 2.8, T("#8fc2b8"), 0, 0.016, 0.3);
+  plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
+  // back wall with the door opening
+  const wl = T(WALL);
+  const back = (w: number, h: number, x: number, y: number) => { bx(g, w, h, 0.3, wl, x, y, -7.15).castShadow = false; };
+  back(6.4, H, -4.8, H / 2); back(6.4, H, 4.8, H / 2); back(3.2, H - 3.4, 0, 3.4 + (H - 3.4) / 2);
+  bx(g, 0.2, 3.5, 0.34, T(WOOD), -1.7, 1.75, -7.12, 0.02); bx(g, 0.2, 3.5, 0.34, T(WOOD), 1.7, 1.75, -7.12, 0.02); bx(g, 3.6, 0.2, 0.34, T(WOOD), 0, 3.5, -7.12, 0.02);
+  vplane(g, 12, 6, basic(skylineTex([[0, "#ffb27a"], [0.55, "#ffe0a8"], [1, "#fff6dc"]], 7, "#8e7a8a"), 1.05, false), 0, 2.8, -11);   // the street outside
+  // side walls (rear part + the long run to the camera) and the ceiling
+  for (const sx of [-1, 1]) { const w = bx(g, 0.3, H, 22, wl, sx * 8.15, H / 2, 3.0); w.castShadow = false; }
+  plane(g, 16, 22, T("#fff7ea"), 0, H, 3.0).rotation.x = PI / 2;
+  for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
+  // skirting + a warm wainscot stripe
+  bx(g, 16, 0.22, 0.12, T(TRIM), 0, 0.11, -6.94).castShadow = false;
+  for (const sx of [-1, 1]) bx(g, 0.12, 0.22, 22, T(TRIM), sx * 7.94, 0.11, 3.0).castShadow = false;
+  bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T("#e8b48a"), 4.8, 1.0, -6.97).castShadow = false;
+  for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T("#e8b48a"), sx * 7.97, 1.0, 3.0).castShadow = false;
+  // windows: frame + sky glass + sill (side walls, and two tall ones on the back wall beside the door)
+  const sky = basic(gradTex([[0, "#bfe4ff"], [0.6, "#e6f5ff"], [1, "#fff0c8"]], 8, 128), 1.1, false);
+  const win = (x: number, y: number, z: number, ry: number, w: number, h: number) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = ry; g.add(wg);
+    vplane(wg, w, h, sky, 0, 0, 0.02);
+    for (const sy of [-1, 1]) bx(wg, w + 0.3, 0.14, 0.14, T(WOOD), 0, sy * (h / 2 + 0.05), 0.05, 0.015);
+    for (const sx of [-1, 1]) bx(wg, 0.14, h + 0.2, 0.14, T(WOOD), sx * (w / 2 + 0.05), 0, 0.05, 0.015);
+    bx(wg, 0.08, h, 0.08, T(WOOD), 0, 0, 0.05); bx(wg, w, 0.08, 0.08, T(WOOD), 0, 0, 0.05);
+    bx(wg, w + 0.5, 0.1, 0.3, T("#f3e3c8"), 0, -h / 2 - 0.16, 0.12);
+  };
+  for (const z of [1.8, 6.4]) { win(-7.93, 2.9, z, PI / 2, 2.6, 2.4); win(7.93, 2.9, z, -PI / 2, 2.6, 2.4); }
+  win(-7.0, 2.9, -6.93, 0, 1.4, 2.6); win(7.0, 2.9, -6.93, 0, 1.4, 2.6);
+  // a sunny light shaft through each side window and a pair of potted plants by the door (always there: a studio, not a stage)
+  for (const sx of [-1, 1]) beam(g, "#fff1c8", [sx * 7.6, 4.0, 4.0], [sx * 3.2, 0, 2.2], 1.7, 0.06);
+  plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, "#7a5cff");
+  const lights = mkLights(["#fff3e0", "#d9b58e", 1.55], ["#fff0d6", 2.3, [5, 11, 9]], [["#fff0d0", 30, [0, 5.8, -1], 14], ["#fff0d0", 26, [0, 5.8, -5], 14], ["#ffe2b0", 26, [-5, 5.0, 2], 12], ["#ffe2b0", 26, [5, 5.0, 2], 12]], 13);
+  const spots: Record<string, V3> = {
+    hero: [0, 0, 0], spot: [0, 0, 0], door: [0, 0, -6.2], workL: [-1.7, 0, -1.6], workR: [1.7, 0, -1.6], outside: [0, 0, -9.4],
+    p1: [2.8, 0, -1.2], p2: [-2.8, 0, -1.2], p3: [5.0, 0, -1.4], p4: [-5.0, 0, -1.4],
+    p5: [3.6, 0, -3.5], p6: [-3.6, 0, -3.5], p7: [5.8, 0, -3.6], p8: [-5.8, 0, -3.6],
+    p9: [3.0, 0, -5.5], p10: [-3.0, 0, -5.5], p11: [5.4, 0, -5.6], p12: [-5.4, 0, -5.6],
+    wall1: [-4.3, 1.3, -6.85], wall2: [4.3, 1.3, -6.85], wall3: [-7.85, 1.3, -3.4], wall4: [7.85, 1.3, -3.4],
+  };
+  return { root: g, lights, fog: new THREE.Fog("#f6e6cc", 30, 70), bg: "#f6e6cc", spots };
 }
 
 // ================= STALL =================
@@ -2297,7 +2348,7 @@ function kitchen(): SetObj {
   return { root: g, lights, fog: new THREE.Fog("#cdbfae", 24, 50), bg: "#3a2a22", spots: { spot: [0, 0, 0], stove: [-1.4, 1.1, ZW + 0.9], pass: [4.6, 1.1, -3.2], pans: [-1.4, 3.1, ZW + 0.5], tickets: [4.6, 2.8, -3.7], island: [-5.0, 1.1, -2.6], fridge: [-7.3, 2.1, -5.9] } };
 }
 
-const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town, port, station, arcade, themepark, suburb, oldtown };
+const BUILD: Record<SetName, () => SetObj> = { throne, office, diner, lab, stall, field, ring: ring_, track, graveyard, boardroom, street, beach, court, pitch, diamond, gridiron, tennis, golf, pool, gym, studio, farm, store, stage, space, garage, classroom, bathroom, mansion, showroom, factory, mountain, rink, kitchen, town, port, station, arcade, themepark, suburb, oldtown, buildroom };
 const CACHE = new Map<SetName, SetObj>();
 
 // ---------- light pools (refgap Nov 26): motivated sources that visibly paint the floor and tint whoever stands in them ----------
@@ -2319,6 +2370,7 @@ const POOLS: Partial<Record<SetName, Pool[]>> = {
   track: [["#fff6d0", -1.2, 0.5, 3.0, 0.5], ["#ff8a5a", 3.0, -1.4, 2.4, 0.35]],
   field: [["#fff0b0", -1.0, 0.4, 3.2, 0.4]], beach: [["#fff0b0", -1.2, 0.4, 3.2, 0.4]],
   mansion: [["#ffcf6b", -2.4, 0.2, 2.4, 0.5], ["#ff4da6", 2.6, -1.4, 2.0, 0.3]],
+  buildroom: [["#fff0cc", 0, 0.3, 3.6, 0.35], ["#ffe0b0", -3.2, -3.4, 2.4, 0.22], ["#ffe0b0", 3.2, -3.4, 2.4, 0.22]],
   kitchen: [["#ffd9a0", -0.8, 0.2, 2.8, 0.5], ["#ff8a3a", -2.0, -5.6, 2.2, 0.35]],
   gym: [["#fff4d8", 0, 0.2, 3.2, 0.45]], court: [["#fff4d8", 0, 0.2, 3.4, 0.45]], rink: [["#dff0ff", 0, 0.2, 3.4, 0.4]],
 };

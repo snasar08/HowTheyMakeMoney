@@ -237,7 +237,10 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["things"] = []
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
+    build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
+        if build and d.get("place") == "buildroom":
+            continue
         # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
         # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
         if d.get("place") == "showroom" and not re.search(r"\b(" + AH_ALT_FIT["showroom"] + r")\b", line, re.I):
@@ -250,12 +253,14 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     # Dec 3 (201 Trevi: Rome shots in a modern street with cars): when the story itself is set in an old city
     # (company / title / tags name Rome, Trevi, a piazza...), its generic outdoor streets become the old town
     topic = " ".join(str(script.get(k) or "") for k in ("company", "title", "name_sub")) + " " + " ".join(script.get("tags") or [])
-    if ah_kit_place(topic) == "oldtown":
+    if ah_kit_place(topic) == "oldtown" and not build:
         for d in direction:
             if d.get("place") in ("town", "street"):
                 d["place"] = "oldtown"
     di = 0
     prev_things: list = []
+    room: list = []          # build format: every piece added so far, in order
+    shown = 0                # pieces already on screen in an earlier buildroom shot
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
     vsets = [sc["visual"].get("set") for _, sc in scenes]
     sport = "court" if "court" in vsets else "pitch" if "pitch" in vsets else None
@@ -279,7 +284,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         ss = sents[i]
         w = [max(1, prosody.syllables(x)) for x in ss]
         tail = 0
-        if k == len(scenes) - 1 and rate:
+        if k == len(scenes) - 1 and rate and not build:       # a build Short ends in its room (pull-back), never the montage outro
             need = int(sum(w) * rate * 1.1) + 6
             if n - need > FPS * 1.5:
                 tail, n = n - need, need
@@ -296,6 +301,12 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             place = d.get("place", "street")
             if sport and place in ("court", "pitch") and place != sport:
                 place = sport
+            for pc in (d.get("add") or []) if build else []:
+                room.append({q: pc[q] for q in ("name", "at", "scale", "rot", "text") if q in pc})
+            bld = None
+            if build and place == "buildroom":
+                bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1}
+                shown = len(room)
             given = d.get("things") or []
             if how != "script":   # the AI's things only when the line names them (it drew a power plant for "stayed in Brazil")
                 given = [t for t in given if any(nm == t and re.search(rx, ss[j].lower()) for nm, rx in THING_WORDS)]
@@ -308,6 +319,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                         # Nov 15 (afterhour style): a text card in the scene (date sign, money screen that flips, headline,
                         # tombstone...), a fixed view ("face" close-up etc.), a different character for this line, hide the hero
                         **{k: d[k] for k in ("card", "view", "who", "hide", "crowdO", "act") if d.get(k)},
+                        **({"act": d["use"]} if build and d.get("use") and not d.get("act") else {}),
+                        **({"build": bld} if bld else {}),
                         **{k: d[k] for k in ("math", "units", "journey", "react") if k in d},      # POV format (Nov 24)
                         "things": (prev_things := things_for(ss[j], given, prev_things)), "line": ss[j][:80], "text": ss[j]})
             a += m
@@ -334,13 +347,15 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
+    if build:
+        plan["build"] = True
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan
 
 
 # ---- afterhour look (Nov 16): the same per-sentence plan as real-3D shots for the AhShort composition ----
-AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
+AH_SET = {"buildroom": "buildroom", "throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
           "court": "court", "pitch": "pitch", "diamond": "diamond", "gridiron": "gridiron", "tennis": "tennis", "golf": "golf", "pool": "pool", "gym": "gym", "studio": "studio", "farm": "farm", "store": "store", "stage": "stage", "space": "space", "street": "street", "bridge": "street",
           "quay": "beach", "road": "track",
           # Dec 2: kit-built places (kits.ts) and their aliases
@@ -961,7 +976,7 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
         outro = s.pop("_outro", False)
         if outro:
             s["_outro_f"] = True                                      # Nov 28: ah_frame must still see the outro (it lost the flag here: bystander / third framings emptied the ending)
-        if s.get("act") or "cam" in s:
+        if s.get("act") or "cam" in s or s.get("build"):
             seen.setdefault(ah_sig(s), i)
             continue
         group = AH_GAMER_GROUP if (ctx.get("gamer") and s["set"] in AH_GAMER_GROUP) else \
@@ -1022,7 +1037,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
         k, st = s.get("_k", i), s["set"]
         outro = s.get("_outro_seen") or s.get("_outro_f")   # Dec 2 (r14 201): an outro callback keeps its story room (ah_spread sent "a record of 1.6 million" to the concert stage)
         txt = s.get("_txt", "")
-        bound = bool(s.get("act") or "cam" in s or outro or any(str(t["name"]) in AH_SPORT_BOUND for t in s.get("things") or [])
+        bound = bool(s.get("act") or "cam" in s or outro or s.get("build") or any(str(t["name"]) in AH_SPORT_BOUND for t in s.get("things") or [])
                      or s["chars"][0].get("pose") in ("shoot", "dunk", "jump", "run")
                      or (st == "diamond" and AH_BASEBALL_RX.search(txt))   # a baseball line stays on the field
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
@@ -1874,6 +1889,22 @@ def ah_currency(txt: str) -> str:
     return min(hits)[1]
 
 
+def ah_build(shots: list) -> None:
+    """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
+    outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
+    seen: set = set()
+    for s in shots:
+        b = s.get("build")
+        if not b:
+            continue
+        s["set"] = "buildroom"
+        s.pop("outro", None)
+        k = s.get("_k")
+        if k in seen:
+            s["build"] = {**b, "add": -1}
+        seen.add(k)
+
+
 def ah_shots(plan: dict) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
@@ -1914,6 +1945,8 @@ def ah_shots(plan: dict) -> list:
             aset = ah_room_set(sc.get("text") or sc.get("line") or "")        # Nov 18: gym lines -> gym, animation-studio lines -> studio
         if aset == "street" and sc.get("light", "day") == "day" and not AH_NIGHT_RX.search(sc.get("text") or sc.get("line") or "") and not outro:
             aset = "town"                                           # Dec 1 world look round 1: a daytime street scene is the saturated low-poly day town (Stickman), the neon street stays for night / evening
+        if place == "buildroom":
+            aset = "buildroom"                                      # Dec 3 build format: the home room, whatever the words say
         # the hero DOES what the sentence says (Sam, Nov 16: "jump shoes, people should jump"): pipeline/ah_actions
         pose = ah_actions.pick_pose(sc.get("text") or sc.get("line") or "", list(sc.get("things") or []) + list(sc.get("props") or []),
                                     sc.get("mood", "happy"), sc.get("action"), place, prev_pose)
@@ -1931,12 +1964,16 @@ def ah_shots(plan: dict) -> list:
             act = None                                              # no sport act for a non-athlete, and no repeat act in the outro
         if act and ctx.get("sport") and ah_actions.act_sports(act) and ctx["sport"] not in ah_actions.act_sports(act):
             act = None                                              # Nov 28: a tennis player never dunks, a gymnast never sprints: another sport's act is dropped (the default below plays his own)
+        if plan.get("build") and sc.get("act") and sc["act"] != "none":
+            act = str(sc["act"])                                    # Dec 3 build format: the hero USES the newest piece (type_code, point_map ...), named by the script
         if sc.get("act") == "none":
             act = None                                              # a script can opt a line out of its auto act (123: "a garage, a laptop" is not hammering a house)
         default_set = None
         if act == "trophy_lift" and ctx.get("sport"):
             default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
-        if not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
+        if plan.get("build"):
+            pass                                                    # build format: acts come from the script only (no default sport / emote acts)
+        elif not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
             # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
             # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
             # does his thing in about every other such scene
@@ -1955,12 +1992,12 @@ def ah_shots(plan: dict) -> list:
                     act = cand
         elif act:
             fam_used[act] = fam_used.get(act, 0) + 1
-        if (not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
+        if (not plan.get("build") and not act and not outro and not sc.get("who") and not sc.get("hide") and sc.get("act") != "none" and not sc.get("units") and not sc.get("journey")
                 and not (ctx.get("sport") and pose not in ("stand", "talk"))):     # Nov 29 round 2: a stat line (card or figure) never leaves the host idle
             act = ah_actions.number_reaction(line_txt, bool(sc.get("card")), sc.get("mood"), prev_acts[-3:])
         prev_acts.append(act)
         if act:
-            pose = ah_actions.ACT_POSE[act]
+            pose = ah_actions.ACT_POSE.get(act, "talk")
         else:
             # Sam, Nov 16: an act that is switched OFF (not in approved.json) must never leave a hole: the line still
             # shows its object (cash stack, contract, camera, ball...) held/next to him and the closest simple pose
@@ -2070,7 +2107,7 @@ def ah_shots(plan: dict) -> list:
         pops = [] if outro else ah_pops(line_txt, sc["a"], sc["n"], ctx, [t["name"] for t in things] + [str(x) for x in thing_names], [c.get("text", "") for c in cards] + [c.get("sub", "") for c in cards] + [str((sc.get("brand") or {}).get("name") or "")] + sorted(pop_seen), own, first=(k == 0))   # Nov 29 mention pops
         pop_seen |= {str(q.get("text") or q.get("model")).lower() for q in pops}
         shot = {"a": sc["a"], "n": sc["n"], "set": aset, "view": sc.get("view") or views[k % len(views)],
-                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"coins": True} if sc.get("beat") == "money" else {}), **({"pops": pops} if pops else {})}
+                "chars": chars, "cards": cards, "things": things, "_k": k, "_txt": line_txt, **({"build": sc["build"]} if sc.get("build") else {}), **({"coins": True} if sc.get("beat") == "money" else {}), **({"pops": pops} if pops else {})}
         # Rule (Nov 17, owner: "the things that are said are not shown"): a ratio ("one in every ten") is a row of small
         # figures with one lit up, seen from a camera that sees the floor, plus the short number card
         rm = AH_RATIO_RX.search(line_txt)
@@ -2092,9 +2129,9 @@ def ah_shots(plan: dict) -> list:
             allowed, default = ah_actions.ACT_SET.get(act, ((), None))
             # the act's own world (court / pitch / ring / track / field ...), but never over a place the story CHOSE on
             # purpose: "you dunk from the free throw line ... on the Moon" stays in space (Nov 16 Wemby review)
-            if default and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach"):
+            if default and shot["set"] != "buildroom" and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach"):
                 shot["set"] = default
-            if default_set and (shot["set"] not in allowed or not allowed) and shot["set"] != "space":
+            if default_set and shot["set"] != "buildroom" and (shot["set"] not in allowed or not allowed) and shot["set"] != "space":
                 shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)
             if "cam" not in shot:
                 shot["view"] = ah_actions.ACT_VIEW.get(act, "ms")
@@ -2110,7 +2147,7 @@ def ah_shots(plan: dict) -> list:
         # different framing (medium -> face), never a cut every second.
         if people and not act and "cam" not in shot:
             shot["view"] = "wide"                                   # both of them fit in frame, big enough to read (Nov 17: the mom was a tiny dark ws)
-            if shot["set"] in AH_DARK_SETS and not (sc.get("place") in ("space",) or sc.get("set") == "space"):
+            if shot["set"] in AH_DARK_SETS and shot["set"] != "buildroom" and not (sc.get("place") in ("space",) or sc.get("set") == "space"):
                 shot["set"] = "stall" if re.search(r"\b(?:shoes?|sneakers?|store|shop|sell\w*|buy\w*|price\w*|cost\w*|expensive)\b", line_txt, re.I) else "office"   # a lit room
         if people and act and ah_actions.ACT_VIEW.get(act) != "wide":
             shot["cam"] = {"from": [0, 2.1, 7.6], "to": [0, 2.0, 6.9], "look": [0, 1.45, 0]}   # a close act: pull back so the named person is in frame
@@ -2189,6 +2226,8 @@ def ah_shots(plan: dict) -> list:
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
+    if plan.get("build"):
+        ah_build(shots)
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:
@@ -2499,13 +2538,16 @@ def whips(plan: dict, plates_dir: Path) -> int:
     if os.environ.get("WHIPS", "off") == "off":   # Sam, Nov 16: the blur cuts "look horrendous": off unless WHIPS=on
         return 0
     d = plates_dir / plan["slug"]
-    seq = [d / f"{sc['si']}_{sc['frLo'] + j}.jpg" for sc in plan["scenes"] for j in range(sc["n"])]
-    seq = [q for q in seq if q.exists()]
+    items = [(d / f"{sc['si']}_{sc['frLo'] + j}.jpg", sc.get("place")) for sc in plan["scenes"] for j in range(sc["n"])]
+    items = [it for it in items if it[0].exists()]
+    seq = [q for q, _pl in items]
+    inroom = [pl == "buildroom" for _q, pl in items]           # Dec 3 build format: a cut between two shots both in the buildroom is a plain camera cut, never a whip
     small = [np.asarray(Image.open(q).convert("L").resize((54, 96)), np.float32) for q in seq]
     dif = [0.0] + [float(np.abs(small[i] - small[i - 1]).mean()) for i in range(1, len(seq))] + [0.0]
     # a real cut is ONE big jump with calm frames either side (a logo popping in changes over several frames)
     cuts = [i for i in range(1, len(seq)) if dif[i] > 22 and dif[i - 1] < dif[i] / 3 and dif[i + 1] < dif[i] / 3]
     cuts = [c for k, c in enumerate(cuts) if k == 0 or c - cuts[k - 1] > 8]
+    cuts = [c for c in cuts if not (inroom[c] and inroom[c - 1])]
 
     def shift(a, dx: int):                       # slide sideways, repeating the edge column (no wrap-around seam)
         if dx == 0:

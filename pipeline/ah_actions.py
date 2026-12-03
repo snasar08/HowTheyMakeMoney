@@ -336,6 +336,14 @@ ACT_OWN_PROPS.update({"hand_over": {"briefcase", "box", "boxes", "crate", "gift"
 _EVERYDAY_ANY = _INDOOR + ("street", "town", "store", "farm")
 ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store", "stall", "diner"), "store"), "toss_drawer": (("mansion", "garage", "office", "classroom", "bathroom"), "mansion"),
                 "phone_scroll": (_EVERYDAY_ANY, "office"), "open_door": (_EVERYDAY_ANY, "street"), "empty_pockets": (_EVERYDAY_ANY, "street"), "shop_browse": (("store",), "store")})
+# ---- Dec 3 BUILD acts (acts/build.ts): the hero USES the piece the line added to the buildroom studio. Named only by the script's "act" key
+# (no regex table entries). type_code: desk + typing; point_map: marker on a city map board; mocap_suit: dotted suit move; watch_counter: big sales
+# counter ticking up + cheer; carry_box: walk in through a door with a box; hand_disc: game box handed over a counter.
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc"]
+ACTS = ACTS + BUILD_ACTS
+ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand"})
+ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
+ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
 _BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"
 _ACT_TABLE3: list[tuple[str, str | None, str]] = [
     ("toss_drawer", None, r"(?:junk |kitchen |desk |sock |bedroom |top |bottom )?drawers?"),
@@ -458,7 +466,7 @@ _ACT_ORDER = ["dunk", "layup", "block", "film_camera", "shoot", "pass", "dribble
               "present_chart", "vault", "card_swipe", "gaming", "streaming", "guitar", "sing_stage", "post_video",
               "rocket_launch", "robot_build", "code_screens", "build_tools", "open_door", "empty_pockets", "shop_browse", "phone_scroll", "unbox"]
 _ALL_TABLE = {a: (a, n, rx) for a, n, rx in _ACT_TABLE + _ACT_TABLE2 + _ACT_TABLE3}   # Nov 29 everyday acts
-_BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS]
+_BASE_ACTS = [k for k in ACTS if k not in FOOD_ACTS and k not in BUILD_ACTS]   # BUILD_ACTS are named by the script only (no regex)
 assert set(_ALL_TABLE) == set(_BASE_ACTS) - set(REACT_ACTS) and set(_ACT_ORDER) == set(_BASE_ACTS) - set(REACT_ACTS), set(_BASE_ACTS) ^ set(_ACT_ORDER)
 _ACT_RX = [(a, n, re.compile(r"(?<![\w-])(?:" + rx + r")(?![\w-])")) for a, n, rx in (_ALL_TABLE[k] for k in _ACT_ORDER)]
 

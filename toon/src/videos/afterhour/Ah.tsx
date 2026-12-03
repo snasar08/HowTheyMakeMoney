@@ -16,7 +16,9 @@ import { makeThing, isCodeThing, Thing } from "./things3d";
 import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
-import { KIT_MODELS, KIT_OUTDOOR } from "./kits";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
+import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
+import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
+export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
 import { SPORTS2 } from "./acts/sports2";
@@ -37,7 +39,7 @@ export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
-export type AhShot = { a: number; n: number; set: SetName; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
+export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
@@ -88,7 +90,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
 const SHOTS_ = shotsFor(PROPS());
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
 const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
-const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -168,13 +170,13 @@ const ARR_K = 0.75, ARR_LIFT = 2.0, ARR_FRAC = 0.55, ARR_MAXD = 11.5;
 // Dec 1 world look round 4 (mirrored in pipeline/facemap.py ROOM_HALF / MIN_HERO_RENDER, checked by pipeline/guard_layout.py):
 // enclosed rooms: |camera x| stays inside the side walls (198 bathroom: a swung camera ended up behind the wall: only a wall in frame);
 // minimum hero size: feet to hair top is at least MIN_HERO of the frame height (0.2 on the arrival crane): the camera dollies in along the camera->hero ray.
-const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2 };
+const ROOM_HALF: Record<string, number> = { arcade: 6.6, bathroom: 4.2, garage: 3.9, classroom: 5.6, office: 5.1, diner: 4.6, lab: 5.1, gym: 7.6, studio: 7.6, mansion: 7.1, store: 6.6, boardroom: 5.2, buildroom: 7.4 };
 // round 4: one dominant colour mood per place (grade.ts multiplies the picture by it) + how much window-shaft / haze the place gets
 const WARM_M: [number, number, number] = [1.09, 1.0, 0.86], COOL_M: [number, number, number] = [0.9, 1.0, 1.1], VIO_M: [number, number, number] = [1.0, 0.9, 1.12];
 const MOOD_NONE = { t: [1, 1, 1] as [number, number, number], beam: 0.3 };
 const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   office: { t: WARM_M, beam: 1 }, store: { t: WARM_M, beam: 1 }, diner: { t: WARM_M, beam: 1 }, mansion: { t: WARM_M, beam: 1 }, kitchen: { t: WARM_M, beam: 1 }, classroom: { t: WARM_M, beam: 1 },
-  stall: { t: WARM_M, beam: 0.7 }, studio: { t: WARM_M, beam: 0.8 }, gym: { t: WARM_M, beam: 0.7 }, town: { t: WARM_M, beam: 0.6 }, farm: { t: WARM_M, beam: 0.6 }, beach: { t: WARM_M, beam: 0.6 },
+  stall: { t: WARM_M, beam: 0.7 }, buildroom: { t: WARM_M, beam: 0.6 }, studio: { t: WARM_M, beam: 0.8 }, gym: { t: WARM_M, beam: 0.7 }, town: { t: WARM_M, beam: 0.6 }, farm: { t: WARM_M, beam: 0.6 }, beach: { t: WARM_M, beam: 0.6 },
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
@@ -194,7 +196,7 @@ export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
 const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 
-type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[] };
+type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
@@ -389,6 +391,8 @@ const build = (k: number, s: AhShot): Built => {
     return th;
   });
 
+  const pieces = s.build ? buildPieces(root, set.spots as Record<string, V3>, s.build) : undefined;   // Dec 3 BUILD: the room so far
+
   // the act: built once with the shot (props, opponents), ticked every frame
   let run: ActRun | undefined, view: string | undefined, hide: THREE.Object3D[] = [], instHide: InstHide[] = [];
   const def = s.act ? ACTS[s.act.kind] : undefined;
@@ -463,7 +467,7 @@ const build = (k: number, s: AhShot): Built => {
   }
   let conf: THREE.InstancedMesh | undefined;   // Nov 29 edit style: confetti behind the hero on a win
   if (s.fx === "confetti" && !s.act) { conf = makeConfetti(); root.add(conf); }
-  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops };
+  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops, pieces, bsol: pieces ? new Map() : undefined };
   BUILT.set(k, b); return b;
 };
 
@@ -538,6 +542,8 @@ const Inner: React.FC = () => {
     const k2 = th.root.userData.pop ? (u2 <= 0 ? 0.001 : 1 + 2.2 * (u2 - 1) ** 3 + 1.2 * (u2 - 1) ** 2) : 1;
     th.root.scale.setScalar(base * Math.max(0.001, k2)); th.tick?.(tl);
   });
+  // Dec 3 BUILD: the new pieces pop in (a later shot of the same line already has them)
+  if (b.pieces) tickPieces(b.pieces, s.build?.add ?? -1, !(prevS && prevS.a + prevS.n === s.a && prevS.set === s.set && prevS.build && prevS.build.add === s.build?.add && prevS.build.pieces.length === s.build?.pieces.length), ts);
   // Nov 29 edit style: cards pop in (back-eased), plain numbers tick up from 85% in ~1 s then hold, and the beat's ONE effect plays:
   // bloom = glow on the pop-in, slam = scale punch + small camera shake, confetti = chips falling behind the hero
   fx.bloom.intensity = 0.22;
@@ -582,6 +588,10 @@ const Inner: React.FC = () => {
     const hy = (bb.chars[ss.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55;   // tall people (height 1.3) carry the head higher
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
     const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
+    if (bb.pieces && bb.bsol && !ss.cam && !ss.act && !ss.hud && subj && !subj.fg && subj.pose !== "sit") {   // Dec 3 BUILD: hero AND the newest piece in frame
+      const bc = buildCam(bb.bsol, ss.view ?? "ms", ss.a, ss.build?.add ?? -1, [sp[0], rootY, sp[2]], hy, fovOf(ss), bb.pieces, uu);
+      if (bc) return { pos: bc.pos, look: bc.look, blur: V.blur };
+    }
     const off = (p: V3): V3 => (ss.cam ? p : [p[0] + sp[0], p[1] + drop, p[2] + sp[2]]);
     let pos = off(lerp(V.from, V.to, uu)), look = off(V.look);
     // refgap round 9: the reference camera never rests: every ordinary hold keeps a slow push-in plus a sideways truck (parallax), with an ease-out burst at the start

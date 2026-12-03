@@ -125,8 +125,8 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     narr = re.sub(r"(?<![A-Za-z])B:\s*", "", " ".join(sc.get("narration", "") for sc in scenes))
     spoken = narr + " " + s.get("loop", "") + " Comment which brand we should do next, and subscribe."
     first = scenes[0]["narration"] if scenes else ""
-    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov"):
-        err.append(f"format must be how / whatif / careers / famous / story / pov (got {s.get('format')!r})")
+    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build"):
+        err.append(f"format must be how / whatif / careers / famous / story / pov / build (got {s.get('format')!r})")
     err += lint_pov(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")

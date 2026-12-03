@@ -8,7 +8,7 @@ import { toonMat } from "./common";
 export type Stand = { g: THREE.Group; w: number; h: number; parts: THREE.Mesh[]; posts: THREE.Mesh[]; frame: THREE.Mesh; /** indoor: the plate HANGS from the ceiling (y of the ceiling) instead of standing on posts */ ceil?: number };
 
 /** ceiling height of the indoor sets (round 2, Dec 2: no billboard posts inside a room, the sign hangs on two rods like a shop board). Outdoor sets are not listed: posts. */
-export const INDOOR_CEIL: Record<string, number> = { office: 5.2, boardroom: 6.3, diner: 6.3, lab: 6.3, store: 6.4, garage: 3.8, mansion: 6.9, showroom: 9, stage: 7, classroom: 3.9, kitchen: 6.7, gym: 4.5, studio: 4.5, bathroom: 3.3, factory: 10, throne: 9, court: 12, rink: 14, ring: 10 };
+export const INDOOR_CEIL: Record<string, number> = { office: 5.2, boardroom: 6.3, diner: 6.3, lab: 6.3, store: 6.4, garage: 3.8, mansion: 6.9, showroom: 9, stage: 7, classroom: 3.9, kitchen: 6.7, gym: 4.5, studio: 4.5, buildroom: 6.5, bathroom: 3.3, factory: 10, throne: 9, court: 12, rink: 14, ring: 10 };
 const POST = 0.07, RIM = 0.07, DEPTH = 0.07;
 let _box: THREE.BoxGeometry | null = null;
 const box = () => (_box ??= new THREE.BoxGeometry(1, 1, 1));

@@ -117,7 +117,7 @@ def clean_pov(sc: dict) -> dict:
 def clean(sc: dict) -> dict:
     """Keep only kit values; drop anything unknown."""
     from . import toon as _t      # Nov 18: the 3D look also takes any of its own sets / objects by name
-    out = {"place": sc.get("place") if sc.get("place") in PLACES or sc.get("place") in _t.AH_ALL_SETS else "street",
+    out = {"place": sc.get("place") if sc.get("place") in PLACES or sc.get("place") in _t.AH_ALL_SETS or sc.get("place") == "buildroom" else "street",
            "beat": sc.get("beat") if sc.get("beat") in BEATS else "walk",
            "props": [p for p in (sc.get("props") or []) if p in PROPS][:2],
            "mood": sc.get("mood") if sc.get("mood") in MOODS else "happy",
@@ -139,6 +139,10 @@ def clean(sc: dict) -> dict:
         out["view"] = sc["view"]
     if sc.get("act") == "none":
         out["act"] = "none"        # opt this line out of the auto mini-scene
+    elif isinstance(sc.get("act"), str) and sc["act"].strip():
+        out["use"] = sc["act"].strip()[:40]    # Dec 3 build format: the act the hero plays with the newest piece (read by toon.make_plan only for "build" scripts)
+    if isinstance(sc.get("add"), list):        # Dec 3 build format: pieces this line adds to the room [{"name", "at", scale?, rot?, text?}]
+        out["add"] = [x for x in sc["add"] if isinstance(x, dict) and x.get("name")][:6]
     if isinstance(sc.get("who"), dict):
         out["who"] = sc["who"]
     if sc.get("hide"):
