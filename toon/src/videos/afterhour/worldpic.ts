@@ -11,9 +11,9 @@ import type { Char, Look } from "./char";
 import type { Pov3, CamOut } from "./pov3d";
 
 type V3 = [number, number, number];
-export type WLine = { a: number; n: number; move: string; pic: string; label: string; word: string };
+export type WLine = { a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number };
 export type WTheme = { sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
-export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look };
+export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number };
 
 const PI = Math.PI;
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -21,8 +21,8 @@ const sm = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const pop = (x: number) => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
 const T = toonMat;
-const HERO_K = 3.3;                  // the hero is small next to the piece but readable
-const SPACING = 52, PAD_R = 17;
+const HERO_K = 2.9;                  // the hero is small next to the piece but readable
+const SPACING = 44, PAD_R = 13;
 
 const ms = (p: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
 const bx = (p: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => ms(p, new THREE.BoxGeometry(w, h, d), m, x, y, z);
@@ -45,6 +45,28 @@ const textPlane = (text: string, w: number, h: number, bg: string | null, fg: st
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false, depthWrite: !!bg }));
   m.renderOrder = bg ? 1 : 20; return m;
+};
+
+/** BADGE (Sam Dec 3: no real or look-alike logos): the brand's colours + a GENERIC symbol (star / bolt / hexagon / diamond / ring / triangle, picked from the name) + the name as plain text */
+const SYMS = ["star", "bolt", "hex", "diamond", "ring", "triangle"];
+const badgePlane = (text: string, w: number, h: number, bg: string, fg: string, edge: string, seed: number): THREE.Mesh => {
+  const W = 512, H = Math.round(512 * h / w), sym = SYMS[seed % SYMS.length];
+  const tex = canvasTex(W, H, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = edge; g.lineWidth = 12; g.strokeRect(8, 8, W - 16, H - 16);
+    const cx = H * 0.5, cyy = H / 2, r = H * 0.3; g.fillStyle = edge; g.beginPath();
+    if (sym === "star") for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(cx + Math.cos(a) * rr, cyy + Math.sin(a) * rr); }
+    else if (sym === "bolt") { g.moveTo(cx + r * 0.2, cyy - r); g.lineTo(cx - r * 0.5, cyy + r * 0.1); g.lineTo(cx, cyy + r * 0.1); g.lineTo(cx - r * 0.2, cyy + r); g.lineTo(cx + r * 0.55, cyy - r * 0.2); g.lineTo(cx + r * 0.05, cyy - r * 0.2); }
+    else if (sym === "hex") for (let k = 0; k < 6; k++) { const a = k * PI / 3; g.lineTo(cx + Math.cos(a) * r, cyy + Math.sin(a) * r); }
+    else if (sym === "diamond") { g.moveTo(cx, cyy - r); g.lineTo(cx + r * 0.75, cyy); g.lineTo(cx, cyy + r); g.lineTo(cx - r * 0.75, cyy); }
+    else if (sym === "ring") { g.arc(cx, cyy, r, 0, PI * 2); g.arc(cx, cyy, r * 0.55, 0, PI * 2, true); }
+    else { g.moveTo(cx, cyy - r); g.lineTo(cx + r, cyy + r * 0.8); g.lineTo(cx - r, cyy + r * 0.8); }
+    g.closePath(); g.fill("evenodd");
+    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+    let fs = H * 0.5; g.font = `900 ${fs}px Arial Black, Arial, sans-serif`;
+    const maxW = W - H * 1.15; while (g.measureText(text).width > maxW && fs > 10) { fs *= 0.92; g.font = `900 ${fs}px Arial Black, Arial, sans-serif`; }
+    g.fillText(text, H + (W - H) / 2 - H * 0.08, H / 2 + fs * 0.04);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.renderOrder = 1; return m;
 };
 
 // ------------------------------------------------------------------ the story's props (generic shapes, theme colours)
@@ -82,7 +104,7 @@ const hqDetail = (g: THREE.Group, name: string, th: WTheme, x: number, rnd: () =
     case "jars": for (let k = 0; k < 3; k++) { cy(g, 1.5, 1.5, 3.2, new THREE.MeshToonMaterial({ color: "#dff4ff", transparent: true, opacity: 0.45 }), x + k * 3.6, 1.6, z, 16); for (let q = 0; q < 14; q++) sp(g, 0.5, T(c[(q + k) % c.length]), x + k * 3.6 + (rnd() - 0.5) * 1.6, 0.6 + rnd() * 2, z + (rnd() - 0.5) * 1.6); } break;
     case "sorter": { bx(g, 4, 5, 3, T("#d7dbe2"), x, 3.5, z); for (let k = 0; k < Math.min(6, c.length); k++) { bx(g, 0.9, 1.4, 1.2, T(c[k]), x - 2.2 + k * 0.9, 0.7, z + 2.2); bx(g, 0.35, 2.4, 0.35, T(c[k]), x - 2.2 + k * 0.9, 2.2, z + 1.6).rotation.x = 0.5; } break; }
     case "conveyor": { bx(g, 14, 0.5, 1.6, T("#3a3f4a"), x, 1, z); for (let k = 0; k < 6; k++) { const p = unit(th.prop, c, k, 1.1); p.position.set(x - 5.5 + k * 2.2, 1.25, z); g.add(p); } break; }
-    case "screens": for (let k = 0; k < 2; k++) { const t = textPlane(k ? th.text : (th.walls ?? [th.text])[0], 5.5, 3.1, dim(c[0], 0.3), hi, hi); t.position.set(x + k * 6.3, 3.6, z + 0.2); g.add(t); cy(g, 0.15, 0.15, 3, T("#222"), x + k * 6.3, 1.5, z - 0.1, 6); } break;
+    case "screens": for (let k = 0; k < 2; k++) { const t = badgePlane(k ? th.text : (th.walls ?? [th.text])[0], 5.5, 3.1, dim(c[0], 0.3), hi, hi, th.seed >> 2); t.position.set(x + k * 6.3, 3.6, z + 0.2); g.add(t); cy(g, 0.15, 0.15, 3, T("#222"), x + k * 6.3, 1.5, z - 0.1, 6); } break;
     case "racks": for (let k = 0; k < 4; k++) { bx(g, 1.8, 5, 1.8, T("#101216"), x + k * 2.2, 2.5, z); bx(g, 0.25, 4, 0.1, glowMat(c[k % c.length], 1.6), x + k * 2.2, 2.5, z + 0.95); } break;
     case "helipad": { cy(g, 4, 4, 0.3, T("#3a3f4a"), x, 0.2, z, 24); cy(g, 3.2, 3.2, 0.34, glowMat(hi, 0.9), x, 0.22, z, 24); const h = textPlane("H", 3, 3, null, "#ffffff"); h.rotation.x = -PI / 2; h.position.set(x, 0.5, z); g.add(h); break; }
     case "flag": { cy(g, 0.12, 0.12, 9, T("#c9ced6"), x, 4.5, z, 6); bx(g, 4, 2.4, 0.1, T(c[0]), x + 2, 8, z); bx(g, 4, 0.8, 0.12, T(hi), x + 2, 8, z); break; }
@@ -96,9 +118,9 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
   const dark = lum(main) < 0.35 ? main : dim(main, 0.35), wall = lum(main) < 0.35 ? dim(main, 1.6) : main;
   const wt = (th.walls ?? [th.text])[i % (th.walls ?? [th.text]).length] || th.text;
   const sign = (w: number, h: number, x: number, y: number, z: number) => {
-    const s = textPlane(wt, w, h, dark, lum(hi) > 0.25 ? hi : "#ffffff", hi); s.position.set(x, y, z); g.add(s);
+    const s = badgePlane(wt, w, h, dark, lum(hi) > 0.25 ? hi : "#ffffff", hi, th.seed >> 2); s.position.set(x, y, z); g.add(s);
   };
-  const screens = (n: number, x0: number, y: number, z: number, w: number) => { for (let k = 0; k < n; k++) { const t = textPlane(k % 2 ? th.text : (th.walls ?? [th.text])[k % (th.walls ?? [th.text]).length], w, w * 0.56, dark, hi, hi); t.position.set(x0 + k * (w + 1.2), y, z); g.add(t); } };
+  const screens = (n: number, x0: number, y: number, z: number, w: number) => { for (let k = 0; k < n; k++) { const t = badgePlane(k % 2 ? th.text : (th.walls ?? [th.text])[k % (th.walls ?? [th.text]).length], w, w * 0.56, dark, hi, hi, th.seed >> 2); t.position.set(x0 + k * (w + 1.2), y, z); g.add(t); } };
   switch (kind) {
     case "lab": {   // low black hall, glowing screens with the name, server racks, big GPUs on plinths
       massing(g, th.shape ?? 0, 34, 9, 12, T(dark), glowMat(hi, 1.5)); bx(g, 34.2, 0.35, 12.2, glowMat(hi, 1.4), 0, 0.3, 0);
@@ -136,8 +158,11 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
   return g;
 };
 
-// ------------------------------------------------------------------ set-pieces (local origin = pad centre, y up); each returns {g, R, ch, hero, tick}
-type Piece = { g: THREE.Group; R: number; ch: number; heroAt: (t: number, p: THREE.Group) => { pos: V3; face: number; pose: string }; tick?: (t: number) => void };
+// ------------------------------------------------------------------ set-pieces (local origin = pad centre, y up). Sizes match pipeline/world_format.py PIECES (camera radius R, focus height ch).
+// Each piece gives the hero's VERB on it (heroAt) and what comes INTO the place (tick: a truck rolls in, cans pour onto the pile, a belt runs, things drop in).
+type Hero = { pos: V3; face: number; pose: string; expr?: string };
+type Piece = { g: THREE.Group; heroAt: (t: number, tl: number) => Hero; tick?: (t: number, tl: number) => void };
+const tri = (u: number) => { const q = u % 2; return q < 1 ? q : 2 - q; };
 const earthMesh = (R: number, seed: number) => {
   const geo = new THREE.IcosahedronGeometry(R, 4), pos = geo.attributes.position, col: number[] = [], r = seeded(seed), ph = [r() * 6, r() * 6, r() * 6];
   const sea = new THREE.Color("#1f6fe0"), land = new THREE.Color("#3fae49"), ice = new THREE.Color("#f4fbff");
@@ -146,57 +171,60 @@ const earthMesh = (R: number, seed: number) => {
     const c = Math.abs(y) > 0.9 ? ice : n > 0.25 ? land : sea; col.push(c.r, c.g, c.b);
   }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true })); return m;
+  return new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true }));
 };
-const ringOf = (name: string, th: WTheme, Rr: number, N: number, tilt: number, size: number, k0: number) => {
+const VEHICLES = new Set(["truck", "car", "bus", "plane", "yacht", "sportscar", "rocket"]);
+const ringOf = (name: string, th: WTheme, Rr: number, N: number, size: number, k0: number) => {
   const g = new THREE.Group(), pr = new THREE.Group(); g.add(pr);
-  for (let k = 0; k < N; k++) { const p = unit(name, th.cols, k + k0, 1.2); const a = (k / N) * PI * 2; p.position.set(Math.cos(a) * Rr, 0, Math.sin(a) * Rr); p.rotation.y = -a; p.scale.setScalar(size); pr.add(p); }
-  g.rotation.x = tilt; return { g, pr };
+  for (let k = 0; k < N; k++) { const p = unit(name, th.cols, k + k0, 1.2), a = (k / N) * PI * 2; p.position.set(Math.cos(a) * Rr, 0, Math.sin(a) * Rr); p.rotation.y = -a; p.scale.setScalar(size); pr.add(p); }
+  return { g, pr };
 };
-const makePiece = (key: string, th: WTheme, i: number, label: string, word: string): Piece => {
-  const rnd = seeded(th.seed + i * 31 + 7), g = new THREE.Group(), pr = th.prop;
-  const upright = (h: number, f: number) => ({ pos: [0, 0, 0] as V3, face: f, pose: "stand" }); void upright;
-  if (key === "earth" || key === "ringearth") {
-    const R = 7, cyH = R + 3; const e = earthMesh(R, th.seed + i); e.position.y = cyH; g.add(e);
-    cy(g, 0.8, 1.6, 3, T(dim(th.cols[0], 0.5)), 0, 1.5, 0);          // a little stand
-    const atm = sp(g, R * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.18, depthWrite: false }), 0, cyH, 0); void atm;
-    if (key === "earth") {   // a yellow measuring tape round the equator, the hero walks the pad circle
-      const tape = ms(g, new THREE.TorusGeometry(R * 1.02, 0.18, 8, 64), glowMat("#ffd23f", 1.3), 0, cyH, 0); tape.rotation.x = PI / 2;
-      return { g, R, ch: cyH, heroAt: (t) => { const a = t * 0.55; return { pos: [Math.cos(a) * R * 1.6, 0, Math.sin(a) * R * 1.6], face: -a + PI, pose: "walk" }; } };
+/** a truck that rolls in from the side to `x1` over its first 2 s and then stays; returns its group */
+const truckIn = (g: THREE.Group, x1: number, z: number) => { const t = makeThing("truck"), k = 7 / t.size, o = new THREE.Group(); t.root.scale.setScalar(k); o.add(t.root); o.position.set(x1 + 40, 0, z); o.rotation.y = -PI / 2; g.add(o); return { o, x1, th: t }; };
+const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
+  const rnd = seeded(th.seed + i * 31 + 7), g = new THREE.Group(), pr = th.prop, base = key.split(":")[0];
+  if (base === "earth" || base === "ringearth") {
+    const Re = 5, cyH = ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
+    cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
+    sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
+    if (base === "earth") {   // the hero unrolls a yellow measuring tape round the planet: a tape runs from his hand to the equator, a ring grows behind him
+      const tapeMat = glowMat("#ffd23f", 1.3), ring = ms(g, new THREE.TorusGeometry(Re * 1.03, 0.16, 8, 72, PI * 2), tapeMat, 0, cyH, 0); ring.rotation.x = PI / 2;
+      const line = cy(g, 0.1, 0.1, 1, tapeMat, 0, 0, 0, 6);
+      return { g, heroAt: (t) => { const a = t * 0.6 + PI / 2, Rr = Re * 1.7; return { pos: [Math.cos(a) * Rr, 0, Math.sin(a) * Rr], face: -a + PI, pose: "run" }; },
+        tick: (t) => { const a = t * 0.6 + PI / 2, hx = Math.cos(a) * Re * 1.7, hz = Math.sin(a) * Re * 1.7, ex = Math.cos(a) * Re * 1.03, ez = Math.sin(a) * Re * 1.03, hy = 2.5, ey = cyH, dx = ex - hx, dy = ey - hy, dz = ez - hz, L = Math.hypot(dx, dy, dz);
+          line.position.set((ex + hx) / 2, (ey + hy) / 2, (ez + hz) / 2); line.scale.y = L; line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize()); } };
     }
-    const nr = clamp(parseInt(String(label).replace(/\D/g, "")) || 3, 2, 4), rings: THREE.Group[] = [];
-    for (let r = 0; r < nr; r++) { const rr = ringOf(pr, th, R * (1.5 + r * 0.22), 46 + r * 8, (r - (nr - 1) / 2) * 0.5 + 0.35, 1.0, r); rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); }
-    return { g, R: R * 1.6, ch: cyH, heroAt: (t) => { const a = PI / 2 + Math.sin(t * 0.5) * 0.9, Rr = R * 1.5, tl = 0.35 - 0.25 * (nr - 1) / 2 * 0; void tl; const y = cyH + Math.sin(a) * Rr * Math.sin(0.35 - (nr - 1) * 0.25); return { pos: [Math.cos(a) * Rr, y + 0.5, Math.sin(a) * Rr * Math.cos(0.35 - (nr - 1) * 0.25)], face: -a + PI, pose: "run" }; },
+    const nr = ln.variant >= 4 ? 4 : 1, rings: THREE.Group[] = [], tilts: number[] = [];
+    for (let r = 0; r < nr; r++) { const tl = nr === 1 ? 0.3 : (r - 1.5) * 0.5 + 0.3, rr = ringOf(pr, th, Re * (1.5 + r * 0.2), 40 + r * 8, 0.95, r); rr.g.rotation.x = tl; rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); tilts.push(tl); }
+    return { g, heroAt: (t) => { const a = 0.7 + Math.sin(t * 0.5) * 0.7, Rr = Re * 1.5, tl = tilts[0]; return { pos: [Math.cos(a) * Rr, cyH + Math.sin(a) * Rr * Math.sin(tl) + 0.4, Math.sin(a) * Rr * Math.cos(tl)], face: -a + PI, pose: "run" }; },
       tick: (t) => rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }) };
   }
-  if (key === "pile") {
-    const N = 170, R = 8; for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0, h * R * 0.95, Math.sin(a) * r0); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.7); g.add(p); }
-    const fl: THREE.Group[] = []; for (let k = 0; k < 4; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.7); g.add(p); fl.push(p); }
-    const hx = R * 1.5, hz = R * 0.6;
-    return { g, R: R * 1.2, ch: R * 0.45, heroAt: (t) => ({ pos: [hx, 0, hz], face: -PI / 2 - 0.4, pose: "throw" }),
-      tick: (t) => fl.forEach((p, k) => { const u = (t * 0.9 + k / 4) % 1; p.position.set(lerp(hx, 0, u), 3.2 + Math.sin(u * PI) * 7 + (1 - u) * 0, lerp(hz, 0, u)); p.rotation.set(u * 9, u * 7, 0); }) };
+  if (base === "pile") {
+    const N = 120, R = 5.5; for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0, h * R * 0.9, Math.sin(a) * r0); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); g.add(p); }
+    const tk = truckIn(g, 11, 3), fl: THREE.Group[] = []; for (let k = 0; k < 4; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.35); g.add(p); fl.push(p); }
+    return { g, heroAt: (t) => { const u = tri(t * 0.25), a = (u - 0.5) * 1.2, r = (1 - u * 0.9) * R * 0.75 + 1.0; return { pos: [Math.cos(a) * r, u * R * 0.85 + 0.6, Math.sin(a) * r], face: -a + PI / 2, pose: "run" }; },
+      tick: (t, tl) => { tk.o.position.x = tk.x1 + 40 * (1 - sm(tl / 1.8)); fl.forEach((p, k) => { const u = (t * 0.9 + k / 4) % 1, from = new THREE.Vector3(tk.o.position.x, 5, 3); p.position.set(lerp(from.x, 0, u), 5 + Math.sin(u * PI) * 5 - u * 2, lerp(3, 0, u)); p.rotation.set(u * 9, u * 7, 0); p.visible = tl > 1.8; }); } };
   }
-  if (key === "line") {
-    for (let k = 0; k < 44; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.2); p.position.set(-60 + k * 2.8, 0.2, 0); p.rotation.y = 0.3 * Math.sin(k); g.add(p); }
-    return { g, R: 12, ch: 3, heroAt: (t) => { const u = (t * 0.22) % 2, x = u < 1 ? lerp(-11, 11, sm(u)) : lerp(11, -11, sm(u - 1)); return { pos: [x, 0, 4.5], face: u < 1 ? PI / 2 : -PI / 2, pose: "walk" }; } };
+  if (base === "line") {   // a conveyor of the story's prop runs in from far away; the hero rides it and keeps pace
+    const belt = bx(g, 120, 0.5, 3.4, T("#3a3f4a"), 0, 0.25, 0), items: THREE.Group[] = []; void belt;
+    for (let k = 0; k < 40; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.7); p.position.set(-60 + k * 3, 0.5, 0); g.add(p); items.push(p); }
+    return { g, heroAt: (t) => ({ pos: [0, 0.5, 0.2], face: PI / 2, pose: "run" }), tick: (t) => items.forEach((p, k) => { const x = ((((-60 + k * 3 + t * 5) + 60) % 120) + 120) % 120 - 60; p.position.x = x; p.rotation.y = t * 0.5 + k; }) };
   }
-  if (key === "stack") {
-    const H = 34; for (let k = 0; k < 28; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.4); p.position.set(Math.sin(k * 2) * 0.3, 0.6 + k * 1.25, 0); p.rotation.y = k * 0.5; g.add(p); }
-    return { g, R: 11, ch: 12, heroAt: (t) => ({ pos: [6, 0, 5], face: -0.9, pose: ((t * 1.4) | 0) % 2 ? "cheer" : "point" }) };
+  if (base === "stack") {
+    const H = 26; for (let k = 0; k < 24; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); p.position.set(Math.sin(k * 2) * 0.25, 0.7 + k * 1.1, 0); p.rotation.y = k * 0.5; g.add(p); }
+    const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
+    return { g, heroAt: (t) => { const u = tri(t * 0.2), a = u * 9; return { pos: [Math.cos(a) * 3.1, u * H * 0.9 + 0.3, Math.sin(a) * 3.1], face: -a + PI / 2, pose: "run" }; },
+      tick: (t, tl) => fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(H + 22, H, u), 0); p.rotation.y = t * 3; p.visible = tl > 0.5; }) };
   }
-  if (key === "question") {
-    const mat = glowMat(th.cols[1] ?? th.cols[0], 1.3), a = ms(g, new THREE.TorusGeometry(3.2, 0.9, 12, 28, PI * 1.4), mat, 0, 11.5, 0); a.rotation.z = PI * 0.15;
-    cy(g, 0.9, 0.9, 3, mat, 0.2, 6.2, 0, 14); sp(g, 1.1, mat, 0.2, 2.2, 0);
-    return { g, R: 9, ch: 8, heroAt: (t) => ({ pos: [5.5, 0, 4.5], face: -0.7, pose: ((t * 0.9) | 0) % 2 ? "think" : "shrug" }) };
+  if (base === "thing") {
+    const nm = key.slice(6), t2 = makeThing(nm), s = 9 / t2.size, o = new THREE.Group(); t2.root.scale.setScalar(s); o.add(t2.root); g.add(o); const veh = VEHICLES.has(nm);
+    return { g, heroAt: (t) => { const u = tri(t * 0.3); return { pos: [lerp(-5, 5, sm(u)) , veh ? 2.2 : 0, 6.5], face: u < 0.5 ? 0.3 : -0.3, pose: veh ? "cheer" : "dig" }; },
+      tick: (t, tl) => { t2.tick?.(t); const k = sm(tl / 1.6); if (veh) { o.position.set(lerp(45, 0, k), 0, 0); o.rotation.y = -PI / 2 + (1 - k) * 0; } else { const d = clamp(tl / 1.1); o.position.y = (1 - d) * 30 * (1 - d) + Math.abs(Math.sin(d * PI * 2)) * (1 - d) * 2; } } };
   }
-  if (key.startsWith("thing:")) {
-    const nm = key.slice(6), th2 = makeThing(nm), s = 14 / th2.size; th2.root.scale.setScalar(s); g.add(th2.root);
-    return { g, R: 11, ch: 6, heroAt: (t) => { const u = (t * 0.3) % 2, x = u < 1 ? lerp(-9, 9, sm(u)) : lerp(9, -9, sm(u - 1)); return { pos: [x, 0, 9], face: u < 1 ? PI / 2 : -PI / 2, pose: "walk" }; }, tick: (t) => th2.tick?.(t) };
-  }
-  // generic: a big sign board with the word
-  const post = (x: number) => cy(g, 0.35, 0.35, 9, T("#3a3f4a"), x, 4.5, 0); post(-6); post(6);
-  const s = textPlane((word || th.text).toUpperCase().slice(0, 18), 16, 6, th.cols[0], th.cols[2] ?? "#fff", th.cols[1] ?? "#fff"); s.position.set(0, 9, 0.3); g.add(s);
-  return { g, R: 11, ch: 7, heroAt: (t) => { const u = (t * 0.3) % 2, x = u < 1 ? lerp(-8, 8, sm(u)) : lerp(8, -8, sm(u - 1)); return { pos: [x, 0, 5], face: u < 1 ? PI / 2 : -PI / 2, pose: "walk" }; } };
+  // generic: a big sign board with the word, the hero counts / works at it
+  const post = (x: number) => cy(g, 0.35, 0.35, 8, T("#3a3f4a"), x, 4, 0); post(-5); post(5);
+  const s = badgePlane((ln.word || th.text).toUpperCase().slice(0, 18), 13, 5, th.cols[0], th.cols[2] ?? "#fff", th.cols[1] ?? "#fff", th.seed); s.position.set(0, 8, 0.3); g.add(s);
+  return { g, heroAt: (t) => { const u = tri(t * 0.3); return { pos: [lerp(-5, 5, sm(u)), 0, 4.5], face: 0.2, pose: "count" }; } };
 };
 
 // ------------------------------------------------------------------ scenery per theme
@@ -204,7 +232,7 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
   const g = new THREE.Group(), c = th.cols;
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * PI * 2 + rnd() * 0.4, r = PAD_R * (0.72 + rnd() * 0.2), kind = th.deco[k % th.deco.length], x = Math.cos(a) * r, z = Math.sin(a) * r, col = c[k % c.length];
-    if ((z < -4 && Math.abs(x) < 15) || z > 5) continue;                  // the HQ stands there
+    if ((z < -4 && Math.abs(x) < 15) || z > -2) continue;                  // the HQ stands there
     if (kind === "lollipops") { cy(g, 0.15, 0.15, 5, T("#fff4e0"), x, 2.5, z, 6); cy(g, 1.5, 1.5, 0.4, T(col), x, 5.3, z, 18).rotation.x = PI / 2; }
     else if (kind === "cones") ms(g, new THREE.ConeGeometry(1.4, 4.5, 8), T(col), x, 2.2, z);
     else if (kind === "neon") { const h = 5 + rnd() * 8; bx(g, 0.9, h, 0.9, T(dim(col, 0.4)), x, h / 2, z); bx(g, 0.35, h, 0.35, glowMat(col, 1.5), x, h / 2, z + 0.5); }
@@ -218,70 +246,64 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
 // ------------------------------------------------------------------ the world
 type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; tickAt: (f: number, cam: THREE.Vector3) => void };
 const CORES = new Map<number, Core>();
-const centre = (i: number): V3 => [(i % 2 ? 1 : -1) * (i % 3 === 0 ? 8 : 15), Math.sin(i * 1.3) * 5, -i * SPACING];
+const centre = (i: number): V3 => [0, Math.sin(i * 1.3) * 5, -i * SPACING];   // same route as world_format.centre
 
 const makeCore = (w: WorldFull): Core => {
   const th = w.theme, root = new THREE.Group(), rnd = seeded(th.seed), L = w.lines;
   const hor = th.sky[1], top = th.sky[0];
-  // sky dome (vertex gradient) + stars + clouds
   const sky = new THREE.SphereGeometry(900, 24, 16), cs: number[] = [], A = new THREE.Color(top), B = new THREE.Color(hor), p0 = sky.attributes.position;
   for (let k = 0; k < p0.count; k++) { const y = p0.getY(k) / 900, c = B.clone().lerp(A, clamp(Math.pow(Math.max(0, y), 0.7) * 1.15)); cs.push(c.r, c.g, c.b); }
   sky.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
   const dome = new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -10; root.add(dome);
   if (th.stars || th.tod !== "day") { const n = 420, pa = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = rnd() * PI * 2, y = 0.15 + rnd() * 0.85, r = 850; pa[k * 3] = Math.cos(a) * Math.sqrt(1 - y * y) * r; pa[k * 3 + 1] = y * r; pa[k * 3 + 2] = Math.sin(a) * Math.sqrt(1 - y * y) * r; }
-    const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); const st = new THREE.Points(gg, new THREE.PointsMaterial({ color: "#ffffff", size: 4, sizeAttenuation: false, fog: false })); root.add(st); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); root.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: "#ffffff", size: 4, sizeAttenuation: false, fog: false }))); }
   const night = th.tod === "night";
-  const stations: { c: V3; grp: THREE.Group; piece: Piece; hero: Char; label?: THREE.Mesh; t0: number }[] = [];
+  const stations: { grp: THREE.Group; piece: Piece; hero: Char; t0: number }[] = [];
   L.forEach((ln, i) => {
     const c = centre(i), grp = new THREE.Group(); grp.position.set(...c); root.add(grp);
-    const padTop = new THREE.Color(th.pad);
-    cy(grp, PAD_R, PAD_R * 0.96, 1, new THREE.MeshToonMaterial({ color: padTop }), 0, -0.5, 0, 40);
-    const rim = ms(grp, new THREE.TorusGeometry(PAD_R, 0.35, 8, 60), glowMat(th.rim, night ? 1.8 : 1.1), 0, 0, 0); rim.rotation.x = PI / 2;
+    cy(grp, PAD_R, PAD_R * 0.96, 1, new THREE.MeshToonMaterial({ color: new THREE.Color(th.pad) }), 0, -0.5, 0, 40);
+    ms(grp, new THREE.TorusGeometry(PAD_R, 0.35, 8, 60), glowMat(th.rim, night ? 1.8 : 1.1), 0, 0, 0).rotation.x = PI / 2;
     ms(grp, new THREE.ConeGeometry(PAD_R * 0.96, 11, 24), T(dim(th.pad, 0.45)), 0, -6.5, 0).rotation.x = PI;
     const r2 = seeded(th.seed + i * 13);
     const kinds = th.hq === "lab" ? ["lab", "office"] : th.hq === "factory" ? ["factory", "store"] : th.hq === "studio" ? ["studio", "office"] : th.hq === "store" ? ["store", "factory"] : ["office", "lab"];
-    const hq = hqBuild(kinds[i % 2 === 0 || i % 3 === 0 ? 0 : 1], th, i, r2); hq.position.set(i % 2 ? 3 : -3, 0, -14.5); hq.scale.setScalar(0.92); grp.add(hq);
+    const hq = hqBuild(kinds[i % 2 === 0 || i % 3 === 0 ? 0 : 1], th, i, r2); hq.position.set(-15, 0, -10); hq.rotation.y = 0.35; hq.scale.setScalar(0.85); grp.add(hq);
     grp.add(scatter(th, r2));
-    const piece = makePiece(ln.pic, th, i, ln.label, ln.word); grp.add(piece.g);
+    const piece = makePiece(ln.pic, th, i, ln); grp.add(piece.g);
     const hero = makeChar(w.look); hero.root.scale.setScalar(HERO_K); grp.add(hero.root);
-    let label: THREE.Mesh | undefined;
-    if (ln.label) { label = textPlane(ln.label, 15, 5, null, th.cols.find((c) => lum(c) > 0.55) ?? "#ffd23f"); label.position.set(0, piece.ch + piece.R * 0.62, piece.R * 0.6); grp.add(label); }
-    stations.push({ c, grp, piece, hero, label, t0: ln.a - 20 });
+    stations.push({ grp, piece, hero, t0: ln.a - 44 });
   });
-  // landmarks the lines name, far off the route
-  th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (30 + rnd() * 12) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (95 + rnd() * 30), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
+  th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (30 + rnd() * 12) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (80 + rnd() * 30), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
   for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); }
   const lights: THREE.Light[] = [new THREE.HemisphereLight(night ? "#8f9ee0" : "#ffffff", night ? "#1a1840" : "#c9d6ea", night ? 1.5 : 1.6), (() => { const d = new THREE.DirectionalLight(th.sun, night ? 1.4 : 2.4); d.position.set(30, 60, 40); return d; })()];
-
-  // ---- camera: a pure function of the absolute frame
-  const R_of = (i: number) => Math.max(8, stations[i].piece.R), K = (i: number): V3 => { const c = stations[i].c; return [c[0], c[1] + stations[i].piece.ch * 0.55, c[2]]; };
-  const pose = (i: number, t: number): { from: V3; look: V3 } => {
-    const mv = L[i].move, R = R_of(i), k = K(i), e = sm(t);
-    const at = (dx: number, dy: number, dz: number): V3 => [k[0] + dx, k[1] + dy, k[2] + dz];
-    switch (mv) {
-      case "orbit": { const a = lerp(-0.9, 0.8, t) + (i % 2 ? PI * 0.06 : 0), d = R * 3.4; return { from: at(Math.sin(a) * d, R * 0.3, Math.cos(a) * d), look: at(0, 0, 0) }; }
-      case "pullout": { const d = lerp(2.2, 5.2, e) * R, h = lerp(0.1, 1.0, e) * R; return { from: at(Math.sin(0.4) * d, h, Math.cos(0.4) * d), look: at(0, -R * 0.05, 0) }; }
-      case "fly": return { from: at(lerp(-2.6, 2.6, t) * R, lerp(0.15, 0.55, e) * R, 2.9 * R), look: at(lerp(-0.7, 0.7, t) * R * 0.5, 0, 0) };
-      default: { const d = lerp(5.0, 2.9, e) * R; return { from: at(lerp(-0.7, 0.15, e) * R, lerp(0.5, 0.15, e) * R, d), look: at(0, -R * 0.05, 0) }; }   // push
-    }
-  };
+  // ONE label at a time, on the screen (never clipped, never two): fitted inside the frame's safe area in front of the camera
+  const labels = L.map((ln) => { if (!ln.label) return undefined; const m = textPlane(ln.label, 5.4, 1.5, null, th.cols.find((c) => lum(c) > 0.6) ?? "#ffd23f"); m.visible = false; m.material.depthTest = false; m.renderOrder = 40; root.add(m); return m; });
+  // ---- camera: the sampled track from pipeline/world_format.camera_track (the plan check ran on the very same numbers)
+  const tr = w.track, st = w.step;
   const trackAt = (f: number): { from: V3; look: V3 } => {
-    let i = 0; while (i + 1 < L.length && f >= L[i + 1].a) i++;
-    const ln = L[i], t = clamp((f - ln.a) / Math.max(1, ln.n));
-    const T0 = Math.min(26, ln.n * 0.45), tt = (f - (ln.a + ln.n - T0)) / T0;
-    if (i + 1 < L.length && tt > 0) { const A = pose(i, 1), B = pose(i + 1, 0), e = sm(tt); return { from: A.from.map((v, q) => lerp(v, B.from[q], e)) as V3, look: A.look.map((v, q) => lerp(v, B.look[q], e)) as V3 }; }
-    return pose(i, t);
+    const k = clamp(f / st, 0, tr.length - 1.001), i = Math.floor(k), a = tr[i], b = tr[i + 1] ?? a, q = k - i;
+    return { from: [lerp(a[1], b[1], q), lerp(a[2], b[2], q), lerp(a[3], b[3], q)], look: [lerp(a[4], b[4], q), lerp(a[5], b[5], q), lerp(a[6], b[6], q)] };
   };
-  const camAt = (f: number): CamOut => { const p = trackAt(f); return { from: p.from, look: p.look, blur: 2 }; };
-  const pos = new THREE.Vector3();
+  const camAt = (f: number): CamOut => { const p = trackAt(f); return { from: p.from, look: p.look, blur: 1 }; };
+  const pos = new THREE.Vector3(), dir = new THREE.Vector3();
   const tickAt = (f: number, cam: THREE.Vector3) => {
     const t = f / 30; dome.position.copy(cam);
+    let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++;
     stations.forEach((s, i) => {
-      const k = pop((f - s.t0) / 14); s.grp.scale.setScalar(Math.max(0.001, k)); s.grp.visible = f >= s.t0 - 1;
-      s.piece.tick?.(t + i * 1.7);
-      const h = s.piece.heroAt(t + i * 0.9, s.grp); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
-      s.hero.set(t * 1, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
-      if (s.label) { pos.copy(cam); s.grp.worldToLocal(pos); s.label.lookAt(pos.x, s.label.position.y, pos.z); const lp = pop((f - (L[i].a + 4)) / 10); s.label.scale.setScalar(Math.max(0.001, lp)); }
+      s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1;
+      const tl = Math.max(0, (f - L[i].a) / 30);
+      s.piece.tick?.(t + i * 1.7, tl);
+      const h = s.piece.heroAt(tl + 0.8 + i * 0.3, tl); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
+      s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
+    });
+    labels.forEach((m, i) => {
+      if (!m) return;
+      m.visible = i === cur && f >= L[i].a - 2;                // one label per number, only while its line plays
+      if (!m.visible) return;
+      const p = trackAt(f), D = 14, halfH = D * Math.tan((44 / 2) * PI / 180);
+      dir.set(p.look[0] - p.from[0], p.look[1] - p.from[1], p.look[2] - p.from[2]).normalize();
+      pos.set(p.from[0] + dir.x * D, p.from[1] + dir.y * D + halfH * 0.66, p.from[2] + dir.z * D);
+      m.position.copy(pos); m.lookAt(p.from[0], p.from[1] + halfH * 0.66, p.from[2]);
+      m.scale.setScalar(Math.max(0.001, pop((f - L[i].a) / 10)));
     });
   };
   return { root, lights, bg: hor, fog: new THREE.Fog(hor, 160, 520), camAt, tickAt };

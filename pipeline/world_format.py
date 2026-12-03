@@ -7,7 +7,7 @@ Writer tags per line (toon entry): {"picture": <word>, "move": push|orbit|pullou
 import re
 
 MOVES = ("push", "orbit", "pullout", "fly")
-NUM = re.compile(r"\d[\d,\.]*\s*(?:billion|million|thousand|years?|days?|km|kilometers|times|laps|%)?", re.I)
+NUM = re.compile(r"\d[\d,\.]*\s*(?:billion|million|thousand|years?|days?|km|kilometers|millimeters|centimeters|times|laps|%)?", re.I)
 
 # ---- per-topic worlds: first matching row wins (company + title + tags + name_sub + every line); the script id seeds the details ----
 # name: (regex, palette). sky = [top, horizon]; pad = ground colour; rim = glowing pad edge; acc = accent list; tod = day/dusk/night;
@@ -40,7 +40,7 @@ THEMES = [
 # hq: office (glass HQ tower + lobby wall), factory (sheds + stacks + conveyor), studio (big stage boxes + lights), lab (domes + racks), store (flat shop front + awnings)
 COMPANIES = [
     (r"red bull", dict(text="RED BULL", cols=["#1c2a5a", "#c9ced6", "#ffc21a", "#e4002b"], prop="can", hq="office", sky=["#0a1c5c", "#ff7a59"], tod="dusk", stars=True, sun="#ffd9b0")),
-    (r"m&m|mars", dict(text="M&M'S", cols=["#e4002b", "#ffd100", "#00a651", "#00aeef", "#f7941d", "#7a4a2a"], prop="candy", hq="office", sky=["#6fb7ff", "#fff4d6"], tod="day", stars=False, sun="#fff7e0", extra=["jars", "sorter"])),
+    (r"m&m|mars\b", dict(text="M&M'S", cols=["#e4002b", "#ffd100", "#00a651", "#00aeef", "#f7941d", "#7a4a2a"], prop="candy", hq="office", sky=["#6fb7ff", "#fff4d6"], tod="day", stars=False, sun="#fff7e0", extra=["jars", "sorter"])),
     (r"nvidia", dict(text="NVIDIA", cols=["#76b900", "#111111", "#2b2b2b", "#e8ffd0"], prop="gpu", hq="lab", sky=["#050805", "#1f3a05"], tod="night", stars=True, sun="#caff7a", extra=["screens", "racks"])),
     (r"nintendo|switch", dict(text="NINTENDO", cols=["#e60012", "#ffffff", "#00a0e9", "#444444"], prop="console", hq="office", sky=["#7fd0ff", "#ffffff"], tod="day", stars=False, sun="#fffbe8", extra=["screens"])),
     (r"krispy", dict(text="KRISPY KREME", cols=["#00703c", "#ffffff", "#e4002b", "#f5d6a0"], prop="donut", hq="factory", sky=["#9be3b0", "#f4fff0"], tod="day", stars=False, sun="#fff6e0")),
@@ -87,6 +87,16 @@ HQ_ALIAS = {"tech_office": "lab", "office": "office", "hq": "office", "factory":
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
+def lum_hex(c: str) -> float:
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
+
+
+def mix_hex(a: str, b: str, k: float) -> str:
+    va, vb = [int(a[i:i + 2], 16) for i in (1, 3, 5)], [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(va, vb))
+
+
 def brand_block(b, th: dict) -> dict:
     """The script's own "brand" block (written by the script writer, ~5 lines) wins over the table / fallback:
     {"name": "NVIDIA", "colors": ["#76b900", "#111111", "#ffffff"], "props": ["gpu", "chip"], "wall_text": ["NVIDIA", "GeForce"], "hq": "tech_office"}
@@ -100,8 +110,12 @@ def brand_block(b, th: dict) -> dict:
         out["cols"], out["acc"] = cols, cols
         out["rim"] = next((c for c in cols if max(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 150 and c != "#ffffff"), cols[0])
         out["pad"] = dark[0] if th.get("tod") == "night" or sum(int(dark[0][i:i + 2], 16) for i in (1, 3, 5)) < 150 else cols[0]
-        if th.get("name") != "company" or True:
-            out["sky"] = [dark[0], out["rim"]] if th.get("tod") == "night" else th["sky"]
+        d0 = dark[0]
+        if lum_hex(d0) < 0.3:       # a dark brand (navy, black): sky, fog and ground come from it (never a salmon sunset)
+            out["sky"] = [mix_hex(d0, "#000000", 0.35), mix_hex(d0, cols[1] if len(cols) > 1 else "#ffffff", 0.45)]
+            out["tod"] = "dusk" if th.get("tod") == "day" else th.get("tod")
+        else:                        # a bright brand: a pale sky tinted by its main colour
+            out["sky"] = [mix_hex(cols[0], "#ffffff", 0.78), mix_hex(cols[0], "#ffffff", 0.93)]
     props = [str(x) for x in (b.get("props") or []) if isinstance(x, str)][:5]
     if props:
         out["prop"], out["decor"] = props[0], props
@@ -166,55 +180,192 @@ def world_theme(script: dict) -> dict:
 
 THING_NAMES = {"rocket", "factory", "stadium", "house", "plane", "yacht", "satellite", "eiffeltower", "rollercoaster", "car", "truck", "bus", "tv", "robot",
                "chart", "trophy", "console", "controller", "pizza", "burger", "phone", "laptop", "clock", "chip", "gpu", "crown", "goldbar", "horse", "fountain"}
-PIC_RULES = [(r"question|how|why|mystery|puzzle", "question"), (r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
+PIC_RULES = [(r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
              (r"pile|mountain|heap|sold|bake|billion|million|made|factory output", "pile"), (r"line|row|road|queue|stretch|path|chain", "line"),
              (r"stack|tower|tall|high|sky|up", "stack")]
 
 
 def pic_key(word: str) -> str:
-    w = (word or "").lower().strip()
+    w = (word or "").lower().strip().replace("space station", "satellite")
     for t in THING_NAMES:
         if re.search(r"\b" + t + r"\b", w):
             return "thing:" + t
     for rx, k in PIC_RULES:
-        if re.search(rx, w):
+        if re.search(r"\b(?:" + rx + r")", w):
             return k
-    return "sign"
+    return "pile" if not w or re.search(r"\b(how|why|what|if|question|\?)", w) else "sign"     # a what-if / question line shows the real thing (the story's prop pile), never a "?"
 
 
 def _label(entry: dict, text: str) -> str:
-    card = entry.get("card") or {}
-    if card.get("text"):
-        return str(card["text"])[:22].upper()
-    m = NUM.search(text or "")
-    return m.group(0).strip().upper()[:22] if m else ""
+    """The number the line SAYS, verbatim (no card text the narration does not contain); at most one label per line, <= LABEL_MAX chars."""
+    ms_ = [x for x in NUM.finditer(text or "") if not re.fullmatch(r"(?:19|20)\d\d", x.group(0).strip())]
+    m = next((x for x in sorted(ms_, key=lambda y: -len(y.group(0))) if re.search(r"[a-z%]", x.group(0), re.I)), ms_[0] if ms_ else None)     # prefer the number with a unit
+    return re.sub(r"\s+", " ", m.group(0).strip().upper())[:LABEL_MAX] if m else ""
 
 
-def world_shots(plan: dict, shots: list) -> list:
-    """One world shot per ~2 s piece of every line. All pieces share ONE continuous camera track (the world spec lists every
-    line's frames + move; the renderer derives the camera from the absolute frame), so cuts inside a line are invisible."""
+# ---- piece table: camera radius R, focus height ch (the TS set-pieces in worldpic.ts are built to these sizes) and the hero's verb on it
+PIECES = {"earth": (8.0, 7.5, "unroll the tape"), "ringearth": (9.0, 7.5, "run the ring"), "pile": (10.0, 2.5, "climb the pile"), "line": (9.0, 2.0, "run along the row"),
+          "stack": (9.0, 8.0, "climb the tower"), "thing": (8.0, 4.0, "work on it"), "sign": (8.0, 5.0, "work on it")}
+SPACING, HERO_H, FOV = 44.0, 4.9, 44.0
+LABEL_MAX = 22
+TR_LOOK, TR_UP, TR_SW, YAW_END, TR_BUMP = 5.0, 0.0, 0.0, 0.5, 7.0
+
+
+def piece_of(key: str) -> tuple:
+    return PIECES[key.split(":")[0]]
+
+
+def centre(i: int) -> tuple:
+    import math
+    return (0.0, math.sin(i * 1.3) * 5, -i * SPACING)
+
+
+def _lerp(a, b, k):
+    return a + (b - a) * k
+
+
+def _sm(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _focus(i: int, lines: list) -> tuple:
+    c = centre(i)
+    return (c[0], c[1] + lines[i]["ch"] * 0.55, c[2])
+
+
+def _pose(i: int, t: float, lines: list) -> tuple:
+    """camera (from, look) of line i at progress t (0..1). Always orbits / pushes to a NEW side of the piece (yaw alternates, |yaw| >= 0.55)."""
+    import math
+    ln, k, mv = lines[i], _focus(i, lines), lines[i]["move"]
+    R, e = ln["R"], _sm(t)
+    ym = YAW_END + (1 - YAW_END) * _sm(min(t / 0.25, (1 - t) / 0.3))     # near the cut the camera comes onto the route axis (so the piece it leaves and the next one are almost in line)
+    y0 = (0.8, 0.95, 0.65, 0.85, 1.0, 0.7)[i % 6]       # always on the +x side: the HQ stands on the -x side of every pad
+    sg = 1 if y0 > 0 else -1
+    if mv == "orbit":
+        yaw, d, h = y0 + sg * _lerp(-0.35, 0.75, t), 2.5 * R, 0.3 * R
+    elif mv == "pullout":
+        yaw, d, h = y0, _lerp(1.5, 3.8, e) * R, _lerp(0.1, 0.85, e) * R
+    elif mv == "fly":
+        return ((k[0] + _lerp(-1.5, 1.5, t) * R * sg * ym, k[1] + _lerp(0.12, 0.5, e) * R, k[2] + 2.5 * R), (k[0] + _lerp(-0.4, 0.4, t) * R * sg, k[1], k[2]))
+    else:   # push
+        yaw, d, h = y0 * _lerp(1.0, 0.7, e), _lerp(3.2, 1.9, e) * R, _lerp(0.45, 0.15, e) * R
+    return ((k[0] + math.sin(yaw * ym) * d, k[1] + h, k[2] + math.cos(yaw) * d), k)
+
+
+def camera_track(lines: list, total: int, step: int = 3) -> list:
+    """The ONE continuous camera of the Short, sampled every `step` frames: [f, from xyz, look xyz]. Between two lines the camera flies FORWARD
+    to the next piece (the route runs along the view axis, the next piece grows ahead), swinging out sideways so it never passes through a piece."""
+    import math
+    out = []
+    for f in list(range(0, total, step)) + [total]:
+        i = 0
+        while i + 1 < len(lines) and f >= lines[i + 1]["a"]:
+            i += 1
+        ln = lines[i]
+        t = max(0.0, min(1.0, (f - ln["a"]) / max(1, ln["n"])))
+        T0 = min(26.0, ln["n"] * 0.45)
+        tt = (f - (ln["a"] + ln["n"] - T0)) / T0
+        if i + 1 < len(lines) and tt > 0:
+            A, B, e = _pose(i, 1.0, lines), _pose(i + 1, 0.0, lines), _sm(tt)
+            fr = [_lerp(a, b, e) for a, b in zip(A[0], B[0])]
+            lk = [_lerp(a, b, e) for a, b in zip(A[1], B[1])]
+            el = _sm(min(1.0, tt * TR_LOOK))                       # the look-at turns toward the next piece early, so it is already ahead
+            lk = [_lerp(a, b, el) for a, b in zip(A[1], B[1])]
+            sw = math.sin(math.pi * e)
+            fr[1] += sw * (ln["R"] * TR_UP + 2)                    # the camera rises over the piece it leaves (never through it)
+            fr[0] = _lerp(A[0][0], B[0][0], e) + TR_BUMP * sw       # swings out sideways while it passes the piece (never through it)
+        else:
+            fr, lk = list(_pose(i, t, lines)[0]), list(_pose(i, t, lines)[1])
+        out.append([f] + [round(v, 2) for v in fr + lk])
+    return out
+
+
+def check_world(lines: list, track: list) -> list:
+    """Plan check (also run by lint): every sampled frame of the move keeps a set-piece in view (view axis within 11 degrees of the current or
+    the next piece), and the hero is >= 25% of the frame height in at least half the frames. Returns a list of problems."""
+    import math
+    bad, big = [], 0
+    for r in track:
+        f, fr, lk = r[0], r[1:4], r[4:7]
+        i = 0
+        while i + 1 < len(lines) and f >= lines[i + 1]["a"]:
+            i += 1
+        v = [b - a for a, b in zip(fr, lk)]
+        best, dmin = 999.0, 1e9
+        for j in (i, min(i + 1, len(lines) - 1)):
+            k = _focus(j, lines)
+            w = [b - a for a, b in zip(fr, k)]
+            dot = sum(x * y for x, y in zip(v, w)) / ((math.hypot(*v) * math.hypot(*w)) or 1)
+            ang = math.degrees(math.acos(max(-1, min(1, dot))))
+            if ang < best:
+                best, dmin = ang, math.hypot(*w)
+        if best > 11 + math.degrees(math.atan(6.0 / max(dmin, 6.0))):     # the piece (radius ~6 m) must overlap the frame: its centre may sit a little outside the half-width
+            bad.append(f"frame {f}: no set-piece in view ({best:.0f} deg off)")
+        if HERO_H / (2 * dmin * math.tan(math.radians(FOV / 2))) >= 0.25:
+            big += 1
+    if track and big * 2 < len(track):
+        bad.append(f"hero is >= 25% of the frame in only {big}/{len(track)} frames (need half)")
+    return bad
+
+
+def world_lines(plan: dict) -> list:
     sc = plan["scenes"]
-    script_theme = plan["world_theme"]
-    look = next((c["look"] for s in shots for c in s.get("chars", []) if c.get("look")), {"body": "#2f6fdd"})
-    lines, prev_move = [], "push"
-    order = ["push", "orbit", "pullout", "fly"]
+    lines, prev_move, order = [], "push", ["push", "orbit", "pullout", "fly"]
     for i, e in enumerate(sc):
         mv = e.get("move") if e.get("move") in MOVES else order[(order.index(prev_move) + 1) % 4]
-        if i and mv == prev_move and not e.get("move"):
-            mv = order[(order.index(mv) + 2) % 4]
         prev_move = mv
         w = e.get("world") or {}
         key = pic_key(w.get("picture", e.get("line", "")))
-        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": w.get("picture", "")[:40]})
-    world = {"theme": script_theme, "lines": lines, "look": look}
+        R, ch, verb = piece_of(key)
+        word = w.get("picture", "")[:40]
+        variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
+        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "verb": verb, "variant": variant})
+    return lines
+
+
+def lint_world(script: dict) -> list:
+    """Errors for a world script: every sentence needs a picture tag that maps to a set-piece with a hero verb, no picture twice, labels short + verbatim."""
+    from . import toon
+    errs = []
+    try:
+        plan = toon.make_plan(script)
+    except Exception as ex:      # pragma: no cover
+        return [f"world plan failed: {ex}"]
+    lines = world_lines(plan)
+    sc = plan["scenes"]
+    text = " ".join(str(e.get("text", "")) for e in sc)
+    seen = set()
+    for i, ln in enumerate(lines):
+        if not (sc[i].get("world") or {}).get("picture") or sc[i]["world"]["picture"] == sc[i].get("text"):
+            errs.append(f"world line {i}: no picture tag")
+        if not ln.get("verb"):
+            errs.append(f"world line {i}: no hero verb")
+        sig = (ln["pic"], ln["variant"])
+        if sig in seen:
+            errs.append(f"world line {i}: picture {ln['pic']} shown twice (change the picture word)")
+        seen.add(sig)
+        if len(ln["label"]) > LABEL_MAX:
+            errs.append(f"world line {i}: label too long")
+        if ln["label"] and re.sub(r"\D", "", ln["label"]) and re.sub(r"\D", "", ln["label"]) not in re.sub(r"[^\d]", "", text.replace(",", "")) :
+            errs.append(f"world line {i}: label number {ln['label']!r} is not in the narration")
+    if plan["total"]:
+        errs += check_world(lines, camera_track(lines, plan["total"]))
+    return errs
+
+
+def world_shots(plan: dict, shots: list) -> list:
+    """One world shot per ~2 s piece of every line, all windows on ONE world with ONE continuous camera (the spec carries the sampled track)."""
+    sc = plan["scenes"]
+    script_theme = plan["world_theme"]
+    look = next((c["look"] for s in shots for c in s.get("chars", []) if c.get("look")), {"body": "#2f6fdd"})
+    lines = world_lines(plan)
+    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3}
     out = []
     for i, e in enumerate(sc):
         n_parts = max(1, round(e["n"] / 54))
         for j in range(n_parts):
             a0, a1 = e["a"] + round(j * e["n"] / n_parts), e["a"] + round((j + 1) * e["n"] / n_parts)
             out.append({"a": a0, "n": a1 - a0, "set": "space", "view": "ws", "chars": [], "cards": [], "things": [],
-                        "world": {"line": i}})
-    for s_ in out:
-        s_["world"]["full"] = world
-        s_.pop("_k", None)
+                        "world": {"line": i, "full": world}})
     return out

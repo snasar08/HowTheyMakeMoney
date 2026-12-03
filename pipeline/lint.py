@@ -147,6 +147,9 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build", "world"):
         err.append(f"format must be how / whatif / careers / famous / story / pov / build / world (got {s.get('format')!r})")
     err += lint_pov(s)
+    if s.get("format") == "world":
+        from .world_format import lint_world
+        err += lint_world(s)
     err += lint_build(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")

@@ -86,7 +86,7 @@
             "soda"
           ],
           "view": "face",
-          "picture": "question mark",
+          "picture": "truck delivering cans",
           "move": "push"
         },
         {
@@ -108,7 +108,7 @@
           },
           "view": "ms",
           "picture": "mountain of cans",
-          "move": "push"
+          "move": "pullout"
         }
       ]
     },
@@ -165,7 +165,7 @@
           },
           "view": "face",
           "picture": "globe with a tape",
-          "move": "orbit"
+          "move": "push"
         }
       ]
     },
