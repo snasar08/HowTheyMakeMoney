@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 88,
   "title": "LEGO Makes 36 Billion Bricks. You Get 4.5",
   "name_card": "What if LEGO split its bricks",
@@ -47,7 +47,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "e0ac80",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffd500",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -84,7 +97,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "e0ac80",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffd500",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -111,7 +137,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "e0ac80",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffd500",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -138,7 +177,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "e0ac80",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffd500",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -165,7 +217,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "e0ac80",
+          "hair": "short",
+          "hair_color": "3a2a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffd500",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -191,5 +256,65 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-166-whatif-lego-bricks",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-166-whatif-lego-bricks/166-whatif-lego-bricks.mp4",
+    "post_at": "2026-12-05T19:45:00-05:00",
+    "buffer_post": "6b133d88440ea3142938db35",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-04T22:24:08.260751+00:00",
+    "seconds": 23.26,
+    "eyes": {
+      "score": 7,
+      "problems": [
+        "The narration says 'Still, you'd better start building today', but the on-screen caption says 'LEGO or Minecraft?' which is completely unrelated to the script.",
+        "The caption 'Next time you' appears at frame 610, but the narration is still finishing the previous sentence.",
+        "The caption 'hold a LEGO' appears at frame 626, which does not match the narration."
+      ],
+      "best_fix": "Correct the captions to match the narration exactly, specifically replacing the 'LEGO or Minecraft?' text with 'Still, you'd better start building today.'",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "count_cash",
+          "frames": "0-119",
+          "clear": true,
+          "why": "The character is clearly holding and counting a stack of cash."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "189-295",
+          "clear": true,
+          "why": "The character performs a clear shrugging motion while standing in front of the crowd."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "296-417",
+          "clear": true,
+          "why": "The character gestures with arms wide to emphasize the size of the LEGO set."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "418-557",
+          "clear": true,
+          "why": "The character points upward toward the changing numbers on the screen."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 6 @245: jump inside shot (22) - something teleports?",
+      "shot 6 @288: jump inside shot (18) - something teleports?",
+      "shot 6 @289: jump inside shot (27) - something teleports?",
+      "shot 8 @367: jump inside shot (20) - something teleports?",
+      "shot 9 @377: jump inside shot (20) - something teleports?",
+      "shot 9 @408: jump inside shot (19) - something teleports?",
+      "shot 9 @409: jump inside shot (24) - something teleports?",
+      "shot 9 @410: jump inside shot (23) - something teleports?",
+      "shot 9 @412: jump inside shot (24) - something teleports?",
+      "shot 11 @463: jump inside shot (23) - something teleports?",
+      "shot 12 @546: jump inside shot (24) - something teleports?",
+      "shot 16 @672: jump inside shot (28) - something teleports?"
+    ]
+  }
 }
