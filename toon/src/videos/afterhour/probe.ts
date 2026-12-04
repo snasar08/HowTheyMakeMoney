@@ -61,8 +61,9 @@ export function probeFrame(p: ProbeIn) {
   // both arms must be joined to a visible shoulder (never a disembodied arm entering from the top edge)
   { const objs: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.stepObj && visibleChain(o)) objs.push(o); });
     if (objs.length) {
+      let rigOn = false; scene.traverse((o) => { if (o.userData.insertRig) rigOn = true; });
       const ob = new THREE.Box3(), tb = new THREE.Box3(); const objSet = new Set<THREE.Object3D>();
-      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; tb.setFromObject(m); if (!tb.isEmpty()) ob.union(tb); });
+      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; tb.setFromObject(m); if (!tb.isEmpty()) ob.union(tb); });
       const nb = ndcBox(ob, cam), w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0));
       const objDist = cam.position.distanceTo(ob.getCenter(new THREE.Vector3())), oc: { name: string; area: number }[] = [];
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || objSet.has(o) || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
@@ -75,7 +76,8 @@ export function probeFrame(p: ProbeIn) {
       const hd = (hn: "l" | "r") => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); v.project(cam); return v; };
       const inF = (v: THREE.Vector3) => v.z < 1 && Math.abs(v.x) < 0.99 && Math.abs(v.y) < 0.99;
       const arms = (["l", "r"] as const).map((hn) => ({ shoulder: inF(sh(hn)), hand: inF(hd(hn)) }));
-      out.hands = true; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3) };
+      let rig = false; scene.traverse((o) => { if (o.userData.insertRig) rig = true; });
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3) };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

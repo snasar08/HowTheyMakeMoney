@@ -130,7 +130,7 @@ SWAP_ACT = {"idle": "point_map"}
 
 
 _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap never returns to a camera that failed)
-OBJ_MIN_SHARE = 0.08       # HANDS close-up: the step object covers >= 8% of the frame
+OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
 
 
@@ -150,12 +150,12 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
                 seen.add((rule, sh))
                 fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
         if close and o.get("share", 0) < OBJ_MIN_SHARE:
-            add("obj_small", f"step object covers {o.get('share', 0) * 100:.1f}% of the frame (< 8%)")
+            add("obj_small", f"step object covers {o.get('share', 0) * 100:.1f}% of the frame (< 15%)")
         if close and not o.get("full"):
             add("obj_cut", f"step object not fully visible {o.get('box')}")
         if o.get("occ"):
             add("obj_occluded", o["occ"])
-        for a in p.get("arms") or []:
+        for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
             if a.get("hand") and not a.get("shoulder"):
                 add("arm_floating", "a hand is in frame but its shoulder is not (disembodied arm)")
         if not close and o.get("share", 0) < 0.003:
@@ -194,7 +194,8 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         tried = _TRIED
         for i in sorted(set().union(*[by[r] for r in hand_rules if r in by])):
             if 0 <= i < len(shots):
-                done.append(f"shot {i}: {hands_gate.swap(shots, i, tried)}")
+                rules = {r for r in hand_rules if i in by.get(r, set())}
+                done.append(f"shot {i}: {hands_gate.swap(shots, i, tried, rules)}")
         for r in hand_rules:
             by.pop(r, None)
     for i in sorted(by.get("hero_off_frame", set()) - by.get("hero_small", set())):      # cropped by the frame: pull OUT, never in

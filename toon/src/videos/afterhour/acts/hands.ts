@@ -40,7 +40,11 @@ const armW = (c: Char, side: "l" | "r", p: THREE.Vector3) => {
 const sideTo = (c: Char, p: THREE.Vector3): "l" | "r" => { c.root.updateMatrixWorld(true); return rigOf(c).worldToLocal(p.clone()).x >= 0 ? "r" : "l"; };
 const other = (s: "l" | "r"): "l" | "r" => (s === "r" ? "l" : "r");
 /** both hands: `b` is the target with the larger world x; each goes to the hero's hand on that side */
-const twoHands = (c: Char, a: THREE.Vector3, b: THREE.Vector3) => { const sb = sideTo(c, b); armW(c, sb, b); armW(c, other(sb), a); };
+const twoHands0 = (c: Char, a: THREE.Vector3, b: THREE.Vector3) => { const sb = sideTo(c, b); armW(c, sb, b); armW(c, other(sb), a); };
+/** INSERT RIG (Dec 4, how Zack D. Films cuts): a close-up is a tabletop insert, not the character's body under a ceiling camera. The person is hidden; two forearms (sleeves in his outfit colour, his skin
+ *  tone) run from the hands out through the frame edge, so an arm can never float. Every body calls twoHands(): it drives the rig when there is one, the real arms otherwise. */
+const RIGS = new WeakMap<Char, { set: (a: THREE.Vector3, b: THREE.Vector3) => void }>();
+const twoHands = (c: Char, a: THREE.Vector3, b: THREE.Vector3) => { const r = RIGS.get(c); if (r) r.set(a, b); else twoHands0(c, a, b); };
 
 const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
 const bx = (p: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.012) => {
@@ -50,7 +54,7 @@ const cy = (p: THREE.Object3D, r: number, h: number, col: string | THREE.Materia
   const m = mesh(new THREE.CylinderGeometry(r2 ?? r, r, h, 20), typeof col === "string" ? toonMat(col) : col, x, y, z); if (ink) outline(m, ink); p.add(m); return m;
 };
 const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
-const KS = 2.2;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
+const KS = 2.2, KS_MID = 2.0;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
 const P0 = new Vec(0, 0.86, 0.6);
 const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1; return new Vec(c.heroAt[0] + P0.x + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + k * (z - P0.z)); };
 const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
@@ -94,6 +98,15 @@ function pack(p: THREE.Object3D, th: Required<HTheme>, x: number, y: number, z: 
 }
 
 /** the table, the mat, the brand's wall behind, details and a centerpiece: laid out differently for every brand (seeded by its name) */
+function makeRig(c: ActCtx, parent: THREE.Object3D, sleeve: string, skin: string) {
+  const at = new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]), HX = [-0.25, 0.25].map((dx) => new Vec(HERO_X0 + dx, 1.15, -0.1));
+  const arms = HX.map(() => { const g = new THREE.Group(); parent.add(g); const sl = cy(g, 0.055, 1, sleeve, 0, 0, 0, 0.008), cuff = cy(g, 0.064, 0.06, "#f4f1ea", 0, 0, 0, 0.006);
+    const hand = mesh(new THREE.SphereGeometry(0.062, 14, 10), toonMat(skin), 0, 0, 0); outline(hand, 0.006); g.add(hand); const thumb = mesh(new THREE.SphereGeometry(0.026, 10, 8), toonMat(skin), 0.05, 0.01, 0.03); g.add(thumb); [sl, cuff, hand, thumb].forEach((m) => (m.userData.noOcc = true)); return { g, sl, cuff, hand }; });
+  const up = new Vec(0, 1, 0);
+  return { set(a: THREE.Vector3, b: THREE.Vector3) { [a, b].forEach((w, i) => { const h = w.clone().sub(at), e = h.clone().add(HX[i].clone().sub(h).multiplyScalar(5)), d = e.clone().sub(h), L = d.length(), A = arms[i];
+    A.hand.position.copy(h); A.sl.position.copy(h).addScaledVector(d, 0.5); A.sl.scale.y = L; A.sl.quaternion.setFromUnitVectors(up, d.clone().normalize()); A.cuff.position.copy(h).addScaledVector(d.clone().normalize(), 0.07); A.cuff.quaternion.copy(A.sl.quaternion); }); } };
+}
+
 function stage(c: ActCtx, th: Required<HTheme>) {
   const G = grp(c), rnd = seeded(th.seed * 7 + 3), v = th.seed % 4, st = th.style;
   const tw = 1.9 + (th.seed % 5) * 0.12;
@@ -314,11 +327,15 @@ const thr: Body = (c, th, G, hero) => {
   const band = bx(tape, 1, 0.004, 0.06, "#ffd23f", 0.5, 0, 0, 0.004); for (let i = 0; i <= 8; i++) bx(tape, 0.012, 0.006, 0.07, "#22252e", i / 8, 0, 0, 0);
   tape.position.set(HERO_X0, 0.012, LAND.z + 0.02); tape.scale.set(0.001, 1, 1); band.castShadow = false;
   const flag = th.num ? label(th.num, 0.5, 0.22, th.accent2, "#10131c", 150) : label("FAR", 0.4, 0.2, th.accent2, "#10131c", 150); flag.position.set(LAND.x, 0.35, LAND.z); G.add(flag); flag.visible = false;
+  [tape, flag, ...trail].forEach((o) => o.traverse((q) => { q.userData.noBox = true; }));   // the flight trail, tape measure and flag are the RESULT shot's business: the insert's size/visibility rule is about the plane in the hand
   const wind = new Vec(0.0, 0, 0);
-  return (t) => {
+  const ins = RIGS.has(hero);   // an insert only ever shows the pick-up and wind-up (looped); the release and flight are the wide result shot's
+  return (t0) => {
+    const t = ins ? (t0 % 1.0) : t0;
     const u = cl((t - T_REL) / (T_LAND - T_REL)), held = t < T_REL, tr = seg(t, T_LAND, T_LAND + 0.5);
     const pickU = seg(t, 0.0, 0.5), wind0 = seg(t, 0.5, 0.95);
-    const hand = held ? lerpV(lerpV(new Vec(0.0, TY + 0.03, 0.6), new Vec(0.05, TY + 0.28, 0.45), pickU), new Vec(-0.2, TY + 0.4, 0.3), wind0) : lerpV(new Vec(0.15, TY + 0.36, 0.5), new Vec(0.35, TY + 0.4, 0.55), seg(t, T_REL, T_REL + 0.25));
+    let hand = held ? lerpV(lerpV(new Vec(0.0, TY + 0.03, 0.6), new Vec(0.05, TY + 0.28, 0.45), pickU), new Vec(-0.2, TY + 0.4, 0.3), wind0) : lerpV(new Vec(0.15, TY + 0.36, 0.5), new Vec(0.35, TY + 0.4, 0.55), seg(t, T_REL, T_REL + 0.25));
+    if (ins) hand.y = TY + (hand.y - TY) * 0.3;   // the insert keeps the wind-up low, over the table, so the plane stays in frame
     const pos = held ? hand.clone().add(new Vec(0, 0.03, 0.02)) : flightAt(u);
     const ahead = flightAt(Math.min(1, u + 0.03)); plane.position.copy(pos);
     plane.rotation.set(held ? -0.2 : Math.atan2(pos.y - ahead.y, 0.3) * 0.6, held ? 0 : Math.atan2(ahead.x - pos.x, ahead.z - pos.z) * 0.0 + PI / 2 - 0.0, 0);
@@ -431,8 +448,8 @@ const write: Body = (c, th, G, hero) => {
   };
 };
 
-const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthO" }, throw: { body: thr, view: "acthO" }, cook: { body: cook, view: "acthO" }, pour: { body: pour, view: "acthO" }, stack: { body: stack, view: "acthO" }, tap: { body: tap, view: "acthO" },
-  press: { body: press, view: "acthO" }, hide: { body: hide, view: "acthO" }, open: { body: open, view: "acthO" }, write: { body: write, view: "acthO" } };
+const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
+  press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
 const CULL = 0.03;
@@ -461,14 +478,28 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 }
 
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
-  const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0;
-  (c as unknown as { ks: number }).ks = KS;
+  const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
+  const arg = (c.arg ?? {}) as { ks?: number; skin?: string };
+  const ks = insert ? (arg.ks ?? 1.5) : KS_MID;
+  (c as unknown as { ks: number }).ks = ks;
   hero.root.position.set(c.heroAt[0] + HERO_X0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
-  // the step's objects live in G2, drawn KS times bigger about the work point (the hands' IK targets use the same scale: W), and slide INTO the frame where the hands already are
-  const G2 = new THREE.Group(); G2.scale.setScalar(KS); G2.position.copy(P0).multiplyScalar(1 - KS); G2.userData.stepObj = true; G.add(G2);
+  let parent: THREE.Object3D = G;
+  if (insert) {   // the insert rig: hide the person + the kit, draw a plain tabletop in the kit colours on a soft backdrop, two forearms from the frame edge
+    G.visible = false; hero.root.visible = false; (G.userData.extras as Char[]).forEach((e) => (e.root.visible = false));
+    c.root.children.forEach((o) => { if (!(o as THREE.Light).isLight) o.visible = false; });   // the whole room goes: the insert is its own little stage
+    const IR = grp(c); IR.userData.insertRig = true; parent = IR;
+    const bg = new THREE.Mesh(new THREE.SphereGeometry(3.0, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, fog: false, depthWrite: false, map: canvasTex(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(th.mat, "#ffffff", 0.55)); gr.addColorStop(0.5, mixc(th.mat, "#ffffff", 0.3)); gr.addColorStop(1, mixc(th.mat, "#000000", 0.3)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }) }));
+    bg.position.set(0, 1, 0.6); IR.add(bg);
+    bx(IR, 5.0, 0.06, 4.0, th.top, 0, TY - 0.03, 0.6, 0.02);
+    const mm = mesh(new THREE.PlaneGeometry(1.5, 0.95), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.004, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; mm.userData.noOcc = true; IR.add(mm);
+    const num = G.userData.num as THREE.Object3D | undefined; if (num) IR.add(num);
+    RIGS.set(hero, makeRig(c, IR, th.mat, arg.skin ?? "#c68642"));
+  }
+  // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
+  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2);
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined, base = G2.position.clone();
   const entry = G2;
-  cull(c, G, entry);
+  if (!insert) cull(c, G, entry);
   return { tick(t) {
     const tt = t + t0;
     entry.position.set(base.x + 0.9 * (1 - seg(tt, 0.0, 0.42)), base.y, base.z + 0.35 * (1 - seg(tt, 0.0, 0.42)));

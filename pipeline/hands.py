@@ -186,17 +186,19 @@ def act_for(sc: dict, theme: dict) -> dict:
         num = str(cd["text"])[:8]
     obj = str(sc.get("hands") or "")
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
-    arg.update(kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
+    arg.update(skin="#" + str((theme.get("hero") or {}).get("skin") or "c68642").lstrip("#"), kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
 KIT = {"throw": "range", "cook": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthO", "acthOb", "acthOd", "acthOa", "acthOe", "acthOc", "acthOf", "acthOg"]    # oblique cameras from the RIGHT (pitch 25-56, roll 0, below the ceiling): the hero stands LEFT of the work area (HERO_X), both shoulders + hands + the scaled work area are in frame (close_ok). Pure top-down (pitch 60-85) cameras were dropped: below the 3 m ceiling his head covers the work area or the shoulders leave the frame
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the result: whole head with headroom; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
-WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD"]                                         # the result of a throw: the whole room (plane trail, landing, tape measure)
-TOP_PITCH = (60.0, 85.0)                                                     # top-down cameras (acthT*): degrees below the horizon, camera x == look x so the table edges stay level
+CLOSE_VIEWS = ["acthI", "acthIa", "acthIb", "acthIc", "acthId", "acthIe", "acthIf", "acthIg"]   # INSERT RIG cameras (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
+TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
-HERO_X = -0.4                                                                # the recurring person stands left of the work area (acts/hands.ts), so a top-down camera sees him from behind
+HERO_X = -0.4                                                                # the recurring person stands left of the work area (acts/hands.ts)
+INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
+FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.24, 0.21), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25)}
 ACT_FOV = 62.0                                                               # Ah.tsx fovOf for an act shot
 HEAD_C, HEAD_R = (0.0, 1.5, 0.12), 0.46                                      # the recurring person's head (centre, radius, metres)
 MAX_HEAD_SEEN = 0.15                                                         # a close-up shows at most this share of the head (a sliver at the edge)
@@ -264,23 +266,64 @@ def _proj(p, lk, pt):
 WORK_K = 2.2                                                                  # step objects are drawn 1.6x (acts/hands.ts KS) so they fill the frame from a camera that also shows the shoulders
 
 
-def close_ok(view: str) -> bool:
-    """A hands close-up shows both hands and a shoulder inside the frame (the arms come from the bottom / side, joined to the body: never from the top edge) and the
-    work area (scaled step objects) covers >= 8% of the frame, over the whole camera move."""
+SHOULDERS = [(HERO_X - 0.25, 1.15, -0.1), (HERO_X + 0.25, 1.15, -0.1)]       # where the (hidden) person's arms start: the sleeves in an insert run from the hands toward them and leave the frame
+HANDS_AT = [(-0.12, 0.92, 0.6), (0.12, 0.92, 0.6)]
+WORK_C = (0.0, 0.9, 0.6)
+
+
+def arm_edges() -> list:
+    """The far end of each sleeve in an insert (the rig in acts/hands.ts draws hand -> shoulder, extended 5x): it must leave the frame (or sit behind the camera)."""
+    out = []
+    for h, sh in zip(HANDS_AT, SHOULDERS):
+        out.append(tuple(h[i] + (sh[i] - h[i]) * 5.0 for i in range(3)))
+    return out
+
+
+def work_share(view: str, kind: str, ks: float) -> tuple[float, bool]:
+    """(share of the frame the step object's footprint covers, fully inside the frame) at scale ks, worst over the camera move."""
     from . import facemap
     f, t, lk = facemap.VIEWS[view]
-    k = WORK_K
-    sh = [(HERO_X - 0.3, 1.2, 0.0), (HERO_X + 0.3, 1.2, 0.0)]
-    ha = [(-0.12 * k, 0.92, 0.6), (0.12 * k, 0.92, 0.6)]
-    wk = [(x * k, 0.9, 0.6 + z * k) for x in (-0.25, 0.25) for z in (-0.15, 0.15)]
+    w, d = FOOT.get(kind, (0.5, 0.35))
+    pts = [(WORK_C[0] + sx * w * ks / 2, WORK_C[1] + (0.04 * ks if sx > 0 else 0), WORK_C[2] + sz * d * ks / 2) for sx in (-1, 1) for sz in (-1, 1)]
+    worst, full = 9.0, True
     for p in (f, t):
-        q = [_proj(p, lk, pt) for pt in sh + ha + wk]
-        if any(x is None for x in q) or any(abs(x[0]) > 0.97 or abs(x[1]) > 0.97 for x in q[2:]) or not any(abs(x[0]) <= 0.97 and abs(x[1]) <= 0.97 for x in q[:2]):
-            return False                                                       # both hands + the work area inside the frame, at least one shoulder (the probe checks each visible hand's own shoulder)
-        w = q[4:]
-        if (max(x[0] for x in w) - min(x[0] for x in w)) * (max(x[1] for x in w) - min(x[1] for x in w)) / 4 < 0.08:
-            return False
-    return True
+        q = [_proj(p, lk, pt) for pt in pts]
+        if any(x is None for x in q):
+            return 0.0, False
+        xs, ys = [x[0] for x in q], [x[1] for x in q]
+        share = max(0.0, min(1, max(xs)) - max(-1, min(xs))) * max(0.0, min(1, max(ys)) - max(-1, min(ys))) / 4
+        worst = min(worst, share)
+        full = full and min(xs) >= -0.98 and max(xs) <= 0.98 and min(ys) >= -0.98 and max(ys) <= 0.98
+    return worst, full
+
+
+def insert_scale(view: str, kind: str) -> float:
+    """The object scale that makes the step object fill ~30% of this insert (25-45% target) and stay fully visible; the biggest scale in 0.5-4.0 that still fits."""
+    best = 0.5
+    for i in range(0, 71):
+        ks = 0.5 + i * 0.05
+        share, full = work_share(view, kind, ks)
+        if full and share <= 0.34:
+            best = ks
+        elif not full:
+            break
+    return round(best, 2)
+
+
+def close_ok(view: str) -> bool:
+    """An insert camera: both hands in frame, both sleeves leave the frame (an arm can never float), and the step object can reach >= 15% of the frame while fully visible."""
+    from . import facemap
+    f, t, lk = facemap.VIEWS[view]
+    for p in (f, t):
+        for h in HANDS_AT:
+            q = _proj(p, lk, h)
+            if q is None or abs(q[0]) > 0.95 or abs(q[1]) > 0.95:
+                return False
+        for e in arm_edges():
+            q = _proj(p, lk, e)
+            if q is not None and abs(q[0]) < 1.05 and abs(q[1]) < 1.05:
+                return False
+    return any(work_share(view, k, insert_scale(view, k))[0] >= INSERT_MIN for k in ("write",))
 
 
 def view_ok(view: str) -> bool:
@@ -421,6 +464,8 @@ def ah_hands(shots: list, plan: dict) -> None:
             a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])
             nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
             seen_n.append((a["kind"], s["view"]))
+            if not result:
+                a["arg"]["ks"] = insert_scale(s["view"], base[len(ACT_PREFIX):])             # the object fills ~30% of the insert, whatever the act's real size
             a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
             used.add((a["kind"], s["view"]))
             lastv.append(s["view"])
