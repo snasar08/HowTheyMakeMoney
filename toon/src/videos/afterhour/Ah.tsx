@@ -46,7 +46,7 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
+  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 4 run-act tracking camera: hero height target (fraction of the frame, default 0.33); the quality-gate autofix raises it */ minHero?: number; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -653,6 +653,18 @@ const Inner: React.FC = () => {
   if (b.pov3) b.pov3.tick(ul, cam.position);
   // act shots: the hero's whole head (jumps included) stays in frame: dolly back along the view ray until it is
   const hero = b.chars[hi];
+  if (b.run && hero && !s.insert && !s.hud) {   // Dec 4 TRACKING camera for run / dribble acts: follow the runner, keep the planner's view angle, and solve the distance from the hero-size target (>= 30% of the frame height) with the ball kept in frame (autofix raises s.minHero)
+    const rp = hero.root.position, mp0 = hero.mouth(), tgt = Math.min(0.7, s.minHero ?? 0.33);
+    let ball: THREE.Object3D | undefined, bd = 3.5;
+    b.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !(m.geometry instanceof THREE.SphereGeometry) || (m.geometry as THREE.SphereGeometry).parameters.radius > 0.4) return; const d = o.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(rp.x, rp.y + 0.3, rp.z)); if (d < bd && !hero.root.getObjectById(o.id)) { bd = d; ball = o; } });
+    const cen = new THREE.Vector3(rp.x, rp.y + 0.85, rp.z), dir = new THREE.Vector3(cam.position.x - cen.x, cam.position.y - cen.y, cam.position.z - cen.z), d0 = Math.max(2.5, dir.length()); dir.normalize();
+    const hh = () => { cam.updateMatrixWorld(true); const a = new THREE.Vector3(mp0.x, mp0.y + 0.8, mp0.z).project(cam), c2 = new THREE.Vector3(rp.x, rp.y, rp.z).project(cam); return Math.abs(a.y - c2.y) / 2; };
+    let d = d0; const place = () => { cam.position.copy(cen).addScaledVector(dir, d); cam.lookAt(cen); };
+    place(); let h = hh();
+    for (let it = 0; it < 12 && h > 0.01 && Math.abs(h - tgt) > 0.01; it++) { if (h > tgt * 1.35) break; d = Math.min(40, Math.max(2.2, d * (h / tgt))); place(); h = hh(); }   // only dollies IN to reach the target (a closer authored view stays)
+    if (ball) { const v = new THREE.Vector3(); for (let it = 0; it < 10; it++) { cam.updateMatrixWorld(true); v.copy((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3())).project(cam); if (Math.abs(v.x) < 0.9 && v.y > -0.9 && v.y < 0.88) break; if (hh() < tgt * 0.93) { cen.lerp((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3()), 0.25); } d *= 1.05; place(); } }
+    look = [cen.x, cen.y, cen.z]; pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
+  }
   if (b.run && hero && !s.insert) {
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {

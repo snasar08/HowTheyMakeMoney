@@ -10,5 +10,11 @@
     "brand": "INTER MIAMI",
     "kit": "locker",
     "variant": 1
+  },
+  {
+    "script_id": "225",
+    "brand": "BEAST INDUSTRIES",
+    "kit": "tech",
+    "variant": 0
   }
 ]
