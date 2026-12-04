@@ -168,7 +168,7 @@
       ]
     },
     {
-      "narration": "In 1985, Super Mario Bros comes to America.",
+      "narration": "In 1985, people play Super Mario Bros on your console.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -192,15 +192,15 @@
       "toon": [
         {
           "place": "buildroom",
-          "mood": "scheme",
+          "mood": "laugh",
           "view": "ms",
           "add": [
             {
-              "name": "chart",
-              "at": "wall1"
+              "name": "prod_console",
+              "at": "p4"
             }
           ],
-          "act": "point_map",
+          "act": "play_game",
           "card": {
             "text": "1985",
             "kind": "flip",

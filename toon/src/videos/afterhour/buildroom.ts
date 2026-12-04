@@ -47,7 +47,7 @@ const carpenterBench = (): THREE.Group => {
 };
 /** the company's own desk (hq.family): never the stock desk model */
 const brandDesk = (hq: Hq): THREE.Group => {
-  const g = new THREE.Group(), C = hq.colors, top = 0.78;
+  const g = new THREE.Group(), C = hq.colors, top = 0.78; g.name = "brand_desk";
   const add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
   if (hq.family === "round") { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.07, 28), toonMat(C.accent)); t.position.y = top; outline(t, 0.02); g.add(t); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, top, 14), toonMat(C.dark)); l.position.y = top / 2; outline(l, 0.02); g.add(l); }
   else if (hq.family === "bench") { add(2.7, 0.07, 0.75, C.mid, 0, top, 0); add(2.7, 0.04, 0.78, C.accent, 0, top - 0.06, 0); for (const x of [-1.25, 0, 1.25]) add(0.06, top, 0.7, C.dark, x, top / 2, 0); }
@@ -220,7 +220,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

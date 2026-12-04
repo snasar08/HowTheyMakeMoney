@@ -107,3 +107,15 @@ def test_wall_text_whole_or_absent_and_chest_not_cut():
     src = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
     assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
     assert toon.chest_text("Chipotle") == "CHIPOTLE" and toon.chest_text("A very long company name") == ""
+
+
+def test_card_hidden_gate_and_wall_text_drawn_whole_or_not_at_all():
+    shots = [{"cards": [{"text": "1889"}], "act": {"kind": "show_product"}, "build": {"pieces": []}}]
+    hid = pr(0, 0); hid["text"] = {"n": 0, "off": 0}; hid["product"] = {"area": 0.2}
+    assert "card_hidden" in {x["rule"] for x in qg.check_build([hid], shots)}
+    ok = pr(0, 0); ok["text"] = {"n": 1, "off": 0}; ok["product"] = {"area": 0.2}
+    assert qg.check_build([ok], shots) == []
+    hq = (ROOT / "toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    assert "onBeforeRender" in hq and "hideWhenPartial(m)" in hq and "name.length <= 4" in hq        # no "NIN" banner, no clipped wall text
+    pt = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
+    assert "useProduct" in pt and "card4" not in pt and "ctrlL" in pt                                 # the products are USED, the tablet is not red + blue

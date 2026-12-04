@@ -204,9 +204,9 @@ const stars = (p: THREE.Object3D, n: number, seed: number, w: number, y0: number
   inst(p, new THREE.BoxGeometry(0.09, 0.09, 0.02), glowMat(col, 2), items, false);
 };
 const plant = (p: THREE.Object3D, x: number, z: number, s = 1, pot = "#d9663a") => {
-  cy(p, 0.28 * s, 0.2 * s, 0.4 * s, T(pot), x, 0.2 * s, z, 0.02);
+  cy(p, 0.28 * s, 0.2 * s, 0.4 * s, T(pot), x, 0.2 * s, z, 0.02).name = "plant_pot";
   const lc = ["#2fae4f", "#3ecb62", "#1f8c3d"];
-  for (let i = 0; i < 6; i++) { const a = i * 1.05; sp(p, 0.26 * s, T(lc[i % 3]), x + Math.cos(a) * 0.2 * s, (0.7 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.2 * s); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05; sp(p, 0.26 * s, T(lc[i % 3]), x + Math.cos(a) * 0.2 * s, (0.7 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.2 * s).name = "plant_leaves"; }
 };
 const crowd = (p: THREE.Object3D, x: number, y: number, z: number, ry: number, perRow: number, rows: number, seed: number, spacing = 0.55, step = 0.45, depth = 0.7, palette?: string[], arms = false) => {
   const r = seeded(seed); const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; p.add(g);

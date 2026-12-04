@@ -32,6 +32,17 @@ const cyl = (p: THREE.Object3D, rt: number, rb: number, h: number, col: string, 
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), paintMat(col)); m.position.set(x, y, z); m.castShadow = true; if (ink) outline(m, ink); p.add(m); return m;
 };
 
+/** Dec 4: wall text / badge plates are WHOLE or ABSENT. Decided at draw time with the camera that is really rendering (onBeforeRender), so no frame ever shows a clipped "NINTE": opacity 0 when any corner is outside the frame. */
+const _bb = new THREE.Box3(), _v = new THREE.Vector3();
+const hideWhenPartial = (m: THREE.Mesh) => {
+  const mat = m.material as THREE.MeshBasicMaterial; mat.transparent = true;
+  m.onBeforeRender = (_r, _s, cam) => {
+    m.updateWorldMatrix(true, false); _bb.setFromObject(m); let ok = true;
+    for (const x of [_bb.min.x, _bb.max.x]) for (const y of [_bb.min.y, _bb.max.y]) for (const z of [_bb.min.z, _bb.max.z]) { _v.set(x, y, z).project(cam as THREE.Camera); if (_v.z > 1 || Math.abs(_v.x) > 0.96 || Math.abs(_v.y) > 0.96) ok = false; }
+    mat.opacity = ok ? 1 : 0;
+  };
+};
+
 /** big plain brand text on a wall: fits the panel, no logo, no outline art */
 const wallText = (g: THREE.Object3D, txt: string, w: number, h: number, fg: string, bg: string | null, x: number, y: number, z: number, ry = 0) => {
   const W = 1024, H = Math.round((1024 * h) / w);
@@ -42,7 +53,7 @@ const wallText = (g: THREE.Object3D, txt: string, w: number, h: number, fg: stri
     if (tw > W * 0.92) { size = Math.floor((size * W * 0.92) / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; }
     c.fillText(txt, W / 2, H / 2 + size * 0.04);
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.wallText = true; g.add(m); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.wallText = true; hideWhenPartial(m); g.add(m); return m;
 };
 
 
@@ -73,7 +84,7 @@ export const badgeTex = (hq: Hq, withName = true): THREE.Texture => {
   BTEX.set(key, t); return t;
 };
 export const badgePlane = (hq: Hq, w: number, withName = true, lit = false) => {
-  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); m.userData.wallText = true; return m;
+  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); m.userData.wallText = true; hideWhenPartial(m); return m;
 };
 
 /** the wall shape: extra structure on top of the plain 16 x 12 box (the box itself stays, so the camera rules keep working) */
@@ -100,7 +111,7 @@ const shape = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
 
 /** a unique centerpiece, always behind the hero's spot and clear of the door lane sides */
 const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
-  const c = new THREE.Group(); c.position.set(0, 0, -4.9); g.add(c);
+  const c = new THREE.Group(); c.name = "centerpiece"; c.position.set(0, 0, -4.9); g.add(c);
   if (hq.center === "none") return;
   const plinth = (r: number) => { cyl(c, r, r * 1.08, 0.3, P.dark, 0, 0.15, 0, 0.02); cyl(c, r * 0.92, r * 0.92, 0.06, P.accent, 0, 0.33, 0, 0); };
   const gold = P.accent, body = mixHex(P.accent, "#ffffff", 0.25);
@@ -244,7 +255,7 @@ export const hqDecor = (g: THREE.Group, hq: Hq) => {
   const car = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: ctex, toneMapped: false })); car.rotation.x = -PI / 2; car.position.set(0, 0.006, 3); car.material.color.setScalar(0.78); g.add(car);
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 12), new THREE.MeshBasicMaterial({ color: P.accent, toneMapped: false })); lane.rotation.x = -PI / 2; lane.position.set(0, 0.009, -2); lane.material.color.multiplyScalar(0.8); g.add(lane);   // a runner in the brand colour from the door to the hero
   const lane2 = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), new THREE.MeshBasicMaterial({ color: P.carpet, toneMapped: false })); lane2.rotation.x = -PI / 2; lane2.position.set(0, 0.011, -2); g.add(lane2); }
-  if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); wallText(g, name.slice(0, 3), q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }
+  if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); if (name.length <= 4) wallText(g, name, q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }   // Dec 4: a cut-off name ("NIN") is partial text: whole name or none
   if (hq.details.includes("mural")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd), mt = canvasTex(256, 360, (c) => { c.fillStyle = P.dark; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 8; i++) { c.fillStyle = [P.accent, P.mid, P.light][i % 3]; c.fillRect(rr() * 200, rr() * 300, 30 + rr() * 60, 30 + rr() * 50); } }); const m = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); m.position.set(sx * 7.93, q.v, q.u); m.rotation.y = ry; g.add(m); }
   void toonMat;
 };

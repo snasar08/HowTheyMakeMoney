@@ -6,7 +6,7 @@ exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words neve
 import difflib
 import re
 
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
 
 # word -> (piece name, "floor" | "wall", act). Pieces: things3d/world names or kits.ts k_<pack>_<piece>.
@@ -119,8 +119,8 @@ def product_noun_errors(sentence: str, adds: list, act: str | None = None, stric
                 out.append(f"the line names {m.group(0)!r} but the library has no {part!r} piece: build it (toon/src/videos/afterhour/products.ts PRODUCTS + room_kits.PRODUCT_PARTS) before this line can be planned")
             elif part not in names:
                 out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'}: add the {part!r} piece and act 'show_product' (he holds it up)")
-            elif act != "show_product":
-                out.append(f"the line names {m.group(0)!r} and adds {part!r} but the act is {act!r}: use 'show_product'")
+            elif act not in ("show_product", "play_game"):
+                out.append(f"the line names {m.group(0)!r} and adds {part!r} but the act is {act!r}: use 'show_product' (he uses it) or 'play_game' (a game line)")
     return out
 
 

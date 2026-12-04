@@ -11,26 +11,56 @@ const part = (g: THREE.Object3D, geo: THREE.BufferGeometry, col: string, x: numb
 const box = (g: THREE.Object3D, w: number, h: number, d: number, col: string, x: number, y: number, z: number, ink = 0.008) => part(g, new THREE.BoxGeometry(w, h, d), col, x, y, z, ink);
 const cyl = (g: THREE.Object3D, r: number, h: number, col: string, x: number, y: number, z: number, ink = 0.006) => part(g, new THREE.CylinderGeometry(r, r, h, 14), col, x, y, z, ink);
 
-/** the hand-held product, ~0.3 m, origin at its centre, front (screen / face) toward +z */
+/** the hand-held product, ~0.3 m, origin at its centre, front (screen / face) toward +z. Named parts are animated by useProduct() */
 export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30"): THREE.Group => {
   const g = new THREE.Group(); g.name = kind;
-  if (kind === "prod_deck") {                                   // a deck of playing cards: a thick stack, the top card has a diamond back
-    for (let i = 0; i < 6; i++) box(g, 0.2, 0.3, 0.012, i % 2 ? "#f4f1ea" : "#e8e4d8", 0.004 * i, 0.003 * i, -0.036 + i * 0.014, 0.004);
-    box(g, 0.2, 0.3, 0.012, accent, 0.02, 0.015, 0.05, 0.005); const d = box(g, 0.08, 0.08, 0.014, "#ffffff", 0.02, 0.015, 0.058, 0); d.rotation.z = Math.PI / 4;
-    const f = box(g, 0.2, 0.3, 0.012, "#ffffff", -0.03, -0.02, 0.07, 0.005); f.rotation.z = 0.25; box(f, 0.05, 0.05, 0.014, accent, 0, 0, 0, 0);   // a card fanned out
-  } else if (kind === "prod_console") {                         // a box console: white body, brand stripe, cartridge slot, a controller beside it
-    box(g, 0.3, 0.07, 0.2, "#f4f1ea", 0, 0, 0, 0.007); box(g, 0.3, 0.02, 0.202, accent, 0, 0.03, 0, 0); box(g, 0.14, 0.012, 0.02, "#15151a", -0.02, 0.0, 0.1, 0);
-    cyl(g, 0.012, 0.012, "#15151a", 0.1, 0.0, 0.1, 0); box(g, 0.1, 0.03, 0.06, "#cfd3d8", 0.03, -0.01, 0.16, 0.005); box(g, 0.02, 0.004, 0.02, dark, -0.0, 0.01, 0.16, 0); cyl(g, 0.008, 0.01, accent, 0.05, 0.01, 0.16, 0);
-  } else if (kind === "prod_handheld") {                        // a grey handheld: screen, cross pad, two round buttons
-    box(g, 0.17, 0.27, 0.04, "#aeb3bb", 0, 0, 0, 0.007); box(g, 0.12, 0.1, 0.012, "#15151a", 0, 0.07, 0.022, 0); box(g, 0.1, 0.08, 0.013, "#9bb878", 0, 0.07, 0.024, 0);
-    box(g, 0.05, 0.014, 0.012, dark, -0.04, -0.06, 0.024, 0); box(g, 0.014, 0.05, 0.012, dark, -0.04, -0.06, 0.024, 0); cyl(g, 0.014, 0.012, accent, 0.04, -0.05, 0.026, 0).rotation.x = Math.PI / 2; cyl(g, 0.014, 0.012, accent, 0.06, -0.075, 0.026, 0).rotation.x = Math.PI / 2;
-  } else if (kind === "prod_tablet") {                          // a tablet with two side controllers (brand colours)
-    box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); box(g, 0.235, 0.125, 0.022, "#6fd0ff", 0, 0, 0.002, 0);
-    box(g, 0.05, 0.17, 0.03, accent, -0.157, 0, 0, 0.006); box(g, 0.05, 0.17, 0.03, dark, 0.157, 0, 0, 0.006); cyl(g, 0.012, 0.016, "#f4f1ea", -0.157, 0.04, 0.02, 0).rotation.x = Math.PI / 2; cyl(g, 0.012, 0.016, "#f4f1ea", 0.157, -0.04, 0.02, 0).rotation.x = Math.PI / 2;
+  if (kind === "prod_deck") {                              // a FANNED HAND of 5 playing cards (white faces, red corner pips + a centre diamond) over a red-backed deck
+    box(g, 0.2, 0.3, 0.05, accent, 0.0, 0.0, -0.04, 0.006); const dm = box(g, 0.08, 0.08, 0.052, "#ffffff", 0.0, 0.0, -0.04, 0); dm.rotation.z = Math.PI / 4;   // the deck: red back with a white diamond
+    const fan = new THREE.Group(); fan.name = "fan"; fan.position.set(0, -0.1, 0.02); g.add(fan);
+    for (let i = 0; i < 5; i++) {
+      const c = new THREE.Group(); c.name = "card" + i; c.position.z = i * 0.008; fan.add(c);
+      box(c, 0.15, 0.22, 0.006, "#fbfaf4", 0, 0.11, 0, 0.004);
+      for (const [x, y] of [[-0.05, 0.19], [0.05, 0.03]]) { const pp = box(c, 0.026, 0.026, 0.008, i % 2 ? "#d3202f" : "#15151a", x, y, 0.002, 0); pp.rotation.z = Math.PI / 4; }
+      const mid = box(c, 0.05, 0.05, 0.008, i % 2 ? "#d3202f" : "#15151a", 0, 0.11, 0.002, 0); mid.rotation.z = Math.PI / 4;
+    }
+  } else if (kind === "prod_console") {                    // a box console: white body, brand stripe, a cartridge going into the top slot, a small controller in front
+    box(g, 0.3, 0.07, 0.2, "#f4f1ea", 0, 0, 0, 0.007); box(g, 0.3, 0.02, 0.202, accent, 0, 0.03, 0, 0); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.036, 0.0, 0);
+    const cart = box(g, 0.1, 0.1, 0.018, "#9aa0a8", 0, 0.1, 0, 0.005); cart.name = "cart"; box(cart, 0.07, 0.04, 0.02, accent, 0, 0.01, 0, 0);
+    box(g, 0.1, 0.03, 0.06, "#cfd3d8", 0.02, -0.01, 0.15, 0.005); cyl(g, 0.008, 0.01, accent, 0.05, 0.008, 0.15, 0);
+  } else if (kind === "prod_handheld") {                   // a grey handheld: lit screen, ROUND pad + 2 round buttons in a row (generic layout)
+    box(g, 0.17, 0.27, 0.04, "#aeb3bb", 0, 0, 0, 0.007); box(g, 0.12, 0.1, 0.012, "#15151a", 0, 0.07, 0.022, 0);
+    const scr = box(g, 0.1, 0.08, 0.013, "#9bd36a", 0, 0.07, 0.025, 0); scr.name = "screen";
+    cyl(g, 0.03, 0.012, dark, -0.04, -0.07, 0.026, 0).rotation.x = Math.PI / 2;
+    const b1 = cyl(g, 0.016, 0.012, accent, 0.02, -0.07, 0.026, 0); b1.rotation.x = Math.PI / 2; b1.name = "btnA"; const b2 = cyl(g, 0.016, 0.012, accent, 0.06, -0.07, 0.026, 0); b2.rotation.x = Math.PI / 2; b2.name = "btnB";
+  } else if (kind === "prod_tablet") {                     // a tablet with two side grips, both in the brand colour (never one red + one blue)
+    box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); const sc = box(g, 0.235, 0.125, 0.022, "#6fd0ff", 0, 0, 0.002, 0); sc.name = "screen";
+    const L = box(g, 0.05, 0.17, 0.03, accent, -0.157, 0, 0, 0.006); L.name = "ctrlL"; const R = box(g, 0.05, 0.17, 0.03, accent, 0.157, 0, 0, 0.006); R.name = "ctrlR";
+    cyl(L, 0.012, 0.016, "#f4f1ea", 0, 0.04, 0.02, 0).rotation.x = Math.PI / 2; cyl(R, 0.012, 0.016, "#f4f1ea", 0, -0.04, 0.02, 0).rotation.x = Math.PI / 2;
   } else {                                                 // cartridge: a grey game cartridge with a label
     box(g, 0.12, 0.14, 0.022, "#9aa0a8", 0, 0, 0, 0.006); box(g, 0.09, 0.07, 0.024, accent, 0, 0.015, 0, 0); box(g, 0.08, 0.03, 0.022, "#5c626b", 0, -0.065, 0, 0);
   }
   return g;
+};
+
+/** Dec 4 (Nintendo: "he just holds it"): the hero USES the product. Moves the named parts: cards fan and flick, the cartridge goes in and out of the slot, the handheld screen flickers and its buttons
+ *  are pressed, the tablet's grips slide on and off. Returns where his working hand goes (offset from the item centre, item units) so the hand moves ON the product. */
+export const useProduct = (g: THREE.Group, kind: Product, t: number): THREE.Vector3 => {
+  const by = (n: string) => g.getObjectByName(n);
+  if (kind === "prod_deck") {
+    const a = 0.28 + 0.2 * Math.sin(t * 3.2); for (let i = 0; i < 5; i++) { const c = by("card" + i); if (c) { c.rotation.z = (i - 2) * a; c.position.y = Math.max(0, Math.sin(t * 5 + i * 1.3)) * 0.02; } }
+    return new THREE.Vector3(Math.sin(t * 3.2) * 0.12, -0.06 + Math.cos(t * 3.2) * 0.03, 0.08);
+  }
+  if (kind === "prod_console") { const c = by("cart"); const k = 0.5 + 0.5 * Math.sin(t * 3.0); if (c) c.position.y = 0.025 + 0.085 * k; return new THREE.Vector3(0.0, 0.06 + 0.07 * k, 0.04); }
+  if (kind === "prod_handheld") {
+    const sc = by("screen") as THREE.Mesh | undefined; if (sc) (sc.material as THREE.MeshBasicMaterial).color?.setHSL((t * 0.6) % 1, 0.6, 0.62);
+    const A = by("btnA"), B = by("btnB"); if (A) A.position.z = 0.026 - (Math.sin(t * 9) > 0 ? 0.008 : 0); if (B) B.position.z = 0.026 - (Math.sin(t * 9) < 0 ? 0.008 : 0);
+    return new THREE.Vector3(0.04 + Math.sin(t * 9) * 0.02, -0.07, 0.06);
+  }
+  if (kind === "prod_tablet") {
+    const k = 0.5 + 0.5 * Math.sin(t * 2.4), L = by("ctrlL"), R = by("ctrlR"); if (L) L.position.x = -0.157 - 0.14 * (1 - k); if (R) R.position.x = 0.157 + 0.14 * (1 - k);
+    return new THREE.Vector3(0.157 + 0.14 * (1 - k), 0, 0.05);
+  }
+  return new THREE.Vector3(Math.sin(t * 4) * 0.05, -0.05 + Math.cos(t * 4) * 0.04, 0.05);
 };
 
 /** the library piece: a small table with a tray and the product on it (~1.2 m wide), like foodStand */

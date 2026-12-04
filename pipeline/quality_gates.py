@@ -102,7 +102,10 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
                 fails.append({"rule": "unnamed_big_object", "shot": sh, "frame": f, "detail": u})
         s = shots[sh]
         kind = (s.get("act") or {}).get("kind")
-        if kind in ("eat_bite", "show_product") and s.get("build"):
+        nc = len(s.get("cards") or [])
+        if nc and (p.get("text") or {}).get("n", 0) < nc:      # Dec 4 (Nintendo: 1889 / 2017 / 870M / 6.2B never on screen): every spoken figure's card is on screen in its line
+            fails.append({"rule": "card_hidden", "shot": sh, "frame": f, "detail": f"{nc} card(s) planned, {(p.get('text') or {}).get('n', 0)} on screen"})
+        if kind in ("eat_bite", "show_product", "play_game") and s.get("build"):
             a = (p.get("product") or {}).get("area", 0)
             if a < MIN_PRODUCT:
                 fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"food piece covers {a:.3f} of the frame (< {MIN_PRODUCT})"})
