@@ -44,7 +44,7 @@ def test_autofix_edits_the_plan():
     v = {"fails": [{"rule": "sit_no_seat", "shot": 0}, {"rule": "occlusion", "shot": 0}, {"rule": "hero_small", "shot": 1}, {"rule": "idle", "shot": 1}]}
     done = qg.autofix(shots, v)
     assert done and shots[0]["act"]["kind"] == "point_map" and not any(c.get("fg") for c in shots[0]["chars"])
-    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "carry_box"
+    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "watch_counter" and any("IDLE" in d for d in done)   # an idle shot is reported, never papered over with another act
 
 
 def test_hero_filling_the_frame_fails_and_dollies_out():

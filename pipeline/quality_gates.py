@@ -172,10 +172,8 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
-    for i in sorted(by.get("idle", set())):
-        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") not in ("point_map",):
-            shots[i]["act"] = {**(shots[i].get("act") or {}), "kind": "carry_box"}
-            done.append(f"shot {i}: idle act swapped for carry_box")
+    for i in sorted(by.get("idle", set())):      # Dec 4: an idle shot is NOT papered over with another act (that repeated carry_box under a warehouse line): the act itself must have a real action; reported only
+        done.append(f"shot {i}: IDLE (needs a real continuous action in its act, not a swap)")
     return done
 
 

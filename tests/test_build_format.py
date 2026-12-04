@@ -439,3 +439,43 @@ def test_warehouse_hall_is_grey_with_a_brand_band_and_looks_down_an_aisle():
     sh = toon.ah_shots(toon.make_plan(s))
     aisle = [x for x in sh if x.get("build") and (x.get("alt") or {}).get("dy") == -0.35 and abs(x["alt"]["yaw"]) >= 0.5]
     assert len(aisle) >= 2
+
+
+# ---- Dec 4 (Costco r4 review): numbers are shown by what they count; no figure on screen that the line did not say ----
+def test_counted_numbers_show_what_they_count():
+    assert lint.count_kind_errors("About 81 million paid members shop with you.", "push_button")
+    assert not lint.count_kind_errors("About 81 million paid members shop with you.", "staff_in")
+    assert lint.count_kind_errors("Today you run more than 900 warehouses worldwide.", "push_button") and not lint.count_kind_errors("Today you run more than 900 warehouses.", "place_model")
+    assert lint.count_kind_errors("You sell about 303 billion dollars a year.", "watch_counter") and not lint.count_kind_errors("You sell about 303 billion dollars a year.", "cash_cart")
+    assert not lint.count_kind_errors("In 1983, you open your first warehouse in Seattle.", "hand_disc")      # a year is not a count
+
+
+def test_board_acts_at_most_once_per_script_and_costco_has_none():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    assert lint.lint_build(s) == []
+    acts = [t.get("act") for sc in s["scenes"] for t in sc["toon"]]
+    assert acts.count("push_button") + acts.count("watch_counter") <= 1
+    for sc in s["scenes"][2:4]:
+        sc["toon"][0]["act"] = "watch_counter"
+    assert any("at most once" in e for e in lint.lint_build(s))
+
+
+def test_lint_v1_is_refused_on_new_scripts():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    s["lint_v1"] = True
+    assert any("lint_v1" in e for e in lint.lint_build(s))
+
+
+def test_no_act_shows_a_figure_the_line_did_not_say():
+    """every text drawn on an act prop is a label from the card / brand (ACT_BRAND), never a literal number or a count-up through other numbers; act screens are probe-checked (popup)"""
+    import re
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    for m in re.finditer(r"ftext\([^;]*", src):
+        assert not re.search(r'"[^"]*\d[^"]*"', m.group(0)), "a literal figure on an act screen: " + m.group(0)[:80]
+    assert "draw(target, t >= TD)" in src and "Math.pow(cl(t / TD), 1.6)" not in src
+    assert "face.userData.popup = true" in src      # the counter screen is in the probe's text-on-screen check
+
+
+def test_standing_acts_do_not_fake_motion():
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert "AMB" not in src and "Math.sin(t * 6.5)" not in src

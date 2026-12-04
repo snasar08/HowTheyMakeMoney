@@ -275,11 +275,11 @@
           "mood": "happy",
           "add": [
             {
-              "name": "k_shop_shopping_cart",
+              "name": "mini_town",
               "at": "p5"
             }
           ],
-          "act": "hand_disc",
+          "act": "place_model",
           "view": "ms",
           "card": {
             "text": "900+",
@@ -317,11 +317,11 @@
           "mood": "happy",
           "add": [
             {
-              "name": "k_shop_cash_register_self",
+              "name": "desk",
               "at": "p6"
             }
           ],
-          "act": "push_button",
+          "act": "staff_in",
           "view": "ms",
           "card": {
             "text": "81 MILLION",
@@ -359,11 +359,11 @@
           "mood": "laugh",
           "add": [
             {
-              "name": "chart",
-              "at": "wall2"
+              "name": "k_shop_shopping_cart",
+              "at": "p7"
             }
           ],
-          "act": "watch_counter",
+          "act": "cash_cart",
           "view": "ms",
           "card": {
             "text": "$303 BILLION",

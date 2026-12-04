@@ -34,9 +34,15 @@ export const parkModels = (accent = "#ffd500", dark = "#d01012"): THREE.Group[] 
   return [wheel, castle, coaster];
 };
 /** the library piece: a small table with the three park models standing on it */
-export const themeParkStand = (accent?: string, dark?: string): THREE.Group => {
+/** three mini buildings (a warehouse with a roof + door, a store with an awning, a tower), for lines that count places (warehouses, stores) */
+export const miniTownModels = (accent = "#ffd500", dark = "#d01012"): THREE.Group[] => {
+  const mk = (w: number, h: number, d: number, roof: string, wall: string) => { const g = new THREE.Group(); box(g, w, h, d, wall, 0, h / 2, 0); box(g, w + 0.04, 0.05, d + 0.04, roof, 0, h + 0.02, 0); box(g, w * 0.3, h * 0.5, 0.02, "#59606e", 0, h * 0.25, d / 2 + 0.01, 0.006); return g; };
+  const store = mk(0.4, 0.28, 0.3, accent, "#e9d9b8"); box(store, 0.4, 0.04, 0.12, dark, 0, 0.3, 0.2, 0.006);
+  return [mk(0.55, 0.26, 0.38, dark, "#d9dde2"), store, mk(0.22, 0.5, 0.22, accent, "#9aa3b2")];
+};
+export const themeParkStand = (accent?: string, dark?: string, town = false): THREE.Group => {
   const g = new THREE.Group(); box(g, 1.7, 0.07, 0.8, "#f4efe6", 0, 0.9, 0, 0.02); for (const x of [-0.75, 0.75]) for (const z of [-0.3, 0.3]) box(g, 0.07, 0.88, 0.07, "#6b7280", x, 0.44, z, 0.012);
   box(g, 1.62, 0.02, 0.72, "#5fbf4a", 0, 0.945, 0, 0);   // a patch of grass
-  parkModels(accent, dark).forEach((m, i) => { m.position.set(-0.55 + i * 0.55, 0.95, 0); g.add(m); });
+  (town ? miniTownModels(accent, dark) : parkModels(accent, dark)).forEach((m, i) => { m.position.set(-0.55 + i * 0.55, 0.95, 0); g.add(m); });
   return g;
 };

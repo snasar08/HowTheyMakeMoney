@@ -152,6 +152,28 @@ def spoken_figures(sentence: str) -> list[str]:
     return out
 
 
+# Dec 4 (Costco r4 review): a counted number is shown by WHAT it counts, never by a board next to a number: people walk in, places become mini buildings, money fills a cart, things made pile up
+_COUNT_KINDS = [
+    ("people", re.compile(r"\b(members?|fans?|employees?|customers?|shoppers?|people|players|users|visitors|workers|staff|designers|engineers|subscribers|students|followers)\b", re.I), {"staff_in"}),
+    ("places", re.compile(r"\b(warehouses?|stores?|shops?|parks?|locations?|countries|cities|restaurants|branches|factories|offices|hotels|resorts?)\b", re.I), {"place_model"}),
+    ("things", re.compile(r"\b(bricks?|units?|games?|products?|cars?|toys?|items?|copies|pieces|burgers?|sold|made|makes?|produce[sd]?)\b", re.I), {"mould_bricks", "carry_box", "eat_bite"}),
+    ("money", re.compile(r"[$]|\b(dollars?|euros?|revenue|sales|profit)\b", re.I), {"cash_cart", "eat_bite"}),
+]
+_YEAR = re.compile(r"^(1[5-9]\d\d|20\d\d)$")
+
+
+def count_kind_errors(sentence: str, act: str | None) -> list[str]:
+    """A line that speaks a COUNT (not a year) must show what it counts: people -> staff_in, places -> place_model, things made -> mould_bricks / carry_box, money -> cash_cart."""
+    figs = [f for f in spoken_figures(sentence) if not _YEAR.match(f)]
+    if not figs:
+        return []
+    for kind, rx, ok in _COUNT_KINDS:
+        m = rx.search(sentence)
+        if m:
+            return [] if act in ok else [f"the line counts {kind} ({m.group(0)!r}) but the act is {act!r}: show what it counts with {sorted(ok)} (never a board beside a number)"]
+    return []
+
+
 def card_figure_errors(sentence: str, card: dict | None) -> list[str]:
     figs = spoken_figures(sentence)
     if not figs:
@@ -196,8 +218,15 @@ def lint_build(s: dict) -> list[str]:
                 if not v2 and re.search(r"name sign|theme park", e):
                     continue
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
+            if v2:
+                err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in count_kind_errors(sent, t.get("act"))]
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
+    boards = sum(1 for sc in scenes for t in sc.get("toon") or [] if t.get("act") in ("push_button", "watch_counter"))
+    if boards > 1 and not s.get("lint_v1"):
+        err.append(f"build: push_button / watch_counter (a board beside a number) is allowed at most once per script, this one has {boards}: map each number by what it counts (people -> staff_in, places -> place_model, money -> cash_cart, things made -> mould_bricks)")
+    if s.get("lint_v1") and str(s.get("id", "")).isdigit() and int(s["id"]) > 222:
+        err.append("build: lint_v1 is only for scripts up to id 222; new scripts follow every rule")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")
     if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):

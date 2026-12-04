@@ -105,7 +105,7 @@ def product_noun_errors(sentence: str, adds: list, act: str | None = None) -> li
 
 
 for _t in KITS.values():
-    for _w, _p, _k, _a in (("name sign", "name_sign", "wall", "hang_sign"), ("sign", "name_sign", "wall", "hang_sign"), ("motto", "name_sign", "wall", "hang_sign"), ("theme park", "theme_park", "floor", "place_model"), ("park", "theme_park", "floor", "place_model")):
+    for _w, _p, _k, _a in (("name sign", "name_sign", "wall", "hang_sign"), ("sign", "name_sign", "wall", "hang_sign"), ("motto", "name_sign", "wall", "hang_sign"), ("theme park", "theme_park", "floor", "place_model"), ("park", "theme_park", "floor", "place_model"), ("mini town", "mini_town", "floor", "place_model"), ("warehouses", "mini_town", "floor", "place_model"), ("members", "desk", "floor", "staff_in")):
         _t.setdefault(_w, (_p, _k, _a))
 GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter|k_shop_.*|k_fac_screen.*)$")
 
