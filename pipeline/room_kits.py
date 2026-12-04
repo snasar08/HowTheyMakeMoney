@@ -74,17 +74,17 @@ LINE_NOUNS = [
 ]
 # Dec 3 (Costco round): FOOD / PRODUCT nouns. A line that names a food shows a real piece (a stand with a tray, the food and a drink) and the hero takes a bite (act eat_bite).
 # FOOD_PARTS = the library (toon/src/videos/afterhour/food.ts FOODS; a test keeps them equal). A noun in PRODUCT_NOUNS whose part is NOT in FOOD_PARTS fails lint and the message names the missing part to build.
-FOOD_PARTS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco"]
+FOOD_PARTS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco", "burrito", "bowl"]
 PRODUCT_NOUNS = [
     (r"\b(hot ?dogs?|frankfurters?)\b", "hot_dog"), (r"\b(burgers?|cheeseburgers?|hamburgers?)\b", "burger"), (r"\b(pizzas?)\b", "pizza"),
     (r"\b(ice ?creams?)\b", "ice_cream"), (r"\b(coffees?|lattes?|espressos?)\b", "coffee"), (r"\b(donuts?|doughnuts?)\b", "donut"),
     (r"\b(rotisserie chickens?|fried chickens?|chicken)\b", "chicken"), (r"\b(fries|french fries|chips)\b", "fries"), (r"\b(sodas?|colas?|soft drinks?|milkshakes?)\b", "soda"),
-    (r"\b(cakes?|cupcakes?)\b", "cake"), (r"\b(sandwich(es)?|sub sandwich(es)?)\b", "sandwich"), (r"\b(cookies?|brownies?)\b", "cookie"), (r"\b(tacos?|burritos?)\b", "taco"),
+    (r"\b(cakes?|cupcakes?)\b", "cake"), (r"\b(sandwich(es)?|sub sandwich(es)?)\b", "sandwich"), (r"\b(cookies?|brownies?)\b", "cookie"), (r"\b(tacos?)\b", "taco"), (r"\b(burritos?)\b(?! bowls?)", "burrito"), (r"\b(burrito bowls?|rice bowls?|bowls? of rice)\b", "bowl"),
     # nouns with NO library part yet: the lint lists the part to build (add it to food.ts FOODS + FOOD_PARTS)
     (r"\b(sushi)\b", "sushi"), (r"\b(popcorn)\b", "popcorn"), (r"\b(noodles?|ramen)\b", "noodles"), (r"\b(salad)\b", "salad"), (r"\b(pretzels?)\b", "pretzel"),
 ]
 for _t in KITS.values():
-    for _w, _p in (("hot dog", "hot_dog"), ("burger", "burger"), ("pizza", "pizza"), ("ice cream", "ice_cream"), ("coffee", "coffee"), ("donut", "donut"), ("chicken", "chicken"), ("fries", "fries"), ("soda", "soda"), ("cake", "cake"), ("sandwich", "sandwich"), ("cookie", "cookie"), ("taco", "taco")):
+    for _w, _p in (("hot dog", "hot_dog"), ("burger", "burger"), ("pizza", "pizza"), ("ice cream", "ice_cream"), ("coffee", "coffee"), ("donut", "donut"), ("chicken", "chicken"), ("fries", "fries"), ("soda", "soda"), ("cake", "cake"), ("sandwich", "sandwich"), ("cookie", "cookie"), ("taco", "taco"), ("burrito", "burrito"), ("burrito bowl", "bowl")):
         _t.setdefault(_w, (_p, "floor", "eat_bite"))
 
 

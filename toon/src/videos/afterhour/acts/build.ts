@@ -78,7 +78,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -457,7 +457,7 @@ const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in) */
 const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town); G.add(table); table.position.set(0.75, 0, 0.0);
+  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(0.75, 0, 0.0);
   const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone());
   const T = [0.35, 0.85, 1.35], HE: EL = [[0, "focus"], [T[2], "grin"]];
   return { tick(t) {

@@ -87,6 +87,10 @@ export function probeFrame(p: ProbeIn) {
   let off = 0, n = 0;
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
+  // ---- mini-town buildings (userData.town walls / roofs / awnings) must carry brand colour: white / grey ones fail
+  let tn = 0, tu = 0;
+  scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });
+  if (tn) out.town = { n: tn, untinted: tu };
   out.text = { n, off };
   console.log("AHPROBE " + JSON.stringify(out));
 }

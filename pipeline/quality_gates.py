@@ -67,6 +67,9 @@ def check(probes: list[dict]) -> dict:
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+        tw = p.get("town") or {}
+        if tw.get("untinted"):
+            fails.append({"rule": "town_untinted", "shot": sh, "frame": f, "detail": f"{tw.get('untinted')} of {tw.get('n')} mini-town building parts are white / grey: they take the brand colours"})
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]

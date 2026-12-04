@@ -77,3 +77,16 @@ def test_hidden_face_fails_and_autofix_swings_the_camera():
     assert shots[0]["alt"]["yaw"] == 0.0
     qg.autofix(shots, v)
     assert shots[0]["alt"]["yaw"] != 0.0
+
+
+def test_untinted_mini_town_fails():
+    p = pr(0, 0); p["town"] = {"n": 12, "untinted": 5}
+    assert "town_untinted" in rules(qg.check([p]))
+    p2 = pr(0, 0); p2["town"] = {"n": 12, "untinted": 0}
+    assert qg.check([p2])["ok"]
+
+
+def test_mini_town_takes_brand_kind_colours_and_name():
+    src = (ROOT / "toon/src/videos/afterhour/signs.ts").read_text(encoding="utf-8")
+    assert "userData.town" in src and "dark, 0, h / 2, 0" in src and "kind = \"store\", name" in src
+    assert "town_untinted" in (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")

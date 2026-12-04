@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { toonMat, outline } from "./common";
 
 const PI2 = Math.PI / 2;
-export const FOODS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco"] as const;
+export const FOODS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco", "burrito", "bowl"] as const;
 export type Food = (typeof FOODS)[number];
 export const isFood = (n: string): n is Food => (FOODS as readonly string[]).includes(n);
 
@@ -57,6 +57,15 @@ export const foodItem = (kind: Food): { root: THREE.Group; chunk: THREE.Group } 
   } else if (kind === "taco") {
     part(root, new THREE.CylinderGeometry(0.14, 0.14, 0.14, 16, 1, false, 0, Math.PI), "#e8c070", 0, 0, 0).rotation.z = PI2; box(root, 0.22, 0.03, 0.1, "#5fbf4a", 0, 0.04, 0); box(root, 0.16, 0.025, 0.07, "#d9694a", 0, 0.065, 0);
     chunk.position.set(0.14, 0, 0); ball(chunk, 0.05, "#e8c070", 0, 0, 0);
+  } else if (kind === "burrito") {
+    part(root, new THREE.CapsuleGeometry(0.06, 0.24, 6, 14), "#e8d3a2", 0, 0, 0).rotation.z = PI2;                 // the tortilla roll
+    box(root, 0.3, 0.03, 0.1, "#f3efe4", 0, -0.045, 0, 0.004); cyl(root, 0.061, 0.061, 0.02, "#d8dcdf", 0.1, 0, 0).rotation.z = PI2;   // foil wrap band
+    for (const [x, c] of [[-0.14, "#5fbf4a"], [-0.145, "#8a2418"], [-0.135, "#f4f1ea"]] as const) ball(root, 0.028, c, x, (x + 0.14) * 4, ((x * 100) % 3) * 0.012);   // filling peeking out of the open end
+    chunk.position.set(0.15, 0, 0); ball(chunk, 0.055, "#e8d3a2", 0, 0, 0);
+  } else if (kind === "bowl") {
+    part(root, new THREE.SphereGeometry(0.14, 18, 10, 0, Math.PI * 2, PI2, PI2), "#f4f1ea", 0, 0.02, 0);          // the bowl
+    cyl(root, 0.135, 0.135, 0.02, "#f4f1ea", 0, 0.03, 0); for (const [x, z, c] of [[-0.06, 0.03, "#f6f2e0"], [0.05, 0.05, "#6b3a22"], [0.0, -0.06, "#5fbf4a"], [0.07, -0.03, "#d9442f"], [-0.07, -0.05, "#f2c230"]] as const) cyl(root, 0.045, 0.045, 0.035, c, x, 0.05, z, 0.004);
+    chunk.position.set(0.04, 0.09, 0); ball(chunk, 0.045, "#d9442f", 0, 0, 0);
   } else {
     ball(root, 0.14, "#b8742c", 0, 0, 0).scale.set(1.3, 0.9, 0.9); for (const z of [-0.12, 0.12]) { part(root, new THREE.CapsuleGeometry(0.03, 0.12, 4, 8), "#a8661f", 0.12, -0.04, z).rotation.z = 0.8; }
     chunk.position.set(0.14, 0.02, 0); ball(chunk, 0.06, "#c98a3e", 0, 0, 0);
