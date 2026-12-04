@@ -23,7 +23,7 @@ const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null 
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.insert ? { insert: true } : {}) };
+  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, pose: p.heroPose, ...(p.insert ? { insert: true } : {}) };
   if (!hero) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
   const heroBox = new THREE.Box3(), mb = new THREE.Box3(); let low = ""; let lowY = 9;
@@ -38,6 +38,12 @@ export function probeFrame(p: ProbeIn) {
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
+  // ---- face visible: the direction his face points (root -> mouth, horizontal) against the direction to the camera; > 70 degrees off-axis = the back of his head
+  { const rp = hero.root.getWorldPosition(new THREE.Vector3()), mp = hero.mouth().clone(), f = new THREE.Vector3(mp.x - rp.x, 0, mp.z - rp.z), c2 = new THREE.Vector3(cam.position.x - rp.x, 0, cam.position.z - rp.z);
+    const fl = f.length();
+    if (fl < 0.03) f.set(0, 0, 1).applyQuaternion(hero.root.getWorldQuaternion(new THREE.Quaternion())).setY(0);
+    f.normalize(); c2.normalize();
+    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3) }; }
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
   const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];

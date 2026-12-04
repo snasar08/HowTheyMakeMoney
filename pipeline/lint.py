@@ -119,18 +119,58 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "open_door")
+
+
+_NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
+
+
+def card_in_line(card: dict, sentence: str) -> bool:
+    """A number / year card's figure must be spoken in the sentence it is attached to (digits or the number word)."""
+    txt = str(card.get("text", ""))
+    nums = re.findall(r"\d[\d,\.]*", txt)
+    if not nums:
+        return True
+    low = sentence.lower()
+    for nmb in nums:
+        k = nmb.rstrip(".,")
+        if k in sentence or k.replace(",", "") in sentence.replace(",", "") or (_NUMW.get(k) and re.search(r"\b" + _NUMW[k] + r"\b", low)):
+            return True
+    return False
+
+
 def lint_build(s: dict) -> list[str]:
     """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
     if s.get("format") != "build":
         return []
     err, scenes = [], s.get("scenes", [])
+    from . import brand_hq
+    err += brand_hq.errors(s.get("brand"))
     for i, sc in enumerate(scenes):
         dirs = sc.get("toon") or []
         if not dirs:
             err.append(f"build scene {i + 1} has no toon direction")
         for j, t in enumerate(dirs):
+            if t.get("place") == "buildroom" and t.get("act") and t["act"] not in BUILD_HANDS_ON:
+                err.append(f"build scene {i + 1} direction {j + 1}: act {t['act']!r} is idle (stand / emote / cheer): use a hands-on act ({', '.join(BUILD_HANDS_ON)})")
             if not t.get("add") and not t.get("act"):
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
+    from . import room_kits, toon_director
+    for i, sc in enumerate(scenes):      # Dec 4 (222 LEGO: every card one line late): ONE toon beat per spoken sentence, and a card belongs to ITS sentence
+        dirs = sc.get("toon") or []
+        if not dirs:
+            continue
+        n = toon_director.scene_sentences(sc)
+        if len(dirs) != n:
+            err.append(f"build scene {i + 1}: {len(dirs)} toon directions for {n} spoken sentence(s): write exactly one direction per sentence (extra ones shift every later card)")
+            continue
+        from . import tts
+        sents = [x for x, _q, b in tts.sentences(tts.speakable(sc.get("narration", ""))) if not b] or [sc.get("narration", "")]
+        for j, (t, sent) in enumerate(zip(dirs, sents)):
+            if t.get("card") and not card_in_line(t["card"], sent):
+                err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
+            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")):
+                err.append(f"build scene {i + 1} direction {j + 1}: {e}")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")
     if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):
@@ -197,8 +237,10 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     if s.get("visual_style") == "lowpoly" and s.get("status") == "ready" and not LOWPOLY_LIVE:
         err.append("low-poly style isn't approved for the daily pipeline yet (Sam)")
     story = s.get("format") == "story"   # Nov 15: "You're X..." stories, one beat per sentence, up to ~65 s
-    if not (5 <= len(scenes) <= (9 if story else 6)):
-        err.append(f"{len(scenes)} scenes (want 5–{9 if story else 6})")
+    bld = s.get("format") == "build"     # Dec 3: a build Short is 5-12 lines (one piece per line)
+    lo, hi = (5, 12) if bld else (5, 9 if story else 6)
+    if not (lo <= len(scenes) <= hi):
+        err.append(f"{len(scenes)} scenes (want {lo}–{hi})")
     # Nov 11: the opening is the surprising number or fact (question openings were the weakest group
     # and the biggest drop comes right after the opening line); a question is allowed, not required
     first_sent = re.split(r"(?<=[.!?])\s+", first.strip())[0]
@@ -226,7 +268,7 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
     est = len(spoken.split()) / WPS + 0.4 * len(scenes)
     if s.get("length_test") == "long" and est < 36:
         warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
-    if not LEN_MIN <= est <= (70 if story else LEN_MAX):
+    if not LEN_MIN <= est <= (70 if story or bld else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
     elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")

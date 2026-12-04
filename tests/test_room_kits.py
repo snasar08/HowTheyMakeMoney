@@ -35,6 +35,7 @@ def _s(**kw):
     s = {"format": "build", "scenes": [sc("You stand outside.", [{"place": "street", "act": "open_door"}]),
                                       sc("A desk.", [{"place": "buildroom", "add": [{"name": "desk", "at": "p1"}]}]),
                                       sc("Congratulations, you've built Rockstar.", [{"place": "buildroom", "act": "watch_counter"}])]}
+    s["brand"] = {"name": "Zed", "colors": ["#101010", "#ffcc00"], "wall_text": "ZED", "hq": "loft", "centerpiece": "star"}
     s.update(kw)
     return s
 

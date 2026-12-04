@@ -89,7 +89,6 @@ def test_every_buildroom_shot_uses_the_newest_piece_and_never_emotes():
     s = _script()
     s["scenes"].insert(2, _line("Soon the studio has 4,711 people in twelve offices around the world today.", "buildroom"))
     s["scenes"][1]["toon"][0]["add"] = [{"name": "desk", "at": "p1"}, {"name": "pcmonitor", "at": "p1"}]
-    s["scenes"][-1]["toon"][0]["act"] = "arms_wide_big"       # an emote in a build Short is replaced
     shots = toon.ah_shots(toon.make_plan(s))
     room = [x for x in shots if x.get("build")]
     assert room and all(x.get("act") and x["act"]["kind"] in toon.BUILD_USE_ACTS for x in room)
@@ -106,7 +105,7 @@ def test_piece_act_map():
     assert pa({"name": "desk"}) == "type_code" and pa({"name": "pcmonitor"}) == "type_code"
     assert pa({"name": "flatscreen", "text": "CITY MAP"}) == "point_map" and pa({"name": "map"}) == "point_map"
     assert pa({"name": "k_fac_screen_wide", "text": "$3.79B"}) == "watch_counter"
-    assert pa({"name": "kitchencounter"}) == "hand_disc" and pa({"name": "wood_box_large"}) == "carry_box"
+    assert pa({"name": "kitchencounter"}) == "push_button" and pa({"name": "wood_box_large"}) == "carry_box"
     assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "carry_box" and pa(None) == "carry_box"
 
 
@@ -116,3 +115,273 @@ def test_build_short_ends_outside_like_it_began():
     assert last["set"] in ("street", "town") and last["view"] == "wide" and last["act"]["kind"] == "open_door" and not last.get("build")
     assert last["set"] == first["set"] and shots[-2]["set"] == "buildroom"
     assert last["a"] == shots[-2]["a"] + shots[-2]["n"]
+
+
+# ---------------- Dec 3 round 3 ----------------
+import json
+import re
+from pathlib import Path
+
+from pipeline import brand_hq, lint, toon_director
+
+ROOT = Path(__file__).resolve().parent.parent
+BRAND_A = {"name": "Rockstar Games", "colors": ["#0d0d0d", "#FCAF17"], "props": ["slab desks"], "wall_text": "ROCKSTAR", "hq": "black glass loft with a stage",
+           "centerpiece": "giant gold star", "badge": "game controller", "hq_details": ["neon strips"]}
+BRAND_B = {"name": "LEGO", "colors": ["#D01012", "#FFD500"], "props": ["round tables"], "wall_text": "LEGO", "hq": "open warehouse of bricks",
+           "centerpiece": "tower of bricks", "badge": "brick", "hq_details": ["banners"]}
+
+
+def test_idle_act_in_a_buildroom_shot_fails():
+    s = _script()
+    s["scenes"][1]["toon"][0]["act"] = "cheer"
+    try:
+        toon.ah_shots(toon.make_plan(s))
+    except ValueError as e:
+        assert "idle act" in str(e)
+    else:
+        raise AssertionError("a cheer act in the buildroom must fail the plan")
+    assert toon.build_idle_errors([{"a": 0, "build": {"pieces": []}, "act": {"kind": "arms_wide_big"}}])
+    assert not toon.build_idle_errors([{"a": 0, "build": {"pieces": []}, "act": {"kind": "push_button"}}])
+
+
+def test_lint_rejects_idle_act_and_missing_brand():
+    s = _script()
+    s["scenes"][1]["toon"][0]["act"] = "stand"
+    errs = lint.lint_build(s)
+    assert any("idle" in e for e in errs) and any("brand" in e for e in errs)
+
+
+def test_real_script_every_buildroom_shot_is_hands_on_and_card_matches_line():
+    s = json.loads((ROOT / "content/scripts/221-build-rockstar.json").read_text(encoding="utf-8"))
+    assert lint.lint_build(s) == []
+    plan = toon.make_plan(s)
+    shots = toon.ah_shots(plan)
+    assert toon.build_idle_errors(shots) == []
+    narr = " ".join(sc["narration"] for sc in s["scenes"]).replace(",", "")
+    seen = 0
+    for sh in shots:   # every number on a card is a number the script's lines actually say (the render only rolls it up to this string)
+        for c in sh.get("cards") or []:
+            for num in re.findall(r"\d[\d,.]*\d|\d", c["text"]):
+                seen += 1
+                assert num.replace(",", "") in narr, f"card {c['text']!r} says {num} but no line does"
+    assert seen >= 4
+
+
+def test_brand_block_makes_two_clearly_different_hqs():
+    a, b = brand_hq.hq_for({"brand": BRAND_A}), brand_hq.hq_for({"brand": BRAND_B})
+    assert a["colors"]["accent"] == "#fcaf17" and a["colors"]["dark"] == "#0d0d0d"
+    assert (a["shape"], a["family"], a["center"]) != (b["shape"], b["family"], b["center"])
+    assert a["center"] != b["center"] and a["badge"] != b["badge"] and a["key"] != b["key"]
+    assert a["text"] == "ROCKSTAR" and brand_hq.hq_for({"brand": {"name": "Zed", "colors": ["#112233", "#ddeeff"], "wall_text": "ZED", "hq": "x", "centerpiece": "y"}})["shape"] in brand_hq.SHAPES
+    assert brand_hq.errors({**BRAND_A, "logo": "x.png"}) and brand_hq.errors({"name": "x"})
+
+
+def test_plan_carries_hq_on_every_buildroom_shot():
+    s = _script()
+    s["brand"] = BRAND_A
+    plan = toon.make_plan(s)
+    rooms = [x for x in plan["scenes"] if x.get("build")]
+    assert rooms and all(x["build"]["hq"]["text"] == "ROCKSTAR" for x in rooms)
+
+
+def test_act_text_is_fitted_to_its_panel():
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert len(re.findall(r"\.fillText\(", src)) == 1 and "export const ftext" in src   # all prop text goes through ftext (shrinks to the panel)
+    assert "ftext(g2, fmt(TOP * v / 379)" in src
+
+
+def test_wall_slots_never_overlap():
+    """Every wall item (door, screens, clock, badges, brand text, windows, shelves) owns a rect; no two rects on one wall intersect and all lie on the wall."""
+    d = json.loads((ROOT / "toon/src/videos/afterhour/wallslots.json").read_text(encoding="utf-8"))
+    by: dict = {}
+    for s in d["slots"]:
+        w = d["walls"][s["wall"]]
+        assert w["u"][0] <= s["u"][0] < s["u"][1] <= w["u"][1] and w["v"][0] <= s["v"][0] < s["v"][1] <= w["v"][1], s["id"]
+        by.setdefault(s["wall"], []).append(s)
+    for wall, items in by.items():
+        for i, a in enumerate(items):
+            for b in items[i + 1:]:
+                inter = a["u"][0] < b["u"][1] and b["u"][0] < a["u"][1] and a["v"][0] < b["v"][1] and b["v"][0] < a["v"][1]
+                assert not inter, f"{wall}: {a['id']} overlaps {b['id']}"
+    assert {"text_main", "clock", "badge_l", "door"} <= {s["id"] for s in d["slots"]}
+
+
+def test_wall_slots_never_meet_across_a_corner():
+    """Dec 4 (Costco frame 10 read "COSTCOSTCO"): two texts on neighbouring walls, near the same corner, at the same height, read as one word from the hero camera.
+    Unfold the corner: distance of a slot from the corner along its wall; two slots at overlapping heights need >= 4 m between them across the corner, else a vertical gap."""
+    d = json.loads((ROOT / "toon/src/videos/afterhour/wallslots.json").read_text(encoding="utf-8"))
+    W = d["walls"]
+    back = [s for s in d["slots"] if s["wall"] == "back"]
+    for side in ("left", "right"):
+        corner_u = 1 if side == "right" else 0           # the back wall's u axis runs left -> right
+        for b in back:
+            db = (W["back"]["u"][1] - b["u"][1]) if side == "right" else (b["u"][0] - W["back"]["u"][0])      # gap from the back slot to the corner
+            for s in (x for x in d["slots"] if x["wall"] == side):
+                ds = s["u"][0] - W[side]["u"][0] - 0     # side u starts at the back corner minus 0: u = z, back wall at u=-7
+                ds = s["u"][0] - (-7.0)
+                vgap = max(s["v"][0] - b["v"][1], b["v"][0] - s["v"][1])
+                both_text = b["id"].startswith("text") and s["id"].startswith("text")      # two NAME texts never meet across a corner, whatever their heights (Costco frame 9)
+                if (both_text or vgap <= 0.3) and "screen" not in b["id"] + s["id"] and "door" not in b["id"]:
+                    assert db + ds >= 4.0, f"{b['id']} and {s['id']} read as one line across the {side} corner ({db + ds:.1f} m apart)"
+
+
+def test_act_labels_are_not_hardcoded_to_one_script():
+    """process bug (LEGO test): the push_button board said PRE-ORDERS on a bricks-per-second line; labels come from the line's card (ACT_BRAND.label)."""
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert "PRE-ORDERS" not in src and "DAY ONE" not in src.replace("DAY ONE SALES", "") and "ACT_BRAND.label" in src
+
+
+def test_kit_acts_are_build_acts():
+    from pipeline import room_kits as rk
+    for kit, table in rk.KITS.items():
+        for word, (_n, _k, act) in table.items():
+            assert act in toon.BUILD_USE_ACTS, f"{kit}/{word}: {act} is not a hands-on build act"
+
+
+def test_lego_micro_routine_script_plans_without_tuning():
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    assert lint.lint(s)[0] == []
+    shots = toon.ah_shots(toon.make_plan(s))
+    assert toon.build_idle_errors(shots) == [] and any(x.get("build", {}).get("hq", {}).get("text") == "LEGO" for x in shots)
+
+
+def _plan_scenes(name):
+    s = json.loads((ROOT / f"content/scripts/{name}.json").read_text(encoding="utf-8"))
+    return s, toon.make_plan(s)
+
+
+def test_every_card_is_in_its_own_line_and_the_right_beat():
+    """Dec 4 (222 LEGO, cards one line late): a scene with two beats for one sentence shifted every later card. Plan shot k's card is spoken in shot k's own text."""
+    for name in ("221-build-rockstar", "222-build-lego"):
+        s, p = _plan_scenes(name)
+        carded = [x for x in p["scenes"] if x.get("card")]
+        assert carded, name
+        for x in carded:
+            assert lint.card_in_line(x["card"], x["text"]), f"{name}: card {x['card']['text']!r} on the line {x['text']!r}"
+        line_at = lambda a: next(x["text"] for x in p["scenes"] if x["a"] <= a < x["a"] + x["n"])
+        for sh in toon.ah_shots(p):      # the drawn shots too: a card's frames [a, a+n) are the frames of the sentence that says it
+            for c in sh.get("cards") or []:
+                if re.search(r"\d", c.get("text", "")):
+                    assert lint.card_in_line(c, line_at(sh["a"])), f"{name}: frame {sh['a']}: {c['text']!r} drawn during {line_at(sh['a'])!r}"
+        for sc in s["scenes"]:        # and the script's own beats come one per sentence
+            assert len(sc["toon"]) == toon_director.scene_sentences(sc)
+
+
+def test_extra_beats_never_shift_later_scenes():
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    sc = s["scenes"]
+    sc[4]["toon"] = sc[4]["toon"] + [{"place": "buildroom", "act": "push_button", "add": [{"name": "k_fac_robot_arm_a", "at": "p5"}]}]   # a writer slip: two beats, one sentence
+    got = toon_director.align_toon(s)
+    assert len(got) == sum(toon_director.scene_sentences(x) for x in sc)
+    assert [g.get("card", {}).get("text") for g in got if g.get("card")] == ["1949", "1958", "1968", "1,140", "120", "10"]
+    errs = lint.lint_build(s)
+    assert any("toon directions for 1 spoken" in e for e in errs)             # and the lint tells the writer
+
+
+def test_line_noun_needs_its_piece():
+    """Dec 4 (222: a carpenter shown typing code at a desk): a line naming a carpenter / robot / coaster needs that piece on screen, or lint fails."""
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    beat = s["scenes"][1]["toon"][0]
+    assert beat["add"][0]["name"] == "workbench" and beat["act"] == "sand_wood" and lint.lint_build(s) == []
+    beat["add"] = [{"name": "desk", "at": "p1"}]; beat["act"] = "type_code"
+    assert any("carpenter" in e for e in lint.lint_build(s))
+    assert toon.piece_act({"name": "workbench"}) == "sand_wood"
+
+
+def test_machine_and_headcount_lines_need_their_picture():
+    """Dec 4 (222: a machine line at a grey desk, 120 designers in front of a cabinet): a machine line needs the moulding machine, a head-count line needs the people walking in."""
+    from pipeline import room_kits
+    assert room_kits.line_noun_errors("A machine starts making bricks.", [{"name": "k_fac_machine"}], "push_button")
+    assert not room_kits.line_noun_errors("A machine starts making bricks.", [{"name": "mould_machine"}], "mould_bricks")
+    assert room_kits.line_noun_errors("About 120 designers work here.", [{"name": "desk"}], "high_five")
+    assert not room_kits.line_noun_errors("About 120 designers work here.", [{"name": "desk"}], "staff_in")
+    assert room_kits.resolve("machine", "factory")["act"] == "mould_bricks" and room_kits.resolve("designers", "store")["act"] == "staff_in"
+    for a in ("mould_bricks", "staff_in", "sand_wood"):
+        assert a in toon.BUILD_USE_ACTS and a in lint.BUILD_HANDS_ON
+
+
+def test_costco_micro_routine_script_lints_and_plans_without_tuning():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    assert lint.lint(s)[0] == []
+    p = toon.make_plan(s)
+    for x in p["scenes"]:
+        if x.get("card"):
+            assert lint.card_in_line(x["card"], x["text"])
+    assert toon.build_idle_errors(toon.ah_shots(p)) == []
+
+
+def test_no_act_in_more_than_two_lines_of_one_script():
+    """Dec 4 (Costco: hand_disc in 5 of 9 shots): the planner varies the acts, whatever the kit returned."""
+    for name in ("221-build-rockstar", "222-build-lego", "225-build-costco"):
+        s = json.loads((ROOT / f"content/scripts/{name}.json").read_text(encoding="utf-8"))
+        shots = toon.ah_shots(toon.make_plan(s))
+        runs = []                                # a line's cuts keep ONE act: count the runs of one act (a lower bound on lines)
+        for x in shots:
+            if x.get("build") and (not runs or runs[-1] != x["act"]["kind"]):
+                runs.append(x["act"]["kind"])
+        lines = dict(enumerate(runs))
+        count = {}
+        for a in lines.values():
+            count[a] = count.get(a, 0) + 1
+        assert all(n <= 2 for a, n in count.items() if a not in toon.BUILD_NOUN_ACTS), (name, count)
+        assert all(x["chars"][0]["look"].get("flat") for x in shots)           # brand outfits are unlit
+        assert (shots[0].get("act") or {}).get("kind") == "carry_box" and not shots[0].get("build")   # he walks in carrying the first piece
+
+
+# ---- Dec 3 Costco round: hq KIND drives geometry; food nouns need a real piece + a bite act ----
+def test_hq_kind_comes_from_the_brand_words():
+    from pipeline import brand_hq
+    base = {"name": "X", "colors": ["#112233", "#ffcc00"], "wall_text": "X", "centerpiece": "star"}
+    assert brand_hq.kind_of({**base, "hq": "huge open warehouse hall with tall pallet racks"}) == "warehouse"
+    assert brand_hq.kind_of({**base, "hq": "a noisy factory floor"}) == "factory"
+    assert brand_hq.kind_of({**base, "hq": "bright corner shop"}) == "store"
+    assert brand_hq.kind_of({**base, "hq": "glass office tower"}) == "office"
+    hq = brand_hq.hq_for({"brand": {**base, "hq": "open warehouse"}})
+    assert hq["kind"] == "warehouse" and hq["key"].endswith("w")
+
+
+def test_every_hq_kind_has_its_own_geometry_in_hq_ts():
+    import pathlib
+    src = pathlib.Path("toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    sets = pathlib.Path("toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
+    for kind in ("warehouse", "factory", "store", "studio"):
+        assert f'k === "{kind}"' in src, f"hq.ts kindDecor has no geometry for kind {kind!r}"
+    for part in ("rackBay", "flatbed", "trusses", "concreteTex"):
+        assert part in src, part
+    assert "BIGHALL" in sets and "H = BIGHALL ? 9" in sets   # a warehouse / factory hall is taller than the office
+
+
+def test_food_noun_needs_a_real_piece_and_a_bite():
+    from pipeline import room_kits
+    bad = room_kits.line_noun_errors("The famous hot dog costs just $1.50.", [{"name": "kitchencounter"}], "hand_disc")
+    assert bad and "hot_dog" in bad[0] and "eat_bite" in bad[0]
+    assert room_kits.line_noun_errors("The famous hot dog costs just $1.50.", [{"name": "hot_dog"}], "eat_bite") == []
+    wrong_act = room_kits.line_noun_errors("The hot dog is cheap.", [{"name": "hot_dog"}], "hand_disc")
+    assert wrong_act and "eat_bite" in wrong_act[0]
+    missing = room_kits.line_noun_errors("You also sell sushi.", [{"name": "hot_dog"}], "eat_bite")
+    assert missing and "'sushi'" in missing[0] and "build it" in missing[0]     # no library part: the message lists the part to build
+    assert room_kits.resolve("hot dog", "store")["act"] == "eat_bite"
+
+
+def test_food_library_matches_food_ts_and_the_act_is_registered_everywhere():
+    import pathlib, re
+    from pipeline import room_kits, ah_actions, lint, toon
+    ts = pathlib.Path("toon/src/videos/afterhour/food.ts").read_text(encoding="utf-8")
+    foods = re.findall(r'"([a-z_]+)"', re.search(r"FOODS = \[(.*?)\]", ts, re.S).group(1))
+    assert foods == room_kits.FOOD_PARTS
+    for kind in foods:
+        assert f'kind === "{kind}"' in ts or kind == "chicken", f"food.ts has no model for {kind}"
+    assert "eat_bite" in ah_actions.BUILD_ACTS and "eat_bite" in lint.BUILD_HANDS_ON and "eat_bite" in toon.BUILD_USE_ACTS and "eat_bite" in toon.BUILD_NOUN_ACTS
+    bt = pathlib.Path("toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert re.search(r"BUILD: Record<string, ActDef> = \{[^}]*eat_bite", bt)
+    assert toon.piece_act({"name": "hot_dog"}) == "eat_bite"
+
+
+def test_costco_hot_dog_line_shows_a_hot_dog_he_bites():
+    import json
+    from pipeline import toon, lint
+    s = json.load(open("content/scripts/225-build-costco.json", encoding="utf8"))
+    assert lint.lint_build(s) == []
+    sh = toon.ah_shots(toon.make_plan(s))
+    dog = [x for x in sh if any(p["name"] == "hot_dog" for p in (x.get("build") or {}).get("pieces", []))]
+    assert dog and any((x.get("act") or {}).get("kind") == "eat_bite" for x in dog)

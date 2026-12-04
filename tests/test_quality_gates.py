@@ -86,3 +86,35 @@ def test_repeated_picture_rule(tmp_path):
     probes = [{"f": n, "shot": n, "hero": None} for n in (1, 2, 3)]
     v = qg.check_repeats(probes, str(tmp_path / "s"))
     assert len(v) == 1 and v[0]["shot"] == 2
+
+
+def test_hero_filling_the_frame_fails_and_dollies_out():
+    """Dec 4 (222 LEGO: a huge back filled the frame in the box shot): a hero box taller than the frame is a failure and the autofix pulls the camera BACK."""
+    big = pr(0, 0, h=100)
+    big["hero"]["fullH"] = 150.0
+    v = qg.check([big])
+    assert "hero_huge" in rules(v)
+    shots = [{"alt": {"yaw": 0.0, "k": 1.0, "dy": 0.0}}]
+    qg.autofix(shots, v)
+    assert shots[0]["alt"]["k"] > 1.0
+
+
+def test_buildroom_probe_wired_into_the_renderer():
+    src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "probeFrame(" in src and "poseAt" in src and (ROOT / "toon/src/videos/afterhour/probe.ts").exists()
+
+
+def test_hidden_face_fails_and_autofix_swings_the_camera():
+    """Dec 4 (Costco: three frames showed the back of his head): a hero facing > 70 degrees away from the camera fails unless he is walking away."""
+    back = pr(0, 0)
+    back["face"] = {"ang": 120}
+    back["pose"] = "stand"
+    v = qg.check([back])
+    assert "face_hidden" in rules(v)
+    walk = dict(back, pose="walk")
+    assert "face_hidden" not in rules(qg.check([walk]))
+    shots = [{"alt": {"yaw": 0.8, "k": 1.0, "dy": 0.0}}]
+    qg.autofix(shots, v)
+    assert shots[0]["alt"]["yaw"] == 0.0
+    qg.autofix(shots, v)
+    assert shots[0]["alt"]["yaw"] != 0.0

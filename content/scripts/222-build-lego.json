@@ -1,0 +1,478 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "222",
+  "slug": "build-lego",
+  "company": "LEGO",
+  "status": "draft",
+  "title": "You Build LEGO: 1,140 Bricks Every Second",
+  "name_card": "You are LEGO",
+  "name_sub": "build the biggest toy company",
+  "description": "You're LEGO, and you build the biggest toy company one piece at a time. Real facts from Wikipedia: wooden toys from 1932 in Billund, Denmark; renamed Lego in 1934 from leg godt, play well; Automatic Binding Bricks in 1949; a patent application for the modern brick filed 28 January 1958; Legoland opens in 1968; about 36 billion bricks a year, about 1,140 every second; about 120 designers in Billund; ten Legoland parks; the largest toy maker by sales.",
+  "tags": [
+    "lego",
+    "billund",
+    "toys",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you click two bricks together, remember:",
+  "cta": "LEGO or Minecraft? Comment your pick.",
+  "cta_question": "LEGO or Minecraft?",
+  "first_comment": "LEGO for me: it makes about 1,140 bricks every second. LEGO or Minecraft?",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "d01012",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "LEGO",
+    "trim": "ffd500",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're LEGO: build the biggest toy company ever. First, carry in a box of wooden toys.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_fac_box_large",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1932, a carpenter in Billund, Denmark starts making wooden toys.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "workbench",
+              "at": "p1"
+            }
+          ],
+          "act": "sand_wood",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1934, you name it Lego, from the Danish words leg godt, meaning play well.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_fac_screen_hanging_wide",
+              "at": "wall1",
+              "text": "LEG GODT",
+              "scale": 2.0
+            }
+          ],
+          "act": "point_map",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1949, a machine starts making Automatic Binding Bricks.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mould_machine",
+              "at": "p3"
+            }
+          ],
+          "act": "mould_bricks",
+          "view": "ms",
+          "card": {
+            "text": "1949",
+            "kind": "flip",
+            "sub": "FIRST BRICKS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1958, you file a patent application for the modern brick in Denmark.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "add": [
+            {
+              "name": "k_fac_screen_hanging_wide",
+              "at": "wall2",
+              "text": "PATENT 1958",
+              "scale": 1.8
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "1958",
+            "kind": "flip",
+            "sub": "BRICK PATENT"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1968, the first Legoland opens in Billund.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "rollercoaster",
+              "at": "p5"
+            }
+          ],
+          "act": "cut_ribbon",
+          "view": "ms",
+          "card": {
+            "text": "1968",
+            "kind": "flip",
+            "sub": "LEGOLAND OPENS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you make about 36 billion bricks a year, about 1,140 every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "kitchencounter",
+              "at": "p6"
+            }
+          ],
+          "act": "push_button",
+          "view": "ms",
+          "card": {
+            "text": "1,140",
+            "kind": "screen",
+            "sub": "BRICKS PER SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 120 designers work at your headquarters in Billund.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p7"
+            },
+            {
+              "name": "desk",
+              "at": "p8"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "120",
+            "kind": "screen",
+            "sub": "DESIGNERS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "There are ten Legoland parks, and you're the largest toy maker in the world by sales.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_fac_screen_hanging_wide",
+              "at": "wall3",
+              "text": "NO 1 BY SALES",
+              "scale": 2.0
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "10",
+            "kind": "screen",
+            "sub": "LEGOLAND PARKS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built LEGO.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "d01012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "LEGO",
+          "trim": "ffd500",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "LEGO",
+    "colors": [
+      "#D01012",
+      "#FFD500"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "LEGO",
+    "hq": "open warehouse of bricks",
+    "centerpiece": "tower of bricks",
+    "badge": "brick",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Lego",
+      "url": "https://en.wikipedia.org/wiki/Lego"
+    }
+  ],
+  "length_test": "short"
+}

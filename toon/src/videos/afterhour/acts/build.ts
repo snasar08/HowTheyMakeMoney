@@ -7,6 +7,7 @@ import { toonMat, outline, canvasTex, seeded } from "../common";
 import { makeExtra } from "../char";
 import type { Char, Look, Expr } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
+import { foodStand, foodItem, isFood, type Food } from "../food";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -71,8 +72,17 @@ const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: numbe
 };
 const SKINS = ["#c68642", "#f1c27d", "#8d5524", "#e0ac69", "#a9743f"];
 const partnerLook = (seed: number, body: string, legs = "#2a2f45"): Look =>
-  ({ body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
+  ({ flat: true, body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
 const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(w, h, draw) });
+
+/** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
+/** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string } = {};
+export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
+  g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
+  if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, cx, cy);
+};
 
 // ================================================================= acts
 /** type_code: the hero sits at a desk, both hands tap the keyboard, a monitor facing the camera scrolls green code and ends on a check */
@@ -80,7 +90,7 @@ const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] - 0.55, c.heroAt[1] - 0.1, c.heroAt[2]); hero.root.rotation.y = 0.95;
   bx(G, 0.5, 0.05, 0.5, "#23252f", -0.55, 0.5, 0, 0.012); bx(G, 0.5, 0.6, 0.06, "#23252f", -0.9, 0.85, -0.05, 0.012);   // chair
-  bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.3, 0.39, 0, 0.02);
+  bx(G, 0.9, 0.06, 1.5, ACT_BRAND.dark ?? "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, ACT_BRAND.accent ?? "#8a6a4a", 0.3, 0.39, 0, 0.02);
   bx(G, 0.26, 0.025, 0.55, "#d7dbe6", 0.1, 0.82, 0.05, 0.008);   // keyboard
   const rnd = seeded(c.seed * 13 + 4), cols = ["#35e08a", "#5aff9a", "#b6ff6a", "#7affd8", "#e8fff0"];
   const tex = canvasTex(256, 512, (g) => { g.fillStyle = "#07120c"; g.fillRect(0, 0, 256, 512);
@@ -90,7 +100,7 @@ const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
   bx(mon, 1.0, 0.64, 0.06, "#1c1c24", 0, 0.52, 0, 0.015); bx(mon, 0.08, 0.2, 0.08, "#1c1c24", 0, 0.1, 0, 0.01);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.54), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.52, 0.034); mon.add(scr);
   const ok = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.54), textMat(256, 150, (g) => { g.fillStyle = "#0a2a14"; g.fillRect(0, 0, 256, 150); g.fillStyle = "#35ff8a"; g.beginPath(); g.arc(128, 62, 40, 0, PI * 2); g.fill();
-    g.strokeStyle = "#07120c"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(108, 62); g.lineTo(124, 80); g.lineTo(152, 44); g.stroke(); g.fillStyle = "#35ff8a"; g.font = "900 28px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.fillText("RUNS!", 128, 130); }));
+    g.strokeStyle = "#07120c"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(108, 62); g.lineTo(124, 80); g.lineTo(152, 44); g.stroke(); g.fillStyle = "#35ff8a"; ftext(g, "RUNS!", 128, 130, 220, 28); }));
   ok.position.set(0, 0.52, 0.036); ok.visible = false; mon.add(ok);
   const star = sparks(G, new Vec(0.55, 1.5, 0.3), 10, c.seed);
   const TD = 2.2, HE: EL = [[0, "focus"], [TD, "grin"]];
@@ -123,9 +133,9 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   map.position.set(0.9, 1.5, -0.31); G.add(map);
   const PTS: V3[] = [[0.2, 1.85, -0.28], [1.0, 1.35, -0.28], [1.65, 1.8, -0.28], [0.7, 2.0, -0.28]];
   const pins = PTS.map((p, i) => { const m = new THREE.Group(); m.position.set(...p);
-    const hd = mesh(new THREE.SphereGeometry(0.075, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.07, 0); outline(hd, 0.012); m.add(hd);
-    m.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 8), toonMat("#2b2b33"), 0, -0.02, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
-  const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 8), toonMat("#e5233b")); mk.rotation.x = PI / 2; marker.add(mk);
+    const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
+    m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
+  const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
   const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.9, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
@@ -134,9 +144,9 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const n = T.filter((x) => t >= x).length;
     let hand = n === 0 ? new Vec(0.3, 1.5, -0.1) : lerpV(prev.clone().add(new Vec(0, 0, 0.1)), tgt.clone().add(new Vec(0, 0, 0.1)), seg(t, T[i] - 0.45, T[i] - 0.05));
     if (n > 0) hand = tgt.clone().add(new Vec(0, 0, 0.12)).lerp(hand, 1 - seg(t, T[i] - 0.05, T[i]));
-    if (t >= SWEEP) hand = new Vec(mix(0.0, 1.8, seg(t, SWEEP, SWEEP + 0.7)), 1.6 + Math.sin(t * 5) * 0.08, 0.1);
+    if (t >= SWEEP) hand = new Vec(mix(PTS[3][0], 1.3, seg(t, SWEEP, SWEEP + 0.5)), mix(PTS[3][1], 1.5, seg(t, SWEEP, SWEEP + 0.5)) + Math.sin(t * 7) * 0.05, 0.05);   // flat hand pats the pinned board
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
-    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0, 0.12)); marker.rotation.set(0, 0, -0.3);
+    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);
     armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
     return { pose: "stand", t, expr: he };
@@ -147,20 +157,38 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const mocap_suit: ActDef = { pose: "stand", view: "actm", hideHat: true, build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]);
-  const dots: THREE.Mesh[] = []; const rnd = seeded(c.seed * 5 + 1);
-  const dg = new THREE.SphereGeometry(0.035, 8, 6), dm = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
-  for (let i = 0; i < 22; i++) { const d = new THREE.Mesh(dg, dm); G.add(d); dots.push(d); }
-  const cams = [-1.7, 1.7].map((x) => { const g = new THREE.Group(); g.position.set(x, 1.9, -0.4); bx(g, 0.22, 0.16, 0.3, "#2b2b33", 0, 0, 0, 0.012); bx(g, 0.08, 0.08, 0.06, "#e5233b", 0, 0, 0.16, 0); bx(g, 0.05, 1.9, 0.05, "#3a3a44", 0, -0.95, 0, 0); g.rotation.y = -Math.sign(x) * 0.9; G.add(g); return g; });
-  void cams;
-  const spots: V3[] = Array.from({ length: 22 }, () => [(rnd() - 0.5) * 0.34, 0.15 + rnd() * 1.25, (rnd() - 0.5) * 0.2]);
+  const rig = rigOf(hero), rnd = seeded(c.seed * 5 + 1);
+  // Dec 3 round 2: a real suit. Dark navy sleeves, torso and legs over the whole body, then big white marker dots (and a few orange ping-pong balls) ON the suit. Everything hangs on the rig, so it spins / jumps with him.
+  const SUIT = "#1b2340", dm = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), om = new THREE.MeshBasicMaterial({ color: "#ff7a1a", toneMapped: false });
+  const dg = new THREE.SphereGeometry(0.05, 10, 8), og = new THREE.SphereGeometry(0.07, 10, 8);
+  const suitMat = toonMat(SUIT), cyl = (par: THREE.Object3D, r: number, h: number, x: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, h, 14), suitMat); m.position.set(x, y, z); par.add(m); return m; };
+  const dot = (par: THREE.Object3D, x: number, y: number, z: number, big = false) => { const d = new THREE.Mesh(big ? og : dg, big ? om : dm); d.position.set(x, y, z); par.add(d); return d; };
+  const torso = new THREE.Group(); rig.add(torso);
+  const tm = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 14), suitMat); tm.position.set(0, 0.95, 0); tm.scale.set(1.15, 1, 0.8); torso.add(tm);
+  for (const sx of [-1, 1]) cyl(torso, 0.085, 0.5, sx * 0.1, 0.34, 0);   // legs (standing)
+  for (const [x, y] of [[-0.1, 1.2], [0.1, 1.2], [0, 1.05], [-0.14, 0.9], [0.14, 0.9], [0, 0.78], [-0.1, 0.55], [0.1, 0.55], [-0.1, 0.3], [0.1, 0.3], [-0.1, 0.1], [0.1, 0.1]]) dot(torso, x * 1.15, y, 0.17 * 0.8 + 0.05, y > 1.1 && x > 0);
+  for (const [x, y] of [[-0.12, 1.25], [0.12, 1.25], [0, 0.9]]) dot(torso, x, y, -0.17);
+  for (const sd of ["l", "r"] as const) {   // sleeves on the arms (upper arm on the shoulder, forearm on the elbow), dots on both
+    const hand = hero.hand(sd), el = hand.parent!, sh = el.parent!, L1 = el.position.length(), L2 = hand.position.length();
+    cyl(sh, 0.062, L1, 0, -L1 / 2, 0); cyl(el, 0.055, L2 * 0.85, 0, -L2 * 0.45, 0);
+    dot(sh, 0, -L1 * 0.5, 0.07); dot(sh, 0.05, -L1 * 0.5, -0.05); dot(el, 0, -L2 * 0.25, 0.065); dot(el, 0, -L2 * 0.62, 0.065, true);
+  }
+  // the camera rig: two tripods with big lenses on both sides, a third overhead, red tally lights
+  const camRig = (x: number, y: number, z: number, ry: number, sc = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); G.add(g);
+    for (const a of [0, 2.1, 4.2]) { const l = bx(g, 0.04, y, 0.04, "#3a3a44", Math.cos(a) * 0.2, y / 2, Math.sin(a) * 0.2, 0); l.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); }
+    const hd = new THREE.Group(); hd.position.set(0, y, 0); hd.rotation.y = ry; hd.scale.setScalar(sc); g.add(hd);
+    bx(hd, 0.34, 0.26, 0.42, "#2b2b33", 0, 0.1, 0, 0.015); const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 16), toonMat("#111118")); lens.rotation.x = PI / 2; lens.position.set(0, 0.1, 0.3); hd.add(lens);
+    bx(hd, 0.07, 0.07, 0.04, "#e5233b", 0.1, 0.26, 0.2, 0); const tl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#ff3030", toneMapped: false })); tl.position.set(0.1, 0.26, 0.2); hd.add(tl);
+    return hd; };
+  const cams = [camRig(-1.05, 1.35, -0.5, 0.75), camRig(1.05, 1.35, -0.5, -0.75), camRig(0, 1.7, -1.3, 0, 1.15)];
+  const spots: V3[] = Array.from({ length: 1 }, () => [0, 0, 0]); void spots; void rnd;
   const MOVES: [number, number][] = [[0.3, 1.0], [1.3, 2.0], [2.3, 3.2]];   // arm wave, step, spin (kid-safe: a dance, not a fight)
   const HE: EL = [[0, "focus"], [1.3, "effort"], [2.3, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const rig = rigOf(hero), sp = seg(t, 2.3, 3.2);
     hero.root.rotation.set(0, 0.2 + sp * PI * 2, 0);
-    // dots follow the body: torso/legs fixed in rig space
-    dots.forEach((d, i) => { d.position.copy(rig.localToWorld(new Vec(...spots[i]))).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); d.scale.setScalar(0.85 + 0.15 * Math.sin(t * 6 + i)); });
+    cams.forEach((cm, i) => { cm.rotation.z = Math.sin(t * 2 + i) * 0.04; });
     const p1 = sm((t - MOVES[0][0]) / 0.25) - sm((t - MOVES[0][0] - 0.35) / 0.3);
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, new Vec(0.45, 1.3, 0.95)), cl(p1)), [1, -0.6, -0.3]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.35, 0.3), world(c, new Vec(-0.3, 1.3, 0.4)), 0.7 * cl(p1) + 0.3 * sp), [-1, -0.6, -0.3]);
@@ -185,8 +213,8 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const TOP = ARG ? parseFloat(ARG[2].replace(/,/g, "")) : 3.79, LAB = ARG ? (c.arg?.text2 ?? "") : "DAY ONE SALES";
   const fmt = (x: number) => ARG ? ARG[1] + x.toLocaleString("en-US", { minimumFractionDigits: DEC, maximumFractionDigits: DEC }) + ARG[3] : "$" + x.toFixed(2) + "B";
   const draw = (v: number, done: boolean) => { const s = Math.round(v) + ":" + done; if (s === last) return; last = s;
-    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; g2.font = '900 150px "Arial Black", Arial, sans-serif'; g2.textAlign = "center"; g2.textBaseline = "middle";
-    const tx = fmt(TOP * v / 379); if (tx.length > 7) g2.font = '900 ' + Math.floor(150 * 7 / tx.length) + 'px "Arial Black", Arial, sans-serif'; g2.fillText(tx, 256, 110); g2.fillStyle = "#8fa3b5"; g2.font = '700 38px Arial, sans-serif'; g2.fillText(LAB, 256, 218); tex.needsUpdate = true; };
+    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, fmt(TOP * v / 379), 256, 110, 440, 150);
+    g2.fillStyle = "#8fa3b5"; ftext(g2, LAB, 256, 218, 440, 38, 700); tex.needsUpdate = true; };
   const conf = sparks(G, new Vec(0.8, 1.6, 0.2), 18, c.seed), coin = sparks(G, new Vec(0.4, 1.4, 0.4), 10, c.seed + 3, "coin");
   const TD = 2.0, HE: EL = [[0, "neutral"], [0.4, "shock"], [TD, "laugh"]];
   return { tick(t) {
@@ -214,7 +242,7 @@ const carry_box: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const T0 = 1.4, T1 = 1.9, HE: EL = [[0, "focus"], [T0, "smile"], [T1, "grin"]];
   const walk = new Vec(0, 0, 0);
   return { tick(t) {
-    const he = ex(t, HE), k = seg(t, 0, T0), z = mix(-1.6, 0.9, k);
+    const he = ex(t, HE), k = seg(t, 0, T0), z = mix(-1.5, -0.4, k);   // Dec 4: he stops short of the lens (his huge back filled the frame in the cloud render)
     const pose = t < T0 ? "walk" : "stand"; hero.set(t, pose, he);
     hero.root.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2] + z); hero.root.rotation.y = 0;
     walk.set(0, 0, 0);
@@ -261,4 +289,240 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc };
+/** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
+const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2;   // a step behind the hero line: his back never fills the lens c.root.add(mate.root);
+  bx(G, 1.2, 0.06, 0.6, "#c79a62", 1.45, 0.78, -0.3, 0.02); bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
+  const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
+  const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
+  const HIGH = new Vec(0.2, 2.15, 0.1);
+  return { tick(t) {
+    const he = ex(t, HE), k = seg(t, 0, TW), pose = t < TW ? "walk" : "stand";
+    hero.set(t, pose, he); mate.set(t + 0.4, "stand", ex(t, [[0, "smile"], [TH, "laugh"]]));
+    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
+    mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
+    const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0, 0))), up), [1, -0.6, -0.2]);
+    armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
+    armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
+    mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
+    star(t - TH); star2(t - TH - 0.25);
+    return { pose, t, expr: he };
+  } };
+} };
+
+/** push_button: a counter with a huge red button; the hero slams it again and again, the bar on the pre-order board fills and a bell flashes */
+const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.55;
+  bx(G, 1.3, 0.95, 0.6, "#2b2b33", 0.75, 0.475, -0.1); bx(G, 1.4, 0.06, 0.7, "#fcaf17", 0.75, 0.98, -0.1, 0.015);
+  const btn = new THREE.Group(); btn.position.set(0.45, 1.01, 0.0); G.add(btn);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 20), toonMat("#e5233b")); cap.position.y = 0.06; outline(cap, 0.015); btn.add(cap);
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.55, 1.95, -0.3); face.scale.setScalar(0.85); face.userData.popup = true; G.add(face);
+  bx(G, 1.28, 0.68, 0.08, "#14141c", 0.55, 1.95, -0.36, 0.02);
+  let last = -1;
+  const draw = (fill: number, lit: boolean) => { const q = Math.round(fill * 40) + (lit ? 100 : 0); if (q === last) return; last = q;
+    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = "#cfe8d8"; ftext(g2, (ACT_BRAND.label ?? "COUNT").toUpperCase(), 256, 60, 440, 70, 800);
+    g2.fillStyle = "#1f3b66"; g2.fillRect(40, 130, 432, 70); g2.fillStyle = lit ? "#ffd84a" : "#3ee07a"; g2.fillRect(40, 130, 432 * fill, 70); tex.needsUpdate = true; };
+  const star = sparks(G, new Vec(0.5, 1.7, 0.1), 10, c.seed + 8), coin = sparks(G, new Vec(0.5, 1.4, 0.2), 8, c.seed + 9, "coin");
+  const HE: EL = [[0, "focus"], [1.2, "grin"], [2.4, "laugh"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const per = 0.45, n = Math.floor(t / per), ph = (t % per) / per, press = t < 0.3 ? 0 : Math.sin(Math.min(1, ph * 2) * PI) * (ph < 0.5 ? 1 : 0);
+    btn.position.y = 1.01 - 0.07 * press;
+    const reach = world(c, new Vec(0.45, 1.2 + 0.22 * (1 - press) * (t < 0.3 ? 0 : 1) + (t < 0.3 ? -0.1 : 0), 0.0));
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), reach, seg(t, 0.0, 0.3)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    const fill = cl(Math.max(0, n - 1) / 5 + (t > 0.3 ? ph * 0.2 : 0)); draw(fill, ph < 0.3 && n > 0);
+    star(t - 1.2); coin(t - 1.6);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** sand_wood: a carpenter's workbench with a saw, planks and little wooden toys; the hero holds a wooden duck and sands it with a block, sawdust flies, then he holds the duck up */
+const sand_wood: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.5;
+  bx(G, 1.9, 0.09, 0.8, "#b97a3c", 0.75, 0.95, -0.1, 0.02);
+  for (const x of [-0.1, 1.6]) for (const z of [-0.4, 0.2]) bx(G, 0.1, 0.92, 0.1, "#8a5a30", x, 0.46, z, 0.015);
+  bx(G, 1.7, 0.05, 0.6, "#8a5a30", 0.75, 0.35, -0.1, 0.01);
+  bx(G, 0.7, 0.05, 0.24, "#d9b27a", 1.2, 1.01, -0.3, 0.012); bx(G, 0.6, 0.05, 0.22, "#c99a62", 1.22, 1.06, -0.3, 0.012);          // planks
+  const saw = new THREE.Group(); saw.position.set(1.15, 1.12, 0.05); saw.rotation.y = 0.25; G.add(saw);
+  bx(saw, 0.7, 0.14, 0.012, "#c8ccd6", 0, 0, 0, 0.008); bx(saw, 0.16, 0.16, 0.05, "#7a4a22", -0.4, 0.02, 0, 0.01);                    // saw blade + handle
+  for (const [x, col] of [[0.1, "#e5233b"], [0.3, "#2a7de0"], [0.5, "#ffc21f"]] as Array<[number, string]>) bx(G, 0.14, 0.14, 0.14, col, x, 1.07, -0.35, 0.012);   // painted wooden blocks
+  const duck = new THREE.Group(); duck.position.set(0.62, 1.0, 0.0); G.add(duck);
+  const dk = (g: THREE.BufferGeometry, col: string, x: number, y: number, z: number) => { const m = mesh(g, toonMat(col), x, y, z); outline(m, 0.012); duck.add(m); return m; };
+  dk(new THREE.SphereGeometry(0.2, 14, 12), "#e6b86a", 0, 0.2, 0).scale.set(1.2, 0.85, 0.9); dk(new THREE.SphereGeometry(0.12, 12, 10), "#e6b86a", 0.2, 0.42, 0); dk(new THREE.ConeGeometry(0.05, 0.12, 8), "#d9602a", 0.34, 0.41, 0).rotation.z = -PI / 2;
+  const block = new THREE.Group(); G.add(block); bx(block, 0.2, 0.07, 0.12, "#7d8a99", 0, 0, 0, 0.012); bx(block, 0.2, 0.012, 0.12, "#c9a24a", 0, -0.04, 0, 0);   // sanding block
+  const dust = sparks(G, new Vec(0.7, 1.35, 0.05), 10, c.seed + 21), dust2 = sparks(G, new Vec(0.6, 1.35, 0.05), 10, c.seed + 22);
+  const SANDT = 0.4, UP = 3.3, HE: EL = [[0, "focus"], [UP, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const sway = t >= SANDT && t < UP ? Math.sin((t - SANDT) * 11) : Math.sin(t * 5);   // the whole body rocks with the strokes (and bounces when he holds the duck up)
+    hero.root.position.set(c.heroAt[0] - 0.05 + sway * 0.05, c.heroAt[1] + Math.abs(sway) * 0.02, c.heroAt[2] + 0.4);
+    const sanding = t >= SANDT && t < UP, up = seg(t, UP, UP + 0.4);
+    const sx = 0.62 + (sanding ? Math.sin((t - SANDT) * 11) * 0.18 : 0);
+    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 6) * 0.06, 1.8 + Math.sin(t * 5) * 0.06, 0.3), up);
+    block.position.copy(hand).add(new Vec(0, -0.1, 0)); block.rotation.set(0, 0.3, 0);
+    block.visible = t < UP + 0.3;
+    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 5) * 0.1 : 0), mix(0.0, 0.35, up)); duck.rotation.y = up * 0.7;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, hand), seg(t, 0, SANDT)), [1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
+    dust(t - 0.9); dust2(t - 1.8);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** mould_bricks: a brick-moulding machine (hopper on top, a press, a slot, a tray); the hero pulls the lever, the press drops and a brick pops onto the tray, three times; he catches the last brick and holds it up */
+const mould_bricks: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.4, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.5;
+  const A = ACT_BRAND.accent ?? "#ffd500", D = ACT_BRAND.dark ?? "#d01012";
+  bx(G, 1.1, 1.3, 0.75, "#59606e", 0.75, 0.65, -0.2); bx(G, 1.14, 0.1, 0.8, "#2b2f3a", 0.75, 1.35, -0.2); bx(G, 0.85, 0.32, 0.6, D, 0.75, 1.56, -0.2, 0.02);   // body, cap, hopper
+  for (let i = 0; i < 4; i++) bx(G, 0.2, 0.12, 0.2, i % 2 ? A : "#2a7de0", 0.5 + i * 0.17, 1.78, -0.2 + (i % 2) * 0.1, 0.01);   // raw bricks in the hopper
+  bx(G, 0.62, 0.17, 0.04, "#14141c", 0.75, 0.8, 0.19, 0.01); bx(G, 1.0, 0.05, 0.5, "#c8ccd6", 0.75, 0.6, 0.45, 0.012);          // slot, tray
+  const press = new THREE.Group(); press.position.set(0.75, 1.08, 0.2); G.add(press); bx(press, 0.6, 0.2, 0.08, "#c8ccd6", 0, 0, 0, 0.012);
+  const lever = new THREE.Group(); lever.position.set(0.12, 1.2, 0.1); G.add(lever);
+  bx(lever, 0.06, 0.5, 0.06, "#c8ccd6", 0, -0.25, 0, 0.01); const knob = mesh(new THREE.SphereGeometry(0.09, 12, 10), toonMat("#e5233b"), 0, -0.52, 0); outline(knob, 0.01); lever.add(knob);
+  const mkBrick = (col: string) => { const b = new THREE.Group(); bx(b, 0.26, 0.14, 0.16, col, 0, 0, 0, 0.012); for (const x of [-0.07, 0.07]) for (const z of [-0.035, 0.035]) { const st = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 8), toonMat(col), x, 0.09, z); b.add(st); } b.visible = false; G.add(b); return b; };
+  const bricks = [mkBrick(D), mkBrick(A), mkBrick(D)], SPOT = [0.95, 0.65, 0.3], T = [0.6, 1.4, 2.2], TAKE = 2.8;
+  const dust = sparks(G, new Vec(0.75, 0.95, 0.3), 8, c.seed + 31);
+  const HE: EL = [[0, "focus"], [TAKE, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const pull = Math.max(...T.map((x) => Math.sin(Math.PI * cl((t - x) / 0.45))));
+    const sway = Math.sin(t * 7) * 0.5 * (t < TAKE ? 1 : 0.4);
+    hero.root.position.set(c.heroAt[0] - 0.4 + sway * 0.04, c.heroAt[1] + Math.abs(sway) * 0.015, c.heroAt[2] + 0.35);
+    const a = -pull * 0.9; lever.rotation.x = a;
+    const tip = new Vec(0.12, 1.2 - 0.5 * Math.cos(a), -0.5 * Math.sin(a) + 0.1);
+    press.position.y = 1.08 - 0.12 * Math.max(0, pull - 0.4);
+    bricks.forEach((b, i) => { const u = (t - T[i] - 0.25) / 0.45; b.visible = u > 0 && !(i === 2 && t > TAKE + 0.05);
+      const land = new Vec(SPOT[i], 0.69, 0.45), slot = new Vec(0.75, 0.82, 0.25); b.position.copy(lerpV(slot, land, cl(u))).add(new Vec(0, Math.sin(Math.PI * cl(u)) * 0.22, 0)); b.rotation.y = (1 - cl(u)) * 1.2; });
+    const up = seg(t, TAKE + 0.1, TAKE + 0.6), tray = new Vec(SPOT[2], 0.75, 0.45), top = new Vec(0.1, 1.75, 0.5);
+    const held = lerpV(tray, top, up).add(new Vec(0, up > 0.99 ? Math.sin(t * 6) * 0.05 : 0, 0));
+    const hand = t < TAKE - 0.3 ? tip : lerpV(tip, held, seg(t, TAKE - 0.3, TAKE + 0.1));
+    if (t > TAKE + 0.05) { bricks[2].visible = true; bricks[2].position.copy(held).add(new Vec(0, 0.1, 0)); bricks[2].rotation.y = up * 0.8; }
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, hand), seg(t, 0, 0.35)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    dust(t - 2.3);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** eat_bite: the line named a food (a $1.50 hot dog): a tray with the food + a drink; he picks the food up, brings it to his mouth, takes a BITE (the end disappears, crumbs fly), chews happily, then holds it up */
+const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), kind: Food = isFood(ACT_BRAND.food ?? "") ? (ACT_BRAND.food as Food) : "hot_dog";
+  const stand = foodStand(kind); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
+  const it = foodItem(kind); it.root.scale.setScalar(1.35); G.add(it.root);
+  const BASE = new Vec(-0.45, 0, 0.3), RY = 0.6, f = new Vec(Math.sin(RY), 0, Math.cos(RY)), axis = new Vec(Math.cos(RY), 0, -Math.sin(RY));
+  const mouth = new Vec(BASE.x, hero.headY - 0.1, BASE.z).addScaledVector(f, 0.3);
+  const crumbs = sparks(G, mouth.clone().add(new Vec(0, -0.05, 0)), 8, c.seed + 41, "coin");
+  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 1.25, BITE = 1.6, END = 3.2, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [END, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const chew = t > BITE && t < END ? Math.sin((t - BITE) * 13) : 0;
+    hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(chew) * 0.02, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY;
+    const hold = mouth.clone().addScaledVector(axis, -0.17).add(new Vec(0, -0.01 + (t > BITE ? chew * 0.01 : 0), 0));
+    const lower = new Vec(0.1, mouth.y - 0.3, BASE.z + 0.45).addScaledVector(f, 0.0);
+    let p = lerpV(plate, hold, seg(t, GRAB, MOUTH));
+    if (t > END) p = lerpV(hold, lower, seg(t, END, END + 0.5));
+    it.root.position.copy(p); it.root.rotation.set(0, RY * seg(t, GRAB, MOUTH), 0.12 * seg(t, GRAB, MOUTH));
+    it.chunk.visible = t < BITE;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, p.clone().add(new Vec(0, -0.03, 0))), seg(t, 0, GRAB)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    crumbs(t - BITE);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** staff_in: designers walk in through the door, each sits at a desk, and the hero hands the first one a sketch */
+const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.7, c.heroAt[1], c.heroAt[2] + 0.5); hero.root.rotation.y = 0.6;
+  const A = ACT_BRAND.accent ?? "#ffd500", D = ACT_BRAND.dark ?? "#d01012";
+  const X = [0.5, 1.5, 2.5], arrive = [1.3, 1.9, 2.5], start = [0.2, 0.6, 1.0];
+  bx(G, 0.12, 2.3, 0.2, "#6a4a30", 4.0, 1.15, -0.4, 0.015); bx(G, 0.12, 2.3, 0.2, "#6a4a30", 5.0, 1.15, -0.4, 0.015); bx(G, 1.2, 0.12, 0.2, "#6a4a30", 4.5, 2.35, -0.4, 0.015);   // the door they come through
+  const folks = X.map((x, i) => {
+    bx(G, 1.0, 0.06, 0.6, i % 2 ? D : A, x, 0.78, -0.55, 0.02); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x - 0.45, 0.39, -0.55, 0.012); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x + 0.45, 0.39, -0.55, 0.012);   // desks
+    bx(G, 0.5, 0.06, 0.5, "#2b2f3a", x, 0.5, 0.0, 0.012); bx(G, 0.5, 0.55, 0.06, "#2b2f3a", x, 0.82, 0.25, 0.012);                                                                  // chairs
+    const f = makeExtra(partnerLook(c.seed + 40 + i, i % 2 ? A : D)); f.root.position.set(c.heroAt[0] + 5.0, c.heroAt[1], c.heroAt[2] + 0.1); c.root.add(f.root); return f;
+  });
+  const sketch = new THREE.Group(); G.add(sketch); bx(sketch, 0.5, 0.012, 0.38, "#ffffff", 0, 0, 0, 0.008); bx(sketch, 0.3, 0.014, 0.03, "#2a7de0", 0, 0.008, 0, 0); bx(sketch, 0.2, 0.014, 0.03, "#e5233b", 0, 0.008, 0.08, 0); sketch.visible = false;
+  const star = sparks(G, new Vec(0.5, 1.5, 0.1), 8, c.seed + 41);
+  const HAND = 2.9, HE: EL = [[0, "focus"], [HAND, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    folks.forEach((f, i) => {
+      const k = seg(t, start[i], arrive[i]), sitting = t >= arrive[i] + 0.25, sit = seg(t, arrive[i], arrive[i] + 0.35);
+      const x = mix(5.0, X[i], k);
+      f.root.position.set(c.heroAt[0] + x, c.heroAt[1] - (sitting ? 0.12 : 0) * sit, c.heroAt[2] + (sitting ? 0 : 0.1));
+      f.root.rotation.y = sitting ? PI : -PI / 2;
+      f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "grin" : "smile");
+    });
+    const give = seg(t, HAND - 0.9, HAND), sk = new Vec(mix(-0.3, 0.5, give), mix(1.25, 0.95, give) + (1 - give) * Math.sin(t * 8) * 0.07, mix(0.55, 0.0, give));
+    sketch.visible = t > 0.1 && t < HAND + 1.6; sketch.position.copy(sk);
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, sk), seg(t, 0.0, 0.5)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    const bob = Math.sin(t * 9); hero.root.position.y = c.heroAt[1] + Math.abs(bob) * 0.03; hero.root.position.x = c.heroAt[0] - 0.7 + bob * 0.08;
+    star(t - HAND);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** cut_ribbon: a red ribbon across a door, the hero snips it with giant scissors, the halves flutter down, a small crowd cheers */
+const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.3, c.heroAt[1], c.heroAt[2] + 0.5); hero.root.rotation.y = 0.35;
+  bx(G, 0.12, 2.3, 0.2, "#6a4a30", -0.2, 1.15, -0.9, 0.015); bx(G, 0.12, 2.3, 0.2, "#6a4a30", 2.0, 1.15, -0.9, 0.015); bx(G, 2.3, 0.12, 0.2, "#6a4a30", 0.9, 2.35, -0.9, 0.015);
+  const rA = bx(G, 1.1, 0.12, 0.03, "#e5233b", 0.35, 1.2, -0.3, 0.01), rB = bx(G, 1.1, 0.12, 0.03, "#e5233b", 1.45, 1.2, -0.3, 0.01);
+  for (const x of [-0.2, 2.0]) { bx(G, 0.08, 1.2, 0.08, "#c0c0c8", x + (x < 0 ? -0.1 : 0.1), 0.6, -0.3, 0.01); bx(G, 0.2, 0.2, 0.05, "#e5233b", x + (x < 0 ? 0.0 : 0.0), 1.2, -0.3, 0.01); }
+  const fans = [[-1.3, 0.2, 0.6], [2.8, 0.2, -0.6], [3.4, 0.5, -0.9]].map(([x, z, ry], i) => { const f = makeExtra(partnerLook(c.seed + 10 + i, i === 1 ? (ACT_BRAND.dark ?? "#ffc21f") : (ACT_BRAND.accent ?? "#2a9df4"))); f.root.position.set(c.heroAt[0] + x, c.heroAt[1], c.heroAt[2] + z); f.root.rotation.y = ry; c.root.add(f.root); return f; });
+  const scis = new THREE.Group(); G.add(scis);
+  const bl1 = bx(scis, 0.04, 0.32, 0.01, "#d8dce6", 0, 0.1, 0, 0.006), bl2 = bx(scis, 0.04, 0.32, 0.01, "#d8dce6", 0, 0.1, 0, 0.006);
+  const star = sparks(G, new Vec(0.9, 1.5, -0.1), 18, c.seed + 3), conf = sparks(G, new Vec(0.9, 2.1, -0.1), 14, c.seed + 5);
+  const TC = 1.5, HE: EL = [[0, "focus"], [TC, "laugh"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const walkK = seg(t, 0, 0.9), sx = mix(-0.5, 0.0, walkK);
+    hero.root.position.x = c.heroAt[0] + sx;
+    const snip = t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.2), tip = world(c, new Vec(0.55, 1.2, -0.05));
+    scis.position.copy(tip).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); bl1.rotation.z = 0.15 + snip * 0.35; bl2.rotation.z = -0.15 - snip * 0.35;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tip, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]); armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    const cut = seg(t, TC, TC + 0.9);
+    rA.position.set(0.35 - cut * 0.5, 1.2 - cut * 0.9, -0.3); rA.rotation.z = cut * 1.1; rB.position.set(1.45 + cut * 0.5, 1.2 - cut * 0.9, -0.3); rB.rotation.z = -cut * 1.1;
+    fans.forEach((f, i) => { f.set(t + i * 0.3, "cheer", t > TC ? "laugh" : "smile"); });
+    star(t - TC); conf(t - TC - 0.1);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** cash_cart: the hero wheels a cart heaped with cash and gold coins under a big "$" screen, bills fly up when it stops */
+const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256; const g2 = cv.getContext("2d")!;
+  g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 256, 256); g2.fillStyle = "#ffd84a"; ftext(g2, "$", 128, 120, 200, 220); g2.fillStyle = "#8fa3b5"; ftext(g2, "SALES", 128, 226, 200, 40, 700);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  bx(G, 1.1, 1.1, 0.08, "#14141c", 0.2, 2.15, -0.7, 0.02);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.2, 2.15, -0.65); G.add(face);
+  const cart = new THREE.Group(); G.add(cart);
+  bx(cart, 0.9, 0.35, 0.6, "#555a66", 0, 0.45, 0, 0.02); bx(cart, 0.04, 0.5, 0.04, "#555a66", -0.5, 0.9, 0, 0.01); bx(cart, 0.04, 0.04, 0.6, "#555a66", -0.5, 1.15, 0, 0.01);
+  for (const [x, z] of [[-0.35, -0.25], [0.35, -0.25], [-0.35, 0.25], [0.35, 0.25]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12), toonMat("#222")); w.rotation.x = PI / 2; w.position.set(x, 0.12, z); cart.add(w); }
+  for (let i = 0; i < 6; i++) bx(cart, 0.34, 0.1, 0.22, i % 2 ? "#4fbf6a" : "#3aa05a", -0.2 + (i % 3) * 0.22, 0.68 + Math.floor(i / 3) * 0.1, (i % 2) * 0.16 - 0.08, 0.008);
+  for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), new THREE.MeshBasicMaterial({ color: "#f6c21f", toneMapped: false })); m.position.set(0.2 + (i % 4) * 0.1 - 0.05, 0.8 + (i >> 2) * 0.03, (i % 3) * 0.1 - 0.1); cart.add(m); }
+  const bills = sparks(G, new Vec(0.3, 1.0, 0.1), 16, c.seed + 2, "coin");
+  const TS = 1.3, HE: EL = [[0, "focus"], [TS, "grin"], [TS + 0.5, "laugh"]];
+  return { tick(t) {
+    const he = ex(t, HE), k = seg(t, 0, TS), x = t < TS ? mix(-1.5, 0.15, k) : 0.15 + 0.35 * Math.sin((t - TS) * 2.5), pose = "walk";   // he keeps rolling the cart back and forth (never stands)
+    hero.set(t, pose, he); hero.root.position.set(c.heroAt[0] + x - 0.75, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = PI / 2 - 0.6 + 0.4 * k;
+    cart.position.set(x, 0, 0); cart.rotation.y = 0;
+    const hs = world(c, new Vec(x - 0.5, 1.15, 0.2)), hs2 = world(c, new Vec(x - 0.5, 1.15, -0.2));
+    armW(hero, "r", hs, [1, -0.6, -0.2]); armW(hero, "l", hs2, [-1, -0.6, -0.2]);
+    bills(t - TS);
+    return { pose, t, expr: he };
+  } };
+} };
+
+export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite };

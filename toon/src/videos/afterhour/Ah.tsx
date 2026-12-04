@@ -1,5 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
+import { probeFrame } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -17,7 +18,9 @@ import { hasModel, loadModels, MODEL_INDEX } from "./models";
 import { WORLD_MODELS, WORLD_SETS, loadWorldSky } from "./town";
 import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look round 1: real sky + skyline + extras around the other sets
 import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
-import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
+import { ACT_BRAND } from "./acts/build";
+import { isFood } from "./food";
+import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
@@ -342,7 +345,7 @@ const build = (k: number, s: AhShot): Built => {
     const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
     BUILT.set(k, nb); return nb;
   }
-  const set = makeSet(s.set, s.build?.theme), root = new THREE.Group();
+  const set = makeSet(s.set, s.build?.theme, s.build?.hq), root = new THREE.Group();
   root.add(set.root); set.lights.forEach((l) => root.add(l));
   const chars = s.chars.map((c) => {
     const ch = makeChar(c.look), p = spotOf(set, c.at);
@@ -359,9 +362,13 @@ const build = (k: number, s: AhShot): Built => {
     const ck = s.view === "wide" ? 1.35 : s.view === "ws" ? 1.8 : 1, headTop = ((chars[s.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55) + 0.42;
     const w = (c.w ?? 1.6) * (s.cam || s.act ? 1 : ck);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * Hh) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true })); m.renderOrder = 15;
-    const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck, p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]]; m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
+    const p0 = spotOf(set, c.at ?? [1.2, 1.6, -0.6]), kk = s.cam || s.act ? 1 : ck;
+    let p: V3 = [p0[0] * kk, headTop + (p0[1] - headTop) * kk, p0[2]];
+    const bR = s.set === "buildroom" && !s.cam, hr0 = chars[s.subject ?? 0]?.root.position;
+    if (bR && hr0) p = [hr0.x + (((s.a >> 1) & 1) ? 1 : -1) * (0.5 + w / 2), headTop - 0.35, hr0.z - 0.1];   // Dec 3 round 2: a card hangs in the air BESIDE the hero's head (like Montra's $15), not on rods above him
+    m.position.set(p[0], p[1], p[2] + 0.02); m.rotation.y = c.rot ?? 0; root.add(m);
     m.userData.card = { c, W, Hh }; cardMs.push(m);   // Nov 29 edit style
-    if (c.kind !== "tomb") m.userData.stand = addStand(m, w, (w * Hh) / W, undefined, INDOOR_CEIL[s.set]);   // Dec 1 world look: the card is a billboard standing in the street
+    if (c.kind !== "tomb" && s.set !== "buildroom") m.userData.stand = addStand(m, w, (w * Hh) / W, undefined, INDOOR_CEIL[s.set]);   // Dec 1 world look: the card is a billboard standing in the street
     const hh = (w * Hh) / W;
     const fi = { pos: m.position, hw: w / 2, hh: hh / 2, set: (k2: number) => m.scale.multiplyScalar(k2), sign: (c.kind ?? "sign") === "sign", card: true };
     fitItems.push(fi); cardItems.push(fi);
@@ -411,6 +418,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act });
     view = def.view;
   }
@@ -508,9 +516,9 @@ const Inner: React.FC = () => {
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
-  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && !(p.build && q.build) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && !(p.build && q.build) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 3 round 3: never a whip or blur between two shots of one room; Dec 1: the cut after the hook title is always a whip
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
-  const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
+  const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && s.set !== "buildroom" && prevS!.n >= 20 && !pairWhip(prevS, s, k);
   const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
   const bp = glide ? build(k - 1, prevS!) : undefined;
   const b = build(k, s);
@@ -560,7 +568,7 @@ const Inner: React.FC = () => {
     let kk = 1, txt = c.text;
     if (fresh && !s.hud) {
       kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
-      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / 1.0)) * 14) / 14);
+      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / (s.set === "buildroom" ? 0.55 : 1.0))) * 14) / 14);
     }
     m.scale.setScalar(bs * Math.max(0.001, kk));
     const mat = m.material as THREE.MeshBasicMaterial;
@@ -623,6 +631,11 @@ const Inner: React.FC = () => {
     if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind))) {
       const sitS = subj.pose === "sit";
       pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : ss.build ? MIN_HERO_LIVE : MIN_HERO);
+    }
+    if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
+      const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
+      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42);
+      return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
     return { pos, look, blur: V.blur };
   };
@@ -799,6 +812,12 @@ const Inner: React.FC = () => {
     }
   }
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
+  if (s.set === "buildroom" && hero && !s.insert) {   // Dec 3 round 3 check: in the buildroom the hero is always fully in frame (head, feet, shoulders)
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const hp = hero.root.position, hv = new THREE.Vector3(), mp = hero.mouth(); let bad = false;
+    for (const [x, y, z] of [[hp.x, hp.y + 0.05, hp.z], [mp.x, mp.y + 0.55, mp.z], [mp.x - 0.4, mp.y - 0.4, mp.z], [mp.x + 0.4, mp.y - 0.4, mp.z]]) { hv.set(x, y, z).project(cam); if (hv.z > 1 || Math.abs(hv.x) > 0.97 || hv.y > 0.97 || hv.y < -0.97) bad = true; }
+    if (bad) console.warn(`HEROCLIP f${f} shot ${s.a}`);
+  }
   fx.lens.nearScale = (s.things ?? []).some((t) => t.fg) ? 0.3 : s.chars.some((c) => c.fg) ? 0.6 : 1.0;   // soft, never a smear
   fx.lens.focus = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
   { const ph = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0, cx = look[0], cz = look[2];

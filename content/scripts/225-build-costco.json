@@ -1,0 +1,436 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "225",
+  "slug": "build-costco",
+  "company": "Costco",
+  "status": "draft",
+  "title": "You Build Costco: 81 Million Members",
+  "name_card": "You are Costco",
+  "name_sub": "build the biggest warehouse store",
+  "description": "You're Costco, and you build the biggest warehouse store one aisle at a time. Facts from Wikipedia: first warehouse opened in Seattle on 15 September 1983; merged with Price Club in 1993; Kirkland Signature launched in 1995; the hot dog costs $1.50; more than 900 warehouses; about 81 million paid memberships; about $303 billion revenue; third-largest retailer in the world.",
+  "tags": [
+    "costco",
+    "warehouse",
+    "retail",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you grab a $1.50 hot dog, remember:",
+  "cta": "Costco or Walmart? Comment your pick.",
+  "cta_question": "Costco or Walmart?",
+  "first_comment": "Costco for me: the $1.50 hot dog alone is worth the membership. Costco or Walmart?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e31837",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "COSTCO",
+    "trim": "005daa",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Costco: build the biggest warehouse store ever. First, carry in a stack of boxes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "wood_box_large",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1983, you open your first warehouse in Seattle.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_shop_shelf_end",
+              "at": "p2"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "1983",
+            "kind": "flip",
+            "sub": "FIRST WAREHOUSE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1993, you merge with Price Club.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall1"
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "1993",
+            "kind": "flip",
+            "sub": "PRICE CLUB MERGER"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1995, you launch your own brand, Kirkland Signature.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_shop_freezers_standing",
+              "at": "p3"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "1995",
+            "kind": "flip",
+            "sub": "KIRKLAND SIGNATURE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "The famous hot dog costs just $1.50.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "hot_dog",
+              "at": "p4"
+            }
+          ],
+          "act": "eat_bite",
+          "view": "ms",
+          "card": {
+            "text": "$1.50",
+            "kind": "screen",
+            "sub": "HOT DOG"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you run more than 900 warehouses worldwide.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p5"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "900+",
+            "kind": "screen",
+            "sub": "WAREHOUSES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 81 million paid members shop with you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_shop_cash_register_self",
+              "at": "p6"
+            }
+          ],
+          "act": "push_button",
+          "view": "ms",
+          "card": {
+            "text": "81 MILLION",
+            "kind": "screen",
+            "sub": "PAID MEMBERS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You sell about 303 billion dollars a year, the third-largest retailer in the world.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall2"
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "$303 BILLION",
+            "kind": "screen",
+            "sub": "A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Costco.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31837",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "COSTCO",
+          "trim": "005daa",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Costco",
+    "colors": [
+      "#E31837",
+      "#005DAA"
+    ],
+    "props": [
+      "bench tables"
+    ],
+    "wall_text": "COSTCO",
+    "hq": "huge open warehouse hall with tall pallet racks",
+    "centerpiece": "tower of boxes",
+    "badge": "shopping cart",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Costco",
+      "url": "https://en.wikipedia.org/wiki/Costco"
+    }
+  ],
+  "length_test": "short"
+}

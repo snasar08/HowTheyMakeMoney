@@ -24,7 +24,9 @@ from pathlib import Path
 
 MIN_HERO = 30.0            # % of the frame height
 MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
+MAX_HERO_BOX = 105.0       # % of the frame height (the whole box incl. a cropped part)
 OCCLUDER_AREA = 0.08
+MAX_FACE_ANGLE = 70.0       # degrees between where his face points and the camera; more = the back of his head (a walk-away is exempt)
 IDLE_MOTION = 0.18         # metres over 0.6 s
 
 
@@ -47,11 +49,16 @@ def check(probes: list[dict]) -> dict:
             if t.get("off"):
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
             continue
-        if not h.get("inFrame"):
+        if h.get("fullH", 0) > MAX_HERO_BOX:      # Dec 4 (222 LEGO box shot: his huge back filled the frame): taller than the frame is wrong too, the camera goes BACK
+            fails.append({"rule": "hero_huge", "shot": sh, "frame": f, "detail": f"hero box {h.get('fullH')}% of the frame height"})
+        elif not h.get("inFrame"):
             fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": h.get("box")})
         for o in p.get("occluders") or []:
             if o.get("area", 0) > OCCLUDER_AREA:
                 fails.append({"rule": "occlusion", "shot": sh, "frame": f, "detail": o})
+        fa = (p.get("face") or {}).get("ang")
+        if fa is not None and fa > MAX_FACE_ANGLE and p.get("pose") != "walk":
+            fails.append({"rule": "face_hidden", "shot": sh, "frame": f, "detail": f"face {fa} deg off the camera"})
         s = p.get("sit") or {}
         if s.get("sitting") and not s.get("seat"):
             fails.append({"rule": "sit_no_seat", "shot": sh, "frame": f, "detail": "sitting with no seat mesh under him"})
@@ -166,6 +173,19 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             k = max(0.4, round((shots[i].get("alt") or {}).get("k", 1.0) * 0.75, 3))   # stepwise: each round dollies 25% closer
             shots[i]["alt"] = {**a, "k": k}
             done.append(f"shot {i}: dolly in (k {k})")
+    for i in sorted(by.get("hero_huge", set())):
+        if 0 <= i < len(shots) and not shots[i].get("cam"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            k = min(2.2, round(a.get("k", 1.0) * 1.3, 3))
+            shots[i]["alt"] = {**a, "k": k}
+            done.append(f"shot {i}: hero fills the frame, dolly out (k {k})")
+    for i in sorted(by.get("face_hidden", set())):
+        if 0 <= i < len(shots) and not shots[i].get("cam"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
+            n = int(a.get("faceFix", 0))
+            yaw = [0.0, -0.45, 0.45, -0.9, 0.9][n % 5]          # swing the camera round to the front of the face: straight on, then either side
+            shots[i]["alt"] = {**a, "yaw": yaw, "faceFix": n + 1}
+            done.append(f"shot {i}: face hidden, camera yaw {yaw}")
     for i in sorted(by.get("occlusion", set())):
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0}
