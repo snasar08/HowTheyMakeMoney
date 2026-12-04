@@ -1789,6 +1789,8 @@ def ah_cutaway(shots: list) -> None:
         k = (s.get("act") or {}).get("kind")
         if k and facemap_has_popup(k):
             continue
+        if s.get("build"):
+            continue                                               # Dec 4 (222 LEGO box shot: an object close-up put the hero's huge back in the lens): the buildroom frames its own shots
         if shots[i - 1].get("set") != s.get("set") or s.get("set") in AH_INSERT_NO_SETS:
             continue                                               # an insert belongs inside a place, not on the arrival
         pref = "card" if done % 2 else "thing"                  # alternate the subject: a sign close-up, then a product close-up
@@ -1896,9 +1898,9 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -1965,6 +1967,13 @@ def ah_build(shots: list) -> None:
             v0 = first.get("view") if first.get("view") in BUILD_VIEW_CYCLE else "ms"
             s["view"] = BUILD_VIEW_CYCLE[(BUILD_VIEW_CYCLE.index(v0) + j) % len(BUILD_VIEW_CYCLE)]
         prev = s
+    # Dec 4 render probe (222 LEGO box shot: a push-in act camera on a hero who walks TOWARD the lens filled the frame with his back): acts where he travels or
+    # works with a big prop never get a close act camera; every other build act keeps some air around him
+    for s in shots:
+        a = s.get("act")
+        if s.get("build") and isinstance(a, dict) and a.get("zoom") is not None:
+            floor = 1.1 if a.get("kind") in ("carry_box", "cash_cart", "high_five") else 0.85   # (zoom < 1 = camera closer)
+            s["act"] = {**a, "zoom": max(floor, float(a["zoom"]))}
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
     if shots and shots[-1].get("build"):
         last = shots[-1]

@@ -132,9 +132,9 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   map.position.set(0.9, 1.5, -0.31); G.add(map);
   const PTS: V3[] = [[0.2, 1.85, -0.28], [1.0, 1.35, -0.28], [1.65, 1.8, -0.28], [0.7, 2.0, -0.28]];
   const pins = PTS.map((p, i) => { const m = new THREE.Group(); m.position.set(...p);
-    const hd = mesh(new THREE.SphereGeometry(0.075, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.07, 0); outline(hd, 0.012); m.add(hd);
-    m.add(mesh(new THREE.ConeGeometry(0.04, 0.12, 8), toonMat("#2b2b33"), 0, -0.02, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
-  const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 8), toonMat("#e5233b")); mk.rotation.x = PI / 2; marker.add(mk);
+    const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
+    m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
+  const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
   const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.9, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
@@ -143,9 +143,9 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const n = T.filter((x) => t >= x).length;
     let hand = n === 0 ? new Vec(0.3, 1.5, -0.1) : lerpV(prev.clone().add(new Vec(0, 0, 0.1)), tgt.clone().add(new Vec(0, 0, 0.1)), seg(t, T[i] - 0.45, T[i] - 0.05));
     if (n > 0) hand = tgt.clone().add(new Vec(0, 0, 0.12)).lerp(hand, 1 - seg(t, T[i] - 0.05, T[i]));
-    if (t >= SWEEP) hand = new Vec(mix(0.0, 1.8, seg(t, SWEEP, SWEEP + 0.7)), 1.6 + Math.sin(t * 5) * 0.08, 0.1);
+    if (t >= SWEEP) hand = new Vec(mix(PTS[3][0], 1.3, seg(t, SWEEP, SWEEP + 0.5)), mix(PTS[3][1], 1.5, seg(t, SWEEP, SWEEP + 0.5)) + Math.sin(t * 7) * 0.05, 0.05);   // flat hand pats the pinned board
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
-    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0, 0.12)); marker.rotation.set(0, 0, -0.3);
+    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);
     armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
     return { pose: "stand", t, expr: he };
@@ -235,7 +235,7 @@ const carry_box: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const T0 = 1.4, T1 = 1.9, HE: EL = [[0, "focus"], [T0, "smile"], [T1, "grin"]];
   const walk = new Vec(0, 0, 0);
   return { tick(t) {
-    const he = ex(t, HE), k = seg(t, 0, T0), z = mix(-1.6, 0.9, k);
+    const he = ex(t, HE), k = seg(t, 0, T0), z = mix(-1.5, -0.4, k);   // Dec 4: he stops short of the lens (his huge back filled the frame in the cloud render)
     const pose = t < T0 ? "walk" : "stand"; hero.set(t, pose, he);
     hero.root.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2] + z); hero.root.rotation.y = 0;
     walk.set(0, 0, 0);
@@ -285,7 +285,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] + 0.1); mate.root.rotation.y = -1.2; c.root.add(mate.root);
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2;   // a step behind the hero line: his back never fills the lens c.root.add(mate.root);
   bx(G, 1.2, 0.06, 0.6, "#c79a62", 1.45, 0.78, -0.3, 0.02); bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
   const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
   const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
@@ -331,6 +331,40 @@ const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
     const fill = cl(Math.max(0, n - 1) / 5 + (t > 0.3 ? ph * 0.2 : 0)); draw(fill, ph < 0.3 && n > 0);
     star(t - 1.2); coin(t - 1.6);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** sand_wood: a carpenter's workbench with a saw, planks and little wooden toys; the hero holds a wooden duck and sands it with a block, sawdust flies, then he holds the duck up */
+const sand_wood: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.5;
+  bx(G, 1.9, 0.09, 0.8, "#b97a3c", 0.75, 0.95, -0.1, 0.02);
+  for (const x of [-0.1, 1.6]) for (const z of [-0.4, 0.2]) bx(G, 0.1, 0.92, 0.1, "#8a5a30", x, 0.46, z, 0.015);
+  bx(G, 1.7, 0.05, 0.6, "#8a5a30", 0.75, 0.35, -0.1, 0.01);
+  bx(G, 0.7, 0.05, 0.24, "#d9b27a", 1.2, 1.01, -0.3, 0.012); bx(G, 0.6, 0.05, 0.22, "#c99a62", 1.22, 1.06, -0.3, 0.012);          // planks
+  const saw = new THREE.Group(); saw.position.set(1.15, 1.12, 0.05); saw.rotation.y = 0.25; G.add(saw);
+  bx(saw, 0.7, 0.14, 0.012, "#c8ccd6", 0, 0, 0, 0.008); bx(saw, 0.16, 0.16, 0.05, "#7a4a22", -0.4, 0.02, 0, 0.01);                    // saw blade + handle
+  for (const [x, col] of [[0.1, "#e5233b"], [0.3, "#2a7de0"], [0.5, "#ffc21f"]] as Array<[number, string]>) bx(G, 0.14, 0.14, 0.14, col, x, 1.07, -0.35, 0.012);   // painted wooden blocks
+  const duck = new THREE.Group(); duck.position.set(0.62, 1.0, 0.0); G.add(duck);
+  const dk = (g: THREE.BufferGeometry, col: string, x: number, y: number, z: number) => { const m = mesh(g, toonMat(col), x, y, z); outline(m, 0.012); duck.add(m); return m; };
+  dk(new THREE.SphereGeometry(0.2, 14, 12), "#e6b86a", 0, 0.2, 0).scale.set(1.2, 0.85, 0.9); dk(new THREE.SphereGeometry(0.12, 12, 10), "#e6b86a", 0.2, 0.42, 0); dk(new THREE.ConeGeometry(0.05, 0.12, 8), "#d9602a", 0.34, 0.41, 0).rotation.z = -PI / 2;
+  const block = new THREE.Group(); G.add(block); bx(block, 0.2, 0.07, 0.12, "#7d8a99", 0, 0, 0, 0.012); bx(block, 0.2, 0.012, 0.12, "#c9a24a", 0, -0.04, 0, 0);   // sanding block
+  const dust = sparks(G, new Vec(0.7, 1.35, 0.05), 10, c.seed + 21), dust2 = sparks(G, new Vec(0.6, 1.35, 0.05), 10, c.seed + 22);
+  const SANDT = 0.4, UP = 3.3, HE: EL = [[0, "focus"], [UP, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const sway = t >= SANDT && t < UP ? Math.sin((t - SANDT) * 11) : Math.sin(t * 5);   // the whole body rocks with the strokes (and bounces when he holds the duck up)
+    hero.root.position.set(c.heroAt[0] - 0.05 + sway * 0.05, c.heroAt[1] + Math.abs(sway) * 0.02, c.heroAt[2] + 0.4);
+    const sanding = t >= SANDT && t < UP, up = seg(t, UP, UP + 0.4);
+    const sx = 0.62 + (sanding ? Math.sin((t - SANDT) * 11) * 0.18 : 0);
+    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 6) * 0.06, 1.8 + Math.sin(t * 5) * 0.06, 0.3), up);
+    block.position.copy(hand).add(new Vec(0, -0.1, 0)); block.rotation.set(0, 0.3, 0);
+    block.visible = t < UP + 0.3;
+    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 5) * 0.1 : 0), mix(0.0, 0.35, up)); duck.rotation.y = up * 0.7;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, hand), seg(t, 0, SANDT)), [1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
+    dust(t - 0.9); dust2(t - 1.8);
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -388,4 +422,4 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart };
+export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood };

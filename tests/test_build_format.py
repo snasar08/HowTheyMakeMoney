@@ -122,7 +122,7 @@ import json
 import re
 from pathlib import Path
 
-from pipeline import brand_hq, lint
+from pipeline import brand_hq, lint, toon_director
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND_A = {"name": "Rockstar Games", "colors": ["#0d0d0d", "#FCAF17"], "props": ["slab desks"], "wall_text": "ROCKSTAR", "hq": "black glass loft with a stage",
@@ -224,3 +224,46 @@ def test_lego_micro_routine_script_plans_without_tuning():
     assert lint.lint(s)[0] == []
     shots = toon.ah_shots(toon.make_plan(s))
     assert toon.build_idle_errors(shots) == [] and any(x.get("build", {}).get("hq", {}).get("text") == "LEGO" for x in shots)
+
+
+def _plan_scenes(name):
+    s = json.loads((ROOT / f"content/scripts/{name}.json").read_text(encoding="utf-8"))
+    return s, toon.make_plan(s)
+
+
+def test_every_card_is_in_its_own_line_and_the_right_beat():
+    """Dec 4 (222 LEGO, cards one line late): a scene with two beats for one sentence shifted every later card. Plan shot k's card is spoken in shot k's own text."""
+    for name in ("221-build-rockstar", "222-build-lego"):
+        s, p = _plan_scenes(name)
+        carded = [x for x in p["scenes"] if x.get("card")]
+        assert carded, name
+        for x in carded:
+            assert lint.card_in_line(x["card"], x["text"]), f"{name}: card {x['card']['text']!r} on the line {x['text']!r}"
+        line_at = lambda a: next(x["text"] for x in p["scenes"] if x["a"] <= a < x["a"] + x["n"])
+        for sh in toon.ah_shots(p):      # the drawn shots too: a card's frames [a, a+n) are the frames of the sentence that says it
+            for c in sh.get("cards") or []:
+                if re.search(r"\d", c.get("text", "")):
+                    assert lint.card_in_line(c, line_at(sh["a"])), f"{name}: frame {sh['a']}: {c['text']!r} drawn during {line_at(sh['a'])!r}"
+        for sc in s["scenes"]:        # and the script's own beats come one per sentence
+            assert len(sc["toon"]) == toon_director.scene_sentences(sc)
+
+
+def test_extra_beats_never_shift_later_scenes():
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    sc = s["scenes"]
+    sc[4]["toon"] = sc[4]["toon"] + [{"place": "buildroom", "act": "push_button", "add": [{"name": "k_fac_robot_arm_a", "at": "p5"}]}]   # a writer slip: two beats, one sentence
+    got = toon_director.align_toon(s)
+    assert len(got) == sum(toon_director.scene_sentences(x) for x in sc)
+    assert [g.get("card", {}).get("text") for g in got if g.get("card")] == ["1949", "1958", "1968", "1,140", "120", "10"]
+    errs = lint.lint_build(s)
+    assert any("toon directions for 1 spoken" in e for e in errs)             # and the lint tells the writer
+
+
+def test_line_noun_needs_its_piece():
+    """Dec 4 (222: a carpenter shown typing code at a desk): a line naming a carpenter / robot / coaster needs that piece on screen, or lint fails."""
+    s = json.loads((ROOT / "content/scripts/222-build-lego.json").read_text(encoding="utf-8"))
+    beat = s["scenes"][1]["toon"][0]
+    assert beat["add"][0]["name"] == "workbench" and beat["act"] == "sand_wood" and lint.lint_build(s) == []
+    beat["add"] = [{"name": "desk", "at": "p1"}]; beat["act"] = "type_code"
+    assert any("carpenter" in e for e in lint.lint_build(s))
+    assert toon.piece_act({"name": "workbench"}) == "sand_wood"

@@ -6,7 +6,7 @@ exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words neve
 import difflib
 import re
 
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
 
 # word -> (piece name, "floor" | "wall", act). Pieces: things3d/world names or kits.ts k_<pack>_<piece>.
@@ -53,6 +53,32 @@ KITS: dict[str, dict[str, tuple[str, str, str]]] = {
 }
 DEFAULT_WORD = {"game_studio": "desk", "restaurant": "counter", "store": "register", "factory": "machine",
                 "sports_team": "trophy", "tech_company": "desk"}
+for _t in KITS.values():      # every company can start in a workshop (Dec 4: 222 LEGO's carpenter sat at a computer typing code)
+    for _w in ("workbench", "carpenter", "workshop", "woodwork"):
+        _t.setdefault(_w, ("workbench", "floor", "sand_wood"))
+
+# Dec 4: LINE NOUN -> the piece(s) that must be on screen when the line names it. A line that names one of these things with a generic desk / computer picked is a lint error
+# (plan check: lint.lint_build). (regex on the sentence, regex on the piece names that satisfy it, the kit word to use)
+LINE_NOUNS = [
+    (r"\b(carpenter|carpenters|woodworker|woodwork\w*|workshop|sawmill|sawing|sanding)\b", r"workbench", "workbench"),
+    (r"\b(robots?|robot arms?)\b", r"robot_arm|robot", "robot arm"),
+    (r"\b(roller ?coasters?|rides?)\b", r"rollercoaster|coaster", "coaster"),
+    (r"\b(assembly line|conveyor)\b", r"machine|conveyor|robot", "machine"),
+]
+GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter)$")
+
+
+def line_noun_errors(sentence: str, adds: list) -> list[str]:
+    """[] when every noun the line names that has a piece in LINE_NOUNS is among the piece names added by its beat (or the beat adds only non-generic pieces)."""
+    out = []
+    names = [str(a.get("name") if isinstance(a, dict) else a) for a in adds]
+    for rx, ok, word in LINE_NOUNS:
+        m = re.search(rx, sentence, re.I)
+        if m and not any(re.search(ok, n) for n in names) and (not names or any(GENERIC_PIECES.match(n) for n in names)):
+            out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'}: add a {word!r} piece (room_kits.resolve({word!r}))")
+    return out
+
+
 ALL_ACTS = set(BUILD_ACTS) | set(EVERYDAY)
 
 

@@ -24,6 +24,16 @@ const fitOf = (p: AhBuildPiece): number => /^wall/.test(p.at) ? Math.min(3.0, (p
 
 
 const VEH = new Set(["car", "sportscar", "bus", "truck", "van", "taxi", "bike", "scooter", "cart", "trolley"]);   // wheeled in through the door, not popped
+/** a carpenter's workbench: planks, a saw, painted wooden blocks and a wooden duck (the line named a carpenter / wood / workshop) */
+const carpenterBench = (): THREE.Group => {
+  const g = new THREE.Group(), add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
+  add(2.4, 0.1, 0.9, "#b97a3c", 0, 0.9, 0); for (const x of [-1.1, 1.1]) for (const z of [-0.35, 0.35]) add(0.1, 0.86, 0.1, "#8a5a30", x, 0.43, z); add(2.2, 0.05, 0.7, "#8a5a30", 0, 0.3, 0);
+  add(0.8, 0.05, 0.26, "#d9b27a", 0.6, 0.98, -0.2); add(0.7, 0.05, 0.24, "#c99a62", 0.62, 1.03, -0.2); add(0.75, 0.13, 0.012, "#c8ccd6", -0.55, 0.99, 0.2); add(0.16, 0.14, 0.05, "#7a4a22", -0.95, 1.0, 0.2);
+  [["#e5233b", -0.1], ["#2a7de0", 0.1], ["#ffc21f", 0.3]].forEach(([col, x]) => add(0.14, 0.14, 0.14, col as string, x as number, 1.02, -0.25));
+  const duck = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), toonMat("#e6b86a")); duck.scale.set(1.2, 0.85, 0.9); duck.position.set(-0.1, 1.15, 0.1); outline(duck, 0.015); g.add(duck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), toonMat("#e6b86a")); head.position.set(0.06, 1.33, 0.1); outline(head, 0.012); g.add(head); add(0.1, 0.04, 0.06, "#d9602a", 0.17, 1.32, 0.1);
+  return g;
+};
 /** the company's own desk (hq.family): never the stock desk model */
 const brandDesk = (hq: Hq): THREE.Group => {
   const g = new THREE.Group(), C = hq.colors, top = 0.78;
@@ -113,7 +123,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && (pc.name === "desk" || pc.name === "workbench"), th = own ? { root: brandDesk(build.hq!), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
@@ -127,7 +137,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const hiddenMon = (pc.name === "pcmonitor" || pc.name === "monitor") && build.pieces.some((o) => o.at === pc.at && (o.name === "desk" || o.name === "workbench"));
     let worker: DeskWorker | undefined;
     if (hiddenMon) th.root.visible = false;
-    if (!wall && (pc.name === "desk" || pc.name === "workbench")) worker = deskWorker(g, th.root, k, idx, build.hq);
+    if (!wall && pc.name === "desk") worker = deskWorker(g, th.root, k, idx, build.hq);
     if (wall && /screen|tv|flat|monitor/.test(pc.name)) wallScreen(g, th.root, idx, pc.text);
     g.updateMatrixWorld(true);
     const bb = hiddenMon ? new THREE.Box3(new THREE.Vector3(sp[0], 0, sp[2]), new THREE.Vector3(sp[0], 0, sp[2])) : new THREE.Box3().setFromObject(g);
@@ -190,7 +200,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();
