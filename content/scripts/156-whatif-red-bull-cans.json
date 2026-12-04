@@ -7,7 +7,7 @@
   "hook_style": "whatif",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 88,
   "title": "Red Bull's Cans Circle Earth 23 Times",
   "name_card": "What if you lined up every Red Bull can",
@@ -47,7 +47,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -74,7 +87,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -114,7 +140,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -141,7 +180,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -167,7 +219,20 @@
         "action": "idle",
         "crowd": 0,
         "props": [],
-        "stat": null
+        "stat": null,
+        "hero": {
+          "skin": "c68a5e",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1c2a5a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "c9ced6",
+          "height": 0.85
+        }
       },
       "toon": [
         {
@@ -202,5 +267,12 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act arms_wide_big unclear at frames 0-135: The character is standing still with arms in a fixed pose, not performing an active 'arms wide' motion.",
+    "act jaw_drop_step unclear at frames 136-259: The character is standing still and does not perform a jaw drop or stepping action.",
+    "act shrug_small unclear at frames 260-447: The character is standing still and does not perform a shrugging motion.",
+    "act point_up_sign unclear at frames 448-554: The character is standing still and does not point up or interact with a sign.",
+    "act arms_wide_big unclear at frames 555-647: The character is standing still and does not perform an arms wide motion."
+  ]
 }

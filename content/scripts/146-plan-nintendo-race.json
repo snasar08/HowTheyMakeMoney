@@ -8,7 +8,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 92,
   "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
   "name_card": "You are Nintendo",
@@ -50,7 +50,23 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e60012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NINTENDO",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
       },
       "toon": [
         {
@@ -88,7 +104,23 @@
         "set": "office",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e60012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NINTENDO",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
       },
       "toon": [
         {
@@ -128,7 +160,23 @@
         "set": "track",
         "action": "idle",
         "crowd": 300,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e60012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NINTENDO",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
       },
       "toon": [
         {
@@ -166,7 +214,23 @@
         "set": "street",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e60012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NINTENDO",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
       },
       "toon": [
         {
@@ -199,7 +263,23 @@
         "set": "throne",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e60012",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "NINTENDO",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "cap"
+          ]
+        }
       },
       "toon": [
         {
@@ -226,5 +306,11 @@
   ],
   "length_test": "short",
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act gaming unclear at frames 0-154: The character is sitting still and looking at the screen, not actively playing.",
+    "act arms_wide_big unclear at frames 242-361: The character is standing still and looking around.",
+    "act jaw_drop_step unclear at frames 362-468: The character is standing still and not reacting.",
+    "act arms_wide_big unclear at frames 763-899: The character is standing still and smiling."
+  ]
 }
