@@ -419,7 +419,7 @@ function buildroom(hq?: Hq): SetObj {
   plane(g, 4.0, 2.8, T("#8fc2b8"), 0, 0.016, 0.3); }
   plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
   // back wall with the door opening
-  const wl = T(WALL);
+  const wl = T(BIGHALL ? "#7f858e" : WALL);   // a hall: grey concrete walls, the brand colour is an upper band (hq.ts kindDecor)
   const back = (w: number, h: number, x: number, y: number) => { bx(g, w, h, 0.3, wl, x, y, -7.15).castShadow = false; };
   back(6.4, H, -4.8, H / 2); back(6.4, H, 4.8, H / 2); back(3.2, H - 3.4, 0, 3.4 + (H - 3.4) / 2);
   bx(g, 0.2, 3.5, 0.34, T(WOOD), -1.7, 1.75, -7.12, 0.02); bx(g, 0.2, 3.5, 0.34, T(WOOD), 1.7, 1.75, -7.12, 0.02); bx(g, 3.6, 0.2, 0.34, T(WOOD), 0, 3.5, -7.12, 0.02);

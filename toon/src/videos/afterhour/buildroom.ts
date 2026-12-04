@@ -8,6 +8,7 @@ import type { Char } from "./char";
 import { lookFor } from "./crowd";
 import { Hq, badgePlane } from "./hq";
 import { foodStand, isFood } from "./food";
+import { nameSign, themeParkStand } from "./signs";
 
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
@@ -132,7 +133,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : pc.name === "theme_park" && !wall ? { root: themeParkStand(build.hq?.colors.accent, build.hq?.colors.dark), size: 2 } : pc.name === "name_sign" ? { root: nameSign(pc.text ?? build.hq?.text ?? "NAME", build.hq?.colors.dark, build.hq?.colors.accent), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
@@ -209,7 +210,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

@@ -152,13 +152,8 @@
         {
           "place": "buildroom",
           "mood": "scheme",
-          "add": [
-            {
-              "name": "chart",
-              "at": "wall1"
-            }
-          ],
-          "act": "point_map",
+          "add": [],
+          "act": "high_five",
           "view": "ms",
           "card": {
             "text": "1993",
@@ -368,7 +363,7 @@
               "at": "wall2"
             }
           ],
-          "act": "point_map",
+          "act": "watch_counter",
           "view": "ms",
           "card": {
             "text": "$303 BILLION",

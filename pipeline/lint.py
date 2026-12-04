@@ -119,7 +119,7 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "open_door")
 
 
 _NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
@@ -137,6 +137,28 @@ def card_in_line(card: dict, sentence: str) -> bool:
         if k in sentence or k.replace(",", "") in sentence.replace(",", "") or (_NUMW.get(k) and re.search(r"\b" + _NUMW[k] + r"\b", low)):
             return True
     return False
+
+
+# Dec 4 (LEGO r23): point_map is not a filler. Only a line about PLACES / EXPANSION may point at the map board.
+PLACE_RX = re.compile(r"\b(countr\w+|cit(?:y|ies)|world\w*|abroad|expan\w+|opens?|opened|headquarters|states?|continents?|locations?|warehouses?|stores?|shops?|branch\w*|across|map|towns?|regions?|global\w*)\b", re.I)
+_PLACE_NAME = re.compile(r"\b(?:in|to|from|across) [A-Z][a-z]{2,}")
+_FIGW = {"two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "hundred": "100"}
+
+
+def spoken_figures(sentence: str) -> list[str]:
+    """The numbers a sentence SPEAKS (digits, or number words two..hundred) as digit strings: each needs a card in that line."""
+    out = [m.replace(",", "").rstrip(".") for m in re.findall(r"\d[\d,\.]*", sentence)]
+    out += [_FIGW[w] for w in re.findall(r"\b(" + "|".join(_FIGW) + r")\b", sentence.lower())]
+    return out
+
+
+def card_figure_errors(sentence: str, card: dict | None) -> list[str]:
+    figs = spoken_figures(sentence)
+    if not figs:
+        return []
+    ctext = (str((card or {}).get("text", "")) + " " + str((card or {}).get("sub", ""))).replace(",", "")
+    miss = [f for f in figs if f not in ctext]
+    return [f"the line speaks {miss} but its card is {(card or {}).get('text')!r}: every spoken figure gets its own card in ITS line (one figure per sentence: split the sentence)"] if miss else []
 
 
 def lint_build(s: dict) -> list[str]:
@@ -169,8 +191,13 @@ def lint_build(s: dict) -> list[str]:
         for j, (t, sent) in enumerate(zip(dirs, sents)):
             if t.get("card") and not card_in_line(t["card"], sent):
                 err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
-            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")):
+            v2 = not s.get("lint_v1")      # Dec 4 rules (every figure has its card, point_map only for places): scripts written before them carry "lint_v1": true until they are re-planned
+            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")) + (card_figure_errors(sent, t.get("card")) if v2 else []):
+                if not v2 and re.search(r"name sign|theme park", e):
+                    continue
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
+            if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
+                err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")
     if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):

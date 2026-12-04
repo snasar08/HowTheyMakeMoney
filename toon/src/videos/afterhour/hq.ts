@@ -131,28 +131,30 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
 // ---------------- Dec 3: the hq KIND drives the GEOMETRY (not only the colours) ----------------
 // warehouse: high ceiling + steel trusses + hanging lamps, tall pallet racks with bulk boxes down both side walls, concrete floor with painted aisle lines, flatbed carts.
 // factory: same hall, hazard-striped concrete, conveyor belts + steel columns + pipes. store: shop-tile floor, low shelf gondolas with products, a checkout lane. studio: dark floor, light rig, backdrop drapes.
+const name4 = (hq: Hq) => hq.text.toUpperCase();
 const BULK = ["#c9a26b", "#b98a52", "#d8b987", "#a97b45"];
-const floorPlane = (g: THREE.Group, tex: THREE.Texture) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(0, 0.007, 3); m.material.color.setScalar(0.92); g.add(m); };
+const floorPlane = (g: THREE.Group, tex: THREE.Texture) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(0, 0.02, 3); m.material.color.setScalar(0.62); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; g.add(m); };
 const concreteTex = (P: ReturnType<typeof hqPalette>, hazard: boolean) => { const t = canvasTex(512, 512, (c) => {
-  c.fillStyle = "#8d9096"; c.fillRect(0, 0, 512, 512); c.strokeStyle = "#7a7d83"; c.lineWidth = 4; for (const k of [0, 256]) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 512); c.moveTo(0, k); c.lineTo(512, k); c.stroke(); }
+  c.fillStyle = "#5a5e66"; c.fillRect(0, 0, 512, 512); c.strokeStyle = "#7a7d83"; c.lineWidth = 4; for (const k of [0, 256]) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 512); c.moveTo(0, k); c.lineTo(512, k); c.stroke(); }
   c.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 40; i++) c.fillRect((i * 97) % 512, (i * 53) % 512, 60, 18);
   c.fillStyle = hazard ? "#f2c200" : "#e9c21c"; c.fillRect(0, 0, 512, 10); c.fillRect(0, 502, 512, 10);   // a painted line along the tile edge: tiles repeat, so the aisle lines form a grid
   if (hazard) { c.fillStyle = "#222"; for (let i = 0; i < 16; i++) c.fillRect(i * 32 + 8, 0, 14, 10); }
 }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); void P; return t; };
 const rackBay = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>, rr: () => number, len = 2.6, H = 3.3) => {
+  const paint = (k: number) => (rr() < 0.5 ? [P.accent, P.mid, P.dark, P.light][k] : BULK[k]);   // half the boxes are shrink-wrapped in the brand colours
   const r = new THREE.Group(); r.position.set(x, 0, z); r.rotation.y = ry; g.add(r);
   for (const sx of [-len / 2, len / 2]) for (const sz of [-0.45, 0.45]) bxm(r, 0.1, H, 0.1, P.accent, sx, H / 2, sz, 0.015);   // uprights in the brand accent
   for (const y of [0.18, 1.2, 2.25]) {
     for (const sz of [-0.45, 0.45]) bxm(r, len + 0.1, 0.12, 0.08, P.mid, 0, y, sz, 0.01);   // beams
     bxm(r, len, 0.05, 0.9, "#6e5a43", 0, y + 0.08, 0);   // pallet deck
-    let bx0 = -len / 2 + 0.3; while (bx0 < len / 2 - 0.2) { const w = 0.45 + rr() * 0.3, h = 0.55 + rr() * 0.35, k = Math.floor(rr() * 4); bxm(r, w, h, 0.7, BULK[k], bx0 + w / 2 - 0.1, y + 0.1 + h / 2, (rr() - 0.5) * 0.08, 0.015); if (rr() > 0.5) bxm(r, w * 0.9, 0.3, 0.6, k % 2 ? P.accent : BULK[(k + 1) % 4], bx0 + w / 2 - 0.1, y + 0.1 + h + 0.15, 0, 0.012); bx0 += w + 0.06; }
+    let bx0 = -len / 2 + 0.3; while (bx0 < len / 2 - 0.2) { const w = 0.45 + rr() * 0.3, h = 0.55 + rr() * 0.35, k = Math.floor(rr() * 4); bxm(r, w, h, 0.7, paint(k), bx0 + w / 2 - 0.1, y + 0.1 + h / 2, (rr() - 0.5) * 0.08, 0.015); if (rr() > 0.5) bxm(r, w * 0.9, 0.3, 0.6, k % 2 ? P.accent : P.mid, bx0 + w / 2 - 0.1, y + 0.1 + h + 0.15, 0, 0.012); bx0 += w + 0.06; }
   }
 };
 const flatbed = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>) => {
   const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
-  bxm(c, 1.5, 0.08, 0.8, "#3a5f9e", 0, 0.38, 0, 0.02);   // flat deck
+  bxm(c, 1.5, 0.08, 0.8, P.mid, 0, 0.38, 0, 0.02);   // flat deck
   for (const [sx, sz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) cyl(c, 0.1, 0.1, 0.07, "#222", sx, 0.12, sz, 0.01, 14).rotation.x = PI / 2;
-  bxm(c, 0.05, 0.9, 0.7, "#2c4776", -0.78, 0.8, 0, 0.015); bxm(c, 0.05, 0.05, 0.8, "#2c4776", -0.84, 1.22, 0);   // push handle
+  bxm(c, 0.05, 0.9, 0.7, P.accent, -0.78, 0.8, 0, 0.015); bxm(c, 0.05, 0.05, 0.8, P.accent, -0.84, 1.22, 0);   // push handle
   bxm(c, 0.6, 0.45, 0.5, BULK[0], 0.1, 0.65, 0.12, 0.015); bxm(c, 0.5, 0.35, 0.45, P.accent, 0.35, 0.6, -0.15, 0.015); bxm(c, 0.45, 0.3, 0.4, BULK[2], 0.12, 1.02, 0.1, 0.015);
 };
 const trusses = (g: THREE.Group, H: number, P: ReturnType<typeof hqPalette>) => {
@@ -165,6 +167,15 @@ const kindDecor = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>): boo
   if (k === "office" || !k) return false;
   if (k === "warehouse" || k === "factory") {
     const H = 9; floorPlane(g, concreteTex(P, k === "factory")); trusses(g, H, P);
+    // brand wall band high up (the walls below are grey concrete): the red stays an upper band, the hall itself is steel + boxes
+    const band = (w: number, d: number, x: number, z: number) => bxm(g, w, H - 6.1, d, P.wall, x, 6.1 + (H - 6.1) / 2, z);
+    band(16, 0.04, 0, -6.985); for (const sx of [-1, 1]) band(0.04, 22, sx * 7.985, 3.0);
+    // floor: bold painted aisle lines down the hall (they converge from every hero camera) + dashed cross lines, in the brand accent (hazard yellow in a factory)
+    const line = k === "factory" ? "#f2c200" : P.accent, strip = (w: number, d: number, x: number, z: number, col = line) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(x, 0.035, z); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -6; g.add(m); };
+    for (const x of [-2.3, 2.3]) { strip(0.32, 21, x, 3.4); strip(0.1, 21, x * 1.0 + (x < 0 ? -0.3 : 0.3), 3.4, "#ffffff"); }
+    for (const z of [-5, -2, 1, 4, 7, 10]) for (const x of [-5.5, -3.4, 3.4, 5.5]) strip(1.2, 0.22, x, z);
+    // brand banners hanging from the trusses
+    for (const [bx0, bz] of [[-3.6, -2.0], [3.6, -2.0], [-5.4, 2.8], [5.4, 2.8]]) { wallText(g, name4(hq), 2.6, 1.1, P.accent, P.wall, bx0, 5.1, bz); for (const dx of [-1.2, 1.2]) bxm(g, 0.03, 3.5, 0.03, "#222", bx0 + dx, 6.9, bz - 0.01); }
     if (k === "warehouse") {
       for (const sx of [-1, 1]) for (let z = -5.2; z < 9; z += 2.7) rackBay(g, sx * 7.15, z, sx * PI / 2 * -1 + PI, P, rr);   // tall pallet racks with bulk boxes down both side walls
       flatbed(g, -3.4, 3.4, 0.3, P); flatbed(g, 4.0, 5.0, -0.5, P); flatbed(g, 3.6, -3.4, 1.2, P);

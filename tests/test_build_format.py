@@ -187,7 +187,7 @@ def test_plan_carries_hq_on_every_buildroom_shot():
 def test_act_text_is_fitted_to_its_panel():
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert len(re.findall(r"\.fillText\(", src)) == 1 and "export const ftext" in src   # all prop text goes through ftext (shrinks to the panel)
-    assert "ftext(g2, \"$\" + (v / 100).toFixed(2) + \"B\"" in src
+    assert "ftext(g2, fmt(v)" in src and "DAY ONE SALES\"," not in src.replace("DAY ONE SALES\"): it counts", "")   # the counter shows the line's own card figure, never a hardcoded one
 
 
 def test_wall_slots_never_overlap():
@@ -385,3 +385,57 @@ def test_costco_hot_dog_line_shows_a_hot_dog_he_bites():
     sh = toon.ah_shots(toon.make_plan(s))
     dog = [x for x in sh if any(p["name"] == "hot_dog" for p in (x.get("build") or {}).get("pieces", []))]
     assert dog and any((x.get("act") or {}).get("kind") == "eat_bite" for x in dog)
+
+
+# ---- Dec 4 (LEGO r23 review): every shot shows what the line says ----
+def test_naming_lines_need_a_name_sign_not_the_map():
+    from pipeline import room_kits
+    s = "In 1934, you name it Lego, from the Danish words leg godt, meaning play well."
+    bad = room_kits.line_noun_errors(s, [{"name": "k_fac_screen_hanging_wide"}], "point_map")
+    assert bad and "name_sign" in bad[0] + room_kits.resolve("name sign", "factory")["name"]
+    assert room_kits.line_noun_errors(s, [{"name": "name_sign", "text": "LEG GODT = PLAY WELL"}], "hang_sign") == []
+
+
+def test_point_map_only_for_lines_about_places():
+    sc = lambda sent, act: {"format": "build", "brand": json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))["brand"],
+                            "scenes": [{"narration": "You're Costco: x. Then.", "toon": [{"place": "street", "act": "open_door"}, {"place": "buildroom", "act": "carry_box", "add": [{"name": "wood_box_large", "at": "p1"}]}]},
+                                       {"narration": sent, "toon": [{"place": "buildroom", "act": act, "add": [{"name": "chart", "at": "wall1"}]}]}]}
+    assert any("point_map" in e for e in lint.lint_build(sc("In 1993, you merge with Price Club.", "point_map")))
+    assert not any("point_map" in e for e in lint.lint_build(sc("In 1983, you open your first warehouse in Seattle.", "point_map")))
+    assert "point_map" not in toon.BUILD_VARIETY
+
+
+def test_every_spoken_figure_has_its_card():
+    assert lint.card_figure_errors("Today you make about 36 billion bricks a year.", {"text": "1,140", "sub": "BRICKS PER SEC"})
+    assert not lint.card_figure_errors("Today you make about 36 billion bricks a year.", {"text": "36 BILLION", "sub": "A YEAR"})
+    assert lint.card_figure_errors("There are ten Legoland parks.", None) and not lint.card_figure_errors("There are ten Legoland parks.", {"text": "10"})
+    assert not lint.card_figure_errors("You are brave.", None)
+
+
+def test_park_lines_get_park_models():
+    from pipeline import room_kits
+    bad = room_kits.line_noun_errors("There are ten Legoland parks.", [{"name": "k_shop_cash_register_self"}], "cash_cart")
+    assert bad and "theme_park" in bad[0] or "theme park" in bad[0]
+    assert room_kits.line_noun_errors("There are ten parks.", [{"name": "theme_park"}], "place_model") == []
+    assert toon.piece_act({"name": "theme_park"}) == "place_model" and toon.piece_act({"name": "name_sign"}) == "hang_sign"
+
+
+def test_sign_and_park_acts_registered_everywhere():
+    import pathlib, re
+    from pipeline import ah_actions
+    bt = pathlib.Path(ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    for a in ("hang_sign", "place_model"):
+        assert a in ah_actions.BUILD_ACTS and a in lint.BUILD_HANDS_ON and a in toon.BUILD_USE_ACTS and a in toon.BUILD_NOUN_ACTS
+        assert re.search(r"BUILD: Record<string, ActDef> = \{[^}]*" + a, bt)
+    br = pathlib.Path(ROOT / "toon/src/videos/afterhour/buildroom.ts").read_text(encoding="utf-8")
+    assert "theme_park" in br and "name_sign" in br
+
+
+def test_warehouse_hall_is_grey_with_a_brand_band_and_looks_down_an_aisle():
+    import pathlib
+    hq = pathlib.Path(ROOT / "toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    assert "H - 6.1" in hq and "banners hanging" in hq and "painted aisle lines" in hq
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(s))
+    aisle = [x for x in sh if x.get("build") and (x.get("alt") or {}).get("dy") == -0.35 and abs(x["alt"]["yaw"]) >= 0.5]
+    assert len(aisle) >= 2

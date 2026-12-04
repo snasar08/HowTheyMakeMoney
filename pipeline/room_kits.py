@@ -6,7 +6,7 @@ exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words neve
 import difflib
 import re
 
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
 
 # word -> (piece name, "floor" | "wall", act). Pieces: things3d/world names or kits.ts k_<pack>_<piece>.
@@ -68,6 +68,8 @@ LINE_NOUNS = [
     (r"\b(robots?|robot arms?)\b", r"robot_arm|robot", "robot arm", None),
     (r"\b(roller ?coasters?|rides?)\b", r"rollercoaster|coaster", "coaster", None),
     (r"\b(machines?|moulding|molding|assembly line|conveyor)\b", r"mould_machine|conveyor", "mould machine", "mould_bricks"),
+    (r"\b(name[sd]?|named|called|meaning|means|motto|slogan|stands? for)\b", r"name_sign", "name sign", "hang_sign"),     # naming / meaning / motto lines: a big sign with the words goes on the wall
+    (r"\b(theme parks?|amusement parks?|parks|resorts?)\b", r"theme_park", "theme park", "place_model"),                 # parks: small park models (a ride, a castle) pop onto a table
     (r"\b(designers|staff|employees|engineers|workers|developers)\b", r"\b$^", "designers", "staff_in"),     # a head-count line: the people walk in, sit at desks
 ]
 # Dec 3 (Costco round): FOOD / PRODUCT nouns. A line that names a food shows a real piece (a stand with a tray, the food and a drink) and the hero takes a bite (act eat_bite).
@@ -102,6 +104,9 @@ def product_noun_errors(sentence: str, adds: list, act: str | None = None) -> li
     return out
 
 
+for _t in KITS.values():
+    for _w, _p, _k, _a in (("name sign", "name_sign", "wall", "hang_sign"), ("sign", "name_sign", "wall", "hang_sign"), ("motto", "name_sign", "wall", "hang_sign"), ("theme park", "theme_park", "floor", "place_model"), ("park", "theme_park", "floor", "place_model")):
+        _t.setdefault(_w, (_p, _k, _a))
 GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter|k_shop_.*|k_fac_screen.*)$")
 
 

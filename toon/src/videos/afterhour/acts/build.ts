@@ -7,6 +7,7 @@ import { toonMat, outline, canvasTex, seeded } from "../common";
 import { makeExtra } from "../char";
 import type { Char, Look, Expr } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
+import { nameSign, themeParkStand } from "../signs";
 import { foodStand, foodItem, isFood, type Food } from "../food";
 
 type V3 = [number, number, number];
@@ -41,7 +42,9 @@ const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
   const s = side === "r" ? 1 : -1;
   ik(c, side, rig.worldToLocal(p.clone()), pole ?? [s * 1.2, -0.8, -0.3]);
 };
-const rest = (c: Char, side: "l" | "r", dy = -0.55, z = 0.1) => rigOf(c).localToWorld(new Vec(side === "r" ? 0.22 : -0.22, shY(c) + dy, z));
+/** Dec 4 (probe: idle shots): the free arm never hangs frozen: a fidget (~9 cm sweeps at ~1 Hz). AMB.t is the act clock, set by the BUILD wrapper before every tick */
+const AMB = { t: 0 };
+const rest = (c: Char, side: "l" | "r", dy = -0.55, z = 0.1) => rigOf(c).localToWorld(new Vec(side === "r" ? 0.22 : -0.22, shY(c) + dy, z)).add(new Vec(Math.sin(AMB.t * 6.1 + (side === "r" ? 0 : 2)) * 0.05, Math.sin(AMB.t * 7.3 + (side === "r" ? 1 : 3)) * 0.09, 0));
 
 // ---------------------------------------------------------------- building blocks
 const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -77,7 +80,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -147,8 +150,10 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     if (t >= SWEEP) hand = new Vec(mix(PTS[3][0], 1.3, seg(t, SWEEP, SWEEP + 0.5)), mix(PTS[3][1], 1.5, seg(t, SWEEP, SWEEP + 0.5)) + Math.sin(t * 7) * 0.05, 0.05);   // flat hand pats the pinned board
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
     const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);
-    armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
-    armW(hero, "l", rest(hero, "l", -0.4, 0.2));
+    const sway = Math.sin(t * 5) * 0.03;   // never frozen: the whole body breathes / rocks, the free arm swings a little
+    hero.root.position.set(c.heroAt[0] - 0.5 + sway, c.heroAt[1] + Math.abs(sway) * 0.3, c.heroAt[2] + 0.1);
+    armW(hero, s, world(c, hand.clone().add(new Vec(0, Math.sin(t * 4.3) * 0.04, 0))), [1, -0.6, -0.3]);
+    armW(hero, "l", rest(hero, "l", -0.4 + Math.sin(t * 3.1) * 0.06, 0.2 + Math.sin(t * 2.3) * 0.05));
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -208,14 +213,17 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.94), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -0.33); G.add(face);
   let last = "";
-  const draw = (v: number, done: boolean) => { const s = Math.round(v) + ":" + done; if (s === last) return; last = s;
-    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, "$" + (v / 100).toFixed(2) + "B", 256, 110, 440, 150);
-    g2.fillStyle = "#8fa3b5"; ftext(g2, "DAY ONE SALES", 256, 218, 440, 38, 700); tex.needsUpdate = true; };
+  // Dec 4 (Costco: the counter said "DAY ONE SALES $3.79B"): it counts up to the figure on the line's own card (ACT_BRAND.value, e.g. "$303 BILLION") with the card's label
+  const m = /^(\D*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(ACT_BRAND.value ?? "100"), pre = m ? m[1] : "", target = m ? parseFloat(m[2].replace(/,/g, "")) : 100, suf = m ? m[3] : "", dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0, comma = !!m && m[2].includes(",");
+  const fmt = (v: number) => pre + (comma ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + suf;
+  const draw = (v: number, done: boolean) => { const s = v.toFixed(2) + ":" + done; if (s === last) return; last = s;
+    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, fmt(v), 256, 110, 440, 150);
+    g2.fillStyle = "#8fa3b5"; ftext(g2, (ACT_BRAND.label ?? "").toUpperCase(), 256, 218, 440, 38, 700); tex.needsUpdate = true; };
   const conf = sparks(G, new Vec(0.8, 1.6, 0.2), 18, c.seed), coin = sparks(G, new Vec(0.4, 1.4, 0.4), 10, c.seed + 3, "coin");
   const TD = 2.0, HE: EL = [[0, "neutral"], [0.4, "shock"], [TD, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
-    const v = 379 * Math.pow(cl(t / TD), 1.6); draw(Math.min(379, Math.floor(v / 3) * 3 + (t >= TD ? 3 : 0)), t >= TD);
+    draw(target * Math.pow(cl(t / TD), 1.6), t >= TD);
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
     armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
@@ -432,6 +440,41 @@ const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
+/** hang_sign: the line NAMES / MEANS something (a name, a motto): a big sign with the words drops onto the wall (bounce), he taps it twice and grins */
+const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const sign = nameSign(ACT_BRAND.sign ?? ACT_BRAND.name ?? ACT_BRAND.label ?? "NAME", ACT_BRAND.dark, ACT_BRAND.accent); sign.position.set(0.85, 3.4, -0.3); G.add(sign);
+  const TAP = [1.5, 2.1, 2.7], HE: EL = [[0, "focus"], [1.3, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const d = seg(t, 0.2, 0.9), bounce = t > 0.9 ? Math.exp(-(t - 0.9) * 5) * Math.sin((t - 0.9) * 14) * 0.08 : 0;
+    sign.position.y = mix(3.4, 1.75, d) + bounce; sign.rotation.z = (1 - d) * 0.15;
+    const sway = Math.sin(t * 5) * 0.03; hero.root.position.set(c.heroAt[0] - 0.45 + sway, c.heroAt[1] + Math.abs(sway) * 0.3, c.heroAt[2] + 0.15); hero.root.rotation.y = 0.5;
+    const hit = Math.max(...TAP.map((x) => Math.sin(PI * cl((t - x) / 0.35)))), tgt = new Vec(0.45 + Math.sin(t * 2) * 0.05, 1.55 + hit * 0.1 + Math.sin(t * 4) * 0.03, -0.12 + 0.1 * (1 - hit));
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, tgt), seg(t, 1.0, 1.4)), [1, -0.6, -0.3]);
+    armW(hero, "l", rest(hero, "l", -0.4 + Math.sin(t * 3) * 0.05, 0.2));
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in) */
+const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark); G.add(table); table.position.set(0.75, 0, 0.0);
+  const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone());
+  const T = [0.7, 1.5, 2.3], HE: EL = [[0, "focus"], [T[2], "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
+    const sway = Math.sin(t * 5) * 0.03; hero.root.position.set(c.heroAt[0] - 0.45 + sway, c.heroAt[1] + Math.abs(sway) * 0.3, c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55;
+    const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
+    const tgt = world(c, new Vec(0.75 - 0.55 + k * 0.55 + 0.1, 1.15 + put * 0.18, 0.15)).add(new Vec(0, 0, 0));
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.4 + Math.sin(t * 3) * 0.05, 0.2));
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
 /** staff_in: designers walk in through the door, each sits at a desk, and the hero hands the first one a sketch */
 const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
@@ -519,4 +562,12 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite };
+const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model };
+export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, { ...d, build(c: ActCtx): ActRun {
+  const r = d.build(c), still = d.pose === "stand", lastOff = new Vec(), off = new Vec();   // a standing hero rocks his weight (+-8 cm at ~1 Hz) so no hold is ever frozen (probe: idle)
+  return { tick(t: number) {
+    AMB.t = t; const p = c.hero.root.position, p0 = p.clone(), q = r.tick(t);
+    if (still) { if (p.equals(p0)) p.sub(lastOff); off.set(Math.sin(t * 6.5) * 0.08, Math.abs(Math.sin(t * 6.5)) * 0.015, Math.cos(t * 6.5) * 0.03); p.add(off); lastOff.copy(off); }
+    return q;
+  } };
+} }]));
