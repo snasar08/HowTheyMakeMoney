@@ -18,12 +18,20 @@ export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 const WALL_ROT: Record<string, number> = { wall1: 0, wall2: 0, wall3: Math.PI / 2, wall4: -Math.PI / 2 };
 /** small gadgets stand on a little table so they read from the camera (a laptop on the floor is a speck) */
 const PEDESTAL = new Set(["laptop", "phone", "controller", "console", "headset", "mic", "camera", "cash", "cashstack", "coins", "goldbar", "chip", "gpu", "glasses", "medal", "crown", "ring", "key", "lock", "clock", "lightbulb", "legobrick", "puzzlecube", "coffee", "tradingcard", "notebookpc", "keyboard", "pcmouse", "desklamp", "tablelamp", "mug", "coffee_cup", "trophy", "globe", "robot", "drone", "chatbot", "books", "letter", "briefcase", "hanger", "satellite"]);
-const BIG: Record<string, number> = { car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
+const BIG: Record<string, number> = { mould_machine: 1.9, car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
 const fitOf = (p: AhBuildPiece): number => /^wall/.test(p.at) ? Math.min(3.0, (p.scale ?? 1) * 2.1) : (p.scale ?? 1) * ( PEDESTAL.has(p.name) ? 0.95 : BIG[p.name] ?? 1.55);
 
 
 
 const VEH = new Set(["car", "sportscar", "bus", "truck", "van", "taxi", "bike", "scooter", "cart", "trolley"]);   // wheeled in through the door, not popped
+/** a brick-moulding machine: hopper, press, slot and a tray of fresh bricks (the line named a machine / moulding / factory) */
+const mouldMachine = (): THREE.Group => {
+  const g = new THREE.Group(), add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
+  add(1.1, 1.3, 0.75, "#59606e", 0, 0.65, 0); add(1.14, 0.1, 0.8, "#2b2f3a", 0, 1.35, 0); add(0.85, 0.32, 0.6, "#d01012", 0, 1.56, 0); add(0.62, 0.17, 0.04, "#14141c", 0, 0.8, 0.39);
+  add(1.0, 0.05, 0.5, "#c8ccd6", 0, 0.6, 0.65); [["#d01012", -0.3], ["#ffd500", 0], ["#2a7de0", 0.3]].forEach(([col, x]) => add(0.26, 0.14, 0.16, col as string, x as number, 0.69, 0.65));
+  add(0.06, 0.5, 0.06, "#c8ccd6", -0.62, 0.95, 0.3);
+  return g;
+};
 /** a carpenter's workbench: planks, a saw, painted wooden blocks and a wooden duck (the line named a carpenter / wood / workshop) */
 const carpenterBench = (): THREE.Group => {
   const g = new THREE.Group(), add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
@@ -123,7 +131,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
@@ -200,7 +208,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

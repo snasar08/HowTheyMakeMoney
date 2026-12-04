@@ -119,7 +119,7 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "open_door")
 
 
 _NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
@@ -169,7 +169,7 @@ def lint_build(s: dict) -> list[str]:
         for j, (t, sent) in enumerate(zip(dirs, sents)):
             if t.get("card") and not card_in_line(t["card"], sent):
                 err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
-            for e in room_kits.line_noun_errors(sent, t.get("add") or []):
+            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")):
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")

@@ -6,7 +6,7 @@ exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words neve
 import difflib
 import re
 
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
 
 # word -> (piece name, "floor" | "wall", act). Pieces: things3d/world names or kits.ts k_<pack>_<piece>.
@@ -32,7 +32,7 @@ KITS: dict[str, dict[str, tuple[str, str, str]]] = {
         "sales screen": ("chart", "wall", "point_map"), "map": ("chart", "wall", "point_map"),
     },
     "factory": {
-        "robot arm": ("k_fac_robot_arm_a", "floor", "push_button"), "machine": ("k_fac_machine", "floor", "push_button"),
+        "robot arm": ("k_fac_robot_arm_a", "floor", "push_button"), "machine": ("mould_machine", "floor", "mould_bricks"), "moulding": ("mould_machine", "floor", "mould_bricks"), "factory": ("mould_machine", "floor", "mould_bricks"),
         "box": ("k_fac_box_large", "floor", "carry_box"), "screen": ("k_fac_screen_hanging_wide", "wall", "point_map"),
         "desk": ("desk", "floor", "type_code"), "map": ("chart", "wall", "point_map"),
         "counter": ("kitchencounter", "floor", "hand_disc"),
@@ -56,26 +56,33 @@ DEFAULT_WORD = {"game_studio": "desk", "restaurant": "counter", "store": "regist
 for _t in KITS.values():      # every company can start in a workshop (Dec 4: 222 LEGO's carpenter sat at a computer typing code)
     for _w in ("workbench", "carpenter", "workshop", "woodwork"):
         _t.setdefault(_w, ("workbench", "floor", "sand_wood"))
+    for _w in ("machine", "moulding", "molding", "mold machine"):
+        _t.setdefault(_w, ("mould_machine", "floor", "mould_bricks"))
+    for _w in ("designers", "staff", "employees", "workers", "engineers", "team"):      # a head-count line brings the people IN (walk in, sit, get a sketch)
+        _t.setdefault(_w, ("desk", "floor", "staff_in"))
 
 # Dec 4: LINE NOUN -> the piece(s) that must be on screen when the line names it. A line that names one of these things with a generic desk / computer picked is a lint error
 # (plan check: lint.lint_build). (regex on the sentence, regex on the piece names that satisfy it, the kit word to use)
 LINE_NOUNS = [
-    (r"\b(carpenter|carpenters|woodworker|woodwork\w*|workshop|sawmill|sawing|sanding)\b", r"workbench", "workbench"),
-    (r"\b(robots?|robot arms?)\b", r"robot_arm|robot", "robot arm"),
-    (r"\b(roller ?coasters?|rides?)\b", r"rollercoaster|coaster", "coaster"),
-    (r"\b(assembly line|conveyor)\b", r"machine|conveyor|robot", "machine"),
+    (r"\b(carpenter|carpenters|woodworker|woodwork\w*|workshop|sawmill|sawing|sanding)\b", r"workbench", "workbench", "sand_wood"),
+    (r"\b(robots?|robot arms?)\b", r"robot_arm|robot", "robot arm", None),
+    (r"\b(roller ?coasters?|rides?)\b", r"rollercoaster|coaster", "coaster", None),
+    (r"\b(machines?|moulding|molding|assembly line|conveyor)\b", r"mould_machine|conveyor", "mould machine", "mould_bricks"),
+    (r"\b(designers|staff|employees|engineers|workers|developers)\b", r"\b$^", "designers", "staff_in"),     # a head-count line: the people walk in, sit at desks
 ]
-GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter)$")
+GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter|k_shop_.*|k_fac_screen.*)$")
 
 
-def line_noun_errors(sentence: str, adds: list) -> list[str]:
-    """[] when every noun the line names that has a piece in LINE_NOUNS is among the piece names added by its beat (or the beat adds only non-generic pieces)."""
+def line_noun_errors(sentence: str, adds: list, act: str | None = None) -> list[str]:
+    """[] when every noun the line names that has a piece / act in LINE_NOUNS is on screen: its piece among the beat's adds, or its act. A generic desk / screen is not enough."""
     out = []
     names = [str(a.get("name") if isinstance(a, dict) else a) for a in adds]
-    for rx, ok, word in LINE_NOUNS:
+    for rx, ok, word, ok_act in LINE_NOUNS:
         m = re.search(rx, sentence, re.I)
-        if m and not any(re.search(ok, n) for n in names) and (not names or any(GENERIC_PIECES.match(n) for n in names)):
-            out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'}: add a {word!r} piece (room_kits.resolve({word!r}))")
+        if not m or (ok_act and act == ok_act) or any(re.search(ok, n) for n in names):
+            continue
+        if not names or any(GENERIC_PIECES.match(n) for n in names) or ok_act:
+            out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'} with act {act!r}: use room_kits.resolve({word!r}) (piece + act {ok_act or 'that fits'})")
     return out
 
 

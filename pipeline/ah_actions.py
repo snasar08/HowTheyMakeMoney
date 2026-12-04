@@ -339,9 +339,9 @@ ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store"
 # ---- Dec 3 BUILD acts (acts/build.ts): the hero USES the piece the line added to the buildroom studio. Named only by the script's "act" key
 # (no regex table entries). type_code: desk + typing; point_map: marker on a city map board; mocap_suit: dotted suit move; watch_counter: big sales
 # counter ticking up + cheer; carry_box: walk in through a door with a box; hand_disc: game box handed over a counter.
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in"]
 ACTS = ACTS + BUILD_ACTS
-ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "high_five": "walk", "push_button": "stand", "cut_ribbon": "stand", "cash_cart": "walk", "sand_wood": "stand"})
+ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "high_five": "walk", "push_button": "stand", "cut_ribbon": "stand", "cash_cart": "walk", "sand_wood": "stand", "mould_bricks": "stand", "staff_in": "stand"})
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
 ACT_SET["cut_ribbon"] = (("buildroom", "store", "street", "town"), "buildroom")   # the ribbon is also cut at the shop door on launch day
