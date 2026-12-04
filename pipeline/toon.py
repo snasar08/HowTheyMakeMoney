@@ -1904,9 +1904,9 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -1966,21 +1966,21 @@ def vary_repeated_shots(shots: list) -> int:
     return n
 
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
-BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
-BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "carry_box", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
+BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "show_product", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
+BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
 
 
 def piece_act(piece: dict | None) -> str:
     """The act that USES this piece (desk -> type_code, map / screen -> point_map, a screen with a number -> watch_counter ...); carry_box otherwise."""
     if not piece:
-        return "carry_box"
+        return "hand_disc"
     nm = str(piece.get("name") or "").lower()
     for rx, act in PIECE_ACT:
         if re.search(rx, nm):
             if act == "point_map" and re.search(r"\d", str(piece.get("text") or "")):
                 return "watch_counter"
             return act
-    return "carry_box"
+    return "hand_disc"          # Dec 4: a piece with no known use is never answered with a cardboard box (carry_box only when the line names boxes)
 
 
 def ah_build(shots: list) -> None:
@@ -2060,7 +2060,7 @@ def ah_build(shots: list) -> None:
     # Dec 4 (Chipotle: burritos were tiny table props): a line about a food shows the product IN HIS HAND close up: every eat_bite shot has a close camera (probe gate: product piece >= 8% of the frame)
     for s in shots:
         a = s.get("act")
-        if s.get("build") and isinstance(a, dict) and a.get("kind") == "eat_bite":
+        if s.get("build") and isinstance(a, dict) and a.get("kind") in ("eat_bite", "show_product"):
             s["act"] = {**a, "zoom": min(float(a.get("zoom") or 1.0), 0.55)}
             if isinstance(s.get("alt"), dict):
                 s["alt"] = {**s["alt"], "k": min(float(s["alt"].get("k", 1.0)), 0.7)}

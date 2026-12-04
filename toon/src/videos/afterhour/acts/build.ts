@@ -9,6 +9,8 @@ import type { Char, Look, Expr } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
 import { nameSign, themeParkStand } from "../signs";
 import { foodStand, foodItem, isFood, type Food } from "../food";
+import { EVERYDAY } from "./everyday";
+import { isProduct, productItem, productStand, type Product } from "../products";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -78,7 +80,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -89,7 +91,7 @@ export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: 
 /** type_code: the hero sits at a desk, both hands tap the keyboard, a monitor facing the camera scrolls green code and ends on a check */
 const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  hero.root.position.set(c.heroAt[0] - 0.55, c.heroAt[1] - 0.1, c.heroAt[2]); hero.root.rotation.y = 0.95;
+  hero.root.position.set(c.heroAt[0] - 0.55, c.heroAt[1] - 0.1, c.heroAt[2]); hero.root.rotation.y = 0.5;   // Dec 4: turned ~29 deg to the monitor, not 54: the camera sees his face (probe face_hidden)
   bx(G, 0.5, 0.05, 0.5, "#23252f", -0.55, 0.5, 0, 0.012); bx(G, 0.5, 0.6, 0.06, "#23252f", -0.9, 0.85, -0.05, 0.012);   // chair
   bx(G, 0.9, 0.06, 1.5, ACT_BRAND.dark ?? "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, ACT_BRAND.accent ?? "#8a6a4a", 0.3, 0.39, 0, 0.02);
   bx(G, 0.26, 0.025, 0.55, "#d7dbe6", 0.1, 0.82, 0.05, 0.008);   // keyboard
@@ -473,6 +475,25 @@ const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
+/** show_product: the line named a product (cards, a console, a handheld, a tablet): a table with it; he picks it up, holds it up to the camera and turns it side to side (the product is cartoon-big in his hand) */
+const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), kind: Product = isProduct(ACT_BRAND.product ?? "") ? (ACT_BRAND.product as Product) : "prod_console", A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
+  const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
+  const it = productItem(kind, A, D); it.scale.setScalar(2.1); it.userData.product = true; G.add(it);
+  const BASE = new Vec(-0.35, 0, 0.35), RY = 0.35, plate = new Vec(0.75, 1.15, 0.1), GRAB = 0.3, UP = 1.1, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const bob = Math.sin(t * 5) * 0.03;
+    hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.1;
+    const up = seg(t, GRAB, UP), hold = new Vec(BASE.x + 0.28 + Math.sin(t * 2.2) * 0.08, hero.headY - 0.2 + bob, BASE.z + 0.45);
+    const p = lerpV(plate, hold, up);
+    it.position.copy(p); it.rotation.set(0.1, (Math.sin(t * 2.2) * 0.6) * up + 0.2, Math.sin(t * 2.2) * 0.12 * up);
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, p.clone().add(new Vec(0.0, -0.05, -0.05))), seg(t, 0, GRAB)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3 + Math.sin(t * 3) * 0.1, 0.2), [-1, -0.6, -0.1]);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
 /** staff_in: designers walk in through the door, each sits at a desk, and the hero hands the first one a sketch */
 const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
@@ -560,7 +581,9 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model };
+const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model, show_product };
 /** Dec 4 (idle gate, no faking): an act that ends in a hold repeats its real action (he hands the next one over, claps again, places the next model) instead of freezing */
 const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0, eat_bite: 3.3 };
+const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });
 export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, LOOP[k] ? { ...d, build(c: ActCtx): ActRun { const r = d.build(c), L = LOOP[k]; return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } } : d]));
+BUILD.open_door = loopAct(EVERYDAY.open_door, 2.4);   // Dec 4: the doorway shots are never a man standing in a door: he keeps walking up, pushing the door and stepping in (the act loops across cuts)

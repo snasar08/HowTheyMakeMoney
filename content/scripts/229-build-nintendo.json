@@ -112,11 +112,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "workbench",
+              "name": "prod_deck",
               "at": "p2"
             }
           ],
-          "act": "sand_wood",
+          "act": "show_product",
           "card": {
             "text": "1889",
             "kind": "flip",
@@ -154,11 +154,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "console",
+              "name": "prod_console",
               "at": "p3"
             }
           ],
-          "act": "type_code",
+          "act": "show_product",
           "card": {
             "text": "1983",
             "kind": "flip",
@@ -168,7 +168,7 @@
       ]
     },
     {
-      "narration": "In 1985, you bring it to America.",
+      "narration": "In 1985, Super Mario Bros comes to America.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -204,7 +204,7 @@
           "card": {
             "text": "1985",
             "kind": "flip",
-            "sub": "NES IN AMERICA"
+            "sub": "SUPER MARIO BROS"
           }
         }
       ]
@@ -238,11 +238,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "pcmonitor",
+              "name": "prod_handheld",
               "at": "p4"
             }
           ],
-          "act": "hand_disc",
+          "act": "show_product",
           "card": {
             "text": "1989",
             "kind": "flip",
@@ -280,11 +280,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "desk",
+              "name": "prod_tablet",
               "at": "p5"
             }
           ],
-          "act": "high_five",
+          "act": "show_product",
           "card": {
             "text": "2017",
             "kind": "flip",
@@ -322,11 +322,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "wood_box_large",
+              "name": "prod_console",
               "at": "p6"
             }
           ],
-          "act": "carry_box",
+          "act": "show_product",
           "card": {
             "text": "870M+",
             "kind": "screen",
@@ -364,11 +364,11 @@
           "view": "ms",
           "add": [
             {
-              "name": "mould_machine",
+              "name": "prod_cartridge",
               "at": "p7"
             }
           ],
-          "act": "mould_bricks",
+          "act": "show_product",
           "card": {
             "text": "6.2B+",
             "kind": "screen",
@@ -419,11 +419,12 @@
     ],
     "wall_text": "NINTENDO",
     "hq": "red and white game studio with a long stage",
-    "centerpiece": "star",
+    "centerpiece": "product",
     "badge": "game controller",
     "hq_details": [
       "banners"
-    ]
+    ],
+    "product": "console"
   },
   "sources": [
     {

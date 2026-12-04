@@ -119,7 +119,7 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "open_door")
 
 
 _NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
@@ -156,7 +156,7 @@ def spoken_figures(sentence: str) -> list[str]:
 _COUNT_KINDS = [
     ("people", re.compile(r"\b(members?|fans?|employees?|customers?|shoppers?|people|players|users|visitors|workers|staff|designers|engineers|subscribers|students|followers)\b", re.I), {"staff_in"}),
     ("places", re.compile(r"\b(warehouses?|stores?|shops?|parks?|locations?|countries|cities|restaurants|branches|factories|offices|hotels|resorts?)\b", re.I), {"place_model"}),
-    ("things", re.compile(r"\b(bricks?|units?|games?|products?|cars?|toys?|items?|copies|pieces|burgers?|sold|made|makes?|produce[sd]?)\b", re.I), {"mould_bricks", "carry_box", "eat_bite"}),
+    ("things", re.compile(r"\b(bricks?|units?|games?|products?|cars?|toys?|items?|copies|pieces|burgers?|sold|made|makes?|produce[sd]?)\b", re.I), {"mould_bricks", "carry_box", "eat_bite", "show_product"}),
     ("money", re.compile(r"[$]|\b(dollars?|euros?|revenue|sales|profit)\b", re.I), {"cash_cart", "eat_bite"}),
 ]
 _YEAR = re.compile(r"^(1[5-9]\d\d|20\d\d)$")
@@ -219,6 +219,22 @@ def core_product_errors(s: dict) -> list[str]:
     return []
 
 
+def centerpiece_errors(s: dict) -> list[str]:
+    """Dec 4 (Nintendo: a giant red star filled a third of every shot and meant nothing): in new scripts the centerpiece is the brand's PRODUCT (a big model of it on a plinth) or "none"."""
+    if not (str(s.get("id", "")).isdigit() and int(s["id"]) > 225) or s.get("lint_v1"):
+        return []
+    from . import brand_hq
+    b = s.get("brand") or {}
+    cp = str(b.get("centerpiece") or "").strip().lower()
+    if cp == "none":
+        return []
+    if cp != "product":
+        return [f"build: brand.centerpiece {cp!r} means nothing on screen: use \"product\" (a big model of what the brand makes, set brand.product) or \"none\""]
+    if not brand_hq.piece_for_product(b.get("product")):
+        return [f"build: brand.centerpiece is \"product\" but brand.product {b.get('product')!r} has no library piece: build it (food.ts / products.ts) and add its noun to room_kits"]
+    return []
+
+
 def lint_build(s: dict) -> list[str]:
     """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
     if s.get("format") != "build":
@@ -252,7 +268,7 @@ def lint_build(s: dict) -> list[str]:
             if t.get("card") and not card_in_line(t["card"], sent):
                 err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
             v2 = not s.get("lint_v1")      # Dec 4 rules (every figure has its card, point_map only for places): scripts written before them carry "lint_v1": true until they are re-planned
-            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")) + (card_figure_errors(sent, t.get("card")) if v2 else []):
+            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act"), strict=v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225) + (card_figure_errors(sent, t.get("card")) if v2 else []):
                 if not v2 and re.search(r"name sign|theme park", e):
                     continue
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
@@ -262,7 +278,7 @@ def lint_build(s: dict) -> list[str]:
                 err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in card_label_errors(sent, t.get("card"), str(s.get("description") or ""))]
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
-    err += core_product_errors(s)
+    err += core_product_errors(s) + centerpiece_errors(s)
     ch, wt = str((s.get("hero") or {}).get("chest") or "").strip(), str((s.get("brand") or {}).get("wall_text") or "").strip()
     if ch and wt and len(wt) <= 12 and ch.upper() != wt.upper():
         err.append(f"build: hero.chest {ch!r} is a cut-off name: shirt text is the WHOLE brand name {wt.upper()!r} (it shrinks to fit) or absent")

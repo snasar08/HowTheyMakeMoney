@@ -23,11 +23,13 @@ const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null 
 /** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
 export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  let n = 0, hid = 0; const vis: unknown[] = [];
   scene.traverse((o) => {
     if (!o.userData.wallText) return;
-    o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
-    const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) o.visible = false;
+    n++; o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
+    const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) { o.visible = false; hid++; } else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
   });
+  scene.userData.wallTextStat = { n, hidden: hid, vis: vis };
 }
 
 export function probeFrame(p: ProbeIn) {
@@ -107,7 +109,7 @@ export function probeFrame(p: ProbeIn) {
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
       const nb = ndcBox(bb, cam); if (!nb.front) return;
       const area = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4;
-      if (area > 0.05) un.push({ geo: gt, area: +area.toFixed(3) });
+      if (area > 0.05) { const chain: string[] = []; for (let q: THREE.Object3D | null = o; q && chain.length < 4; q = q.parent) chain.push(q.type + ((q as THREE.Mesh).geometry?.type ? ":" + (q as THREE.Mesh).geometry.type : "")); un.push({ geo: gt, area: +area.toFixed(3), at: bb.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), size: bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), chain }); }
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
@@ -118,6 +120,6 @@ export function probeFrame(p: ProbeIn) {
   let tn = 0, tu = 0;
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });
   if (tn) out.town = { n: tn, untinted: tu };
-  out.text = { n, off };
+  out.text = { n, off }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

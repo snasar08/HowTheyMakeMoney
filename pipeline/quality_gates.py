@@ -102,7 +102,7 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
                 fails.append({"rule": "unnamed_big_object", "shot": sh, "frame": f, "detail": u})
         s = shots[sh]
         kind = (s.get("act") or {}).get("kind")
-        if kind == "eat_bite" and s.get("build"):
+        if kind in ("eat_bite", "show_product") and s.get("build"):
             a = (p.get("product") or {}).get("area", 0)
             if a < MIN_PRODUCT:
                 fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"food piece covers {a:.3f} of the frame (< {MIN_PRODUCT})"})

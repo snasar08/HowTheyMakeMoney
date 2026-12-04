@@ -106,7 +106,7 @@ def test_piece_act_map():
     assert pa({"name": "flatscreen", "text": "CITY MAP"}) == "point_map" and pa({"name": "map"}) == "point_map"
     assert pa({"name": "k_fac_screen_wide", "text": "$3.79B"}) == "watch_counter"
     assert pa({"name": "kitchencounter"}) == "push_button" and pa({"name": "wood_box_large"}) == "carry_box"
-    assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "carry_box" and pa(None) == "carry_box"
+    assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "hand_disc" and pa(None) == "hand_disc"
 
 
 def test_build_short_ends_outside_like_it_began():
@@ -514,3 +514,32 @@ def test_card_label_words_come_from_the_line_or_its_facts():
     assert not lint.card_label_errors(line, {"text": "1987", "sub": "VANCOUVER"}, "")
     assert not lint.card_label_errors("Today you run 4,000 restaurants.", {"text": "4,000", "sub": "RESTAURANTS"}, "")
     assert lint.lint_build({"format": "build", "scenes": [], "id": "1"}) is not None
+
+
+def test_every_product_noun_needs_a_piece_he_shows_and_the_library_matches_products_ts():
+    import pathlib, re
+    from pipeline import room_kits
+    ts = pathlib.Path("toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
+    parts = re.findall(r'"(prod_[a-z]+)"', re.search(r"PRODUCTS = \[(.*?)\]", ts, re.S).group(1))
+    assert parts == room_kits.PRODUCT_PARTS
+    line = "In 1989, you release the Game Boy."
+    assert room_kits.line_noun_errors(line, [], "point_map", strict=True)                      # nothing shown: error names the piece
+    assert not room_kits.line_noun_errors(line, [{"name": "prod_handheld", "at": "p1"}], "show_product", strict=True)
+    assert any("no 'prod_phone' piece" in e for e in room_kits.line_noun_errors("You sell a phone.", [], "type_code", strict=True))   # a missing part is named
+    assert not room_kits.line_noun_errors(line, [], "point_map", strict=False)                  # old scripts keep their lint
+
+
+def test_centerpiece_must_be_the_product_or_none_in_new_scripts():
+    from pipeline import lint
+    s = {"id": "230", "brand": {"centerpiece": "star", "product": "console"}}
+    assert lint.centerpiece_errors(s)
+    s["brand"]["centerpiece"] = "product"; assert lint.centerpiece_errors(s) == []
+    s["brand"]["product"] = "spaceship"; assert lint.centerpiece_errors(s)
+    s["brand"]["centerpiece"] = "none"; assert lint.centerpiece_errors(s) == []
+    assert lint.centerpiece_errors({"id": "222", "brand": {"centerpiece": "bricks"}}) == []
+
+
+def test_no_carry_box_in_the_street_or_as_a_default():
+    from pipeline import toon
+    assert toon.piece_act(None) != "carry_box" and toon.piece_act({"name": "unknown_thing"}) != "carry_box"
+    assert "carry_box" not in toon.BUILD_VARIETY

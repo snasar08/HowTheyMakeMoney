@@ -4,10 +4,12 @@
 // by a hash of the brand name, so two companies never share a layout. Called from sets.ts buildroom(hq).
 import * as THREE from "three";
 import SLOTS from "./wallslots.json";
+import { productItem, isProduct } from "./products";
+import { foodItem, isFood } from "./food";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
 
 export type Hq = { name: string; text: string; colors: { dark: string; accent: string; mid: string; light: string }; shape: "hall" | "chamfer" | "alcove" | "arches"; family: "slab" | "round" | "bench" | "pod";
-  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower"; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; kind?: "office" | "warehouse" | "factory" | "store" | "studio"; seed: number; key: string };
+  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower" | "product" | "none"; product?: string; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; kind?: "office" | "warehouse" | "factory" | "store" | "studio"; seed: number; key: string };
 
 const PI = Math.PI;
 /** centre + size of a wall slot (wallslots.json is the one list of wall rects; pipeline test checks they never overlap) */
@@ -99,9 +101,15 @@ const shape = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
 /** a unique centerpiece, always behind the hero's spot and clear of the door lane sides */
 const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
   const c = new THREE.Group(); c.position.set(0, 0, -4.9); g.add(c);
+  if (hq.center === "none") return;
   const plinth = (r: number) => { cyl(c, r, r * 1.08, 0.3, P.dark, 0, 0.15, 0, 0.02); cyl(c, r * 0.92, r * 0.92, 0.06, P.accent, 0, 0.33, 0, 0); };
   const gold = P.accent, body = mixHex(P.accent, "#ffffff", 0.25);
-  if (hq.center === "star") {   // a giant faceted star on a plinth
+  if (hq.center === "product") {   // Dec 4 (Nintendo): the centerpiece IS the brand's product: a big model of it on a plinth (a console, a deck of cards, a burrito ...)
+    plinth(1.0); const pn = hq.product ?? "";
+    let it: THREE.Object3D | undefined;
+    if (isProduct(pn)) it = productItem(pn, P.accent, P.dark); else if (isFood(pn)) it = foodItem(pn).root;
+    if (it) { it.name = "centerpiece_" + pn; it.scale.setScalar(isProduct(pn) ? 4.4 : 5.5); it.position.set(0, 1.35, 0); it.rotation.y = -0.35; c.add(it); }
+  } else if (hq.center === "star") {   // a giant faceted star on a plinth
     plinth(1.1);
     const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.55 : 1.2, a = (i / 10) * PI * 2 + PI / 2; i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.3, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 }), paintMat(gold)); m.position.set(0, 1.9, -0.15); m.castShadow = true; outline(m, 0.02); c.add(m);
