@@ -492,10 +492,13 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const bob = Math.sin(t * 5) * 0.03;
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
     const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.72, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 4: chest height, to the side of his head: never between the camera and his face
-    if (dock) { const k = 0.5 + 0.5 * Math.sin(t * 3.0); hold = hold.clone().lerp(new Vec(0.95, 1.12 + 0.05, 0.3), k * 0.9); }   // the cartridge is pushed into the console on the table
+    const ss = 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, t - UP) / 2.2);   // one real stroke every 1.1 s
+    const s = t > UP ? ss : 0;
+    if (dock) hold = hold.clone().lerp(new Vec(0.95, 1.17, 0.3), s * 0.9);   // the cartridge goes into the console on the table: a clear down-stroke
+    if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.4 * s, 0));   // lifted to play, then lowered
     const p = lerpV(plate, hold, up);
-    it.position.copy(p); it.rotation.set(0.1, 0.25, 0); const off = useProduct(it, kind, t).multiplyScalar(SC);
-    const free = new Vec(p.x + off.x + Math.sin(t * 8) * 0.09, p.y + off.y + Math.cos(t * 8) * 0.07, p.z + off.z + 0.05);   // the working hand keeps moving ON the product (probe: wrist path >= 0.3 m / 0.6 s)
+    it.position.copy(p); it.rotation.set(0.1, 0.25, 0); const off = useProduct(it, kind, t, s).multiplyScalar(SC);
+    const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move (fan and deal, push in, lift, slide a grip): no fidgeting
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), [1, -0.6, -0.1]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - 0.22 * (kind === "prod_cartridge" ? 0 : 1), p.y - 0.1, p.z + 0.02)), up), [-1, -0.6, -0.1]);
     return { pose: "stand", t, expr: he };
@@ -521,9 +524,9 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const jump = Math.max(0, Math.sin(t * 4)), jy = 100 - 46 * jump; g2.fillStyle = A; g2.fillRect(70, jy, 20, 20); g2.fillStyle = "#fff"; g2.fillRect(80, jy + 4, 6, 6); tex.needsUpdate = true;
     const bob = Math.sin(t * 6) * 0.015;
     hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1] + Math.abs(bob), c.heroAt[2] + 0.45); hero.root.rotation.y = 0.3;
-    const hp = new Vec(Math.sin(t * 7) * 0.06, 0.95 + bob, 0.85); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, Math.cos(t * 7) * 0.15);
-    armW(hero, "r", world(c, new Vec(hp.x + 0.1 + Math.sin(t * 11) * 0.1, hp.y + 0.05 + Math.cos(t * 11) * 0.06, hp.z + 0.02)), [1, -0.6, -0.1]);
-    armW(hero, "l", world(c, new Vec(hp.x - 0.1 + Math.cos(t * 9) * 0.1, hp.y + 0.05 + Math.sin(t * 9) * 0.06, hp.z + 0.02)), [-1, -0.6, -0.1]);
+    const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 2.2), hp = new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, Math.cos(t * 7) * 0.15);
+    armW(hero, "r", world(c, new Vec(hp.x + 0.1, hp.y + 0.05, hp.z + 0.02)), [1, -0.6, -0.1]);
+    armW(hero, "l", world(c, new Vec(hp.x - 0.1, hp.y + 0.05, hp.z + 0.02)), [-1, -0.6, -0.1]);
     return { pose: "stand", t, expr: he };
   } };
 } };

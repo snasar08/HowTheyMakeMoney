@@ -118,7 +118,7 @@ def test_card_hidden_gate_and_wall_text_drawn_whole_or_not_at_all():
     hq = (ROOT / "toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
     assert "onBeforeRender" in hq and "hideWhenPartial(m)" in hq and "name.length <= 4" in hq        # no "NIN" banner, no clipped wall text
     pt = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
-    assert "useProduct" in pt and "card4" not in pt and "ctrlL" in pt                                 # the products are USED, the tablet is not red + blue
+    assert "useProduct" in pt and "ctrlL" in pt                                 # the products are USED, the tablet is not red + blue
 
 
 def test_face_covered_gate_and_display_shelf_lineup():

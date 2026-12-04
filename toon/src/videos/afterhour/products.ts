@@ -42,25 +42,27 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
   return g;
 };
 
-/** Dec 4 (Nintendo: "he just holds it"): the hero USES the product. Moves the named parts: cards fan and flick, the cartridge goes in and out of the slot, the handheld screen flickers and its buttons
- *  are pressed, the tablet's grips slide on and off. Returns where his working hand goes (offset from the item centre, item units) so the hand moves ON the product. */
-export const useProduct = (g: THREE.Group, kind: Product, t: number): THREE.Vector3 => {
+/** Dec 4 (Nintendo: "he just holds it"): the hero USES the product in real, readable moves, one stroke per ~1.1 s (s runs 0..1..0 smoothly; the wrist travels >= 0.4 m per stroke, no fidgeting):
+ *  deck: the hand fans the cards and DEALS the top card down onto the table; console: the cartridge is lifted out, then pushed in with a clear down-stroke; handheld: lifted up to play (screen lit, buttons
+ *  pressed), then lowered (the lift itself is done by the act); tablet: a grip slides off and back on. Returns where his working hand goes (offset from the item centre, item units). */
+export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THREE.Vector3 => {
   const by = (n: string) => g.getObjectByName(n);
   if (kind === "prod_deck") {
-    const a = 0.28 + 0.2 * Math.sin(t * 3.2); for (let i = 0; i < 5; i++) { const c = by("card" + i); if (c) { c.rotation.z = (i - 2) * a; c.position.y = Math.max(0, Math.sin(t * 5 + i * 1.3)) * 0.02; } }
-    return new THREE.Vector3(Math.sin(t * 3.2) * 0.12, -0.06 + Math.cos(t * 3.2) * 0.03, 0.08);
+    const a = 0.1 + 0.3 * Math.min(1, s * 2); for (let i = 0; i < 5; i++) { const c = by("card" + i); if (c) c.rotation.z = (i - 2) * a; }
+    const h = new THREE.Vector3(0.08 * s, -0.04 - 0.17 * s, 0.1); const top = by("card4"); if (top) { top.position.x = h.x * 0.8; top.position.y = h.y + 0.06; top.rotation.z = (4 - 2) * a * (1 - s); }
+    return h;
   }
-  if (kind === "prod_console") { const c = by("cart"); const k = 0.5 + 0.5 * Math.sin(t * 3.0); if (c) c.position.y = 0.025 + 0.085 * k; return new THREE.Vector3(0.0, 0.06 + 0.07 * k, 0.04); }
+  if (kind === "prod_console") { const c = by("cart"); const y = 0.025 + 0.17 * (1 - s); if (c) c.position.y = y; return new THREE.Vector3(0.0, y + 0.03, 0.05); }
   if (kind === "prod_handheld") {
-    const sc = by("screen") as THREE.Mesh | undefined; if (sc) (sc.material as THREE.MeshBasicMaterial).color?.setHSL((t * 0.6) % 1, 0.6, 0.62);
-    const A = by("btnA"), B = by("btnB"); if (A) A.position.z = 0.026 - (Math.sin(t * 9) > 0 ? 0.008 : 0); if (B) B.position.z = 0.026 - (Math.sin(t * 9) < 0 ? 0.008 : 0);
-    return new THREE.Vector3(0.04 + Math.sin(t * 9) * 0.02, -0.07, 0.06);
+    const sc = by("screen") as THREE.Mesh | undefined; if (sc) (sc.material as THREE.MeshBasicMaterial).color?.setHSL(s > 0.3 ? (t * 0.6) % 1 : 0.6, 0.6, s > 0.3 ? 0.62 : 0.3);
+    const A = by("btnA"), B = by("btnB"); if (A) A.position.z = 0.026 - (s > 0.5 && Math.sin(t * 9) > 0 ? 0.008 : 0); if (B) B.position.z = 0.026 - (s > 0.5 && Math.sin(t * 9) < 0 ? 0.008 : 0);
+    return new THREE.Vector3(0.05, -0.07, 0.06);
   }
   if (kind === "prod_tablet") {
-    const k = 0.5 + 0.5 * Math.sin(t * 2.4), L = by("ctrlL"), R = by("ctrlR"); if (L) L.position.x = -0.157 - 0.14 * (1 - k); if (R) R.position.x = 0.157 + 0.14 * (1 - k);
-    return new THREE.Vector3(0.157 + 0.14 * (1 - k), 0, 0.05);
+    const x = 0.157 + 0.17 * (1 - s), L = by("ctrlL"), R = by("ctrlR"); if (L) L.position.x = -0.157 - 0.17 * (1 - s) * 0.0 - 0.0; if (R) R.position.x = x;
+    return new THREE.Vector3(x, 0, 0.05);
   }
-  return new THREE.Vector3(Math.sin(t * 4) * 0.05, -0.05 + Math.cos(t * 4) * 0.04, 0.05);
+  return new THREE.Vector3(0, 0, 0.05);
 };
 
 /** the library piece: a small table with a tray and the product on it (~1.2 m wide), like foodStand */
