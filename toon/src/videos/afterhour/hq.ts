@@ -7,7 +7,7 @@ import SLOTS from "./wallslots.json";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
 
 export type Hq = { name: string; text: string; colors: { dark: string; accent: string; mid: string; light: string }; shape: "hall" | "chamfer" | "alcove" | "arches"; family: "slab" | "round" | "bench" | "pod";
-  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower"; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; seed: number; key: string };
+  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower"; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; kind?: "office" | "warehouse" | "factory" | "store" | "studio"; seed: number; key: string };
 
 const PI = Math.PI;
 /** centre + size of a wall slot (wallslots.json is the one list of wall rects; pipeline test checks they never overlap) */
@@ -20,7 +20,7 @@ export const lumOf = (c: string) => { const o = hex(c); return 0.2126 * o.r + 0.
 export const hqPalette = (hq: Hq) => {
   const { dark, accent, mid, light } = hq.colors;
   const wall = dark, carpet = lumOf(dark) < 0.05 ? "#1f1f22" : mixHex(dark, "#000000", 0.35);
-  return { wall, trim: accent, carpet, rug: mid, rug2: accent, band: accent, ceil: mixHex(dark, "#ffffff", 0.12), light, accent, dark };
+  return { wall, trim: accent, carpet, rug: mid, rug2: accent, band: accent, ceil: mixHex(dark, "#ffffff", 0.12), light, accent, dark, mid };
 };
 
 const bxm = (p: THREE.Object3D, w: number, h: number, d: number, col: string, x: number, y: number, z: number, ink = 0, glow = false) => {
@@ -128,9 +128,72 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
   }
 };
 
+// ---------------- Dec 3: the hq KIND drives the GEOMETRY (not only the colours) ----------------
+// warehouse: high ceiling + steel trusses + hanging lamps, tall pallet racks with bulk boxes down both side walls, concrete floor with painted aisle lines, flatbed carts.
+// factory: same hall, hazard-striped concrete, conveyor belts + steel columns + pipes. store: shop-tile floor, low shelf gondolas with products, a checkout lane. studio: dark floor, light rig, backdrop drapes.
+const BULK = ["#c9a26b", "#b98a52", "#d8b987", "#a97b45"];
+const floorPlane = (g: THREE.Group, tex: THREE.Texture) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(0, 0.007, 3); m.material.color.setScalar(0.92); g.add(m); };
+const concreteTex = (P: ReturnType<typeof hqPalette>, hazard: boolean) => { const t = canvasTex(512, 512, (c) => {
+  c.fillStyle = "#8d9096"; c.fillRect(0, 0, 512, 512); c.strokeStyle = "#7a7d83"; c.lineWidth = 4; for (const k of [0, 256]) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 512); c.moveTo(0, k); c.lineTo(512, k); c.stroke(); }
+  c.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 40; i++) c.fillRect((i * 97) % 512, (i * 53) % 512, 60, 18);
+  c.fillStyle = hazard ? "#f2c200" : "#e9c21c"; c.fillRect(0, 0, 512, 10); c.fillRect(0, 502, 512, 10);   // a painted line along the tile edge: tiles repeat, so the aisle lines form a grid
+  if (hazard) { c.fillStyle = "#222"; for (let i = 0; i < 16; i++) c.fillRect(i * 32 + 8, 0, 14, 10); }
+}); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); void P; return t; };
+const rackBay = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>, rr: () => number, len = 2.6, H = 3.3) => {
+  const r = new THREE.Group(); r.position.set(x, 0, z); r.rotation.y = ry; g.add(r);
+  for (const sx of [-len / 2, len / 2]) for (const sz of [-0.45, 0.45]) bxm(r, 0.1, H, 0.1, P.accent, sx, H / 2, sz, 0.015);   // uprights in the brand accent
+  for (const y of [0.18, 1.2, 2.25]) {
+    for (const sz of [-0.45, 0.45]) bxm(r, len + 0.1, 0.12, 0.08, P.mid, 0, y, sz, 0.01);   // beams
+    bxm(r, len, 0.05, 0.9, "#6e5a43", 0, y + 0.08, 0);   // pallet deck
+    let bx0 = -len / 2 + 0.3; while (bx0 < len / 2 - 0.2) { const w = 0.45 + rr() * 0.3, h = 0.55 + rr() * 0.35, k = Math.floor(rr() * 4); bxm(r, w, h, 0.7, BULK[k], bx0 + w / 2 - 0.1, y + 0.1 + h / 2, (rr() - 0.5) * 0.08, 0.015); if (rr() > 0.5) bxm(r, w * 0.9, 0.3, 0.6, k % 2 ? P.accent : BULK[(k + 1) % 4], bx0 + w / 2 - 0.1, y + 0.1 + h + 0.15, 0, 0.012); bx0 += w + 0.06; }
+  }
+};
+const flatbed = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>) => {
+  const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+  bxm(c, 1.5, 0.08, 0.8, "#3a5f9e", 0, 0.38, 0, 0.02);   // flat deck
+  for (const [sx, sz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) cyl(c, 0.1, 0.1, 0.07, "#222", sx, 0.12, sz, 0.01, 14).rotation.x = PI / 2;
+  bxm(c, 0.05, 0.9, 0.7, "#2c4776", -0.78, 0.8, 0, 0.015); bxm(c, 0.05, 0.05, 0.8, "#2c4776", -0.84, 1.22, 0);   // push handle
+  bxm(c, 0.6, 0.45, 0.5, BULK[0], 0.1, 0.65, 0.12, 0.015); bxm(c, 0.5, 0.35, 0.45, P.accent, 0.35, 0.6, -0.15, 0.015); bxm(c, 0.45, 0.3, 0.4, BULK[2], 0.12, 1.02, 0.1, 0.015);
+};
+const trusses = (g: THREE.Group, H: number, P: ReturnType<typeof hqPalette>) => {
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), paintMat("#3c3f46")); deck.rotation.x = PI / 2; deck.position.set(0, H - 0.02, 3); g.add(deck);
+  for (let z = -6; z <= 12; z += 3) { bxm(g, 15.8, 0.28, 0.2, "#5c6168", 0, H - 0.4, z, 0.01); for (let x = -7; x <= 7; x += 2.3) bxm(g, 0.08, 0.5, 0.08, "#5c6168", x, H - 0.55, z + 0.1); }
+  for (const x of [-5.5, -2, 2, 5.5]) for (const z of [-4, 1, 6]) { cyl(g, 0.01, 0.01, 1.8, "#222", x, H - 1.3, z, 0, 6); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.4, 20, 1, true), paintMat("#d9dde2")); sh.position.set(x, H - 2.3, z); g.add(sh); bxm(g, 0.5, 0.05, 0.5, "#fff6d6", x, H - 2.45, z, 0, true); }
+};
+const kindDecor = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>): boolean => {
+  const k = hq.kind, rr = seeded(hq.seed + 11);
+  if (k === "office" || !k) return false;
+  if (k === "warehouse" || k === "factory") {
+    const H = 9; floorPlane(g, concreteTex(P, k === "factory")); trusses(g, H, P);
+    if (k === "warehouse") {
+      for (const sx of [-1, 1]) for (let z = -5.2; z < 9; z += 2.7) rackBay(g, sx * 7.15, z, sx * PI / 2 * -1 + PI, P, rr);   // tall pallet racks with bulk boxes down both side walls
+      flatbed(g, -3.4, 3.4, 0.3, P); flatbed(g, 4.0, 5.0, -0.5, P); flatbed(g, 3.6, -3.4, 1.2, P);
+      for (let i = 0; i < 6; i++) bxm(g, 0.8, 0.7, 0.7, BULK[i % 4], -5.2 + (i % 3) * 0.85, 0.35 + Math.floor(i / 3) * 0.7, -5.9, 0.015);   // a stack of bulk boxes by the back wall
+    } else {
+      for (const sx of [-1, 1]) { bxm(g, 1.0, 0.7, 22, "#3b3f46", sx * 7.1, 0.35, 3, 0.02); bxm(g, 0.8, 0.06, 22, "#222", sx * 7.1, 0.73, 3); for (let z = -5; z < 9; z += 1.8) bxm(g, 0.5, 0.4, 0.5, BULK[Math.floor(rr() * 4)], sx * 7.1, 0.95, z, 0.015); }   // conveyor belts carrying parts
+      for (const sx of [-1, 1]) for (let z = -4; z < 9; z += 4.5) bxm(g, 0.35, H, 0.35, P.accent, sx * 6.2, H / 2, z, 0.02);   // steel columns
+      for (const x of [-3, 3]) cyl(g, 0.18, 0.18, 22, "#7b8088", x, H - 1.1, 3, 0.01, 12).rotation.x = PI / 2;   // pipes along the ceiling
+    }
+    return true;
+  }
+  if (k === "store") {
+    const t = canvasTex(512, 512, (c) => { c.fillStyle = "#e9e6df"; c.fillRect(0, 0, 512, 512); c.fillStyle = "#cfcac0"; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) c.fillRect(i * 64, j * 64, 64, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 5.5); floorPlane(g, t);
+    for (const sx of [-1, 1]) for (let z = -5; z < 9; z += 2.4) { const s = new THREE.Group(); s.position.set(sx * 7.0, 0, z); g.add(s); bxm(s, 0.6, 1.9, 2.0, P.dark, 0, 0.95, 0, 0.02); for (const y of [0.45, 0.95, 1.45]) { bxm(s, 0.7, 0.05, 2.05, P.accent, 0, y, 0); for (let i = 0; i < 4; i++) bxm(s, 0.35, 0.3, 0.35, [P.accent, P.light, P.mid, "#ffffff"][(i + Math.floor(rr() * 4)) % 4], 0.0, y + 0.18, -0.75 + i * 0.5, 0.012); } }
+    bxm(g, 2.4, 1.0, 0.9, P.dark, 3.4, 0.5, -3.0, 0.02); bxm(g, 2.4, 0.06, 1.0, P.accent, 3.4, 1.03, -3.0);   // checkout lane
+    return true;
+  }
+  if (k === "studio") {
+    const t = canvasTex(256, 256, (c) => { c.fillStyle = "#1c1d22"; c.fillRect(0, 0, 256, 256); c.strokeStyle = "#2c2e36"; c.lineWidth = 3; c.strokeRect(0, 0, 256, 256); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 7); floorPlane(g, t);
+    for (const sx of [-1, 1]) for (let z = -4; z < 9; z += 3.6) bxm(g, 0.12, 5.2, 1.6, mixHex(P.dark, "#000000", 0.4), sx * 7.5, 2.6, z, 0.01);   // heavy drapes
+    bxm(g, 15, 0.12, 0.12, "#111", 0, 6.0, -1.5); bxm(g, 15, 0.12, 0.12, "#111", 0, 6.0, 4.5); for (const x of [-5, -2.5, 0, 2.5, 5]) { bxm(g, 0.4, 0.4, 0.5, "#222", x, 5.8, -1.5, 0.01); bxm(g, 0.32, 0.32, 0.05, "#fff6d6", x, 5.8, -1.26, 0, true); }
+    return true;
+  }
+  return false;
+};
+
 /** all the HQ decor that goes in the set group (the set's own box is built with the palette in sets.ts) */
 export const hqDecor = (g: THREE.Group, hq: Hq) => {
-  const P = hqPalette(hq), H = 6.5, name = hq.text.toUpperCase();
+  const P = hqPalette(hq), H = hq.kind === "warehouse" || hq.kind === "factory" ? 9 : 6.5, name = hq.text.toUpperCase();
   shape(g, hq, P); centerpiece(g, hq, P);
   // the name, big and plain, each item in its own wall slot (never under the clock, never cut by a neighbour): back wall row above the door + both side walls
   { const t = slot("text_main"), tl = slot("text_l"), tr = slot("text_r"); wallText(g, name, t.w, t.h, P.accent, null, t.u, t.v, -6.96); wallText(g, name, tl.w, tl.h, P.accent, null, tl.u, tl.v, -6.96); wallText(g, name, tr.w, tr.h, P.accent, null, tr.u, tr.v, -6.96);
@@ -142,7 +205,8 @@ export const hqDecor = (g: THREE.Group, hq: Hq) => {
   // accent band round the walls + brand light strips on the ceiling
   bxm(g, 16, 0.35, 0.06, P.accent, 0, 1.55, -6.95); for (const sx of [-1, 1]) bxm(g, 0.06, 0.35, 22, P.accent, sx * 7.96, 1.55, 3.0);
   bxm(g, 16, 0.08, 0.05, P.accent, 0, 3.74, -6.93, 0, true);
-  for (const x of [-4.6, -1.5, 1.5, 4.6]) bxm(g, 0.35, 0.05, 20, P.accent, x, H - 0.06, 2.5, 0, true);
+  const kinded = kindDecor(g, hq, P);   // warehouse / factory / store / studio: own floor, ceiling, racks (no carpet, no office light strips)
+  if (!kinded) for (const x of [-4.6, -1.5, 1.5, 4.6]) bxm(g, 0.35, 0.05, 20, P.accent, x, H - 0.06, 2.5, 0, true);
   const rr = seeded(hq.seed);
   // carpet: a bold brand pattern (stripes / diamonds / rings by seed) so the floor is never plain
   const pat = hq.seed % 3, ctex = canvasTex(512, 512, (c) => {
@@ -152,9 +216,10 @@ export const hqDecor = (g: THREE.Group, hq: Hq) => {
     else { for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(256, 256, k * 80, 0, PI * 2); c.stroke(); } }
   });
   ctex.wrapS = ctex.wrapT = THREE.RepeatWrapping; ctex.repeat.set(4, 5.5);
+  if (!kinded) {
   const car = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: ctex, toneMapped: false })); car.rotation.x = -PI / 2; car.position.set(0, 0.006, 3); car.material.color.setScalar(0.78); g.add(car);
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 12), new THREE.MeshBasicMaterial({ color: P.accent, toneMapped: false })); lane.rotation.x = -PI / 2; lane.position.set(0, 0.009, -2); lane.material.color.multiplyScalar(0.8); g.add(lane);   // a runner in the brand colour from the door to the hero
-  const lane2 = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), new THREE.MeshBasicMaterial({ color: P.carpet, toneMapped: false })); lane2.rotation.x = -PI / 2; lane2.position.set(0, 0.011, -2); g.add(lane2);
+  const lane2 = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), new THREE.MeshBasicMaterial({ color: P.carpet, toneMapped: false })); lane2.rotation.x = -PI / 2; lane2.position.set(0, 0.011, -2); g.add(lane2); }
   if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); wallText(g, name.slice(0, 3), q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }
   if (hq.details.includes("mural")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd), mt = canvasTex(256, 360, (c) => { c.fillStyle = P.dark; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 8; i++) { c.fillStyle = [P.accent, P.mid, P.light][i % 3]; c.fillRect(rr() * 200, rr() * 300, 30 + rr() * 60, 30 + rr() * 50); } }); const m = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); m.position.set(sx * 7.93, q.v, q.u); m.rotation.y = ry; g.add(m); }
   void toonMat;

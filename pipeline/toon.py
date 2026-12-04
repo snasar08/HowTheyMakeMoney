@@ -1898,9 +1898,9 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -1916,7 +1916,7 @@ def build_idle_errors(shots: list) -> list[str]:
             out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
     return out
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
-BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
+BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
 BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "carry_box", "cut_ribbon", "point_map", "high_five", "watch_counter"]
 
 

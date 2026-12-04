@@ -7,6 +7,7 @@ import { toonMat, outline, canvasTex, seeded } from "../common";
 import { makeExtra } from "../char";
 import type { Char, Look, Expr } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
+import { foodStand, foodItem, isFood, type Food } from "../food";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -76,7 +77,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -405,6 +406,32 @@ const mould_bricks: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
+/** eat_bite: the line named a food (a $1.50 hot dog): a tray with the food + a drink; he picks the food up, brings it to his mouth, takes a BITE (the end disappears, crumbs fly), chews happily, then holds it up */
+const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), kind: Food = isFood(ACT_BRAND.food ?? "") ? (ACT_BRAND.food as Food) : "hot_dog";
+  const stand = foodStand(kind); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
+  const it = foodItem(kind); it.root.scale.setScalar(1.35); G.add(it.root);
+  const BASE = new Vec(-0.45, 0, 0.3), RY = 0.6, f = new Vec(Math.sin(RY), 0, Math.cos(RY)), axis = new Vec(Math.cos(RY), 0, -Math.sin(RY));
+  const mouth = new Vec(BASE.x, hero.headY - 0.1, BASE.z).addScaledVector(f, 0.3);
+  const crumbs = sparks(G, mouth.clone().add(new Vec(0, -0.05, 0)), 8, c.seed + 41, "coin");
+  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 1.25, BITE = 1.6, END = 3.2, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [END, "grin"]];
+  return { tick(t) {
+    const he = ex(t, HE); hero.set(t, "stand", he);
+    const chew = t > BITE && t < END ? Math.sin((t - BITE) * 13) : 0;
+    hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(chew) * 0.02, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY;
+    const hold = mouth.clone().addScaledVector(axis, -0.17).add(new Vec(0, -0.01 + (t > BITE ? chew * 0.01 : 0), 0));
+    const lower = new Vec(0.1, mouth.y - 0.3, BASE.z + 0.45).addScaledVector(f, 0.0);
+    let p = lerpV(plate, hold, seg(t, GRAB, MOUTH));
+    if (t > END) p = lerpV(hold, lower, seg(t, END, END + 0.5));
+    it.root.position.copy(p); it.root.rotation.set(0, RY * seg(t, GRAB, MOUTH), 0.12 * seg(t, GRAB, MOUTH));
+    it.chunk.visible = t < BITE;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, p.clone().add(new Vec(0, -0.03, 0))), seg(t, 0, GRAB)), [1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    crumbs(t - BITE);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
 /** staff_in: designers walk in through the door, each sits at a desk, and the hero hands the first one a sketch */
 const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
@@ -427,7 +454,7 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       const x = mix(5.0, X[i], k);
       f.root.position.set(c.heroAt[0] + x, c.heroAt[1] - (sitting ? 0.12 : 0) * sit, c.heroAt[2] + (sitting ? 0 : 0.1));
       f.root.rotation.y = sitting ? PI : -PI / 2;
-      f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "smile" : "happy");
+      f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "grin" : "smile");
     });
     const give = seg(t, HAND - 0.9, HAND), sk = new Vec(mix(-0.3, 0.5, give), mix(1.25, 0.95, give) + (1 - give) * Math.sin(t * 8) * 0.07, mix(0.55, 0.0, give));
     sketch.visible = t > 0.1 && t < HAND + 1.6; sketch.position.copy(sk);
@@ -492,4 +519,4 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in };
+export const BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite };

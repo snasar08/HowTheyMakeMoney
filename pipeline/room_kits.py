@@ -6,7 +6,7 @@ exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words neve
 import difflib
 import re
 
-BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in"]
+BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
 
 # word -> (piece name, "floor" | "wall", act). Pieces: things3d/world names or kits.ts k_<pack>_<piece>.
@@ -70,6 +70,38 @@ LINE_NOUNS = [
     (r"\b(machines?|moulding|molding|assembly line|conveyor)\b", r"mould_machine|conveyor", "mould machine", "mould_bricks"),
     (r"\b(designers|staff|employees|engineers|workers|developers)\b", r"\b$^", "designers", "staff_in"),     # a head-count line: the people walk in, sit at desks
 ]
+# Dec 3 (Costco round): FOOD / PRODUCT nouns. A line that names a food shows a real piece (a stand with a tray, the food and a drink) and the hero takes a bite (act eat_bite).
+# FOOD_PARTS = the library (toon/src/videos/afterhour/food.ts FOODS; a test keeps them equal). A noun in PRODUCT_NOUNS whose part is NOT in FOOD_PARTS fails lint and the message names the missing part to build.
+FOOD_PARTS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco"]
+PRODUCT_NOUNS = [
+    (r"\b(hot ?dogs?|frankfurters?)\b", "hot_dog"), (r"\b(burgers?|cheeseburgers?|hamburgers?)\b", "burger"), (r"\b(pizzas?)\b", "pizza"),
+    (r"\b(ice ?creams?)\b", "ice_cream"), (r"\b(coffees?|lattes?|espressos?)\b", "coffee"), (r"\b(donuts?|doughnuts?)\b", "donut"),
+    (r"\b(rotisserie chickens?|fried chickens?|chicken)\b", "chicken"), (r"\b(fries|french fries|chips)\b", "fries"), (r"\b(sodas?|colas?|soft drinks?|milkshakes?)\b", "soda"),
+    (r"\b(cakes?|cupcakes?)\b", "cake"), (r"\b(sandwich(es)?|sub sandwich(es)?)\b", "sandwich"), (r"\b(cookies?|brownies?)\b", "cookie"), (r"\b(tacos?|burritos?)\b", "taco"),
+    # nouns with NO library part yet: the lint lists the part to build (add it to food.ts FOODS + FOOD_PARTS)
+    (r"\b(sushi)\b", "sushi"), (r"\b(popcorn)\b", "popcorn"), (r"\b(noodles?|ramen)\b", "noodles"), (r"\b(salad)\b", "salad"), (r"\b(pretzels?)\b", "pretzel"),
+]
+for _t in KITS.values():
+    for _w, _p in (("hot dog", "hot_dog"), ("burger", "burger"), ("pizza", "pizza"), ("ice cream", "ice_cream"), ("coffee", "coffee"), ("donut", "donut"), ("chicken", "chicken"), ("fries", "fries"), ("soda", "soda"), ("cake", "cake"), ("sandwich", "sandwich"), ("cookie", "cookie"), ("taco", "taco")):
+        _t.setdefault(_w, (_p, "floor", "eat_bite"))
+
+
+def product_noun_errors(sentence: str, adds: list, act: str | None = None) -> list[str]:
+    """Plan check: a food / product the line NAMES must be a real piece on screen and the hero must use it (eat_bite). A part missing from the library is named so it gets built."""
+    out, names = [], [str(a.get("name") if isinstance(a, dict) else a) for a in adds]
+    for rx, part in PRODUCT_NOUNS:
+        m = re.search(rx, sentence, re.I)
+        if not m:
+            continue
+        if part not in FOOD_PARTS:
+            out.append(f"the line names {m.group(0)!r} but the library has no {part!r} piece: build it (toon/src/videos/afterhour/food.ts FOODS + room_kits.FOOD_PARTS) before this line can be planned")
+        elif part not in names:
+            out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'}: add the {part!r} piece (room_kits.resolve({m.group(0).lower()!r})) and act 'eat_bite' (he takes a bite)")
+        elif act != "eat_bite":
+            out.append(f"the line names {m.group(0)!r} and adds {part!r} but the act is {act!r}: use 'eat_bite' so he picks it up and takes a bite")
+    return out
+
+
 GENERIC_PIECES = re.compile(r"^(desk|pcmonitor|monitor|computer|laptop|console|kitchencounter|k_shop_.*|k_fac_screen.*)$")
 
 
@@ -83,7 +115,7 @@ def line_noun_errors(sentence: str, adds: list, act: str | None = None) -> list[
             continue
         if not names or any(GENERIC_PIECES.match(n) for n in names) or ok_act:
             out.append(f"the line names {m.group(0)!r} but the picture adds {names or 'nothing'} with act {act!r}: use room_kits.resolve({word!r}) (piece + act {ok_act or 'that fits'})")
-    return out
+    return out + product_noun_errors(sentence, adds, act)
 
 
 ALL_ACTS = set(BUILD_ACTS) | set(EVERYDAY)

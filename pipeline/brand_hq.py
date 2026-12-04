@@ -2,7 +2,7 @@
 
 Script block (all text is plain words, no logos): {"name", "colors": ["#hex", ...], "props": [...], "wall_text", "hq", "centerpiece", "hq_details": [...]}.
 `hq_for(script)` returns the normalised dict the plan carries in every buildroom shot's build["hq"]:
-  {name, text, colors{dark, accent, mid, light}, shape, family, center, details, badge, seed, key}
+  {name, text, colors{dark, accent, mid, light}, shape, family, center, details, badge, kind, seed, key}
 Shape / family / centerpiece / badge come from the writer's words when they match, else from a hash of the company name, so two
 companies never share a layout (never just a recolour). No logo, ever: the badge is a plain shape with a generic symbol + the name as text."""
 import hashlib
@@ -13,6 +13,17 @@ FAMILIES = ["slab", "round", "bench", "pod"]
 CENTERS = ["star", "bricks", "globe", "podium", "ring", "tower"]
 BADGES = ["controller", "brick", "gear", "star", "burger", "ball", "rocket", "cart"]
 DETAILS = ["banners", "mural", "neon"]
+KINDS = ["office", "warehouse", "factory", "store", "studio"]
+# the hq KIND drives the room GEOMETRY (hq.ts kindDecor), not only the colours: warehouse = high ceiling + tall pallet racks + concrete floor with aisle lines + flatbed cart
+KIND_WORDS = {"warehouse": r"warehouse|depot|distribution|wholesale|pallet|\brack", "factory": r"\bfactory|\bplant\b|\bmill\b|assembly|production line|foundry", "studio": r"\bstudio|soundstage|stage set|arcade|film set|backlot", "store": r"\bstores?\b|\bshop|supermarket|boutique|\bmall\b|\bmarket\b|showroom"}
+
+
+def kind_of(b: dict) -> str:
+    txt = " ".join(str(b.get(k) or "") for k in ("hq", "props", "centerpiece")).lower()
+    for k, rx in KIND_WORDS.items():
+        if re.search(rx, txt):
+            return k
+    return "office"
 WORDS = {
     "shape": {"chamfer": r"angled|diagonal|chamfer|octagon|corner", "alcove": r"stage|alcove|platform|loft|recess|theat", "arches": r"arch|colonnade|gallery|classic|vault", "hall": r"hall|box|open|warehouse|studio"},
     "family": {"round": r"round|circle|table|roundtable", "bench": r"bench|shared|long|communal", "pod": r"pod|cubicle|partition|booth", "slab": r"slab|desk|plain|block"},
@@ -96,7 +107,8 @@ def hq_for(script: dict) -> dict | None:
         "center": _pick(b.get("centerpiece"), WORDS["center"], CENTERS, seed, 7),
         "details": keyed,
         "badge": _pick([b.get("badge"), b.get("centerpiece")] if b.get("badge") else [b.get("hq"), b.get("props"), b.get("centerpiece")], WORDS["badge"], BADGES, seed, 11),
+        "kind": kind_of(b),
         "seed": seed % 100000,
     }
-    hq["key"] = f"{re.sub(r'[^a-z0-9]', '', name.lower())}{hq['seed']}"
+    hq["key"] = f"{re.sub(r'[^a-z0-9]', '', name.lower())}{hq['seed']}{hq['kind'][:1]}"
     return hq

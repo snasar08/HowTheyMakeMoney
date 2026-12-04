@@ -61,3 +61,19 @@ def test_hero_filling_the_frame_fails_and_dollies_out():
 def test_buildroom_probe_wired_into_the_renderer():
     src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
     assert "probeFrame(" in src and "poseAt" in src and (ROOT / "toon/src/videos/afterhour/probe.ts").exists()
+
+
+def test_hidden_face_fails_and_autofix_swings_the_camera():
+    """Dec 4 (Costco: three frames showed the back of his head): a hero facing > 70 degrees away from the camera fails unless he is walking away."""
+    back = pr(0, 0)
+    back["face"] = {"ang": 120}
+    back["pose"] = "stand"
+    v = qg.check([back])
+    assert "face_hidden" in rules(v)
+    walk = dict(back, pose="walk")
+    assert "face_hidden" not in rules(qg.check([walk]))
+    shots = [{"alt": {"yaw": 0.8, "k": 1.0, "dy": 0.0}}]
+    qg.autofix(shots, v)
+    assert shots[0]["alt"]["yaw"] == 0.0
+    qg.autofix(shots, v)
+    assert shots[0]["alt"]["yaw"] != 0.0

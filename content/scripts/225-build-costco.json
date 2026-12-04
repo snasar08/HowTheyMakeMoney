@@ -238,11 +238,11 @@
           "mood": "laugh",
           "add": [
             {
-              "name": "kitchencounter",
+              "name": "hot_dog",
               "at": "p4"
             }
           ],
-          "act": "hand_disc",
+          "act": "eat_bite",
           "view": "ms",
           "card": {
             "text": "$1.50",

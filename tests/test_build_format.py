@@ -206,6 +206,25 @@ def test_wall_slots_never_overlap():
     assert {"text_main", "clock", "badge_l", "door"} <= {s["id"] for s in d["slots"]}
 
 
+def test_wall_slots_never_meet_across_a_corner():
+    """Dec 4 (Costco frame 10 read "COSTCOSTCO"): two texts on neighbouring walls, near the same corner, at the same height, read as one word from the hero camera.
+    Unfold the corner: distance of a slot from the corner along its wall; two slots at overlapping heights need >= 4 m between them across the corner, else a vertical gap."""
+    d = json.loads((ROOT / "toon/src/videos/afterhour/wallslots.json").read_text(encoding="utf-8"))
+    W = d["walls"]
+    back = [s for s in d["slots"] if s["wall"] == "back"]
+    for side in ("left", "right"):
+        corner_u = 1 if side == "right" else 0           # the back wall's u axis runs left -> right
+        for b in back:
+            db = (W["back"]["u"][1] - b["u"][1]) if side == "right" else (b["u"][0] - W["back"]["u"][0])      # gap from the back slot to the corner
+            for s in (x for x in d["slots"] if x["wall"] == side):
+                ds = s["u"][0] - W[side]["u"][0] - 0     # side u starts at the back corner minus 0: u = z, back wall at u=-7
+                ds = s["u"][0] - (-7.0)
+                vgap = max(s["v"][0] - b["v"][1], b["v"][0] - s["v"][1])
+                both_text = b["id"].startswith("text") and s["id"].startswith("text")      # two NAME texts never meet across a corner, whatever their heights (Costco frame 9)
+                if (both_text or vgap <= 0.3) and "screen" not in b["id"] + s["id"] and "door" not in b["id"]:
+                    assert db + ds >= 4.0, f"{b['id']} and {s['id']} read as one line across the {side} corner ({db + ds:.1f} m apart)"
+
+
 def test_act_labels_are_not_hardcoded_to_one_script():
     """process bug (LEGO test): the push_button board said PRE-ORDERS on a bricks-per-second line; labels come from the line's card (ACT_BRAND.label)."""
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
@@ -307,3 +326,62 @@ def test_no_act_in_more_than_two_lines_of_one_script():
         assert all(n <= 2 for a, n in count.items() if a not in toon.BUILD_NOUN_ACTS), (name, count)
         assert all(x["chars"][0]["look"].get("flat") for x in shots)           # brand outfits are unlit
         assert (shots[0].get("act") or {}).get("kind") == "carry_box" and not shots[0].get("build")   # he walks in carrying the first piece
+
+
+# ---- Dec 3 Costco round: hq KIND drives geometry; food nouns need a real piece + a bite act ----
+def test_hq_kind_comes_from_the_brand_words():
+    from pipeline import brand_hq
+    base = {"name": "X", "colors": ["#112233", "#ffcc00"], "wall_text": "X", "centerpiece": "star"}
+    assert brand_hq.kind_of({**base, "hq": "huge open warehouse hall with tall pallet racks"}) == "warehouse"
+    assert brand_hq.kind_of({**base, "hq": "a noisy factory floor"}) == "factory"
+    assert brand_hq.kind_of({**base, "hq": "bright corner shop"}) == "store"
+    assert brand_hq.kind_of({**base, "hq": "glass office tower"}) == "office"
+    hq = brand_hq.hq_for({"brand": {**base, "hq": "open warehouse"}})
+    assert hq["kind"] == "warehouse" and hq["key"].endswith("w")
+
+
+def test_every_hq_kind_has_its_own_geometry_in_hq_ts():
+    import pathlib
+    src = pathlib.Path("toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    sets = pathlib.Path("toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
+    for kind in ("warehouse", "factory", "store", "studio"):
+        assert f'k === "{kind}"' in src, f"hq.ts kindDecor has no geometry for kind {kind!r}"
+    for part in ("rackBay", "flatbed", "trusses", "concreteTex"):
+        assert part in src, part
+    assert "BIGHALL" in sets and "H = BIGHALL ? 9" in sets   # a warehouse / factory hall is taller than the office
+
+
+def test_food_noun_needs_a_real_piece_and_a_bite():
+    from pipeline import room_kits
+    bad = room_kits.line_noun_errors("The famous hot dog costs just $1.50.", [{"name": "kitchencounter"}], "hand_disc")
+    assert bad and "hot_dog" in bad[0] and "eat_bite" in bad[0]
+    assert room_kits.line_noun_errors("The famous hot dog costs just $1.50.", [{"name": "hot_dog"}], "eat_bite") == []
+    wrong_act = room_kits.line_noun_errors("The hot dog is cheap.", [{"name": "hot_dog"}], "hand_disc")
+    assert wrong_act and "eat_bite" in wrong_act[0]
+    missing = room_kits.line_noun_errors("You also sell sushi.", [{"name": "hot_dog"}], "eat_bite")
+    assert missing and "'sushi'" in missing[0] and "build it" in missing[0]     # no library part: the message lists the part to build
+    assert room_kits.resolve("hot dog", "store")["act"] == "eat_bite"
+
+
+def test_food_library_matches_food_ts_and_the_act_is_registered_everywhere():
+    import pathlib, re
+    from pipeline import room_kits, ah_actions, lint, toon
+    ts = pathlib.Path("toon/src/videos/afterhour/food.ts").read_text(encoding="utf-8")
+    foods = re.findall(r'"([a-z_]+)"', re.search(r"FOODS = \[(.*?)\]", ts, re.S).group(1))
+    assert foods == room_kits.FOOD_PARTS
+    for kind in foods:
+        assert f'kind === "{kind}"' in ts or kind == "chicken", f"food.ts has no model for {kind}"
+    assert "eat_bite" in ah_actions.BUILD_ACTS and "eat_bite" in lint.BUILD_HANDS_ON and "eat_bite" in toon.BUILD_USE_ACTS and "eat_bite" in toon.BUILD_NOUN_ACTS
+    bt = pathlib.Path("toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert re.search(r"BUILD: Record<string, ActDef> = \{[^}]*eat_bite", bt)
+    assert toon.piece_act({"name": "hot_dog"}) == "eat_bite"
+
+
+def test_costco_hot_dog_line_shows_a_hot_dog_he_bites():
+    import json
+    from pipeline import toon, lint
+    s = json.load(open("content/scripts/225-build-costco.json", encoding="utf8"))
+    assert lint.lint_build(s) == []
+    sh = toon.ah_shots(toon.make_plan(s))
+    dog = [x for x in sh if any(p["name"] == "hot_dog" for p in (x.get("build") or {}).get("pieces", []))]
+    assert dog and any((x.get("act") or {}).get("kind") == "eat_bite" for x in dog)
