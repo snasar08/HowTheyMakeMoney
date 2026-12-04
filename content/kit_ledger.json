@@ -16,5 +16,11 @@
     "brand": "BEAST INDUSTRIES",
     "kit": "tech",
     "variant": 0
+  },
+  {
+    "script_id": "226",
+    "brand": "ERAS TOUR",
+    "kit": "music",
+    "variant": 0
   }
 ]

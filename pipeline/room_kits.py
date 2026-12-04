@@ -263,7 +263,7 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
              "stripe": acc, "floorA": fa, "floorB": fb, "planks": planks, "rug": main, "rug2": mix(main, "#ffffff", 0.3),
              "ceil": mix("#ffffff", main, 0.08) if not dark else mix("#20202a", main, 0.2), "sky": list(sky), "plant2": acc}
     num = (script.get("hero") or {}).get("number")
-    kit_name = field if field in ("locker", "tech") else ""
+    kit_name = field if field in ("locker", "tech", "music") else ""      # a singer's home base uses the company-floor layout (amp racks, light bars) in HER colours
     bname = str(row[0] if row else script.get("company") or "")
     variant = pick_variant(field, bname, script.get("id", 0), ledger)
     rep = brand_repeat(field, bname, script.get("id", 0), ledger)
@@ -296,7 +296,7 @@ LIVE_NEEDS = [(r"\b(ocean|oceans|sea|seas|trash|plastic|beach)\b", "ocean_cleanu
               (r"\b(rocket|spaceship|satellite)\b", "rocket_launch"), (r"\b(school|classroom|teacher)\b", "school_room"), (r"\b(hospital|doctor|surgery)\b", "hospital_room"),
               (r"\b(food bank|meal|meals|feed|feeding)\b", "food_bank"), (r"\b(house|houses|home)\b", "house_build")]
 LIVE_BOXY = r"\b(box|boxes|crate|crates|package|packages|parcel|deliver|delivers|delivered|ship|ships|shipping|warehouse)\b"
-LIVE_MOVING_ACTS = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
+LIVE_MOVING_ACTS = ("home_cheer", "clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
                     "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "dribble", "shoot", "layup", "dunk",
                     "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
                     "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")

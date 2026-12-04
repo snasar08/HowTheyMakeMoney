@@ -1915,7 +1915,7 @@ def ah_currency(txt: str) -> str:
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
 PIECE_ACT = [(r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "sign_at_desk", "slap_card", "raise_trophy", "bump_screen", "clean_ocean", "pump_well", "plant_tree")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "home_cheer", "sign_at_desk", "slap_card", "raise_trophy", "bump_screen", "clean_ocean", "pump_well", "plant_tree")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -2050,6 +2050,18 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
                     s["view"] = mirror.get(s.get("view"), s.get("view"))
                     if s.get("alt"):
                         s["alt"] = {**s["alt"], "yaw": -s["alt"].get("yaw", 0)}
+        # Dec 4 (Sam): when a trip is the LAST line, the last cut of that line is him back home in his room, with every souvenir on display
+        trips = [i for i, s in enumerate(shots) if not s.get("build") and (s.get("act") or {}).get("kind") in LIVE_SOUVENIR]
+        rooms = [i for i, s in enumerate(shots) if s.get("build")]
+        if trips and rooms and rooms[-1] < trips[-1] == len(shots) - 1 and sum(1 for s in shots if s.get("_k") == shots[-1].get("_k")) >= 2:
+            import copy
+            lb, last = copy.deepcopy(shots[rooms[-1]]), shots[-1]
+            for key in ("set", "build", "chars", "alt", "view", "act"):
+                if key in lb:
+                    last[key] = lb[key]
+            last["build"] = {**last["build"], "add": -1}
+            last["act"] = {"kind": "home_cheer"}      # back home: he walks his souvenirs pumping both fists (never a held desk pose)
+            last.pop("cam", None)
         souv: list = []        # Dec 4: he comes back from a trip with a souvenir: its banner is on his wall from the next room shot on
         for i, s in enumerate(shots):
             k = (s.get("act") or {}).get("kind")

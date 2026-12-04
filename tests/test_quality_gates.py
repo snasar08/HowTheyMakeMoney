@@ -118,3 +118,30 @@ def test_hidden_face_fails_and_autofix_swings_the_camera():
     assert shots[0]["alt"]["yaw"] == 0.0
     qg.autofix(shots, v)
     assert shots[0]["alt"]["yaw"] != 0.0
+
+
+def test_half_visible_wall_text_fails_then_swings_then_hides():
+    """Dec 4 (MrBeast "BEAST INDUSTR"): wall text must be fully in frame OR fully out; partial = fail. Autofix: camera yaw first, then hide the name for that shot."""
+    ok_in, ok_out = pr(0, 0), pr(1, 1)
+    ok_in["wall"] = {"n": 1, "in": 1, "out": 0, "partial": 0}
+    ok_out["wall"] = {"n": 1, "in": 0, "out": 1, "partial": 0}
+    assert "wall_text_partial" not in rules(qg.check([ok_in, ok_out]))
+    half = pr(2, 2)
+    half["wall"] = {"n": 1, "in": 0, "out": 0, "partial": 1}
+    v = qg.check([half])
+    assert "wall_text_partial" in rules(v)
+    shots = [{}, {}, {"alt": {"yaw": 0.0, "k": 1.0, "dy": 0.0}}]
+    qg.autofix(shots, v)
+    assert shots[2]["alt"]["yaw"] != 0.0 and not shots[2].get("noWallText")
+    qg.autofix(shots, v)
+    assert shots[2].get("noWallText") is True
+
+
+def test_trip_last_line_ends_in_the_room_with_all_souvenirs():
+    s = json.loads((ROOT / "content/scripts/225-live-mrbeast.json").read_text(encoding="utf-8"))
+    shots = toon.ah_shots(toon.make_plan(s))
+    assert shots[-1].get("build")
+    names = [p["name"] for p in shots[-1]["build"]["pieces"]]
+    assert {"souv_sapling_pot", "souv_trash_trophy", "souv_water_jug"} <= set(names)
+    src = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
+    assert "pointed bow" in src and "flag with his badge" in src and "rail" in src          # a real boat: hull, rail, cabin, flag

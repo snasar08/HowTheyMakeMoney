@@ -103,5 +103,11 @@ export function probeFrame(p: ProbeIn) {
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
   out.text = { n, off };
+  // wall text (userData.walltext): fully in frame OR fully out of it; a partly visible name ("BEAST INDUSTR") is a failure
+  { let wn = 0, wi = 0, wo = 0, wp = 0;
+    scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam);
+      const inside = nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, outside = !nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1;
+      if (inside) wi++; else if (outside) wo++; else wp++; });
+    out.wall = { n: wn, in: wi, out: wo, partial: wp }; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

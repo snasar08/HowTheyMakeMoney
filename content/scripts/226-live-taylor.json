@@ -1,0 +1,249 @@
+{
+  "id": "226",
+  "slug": "live-taylor",
+  "company": "Taylor Swift",
+  "format": "live",
+  "story_mode": "live",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 85,
+  "title": "You're Taylor Swift: 149 Shows on the Eras Tour",
+  "name_card": "You are Taylor Swift",
+  "name_sub": "Singer-songwriter",
+  "tags": [
+    "taylor swift",
+    "eras tour",
+    "live-it",
+    "you-are",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HER STUDIO",
+  "loop": "So next time you hear a song, remember:",
+  "cta": "Which era is your favorite? Comment it.",
+  "cta_question": "Which era is your favorite?",
+  "first_comment": "149 shows, 51 cities, five continents. Which era is your favorite?",
+  "hero": {
+    "skin": "f1c9a0",
+    "hair": "ponytail",
+    "hair_color": "e8c872",
+    "outfit": "hoodie",
+    "shirt": "7a4ab0",
+    "pants": "1d2433",
+    "trim": "f0c36a",
+    "shoes": "ffffff",
+    "height": 1.0
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Taylor Swift",
+      "url": "https://en.wikipedia.org/wiki/Taylor_Swift"
+    },
+    {
+      "title": "Wikipedia: The Eras Tour",
+      "url": "https://en.wikipedia.org/wiki/The_Eras_Tour"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "ERAS TOUR",
+    "colors": [
+      "#7a4ab0",
+      "#f0c36a",
+      "#111111"
+    ],
+    "props": [
+      "mic",
+      "guitar"
+    ],
+    "wall_text": [
+      "ERAS TOUR"
+    ],
+    "hq": "studio",
+    "centerpiece": "trophy",
+    "hq_details": [
+      "k_arena_banner"
+    ],
+    "symbol": "ball"
+  },
+  "scenes": [
+    {
+      "narration": "You're Taylor Swift, and you are the highest-grossing live music artist of all time.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "ponytail",
+          "hair_color": "e8c872",
+          "outfit": "hoodie",
+          "shirt": "7a4ab0",
+          "pants": "1d2433",
+          "trim": "f0c36a",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "mic",
+              "at": "p1"
+            }
+          ],
+          "act": "sing_stage"
+        }
+      ]
+    },
+    {
+      "narration": "Your Eras Tour begins in Glendale, Arizona, on March 17, 2023.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "ponytail",
+          "hair_color": "e8c872",
+          "outfit": "hoodie",
+          "shirt": "7a4ab0",
+          "pants": "1d2433",
+          "trim": "f0c36a",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "guitar",
+              "at": "p2"
+            }
+          ],
+          "act": "guitar"
+        }
+      ]
+    },
+    {
+      "narration": "It spans 149 shows in 51 cities across 21 countries and five continents.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "ponytail",
+          "hair_color": "e8c872",
+          "outfit": "hoodie",
+          "shirt": "7a4ab0",
+          "pants": "1d2433",
+          "trim": "f0c36a",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "card": {
+            "text": "149 SHOWS",
+            "kind": "screen",
+            "sub": "ERAS TOUR"
+          },
+          "act": "watch_counter"
+        }
+      ]
+    },
+    {
+      "narration": "It becomes the first tour ever to earn over 1 billion dollars, and then over 2 billion.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "ponytail",
+          "hair_color": "e8c872",
+          "outfit": "hoodie",
+          "shirt": "7a4ab0",
+          "pants": "1d2433",
+          "trim": "f0c36a",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "laugh",
+          "card": {
+            "text": "$2 BILLION",
+            "kind": "screen",
+            "sub": "ERAS TOUR"
+          },
+          "act": "count_cash"
+        }
+      ]
+    },
+    {
+      "narration": "It ends in Vancouver, Canada, on December 8, 2024.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "ponytail",
+          "hair_color": "e8c872",
+          "outfit": "hoodie",
+          "shirt": "7a4ab0",
+          "pants": "1d2433",
+          "trim": "f0c36a",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_arena_trophy",
+              "at": "p3"
+            }
+          ],
+          "act": "raise_trophy"
+        }
+      ]
+    }
+  ]
+}

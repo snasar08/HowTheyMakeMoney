@@ -67,6 +67,10 @@ def check(probes: list[dict]) -> dict:
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+    for p in probes:       # wall text: fully in frame OR fully out; partial = fail (insert shots included)
+        w = p.get("wall") or {}
+        if w.get("partial"):
+            fails.append({"rule": "wall_text_partial", "shot": p.get("shot"), "frame": p.get("f"), "detail": w})
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
@@ -192,6 +196,17 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["alt"] = {**a, "yaw": -0.4 if a.get("yaw", 0) >= 0 else 0.4, "k": min(0.85, a.get("k", 1.0)), "dy": 0.25}
             shots[i]["chars"] = [c for c in shots[i].get("chars", []) if not c.get("fg")]
             done.append(f"shot {i}: swing camera + drop foreground people")
+    for i in sorted(by.get("wall_text_partial", set())):       # swing the camera first; if it is still half visible, hide that name for the shot
+        if 0 <= i < len(shots):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            n = int(a.get("textFix", 0))
+            if n == 0 and not shots[i].get("cam"):
+                a.update({"yaw": -0.35 if a.get("yaw", 0) >= 0 else 0.35, "textFix": 1})
+                shots[i]["alt"] = a
+                done.append(f"shot {i}: wall text half visible, camera yaw {a['yaw']}")
+            else:
+                shots[i]["noWallText"] = True
+                done.append(f"shot {i}: wall text half visible, hidden for this shot")
     for i in sorted(by.get("text_off_screen", set())):
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}
