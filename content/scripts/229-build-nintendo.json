@@ -1,0 +1,435 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "229",
+  "slug": "build-nintendo",
+  "company": "Nintendo",
+  "status": "draft",
+  "title": "You Build Nintendo: 870 Million Consoles",
+  "name_card": "You are Nintendo",
+  "name_sub": "build the biggest game company",
+  "description": "You're Nintendo, and you build the biggest game company one console at a time. Facts from Wikipedia: founded in 1889 in Kyoto to make hanafuda playing cards; Famicom launched in Japan in 1983; NES with Super Mario Bros. reached North America in 1985; Game Boy 1989; Switch 2017; consoles have sold over 870 million units and over 6.2 billion games.",
+  "tags": [
+    "nintendo",
+    "games",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you pick up a controller, remember:",
+  "cta": "Mario or Zelda? Comment your pick.",
+  "cta_question": "Mario or Zelda?",
+  "first_comment": "Zelda for me. Mario or Zelda?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e60012",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "NINTENDO",
+    "trim": "2b2b30",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Nintendo: build the biggest game company ever. First, carry in a desk.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p1"
+            }
+          ],
+          "act": "type_code"
+        }
+      ]
+    },
+    {
+      "narration": "In 1889, you make playing cards by hand in Kyoto.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "view": "ms",
+          "add": [
+            {
+              "name": "workbench",
+              "at": "p2"
+            }
+          ],
+          "act": "sand_wood",
+          "card": {
+            "text": "1889",
+            "kind": "flip",
+            "sub": "FIRST CARDS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1983, you launch the Famicom.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "console",
+              "at": "p3"
+            }
+          ],
+          "act": "type_code",
+          "card": {
+            "text": "1983",
+            "kind": "flip",
+            "sub": "FAMICOM"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1985, you bring it to America.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "view": "ms",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall1"
+            }
+          ],
+          "act": "point_map",
+          "card": {
+            "text": "1985",
+            "kind": "flip",
+            "sub": "NES IN AMERICA"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1989, you release the Game Boy.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "view": "ms",
+          "add": [
+            {
+              "name": "pcmonitor",
+              "at": "p4"
+            }
+          ],
+          "act": "hand_disc",
+          "card": {
+            "text": "1989",
+            "kind": "flip",
+            "sub": "GAME BOY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2017, you launch the Switch.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p5"
+            }
+          ],
+          "act": "high_five",
+          "card": {
+            "text": "2017",
+            "kind": "flip",
+            "sub": "SWITCH"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Your consoles sell over 870 million units.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "wood_box_large",
+              "at": "p6"
+            }
+          ],
+          "act": "carry_box",
+          "card": {
+            "text": "870M+",
+            "kind": "screen",
+            "sub": "CONSOLES SOLD"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You sell over 6.2 billion games.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "view": "ms",
+          "add": [
+            {
+              "name": "mould_machine",
+              "at": "p7"
+            }
+          ],
+          "act": "mould_bricks",
+          "card": {
+            "text": "6.2B+",
+            "kind": "screen",
+            "sub": "GAMES SOLD"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Nintendo.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Nintendo",
+    "colors": [
+      "#2b2b30",
+      "#e60012"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "NINTENDO",
+    "hq": "red and white game studio with a long stage",
+    "centerpiece": "star",
+    "badge": "game controller",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Nintendo",
+      "url": "https://en.wikipedia.org/wiki/Nintendo"
+    }
+  ],
+  "length_test": "short"
+}
