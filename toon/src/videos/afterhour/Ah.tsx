@@ -428,7 +428,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
   }
@@ -829,11 +829,6 @@ const Inner: React.FC = () => {
       void rt;
     });
   }
-  if (hero && s.act?.pins) {   // Dec 4 (Nintendo v6: half his head cut at the frame edge in every insert): an insert has no head in it: if any part of the head would be in frame, hide the whole head
-    cam.updateMatrixWorld(true); const mp = hero.mouth(), v2 = new THREE.Vector3(mp.x, mp.y + 0.05, mp.z), fw2 = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), dist = Math.max(0.5, v2.clone().sub(cam.position).dot(fw2)), tf3 = Math.tan((cam.fov * Math.PI) / 360);
-    v2.project(cam); const rx = 0.5 / (dist * tf3 * (1080 / 1920)), ry = 0.5 / (dist * tf3);
-    hero.showHead(!(v2.z <= 1 && Math.abs(v2.x) - rx < 1 && Math.abs(v2.y) - ry < 1));
-  } else if (hero) hero.showHead(true);
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
   if (s.set === "buildroom" && hero && !s.insert) {   // Dec 3 round 3 check: in the buildroom the hero is always fully in frame (head, feet, shoulders)
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();

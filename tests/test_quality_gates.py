@@ -162,7 +162,9 @@ def test_product_line_is_an_insert_then_act_shots_and_gates_split_by_type():
 
 def test_card_overlay_and_insert_head_cut_gate():
     src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
-    assert "2D OVERLAY" in src and "showHead" in src
+    assert "2D OVERLAY" in src and "showHead" not in src and (ROOT / "toon/src/videos/afterhour/insertrig.ts").exists()
     sh = [{"act": {"kind": "show_product", "pins": 1}, "cards": []}]
-    p = pr(0, 0); p["insert"] = True; p["pins"] = True; p["headCut"] = True; p["product"] = {"area": 0.3, "box": [0, 0, 1, 1]}
-    assert "hero_off_frame" in {x["rule"] for x in qg.check_build([p], sh)}
+    p = pr(0, 0); p["insert"] = True; p["pins"] = True; p["product"] = {"area": 0.3, "box": [0, 0, 1.0, 1.0], "sleeve": 0.3}
+    assert {"object_cut", "sleeve_over_object"} <= {x["rule"] for x in qg.check_build([p], sh)}
+    p["product"] = {"area": 0.3, "box": [-0.5, -0.5, 0.5, 0.5], "sleeve": 0.02}
+    assert not qg.check_build([p], sh)

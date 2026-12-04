@@ -110,10 +110,13 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         nc = len(s.get("cards") or [])
         if nc and (p.get("text") or {}).get("n", 0) < nc:      # Dec 4 (Nintendo: 1889 / 2017 / 870M / 6.2B never on screen): every spoken figure's card is on screen in its line
             fails.append({"rule": "card_hidden", "shot": sh, "frame": f, "detail": f"{nc} card(s) planned, {(p.get('text') or {}).get('n', 0)} on screen"})
-        if p.get("headCut"):      # Dec 4 (Nintendo v6): an insert never shows half a head
-            fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": "the head is cut by the frame edge in a product insert"})
         pb = (p.get("product") or {}).get("box")
         pins = bool((s.get("act") or {}).get("pins"))
+        if pins and pb:      # Dec 4 (ported from style-s4 c8d922d): the insert rig's two framing rules
+            if max(abs(v) for v in pb) > 0.97:
+                fails.append({"rule": "object_cut", "shot": sh, "frame": f, "detail": f"the product touches or leaves the frame edge {pb}"})
+            if float((p.get("product") or {}).get("sleeve") or 0) > 0.10:
+                fails.append({"rule": "sleeve_over_object", "shot": sh, "frame": f, "detail": f"a sleeve covers {float(p['product']['sleeve']) * 100:.0f}% of the product (> 10%)"})
         if kind in ("show_product", "play_game") and pb and not pins and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
             x0, y0, x1, y1 = p["hero"]["box"]; bw, bh = x1 - x0, y1 - y0; cx = (x0 + x1) / 2
             hx0, hx1, hy0, hy1 = cx - 0.3 * bw, cx + 0.3 * bw, y1 - 0.28 * bh, y1

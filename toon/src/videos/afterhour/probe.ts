@@ -116,11 +116,16 @@ export function probeFrame(p: ProbeIn) {
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
   { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
-    if (any) { const nb = ndcBox(pb, cam); out.product = { area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
-  // ---- Dec 4 (Nintendo v6): a product insert's head is either wholly out of the frame, hidden, or wholly in it: never cut at the edge
-  if (p.pins && p.hero && !p.hero.root.userData.headHidden) { const mp = p.hero.mouth(), v = new THREE.Vector3(mp.x, mp.y + 0.05, mp.z), dist = Math.max(0.5, v.clone().sub(cam.position).dot(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld))), tf = Math.tan((cam.fov * Math.PI) / 360);
-    v.project(cam); const rx = 0.42 / (dist * tf * (1080 / 1920)), ry = 0.42 / (dist * tf), inter = Math.abs(v.x) - rx < 1 && Math.abs(v.y) - ry < 1, whole = Math.abs(v.x) + rx <= 1 && Math.abs(v.y) + ry <= 1;
-    if (v.z <= 1 && inter && !whole) out.headCut = true; }
+    if (any) { const nb = ndcBox(pb, cam);
+      let sleeveOver = 0;   // Dec 4 (ported from style-s4, c8d922d): a rig sleeve may cover <= 10% of the product's box (the first 0.12 m past the hand is the hand itself)
+      { const bw = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)), tf = Math.tan((cam.fov * Math.PI) / 360);
+        scene.traverse((o) => { if (!o.userData.sleeve || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
+          const a0 = new THREE.Vector3(0, -0.5, 0).applyMatrix4(o.matrixWorld), b0 = new THREE.Vector3(0, 0.5, 0).applyMatrix4(o.matrixWorld), L = a0.distanceTo(b0); if (L < 0.2) return;
+          let ins = 0, pv: THREE.Vector3 | null = null; const mid = a0.clone().lerp(b0, 0.5), wid = 0.11 / (cam.position.distanceTo(mid) * tf);
+          for (let j2 = 0; j2 <= 60; j2++) { const m2 = 0.12 / L + (1 - 0.12 / L) * (j2 / 60), q = a0.clone().lerp(b0, m2).project(cam);
+            if (pv && q.z < 1 && q.x >= nb.x0 && q.x <= nb.x1 && q.y >= nb.y0 && q.y <= nb.y1) ins += Math.hypot(q.x - pv.x, q.y - pv.y); pv = q; }
+          sleeveOver = Math.max(sleeveOver, (ins * wid) / bw); }); }
+      out.product = { sleeve: +sleeveOver.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
   // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
   { const ins: { name: string; geo: string; size: number }[] = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;

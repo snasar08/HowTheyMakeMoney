@@ -2116,6 +2116,8 @@ def ah_build(shots: list) -> None:
             s["t0"] = int(prev_room.get("t0", 0) or 0) + int(prev_room["n"])
         prev_room = s
     vary_repeated_shots(shots)      # Dec 4: no two consecutive room shots share camera preset + framing + act + prop
+    if shots and shots[-1].get("build") and not shots[-1].get("cam"):      # Dec 4 (Nintendo: the last room shot was a dark wide with him small in the corner): the last room picture is a centred, close-ish medium
+        shots[-1]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
     if shots and shots[-1].get("build"):
         last = shots[-1]
