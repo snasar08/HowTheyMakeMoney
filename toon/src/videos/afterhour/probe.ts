@@ -20,6 +20,16 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
 };
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
+/** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
+export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
+  scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.userData.wallText) return;
+    o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
+    const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) o.visible = false;
+  });
+}
+
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -87,6 +97,23 @@ export function probeFrame(p: ProbeIn) {
   let off = 0, n = 0;
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
+  // ---- every big object is a recognisable thing: an UNNAMED primitive (sphere / cylinder / torus / cone / capsule) covering > 5% of the frame, not part of the hero, fails (name the model's group or mesh)
+  { const un: { geo: string; area: number }[] = [];
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
+      const gt = m.geometry?.type ?? ""; if (!/^(Sphere|Cylinder|Torus|Cone|Capsule)Geometry$/.test(gt)) return;
+      for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.name) return;      // named itself or inside a named group = a known thing
+      const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
+      const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
+      const nb = ndcBox(bb, cam); if (!nb.front) return;
+      const area = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4;
+      if (area > 0.05) un.push({ geo: gt, area: +area.toFixed(3) });
+    });
+    if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
+  // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
+  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
+    if (any) { const nb = ndcBox(pb, cam); out.product = { area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3) }; } }
   // ---- mini-town buildings (userData.town walls / roofs / awnings) must carry brand colour: white / grey ones fail
   let tn = 0, tu = 0;
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });

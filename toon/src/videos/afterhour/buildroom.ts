@@ -129,6 +129,15 @@ const wallScreen = (g: THREE.Group, thRoot: THREE.Object3D, idx: number, text?: 
 /** put every piece at its spot (pop animation is driven by tickPieces) */
 export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build: AhBuild): BuildPiece[] => {
   const puffGeo = new THREE.SphereGeometry(1, 8, 6);
+  if (build.hq && build.pieces.length) {   // Dec 4 (Chipotle: "the room looks the same from shot 4 to 31"): the room visibly GROWS with every line: one more brand pennant on the bunting across the back wall per piece added so far
+    const gb = new THREE.Group(); gb.name = "growth_bunting"; const n = Math.min(14, build.pieces.length);
+    const cord = new THREE.Mesh(new THREE.BoxGeometry(1 + n * 0.5, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: "#2a2a30" })); cord.position.set(0, 3.62, -6.0); gb.add(cord);
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1, x = side * (0.3 + Math.floor(i / 2) * 0.5 + (i % 2 ? 0 : 0)), pen = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.46, 3), new THREE.MeshBasicMaterial({ color: i % 2 ? build.hq.colors.accent : build.hq.colors.light }));
+      pen.rotation.z = Math.PI; pen.position.set(x, 3.38, -5.98); pen.name = "pennant"; gb.add(pen);
+    }
+    root.add(gb);
+  }
   return build.pieces.map((pc, idx) => {
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);

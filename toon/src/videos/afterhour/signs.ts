@@ -40,17 +40,17 @@ export const miniTownModels = (accent = "#ffd500", dark = "#d01012", kind = "sto
   const tint = (m: THREE.Mesh) => { m.userData.town = true; return m; };
   const plate = (g: THREE.Group, w: number, y: number, z: number) => {   // the name on a small badge plate above the entrance
     const W = 256, H = 64, words = String(name || "").toUpperCase().slice(0, 14); if (!words) return;
-    const tex = canvasTex(W, H, (c) => { c.fillStyle = accent; c.fillRect(0, 0, W, H); c.fillStyle = dark; c.textAlign = "center"; c.textBaseline = "middle"; let size = 44; c.font = `900 ${size}px Arial, sans-serif`; const mw = c.measureText(words).width; if (mw > W * 0.9) size = Math.floor((size * W * 0.9) / mw); c.font = `900 ${size}px Arial, sans-serif`; c.fillText(words, W / 2, H / 2 + 2); });
+    const tex = canvasTex(W, H, (c) => { c.fillStyle = dark; c.fillRect(0, 0, W, H); c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle"; let size = 44; c.font = `900 ${size}px Arial, sans-serif`; const mw = c.measureText(words).width; if (mw > W * 0.9) size = Math.floor((size * W * 0.9) / mw); c.font = `900 ${size}px Arial, sans-serif`; c.fillText(words, W / 2, H / 2 + 2); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(0, y, z); g.add(m);
   };
   type Cfg = { w: number; h: number; d: number; awning?: boolean; windows?: boolean; roll?: boolean; chimney?: boolean; gable?: boolean; badge?: boolean };
   const mk = (c: Cfg) => {
     const g = new THREE.Group(), { w, h, d } = c, fz = d / 2;
-    tint(box(g, w, h, d, dark, 0, h / 2, 0));                                                // brand-coloured walls
-    if (c.gable) { const r = part(g, new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, h * 0.45, 4), accent, 0, h + h * 0.22, 0); r.rotation.y = Math.PI / 4; tint(r); } else tint(box(g, w + 0.04, 0.05, d + 0.04, accent, 0, h + 0.02, 0));   // roof in the accent
+    tint(box(g, w, h, d, accent, 0, h / 2, 0));                                              // brand-coloured walls (accent: they pop from the dark room walls)
+    if (c.gable) { const r = part(g, new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, h * 0.45, 4), dark, 0, h + h * 0.22, 0); r.rotation.y = Math.PI / 4; tint(r); } else tint(box(g, w + 0.04, 0.05, d + 0.04, dark, 0, h + 0.02, 0));   // roof in the dark brand colour
     const dw = c.roll ? w * 0.5 : w * 0.22; box(g, dw, c.roll ? h * 0.6 : h * 0.55, 0.02, c.roll ? accent : "#e8d9b0", c.roll ? 0 : (c.windows ? w * 0.28 : 0), (c.roll ? h * 0.6 : h * 0.55) / 2, fz + 0.011, 0.006);      // entrance / roll-up door
     if (c.windows) box(g, w * 0.42, h * 0.32, 0.02, "#bfe3f2", -w * 0.2, h * 0.45, fz + 0.011, 0.006);      // a big shop window
-    if (c.awning) { for (let k = 0; k < 6; k++) tint(box(g, w / 6, 0.035, 0.13, k % 2 ? "#f6f1e6" : accent, -w / 2 + w / 12 + k * (w / 6), h * 0.66, fz + 0.07, 0.004)); }   // striped awning over the entrance
+    if (c.awning) { for (let k = 0; k < 6; k++) tint(box(g, w / 6, 0.035, 0.13, k % 2 ? "#f6f1e6" : dark, -w / 2 + w / 12 + k * (w / 6), h * 0.66, fz + 0.07, 0.004)); }   // striped awning over the entrance
     if (c.chimney) { tint(box(g, 0.07, 0.22, 0.07, dark, w * 0.3, h + 0.13, 0)); box(g, 0.09, 0.03, 0.09, accent, w * 0.3, h + 0.25, 0, 0.004); }
     if (c.badge !== false) plate(g, Math.min(0.34, w * 0.85), h * (c.awning ? 0.86 : 0.8), fz + 0.013);
     return g;
@@ -67,6 +67,6 @@ export const miniTownModels = (accent = "#ffd500", dark = "#d01012", kind = "sto
 export const themeParkStand = (accent?: string, dark?: string, town = false, kind?: string, name?: string): THREE.Group => {
   const g = new THREE.Group(); box(g, 1.7, 0.07, 0.8, "#f4efe6", 0, 0.9, 0, 0.02); for (const x of [-0.75, 0.75]) for (const z of [-0.3, 0.3]) box(g, 0.07, 0.88, 0.07, "#6b7280", x, 0.44, z, 0.012);
   box(g, 1.62, 0.02, 0.72, "#5fbf4a", 0, 0.945, 0, 0);   // a patch of grass
-  (town ? miniTownModels(accent, dark, kind, name) : parkModels(accent, dark)).forEach((m, i) => { m.position.set(-0.55 + i * 0.55, 0.95, 0); g.add(m); });
+  (town ? miniTownModels(accent, dark, kind, name) : parkModels(accent, dark)).forEach((m, i) => { if (town) m.scale.setScalar(1.3); m.position.set(-0.6 + i * 0.6, 0.95, 0); g.add(m); });
   return g;
 };

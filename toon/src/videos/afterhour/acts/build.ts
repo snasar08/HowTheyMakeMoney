@@ -414,7 +414,7 @@ const mould_bricks: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), kind: Food = isFood(ACT_BRAND.food ?? "") ? (ACT_BRAND.food as Food) : "hot_dog";
   const stand = foodStand(kind); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
-  const it = foodItem(kind); it.root.scale.setScalar(1.35); G.add(it.root);
+  const it = foodItem(kind); it.root.scale.setScalar(2.0); it.root.userData.product = true; G.add(it.root);   // the product in his hand is cartoon-big (probe gate: >= 8% of the frame)
   const BASE = new Vec(-0.45, 0, 0.3), RY = 0.6, f = new Vec(Math.sin(RY), 0, Math.cos(RY)), axis = new Vec(Math.cos(RY), 0, -Math.sin(RY));
   const mouth = new Vec(BASE.x, hero.headY - 0.1, BASE.z).addScaledVector(f, 0.3);
   const crumbs = sparks(G, mouth.clone().add(new Vec(0, -0.05, 0)), 8, c.seed + 41, "coin");
@@ -458,11 +458,11 @@ const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(0.75, 0, 0.0);
-  const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone());
+  const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone()), bsc = models.map((m) => m.scale.x);
   const T = [0.35, 0.85, 1.35], HE: EL = [[0, "focus"], [T[2], "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
-    models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
+    models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
     hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55;
     const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
     const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 4.2) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 8.4)) * 0.2;   // then he ARRANGES them: the hand moves along the table, nudging each model
@@ -478,12 +478,12 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] - 0.7, c.heroAt[1], c.heroAt[2] + 0.5); hero.root.rotation.y = 0.6;
   const A = ACT_BRAND.accent ?? "#ffd500", D = ACT_BRAND.dark ?? "#d01012";
-  const X = [0.5, 1.5, 2.5], arrive = [1.3, 1.9, 2.5], start = [0.2, 0.6, 1.0];
+  const X = [0.5, 1.5, 2.5], arrive = [0.9, 1.3, 1.7], start = [0.0, 0.2, 0.4];   // Dec 4: they are already walking in at the first cut (the 100,000 employees line showed an empty chair)
   bx(G, 0.12, 2.3, 0.2, "#6a4a30", 4.0, 1.15, -0.4, 0.015); bx(G, 0.12, 2.3, 0.2, "#6a4a30", 5.0, 1.15, -0.4, 0.015); bx(G, 1.2, 0.12, 0.2, "#6a4a30", 4.5, 2.35, -0.4, 0.015);   // the door they come through
   const folks = X.map((x, i) => {
     bx(G, 1.0, 0.06, 0.6, i % 2 ? D : A, x, 0.78, -0.55, 0.02); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x - 0.45, 0.39, -0.55, 0.012); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x + 0.45, 0.39, -0.55, 0.012);   // desks
     bx(G, 0.5, 0.06, 0.5, "#2b2f3a", x, 0.5, 0.0, 0.012); bx(G, 0.5, 0.55, 0.06, "#2b2f3a", x, 0.82, 0.25, 0.012);                                                                  // chairs
-    const f = makeExtra(partnerLook(c.seed + 40 + i, i % 2 ? A : D)); f.root.position.set(c.heroAt[0] + 5.0, c.heroAt[1], c.heroAt[2] + 0.1); c.root.add(f.root); return f;
+    const f = makeExtra(partnerLook(c.seed + 40 + i, i % 2 ? A : D)); f.root.position.set(c.heroAt[0] + 3.6, c.heroAt[1], c.heroAt[2] + 0.1); c.root.add(f.root); return f;
   });
   const sketch = new THREE.Group(); G.add(sketch); bx(sketch, 0.5, 0.012, 0.38, "#ffffff", 0, 0, 0, 0.008); bx(sketch, 0.3, 0.014, 0.03, "#2a7de0", 0, 0.008, 0, 0); bx(sketch, 0.2, 0.014, 0.03, "#e5233b", 0, 0.008, 0.08, 0); sketch.visible = false;
   const star = sparks(G, new Vec(0.5, 1.5, 0.1), 8, c.seed + 41);
@@ -492,7 +492,7 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const he = ex(t, HE); hero.set(t, "stand", he);
     folks.forEach((f, i) => {
       const k = seg(t, start[i], arrive[i]), sitting = t >= arrive[i] + 0.25, sit = seg(t, arrive[i], arrive[i] + 0.35);
-      const x = mix(5.0, X[i], k);
+      const x = mix(3.6, X[i], k);
       f.root.position.set(c.heroAt[0] + x, c.heroAt[1] - (sitting ? 0.12 : 0) * sit, c.heroAt[2] + (sitting ? 0 : 0.1));
       f.root.rotation.y = sitting ? PI : -PI / 2;
       f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "grin" : "smile");

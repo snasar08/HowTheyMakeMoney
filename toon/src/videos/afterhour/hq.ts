@@ -40,7 +40,7 @@ const wallText = (g: THREE.Object3D, txt: string, w: number, h: number, fg: stri
     if (tw > W * 0.92) { size = Math.floor((size * W * 0.92) / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; }
     c.fillText(txt, W / 2, H / 2 + size * 0.04);
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.wallText = true; g.add(m); return m;
 };
 
 
@@ -71,7 +71,7 @@ export const badgeTex = (hq: Hq, withName = true): THREE.Texture => {
   BTEX.set(key, t); return t;
 };
 export const badgePlane = (hq: Hq, w: number, withName = true, lit = false) => {
-  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); return m;
+  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); m.userData.wallText = true; return m;
 };
 
 /** the wall shape: extra structure on top of the plain 16 x 12 box (the box itself stays, so the camera rules keep working) */
@@ -110,10 +110,15 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
     const cols = [P.accent, P.dark, P.mid, body];
     for (let i = 0; i < 6; i++) { const w = 1.5 - i * 0.14, b = bxm(c, w, 0.42, w * 0.62, cols[i % cols.length], 0, 0.55 + i * 0.43, 0, 0.02); b.rotation.y = (i % 2 ? 0.1 : -0.08);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(b, 0.12, 0.12, 0.1, cols[i % cols.length], sx * w * 0.24, 0.24, sz * w * 0.14, 0.01, 12); }
-  } else if (hq.center === "globe") {   // a big spinning-looking globe in a ring
-    plinth(1.0);
-    const gl = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 18), paintMat(P.mid)); gl.position.y = 1.55; gl.castShadow = true; outline(gl, 0.02); c.add(gl);
-    for (const rz of [0, 1.1, -1.1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.04, 6, 36), paintMat(gold)); r.position.y = 1.55; r.rotation.set(PI / 2 + rz * 0.3, 0, rz); c.add(r); }
+  } else if (hq.center === "globe") {   // a recognisable world globe: blue oceans, green continents, a tilted brand-coloured ring, on a plinth (Dec 4: a plain red ball read as nothing)
+    plinth(0.8); c.name = "centerpiece_globe";
+    const W = 512, H = 256, tex = canvasTex(W, H, (g2) => {
+      g2.fillStyle = "#2a6fd0"; g2.fillRect(0, 0, W, H); g2.fillStyle = "#4fae5a";
+      const blob = (x: number, y: number, rx: number, ry: number) => { g2.beginPath(); g2.ellipse(x, y, rx, ry, 0.3, 0, PI * 2); g2.fill(); };
+      for (const k of [0, 1]) { blob(110 + k * 256, 80, 60, 38); blob(90 + k * 256, 150, 34, 50); blob(190 + k * 256, 120, 40, 60); blob(170 + k * 256, 205, 30, 20); }
+    });
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.8, 28, 20), toonMat("#ffffff", { map: tex })); gl.name = "globe_ball"; gl.position.y = 1.4; gl.rotation.set(0.35, 0, 0.4); gl.castShadow = true; outline(gl, 0.02); c.add(gl);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.035, 6, 40), paintMat(gold)); r.name = "globe_ring"; r.position.y = 1.4; r.rotation.set(PI / 2 - 0.35, 0, 0.4); c.add(r);
   } else if (hq.center === "podium") {   // a trophy podium with three steps and a cup
     for (let i = 0; i < 3; i++) bxm(c, 2.4 - i * 0.6, 0.3, 1.2 - i * 0.2, i % 2 ? P.accent : P.dark, 0, 0.15 + i * 0.3, 0, 0.02);
     cyl(c, 0.3, 0.12, 0.5, gold, 0, 1.2, 0, 0.02); cyl(c, 0.12, 0.12, 0.35, gold, 0, 0.8, 0, 0.02); bxm(c, 0.5, 0.1, 0.5, gold, 0, 0.98, 0, 0.02);

@@ -222,6 +222,8 @@ def lint_build(s: dict) -> list[str]:
                 err.append(f"build scene {i + 1} direction {j + 1}: act {t['act']!r} is idle (stand / emote / cheer): use a hands-on act ({', '.join(BUILD_HANDS_ON)})")
             if not t.get("add") and not t.get("act"):
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
+            if t.get("act") == "carry_box" and t.get("place") in ("street", "outside"):
+                err.append(f"build scene {i + 1} direction {j + 1}: carry_box in the street (a cardboard box walked down a road) is banned: open the door and walk in (open_door)")
     from . import room_kits, toon_director
     for i, sc in enumerate(scenes):      # Dec 4 (222 LEGO: every card one line late): ONE toon beat per spoken sentence, and a card belongs to ITS sentence
         dirs = sc.get("toon") or []
@@ -246,6 +248,9 @@ def lint_build(s: dict) -> list[str]:
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
     err += core_product_errors(s)
+    ch, wt = str((s.get("hero") or {}).get("chest") or "").strip(), str((s.get("brand") or {}).get("wall_text") or "").strip()
+    if ch and wt and len(wt) <= 12 and ch.upper() != wt.upper():
+        err.append(f"build: hero.chest {ch!r} is a cut-off name: shirt text is the WHOLE brand name {wt.upper()!r} (it shrinks to fit) or absent")
     boards = sum(1 for sc in scenes for t in sc.get("toon") or [] if t.get("act") in ("push_button", "watch_counter"))
     if boards > 1 and not s.get("lint_v1"):
         err.append(f"build: push_button / watch_counter (a board beside a number) is allowed at most once per script, this one has {boards}: map each number by what it counts (people -> staff_in, places -> place_model, money -> cash_cart, things made -> mould_bricks)")

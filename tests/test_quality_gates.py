@@ -88,5 +88,22 @@ def test_untinted_mini_town_fails():
 
 def test_mini_town_takes_brand_kind_colours_and_name():
     src = (ROOT / "toon/src/videos/afterhour/signs.ts").read_text(encoding="utf-8")
-    assert "userData.town" in src and "dark, 0, h / 2, 0" in src and "kind = \"store\", name" in src
+    assert "userData.town" in src and "accent, 0, h / 2, 0" in src and "kind = \"store\", name" in src
     assert "town_untinted" in (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+
+
+def test_build_gates_product_town_and_unnamed():
+    shots = [{"act": {"kind": "eat_bite"}, "build": {"pieces": []}}, {"act": {"kind": "place_model"}, "build": {"pieces": [{"name": "mini_town"}]}}]
+    small = pr(0, 0); small["product"] = {"area": 0.01}
+    assert {x["rule"] for x in qg.check_build([small], shots)} == {"product_small"}
+    big = pr(0, 0); big["product"] = {"area": 0.2}
+    assert qg.check_build([big], shots) == []
+    nt = pr(1, 1); assert {x["rule"] for x in qg.check_build([nt], shots)} == {"town_missing"}
+    nt["town"] = {"n": 9, "untinted": 0}; nt["unnamed"] = [{"geo": "SphereGeometry", "area": 0.12}]
+    assert {x["rule"] for x in qg.check_build([nt], shots)} == {"unnamed_big_object"}
+
+
+def test_wall_text_whole_or_absent_and_chest_not_cut():
+    src = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
+    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert toon.chest_text("Chipotle") == "CHIPOTLE" and toon.chest_text("A very long company name") == ""

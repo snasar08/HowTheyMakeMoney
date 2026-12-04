@@ -96,7 +96,7 @@ def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "", s
         o["kit"] = kind
         o["trim"] = _hex(s.get("tie") or s.get("trim"), "c0353a" if kind == "suit" else "ffffff")
     if s.get("chest"):
-        o["chest"] = str(s["chest"])[:6]
+        o["chest"] = chest_text(s["chest"])
     if s.get("outfit") == "dress":
         o["dress"] = o["jacket"]
     if float((hero or {}).get("height") or 1) >= 1.15:
@@ -350,7 +350,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     if hq:   # Dec 3 round 3: the hero wears the company colours (shirt = accent, trim = dark) with the name as plain text on the chest
-        hero = {**hero, "jacket": hq["colors"]["accent"], "trim": hq["colors"]["dark"], "pants": hq["colors"]["dark"], "chest": hq["text"].upper()[:6]}
+        hero = {**hero, "jacket": hq["colors"]["accent"], "trim": hq["colors"]["dark"], "pants": hq["colors"]["dark"], "chest": chest_text(hq["text"])}
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
@@ -507,7 +507,7 @@ def ah_look(o: dict) -> dict:
     if o.get("num"):
         lk["text"] = str(o["num"])
     elif o.get("chest") and hat != "hardhat":
-        lk["text"] = str(o["chest"])[:6]
+        lk["text"] = chest_text(o["chest"])
     h = float(o.get("height") or 1)
     if abs(h - 1) > 0.03:
         lk["height"] = round(max(0.85, min(1.35, h)), 2)
@@ -535,6 +535,12 @@ AH_GRID_STRONG_RX = re.compile(r"\b(?:nfl|n\.f\.l\.?|quarterbacks?|touchdowns?|s
 AH_GRID_WEAK_RX = re.compile(r"\bfootball (?:teams?|players?|fields?|games?|coach\w*|season|stars?|careers?|scholarships?|stadiums?|leagues?)\b|\b(?:college|high school|pro|play(?:ed|ing)?|cut from|made) football\b", re.I)
 AH_TENNIS_NAMES = ("serena", "federer", "djokovic", "nadal", "alcaraz", "sinner", "osaka", "sharapova", "gauff", "sabalenka", "venus", "agassi", "sampras", "murray", "swiatek")
 AH_TENNIS_STRONG_RX = re.compile(r"\b(?:tennis|open era|wimbledon|us open|australian open|french open|roland garros|atp|wta|rackets?|racquets?|forehands?|backhands?|match point|double faults?)\b", re.I)
+def chest_text(t) -> str:
+    """Dec 4 (Chipotle: the shirt read "CHIPOT"): shirt text is WHOLE or absent. The texture shrinks to fit, so any name up to 12 characters is shown in full; a longer one is dropped."""
+    t = str(t or "").upper().strip()
+    return t if 0 < len(t) <= 12 else ""
+
+
 AH_TENNIS_WEAK_RX = re.compile(r"\b(?:grand slams?|serves?|served|serving|aces?)\b(?! (?:the |our |his |her )?(?:customers?|food|burgers?|coffee|drinks?|meals?|tables?|guests?|clients?|users?|ads?|ad\b))", re.I)
 
 
@@ -1995,13 +2001,7 @@ def ah_build(shots: list) -> None:
                         s["act"] = {**(s.get("act") or {}), "kind": a}
         used[a] = used.get(a, 0) + 1
         prev_act = a
-    # the opening: he walks in through the door CARRYING the first piece (carry_box in the street), never a static open_door
-    if shots and not shots[0].get("build") and (shots[0].get("act") or {}).get("kind") == "open_door" and any(x.get("build") for x in shots):
-        for s in shots:
-            if s.get("build"):
-                break
-            if (s.get("act") or {}).get("kind") == "open_door":
-                s["act"] = {**s["act"], "kind": "carry_box"}
+    # the opening stays open_door (Dec 4: a cardboard box carried down the street read as nothing and is banned in street shots; lint_build refuses carry_box outside the room)
     for s in shots:        # brand outfits are unlit: exactly the brand colour (the warm key light washed the blue shirt to mint)
         for c in s.get("chars") or []:
             if isinstance(c.get("look"), dict):
@@ -2013,6 +2013,13 @@ def ah_build(shots: list) -> None:
         if s.get("build") and isinstance(a, dict) and a.get("zoom") is not None:
             floor = 1.1 if a.get("kind") in ("carry_box", "cash_cart", "high_five") else 0.85   # (zoom < 1 = camera closer)
             s["act"] = {**a, "zoom": max(floor, float(a["zoom"]))}
+    # Dec 4 (Chipotle: burritos were tiny table props): a line about a food shows the product IN HIS HAND close up: every eat_bite shot has a close camera (probe gate: product piece >= 8% of the frame)
+    for s in shots:
+        a = s.get("act")
+        if s.get("build") and isinstance(a, dict) and a.get("kind") == "eat_bite":
+            s["act"] = {**a, "zoom": min(float(a.get("zoom") or 1.0), 0.55)}
+            if isinstance(s.get("alt"), dict):
+                s["alt"] = {**s["alt"], "k": min(float(s["alt"].get("k", 1.0)), 0.7)}
     # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
     n_room = 0
     for s in shots:

@@ -86,6 +86,31 @@ def check(probes: list[dict]) -> dict:
     return {"ok": not fails, "fails": fails, "summary": summary}
 
 
+MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
+UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
+
+
+def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
+    """per-shot rules that need the plan: a food shot shows the product big, a place_model shot shows the brand buildings, no big unnamed primitive"""
+    fails = []
+    for p in probes:
+        sh, f = p.get("shot"), p.get("f")
+        if p.get("insert") or not isinstance(sh, int) or not (0 <= sh < len(shots)):
+            continue
+        for u in p.get("unnamed") or []:
+            if u.get("area", 0) > UNNAMED_AREA:
+                fails.append({"rule": "unnamed_big_object", "shot": sh, "frame": f, "detail": u})
+        s = shots[sh]
+        kind = (s.get("act") or {}).get("kind")
+        if kind == "eat_bite" and s.get("build"):
+            a = (p.get("product") or {}).get("area", 0)
+            if a < MIN_PRODUCT:
+                fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"food piece covers {a:.3f} of the frame (< {MIN_PRODUCT})"})
+        if kind == "place_model" and any(q.get("name") == "mini_town" for q in (s.get("build") or {}).get("pieces", [])) and not (p.get("town") or {}).get("n"):
+            fails.append({"rule": "town_missing", "shot": sh, "frame": f, "detail": "a counted-places shot shows no brand mini buildings"})
+    return fails
+
+
 def _hue(r, g, b):
     import colorsys
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
@@ -190,7 +215,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
-        verdict["fails"] += check_colour(probes, prefix, cur)
+        verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

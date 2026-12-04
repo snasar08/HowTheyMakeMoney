@@ -325,7 +325,7 @@ def test_no_act_in_more_than_two_lines_of_one_script():
             count[a] = count.get(a, 0) + 1
         assert all(n <= 2 for a, n in count.items() if a not in toon.BUILD_NOUN_ACTS), (name, count)
         assert all(x["chars"][0]["look"].get("flat") for x in shots)           # brand outfits are unlit
-        assert (shots[0].get("act") or {}).get("kind") == "carry_box" and not shots[0].get("build")   # he walks in carrying the first piece
+        assert (shots[0].get("act") or {}).get("kind") == "open_door" and not shots[0].get("build")   # Dec 4: he opens the door and walks in (no box carried down the street)
 
 
 # ---- Dec 3 Costco round: hq KIND drives geometry; food nouns need a real piece + a bite act ----
