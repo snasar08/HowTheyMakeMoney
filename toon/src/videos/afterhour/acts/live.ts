@@ -1,0 +1,219 @@
+// Afterhour acts, LIVE format (Dec 3): the hero MOVES with the piece of his room the line is about.
+// sign_at_desk (walks to the desk, sits, pen moves, the signed paper flies up onto the wall), slap_card (walks to the board, slaps his own name card on slot 33).
+// type_code (desk + screen, hands typing), point_map (marker on a map board), mocap_suit (dotted suit, a move),
+// watch_counter (a big number counter ticking up, cheer), carry_box (a box carried in), hand_disc (game box handed over a counter).
+// Every act is a pure function of t (seconds into the shot) and ctx.seed. Generic shapes only: no logos, no brand text.
+import * as THREE from "three";
+import { toonMat, outline, canvasTex, seeded } from "../common";
+import { makeExtra } from "../char";
+import type { Char, Look, Expr } from "../char";
+import type { ActCtx, ActDef, ActRun } from "./types";
+import { makeThing } from "../things3d";
+
+type V3 = [number, number, number];
+const Vec = THREE.Vector3;
+const PI = Math.PI;
+const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
+const seg = (t: number, a: number, b: number) => sm((t - a) / (b - a));
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+const back = (u: number) => { u = cl(u); return u <= 0 ? 0.001 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; };
+const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
+const rigOf = (c: Char) => c.root.children[0] as THREE.Group;
+
+// ---------------------------------------------------------------- arm IK (same as everyday.ts)
+const DOWN = new Vec(0, -1, 0), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+function ik(c: Char, side: "l" | "r", tgt: THREE.Vector3, pole: V3) {
+  const hand = c.hand(side), el = hand.parent!, sh = el.parent!;
+  const L1 = el.position.length(), L2 = hand.position.length(), P0 = sh.position;
+  const v = tgt.clone().sub(P0); let D = v.length(); D = Math.min(Math.max(D, 0.12), L1 + L2 - 0.004);
+  const dir = v.normalize(), pl = new Vec(...pole);
+  const aa = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - aa * aa));
+  const perp = pl.clone().addScaledVector(dir, -pl.dot(dir)).normalize();
+  const E = P0.clone().addScaledVector(dir, aa).addScaledVector(perp, h);
+  sh.quaternion.setFromUnitVectors(DOWN, E.clone().sub(P0).normalize());
+  const hp = P0.clone().addScaledVector(dir, D);
+  _q.copy(sh.quaternion).invert(); _q2.setFromUnitVectors(DOWN, hp.sub(E).normalize());
+  el.quaternion.copy(_q.multiply(_q2));
+}
+const shY = (c: Char) => c.hand("r").parent!.parent!.position.y;
+const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
+  const rig = rigOf(c); c.root.updateMatrixWorld(true);
+  const s = side === "r" ? 1 : -1;
+  ik(c, side, rig.worldToLocal(p.clone()), pole ?? [s * 1.2, -0.8, -0.3]);
+};
+const rest = (c: Char, side: "l" | "r", dy = -0.55, z = 0.1) => rigOf(c).localToWorld(new Vec(side === "r" ? 0.22 : -0.22, shY(c) + dy, z));
+
+// ---------------------------------------------------------------- building blocks
+const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o;
+};
+const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.02) => {
+  const m = mesh(new THREE.BoxGeometry(w, h, d), typeof col === "string" ? toonMat(col) : col, x, y, z);
+  if (ink) outline(m, ink);
+  parent.add(m); return m;
+};
+const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
+type EL = [number, Expr][];
+const ex = (t: number, l: EL): Expr => { let e = l[0][1]; for (const [a, x] of l) if (t >= a) e = x; return e; };
+const world = (c: ActCtx, v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
+const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, kind: "star" | "coin" = "star") => {
+  const rnd = seeded(seed * 53 + 5), sp = 1.5, up = 1.9, gr = 6, life = 0.85;
+  const geo = kind === "star" ? new THREE.OctahedronGeometry(0.07) : new THREE.CylinderGeometry(0.07, 0.07, 0.016, 12);
+  const mat = new THREE.MeshBasicMaterial({ color: kind === "star" ? "#fff3a6" : "#f6c21f", toneMapped: false });
+  const items = Array.from({ length: n }, () => {
+    const m = new THREE.Mesh(geo, mat); m.visible = false; m.renderOrder = 4; parent.add(m);
+    const a = rnd() * PI * 2, e = 0.3 + rnd() * 0.9;
+    return { m, v: new Vec(Math.cos(a) * sp * e, up * (0.45 + rnd() * 0.8), Math.sin(a) * sp * e * 0.5), w: new Vec(rnd() * 12, rnd() * 12, rnd() * 12), d: rnd() * 0.1 };
+  });
+  return (a: number) => { for (const it of items) { const q = a - it.d;
+    if (q < 0 || q > life) { it.m.visible = false; continue; }
+    it.m.visible = true; it.m.position.set(o.x + it.v.x * q, o.y + it.v.y * q - 0.5 * gr * q * q, o.z + it.v.z * q);
+    it.m.rotation.set(it.w.x * q, it.w.y * q, it.w.z * q); it.m.scale.setScalar(kind === "star" ? 1 - 0.85 * (q / life) ** 2 : 1); } };
+};
+const SKINS = ["#c68642", "#f1c27d", "#8d5524", "#e0ac69", "#a9743f"];
+const partnerLook = (seed: number, body: string, legs = "#2a2f45"): Look =>
+  ({ body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
+const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(w, h, draw) });
+
+// ================================================================= acts
+const paperTex = (title: string, amount: string, p: number) => canvasTex(256, 330, (g) => {
+  g.fillStyle = "#fffdf4"; g.fillRect(0, 0, 256, 330); g.fillStyle = "#1d2a5b"; g.font = '900 40px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(title, 128, 40);
+  g.fillRect(30, 66, 196, 5); g.fillStyle = "#c9ced8"; for (let i = 0; i < 5; i++) g.fillRect(30, 90 + i * 24, i % 3 === 2 ? 120 : 196, 9);
+  g.fillStyle = "#1d2a5b"; g.font = '900 44px "Arial Black", Arial'; g.fillText(amount, 128, 232);
+  g.strokeStyle = "#141f8f"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); for (let i = 0; i <= 40 * p; i++) { const s = i / 40, x = 40 + 170 * s, y = 290 - 14 * Math.sin(s * 22) * (1 - 0.4 * s); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); });
+
+/** sign_at_desk: he walks to the desk, sits, the pen moves over the paper (the amount on it), then the signed paper flies up onto the wall and stars burst */
+const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
+  const { hero } = c, G = grp(c), arg = c.arg ?? {}, amount = arg.text ?? "", title = arg.text2 ?? "DEAL";
+  const CH = arg.color ?? "#2a6fd6";   // Dec 4: a real office chair in his brand colour: fat seat, tall back, two arm rests, post, five-star base
+  bx(G, 0.62, 0.1, 0.6, CH, -0.55, 0.48, 0, 0.02); bx(G, 0.6, 0.78, 0.1, CH, -0.9, 0.95, -0.02, 0.02); for (const z of [-0.3, 0.3]) bx(G, 0.5, 0.07, 0.07, "#1b1c24", -0.6, 0.72, z, 0.01);
+  bx(G, 0.09, 0.3, 0.09, "#1b1c24", -0.55, 0.28, 0, 0.01); for (let i = 0; i < 5; i++) { const a = i * 1.2566, b2 = bx(G, 0.5, 0.05, 0.07, "#1b1c24", -0.55 + Math.cos(a) * 0.22, 0.06, Math.sin(a) * 0.22, 0.01); b2.rotation.y = -a; }   // chair (always spawned with the sign act, light so it reads, a leg to the floor)
+  bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.3, 0.39, 0, 0.02);          // desk
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshBasicMaterial({ toneMapped: false })); G.add(sheet);
+  const wall = c.spots.wall2 ?? c.spots.wall1 ?? [c.heroAt[0] + 3, 1.6, c.heroAt[2] - 3], WL = new Vec(wall[0] - c.heroAt[0], wall[1] - c.heroAt[1] + 0.3, wall[2] - c.heroAt[2] + 0.2);
+  let lastP = -1; const star = sparks(G, WL.clone(), 14, c.seed);
+  const T1 = 1.0, T2 = 3.0, T3 = 4.0;
+  return { tick(t) {
+    const w = seg(t, 0, T1), sitting = t >= T1 && t < T3;
+    const he: Expr = t < T2 ? "focus" : "grin";
+    // walk in from the left, then turn and sit
+    const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w), fz = sitting ? 0 : 0;
+    hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : t < T3 ? -0.55 : -0.55 + (t - T3) * 0.0), c.heroAt[1] - (t >= T1 && t < T3 ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0) + fz);
+    hero.root.rotation.y = t < T1 ? mix(1.4, 0.25, w) : 0.25;   // turned toward the lens so the number on his chest stays readable
+    const pose = t < T1 ? "walk" : t < T3 ? "sit" : "cheer";
+    hero.set(t, pose, he);
+    // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
+    const p = cl((t - T1 - 0.2) / (T2 - T1 - 0.6)), fly = seg(t, T2, T2 + 0.9);
+    const k = Math.round(p * 30); if (k !== lastP) { lastP = k; (sheet.material as THREE.MeshBasicMaterial).map = paperTex(title, amount, p); (sheet.material as THREE.MeshBasicMaterial).needsUpdate = true; }
+    const on = new Vec(0.25, 0.83, 0.0), off = WL;
+    sheet.position.copy(lerpV(on, off, fly)); sheet.position.y += Math.sin(fly * PI) * 0.9; sheet.rotation.set(-PI / 2 * (1 - fly), 0, fly * 0.2 * Math.sin(t * 9)); sheet.scale.setScalar(mix(1, 1.6, fly));
+    sheet.visible = t >= T1 - 0.2 && fly < 1;
+    // pen hand circles over the paper, the other hand rests
+    if (sitting && t < T2) {
+      const wob = Math.sin(t * 12) * 0.05;
+      armW(hero, "r", world(c, new Vec(0.2 + wob + p * 0.12, 0.88, 0.0 + Math.cos(t * 9) * 0.05)), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
+    } else if (t >= T2) { const up = seg(t, T2, T2 + 0.4); armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5, 2.1, 0.3)), up), [1, -0.6, -0.3]); }
+    star(t - (T2 + 0.8));
+    return { pose, t, expr: he };
+  } };
+} };
+
+/** bump_screen (Dec 4): a number screen on his wall and he DOES something to it: he throws / kicks a ball at it three times and the number bumps up on every hit (arg.text = the figure, arg.text2 = label) */
+const bump_screen: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), arg = c.arg ?? {};
+  hero.root.rotation.y = 0.0;
+  bx(G, 2.0, 1.1, 0.12, "#14141c", 0.8, 1.9, -0.4, 0.02);
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.94), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -0.33); G.add(face);
+  const ARG = arg.text ? /^(\D*?)([\d,]*\.?\d+)(.*)$/.exec(arg.text) : null, TOP = ARG ? parseFloat(ARG[2].replace(/,/g, "")) : 74, LAB = arg.text2 ?? "";
+  const fmt = (x: number) => ARG ? ARG[1] + Math.round(x).toLocaleString("en-US") + ARG[3] : String(Math.round(x));
+  let last = ""; const draw = (v: number, flash: number) => { const key = Math.round(v) + ":" + Math.round(flash * 4); if (key === last) return; last = key;
+    g2.fillStyle = flash > 0.2 ? "#2a4a14" : "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = flash > 0.2 ? "#fff27a" : "#ffd84a"; g2.font = '900 150px "Arial Black", Arial, sans-serif'; g2.textAlign = "center"; g2.textBaseline = "middle";
+    const tx = fmt(v); if (tx.length > 5) g2.font = '900 ' + Math.floor(150 * 5 / tx.length) + 'px "Arial Black", Arial, sans-serif'; g2.fillText(tx, 256, 110); g2.fillStyle = "#8fa3b5"; g2.font = '700 38px Arial, sans-serif'; g2.fillText(LAB, 256, 218); tex.needsUpdate = true; };
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), new THREE.MeshBasicMaterial({ color: "#ffffff" })); G.add(ball);
+  const ring = new THREE.Mesh(new THREE.SphereGeometry(0.175, 10, 8), new THREE.MeshBasicMaterial({ color: "#1b1b22", wireframe: true })); ball.add(ring);
+  const star = sparks(G, new Vec(0.8, 1.9, -0.2), 14, c.seed);
+  const HITS = [1.0, 1.9, 2.8], FLY = 0.5, steps = [0.62, 0.8, 0.92, 1.0];
+  const from = new Vec(-0.35, 0.95, 0.45), to = new Vec(0.8, 1.9, -0.25);
+  return { tick(t) {
+    hero.root.position.set(c.heroAt[0] - 0.7, c.heroAt[1], c.heroAt[2] + 0.5);
+    let n = 0; for (const h of HITS) if (t >= h) n++;
+    const kt = HITS.findIndex((h) => t < h + 0.45), k = kt < 0 ? HITS.length - 1 : kt, h = HITS[k], q = (t - (h - FLY)) / FLY;       // phase of the current throw
+    const he: Expr = n >= 3 ? "laugh" : n > 0 ? "grin" : "focus";
+    hero.set(t, "stand", he);
+    hero.root.position.y = c.heroAt[1] + (n >= 3 ? Math.abs(Math.sin((t - HITS[2]) * 8)) * 0.1 : 0);
+    // wind-up (back, low) then the throw (forward, up)
+    const wind = seg(t, h - FLY - 0.35, h - FLY), thr = seg(t, h - FLY, h - FLY + 0.15);
+    const back = lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(-1.25, 0.8, 0.75)), wind), fwd = world(c, new Vec(-0.3, 1.5, 0.1));
+    if (t < HITS[2] + 0.4) armW(hero, "r", lerpV(back, fwd, thr), [1, -0.6, -0.3]);
+    if (t >= HITS[2]) armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.9, 2.4, 0.3)), seg(t, HITS[2], HITS[2] + 0.3)), [-1, -0.6, -0.3]);
+    // the ball: flies hero -> screen, drops after the hit
+    ball.visible = q > 0 && t < h + 0.5;
+    if (ball.visible) { if (q < 1) { ball.position.lerpVectors(from, to, q); ball.position.y += Math.sin(q * PI) * 0.35; } else { const a = t - h; ball.position.set(to.x - a * 0.9, Math.max(0.17, to.y - a * a * 6), to.z + a * 0.9); } ball.rotation.set(t * 9, t * 6, 0); }
+    const flash = n > 0 ? cl(1 - (t - HITS[n - 1]) / 0.35) : 0;
+    draw(TOP * steps[n], flash);
+    star(t - HITS[2]);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** slap_card: the draft board (rows of slots, 33 lit); he walks up, raises his own name card and slaps it on slot 33 (flash + stars), then pumps a fist */
+const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), arg = c.arg ?? {}, name = (arg.text ?? "ME").toUpperCase().slice(0, 9), pick = parseInt(arg.text2 ?? "33") || 33;
+  hero.root.rotation.y = 0.5;
+  const W = 3.0, Hh = 1.9; bx(G, W + 0.14, Hh + 0.14, 0.06, "#2b2f3d", 0.9, 1.5, -0.35, 0.02);
+  const cols = 10, rows = 4, cw = 512 / cols, ch = 320 / rows, slot = (n: number): [number, number] => [((n - 1) % cols + 0.5) * cw, (Math.floor((n - 1) / cols) + 0.5) * ch];
+  const boardTex = (filled: boolean) => canvasTex(512, 320, (g) => { g.fillStyle = "#0e1a2c"; g.fillRect(0, 0, 512, 320); g.textAlign = "center"; g.textBaseline = "middle";
+    for (let n = 1; n <= cols * rows; n++) { const [x, y] = slot(n); g.fillStyle = n === pick ? "#ffd84a" : "#1d3250"; g.fillRect(x - cw / 2 + 3, y - ch / 2 + 3, cw - 6, ch - 6); g.fillStyle = n === pick ? "#14203a" : "#7f9bbd"; g.font = "bold 22px Arial"; if (!(filled && n === pick)) g.fillText(String(n), x, y); } });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), new THREE.MeshBasicMaterial({ map: boardTex(false), toneMapped: false })); board.position.set(0.9, 1.5, -0.31); G.add(board);
+  const [sx, sy] = slot(pick), target = new Vec(0.9 + (sx / 512 - 0.5) * W, 1.5 + (0.5 - sy / 320) * Hh, -0.28);
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.2), textMat(256, 112, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 112); g.fillStyle = "#d62f3a"; g.fillRect(0, 0, 256, 16); g.fillStyle = "#14203a"; g.font = '900 ' + (name.length > 6 ? 46 : 60) + 'px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, 128, 66); }));
+  G.add(card); const flash = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), new THREE.MeshBasicMaterial({ color: "#fff6c0", transparent: true, opacity: 0, toneMapped: false, depthWrite: false })); flash.position.copy(target).add(new Vec(0, 0, 0.05)); G.add(flash);
+  const star = sparks(G, target.clone(), 16, c.seed);
+  const T1 = 0.9, T2 = 1.7;
+  return { tick(t) {
+    const w = seg(t, 0, T1), he: Expr = t < T2 ? "focus" : "laugh";
+    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.3, w), c.heroAt[1], c.heroAt[2] + mix(0.5, 0.1, w));
+    const pose = t < T1 ? "walk" : "stand"; hero.set(t, pose, he);
+    const hand = lerpV(world(c, new Vec(0.55, 0.95, 0.2)), world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
+    const slapped = t >= T2 - 0.12;
+    card.position.copy(slapped ? target.clone().add(new Vec(0, 0, 0.02)) : hand.clone().sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1)));
+    if (t < T2 - 0.12) armW(hero, "r", hand, [1, -0.5, -0.3]); else { const up = seg(t, T2 + 0.1, T2 + 0.5); armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2, 0.3)), up), [1, -0.6, -0.3]); }
+    const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);
+    star(fa);
+    return { pose, t, expr: he };
+  } };
+} };
+
+/** raise_trophy: he picks the trophy off its stand, LIFTS it overhead with both hands (shout, confetti, a little shake), then walks to the shelf and SETS it down there */
+const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), th = makeThing("trophy");
+  const SC = 1.8; th.root.scale.setScalar(SC); G.add(th.root);
+  bx(G, 0.5, 0.6, 0.5, "#6b4a2a", 0.2, 0.3, 0.2, 0.02);                                   // the stand he lifts it from
+  bx(G, 1.5, 0.08, 0.5, "#8a5a36", 1.9, 1.15, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 1.2, 0.58, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 2.6, 0.58, -0.1, 0.02);   // the shelf he sets it on
+  for (const x of [1.5, 2.3]) { const m = makeThing("trophy"); m.root.scale.setScalar(0.7); m.root.position.set(x, 1.19, -0.1); G.add(m.root); }
+  const conf = sparks(G, new Vec(0.2, 2.5, 0.2), 22, c.seed), conf2 = sparks(G, new Vec(1.8, 1.9, 0.1), 12, c.seed + 5);
+  const A = 0.7, B = 1.7, C = 2.7, D = 3.6;      // pick up, lift overhead, walk to the shelf, set it down
+  return { tick(t) {
+    const w = seg(t, C - 0.1, D - 0.5), pose = t >= C - 0.1 && t < D - 0.5 ? "walk" : "stand";
+    const he: Expr = t < A ? "focus" : t < C ? "shout" : "grin";
+    hero.root.position.set(c.heroAt[0] + mix(0, 1.3, w) - 0.1, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = t >= C - 0.1 ? mix(0.5, 1.2, w) * (t < D ? 1 : 0.8) : 0.3;
+    hero.set(t, pose, he);
+    const hx = hero.root.position.x - c.heroAt[0];
+    // trophy path: stand -> chest -> overhead (shake) -> carried -> shelf
+    const lift = seg(t, A, B), carry = seg(t, C, D - 0.5), put = seg(t, D - 0.5, D);
+    const p = new Vec(0.2, 0.75, 0.2);
+    p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin(t * 10) * 0.04 * (t > B && t < C ? 1 : 0), 0.3), lift);
+    if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
+    th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;
+    const hold = t < D, off = put * 0.0;
+    if (hold) { armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]); }
+    else { const dn = seg(t, D, D + 0.4); armW(hero, "r", lerpV(world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), rest(hero, "r", -0.5, 0.15), dn), [1, -0.6, -0.3]); armW(hero, "l", lerpV(world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), rest(hero, "l", -0.5, 0.15), dn), [-1, -0.6, -0.3]); }
+    conf(t - (B + 0.1)); conf2(t - D);
+    return { pose, t, expr: he };
+  } };
+} };
+
+export const LIVE: Record<string, ActDef> = { sign_at_desk, slap_card, raise_trophy, bump_screen };

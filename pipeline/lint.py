@@ -166,17 +166,48 @@ def lint_build(s: dict) -> list[str]:
     return err
 
 
+def lint_live(s: dict) -> list[str]:
+    """live format (Dec 3): "You're <person>": every direction has a place and an act (nobody idles), a home room trip comes back, no emotes-only lines."""
+    if s.get("format") != "live":
+        return []
+    err = []
+    for i, sc in enumerate(s.get("scenes", [])):
+        for j, t in enumerate(sc.get("toon") or [{}]):
+            if not t.get("act") or t.get("act") == "none":
+                err.append(f"live scene {i + 1} direction {j + 1} has no act: he must DO the line's verb")
+            if not t.get("place"):
+                err.append(f"live scene {i + 1} direction {j + 1} has no place")
+            from .room_kits import LIVE_MOVING_ACTS
+            if t.get("act") and t.get("act") != "none" and t["act"] not in LIVE_MOVING_ACTS:
+                err.append(f"live scene {i + 1} direction {j + 1}: act {t['act']!r} is a stand / emote, use a moving act ({', '.join(LIVE_MOVING_ACTS[:8])} ...)")
+    from . import room_kits
+    led = room_kits.ledger_load()
+    err += room_kits.ledger_check(led)
+    own = [e for e in led if str(e.get("script_id")) == str(s.get("id"))]
+    if not own:
+        err.append(f'live: script {s.get("id")} is not in content/kit_ledger.json: room_kits.ledger_save(room_kits.ledger_record(kit, brand, id))')
+    b = s.get("brand")
+    if not isinstance(b, dict) or not b.get("name") or len([c for c in (b.get("colors") or []) if c]) < 2:
+        err.append('live: the script needs a "brand" block: {"name", "colors": [main, accent], "props", "wall_text", "hq", "centerpiece", "hq_details"} (+ "number" for an athlete)')
+    elif (s.get("hero") or {}).get("outfit") == "kit" and not b.get("number"):
+        err.append("live: an athlete's brand block needs his jersey number")
+    if not re.match(r"\s*you['’]re",(s.get("scenes") or [{}])[0].get("narration", ""), re.I):
+        err.append("live: the first line must start with \"You're <person>\"")
+    return err
+
+
 def lint(s: dict) -> tuple[list[str], list[str]]:
     err, warn = [], []
     scenes = s.get("scenes", [])
     narr = re.sub(r"(?<![A-Za-z])B:\s*", "", " ".join(sc.get("narration", "") for sc in scenes))
     spoken = narr + " " + s.get("loop", "") + " Comment which brand we should do next, and subscribe."
     first = scenes[0]["narration"] if scenes else ""
-    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build", "hands"):
-        err.append(f"format must be how / whatif / careers / famous / story / pov / build / hands (got {s.get('format')!r})")
+    if s.get("format") not in ("how", "whatif", "careers", "famous", "story", "pov", "build", "live", "hands"):
+        err.append(f"format must be how / whatif / careers / famous / story / pov / build / live / hands (got {s.get('format')!r})")
     err += lint_pov(s)
     err += lint_hands(s)
     err += lint_build(s)
+    err += lint_live(s)
     if s.get("visual_style", "charts3d") not in ("charts3d", "lowpoly", "editorial"):
         err.append(f"visual_style must be charts3d, lowpoly or editorial (got {s.get('visual_style')!r})")
     if s.get("visual_style") == "lowpoly" and s.get("status") == "ready" and not LOWPOLY_LIVE:
@@ -229,7 +260,7 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         need = min(10, int(est / 1.4 / 2))  # photo beats past the pool become slam cards, never repeats
         if len(pics) < need:
             warn.append(f"only {len(pics)} photos for ~{need} photo beats (add to `photos`; no repeats)")
-    if s.get("visual_style") == "lowpoly" and s.get("format") not in ("whatif", "famous", "story", "pov"):
+    if s.get("visual_style") == "lowpoly" and s.get("format") not in ("whatif", "famous", "story", "pov", "live"):
         warn.append("low-poly is meant for whatif / famous Shorts")
     if s.get("status") == "ready" and s.get("visual_style") not in ("lowpoly", "editorial"):
         imgs = s.get("images", {})

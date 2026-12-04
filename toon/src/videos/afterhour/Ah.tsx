@@ -24,6 +24,7 @@ import { SPORTS } from "./acts/sports";
 import { SPORTS2 } from "./acts/sports2";
 import { SPORTS3 } from "./acts/sports3";
 import { SPORTS4 } from "./acts/sports4";
+import { probeFrame } from "./probe";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
@@ -40,13 +41,13 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; /** HANDS format: topic theme for the table / items */ arg?: Record<string, unknown>; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; arg?: Record<string, unknown>; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
+  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 4 run-act tracking camera: hero height target (fraction of the frame, default 0.33); the quality-gate autofix raises it */ minHero?: number; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -194,7 +195,7 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
-const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2;
+const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
 function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
   const c = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 400); c.position.set(...pos); c.lookAt(...look); c.updateMatrixWorld(true);
@@ -355,7 +356,7 @@ const build = (k: number, s: AhShot): Built => {
     const nb: Built = { root, chars: [], things: [], bg: p3.bg, fog: p3.fog, spots: {}, hide: [], instHide: [], setRoot: p3.root, setLights: p3.lights, pov3: p3 };
     BUILT.set(k, nb); return nb;
   }
-  const set = makeSet(s.set), root = new THREE.Group();
+  const set = makeSet(s.set, s.build?.theme), root = new THREE.Group();
   root.add(set.root); set.lights.forEach((l) => root.add(l));
   const chars = s.chars.map((c) => {
     const ch = makeChar(c.look), p = spotOf(set, c.at);
@@ -424,7 +425,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act?.arg });
+    run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act?.kind.startsWith("hand_") ? s.act.arg : s.act });
     view = def.view;
   }
   {   // Nov 28 round 2: loose balls lying on a court / pitch are never shown (they read as dropped props mid-scene); an act or a ball thing brings its own ball
@@ -521,7 +522,7 @@ const Inner: React.FC = () => {
   const prevS = k > 0 ? SHOTS_[k - 1] : undefined, nextS = SHOTS_[k + 1];
   const plain = (x?: AhShot) => !!x && !x.act && !x.units && !x.journey && !x.hud, whippable = (x?: AhShot) => !!x && !x.units && !x.journey && !x.hud;
   // Nov 29 edit style: a whip (5 frames out + 5 in) hides the cut between different sets AND between most views of one set; the rest keep the glide
-  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
+  const pairWhip = (p: AhShot | undefined, q: AhShot | undefined, kq: number) => !!p && !!q && whippable(p) && whippable(q) && !(p.build && q.build) && p.n >= 24 && q.n >= 24 && (p.set !== q.set || whipSameSet(kq) || !!q.hit);   // Dec 1: the cut after the hook title is always a whip (the title leaves with a hit)
   const sinceA = f - s.a, whipIn = sinceA < WHIP_F && pairWhip(prevS, s, k);
   const glide = sinceA < GLIDE_F && plain(prevS) && plain(s) && prevS!.set === s.set && prevS!.n >= 20 && !pairWhip(prevS, s, k);
   const whipOut = f >= s.a + s.n - WHIP_F && pairWhip(s, nextS, k + 1);
@@ -534,17 +535,21 @@ const Inner: React.FC = () => {
   { const ei = EVER_INST.get(b.setRoot); if (ei) applyInstHide(b.instHide, k, ei); }
   // pose every character
   const hi = Math.min(s.subject ?? 0, s.chars.length - 1);
-  const ap = b.run?.tick(tl);   // the act may take over the hero's pose (and its own clock)
-  const apo: ActPose | undefined = ap ? (typeof ap === "string" ? { pose: ap } : ap) : undefined;
-  s.chars.forEach((c, i) => {
-    let e: Expr = c.expr ?? "smile";
-    for (const [at, ex] of c.exprAt ?? []) if (tl >= at) e = ex;
-    const blink = ((f + i * 37) % 97) < 3;
-    if (apo && i === hi) b.chars[i].set(apo.t ?? tl, apo.pose, apo.expr ?? e, blink);
-    else b.chars[i].set(tl + i * 0.7, c.pose ?? "stand", e, blink);
-  });
+  let heroPoseNow: string | undefined;
+  const poseAt = (tt: number) => {   // Dec 4: a function of the shot time, so the render probe can re-pose the hero at earlier times (idle detection) and then restore this frame
+    const ap = b.run?.tick(tt);   // the act may take over the hero's pose (and its own clock)
+    const apo: ActPose | undefined = ap ? (typeof ap === "string" ? { pose: ap } : ap) : undefined;
+    s.chars.forEach((c, i) => {
+      let e: Expr = c.expr ?? "smile";
+      for (const [at, ex] of c.exprAt ?? []) if (tt >= at) e = ex;
+      const blink = ((f + i * 37) % 97) < 3;
+      if (apo && i === hi) { b.chars[i].set(apo.t ?? tt, apo.pose, apo.expr ?? e, blink); heroPoseNow = apo.pose; }
+      else { b.chars[i].set(tt + i * 0.7, c.pose ?? "stand", e, blink); if (i === hi) heroPoseNow = c.pose ?? "stand"; }
+    });
+    b.run?.tick(tt);   // again, now that the hero is posed: props that follow the hands read the current pose
+  };
+  poseAt(tl);
   tickExtras(b.setRoot, tl);   // round 2: the background people breathe / gesture
-  b.run?.tick(tl);   // again, now that the hero is posed: props that follow the hands read the current pose
   const hookF = Math.min(HOOK_F, s.n);   // the title leaves with the first cut (render.py _hook_dur = first shot - 0.05 s)
   if (k === 0) for (const p of b.pops ?? []) if (p.f < s.a + hookF) p.f = s.a + hookF;   // Round 5: pops wait for the hook title too
   tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
@@ -631,7 +636,7 @@ const Inner: React.FC = () => {
     if (rh && !ss.cam && Math.abs(pos[0]) > rh) pos = [Math.sign(pos[0]) * rh, pos[1], pos[2]];
     if (!ss.cam && !ss.hud && ss.view !== "top" && !bb.pov3 && subj && !subj.fg && !(ss.act && RUN_ACTS.has(ss.act.kind)) && !ss.act?.kind.startsWith("hand_")) {
       const sitS = subj.pose === "sit";
-      pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : MIN_HERO);
+      pos = minSize(pos, look, fovOf(ss), sp, rootY, sitS ? 1.15 : hy, ss.arr ? MIN_HERO_ARR : ss.build ? MIN_HERO_LIVE : MIN_HERO);
     }
     return { pos, look, blur: V.blur };
   };
@@ -663,7 +668,19 @@ const Inner: React.FC = () => {
   // act shots: the hero's whole head (jumps included) stays in frame: dolly back along the view ray until it is
   const hero = b.chars[hi];
   const HANDS = !!s.act?.kind.startsWith("hand_");   // HANDS format: the tight hands close-up must stay tight (head out of frame on purpose)
-  if (b.run && hero && !s.insert && !HANDS) {
+  if (b.run && hero && !s.insert && !s.hud && !HANDS) {   // Dec 4 TRACKING camera for run / dribble acts: follow the runner, keep the planner's view angle, and solve the distance from the hero-size target (>= 30% of the frame height) with the ball kept in frame (autofix raises s.minHero)
+    const rp = hero.root.position, mp0 = hero.mouth(), tgt = Math.min(0.7, s.minHero ?? 0.33);
+    let ball: THREE.Object3D | undefined, bd = 3.5;
+    b.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !(m.geometry instanceof THREE.SphereGeometry) || (m.geometry as THREE.SphereGeometry).parameters.radius > 0.4) return; const d = o.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(rp.x, rp.y + 0.3, rp.z)); if (d < bd && !hero.root.getObjectById(o.id)) { bd = d; ball = o; } });
+    const cen = new THREE.Vector3(rp.x, rp.y + 0.85, rp.z), dir = new THREE.Vector3(cam.position.x - cen.x, cam.position.y - cen.y, cam.position.z - cen.z), d0 = Math.max(2.5, dir.length()); dir.normalize();
+    const hh = () => { cam.updateMatrixWorld(true); const a = new THREE.Vector3(mp0.x, mp0.y + 0.8, mp0.z).project(cam), c2 = new THREE.Vector3(rp.x, rp.y, rp.z).project(cam); return Math.abs(a.y - c2.y) / 2; };
+    let d = d0; const place = () => { cam.position.copy(cen).addScaledVector(dir, d); cam.lookAt(cen); };
+    place(); let h = hh();
+    for (let it = 0; it < 12 && h > 0.01 && Math.abs(h - tgt) > 0.01; it++) { if (h > tgt * 1.35) break; d = Math.min(40, Math.max(2.2, d * (h / tgt))); place(); h = hh(); }   // only dollies IN to reach the target (a closer authored view stays)
+    if (ball) { const v = new THREE.Vector3(); for (let it = 0; it < 10; it++) { cam.updateMatrixWorld(true); v.copy((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3())).project(cam); if (Math.abs(v.x) < 0.9 && v.y > -0.9 && v.y < 0.88) break; if (hh() < tgt * 0.93) { cen.lerp((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3()), 0.25); } d *= 1.05; place(); } }
+    look = [cen.x, cen.y, cen.z]; pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
+  }
+  if (b.run && hero && !s.insert) {
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {
       cam.updateMatrixWorld(true);
@@ -814,6 +831,9 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert });
+  }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
 

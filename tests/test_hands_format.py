@@ -137,7 +137,7 @@ def test_round3_cameras_and_cull():
     # the renderer culls foreground clutter per camera; the camera travels with the act, the queue stands behind the hero
     ts = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts/hands.ts").read_text(encoding="utf-8")
     assert "function cull(" in ts and "const CULL = 0.03" in ts and "c.heroAt[2] - 0.5 - i * 0.15" in ts
-    sc = json.loads(Path("content/scripts/225-hands-paper-plane.json").read_text(encoding="utf-8"))
+    sc = json.loads(Path("content/scripts/226-hands-paper-plane.json").read_text(encoding="utf-8"))
     p = {"ah": {"shots": toon.ah_shots(toon.make_plan(sc))}}
     assert all("cam" in s["act"]["arg"] for s in p["ah"]["shots"])
     assert hands.hands_problems(p["ah"]["shots"]) == []

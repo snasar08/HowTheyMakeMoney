@@ -1,0 +1,246 @@
+{
+  "id": "225",
+  "slug": "live-mrbeast",
+  "company": "MrBeast",
+  "format": "live",
+  "story_mode": "live",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 85,
+  "title": "You're MrBeast: Over 529 Million Subscribers",
+  "name_card": "You are MrBeast",
+  "name_sub": "YouTuber",
+  "tags": [
+    "mrbeast",
+    "jimmy donaldson",
+    "beast industries",
+    "live-it",
+    "you-are",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HIS STUDIO",
+  "loop": "So next time you hit publish, remember:",
+  "cta": "Team Trees or Team Seas? Comment your pick.",
+  "cta_question": "Team Trees or Team Seas?",
+  "first_comment": "Team Trees for me: it raised more than 24 million dollars for the Arbor Day Foundation. Team Trees or Team Seas?",
+  "hero": {
+    "skin": "f1c9a0",
+    "hair": "short",
+    "hair_color": "6b4a2e",
+    "outfit": "hoodie",
+    "shirt": "2d9cdb",
+    "pants": "1d2433",
+    "trim": "ffffff",
+    "shoes": "ffffff",
+    "height": 1.0
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: MrBeast",
+      "url": "https://en.wikipedia.org/wiki/MrBeast"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "BEAST INDUSTRIES",
+    "colors": [
+      "#2d9cdb",
+      "#ffffff",
+      "#111111"
+    ],
+    "props": [
+      "flatscreen"
+    ],
+    "wall_text": [
+      "BEAST INDUSTRIES"
+    ],
+    "hq": "tech_office",
+    "centerpiece": "trophy",
+    "hq_details": [
+      "k_arena_statue",
+      "k_arena_banner"
+    ],
+    "symbol": "chip"
+  },
+  "scenes": [
+    {
+      "narration": "You're MrBeast, and more than 529 million people subscribe to your main channel.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "act": "watch_counter",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall1",
+              "text": "SUBSCRIBERS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "You build Beast Industries, which holds MrBeast Burger, Feastables and Lunchly.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "act": "carry_box",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "You co-found Team Trees, which raises more than 24 million dollars for the Arbor Day Foundation.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "act": "count_cash",
+          "card": {
+            "text": "$24 MILLION",
+            "kind": "screen",
+            "sub": "TEAM TREES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Then Team Seas raises over 30 million dollars for Ocean Conservancy and The Ocean Cleanup.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "proud",
+          "act": "count_cash",
+          "card": {
+            "text": "$30 MILLION",
+            "kind": "screen",
+            "sub": "TEAM SEAS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2025 you co-found Team Water, which raises over 40 million dollars for WaterAid.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "laugh",
+          "act": "handshake_deal",
+          "card": {
+            "text": "$40 MILLION",
+            "kind": "screen",
+            "sub": "TEAM WATER"
+          }
+        }
+      ]
+    }
+  ]
+}

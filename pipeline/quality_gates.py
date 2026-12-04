@@ -1,0 +1,206 @@
+"""Dec 4 RENDER gates for the new styles (BUILD / LIVE / and every style that adopts the probe).
+
+The plan can say anything; toon/src/videos/afterhour/probe.ts measures the REAL three.js scene + camera of the frames that were drawn and logs one AHPROBE line per
+frame (stills.mjs -> <prefix>probe.json, frames.mjs with AH_PROBE=1 -> <shard>/probe.json). This module reads that sidecar and HARD-fails on:
+  - hero under 30% of the frame height in more than one shot per 4 (median of the shot's probed frames)
+  - hero not inside the frame
+  - an occluder: another mesh in front of the hero covering > 8% of the frame
+  - a sit pose with no seat under him
+  - idle: the hero's hands / root / head moved < 0.18 m over the last 0.6 s (a probed frame is idle)
+  - a text panel (card / act popup) not fully on screen
+`autofix()` changes the PLAN shots for what it can (dolly in, swing the camera, swap the act) and `run_loop()` re-renders the stills and re-checks.
+
+CLI: python -m pipeline.quality_gates <props.json> <probe.json>            (print the verdict + summary)
+     python -m pipeline.quality_gates <props.json> <outPrefix> <frames,..>   (loop: render stills, check, autofix, re-render, up to 3 rounds)
+"""
+from __future__ import annotations
+
+import json
+import os
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+MIN_HERO = 30.0            # % of the frame height
+MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
+OCCLUDER_AREA = 0.08
+IDLE_MOTION = 0.18         # metres over 0.6 s
+
+
+def load(path) -> list[dict]:
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    return d if isinstance(d, list) else d.get("probes", [])
+
+
+def check(probes: list[dict]) -> dict:
+    """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
+    fails, by_shot = [], {}
+    for p in probes:
+        by_shot.setdefault(p.get("shot"), []).append(p)
+        h = p.get("hero")
+        if not h:
+            continue
+        f, sh = p.get("f"), p.get("shot")
+        if p.get("insert"):          # an explicit-camera cutaway on an object: only the text rule applies
+            t = p.get("text") or {}
+            if t.get("off"):
+                fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+            continue
+        if not h.get("inFrame"):
+            fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": h.get("box")})
+        for o in p.get("occluders") or []:
+            if o.get("area", 0) > OCCLUDER_AREA:
+                fails.append({"rule": "occlusion", "shot": sh, "frame": f, "detail": o})
+        s = p.get("sit") or {}
+        if s.get("sitting") and not s.get("seat"):
+            fails.append({"rule": "sit_no_seat", "shot": sh, "frame": f, "detail": "sitting with no seat mesh under him"})
+        if p.get("idle"):
+            fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
+        t = p.get("text") or {}
+        if t.get("off"):
+            fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+    small = []
+    for sh, ps in by_shot.items():
+        hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
+        if hs and statistics.median(hs) < MIN_HERO:
+            small.append(sh)
+    if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
+        for sh in small:
+            fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {MIN_HERO}%"})
+    hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
+    summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
+               "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
+               "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
+               "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
+    return {"ok": not fails, "fails": fails, "summary": summary}
+
+
+def _hue(r, g, b):
+    import colorsys
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return h * 360, s, v
+
+
+def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+    """Sample the hero's torso pixels in the still and compare to the kit colour the plan asked for (look.body of a jersey): white / grey or a far hue = fail."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        sh, f, h = p.get("shot"), p.get("f"), p.get("hero")
+        if not h or p.get("insert") or sh is None or not (0 <= sh < len(shots)):
+            continue
+        ch = (shots[sh].get("chars") or [{}])[0].get("look") or {}
+        want = str(ch.get("body") or "")
+        if ch.get("outfit") != "jersey" or not want.startswith("#") or len(want) != 7:
+            continue
+        img = Path(f"{prefix}{f}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        tp = [t for t in (p.get("torso") or []) if len(t) == 3 and t[2] and abs(t[0]) < 0.95 and abs(t[1]) < 0.95]     # the probe's projected shoulder-joint points (no bbox guess)
+        px = []
+        for tx, ty, _ in tp:
+            cx_, cy_ = (tx + 1) / 2 * W, (1 - ty) / 2 * H
+            rr = max(2, int(0.012 * W))
+            px += [c for c in im.crop((int(cx_ - rr), int(cy_ - rr), int(cx_ + rr), int(cy_ + rr))).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70]
+        if len(px) < 8:
+            continue
+        r, g, b = (sum(c[i] for c in px) / len(px) for i in range(3))
+        hh, ss, _ = _hue(r, g, b)
+        wr, wg, wb = (int(want[i:i + 2], 16) for i in (1, 3, 5))
+        wh, ws, _ = _hue(wr, wg, wb)
+        dh = min(abs(hh - wh), 360 - abs(hh - wh))
+        if ws > 0.15 and (ss < 0.12 or dh > 45):
+            fails.append({"rule": "jersey_colour", "shot": sh, "frame": f, "detail": f"torso hue {hh:.0f} sat {ss:.2f} vs kit {want} hue {wh:.0f}"})
+    return fails
+
+
+SIT_ACTS = ("sign_at_desk", "type_code")
+SWAP_ACT = {"idle": "point_map"}
+
+
+def autofix(shots: list[dict], verdict: dict) -> list[str]:
+    """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
+    done = []
+    by = {}
+    for x in verdict["fails"]:
+        by.setdefault(x["rule"], set()).add(x["shot"])
+    for i in sorted(by.get("hero_off_frame", set()) - by.get("hero_small", set())):      # cropped by the frame: pull OUT, never in
+        if 0 <= i < len(shots) and not shots[i].get("cam"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            a["k"] = min(1.5, round(a.get("k", 1.0) * 1.25, 3))
+            shots[i]["alt"] = a
+            shots[i]["minHero"] = max(0.25, round(float(shots[i].get("minHero") or 0.33) - 0.05, 2))
+            done.append(f"shot {i}: pull out (k {a['k']}) - hero cropped by the frame")
+    for i in sorted(by.get("hero_small", set())):
+        if 0 <= i < len(shots) and not shots[i].get("cam"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            shots[i]["minHero"] = round(min(0.6, float(shots[i].get("minHero") or 0.33) + 0.06), 2)    # run-act tracking camera target (Ah.tsx)
+            k = max(0.4, round((shots[i].get("alt") or {}).get("k", 1.0) * 0.75, 3))   # stepwise: each round dollies 25% closer
+            shots[i]["alt"] = {**a, "k": k}
+            done.append(f"shot {i}: dolly in (k {k})")
+    for i in sorted(by.get("occlusion", set())):
+        if 0 <= i < len(shots):
+            a = shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0}
+            shots[i]["alt"] = {**a, "yaw": -0.4 if a.get("yaw", 0) >= 0 else 0.4, "k": min(0.85, a.get("k", 1.0)), "dy": 0.25}
+            shots[i]["chars"] = [c for c in shots[i].get("chars", []) if not c.get("fg")]
+            done.append(f"shot {i}: swing camera + drop foreground people")
+    for i in sorted(by.get("text_off_screen", set())):
+        if 0 <= i < len(shots):
+            a = shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}
+            shots[i]["alt"] = {**a, "k": max(1.15, a.get("k", 1.0))}
+            done.append(f"shot {i}: pull back for the text panel")
+    for i in sorted(by.get("sit_no_seat", set())):
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
+            shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
+            done.append(f"shot {i}: sit act swapped for point_map (no seat)")
+    for i in sorted(by.get("idle", set())):
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") not in ("point_map",):
+            shots[i]["act"] = {**(shots[i].get("act") or {}), "kind": "carry_box"}
+            done.append(f"shot {i}: idle act swapped for carry_box")
+    return done
+
+
+def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
+    """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
+    tooldir = Path(__file__).resolve().parent.parent / "toon"
+    env = {**os.environ, "GL": os.environ.get("GL", "angle")}
+    verdict: dict = {}
+    for r in range(rounds):
+        subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
+        probes = load(f"{prefix}probe.json")
+        verdict = check(probes)
+        cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        col = check_colour(probes, prefix, cur)
+        # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
+        if os.environ.get("QG_STRICT_COLOUR") == "1":
+            verdict["fails"] += col
+        else:
+            verdict["warnings"] = col
+        verdict["ok"] = not verdict["fails"]
+        verdict["summary"]["jersey_colour_warnings"] = len(col)
+        verdict["round"] = r
+        Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
+        if verdict["ok"]:
+            break
+        props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+        verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        Path(props_path).write_text(json.dumps(props), encoding="utf-8")
+    return verdict
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        v = check(load(sys.argv[2]))
+        print(json.dumps(v["summary"], indent=1))
+        for x in v["fails"][:40]:
+            print(x)
+        sys.exit(0 if v["ok"] else 1)
+    v = run_loop(sys.argv[1], sys.argv[2], sys.argv[3])
+    print(json.dumps({"ok": v["ok"], "summary": v["summary"], "autofix": v.get("autofix")}, indent=1))
+    sys.exit(0 if v["ok"] else 1)

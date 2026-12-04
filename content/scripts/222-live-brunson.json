@@ -1,0 +1,298 @@
+{
+  "id": "222",
+  "slug": "live-brunson",
+  "company": "Jalen Brunson",
+  "format": "live",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 88,
+  "title": "He Took $113 Million Less. Then Won It All",
+  "name_card": "You are Jalen Brunson",
+  "name_sub": "New York Knicks guard",
+  "description": "In July 2024 Jalen Brunson signed a four-year, 156.5 million dollar extension with the Knicks, about 113 million dollars less than the five-year, 269 million dollar deal (269.1 million per ESPN) he could have waited for in 2025, so the team could keep adding players. He was the 33rd pick in 2018 and his dad Rick was not drafted in 1995. In 2026 the Knicks won their first NBA title since 1973 and Brunson was Finals MVP. Not financial advice.\n\nSources:\n- ESPN: Brunson accepts $156.5M, $113M less than '25 deal: https://www.espn.com/nba/story/_/id/40547744/knicks-jalen-brunson-accepts-1565m-113m-less-25-deal\n- Wikipedia: Jalen Brunson: https://en.wikipedia.org/wiki/Jalen_Brunson\n- Wikipedia: Rick Brunson: https://en.wikipedia.org/wiki/Rick_Brunson\n- Wikipedia: 2025-26 New York Knicks season: https://en.wikipedia.org/wiki/2025%E2%80%9326_New_York_Knicks_season\n\n#shorts #nba #knicks #howtheymakemoney",
+  "tags": [
+    "jalen brunson",
+    "knicks",
+    "nba",
+    "famous",
+    "shorts",
+    "live-it",
+    "you-are"
+  ],
+  "images": {},
+  "hud_label": "HIS CHOICE",
+  "loop": "So next time someone says take the money, remember:",
+  "cta": "Take the money or bet on the team?",
+  "cta_question": "Take the money or bet on the team?",
+  "first_comment": "Bet on the team for me: Brunson took 113 million dollars less on purpose. Take the money or bet on the team?",
+  "hero": {
+    "skin": "8d5a3b",
+    "hair": "buzz",
+    "hair_color": "1a1208",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "1f5fae",
+    "pants": "1f5fae",
+    "trim": "f58426",
+    "socks": "f58426",
+    "shoes": "f58426",
+    "height": 0.9,
+    "number": 11
+  },
+  "scenes": [
+    {
+      "narration": "You're Jalen Brunson, and you take 113 million dollars less, on purpose.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "1f5fae",
+          "pants": "1f5fae",
+          "trim": "f58426",
+          "socks": "f58426",
+          "shoes": "f58426",
+          "height": 0.9,
+          "number": 11
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "shock",
+          "act": "count_cash",
+          "card": {
+            "text": "$113 MILLION",
+            "kind": "screen",
+            "sub": "TURNED DOWN"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So you sign for 156.5 million dollars, not 269 million.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "1f5fae",
+          "pants": "1f5fae",
+          "trim": "f58426",
+          "socks": "f58426",
+          "shoes": "f58426",
+          "height": 0.9,
+          "number": 11
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "calm",
+          "act": "sign_at_desk",
+          "card": {
+            "text": "$156.5 MILLION",
+            "kind": "screen",
+            "sub": "YOUR DEAL, 2024"
+          },
+          "view": "ms",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p1"
+            },
+            {
+              "name": "letter",
+              "at": "wall2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "That leaves room for stars like Karl-Anthony Towns.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "1f5fae",
+          "pants": "1f5fae",
+          "trim": "f58426",
+          "socks": "f58426",
+          "shoes": "f58426",
+          "height": 0.9,
+          "number": 11
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "scheme",
+          "act": "dunk",
+          "things": [
+            "basketball"
+          ],
+          "view": "ms",
+          "add": [
+            {
+              "name": "hoop",
+              "at": "p2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Not bad for the 33rd pick, whose dad went undrafted.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "1f5fae",
+          "pants": "1f5fae",
+          "trim": "f58426",
+          "socks": "f58426",
+          "shoes": "f58426",
+          "height": 0.9,
+          "number": 11
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "act": "slap_card",
+          "card": {
+            "text": "PICK 33",
+            "kind": "sign",
+            "sub": "2018 NBA DRAFT"
+          },
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Then the Knicks win it all, and you're Finals MVP.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "buzz",
+          "hair_color": "1a1208",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "1f5fae",
+          "pants": "1f5fae",
+          "trim": "f58426",
+          "socks": "f58426",
+          "shoes": "f58426",
+          "height": 0.9,
+          "number": 11
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "act": "raise_trophy",
+          "card": {
+            "text": "FINALS MVP",
+            "kind": "sign",
+            "sub": "KNICKS CHAMPIONS, 2026"
+          },
+          "add": [
+            {
+              "name": "trophy",
+              "at": "p1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "ESPN: Brunson accepts $156.5M, $113M less than '25 deal",
+      "url": "https://www.espn.com/nba/story/_/id/40547744/knicks-jalen-brunson-accepts-1565m-113m-less-25-deal"
+    },
+    {
+      "title": "Wikipedia: Jalen Brunson",
+      "url": "https://en.wikipedia.org/wiki/Jalen_Brunson"
+    },
+    {
+      "title": "Wikipedia: Rick Brunson",
+      "url": "https://en.wikipedia.org/wiki/Rick_Brunson"
+    },
+    {
+      "title": "Wikipedia: 2025-26 New York Knicks season",
+      "url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_New_York_Knicks_season"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "story_mode": "live",
+  "brand": {
+    "name": "KNICKS",
+    "colors": [
+      "#1f5fae",
+      "#f58426",
+      "#ffffff"
+    ],
+    "props": [
+      "basketball"
+    ],
+    "wall_text": [
+      "KNICKS"
+    ],
+    "hq": "locker_room",
+    "number": "11",
+    "centerpiece": "trophy",
+    "hq_details": [
+      "k_arena_statue",
+      "k_arena_banner"
+    ]
+  }
+}

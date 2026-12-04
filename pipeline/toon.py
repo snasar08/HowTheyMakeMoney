@@ -86,7 +86,7 @@ def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "", s
     kind = s.get("outfit")
     if kind == "kit":
         o["kit"] = "bball" if sport == "court" else "soccer" if sport == "pitch" else kit_of_script(script) or "soccer"
-        num = str(s.get("number") or NUMBERS.get(name.lower(), ""))
+        num = str(((script or {}).get("brand") if isinstance((script or {}).get("brand"), dict) else {}).get("number") or s.get("number") or NUMBERS.get(name.lower(), ""))        # Dec 3 LIVE: the number comes from the brand block first
         if num:
             o["num"] = num
         cands = [_hex(c, "ffffff") for c in (s.get("trim"), s.get("pants"), s.get("shoes"), s.get("socks"), "ffffff") if c]
@@ -238,7 +238,8 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         if sport_place and d.get("place") in ("court", "pitch") and d["place"] != sport_place:
             d["place"] = sport_place
     hands = script.get("format") == "hands"          # Dec 3 style 4: close-ups of hands doing the step (pipeline/hands.py)
-    build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
+    live = script.get("format") == "live"            # Dec 3 style 2 LIVE IT: a famous person's home room (dressed for HIM) + literal-picture trips, same engine as build
+    build = script.get("format") in ("build", "live")          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
         if build and d.get("place") == "buildroom":
             continue
@@ -261,7 +262,12 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     di = 0
     prev_things: list = []
     room: list = []          # build format: every piece added so far, in order
-    shown = 0                # pieces already on screen in an earlier buildroom shot
+    theme, live_rep = None, 0
+    if live:
+        from . import room_kits
+        home = room_kits.live_home(script)
+        room, theme, live_rep = [dict(x) for x in home["base"]], home["theme"], int(home.get("rep") or 0)      # his own props are in the room from the first shot
+    shown = len(room)        # pieces already on screen in an earlier buildroom shot
     # an athlete's sport (Nov 15 frame check: Gemini put Caitlin Clark on a soccer pitch): their home place wins
     vsets = [sc["visual"].get("set") for _, sc in scenes]
     sport = "court" if "court" in vsets else "pitch" if "pitch" in vsets else None
@@ -306,7 +312,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
                 room.append({q: pc[q] for q in ("name", "at", "scale", "rot", "text") if q in pc})
             bld = None
             if build and place == "buildroom":
-                bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1}
+                bld = {"pieces": [dict(x) for x in room], "add": shown if len(room) > shown else -1, **({"theme": theme} if theme else {})}
                 shown = len(room)
             given = d.get("things") or []
             if how != "script":   # the AI's things only when the line names them (it drew a power plant for "stayed in Brazil")
@@ -343,7 +349,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     slug = f"{script.get('id', '')}-{script.get('slug', '')}"
     co = script.get("company", "")
     bg, fg = BRAND_COLORS.get(co.lower(), ("#241726", "#ffffff"))
-    brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") != "famous" else None
+    brand = {"name": co, "bg": script.get("brand_color", bg), "fg": script.get("brand_text_color", fg)} if co and script.get("format") not in ("famous", "live") else None
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
@@ -354,6 +360,10 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         from . import hands as _hands
         plan["hands"] = _hands.hands_theme(script)
         plan["hero"] = outfit(plan["hands"]["hero"], script.get("slug", ""), "", script.get("name_card", ""), script)    # the one recurring person: look from the topic
+    if live:
+        plan["live"] = True
+        if live_rep:
+            plan["live_rep"] = live_rep       # the same brand's room again right after itself: ah_build swaps the camera side
     if script.get("format") == "pov":
         plan["pov"] = str(script.get("pov") or "")[:60]     # the opening pill text ("POV: you tap your card for coffee")
     return plan
@@ -778,10 +788,10 @@ def ah_context(plan: dict) -> dict:
     # Nov 28: the hero's sport (every format, round 2): an athlete plays it in every scene that has no better picture (ah_shots)
     sport = ah_actions.detect_sport(role_line, ah_hero_tokens(script, plan), alltxt, {x for x in sets if x}, athlete, {"tennis": tennis, "soccer": soccer}) \
         if True else None
-    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") == "famous" else None)
+    role = None if sport else (ah_actions.detect_role(sub) if (script or {}).get("format") in ("famous", "live") else None)
     return {"script": script, "hero": ah_hero_tokens(script, plan), "gamer": gamer, "athlete": athlete, "sport": sport, "role": role,
             "tennis": bool(AH_TENNIS_STRONG_RX.search(alltxt)) or any(t in AH_TENNIS_NAMES for t in ah_hero_tokens(script, plan)), "soccer": bool(AH_SOCCER_RX.search(alltxt)) and not AH_GRID_STRONG_RX.search(alltxt),
-            "famous": (script or {}).get("format") == "famous", "company": str((script or {}).get("company") or "").lower(),
+            "famous": (script or {}).get("format") in ("famous", "live"), "company": str((script or {}).get("company") or "").lower(),
             "brand": str((plan.get("brand") or {}).get("name") or "").lower()}
 
 
@@ -1895,7 +1905,7 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "hand_disc"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"camera", "mocap_suit"), (r"counter|register", "hand_disc"), (r"\bbox\b|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"flatscreen|screen|map|board|poster", "point_map")]
 BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door")
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
@@ -1914,7 +1924,34 @@ def piece_act(piece: dict | None) -> str:
     return "carry_box"
 
 
-def ah_build(shots: list) -> None:
+LIVE_PIECE_ACT = [(r"trophy|medal|cup|crown", "raise_trophy"), (r"desk|table", "sign_at_desk"), (r"chart|board|screen|map|poster|banner", "point_map"),
+                  (r"basketball|ball|hoop", "dribble"), (r"cash|coin|gold", "count_cash"), (r"box|crate", "carry_box")]
+FIG_RX = re.compile(r"(\$|€|£)?\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|thousand|percent|%|b\b|m\b|k\b)?", re.I)
+
+
+def live_figure(line: str) -> str:
+    """the first figure the LINE says, as the counter / paper shows it: "156.5 million dollars" -> "$156.5M", "4,711 employees" -> "4,711" """
+    m = next((x for x in FIG_RX.finditer(line or "") if not re.fullmatch(r"(19|20)\d\d", x.group(2))), None)
+    if not m:
+        return ""
+    unit = {"billion": "B", "b": "B", "million": "M", "m": "M", "thousand": "K", "k": "K", "percent": "%", "%": "%"}.get((m.group(3) or "").lower(), "")
+    money = bool(m.group(1)) or bool(re.search(r"\b(dollars?|euros?|pounds?)\b", line[m.end():m.end() + 24], re.I))
+    return ("$" if money else "") + m.group(2) + unit
+
+
+def live_piece_act(piece: dict | None, line: str = "") -> str:
+    nm = str((piece or {}).get("name") or "").lower()
+    if re.search(r"chart|board|screen|map|poster|banner", nm) and re.search(r"\b(pick|draft|\d+(?:st|nd|rd|th))\b", line or "", re.I):
+        return "slap_card"
+    return next((a for rx, a in LIVE_PIECE_ACT if re.search(rx, nm)), "carry_box")
+
+
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+                                   "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
+                                   "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
+
+
+def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
     seen: set = set()
@@ -1939,7 +1976,11 @@ def ah_build(shots: list) -> None:
         k = s.get("_k")
         cur = (s.get("act") or {}).get("kind")
         if k not in line_act:
-            line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
+            if live:      # the planner rule: a hero shot in his room uses a MOVING act tied to this line's piece (stand / emotes are replaced)
+                from .room_kits import LIVE_MOVING_ACTS
+                line_act[k] = cur if cur in LIVE_MOVING_ACTS else live_piece_act((b.get("pieces") or [None])[-1], str(s.get("_txt") or s.get("text") or ""))
+            else:
+                line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
         if cur != line_act[k]:
             s["act"] = {"kind": line_act[k]}
         j = j + 1 if prev is not None and prev.get("_k") == k else 0
@@ -1948,8 +1989,61 @@ def ah_build(shots: list) -> None:
             v0 = first.get("view") if first.get("view") in BUILD_VIEW_CYCLE else "ms"
             s["view"] = BUILD_VIEW_CYCLE[(BUILD_VIEW_CYCLE.index(v0) + j) % len(BUILD_VIEW_CYCLE)]
         prev = s
+    for s in shots:       # act arguments come from the LINE (a figure on the counter / paper, his surname + the pick number on the board), never from a fixed script
+        kind = (s.get("act") or {}).get("kind")
+        line = str(s.get("_txt") or s.get("text") or "")
+        if live and s.get("build") and kind == "watch_counter" and any((c.get("look") or {}).get("outfit") == "jersey" for c in s.get("chars") or []):
+            s["act"] = {**s["act"], "kind": "bump_screen"}      # Dec 4: an athlete DOES something to his number screen: throws / kicks a ball at it and the number bumps up
+            kind = "bump_screen"
+        if s.get("build") and kind in ("watch_counter", "bump_screen", "sign_at_desk", "slap_card"):
+            fig = live_figure(line)
+            if kind == "slap_card":
+                pick = re.search(r"\b(\d+)(?:st|nd|rd|th)\b", line)
+                s["act"] = {**s["act"], "text": str((s["build"].get("theme") or {}).get("name") or "ME"), "text2": pick.group(1) if pick else "33"}
+            elif fig:
+                s["act"] = {**s["act"], "text": fig, **({"text2": "CONTRACT"} if kind == "sign_at_desk" else {})}
+    if live:
+        # his room: the hero is BIG (medium / close, never a wide that shrinks him behind a board); trips out: a line's cuts are different pictures
+        if plan_rep:     # same brand back to back: a different camera path (mirrored sides), the new trophies / props come from the script's own "add"
+            mirror = {"ms": "msL", "msL": "msR", "msR": "ms", "cu": "face", "face": "cu"}
+            for s in shots:
+                if s.get("build") and "cam" not in s:
+                    s["view"] = mirror.get(s.get("view"), s.get("view"))
+                    if s.get("alt"):
+                        s["alt"] = {**s["alt"], "yaw": -s["alt"].get("yaw", 0)}
+        wide_to = {"wide": "ms", "wideL": "msL", "wideR": "msR", "ws": "ms", "hi": "ms", "hi2": "msL", "top": "ms"}
+        for s in shots:
+            if s.get("build") and s.get("view") in wide_to and "cam" not in s:
+                s["view"] = wide_to[s["view"]]
+        for s in shots:      # desk / board acts: the camera stays on the side where the desk, the hands and the board are visible (no back-of-the-head shots)
+            if s.get("build") and (s.get("act") or {}).get("kind") in ("sign_at_desk", "slap_card", "type_code") and s.get("alt"):
+                s["alt"] = {**s["alt"], "yaw": max(-0.28, min(0.28, s["alt"].get("yaw", 0)))}
+        for s in shots:      # Dec 4 (measured on the RENDER by probe.ts / quality_gates.py): no foreground bystander heads, kits keep their brand colour, no pulled-back lens that shrinks him
+            keep = (s.get("act") or {}).get("kind") in ("handshake_deal", "hand_over", "high_five", "chest_bump")      # a bystander stays only when he DOES something with the hero
+            s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or (keep and not c.get("fg"))]
+            if (s.get("act") or {}).get("kind") == "sign_at_desk" and (s.get("build") or {}).get("theme"):
+                s["act"] = {**s["act"], "color": s["build"]["theme"].get("main") or "#2a6fd6"}
+            for c in s["chars"]:
+                lk = c.get("look") or {}
+                if lk.get("outfit") == "jersey":
+                    lk["flat"] = True
+            if s.get("alt") and "cam" not in s:
+                al = s["alt"]
+                s["alt"] = {**al, "k": min(al.get("k", 1.0), 0.75), "dy": min(al.get("dy", 0.0), 0.25), "dx": max(-0.4, min(0.4, al.get("dx", 0.0)))}
+            if not s.get("build") and "cam" not in s and s.get("view") in ("wide", "wideL", "wideR", "ws"):
+                s["view"] = "ms"
+        trip_alts = [None, {"yaw": 0.55, "k": 0.62, "dy": 0.0}, {"yaw": -0.35, "k": 0.78, "dy": -0.9}]
+        j = 0
+        for i, s in enumerate(shots):
+            if s.get("build"):
+                j = 0
+                continue
+            j = j + 1 if i and shots[i - 1].get("_k") == s.get("_k") and not shots[i - 1].get("build") else 0
+            alt = trip_alts[j % 3]
+            if alt and "cam" not in s:
+                s["alt"] = dict(alt)
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
-    if shots and shots[-1].get("build"):
+    if shots and shots[-1].get("build") and not live:       # a LIVE Short ends IN his room, full of what he won
         last = shots[-1]
         out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
         if last["n"] >= 24:
@@ -2035,8 +2129,8 @@ def ah_shots(plan: dict) -> list:
         default_set = None
         if act == "trophy_lift" and ctx.get("sport"):
             default_set = ah_actions.SPORT_SET.get(ctx["sport"])        # a trophy lift plays in the hero's own set too
-        if plan.get("build") or plan.get("hands"):
-            pass                                                    # build / hands format: acts come from the script only (no default sport / emote acts)
+        if (plan.get("build") or plan.get("hands")) and not (plan.get("live") and place != "buildroom"):
+            pass                                                    # build / hands: acts come from the script only; a LIVE trip out of the home room plays his sport
         elif not act and not outro and (ctx.get("sport") or ctx.get("role")) and sc.get("act") != "none":
             # Nov 28 (owner: "the tennis players should be playing tennis"): the hero plays his sport in every scene that has no act
             # of its own, unless the line names another picture (a deal, a company, food, his mom ...); a gamer / musician / coder
@@ -2291,7 +2385,7 @@ def ah_shots(plan: dict) -> list:
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
-        ah_build(shots)
+        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0))
     if plan.get("hands"):
         from . import hands as _hands
         _hands.ah_hands(shots, plan)

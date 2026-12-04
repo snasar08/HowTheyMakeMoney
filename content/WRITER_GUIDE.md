@@ -321,7 +321,13 @@ Format `build` (Dec 3), 30-45 s, 10-12 lines, "you're X" second person. Same sch
 - Facts only from real sources, kid-safe, names as text only. Gate: lint (checks idles, outside opening, ending), scene_check, toon_director.
 Example scene: `{"narration": "You need a place where games get made, so you carry in the first desk.", "toon": [{"place": "buildroom", "mood": "happy", "add": [{"name": "desk", "at": "p1"}], "act": "type_code", "view": "wide"}]}`
 
-## 12. `hands` Shorts ("how it works, shown by busy hands": Zack D. Films look)
+## 12. `live` Shorts ("You're <person>": his own room + the line's verb)
+Format `live` (Dec 3), same schema as `famous` plus `"format": "live"`, `"story_mode": "live"`, a `"brand"` block and a toon direction per sentence. Second person ("You're Jalen Brunson, and you ..."); facts and sources stay exactly the famous script's.
+- `"brand": {"name": "KNICKS", "colors": [main, accent, ...], "props": [library names], "wall_text": ["KNICKS"], "hq": "locker_room" | "tech_office", "centerpiece": "trophy", "hq_details": ["k_arena_statue", ...], "number": "11"}`. Colours paint the room AND the teammates / workers in it; names are plain text, never a logo. An athlete's JERSEY NUMBER comes from `brand.number` (the hero's `number` is only a fallback); lint fails without it.
+- Every direction has a `place` (his room is `buildroom`; leave it only for a real trip like the game) and a MOVING `act` tied to the line's piece: `sign_at_desk` (walks, sits, signs, the paper flies onto the wall), `slap_card` (his name card onto the draft board slot), `trophy_lift`, `count_cash`, `watch_counter` (reads the figure from the line), his sport act on the court. A stand or an emote fails lint and is replaced by the planner. Things a line names come INTO the room (`add`), not a generic place.
+- Kit variants: the room's layout (lockers / bench / floor / ceiling) has 5 variants chosen from `content/kit_ledger.json`; add your script with `room_kits.ledger_save(room_kits.ledger_record(kit, brand, id))`. The same kit + variant is never used by two different brands back to back (lint checks); the same brand again gets a new camera path, so add new trophies or props.
+
+## 13. `hands` Shorts ("how it works, shown by busy hands": Zack D. Films look)
 
 `"format": "hands"`. Every sentence is a close-up of HANDS doing the step, with a mid-shot of the result every 2-3 shots (code does the cutting; you only tag).
 - Per sentence in `toon`: `"step": "<verb>"` and `"hands": "<object>"` (both required, lint enforces). Free code maps the verb/object to the closest hand act: pour (cup, bottle, coffee, soda), stack (coins, cash, cards, boxes), tap (card, phone, terminal), press (button, keypad, phone), hide (cash, card: into a pouch), open (box, gift, parcel), write (receipt, form, paper). Unknown verbs fall back to the object, then to stack: never idle, never an emote.

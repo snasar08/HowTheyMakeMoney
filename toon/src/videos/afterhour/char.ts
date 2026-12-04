@@ -11,6 +11,7 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** 1 = normal; 1.3 = very tall (longer legs, torso and arms; the head stays the same size) */ height?: number;
   /** "jacket" (default), "jersey" (basketball tank top + shorts, `text` = big number, `trim` colour) or "leather" (black leather jacket) */ outfit?: "jacket" | "jersey" | "leather" | "baseball" | "football";
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
+  /** Dec 4 LIVE: a brand-colour kit stays its colour (low emissive: a pale pink must not wash out to white) */ flat?: boolean;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
   | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep";
@@ -413,7 +414,9 @@ function buildChar(look: Look, cheap: boolean): Char {
   const leatherCol = lum(look.body) < 0.2 ? "#30303a" : look.body;
   const leatherMat = leather ? stdMat(`leather|${leatherCol}`, { color: leatherCol, metalness: 0.25, roughness: 0.28, emissive: "#1a1a22", emissiveIntensity: 0.9 }) : undefined;
   const limbMat: THREE.Material = jersey ? skinMat : leather ? leatherMat! : toonMat(sleeveCol, { emissive: sleeveCol, emissiveIntensity: 0.3 });
-  const bodyMat: THREE.Material = leather ? leatherMat! : toonMat(jacketCol, { emissive: jacketCol, emissiveIntensity: jersey ? 0.45 : 0.28 });
+  const flatCol = jersey && look.flat && lum(jacketCol) > 0.55 ? shade(jacketCol, 0.66) : jacketCol;   // Dec 4: the key light blows a pale brand colour (Inter Miami pink) out to white; scale the diffuse down so it renders as the real colour
+  // Dec 4 LIVE brand kit: the warm key light + ambient turned every pale brand colour peach / white on screen (measured on the render), so a `flat` jersey is UNLIT: exactly the brand colour
+  const bodyMat: THREE.Material = jersey && look.flat ? new THREE.MeshBasicMaterial({ color: jacketCol, toneMapped: false }) : leather ? leatherMat! : toonMat(flatCol, { emissive: flatCol, emissiveIntensity: jersey ? 0.45 : 0.28 });
   const trimMat = toonMat(dark ? "#1a1a22" : shade(look.body, 0.6));
   const zipMat = toonMat("#b4b6c4", { emissive: "#6a6c78", emissiveIntensity: 0.5 });
   const zipMetal: THREE.Material = leather ? stdMat("zip", { color: "#e4e7f0", metalness: 0.9, roughness: 0.2, emissive: "#a0a4b4", emissiveIntensity: 0.7 }) : zipMat;
