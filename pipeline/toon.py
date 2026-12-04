@@ -240,7 +240,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
             d["place"] = sport_place
     build = script.get("format") == "build"          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
-        if build and d.get("place") == "buildroom":
+        if build and d.get("place") in ("buildroom", "street", "town"):      # Dec 4 (Costco: "warehouse store" turned the opening street into a store front whose sign the door clipped): the outside bookends stay a plain street
             continue
         # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
         # so a line that names no car / luxury buy goes to the boardroom (a deal / brand) instead
@@ -1916,6 +1916,8 @@ def build_idle_errors(shots: list) -> list[str]:
             out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
     return out
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
+BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
+BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "carry_box", "cut_ribbon", "point_map", "high_five", "watch_counter"]
 
 
 def piece_act(piece: dict | None) -> str:
@@ -1946,6 +1948,13 @@ def ah_build(shots: list) -> None:
             s["build"] = {**b, "add": -1}
         seen.add(k)
     # every buildroom shot USES the newest piece: no shot without an action, never an emote; a line's cuts keep ONE act and alternate framing
+    for s in shots:        # Dec 4 (Costco: the opening street became a store front whose sign the door clipped): outside shots are always the plain street / town
+        if not s.get("build"):
+            if s.get("set") not in ("street", "town"):
+                s["set"] = "street"
+            s["things"] = []; s.pop("cam", None); s.pop("insert", None); s.pop("pops", None)      # no mention things (a corner-shop with a clipped sign) and no spread camera behind the street set
+            if s.get("alt"):
+                s["alt"] = {**s["alt"], "yaw": max(-0.3, min(0.3, s["alt"].get("yaw", 0)))}
     line_act: dict = {}
     prev, j = None, 0
     for s in shots:
@@ -1967,6 +1976,36 @@ def ah_build(shots: list) -> None:
             v0 = first.get("view") if first.get("view") in BUILD_VIEW_CYCLE else "ms"
             s["view"] = BUILD_VIEW_CYCLE[(BUILD_VIEW_CYCLE.index(v0) + j) % len(BUILD_VIEW_CYCLE)]
         prev = s
+    # Dec 4 (Costco: hand_disc in 5 of 9 shots): no act in more than 2 lines of one script, never the same act on two lines in a row; acts that the line's noun needs stay
+    order = []
+    for s in shots:
+        if s.get("build") and s.get("_k") not in order:
+            order.append(s.get("_k"))
+    used: dict = {}
+    prev_act = None            # (the outside opening does not count: the first room line may be the "carry in" line itself)
+    for k in order:
+        a = line_act[k]
+        if a not in BUILD_NOUN_ACTS and used.get(a, 0) >= 2:
+            pool = [x for x in BUILD_VARIETY if x not in BUILD_NOUN_ACTS and x != prev_act and used.get(x, 0) < 2]
+            if pool:
+                a = min(pool, key=lambda x: (used.get(x, 0), BUILD_VARIETY.index(x)))
+                line_act[k] = a
+                for s in shots:
+                    if s.get("_k") == k and s.get("build"):
+                        s["act"] = {**(s.get("act") or {}), "kind": a}
+        used[a] = used.get(a, 0) + 1
+        prev_act = a
+    # the opening: he walks in through the door CARRYING the first piece (carry_box in the street), never a static open_door
+    if shots and not shots[0].get("build") and (shots[0].get("act") or {}).get("kind") == "open_door" and any(x.get("build") for x in shots):
+        for s in shots:
+            if s.get("build"):
+                break
+            if (s.get("act") or {}).get("kind") == "open_door":
+                s["act"] = {**s["act"], "kind": "carry_box"}
+    for s in shots:        # brand outfits are unlit: exactly the brand colour (the warm key light washed the blue shirt to mint)
+        for c in s.get("chars") or []:
+            if isinstance(c.get("look"), dict):
+                c["look"]["flat"] = True
     # Dec 4 render probe (222 LEGO box shot: a push-in act camera on a hero who walks TOWARD the lens filled the frame with his back): acts where he travels or
     # works with a big prop never get a close act camera; every other build act keeps some air around him
     for s in shots:

@@ -77,7 +77,7 @@ const deskWorker = (g: THREE.Group, thRoot: THREE.Object3D, k: number, idx: numb
   const bb = new THREE.Box3().setFromObject(thRoot), gw = new THREE.Vector3(); g.getWorldPosition(gw);
   const top = Math.min(0.95, Math.max(0.7, bb.max.y - gw.y)), dep = Math.max(0.7, bb.max.z - bb.min.z), r = seeded(idx * 29 + 11);
   const look = lookFor(r, "worker", hq ? [hq.colors.accent, hq.colors.dark][idx % 2] : SHIRTS[(idx * 3 + 1) % SHIRTS.length]);
-  if (hq) { look.text = hq.text.toUpperCase().slice(0, 9); look.trim = hq.colors.dark; }   // shirts carry the name (plain text)
+  if (hq) { look.text = hq.text.toUpperCase().slice(0, 9); look.trim = hq.colors.dark; look.flat = true; }   // shirts carry the name (plain text)
   const ch = makeExtra(look), zc = -(dep / 2) - 0.32;
   ch.root.position.set(0, -0.12, zc); ch.root.rotation.y = 0; ch.root.scale.setScalar(1.05); ch.root.userData.noFly = true; ch.root.userData.extra = true;
   g.add(ch.root);

@@ -289,3 +289,21 @@ def test_costco_micro_routine_script_lints_and_plans_without_tuning():
         if x.get("card"):
             assert lint.card_in_line(x["card"], x["text"])
     assert toon.build_idle_errors(toon.ah_shots(p)) == []
+
+
+def test_no_act_in_more_than_two_lines_of_one_script():
+    """Dec 4 (Costco: hand_disc in 5 of 9 shots): the planner varies the acts, whatever the kit returned."""
+    for name in ("221-build-rockstar", "222-build-lego", "225-build-costco"):
+        s = json.loads((ROOT / f"content/scripts/{name}.json").read_text(encoding="utf-8"))
+        shots = toon.ah_shots(toon.make_plan(s))
+        runs = []                                # a line's cuts keep ONE act: count the runs of one act (a lower bound on lines)
+        for x in shots:
+            if x.get("build") and (not runs or runs[-1] != x["act"]["kind"]):
+                runs.append(x["act"]["kind"])
+        lines = dict(enumerate(runs))
+        count = {}
+        for a in lines.values():
+            count[a] = count.get(a, 0) + 1
+        assert all(n <= 2 for a, n in count.items() if a not in toon.BUILD_NOUN_ACTS), (name, count)
+        assert all(x["chars"][0]["look"].get("flat") for x in shots)           # brand outfits are unlit
+        assert (shots[0].get("act") or {}).get("kind") == "carry_box" and not shots[0].get("build")   # he walks in carrying the first piece

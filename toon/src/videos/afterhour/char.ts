@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, outline, canvasTex } from "./common";
 
 export type Expr = "smile" | "grin" | "smug" | "laugh" | "shock" | "sad" | "angry" | "wink" | "neutral" | "scream"
   | "bite" | "chew_a" | "chew_b" | "gulp" | "yum" | "sip" | "effort" | "shout" | "focus";
-export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | "crown" | "hardhat" | "fedora" | "cap" | "hair";
+export type Look = { /** Dec 4: a brand-colour outfit is UNLIT (exactly the brand colour; the warm key light washed blue to mint) */ flat?: boolean; body: string; legs?: string; skin?: string; hat?: "none" | "crown" | "hardhat" | "fedora" | "cap" | "hair";
   hatColor?: string; hatText?: string; hair?: string; glasses?: "none" | "round" | "shades"; tie?: string; text?: string; halo?: boolean;
   /** colour of a shirt / collar showing at the neck */ shirt?: string;
   /** override the jacket colour used when `body` is near black (default #2f2f3a) */ jacket?: string;
@@ -393,7 +393,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   const sat = (c: string) => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(c).getHSL(h); return h.s > 0.25; };   // coloured, not just dark grey
   // Nov 26: flat saturated clothes: a grey / near-black / washed-out outfit colour becomes a saturated one (picked from the colour itself, so a look keeps its colour every shot)
   const POP = ["#e0443c", "#2f7de1", "#2aa76b", "#f2a21a", "#8a56d8", "#e8548a", "#18aeb0", "#ef7a2a"];
-  const popBody = (() => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(look.body).getHSL(h); if (jersey || leather || sportTop || (h.s > 0.4 && h.l > 0.25 && h.l < 0.8)) return look.body;
+  const popBody = (() => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(look.body).getHSL(h); if (look.flat || jersey || leather || sportTop || (h.s > 0.4 && h.l > 0.25 && h.l < 0.8)) return look.body;
     let k = 0; for (const ch of look.body) k = (k * 31 + ch.charCodeAt(0)) >>> 0; return POP[k % POP.length]; })();
   const jacketCol = look.jacket ?? (jersey ? (sat(look.body) ? liftKit(look.body) : dark ? "#26262e" : look.body) : popBody);
   const sleeveCol = shade(jacketCol, 0.2);   // Nov 26: thin near-black sticks like the reference
@@ -404,8 +404,9 @@ function buildChar(look: Look, cheap: boolean): Char {
     return toonMat(shade("#" + new THREE.Color(skin).lerp(new THREE.Color(lu, lu, lu), ds).getHexString(), ex), { emissive: skin, emissiveIntensity: lu > 0.3 ? 0.12 : 0 }); })();
   const leatherCol = lum(look.body) < 0.2 ? "#30303a" : look.body;
   const leatherMat = leather ? stdMat(`leather|${leatherCol}`, { color: leatherCol, metalness: 0.25, roughness: 0.28, emissive: "#1a1a22", emissiveIntensity: 0.9 }) : undefined;
-  const limbMat: THREE.Material = jersey ? skinMat : leather ? leatherMat! : toonMat(sleeveCol, { emissive: sleeveCol, emissiveIntensity: 0.3 });
-  const bodyMat: THREE.Material = leather ? leatherMat! : toonMat(jacketCol, { emissive: jacketCol, emissiveIntensity: jersey ? 0.45 : 0.28 });
+  const unlit = (c: string) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const limbMat: THREE.Material = jersey ? skinMat : leather ? leatherMat! : look.flat ? unlit(sleeveCol) : toonMat(sleeveCol, { emissive: sleeveCol, emissiveIntensity: 0.3 });
+  const bodyMat: THREE.Material = leather ? leatherMat! : look.flat && !jersey ? unlit(jacketCol) : toonMat(jacketCol, { emissive: jacketCol, emissiveIntensity: jersey ? 0.45 : 0.28 });
   const trimMat = toonMat(dark ? "#1a1a22" : shade(look.body, 0.6));
   const zipMat = toonMat("#b4b6c4", { emissive: "#6a6c78", emissiveIntensity: 0.5 });
   const zipMetal: THREE.Material = leather ? stdMat("zip", { color: "#e4e7f0", metalness: 0.9, roughness: 0.2, emissive: "#a0a4b4", emissiveIntensity: 0.7 }) : zipMat;
@@ -699,7 +700,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   const addLeg = (s: number) => {
     const hip = new THREE.Group(); hip.name = "hip"; hip.position.set(s * HIP_X, HIP_Y, 0); rig.add(hip);
     const lcol = jersey ? legLit : shade(legCol, 0.4);
-    const lm = toonMat(lcol, { emissive: lcol, emissiveIntensity: 0.3 });
+    const lm = look.flat && !jersey ? unlit(legCol) : toonMat(lcol, { emissive: lcol, emissiveIntensity: 0.3 });
     const um = jersey ? skinMat : lm;   // bare legs below the shorts
     const pw = sportTop ? 1.6 : 1;   // Dec 1 R1: sport pants are real trouser legs (thicker), not bare sticks
     if (!cheap) hip.add(ball(0.032 * pw, um, ot, 10, 8));

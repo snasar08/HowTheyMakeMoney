@@ -344,6 +344,7 @@ ACTS = ACTS + BUILD_ACTS
 ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "high_five": "walk", "push_button": "stand", "cut_ribbon": "stand", "cash_cart": "walk", "sand_wood": "stand", "mould_bricks": "stand", "staff_in": "stand"})
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
+ACT_SET["carry_box"] = (("buildroom", "street", "town"), "buildroom")   # the opening: he carries the first piece in through the street door
 ACT_SET["cut_ribbon"] = (("buildroom", "store", "street", "town"), "buildroom")   # the ribbon is also cut at the shop door on launch day
 _BUYWORD = r"(?:buy|buys|buying|bought|purchas\w+|checks? out|checking out|check-?out)"
 _ACT_TABLE3: list[tuple[str, str | None, str]] = [

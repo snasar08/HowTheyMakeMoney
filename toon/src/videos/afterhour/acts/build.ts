@@ -71,7 +71,7 @@ const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: numbe
 };
 const SKINS = ["#c68642", "#f1c27d", "#8d5524", "#e0ac69", "#a9743f"];
 const partnerLook = (seed: number, body: string, legs = "#2a2f45"): Look =>
-  ({ body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
+  ({ flat: true, body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
 const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(w, h, draw) });
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
@@ -482,7 +482,7 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const bills = sparks(G, new Vec(0.3, 1.0, 0.1), 16, c.seed + 2, "coin");
   const TS = 1.3, HE: EL = [[0, "focus"], [TS, "grin"], [TS + 0.5, "laugh"]];
   return { tick(t) {
-    const he = ex(t, HE), k = seg(t, 0, TS), x = mix(-1.5, 0.15, k), pose = t < TS ? "walk" : "stand";
+    const he = ex(t, HE), k = seg(t, 0, TS), x = t < TS ? mix(-1.5, 0.15, k) : 0.15 + 0.35 * Math.sin((t - TS) * 2.5), pose = "walk";   // he keeps rolling the cart back and forth (never stands)
     hero.set(t, pose, he); hero.root.position.set(c.heroAt[0] + x - 0.75, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = PI / 2 - 0.6 + 0.4 * k;
     cart.position.set(x, 0, 0); cart.rotation.y = 0;
     const hs = world(c, new Vec(x - 0.5, 1.15, 0.2)), hs2 = world(c, new Vec(x - 0.5, 1.15, -0.2));
