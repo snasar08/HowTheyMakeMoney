@@ -486,7 +486,7 @@ def test_cafe_brand_must_say_its_core_product():
     from pipeline import lint
     d = json.load(open(glob.glob("content/scripts/226-*.json")[0], encoding="utf-8"))
     for sc in d["scenes"]:
-        sc["narration"] = sc["narration"].replace(", a cold coffee drink", "")
+        sc["narration"] = sc["narration"].replace(", a cold coffee drink", "").replace("Frappuccino", "new drink")
     assert any("core product" in e for e in lint.core_product_errors(d))      # Starbucks that never says coffee fails
     d2 = copy.deepcopy(d)
     d2["scenes"][1]["narration"] += " You serve coffee."
