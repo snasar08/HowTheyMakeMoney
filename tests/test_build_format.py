@@ -479,3 +479,15 @@ def test_no_act_shows_a_figure_the_line_did_not_say():
 def test_standing_acts_do_not_fake_motion():
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert "AMB" not in src and "Math.sin(t * 6.5)" not in src
+
+
+def test_cafe_brand_must_say_its_core_product():
+    import copy, glob, json
+    from pipeline import lint
+    d = json.load(open(glob.glob("content/scripts/226-*.json")[0], encoding="utf-8"))
+    assert any("core product" in e for e in lint.core_product_errors(d))      # Starbucks that never says coffee fails
+    d2 = copy.deepcopy(d)
+    d2["scenes"][1]["narration"] += " You serve coffee."
+    assert lint.core_product_errors(d2) == []
+    d3 = copy.deepcopy(d); d3["brand"]["hq"] = "open hall"; d3["brand"]["badge"] = "gear"; d3["brand"]["name"] = "Acme"
+    assert lint.core_product_errors(d3) == []                                  # not a food brand

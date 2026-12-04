@@ -183,6 +183,29 @@ def card_figure_errors(sentence: str, card: dict | None) -> list[str]:
     return [f"the line speaks {miss} but its card is {(card or {}).get('text')!r}: every spoken figure gets its own card in ITS line (one figure per sentence: split the sentence)"] if miss else []
 
 
+FOOD_BRAND_RX = re.compile(r"caf[eé]|coffee|restaurant|diner|pizzeria|burger|bakery|eatery|donut|taco|ice ?cream|sandwich", re.I)
+
+
+def core_product_errors(s: dict) -> list[str]:
+    """Dec 4 (Starbucks): a cafe / restaurant brand must SAY its core product at least once (coffee for Starbucks); room_kits.product_noun_errors then makes that line show the piece. Never reword a line to dodge the product check: build the missing part."""
+    from . import room_kits
+    b = s.get("brand") or {}
+    txt = " ".join(str(b.get(k) or "") for k in ("name", "hq", "props", "badge", "wall_text", "product"))
+    if not FOOD_BRAND_RX.search(txt) or str(s.get("id", "")).isdigit() and int(s["id"]) <= 225:
+        return []
+    narr = " ".join(sc.get("narration", "") for sc in s.get("scenes", []))
+    prod = str(b.get("product") or "").strip().lower()
+    part = next((p for rx, p in room_kits.PRODUCT_NOUNS if re.search(rx, prod or txt, re.I)), None)
+    if not part and re.search(r"caf[eé]|coffee", txt, re.I):
+        part = "coffee"
+    if not part:
+        return ["build: a cafe / restaurant brand needs brand.product (its core food or drink, e.g. 'coffee') so the script says it and shows it"]
+    rx = next(r for r, p in room_kits.PRODUCT_NOUNS if p == part)
+    if not re.search(rx, narr, re.I):
+        return [f"build: the brand is a cafe / restaurant but no line says its core product ({part!r}): say it at least once (never reword a line to dodge the product check: if the {part!r} piece is missing, build it)"]
+    return []
+
+
 def lint_build(s: dict) -> list[str]:
     """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
     if s.get("format") != "build":
@@ -222,6 +245,7 @@ def lint_build(s: dict) -> list[str]:
                 err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in count_kind_errors(sent, t.get("act"))]
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
+    err += core_product_errors(s)
     boards = sum(1 for sc in scenes for t in sc.get("toon") or [] if t.get("act") in ("push_button", "watch_counter"))
     if boards > 1 and not s.get("lint_v1"):
         err.append(f"build: push_button / watch_counter (a board beside a number) is allowed at most once per script, this one has {boards}: map each number by what it counts (people -> staff_in, places -> place_model, money -> cash_cart, things made -> mould_bricks)")
