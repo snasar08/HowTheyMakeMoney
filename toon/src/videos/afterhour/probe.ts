@@ -110,7 +110,7 @@ export function probeFrame(p: ProbeIn) {
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
       const nb = ndcBox(bb, cam); if (!nb.front) return;
       const area = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4;
-      if (area > 0.05) { const chain: string[] = []; for (let q: THREE.Object3D | null = o; q && chain.length < 9; q = q.parent) chain.push(q.type + ((q as THREE.Mesh).geometry?.type ? ":" + (q as THREE.Mesh).geometry.type : "") + (q.parent ? "" : "")); un.push({ geo: gt, area: +area.toFixed(3), at: bb.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), size: bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), chain }); }
+      if (area > 0.05) { const chain: string[] = []; for (let q: THREE.Object3D | null = o; q && chain.length < 9; q = q.parent) chain.push(q.type + ((q as THREE.Mesh).geometry?.type ? ":" + (q as THREE.Mesh).geometry.type : "") + "@" + q.position.toArray().map((v) => +v.toFixed(2)).join(",") + "x" + (+q.scale.x.toFixed(2)) + ((q as THREE.Mesh).material && ((q as THREE.Mesh).material as THREE.MeshBasicMaterial).color ? "#" + ((q as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHexString() : "")); un.push({ geo: gt, area: +area.toFixed(3), at: bb.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), size: bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), chain }); }
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
