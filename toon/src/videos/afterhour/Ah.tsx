@@ -44,7 +44,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number; /** Dec 4 product INSERT (1..3 = camera variant): tight on the hands using the product, no face needed */ pins?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
@@ -92,6 +92,16 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 const SHOTS_ = shotsFor(PROPS());
+/** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
+export const INS_DIST: Record<string, number> = { prod_deck: 3.0, prod_console: 2.3, prod_handheld: 2.1, prod_tablet: 2.4, prod_cartridge: 3.0, tv: 3.6 };
+for (const s of SHOTS_) {
+  if (!s.act?.pins || s.cam) continue;
+  const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
+  const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
+  const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.6, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.45, at[1] + 1.2, at[2] + 0.65];
+  const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
+  s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
+}
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
 const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
 const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
@@ -418,7 +428,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
   }
@@ -825,7 +835,7 @@ const Inner: React.FC = () => {
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

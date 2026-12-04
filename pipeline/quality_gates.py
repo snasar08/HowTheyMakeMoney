@@ -48,6 +48,8 @@ def check(probes: list[dict]) -> dict:
             t = p.get("text") or {}
             if t.get("off"):
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+            if p.get("pins") and p.get("idle"):      # Dec 4: a product insert is still a real use move (the wrist travels), never a held still
+                fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
             continue
         if h.get("fullH", 0) > MAX_HERO_BOX:      # Dec 4 (222 LEGO box shot: his huge back filled the frame): taller than the frame is wrong too, the camera goes BACK
             fails.append({"rule": "hero_huge", "shot": sh, "frame": f, "detail": f"hero box {h.get('fullH')}% of the frame height"})
@@ -87,6 +89,7 @@ def check(probes: list[dict]) -> dict:
 
 
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
+MIN_PINS = 0.15         # a product insert shows the piece at least this big
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
@@ -95,7 +98,7 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
     fails = []
     for p in probes:
         sh, f = p.get("shot"), p.get("f")
-        if p.get("insert") or not isinstance(sh, int) or not (0 <= sh < len(shots)):
+        if (p.get("insert") and not p.get("pins")) or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
         for ci in p.get("camInside") or []:      # Dec 4 (Nintendo: the walk-through camera was inside the door): the camera is never inside a solid
             fails.append({"rule": "camera_inside", "shot": sh, "frame": f, "detail": ci})
@@ -108,16 +111,17 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         if nc and (p.get("text") or {}).get("n", 0) < nc:      # Dec 4 (Nintendo: 1889 / 2017 / 870M / 6.2B never on screen): every spoken figure's card is on screen in its line
             fails.append({"rule": "card_hidden", "shot": sh, "frame": f, "detail": f"{nc} card(s) planned, {(p.get('text') or {}).get('n', 0)} on screen"})
         pb = (p.get("product") or {}).get("box")
-        if kind in ("show_product", "play_game") and pb and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
+        pins = bool((s.get("act") or {}).get("pins"))
+        if kind in ("show_product", "play_game") and pb and not pins and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
             x0, y0, x1, y1 = p["hero"]["box"]; bw, bh = x1 - x0, y1 - y0; cx = (x0 + x1) / 2
             hx0, hx1, hy0, hy1 = cx - 0.3 * bw, cx + 0.3 * bw, y1 - 0.28 * bh, y1
             ov = max(0.0, min(hx1, pb[2]) - max(hx0, pb[0])) * max(0.0, min(hy1, pb[3]) - max(hy0, pb[1]))
             if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
-        if kind in ("eat_bite", "show_product", "play_game") and s.get("build"):
-            a = (p.get("product") or {}).get("area", 0)
-            if a < MIN_PRODUCT:
-                fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"food piece covers {a:.3f} of the frame (< {MIN_PRODUCT})"})
+        if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
+            a, need = (p.get("product") or {}).get("area", 0), (MIN_PINS if pins else MIN_PRODUCT)
+            if a < need:
+                fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"product piece covers {a:.3f} of the frame (< {need})"})
         if kind == "place_model" and any(q.get("name") == "mini_town" for q in (s.get("build") or {}).get("pieces", [])) and not (p.get("town") or {}).get("n"):
             fails.append({"rule": "town_missing", "shot": sh, "frame": f, "detail": "a counted-places shot shows no brand mini buildings"})
     return fails

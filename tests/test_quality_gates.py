@@ -139,3 +139,22 @@ def test_camera_inside_gate_door_camera_and_card_priority():
     from pipeline import toon
     s = [{"a": 0, "n": 40, "act": {"kind": "open_door"}, "alt": {"k": 0.55, "yaw": -0.4, "dy": 0.2}}]
     assert (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8").count("display_shelf") >= 1
+
+
+def test_product_line_is_an_insert_then_act_shots_and_gates_split_by_type():
+    import json
+    from pipeline import toon
+    s = json.loads((ROOT / "content/scripts/229-build-nintendo.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(s))
+    prod = [x for x in sh if (x.get("act") or {}).get("kind") in ("show_product", "play_game")]
+    ins = [x for x in prod if x["act"].get("pins")]
+    assert ins and all(x.get("cards") for x in ins)                                   # the card shows in the insert
+    assert all(not x.get("cards") for x in prod if not x["act"].get("pins"))          # act shots never need one
+    assert all("zoom" not in x["act"] for x in prod)                                  # act shots keep the normal framing
+    ps = [{"shot": 0, "f": 1, "insert": True, "pins": True, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.05}, "text": {"n": 1}}]
+    assert "product_small" in {x["rule"] for x in qg.check_build(ps, [ins[0]])}
+    ps[0]["product"]["area"] = 0.2
+    assert not qg.check_build(ps, [ins[0]])
+    act = [x for x in prod if not x["act"].get("pins")][0]
+    pa = [{"shot": 0, "f": 1, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.01, "box": [0.1, 0.1, 0.2, 0.2]}, "text": {"n": 0}}]
+    assert "product_small" not in {x["rule"] for x in qg.check_build(pa, [act])}

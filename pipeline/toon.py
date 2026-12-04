@@ -13,6 +13,7 @@ from __future__ import annotations
 from . import ah_actions
 from . import brand_hq
 import json
+import copy
 import math
 import os
 import re
@@ -1927,7 +1928,7 @@ def shot_signature(s: dict) -> tuple:
     alt, act, b = s.get("alt") or {}, s.get("act") if isinstance(s.get("act"), dict) else {"kind": s.get("act")}, s.get("build") or {}
     q = lambda v, st=0.25: round(float(v or 0) / st) * st
     prop = ((b.get("pieces") or [{}])[-1] or {}).get("name")
-    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), prop)
+    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), prop)
 
 
 def repeated_shot_errors(shots: list) -> list[str]:
@@ -2067,6 +2068,30 @@ def ah_build(shots: list) -> None:
             s["act"] = {**a, "zoom": min(float(a.get("zoom") or 1.0), 0.75 if (s.get("cards") or s.get("card")) else 0.55)}   # a card needs room in the frame: it is never hidden for a close product
             if isinstance(s.get("alt"), dict):
                 s["alt"] = {**s["alt"], "k": min(float(s["alt"].get("k", 1.0)), 0.85)}
+    # Dec 4 (Nintendo v5: product size, card slot and his face can not all be met in ONE shot): every product line (show_product / play_game) is TWO kinds of shot.
+    # (a) a PRODUCT INSERT (act.pins = camera variant): tight on the hands using the product (a real use move), the product >= 15% of the frame, the line's card in the upper
+    #     corner, no face needed. (b) ACT shots: his face + the product at normal scale + the display shelf behind him, no card (it showed in the insert).
+    i = 0
+    while i < len(shots):
+        s = shots[i]; a = s.get("act")
+        if not (s.get("build") and isinstance(a, dict) and a.get("kind") in ("show_product", "play_game")):
+            i += 1
+            continue
+        k_ = s.get("_k"); j = i
+        while j + 1 < len(shots) and shots[j + 1].get("_k") == k_ and shots[j + 1].get("build") and (shots[j + 1].get("act") or {}).get("kind") == a.get("kind"):
+            j += 1
+        if j == i and int(s["n"]) >= 36:                       # a one-cut line: its first half is the insert, its second half the act shot
+            n1 = int(s["n"]) // 2
+            t = copy.deepcopy(s); t["a"] = int(s["a"]) + n1; t["n"] = int(s["n"]) - n1; t.pop("hit", None); t["t0"] = int(s.get("t0", 0) or 0) + n1
+            s["n"] = n1; shots.insert(i + 1, t); j = i + 1
+        nth = sum(1 for q in shots[:i] if (q.get("act") or {}).get("pins")) % 3 + 1      # camera variant 1..3 (a different angle each insert)
+        s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth}
+        s.pop("alt", None)
+        for q in shots[i + 1:j + 1]:
+            q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}; q["cards"] = []; q.pop("card", None)
+            if isinstance(q.get("alt"), dict):
+                q["alt"] = {**q["alt"], "k": max(0.95, min(1.1, float(q["alt"].get("k", 1.0))))}
+        i = j + 1
     # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
     n_room = 0
     for s in shots:
