@@ -1,0 +1,232 @@
+{
+ "id": "227",
+ "slug": "hands-grilled-cheese",
+ "company": "Home cooking",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make The Perfect Grilled Cheese",
+ "name_card": "Hands-on: the perfect grilled cheese",
+ "name_sub": "five steps",
+ "description": "A step-by-step grilled cheese: butter the bread, add the cheese, set it in a warm pan, cook until golden, flip, and let the cheese melt. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Grilled cheese https://en.wikipedia.org/wiki/Grilled_cheese (general method; no figures used)\n\nOur math: none.\n#shorts #grilledcheese #howtheymakemoney",
+ "tags": [
+  "grilled cheese",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you are hungry, remember:",
+ "cta": "Cheddar or mozzarella? Pick one.",
+ "cta_question": "Cheddar or mozzarella?",
+ "first_comment": "Cheddar for me: it melts and still has taste. Which cheese are you?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2b6cb0",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Grilled cheese (the dish, general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Grilled_cheese"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is the perfect grilled cheese, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "stack",
+     "hands": "bread"
+    }
+   ]
+  },
+  {
+   "narration": "Butter the outside of two slices of bread. Lay the cheese between the slices.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "butter"
+    },
+    {
+     "mood": "happy",
+     "step": "stack",
+     "hands": "cheese slices"
+    }
+   ]
+  },
+  {
+   "narration": "Set the sandwich in a warm pan.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "cook",
+     "hands": "sandwich"
+    }
+   ]
+  },
+  {
+   "narration": "Cook until the bottom is golden, then flip it. Press gently and wait for the cheese to melt.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "cook",
+     "hands": "sandwich"
+    },
+    {
+     "mood": "happy",
+     "step": "cook",
+     "hands": "sandwich"
+    }
+   ]
+  },
+  {
+   "narration": "Slice it and eat it while it is hot.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "cook",
+     "hands": "sandwich"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "MELT & CO",
+  "colors": [
+   "#f2a900",
+   "#7a4b22",
+   "#fff1c9"
+  ],
+  "props": [
+   "coffee",
+   "plant"
+  ],
+  "wall_text": [
+   "MELT & CO",
+   "TOASTY"
+  ],
+  "hq": "cafe",
+  "centerpiece": "pizza",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}

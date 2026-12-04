@@ -123,15 +123,18 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actsing: { from: [0.5, 1.95, 5.4], to: [0.5, 1.9, 4.9], look: [0.1, 1.65, 0], blur: 1 },   // singer close on the stage
   actf: { from: [0.45, 1.6, 6.3], to: [0.4, 1.6, 5.8], look: [0.35, 1.4, 0], blur: 1 },      // hero at the camera's eyepiece, lens pointing right
   actcode: { from: [0.3, 1.6, 5.2], to: [0.3, 1.6, 4.7], look: [0.2, 1.4, 0], blur: 1 },     // seated coder, middle screen + DEPLOY button
-  acthT: { from: [0.0, 2.1, 0.95], to: [0.0, 2.0, 0.97], look: [0.0, 0.86, 0.66], blur: 1 },
-  acthTa: { from: [0.15, 2.4, 1.0], to: [0.15, 2.3, 1.0], look: [0.15, 0.86, 0.68], blur: 1 },
-  acthTb: { from: [-0.15, 1.85, 0.9], to: [-0.15, 1.8, 0.92], look: [-0.15, 0.86, 0.66], blur: 1 },
-  acthTc: { from: [0.0, 2.7, 1.4], to: [0.0, 2.6, 1.4], look: [0.0, 0.86, 1.0], blur: 1 },
-  acthO: { from: [1.4, 1.7, -0.3], to: [1.3, 1.65, -0.2], look: [-0.1, 0.86, 1.1], blur: 1 },
-  acthOL: { from: [-1.4, 1.7, -0.3], to: [-1.3, 1.65, -0.2], look: [0.1, 0.86, 1.1], blur: 1 },
-  acthO3: { from: [1.2, 2.1, -0.2], to: [1.1, 2.0, -0.1], look: [0.2, 0.86, 0.8], blur: 1 },
-  acthOT: { from: [1.3, 1.5, 0.1], to: [1.2, 1.46, 0.15], look: [0.28, 0.9, 0.7], blur: 1 },
-  acthOTL: { from: [-1.3, 1.5, 0.1], to: [-1.2, 1.46, 0.15], look: [-0.28, 0.9, 0.7], blur: 1 },
+  acthO: { from: [0.3, 1.7, -1.4], to: [0.2, 1.65, -1.4], look: [0.0, 0.9, 0.4], blur: 1 },
+  acthOa: { from: [1.2, 2.3, 1.0], to: [1.1, 2.25, 1.0], look: [0.2, 0.9, 0.6], blur: 1 },
+  acthOb: { from: [1.5, 2.3, -0.6], to: [1.4, 2.25, -0.6], look: [0.2, 0.9, 0.4], blur: 1 },
+  acthOc: { from: [1.5, 1.7, 0.6], to: [1.4, 1.65, 0.6], look: [-0.2, 0.9, 0.6], blur: 1 },
+  acthOd: { from: [0.3, 2.3, -1.0], to: [0.2, 2.25, -1.0], look: [0.0, 0.9, 0.4], blur: 1 },
+  acthOe: { from: [1.5, 1.7, -1.0], to: [1.4, 1.65, -1.0], look: [0.0, 0.9, 0.6], blur: 1 },
+  acthOf: { from: [1.2, 2.3, -1.4], to: [1.1, 2.25, -1.4], look: [0.0, 0.9, 0.6], blur: 1 },
+  acthOg: { from: [1.5, 2.3, 0.6], to: [1.4, 2.25, 0.6], look: [-0.2, 0.9, 0.4], blur: 1 },
+  actwide: { from: [1.8, 2.0, 6.2], to: [1.9, 1.95, 5.9], look: [1.8, 0.9, 0.0], blur: 1 },
+  actwideB: { from: [1.6, 2.3, 5.6], to: [1.7, 2.25, 5.3], look: [1.8, 0.6, 0.0], blur: 1 },
+  actwideC: { from: [1.0, 1.5, 5.6], to: [1.1, 1.5, 5.3], look: [1.9, 0.9, 0.0], blur: 1 },
+  actwideD: { from: [2.8, 2.3, 5.0], to: [2.7, 2.25, 4.7], look: [1.6, 0.7, 0.0], blur: 1 },
   actmid: { from: [0.0, 1.7, 4.4], to: [0.0, 1.65, 4.0], look: [0.0, 1.2, 0.3], blur: 1 },
   actmidL: { from: [-2.5, 1.7, 3.4], to: [-2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
   actmidR: { from: [2.5, 1.7, 3.4], to: [2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
@@ -207,7 +210,7 @@ function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: numb
   return [sp[0] + (pos[0] - sp[0]) * k, cy + (pos[1] - cy) * k, sp[2] + (pos[2] - sp[2]) * k];
 }
 const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
-export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
+export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? (s.act.kind.startsWith("hand_") ? 62 : 44) : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
 const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 

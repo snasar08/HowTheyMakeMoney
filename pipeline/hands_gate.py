@@ -31,6 +31,8 @@ EXPECT = {
     "hide": "a hand dropping {obj} into a pouch or box",
     "open": "hands opening a box or cash box with something inside",
     "fold": "hands folding a sheet of paper in half along a crease",
+    "throw": "a paper plane in flight across a room, with a trail behind it, or landed far away beside a tape measure",
+    "cook": "a sandwich frying in a skillet, golden, with melted cheese and a spatula",
     "write": "a hand with a pen writing on a receipt or paper",
 }
 
@@ -92,7 +94,7 @@ def swap(shots: list, i: int, tried: dict) -> str:
     s = shots[i]
     a = s["act"]
     mid = str(a["kind"]).endswith("_mid")
-    pool = [v for v in (hands.MID_VIEWS if mid else hands.CLOSE_VIEWS) if hands.view_ok(v)]
+    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v)]
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     done = tried.setdefault(i, {s["view"]})
     cand = [v for v in pool if v not in near and v not in done]
@@ -109,34 +111,42 @@ def swap(shots: list, i: int, tried: dict) -> str:
 
 
 def main(argv: list[str]) -> int:
+    """render (probe on) -> quality_gates.check_hands + thumbnail repeats -> Gemini per shot -> swap the failing shots' cameras / kit -> re-render those, up to --rounds."""
+    from . import quality_gates as qg
     plan_path, prefix = Path(argv[0]), argv[1]
     rounds = int(argv[argv.index("--rounds") + 1]) if "--rounds" in argv else 2
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     shots = plan["ah"]["shots"]
-    todo, tried, report = list(range(len(shots))), {}, {}
+    todo, report = list(range(len(shots))), {}
     for rd in range(rounds + 1):
         fr = frames_of(plan)
         render(plan_path, prefix, [fr[i] for i in todo])
-        again = []
+        probe_fails = qg.check_hands(qg.load(f"{prefix}probe.json"), shots) + qg.thumb_repeats(prefix, shots, fr)
+        bad: dict[int, list] = {}
+        for f in probe_fails:
+            bad.setdefault(f["shot"], []).append(f"{f['rule']}: {f['detail']}")
+        again = set(bad)
         for i in todo:
             r = ask(Path(f"{prefix}{fr[i]}.jpg"), expect_for(shots[i]))
-            ok = passed(r, str(shots[i]["act"]["kind"]).endswith("_mid"))
-            report[i] = {"shot": i, "act": shots[i]["act"]["kind"], "view": shots[i]["view"], "kit": shots[i]["act"]["arg"].get("kit"), "pass": ok, "round": rd, "answer": r}
-            print(f"shot {i:2d} {shots[i]['act']['kind']:16s} {shots[i]['view']:9s} {'PASS' if ok else ('FAIL' if r else 'NO ANSWER')}  {(r or {}).get('why', '')}", flush=True)
-            if not ok and r:
-                again.append(i)
+            ok = passed(r, str(shots[i]["act"]["kind"]).endswith("_mid")) and i not in bad
+            report[i] = {"shot": i, "act": shots[i]["act"]["kind"], "view": shots[i]["view"], "kit": shots[i]["act"]["arg"].get("kit"), "pass": ok, "round": rd,
+                         "probe": bad.get(i, []), "gemini": r}
+            print(f"shot {i:2d} {shots[i]['act']['kind']:16s} {shots[i]['view']:9s} {'PASS' if ok else 'FAIL'}  probe={'; '.join(bad.get(i, [])) or 'ok'}  gemini={'n/a (no key)' if r is None else r.get('why', '')}", flush=True)
+            if r and not passed(r, str(shots[i]["act"]["kind"]).endswith("_mid")):
+                again.add(i)
         if not again or rd == rounds:
             break
-        for i in again:
+        tried: dict = {}
+        for i in sorted(again):
             report[i]["swap"] = swap(shots, i, tried)
         plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-        todo = again
+        todo = sorted(again)
     Path(f"{prefix}report.json").write_text(json.dumps(list(report.values()), ensure_ascii=False, indent=1), encoding="utf-8")
     plan_path.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-    if any(v["answer"] is None for v in report.values()):
-        print("GATE NOT RUN: no GEMINI_API_KEY in the environment (or no answer): shots are unverified", flush=True)
-        return 2
-    return 0 if all(v["pass"] for v in report.values()) else 1
+    nokey = all(v["gemini"] is None for v in report.values())
+    if nokey:
+        print("GEMINI GATE NOT RUN: no GEMINI_API_KEY here (the toon-test workflow runs it in the cloud); probe + thumbnail gates did run", flush=True)
+    return 0 if all(v["pass"] for v in report.values()) else (2 if nokey and all(not v["probe"] for v in report.values()) else 1)
 
 
 if __name__ == "__main__":

@@ -79,6 +79,10 @@ def lint_hands(s: dict) -> list[str]:
             if not isinstance(t, dict) or not str(t.get("step") or "").strip() or not str(t.get("hands") or "").strip():
                 err.append(f"{w}: hands format needs both a step verb and a hands object (e.g. \"step\": \"tap\", \"hands\": \"card\")")
                 continue
+            from . import hands as _hands
+            miss = _hands.hands_missing(t.get("step"), t.get("hands"))
+            if miss:
+                err.append(f"{w}: MISSING PART (no generic stand-in is drawn): {miss}")
             num = re.search(r"\d[\d.,]*", str((t.get("card") or {}).get("text") or ""))
             if num and not re.search(r"(?<![\d])" + re.escape(num.group(0).strip(".,").replace(",", "")) + r"(?![\d])", flat):
                 err.append(f"{w}: card number {t['card']['text']!r} is not in the script's cited source text (the part of the description before 'Our math'): drop it")

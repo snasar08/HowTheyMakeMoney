@@ -57,6 +57,27 @@ export function probeFrame(p: ProbeIn) {
     if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2) });
   });
   out.occluders = occ.sort((a, b) => b.area - a.area).slice(0, 4);
+  // ---- HANDS format (Dec 4): the step object (userData.stepObj group, acts/hands.ts) must cover >= 8% of the frame and be fully visible in a close-up; nothing may hide it;
+  // both arms must be joined to a visible shoulder (never a disembodied arm entering from the top edge)
+  { const objs: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.stepObj && visibleChain(o)) objs.push(o); });
+    if (objs.length) {
+      const ob = new THREE.Box3(), tb = new THREE.Box3(); const objSet = new Set<THREE.Object3D>();
+      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; tb.setFromObject(m); if (!tb.isEmpty()) ob.union(tb); });
+      const nb = ndcBox(ob, cam), w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0));
+      const objDist = cam.position.distanceTo(ob.getCenter(new THREE.Vector3())), oc: { name: string; area: number }[] = [];
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || objSet.has(o) || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
+        const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
+        const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;
+        if (cam.position.distanceTo(bb.getCenter(new THREE.Vector3())) >= objDist - 0.1) return; const b2 = ndcBox(bb, cam); if (!b2.front) return;
+        const a = (Math.max(0, Math.min(1, b2.x1) - Math.max(-1, b2.x0)) * Math.max(0, Math.min(1, b2.y1) - Math.max(-1, b2.y0))) / 4;
+        if (a > 0.08 && b2.x0 < nb.x1 && b2.x1 > nb.x0 && b2.y0 < nb.y1 && b2.y1 > nb.y0) oc.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +a.toFixed(3) }); });
+      const sh = (hn: "l" | "r") => { const v = new THREE.Vector3(); hero.hand(hn).parent!.parent!.getWorldPosition(v); v.project(cam); return v; };
+      const hd = (hn: "l" | "r") => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); v.project(cam); return v; };
+      const inF = (v: THREE.Vector3) => v.z < 1 && Math.abs(v.x) < 0.99 && Math.abs(v.y) < 0.99;
+      const arms = (["l", "r"] as const).map((hn) => ({ shoulder: inF(sh(hn)), hand: inF(hd(hn)) }));
+      out.hands = true; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3) };
+      out.arms = arms;
+    } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
   const sitting = p.heroPose === "sit";
   let seat = true;

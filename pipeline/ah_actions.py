@@ -345,7 +345,7 @@ ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand"
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
 # ---- Dec 3 HANDS acts (acts/hands.ts, pipeline/hands.py): close-ups of hands doing the step + `_mid` twins (mid-shot of the result). Named by the HANDS format code only.
-HAND_ACTS = [f"hand_{k}{m}" for k in ("pour", "stack", "tap", "press", "hide", "open", "write", "fold") for m in ("", "_mid")]
+HAND_ACTS = [f"hand_{k}{m}" for k in ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook") for m in ("", "_mid")]
 ACTS = ACTS + HAND_ACTS
 ACT_POSE.update({a: "stand" for a in HAND_ACTS})
 ACT_OWN_PROPS.update({a: set() for a in HAND_ACTS})

@@ -80,12 +80,12 @@ def test_workspace_is_laid_out_per_brand():
 
 
 def test_head_rule_and_views():
-    assert all(hands.view_ok(v) for v in hands.CLOSE_VIEWS + hands.MID_VIEWS)
-    assert hands.head_seen("actmid")[0] >= 0.999 and hands.head_seen("acthT")[0] <= hands.MAX_HEAD_SEEN
+    assert all(hands.view_ok(v) for v in hands.CLOSE_VIEWS + hands.MID_VIEWS + hands.WIDE_VIEWS)
+    assert hands.head_seen("actmid")[0] >= 0.999
     from pipeline import facemap
-    facemap.VIEWS["bogus_close"] = [(0.1, 1.55, 2.4), (0.1, 1.5, 2.2), (0, 1.5, 0)]            # a front face close-up: the giant head fills the frame
+    facemap.VIEWS["bogus_close"] = [(0.1, 1.55, 2.4), (0.1, 1.5, 2.2), (0, 1.5, 0)]            # a front camera: shoulders / work area not framed (arms would come from the top)
     assert not hands.view_ok("bogus_close")
-    facemap.VIEWS["bogus_mid"] = [(0.1, 1.8, 2.2), (0.1, 1.8, 2.0), (0, 2.1, 0)]               # a mid-shot that cuts the head at the top
+    facemap.VIEWS["bogus_mid"] = [(0.1, 1.8, 1.4), (0.1, 1.8, 1.3), (0, 2.1, 0)]               # a mid-shot that cuts the head at the top
     hands.MID_VIEWS.append("bogus_mid")
     try:
         assert not hands.view_ok("bogus_mid")
@@ -122,7 +122,7 @@ def test_round3_cameras_and_cull():
     # top-down: pitch 60-85 and x aligned (roll 0, no keystone); every view passes the head rule
     for v in hands.CLOSE_VIEWS + hands.MID_VIEWS:
         assert hands.view_ok(v), v
-    assert hands.pitch_ok("acthT")
+    assert hands.pitch_ok("acthO")
     bad = dict(facemap.VIEWS)
     facemap.VIEWS["acthTbad"] = ((0.4, 2.0, 1.0), (0.4, 2.0, 1.0), (0.0, 0.86, 0.66))     # x not aligned
     try:
@@ -131,7 +131,7 @@ def test_round3_cameras_and_cull():
         del facemap.VIEWS["acthTbad"]
     # consecutive mids must differ by angle or height
     assert all(hands.mid_apart(a, b) for a in hands.MID_VIEWS for b in hands.MID_VIEWS if a != b)
-    shots = [{"act": {"kind": "hand_tap_mid", "arg": {}}, "view": "actmid"}, {"act": {"kind": "hand_tap", "arg": {}}, "view": "acthT"},
+    shots = [{"act": {"kind": "hand_tap_mid", "arg": {}}, "view": "actmid"}, {"act": {"kind": "hand_tap", "arg": {}}, "view": "acthO"},
              {"act": {"kind": "hand_pour_mid", "arg": {}}, "view": "actmid"}]
     assert any("same angle" in p or "repeats" in p for p in hands.hands_problems(shots))
     # the renderer culls foreground clutter per camera; the camera travels with the act, the queue stands behind the hero
@@ -152,3 +152,27 @@ def test_gate_expect_sentences_and_no_key():
     assert hands_gate.passed({"match": True, "blocked": False, "object_share": "30% or more"}, False)
     assert not hands_gate.passed({"match": True, "blocked": False, "object_share": "under 15%"}, False)
     assert not hands_gate.passed(None, True)
+
+
+def test_round4_result_per_step_missing_parts_and_probe_gates():
+    sc = json.loads(Path("content/scripts/226-hands-paper-plane.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(sc))
+    assert hands.hands_problems(sh) == []
+    groups = hands.result_of(sh)
+    assert len(groups) >= 8 and all(sh[g[-1]]["act"]["kind"].endswith("_mid") for g in groups)             # every step ends with its result shot
+    assert any(s["act"]["kind"] == "hand_throw_mid" and s["view"] in hands.WIDE_VIEWS for s in sh)        # the plane's flight is a wide shot
+    # no generic stand-in: unknown things / verbs fail with the missing part
+    assert "no model" in hands.hands_missing("open", "paper") and "no act" in hands.hands_missing("smash", "banana")
+    assert hands.hands_missing("throw", "plane") is None and hands.hands_missing("cook", "sandwich") is None
+    bad = json.loads(json.dumps(sc)); bad["scenes"][0]["toon"][0] = {"mood": "happy", "step": "open", "hands": "paper"}
+    assert any("MISSING PART" in e for e in lint.lint_hands(bad))
+    # shoulders joined: every close-up frames both shoulders + hands and an 8% work area
+    assert all(hands.close_ok(v) for v in hands.CLOSE_VIEWS)
+    from pipeline import quality_gates as qg
+    ok = {"shot": 0, "f": 3, "hands": True, "obj": {"share": 0.2, "full": True, "box": [0, 0, 1, 1], "occ": []}, "arms": [{"shoulder": True, "hand": True}] * 2}
+    shots = [{"act": {"kind": "hand_fold"}}]
+    assert qg.check_hands([ok], shots) == []
+    small = dict(ok, obj=dict(ok["obj"], share=0.03)); cut = dict(ok, obj=dict(ok["obj"], full=False)); arm = dict(ok, arms=[{"shoulder": False, "hand": True}, {"shoulder": True, "hand": True}])
+    assert {f["rule"] for f in qg.check_hands([small], shots)} == {"obj_small"} and {f["rule"] for f in qg.check_hands([cut], shots)} == {"obj_cut"}
+    assert {f["rule"] for f in qg.check_hands([arm], shots)} == {"arm_floating"}
+    assert qg.check_hands([small], [{"act": {"kind": "hand_fold_mid"}}]) == []                              # a result shot may show the object smaller

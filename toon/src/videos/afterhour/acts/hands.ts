@@ -50,7 +50,9 @@ const cy = (p: THREE.Object3D, r: number, h: number, col: string | THREE.Materia
   const m = mesh(new THREE.CylinderGeometry(r2 ?? r, r, h, 20), typeof col === "string" ? toonMat(col) : col, x, y, z); if (ink) outline(m, ink); p.add(m); return m;
 };
 const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
-const W = (c: ActCtx, x: number, y: number, z: number) => new Vec(c.heroAt[0] + x, c.heroAt[1] + y, c.heroAt[2] + z);
+const KS = 2.2;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
+const P0 = new Vec(0, 0.86, 0.6);
+const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1; return new Vec(c.heroAt[0] + P0.x + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + k * (z - P0.z)); };
 const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
@@ -109,9 +111,9 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   const mm = mesh(v === 1 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(1.0, 0.62), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.006, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; G.add(mm);
   if (v !== 1) bx(G, 1.25, 0.014, 0.05, th.accent, 0, TY + 0.009, 0.28, 0);
   // --- the brand's wall behind the hero: its colour, a pattern, the name in plain text, the hq details
-  const W0 = 5.2, wy = 1.7, wz = -1.4;
-  const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), 0, wy, wz); wall.castShadow = false; G.add(wall);
-  bx(G, W0, 0.5, 0.08, th.table, 0, 0.25, wz + 0.05, 0.01);                                                         // skirting
+  const W0 = th.kit === "range" ? 12 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
+  const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
+  bx(G, W0, 0.5, 0.08, th.table, wx, 0.25, wz + 0.05, 0.01);                                                         // skirting
   const sgn = (rnd() < 0.5 ? -1 : 1) * (th.var % 2 ? -1 : 1);   // the second time a camera comes back the room is mirrored
   const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, 2.3, wz + 0.04); G.add(sign);
   const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, 2.3, wz + 0.05); G.add(wb);
@@ -170,7 +172,8 @@ function deco(G: THREE.Object3D, kind: string, x: number, y: number, z: number, 
 
 const HE: [number, Expr][] = [[0, "neutral"], [0.9, "smile"], [1.8, "grin"]];
 const expr = (t: number): Expr => { let e = HE[0][1]; for (const [a, x] of HE) if (t >= a) e = x; return e; };
-const MID_T = 2.0;   // the _mid twin starts here: the action is done and the result holds
+const MID_T = 2.0; const MIDT: Record<string, number> = { throw: 1.15, cook: 2.3 };   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
+const HERO_X0 = -0.4;   // the recurring person stands left of the work area (pipeline/hands.py HERO_X): a top-down camera sees him from behind   // the _mid twin starts here: the action is done and the result holds
 
 /** the item on the table: coin / cash / card / box / book, in brand colours */
 function item(th: Required<HTheme>, i = 0): THREE.Object3D {
@@ -179,10 +182,13 @@ function item(th: Required<HTheme>, i = 0): THREE.Object3D {
   else if (k === "cash") { bx(g, 0.22, 0.02, 0.1, "#58b36b", 0, 0, 0, 0.006); bx(g, 0.05, 0.022, 0.102, "#e9f5e3", 0, 0, 0, 0); }
   else if (k === "card") { bx(g, 0.2, 0.012, 0.125, i % 2 ? th.accent : th.accent2, 0, 0, 0, 0.005); bx(g, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); }
   else if (k === "book") { bx(g, 0.22, 0.04, 0.16, i % 2 ? th.accent : th.accent2, 0, 0, 0, 0.006); bx(g, 0.2, 0.03, 0.14, "#f4f1ea", 0.01, 0, 0, 0); }
-  else { bx(g, 0.15, 0.1, 0.15, [th.accent, th.accent2, "#e76f51", "#4ea8de"][i % 4], 0, 0, 0, 0.008); }
+  else if (k === "paper") { bx(g, 0.2, 0.005, 0.14, "#fbf9f1", 0, 0, 0, 0.005); }
+  else if (k === "bread") { bx(g, 0.2, 0.03, 0.2, "#d9a55a", 0, 0, 0, 0.007); bx(g, 0.17, 0.034, 0.17, "#f3dcae", 0, 0, 0, 0); }
+  else if (k === "cheese") { bx(g, 0.2, 0.012, 0.2, "#ffc933", 0, 0, 0, 0.005); cy(g, 0.02, 0.014, "#e0a41a", 0.04, 0, 0.03, 0); }
+  else { bx(g, 0.15, 0.1, 0.15, [th.accent, th.accent2, "#e76f51", "#4ea8de"][i % 4], 0, 0, 0, 0.008); }   // "box": only for an object that IS a box (pipeline/hands.py hands_missing fails every other unknown thing)
   return g;
 }
-const itemH = (th: Required<HTheme>) => ({ coin: 0.024, cash: 0.022, card: 0.014, book: 0.042 } as Record<string, number>)[th.item] ?? 0.1;
+const itemH = (th: Required<HTheme>) => ({ coin: 0.024, cash: 0.022, card: 0.014, book: 0.042, paper: 0.006, bread: 0.032, cheese: 0.014 } as Record<string, number>)[th.item] ?? 0.1;
 
 const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, col = "#fff3a6") => {
   const rnd = seeded(seed * 53 + 5), geo = new THREE.OctahedronGeometry(0.035), mat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
@@ -250,9 +256,9 @@ const tap: Body = (c, th, G, hero) => {
   for (let i = 0; i < 9; i++) bx(term, 0.04, 0.012, 0.03, "#8f93a3", -0.07 + (i % 3) * 0.07, 0.076, 0.03 + Math.floor(i / 3) * 0.035, 0);
   const tick = new THREE.Group(); tick.position.set(0, 0.094, -0.04); term.add(tick); tick.visible = false;      // a white check mark on the green screen
   const k1 = bx(tick, 0.035, 0.006, 0.014, "#ffffff", -0.03, 0, 0.008, 0), k2 = bx(tick, 0.07, 0.006, 0.014, "#ffffff", 0.018, 0, -0.004, 0); k1.rotation.y = -0.9; k2.rotation.y = 0.75;
-  term.scale.setScalar(1.25);
+  
   const lt = badge(th, 0.06, false); lt.position.set(0.1, 0.04, 0.122); term.add(lt); const lt2 = label(th.name.toUpperCase().slice(0, 10), 0.14, 0.03, "#2b2d38", th.accent, 54); lt2.position.set(-0.03, 0.04, 0.122); term.add(lt2);   // the brand name, small, on the terminal front
-  const card = new THREE.Group(); G.add(card); card.scale.setScalar(1.5);
+  const card = new THREE.Group(); G.add(card); 
   if (/phone/i.test(th.obj)) { bx(card, 0.1, 0.014, 0.19, "#22252e", 0, 0, 0, 0.005); bx(card, 0.085, 0.015, 0.16, th.accent2, 0, 0.001, 0, 0); }          // pay by phone
   else { bx(card, 0.2, 0.012, 0.125, th.accent, 0, 0, 0, 0.005); bx(card, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); cy(card, 0.02, 0.014, "#f6c21f", -0.06, 0, 0.03, 0); const cl2 = badge(th, 0.06, false); cl2.rotation.x = -PI / 2; cl2.position.set(0.05, 0.0075, 0.0); card.add(cl2); }
   const spk = sparks(G, new Vec(T.x, TY + 0.2, T.z), 8, c.seed, th.accent2);
@@ -264,6 +270,86 @@ const tap: Body = (c, th, G, hero) => {
     (scr as THREE.Mesh).material = ok ? okM : idleM; tick.visible = ok;
     twoHands(hero, W(c, T.x - 0.24, TY + 0.1, T.z + 0.1), W(c, pos.x + 0.1, pos.y + 0.09, pos.z + 0.08));
     spk(t - 1.12);
+  };
+};
+
+/** a folded paper plane: keel + two swept wings (white, one accent stripe); nose along +z */
+const paperPlane = (th: Required<HTheme>): THREE.Group => {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) { const w = bx(g, 0.13, 0.004, 0.26, "#fbf9f1", sx * 0.065, 0.012, 0, 0.004); w.rotation.z = sx * -0.28; const st = bx(g, 0.03, 0.005, 0.2, th.accent, sx * 0.13, 0.03, 0, 0); st.rotation.z = sx * -0.28; }
+  bx(g, 0.012, 0.045, 0.26, "#e9e5d6", 0, -0.008, 0, 0.003);
+  const nose = bx(g, 0.03, 0.012, 0.05, "#fbf9f1", 0, 0.012, 0.15, 0); nose.rotation.y = 0.0;
+  return g;
+};
+
+/** fold: a sheet is folded in half, the top corners fold in, a finger presses the edges flat, the sheet becomes a paper plane that the hand lifts */
+const fold: Body = (c, th, G, hero) => {
+  const P = new Vec(0.0, TY, 0.6), HW = 0.17;
+  const base = bx(G, HW, 0.006, 0.3, "#f7f4ea", P.x - HW / 2, TY + 0.006, P.z, 0.006);
+  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, HW, 0.006, 0.3, "#fbf9f1", HW / 2, 0, 0, 0.006);
+  const crease = bx(G, 0.006, 0.004, 0.3, th.accent, P.x, TY + 0.013, P.z, 0); crease.visible = false;
+  const flaps = [-1, 1].map((sx) => { const f = new THREE.Group(); f.position.set(P.x + sx * 0.045, TY + 0.016, P.z - 0.15); G.add(f); const b = bx(f, 0.085, 0.004, 0.11, "#eef2f7", 0, 0, 0.055, 0.004); b.rotation.y = sx * 0.4; return f; });
+  const plane = paperPlane(th); G.add(plane); plane.visible = false;
+  return (t) => {
+    const a = PI * 0.98 * seg(t, 0.2, 0.8);
+    hinge.rotation.z = a; hinge.position.y = TY + 0.009 + 0.004 * Math.sin(a);
+    crease.visible = t > 0.8 && t < 2.3;
+    flaps.forEach((f, i) => { f.rotation.x = -PI * 0.97 * seg(t, 0.95 + i * 0.12, 1.4 + i * 0.12); });
+    const form = seg(t, 2.1, 2.5), lift = seg(t, 2.7, 3.2);
+    base.visible = hinge.visible = flaps[0].visible = flaps[1].visible = t < 2.3; for (const f of flaps) f.visible = t < 2.3;
+    plane.visible = t >= 2.3; plane.scale.setScalar(0.6 + 0.4 * form); plane.position.set(P.x - 0.02, TY + 0.03 + 0.2 * lift, P.z - 0.02 * (1 - lift)); plane.rotation.set(-0.5 * lift, 0.0, 0);
+    const press = seg(t, 1.5, 2.0);
+    const tip = t < 0.8 ? new Vec(P.x + HW * Math.cos(a), TY + 0.01 + HW * Math.sin(a), P.z + 0.14) : t < 1.5 ? new Vec(P.x + (t > 1.2 ? 0.05 : -0.05), TY + 0.06, P.z - 0.1) : t < 2.3 ? new Vec(P.x - 0.01, TY + 0.03, P.z + 0.14 - 0.28 * press) : new Vec(plane.position.x + 0.1, plane.position.y + 0.05, plane.position.z);
+    twoHands(hero, W(c, P.x - 0.17, TY + 0.06, P.z + 0.12), W(c, tip.x + 0.04, tip.y + 0.07, tip.z));
+  };
+};
+
+const FLY0 = new Vec(0.15, TY + 0.36, 0.5), LAND = new Vec(3.3, 0.04, 1.1), T_REL = 1.0, T_LAND = 2.7;
+const flightAt = (u: number): THREE.Vector3 => new Vec(mix(FLY0.x, LAND.x, u), mix(FLY0.y, LAND.y, Math.pow(u, 1.7)) + 0.45 * Math.sin(u * PI) * (1 - u * 0.5), mix(FLY0.z, LAND.z, u) + 0.08 * Math.sin(u * 9) * (1 - u));
+/** throw: the hand picks the folded plane, winds up and releases it; the plane flies across the room along a trail and lands far away beside a tape measure */
+const thr: Body = (c, th, G, hero) => {
+  const plane = paperPlane(th); G.add(plane);
+  const trail = Array.from({ length: 18 }, () => { const m = mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: th.accent2, toneMapped: false }), 0, 0, 0); m.castShadow = false; m.visible = false; G.add(m); return m; });
+  const tape = new THREE.Group(); G.add(tape); const tl = LAND.x - HERO_X0;
+  const band = bx(tape, 1, 0.004, 0.06, "#ffd23f", 0.5, 0, 0, 0.004); for (let i = 0; i <= 8; i++) bx(tape, 0.012, 0.006, 0.07, "#22252e", i / 8, 0, 0, 0);
+  tape.position.set(HERO_X0, 0.012, LAND.z + 0.02); tape.scale.set(0.001, 1, 1); band.castShadow = false;
+  const flag = th.num ? label(th.num, 0.5, 0.22, th.accent2, "#10131c", 150) : label("FAR", 0.4, 0.2, th.accent2, "#10131c", 150); flag.position.set(LAND.x, 0.35, LAND.z); G.add(flag); flag.visible = false;
+  const wind = new Vec(0.0, 0, 0);
+  return (t) => {
+    const u = cl((t - T_REL) / (T_LAND - T_REL)), held = t < T_REL, tr = seg(t, T_LAND, T_LAND + 0.5);
+    const pickU = seg(t, 0.0, 0.5), wind0 = seg(t, 0.5, 0.95);
+    const hand = held ? lerpV(lerpV(new Vec(0.0, TY + 0.03, 0.6), new Vec(0.05, TY + 0.28, 0.45), pickU), new Vec(-0.2, TY + 0.4, 0.3), wind0) : lerpV(new Vec(0.15, TY + 0.36, 0.5), new Vec(0.35, TY + 0.4, 0.55), seg(t, T_REL, T_REL + 0.25));
+    const pos = held ? hand.clone().add(new Vec(0, 0.03, 0.02)) : flightAt(u);
+    const ahead = flightAt(Math.min(1, u + 0.03)); plane.position.copy(pos);
+    plane.rotation.set(held ? -0.2 : Math.atan2(pos.y - ahead.y, 0.3) * 0.6, held ? 0 : Math.atan2(ahead.x - pos.x, ahead.z - pos.z) * 0.0 + PI / 2 - 0.0, 0);
+    trail.forEach((m, i) => { const ui = u - (i + 1) * 0.045; m.visible = !held && ui > 0; if (m.visible) { m.position.copy(flightAt(ui)); m.scale.setScalar(Math.max(0.2, 1 - i / trail.length)); } });
+    tape.scale.x = Math.max(0.001, tl * tr); tape.visible = t > T_LAND; flag.visible = t > T_LAND + 0.4; flag.scale.setScalar(Math.max(0.01, seg(t, T_LAND + 0.4, T_LAND + 0.8)));
+    twoHands(hero, W(c, -0.25, TY + 0.06, 0.45), W(c, hand.x + 0.05, hand.y + 0.05, hand.z + 0.04));
+    void wind;
+  };
+};
+
+/** cook: a skillet with a sandwich (bread, cheese, bread), butter sizzles, steam rises, the spatula flips it, it comes out golden with cheese oozing */
+const cook: Body = (c, th, G, hero) => {
+  const P = new Vec(0.0, TY, 0.6), pan = new THREE.Group(); pan.position.copy(P); G.add(pan);
+  cy(pan, 0.2, 0.04, "#2c2f38", 0, 0.02, 0, 0.01); cy(pan, 0.17, 0.012, "#3b3f4b", 0, 0.036, 0, 0); bx(pan, 0.22, 0.02, 0.04, "#2c2f38", 0.3, 0.03, 0, 0.006);
+  const butter = cy(pan, 0.1, 0.004, "#ffe27a", 0, 0.044, 0, 0); butter.visible = false;
+  const sw = new THREE.Group(); pan.add(sw);
+  const b1 = bx(sw, 0.2, 0.03, 0.2, "#e8b868", 0, 0, 0, 0.007), ch = bx(sw, 0.21, 0.014, 0.21, "#ffc933", 0, 0.022, 0, 0.004), b2 = bx(sw, 0.2, 0.03, 0.2, "#f1d49a", 0, 0.046, 0, 0.007);
+  const oozeL = bx(sw, 0.05, 0.012, 0.16, "#ffc933", 0.115, 0.022, 0, 0); oozeL.visible = false;
+  const steam = Array.from({ length: 6 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, toneMapped: false }), 0, 0, 0); m.castShadow = false; m.visible = false; pan.add(m); return m; });
+  const spat = new THREE.Group(); G.add(spat); bx(spat, 0.1, 0.006, 0.12, "#c9ccd6", 0, 0, 0.06, 0.004); cy(spat, 0.01, 0.2, "#7a4b22", 0, 0.01, 0.2, 0.003).rotation.x = PI / 2;
+  const gold = new THREE.Color("#a8651f"), pale = new THREE.Color("#f1d49a");
+  return (t) => {
+    const drop = seg(t, 0.2, 0.6), flip = seg(t, 1.5, 2.1), fl = Math.sin(cl((t - 1.5) / 0.6) * PI);
+    sw.position.set(0, mix(0.4, 0.07, drop) + fl * 0.22, 0); sw.rotation.x = flip * PI;
+    butter.visible = t > 0.5; (b2.material as THREE.MeshToonMaterial).color.copy(pale).lerp(gold, seg(t, 1.0, 1.5) * 0.5 + seg(t, 2.2, 2.8) * 0.5);
+    (b1.material as THREE.MeshToonMaterial).color.copy(pale).lerp(gold, seg(t, 2.2, 2.8) * 0.4 + seg(t, 1.0, 1.5) * 0.5);
+    oozeL.visible = t > 2.3; steam.forEach((m, i) => { const q = ((t * 0.7 + i / 6) % 1); m.visible = t > 0.6; m.position.set(Math.sin(i * 2.1) * 0.06, 0.1 + q * 0.3, Math.cos(i * 1.7) * 0.06); m.scale.setScalar(0.5 + q); (m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - q); });
+    const sp = lerpV(new Vec(P.x + 0.3, TY + 0.25, P.z + 0.2), new Vec(P.x + 0.02, TY + 0.1 + fl * 0.2, P.z + 0.1), seg(t, 1.3, 1.6)); sp.x += 0.25 * seg(t, 2.3, 2.7);
+    spat.position.copy(sp); spat.rotation.x = -0.4 + fl * 0.3;
+    twoHands(hero, W(c, P.x + 0.34, TY + 0.1, P.z), W(c, sp.x, sp.y + 0.12, sp.z + 0.2));
+    void ch;
   };
 };
 
@@ -328,23 +414,6 @@ const open: Body = (c, th, G, hero) => {
   };
 };
 
-/** fold: a sheet of paper is folded in half along a centre crease, a finger presses the crease flat, then it opens a little to show the crease */
-const fold: Body = (c, th, G, hero) => {
-  const P = new Vec(0.0, TY, 0.6);
-  bx(G, 0.17, 0.006, 0.3, "#f7f4ea", P.x - 0.085, TY + 0.006, P.z, 0.006);
-  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, 0.17, 0.006, 0.3, "#fbf9f1", 0.085, 0, 0, 0.006);
-  const crease = bx(G, 0.006, 0.004, 0.3, th.accent, P.x, TY + 0.013, P.z, 0); crease.visible = false;
-  const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.22, TY + 0.016, P.z + 0.1, 0); tickM.rotation.y = -0.6; tickM.visible = false;
-  return (t) => {
-    const a = PI * 0.98 * seg(t, 0.3, 1.0) - (PI * 0.35) * seg(t, 1.8, 2.3);
-    hinge.rotation.z = a; hinge.position.y = TY + 0.009 + 0.004 * Math.sin(a);
-    crease.visible = t > 1.0; tickM.visible = t > 2.2;
-    const press = seg(t, 1.1, 1.6), tipZ = P.z + 0.14 - 0.28 * press;
-    const tip = t < 1.1 ? new Vec(P.x + 0.17 * Math.cos(a), TY + 0.01 + 0.17 * Math.sin(a), P.z + 0.14) : new Vec(P.x - 0.01, TY + 0.03, tipZ);
-    twoHands(hero, W(c, P.x - 0.17, TY + 0.06, P.z + 0.12), W(c, tip.x + 0.04, tip.y + 0.07, tip.z));
-  };
-};
-
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
 const write: Body = (c, th, G, hero) => {
   const P = new Vec(-0.02, TY, 0.6);
@@ -362,8 +431,8 @@ const write: Body = (c, th, G, hero) => {
   };
 };
 
-const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthT" }, pour: { body: pour, view: "acthT" }, stack: { body: stack, view: "acthT" }, tap: { body: tap, view: "acthT" },
-  press: { body: press, view: "acthT" }, hide: { body: hide, view: "acthT" }, open: { body: open, view: "acthT" }, write: { body: write, view: "acthT" } };
+const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthO" }, throw: { body: thr, view: "acthO" }, cook: { body: cook, view: "acthO" }, pour: { body: pour, view: "acthO" }, stack: { body: stack, view: "acthO" }, tap: { body: tap, view: "acthO" },
+  press: { body: press, view: "acthO" }, hide: { body: hide, view: "acthO" }, open: { body: open, view: "acthO" }, write: { body: write, view: "acthO" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
 const CULL = 0.03;
@@ -391,19 +460,22 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
   return hid;
 }
 
-const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? "actmid" : BODY[name].view, build(c): ActRun {
-  const { hero } = c, th = TH(c), G = stage(c, th);
-  hero.root.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
-  const n0 = G.children.length, run = BODY[name].body(c, th, G, hero), numS = G.userData.num as THREE.Object3D | undefined;
-  // every object the step names is slid INTO the frame where the hands already are (never fetched off-screen): the step's props start beside the table and glide in
-  const entry = new THREE.Group(); for (const o of G.children.slice(n0)) entry.add(o); G.add(entry);
+const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
+  const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0;
+  (c as unknown as { ks: number }).ks = KS;
+  hero.root.position.set(c.heroAt[0] + HERO_X0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
+  // the step's objects live in G2, drawn KS times bigger about the work point (the hands' IK targets use the same scale: W), and slide INTO the frame where the hands already are
+  const G2 = new THREE.Group(); G2.scale.setScalar(KS); G2.position.copy(P0).multiplyScalar(1 - KS); G2.userData.stepObj = true; G.add(G2);
+  const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined, base = G2.position.clone();
+  const entry = G2;
   cull(c, G, entry);
   return { tick(t) {
-    const tt = mid ? t + MID_T : t;
-    entry.position.set(0.9 * (1 - seg(tt, 0.0, 0.42)), 0, 0.35 * (1 - seg(tt, 0.0, 0.42)));
+    const tt = t + t0;
+    entry.position.set(base.x + 0.9 * (1 - seg(tt, 0.0, 0.42)), base.y, base.z + 0.35 * (1 - seg(tt, 0.0, 0.42)));
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
     hero.set(tt, "stand", expr(tt)); run(tt);
-    (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones return { pose: "stand", t: tt, expr: expr(tt) };
+    (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones
+    return { pose: "stand", t: tt, expr: expr(tt) };
   } };
 } });
 

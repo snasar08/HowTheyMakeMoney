@@ -70,8 +70,8 @@
     },
     {
      "mood": "happy",
-     "step": "write",
-     "hands": "record on paper",
+     "step": "throw",
+     "hands": "plane",
      "card": {
       "text": "98.43 m",
       "kind": "screen",
@@ -105,13 +105,13 @@
    "toon": [
     {
      "mood": "happy",
-     "step": "fold",
-     "hands": "paper"
+     "step": "write",
+     "hands": "test notes on paper"
     },
     {
      "mood": "happy",
-     "step": "write",
-     "hands": "paper",
+     "step": "throw",
+     "hands": "plane",
      "card": {
       "text": "69.14 m",
       "kind": "screen",
@@ -121,7 +121,7 @@
    ]
   },
   {
-   "narration": "The classic dart is a nose-heavy triangle, thrown like a dart. Fold the sheet in half, then open it to show the centre crease.",
+   "narration": "The classic dart is a nose-heavy triangle, thrown like a dart. Fold the sheet in half, then fold both top corners to the crease.",
    "visual": {
     "type": "lowpoly",
     "set": "classroom",
@@ -150,13 +150,13 @@
     },
     {
      "mood": "happy",
-     "step": "open",
-     "hands": "paper"
+     "step": "fold",
+     "hands": "corners"
     }
    ]
   },
   {
-   "narration": "Fold both top corners to the crease and press every edge flat.",
+   "narration": "Press every edge flat, then throw it level.",
    "visual": {
     "type": "lowpoly",
     "set": "classroom",
@@ -181,7 +181,7 @@
     {
      "mood": "happy",
      "step": "fold",
-     "hands": "corners"
+     "hands": "edges"
     }
    ]
   },
@@ -210,8 +210,8 @@
    "toon": [
     {
      "mood": "happy",
-     "step": "fold",
-     "hands": "paper",
+     "step": "throw",
+     "hands": "plane",
      "card": {
       "text": "12 ft",
       "kind": "screen",

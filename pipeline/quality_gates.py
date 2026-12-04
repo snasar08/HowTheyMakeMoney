@@ -42,6 +42,11 @@ def check(probes: list[dict]) -> dict:
         if not h:
             continue
         f, sh = p.get("f"), p.get("shot")
+        if p.get("hands"):        # HANDS format: the hero is NOT the subject (check_hands judges the step object and the arms); only text + idle apply
+            t = p.get("text") or {}
+            if t.get("off"):
+                fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+            continue
         if p.get("insert"):          # an explicit-camera cutaway on an object: only the text rule applies
             t = p.get("text") or {}
             if t.get("off"):
@@ -62,13 +67,13 @@ def check(probes: list[dict]) -> dict:
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
     small = []
     for sh, ps in by_shot.items():
-        hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
+        hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert") and not p.get("hands")]
         if hs and statistics.median(hs) < MIN_HERO:
             small.append(sh)
     if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
         for sh in small:
             fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {MIN_HERO}%"})
-    hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
+    hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert") and not p.get("hands")]
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
@@ -124,12 +129,74 @@ SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
 
+_TRIED: dict = {}          # hands camera swaps already tried per shot (a swap never returns to a camera that failed)
+OBJ_MIN_SHARE = 0.08       # HANDS close-up: the step object covers >= 8% of the frame
+THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
+
+
+def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
+    """HANDS format (the hero is not the subject): in every CLOSE-UP the step object covers >= 8% of the frame, is fully visible and not hidden; in every shot both arms are
+    joined to a visible shoulder (no disembodied arm from the top edge); the result shots (_mid / wide) must show the object at all."""
+    fails, seen = [], set()
+    for p in probes:
+        sh = p.get("shot")
+        if not p.get("hands") or sh is None or not 0 <= sh < len(shots) or p.get("insert"):
+            continue
+        kind = str((shots[sh].get("act") or {}).get("kind") or "")
+        close = not kind.endswith("_mid")
+        o, f = p.get("obj") or {}, p.get("f")
+        def add(rule, detail):
+            if (rule, sh) not in seen:
+                seen.add((rule, sh))
+                fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
+        if close and o.get("share", 0) < OBJ_MIN_SHARE:
+            add("obj_small", f"step object covers {o.get('share', 0) * 100:.1f}% of the frame (< 8%)")
+        if close and not o.get("full"):
+            add("obj_cut", f"step object not fully visible {o.get('box')}")
+        if o.get("occ"):
+            add("obj_occluded", o["occ"])
+        for a in p.get("arms") or []:
+            if a.get("hand") and not a.get("shoulder"):
+                add("arm_floating", "a hand is in frame but its shoulder is not (disembodied arm)")
+        if not close and o.get("share", 0) < 0.003:
+            add("result_invisible", "the result shot does not show the step object")
+    return fails
+
+
+def thumb_repeats(prefix: str, shots: list[dict], frames: list[int]) -> list[dict]:
+    """Repeated-picture rule on the real renders: two shots whose 24x42 grey thumbnails differ by < THUMB_SAME are the same picture (frames[i] is shot i's still)."""
+    from PIL import Image
+    th = []
+    for f in frames:
+        try:
+            im = Image.open(f"{prefix}{f}.jpg").convert("L").resize((24, 42))
+            th.append(list(im.getdata()))
+        except OSError:
+            th.append(None)
+    out = []
+    for j in range(len(th)):
+        for i in range(j):
+            if th[i] and th[j] and sum(abs(a - b) for a, b in zip(th[i], th[j])) / len(th[i]) < THUMB_SAME:
+                out.append({"rule": "repeated_picture", "shot": j, "frame": frames[j], "detail": f"same picture as shot {i}"})
+                break
+    return out
+
+
 def autofix(shots: list[dict], verdict: dict) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
     done = []
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
+    hand_rules = ("obj_small", "obj_cut", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
+    if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
+        from . import hands_gate
+        tried = _TRIED
+        for i in sorted(set().union(*[by[r] for r in hand_rules if r in by])):
+            if 0 <= i < len(shots):
+                done.append(f"shot {i}: {hands_gate.swap(shots, i, tried)}")
+        for r in hand_rules:
+            by.pop(r, None)
     for i in sorted(by.get("hero_off_frame", set()) - by.get("hero_small", set())):      # cropped by the frame: pull OUT, never in
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
@@ -176,6 +243,13 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        if any(p.get("hands") for p in probes):
+            hf = check_hands(probes, cur)
+            fr = [int(x) for x in frames.split(",")]
+            if len(fr) == len(cur):
+                hf += thumb_repeats(prefix, cur, fr)
+            verdict["fails"] += hf
+            verdict["summary"]["hands_fails"] = len(hf)
         col = check_colour(probes, prefix, cur)
         # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
         if os.environ.get("QG_STRICT_COLOUR") == "1":

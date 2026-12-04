@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import re
 
-KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold")
+KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook")
 ACT_PREFIX = "hand_"
 CYCLE = (2, 3, 2)          # close-ups between two mid-shot results: 2, 3, 2, 2, 3 ...
 
 # step verb -> act (first match wins; the object tag decides when the verb is generic)
-_VERB = [("fold", r"fold|crease|bend|origami|flatten|unfold"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|serve|mix|stir"),
+_VERB = [("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|serve|mix|stir"),
          ("tap", r"tap|swipe|pay|scan|insert|check ?out|touch|charge|buy|purchase"),
          ("press", r"press|push|click|dial|type|enter|order|call|choose|select|text|scroll|play|subscribe|log|sign in|punch|key"),
          ("hide", r"hide|pocket|slip|stash|sneak|tuck|keep|pocketing|conceal|bury|skim"),
@@ -28,7 +28,7 @@ _OBJ = [("pour", r"cup|glass|bottle|coffee|milk|water|juice|soda|tea|drink|jug|m
         ("open", r"box|gift|package|parcel|envelope|crate|bag|case"),
         ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket")]
 ITEM_RX = [("coin", r"coin|penny|pennies|cent|chip|token"), ("cash", r"cash|bill|money|dollar|note"), ("card", r"card|ticket|pass"),
-           ("book", r"book|paper|page"), ("box", r"box|gift|package|crate|snack|popcorn")]
+           ("bread", r"bread|toast|bun"), ("cheese", r"cheese|slice"), ("paper", r"paper|sheet|page|plane"), ("book", r"book"), ("box", r"box|gift|package|crate|snack|popcorn")]
 LIQUID = [("milk", "#f4f1ea"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
           ("lemon", "#f2e04a"), ("coffee", "#6b3f1d"), ("oil", "#e8c23a")]
 DECO = {"coffee": "mug", "mug": "mug", "cup": "cup", "plant": "plant", "coins": "jar", "coin": "jar", "jar": "jar", "cash": "jar", "book": "books", "books": "books", "popcorn": "bucket",
@@ -151,6 +151,27 @@ def item_of(obj: str, theme_item: str = "coin") -> str:
     return next((k for k, rx in ITEM_RX if re.search(r"\b(?:" + rx + r")", o)), theme_item)
 
 
+# ---- NO generic fallback: every (step, object) must have its own act AND its own object model (acts/hands.ts), else the plan / lint fails and lists the missing parts
+MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juice|soda|tea|butter|oil|cola|lemonade|cup|glass|bottle|mug|jug",
+          "stack": r"coin|cash|money|bill|card|book|paper|sheet|bread|cheese|slice|toast", "press": r"keypad|button|key|pin|phone|screen|atm",
+          "hide": r"cash|coin|card|money|bill", "open": r"box|gift|parcel|package|crate|envelope|bag|case",
+          "write": r"paper|receipt|form|note|list|bill|check|contract|notebook|page|sheet", "fold": r"paper|sheet|plane|corner|wing|flap|edge",
+          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|pan|skillet|butter"}
+
+
+def hands_missing(step: str | None, obj: str | None) -> str | None:
+    """None when the line can be drawn; else what is missing (an act for the verb, or an object model for the act): the plan / lint fails with it (never a generic stand-in)."""
+    sv, ob = (step or "").lower(), (obj or "").lower()
+    kind = next((k for k, rx in _VERB if re.search(r"\b(?:" + rx + r")", sv)), None) or next((k for k, rx in _OBJ if re.search(r"\b(?:" + rx + r")", ob)), None)
+    if kind is None:
+        return f"no act for the step {step!r} ({obj!r}): build one in acts/hands.ts + hands.py _VERB"
+    if kind not in MODELS:
+        return None
+    if not re.search(r"\b(?:" + MODELS[kind] + r")", ob):
+        return f"act hand_{kind} has no model for the object {obj!r}: build it in acts/hands.ts (item / body) and add it to hands.MODELS"
+    return None
+
+
 def liquid_of(obj: str, fallback: str = "#6b3f1d") -> str:
     o = (obj or "").lower()
     return next((c for w, c in LIQUID if w in o), fallback)
@@ -165,16 +186,18 @@ def act_for(sc: dict, theme: dict) -> dict:
         num = str(cd["text"])[:8]
     obj = str(sc.get("hands") or "")
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
-    arg.update(kit=KIT.get(kind, "parcel"), obj=obj[:24], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
+    arg.update(kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
-KIT = {"fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthT", "acthO", "acthTa", "acthOL", "acthTb", "acthOT", "acthTc", "acthO3", "acthOTL"]    # top-down (pitch 60-85, axis aligned) / over-the-shoulder: face out of frame, hands in the middle
+KIT = {"throw": "range", "cook": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+CLOSE_VIEWS = ["acthO", "acthOb", "acthOd", "acthOa", "acthOe", "acthOc", "acthOf", "acthOg"]    # oblique cameras from the RIGHT (pitch 25-56, roll 0, below the ceiling): the hero stands LEFT of the work area (HERO_X), both shoulders + hands + the scaled work area are in frame (close_ok). Pure top-down (pitch 60-85) cameras were dropped: below the 3 m ceiling his head covers the work area or the shoulders leave the frame
 MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the result: whole head with headroom; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD"]                                         # the result of a throw: the whole room (plane trail, landing, tape measure)
 TOP_PITCH = (60.0, 85.0)                                                     # top-down cameras (acthT*): degrees below the horizon, camera x == look x so the table edges stay level
 MID_AZ, MID_DY = 25.0, 0.8
-ACT_FOV = 44.0                                                               # Ah.tsx fovOf for an act shot
+HERO_X = -0.4                                                                # the recurring person stands left of the work area (acts/hands.ts), so a top-down camera sees him from behind
+ACT_FOV = 62.0                                                               # Ah.tsx fovOf for an act shot
 HEAD_C, HEAD_R = (0.0, 1.5, 0.12), 0.46                                      # the recurring person's head (centre, radius, metres)
 MAX_HEAD_SEEN = 0.15                                                         # a close-up shows at most this share of the head (a sliver at the edge)
 
@@ -224,12 +247,52 @@ def mid_apart(a: str, b: str) -> bool:
     return d >= MID_AZ or abs(pa[1] - pb[1]) >= MID_DY
 
 
+def _proj(p, lk, pt):
+    import math
+    fw = [lk[i] - p[i] for i in range(3)]
+    n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
+    rt = [-fw[2], 0.0, fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
+    up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]]
+    v = [pt[i] - p[i] for i in range(3)]
+    z = sum(v[i] * fw[i] for i in range(3))
+    if z <= 0.05:
+        return None
+    th, asp = math.tan(math.radians(ACT_FOV / 2)), 1080 / 1920
+    return sum(v[i] * rt[i] for i in range(3)) / (z * th * asp), sum(v[i] * up[i] for i in range(3)) / (z * th)
+
+
+WORK_K = 2.2                                                                  # step objects are drawn 1.6x (acts/hands.ts KS) so they fill the frame from a camera that also shows the shoulders
+
+
+def close_ok(view: str) -> bool:
+    """A hands close-up shows both hands and a shoulder inside the frame (the arms come from the bottom / side, joined to the body: never from the top edge) and the
+    work area (scaled step objects) covers >= 8% of the frame, over the whole camera move."""
+    from . import facemap
+    f, t, lk = facemap.VIEWS[view]
+    k = WORK_K
+    sh = [(HERO_X - 0.3, 1.2, 0.0), (HERO_X + 0.3, 1.2, 0.0)]
+    ha = [(-0.12 * k, 0.92, 0.6), (0.12 * k, 0.92, 0.6)]
+    wk = [(x * k, 0.9, 0.6 + z * k) for x in (-0.25, 0.25) for z in (-0.15, 0.15)]
+    for p in (f, t):
+        q = [_proj(p, lk, pt) for pt in sh + ha + wk]
+        if any(x is None for x in q) or any(abs(x[0]) > 0.97 or abs(x[1]) > 0.97 for x in q[2:]) or not any(abs(x[0]) <= 0.97 and abs(x[1]) <= 0.97 for x in q[:2]):
+            return False                                                       # both hands + the work area inside the frame, at least one shoulder (the probe checks each visible hand's own shoulder)
+        w = q[4:]
+        if (max(x[0] for x in w) - min(x[0] for x in w)) * (max(x[1] for x in w) - min(x[1] for x in w)) / 4 < 0.08:
+            return False
+    return True
+
+
 def view_ok(view: str) -> bool:
     """Camera rule: a hands close-up shows the face at most as a sliver (top-down ones also pitch 60-85); a mid-shot shows the WHOLE head with headroom (never cut at the top)."""
     if not pitch_ok(view):
         return False
+    if view in WIDE_VIEWS:
+        return True
+    if view not in MID_VIEWS:
+        return close_ok(view)
     seen, top = head_seen(view)
-    return (seen >= 0.999 and top <= 0.85) if view in MID_VIEWS else seen <= MAX_HEAD_SEEN
+    return seen >= 0.999 and top <= 0.85
 
 
 def hands_problems(shots: list) -> list[str]:
@@ -243,13 +306,13 @@ def hands_problems(shots: list) -> list[str]:
         if not k.startswith(ACT_PREFIX):
             out.append(f"shot {i}: not a hand act ({k or 'none'})")
             continue
-        if v not in CLOSE_VIEWS + MID_VIEWS or not view_ok(v):
-            out.append(f"shot {i}: view {v} breaks the head rule (close-ups: face out of frame; mids: whole head with headroom)")
-        if (k.endswith("_mid")) != (v in MID_VIEWS):
+        if v not in CLOSE_VIEWS + MID_VIEWS + WIDE_VIEWS or not view_ok(v):
+            out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
+        if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
         if v in last[-2:]:
             out.append(f"shot {i}: view {v} repeats one of the last two shots")
-        pic = (k, v, int((s["act"].get("arg") or {}).get("var", 0)) % 2)             # the 2nd time a camera / act pair comes back the room is mirrored (a different picture)
+        pic = (k, v, int((s["act"].get("arg") or {}).get("var", 0)) % 2, int(float(s["act"].get("off") or 0) > 1.0))             # the 2nd time a camera / act pair comes back the room is mirrored (a different picture)
         if pic in seen_pairs:
             out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[pic]}")
         seen_pairs[pic] = i
@@ -263,6 +326,15 @@ def hands_problems(shots: list) -> list[str]:
             out.append(f"shot {i}: more than 3 close-ups without a mid-shot result")
         if s.get("cards") or s.get("things"):
             out.append(f"shot {i}: loose cards / things (numbers belong on the object)")
+    for g in result_of(shots):                                                     # every step ends with its RESULT shot
+        if str((shots[g[-1]].get("act") or {}).get("kind") or "").startswith(ACT_PREFIX) and not str(shots[g[-1]]["act"]["kind"]).endswith("_mid"):
+            out.append(f"shot {g[-1]}: the sentence's last shot is not its result (_mid / wide)")
+    for i, s in enumerate(shots):
+        ar = (s.get("act") or {}).get("arg") or {}
+        k = str((s.get("act") or {}).get("kind") or "")
+        m = hands_missing(ar.get("step") or k[len(ACT_PREFIX):].replace("_mid", ""), ar.get("obj"))
+        if m and ar.get("obj") is not None:
+            out.append(f"shot {i}: missing part: {m}")
     return out
 
 
@@ -277,45 +349,79 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     return ok[0]
 
 
+def _views_for(kind: str, mid: bool) -> list:
+    """The cameras an act twin may use: a close-up from the close list, a result from the mid list (a THROW result is the whole room: wide)."""
+    if not mid:
+        return CLOSE_VIEWS
+    return WIDE_VIEWS if kind.startswith("hand_throw") else MID_VIEWS
+
+
+def result_of(shots: list) -> list[list[int]]:
+    """Shot indexes grouped by sentence (a long sentence was cut into pieces: act.off > 0 marks a continuation)."""
+    groups: list[list[int]] = []
+    for i, s in enumerate(shots):
+        if "sent" in s:
+            while len(groups) <= s["sent"]:
+                groups.append([])
+            groups[s["sent"]].append(i)
+        elif groups and float((s.get("act") or {}).get("off") or 0) > 0:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    return groups
+
+
 def ah_hands(shots: list, plan: dict) -> None:
     """Whatever the generic passes did: every shot is in the brand's own workspace with the one recurring person (brand-coloured shirt), shows hand acts only
-    (never idle), carries the theme. The FIRST shot is a mid-shot (the establishing picture: wall sign, shelf, queue), then every 2nd-3rd shot is the mid-shot of the
-    result (the act's `_mid` twin). Close-ups rotate top-down / over-the-shoulder cameras so no composition repeats (hands_problems)."""
+    (never idle), carries the theme. EVERY STEP (sentence) ends with its RESULT shot: the act's `_mid` twin (the outcome holds: the plane has flown and landed by the tape
+    measure, the coffee is poured, the card is approved) from a mid / wide camera; a sentence with one piece is split into action + result. A long sentence gets a mid beat
+    after every 3 close-ups. Close-ups rotate top-down (behind his head) / side cameras so no composition repeats (hands_problems)."""
     th = plan.get("hands") or {}
-    run, cyc, lastv, used, count = 0, 0, [], set(), {}
-    first, prev_mid, seen_n = True, None, []
-    for s in shots:
-        a = s.get("act") or {}
-        k = str(a.get("kind") or "")
-        if not k.startswith(ACT_PREFIX):
-            continue
-        s["set"] = th.get("set", s.get("set"))
-        s["chars"] = s["chars"][:1]
-        if th.get("hero") and s["chars"]:
-            s["chars"][0]["look"] = dict(s["chars"][0]["look"], jacket=th["mat"])        # the shirt is the brand colour, whatever the colour pass thinks of it
-        for q in ("cards", "things", "pops", "outro", "build", "fx", "hit", "alt", "cam", "coins", "arr", "t0"):
-            s.pop(q, None)
-        s["cards"], s["things"] = [], []
-        for q in ("zoom", "side"):
-            a.pop(q, None)                                                         # the views below ARE the variety (a piece never zooms / slides off its composition)
-        base = k[:-4] if k.endswith("_mid") else k
-        run += 1
-        mid = first or run > CYCLE[cyc % len(CYCLE)]
-        if mid and not first:
-            run, cyc = 0, cyc + 1
-        if first:
-            run = 0
-        first = False
-        a["kind"] = base + ("_mid" if mid else "")
-        s["view"] = _pick(MID_VIEWS if mid else CLOSE_VIEWS, lastv, used, a["kind"], count, prev_mid if mid else None)
-        if mid:
-            prev_mid = s["view"]
-        count[s["view"]] = count.get(s["view"], 0) + 1
-        from . import facemap
-        a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])                            # per shot copy: the queue only stands in the default mid-shot
-        nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
-        seen_n.append((a["kind"], s["view"]))
-        a["arg"]["var"] = nth                                                             # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
-        used.add((a["kind"], s["view"]))
-        lastv.append(s["view"])
-        s["act"] = a
+    # 1) split single-piece sentences into action + result
+    out: list = []
+    for gi, g in enumerate(result_of([{k: v for k, v in x.items() if k != "sent"} for x in shots])):
+        for i in g:
+            shots[i]["sent"] = gi
+        if len(g) == 1 and shots[g[0]]["n"] >= 40 and str((shots[g[0]].get("act") or {}).get("kind") or "").startswith(ACT_PREFIX):
+            s0 = shots[g[0]]
+            n1 = round(s0["n"] * 0.55)
+            r = {**s0, "a": s0["a"] + n1, "n": s0["n"] - n1, "act": {**s0["act"], "off": round(n1 / 30, 3)}}
+            out += [{**s0, "n": n1}, r]
+        else:
+            out += [shots[i] for i in g]
+    shots[:] = out
+    groups = result_of(shots)
+    lastv, used, count, seen_n, prev_mid = [], set(), {}, [], None
+    for g in groups:
+        for j, idx in enumerate(g):
+            s = shots[idx]
+            a = s.get("act") or {}
+            k = str(a.get("kind") or "")
+            if not k.startswith(ACT_PREFIX):
+                continue
+            s["set"] = th.get("set", s.get("set"))
+            s["chars"] = s["chars"][:1]
+            if th.get("hero") and s["chars"]:
+                s["chars"][0]["look"] = dict(s["chars"][0]["look"], jacket=th["mat"])        # the shirt is the brand colour, whatever the colour pass thinks of it
+            for q in ("cards", "things", "pops", "outro", "build", "fx", "hit", "alt", "cam", "coins", "arr", "t0"):
+                s.pop(q, None)
+            s["cards"], s["things"] = [], []
+            for q in ("zoom", "side"):
+                a.pop(q, None)                                                         # the views below ARE the variety
+            base = k[:-4] if k.endswith("_mid") else k
+            result = j == len(g) - 1 or (j > 0 and j % 3 == 0) or (base == "hand_throw" and j > 0)   # the sentence's last piece shows its result; a mid beat after 3 close-ups; a THROW has one close-up (the wind-up), the rest is the flight
+            a["kind"] = base + ("_mid" if result else "")
+            if result:
+                a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
+            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None)
+            if result and not a["kind"].startswith("hand_throw"):
+                prev_mid = s["view"]
+            count[s["view"]] = count.get(s["view"], 0) + 1
+            from . import facemap
+            a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])
+            nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
+            seen_n.append((a["kind"], s["view"]))
+            a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
+            used.add((a["kind"], s["view"]))
+            lastv.append(s["view"])
+            s["act"] = a
