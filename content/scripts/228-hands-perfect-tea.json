@@ -1,0 +1,236 @@
+{
+ "id": "228",
+ "slug": "hands-perfect-tea",
+ "company": "Home tea",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Brew The Perfect Cup Of Tea",
+ "name_card": "Hands-on: the perfect cup of tea",
+ "name_sub": "five steps",
+ "description": "A step-by-step cup of tea: open the box, add water, let it steep, add milk if you like, and note the time. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Tea https://en.wikipedia.org/wiki/Tea (general method; no figures used)\n\nOur math: none.\n#shorts #tea #howtheymakemoney",
+ "tags": [
+  "tea",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want a calm minute, remember:",
+ "cta": "Milk first or last? Pick one.",
+ "cta_question": "Milk first or last?",
+ "first_comment": "Milk last for me. Which team are you?",
+ "hero": {
+  "skin": "8d5524",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2f7d4f",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Tea (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Tea"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is the perfect cup of tea, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f7d4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "open",
+     "hands": "box"
+    }
+   ]
+  },
+  {
+   "narration": "Open the box and take out one tea bag.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f7d4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "open",
+     "hands": "box"
+    },
+    {
+     "mood": "happy",
+     "step": "open",
+     "hands": "box"
+    }
+   ]
+  },
+  {
+   "narration": "Pour hot water over the tea bag in your cup.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f7d4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "water"
+    },
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "tea"
+    }
+   ]
+  },
+  {
+   "narration": "Let it steep, then add a splash of milk if you like.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f7d4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milk"
+    },
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "tea"
+    }
+   ]
+  },
+  {
+   "narration": "Write down the time so you never over steep it.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f7d4f",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "note"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "LEAF & CO",
+  "colors": [
+   "#2f7d4f",
+   "#b5d99c",
+   "#fff6dc"
+  ],
+  "props": [
+   "plant",
+   "mug"
+  ],
+  "wall_text": [
+   "LEAF & CO",
+   "STEEP"
+  ],
+  "hq": "cafe",
+  "centerpiece": "globe",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}

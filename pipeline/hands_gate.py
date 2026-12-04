@@ -94,17 +94,19 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     s = shots[i]
     a = s["act"]
     mid = str(a["kind"]).endswith("_mid")
-    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v)]
+    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v) and (mid or hands.insert_ok(v, str(a["kind"])[len(hands.ACT_PREFIX):]))]
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
-    if not mid and "obj_small" in rules and float(arg.get("ks", 1.5)) < 2.6:             # an insert too small: scale the object first (then the camera)
+    if not mid and "obj_small" in rules and float(arg.get("ks", 1.5)) < 4.0:             # an insert too small: scale the object first (then the camera)
         arg["ks"] = round(float(arg.get("ks", 1.5)) * 1.25, 2)
         return f"object scale -> {arg['ks']}"
-    if not mid and "obj_cut" in rules and float(arg.get("ks", 1.5)) > 1.0:
+    if not mid and ("object_cut" in rules or "sleeve_over_object" in rules) and float(arg.get("ks", 1.5)) > 1.0:
         arg["ks"] = round(max(1.0, float(arg.get("ks", 1.5)) / 1.2), 2)
         return f"object scale -> {arg['ks']}"
     done = tried.setdefault(i, {s["view"]})
+    taken = {sh2["view"] for j, sh2 in enumerate(shots) if j != i and str(sh2["act"]["kind"]).startswith(str(a["kind"]))}      # per-script used-set: a camera another shot of this act already uses is the LAST resort
     cand = [v for v in pool if v not in near and v not in done]
+    cand = [v for v in cand if v not in taken] + [v for v in cand if v in taken]
     if cand:
         v = cand[0]
         done.add(v)

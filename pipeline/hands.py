@@ -191,14 +191,15 @@ def act_for(sc: dict, theme: dict) -> dict:
 
 
 KIT = {"throw": "range", "cook": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthI", "acthIa", "acthIb", "acthIc", "acthId", "acthIe", "acthIf", "acthIg"]   # INSERT RIG cameras (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
+CLOSE_VIEWS = ["acthI", "acthIa", "acthIb", "acthIc", "acthId", "acthIe", "acthIf", "acthIg", "acthIh", "acthIi", "acthIj", "acthIk"]   # INSERT RIG cameras (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
 HERO_X = -0.4                                                                # the recurring person stands left of the work area (acts/hands.ts)
 INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
-FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.24, 0.21), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25)}
+FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25)}
+HGT = {"open": 0.32, "cook": 0.1}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
 ACT_FOV = 62.0                                                               # Ah.tsx fovOf for an act shot
 HEAD_C, HEAD_R = (0.0, 1.5, 0.12), 0.46                                      # the recurring person's head (centre, radius, metres)
 MAX_HEAD_SEEN = 0.15                                                         # a close-up shows at most this share of the head (a sliver at the edge)
@@ -279,12 +280,13 @@ def arm_edges() -> list:
     return out
 
 
+@__import__('functools').lru_cache(maxsize=None)
 def work_share(view: str, kind: str, ks: float) -> tuple[float, bool]:
     """(share of the frame the step object's footprint covers, fully inside the frame) at scale ks, worst over the camera move."""
     from . import facemap
     f, t, lk = facemap.VIEWS[view]
     w, d = FOOT.get(kind, (0.5, 0.35))
-    pts = [(WORK_C[0] + sx * w * ks / 2, WORK_C[1] + (0.04 * ks if sx > 0 else 0), WORK_C[2] + sz * d * ks / 2) for sx in (-1, 1) for sz in (-1, 1)]
+    pts = [(WORK_C[0] + sx * w * ks / 2, WORK_C[1] + (HGT.get(kind, 0.04) * ks if sx > 0 else 0), WORK_C[2] + sz * d * ks / 2) for sx in (-1, 1) for sz in (-1, 1)]
     worst, full = 9.0, True
     for p in (f, t):
         q = [_proj(p, lk, pt) for pt in pts]
@@ -297,12 +299,59 @@ def work_share(view: str, kind: str, ks: float) -> tuple[float, bool]:
     return worst, full
 
 
+EDGE_MARGIN, SLEEVE_MAX = 0.78, 0.10                                         # an insert's object box stays inside +-0.88 of the frame (never touches the edge); a sleeve covers <= 10% of it
+
+
+@__import__('functools').lru_cache(maxsize=None)
+def insert_framing(view: str, kind: str, ks: float) -> tuple[float, float]:
+    """(largest |ndc| the object's footprint reaches, share of the object's box a sleeve covers) at scale ks, worst over the camera move. The sleeve is the hand -> shoulder
+    line (acts/hands.ts makeRig) drawn 0.11 m wide; the first 0.12 m past the hand is the hand itself and does not count."""
+    from . import facemap
+    f, t, lk = facemap.VIEWS[view]
+    w, d = FOOT.get(kind, (0.5, 0.35))
+    pts = [(WORK_C[0] + sx * w * ks / 2, WORK_C[1] + (HGT.get(kind, 0.04) * ks if sx > 0 else 0), WORK_C[2] + sz * d * ks / 2) for sx in (-1, 1) for sz in (-1, 1)]
+    edge, over = 0.0, 0.0
+    for p in (f, t):
+        q = [_proj(p, lk, pt) for pt in pts]
+        if any(x is None for x in q):
+            return 9.0, 9.0
+        x0, x1, y0, y1 = min(x[0] for x in q), max(x[0] for x in q), min(x[1] for x in q), max(x[1] for x in q)
+        edge = max(edge, abs(x0), abs(x1), abs(y0), abs(y1))
+        area = max(1e-6, (x1 - x0) * (y1 - y0))
+        for h, sh in zip(HANDS_AT, SHOULDERS):
+            hk = tuple(0.86 * 0 + (0.0 if i == 0 else (0.86 if i == 1 else 0.6)) + ks * (h[i] - (0.0 if i == 0 else (0.86 if i == 1 else 0.6))) for i in range(3))
+            e = tuple(hk[i] + (sh[i] - hk[i]) * 5.0 for i in range(3))
+            L = sum((e[i] - hk[i]) ** 2 for i in range(3)) ** 0.5
+            ins, prev, n = 0.0, None, 60
+            for j in range(n + 1):
+                m = 0.12 / L + (1 - 0.12 / L) * j / n if L > 0.12 else 1.0
+                pt = tuple(hk[i] + (e[i] - hk[i]) * m for i in range(3))
+                qq = _proj(p, lk, pt)
+                if qq is not None and x0 <= qq[0] <= x1 and y0 <= qq[1] <= y1 and prev is not None:
+                    ins += ((qq[0] - prev[0]) ** 2 + (qq[1] - prev[1]) ** 2) ** 0.5
+                prev = qq
+            mid = _proj(p, lk, tuple((hk[i] + e[i]) / 2 for i in range(3)))
+            dist = sum((((hk[i] + e[i]) / 2) - p[i]) ** 2 for i in range(3)) ** 0.5
+            wid = 0.11 / (dist * __import__("math").tan(__import__("math").radians(ACT_FOV / 2))) if mid else 0.0
+            over = max(over, ins * wid / area)
+    return edge, over
+
+
+def insert_ok(view: str, kind: str, ks: float | None = None) -> bool:
+    """The planner's framing rule for an insert camera with this act's object: the object's box never touches the frame edge (0.78 of the half-frame: slack for the footprint model) and no sleeve covers > 10% of it."""
+    k = insert_scale(view, kind) if ks is None else ks
+    edge, over = insert_framing(view, kind, k)
+    return edge <= EDGE_MARGIN + 0.04 and over <= SLEEVE_MAX
+
+
+@__import__('functools').lru_cache(maxsize=None)
 def insert_scale(view: str, kind: str) -> float:
     """The object scale that makes the step object fill ~30% of this insert (25-45% target) and stay fully visible; the biggest scale in 0.5-4.0 that still fits."""
     best = 0.5
     for i in range(0, 71):
         ks = 0.5 + i * 0.05
         share, full = work_share(view, kind, ks)
+        full = full and insert_framing(view, kind, ks)[0] <= EDGE_MARGIN
         if full and share <= 0.34:
             best = ks
         elif not full:
@@ -323,7 +372,7 @@ def close_ok(view: str) -> bool:
             q = _proj(p, lk, e)
             if q is not None and abs(q[0]) < 1.05 and abs(q[1]) < 1.05:
                 return False
-    return any(work_share(view, k, insert_scale(view, k))[0] >= INSERT_MIN for k in ("write",))
+    return any(work_share(view, k, insert_scale(view, k))[0] >= INSERT_MIN * 0.75 for k in ("write",))   # the footprint model is conservative; insert_scale picks the real size
 
 
 def view_ok(view: str) -> bool:
@@ -382,11 +431,17 @@ def hands_problems(shots: list) -> list[str]:
 
 
 def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None) -> str:
-    """The least-used view that is not one of the last two and not yet used with this act (so nothing repeats while a fresh picture exists)."""
+    """The camera for a shot: view_ok, and for an insert the framing rule for THIS act's object (insert_ok: the object never touches the edge, no sleeve over it). Order of
+    preference: a camera never used in this script at all, then one not yet used with this act, then anything not in the last two; the per-script used-set means the
+    same camera + object pair is only ever picked twice when every alternative is used up."""
     ok = [v for v in cands if view_ok(v)] or cands
+    if cands[0] in CLOSE_VIEWS and kind.startswith(ACT_PREFIX):
+        ok = [v for v in ok if insert_ok(v, kind[len(ACT_PREFIX):])] or ok
     if prev_mid and cands[0] in MID_VIEWS:
         ok = [v for v in ok if mid_apart(prev_mid, v)] or ok
-    for pool in ([v for v in ok if v not in last[-2:] and (kind, v) not in used], [v for v in ok if v not in last[-2:]], ok):
+    base = kind[:-4] if kind.endswith("_mid") else kind
+    far = [v for v in ok if v not in last[-2:]]
+    for pool in ([v for v in far if ("*", v) not in used and (base, v) not in used], [v for v in far if (base, v) not in used], far, ok):
         if pool:
             return min(pool, key=lambda v: (count.get(v, 0), ok.index(v)))
     return ok[0]
@@ -467,6 +522,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             if not result:
                 a["arg"]["ks"] = insert_scale(s["view"], base[len(ACT_PREFIX):])             # the object fills ~30% of the insert, whatever the act's real size
             a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
-            used.add((a["kind"], s["view"]))
+            used.add((base, s["view"]))
+            used.add(("*", s["view"]))
             lastv.append(s["view"])
             s["act"] = a

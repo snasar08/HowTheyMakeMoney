@@ -151,8 +151,11 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
                 fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
         if close and o.get("share", 0) < OBJ_MIN_SHARE:
             add("obj_small", f"step object covers {o.get('share', 0) * 100:.1f}% of the frame (< 15%)")
-        if close and not o.get("full"):
-            add("obj_cut", f"step object not fully visible {o.get('box')}")
+        bx_ = o.get("box") or [0, 0, 0, 0]
+        if close and (not o.get("full") or (p.get("rig") and max(abs(v) for v in bx_) > 0.97)):    # the object's box must not touch the frame edge
+            add("object_cut", f"step object touches or leaves the frame edge {o.get('box')}")
+        if close and p.get("rig") and float(o.get("sleeve") or 0) > 0.10:
+            add("sleeve_over_object", f"a sleeve covers {float(o.get('sleeve')) * 100:.0f}% of the object (> 10%)")
         if o.get("occ"):
             add("obj_occluded", o["occ"])
         for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
@@ -188,7 +191,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("obj_small", "obj_cut", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
+    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

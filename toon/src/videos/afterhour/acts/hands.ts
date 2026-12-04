@@ -101,7 +101,7 @@ function pack(p: THREE.Object3D, th: Required<HTheme>, x: number, y: number, z: 
 function makeRig(c: ActCtx, parent: THREE.Object3D, sleeve: string, skin: string) {
   const at = new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]), HX = [-0.25, 0.25].map((dx) => new Vec(HERO_X0 + dx, 1.15, -0.1));
   const arms = HX.map(() => { const g = new THREE.Group(); parent.add(g); const sl = cy(g, 0.055, 1, sleeve, 0, 0, 0, 0.008), cuff = cy(g, 0.064, 0.06, "#f4f1ea", 0, 0, 0, 0.006);
-    const hand = mesh(new THREE.SphereGeometry(0.062, 14, 10), toonMat(skin), 0, 0, 0); outline(hand, 0.006); g.add(hand); const thumb = mesh(new THREE.SphereGeometry(0.026, 10, 8), toonMat(skin), 0.05, 0.01, 0.03); g.add(thumb); [sl, cuff, hand, thumb].forEach((m) => (m.userData.noOcc = true)); return { g, sl, cuff, hand }; });
+    const hand = mesh(new THREE.SphereGeometry(0.062, 14, 10), toonMat(skin), 0, 0, 0); outline(hand, 0.006); g.add(hand); const thumb = mesh(new THREE.SphereGeometry(0.026, 10, 8), toonMat(skin), 0.05, 0.01, 0.03); g.add(thumb); [sl, cuff, hand, thumb].forEach((m) => (m.userData.noOcc = true)); sl.userData.sleeve = true; return { g, sl, cuff, hand }; });
   const up = new Vec(0, 1, 0);
   return { set(a: THREE.Vector3, b: THREE.Vector3) { [a, b].forEach((w, i) => { const h = w.clone().sub(at), e = h.clone().add(HX[i].clone().sub(h).multiplyScalar(5)), d = e.clone().sub(h), L = d.length(), A = arms[i];
     A.hand.position.copy(h); A.sl.position.copy(h).addScaledVector(d, 0.5); A.sl.scale.y = L; A.sl.quaternion.setFromUnitVectors(up, d.clone().normalize()); A.cuff.position.copy(h).addScaledVector(d.clone().normalize(), 0.07); A.cuff.quaternion.copy(A.sl.quaternion); }); } };

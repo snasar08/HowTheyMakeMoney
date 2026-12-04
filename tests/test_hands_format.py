@@ -173,6 +173,29 @@ def test_round4_result_per_step_missing_parts_and_probe_gates():
     shots = [{"act": {"kind": "hand_fold"}}]
     assert qg.check_hands([ok], shots) == []
     small = dict(ok, obj=dict(ok["obj"], share=0.03)); cut = dict(ok, obj=dict(ok["obj"], full=False)); arm = dict(ok, arms=[{"shoulder": False, "hand": True}, {"shoulder": True, "hand": True}])
-    assert {f["rule"] for f in qg.check_hands([small], shots)} == {"obj_small"} and {f["rule"] for f in qg.check_hands([cut], shots)} == {"obj_cut"}
+    assert {f["rule"] for f in qg.check_hands([small], shots)} == {"obj_small"} and {f["rule"] for f in qg.check_hands([cut], shots)} == {"object_cut"}
     assert {f["rule"] for f in qg.check_hands([arm], shots)} == {"arm_floating"}
     assert qg.check_hands([small], [{"act": {"kind": "hand_fold_mid"}}]) == []                              # a result shot may show the object smaller
+
+
+def test_round5_framing_rules_and_used_set():
+    from pipeline import quality_gates as qg
+    shots = [{"act": {"kind": "hand_fold"}}]
+    base = {"shot": 0, "f": 1, "hands": True, "rig": True, "obj": {"share": 0.25, "full": True, "box": [-0.4, -0.3, 0.4, 0.3], "occ": [], "sleeve": 0.0}, "arms": []}
+    assert qg.check_hands([base], shots) == []
+    over = dict(base, obj=dict(base["obj"], sleeve=0.2))
+    assert {f["rule"] for f in qg.check_hands([over], shots)} == {"sleeve_over_object"}
+    touch = dict(base, obj=dict(base["obj"], box=[-0.99, -0.3, 0.4, 0.3]))
+    assert {f["rule"] for f in qg.check_hands([touch], shots)} == {"object_cut"}
+    # the planner's framing rule: every insert camera frames every act's object inside the margin with no sleeve over it
+    for v in hands.CLOSE_VIEWS:
+        for k in ("fold", "stack", "cook", "pour", "throw", "write"):
+            edge, sl = hands.insert_framing(v, k, hands.insert_scale(v, k))
+            assert edge <= hands.EDGE_MARGIN + 0.04 and sl <= hands.SLEEVE_MAX, (v, k, edge, sl)
+    # per-script used-set: the same camera + act is not picked twice while an alternative exists
+    used, picked = set(), []
+    for _ in range(len(hands.CLOSE_VIEWS)):
+        v = hands._pick(hands.CLOSE_VIEWS, picked, used, "hand_fold", {})
+        assert v not in picked
+        picked.append(v)
+        used.add(("hand_fold", v)); used.add(("*", v))
