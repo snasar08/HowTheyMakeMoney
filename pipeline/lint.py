@@ -186,6 +186,19 @@ def card_figure_errors(sentence: str, card: dict | None) -> list[str]:
 FOOD_BRAND_RX = re.compile(r"caf[eé]|coffee|restaurant|diner|pizzeria|burger|bakery|eatery|donut|taco|ice ?cream|sandwich", re.I)
 
 
+_LABEL_STOP = {"the", "and", "for", "per", "a", "an", "of", "in", "to", "on", "at", "is", "are", "was"}
+
+
+def card_label_errors(sent: str, card: dict | None, facts: str = "") -> list[str]:
+    """Dec 4 (Starbucks r24: a "FIRST STORE ABROAD" label on a line about the United States): every key word of a card's label (sub) appears in ITS line or in the script's cited facts (description). Never a template guess."""
+    if not card:
+        return []
+    hay = re.sub(r"[^a-z0-9 ]", " ", (sent + " " + facts).lower())
+    stems = {w[:4] for w in hay.split() if len(w) >= 3}
+    miss = [w for w in re.findall(r"[A-Za-z]+", str(card.get("sub") or "")) if len(w) >= 3 and w.lower() not in _LABEL_STOP and w.lower()[:4] not in stems]
+    return [f"card label {card.get('sub')!r} uses {miss} which the line and the cited facts never say: build the label from the line's own words (or the card text), not a template guess"] if miss else []
+
+
 def core_product_errors(s: dict) -> list[str]:
     """Dec 4 (Starbucks): a cafe / restaurant brand must SAY its core product at least once (coffee for Starbucks); room_kits.product_noun_errors then makes that line show the piece. Never reword a line to dodge the product check: build the missing part."""
     from . import room_kits
@@ -245,6 +258,8 @@ def lint_build(s: dict) -> list[str]:
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
             if v2:
                 err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in count_kind_errors(sent, t.get("act"))]
+            if v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225:
+                err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in card_label_errors(sent, t.get("card"), str(s.get("description") or ""))]
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
     err += core_product_errors(s)

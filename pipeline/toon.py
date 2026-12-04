@@ -1921,6 +1921,50 @@ def build_idle_errors(shots: list) -> list[str]:
         if not k or k in BUILD_IDLE_ACTS or k not in BUILD_USE_ACTS:
             out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
     return out
+
+def shot_signature(s: dict) -> tuple:
+    """Dec 4 (Chipotle: near-identical consecutive frames): what a viewer SEES of a room shot = camera preset + framing + main act + main prop (all plan data, no pixels)."""
+    alt, act, b = s.get("alt") or {}, s.get("act") if isinstance(s.get("act"), dict) else {"kind": s.get("act")}, s.get("build") or {}
+    q = lambda v, st=0.25: round(float(v or 0) / st) * st
+    prop = ((b.get("pieces") or [{}])[-1] or {}).get("name")
+    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), prop)
+
+
+def repeated_shot_errors(shots: list) -> list[str]:
+    """Two CONSECUTIVE room shots with the same signature are the same picture twice: the planner varies the camera or the act (ah_build), this reports any that remain."""
+    out, prev = [], None
+    for i, s in enumerate(shots):
+        if not s.get("build"):
+            prev = None
+            continue
+        sig = shot_signature(s)
+        if prev is not None and sig == prev:
+            out.append(f"repeated_shot: shot {i} (frame {s.get('a')}) has the same camera preset, framing, act and prop as shot {i - 1}")
+        prev = sig
+    return out
+
+
+def vary_repeated_shots(shots: list) -> int:
+    """planner fix for repeated_shot: swing the camera the other way, change its distance, slide the act camera; returns how many shots were changed"""
+    n, prev = 0, None
+    for s in shots:
+        if not s.get("build"):
+            prev = None
+            continue
+        for _try in range(3):
+            if prev is None or shot_signature(s) != prev:
+                break
+            alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+            k = float(alt.get("k", 1.0))
+            alt["k"] = k + 0.3 if k <= 1.2 else k - 0.3
+            alt["yaw"] = max(-0.45, min(0.45, -float(alt.get("yaw") or 0.0) if _try == 0 and alt.get("yaw") else 0.3 * (1 if _try % 2 else -1)))
+            s["alt"] = alt
+            if isinstance(s.get("act"), dict) and _try >= 1:
+                s["act"] = {**s["act"], "side": -float(s["act"].get("side") or 1.0)}
+            n += 1
+        prev = shot_signature(s)
+    return n
+
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
 BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
 BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "carry_box", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
@@ -2043,6 +2087,7 @@ def ah_build(shots: list) -> None:
         if prev_room is not None and k_ is not None and prev_room.get("_k") == k_ and (prev_room.get("act") or {}).get("kind") == kind and kind not in ("open_door", "carry_box"):
             s["t0"] = int(prev_room.get("t0", 0) or 0) + int(prev_room["n"])
         prev_room = s
+    vary_repeated_shots(shots)      # Dec 4: no two consecutive room shots share camera preset + framing + act + prop
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
     if shots and shots[-1].get("build"):
         last = shots[-1]

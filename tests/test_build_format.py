@@ -491,3 +491,24 @@ def test_cafe_brand_must_say_its_core_product():
     assert lint.core_product_errors(d2) == []
     d3 = copy.deepcopy(d); d3["brand"]["hq"] = "open hall"; d3["brand"]["badge"] = "gear"; d3["brand"]["name"] = "Acme"
     assert lint.core_product_errors(d3) == []                                  # not a food brand
+
+
+def test_repeated_shot_is_varied_by_the_planner():
+    a = {"a": 0, "view": "ms", "alt": {"k": 1.0, "yaw": 0.2}, "act": {"kind": "eat_bite", "zoom": 0.6}, "build": {"pieces": [{"name": "burrito"}]}}
+    b = {**a, "a": 40}
+    assert toon.repeated_shot_errors([a, b])
+    assert toon.vary_repeated_shots([a, dict(b)]) >= 1
+    b2 = dict(b); toon.vary_repeated_shots([a, b2]); assert not toon.repeated_shot_errors([a, b2])
+    import glob, json
+    for f in ("226", "228", "229"):
+        sc = json.load(open(glob.glob(f"content/scripts/{f}-*.json")[0], encoding="utf-8"))
+        assert toon.repeated_shot_errors(toon.ah_shots(toon.make_plan(sc))) == [], f
+
+
+def test_card_label_words_come_from_the_line_or_its_facts():
+    from pipeline import lint
+    line = "In 1987, you open your first store outside the United States, in Vancouver."
+    assert lint.card_label_errors(line, {"text": "1987", "sub": "FIRST STORE ABROAD"}, "")        # "abroad" was a template guess
+    assert not lint.card_label_errors(line, {"text": "1987", "sub": "VANCOUVER"}, "")
+    assert not lint.card_label_errors("Today you run 4,000 restaurants.", {"text": "4,000", "sub": "RESTAURANTS"}, "")
+    assert lint.lint_build({"format": "build", "scenes": [], "id": "1"}) is not None

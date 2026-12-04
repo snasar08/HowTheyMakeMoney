@@ -36,7 +36,7 @@
     "shirt": "00704a",
     "pants": "2b2f3a",
     "shoes": "f4f4f4",
-    "chest": "STARBU",
+    "chest": "STARBUCKS",
     "trim": "1e3932",
     "height": 1.0
   },
@@ -199,13 +199,13 @@
           "card": {
             "text": "1987",
             "kind": "flip",
-            "sub": "FIRST STORE ABROAD"
+            "sub": "VANCOUVER"
           }
         }
       ]
     },
     {
-      "narration": "In 1995, you launch the Frappuccino.",
+      "narration": "In 1995, you launch the Frappuccino, a cold coffee drink.",
       "visual": {
         "type": "lowpoly",
         "set": "office",

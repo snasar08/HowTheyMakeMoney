@@ -77,7 +77,7 @@ LINE_NOUNS = [
 FOOD_PARTS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco", "burrito", "bowl"]
 PRODUCT_NOUNS = [
     (r"\b(hot ?dogs?|frankfurters?)\b", "hot_dog"), (r"\b(burgers?|cheeseburgers?|hamburgers?)\b", "burger"), (r"\b(pizzas?)\b", "pizza"),
-    (r"\b(ice ?creams?)\b", "ice_cream"), (r"\b(coffees?|lattes?|espressos?)\b", "coffee"), (r"\b(donuts?|doughnuts?)\b", "donut"),
+    (r"\b(ice ?creams?)\b", "ice_cream"), (r"\b(coffees?|lattes?|espressos?|cappuccinos?|frappuccinos?)\b", "coffee"), (r"\b(donuts?|doughnuts?)\b", "donut"),
     (r"\b(rotisserie chickens?|fried chickens?|chicken)\b", "chicken"), (r"\b(fries|french fries|chips)\b", "fries"), (r"\b(sodas?|colas?|soft drinks?|milkshakes?)\b", "soda"),
     (r"\b(cakes?|cupcakes?)\b", "cake"), (r"\b(sandwich(es)?|sub sandwich(es)?)\b", "sandwich"), (r"\b(cookies?|brownies?)\b", "cookie"), (r"\b(tacos?)\b", "taco"), (r"\b(burritos?)\b(?! bowls?)", "burrito"), (r"\b(burrito bowls?|rice bowls?|bowls? of rice)\b", "bowl"),
     # nouns with NO library part yet: the lint lists the part to build (add it to food.ts FOODS + FOOD_PARTS)
