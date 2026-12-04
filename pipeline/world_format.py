@@ -7,7 +7,7 @@ Writer tags per line (toon entry): {"picture": <word>, "move": push|orbit|pullou
 import re
 
 MOVES = ("push", "orbit", "pullout", "fly")
-NUM = re.compile(r"\d[\d,\.]*\s*(?:billion|million|thousand|years?|days?|km|kilometers|millimeters|centimeters|times|laps|%)?", re.I)
+NUM = re.compile(r"\d[\d,\.]*\s*(?:billion|million|thousand|years?|days?|km|kilometers|millimeters|centimeters|times|laps|percent|hours?|%)?", re.I)
 
 # ---- per-topic worlds: first matching row wins (company + title + tags + name_sub + every line); the script id seeds the details ----
 # name: (regex, palette). sky = [top, horizon]; pad = ground colour; rim = glowing pad edge; acc = accent list; tod = day/dusk/night;
@@ -178,22 +178,57 @@ def world_theme(script: dict) -> dict:
     return th
 
 
-THING_NAMES = {"rocket", "factory", "stadium", "house", "plane", "yacht", "satellite", "eiffeltower", "rollercoaster", "car", "truck", "bus", "tv", "robot",
-               "chart", "trophy", "console", "controller", "pizza", "burger", "phone", "laptop", "clock", "chip", "gpu", "crown", "goldbar", "horse", "fountain"}
+# ---- the PARTS registry (round 3): every named thing needs a part AND a matching act. NO generic prop, NO shovel-for-everything: an unknown thing fails the plan
+# (lint_world lists the missing parts). Mirrors toon/src/videos/afterhour/worldpic.ts PART_ACTS (tests/test_world_format.py keeps both equal).
+# Library things (things3d.ts) come with a family act; "procedural" ones (handheld, moon ...) are built in worldpic.ts. The routine adds ~3 missing parts per Saturday (content/ROUTINE.md).
+PART_ACTS = {"rocket": "ride", "plane": "ride", "yacht": "ride", "car": "ride", "truck": "ride", "bus": "ride", "satellite": "tour", "factory": "tour", "stadium": "tour", "house": "tour",
+             "eiffeltower": "tour", "rollercoaster": "tour", "fountain": "tour", "horse": "tour", "tv": "use", "robot": "use", "chart": "use", "console": "use", "controller": "use",
+             "phone": "use", "laptop": "use", "clock": "use", "chip": "use", "gpu": "use", "pizza": "eat", "burger": "eat", "trophy": "show", "crown": "show", "goldbar": "show",
+             "handheld": "play", "moon": "hop"}
+PROCEDURAL = {"handheld", "moon"}
+SKIN_TONES = ["#f1c9a5", "#e0ac84", "#c68a5e", "#a86b45", "#8d5a3b", "#6f4428", "#563420", "#f6d7b9"]
+THING_NAMES = set(PART_ACTS)
+ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "hop": "bound across it"}
+PART_CAM = {"moon": (8.5, 5.0)}
+PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 1.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
+KMIN = {"push": 1.9, "orbit": 2.5, "pullout": 1.9, "fly": 2.5}       # the nearest the camera gets, in units of R, per move
+HERO_NEAR = 13.5                                                        # the camera never gets nearer than this to the hero (hero <= ~45% of the frame, never a huge head)          # camera radius / focus height of a part that is not the default 8.0 / 4.0
+# props a brand block may name (worldpic.ts PROPS + the things library): anything else is a missing part
+PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu"} | set(PART_ACTS)
+ALIASES = {"space station": "satellite", "nintendo switch": "handheld", "switch": "handheld", "hybrid console": "handheld", "handheld console": "handheld", "tablet console": "handheld"}
 PIC_RULES = [(r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
              (r"pile|mountain|heap|sold|bake|billion|million|made|factory output", "pile"), (r"line|row|road|queue|stretch|path|chain", "line"),
              (r"stack|tower|tall|high|sky|up", "stack")]
 
 
 def pic_key(word: str) -> str:
-    w = (word or "").lower().strip().replace("space station", "satellite")
-    for t in THING_NAMES:
+    """picture word -> set-piece key. An unknown thing is "missing:<word>" (never a generic sign / box): lint_world fails and lists it."""
+    w = (word or "").lower().strip()
+    for al, t in ALIASES.items():
+        w = re.sub(r"\b" + al + r"\b", t, w)
+    for t in sorted(THING_NAMES):
         if re.search(r"\b" + t + r"\b", w):
             return "thing:" + t
     for rx, k in PIC_RULES:
         if re.search(r"\b(?:" + rx + r")", w):
             return k
-    return "pile" if not w or re.search(r"\b(how|why|what|if|question|\?)", w) else "sign"     # a what-if / question line shows the real thing (the story's prop pile), never a "?"
+    if not w or re.search(r"\b(how|why|what|if|question)\b|\?", w):
+        return "pile"            # a what-if / question line shows the real thing (the story's prop pile), never a "?"
+    return "missing:" + w
+
+
+def missing_parts(script_or_lines) -> list:
+    """names the library does not have: picture words with no part + brand props with no part"""
+    out = []
+    if isinstance(script_or_lines, dict):
+        for p in (script_or_lines.get("brand") or {}).get("props") or []:
+            if isinstance(p, str) and p.lower() not in PROP_NAMES:
+                out.append(p.lower())
+    else:
+        for ln in script_or_lines:
+            if str(ln.get("pic", "")).startswith("missing:"):
+                out.append(ln["pic"][8:])
+    return sorted(set(out))
 
 
 def _label(entry: dict, text: str) -> str:
@@ -204,15 +239,21 @@ def _label(entry: dict, text: str) -> str:
 
 
 # ---- piece table: camera radius R, focus height ch (the TS set-pieces in worldpic.ts are built to these sizes) and the hero's verb on it
-PIECES = {"earth": (8.0, 7.5, "unroll the tape"), "ringearth": (9.0, 7.5, "run the ring"), "pile": (10.0, 2.5, "climb the pile"), "line": (9.0, 2.0, "run along the row"),
-          "stack": (9.0, 8.0, "climb the tower"), "thing": (8.0, 4.0, "work on it"), "sign": (8.0, 5.0, "work on it")}
+PIECES = {"earth": (8.0, 7.5, "unroll the tape"), "ringearth": (9.0, 7.5, "run the ring"), "pile": (10.0, 4.0, "climb the pile"), "line": (9.0, 4.5, "run along the row"),
+          "stack": (9.0, 8.0, "climb the tower"), "thing": (8.0, 4.0, "")}
 SPACING, HERO_H, FOV = 44.0, 4.9, 44.0
 LABEL_MAX = 22
 TR_LOOK, TR_UP, TR_SW, YAW_END, TR_BUMP = 5.0, 0.0, 0.0, 0.5, 7.0
 
 
 def piece_of(key: str) -> tuple:
-    return PIECES[key.split(":")[0]]
+    base, _, nm = key.partition(":")
+    if base == "missing":
+        return (8.0, 4.0, "")          # no verb: lint_world fails the line and lists the missing part
+    if base == "thing":
+        R, ch = PART_CAM.get(nm, (8.0, 4.0))
+        return (R, ch, ACT_VERB.get(PART_ACTS.get(nm, ""), ""))
+    return PIECES[base]
 
 
 def centre(i: int) -> tuple:
@@ -245,7 +286,7 @@ def _pose(i: int, t: float, lines: list) -> tuple:
     if mv == "orbit":
         yaw, d, h = y0 + sg * _lerp(-0.35, 0.75, t), 2.5 * R, 0.3 * R
     elif mv == "pullout":
-        yaw, d, h = y0, _lerp(1.5, 3.8, e) * R, _lerp(0.1, 0.85, e) * R
+        yaw, d, h = y0, _lerp(1.9, 3.0, e) * R, _lerp(0.1, 0.6, e) * R
     elif mv == "fly":
         return ((k[0] + _lerp(-1.5, 1.5, t) * R * sg * ym, k[1] + _lerp(0.12, 0.5, e) * R, k[2] + 2.5 * R), (k[0] + _lerp(-0.4, 0.4, t) * R * sg, k[1], k[2]))
     else:   # push
@@ -302,7 +343,7 @@ def check_world(lines: list, track: list) -> list:
                 best, dmin = ang, math.hypot(*w)
         if best > 11 + math.degrees(math.atan(6.0 / max(dmin, 6.0))):     # the piece (radius ~6 m) must overlap the frame: its centre may sit a little outside the half-width
             bad.append(f"frame {f}: no set-piece in view ({best:.0f} deg off)")
-        if HERO_H / (2 * dmin * math.tan(math.radians(FOV / 2))) >= 0.25:
+        if HERO_H / (2 * max(6.0, dmin - lines[i].get("ho", 0.0)) * math.tan(math.radians(FOV / 2))) >= 0.25:       # the hero stands `ho` m camera-side of the piece
             big += 1
     if track and big * 2 < len(track):
         bad.append(f"hero is >= 25% of the frame in only {big}/{len(track)} frames (need half)")
@@ -318,9 +359,11 @@ def world_lines(plan: dict) -> list:
         w = e.get("world") or {}
         key = pic_key(w.get("picture", e.get("line", "")))
         R, ch, verb = piece_of(key)
+        ho = PIECE_HO.get(key.split(":")[1] if key.startswith("thing:") and key.split(":")[1] in PIECE_HO else key.split(":")[0], 5.0)
+        R = round((ho + HERO_NEAR) / KMIN[mv], 2)          # camera distance scales with where the hero stands: the lens is always >= 13.5 m from him
         word = w.get("picture", "")[:40]
         variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
-        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "verb": verb, "variant": variant})
+        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "verb": verb, "variant": variant})
     return lines
 
 
@@ -336,6 +379,9 @@ def lint_world(script: dict) -> list:
     sc = plan["scenes"]
     text = " ".join(str(e.get("text", "")) for e in sc)
     seen = set()
+    miss = missing_parts(script) + missing_parts(lines)
+    if miss:
+        errs.append("world: MISSING library parts (no generic prop or act is used): " + ", ".join(sorted(set(miss))) + " -> build each as a procedural part + act in worldpic.ts (PART_ACTS here) and test it with stills + the probe")
     for i, ln in enumerate(lines):
         if not (sc[i].get("world") or {}).get("picture") or sc[i]["world"]["picture"] == sc[i].get("text"):
             errs.append(f"world line {i}: no picture tag")
@@ -358,7 +404,10 @@ def world_shots(plan: dict, shots: list) -> list:
     """One world shot per ~2 s piece of every line, all windows on ONE world with ONE continuous camera (the spec carries the sampled track)."""
     sc = plan["scenes"]
     script_theme = plan["world_theme"]
-    look = next((c["look"] for s in shots for c in s.get("chars", []) if c.get("look")), {"body": "#2f6fdd"})
+    look = dict(next((c["look"] for s in shots for c in s.get("chars", []) if c.get("look")), {"body": "#2f6fdd"}))
+    if not look.get("skin"):      # an explicit real skin tone (script hero, else a deterministic pick), so the lighting gate knows what a lit face should read
+        hs = str((plan.get("hero") or {}).get("skin") or "").lstrip("#")
+        look["skin"] = "#" + hs if re.fullmatch(r"[0-9a-fA-F]{6}", hs) else SKIN_TONES[script_theme.get("seed", 0) % len(SKIN_TONES)]
     lines = world_lines(plan)
     world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3}
     out = []

@@ -53,7 +53,7 @@
           },
           "mood": "shock",
           "view": "low",
-          "picture": "stack of consoles reaching up",
+          "picture": "stack of handhelds reaching up",
           "move": "orbit"
         },
         {
@@ -64,7 +64,7 @@
           ],
           "mood": "nervous",
           "view": "face",
-          "picture": "pile of consoles",
+          "picture": "pile of handhelds",
           "move": "push"
         }
       ]
@@ -124,7 +124,7 @@
             "sub": "THICK"
           },
           "mood": "calm",
-          "picture": "one big console",
+          "picture": "one big nintendo switch",
           "move": "push"
         }
       ]
@@ -151,7 +151,7 @@
           ],
           "mood": "scheme",
           "view": "wide",
-          "picture": "row of consoles",
+          "picture": "row of handhelds",
           "move": "fly"
         },
         {
@@ -206,7 +206,7 @@
             "sub": "PLAYSTATION 2"
           },
           "mood": "stern",
-          "picture": "scoreboard of sales",
+          "picture": "chart of sales",
           "move": "push"
         }
       ]
@@ -240,15 +240,15 @@
       "#2b2b2b"
     ],
     "props": [
-      "console",
-      "console"
+      "handheld",
+      "handheld"
     ],
     "wall_text": [
       "NINTENDO",
       "SWITCH"
     ],
     "hq": "office",
-    "centerpiece": "console",
+    "centerpiece": "handheld",
     "hq_details": [
       "screens",
       "flag",

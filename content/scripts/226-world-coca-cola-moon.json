@@ -1,0 +1,254 @@
+{
+  "id": "226",
+  "slug": "world-coca-cola-moon",
+  "company": "Coca-Cola",
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "draft",
+  "score": 88,
+  "title": "Coca-Cola's Daily Cans Reach the Moon",
+  "name_card": "What if Coca-Cola delivered to the Moon",
+  "name_sub": "one day of cans, stacked",
+  "description": "What if Coca-Cola delivered to the Moon, one can on top of another? Coca-Cola says more than 2.2 billion servings of its drinks are enjoyed each day. Our math: if every serving were a standard 12 oz can, 122.22 mm tall (Crown Cork spec), 2.2 billion x 12.2 cm = about 269,000 km, roughly 70% of the Moon's 384,400 km average distance (NASA). 384,400 / 269,000 = about 1.4 days of cans. Not every serving is a can, so this is simple made-up math for fun, not a Coca-Cola claim.\n\nSources:\n- Coca-Cola Company: About us (2.2 billion servings a day): https://www.coca-colacompany.com/about\n- NASA Moon Fact Sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html\n- Crown Cork 12oz standard can: https://www.crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard\n\n#shorts #cocacola #whatif #howtheymakemoney",
+  "tags": [
+    "coca-cola",
+    "whatif",
+    "moon",
+    "soda",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "SERVINGS PER DAY",
+  "loop": "Next time you open a can, remember:",
+  "cta": "Coke or Pepsi? Pick one.",
+  "cta_question": "Coke or Pepsi?",
+  "first_comment": "Coke or Pepsi? Defend your side below \ud83d\udc47",
+  "hero": {
+    "skin": "8d5a3b",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e41e2b",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "c9ced6",
+    "height": 0.85
+  },
+  "scenes": [
+    {
+      "narration": "A day of Coca-Cola cans stacks 70 percent of the way to the Moon.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "shock",
+          "things": [
+            "globe",
+            "soda"
+          ],
+          "view": "wide",
+          "picture": "the moon",
+          "move": "push",
+          "card": {
+            "text": "70 PERCENT",
+            "kind": "screen",
+            "sub": "OF THE WAY TO THE MOON"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Coca-Cola says 2.2 billion servings are enjoyed every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [
+            "soda"
+          ],
+          "view": "ms",
+          "picture": "mountain of cans",
+          "move": "orbit",
+          "card": {
+            "text": "2.2 BILLION",
+            "kind": "screen",
+            "sub": "SERVINGS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Say each one is a can, 12 centimeters tall, stacked up.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "calm",
+          "things": [
+            "soda"
+          ],
+          "view": "ms",
+          "picture": "tower of cans",
+          "move": "push",
+          "card": {
+            "text": "12 CM",
+            "kind": "screen",
+            "sub": "ONE CAN, TALL"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That tower is about 269,000 kilometers high.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "track",
+          "mood": "dazed",
+          "things": [
+            "soda",
+            "chart"
+          ],
+          "view": "ms",
+          "picture": "row of cans stretching away",
+          "move": "pullout",
+          "card": {
+            "text": "269,000 KM",
+            "kind": "screen",
+            "sub": "OUR MATH"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "The Moon is 384,400 kilometers away.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "scheme",
+          "things": [
+            "globe"
+          ],
+          "view": "ms",
+          "picture": "rocket",
+          "move": "orbit",
+          "card": {
+            "text": "384,400 KM",
+            "kind": "screen",
+            "sub": "TO THE MOON"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "So in a day and a half, the stack passes the Moon.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "excited",
+          "things": [
+            "globe",
+            "soda"
+          ],
+          "view": "ms",
+          "picture": "chart",
+          "move": "push",
+          "card": {
+            "text": "1.4 DAYS",
+            "kind": "screen",
+            "sub": "OUR MATH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Coca-Cola Company: About us",
+      "url": "https://www.coca-colacompany.com/about"
+    },
+    {
+      "title": "NASA Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+    },
+    {
+      "title": "Crown Cork: 12oz standard can",
+      "url": "https://www.crowncork.com/beverage-packaging/products/beverage-cans/12oz-355ml-standard"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "Coca-Cola",
+    "colors": [
+      "#e41e2b",
+      "#ffffff",
+      "#1a1a1a"
+    ],
+    "props": [
+      "can",
+      "can"
+    ],
+    "wall_text": [
+      "COCA-COLA",
+      "2.2 BILLION A DAY"
+    ],
+    "hq": "factory",
+    "centerpiece": "can",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "flag"
+    ]
+  }
+}

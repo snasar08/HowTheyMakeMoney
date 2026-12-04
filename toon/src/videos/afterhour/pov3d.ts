@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { toonMat, glowMat, outline, seeded, canvasTex } from "./common";
 import { makeThing } from "./things3d";
+import type { Char } from "./char";
 
 type V3 = [number, number, number];
 export type UnitsSpec = { thing: string; count: number; fill?: boolean; u0: number; u1: number; rig: number; old?: boolean };
@@ -19,6 +20,8 @@ export type Pov3 = {
   cam: (u: number) => CamOut;
   /** pose everything for the shot-local u; camera = where the lens is (billboards face it) */
   tick: (u: number, camPos: THREE.Vector3) => void;
+  /** WORLD format (round 3): what the render probe measures for shot-local u (the active hero of the shared world, its label, every sign) */
+  probe?: (u: number) => { hero?: Char; pose: string; poseAt: (tl: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
 };
 
 const T = toonMat;

@@ -26,6 +26,7 @@ import { SPORTS3 } from "./acts/sports3";
 import { SPORTS4 } from "./acts/sports4";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
+import { probeFrame } from "./probe";   // Dec 4 render probe (shared)
 import { buildWorld, WorldFull } from "./worldpic";   // Dec 3 style 3 WORLD
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
@@ -47,7 +48,7 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -806,6 +807,10 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
+    const w = b.pov3.probe(ul), fr = f;
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], world: { label: w.label, signs: w.signs } });
+  }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
 

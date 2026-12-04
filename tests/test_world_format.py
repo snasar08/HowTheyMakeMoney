@@ -14,7 +14,8 @@ def test_pic_key_maps_words():
     assert wf.pic_key("ring of cans around the earth") == "ringearth"
     assert wf.pic_key("globe with a tape") == "earth"
     assert wf.pic_key("a giant rocket") == "thing:rocket"
-    assert wf.pic_key("zzz") == "sign"
+    assert wf.pic_key("zzz") == "missing:zzz"      # round 3: never a generic sign
+    assert wf.pic_key("nintendo switch") == "thing:handheld" and wf.pic_key("the moon") == "thing:moon"
     assert wf.pic_key("but how?") == "pile" and wf.pic_key("what if you ate them all") == "pile"      # a question line shows the real thing, never a "?"
     assert "question" not in wf.PIECES
 
@@ -90,10 +91,76 @@ def test_lint_world_fails_on_untagged_and_repeated_pictures():
     for t in bad2["scenes"][1]["toon"]:
         t.pop("picture", None)
     assert any("no picture tag" in e for e in wf.lint_world(bad2))
-    assert all(wf.piece_of(k)[2] for k in ("earth", "ringearth", "pile", "line", "stack", "thing:truck", "sign"))     # every piece has a hero verb
+    assert all(wf.piece_of(k)[2] for k in ("earth", "ringearth", "pile", "line", "stack", "thing:truck", "thing:handheld", "thing:moon"))     # every piece has a hero verb
 
 
 def test_red_bull_sky_from_brand_colours():
     t = wf.world_theme(_script("223-world-red-bull-cans.json"))
     assert t["sky"][0].startswith("#") and wf.lum_hex(t["sky"][0]) < 0.2        # navy, not a salmon sunset
     assert abs(int(t["sky"][1][1:3], 16) - 0xff) > 40 or abs(int(t["sky"][1][3:5], 16) - 0x7a) > 40
+
+
+# ---------------------------------------------------------------- round 3: no fallback, parts registry, gates
+import json as _json
+import re as _re
+from pathlib import Path as _P
+_ROOT = _P(__file__).resolve().parent.parent
+
+
+def _s3(stem):
+    return _json.loads((_ROOT / "content/scripts" / f"{stem}.json").read_text(encoding="utf-8"))
+
+
+def test_unknown_thing_fails_the_lint_and_lists_the_missing_parts():
+    s = _s3("223-world-red-bull-cans")
+    s["scenes"][0]["toon"][0]["picture"] = "flux capacitor"
+    s["brand"]["props"] = ["can", "hoverboard"]
+    errs = " ".join(wf.lint_world(s))
+    assert "MISSING library parts" in errs and "flux capacitor" in errs and "hoverboard" in errs
+
+
+def test_parts_registry_matches_the_ts_and_has_no_shovel_for_everything():
+    src = (_ROOT / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    ts = _json.loads(_re.search(r"const PART_ACTS: Record<string, string> = (\{.*?\});", src).group(1))
+    assert ts == wf.PART_ACTS                                   # both tables name the same parts with the same acts
+    assert set(wf.PROCEDURAL) <= set(wf.PART_ACTS) and all(p in src for p in ("handheld: Proc", "moonPart: Proc"))
+    assert "PROPS.box(cols, k)" not in src                      # no generic stand-in prop
+    assert '"dig"' not in src.split("const PART_ACTS")[1]       # the shovel is not an act of any part
+    assert "no generic sign" in src                             # an unknown set-piece throws
+
+
+def test_switch_and_coke_scripts_use_their_own_parts():
+    sw = wf.world_lines(toon.make_plan(_s3("225-world-switch-stack")))
+    assert any(l["pic"] == "thing:handheld" for l in sw) and not any(l["pic"] == "thing:console" for l in sw)
+    assert wf.lint_world(_s3("225-world-switch-stack")) == [] and wf.lint_world(_s3("226-world-coca-cola-moon")) == []
+    ck = wf.world_lines(toon.make_plan(_s3("226-world-coca-cola-moon")))
+    assert ck[0]["pic"] == "thing:moon" and all(l["verb"] for l in ck)
+
+
+def test_hero_stays_camera_side_and_never_nearer_than_13m():
+    for stem in ("223-world-red-bull-cans", "225-world-switch-stack", "226-world-coca-cola-moon"):
+        for l in wf.world_lines(toon.make_plan(_s3(stem))):
+            assert l["ho"] > 0 and l["R"] * wf.KMIN[l["move"]] >= l["ho"] + wf.HERO_NEAR - 0.05
+
+
+def test_gates_label_over_sign_hero_big_face_dark_and_world_autofix(tmp_path):
+    from pipeline import quality_gates as qg
+    from PIL import Image
+    base = {"f": 10, "shot": 0, "world": True, "hero": {"hPct": 35, "fullH": 35, "inFrame": True, "box": [0, 0, 0, 0]}, "occluders": [], "sit": {"sitting": False, "seat": True},
+            "idle": False, "text": {"n": 0, "off": 0}, "face": [0.0, 0.0, 0.2, 1]}
+    assert qg.check([base])["ok"]
+    bad = {**base, "label": {"rect": [-0.9, 0.5, 0.9, 0.9], "over": ["sign:0.05"]}, "hero": {**base["hero"], "fullH": 80}}
+    rules = {x["rule"] for x in qg.check([bad])["fails"]}
+    assert {"label_over_sign", "hero_big"} <= rules
+    assert "hero_missing" in {x["rule"] for x in qg.check([{**base, "hero": None}])["fails"]}
+    Image.new("RGB", (100, 200), (10, 10, 10)).save(tmp_path / "d_10.jpg")           # a dark still: the face region is far under the floor
+    assert [x["rule"] for x in qg.check_face([base], str(tmp_path / "d_"))] == ["face_dark"]
+    Image.new("RGB", (100, 200), (200, 170, 140)).save(tmp_path / "l_10.jpg")
+    assert qg.check_face([base], str(tmp_path / "l_")) == []
+    plan = toon.make_plan(_s3("225-world-switch-stack"))
+    shots = toon.ah_shots(plan)
+    verdict = {"fails": [{"rule": "label_over_sign", "shot": 0, "frame": 1, "detail": []}, {"rule": "hero_big", "shot": 2, "frame": 1, "detail": ""}, {"rule": "face_dark", "shot": 1, "frame": 1, "detail": ""}]}
+    done = qg.autofix(shots, verdict)
+    full = shots[0]["world"]["full"]
+    assert len(done) == 3 and full["lines"][0]["ly"] != qg.LABEL_Y[0] and full["theme"]["lift"] == 0.25
+    assert full["lines"][shots[2]["world"]["line"]]["R"] > wf.world_lines(plan)[shots[2]["world"]["line"]]["R"]
