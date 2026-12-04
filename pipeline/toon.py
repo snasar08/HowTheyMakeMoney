@@ -2022,6 +2022,20 @@ def ah_build(shots: list) -> None:
         n_room += 1
         if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "cash_cart", "staff_in", "open_door"):
             s["alt"] = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
+    # Dec 4 (Starbucks): (1) every cut of ONE line CONTINUES the action (t0 = the frames already played), so a later cut never restarts from the idle first 0.7 s (the probe's idle frames were all
+    # the 2nd / 3rd cut of a line); (2) a room camera never swings past ~29 deg (face_hidden: 76-81 deg shots came from alt yaw -0.8)
+    prev_room = None
+    for s in shots:
+        b = s.get("build")
+        if not b:
+            prev_room = None
+            continue
+        if s.get("alt"):
+            s["alt"] = {**s["alt"], "yaw": max(-0.5, min(0.5, float(s["alt"].get("yaw", 0.0))))}
+        k_, kind = s.get("_k"), (s.get("act") or {}).get("kind")
+        if prev_room is not None and k_ is not None and prev_room.get("_k") == k_ and (prev_room.get("act") or {}).get("kind") == kind and kind not in ("open_door", "carry_box"):
+            s["t0"] = int(prev_room.get("t0", 0) or 0) + int(prev_room["n"])
+        prev_room = s
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
     if shots and shots[-1].get("build"):
         last = shots[-1]

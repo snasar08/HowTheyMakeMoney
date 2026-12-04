@@ -137,7 +137,7 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
     m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
   const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
-  const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.9, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
+  const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.4, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const i = Math.min(3, Math.max(0, T.findIndex((x, k) => t < (T[k + 1] ?? 99)) )), prev = i === 0 ? new Vec(0.3, 1.5, -0.2) : new Vec(...PTS[i - 1]);
@@ -145,9 +145,9 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const n = T.filter((x) => t >= x).length;
     let hand = n === 0 ? new Vec(0.3, 1.5, -0.1) : lerpV(prev.clone().add(new Vec(0, 0, 0.1)), tgt.clone().add(new Vec(0, 0, 0.1)), seg(t, T[i] - 0.45, T[i] - 0.05));
     if (n > 0) hand = tgt.clone().add(new Vec(0, 0, 0.12)).lerp(hand, 1 - seg(t, T[i] - 0.05, T[i]));
-    if (t >= SWEEP) hand = new Vec(mix(PTS[3][0], 1.3, seg(t, SWEEP, SWEEP + 0.5)), mix(PTS[3][1], 1.5, seg(t, SWEEP, SWEEP + 0.5)) + Math.sin(t * 7) * 0.05, 0.05);   // flat hand pats the pinned board
+    if (t >= SWEEP) { const q = (t - SWEEP) / 0.5, j = Math.floor(q), u = seg(q - j, 0, 0.9), A = PTS[(j + 3) % 4], B = PTS[(j + 4) % 4]; hand = new Vec(mix(A[0], B[0], u), mix(A[1], B[1], u), 0.12); }   // then he keeps tracing the pinned route from pin to pin
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
-    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);
+    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);   // (after SWEEP the pins stay and the hand is the pointer)
     armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
     return { pose: "stand", t, expr: he };
