@@ -106,6 +106,40 @@
       ]
     },
     {
+      "narration": "You co-found Team Trees, which raises more than 24 million dollars for the Arbor Day Foundation.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a0",
+          "hair": "short",
+          "hair_color": "6b4a2e",
+          "outfit": "hoodie",
+          "shirt": "2d9cdb",
+          "pants": "1d2433",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "mood": "happy",
+          "act": "plant_tree",
+          "card": {
+            "text": "$24 MILLION",
+            "kind": "screen",
+            "sub": "TEAM TREES"
+          }
+        }
+      ]
+    },
+    {
       "narration": "You build Beast Industries, which holds MrBeast Burger, Feastables and Lunchly.",
       "visual": {
         "type": "lowpoly",
@@ -137,40 +171,6 @@
               "at": "p1"
             }
           ]
-        }
-      ]
-    },
-    {
-      "narration": "You co-found Team Trees, which raises more than 24 million dollars for the Arbor Day Foundation.",
-      "visual": {
-        "type": "lowpoly",
-        "set": "court",
-        "action": "idle",
-        "crowd": 0,
-        "props": [],
-        "hero": {
-          "skin": "f1c9a0",
-          "hair": "short",
-          "hair_color": "6b4a2e",
-          "outfit": "hoodie",
-          "shirt": "2d9cdb",
-          "pants": "1d2433",
-          "trim": "ffffff",
-          "shoes": "ffffff",
-          "height": 1.0
-        }
-      },
-      "toon": [
-        {
-          "place": "buildroom",
-          "beat": "walk",
-          "mood": "happy",
-          "act": "plant_tree",
-          "card": {
-            "text": "$24 MILLION",
-            "kind": "screen",
-            "sub": "TEAM TREES"
-          }
         }
       ]
     },

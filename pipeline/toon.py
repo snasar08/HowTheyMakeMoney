@@ -240,6 +240,11 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     live = script.get("format") == "live"            # Dec 3 style 2 LIVE IT: a famous person's home room (dressed for HIM) + literal-picture trips, same engine as build
     build = script.get("format") in ("build", "live")          # Dec 3: one room that keeps getting built (place "buildroom"); no other room rule may move its lines
     for d, line in zip(direction, flat):
+        if live and d.get("place") == "buildroom":      # Dec 4 Sam's rule: a place-sized noun (ocean, forest, village ...) is somewhere to GO: a short trip to a real set; small things still come into the room
+            trip = next((st for rx, st in LIVE_TRIPS if re.search(rx, line, re.I)), None)
+            if trip:
+                d["place"] = trip
+                d["_trip"] = True
         if build and d.get("place") == "buildroom":
             continue
         # Dec 2 (r13 095 Federer: "Then a clothing brand signed him" played in the car showroom): the showroom is a CAR room,
@@ -1924,6 +1929,11 @@ LIVE_PIECE_ACT = [(r"trophy|medal|cup|crown", "raise_trophy"), (r"desk|table", "
 FIG_RX = re.compile(r"(\$|€|£)?\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|thousand|percent|%|b\b|m\b|k\b)?", re.I)
 
 
+# Dec 4: place-sized noun -> the real set the trip happens in
+LIVE_TRIPS = [(r"\b(ocean|oceans|sea|seas|beach|shore|trash|plastic)\b", "quay"), (r"\b(trees?|forest|forests|hillside)\b", "farm"), (r"\b(villages?|wells?|town square|water)\b", "oldtown")]
+LIVE_SOUVENIR = {"clean_ocean": "TEAM SEAS", "plant_tree": "TEAM TREES", "pump_well": "TEAM WATER"}      # act -> the banner he brings home to his room
+
+
 def live_figure(line: str) -> str:
     """the first figure the LINE says, as the counter / paper shows it: "156.5 million dollars" -> "$156.5M", "4,711 employees" -> "4,711" """
     m = next((x for x in FIG_RX.finditer(line or "") if not re.fullmatch(r"(19|20)\d\d", x.group(2))), None)
@@ -2006,6 +2016,15 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
                     s["view"] = mirror.get(s.get("view"), s.get("view"))
                     if s.get("alt"):
                         s["alt"] = {**s["alt"], "yaw": -s["alt"].get("yaw", 0)}
+        souv: list = []        # Dec 4: he comes back from a trip with a souvenir: its banner is on his wall from the next room shot on
+        for i, s in enumerate(shots):
+            k = (s.get("act") or {}).get("kind")
+            if not s.get("build") and k in LIVE_SOUVENIR and LIVE_SOUVENIR[k] not in [x["text"] for x in souv]:
+                souv.append({"name": "k_arena_banner", "at": ("wall2", "wall3", "wall1")[len(souv) % 3], "text": LIVE_SOUVENIR[k]})
+            elif s.get("build") and souv:
+                pcs = s["build"].setdefault("pieces", [])
+                have = {(x.get("name"), x.get("text")) for x in pcs}
+                pcs.extend(dict(x) for x in souv if (x["name"], x["text"]) not in have)
         wide_to = {"wide": "ms", "wideL": "msL", "wideR": "msR", "ws": "ms", "hi": "ms", "hi2": "msL", "top": "ms"}
         for s in shots:
             if s.get("build") and s.get("view") in wide_to and "cam" not in s:
@@ -2278,7 +2297,7 @@ def ah_shots(plan: dict) -> list:
             allowed, default = ah_actions.ACT_SET.get(act, ((), None))
             # the act's own world (court / pitch / ring / track / field ...), but never over a place the story CHOSE on
             # purpose: "you dunk from the free throw line ... on the Moon" stays in space (Nov 16 Wemby review)
-            if default and shot["set"] != "buildroom" and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach"):
+            if default and shot["set"] != "buildroom" and shot["set"] not in allowed and shot["set"] not in ("space", "stage", "throne", "beach", "farm", "oldtown", "port"):
                 shot["set"] = default
             if default_set and shot["set"] != "buildroom" and (shot["set"] not in allowed or not allowed) and shot["set"] != "space":
                 shot["set"] = default or default_set                # a default sport act stays in its sport's set, even over the stage / throne (trophy_lift borrows the hero's)

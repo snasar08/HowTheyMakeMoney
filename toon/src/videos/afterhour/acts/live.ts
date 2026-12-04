@@ -223,7 +223,9 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const clean_ocean: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = c.arg?.color ?? "#2d9cdb";
   bx(G, 2.4, 0.12, 1.5, "#8a6a4a", -0.5, 0.06, 0.2, 0.015);                                                                                  // pier
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.0, 16, 10), new THREE.MeshBasicMaterial({ color: "#1f8fd8", toneMapped: false })); sea.rotation.x = -PI / 2; sea.position.set(2.1, 0.07, -0.2); G.add(sea);
+  const trip = c.set !== "buildroom";      // on a real beach / quay the water is bigger and there is no office pier
+  if (trip) G.children[0].visible = false;
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(trip ? 8 : 4.6, trip ? 5 : 3.0, 16, 10), new THREE.MeshBasicMaterial({ color: "#1f8fd8", toneMapped: false })); sea.rotation.x = -PI / 2; sea.position.set(2.1, 0.07, -0.2); G.add(sea);
   const pa = sea.geometry.attributes.position;
   const boat = new THREE.Group(); boat.position.set(3.0, 0.1, -0.7); G.add(boat); bx(boat, 1.5, 0.4, 0.7, "#f2f2f6", 0, 0.12, 0, 0.02); bx(boat, 1.52, 0.1, 0.72, col, 0, 0.3, 0, 0.01); bx(boat, 0.06, 0.8, 0.06, "#444", -0.4, 0.7, 0, 0.01); bx(boat, 0.5, 0.3, 0.02, col, -0.15, 0.95, 0, 0);
   const cols = ["#d9d94a", "#e86a6a", "#f2f2f6", "#7fd36a"], trash = cols.map((cc, i) => ({ m: bx(G, 0.2, 0.2, 0.2, cc, 0, 0, 0, 0.012), x: 0.5 + (i % 2) * 0.4 + i * 0.07, z: 0.35 - (i % 3) * 0.3 }));
@@ -232,7 +234,7 @@ const clean_ocean: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   return { tick(t) {
     t = t % (T0 + DT * 4 + 1.0);      // the haul repeats while the shot lasts (a long shot never ends in a held pose)
     for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, 0.05 * Math.sin(x * 3 + t * 3.2) + 0.03 * Math.cos(pa.getY(i) * 4 + t * 2.1)); } pa.needsUpdate = true;
-    const sway = 0.2 * Math.sin(t * 3.0), he: Expr = t < T0 + DT * 4 ? "focus" : "laugh";
+    const sway = 0.35 * Math.sin(t * 3.4), he: Expr = t < T0 + DT * 4 ? "focus" : "laugh";
     hero.root.position.set(c.heroAt[0] - 0.2 + sway, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.9;
     hero.set(t, "stand", he); boat.position.y = 0.1 + 0.03 * Math.sin(t * 2.4);
     let tgt = world(c, new Vec(0.3, 1.0, 0.1)), k = 0;
@@ -242,7 +244,7 @@ const clean_ocean: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       it.m.position.copy(lerpV(from, to, fly)); it.m.position.y += Math.sin(fly * PI) * 0.8; it.m.rotation.set(t * 3 * fly, t * 2 * fly, 0);
       if (a >= 0 && a < 0.9) { tgt = world(c, from.clone().lerp(new Vec(0.5, 1.1, 0.1), 0.15 + 0.7 * (1 - hitT) * 0)); k = 1; } });
     armW(hero, "r", tgt, [1, -0.6, -0.3]); armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), tgt.clone().add(new Vec(0, 0.15, -0.2)), k), [-1, -0.6, -0.3]);
-    net.position.set(tgt.x - c.heroAt[0], tgt.y - c.heroAt[1] + 0.05, tgt.z - c.heroAt[2]);
+    { const hp = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hp); net.position.set(hp.x - c.heroAt[0], hp.y - c.heroAt[1] + 0.05, hp.z - c.heroAt[2]); }   // the net is IN his hand
     star(t - (T0 + DT * 4));
     return { pose: "stand", t, expr: he };
   } };

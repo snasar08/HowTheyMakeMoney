@@ -194,7 +194,7 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const v = 379 * Math.pow(cl(t / TD), 1.6); draw(Math.min(379, Math.floor(v / 3) * 3 + (t >= TD ? 3 : 0)), t >= TD);
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
-    if (t < TD) hero.root.position.x = c.heroAt[0] - 0.9 + 0.3 * (t / TD);   // he steps in toward the screen while the number climbs (never a still stare)
+    if (t < TD) hero.root.position.x = c.heroAt[0] - 0.9 + 0.4 * Math.sin(t * 3);   // he steps in toward the screen while the number climbs (never a still stare)
     if (t >= TD) hero.root.position.x = c.heroAt[0] - 0.6 + 0.3 * Math.sin((t - TD) * 4);   // Dec 4: celebrates on the move
     armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.9, 2.4, 0.3)), up), [-1, -0.6, -0.3]);
