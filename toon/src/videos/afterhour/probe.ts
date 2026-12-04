@@ -60,6 +60,7 @@ export function probeFrame(p: ProbeIn) {
     const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o)) return;
     const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
     if (m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
+    for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) return;      // a held product is judged by face_covered, not as a generic occluder
     const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return;
     const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;      // floors / walls / skies are not occluders
     if (bb.max.y < heroBox.min.y + 0.35) return;                                                    // flat floor art (the centre circle, rugs) is under his feet, not in front of him
@@ -115,7 +116,7 @@ export function probeFrame(p: ProbeIn) {
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
   { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
-    if (any) { const nb = ndcBox(pb, cam); out.product = { area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3) }; } }
+    if (any) { const nb = ndcBox(pb, cam); out.product = { area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
   // ---- mini-town buildings (userData.town walls / roofs / awnings) must carry brand colour: white / grey ones fail
   let tn = 0, tu = 0;
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });

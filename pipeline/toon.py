@@ -2057,6 +2057,9 @@ def ah_build(shots: list) -> None:
         if s.get("build") and isinstance(a, dict) and a.get("zoom") is not None:
             floor = 1.1 if a.get("kind") in ("carry_box", "cash_cart", "high_five") else 0.85   # (zoom < 1 = camera closer)
             s["act"] = {**a, "zoom": max(floor, float(a["zoom"]))}
+    for s in shots:        # Dec 4 (Nintendo: the last room shot showed a dark empty wall with a tiny hero): a room camera never pulls back past k 1.1
+        if s.get("build") and isinstance(s.get("alt"), dict) and float(s["alt"].get("k", 1.0)) > 1.1:
+            s["alt"] = {**s["alt"], "k": 1.1}
     # Dec 4 (Chipotle: burritos were tiny table props): a line about a food shows the product IN HIS HAND close up: every eat_bite shot has a close camera (probe gate: product piece >= 8% of the frame)
     for s in shots:
         a = s.get("act")

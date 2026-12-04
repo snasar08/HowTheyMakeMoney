@@ -112,7 +112,7 @@ const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
     tex.offset.y = (t * 0.35) % 1; ok.visible = t > TD;
     // two hands hop over the keys in turn (fast)
     for (const s of ["l", "r"] as const) {
-      const ph = t * 11 + (s === "l" ? 0 : PI), hop = Math.max(0, Math.sin(ph)) * 0.09;
+      const ph = t * 14 + (s === "l" ? 0 : PI), hop = Math.max(0, Math.sin(ph)) * 0.12;
       armW(hero, s, world(c, new Vec(0.1 + (s === "l" ? -0.04 : 0.04), 0.88 + hop, 0.05 + (s === "l" ? -0.12 : 0.14) + Math.sin(t * 3 + (s === "l" ? 0 : 2)) * 0.05)), [s === "r" ? 1 : -1, -0.5, -0.3]);
     }
     star(t - TD);
@@ -484,18 +484,18 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), kind: Product = isProduct(ACT_BRAND.product ?? "") ? (ACT_BRAND.product as Product) : "prod_console", A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
   actLight(G);
   const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
-  const SC = 3.0, it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
+  const SC = 2.6, it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
   const dock = kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.95, 1.05, 0.15); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
   const BASE = new Vec(-0.35, 0, 0.35), RY = 0.35, plate = new Vec(0.75, 1.15, 0.1), GRAB = 0.3, UP = 1.0, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const bob = Math.sin(t * 5) * 0.03;
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
-    const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.3, hero.headY - 0.15 + bob, BASE.z + 0.5);
+    const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.72, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 4: chest height, to the side of his head: never between the camera and his face
     if (dock) { const k = 0.5 + 0.5 * Math.sin(t * 3.0); hold = hold.clone().lerp(new Vec(0.95, 1.12 + 0.05, 0.3), k * 0.9); }   // the cartridge is pushed into the console on the table
     const p = lerpV(plate, hold, up);
     it.position.copy(p); it.rotation.set(0.1, 0.25, 0); const off = useProduct(it, kind, t).multiplyScalar(SC);
-    const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);
+    const free = new Vec(p.x + off.x + Math.sin(t * 8) * 0.09, p.y + off.y + Math.cos(t * 8) * 0.07, p.z + off.z + 0.05);   // the working hand keeps moving ON the product (probe: wrist path >= 0.3 m / 0.6 s)
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), [1, -0.6, -0.1]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - 0.22 * (kind === "prod_cartridge" ? 0 : 1), p.y - 0.1, p.z + 0.02)), up), [-1, -0.6, -0.1]);
     return { pose: "stand", t, expr: he };
@@ -521,9 +521,9 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const jump = Math.max(0, Math.sin(t * 4)), jy = 100 - 46 * jump; g2.fillStyle = A; g2.fillRect(70, jy, 20, 20); g2.fillStyle = "#fff"; g2.fillRect(80, jy + 4, 6, 6); tex.needsUpdate = true;
     const bob = Math.sin(t * 6) * 0.015;
     hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1] + Math.abs(bob), c.heroAt[2] + 0.45); hero.root.rotation.y = 0.3;
-    const hp = new Vec(0.0, 1.0 + bob, 0.85); pad.position.copy(hp); pad.rotation.y = 0.2;
-    armW(hero, "r", world(c, new Vec(hp.x + 0.1 + Math.sin(t * 11) * 0.03, hp.y + 0.05, hp.z + 0.02)), [1, -0.6, -0.1]);
-    armW(hero, "l", world(c, new Vec(hp.x - 0.1 + Math.cos(t * 9) * 0.03, hp.y + 0.05, hp.z + 0.02)), [-1, -0.6, -0.1]);
+    const hp = new Vec(Math.sin(t * 7) * 0.06, 0.95 + bob, 0.85); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, Math.cos(t * 7) * 0.15);
+    armW(hero, "r", world(c, new Vec(hp.x + 0.1 + Math.sin(t * 11) * 0.1, hp.y + 0.05 + Math.cos(t * 11) * 0.06, hp.z + 0.02)), [1, -0.6, -0.1]);
+    armW(hero, "l", world(c, new Vec(hp.x - 0.1 + Math.cos(t * 9) * 0.1, hp.y + 0.05 + Math.sin(t * 9) * 0.06, hp.z + 0.02)), [-1, -0.6, -0.1]);
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -620,4 +620,14 @@ const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, wa
 const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0, eat_bite: 3.3 };
 const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });
 export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, LOOP[k] ? { ...d, build(c: ActCtx): ActRun { const r = d.build(c), L = LOOP[k]; return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } } : d]));
-BUILD.open_door = loopAct(EVERYDAY.open_door, 2.4);   // Dec 4: the doorway shots are never a man standing in a door: he keeps walking up, pushing the door and stepping in (the act loops across cuts)
+BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4: never a man standing in the doorway: he walks up, pushes the door and WALKS THROUGH it into the lit room, then it loops
+  const inner = EVERYDAY.open_door.build(c), L = 2.6, { hero } = c;
+  return { tick(t: number) {
+    const tt = t >= L ? t % L : t, out = inner.tick(tt);
+    if (tt < 0.55) return out;
+    const k = Math.min(1, (tt - 0.55) / (L - 0.55)), x0 = 0.55, z0 = 0.28;
+    hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * Math.min(1, k * 1.6), c.heroAt[1], c.heroAt[2] + z0 - (z0 + 0.9) * Math.max(0, (k - 0.35) / 0.65));
+    hero.root.rotation.y = 0.0 + (k < 0.35 ? 0.5 * (1 - k / 0.35) : 0);
+    hero.set(tt, "walk", "smile"); return { pose: "walk", t: tt, expr: "smile" };
+  } };
+} };   // Dec 4: the doorway shots are never a man standing in a door: he keeps walking up, pushing the door and stepping in (the act loops across cuts)

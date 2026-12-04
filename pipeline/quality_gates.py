@@ -105,6 +105,13 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         nc = len(s.get("cards") or [])
         if nc and (p.get("text") or {}).get("n", 0) < nc:      # Dec 4 (Nintendo: 1889 / 2017 / 870M / 6.2B never on screen): every spoken figure's card is on screen in its line
             fails.append({"rule": "card_hidden", "shot": sh, "frame": f, "detail": f"{nc} card(s) planned, {(p.get('text') or {}).get('n', 0)} on screen"})
+        pb = (p.get("product") or {}).get("box")
+        if kind in ("show_product", "play_game") and pb and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
+            x0, y0, x1, y1 = p["hero"]["box"]; bw, bh = x1 - x0, y1 - y0; cx = (x0 + x1) / 2
+            hx0, hx1, hy0, hy1 = cx - 0.3 * bw, cx + 0.3 * bw, y1 - 0.28 * bh, y1
+            ov = max(0.0, min(hx1, pb[2]) - max(hx0, pb[0])) * max(0.0, min(hy1, pb[3]) - max(hy0, pb[1]))
+            if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
+                fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
         if kind in ("eat_bite", "show_product", "play_game") and s.get("build"):
             a = (p.get("product") or {}).get("area", 0)
             if a < MIN_PRODUCT:

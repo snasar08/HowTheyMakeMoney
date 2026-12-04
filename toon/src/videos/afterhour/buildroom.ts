@@ -8,7 +8,7 @@ import type { Char } from "./char";
 import { lookFor } from "./crowd";
 import { Hq, badgePlane } from "./hq";
 import { foodStand, isFood } from "./food";
-import { isProduct, productStand } from "./products";
+import { isProduct, productStand, productItem } from "./products";
 import { nameSign, themeParkStand } from "./signs";
 
 type V3 = [number, number, number];
@@ -130,6 +130,14 @@ const wallScreen = (g: THREE.Group, thRoot: THREE.Object3D, idx: number, text?: 
 /** put every piece at its spot (pop animation is driven by tickPieces) */
 export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build: AhBuild): BuildPiece[] => {
   const puffGeo = new THREE.SphereGeometry(1, 8, 6);
+  { const prods = build.pieces.filter((q) => isProduct(q.name));   // Dec 4 (Nintendo: "the room doesn't visibly grow"): every product shown stays on a display shelf along the back wall: a lineup that grows line by line
+    if (prods.length && build.hq) {
+      const sh = new THREE.Group(); sh.name = "display_shelf"; const n = prods.length, w = 1.0 + n * 0.95;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.45), new THREE.MeshBasicMaterial({ color: build.hq.colors.accent })); board.name = "display_board"; board.position.set(0, 1.45, -5.55); sh.add(board);
+      for (const x of [-w / 2 + 0.1, w / 2 - 0.1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.06), new THREE.MeshBasicMaterial({ color: build.hq.colors.dark })); leg.name = "display_leg"; leg.position.set(x, 0.72, -5.55); sh.add(leg); }
+      prods.forEach((q, i) => { const it = productItem(q.name as never, build.hq!.colors.accent, build.hq!.colors.dark); it.scale.setScalar(1.7); it.position.set(-w / 2 + 0.6 + i * 0.95, 1.5 + 0.2, -5.5); it.rotation.y = -0.15; sh.add(it); });
+      root.add(sh);
+    } }
   if (build.hq && build.pieces.length) {   // Dec 4 (Chipotle: "the room looks the same from shot 4 to 31"): the room visibly GROWS with every line: one more brand pennant on the bunting across the back wall per piece added so far
     const gb = new THREE.Group(); gb.name = "growth_bunting"; const n = Math.min(14, build.pieces.length);
     const cord = new THREE.Mesh(new THREE.BoxGeometry(1 + n * 0.5, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: "#2a2a30" })); cord.position.set(0, 3.62, -6.0); gb.add(cord);

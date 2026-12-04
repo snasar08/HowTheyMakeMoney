@@ -119,3 +119,12 @@ def test_card_hidden_gate_and_wall_text_drawn_whole_or_not_at_all():
     assert "onBeforeRender" in hq and "hideWhenPartial(m)" in hq and "name.length <= 4" in hq        # no "NIN" banner, no clipped wall text
     pt = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
     assert "useProduct" in pt and "card4" not in pt and "ctrlL" in pt                                 # the products are USED, the tablet is not red + blue
+
+
+def test_face_covered_gate_and_display_shelf_lineup():
+    shots = [{"act": {"kind": "show_product"}, "build": {"pieces": []}}]
+    p = pr(0, 0); p["hero"]["box"] = [-0.3, -1.0, 0.3, 0.8]; p["product"] = {"area": 0.2, "box": [-0.2, 0.4, 0.2, 0.9]}
+    assert "face_covered" in {x["rule"] for x in qg.check_build([p], shots)}
+    p["product"]["box"] = [0.35, -0.2, 0.9, 0.3]
+    assert "face_covered" not in {x["rule"] for x in qg.check_build([p], shots)}
+    assert "display_shelf" in (ROOT / "toon/src/videos/afterhour/buildroom.ts").read_text(encoding="utf-8")
