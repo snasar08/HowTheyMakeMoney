@@ -80,7 +80,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string; shelf?: { name: string; isNew: boolean }[] } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -476,6 +476,15 @@ const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 } };
 
 /** a warm key light on the act corner (Dec 4: the product / game shots were dark and wall-less) */
+/** Dec 4 (Nintendo: "the room never visibly grows"): the display of every product shown so far stands behind him at eye height in the act framing; each newly added piece pops on (scale overshoot) early in the shot */
+const actShelf = (G: THREE.Object3D, A: string, D: string) => {
+  const items = (ACT_BRAND.shelf ?? []).filter((q) => isProduct(q.name)); if (!items.length) return (_t: number) => {};
+  const gap = 0.72, w = items.length * gap + 0.3, sh = new THREE.Group(); sh.name = "display_shelf"; sh.position.set(0.55 + w / 2 - 0.4, 0, -1.3); G.add(sh);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.4), new THREE.MeshBasicMaterial({ color: A })); board.name = "display_board"; board.position.set(0, 1.35, 0); sh.add(board);
+  for (const x of [-w / 2 + 0.08, w / 2 - 0.08]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.35, 0.06), new THREE.MeshBasicMaterial({ color: D })); lg.name = "display_leg"; lg.position.set(x, 0.68, 0); sh.add(lg); }
+  const its = items.map((q, i) => { const it = productItem(q.name as Product, A, D); it.scale.setScalar(1.7); it.position.set(-w / 2 + 0.15 + gap / 2 + i * gap, 1.55, 0); it.rotation.y = -0.2; sh.add(it); return { it, isNew: q.isNew }; });
+  return (t: number) => { for (const { it, isNew } of its) { const k = isNew ? Math.max(0, Math.min(1, (t - 0.25) / 0.35)) : 1, pop = k < 1 ? 1.15 * Math.sin(k * Math.PI * 0.55) / Math.sin(Math.PI * 0.55) : 1; it.scale.setScalar(Math.max(0.001, 1.7 * (k >= 1 ? 1 : pop))); } };
+};
 const actLight = (G: THREE.Object3D) => { const L = new THREE.PointLight("#fff1d6", 30, 8, 2); L.position.set(0.5, 2.7, 1.6); G.add(L); return L; };
 
 /** show_product: the line named a product. A table with it; he picks it up, holds it up and USES it (useProduct): cards fan and flick, the cartridge goes in and out of the console, the handheld is played, the grips slide onto the tablet.
@@ -484,11 +493,12 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), kind: Product = isProduct(ACT_BRAND.product ?? "") ? (ACT_BRAND.product as Product) : "prod_console", A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
   actLight(G);
   const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
-  const SC = 2.6, it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
+  const SC = 3.1, it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
   const dock = kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.95, 1.05, 0.15); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
+  const shelfTick = actShelf(G, A, D);
   const BASE = new Vec(-0.35, 0, 0.35), RY = 0.35, plate = new Vec(0.75, 1.15, 0.1), GRAB = 0.3, UP = 1.0, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
   return { tick(t) {
-    const he = ex(t, HE); hero.set(t, "stand", he);
+    const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     const bob = Math.sin(t * 5) * 0.03;
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
     const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.72, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 4: chest height, to the side of his head: never between the camera and his face
@@ -509,7 +519,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
   actLight(G);
-  const tv = new THREE.Group(); tv.name = "tv"; tv.position.set(0.95, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
+  const tv = new THREE.Group(); tv.name = "tv"; tv.userData.product = true;   // the game on the TV is the product being shown
+  const shelfTick = actShelf(G, A, D); tv.position.set(0.95, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
   bx(tv, 1.5, 0.95, 0.1, "#15151a", 0, 0.5, 0, 0.015); bx(tv, 0.5, 0.08, 0.3, "#15151a", 0, 0.0, 0, 0.01);
   const W = 256, H = 160, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g2 = cv.getContext("2d")!, tex = new THREE.CanvasTexture(cv);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.84), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.5, 0.056); tv.add(scr);
@@ -518,7 +529,7 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const pad = bx(G, 0.26, 0.07, 0.12, "#e9e9ee", 0, 0, 0, 0.008); bx(pad, 0.05, 0.012, 0.012, D, -0.06, 0.04, 0, 0); bx(pad, 0.012, 0.05, 0.012, D, -0.06, 0.04, 0, 0); for (const x of [0.04, 0.09]) bx(pad, 0.026, 0.012, 0.026, A, x, 0.04, 0, 0);
   const HE: EL = [[0, "focus"], [1.6, "grin"], [2.6, "laugh"]];
   return { tick(t) {
-    const he = ex(t, HE); hero.set(t, "stand", he);
+    const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     g2.fillStyle = "#6ab4ff"; g2.fillRect(0, 0, W, H); g2.fillStyle = "#fff"; for (const x of [30, 150]) g2.fillRect(((x - t * 20) % 300 + 300) % 300 - 20, 30, 50, 14);
     const sc = (t * 90) % 64; g2.fillStyle = "#8a4b2a"; for (let i = -1; i < 6; i++) { if (i % 3 === 1) continue; g2.fillRect(i * 64 - sc, 120, 64, 40); }
     const jump = Math.max(0, Math.sin(t * 4)), jy = 100 - 46 * jump; g2.fillStyle = A; g2.fillRect(70, jy, 20, 20); g2.fillStyle = "#fff"; g2.fillRect(80, jy + 4, 6, 6); tex.needsUpdate = true;
@@ -628,9 +639,9 @@ BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4
   return { tick(t: number) {
     const tt = t >= L ? t % L : t, out = inner.tick(tt);
     if (tt < 0.55) return out;
-    const k = Math.min(1, (tt - 0.55) / (L - 0.55)), x0 = 0.55, z0 = 0.28;
-    hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * Math.min(1, k * 1.6), c.heroAt[1], c.heroAt[2] + z0 - (z0 + 0.9) * Math.max(0, (k - 0.35) / 0.65));
-    hero.root.rotation.y = 0.0 + (k < 0.35 ? 0.5 * (1 - k / 0.35) : 0);
+    const k = Math.min(1, (tt - 0.55) / (L - 0.55)), x0 = 0.55, z0 = 0.28, kx = Math.min(1, k / 0.4), kz = Math.max(0, (k - 0.4) / 0.6), turn = Math.min(1, Math.max(0, (k - 0.3) / 0.15));
+    hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + z0 - (z0 + 0.55) * kz);   // along the wall to the door, then THROUGH it (away from the camera) into the lit hallway
+    hero.root.rotation.y = 1.2 + (Math.PI - 1.2) * turn;
     hero.set(tt, "walk", "smile"); return { pose: "walk", t: tt, expr: "smile" };
   } };
 } };   // Dec 4: the doorway shots are never a man standing in a door: he keeps walking up, pushing the door and stepping in (the act loops across cuts)

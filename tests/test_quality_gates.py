@@ -128,3 +128,14 @@ def test_face_covered_gate_and_display_shelf_lineup():
     p["product"]["box"] = [0.35, -0.2, 0.9, 0.3]
     assert "face_covered" not in {x["rule"] for x in qg.check_build([p], shots)}
     assert "display_shelf" in (ROOT / "toon/src/videos/afterhour/buildroom.ts").read_text(encoding="utf-8")
+
+
+def test_camera_inside_gate_door_camera_and_card_priority():
+    shots = [{"act": {"kind": "open_door"}}]
+    p = pr(0, 0); p["camInside"] = [{"name": "door", "geo": "BoxGeometry", "size": 2.0}]
+    assert "camera_inside" in {x["rule"] for x in qg.check_build([p], shots)}
+    src = (ROOT / "toon/src/videos/afterhour/pops.ts").read_text(encoding="utf-8")
+    assert "card placement wins over everything but faces" in src
+    from pipeline import toon
+    s = [{"a": 0, "n": 40, "act": {"kind": "open_door"}, "alt": {"k": 0.55, "yaw": -0.4, "dy": 0.2}}]
+    assert (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8").count("display_shelf") >= 1

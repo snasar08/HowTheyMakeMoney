@@ -97,6 +97,8 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         sh, f = p.get("shot"), p.get("f")
         if p.get("insert") or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
+        for ci in p.get("camInside") or []:      # Dec 4 (Nintendo: the walk-through camera was inside the door): the camera is never inside a solid
+            fails.append({"rule": "camera_inside", "shot": sh, "frame": f, "detail": ci})
         for u in p.get("unnamed") or []:
             if u.get("area", 0) > UNNAMED_AREA:
                 fails.append({"rule": "unnamed_big_object", "shot": sh, "frame": f, "detail": u})

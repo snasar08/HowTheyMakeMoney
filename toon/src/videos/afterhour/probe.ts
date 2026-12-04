@@ -110,13 +110,21 @@ export function probeFrame(p: ProbeIn) {
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
       const nb = ndcBox(bb, cam); if (!nb.front) return;
       const area = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4;
-      if (area > 0.05) { const chain: string[] = []; for (let q: THREE.Object3D | null = o; q && chain.length < 4; q = q.parent) chain.push(q.type + ((q as THREE.Mesh).geometry?.type ? ":" + (q as THREE.Mesh).geometry.type : "")); un.push({ geo: gt, area: +area.toFixed(3), at: bb.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), size: bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), chain }); }
+      if (area > 0.05) { const chain: string[] = []; for (let q: THREE.Object3D | null = o; q && chain.length < 9; q = q.parent) chain.push(q.type + ((q as THREE.Mesh).geometry?.type ? ":" + (q as THREE.Mesh).geometry.type : "") + (q.parent ? "" : "")); un.push({ geo: gt, area: +area.toFixed(3), at: bb.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), size: bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), chain }); }
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
   { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
     if (any) { const nb = ndcBox(pb, cam); out.product = { area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
+  // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
+  { const ins: { name: string; geo: string; size: number }[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
+      const mat = m.material as THREE.Material | undefined; if (mat && (mat.side === THREE.BackSide || (mat as THREE.MeshBasicMaterial).transparent)) return;
+      const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()), mx = Math.max(sz.x, sz.y, sz.z), mn = Math.min(sz.x, sz.y, sz.z);
+      if (mx > 40 || mn < 0.05) return;                                    // skies / ground slabs / paper-thin planes are not solids
+      if (bb.containsPoint(cam.position)) ins.push({ name: m.name || o.parent?.name || "", geo: m.geometry?.type ?? "", size: +mx.toFixed(2) }); });
+    if (ins.length) out.camInside = ins.slice(0, 3); }
   // ---- mini-town buildings (userData.town walls / roofs / awnings) must carry brand colour: white / grey ones fail
   let tn = 0, tu = 0;
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });
