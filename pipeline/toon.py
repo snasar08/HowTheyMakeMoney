@@ -2088,7 +2088,7 @@ def ah_build(shots: list) -> None:
         s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth}
         s.pop("alt", None)
         for q in shots[i + 1:j + 1]:
-            q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}; q["cards"] = []; q.pop("card", None)
+            q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}      # (the figure card is a 2D overlay: it stays on every cut of its line)
             if isinstance(q.get("alt"), dict):
                 q["alt"] = {**q["alt"], "k": max(0.95, min(1.1, float(q["alt"].get("k", 1.0))))}
         i = j + 1
@@ -2124,12 +2124,12 @@ def ah_build(shots: list) -> None:
             h = max(12, min(last["n"] // 2, 40))
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
                     "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "wide", "act": {"kind": "open_door"},
-                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 30}
+                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 45}
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 30,
+            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 45,
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):

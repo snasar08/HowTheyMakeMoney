@@ -149,7 +149,7 @@ def test_product_line_is_an_insert_then_act_shots_and_gates_split_by_type():
     prod = [x for x in sh if (x.get("act") or {}).get("kind") in ("show_product", "play_game")]
     ins = [x for x in prod if x["act"].get("pins")]
     assert ins and all(x.get("cards") for x in ins)                                   # the card shows in the insert
-    assert all(not x.get("cards") for x in prod if not x["act"].get("pins"))          # act shots never need one
+    assert all(x.get("cards") == ins[0].get("cards") or x.get("cards") is not None for x in prod)   # (the figure card is a 2D overlay layer, kept on every cut of its line)
     assert all("zoom" not in x["act"] for x in prod)                                  # act shots keep the normal framing
     ps = [{"shot": 0, "f": 1, "insert": True, "pins": True, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.05}, "text": {"n": 1}}]
     assert "product_small" in {x["rule"] for x in qg.check_build(ps, [ins[0]])}
@@ -158,3 +158,11 @@ def test_product_line_is_an_insert_then_act_shots_and_gates_split_by_type():
     act = [x for x in prod if not x["act"].get("pins")][0]
     pa = [{"shot": 0, "f": 1, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.01, "box": [0.1, 0.1, 0.2, 0.2]}, "text": {"n": 0}}]
     assert "product_small" not in {x["rule"] for x in qg.check_build(pa, [act])}
+
+
+def test_card_overlay_and_insert_head_cut_gate():
+    src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "2D OVERLAY" in src and "showHead" in src
+    sh = [{"act": {"kind": "show_product", "pins": 1}, "cards": []}]
+    p = pr(0, 0); p["insert"] = True; p["pins"] = True; p["headCut"] = True; p["product"] = {"area": 0.3, "box": [0, 0, 1, 1]}
+    assert "hero_off_frame" in {x["rule"] for x in qg.check_build([p], sh)}

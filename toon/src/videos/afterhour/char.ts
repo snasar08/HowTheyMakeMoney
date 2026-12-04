@@ -19,7 +19,7 @@ export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", 
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
-  /** show / hide the look's own hat or hair (so an act can put a helmet or hat on the hero without doubling up) */ showHat(on: boolean): void };
+  /** show / hide the look's own hat or hair (so an act can put a helmet or hat on the hero without doubling up) */ showHat(on: boolean): void; /** Dec 4: hide / show the whole head (a product insert never shows half a head at the frame edge) */ showHead(on: boolean): void };
 
 const INK = "#14101a";
 const HEAD_R = 0.42;
@@ -1068,7 +1068,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     if (expr === "gulp") head.rotation.x -= 0.05;
   };
   set(0, "stand", "neutral", false);
-  return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
+  return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, showHead: (on) => { head.visible = on; root.userData.headHidden = !on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
     mouth: () => { head.updateWorldMatrix(true, false); return _mouth.set(0, MY, MZ).applyMatrix4(head.matrixWorld).clone(); } };
 }
 

@@ -93,12 +93,12 @@ const shotsFor = (p: AhProps): AhShot[] => {
 };
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
-export const INS_DIST: Record<string, number> = { prod_deck: 3.0, prod_console: 2.3, prod_handheld: 2.1, prod_tablet: 2.4, prod_cartridge: 3.0, tv: 3.6 };
+export const INS_DIST: Record<string, number> = { prod_deck: 3.0, prod_console: 2.4, prod_handheld: 2.2, prod_tablet: 2.5, prod_cartridge: 3.0, tv: 3.6 };
 for (const s of SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
-  const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.6, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.45, at[1] + 1.2, at[2] + 0.65];
+  const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.6, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
   const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
   s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
 }
@@ -809,6 +809,31 @@ const Inner: React.FC = () => {
       }
     }
   }
+  if (s.build && b.cardMs?.length && !s.hud) {   // Dec 4 (Nintendo v6: 7 of 8 figure cards never on screen): BUILD figure cards are a 2D OVERLAY, never a placard in the room: pinned in the upper third of the frame, popping on their own timing, never occluded, never fighting the camera; they only dodge his head
+    cam.updateMatrixWorld(true);
+    const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+    const tf2 = Math.tan((cam.fov * Math.PI) / 360), asp = 1080 / 1920, hv = new THREE.Vector3(), n = b.cardMs.length;
+    const DD = hero ? Math.min(9, Math.max(1.5, hero.mouth().clone().sub(cam.position).dot(fw))) : 4;   // at his depth: the lens / focus passes treat the card like him
+    let hx = 9, hy = 9, hrx = 0, hry = 0;
+    if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
+    let top = 0.93;
+    b.cardMs.forEach((m) => {
+      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, hc = wf * ratio * asp;
+      let yc = Math.min(0.66, top - hc);
+      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.97 - hc);   // his head is in the way: the very top
+      top = yc - hc - 0.03;
+      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
+      m.userData.hide = false; m.visible = true;
+      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
+      m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
+      void rt;
+    });
+  }
+  if (hero && s.act?.pins) {   // Dec 4 (Nintendo v6: half his head cut at the frame edge in every insert): an insert has no head in it: if any part of the head would be in frame, hide the whole head
+    cam.updateMatrixWorld(true); const mp = hero.mouth(), v2 = new THREE.Vector3(mp.x, mp.y + 0.05, mp.z), fw2 = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), dist = Math.max(0.5, v2.clone().sub(cam.position).dot(fw2)), tf3 = Math.tan((cam.fov * Math.PI) / 360);
+    v2.project(cam); const rx = 0.5 / (dist * tf3 * (1080 / 1920)), ry = 0.5 / (dist * tf3);
+    hero.showHead(!(v2.z <= 1 && Math.abs(v2.x) - rx < 1 && Math.abs(v2.y) - ry < 1));
+  } else if (hero) hero.showHead(true);
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
   if (s.set === "buildroom" && hero && !s.insert) {   // Dec 3 round 3 check: in the buildroom the hero is always fully in frame (head, feet, shoulders)
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();

@@ -501,7 +501,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     const bob = Math.sin(t * 5) * 0.03;
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
-    const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.72, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 4: chest height, to the side of his head: never between the camera and his face
+    const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 4: chest height, to the side of his head: never between the camera and his face
     const ss = 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, t - UP) / 2.2);   // one real stroke every 1.1 s
     const s = t > UP ? ss : 0;
     if (dock) hold = hold.clone().lerp(new Vec(0.95, 1.17, 0.3), s * 0.9);   // the cartridge goes into the console on the table: a clear down-stroke
@@ -640,7 +640,7 @@ BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4
     const tt = t >= L ? t % L : t, out = inner.tick(tt);
     if (tt < 0.55) return out;
     const k = Math.min(1, (tt - 0.55) / (L - 0.55)), x0 = 0.55, z0 = 0.28, kx = Math.min(1, k / 0.4), kz = Math.max(0, (k - 0.4) / 0.6), turn = Math.min(1, Math.max(0, (k - 0.3) / 0.15));
-    hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + z0 - (z0 + 0.55) * kz);   // along the wall to the door, then THROUGH it (away from the camera) into the lit hallway
+    hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + z0 - (z0 + 1.2) * kz);   // along the wall to the door, then THROUGH it (away from the camera) into the lit hallway
     hero.root.rotation.y = 1.2 + (Math.PI - 1.2) * turn;
     hero.set(tt, "walk", "smile"); return { pose: "walk", t: tt, expr: "smile" };
   } };
