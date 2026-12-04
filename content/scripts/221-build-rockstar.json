@@ -348,11 +348,6 @@
           "place": "buildroom",
           "act": "high_five",
           "view": "wide"
-        },
-        {
-          "place": "street",
-          "act": "open_door",
-          "view": "wide"
         }
       ]
     }

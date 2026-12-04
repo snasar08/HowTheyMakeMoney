@@ -109,14 +109,14 @@
       "toon": [
         {
           "place": "buildroom",
-          "mood": "scheme",
+          "mood": "proud",
           "add": [
             {
-              "name": "desk",
-              "at": "p2"
+              "name": "workbench",
+              "at": "p1"
             }
           ],
-          "act": "type_code",
+          "act": "sand_wood",
           "view": "ms"
         }
       ]
@@ -243,18 +243,6 @@
             "kind": "flip",
             "sub": "BRICK PATENT"
           }
-        },
-        {
-          "place": "buildroom",
-          "mood": "happy",
-          "add": [
-            {
-              "name": "k_fac_robot_arm_a",
-              "at": "p4"
-            }
-          ],
-          "act": "push_button",
-          "view": "ms"
         }
       ]
     },
@@ -458,11 +446,6 @@
         {
           "place": "buildroom",
           "act": "high_five",
-          "view": "wide"
-        },
-        {
-          "place": "street",
-          "act": "open_door",
           "view": "wide"
         }
       ]

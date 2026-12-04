@@ -119,7 +119,24 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "open_door")
+
+
+_NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
+
+
+def card_in_line(card: dict, sentence: str) -> bool:
+    """A number / year card's figure must be spoken in the sentence it is attached to (digits or the number word)."""
+    txt = str(card.get("text", ""))
+    nums = re.findall(r"\d[\d,\.]*", txt)
+    if not nums:
+        return True
+    low = sentence.lower()
+    for nmb in nums:
+        k = nmb.rstrip(".,")
+        if k in sentence or k.replace(",", "") in sentence.replace(",", "") or (_NUMW.get(k) and re.search(r"\b" + _NUMW[k] + r"\b", low)):
+            return True
+    return False
 
 
 def lint_build(s: dict) -> list[str]:
@@ -138,6 +155,22 @@ def lint_build(s: dict) -> list[str]:
                 err.append(f"build scene {i + 1} direction {j + 1}: act {t['act']!r} is idle (stand / emote / cheer): use a hands-on act ({', '.join(BUILD_HANDS_ON)})")
             if not t.get("add") and not t.get("act"):
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
+    from . import room_kits, toon_director
+    for i, sc in enumerate(scenes):      # Dec 4 (222 LEGO: every card one line late): ONE toon beat per spoken sentence, and a card belongs to ITS sentence
+        dirs = sc.get("toon") or []
+        if not dirs:
+            continue
+        n = toon_director.scene_sentences(sc)
+        if len(dirs) != n:
+            err.append(f"build scene {i + 1}: {len(dirs)} toon directions for {n} spoken sentence(s): write exactly one direction per sentence (extra ones shift every later card)")
+            continue
+        from . import tts
+        sents = [x for x, _q, b in tts.sentences(tts.speakable(sc.get("narration", ""))) if not b] or [sc.get("narration", "")]
+        for j, (t, sent) in enumerate(zip(dirs, sents)):
+            if t.get("card") and not card_in_line(t["card"], sent):
+                err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
+            for e in room_kits.line_noun_errors(sent, t.get("add") or []):
+                err.append(f"build scene {i + 1} direction {j + 1}: {e}")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")
     if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):
