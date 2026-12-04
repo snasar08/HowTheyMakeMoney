@@ -79,8 +79,19 @@ export function probeFrame(p: ProbeIn) {
     for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); motion = Math.max(motion, path); }
     p.poseAt(p.tl);
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
+  // idle, tightened (Dec 4 round 7): waving arms behind a static prop is idle: hands must be within reach (0.5 m) of a prop in the room, or the body must move >= 0.3 m over the window
+  let rootMove = 9, handNear = 0;
+  if (p.tl > 0.65) {
+    const rp: THREE.Vector3[] = []; for (const dt of [0.6, 0.3, 0]) { p.poseAt(p.tl - dt); rp.push(hero.root.position.clone()); } rootMove = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
+    p.poseAt(p.tl); hero.root.updateMatrixWorld(true);
+    const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2); handNear = 9;
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || (m.material as THREE.Material | undefined)?.transparent) return;
+      const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) return;
+      handNear = Math.min(handNear, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); });
+  }
+  out.rootMove = +rootMove.toFixed(2); out.handNear = +handNear.toFixed(2);
   out.motion = +motion.toFixed(3);
-  out.idle = motion < 0.18;
+  out.idle = motion < 0.18 || (rootMove < 0.3 && handNear > 0.5);
   // ---- text panels fully on screen
   let off = 0, n = 0;
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }

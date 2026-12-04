@@ -56,7 +56,7 @@ def check(probes: list[dict]) -> dict:
         if s.get("sitting") and not s.get("seat"):
             fails.append({"rule": "sit_no_seat", "shot": sh, "frame": f, "detail": "sitting with no seat mesh under him"})
         if p.get("idle"):
-            fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
+            fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s, body {p.get('rootMove')} m, hands {p.get('handNear')} m from any prop"})
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
@@ -120,6 +120,28 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
     return fails
 
 
+def check_repeats(probes: list[dict], prefix: str, thr: float = 20.0) -> list[dict]:
+    """Repeated-picture rule on the rendered stills: 18x32 grey thumbnails, two DIFFERENT shots with a mean abs difference < thr (of 255) are the same picture."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    th = {}
+    for p in probes:
+        f = Path(f"{prefix}{p.get('f')}.jpg")
+        if f.exists():
+            th[(p["shot"], p["f"])] = list(Image.open(f).convert("L").resize((18, 32)).getdata())
+    keys, fails = sorted(th), []
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if a[0] == b[0]:
+                continue
+            d = sum(abs(x - y) for x, y in zip(th[a], th[b])) / len(th[a])
+            if d < thr:
+                fails.append({"rule": "repeated_picture", "shot": b[0], "frame": b[1], "detail": f"shot {b[0]} looks like shot {a[0]} (diff {d:.1f} < {thr})"})
+    return fails
+
+
 SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
@@ -159,10 +181,15 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
+    for i in sorted(by.get("repeated_picture", set())):       # a different picture of the same moment: swing the camera to the other side and change height
+        if 0 <= i < len(shots) and not shots[i].get("cam"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            a["yaw"] = -0.5 if a.get("yaw", 0) >= 0 else 0.5; a["dy"] = a.get("dy", 0.0) + 0.3
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: repeated picture - swing camera to the other side")
     for i in sorted(by.get("idle", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") not in ("point_map",):
-            shots[i]["act"] = {**(shots[i].get("act") or {}), "kind": "carry_box"}
-            done.append(f"shot {i}: idle act swapped for carry_box")
+            done.append(f"shot {i}: idle - no generic swap (a box fallback was the MrBeast bug); the act itself must move: left as a hard fail")
     return done
 
 
@@ -176,6 +203,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        verdict["fails"] += check_repeats(probes, prefix)
         col = check_colour(probes, prefix, cur)
         # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
         if os.environ.get("QG_STRICT_COLOUR") == "1":

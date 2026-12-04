@@ -1941,7 +1941,7 @@ def live_piece_act(piece: dict | None, line: str = "") -> str:
     return next((a for rx, a in LIVE_PIECE_ACT if re.search(rx, nm)), "carry_box")
 
 
-LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
@@ -2016,7 +2016,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         for s in shots:      # Dec 4 (measured on the RENDER by probe.ts / quality_gates.py): no foreground bystander heads, kits keep their brand colour, no pulled-back lens that shrinks him
             keep = (s.get("act") or {}).get("kind") in ("handshake_deal", "hand_over", "high_five", "chest_bump")      # a bystander stays only when he DOES something with the hero
             s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or (keep and not c.get("fg"))]
-            if (s.get("act") or {}).get("kind") == "sign_at_desk" and (s.get("build") or {}).get("theme"):
+            if (s.get("act") or {}).get("kind") and (s.get("build") or {}).get("theme"):          # every live act can take the brand colour (chair, boat, well roof ...)
                 s["act"] = {**s["act"], "color": s["build"]["theme"].get("main") or "#2a6fd6"}
             for c in s["chars"]:
                 lk = c.get("look") or {}

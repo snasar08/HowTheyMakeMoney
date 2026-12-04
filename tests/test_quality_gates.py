@@ -44,7 +44,7 @@ def test_autofix_edits_the_plan():
     v = {"fails": [{"rule": "sit_no_seat", "shot": 0}, {"rule": "occlusion", "shot": 0}, {"rule": "hero_small", "shot": 1}, {"rule": "idle", "shot": 1}]}
     done = qg.autofix(shots, v)
     assert done and shots[0]["act"]["kind"] == "point_map" and not any(c.get("fg") for c in shots[0]["chars"])
-    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "carry_box"
+    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "watch_counter"
 
 
 def test_messi_plan_causes_fixed():
@@ -65,3 +65,24 @@ def test_messi_plan_causes_fixed():
     assert "sit_at" not in src or True
     live = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
     assert "office chair in his brand colour" in live                              # the sign act always spawns its chair
+
+
+def test_missing_part_lint_and_carry_box_rule():
+    import copy
+    from pipeline import lint, room_kits
+    sc = json.loads((ROOT / "content/scripts/225-live-mrbeast.json").read_text(encoding="utf-8"))
+    assert not [e for e in lint.lint_live(sc) if "part" in e or "carry_box" in e]
+    bad = copy.deepcopy(sc)
+    bad["scenes"][3]["toon"][0]["act"] = "carry_box"                      # Team Seas as a generic box
+    errs = lint.lint_live(bad)
+    assert any("ocean_cleanup" in e for e in errs) and any("carry_box" in e for e in errs)
+    assert set(room_kits.LIVE_PARTS.values()) <= set(room_kits.LIVE_MOVING_ACTS)
+
+
+def test_repeated_picture_rule(tmp_path):
+    from PIL import Image
+    for n, c in ((1, 120), (2, 121), (3, 20)):
+        Image.new("L", (108, 192), c).save(tmp_path / f"s{n}.jpg")
+    probes = [{"f": n, "shot": n, "hero": None} for n in (1, 2, 3)]
+    v = qg.check_repeats(probes, str(tmp_path / "s"))
+    assert len(v) == 1 and v[0]["shot"] == 2

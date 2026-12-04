@@ -130,7 +130,7 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "happy",
-          "act": "carry_box",
+          "act": "sign_at_desk",
           "add": [
             {
               "name": "desk",
@@ -165,7 +165,7 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "happy",
-          "act": "count_cash",
+          "act": "plant_tree",
           "card": {
             "text": "$24 MILLION",
             "kind": "screen",
@@ -199,7 +199,7 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "proud",
-          "act": "count_cash",
+          "act": "clean_ocean",
           "card": {
             "text": "$30 MILLION",
             "kind": "screen",
@@ -233,7 +233,7 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "laugh",
-          "act": "handshake_deal",
+          "act": "pump_well",
           "card": {
             "text": "$40 MILLION",
             "kind": "screen",

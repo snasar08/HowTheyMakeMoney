@@ -153,6 +153,19 @@ def lint_live(s: dict) -> list[str]:
             if t.get("act") and t.get("act") != "none" and t["act"] not in LIVE_MOVING_ACTS:
                 err.append(f"live scene {i + 1} direction {j + 1}: act {t['act']!r} is a stand / emote, use a moving act ({', '.join(LIVE_MOVING_ACTS[:8])} ...)")
     from . import room_kits
+    for i, sc in enumerate(s.get("scenes", [])):       # Dec 4: never fall back to a generic box; name the missing library part
+        txt = str(sc.get("narration") or "")
+        for t in sc.get("toon") or [{}]:
+            act = t.get("act")
+            for rx, part in room_kits.LIVE_NEEDS:
+                if re.search(rx, txt, re.I):
+                    if part not in room_kits.LIVE_PARTS:
+                        err.append(f"live scene {i + 1}: the line names something that needs library part {part!r}, which does not exist yet (add it as a procedural piece + act, see content/ROUTINE.md 'missing parts')")
+                    elif act != room_kits.LIVE_PARTS[part]:
+                        err.append(f"live scene {i + 1}: the line needs the {part!r} part: use act {room_kits.LIVE_PARTS[part]!r}, not {act!r}")
+                    break
+            if act == "carry_box" and not re.search(room_kits.LIVE_BOXY, txt, re.I):
+                err.append(f"live scene {i + 1}: carry_box (a generic box) but the line names no box / delivery: a missing library part, not a box")
     led = room_kits.ledger_load()
     err += room_kits.ledger_check(led)
     own = [e for e in led if str(e.get("script_id")) == str(s.get("id"))]

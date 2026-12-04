@@ -95,6 +95,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
   let lastP = -1; const star = sparks(G, WL.clone(), 14, c.seed);
   const T1 = 1.0, T2 = 3.0, T3 = 4.0;
   return { tick(t) {
+    const cheerT = Math.max(0, t - T3);
     const w = seg(t, 0, T1), sitting = t >= T1 && t < T3;
     const he: Expr = t < T2 ? "focus" : "grin";
     // walk in from the left, then turn and sit
@@ -103,6 +104,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     hero.root.rotation.y = t < T1 ? mix(1.4, 0.25, w) : 0.25;   // turned toward the lens so the number on his chest stays readable
     const pose = t < T1 ? "walk" : t < T3 ? "sit" : "cheer";
     hero.set(t, pose, he);
+    if (t >= T3) { hero.root.position.x += 0.3 * Math.sin(cheerT * 4); hero.root.position.y += 0.12 * Math.abs(Math.sin(cheerT * 7)); }   // after the signing he celebrates on the move (never a held pose)
     // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
     const p = cl((t - T1 - 0.2) / (T2 - T1 - 0.6)), fly = seg(t, T2, T2 + 0.9);
     const k = Math.round(p * 30); if (k !== lastP) { lastP = k; (sheet.material as THREE.MeshBasicMaterial).map = paperTex(title, amount, p); (sheet.material as THREE.MeshBasicMaterial).needsUpdate = true; }
@@ -111,7 +113,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     sheet.visible = t >= T1 - 0.2 && fly < 1;
     // pen hand circles over the paper, the other hand rests
     if (sitting && t < T2) {
-      const wob = Math.sin(t * 12) * 0.05;
+      const wob = Math.sin(t * 12) * 0.1;
       armW(hero, "r", world(c, new Vec(0.2 + wob + p * 0.12, 0.88, 0.0 + Math.cos(t * 9) * 0.05)), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
     } else if (t >= T2) { const up = seg(t, T2, T2 + 0.4); armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5, 2.1, 0.3)), up), [1, -0.6, -0.3]); }
     star(t - (T2 + 0.8));
@@ -216,4 +218,82 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
-export const LIVE: Record<string, ActDef> = { sign_at_desk, slap_card, raise_trophy, bump_screen };
+// ================================================================ Dec 4 procedural parts (ROUTINE.md "missing parts"): simple pieces + the act that USES them
+/** clean_ocean (ocean_cleanup): a patch of animated sea at the pier, trash floating in it; he hauls each piece with a net into the boat */
+const clean_ocean: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), col = c.arg?.color ?? "#2d9cdb";
+  bx(G, 2.4, 0.12, 1.5, "#8a6a4a", -0.5, 0.06, 0.2, 0.015);                                                                                  // pier
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.0, 16, 10), new THREE.MeshBasicMaterial({ color: "#1f8fd8", toneMapped: false })); sea.rotation.x = -PI / 2; sea.position.set(2.1, 0.07, -0.2); G.add(sea);
+  const pa = sea.geometry.attributes.position;
+  const boat = new THREE.Group(); boat.position.set(3.0, 0.1, -0.7); G.add(boat); bx(boat, 1.5, 0.4, 0.7, "#f2f2f6", 0, 0.12, 0, 0.02); bx(boat, 1.52, 0.1, 0.72, col, 0, 0.3, 0, 0.01); bx(boat, 0.06, 0.8, 0.06, "#444", -0.4, 0.7, 0, 0.01); bx(boat, 0.5, 0.3, 0.02, col, -0.15, 0.95, 0, 0);
+  const cols = ["#d9d94a", "#e86a6a", "#f2f2f6", "#7fd36a"], trash = cols.map((cc, i) => ({ m: bx(G, 0.2, 0.2, 0.2, cc, 0, 0, 0, 0.012), x: 0.5 + (i % 2) * 0.4 + i * 0.07, z: 0.35 - (i % 3) * 0.3 }));
+  const net = new THREE.Group(); G.add(net); bx(net, 0.05, 0.9, 0.05, "#8a6a4a", 0.0, 0.35, 0, 0.01); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 18), toonMat("#cfd6e0")); rim.rotation.x = PI / 2; rim.position.y = -0.12; net.add(rim);   // the hand net he hauls with
+  const T0 = 0.9, DT = 1.0, star = sparks(G, new Vec(2.9, 1.2, -0.7), 12, c.seed);
+  return { tick(t) {
+    t = t % (T0 + DT * 4 + 1.0);      // the haul repeats while the shot lasts (a long shot never ends in a held pose)
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, 0.05 * Math.sin(x * 3 + t * 3.2) + 0.03 * Math.cos(pa.getY(i) * 4 + t * 2.1)); } pa.needsUpdate = true;
+    const sway = 0.2 * Math.sin(t * 3.0), he: Expr = t < T0 + DT * 4 ? "focus" : "laugh";
+    hero.root.position.set(c.heroAt[0] - 0.2 + sway, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.9;
+    hero.set(t, "stand", he); boat.position.y = 0.1 + 0.03 * Math.sin(t * 2.4);
+    let tgt = world(c, new Vec(0.3, 1.0, 0.1)), k = 0;
+    trash.forEach((it, i) => { const a = (t - (T0 + DT * i)) / DT, hitT = cl(a * 1.4), fly = seg(t, T0 + DT * i + 0.45, T0 + DT * i + 0.95);
+      const wy = 0.12 + 0.04 * Math.sin(t * 3 + i * 2);
+      const from = new Vec(it.x, wy, it.z), to = new Vec(2.9 + (i % 2) * 0.3 - 0.15, 0.55, -0.7 + (i % 3) * 0.1);
+      it.m.position.copy(lerpV(from, to, fly)); it.m.position.y += Math.sin(fly * PI) * 0.8; it.m.rotation.set(t * 3 * fly, t * 2 * fly, 0);
+      if (a >= 0 && a < 0.9) { tgt = world(c, from.clone().lerp(new Vec(0.5, 1.1, 0.1), 0.15 + 0.7 * (1 - hitT) * 0)); k = 1; } });
+    armW(hero, "r", tgt, [1, -0.6, -0.3]); armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), tgt.clone().add(new Vec(0, 0.15, -0.2)), k), [-1, -0.6, -0.3]);
+    net.position.set(tgt.x - c.heroAt[0], tgt.y - c.heroAt[1] + 0.05, tgt.z - c.heroAt[2]);
+    star(t - (T0 + DT * 4));
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** pump_well (water_well): a stone well with a pump lever; he pumps it, a jet of clean water falls into a bucket and a puddle grows */
+const pump_well: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c), col = c.arg?.color ?? "#2d9cdb";
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.7, 20), toonMat("#a9a39a")); ring.position.set(1.2, 0.35, -0.3); outline(ring, 0.02); G.add(ring);
+  bx(G, 0.08, 1.5, 0.08, "#6b4a2e", 0.85, 0.75, -0.3, 0.012); bx(G, 0.08, 1.5, 0.08, "#6b4a2e", 1.55, 0.75, -0.3, 0.012); bx(G, 0.9, 0.12, 0.5, col, 1.2, 1.55, -0.3, 0.015);
+  const lever = new THREE.Group(); lever.position.set(0.85, 1.1, -0.3); G.add(lever); bx(lever, 0.9, 0.07, 0.07, "#333", -0.4, 0, 0, 0.01); bx(lever, 0.1, 0.1, 0.12, "#333", -0.85, 0, 0, 0);
+  const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 8), new THREE.MeshBasicMaterial({ color: "#7fd0ff", toneMapped: false })); G.add(jet);
+  const pud = new THREE.Mesh(new THREE.CircleGeometry(0.6, 24), new THREE.MeshBasicMaterial({ color: "#56b8f5", toneMapped: false })); pud.rotation.x = -PI / 2; pud.position.set(1.2, 0.03, 0.5); G.add(pud);
+  bx(G, 0.3, 0.3, 0.3, "#c9ced8", 1.2, 0.15, 0.5, 0.012);
+  const star = sparks(G, new Vec(1.2, 1.1, 0.2), 14, c.seed);
+  return { tick(t) {
+    const ang = 0.45 * Math.sin(t * 6), he: Expr = t < 3 ? "focus" : "laugh", on = seg(t, 0.7, 1.0);
+    lever.rotation.z = ang;
+    hero.root.position.set(c.heroAt[0] - 0.1 + 0.12 * Math.sin(t * 3), c.heroAt[1] + 0.07 * Math.abs(Math.sin(t * 6)), c.heroAt[2] + 0.3); hero.root.rotation.y = 0.5;
+    hero.set(t, "stand", he);
+    const hand = world(c, new Vec(0.85 - 0.85 * Math.cos(ang) * 0.9, 1.1 + Math.sin(ang) * -0.85 * -1 * 0.9, -0.3));
+    armW(hero, "r", hand, [1, -0.6, -0.3]); armW(hero, "l", hand.clone().add(new Vec(-0.05, 0, 0.12)), [-1, -0.6, -0.3]);
+    jet.visible = on > 0.02; jet.position.set(1.2, 0.75, 0.2); jet.scale.set(1, 0.9 * on, 1);
+    pud.scale.setScalar(0.4 + 0.9 * cl((t - 0.8) / 3));
+    star(t - 3);
+    return { pose: "stand", t, expr: he };
+  } };
+} };
+
+/** plant_tree (tree_planting): he walks in with a shovel, digs, sets a sapling that grows into a tree, cheers */
+const plant_tree: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 8, 0, PI * 2, 0, PI / 2), toonMat("#6b4a2e")); mound.position.set(0.8, 0.02, 0.0); mound.scale.set(1, 0.35, 1); G.add(mound);
+  const tree = new THREE.Group(); tree.position.set(0.8, 0.05, 0); G.add(tree);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 1, 10), toonMat("#7a5230")); trunk.position.y = 0.5; tree.add(trunk); outline(trunk, 0.015);
+  for (const [x, y, z, r] of [[0, 1.15, 0, 0.5], [0.3, 0.95, 0.1, 0.35], [-0.28, 0.98, -0.1, 0.35]] as [number, number, number, number][]) { const f = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), toonMat("#3fae4a")); f.position.set(x, y, z); outline(f, 0.02); tree.add(f); }
+  const shovel = new THREE.Group(); G.add(shovel); bx(shovel, 0.05, 0.9, 0.05, "#8a6a4a", 0, 0.2, 0, 0.01); bx(shovel, 0.22, 0.26, 0.04, "#aab", 0, -0.3, 0, 0.01);
+  const star = sparks(G, new Vec(0.8, 1.6, 0), 14, c.seed);
+  return { tick(t) {
+    t = t % 5.2;      // dig - plant - grow - cheer, then he walks back in and plants the next one
+    const w = seg(t, 0, 1.0), dig = t >= 1.0 && t < 2.4, grow = seg(t, 2.4, 3.8), he: Expr = t < 2.4 ? "focus" : "laugh";
+    hero.root.position.set(c.heroAt[0] - 1.8 * (1 - w) - 0.2, c.heroAt[1], c.heroAt[2] + 0.4); hero.root.rotation.y = 0.8;
+    hero.set(t, t < 1.0 ? "walk" : "stand", he);
+    tree.scale.setScalar(Math.max(0.02, 0.15 + 0.85 * grow)); tree.rotation.y = t * 0.2;
+    const sw = dig ? Math.sin((t - 1.0) * 7) : 0, hp = world(c, new Vec(0.15 + 0.2 * Math.max(0, sw), 1.0 - 0.3 * Math.max(0, sw), 0.25));
+    shovel.position.set(hp.x - c.heroAt[0] + 0.25, 0.9 - 0.35 * Math.max(0, sw), hp.z - c.heroAt[2] + 0.1); shovel.rotation.z = -0.4 + 0.5 * sw; shovel.visible = t < 2.5;
+    if (t >= 1.0 && t < 2.5) { armW(hero, "r", hp, [1, -0.6, -0.3]); armW(hero, "l", hp.clone().add(new Vec(0.05, 0.25, 0)), [-1, -0.6, -0.3]); }
+    else if (t >= 2.5) { const up = seg(t, 3.6, 3.9); armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.4, 2.2, 0.3)), up), [1, -0.6, -0.3]); }
+    star(t - 3.7);
+    return { pose: t < 1.0 ? "walk" : "stand", t, expr: he };
+  } };
+} };
+
+export const LIVE: Record<string, ActDef> = { sign_at_desk, slap_card, raise_trophy, bump_screen, clean_ocean, pump_well, plant_tree };
