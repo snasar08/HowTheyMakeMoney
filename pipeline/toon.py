@@ -1955,7 +1955,8 @@ FIG_RX = re.compile(r"(\$|€|£)?\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|tho
 
 # Dec 4: place-sized noun -> the real set the trip happens in
 LIVE_TRIPS = [(r"\b(ocean|oceans|sea|seas|beach|shore|trash|plastic)\b", "quay"), (r"\b(trees?|forest|forests|hillside)\b", "farm"), (r"\b(villages?|wells?|town square|water)\b", "oldtown")]
-LIVE_SOUVENIR = {"clean_ocean": "TEAM SEAS", "plant_tree": "TEAM TREES", "pump_well": "TEAM WATER"}      # act -> the banner he brings home to his room
+LIVE_SOUVENIR = {"clean_ocean": "TEAM SEAS", "plant_tree": "TEAM TREES", "pump_well": "TEAM WATER"}
+LIVE_SOUVENIR_PIECE = {"clean_ocean": ("souv_trash_trophy", "p7"), "plant_tree": ("souv_sapling_pot", "p6"), "pump_well": ("souv_water_jug", "p8")}      # + a real 3D souvenir piece on the floor (buildroom.ts), not only the banner      # act -> the banner he brings home to his room
 
 
 def live_figure(line: str) -> str:
@@ -2052,12 +2053,14 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         souv: list = []        # Dec 4: he comes back from a trip with a souvenir: its banner is on his wall from the next room shot on
         for i, s in enumerate(shots):
             k = (s.get("act") or {}).get("kind")
-            if not s.get("build") and k in LIVE_SOUVENIR and LIVE_SOUVENIR[k] not in [x["text"] for x in souv]:
-                souv.append({"name": "k_arena_banner", "at": ("wall2", "wall3", "wall1")[len(souv) % 3], "text": LIVE_SOUVENIR[k]})
+            if not s.get("build") and k in LIVE_SOUVENIR and LIVE_SOUVENIR[k] not in [x.get("text") for x in souv]:
+                souv.append({"name": "k_arena_banner", "at": ("wall2", "wall3", "wall1")[len([x for x in souv if x["name"] == "k_arena_banner"]) % 3], "text": LIVE_SOUVENIR[k]})
+                pn, pat = LIVE_SOUVENIR_PIECE[k]
+                souv.append({"name": pn, "at": pat})
             elif s.get("build") and souv:
                 pcs = s["build"].setdefault("pieces", [])
                 have = {(x.get("name"), x.get("text")) for x in pcs}
-                pcs.extend(dict(x) for x in souv if (x["name"], x["text"]) not in have)
+                pcs.extend(dict(x) for x in souv if (x["name"], x.get("text")) not in have)
         wide_to = {"wide": "ms", "wideL": "msL", "wideR": "msR", "ws": "ms", "hi": "ms", "hi2": "msL", "top": "ms"}
         for s in shots:
             if s.get("build") and s.get("view") in wide_to and "cam" not in s:

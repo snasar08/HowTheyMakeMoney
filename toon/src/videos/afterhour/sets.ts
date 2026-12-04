@@ -6,6 +6,8 @@ import { dressHall } from "./hall";
 import { dressDetail } from "./detail";
 import { populate } from "./crowd";
 import { Hq, hqPalette, hqDecor } from "./hq";
+import SLOTS from "./wallslots.json";
+const LIVE_SLOT = (() => { const q = (SLOTS.slots as { id: string; u: number[]; v: number[] }[]).find((x) => x.id === "text_live")!; return { u: (q.u[0] + q.u[1]) / 2, v: (q.v[0] + q.v[1]) / 2, w: q.u[1] - q.u[0], h: q.v[1] - q.v[0] }; })();
 import { kitSet, kitClear, port, station, arcade, themepark, suburb, oldtown } from "./kits";
 import { toonMat, paintMat, glowMat, metalMat, outline, canvasTex, seeded, box } from "./common";
 
@@ -412,7 +414,6 @@ function office(): SetObj {
 // Dec 3 LIVE format: every person gets his own room colours (pipeline/room_kits.py live_theme); no theme = the warm studio
 export type RoomTheme = { wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string };
 let ROOM_THEME: RoomTheme = {};
-let ROOM_THEME: RoomTheme = {};
 function buildroom(hq?: Hq): SetObj {
   const g = new THREE.Group(), th: RoomTheme = hq ? {} : ROOM_THEME;
   const HP = hq ? hqPalette(hq) : null;   // Dec 3 round 3: the company's own HQ (hq.ts) instead of the plain beige studio
@@ -436,7 +437,8 @@ function buildroom(hq?: Hq): SetObj {
   // th.variant (0..4, chosen by pipeline/room_kits.py from the kit ledger) changes the REAL layout: locker arrangement, bench / stools, floor pattern, ceiling, centrepiece side.
   if (th.kit === "locker" || th.kit === "tech") {
     const main = th.main ?? "#1f5fae", acc = th.accent ?? "#f58426", V = th.variant ?? 0, txt = (str: string, w: number, h: number, bg: string | null, fg: string, size: number) => basic(canvasTex(w, h, (c) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); } c.fillStyle = fg; c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(str, w / 2, h / 2 + 4); }), 1.05, false);
-    if (th.team) { { const wt = vplane(g, 4.2, 0.9, txt(th.team, 1024, 220, null, acc, th.team.length > 9 ? 120 : 190), 0, 4.1, -6.95); wt.userData.popup = true; } vplane(g, 5.6, 0.7, txt(th.kit === "locker" ? (th.name ?? "") : "", 1024, 130, null, "#ffffff", 110), V % 2 ? -4.8 : 4.8, 3.0, -6.95); }   // Dec 4: name text at 3.9 / 3.0 m: fully inside the hero cameras (it was at 5.1 and cut off at the top)
+    if (th.team) { { const q = LIVE_SLOT, nm = th.team.toUpperCase().split(" "), two = th.team.length > 9 && nm.length > 1, mid = two ? Math.ceil(nm.length / 2) : nm.length, lines = two ? [nm.slice(0, mid).join(" "), nm.slice(mid).join(" ")] : [th.team];
+      const wt = vplane(g, q.w, q.h, basic(canvasTex(1024, Math.round(1024 * q.h / q.w), (c) => { c.fillStyle = acc; c.textAlign = "center"; c.textBaseline = "middle"; const H = Math.round(1024 * q.h / q.w); let size = Math.floor(H / lines.length * 0.86); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; const tw = Math.max(...lines.map((l) => c.measureText(l).width)); if (tw > 1024 * 0.94) { size = Math.floor(size * 1024 * 0.94 / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; } lines.forEach((l, i) => c.fillText(l, 512, H * (i + 0.5) / lines.length + 3)); }), 1.05, false), q.u, q.v, -6.95); wt.userData.popup = true; } vplane(g, 5.6, 0.7, txt(th.kit === "locker" ? (th.name ?? "") : "", 1024, 130, null, "#ffffff", 110), V % 2 ? -4.8 : 4.8, 3.0, -6.95); }   // Dec 4: name text at 3.9 / 3.0 m: fully inside the hero cameras (it was at 5.1 and cut off at the top)
     // floor pattern (variant): plain / checker / stripes, painted over the planks in the team colours
     if (V % 3) plane(g, 12, 14, new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c) => { c.clearRect(0, 0, 256, 256); c.fillStyle = V % 3 === 1 ? acc : main; c.globalAlpha = 0.28; if (V % 3 === 1) { for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) if ((x + y) % 2) c.fillRect(x * 32, y * 32, 32, 32); } else for (let x = 0; x < 8; x += 2) c.fillRect(x * 32, 0, 32, 256); }), transparent: true, toneMapped: false, depthWrite: false }), 0, 0.006, 1.0);
     // ceiling (variant): beams across the room on odd variants

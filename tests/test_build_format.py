@@ -201,6 +201,8 @@ def test_wall_slots_never_overlap():
     for wall, items in by.items():
         for i, a in enumerate(items):
             for b in items[i + 1:]:
+                if a.get("live") or b.get("live"):
+                    continue          # LIVE IT's own name slot replaces text_main in its room
                 inter = a["u"][0] < b["u"][1] and b["u"][0] < a["u"][1] and a["v"][0] < b["v"][1] and b["v"][0] < a["v"][1]
                 assert not inter, f"{wall}: {a['id']} overlaps {b['id']}"
     assert {"text_main", "clock", "badge_l", "door"} <= {s["id"] for s in d["slots"]}

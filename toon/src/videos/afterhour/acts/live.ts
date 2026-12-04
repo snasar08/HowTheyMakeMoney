@@ -219,33 +219,57 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 } };
 
 // ================================================================ Dec 4 procedural parts (ROUTINE.md "missing parts"): simple pieces + the act that USES them
-/** clean_ocean (ocean_cleanup): a patch of animated sea at the pier, trash floating in it; he hauls each piece with a net into the boat */
+/** clean_ocean (ocean_cleanup): a real sea (rolling, lit by crest colour, foam) under a plank dock, a proper boat alongside; he works a long-handled net: dips it at each floating bag, pulls it back (a step back with every pull) and swings the load over the boat's rail onto the deck pile */
 const clean_ocean: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = c.arg?.color ?? "#2d9cdb";
-  bx(G, 2.4, 0.12, 1.5, "#8a6a4a", -0.5, 0.06, 0.2, 0.015);                                                                                  // pier
-  const trip = c.set !== "buildroom";      // on a real beach / quay the water is bigger and there is no office pier
-  if (trip) G.children[0].visible = false;
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(trip ? 8 : 4.6, trip ? 5 : 3.0, 16, 10), new THREE.MeshBasicMaterial({ color: "#1f8fd8", toneMapped: false })); sea.rotation.x = -PI / 2; sea.position.set(2.1, 0.07, -0.2); G.add(sea);
-  const pa = sea.geometry.attributes.position;
-  const boat = new THREE.Group(); boat.position.set(3.0, 0.1, -0.7); G.add(boat); bx(boat, 1.5, 0.4, 0.7, "#f2f2f6", 0, 0.12, 0, 0.02); bx(boat, 1.52, 0.1, 0.72, col, 0, 0.3, 0, 0.01); bx(boat, 0.06, 0.8, 0.06, "#444", -0.4, 0.7, 0, 0.01); bx(boat, 0.5, 0.3, 0.02, col, -0.15, 0.95, 0, 0);
-  const cols = ["#d9d94a", "#e86a6a", "#f2f2f6", "#7fd36a"], trash = cols.map((cc, i) => ({ m: bx(G, 0.2, 0.2, 0.2, cc, 0, 0, 0, 0.012), x: 0.5 + (i % 2) * 0.4 + i * 0.07, z: 0.35 - (i % 3) * 0.3 }));
-  const net = new THREE.Group(); G.add(net); bx(net, 0.05, 0.9, 0.05, "#8a6a4a", 0.0, 0.35, 0, 0.01); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 18), toonMat("#cfd6e0")); rim.rotation.x = PI / 2; rim.position.y = -0.12; net.add(rim);   // the hand net he hauls with
-  const T0 = 0.9, DT = 1.0, star = sparks(G, new Vec(2.9, 1.2, -0.7), 12, c.seed);
+  const mkSea = (w: number, h: number, sx: number, sy: number, cx: number, cz: number) => {
+    const geo = new THREE.PlaneGeometry(w, h, sx, sy); geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(cx, 0.05, cz); G.add(m); return { m, cx, cz };
+  };
+  const seas = [mkSea(20, 22, 56, 60, 10.3, -8), mkSea(12.3, 18.3, 34, 46, -5.85, -9.85)];   // the sea fills the whole background and the water beside the dock; he stands on the dock
+  const deep = new THREE.Color("#1773c4"), crest = new THREE.Color("#7fd0ff"), foam = new THREE.Color("#ffffff"), tmp = new THREE.Color();
+  bx(G, 3.6, 0.06, 1.3, "#8a6a4a", -1.7, 0.03, 0.4, 0.012); for (const px of [-3.2, -0.4]) for (const pz of [-0.2, 1.0]) bx(G, 0.14, 0.5, 0.14, "#5e4630", px, 0.0, pz, 0.01);   // dock + posts
+  const boat = new THREE.Group(); boat.position.set(2.2, 0.0, -1.0); G.add(boat);
+  { const sh = new THREE.Shape(); sh.moveTo(-1.3, 0.62); sh.lineTo(-1.15, 0.0); sh.lineTo(1.0, 0.0); sh.quadraticCurveTo(1.6, 0.18, 1.9, 0.62); sh.lineTo(-1.3, 0.62);
+    const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.95, bevelEnabled: false }), toonMat("#f2f2f6")); hull.position.z = -0.475; outline(hull, 0.02); boat.add(hull); }
+  bx(boat, 3.3, 0.1, 1.0, col, 0.3, 0.57, 0, 0.01); bx(boat, 0.9, 0.7, 0.8, "#ffffff", -0.7, 0.98, 0, 0.015); bx(boat, 0.95, 0.1, 0.86, col, -0.7, 1.38, 0, 0.01); bx(boat, 0.04, 0.26, 0.5, "#27384a", -0.25, 1.05, 0, 0);
+  bx(boat, 0.06, 1.3, 0.06, "#444", 0.2, 1.25, 0, 0.01); bx(boat, 0.55, 0.34, 0.02, col, 0.5, 1.7, 0, 0);
+  { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 8, 16), toonMat("#ff7a1a")); ring.position.set(-0.7, 1.0, 0.43); boat.add(ring); }
+  const cols = ["#d9d94a", "#e86a6a", "#f2f2f6", "#7fd36a", "#d98a3a"];
+  const trash = cols.map((cc, i) => ({ m: bx(G, 0.28, 0.24, 0.28, i % 2 ? cc : "#222831", 0, 0, 0, 0.012), cc, x: 0.7 + (i % 2) * 0.45 + i * 0.05, z: 0.15 - (i % 3) * 0.28 }));
+  const deckAt = (i: number, by: number) => new Vec(2.2 + 0.25 + 0.34 * (i % 3) - 0.3, 0.7 + 0.18 * Math.floor(i / 3) + by, -1.0 + 0.22 * ((i % 2) - 0.5));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1, 8), toonMat("#8a6a4a")); G.add(pole);
+  const net = new THREE.Group(); G.add(net); { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 8, 18), toonMat("#cfd6e0")); rim.rotation.x = PI / 2; net.add(rim); const bag = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8, 0, PI * 2, PI / 2, PI / 2), new THREE.MeshBasicMaterial({ color: "#cfd6e0", wireframe: true, toneMapped: false })); net.add(bag); }
+  const T0 = 0.5, DT = 1.0, N = trash.length, star = sparks(G, new Vec(2.4, 1.6, -1.0), 14, c.seed);
+  const waterAt = (i: number) => new Vec(trash[i].x, 0.11, trash[i].z), restSpot = new Vec(0.7, 0.55, 0.0), ph = new THREE.Vector3();
   return { tick(t) {
-    t = t % (T0 + DT * 4 + 1.0);      // the haul repeats while the shot lasts (a long shot never ends in a held pose)
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, 0.05 * Math.sin(x * 3 + t * 3.2) + 0.03 * Math.cos(pa.getY(i) * 4 + t * 2.1)); } pa.needsUpdate = true;
-    const sway = 0.35 * Math.sin(t * 3.4), he: Expr = t < T0 + DT * 4 ? "focus" : "laugh";
-    hero.root.position.set(c.heroAt[0] - 0.2 + sway, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.9;
-    hero.set(t, "stand", he); boat.position.y = 0.1 + 0.03 * Math.sin(t * 2.4);
-    let tgt = world(c, new Vec(0.3, 1.0, 0.1)), k = 0;
-    trash.forEach((it, i) => { const a = (t - (T0 + DT * i)) / DT, hitT = cl(a * 1.4), fly = seg(t, T0 + DT * i + 0.45, T0 + DT * i + 0.95);
-      const wy = 0.12 + 0.04 * Math.sin(t * 3 + i * 2);
-      const from = new Vec(it.x, wy, it.z), to = new Vec(2.9 + (i % 2) * 0.3 - 0.15, 0.55, -0.7 + (i % 3) * 0.1);
-      it.m.position.copy(lerpV(from, to, fly)); it.m.position.y += Math.sin(fly * PI) * 0.8; it.m.rotation.set(t * 3 * fly, t * 2 * fly, 0);
-      if (a >= 0 && a < 0.9) { tgt = world(c, from.clone().lerp(new Vec(0.5, 1.1, 0.1), 0.15 + 0.7 * (1 - hitT) * 0)); k = 1; } });
-    armW(hero, "r", tgt, [1, -0.6, -0.3]); armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), tgt.clone().add(new Vec(0, 0.15, -0.2)), k), [-1, -0.6, -0.3]);
-    { const hp = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hp); net.position.set(hp.x - c.heroAt[0], hp.y - c.heroAt[1] + 0.05, hp.z - c.heroAt[2]); }   // the net is IN his hand
-    star(t - (T0 + DT * 4));
+    t = t % (T0 + DT * N + 1.0);      // the haul repeats while the shot lasts (a long shot never ends in a held pose)
+    for (const { m, cx, cz } of seas) { const pa = m.geometry.attributes.position, ca = m.geometry.attributes.color;
+      for (let i = 0; i < pa.count; i++) { const x = cx + pa.getX(i), z = cz - pa.getY(i);
+        const h = 0.07 * Math.sin(x * 1.3 + t * 2.2) + 0.05 * Math.sin(z * 1.7 - t * 1.8) + 0.03 * Math.sin((x + z) * 3.1 + t * 3.3); pa.setZ(i, h);
+        const k = Math.max(0, Math.min(1, (h + 0.1) / 0.2)); tmp.copy(deep).lerp(crest, k); if (k > 0.86) tmp.lerp(foam, (k - 0.86) / 0.14); ca.setXYZ(i, tmp.r, tmp.g, tmp.b); }
+      pa.needsUpdate = true; ca.needsUpdate = true; }
+    const he: Expr = t < T0 + DT * N ? "focus" : "laugh";
+    boat.position.y = 0.0 + 0.045 * Math.sin(t * 2.4); boat.rotation.z = 0.025 * Math.sin(t * 1.9);
+    let spot = restSpot.clone(), pull = 0, act = -1;
+    for (let i = 0; i < N; i++) { const a = (t - (T0 + DT * i)) / DT; if (a >= 0 && a < 1) act = i; }
+    trash.forEach((it, i) => { const a = (t - (T0 + DT * i)) / DT, w = waterAt(i), wy = 0.1 + 0.04 * Math.sin(t * 3 + i * 2);
+      if (a < 0.3) it.m.position.set(w.x, wy, w.z);                                         // floating
+      else if (a < 0.9) { const s = cl((a - 0.4) / 0.45); it.m.position.set(...(lerpV(w, deckAt(i, 0.0), s).toArray() as [number, number, number])); it.m.position.y += Math.sin(s * PI) * 0.9 + 0.15; }
+      else { const d = deckAt(i, 0.0); it.m.position.set(d.x, d.y + Math.max(0, 0.45 * (1 - (a - 0.9) / 0.1)), d.z); if (a >= 1) it.m.position.copy(d); }      // dropped on the deck pile
+      it.m.rotation.y = a > 0.3 ? a * 6 : 0; });
+    if (act >= 0) { const a = (t - (T0 + DT * act)) / DT, w = waterAt(act), s = cl((a - 0.4) / 0.45), sw = cl(a / 0.3);
+      spot = a < 0.4 ? lerpV(restSpot, w, sw).add(new Vec(0, 0.35 * (1 - sw), 0)) : lerpV(w, deckAt(act, 0.0), s).add(new Vec(0, 0.15 + Math.sin(s * PI) * 0.9, 0));
+      if (a >= 0.88) spot = lerpV(spot, restSpot, cl((a - 0.88) / 0.12)); pull = seg(a, 0.35, 0.8) * (1 - seg(a, 0.85, 1.0)); }
+    hero.root.position.set(c.heroAt[0] - 0.2 - 0.45 * pull + 0.22 * Math.sin(t * 4.6), c.heroAt[1] + 0.04 * Math.abs(Math.sin(t * 4.6)), c.heroAt[2] + 0.2 + 0.1 * Math.sin(t * 2.3)); hero.root.rotation.y = 0.9;      // a step BACK with every pull
+    hero.set(t, "stand", he);
+    const hand = world(c, new Vec(0.38 + 0.12 * pull + 0.1 * Math.sin(t * 4.6), 1.0 + 0.2 * pull + 0.06 * Math.sin(t * 4.6 + 1), 0.2));
+    armW(hero, "r", hand, [1, -0.6, -0.3]); armW(hero, "l", hand.clone().add(new Vec(-0.04, 0.2, -0.18)), [-1, -0.6, -0.3]);
+    hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(ph);
+    const hl = new Vec(ph.x - c.heroAt[0], ph.y - c.heroAt[1], ph.z - c.heroAt[2]), dir = spot.clone().sub(hl), len = Math.max(0.3, dir.length());
+    pole.position.copy(hl.clone().add(spot).multiplyScalar(0.5)); pole.scale.set(1, len, 1); pole.quaternion.setFromUnitVectors(new Vec(0, 1, 0), dir.clone().normalize());
+    net.position.copy(spot); net.position.y -= 0.02;
+    star(t - (T0 + DT * N));
     return { pose: "stand", t, expr: he };
   } };
 } };

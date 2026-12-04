@@ -19,7 +19,8 @@ export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 const WALL_ROT: Record<string, number> = { wall1: 0, wall2: 0, wall3: Math.PI / 2, wall4: -Math.PI / 2 };
 /** small gadgets stand on a little table so they read from the camera (a laptop on the floor is a speck) */
 const PEDESTAL = new Set(["laptop", "phone", "controller", "console", "headset", "mic", "camera", "cash", "cashstack", "coins", "goldbar", "chip", "gpu", "glasses", "medal", "crown", "ring", "key", "lock", "clock", "lightbulb", "legobrick", "puzzlecube", "coffee", "tradingcard", "notebookpc", "keyboard", "pcmouse", "desklamp", "tablelamp", "mug", "coffee_cup", "trophy", "globe", "robot", "drone", "chatbot", "books", "letter", "briefcase", "hanger", "satellite"]);
-const BIG: Record<string, number> = { mould_machine: 1.9, car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
+const PI = Math.PI;
+const BIG: Record<string, number> = { souv_sapling_pot: 1.3, souv_trash_trophy: 1.2, souv_water_jug: 1.1, mould_machine: 1.9, car: 2.7, sportscar: 2.7, bus: 3, truck: 3, rocket: 2.8, house: 2.6, factory: 2.8, stadium: 3, plane: 3, yacht: 3, rollercoaster: 3, eiffeltower: 3, horse: 2.4, tv: 1.7, hoop: 2.4, chart: 1.9, fountain: 2.2, dome: 2.4, desk: 2.0, workbench: 2.1, sofa: 2.1, longsofa: 2.4, kitchencounter: 2.2, bigfridge: 2.2, tvstand: 1.9 };
 const fitOf = (p: AhBuildPiece): number => /^wall/.test(p.at) ? Math.min(3.0, (p.scale ?? 1) * 2.1) : (p.scale ?? 1) * ( PEDESTAL.has(p.name) ? 0.95 : BIG[p.name] ?? 1.55);
 
 
@@ -41,6 +42,16 @@ const carpenterBench = (): THREE.Group => {
   [["#e5233b", -0.1], ["#2a7de0", 0.1], ["#ffc21f", 0.3]].forEach(([col, x]) => add(0.14, 0.14, 0.14, col as string, x as number, 1.02, -0.25));
   const duck = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), toonMat("#e6b86a")); duck.scale.set(1.2, 0.85, 0.9); duck.position.set(-0.1, 1.15, 0.1); outline(duck, 0.015); g.add(duck);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), toonMat("#e6b86a")); head.position.set(0.06, 1.33, 0.1); outline(head, 0.012); g.add(head); add(0.1, 0.04, 0.06, "#d9602a", 0.17, 1.32, 0.1);
+  return g;
+};
+/** Dec 4 LIVE souvenirs he brings home from a trip (procedural, no library part): a sapling in a pot, a trash-bag trophy, a water jug */
+const souvenirPiece = (name: string): THREE.Group => {
+  const g = new THREE.Group(), add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
+  const cy = (rt: number, rb: number, h: number, col: string, x: number, y: number, z: number) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 18), toonMat(col)); m.position.set(x, y, z); outline(m, 0.02); g.add(m); return m; };
+  const sp = (r: number, col: string, x: number, y: number, z: number, sy = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), toonMat(col)); m.position.set(x, y, z); m.scale.y = sy; outline(m, 0.02); g.add(m); return m; };
+  if (name === "souv_sapling_pot") { cy(0.34, 0.26, 0.42, "#c2693a", 0, 0.21, 0); cy(0.36, 0.36, 0.06, "#a8532c", 0, 0.45, 0); cy(0.3, 0.3, 0.03, "#5a3a22", 0, 0.47, 0); cy(0.03, 0.04, 0.6, "#7a5230", 0, 0.78, 0); sp(0.22, "#3fae4a", 0, 1.15, 0); sp(0.15, "#56c85f", 0.2, 1.0, 0.05); sp(0.15, "#56c85f", -0.19, 1.02, -0.05); }
+  else if (name === "souv_trash_trophy") { add(0.7, 0.14, 0.7, "#c9a227", 0, 0.07, 0); add(0.5, 0.5, 0.5, "#e8c34a", 0, 0.39, 0); sp(0.34, "#1c2430", 0, 0.98, 0, 1.15); cy(0.06, 0.1, 0.16, "#1c2430", 0, 1.38, 0); add(0.34, 0.1, 0.02, "#2d9cdb", 0, 0.39, 0.26); sp(0.12, "#e86a6a", 0.2, 0.9, 0.28, 0.8); }
+  else { cy(0.32, 0.36, 0.08, "#b9c0cc", 0, 0.04, 0); cy(0.3, 0.3, 0.72, "#58b8f5", 0, 0.44, 0); cy(0.14, 0.3, 0.2, "#58b8f5", 0, 0.9, 0); cy(0.16, 0.16, 0.12, "#2d9cdb", 0, 1.06, 0); const h = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 16, PI), toonMat("#2d9cdb")); h.position.set(0.3, 0.55, 0); h.rotation.z = -PI / 2; outline(h, 0.015); g.add(h); add(0.3, 0.08, 0.02, "#ffffff", 0, 0.46, 0.3); }
   return g;
 };
 /** the company's own desk (hq.family): never the stock desk model */
@@ -132,7 +143,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : pc.name.startsWith("souv_") && !wall ? { root: souvenirPiece(pc.name), size: 1.4 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
