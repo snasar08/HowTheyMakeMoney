@@ -188,11 +188,11 @@
           "mood": "happy",
           "add": [
             {
-              "name": "k_fac_machine",
+              "name": "mould_machine",
               "at": "p3"
             }
           ],
-          "act": "push_button",
+          "act": "mould_bricks",
           "view": "ms",
           "card": {
             "text": "1949",
@@ -366,7 +366,7 @@
               "at": "p8"
             }
           ],
-          "act": "high_five",
+          "act": "staff_in",
           "view": "ms",
           "card": {
             "text": "120",

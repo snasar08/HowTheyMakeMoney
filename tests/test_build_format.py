@@ -267,3 +267,25 @@ def test_line_noun_needs_its_piece():
     beat["add"] = [{"name": "desk", "at": "p1"}]; beat["act"] = "type_code"
     assert any("carpenter" in e for e in lint.lint_build(s))
     assert toon.piece_act({"name": "workbench"}) == "sand_wood"
+
+
+def test_machine_and_headcount_lines_need_their_picture():
+    """Dec 4 (222: a machine line at a grey desk, 120 designers in front of a cabinet): a machine line needs the moulding machine, a head-count line needs the people walking in."""
+    from pipeline import room_kits
+    assert room_kits.line_noun_errors("A machine starts making bricks.", [{"name": "k_fac_machine"}], "push_button")
+    assert not room_kits.line_noun_errors("A machine starts making bricks.", [{"name": "mould_machine"}], "mould_bricks")
+    assert room_kits.line_noun_errors("About 120 designers work here.", [{"name": "desk"}], "high_five")
+    assert not room_kits.line_noun_errors("About 120 designers work here.", [{"name": "desk"}], "staff_in")
+    assert room_kits.resolve("machine", "factory")["act"] == "mould_bricks" and room_kits.resolve("designers", "store")["act"] == "staff_in"
+    for a in ("mould_bricks", "staff_in", "sand_wood"):
+        assert a in toon.BUILD_USE_ACTS and a in lint.BUILD_HANDS_ON
+
+
+def test_costco_micro_routine_script_lints_and_plans_without_tuning():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    assert lint.lint(s)[0] == []
+    p = toon.make_plan(s)
+    for x in p["scenes"]:
+        if x.get("card"):
+            assert lint.card_in_line(x["card"], x["text"])
+    assert toon.build_idle_errors(toon.ah_shots(p)) == []
