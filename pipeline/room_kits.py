@@ -27,8 +27,8 @@ KITS: dict[str, dict[str, tuple[str, str, str]]] = {
     },
     "store": {
         "register": ("k_shop_cash_register_self", "floor", "push_button"), "shelf": ("k_shop_shelf_end", "floor", "hand_disc"),
-        "cart": ("k_shop_shopping_cart", "floor", "hand_disc"), "freezer": ("k_shop_freezers_standing", "floor", "hand_disc"),
-        "counter": ("kitchencounter", "floor", "hand_disc"), "box": ("wood_box_large", "floor", "carry_box"),
+        "cart": ("k_shop_shopping_cart", "floor", "cash_cart"), "freezer": ("k_shop_freezers_standing", "floor", "hand_disc"),
+        "counter": ("kitchencounter", "floor", "push_button"), "box": ("wood_box_large", "floor", "carry_box"),
         "sales screen": ("chart", "wall", "point_map"), "map": ("chart", "wall", "point_map"),
     },
     "factory": {
