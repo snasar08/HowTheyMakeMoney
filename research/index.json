@@ -19,7 +19,7 @@
   },
   "https://sell.amazon.com/pricing/referral-fees": {
     "file": "pages/14bf4ecc7278.txt",
-    "fetched_at": "2026-12-05T23:43:00.185601+00:00",
+    "fetched_at": "2026-12-05T23:43:40.081880+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -34,13 +34,13 @@
   },
   "https://sell.amazon.com/pricing/fba-fees": {
     "file": "pages/7d05649b9d03.txt",
-    "fetched_at": "2026-12-05T23:43:00.993915+00:00",
+    "fetched_at": "2026-12-05T23:43:40.553150+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/fba-holiday-peak-fulfillment-fees": {
     "file": "pages/3b4c3978bec2.txt",
-    "fetched_at": "2026-12-05T23:43:01.368981+00:00",
+    "fetched_at": "2026-12-05T23:43:40.987039+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -55,19 +55,154 @@
   },
   "https://sell.amazon.com/blog/2026-us-fee-changes": {
     "file": "pages/6c52377fd5b5.txt",
-    "fetched_at": "2026-12-05T23:43:02.707280+00:00",
+    "fetched_at": "2026-12-05T23:43:42.232265+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/amazon-fba-fees": {
     "file": "pages/0c8c9ed69c37.txt",
-    "fetched_at": "2026-12-05T23:43:03.383269+00:00",
+    "fetched_at": "2026-12-05T23:43:43.332753+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/pricing/fba-fees-and-pricing": {
     "file": "pages/a44d04ec4d8a.txt",
-    "fetched_at": "2026-12-05T23:43:04.299253+00:00",
+    "fetched_at": "2026-12-05T23:43:44.221217+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://business.adobe.com/resources/holiday-shopping-report.html": {
+    "file": "pages/715e8aaf4105.txt",
+    "fetched_at": "2026-12-05T23:43:44.664634+00:00",
+    "ok": false,
+    "error": "TimeoutError('The read operation timed out')"
+  },
+  "https://news.adobe.com/news/news-details/2026/Adobe-Online-Holiday-Sales-Hit-Record-Cyber-Monday": {
+    "file": "pages/ea0c3d6c912d.txt",
+    "fetched_at": "2026-12-05T23:44:45.156359+00:00",
+    "ok": true,
+    "chars": 1697,
+    "status": 200,
+    "final_url": "https://news.adobe.com/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://blog.adobe.com/en/publish/2026/12/02/adobe-analytics-cyber-monday": {
+    "file": "pages/81a3e36d74d3.txt",
+    "fetched_at": "2026-12-05T23:44:45.842472+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.adobe.com/news/holiday-shopping-2026": {
+    "file": "pages/23572a8b4739.txt",
+    "fetched_at": "2026-12-05T23:44:46.506976+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/pricing#fba-fees": {
+    "file": "pages/f07f229fb162.txt",
+    "fetched_at": "2026-12-05T23:44:47.038566+00:00",
+    "ok": true,
+    "chars": 15213,
+    "status": 200,
+    "final_url": "https://sell.amazon.com/pricing#fba-fees",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sell.amazon.com/fulfillment-by-amazon/fba-fees": {
+    "file": "pages/6832b65a8e66.txt",
+    "fetched_at": "2026-12-05T23:44:47.596989+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/pricing/fulfillment-by-amazon": {
+    "file": "pages/8573f274ca09.txt",
+    "fetched_at": "2026-12-05T23:44:48.094034+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sellercentral.amazon.com/help/hub/reference/external/GABBX6GZPA8MSZGW": {
+    "file": "pages/28e8f4c184ed.txt",
+    "fetched_at": "2026-12-05T23:44:48.517018+00:00",
+    "ok": true,
+    "chars": 1919,
+    "status": 200,
+    "final_url": "https://sellercentral.amazon.com/help/hub/reference/external/GABBX6GZPA8MSZGW",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://sellercentral.amazon.com/help/hub/reference/external/GTG4BAWSY39Z98Z3": {
+    "file": "pages/3cab1d3f164e.txt",
+    "fetched_at": "2026-12-05T23:44:49.169143+00:00",
+    "ok": true,
+    "chars": 1919,
+    "status": 200,
+    "final_url": "https://sellercentral.amazon.com/help/hub/reference/external/GTG4BAWSY39Z98Z3",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://sellercentral.amazon.com/help/hub/reference/external/G201112670": {
+    "file": "pages/05cbafcafd4c.txt",
+    "fetched_at": "2026-12-05T23:44:49.600835+00:00",
+    "ok": true,
+    "chars": 1919,
+    "status": 200,
+    "final_url": "https://sellercentral.amazon.com/help/hub/reference/external/G201112670",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.aboutamazon.com/news/small-business/amazon-2026-us-seller-fee-changes": {
+    "file": "pages/40a038ef9530.txt",
+    "fetched_at": "2026-12-05T23:44:50.093642+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/amazon-fba-fee-changes": {
+    "file": "pages/898bda51ae32.txt",
+    "fetched_at": "2026-12-05T23:44:50.760713+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/amazon-seller-fee-changes": {
+    "file": "pages/85f1d3c65bf4.txt",
+    "fetched_at": "2026-12-05T23:44:52.108174+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/fba-fee-changes": {
+    "file": "pages/721e90dfe097.txt",
+    "fetched_at": "2026-12-05T23:44:53.368396+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/amazon-fba-holiday-peak": {
+    "file": "pages/230bee8b2f0c.txt",
+    "fetched_at": "2026-12-05T23:44:54.434453+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://news.adobe.com/news/news-details/2026/Adobe-Analytics-Cyber-Monday": {
+    "file": "pages/495f1fa1d308.txt",
+    "fetched_at": "2026-12-05T23:44:55.870319+00:00",
+    "ok": true,
+    "chars": 1697,
+    "status": 200,
+    "final_url": "https://news.adobe.com/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Cyber_Monday": {
+    "file": "pages/ede951e64867.txt",
+    "fetched_at": "2026-12-05T23:44:56.345908+00:00",
+    "ok": true,
+    "chars": 26417,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Cyber_Monday",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sell.amazon.com/blog/amazon-sponsored-products": {
+    "file": "pages/e14b7186d8f1.txt",
+    "fetched_at": "2026-12-05T23:44:56.832545+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://advertising.amazon.com/library/guides/amazon-ppc": {
+    "file": "pages/1f5bd845622b.txt",
+    "fetched_at": "2026-12-05T23:44:57.883786+00:00",
     "ok": false,
     "error": "HTTP 404"
   }
