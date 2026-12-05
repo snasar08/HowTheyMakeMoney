@@ -1,0 +1,417 @@
+{
+  "id": "218",
+  "slug": "pov-amazon-100",
+  "company": "Amazon",
+  "format": "pov",
+  "length_test": "long",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "statement",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Why Amazon Earns on Things It Never Owned",
+  "pov": "POV: you spend 100 dollars on Amazon",
+  "name_card": "POV: you spend 100 dollars on Amazon",
+  "name_sub": "where your 100 dollars goes",
+  "description": "POV: you spend 100 dollars on a third-party seller's backpack on Amazon on Cyber Monday. Follow the fees.\n\nSources:\n- Adobe: U.S. Cyber Monday Hits Record $15.6 Billion Online: https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record\n- Amazon: selling plan and referral fees: https://sell.amazon.com/pricing\n- Amazon Seller Forums: 2026 holiday peak fulfillment fees: https://sellercentral.amazon.com/seller-forums/discussions/t/3e31fbb7-04e0-4ed4-873e-f74b1052e2ff\n\nFrom these pages: Adobe says Cyber Monday 2026 brought a record 15.6 billion dollars in US online spending; Amazon charges a referral fee that varies by category, 15% for Backpacks, Handbags, and Luggage, with a 30 cent minimum; holiday peak fulfillment fees apply Oct 15, 2026 to Jan 14, 2027 and average 32 cents more per unit than non-peak rates, with a 3.5% fuel and logistics surcharge on top; Amazon sells ads to sellers.\nOur math: 100 dollars x 15% = 15 dollars; 100 - 15 = 85 dollars. The 100 dollar backpack is a made-up example; the seller also pays a fulfillment fee based on size and weight, which we do not give a number for, so 85 dollars is the most the seller keeps before shipping, ads and the cost of the backpack. Not financial advice.\n\n#shorts #amazon #cybermonday #howtheymakemoney",
+  "tags": [
+    "amazon",
+    "cyber monday",
+    "pov",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "WHERE IT GOES",
+  "loop": "So next time you tap buy, remember:",
+  "cta": "Amazon or local store? Pick one.",
+  "cta_question": "Amazon or local store?",
+  "first_comment": "Local store for me: Amazon took 15 dollars off a 100 dollar backpack. Amazon or local? 👇",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "e76f51",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Cyber Monday hit 15.6 billion dollars online. But look where your 100 dollars goes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "suburb",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "globe"
+          ],
+          "card": {
+            "text": "$15.6B",
+            "kind": "screen",
+            "sub": "CYBER MONDAY, ONLINE"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "scheme",
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Say you buy a 100 dollar backpack from a seller on Amazon. Then the seller pays Amazon a 15 percent referral fee. So 15 dollars is gone.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "suburb",
+          "mood": "happy",
+          "things": [
+            "phone"
+          ],
+          "card": {
+            "text": "$100",
+            "kind": "screen",
+            "sub": "ONE BACKPACK"
+          },
+          "view": "ms",
+          "brand": "Amazon",
+          "math": [
+            {
+              "op": "",
+              "value": "$100",
+              "label": "example: backpack"
+            }
+          ]
+        },
+        {
+          "place": "store",
+          "mood": "stern",
+          "things": [
+            "box"
+          ],
+          "view": "ms",
+          "brand": "Amazon",
+          "card": {
+            "text": "15%",
+            "kind": "screen",
+            "sub": "REFERRAL FEE"
+          },
+          "math": [
+            {
+              "op": "×",
+              "value": "15%",
+              "label": "referral fee"
+            }
+          ]
+        },
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "things": [
+            "coins"
+          ],
+          "view": "face",
+          "math": [
+            {
+              "op": "=",
+              "value": "$15",
+              "label": "to Amazon",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "But it gets worse. The seller also pays to have the box packed and shipped.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "scheme",
+          "things": [
+            "crate"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "port",
+          "mood": "stern",
+          "things": [
+            "truck"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then from October 15 to January 14 a peak fee adds about 32 cents a box. Still not enough? Sellers can also pay for ads.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "station",
+          "mood": "dazed",
+          "card": {
+            "text": "OCT 15",
+            "kind": "flip",
+            "sub": "PEAK FEES START"
+          },
+          "things": [
+            "cart"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "lab",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "32¢",
+            "kind": "screen",
+            "sub": "PEAK ADD-ON, ABOUT"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "excited",
+          "things": [
+            "monitor"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So the seller keeps at most 85 dollars. And that is before shipping and ads.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "calm",
+          "things": [
+            "cashstack"
+          ],
+          "view": "ms",
+          "math": [],
+          "card": {
+            "text": "$85",
+            "kind": "sign",
+            "sub": "AT MOST, SELLER KEEPS"
+          }
+        },
+        {
+          "place": "diner",
+          "mood": "relief",
+          "things": [
+            "cash"
+          ],
+          "view": "face",
+          "math": [
+            {
+              "op": "",
+              "value": "$100",
+              "label": "example: backpack"
+            },
+            {
+              "op": "−",
+              "value": "$15",
+              "label": "referral fee"
+            },
+            {
+              "op": "=",
+              "value": "$85",
+              "label": "seller, at most",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Amazon never made the backpack. It still took 15 dollars first. And sellers pay a fee like it on every sale.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "e76f51",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "stern",
+          "things": [
+            "box"
+          ],
+          "view": "low",
+          "brand": "Amazon"
+        },
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "beat": "money",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$15",
+            "kind": "screen",
+            "sub": "TAKEN FIRST"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "suburb",
+          "mood": "laugh",
+          "things": [
+            "mailbox"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe: U.S. Cyber Monday Hits Record $15.6 Billion Online",
+      "url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record"
+    },
+    {
+      "title": "Amazon: selling plan and referral fees",
+      "url": "https://sell.amazon.com/pricing"
+    },
+    {
+      "title": "Amazon Seller Forums: 2026 holiday peak fulfillment fees",
+      "url": "https://sellercentral.amazon.com/seller-forums/discussions/t/3e31fbb7-04e0-4ed4-873e-f74b1052e2ff"
+    }
+  ],
+  "outlier": {
+    "url": null,
+    "note": "YouTube not reachable from the sandbox; not verified"
+  },
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
