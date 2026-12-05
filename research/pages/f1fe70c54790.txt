@@ -1,0 +1,29 @@
+URL: https://news.adobe.com/news
+FINAL_URL: https://news.adobe.com/news
+FETCHED: 2026-12-05T23:42:58.463193+00:00
+
+#fafafa
+
+Adobe Newsroom
+
+Get all the latest Adobe news.
+
+Content as a Service v3 - Newsroom - All News page - Newscard - Stage - NA - Tuesday, April 28, 2026 at 05:01
+
+style
+
+light
+
+spacing
+
+xs spacing
+
+https://main--news--adobecom.aem.live/fragments/blog/newsroom-blog-fragment#_inline
+
+{{home}}
+
+{{about-adobe}}
+
+{{newsroom}}
+
+{{news}}

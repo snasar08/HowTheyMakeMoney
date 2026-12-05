@@ -1,0 +1,71 @@
+{
+  "https://news.adobe.com/news/news-details/2026/Adobe-Cyber-Monday-Online-Spending-Hits-Record": {
+    "file": "pages/30bcd13ab641.txt",
+    "fetched_at": "2026-12-05T23:42:57.870299+00:00",
+    "ok": true,
+    "chars": 1697,
+    "status": 200,
+    "final_url": "https://news.adobe.com/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://news.adobe.com/news": {
+    "file": "pages/f1fe70c54790.txt",
+    "fetched_at": "2026-12-05T23:42:58.463193+00:00",
+    "ok": true,
+    "chars": 337,
+    "status": 200,
+    "final_url": "https://news.adobe.com/news",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://investors.affirm.com/": {
+    "file": "pages/9ed7327e7367.txt",
+    "fetched_at": "2026-12-05T23:42:58.802822+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.consumerfinance.gov/data-research/research-reports/consumer-use-of-buy-now-pay-later-and-other-unsecured-debt/": {
+    "file": "pages/0494f46ad67e.txt",
+    "fetched_at": "2026-12-05T23:42:59.283184+00:00",
+    "ok": true,
+    "chars": 3721,
+    "status": 200,
+    "final_url": "https://www.consumerfinance.gov/data-research/research-reports/consumer-use-of-buy-now-pay-later-and-other-unsecured-debt/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.consumerfinance.gov/data-research/research-reports/buy-now-pay-later-market-trends-and-consumer-impacts/": {
+    "file": "pages/b84a8ab3198a.txt",
+    "fetched_at": "2026-12-05T23:42:59.689992+00:00",
+    "ok": true,
+    "chars": 4477,
+    "status": 200,
+    "final_url": "https://www.consumerfinance.gov/data-research/research-reports/buy-now-pay-later-market-trends-and-consumer-impacts/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.klarna.com/international/about-us/": {
+    "file": "pages/ef038a89096b.txt",
+    "fetched_at": "2026-12-05T23:43:00.038695+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.klarna.com/international/about-us/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Affirm_Holdings": {
+    "file": "pages/805b55c99043.txt",
+    "fetched_at": "2026-12-05T23:43:00.481228+00:00",
+    "ok": true,
+    "chars": 38311,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Affirm_Holdings",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Buy_now,_pay_later": {
+    "file": "pages/921c2f3e44c0.txt",
+    "fetched_at": "2026-12-05T23:43:01.032528+00:00",
+    "ok": true,
+    "chars": 78530,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Buy_now,_pay_later",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
