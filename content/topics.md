@@ -220,6 +220,9 @@ Shaquille O'Neal (Five Guys), Vinícius Júnior, Jude Bellingham, Cooper Flagg (
 ## Used (Dec 5 2026, part 1)
 Monopoly / Lizzie Magie (story history), Mason Miller (famous), Bobby Bonilla (famous), Bad Bunny / Spotify Wrapped 2026 (famous), F1 Abu Dhabi constructors' third place (story plan, draft), Bubble Wrap / Sealed Air (story history), Black Friday 2026 (whatif)
 
+## Used (Dec 5 2026, part 3)
+Frisbee / Frisbie Pie Company (story history)
+
 ## World-look candidates (Dec 2)
 Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`
 (re-run it on your own wording). No figures are stated here on purpose: the writer finds and sources every number, date and
