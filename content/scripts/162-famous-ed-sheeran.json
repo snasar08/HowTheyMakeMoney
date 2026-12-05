@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "312 Shows in a Year to $775.6 Million",
   "name_card": "Ed Sheeran",
@@ -258,5 +258,10 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Dec 5 part 3: eyes held count_cash (no cash seen) and guitar (none held); both lines now `act: none`, guitar shown as a thing; jaw_drop_step kept (motion misread)"
+  "fixed": "Dec 5 part 3: eyes held count_cash (no cash seen) and guitar (none held); both lines now `act: none`, guitar shown as a thing; jaw_drop_step kept (motion misread)",
+  "needs_fix": [
+    "guard_frames: short shot: 12 frames at 16.0s (frame 480-491)",
+    "guard_frames: short shot: 6 frames at 16.4s (frame 492-497)",
+    "guard_frames: short shot: 18 frames at 16.6s (frame 498-515)"
+  ]
 }

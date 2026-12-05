@@ -8,7 +8,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 92,
   "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
   "name_card": "You are Nintendo",
@@ -306,5 +306,61 @@
   ],
   "length_test": "short",
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-146-plan-nintendo-race",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-146-plan-nintendo-race/146-plan-nintendo-race.mp4",
+    "post_at": "2026-12-06T20:00:00-05:00",
+    "buffer_post": "6b148ef61835e1e9e9f06cce",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-05T22:23:50.481207+00:00",
+    "seconds": 36.01,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "The narration mentions 'Mario Kart World' but the text on screen says 'Mario Kart World' while the visual context implies the game series generally, which is slightly confusing for the viewer."
+      ],
+      "best_fix": "Ensure the on-screen text for the game title matches the specific game being referenced or use a more generic term if referring to the franchise.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "gaming",
+          "frames": "0-146",
+          "clear": true,
+          "why": "The character is shown holding a controller and interacting with a gaming setup."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "230-356",
+          "clear": true,
+          "why": "The character is shown with arms spread wide in a celebratory or expansive pose."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "357-469",
+          "clear": true,
+          "why": "The character displays a shocked expression with a dropped jaw."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "773-915",
+          "clear": true,
+          "why": "The character is shown with arms spread wide again in a similar expansive pose."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @47: jump inside shot (24) - something teleports?",
+      "shot 1 @85: jump inside shot (25) - something teleports?",
+      "shot 2 @142: jump inside shot (28) - something teleports?",
+      "shot 4 @189: only 3 frames (flash cut?)",
+      "shot 10 @424: jump inside shot (28) - something teleports?",
+      "shot 13 @524: jump inside shot (23) - something teleports?",
+      "shot 13 @525: jump inside shot (24) - something teleports?",
+      "shot 13 @567: jump inside shot (19) - something teleports?",
+      "shot 13 @568: jump inside shot (26) - something teleports?",
+      "shot 21 @866: jump inside shot (27) - something teleports?"
+    ]
+  }
 }

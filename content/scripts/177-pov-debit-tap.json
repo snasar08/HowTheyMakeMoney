@@ -403,8 +403,12 @@
   "images": {},
   "look": "afterhour",
   "hook_rules": "nov23",
-  "status": "ready",
+  "status": "needs_fix",
   "format": "pov",
   "visual_style": "lowpoly",
-  "fixed": "Dec 5 part 3: eyes held only jaw_drop_step as 'standing still' (a motion misread, fine under the Dec 5 still-frame rule); no change to the script"
+  "fixed": "Dec 5 part 3: eyes held only jaw_drop_step as 'standing still' (a motion misread, fine under the Dec 5 still-frame rule); no change to the script",
+  "needs_fix": [
+    "act pay_counter unclear at frames 145-216: The character stands behind the counter but does not perform any payment interaction.",
+    "act jaw_drop_step unclear at frames 639-816: The character maintains a neutral expression and does not perform a jaw-drop or stepping motion."
+  ]
 }
