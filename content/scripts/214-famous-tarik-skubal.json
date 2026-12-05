@@ -1,0 +1,291 @@
+{
+  "id": "214",
+  "slug": "famous-tarik-skubal",
+  "company": "Tarik Skubal",
+  "format": "famous",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "question",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 90,
+  "title": "Why the Mets Pay Skubal Until 2046",
+  "name_card": "Tarik Skubal",
+  "name_sub": "Mets pitcher",
+  "hud_label": "PAID UNTIL 2046",
+  "description": "Tarik Skubal, a two-time Cy Young winner, finalized a record 450 million dollar, nine-year contract with the New York Mets on November 25, 2026 (AP). It is the largest deal ever for a pitcher; the previous high total was Yoshinobu Yamamoto's 325 million dollars. About 30 million dollars of it is deferred: 5 million dollars of his 45 million dollar signing bonus, plus 25 million dollars in salary paid as 1 million on July 1, 2038 and 3 million each July 1 from 2039 to 2046 (the AP's figures; the signing-bonus split is reported differently by some outlets and we only use the 30 million total and the salary dates). That echoes Bobby Bonilla, whom the Mets still pay about 1.19 million dollars every July 1 from 2011 to 2035 (Wikipedia). Our math: 2046 minus 2035 = 11 years. The envelope is a cartoon stand-in for the payments.\n\nSources:\n- AP via ABC News: https://abcnews.com/Sports/wireStory/tarik-skubal-new-york-mets-finalize-450-million-138456021\n- Wikipedia: Tarik Skubal: https://en.wikipedia.org/wiki/Tarik_Skubal\n- Wikipedia: Bobby Bonilla: https://en.wikipedia.org/wiki/Bobby_Bonilla\n\nNot financial advice.\n\n#shorts #tarikskubal #mets #howtheymakemoney",
+  "tags": [
+    "tarik skubal",
+    "mets",
+    "mlb",
+    "contract",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time someone says pay me later, remember:",
+  "cta": "Skubal's deal: paid in 2046 or paid now?",
+  "cta_question": "Skubal's deal: paid in 2046 or paid now?",
+  "first_comment": "Paid now for me. 3 million every July 1 until 2046 is a long wait. Now or 2046? 👇",
+  "hero": {
+    "skin": "f0c8a0",
+    "hair": "short",
+    "hair_color": "5a3a22",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "002d72",
+    "pants": "f4f4f4",
+    "trim": "ff5910",
+    "socks": "ff5910",
+    "shoes": "f4f4f4",
+    "number": 29,
+    "height": 1.05
+  },
+  "motif": {
+    "thing": "letter",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "You're Tarik Skubal, owed 450 million by the Mets. But some of it comes late, in envelopes.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "proud",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "$450 MILLION",
+            "kind": "screen",
+            "sub": "METS OWE YOU"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "mansion",
+          "mood": "scheme",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$30 MILLION",
+            "kind": "screen",
+            "sub": "PAID LATE"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      }
+    },
+    {
+      "narration": "You sign for nine years, a record for a pitcher. Then the first envelope arrives in July 2038.",
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "happy",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "9 YEARS",
+            "kind": "sign",
+            "sub": "PITCHER RECORD"
+          },
+          "view": "ws"
+        },
+        {
+          "place": "street",
+          "mood": "nervous",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "2038",
+            "kind": "flip",
+            "sub": "JULY 1"
+          },
+          "view": "low"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      }
+    },
+    {
+      "narration": "After that, a check every July, until 2046.",
+      "toon": [
+        {
+          "place": "throne",
+          "mood": "laugh",
+          "beat": "money",
+          "things": [
+            "cashstack",
+            "letter"
+          ],
+          "card": {
+            "text": "2046",
+            "kind": "flip",
+            "sub": "$3 MILLION EVERY JULY 1"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      }
+    },
+    {
+      "narration": "Bobby Bonilla still gets 1.19 million every July.",
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "letter",
+            "clock"
+          ],
+          "card": {
+            "text": "$1.19 MILLION",
+            "kind": "screen",
+            "sub": "BOBBY BONILLA, UNTIL 2035"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      }
+    },
+    {
+      "narration": "But your last envelope comes years after his.",
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "shock",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "2046",
+            "kind": "flip",
+            "sub": "11 YEARS AFTER HIS"
+          },
+          "view": "face"
+        }
+      ],
+      "visual": {
+        "type": "lowpoly",
+        "set": "pitch",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a0",
+          "hair": "short",
+          "hair_color": "5a3a22",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "002d72",
+          "pants": "f4f4f4",
+          "trim": "ff5910",
+          "socks": "ff5910",
+          "shoes": "f4f4f4",
+          "number": 29,
+          "height": 1.05
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "AP via ABC News: Skubal and Mets finalize $450 million, 9-year contract",
+      "url": "https://abcnews.com/Sports/wireStory/tarik-skubal-new-york-mets-finalize-450-million-138456021"
+    },
+    {
+      "title": "Wikipedia: Tarik Skubal",
+      "url": "https://en.wikipedia.org/wiki/Tarik_Skubal"
+    },
+    {
+      "title": "Wikipedia: Bobby Bonilla",
+      "url": "https://en.wikipedia.org/wiki/Bobby_Bonilla"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
