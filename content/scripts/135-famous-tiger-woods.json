@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
   "name_card": "Tiger Woods",
@@ -326,5 +326,11 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run"
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
+  "needs_fix": [
+    "act golf_swing unclear at frames 0-103: The character is swinging their arms without a golf club.",
+    "act trophy_lift unclear at frames 234-339: The character is lifting their arms without a trophy.",
+    "act count_cash unclear at frames 441-575: The character is moving their hands as if counting, but no cash is visible.",
+    "act golf_swing unclear at frames 672-746: The character is swinging their arms without a golf club."
+  ]
 }
