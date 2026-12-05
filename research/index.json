@@ -19,7 +19,7 @@
   },
   "https://sell.amazon.com/pricing/referral-fees": {
     "file": "pages/14bf4ecc7278.txt",
-    "fetched_at": "2026-12-05T23:43:40.081880+00:00",
+    "fetched_at": "2026-12-05T23:51:23.358169+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -34,13 +34,13 @@
   },
   "https://sell.amazon.com/pricing/fba-fees": {
     "file": "pages/7d05649b9d03.txt",
-    "fetched_at": "2026-12-05T23:43:40.553150+00:00",
+    "fetched_at": "2026-12-05T23:51:23.941205+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/fba-holiday-peak-fulfillment-fees": {
     "file": "pages/3b4c3978bec2.txt",
-    "fetched_at": "2026-12-05T23:43:40.987039+00:00",
+    "fetched_at": "2026-12-05T23:51:24.390804+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -55,25 +55,25 @@
   },
   "https://sell.amazon.com/blog/2026-us-fee-changes": {
     "file": "pages/6c52377fd5b5.txt",
-    "fetched_at": "2026-12-05T23:43:42.232265+00:00",
+    "fetched_at": "2026-12-05T23:51:25.276459+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/amazon-fba-fees": {
     "file": "pages/0c8c9ed69c37.txt",
-    "fetched_at": "2026-12-05T23:43:43.332753+00:00",
+    "fetched_at": "2026-12-05T23:51:26.350794+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/pricing/fba-fees-and-pricing": {
     "file": "pages/a44d04ec4d8a.txt",
-    "fetched_at": "2026-12-05T23:43:44.221217+00:00",
+    "fetched_at": "2026-12-05T23:51:27.371820+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://business.adobe.com/resources/holiday-shopping-report.html": {
     "file": "pages/715e8aaf4105.txt",
-    "fetched_at": "2026-12-05T23:43:44.664634+00:00",
+    "fetched_at": "2026-12-05T23:51:27.917178+00:00",
     "ok": false,
     "error": "TimeoutError('The read operation timed out')"
   },
@@ -88,13 +88,13 @@
   },
   "https://blog.adobe.com/en/publish/2026/12/02/adobe-analytics-cyber-monday": {
     "file": "pages/81a3e36d74d3.txt",
-    "fetched_at": "2026-12-05T23:44:45.842472+00:00",
+    "fetched_at": "2026-12-05T23:52:28.351760+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.adobe.com/news/holiday-shopping-2026": {
     "file": "pages/23572a8b4739.txt",
-    "fetched_at": "2026-12-05T23:44:46.506976+00:00",
+    "fetched_at": "2026-12-05T23:52:29.046074+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -109,13 +109,13 @@
   },
   "https://sell.amazon.com/fulfillment-by-amazon/fba-fees": {
     "file": "pages/6832b65a8e66.txt",
-    "fetched_at": "2026-12-05T23:44:47.596989+00:00",
+    "fetched_at": "2026-12-05T23:52:29.599014+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/pricing/fulfillment-by-amazon": {
     "file": "pages/8573f274ca09.txt",
-    "fetched_at": "2026-12-05T23:44:48.094034+00:00",
+    "fetched_at": "2026-12-05T23:52:30.087722+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -148,31 +148,31 @@
   },
   "https://www.aboutamazon.com/news/small-business/amazon-2026-us-seller-fee-changes": {
     "file": "pages/40a038ef9530.txt",
-    "fetched_at": "2026-12-05T23:44:50.093642+00:00",
+    "fetched_at": "2026-12-05T23:52:30.486547+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/amazon-fba-fee-changes": {
     "file": "pages/898bda51ae32.txt",
-    "fetched_at": "2026-12-05T23:44:50.760713+00:00",
+    "fetched_at": "2026-12-05T23:52:31.209509+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/amazon-seller-fee-changes": {
     "file": "pages/85f1d3c65bf4.txt",
-    "fetched_at": "2026-12-05T23:44:52.108174+00:00",
+    "fetched_at": "2026-12-05T23:52:32.305833+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/fba-fee-changes": {
     "file": "pages/721e90dfe097.txt",
-    "fetched_at": "2026-12-05T23:44:53.368396+00:00",
+    "fetched_at": "2026-12-05T23:52:33.658412+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://sell.amazon.com/blog/amazon-fba-holiday-peak": {
     "file": "pages/230bee8b2f0c.txt",
-    "fetched_at": "2026-12-05T23:44:54.434453+00:00",
+    "fetched_at": "2026-12-05T23:52:34.642257+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -196,14 +196,56 @@
   },
   "https://sell.amazon.com/blog/amazon-sponsored-products": {
     "file": "pages/e14b7186d8f1.txt",
-    "fetched_at": "2026-12-05T23:44:56.832545+00:00",
+    "fetched_at": "2026-12-05T23:52:35.703158+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://advertising.amazon.com/library/guides/amazon-ppc": {
     "file": "pages/1f5bd845622b.txt",
-    "fetched_at": "2026-12-05T23:44:57.883786+00:00",
+    "fetched_at": "2026-12-05T23:52:36.819190+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record": {
+    "file": "pages/e3f952af3d07.txt",
+    "fetched_at": "2026-12-05T23:52:37.432223+00:00",
+    "ok": true,
+    "chars": 8523,
+    "status": 200,
+    "final_url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.supplychaindive.com/news/amazon-announces-2026-holiday-fulfillment-fees-advises-early-shipping/824962/": {
+    "file": "pages/29fc3be00495.txt",
+    "fetched_at": "2026-12-05T23:52:37.896375+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://retaildive.com/news/amazon-announces-2026-holiday-fulfillment-fees-advises-early-shipping/825149/": {
+    "file": "pages/94dde42cf707.txt",
+    "fetched_at": "2026-12-05T23:52:38.364728+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://chainstoreage.com/amazon-sets-holiday-peak-fulfillment-fees-sellers": {
+    "file": "pages/16e6d4fc4bd6.txt",
+    "fetched_at": "2026-12-05T23:52:38.796253+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://sellercentral.amazon.com/seller-forums/discussions/t/3e31fbb7-04e0-4ed4-873e-f74b1052e2ff": {
+    "file": "pages/7b6c471fe440.txt",
+    "fetched_at": "2026-12-05T23:52:39.176176+00:00",
+    "ok": true,
+    "chars": 35475,
+    "status": 200,
+    "final_url": "https://sellercentral.amazon.com/seller-forums/discussions/t/3e31fbb7-04e0-4ed4-873e-f74b1052e2ff",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://amzprep.com/amazon-fba-fees/": {
+    "file": "pages/d13f4a63ff74.txt",
+    "fetched_at": "2026-12-05T23:52:40.097112+00:00",
+    "ok": false,
+    "error": "HTTP 403"
   }
 }
