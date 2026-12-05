@@ -28,7 +28,7 @@
   },
   "https://www.mlb.com/news/bobby-bonilla-day-explained": {
     "file": "pages/eebc1acc0b83.txt",
-    "fetched_at": "2026-12-05T16:18:23.017911+00:00",
+    "fetched_at": "2026-12-05T16:18:59.268054+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -40,5 +40,38 @@
     "status": 202,
     "final_url": "https://www.espn.com/mlb/story/_/id/39207449/bobby-bonilla-day-explained",
     "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.baseball-reference.com/players/b/bonilbo01.shtml": {
+    "file": "pages/1109ff209153.txt",
+    "fetched_at": "2026-12-05T16:18:59.945237+00:00",
+    "ok": true,
+    "chars": 48242,
+    "status": 200,
+    "final_url": "https://www.baseball-reference.com/players/b/bonilbo01.shtml",
+    "content_type": "text/html"
+  },
+  "https://www.espn.com/mlb/story/_/id/16349033/why-mets-pay-bobby-bonilla-119-million-today-every-july-1-2035": {
+    "file": "pages/e3a4d3639ede.txt",
+    "fetched_at": "2026-12-05T16:19:00.451003+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/mlb/story/_/id/16349033/why-mets-pay-bobby-bonilla-119-million-today-every-july-1-2035",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlb.com/mets/news/bobby-bonilla-day": {
+    "file": "pages/1e1e86329184.txt",
+    "fetched_at": "2026-12-05T16:19:00.808060+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.baseball-reference.com/teams/NYM/uniform-numbers.shtml": {
+    "file": "pages/b632bbedf764.txt",
+    "fetched_at": "2026-12-05T16:19:01.310889+00:00",
+    "ok": true,
+    "chars": 10522,
+    "status": 200,
+    "final_url": "https://www.baseball-reference.com/teams/NYM/uniform-numbers.shtml",
+    "content_type": "text/html"
   }
 }
