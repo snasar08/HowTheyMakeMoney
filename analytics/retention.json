@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T19:42:11.250695+00:00",
+ "at": "2026-12-05T19:14:06.398764+00:00",
  "shorts": [
   {
    "video": "3rUxCn4xHJs",
@@ -87,9 +87,50 @@
    "drop_size": 62
   },
   {
+   "video": "az04tgyHaks",
+   "title": "A $70 Game Hands $21 to the Store",
+   "views": 1162,
+   "avg_pct": 67.8,
+   "avg_seconds": 27,
+   "tags": {
+    "script": "191",
+    "slug": "pov-video-game",
+    "topic": "Steam",
+    "format": "pov",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 40.55,
+    "length_bucket": "38+",
+    "post_at": "2026-12-02T12:00:00-05:00",
+    "post_slot": "12:00",
+    "score": 88
+   },
+   "engagedViews": 679,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 58.4,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 14,
+    "YT_OTHER_PAGE": 13,
+    "EXT_URL": 2,
+    "SHORTS": 1133
+   },
+   "start": 122,
+   "q25": 81,
+   "q50": 68,
+   "q75": 58,
+   "end": 26,
+   "drop_at_pct": 91,
+   "drop_at_s": 36.2,
+   "drop_size": 22
+  },
+  {
    "video": "N4eIKmdC9To",
    "title": "A Penny Costs 3.69 Cents to Make",
-   "views": 1155,
+   "views": 1157,
    "avg_pct": 73.6,
    "avg_seconds": 36,
    "tags": {
@@ -110,11 +151,11 @@
    "engagedViews": 713,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 61.7,
+   "stayed_pct": 61.6,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
-    "YT_SEARCH": 19,
+    "YT_SEARCH": 21,
     "YT_OTHER_PAGE": 20,
     "EXT_URL": 1,
     "SHORTS": 1113
@@ -299,7 +340,7 @@
   {
    "video": "X8-XC8EMtEQ",
    "title": "One Minute of YouTube Takes 3 Weeks to Watch",
-   "views": 1098,
+   "views": 1099,
    "avg_pct": 60.0,
    "avg_seconds": 17,
    "tags": {
@@ -317,14 +358,14 @@
     "post_slot": "20:00",
     "score": 89
    },
-   "engagedViews": 667,
+   "engagedViews": 668,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 60.7,
+   "stayed_pct": 60.8,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
-    "YT_SEARCH": 24,
+    "YT_SEARCH": 25,
     "RELATED_VIDEO": 1,
     "YT_OTHER_PAGE": 6,
     "EXT_URL": 1,
@@ -332,11 +373,11 @@
    },
    "start": 118,
    "q25": 84,
-   "q50": 55,
+   "q50": 56,
    "q75": 40,
    "end": 18,
    "drop_at_pct": 15,
-   "drop_at_s": 4.3,
+   "drop_at_s": 4.2,
    "drop_size": 16
   },
   {
@@ -551,8 +592,8 @@
   {
    "video": "4V-BHYEON7A",
    "title": "You're SGA. 1 Ring Isn't Enough.",
-   "views": 1011,
-   "avg_pct": 60.0,
+   "views": 1018,
+   "avg_pct": 59.9,
    "avg_seconds": 25,
    "tags": {
     "script": "125",
@@ -569,72 +610,31 @@
     "post_slot": "21:00",
     "score": 94
    },
-   "engagedViews": 642,
+   "engagedViews": 646,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 63.5,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 1,
-    "YT_SEARCH": 43,
+    "YT_SEARCH": 44,
     "YT_OTHER_PAGE": 2,
     "EXT_URL": 1,
-    "SHORTS": 965
+    "SHORTS": 968
    },
    "start": 114,
    "q25": 79,
    "q50": 60,
-   "q75": 43,
+   "q75": 42,
    "end": 13,
-   "drop_at_pct": 15,
-   "drop_at_s": 6.3,
+   "drop_at_pct": 14,
+   "drop_at_s": 5.8,
    "drop_size": 15
-  },
-  {
-   "video": "N2oLakB4OyI",
-   "title": "From a $25 Million Deal to $1.6 Billion",
-   "views": 1008,
-   "avg_pct": 80.3,
-   "avg_seconds": 20,
-   "tags": {
-    "script": "097",
-    "slug": "famous-magic-johnson",
-    "topic": "Magic Johnson",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "number",
-    "length_s": 25.74,
-    "length_bucket": "<30",
-    "post_at": "2026-11-19T20:00:00-05:00",
-    "post_slot": "20:00",
-    "score": 88
-   },
-   "engagedViews": 555,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 55.1,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
-    "YT_SEARCH": 24,
-    "YT_OTHER_PAGE": 12,
-    "SHORTS": 971
-   },
-   "start": 131,
-   "q25": 101,
-   "q50": 76,
-   "q75": 67,
-   "end": 34,
-   "drop_at_pct": 88,
-   "drop_at_s": 21.9,
-   "drop_size": 20
   },
   {
    "video": "r8kDnRe0vSo",
    "title": "One Day of Reels Would Take 4,400 Years",
-   "views": 1006,
+   "views": 1011,
    "avg_pct": 74.8,
    "avg_seconds": 22,
    "tags": {
@@ -652,15 +652,15 @@
     "post_slot": "13:45",
     "score": 88
    },
-   "engagedViews": 591,
+   "engagedViews": 594,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 58.7,
+   "stayed_pct": 58.8,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
-    "YT_SEARCH": 12,
-    "YT_OTHER_PAGE": 2,
+    "YT_SEARCH": 14,
+    "YT_OTHER_PAGE": 3,
     "EXT_URL": 1,
     "SHORTS": 988
    },
@@ -713,6 +713,46 @@
    "drop_at_pct": 29,
    "drop_at_s": 6.1,
    "drop_size": 14
+  },
+  {
+   "video": "8ZKVOqW-UC4",
+   "title": "Selena Gomez's $1.3 Billion Makeup Brand",
+   "views": 899,
+   "avg_pct": 67.1,
+   "avg_seconds": 18,
+   "tags": {
+    "script": "151",
+    "slug": "famous-selena-gomez",
+    "topic": "Selena Gomez",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.34,
+    "length_bucket": "<30",
+    "post_at": "2026-12-02T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 90
+   },
+   "engagedViews": 406,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 45.2,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 16,
+    "YT_OTHER_PAGE": 0,
+    "SHORTS": 883
+   },
+   "start": 129,
+   "q25": 88,
+   "q50": 59,
+   "q75": 50,
+   "end": 26,
+   "drop_at_pct": 21,
+   "drop_at_s": 5.6,
+   "drop_size": 19
   },
   {
    "video": "r1wJrc10T4I",
@@ -873,56 +913,6 @@
    }
   },
   {
-   "video": "8ZKVOqW-UC4",
-   "title": "Selena Gomez's $1.3 Billion Makeup Brand",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "151",
-    "slug": "famous-selena-gomez",
-    "topic": "Selena Gomez",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.34,
-    "length_bucket": "<30",
-    "post_at": "2026-12-02T19:00:00-05:00",
-    "post_slot": "19:00",
-    "score": 90
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
-  },
-  {
-   "video": "az04tgyHaks",
-   "title": "A $70 Game Hands $21 to the Store",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "191",
-    "slug": "pov-video-game",
-    "topic": "Steam",
-    "format": "pov",
-    "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 40.55,
-    "length_bucket": "38+",
-    "post_at": "2026-12-02T12:00:00-05:00",
-    "post_slot": "12:00",
-    "score": 88
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
-  },
-  {
    "video": "oomdTSrQNh0",
    "title": "$11 Million With Zero Prize Money",
    "views": 0,
@@ -992,6 +982,56 @@
     "post_at": "2026-12-03T12:15:00-05:00",
     "post_slot": "12:15",
     "score": 92
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "bL7Em6J0Bck",
+   "title": "From Selling Ice Pops to a $365 Million Deal",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "173",
+    "slug": "famous-canelo",
+    "topic": "Canelo \u00c1lvarez",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 26.85,
+    "length_bucket": "<30",
+    "post_at": "2026-12-05T12:45:00-05:00",
+    "post_slot": "12:45",
+    "score": 90
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "qwiW-JeCegE",
+   "title": "You're McDavid. 40 Assists in 22 Games.",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "169",
+    "slug": "plan-mcdavid-assists",
+    "topic": "Connor McDavid",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 27.85,
+    "length_bucket": "<30",
+    "post_at": "2026-12-04T19:30:00-05:00",
+    "post_slot": "19:30",
+    "score": 90
    },
    "engagedViews": 0,
    "shares": 0,
