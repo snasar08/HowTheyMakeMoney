@@ -933,7 +933,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Dec 5: a chunky school backpack: bright red-orange rounded body, a bigger front pocket with a dark zipper line and a gold pull, two blue shoulder straps down the sides, a top carry handle, a small side bottle pocket; it bobs a little
   backpack: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.5; const col = c ?? "#ff4b3e", dark = "#c92f2a", strap = "#2b6fe0";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.5; const col = c ?? "#1768e8", dark = "#0e3fa8", strap = "#ff3b2e";
     const body = new THREE.Group(); body.position.y = 0.04; o.add(body);
     bx(body, 0.62, 0.55, 0.32, col, 0, 0.38, 0);                                                          // main body
     cy(body, 0.31, 0.31, 0.32, col, 0, 0.66, 0, [PI / 2, 0, 0], 24);                                       // rounded top
