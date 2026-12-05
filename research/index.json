@@ -19,7 +19,7 @@
   },
   "https://investors.affirm.com/": {
     "file": "pages/9ed7327e7367.txt",
-    "fetched_at": "2026-12-05T23:42:58.802822+00:00",
+    "fetched_at": "2026-12-05T23:43:53.625891+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -67,5 +67,50 @@
     "status": 200,
     "final_url": "https://en.wikipedia.org/wiki/Buy_now,_pay_later",
     "content_type": "text/html; charset=UTF-8"
+  },
+  "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record": {
+    "file": "pages/e3f952af3d07.txt",
+    "fetched_at": "2026-12-05T23:43:54.052605+00:00",
+    "ok": true,
+    "chars": 8523,
+    "status": 200,
+    "final_url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record.plain.html": {
+    "file": "pages/c05df0223b2f.txt",
+    "fetched_at": "2026-12-05T23:43:54.515555+00:00",
+    "ok": true,
+    "chars": 8523,
+    "status": 200,
+    "final_url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record.plain.html",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://files.consumerfinance.gov/f/documents/cfpb_buy-now-pay-later-market-trends-consumer-impacts_report_2022-09.pdf": {
+    "file": "pages/0c18eb0686c1.txt",
+    "fetched_at": "2026-12-05T23:43:54.916852+00:00",
+    "ok": true,
+    "chars": 205129,
+    "status": 200,
+    "final_url": "https://files.consumerfinance.gov/f/documents/cfpb_buy-now-pay-later-market-trends-consumer-impacts_report_2022-09.pdf",
+    "content_type": "application/pdf"
+  },
+  "https://investors.affirm.com/static-files/07dafc6f-74b5-49cf-af53-65d5dce742f3": {
+    "file": "pages/27c78fab0cd5.txt",
+    "fetched_at": "2026-12-05T23:43:56.033474+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://investors.affirm.com/static-files/8e83cdf4-14a0-4e3e-905c-4c85a36fc573": {
+    "file": "pages/6e547ae5deca.txt",
+    "fetched_at": "2026-12-05T23:43:56.371436+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.sec.gov/Archives/edgar/data/1820953/000182095325000080/afrm-20250630.htm": {
+    "file": "pages/9a0875a053eb.txt",
+    "fetched_at": "2026-12-05T23:43:56.693540+00:00",
+    "ok": false,
+    "error": "HTTP 403"
   }
 }
