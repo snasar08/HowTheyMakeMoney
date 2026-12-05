@@ -92,6 +92,13 @@ def lum_hex(c: str) -> float:
     return 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
 
 
+def sat_hex(c: str) -> float:
+    import colorsys
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return s * v
+
+
 def mix_hex(a: str, b: str, k: float) -> str:
     va, vb = [int(a[i:i + 2], 16) for i in (1, 3, 5)], [int(b[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(va, vb))
@@ -110,12 +117,14 @@ def brand_block(b, th: dict) -> dict:
         out["cols"], out["acc"] = cols, cols
         out["rim"] = next((c for c in cols if max(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 150 and c != "#ffffff"), cols[0])
         out["pad"] = dark[0] if th.get("tod") == "night" or sum(int(dark[0][i:i + 2], 16) for i in (1, 3, 5)) < 150 else cols[0]
-        d0 = dark[0]
-        if lum_hex(d0) < 0.3:       # a dark brand (navy, black): sky, fog and ground come from it (never a salmon sunset)
-            out["sky"] = [mix_hex(d0, "#000000", 0.35), mix_hex(d0, cols[1] if len(cols) > 1 else "#ffffff", 0.45)]
-            out["tod"] = "dusk" if th.get("tod") == "day" else th.get("tod")
-        else:                        # a bright brand: a pale sky tinted by its main colour
-            out["sky"] = [mix_hex(cols[0], "#ffffff", 0.78), mix_hex(cols[0], "#ffffff", 0.93)]
+        dk = [c for c in cols if lum_hex(c) < 0.3 and sat_hex(c) / max(0.05, max(int(c[i:i + 2], 16) for i in (1, 3, 5)) / 255) >= 0.35]     # a dark coloured brand (navy) gives the dark sky
+        main = dk[0] if dk else max(cols, key=sat_hex)               # else the most saturated colour (a black / white / grey brand keeps the topic's own sky)
+        if dk or sat_hex(main) >= 0.3:
+            if th.get("tod") == "night" or lum_hex(main) < 0.3:     # a night topic (moon / space) or a dark brand: a deep gradient of the main colour (+ stars, + the Moon)
+                out["sky"] = [mix_hex(main, "#000000", 0.86), mix_hex(main, "#0b1030", 0.55)]
+                out["tod"] = th.get("tod") if th.get("tod") == "night" else "dusk"
+            else:                    # a bright brand: a clear blue-ish day sky tinted by its main colour, with the sun
+                out["sky"] = [mix_hex("#4aa8ff", main, 0.12), mix_hex(main, "#ffffff", 0.82)]
     props = [str(x) for x in (b.get("props") or []) if isinstance(x, str)][:5]
     if props:
         out["prop"], out["decor"] = props[0], props
@@ -161,6 +170,9 @@ def world_theme(script: dict) -> dict:
     seed = _hash(str(script.get("id", "")) + str(script.get("slug", "")))
     th = {k: (list(v) if isinstance(v, list) else v) for k, v in base.items()}
     th["name"], th["seed"] = name, seed
+    if re.search(r"\b(moon|lunar|space|orbit|stars?|galaxy|night)\b", low):      # a night topic: stars, and the Moon in the sky when the lines name it
+        th["tod"], th["stars"] = "night", True
+    th["body"] = "moon" if re.search(r"\bmoon\b", low) else ("stars" if th.get("tod") == "night" else "sun")
     th.update(brand_block(script.get("brand"), th))
     th.setdefault("text", co.upper()[:20] or "HQ")
     th["shape"] = _hash(str(th["text"]).lower()) % 4         # building silhouette: tower / round tower / stepped / sawtooth hall, from the NAME
@@ -189,10 +201,19 @@ PROCEDURAL = {"handheld", "moon"}
 SKIN_TONES = ["#f1c9a5", "#e0ac84", "#c68a5e", "#a86b45", "#8d5a3b", "#6f4428", "#563420", "#f6d7b9"]
 THING_NAMES = set(PART_ACTS)
 ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "hop": "bound across it"}
-PART_CAM = {"moon": (8.5, 5.0)}
+PART_CAM = {"moon": (8.5, 14.0), "rocket": (8.0, 12.0)}      # (R, focus height): the camera TILTS UP for the sky Moon / the rocket line (focus above the hero, who stays in the lower frame)
 PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 1.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
-KMIN = {"push": 1.9, "orbit": 2.5, "pullout": 1.9, "fly": 2.5}       # the nearest the camera gets, in units of R, per move
-HERO_NEAR = 13.5                                                        # the camera never gets nearer than this to the hero (hero <= ~45% of the frame, never a huge head)          # camera radius / focus height of a part that is not the default 8.0 / 4.0
+DH = {"push": (20.0, 13.5), "orbit": (16.0, 16.0), "pullout": (13.5, 20.0), "fly": (16.0, 16.0)}   # camera-to-HERO distance (m) at the start / end of each move: the hero is 30-45% of the frame in EVERY act shot (no wides)
+TILT_KEYS = {"thing:moon", "thing:rocket"}                              # lines whose camera tilts up to the sky Moon
+HERO_NEAR = 13.5                                                        # never nearer than this to the hero (never a huge head)
+T_TRANSIT = 16.0                                                        # frames of the camera transit between two pads (worldpic.ts uses the same)
+
+
+def r0(ho: float) -> float:
+    """the base camera scale of a line whose hero stands `ho` m from the pad centre (`R` = r0 * the autofix's distance factor)"""
+    return round((ho + 16.0) / 2.5, 2)
+
+
 # props a brand block may name (worldpic.ts PROPS + the things library): anything else is a missing part
 PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu"} | set(PART_ACTS)
 ALIASES = {"space station": "satellite", "nintendo switch": "handheld", "switch": "handheld", "hybrid console": "handheld", "handheld console": "handheld", "tablet console": "handheld"}
@@ -280,18 +301,22 @@ def _pose(i: int, t: float, lines: list) -> tuple:
     import math
     ln, k, mv = lines[i], _focus(i, lines), lines[i]["move"]
     R, e = ln["R"], _sm(t)
+    sc = R / r0(ln.get("ho", 5.0))               # the quality-gate autofix scales the whole camera distance
     ym = YAW_END + (1 - YAW_END) * _sm(min(t / 0.25, (1 - t) / 0.3))     # near the cut the camera comes onto the route axis (so the piece it leaves and the next one are almost in line)
-    y0 = (0.8, 0.95, 0.65, 0.85, 1.0, 0.7)[i % 6]       # always on the +x side: the HQ stands on the -x side of every pad
+    y0 = ln.get("yaw0") or (0.8, 0.95, 0.65, 0.85, 1.0, 0.7)[i % 6]       # always on the +x side: the HQ stands on the -x side of every pad
     sg = 1 if y0 > 0 else -1
     if mv == "orbit":
-        yaw, d, h = y0 + sg * _lerp(-0.35, 0.75, t), 2.5 * R, 0.3 * R
+        yaw, d, h = y0 + sg * _lerp(-0.35, 0.75, t), sc * (ln.get("ho", 5.0) + 16.0), 0.3 * R
     elif mv == "pullout":
-        yaw, d, h = y0, _lerp(1.9, 3.0, e) * R, _lerp(0.1, 0.6, e) * R
+        yaw, d, h = y0, sc * (ln.get("ho", 5.0) + _lerp(13.5, 20.0, e)), _lerp(0.1, 0.6, e) * R
     elif mv == "fly":
         return ((k[0] + _lerp(-1.5, 1.5, t) * R * sg * ym, k[1] + _lerp(0.12, 0.5, e) * R, k[2] + 2.5 * R), (k[0] + _lerp(-0.4, 0.4, t) * R * sg, k[1], k[2]))
     else:   # push
-        yaw, d, h = y0 * _lerp(1.0, 0.7, e), _lerp(3.2, 1.9, e) * R, _lerp(0.45, 0.15, e) * R
-    return ((k[0] + math.sin(yaw * ym) * d, k[1] + h, k[2] + math.cos(yaw) * d), k)
+        yaw, d, h = y0 * _lerp(1.0, 0.7, e), sc * (ln.get("ho", 5.0) + _lerp(20.0, 13.5, e)), _lerp(0.45, 0.15, e) * R
+    fr, lk = (k[0] + math.sin(yaw * ym) * d, k[1] + h, k[2] + math.cos(yaw) * d), k
+    if ln.get("tilt"):   # the camera stands low and LOOKS UP (about +17 degrees) so the sky Moon (25 degrees up, heading 0.68) is in the frame while the hero stays in the lower frame
+        c = centre(i); fr = (fr[0], c[1] + 2.0, fr[2]); dh = math.hypot(fr[0] - k[0], fr[2] - k[2]); lk = (k[0], c[1] + 2.0 + dh * 0.3, k[2])
+    return fr, lk
 
 
 def camera_track(lines: list, total: int, step: int = 3) -> list:
@@ -305,7 +330,7 @@ def camera_track(lines: list, total: int, step: int = 3) -> list:
             i += 1
         ln = lines[i]
         t = max(0.0, min(1.0, (f - ln["a"]) / max(1, ln["n"])))
-        T0 = min(26.0, ln["n"] * 0.45)
+        T0 = min(T_TRANSIT, ln["n"] * 0.3)
         tt = (f - (ln["a"] + ln["n"] - T0)) / T0
         if i + 1 < len(lines) and tt > 0:
             A, B, e = _pose(i, 1.0, lines), _pose(i + 1, 0.0, lines), _sm(tt)
@@ -343,10 +368,10 @@ def check_world(lines: list, track: list) -> list:
                 best, dmin = ang, math.hypot(*w)
         if best > 11 + math.degrees(math.atan(6.0 / max(dmin, 6.0))):     # the piece (radius ~6 m) must overlap the frame: its centre may sit a little outside the half-width
             bad.append(f"frame {f}: no set-piece in view ({best:.0f} deg off)")
-        if HERO_H / (2 * max(6.0, dmin - lines[i].get("ho", 0.0)) * math.tan(math.radians(FOV / 2))) >= 0.25:       # the hero stands `ho` m camera-side of the piece
+        if HERO_H / (2 * max(6.0, dmin - lines[i].get("ho", 0.0)) * math.tan(math.radians(FOV / 2))) >= 0.30:       # the hero stands `ho` m camera-side of the piece
             big += 1
     if track and big * 2 < len(track):
-        bad.append(f"hero is >= 25% of the frame in only {big}/{len(track)} frames (need half)")
+        bad.append(f"hero is >= 30% of the frame in only {big}/{len(track)} frames (need half)")
     return bad
 
 
@@ -355,15 +380,18 @@ def world_lines(plan: dict) -> list:
     lines, prev_move, order = [], "push", ["push", "orbit", "pullout", "fly"]
     for i, e in enumerate(sc):
         mv = e.get("move") if e.get("move") in MOVES else order[(order.index(prev_move) + 1) % 4]
-        prev_move = mv
         w = e.get("world") or {}
         key = pic_key(w.get("picture", e.get("line", "")))
+        tilt = key in TILT_KEYS
+        if tilt:
+            mv = "push"          # the camera TILTS UP to the sky Moon: a push at yaw 0.8 -> 0.56 keeps the Moon (heading 0.68) in the frame while the hero stays in the lower frame
+        prev_move = mv
         R, ch, verb = piece_of(key)
         ho = PIECE_HO.get(key.split(":")[1] if key.startswith("thing:") and key.split(":")[1] in PIECE_HO else key.split(":")[0], 5.0)
-        R = round((ho + HERO_NEAR) / KMIN[mv], 2)          # camera distance scales with where the hero stands: the lens is always >= 13.5 m from him
+        R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
-        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "verb": verb, "variant": variant})
+        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
     return lines
 
 

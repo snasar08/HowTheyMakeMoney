@@ -21,7 +21,9 @@ export type Pov3 = {
   /** pose everything for the shot-local u; camera = where the lens is (billboards face it) */
   tick: (u: number, camPos: THREE.Vector3) => void;
   /** WORLD format (round 3): what the render probe measures for shot-local u (the active hero of the shared world, its label, every sign) */
-  probe?: (u: number) => { hero?: Char; pose: string; poseAt: (tl: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
+  /** WORLD: hide signs that would be drawn partly outside the frame (called with the final camera) */
+  fit?: (cam: THREE.Camera) => void;
+  probe?: (u: number) => { line: number; hero?: Char; pose: string; poseAt: (tl: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
 };
 
 const T = toonMat;

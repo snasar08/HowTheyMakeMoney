@@ -10,7 +10,7 @@ export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
-  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { label?: THREE.Object3D; signs: THREE.Object3D[] };
+  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { label?: THREE.Object3D; signs: THREE.Object3D[]; line?: number };
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -24,7 +24,7 @@ const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null 
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.insert ? { insert: true } : {}), ...(p.world ? { world: true } : {}) };
+  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.insert ? { insert: true } : {}), ...(p.world ? { world: true, line: p.world.line } : {}) };
   if (!hero) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
   const heroBox = new THREE.Box3(), mb = new THREE.Box3(); let low = ""; let lowY = 9;
@@ -89,6 +89,8 @@ export function probeFrame(p: ProbeIn) {
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
   out.text = { n, off };
+  // ---- WORLD: a sign / badge drawn only partly inside the frame is a clipped word (COC, OCA-COLA): Ah.tsx hides those at draw time; any still visible is reported
+  if (p.world) { const cl: string[] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front) continue; const ins = sb.x0 >= -1 && sb.x1 <= 1 && sb.y0 >= -1 && sb.y1 <= 1, hit = sb.x1 > -1 && sb.x0 < 1 && sb.y1 > -1 && sb.y0 < 1; if (hit && !ins) cl.push(((s as THREE.Mesh).name || "sign")); } if (cl.length) out.clipped = cl.slice(0, 4); }
   // ---- WORLD: the label must not sit on a sign / badge (screen rects), and must be fully on screen
   if (p.world?.label && visibleChain(p.world.label)) {
     const lb = ndcBox(new THREE.Box3().setFromObject(p.world.label), cam), hits: string[] = [];

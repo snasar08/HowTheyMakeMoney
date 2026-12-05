@@ -1,0 +1,255 @@
+{
+  "id": "233",
+  "slug": "world-lego-bricks",
+  "company": "LEGO",
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "draft",
+  "score": 88,
+  "title": "One LEGO Factory's Day Passes Everest",
+  "name_card": "What if you stacked one day of LEGO bricks",
+  "name_sub": "one factory, one day",
+  "description": "What if you stacked one day of LEGO bricks from one factory? LEGO says its Jiaxing, China factory makes around 1.5 million LEGO elements every day. Our math: if every element were a standard 2x4 brick, 9.6 mm tall without studs, 1.5 million x 9.6 mm = 14,400 m, about 14.4 km. Mount Everest is about 8.8 km high. 14.4 km x 365 days = about 5,256 km; space starts at about 100 km (the Karman line). Many elements are smaller than a 2x4, so this is simple made-up math for fun, not a LEGO claim.\n\nSources:\n- LEGO Group careers: Jiaxing, China (1.5 million elements a day): https://www.lego.com/en-us/careers/jiaxing-china\n- Brick dimensions (Bartneck): https://www.bartneck.de/2019/04/21/lego-brick-dimensions-and-measurements/\n- Wikipedia: Mount Everest: https://en.wikipedia.org/wiki/Mount_Everest\n- Wikipedia: Karman line: https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line\n\n#shorts #lego #whatif #howtheymakemoney",
+  "tags": [
+    "lego",
+    "whatif",
+    "bricks",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "ELEMENTS PER DAY",
+  "loop": "Next time you step on a brick, remember:",
+  "cta": "LEGO or Minecraft? Pick one.",
+  "cta_question": "LEGO or Minecraft?",
+  "first_comment": "What is the biggest LEGO set you ever built? \ud83d\udc47",
+  "hero": {
+    "skin": "e0ac84",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "ffd500",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "c9ced6",
+    "height": 0.85
+  },
+  "scenes": [
+    {
+      "narration": "One LEGO factory's day of bricks stacks higher than Mount Everest.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "things": [
+            "chart"
+          ],
+          "view": "wide",
+          "picture": "tower of bricks",
+          "move": "push",
+          "card": {
+            "text": "14.4 KM",
+            "kind": "screen",
+            "sub": "ONE DAY, ONE FACTORY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "LEGO says its Jiaxing factory makes about 1.5 million elements daily.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "dazed",
+          "things": [
+            "chart"
+          ],
+          "view": "ms",
+          "picture": "mountain of bricks",
+          "move": "orbit",
+          "card": {
+            "text": "1.5 MILLION",
+            "kind": "screen",
+            "sub": "A DAY, ONE FACTORY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Say each one is a 2x4 brick, 9.6 millimeters tall.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "calm",
+          "things": [
+            "chart"
+          ],
+          "view": "ms",
+          "picture": "row of bricks stretching away",
+          "move": "push",
+          "card": {
+            "text": "9.6 MM",
+            "kind": "screen",
+            "sub": "ONE BRICK, TALL"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Stack 1.5 million of them, and that is 14.4 kilometers high.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "track",
+          "mood": "dazed",
+          "things": [
+            "chart"
+          ],
+          "view": "ms",
+          "picture": "chart",
+          "move": "orbit",
+          "card": {
+            "text": "14.4 KM",
+            "kind": "screen",
+            "sub": "OUR MATH"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Mount Everest is only 8.8 kilometers high, so your stack wins.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "excited",
+          "things": [
+            "trophy"
+          ],
+          "view": "ms",
+          "picture": "trophy",
+          "move": "push",
+          "card": {
+            "text": "8.8 KM",
+            "kind": "screen",
+            "sub": "EVEREST"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "A year of bricks reaches 5,256 kilometers, and space starts at 100.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "scheme",
+          "things": [
+            "globe"
+          ],
+          "view": "ms",
+          "picture": "rocket",
+          "move": "orbit",
+          "card": {
+            "text": "5,256 KM",
+            "kind": "screen",
+            "sub": "ONE YEAR OF BRICKS"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "LEGO Group careers: Jiaxing, China",
+      "url": "https://www.lego.com/en-us/careers/jiaxing-china"
+    },
+    {
+      "title": "LEGO brick dimensions (Bartneck)",
+      "url": "https://www.bartneck.de/2019/04/21/lego-brick-dimensions-and-measurements/"
+    },
+    {
+      "title": "Wikipedia: Mount Everest",
+      "url": "https://en.wikipedia.org/wiki/Mount_Everest"
+    },
+    {
+      "title": "Wikipedia: Karman line",
+      "url": "https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "LEGO",
+    "colors": [
+      "#d01012",
+      "#ffd500",
+      "#ffffff",
+      "#1a1a1a"
+    ],
+    "props": [
+      "brick",
+      "brick"
+    ],
+    "wall_text": [
+      "LEGO",
+      "1.5 MILLION A DAY"
+    ],
+    "hq": "factory",
+    "centerpiece": "brick",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

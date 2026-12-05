@@ -26,8 +26,8 @@ MIN_HERO = 30.0            # % of the frame height
 MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
 OCCLUDER_AREA = 0.08
 IDLE_MOTION = 0.18         # metres over 0.6 s
-# ---- WORLD format (style 3, round 3): a window on a world, so a pull-out may show a smaller hero, but never a huge head that blocks the picture
-WORLD_MIN_HERO = 22.0      # % of the frame height (median of a shot's probed frames)
+# ---- WORLD format (style 3): the hero is 30%+ of the frame in every act shot (same floor as the other styles), never a huge head that blocks the picture
+WORLD_MIN_HERO = 30.0      # % of the frame height (median of a shot's probed frames)
 WORLD_MAX_HERO = 62.0      # % per frame: above this the head blocks the frame
 FACE_MIN_LUMA = 40         # median luma (0..255) of the face region of the still: below this the face does not read
 FACE_REL = 0.40            # ... and never under 40% of the hero (calibrated on the toon ramp: a lit cheek reads ~0.45-0.5x its albedo luma and extra light cannot lift it past the top ramp step; a face in shadow reads 0.2-0.3x)'s own skin-tone luma (real varied skin tones: a dark tone reads at a lower absolute luma)
@@ -59,6 +59,8 @@ def check(probes: list[dict]) -> dict:
             lb = p.get("label") or {}
             if lb.get("over"):
                 fails.append({"rule": "label_over_sign", "shot": sh, "frame": f, "detail": lb["over"]})
+            if p.get("clipped"):
+                fails.append({"rule": "text_clipped", "shot": sh, "frame": f, "detail": p["clipped"]})
             rc = lb.get("rect")
             if rc and (rc[0] < -1 or rc[2] > 1 or rc[1] < -1 or rc[3] > 1):
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"label": rc}})
@@ -80,6 +82,19 @@ def check(probes: list[dict]) -> dict:
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+    wl = {}      # WORLD: two consecutive shots of the SAME line with the same camera framing (hero box + size) are a repeated shot
+    for sh in sorted(k for k in by_shot if k is not None):
+        ps = [p for p in by_shot[sh] if p.get("world") and p.get("hero") and p.get("line") is not None]
+        if ps:
+            wl[sh] = (ps[0]["line"], ps[0]["hero"]["box"], ps[0]["hero"]["hPct"])
+    prev = None
+    for sh in sorted(wl):
+        if prev is not None and wl[sh][0] == wl[prev][0]:
+            (_, b1, h1), (_, b2, h2) = wl[prev], wl[sh]
+            c1, c2 = ((b1[0] + b1[2]) / 2, (b1[1] + b1[3]) / 2), ((b2[0] + b2[2]) / 2, (b2[1] + b2[3]) / 2)
+            if abs(c1[0] - c2[0]) < 0.12 and abs(c1[1] - c2[1]) < 0.12 and abs(h1 - h2) < 5:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"same framing as shot {prev} (line {wl[sh][0]})"})
+        prev = sh
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
@@ -214,8 +229,15 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             order = ["orbit", "push", "pullout", "fly"]
             nm = next(m for m in order if m != lines[li]["move"] and (li == 0 or m != lines[li - 1]["move"]) and (li + 1 >= len(lines) or m != lines[li + 1]["move"]))
             lines[li]["move"] = nm
-            lines[li]["R"] = round((lines[li].get("ho", 5.0) + wf.HERO_NEAR) / wf.KMIN[nm], 2)
+            lines[li]["R"] = wf.r0(lines[li].get("ho", 5.0))
             done.append(f"line {li}: move -> {nm} (hero off the frame)")
+    for sh in sorted(by.get("repeated_shot", set())):      # the camera did not move between two shots of one line: a move that sweeps more
+        li = line_of(sh)
+        if li is not None:
+            nm = "orbit" if lines[li]["move"] != "orbit" else "pullout"
+            lines[li]["move"] = nm
+            lines[li]["R"] = wf.r0(lines[li].get("ho", 5.0))
+            done.append(f"line {li}: move -> {nm} (repeated shot)")
     for sh in sorted(by.get("hero_big", set())):
         li = line_of(sh)
         if li is not None:
@@ -224,7 +246,7 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
     for sh in sorted(by.get("hero_small", set())):
         li = line_of(sh)
         if li is not None:
-            lines[li]["R"] = round(max(lines[li]["R"] * 0.85, (lines[li].get("ho", 5.0) + 11.0) / wf.KMIN.get(lines[li]["move"], 2.5)), 2)   # never nearer than 11 m to the hero
+            lines[li]["R"] = round(max(lines[li]["R"] * 0.9, wf.r0(lines[li].get("ho", 5.0)) * 0.8), 2)   # never nearer than ~11 m to the hero
             done.append(f"line {li}: camera in (R {lines[li]['R']}) - hero too small")
     for sh in sorted(by.get("frame_dark", set())):
         li = line_of(sh)

@@ -12,7 +12,7 @@ import type { Pov3, CamOut } from "./pov3d";
 
 type V3 = [number, number, number];
 export type WLine = { /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height in the frame (quality-gate autofix moves it off a sign) */ ly?: number };
-export type WTheme = { /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
+export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number };
 
 const PI = Math.PI;
@@ -23,6 +23,7 @@ const pop = (x: number) => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3
 const T = toonMat;
 const HERO_K = 2.9;                  // the hero is small next to the piece but readable
 const SPACING = 44, PAD_R = 13;
+const MOON_BEARING = 0.68, SKY_R = 690;   // the sky Moon / sun sit at this camera heading (radians from -z toward -x; tilt lines push with yaw 0.8 -> 0.56) and 25 degrees up
 
 const ms = (p: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
 const bx = (p: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => ms(p, new THREE.BoxGeometry(w, h, d), m, x, y, z);
@@ -72,7 +73,9 @@ const badgePlane = (text: string, w: number, h: number, bg: string, fg: string, 
 // ------------------------------------------------------------------ the story's props (generic shapes, theme colours)
 type PropFn = (cols: string[], k: number) => THREE.Group;
 const PROPS: Record<string, PropFn> = {
-  can: (c, k) => { const g = new THREE.Group(); cy(g, 0.36, 0.36, 1.1, T(c[k % c.length] === "#ffffff" ? "#c9ced6" : c[(k) % c.length]), 0, 0.55, 0, 14); cy(g, 0.37, 0.37, 0.32, T(c[(k + 2) % c.length]), 0, 0.6, 0, 14); cy(g, 0.3, 0.36, 0.08, T("#d7dbe2"), 0, 1.12, 0, 14); return g; },
+  can: (c) => { const g = new THREE.Group(), body = c[0] === "#ffffff" ? (c[1] ?? "#c9ced6") : c[0], band = c.find((x) => x !== body && lum(x) > 0.5) ?? "#ffffff";   // round 3: reads as a CAN: body + label band, shoulder, silver lid with a rim ring, bottom rim
+    cy(g, 0.36, 0.36, 1.1, T(body), 0, 0.58, 0, 16); cy(g, 0.365, 0.365, 0.26, T(band), 0, 0.58, 0, 16); cy(g, 0.3, 0.36, 0.1, T("#d7dbe2"), 0, 1.18, 0, 16); cy(g, 0.3, 0.3, 0.03, T("#eef1f5"), 0, 1.24, 0, 16);
+    ms(g, new THREE.TorusGeometry(0.3, 0.04, 6, 16), T("#aeb4bd"), 0, 1.245, 0).rotation.x = PI / 2; cy(g, 0.33, 0.36, 0.06, T("#aeb4bd"), 0, 0.03, 0, 16); return g; },
   donut: (c, k) => { const g = new THREE.Group(); const a = ms(g, new THREE.TorusGeometry(0.5, 0.22, 10, 18), T("#d9a066"), 0, 0.3, 0); a.rotation.x = PI / 2; const b = ms(g, new THREE.TorusGeometry(0.5, 0.2, 10, 18), T(c[k % c.length]), 0, 0.4, 0); b.rotation.x = PI / 2; return g; },
   brick: (c, k) => { const g = new THREE.Group(); const col = T(c[k % c.length]); bx(g, 1.1, 0.6, 0.7, col, 0, 0.3, 0); cy(g, 0.14, 0.14, 0.14, col, -0.28, 0.67, 0, 8); cy(g, 0.14, 0.14, 0.14, col, 0.28, 0.67, 0, 8); return g; },
   candy: (c, k) => { const g = new THREE.Group(); const m = sp(g, 0.42, T(c[k % c.length]), 0, 0.3, 0); m.scale.y = 0.62; return g; },
@@ -205,17 +208,11 @@ const handheld: Proc = (th) => {
     tick: (t, tl, hp, phi) => { g.rotation.y = phi * 0.7; const u = sm((tl - 0.2) / 1.2); L.position.x = -(3.95 + 15 * (1 - u)); R.position.x = 3.95 + 15 * (1 - u); L.position.y = 4.4 + (1 - u) * 3 * Math.sin(t * 5); R.position.y = 4.4 + (1 - u) * 3 * Math.cos(t * 5); L.rotation.z = (1 - u) * 0.6; R.rotation.z = -(1 - u) * 0.6; } };
 };
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
-const moonPart: Proc = (th, i, ln) => {
-  const g = new THREE.Group(), Re = 5.2, cyH = ln.ch, r = seeded(th.seed + i * 3 + 1), geo = new THREE.IcosahedronGeometry(Re, 4), pos = geo.attributes.position, col: number[] = [];
-  const lo = new THREE.Color("#8d8d93"), hi = new THREE.Color("#d6d4cc");
-  for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k), n = 0.5 + 0.5 * Math.sin(x * 1.7 + 1) * Math.sin(y * 2.1 + 2) * Math.sin(z * 1.9 + 3), c = lo.clone().lerp(hi, 0.35 + 0.65 * n); col.push(c.r, c.g, c.b); }
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ vertexColors: true })); m.position.y = cyH; g.add(m);
-  for (let k = 0; k < 16; k++) { const a = r() * PI * 2, b = (r() - 0.35) * PI * 0.8, d = new THREE.Vector3(Math.cos(b) * Math.cos(a), Math.sin(b), Math.cos(b) * Math.sin(a)); if (d.z < -0.2) continue; const rr = 0.35 + r() * 0.7, c = ms(g, new THREE.TorusGeometry(rr, 0.1, 6, 20), T("#7c7c84"), d.x * Re * 0.995, cyH + d.y * Re * 0.995, d.z * Re * 0.995); c.lookAt(d.x * Re * 3, cyH + d.y * Re * 3, d.z * Re * 3); }
-  cy(g, 0.8, 1.6, cyH - Re + 0.3, T("#4a4a52"), 0, (cyH - Re) / 2, 0);
-  const pr = th.prop, fl: THREE.Group[] = []; for (let k = 0; k < 5; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.35); g.add(p); fl.push(p); }
-  return { g, heroAt: (t, tl, phi, ho) => { const a = phi + Math.sin(t * 0.5) * 0.6; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose: "jump" }; },
-    tick: (t, tl, hp, phi) => fl.forEach((p, k) => { const u = clamp((tl * 0.5 + k * 0.17) % 1), a = phi + (k - 2) * 0.45, tx = Math.sin(a) * Re * 0.95, tz = Math.cos(a) * Re * 0.95; p.position.set(lerp(tx * 1.8, tx * 0.8, sm(u)), lerp(cyH + 16, cyH + 1.2, sm(u)) + Math.sin(k * 2) * 1.5, lerp(tz * 1.8, tz * 0.8, sm(u))); p.rotation.set(u * 4, u * 3, 0); p.visible = tl > 0.3; }) };
+const moonPart: Proc = (th) => {
+  const g = new THREE.Group(), pr = th.prop, fl: THREE.Group[] = []; for (let k = 0; k < 7; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(1.6); g.add(p); fl.push(p); }
+  const bx0 = -Math.sin(MOON_BEARING), bz0 = -Math.cos(MOON_BEARING);   // the delivery streams up toward the Moon in the SKY (worldpic: skyBody), the camera tilts up to it
+  return { g, heroAt: (t, tl, phi, ho) => { const a = phi + Math.sin(t * 0.5) * 0.35; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose: "jump" }; },
+    tick: (t, tl) => fl.forEach((p, k) => { const u = (tl * 0.35 + k / 7) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 3 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }) };
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart };
 
@@ -249,10 +246,11 @@ const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     return { g, heroAt: (t, tl, phi) => ({ pos: [0, 0.5, 0.2], face: PI / 2 - 0.5 + Math.min(0.5, phi * 0.3), pose: "run" }), tick: (t) => items.forEach((p, k) => { const x = ((((-60 + k * 3 + t * 5) + 60) % 120) + 120) % 120 - 60; p.position.x = x; p.rotation.y = t * 0.5 + k; }) };
   }
   if (base === "stack") {
-    const H = 26; for (let k = 0; k < 24; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); p.position.set(Math.sin(k * 2) * 0.25, 0.7 + k * 1.1, 0); p.rotation.y = k * 0.5; g.add(p); }
-    const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
+    const NS = 15, STEP = 2.75, H = NS * STEP;   // cans (2.5 m tall each) with a gap, a slight wobble, and the whole stack curving up toward the Moon
+    for (let k = 0; k < NS; k++) { const p = unit(pr, th.cols, 0, 1.2), q = k / NS; p.scale.setScalar(2.0); p.position.set(Math.sin(k * 1.7) * 0.2 - q * q * 16, 0.3 + k * STEP, -q * q * 6); p.rotation.set(Math.sin(k * 2.3) * 0.05, k * 0.5, Math.sin(k * 1.3) * 0.06 + q * 0.18); g.add(p); }
+    const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
     return { g, heroAt: (t, tl, phi, ho) => { const u = tri(t * 0.2), a = phi + (u - 0.5) * 0.6; return { pos: at(a, 3.9, 0.3 + u * 4.5), face: a + 0.45, pose: "run" }; },
-      tick: (t, tl) => fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(H + 22, H, u), 0); p.rotation.y = t * 3; p.visible = tl > 0.5; }) };
+      tick: (t, tl) => fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(-0.9 - 16, lerp(H + 22, H + 1.4, u), -6); p.rotation.y = t * 3; p.visible = tl > 0.5; }) };
   }
   if (base === "thing" || base === "moon") {
     const nm = base === "moon" ? "moon" : key.slice(6), act = PART_ACTS[nm];
@@ -282,8 +280,8 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
 };
 
 // ------------------------------------------------------------------ the world
-type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe };
-export type WProbe = { hero?: Char; pose: string; poseAt: (frame: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
+type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
+export type WProbe = { line: number; hero?: Char; pose: string; poseAt: (frame: number) => void; label?: THREE.Object3D; signs: THREE.Object3D[] };
 const CORES = new Map<number, Core>();
 const centre = (i: number): V3 => [0, Math.sin(i * 1.3) * 5, -i * SPACING];   // same route as world_format.centre
 
@@ -296,6 +294,17 @@ const makeCore = (w: WorldFull): Core => {
   const dome = new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -10; root.add(dome);
   if (th.stars || th.tod !== "day") { const n = 420, pa = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = rnd() * PI * 2, y = 0.15 + rnd() * 0.85, r = 850; pa[k * 3] = Math.cos(a) * Math.sqrt(1 - y * y) * r; pa[k * 3 + 1] = y * r; pa[k * 3 + 2] = Math.sin(a) * Math.sqrt(1 - y * y) * r; }
     const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); root.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: "#ffffff", size: 4, sizeAttenuation: false, fog: false }))); }
+  { const bearing = MOON_BEARING, ex = -Math.sin(bearing) * SKY_R, ez = -Math.cos(bearing) * SKY_R, ey = SKY_R * 0.47;   // a real sky: the Moon (grey, shaded, far away) for a moon topic, a sun with a halo by day
+    if (th.body === "moon") {
+      const geo = new THREE.IcosahedronGeometry(105, 4), pos = geo.attributes.position, col: number[] = [], lo = new THREE.Color("#7c7c86"), hi = new THREE.Color("#d9d6cc"), ld = new THREE.Vector3(0.7, 0.45, 0.55).normalize(), nv = new THREE.Vector3();
+      for (let k = 0; k < pos.count; k++) { nv.set(pos.getX(k), pos.getY(k), pos.getZ(k)).normalize(); const x = nv.x * 105, y = nv.y * 105, z = nv.z * 105, n = 0.5 + 0.5 * Math.sin(x * 0.11 + 1) * Math.sin(y * 0.13 + 2) * Math.sin(z * 0.12 + 3), cr = Math.max(0, Math.sin(x * 0.31) * Math.sin(y * 0.29 + 1) * Math.sin(z * 0.33 + 2) - 0.55) * 1.6, sh = 0.32 + 0.68 * clamp(nv.dot(ld) * 0.6 + 0.55), c = lo.clone().lerp(hi, 0.3 + 0.7 * n).multiplyScalar(sh * (1 - cr * 0.5)); col.push(c.r, c.g, c.b); }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const mo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); mo.position.set(ex, ey, ez); dome.add(mo);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(128, 20, 14), new THREE.MeshBasicMaterial({ color: "#c9d6ff", transparent: true, opacity: 0.12, fog: false, depthWrite: false })); halo.position.copy(mo.position); dome.add(halo);
+    } else if (th.body === "sun") {
+      const sun = new THREE.Mesh(new THREE.SphereGeometry(48, 20, 14), new THREE.MeshBasicMaterial({ color: "#fff3b0", fog: false })); sun.position.set(ex, ey, ez); dome.add(sun);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(95, 20, 14), new THREE.MeshBasicMaterial({ color: "#ffe9a0", transparent: true, opacity: 0.22, fog: false, depthWrite: false })); halo.position.copy(sun.position); dome.add(halo);
+    } }
   const night = th.tod === "night";
   const stations: { grp: THREE.Group; piece: Piece; hero: Char; t0: number }[] = [];
   L.forEach((ln, i) => {
@@ -337,7 +346,7 @@ const makeCore = (w: WorldFull): Core => {
       const tl = Math.max(0, (f - L[i].a) / 30);
       const phi = Math.atan2(cam.x - s.grp.position.x, cam.z - s.grp.position.z), h = s.piece.heroAt(tl + 0.8 + i * 0.3, tl, phi, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
       s.piece.tick?.(t + i * 1.7, tl, h.pos, phi);
-      { const T0 = Math.min(26, L[i].n * 0.45), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }   // the hero leaves with the camera and the next one is already there
+      { const T0 = Math.min(16, L[i].n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }   // the hero leaves with the camera and the next one is already there
       s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
     });
     labels.forEach((m, i) => {
@@ -351,17 +360,30 @@ const makeCore = (w: WorldFull): Core => {
       m.scale.setScalar(Math.max(0.001, pop((f - L[i].a) / 10)));
     });
   };
+  const signList: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signList.push(o); });
+  const fitBox = new THREE.Box3(), fitV = new THREE.Vector3();
+  /** a sign / badge only PARTLY inside the frame would show a clipped word (COC, OCA-COLA): hide it at draw time; fully in or fully out stays */
+  const fitSigns = (cam: THREE.Camera) => {
+    cam.updateMatrixWorld(true); (cam as THREE.PerspectiveCamera).updateProjectionMatrix(); root.updateMatrixWorld(true);
+    for (const s of signList) {
+      s.visible = true; fitBox.setFromObject(s); if (fitBox.isEmpty()) continue;
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
+      for (const x of [fitBox.min.x, fitBox.max.x]) for (const y of [fitBox.min.y, fitBox.max.y]) for (const z of [fitBox.min.z, fitBox.max.z]) { fitV.set(x, y, z).project(cam); if (fitV.z > 1) front = false; x0 = Math.min(x0, fitV.x); x1 = Math.max(x1, fitV.x); y0 = Math.min(y0, fitV.y); y1 = Math.max(y1, fitV.y); }
+      const hit = front && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1, ins = x0 >= -1 && x1 <= 1 && y0 >= -1 && y1 <= 1;
+      if (hit && !ins) s.visible = false;
+    }
+  };
   const probeAt = (f: number): WProbe => {   // the render probe (probe.ts) measures the REAL active hero, its label and every sign / badge of the world
     let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++;
     const s = (stations[cur + 1] && stations[cur + 1].hero.root.scale.x > stations[cur].hero.root.scale.x) ? stations[cur + 1] : stations[cur], signs: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signs.push(o); });
-    return { hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: "stand", label: labels[cur] ?? undefined, signs,
+    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: "stand", label: labels[cur] ?? undefined, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
-  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 160, 520), camAt, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt };
+  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 160, 520), camAt, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 
 export const buildWorld = (w: WorldFull, a: number, n: number): Pov3 => {
   let core = CORES.get(w.theme.seed); if (!core) { core = makeCore(w); CORES.set(w.theme.seed, core); }
   const c = core, fr = (u: number) => a + u * Math.max(1, n - 1);
-  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)) };
+  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
 };

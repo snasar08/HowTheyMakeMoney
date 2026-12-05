@@ -646,7 +646,7 @@ const Inner: React.FC = () => {
   let blur = cur.blur;
   const ul = (f - s.a) / Math.max(1, s.n - 1);   // linear 0..1 inside the shot (the POV rigs ease for themselves)
   if (b.pov3) { const c3 = b.pov3.cam(ul); pos = [...c3.from] as V3; look = [...c3.look] as V3; blur = c3.blur; }
-  cam.fov = fovOf(s); cam.near = 0.1; cam.far = 400; cam.updateProjectionMatrix();
+  cam.fov = fovOf(s); cam.near = 0.1; cam.far = s.world ? 2000 : 400; cam.updateProjectionMatrix();
   cam.position.set(...pos); cam.lookAt(...look);
   if (s.hud?.shift) {   // the math cards cover the top: pan the whole picture down by a fraction of the frame height
     const d = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]), dy = s.hud.shift * 2 * d * Math.tan((cam.fov * Math.PI) / 360);
@@ -807,9 +807,10 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  if (b.pov3?.fit && s.world) b.pov3.fit(cam);   // WORLD: a sign cut by the frame edge is hidden (never COC / OCA-COLA)
   if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
     const w = b.pov3.probe(ul), fr = f;
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], world: { label: w.label, signs: w.signs } });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], world: { label: w.label, signs: w.signs, line: w.line } });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

@@ -22,7 +22,7 @@ def test_pic_key_maps_words():
 
 def test_theme_uses_script_brand_block_and_differs_per_company():
     a = wf.world_theme(_script("223-world-red-bull-cans.json"))
-    b = wf.world_theme(_script("224-world-mms.json"))
+    b = wf.world_theme(_script("231-world-mms.json"))
     assert a["text"] == "RED BULL" and a["cols"][0] == "#1c2a5a" and a["prop"] == "can"
     assert b["text"] != a["text"] and b["cols"] != a["cols"] and b["sky"] != a["sky"] and b["prop"] != a["prop"]
     assert wf.world_theme(_script("223-world-red-bull-cans.json")) == a      # deterministic
@@ -60,7 +60,7 @@ def _lines(name):
 
 
 def test_one_label_per_line_short_and_verbatim():
-    for name in ("223-world-red-bull-cans.json", "224-world-mms.json", "225-world-switch-stack.json"):
+    for name in ("223-world-red-bull-cans.json", "231-world-mms.json", "230-world-switch-stack.json"):
         plan, lines = _lines(name)
         text = " ".join(e["text"] for e in plan["scenes"]).replace(",", "")
         for ln in lines:
@@ -73,7 +73,7 @@ def test_one_label_per_line_short_and_verbatim():
 
 
 def test_every_move_keeps_a_piece_in_view_and_hero_big():
-    for name in ("223-world-red-bull-cans.json", "224-world-mms.json", "225-world-switch-stack.json"):
+    for name in ("223-world-red-bull-cans.json", "231-world-mms.json", "230-world-switch-stack.json"):
         plan, lines = _lines(name)
         assert wf.check_world(lines, wf.camera_track(lines, plan["total"])) == []
 
@@ -130,17 +130,17 @@ def test_parts_registry_matches_the_ts_and_has_no_shovel_for_everything():
 
 
 def test_switch_and_coke_scripts_use_their_own_parts():
-    sw = wf.world_lines(toon.make_plan(_s3("225-world-switch-stack")))
+    sw = wf.world_lines(toon.make_plan(_s3("230-world-switch-stack")))
     assert any(l["pic"] == "thing:handheld" for l in sw) and not any(l["pic"] == "thing:console" for l in sw)
-    assert wf.lint_world(_s3("225-world-switch-stack")) == [] and wf.lint_world(_s3("226-world-coca-cola-moon")) == []
-    ck = wf.world_lines(toon.make_plan(_s3("226-world-coca-cola-moon")))
+    assert wf.lint_world(_s3("230-world-switch-stack")) == [] and wf.lint_world(_s3("232-world-coca-cola-moon")) == []
+    ck = wf.world_lines(toon.make_plan(_s3("232-world-coca-cola-moon")))
     assert ck[0]["pic"] == "thing:moon" and all(l["verb"] for l in ck)
 
 
 def test_hero_stays_camera_side_and_never_nearer_than_13m():
-    for stem in ("223-world-red-bull-cans", "225-world-switch-stack", "226-world-coca-cola-moon"):
+    for stem in ("223-world-red-bull-cans", "230-world-switch-stack", "232-world-coca-cola-moon"):
         for l in wf.world_lines(toon.make_plan(_s3(stem))):
-            assert l["ho"] > 0 and l["R"] * wf.KMIN[l["move"]] >= l["ho"] + wf.HERO_NEAR - 0.05
+            assert l["ho"] > 0 and min(wf.DH[l["move"]]) >= wf.HERO_NEAR - 0.05 and l["R"] == wf.r0(l["ho"])
 
 
 def test_gates_label_over_sign_hero_big_face_dark_and_world_autofix(tmp_path):
@@ -157,7 +157,7 @@ def test_gates_label_over_sign_hero_big_face_dark_and_world_autofix(tmp_path):
     assert [x["rule"] for x in qg.check_face([base], str(tmp_path / "d_"))] == ["face_dark"]
     Image.new("RGB", (100, 200), (200, 170, 140)).save(tmp_path / "l_10.jpg")
     assert qg.check_face([base], str(tmp_path / "l_")) == []
-    plan = toon.make_plan(_s3("225-world-switch-stack"))
+    plan = toon.make_plan(_s3("230-world-switch-stack"))
     shots = toon.ah_shots(plan)
     verdict = {"fails": [{"rule": "label_over_sign", "shot": 0, "frame": 1, "detail": []}, {"rule": "hero_big", "shot": 2, "frame": 1, "detail": ""}, {"rule": "face_dark", "shot": 1, "frame": 1, "detail": ""}]}
     done = qg.autofix(shots, verdict)
