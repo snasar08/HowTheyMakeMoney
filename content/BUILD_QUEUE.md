@@ -45,3 +45,4 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [ ] object wallpaper_roll (patterned paper roll, half unrolled), for 211 (now a paper card), Dec 5 p1
 - [ ] object shower_curtain (curtain on a rail with rings), for 211 (now `hanger`), Dec 5 p1
 - [ ] object mailbox (US curbside mailbox, flag up), for 208-famous-bobby-bonilla (now `letter`), Dec 5 p1
+- [ ] object cart (shopping cart), for 212-whatif-black-friday (now box), Dec 5 p1
