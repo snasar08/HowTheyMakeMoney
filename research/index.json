@@ -1,0 +1,53 @@
+{
+  "https://www.mlb.com/news/mason-miller-padres-contract-extension": {
+    "file": "pages/02fdfd8e52a7.txt",
+    "fetched_at": "2026-12-05T16:18:19.675169+00:00",
+    "ok": true,
+    "chars": 6374,
+    "status": 200,
+    "final_url": "https://www.mlb.com/news/mason-miller-padres-contract-extension",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.espn.co.uk/mlb/story/_/id/50654232/sources-mason-miller-padres-reach-long-term-extension": {
+    "file": "pages/318e744836c2.txt",
+    "fetched_at": "2026-12-05T16:18:20.174576+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.co.uk/mlb/story/_/id/50654232/sources-mason-miller-padres-reach-long-term-extension",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlbtraderumors.com/2026/12/padres-mason-miller-agree-to-extension.html": {
+    "file": "pages/120b7e4f58c3.txt",
+    "fetched_at": "2026-12-05T16:18:20.684875+00:00",
+    "ok": true,
+    "chars": 43593,
+    "status": 200,
+    "final_url": "https://www.mlbtraderumors.com/2026/12/padres-mason-miller-agree-to-extension.html",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Mason_Miller_(baseball)": {
+    "file": "pages/c352643307ad.txt",
+    "fetched_at": "2026-12-05T16:18:21.285737+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.youtube.com/results?search_query=mason+miller+extension&sp=EgIIAw%253D%253D": {
+    "file": "pages/9b83f6ee7729.txt",
+    "fetched_at": "2026-12-05T16:18:21.938016+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=mason+miller+extension&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.baseball-reference.com/players/m/millema02.shtml": {
+    "file": "pages/fc65812b0a7c.txt",
+    "fetched_at": "2026-12-05T16:18:22.762351+00:00",
+    "ok": true,
+    "chars": 18979,
+    "status": 200,
+    "final_url": "https://www.baseball-reference.com/players/m/millema02.shtml",
+    "content_type": "text/html"
+  }
+}
