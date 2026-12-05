@@ -1,0 +1,53 @@
+{
+  "https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025": {
+    "file": "pages/cc1765283751.txt",
+    "fetched_at": "2026-12-05T16:25:32.797621+00:00",
+    "ok": true,
+    "chars": 9914,
+    "status": 200,
+    "final_url": "https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.nbcnews.com/business/consumer/holiday-gift-returns-bargain-bin-resale-auctions-rcna131955": {
+    "file": "pages/6fa488ed189a.txt",
+    "fetched_at": "2026-12-05T16:25:33.399003+00:00",
+    "ok": true,
+    "chars": 9507,
+    "status": 200,
+    "final_url": "https://www.nbcnews.com/business/consumer/holiday-gift-returns-bargain-bin-resale-auctions-rcna131955",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.cnbc.com/2022/02/19/liquidation-services-resell-returned-items-a-644-billion-business.html": {
+    "file": "pages/6944fea675fb.txt",
+    "fetched_at": "2026-12-05T16:25:34.897711+00:00",
+    "ok": true,
+    "chars": 11116,
+    "status": 200,
+    "final_url": "https://www.cnbc.com/2022/02/19/liquidation-services-resell-returned-items-a-644-billion-business.html",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.npr.org/2022/01/12/1072447059/no-such-thing-as-a-free-return": {
+    "file": "pages/5eb8d8d24d40.txt",
+    "fetched_at": "2026-12-05T16:25:36.345543+00:00",
+    "ok": true,
+    "chars": 3949,
+    "status": 200,
+    "final_url": "https://www.npr.org/2022/01/12/1072447059/no-such-thing-as-a-free-return",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://www.marketplace.org/2023/01/27/inside-the-booming-business-of-reselling-returned-merchandise": {
+    "file": "pages/d7505f1c9b44.txt",
+    "fetched_at": "2026-12-05T16:25:37.215569+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.youtube.com/results?search_query=what+happens+to+online+returns&sp=EgIIAw%253D%253D": {
+    "file": "pages/b5e7d8849038.txt",
+    "fetched_at": "2026-12-05T16:25:38.084279+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=what+happens+to+online+returns&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
