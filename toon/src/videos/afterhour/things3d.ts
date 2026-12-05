@@ -861,7 +861,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Dec 5 (v3): bubble wrap: a fat cyan ROLL lying across the back with a sheet unrolled down in front, 5x4 big round domed bubbles in a grid, a white shine dot on each, two bubbles pop (flatten) in turn
   bubblewrap: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#4fd8ff", film = "#8be9ff", shine = "#ffffff";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#18bff0", film = "#6fdcff", shine = "#ffffff";
     const roll = new THREE.Group(); roll.position.set(0, 0.25, -0.3); o.add(roll);
     cy(roll, 0.25, 0.25, 0.9, col, 0, 0, 0, [0, 0, PI / 2], 28);
     cy(roll, 0.1, 0.1, 0.94, "#c6f4ff", 0, 0, 0, [0, 0, PI / 2], 16);                                     // hollow-looking core
