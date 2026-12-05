@@ -1,0 +1,338 @@
+{
+  "id": "211",
+  "slug": "story-bubble-wrap",
+  "company": "Bubble Wrap (Sealed Air)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "Why 1 Wallpaper Flop Made 5.4 Billion",
+  "name_card": "You are Alfred Fielding",
+  "name_sub": "a true story",
+  "description": "You're Alfred Fielding, and your wallpaper is a flop. A true story of how Bubble Wrap began.\n\nSources:\n- Wikipedia: Bubble wrap: https://en.wikipedia.org/wiki/Bubble_wrap\n- Wikipedia: Bubble Wrap (brand): https://en.wikipedia.org/wiki/Alfred_Fielding\n- Wikipedia: Sealed Air: https://en.wikipedia.org/wiki/Sealed_Air\n\nFrom the cited pages: in 1957 engineers Alfred Fielding and Marc Chavannes sealed two shower curtains together, making air bubbles, and tried to sell it as wallpaper; when that failed they sold it as greenhouse insulation; Sealed Air was founded in 1960 on the invention; Bubble Wrap's first packaging client was IBM, which used it to protect the IBM 1401 computer during shipment; Sealed Air had 5.4 billion dollars in revenue in 2024. Not financial advice.\n\n#shorts #bubblewrap #sealedair #howtheymakemoney",
+  "tags": [
+    "bubble wrap",
+    "sealed air",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you pop a bubble, remember:",
+  "cta": "Wallpaper or bubbles? Comment your pick.",
+  "cta_question": "Wallpaper or bubbles?",
+  "first_comment": "Bubbles for me: IBM wrapped its computers in them. Wallpaper or bubbles? 👇",
+  "hero": {
+    "skin": "e8b890",
+    "hair": "short",
+    "hair_color": "4a3a2a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2f6fb5",
+    "pants": "3a3f4a",
+    "shoes": "2a2a2a",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [],
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "box",
+    "plant": 3
+  },
+  "scenes": [
+    {
+      "narration": "A wallpaper flop started a company making 5.4 billion. But in 1957, you seal two shower curtains together.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "4a3a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2f6fb5",
+          "pants": "3a3f4a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "shock",
+          "card": {
+            "text": "$5.4 BILLION",
+            "kind": "screen",
+            "sub": "SEALED AIR, 2024"
+          },
+          "beat": "money",
+          "view": "face"
+        },
+        {
+          "place": "bathroom",
+          "mood": "calm",
+          "things": [
+            "hanger"
+          ],
+          "card": {
+            "text": "1957",
+            "kind": "flip",
+            "sub": "YEAR"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "You and Marc Chavannes trap air bubbles inside. The wallpaper flops.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "4a3a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2f6fb5",
+          "pants": "3a3f4a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "scheme",
+          "who": {
+            "jacket": "#2e8b57",
+            "pants": "#3a3f4a",
+            "boots": "#2a2a2a",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#8a8a8a",
+            "skin": "#e8b890"
+          },
+          "card": {
+            "text": "AIR BUBBLES",
+            "kind": "white"
+          },
+          "view": "ws"
+        },
+        {
+          "place": "store",
+          "mood": "sad",
+          "card": {
+            "text": "WALLPAPER",
+            "kind": "paper"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So you sell it to greenhouses. But the real buyer makes computers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "farm",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "4a3a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2f6fb5",
+          "pants": "3a3f4a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "farm",
+          "mood": "excited",
+          "things": [
+            "plant"
+          ],
+          "card": {
+            "text": "INSULATION",
+            "kind": "sign"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "shock",
+          "things": [
+            "monitor"
+          ],
+          "who": {
+            "jacket": "#f2f2f2",
+            "pants": "#2b2f3a",
+            "boots": "#2a2a2a",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#2a1d14",
+            "skin": "#d9a577"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "In 1960, you start Sealed Air. Then IBM wraps its new computers in your bubbles.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "4a3a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2f6fb5",
+          "pants": "3a3f4a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "proud",
+          "card": {
+            "text": "1960",
+            "kind": "flip",
+            "sub": "YEAR"
+          },
+          "brand": {
+            "name": "SEALED AIR",
+            "bg": "#1b5fa8",
+            "fg": "#ffffff"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "excited",
+          "who": {
+            "jacket": "#f2f2f2",
+            "pants": "#2b2f3a",
+            "boots": "#2a2a2a",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#2a1d14",
+            "skin": "#d9a577"
+          },
+          "things": [
+            "monitor",
+            "box"
+          ],
+          "brand": {
+            "name": "IBM",
+            "bg": "#1f70c1",
+            "fg": "#ffffff"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Sealed Air made 5.4 billion dollars in 2024. And everyone still pops your failed wallpaper, straight out of the box.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b890",
+          "hair": "short",
+          "hair_color": "4a3a2a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2f6fb5",
+          "pants": "3a3f4a",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "card": {
+            "text": "$5.4 BILLION",
+            "kind": "screen",
+            "sub": "2024"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "beat": "money",
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "laugh",
+          "things": [
+            "box"
+          ],
+          "crowd": 20,
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Bubble wrap",
+      "url": "https://en.wikipedia.org/wiki/Bubble_wrap"
+    },
+    {
+      "title": "Wikipedia: Bubble Wrap (brand)",
+      "url": "https://en.wikipedia.org/wiki/Alfred_Fielding"
+    },
+    {
+      "title": "Wikipedia: Sealed Air",
+      "url": "https://en.wikipedia.org/wiki/Sealed_Air"
+    }
+  ],
+  "length_test": "short",
+  "look": "afterhour",
+  "outlier": null
+}
