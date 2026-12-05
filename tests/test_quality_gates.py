@@ -182,3 +182,19 @@ def test_insert_product_is_added_to_the_scene():
     rig = (root / "insertrig.ts").read_text(encoding="utf8")
     m = re.search(r"multiplyScalar\(([\d.]+)\)", rig)
     assert m and float(m.group(1)) <= 2.5          # forearm + cuff + hand entering from the edge, not full-length sticks
+
+
+def test_gate_fails_closed_and_frames_are_validated():
+    import pytest
+    from pipeline import quality_gates as q
+    shots = [{"a": 0, "n": 30}, {"a": 30, "n": 30}]
+    assert q.integrity_fails([], shots, [10, 40], 1)                       # nothing rendered + renderer failed
+    assert q.integrity_fails([{"shot": 0}], shots, [10, 40], 0)             # a shot missing
+    assert not q.integrity_fails([{"shot": 0}, {"shot": 1}], shots, [10, 40], 0)
+    with pytest.raises(AssertionError):
+        q.assert_shot_frames([{"a": float("nan"), "n": 30}])
+    with pytest.raises(AssertionError):
+        q.assert_shot_frames([{"a": 0, "n": 0}])
+    assert q.parse_frames("1 2,3") == [1, 2, 3]
+    with pytest.raises(ValueError):
+        q.parse_frames("")

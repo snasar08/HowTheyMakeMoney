@@ -2471,6 +2471,8 @@ def ah_shots(plan: dict) -> list:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
+    from pipeline.quality_gates import assert_shot_frames
+    assert_shot_frames(shots)
     return shots
 
 
