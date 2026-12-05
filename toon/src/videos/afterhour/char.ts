@@ -1068,6 +1068,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     if (expr === "gulp") head.rotation.x -= 0.05;
   };
   set(0, "stand", "neutral", false);
+  root.userData.char = true;
   return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
     mouth: () => { head.updateWorldMatrix(true, false); return _mouth.set(0, MY, MZ).applyMatrix4(head.matrixWorld).clone(); } };
 }

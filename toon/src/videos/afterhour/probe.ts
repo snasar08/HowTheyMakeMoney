@@ -105,7 +105,7 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
       const gt = m.geometry?.type ?? ""; if (!/^(Sphere|Cylinder|Torus|Cone|Capsule)Geometry$/.test(gt)) return;
-      for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.name) return;      // named itself or inside a named group = a known thing
+      for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.name || q.userData.char) return;      // named itself, inside a named group or part of a character (his hair is not an unnamed ball) = a known thing
       const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
       const nb = ndcBox(bb, cam); if (!nb.front) return;
