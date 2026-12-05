@@ -861,7 +861,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Dec 5 (v3): bubble wrap: a fat cyan ROLL lying across the back with a sheet unrolled down in front, 5x4 big round domed bubbles in a grid, a white shine dot on each, two bubbles pop (flatten) in turn
   bubblewrap: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#18bff0", film = "#6fdcff", shine = "#ffffff";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#18bff0", film = "#2fc4f2", shine = "#ffffff";
     const roll = new THREE.Group(); roll.position.set(0, 0.25, -0.3); o.add(roll);
     cy(roll, 0.25, 0.25, 0.9, col, 0, 0, 0, [0, 0, PI / 2], 28);
     cy(roll, 0.1, 0.1, 0.94, "#c6f4ff", 0, 0, 0, [0, 0, PI / 2], 16);                                     // hollow-looking core
@@ -873,7 +873,7 @@ const B: Record<ThingName, Builder> = {
     for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) {
       const x = -0.38 + k * 0.19, z = 0.12 + r * 0.2;
       bub.push(sp(sheet, 0.085, film, x, 0.045, z, [1, 0.7, 1], 14));
-      hi.push(sp(sheet, 0.02, shine, x - 0.03, 0.1, z - 0.03, [1, 0.6, 1], 8));
+      hi.push(sp(sheet, 0.026, shine, x - 0.03, 0.1, z - 0.03, [1, 0.6, 1], 8));
     }
     const p1 = 7, p2 = 16;
     return { g, tick: (t) => {
