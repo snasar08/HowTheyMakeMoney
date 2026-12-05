@@ -79,13 +79,16 @@
             "sub": "SEALED AIR, 2024"
           },
           "beat": "money",
-          "view": "face"
+          "view": "face",
+          "things": [
+            "wallpaper_roll"
+          ]
         },
         {
           "place": "bathroom",
           "mood": "calm",
           "things": [
-            "hanger"
+            "shower_curtain"
           ],
           "card": {
             "text": "1957",
@@ -136,7 +139,8 @@
             "text": "AIR BUBBLES",
             "kind": "white"
           },
-          "view": "ws"
+          "view": "ws",
+          "things": []
         },
         {
           "place": "store",
@@ -145,7 +149,10 @@
             "text": "WALLPAPER",
             "kind": "paper"
           },
-          "view": "face"
+          "view": "face",
+          "things": [
+            "wallpaper_roll"
+          ]
         }
       ]
     },

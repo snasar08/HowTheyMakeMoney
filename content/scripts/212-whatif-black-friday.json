@@ -63,7 +63,7 @@
           "beat": "money",
           "things": [
             "cashstack",
-            "box"
+            "cart"
           ],
           "card": {
             "text": "13.1 BILLION",
@@ -101,8 +101,7 @@
           "place": "store",
           "mood": "calm",
           "things": [
-            "cash",
-            "clock"
+            "cart"
           ],
           "view": "ms"
         }
@@ -173,7 +172,7 @@
           "mood": "shock",
           "beat": "money",
           "things": [
-            "box",
+            "cart",
             "truck"
           ],
           "card": {

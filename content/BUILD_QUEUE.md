@@ -41,9 +41,9 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [x] set diamond (baseball field), Nov 18
 - [x] objects soccerball, chatbot, glasses, dumbbell, hanger, dome, Nov 18
 - [x] object fort_fence: every library model (index*.json) is now drawable from `things` (toon.AH_ALL_THINGS), Nov 18
-- [ ] object bubblewrap (a clear sheet / roll of round air bubbles, a few popping), for 211-story-bubble-wrap (now white cards + box), Dec 5 p1
-- [ ] object wallpaper_roll (patterned paper roll, half unrolled), for 211 (now a paper card), Dec 5 p1
-- [ ] object shower_curtain (curtain on a rail with rings), for 211 (now `hanger`), Dec 5 p1
-- [ ] object mailbox (US curbside mailbox, flag up), for 208-famous-bobby-bonilla (now `letter`), Dec 5 p1
-- [ ] object cart (shopping cart), for 212-whatif-black-friday (now box), Dec 5 p1
+- [ ] object bubblewrap (a clear sheet / roll of round air bubbles, a few popping), for 211-story-bubble-wrap (now white cards + box), Dec 5 p1 (Dec 5 p3: tried twice on things-test/20261205-p3, still reads as a pale panel/dumplings; builder kept in things3d.ts but NOT wired or used: needs bolder cyan, fewer bigger bubbles, a clear roll)
+- [x] object wallpaper_roll (patterned paper roll, half unrolled), for 211 (now a paper card), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
+- [x] object shower_curtain (curtain on a rail with rings), for 211 (now `hanger`), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
+- [x] object mailbox (US curbside mailbox, flag up), for 208-famous-bobby-bonilla (now `letter`), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
+- [x] object cart (shopping cart), for 212-whatif-black-friday (now box), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
 - [ ] object frisbee (a plastic flying disc, slight spin/tilt), for 216-story-frisbee (now `box` + a Frisbee brand sign), Dec 5 p3
