@@ -1,0 +1,35 @@
+{
+  "https://business.adobe.com/resources/holiday-shopping-report.html?issue=64": {
+    "file": "pages/a670ad95f269.txt",
+    "fetched_at": "2026-12-05T16:23:53.846919+00:00",
+    "ok": false,
+    "error": "TimeoutError('The read operation timed out')"
+  },
+  "https://news3lv.com/news/nation-world/online-black-friday-sales-beat-expectations-as-shoppers-spend-131-billion-amid-inflation-household-budgets-adobe-analytics-cyber-monday-increase-the-national-retail-federation": {
+    "file": "pages/5198a8c75070.txt",
+    "fetched_at": "2026-12-05T16:24:54.259677+00:00",
+    "ok": true,
+    "chars": 4418,
+    "status": 200,
+    "final_url": "https://news3lv.com/news/nation-world/online-black-friday-sales-beat-expectations-as-shoppers-spend-131-billion-amid-inflation-household-budgets-adobe-analytics-cyber-monday-increase-the-national-retail-federation",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://stocktwits.com/news-articles/markets/equity/us-black-friday-online-sales-2026-13b-adobe-report-inflation/cNRRA2QR9Vr": {
+    "file": "pages/31f85e42c706.txt",
+    "fetched_at": "2026-12-05T16:24:54.669537+00:00",
+    "ok": true,
+    "chars": 6662,
+    "status": 200,
+    "final_url": "https://stocktwits.com/news-articles/markets/equity/us-black-friday-online-sales-2026-13b-adobe-report-inflation/cNRRA2QR9Vr",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.youtube.com/results?search_query=black+friday+2026+online+spending&sp=EgIIAw%253D%253D": {
+    "file": "pages/cabaac14e979.txt",
+    "fetched_at": "2026-12-05T16:24:55.208652+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=black+friday+2026+online+spending&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
