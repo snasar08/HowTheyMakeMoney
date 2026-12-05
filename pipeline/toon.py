@@ -419,7 +419,9 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("wallpaper_roll", r"\bwallpapers?\b"),
+AH_CODE_WORDS = [("bubblewrap", r"\bbubble ?wrap(?:s|ped)?\b"),
+                 ("frisbee", r"\bfrisbees?\b|\bflying discs?\b"),
+                 ("wallpaper_roll", r"\bwallpapers?\b"),
                  ("shower_curtain", r"\bshower curtains?\b"),
                  ("mailbox", r"\bmail ?box(?:es)?\b"),
                  ("cart", r"\bshopping (?:carts?|trolleys?)\b|\bcarts?\b"),
