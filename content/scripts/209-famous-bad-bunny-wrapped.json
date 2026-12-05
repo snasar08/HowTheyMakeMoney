@@ -273,7 +273,12 @@
           "things": [
             "mic"
           ],
-          "view": "face"
+          "view": "face",
+          "card": {
+            "text": "600,000",
+            "kind": "sign",
+            "sub": "FANS, 30 HOME SHOWS"
+          }
         }
       ]
     }
