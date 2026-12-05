@@ -46,5 +46,5 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [x] object shower_curtain (curtain on a rail with rings), for 211 (now `hanger`), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
 - [x] object mailbox (US curbside mailbox, flag up), for 208-famous-bobby-bonilla (now `letter`), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
 - [x] object cart (shopping cart), for 212-whatif-black-friday (now box), Dec 5 p1 -> BUILT, tested on things-test/20261205-p3, stills checked, swapped in, Dec 5 p3
-- [ ] object backpack (a school backpack, zipper + straps), for 218-pov-amazon-100 (now `box`/phone + a $100 card), Dec 5 p4
+- [ ] object backpack (a school backpack, zipper + straps), for 218-pov-amazon-100 (now `box`/phone + a $100 card), Dec 5 p4: built on things-test/20261205-p4b (e9e18e6, blue body, navy pocket, red straps), still was cropped at the frame edge so NOT verified or merged; re-test with the object at x -0.4 (218 is a draft, low priority)
 - [x] object frisbee (Dec 5 p4: orange disc with rim + rings, tested on things-test/20261205-p4, still checked, wired + swapped into 216) (a plastic flying disc, slight spin/tilt), for 216-story-frisbee (now `box` + a Frisbee brand sign), Dec 5 p3
