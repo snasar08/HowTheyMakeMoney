@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
   "name_card": "Tiger Woods",
@@ -126,7 +126,8 @@
             "kind": "sign",
             "sub": "ON TELEVISION"
           },
-          "view": "wide"
+          "view": "wide",
+          "act": "none"
         }
       ]
     },
@@ -216,7 +217,8 @@
             "kind": "screen",
             "sub": "NIKE, 5 YEARS"
           },
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         }
       ]
     },
@@ -299,7 +301,8 @@
             "kind": "sign",
             "sub": "FROM PRIZE MONEY"
           },
-          "view": "face"
+          "view": "face",
+          "act": "none"
         },
         {
           "place": "mansion",
@@ -330,10 +333,5 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run | Dec 5 part 3: eyes held 4 acts (club, trophy, cash not seen in small wide stills); those 4 lines now `act: none` (set, things and cards stay), putt kept",
-  "needs_fix": [
-    "act arms_wide_big unclear at frames 118-251: The character is standing still and not performing the arms wide action.",
-    "act jaw_drop_step unclear at frames 358-473: The character is standing at a desk and not performing a jaw drop step action.",
-    "act golf_swing unclear at frames 615-716: The character is standing on the course without a golf club in hand."
-  ]
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run | Dec 5 part 3: eyes held 4 acts (club, trophy, cash not seen in small wide stills); those 4 lines now `act: none` (set, things and cards stay), putt kept | Dec 5 part 4: nightly re-held arms_wide_big (TV line), jaw_drop_step (Nike 105M line), golf_swing (prize-money line, act did not fit the words); those 3 lines now `act: none`"
 }

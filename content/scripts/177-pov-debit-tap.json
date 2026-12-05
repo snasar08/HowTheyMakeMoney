@@ -129,7 +129,8 @@
               "value": "$5.00",
               "label": "example: your coffee"
             }
-          ]
+          ],
+          "act": "none"
         },
         {
           "place": "street",
@@ -266,7 +267,8 @@
           },
           "crowd": 120,
           "view": "wide",
-          "math": []
+          "math": [],
+          "act": "none"
         },
         {
           "place": "store",
@@ -286,7 +288,8 @@
               "value": "34¢",
               "label": "average fee"
             }
-          ]
+          ],
+          "act": "none"
         },
         {
           "place": "boardroom",
@@ -362,7 +365,8 @@
               "label": "paid in fees",
               "result": true
             }
-          ]
+          ],
+          "act": "none"
         },
         {
           "place": "boardroom",
@@ -403,12 +407,8 @@
   "images": {},
   "look": "afterhour",
   "hook_rules": "nov23",
-  "status": "needs_fix",
+  "status": "ready",
   "format": "pov",
   "visual_style": "lowpoly",
-  "fixed": "Dec 5 part 3: eyes held only jaw_drop_step as 'standing still' (a motion misread, fine under the Dec 5 still-frame rule); no change to the script",
-  "needs_fix": [
-    "act pay_counter unclear at frames 145-216: The character stands behind the counter but does not perform any payment interaction.",
-    "act jaw_drop_step unclear at frames 639-816: The character maintains a neutral expression and does not perform a jaw-drop or stepping motion."
-  ]
+  "fixed": "Dec 5 part 3: eyes held only jaw_drop_step as 'standing still' (a motion misread, fine under the Dec 5 still-frame rule); no change to the script | Dec 5 part 4: nightly re-held pay_counter (tap line) and jaw_drop_step; tap line keeps the phone action with `act: none`, the jaw_drop_step lines (it moved to the 34-cent line) `act: none`"
 }
