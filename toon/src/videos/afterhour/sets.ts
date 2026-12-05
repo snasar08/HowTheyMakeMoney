@@ -2480,6 +2480,6 @@ export const makeSet = (name: SetName, theme?: RoomTheme, hq?: Hq): SetObj => {
   const ck = (name === "buildroom" ? (hq ? `${name}|${hq.key}` : theme ? `buildroom:${JSON.stringify(theme)}` : name) : name) as SetName;
   if (name === "buildroom") ROOM_THEME = hq ? {} : theme ?? {};
   let s = CACHE.get(ck);
-  if (!s) { s = name === "buildroom" && hq ? buildroom(hq) : BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); CACHE.set(ck, s); }   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
+  if (!s) { s = name === "buildroom" && hq ? buildroom(hq) : BUILD[name](); kitSet(name, s); addPools(s, name); dressSet(name, s); { const hc = dressHall(name, s); try { dressDetail(name, s); } catch (e) { console.warn("detail failed", name, String(e)); } populate(name, s, hc); } kitClear(name, s); if (["farm", "oldtown", "beach", "port", "quay", "suburb", "arcade", "themepark", "station"].includes(name)) s.root.name = s.root.name || name; CACHE.set(ck, s); }      // a kit PLACE is a known thing: its trees / umbrellas / silos are not "unnamed big objects"   // round 2: deep hall behind the back wall, then the people (crowd.ts / hall.ts)
   return s;
 };

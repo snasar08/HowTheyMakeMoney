@@ -160,6 +160,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
   }
   return build.pieces.map((pc, idx) => {
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
+    g.name = pc.name;      // a named piece: the probe's unnamed-big-object rule knows it
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
     const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : pc.name.startsWith("souv_") && !wall ? { root: souvenirPiece(pc.name), size: 1.4 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : isProduct(pc.name) && !wall ? { root: productStand(pc.name, build.hq?.colors.accent, build.hq?.colors.dark), size: 2 } : (pc.name === "theme_park" || pc.name === "mini_town") && !wall ? { root: themeParkStand(build.hq?.colors.accent, build.hq?.colors.dark, pc.name === "mini_town", build.hq?.kind, build.hq?.text), size: 2 } : pc.name === "name_sign" ? { root: nameSign(pc.text ?? build.hq?.text ?? "NAME", build.hq?.colors.dark, build.hq?.colors.accent), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);

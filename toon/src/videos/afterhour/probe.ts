@@ -153,7 +153,7 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
       const mat = m.material as THREE.Material | undefined; if (mat && (mat.side === THREE.BackSide || (mat as THREE.MeshBasicMaterial).transparent)) return;
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()), mx = Math.max(sz.x, sz.y, sz.z), mn = Math.min(sz.x, sz.y, sz.z);
-      if (mx > 40 || mn < 0.05) return;                                    // skies / ground slabs / paper-thin planes are not solids
+      if (mx > 40 || mn < 0.05 || (m.geometry?.type === "SphereGeometry" && mx > 8)) return;      // (a sky dome is not a solid)                                    // skies / ground slabs / paper-thin planes are not solids
       if (bb.containsPoint(cam.position)) ins.push({ name: m.name || o.parent?.name || "", geo: m.geometry?.type ?? "", size: +mx.toFixed(2) }); });
     if (ins.length) out.camInside = ins.slice(0, 3); }
   // ---- mini-town buildings (userData.town walls / roofs / awnings) must carry brand colour: white / grey ones fail

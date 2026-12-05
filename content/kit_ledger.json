@@ -22,5 +22,11 @@
     "brand": "ERAS TOUR",
     "kit": "music",
     "variant": 0
+  },
+  {
+    "script_id": "227",
+    "brand": "WILLIAMS",
+    "kit": "locker",
+    "variant": 2
   }
 ]

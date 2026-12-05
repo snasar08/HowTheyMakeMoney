@@ -1,0 +1,221 @@
+{
+  "id": "227",
+  "slug": "live-serena",
+  "company": "Serena Williams",
+  "format": "live",
+  "story_mode": "live",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 85,
+  "title": "You're Serena Williams: 23 Major Titles",
+  "name_card": "You are Serena Williams",
+  "name_sub": "Tennis player",
+  "tags": [
+    "serena williams",
+    "tennis",
+    "live-it",
+    "you-are",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "HER LOCKER ROOM",
+  "loop": "So next time you pick up a racket, remember:",
+  "cta": "Which Serena title is your favorite? Comment it.",
+  "cta_question": "Which Serena title is your favorite?",
+  "first_comment": "23 major singles titles, the most in the Open Era. Which one is your favorite?",
+  "hero": {
+    "skin": "8d5a3b",
+    "hair": "ponytail",
+    "hair_color": "1a1210",
+    "outfit": "hoodie",
+    "shirt": "6b2fa0",
+    "pants": "ffffff",
+    "trim": "ffffff",
+    "shoes": "ffffff",
+    "height": 1.0
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Serena Williams",
+      "url": "https://en.wikipedia.org/wiki/Serena_Williams"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "brand": {
+    "name": "WILLIAMS",
+    "colors": [
+      "#6b2fa0",
+      "#ffffff",
+      "#111111"
+    ],
+    "props": [
+      "tennisracket"
+    ],
+    "wall_text": [
+      "WILLIAMS"
+    ],
+    "hq": "locker_room",
+    "centerpiece": "trophy",
+    "hq_details": [
+      "k_arena_banner"
+    ],
+    "symbol": "ball"
+  },
+  "scenes": [
+    {
+      "narration": "You're Serena Williams, and you are ranked world number one for 319 weeks.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "ponytail",
+          "hair_color": "1a1210",
+          "outfit": "hoodie",
+          "shirt": "6b2fa0",
+          "pants": "ffffff",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "act": "watch_counter",
+          "mood": "proud"
+        }
+      ]
+    },
+    {
+      "narration": "You win 73 singles titles on the WTA Tour.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "ponytail",
+          "hair_color": "1a1210",
+          "outfit": "hoodie",
+          "shirt": "6b2fa0",
+          "pants": "ffffff",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "act": "tennis_forehand",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "narration": "That includes 23 major singles titles, the most in the Open Era.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "ponytail",
+          "hair_color": "1a1210",
+          "outfit": "hoodie",
+          "shirt": "6b2fa0",
+          "pants": "ffffff",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "act": "raise_trophy",
+          "mood": "proud",
+          "card": {
+            "text": "23 MAJORS",
+            "kind": "screen",
+            "sub": "SINGLES TITLES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You finish the year ranked number one five times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "ponytail",
+          "hair_color": "1a1210",
+          "outfit": "hoodie",
+          "shirt": "6b2fa0",
+          "pants": "ffffff",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "act": "tennis_forehand",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "narration": "You are the only player with a Career Golden Slam in both singles and doubles.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5a3b",
+          "hair": "ponytail",
+          "hair_color": "1a1210",
+          "outfit": "hoodie",
+          "shirt": "6b2fa0",
+          "pants": "ffffff",
+          "trim": "ffffff",
+          "shoes": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "beat": "walk",
+          "act": "raise_trophy",
+          "mood": "laugh"
+        }
+      ]
+    }
+  ]
+}
