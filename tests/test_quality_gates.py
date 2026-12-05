@@ -44,7 +44,7 @@ def test_autofix_edits_the_plan():
     v = {"fails": [{"rule": "sit_no_seat", "shot": 0}, {"rule": "occlusion", "shot": 0}, {"rule": "hero_small", "shot": 1}, {"rule": "idle", "shot": 1}]}
     done = qg.autofix(shots, v)
     assert done and shots[0]["act"]["kind"] == "point_map" and not any(c.get("fg") for c in shots[0]["chars"])
-    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "watch_counter"
+    assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "watch_counter" and any("IDLE" in d for d in done)   # an idle shot is reported, never papered over with another act
 
 
 def test_messi_plan_causes_fixed():
@@ -145,3 +145,92 @@ def test_trip_last_line_ends_in_the_room_with_all_souvenirs():
     assert {"souv_sapling_pot", "souv_trash_trophy", "souv_water_jug"} <= set(names)
     src = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
     assert "pointed bow" in src and "flag with his badge" in src and "rail" in src          # a real boat: hull, rail, cabin, flag
+def test_untinted_mini_town_fails():
+    p = pr(0, 0); p["town"] = {"n": 12, "untinted": 5}
+    assert "town_untinted" in rules(qg.check([p]))
+    p2 = pr(0, 0); p2["town"] = {"n": 12, "untinted": 0}
+    assert qg.check([p2])["ok"]
+
+
+def test_mini_town_takes_brand_kind_colours_and_name():
+    src = (ROOT / "toon/src/videos/afterhour/signs.ts").read_text(encoding="utf-8")
+    assert "userData.town" in src and "accent, 0, h / 2, 0" in src and "kind = \"store\", name" in src
+    assert "town_untinted" in (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+
+
+def test_build_gates_product_town_and_unnamed():
+    shots = [{"act": {"kind": "eat_bite"}, "build": {"pieces": []}}, {"act": {"kind": "place_model"}, "build": {"pieces": [{"name": "mini_town"}]}}]
+    small = pr(0, 0); small["product"] = {"area": 0.01}
+    assert {x["rule"] for x in qg.check_build([small], shots)} == {"product_small"}
+    big = pr(0, 0); big["product"] = {"area": 0.2}
+    assert qg.check_build([big], shots) == []
+    nt = pr(1, 1); assert {x["rule"] for x in qg.check_build([nt], shots)} == {"town_missing"}
+    nt["town"] = {"n": 9, "untinted": 0}; nt["unnamed"] = [{"geo": "SphereGeometry", "area": 0.12}]
+    assert {x["rule"] for x in qg.check_build([nt], shots)} == {"unnamed_big_object"}
+
+
+def test_wall_text_whole_or_absent_and_chest_not_cut():
+    src = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
+    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert toon.chest_text("Chipotle") == "CHIPOTLE" and toon.chest_text("A very long company name") == ""
+
+
+def test_card_hidden_gate_and_wall_text_drawn_whole_or_not_at_all():
+    shots = [{"cards": [{"text": "1889"}], "act": {"kind": "show_product"}, "build": {"pieces": []}}]
+    hid = pr(0, 0); hid["text"] = {"n": 0, "off": 0}; hid["product"] = {"area": 0.2}
+    assert "card_hidden" in {x["rule"] for x in qg.check_build([hid], shots)}
+    ok = pr(0, 0); ok["text"] = {"n": 1, "off": 0}; ok["product"] = {"area": 0.2}
+    assert qg.check_build([ok], shots) == []
+    hq = (ROOT / "toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    assert "onBeforeRender" in hq and "hideWhenPartial(m)" in hq and "name.length <= 4" in hq        # no "NIN" banner, no clipped wall text
+    pt = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
+    assert "useProduct" in pt and "ctrlL" in pt                                 # the products are USED, the tablet is not red + blue
+
+
+def test_face_covered_gate_and_display_shelf_lineup():
+    shots = [{"act": {"kind": "show_product"}, "build": {"pieces": []}}]
+    p = pr(0, 0); p["hero"]["box"] = [-0.3, -1.0, 0.3, 0.8]; p["product"] = {"area": 0.2, "box": [-0.2, 0.4, 0.2, 0.9]}
+    assert "face_covered" in {x["rule"] for x in qg.check_build([p], shots)}
+    p["product"]["box"] = [0.35, -0.2, 0.9, 0.3]
+    assert "face_covered" not in {x["rule"] for x in qg.check_build([p], shots)}
+    assert "display_shelf" in (ROOT / "toon/src/videos/afterhour/buildroom.ts").read_text(encoding="utf-8")
+
+
+def test_camera_inside_gate_door_camera_and_card_priority():
+    shots = [{"act": {"kind": "open_door"}}]
+    p = pr(0, 0); p["camInside"] = [{"name": "door", "geo": "BoxGeometry", "size": 2.0}]
+    assert "camera_inside" in {x["rule"] for x in qg.check_build([p], shots)}
+    src = (ROOT / "toon/src/videos/afterhour/pops.ts").read_text(encoding="utf-8")
+    assert "card placement wins over everything but faces" in src
+    from pipeline import toon
+    s = [{"a": 0, "n": 40, "act": {"kind": "open_door"}, "alt": {"k": 0.55, "yaw": -0.4, "dy": 0.2}}]
+    assert (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8").count("display_shelf") >= 1
+
+
+def test_product_line_is_an_insert_then_act_shots_and_gates_split_by_type():
+    import json
+    from pipeline import toon
+    s = json.loads((ROOT / "content/scripts/229-build-nintendo.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(s))
+    prod = [x for x in sh if (x.get("act") or {}).get("kind") in ("show_product", "play_game")]
+    ins = [x for x in prod if x["act"].get("pins")]
+    assert ins and all(x.get("cards") for x in ins)                                   # the card shows in the insert
+    assert all(x.get("cards") == ins[0].get("cards") or x.get("cards") is not None for x in prod)   # (the figure card is a 2D overlay layer, kept on every cut of its line)
+    assert all("zoom" not in x["act"] for x in prod)                                  # act shots keep the normal framing
+    ps = [{"shot": 0, "f": 1, "insert": True, "pins": True, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.05}, "text": {"n": 1}}]
+    assert "product_small" in {x["rule"] for x in qg.check_build(ps, [ins[0]])}
+    ps[0]["product"]["area"] = 0.2
+    assert not qg.check_build(ps, [ins[0]])
+    act = [x for x in prod if not x["act"].get("pins")][0]
+    pa = [{"shot": 0, "f": 1, "hero": {"box": [0, 0, 1, 1]}, "product": {"area": 0.01, "box": [0.1, 0.1, 0.2, 0.2]}, "text": {"n": 0}}]
+    assert "product_small" not in {x["rule"] for x in qg.check_build(pa, [act])}
+
+
+def test_card_overlay_and_insert_head_cut_gate():
+    src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "2D OVERLAY" in src and "showHead" not in src and (ROOT / "toon/src/videos/afterhour/insertrig.ts").exists()
+    sh = [{"act": {"kind": "show_product", "pins": 1}, "cards": []}]
+    p = pr(0, 0); p["insert"] = True; p["pins"] = True; p["product"] = {"area": 0.3, "box": [0, 0, 1.0, 1.0], "sleeve": 0.3}
+    assert {"object_cut", "sleeve_over_object"} <= {x["rule"] for x in qg.check_build([p], sh)}
+    p["product"] = {"area": 0.3, "box": [-0.5, -0.5, 0.5, 0.5], "sleeve": 0.02}
+    assert not qg.check_build([p], sh)

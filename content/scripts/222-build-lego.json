@@ -8,6 +8,7 @@
   "look": "afterhour",
   "story_mode": "build",
   "format": "build",
+  "lint_v1": true,
   "id": "222",
   "slug": "build-lego",
   "company": "LEGO",

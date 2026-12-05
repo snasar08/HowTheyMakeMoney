@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame } from "./probe";
+import { probeFrame, hideClippedWallText } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -20,6 +20,7 @@ import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look roun
 import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
 import { ACT_BRAND } from "./acts/build";
 import { isFood } from "./food";
+import { isProduct } from "./products";
 import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
@@ -44,7 +45,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; sway?: number; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; sway?: number; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number; /** Dec 4 product INSERT (1..3 = camera variant): tight on the hands using the product, no face needed */ pins?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
@@ -92,6 +93,16 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 const SHOTS_ = shotsFor(PROPS());
+/** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
+export const INS_DIST: Record<string, number> = { prod_deck: 3.0, prod_console: 2.4, prod_handheld: 2.2, prod_tablet: 2.5, prod_cartridge: 3.0, tv: 3.6 };
+for (const s of SHOTS_) {
+  if (!s.act?.pins || s.cam) continue;
+  const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
+  const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
+  const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.6, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
+  const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
+  s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
+}
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
 const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
 const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
@@ -418,7 +429,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act });
     view = def.view;
   }
@@ -456,7 +467,7 @@ const build = (k: number, s: AhShot): Built => {
         const held = fitItems.filter((it) => !isPop(it) && !isCard(it));
         const actBox = s.act ? [{ pos: new THREE.Vector3(sj.root.position.x, sj.root.position.y + ((sj as Char & { headY?: number }).headY ?? 1.55) + 0.5, sj.root.position.z), hw: 0.8, hh: 0.8 }, ...actPopupBoxes(root, pops)] : [];
         const sjx = sj.root.position, hyy = (sj as Char & { headY?: number }).headY ?? 1.55;
-        const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x, sjx.y + hyy / 2, sjx.z), hw: 0.4, hh: hyy / 2 + 0.1 }, { pos: new THREE.Vector3(sjx.x + 0.6, sjx.y + hyy + 0.5, sjx.z), hw: 0.7, hh: 0.75 }, ...actPopupBoxes(root, pops, 1.15)] : [];   // the raised trophy / prop (cards only need to clear what is really there)
+        const cardActBox = s.act ? [{ pos: new THREE.Vector3(sjx.x, sjx.y + hyy / 2, sjx.z), hw: 0.4, hh: hyy / 2 + 0.1 }, ...(["show_product", "play_game"].includes(s.act.kind) ? [] : [{ pos: new THREE.Vector3(sjx.x + 0.6, sjx.y + hyy + 0.5, sjx.z), hw: 0.7, hh: 0.75 }]), ...actPopupBoxes(root, pops, 1.15)] : [];   // Dec 4: a product held at chest height leaves the space above his head free for the card   // the raised trophy / prop (cards only need to clear what is really there)
         const sbSpec = s.set === "diamond" ? { n: "sign", hw: 2.9, hh: 1.2 } : s.set === "court" ? { n: "scoreboard", hw: 2.3, hh: 1.1 } : undefined;   // Dec 1 R1: a paper / stat card never sits on the stadium scoreboard (091 "HIS BIRTHDAY" over the score)
         const sbBox = sbSpec && (set.spots as Record<string, V3>)[sbSpec.n] ? [{ pos: new THREE.Vector3(...(set.spots as Record<string, V3>)[sbSpec.n]), hw: sbSpec.hw, hh: sbSpec.hh }] : [];
         layoutCards(cardItems, cams, [...held, ...cardActBox, ...(cardItems.some((c) => c.sign) ? [] : sbBox)], heads, !!s.act);
@@ -812,6 +823,26 @@ const Inner: React.FC = () => {
       }
     }
   }
+  if (s.build && b.cardMs?.length && !s.hud) {   // Dec 4 (Nintendo v6: 7 of 8 figure cards never on screen): BUILD figure cards are a 2D OVERLAY, never a placard in the room: pinned in the upper third of the frame, popping on their own timing, never occluded, never fighting the camera; they only dodge his head
+    cam.updateMatrixWorld(true);
+    const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+    const tf2 = Math.tan((cam.fov * Math.PI) / 360), asp = 1080 / 1920, hv = new THREE.Vector3(), n = b.cardMs.length;
+    const DD = hero ? Math.min(9, Math.max(1.5, hero.mouth().clone().sub(cam.position).dot(fw))) : 4;   // at his depth: the lens / focus passes treat the card like him
+    let hx = 9, hy = 9, hrx = 0, hry = 0;
+    if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
+    let top = 0.93;
+    b.cardMs.forEach((m) => {
+      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, hc = wf * ratio * asp;
+      let yc = Math.min(0.66, top - hc);
+      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.97 - hc);   // his head is in the way: the very top
+      top = yc - hc - 0.03;
+      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
+      m.userData.hide = false; m.visible = true;
+      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
+      m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
+      void rt;
+    });
+  }
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
   if (s.set === "buildroom" && hero && !s.insert) {   // Dec 3 round 3 check: in the buildroom the hero is always fully in frame (head, feet, shoulders)
     cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -836,9 +867,10 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     b.root.traverse((o) => { if (o.userData.walltext) o.visible = !s.noWallText; });      // the gate autofix hides a wall name a close shot can only show half of
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

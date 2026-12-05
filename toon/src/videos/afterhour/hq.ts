@@ -4,10 +4,12 @@
 // by a hash of the brand name, so two companies never share a layout. Called from sets.ts buildroom(hq).
 import * as THREE from "three";
 import SLOTS from "./wallslots.json";
+import { productItem, isProduct } from "./products";
+import { foodItem, isFood } from "./food";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
 
 export type Hq = { name: string; text: string; colors: { dark: string; accent: string; mid: string; light: string }; shape: "hall" | "chamfer" | "alcove" | "arches"; family: "slab" | "round" | "bench" | "pod";
-  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower"; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; kind?: "office" | "warehouse" | "factory" | "store" | "studio"; seed: number; key: string };
+  center: "star" | "bricks" | "globe" | "podium" | "ring" | "tower" | "product" | "none"; product?: string; details: string[]; badge: "controller" | "brick" | "gear" | "star" | "burger" | "ball" | "rocket" | "cart"; kind?: "office" | "warehouse" | "factory" | "store" | "studio"; seed: number; key: string };
 
 const PI = Math.PI;
 /** centre + size of a wall slot (wallslots.json is the one list of wall rects; pipeline test checks they never overlap) */
@@ -30,6 +32,17 @@ const cyl = (p: THREE.Object3D, rt: number, rb: number, h: number, col: string, 
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), paintMat(col)); m.position.set(x, y, z); m.castShadow = true; if (ink) outline(m, ink); p.add(m); return m;
 };
 
+/** Dec 4: wall text / badge plates are WHOLE or ABSENT. Decided at draw time with the camera that is really rendering (onBeforeRender), so no frame ever shows a clipped "NINTE": opacity 0 when any corner is outside the frame. */
+const _bb = new THREE.Box3(), _v = new THREE.Vector3();
+const hideWhenPartial = (m: THREE.Mesh) => {
+  const mat = m.material as THREE.MeshBasicMaterial; mat.transparent = true;
+  m.onBeforeRender = (_r, _s, cam) => {
+    m.updateWorldMatrix(true, false); _bb.setFromObject(m); let ok = true;
+    for (const x of [_bb.min.x, _bb.max.x]) for (const y of [_bb.min.y, _bb.max.y]) for (const z of [_bb.min.z, _bb.max.z]) { _v.set(x, y, z).project(cam as THREE.Camera); if (_v.z > 1 || Math.abs(_v.x) > 0.96 || Math.abs(_v.y) > 0.96) ok = false; }
+    mat.opacity = ok ? 1 : 0;
+  };
+};
+
 /** big plain brand text on a wall: fits the panel, no logo, no outline art */
 const wallText = (g: THREE.Object3D, txt: string, w: number, h: number, fg: string, bg: string | null, x: number, y: number, z: number, ry = 0) => {
   const W = 1024, H = Math.round((1024 * h) / w);
@@ -40,7 +53,7 @@ const wallText = (g: THREE.Object3D, txt: string, w: number, h: number, fg: stri
     if (tw > W * 0.92) { size = Math.floor((size * W * 0.92) / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; }
     c.fillText(txt, W / 2, H / 2 + size * 0.04);
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; m.userData.wallText = true; hideWhenPartial(m); g.add(m); return m;
 };
 
 
@@ -71,7 +84,7 @@ export const badgeTex = (hq: Hq, withName = true): THREE.Texture => {
   BTEX.set(key, t); return t;
 };
 export const badgePlane = (hq: Hq, w: number, withName = true, lit = false) => {
-  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); return m;
+  const h = withName ? w * 1.25 : w, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: badgeTex(hq, withName), transparent: true, toneMapped: false, side: THREE.DoubleSide, ...(lit ? {} : {}) })); m.userData.wallText = true; hideWhenPartial(m); return m;
 };
 
 /** the wall shape: extra structure on top of the plain 16 x 12 box (the box itself stays, so the camera rules keep working) */
@@ -98,10 +111,16 @@ const shape = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
 
 /** a unique centerpiece, always behind the hero's spot and clear of the door lane sides */
 const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
-  const c = new THREE.Group(); c.position.set(0, 0, -4.9); g.add(c);
+  const c = new THREE.Group(); c.name = "centerpiece"; c.position.set(0, 0, -4.9); g.add(c);
+  if (hq.center === "none") return;
   const plinth = (r: number) => { cyl(c, r, r * 1.08, 0.3, P.dark, 0, 0.15, 0, 0.02); cyl(c, r * 0.92, r * 0.92, 0.06, P.accent, 0, 0.33, 0, 0); };
   const gold = P.accent, body = mixHex(P.accent, "#ffffff", 0.25);
-  if (hq.center === "star") {   // a giant faceted star on a plinth
+  if (hq.center === "product") {   // Dec 4 (Nintendo): the centerpiece IS the brand's product: a big model of it on a plinth (a console, a deck of cards, a burrito ...)
+    plinth(1.0); const pn = hq.product ?? "";
+    let it: THREE.Object3D | undefined;
+    if (isProduct(pn)) it = productItem(pn, P.accent, P.dark); else if (isFood(pn)) it = foodItem(pn).root;
+    if (it) { it.name = "centerpiece_" + pn; it.scale.setScalar(isProduct(pn) ? 4.4 : 5.5); it.position.set(0, 1.35, 0); it.rotation.y = -0.35; c.add(it); }
+  } else if (hq.center === "star") {   // a giant faceted star on a plinth
     plinth(1.1);
     const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.55 : 1.2, a = (i / 10) * PI * 2 + PI / 2; i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
     const m = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.3, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 }), paintMat(gold)); m.position.set(0, 1.9, -0.15); m.castShadow = true; outline(m, 0.02); c.add(m);
@@ -110,10 +129,15 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
     const cols = [P.accent, P.dark, P.mid, body];
     for (let i = 0; i < 6; i++) { const w = 1.5 - i * 0.14, b = bxm(c, w, 0.42, w * 0.62, cols[i % cols.length], 0, 0.55 + i * 0.43, 0, 0.02); b.rotation.y = (i % 2 ? 0.1 : -0.08);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(b, 0.12, 0.12, 0.1, cols[i % cols.length], sx * w * 0.24, 0.24, sz * w * 0.14, 0.01, 12); }
-  } else if (hq.center === "globe") {   // a big spinning-looking globe in a ring
-    plinth(1.0);
-    const gl = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 18), paintMat(P.mid)); gl.position.y = 1.55; gl.castShadow = true; outline(gl, 0.02); c.add(gl);
-    for (const rz of [0, 1.1, -1.1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.04, 6, 36), paintMat(gold)); r.position.y = 1.55; r.rotation.set(PI / 2 + rz * 0.3, 0, rz); c.add(r); }
+  } else if (hq.center === "globe") {   // a recognisable world globe: blue oceans, green continents, a tilted brand-coloured ring, on a plinth (Dec 4: a plain red ball read as nothing)
+    plinth(0.8); c.name = "centerpiece_globe";
+    const W = 512, H = 256, tex = canvasTex(W, H, (g2) => {
+      g2.fillStyle = "#2a6fd0"; g2.fillRect(0, 0, W, H); g2.fillStyle = "#4fae5a";
+      const blob = (x: number, y: number, rx: number, ry: number) => { g2.beginPath(); g2.ellipse(x, y, rx, ry, 0.3, 0, PI * 2); g2.fill(); };
+      for (const k of [0, 1]) { blob(110 + k * 256, 80, 60, 38); blob(90 + k * 256, 150, 34, 50); blob(190 + k * 256, 120, 40, 60); blob(170 + k * 256, 205, 30, 20); }
+    });
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.8, 28, 20), toonMat("#ffffff", { map: tex })); gl.name = "globe_ball"; gl.position.y = 1.4; gl.rotation.set(0.35, 0, 0.4); gl.castShadow = true; outline(gl, 0.02); c.add(gl);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.035, 6, 40), paintMat(gold)); r.name = "globe_ring"; r.position.y = 1.4; r.rotation.set(PI / 2 - 0.35, 0, 0.4); c.add(r);
   } else if (hq.center === "podium") {   // a trophy podium with three steps and a cup
     for (let i = 0; i < 3; i++) bxm(c, 2.4 - i * 0.6, 0.3, 1.2 - i * 0.2, i % 2 ? P.accent : P.dark, 0, 0.15 + i * 0.3, 0, 0.02);
     cyl(c, 0.3, 0.12, 0.5, gold, 0, 1.2, 0, 0.02); cyl(c, 0.12, 0.12, 0.35, gold, 0, 0.8, 0, 0.02); bxm(c, 0.5, 0.1, 0.5, gold, 0, 0.98, 0, 0.02);
@@ -131,28 +155,30 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
 // ---------------- Dec 3: the hq KIND drives the GEOMETRY (not only the colours) ----------------
 // warehouse: high ceiling + steel trusses + hanging lamps, tall pallet racks with bulk boxes down both side walls, concrete floor with painted aisle lines, flatbed carts.
 // factory: same hall, hazard-striped concrete, conveyor belts + steel columns + pipes. store: shop-tile floor, low shelf gondolas with products, a checkout lane. studio: dark floor, light rig, backdrop drapes.
+const name4 = (hq: Hq) => hq.text.toUpperCase();
 const BULK = ["#c9a26b", "#b98a52", "#d8b987", "#a97b45"];
-const floorPlane = (g: THREE.Group, tex: THREE.Texture) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(0, 0.007, 3); m.material.color.setScalar(0.92); g.add(m); };
+const floorPlane = (g: THREE.Group, tex: THREE.Texture) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(0, 0.02, 3); m.material.color.setScalar(0.62); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; g.add(m); };
 const concreteTex = (P: ReturnType<typeof hqPalette>, hazard: boolean) => { const t = canvasTex(512, 512, (c) => {
-  c.fillStyle = "#8d9096"; c.fillRect(0, 0, 512, 512); c.strokeStyle = "#7a7d83"; c.lineWidth = 4; for (const k of [0, 256]) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 512); c.moveTo(0, k); c.lineTo(512, k); c.stroke(); }
+  c.fillStyle = "#5a5e66"; c.fillRect(0, 0, 512, 512); c.strokeStyle = "#7a7d83"; c.lineWidth = 4; for (const k of [0, 256]) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, 512); c.moveTo(0, k); c.lineTo(512, k); c.stroke(); }
   c.fillStyle = "rgba(255,255,255,0.05)"; for (let i = 0; i < 40; i++) c.fillRect((i * 97) % 512, (i * 53) % 512, 60, 18);
   c.fillStyle = hazard ? "#f2c200" : "#e9c21c"; c.fillRect(0, 0, 512, 10); c.fillRect(0, 502, 512, 10);   // a painted line along the tile edge: tiles repeat, so the aisle lines form a grid
   if (hazard) { c.fillStyle = "#222"; for (let i = 0; i < 16; i++) c.fillRect(i * 32 + 8, 0, 14, 10); }
 }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 4); void P; return t; };
 const rackBay = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>, rr: () => number, len = 2.6, H = 3.3) => {
+  const paint = (k: number) => (rr() < 0.5 ? [P.accent, P.mid, P.dark, P.light][k] : BULK[k]);   // half the boxes are shrink-wrapped in the brand colours
   const r = new THREE.Group(); r.position.set(x, 0, z); r.rotation.y = ry; g.add(r);
   for (const sx of [-len / 2, len / 2]) for (const sz of [-0.45, 0.45]) bxm(r, 0.1, H, 0.1, P.accent, sx, H / 2, sz, 0.015);   // uprights in the brand accent
   for (const y of [0.18, 1.2, 2.25]) {
     for (const sz of [-0.45, 0.45]) bxm(r, len + 0.1, 0.12, 0.08, P.mid, 0, y, sz, 0.01);   // beams
     bxm(r, len, 0.05, 0.9, "#6e5a43", 0, y + 0.08, 0);   // pallet deck
-    let bx0 = -len / 2 + 0.3; while (bx0 < len / 2 - 0.2) { const w = 0.45 + rr() * 0.3, h = 0.55 + rr() * 0.35, k = Math.floor(rr() * 4); bxm(r, w, h, 0.7, BULK[k], bx0 + w / 2 - 0.1, y + 0.1 + h / 2, (rr() - 0.5) * 0.08, 0.015); if (rr() > 0.5) bxm(r, w * 0.9, 0.3, 0.6, k % 2 ? P.accent : BULK[(k + 1) % 4], bx0 + w / 2 - 0.1, y + 0.1 + h + 0.15, 0, 0.012); bx0 += w + 0.06; }
+    let bx0 = -len / 2 + 0.3; while (bx0 < len / 2 - 0.2) { const w = 0.45 + rr() * 0.3, h = 0.55 + rr() * 0.35, k = Math.floor(rr() * 4); bxm(r, w, h, 0.7, paint(k), bx0 + w / 2 - 0.1, y + 0.1 + h / 2, (rr() - 0.5) * 0.08, 0.015); if (rr() > 0.5) bxm(r, w * 0.9, 0.3, 0.6, k % 2 ? P.accent : P.mid, bx0 + w / 2 - 0.1, y + 0.1 + h + 0.15, 0, 0.012); bx0 += w + 0.06; }
   }
 };
 const flatbed = (g: THREE.Group, x: number, z: number, ry: number, P: ReturnType<typeof hqPalette>) => {
   const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
-  bxm(c, 1.5, 0.08, 0.8, "#3a5f9e", 0, 0.38, 0, 0.02);   // flat deck
+  bxm(c, 1.5, 0.08, 0.8, P.mid, 0, 0.38, 0, 0.02);   // flat deck
   for (const [sx, sz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) cyl(c, 0.1, 0.1, 0.07, "#222", sx, 0.12, sz, 0.01, 14).rotation.x = PI / 2;
-  bxm(c, 0.05, 0.9, 0.7, "#2c4776", -0.78, 0.8, 0, 0.015); bxm(c, 0.05, 0.05, 0.8, "#2c4776", -0.84, 1.22, 0);   // push handle
+  bxm(c, 0.05, 0.9, 0.7, P.accent, -0.78, 0.8, 0, 0.015); bxm(c, 0.05, 0.05, 0.8, P.accent, -0.84, 1.22, 0);   // push handle
   bxm(c, 0.6, 0.45, 0.5, BULK[0], 0.1, 0.65, 0.12, 0.015); bxm(c, 0.5, 0.35, 0.45, P.accent, 0.35, 0.6, -0.15, 0.015); bxm(c, 0.45, 0.3, 0.4, BULK[2], 0.12, 1.02, 0.1, 0.015);
 };
 const trusses = (g: THREE.Group, H: number, P: ReturnType<typeof hqPalette>) => {
@@ -165,6 +191,15 @@ const kindDecor = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>): boo
   if (k === "office" || !k) return false;
   if (k === "warehouse" || k === "factory") {
     const H = 9; floorPlane(g, concreteTex(P, k === "factory")); trusses(g, H, P);
+    // brand wall band high up (the walls below are grey concrete): the red stays an upper band, the hall itself is steel + boxes
+    const band = (w: number, d: number, x: number, z: number) => bxm(g, w, H - 6.1, d, P.wall, x, 6.1 + (H - 6.1) / 2, z);
+    band(16, 0.04, 0, -6.985); for (const sx of [-1, 1]) band(0.04, 22, sx * 7.985, 3.0);
+    // floor: bold painted aisle lines down the hall (they converge from every hero camera) + dashed cross lines, in the brand accent (hazard yellow in a factory)
+    const line = k === "factory" ? "#f2c200" : P.accent, strip = (w: number, d: number, x: number, z: number, col = line) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); m.rotation.x = -PI / 2; m.position.set(x, 0.035, z); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -6; g.add(m); };
+    for (const x of [-2.3, 2.3]) { strip(0.32, 21, x, 3.4); strip(0.1, 21, x * 1.0 + (x < 0 ? -0.3 : 0.3), 3.4, "#ffffff"); }
+    for (const z of [-5, -2, 1, 4, 7, 10]) for (const x of [-5.5, -3.4, 3.4, 5.5]) strip(1.2, 0.22, x, z);
+    // brand banners hanging from the trusses
+    for (const [bx0, bz] of [[-3.6, -2.0], [3.6, -2.0], [-5.4, 2.8], [5.4, 2.8]]) { wallText(g, name4(hq), 2.6, 1.1, P.accent, P.wall, bx0, 5.1, bz); for (const dx of [-1.2, 1.2]) bxm(g, 0.03, 3.5, 0.03, "#222", bx0 + dx, 6.9, bz - 0.01); }
     if (k === "warehouse") {
       for (const sx of [-1, 1]) for (let z = -5.2; z < 9; z += 2.7) rackBay(g, sx * 7.15, z, sx * PI / 2 * -1 + PI, P, rr);   // tall pallet racks with bulk boxes down both side walls
       flatbed(g, -3.4, 3.4, 0.3, P); flatbed(g, 4.0, 5.0, -0.5, P); flatbed(g, 3.6, -3.4, 1.2, P);
@@ -220,7 +255,7 @@ export const hqDecor = (g: THREE.Group, hq: Hq) => {
   const car = new THREE.Mesh(new THREE.PlaneGeometry(16, 22), new THREE.MeshBasicMaterial({ map: ctex, toneMapped: false })); car.rotation.x = -PI / 2; car.position.set(0, 0.006, 3); car.material.color.setScalar(0.78); g.add(car);
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 12), new THREE.MeshBasicMaterial({ color: P.accent, toneMapped: false })); lane.rotation.x = -PI / 2; lane.position.set(0, 0.009, -2); lane.material.color.multiplyScalar(0.8); g.add(lane);   // a runner in the brand colour from the door to the hero
   const lane2 = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), new THREE.MeshBasicMaterial({ color: P.carpet, toneMapped: false })); lane2.rotation.x = -PI / 2; lane2.position.set(0, 0.011, -2); g.add(lane2); }
-  if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); wallText(g, name.slice(0, 3), q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }
+  if (hq.details.includes("banners")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd); bxm(g, 0.05, q.h, q.w, P.accent, sx * 7.9, q.v, q.u); if (name.length <= 4) wallText(g, name, q.w * 0.8, 0.5, P.dark, null, sx * 7.86, q.v, q.u, ry); }   // Dec 4: a cut-off name ("NIN") is partial text: whole name or none
   if (hq.details.includes("mural")) for (const [sd, sx, ry] of [["left", -1, PI / 2], ["right", 1, -PI / 2]] as [string, number, number][]) { const q = slot("detail_" + sd), mt = canvasTex(256, 360, (c) => { c.fillStyle = P.dark; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 8; i++) { c.fillStyle = [P.accent, P.mid, P.light][i % 3]; c.fillRect(rr() * 200, rr() * 300, 30 + rr() * 60, 30 + rr() * 50); } }); const m = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.MeshBasicMaterial({ map: mt, toneMapped: false })); m.position.set(sx * 7.93, q.v, q.u); m.rotation.y = ry; g.add(m); }
   void toonMat;
 };

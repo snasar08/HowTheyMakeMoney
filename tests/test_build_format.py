@@ -106,7 +106,7 @@ def test_piece_act_map():
     assert pa({"name": "flatscreen", "text": "CITY MAP"}) == "point_map" and pa({"name": "map"}) == "point_map"
     assert pa({"name": "k_fac_screen_wide", "text": "$3.79B"}) == "watch_counter"
     assert pa({"name": "kitchencounter"}) == "push_button" and pa({"name": "wood_box_large"}) == "carry_box"
-    assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "carry_box" and pa(None) == "carry_box"
+    assert pa({"name": "k_race_camera_exclusive"}) == "mocap_suit" and pa({"name": "zzz"}) == "hand_disc" and pa(None) == "hand_disc"
 
 
 def test_build_short_ends_outside_like_it_began():
@@ -187,7 +187,7 @@ def test_plan_carries_hq_on_every_buildroom_shot():
 def test_act_text_is_fitted_to_its_panel():
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert len(re.findall(r"\.fillText\(", src)) == 1 and "export const ftext" in src   # all prop text goes through ftext (shrinks to the panel)
-    assert "ftext(g2, fmt(TOP * v / 379)" in src
+    assert "ftext(g2, fmt(v)" in src and "DAY ONE SALES\"," not in src.replace("DAY ONE SALES\"): it counts", "")   # the counter shows the line's own card figure, never a hardcoded one
 
 
 def test_wall_slots_never_overlap():
@@ -327,7 +327,7 @@ def test_no_act_in_more_than_two_lines_of_one_script():
             count[a] = count.get(a, 0) + 1
         assert all(n <= 2 for a, n in count.items() if a not in toon.BUILD_NOUN_ACTS), (name, count)
         assert all(x["chars"][0]["look"].get("flat") for x in shots)           # brand outfits are unlit
-        assert (shots[0].get("act") or {}).get("kind") == "carry_box" and not shots[0].get("build")   # he walks in carrying the first piece
+        assert (shots[0].get("act") or {}).get("kind") == "open_door" and not shots[0].get("build")   # Dec 4: he opens the door and walks in (no box carried down the street)
 
 
 # ---- Dec 3 Costco round: hq KIND drives geometry; food nouns need a real piece + a bite act ----
@@ -387,3 +387,161 @@ def test_costco_hot_dog_line_shows_a_hot_dog_he_bites():
     sh = toon.ah_shots(toon.make_plan(s))
     dog = [x for x in sh if any(p["name"] == "hot_dog" for p in (x.get("build") or {}).get("pieces", []))]
     assert dog and any((x.get("act") or {}).get("kind") == "eat_bite" for x in dog)
+
+
+# ---- Dec 4 (LEGO r23 review): every shot shows what the line says ----
+def test_naming_lines_need_a_name_sign_not_the_map():
+    from pipeline import room_kits
+    s = "In 1934, you name it Lego, from the Danish words leg godt, meaning play well."
+    bad = room_kits.line_noun_errors(s, [{"name": "k_fac_screen_hanging_wide"}], "point_map")
+    assert bad and "name_sign" in bad[0] + room_kits.resolve("name sign", "factory")["name"]
+    assert room_kits.line_noun_errors(s, [{"name": "name_sign", "text": "LEG GODT = PLAY WELL"}], "hang_sign") == []
+
+
+def test_point_map_only_for_lines_about_places():
+    sc = lambda sent, act: {"format": "build", "brand": json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))["brand"],
+                            "scenes": [{"narration": "You're Costco: x. Then.", "toon": [{"place": "street", "act": "open_door"}, {"place": "buildroom", "act": "carry_box", "add": [{"name": "wood_box_large", "at": "p1"}]}]},
+                                       {"narration": sent, "toon": [{"place": "buildroom", "act": act, "add": [{"name": "chart", "at": "wall1"}]}]}]}
+    assert any("point_map" in e for e in lint.lint_build(sc("In 1993, you merge with Price Club.", "point_map")))
+    assert not any("point_map" in e for e in lint.lint_build(sc("In 1983, you open your first warehouse in Seattle.", "point_map")))
+    assert "point_map" not in toon.BUILD_VARIETY
+
+
+def test_every_spoken_figure_has_its_card():
+    assert lint.card_figure_errors("Today you make about 36 billion bricks a year.", {"text": "1,140", "sub": "BRICKS PER SEC"})
+    assert not lint.card_figure_errors("Today you make about 36 billion bricks a year.", {"text": "36 BILLION", "sub": "A YEAR"})
+    assert lint.card_figure_errors("There are ten Legoland parks.", None) and not lint.card_figure_errors("There are ten Legoland parks.", {"text": "10"})
+    assert not lint.card_figure_errors("You are brave.", None)
+
+
+def test_park_lines_get_park_models():
+    from pipeline import room_kits
+    bad = room_kits.line_noun_errors("There are ten Legoland parks.", [{"name": "k_shop_cash_register_self"}], "cash_cart")
+    assert bad and "theme_park" in bad[0] or "theme park" in bad[0]
+    assert room_kits.line_noun_errors("There are ten parks.", [{"name": "theme_park"}], "place_model") == []
+    assert toon.piece_act({"name": "theme_park"}) == "place_model" and toon.piece_act({"name": "name_sign"}) == "hang_sign"
+
+
+def test_sign_and_park_acts_registered_everywhere():
+    import pathlib, re
+    from pipeline import ah_actions
+    bt = pathlib.Path(ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    for a in ("hang_sign", "place_model"):
+        assert a in ah_actions.BUILD_ACTS and a in lint.BUILD_HANDS_ON and a in toon.BUILD_USE_ACTS and a in toon.BUILD_NOUN_ACTS
+        assert re.search(r"BUILD: Record<string, ActDef> = \{[^}]*" + a, bt)
+    br = pathlib.Path(ROOT / "toon/src/videos/afterhour/buildroom.ts").read_text(encoding="utf-8")
+    assert "theme_park" in br and "name_sign" in br
+
+
+def test_warehouse_hall_is_grey_with_a_brand_band_and_looks_down_an_aisle():
+    import pathlib
+    hq = pathlib.Path(ROOT / "toon/src/videos/afterhour/hq.ts").read_text(encoding="utf-8")
+    assert "H - 6.1" in hq and "banners hanging" in hq and "painted aisle lines" in hq
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(s))
+    aisle = [x for x in sh if x.get("build") and (x.get("alt") or {}).get("dy") == -0.35 and abs(x["alt"]["yaw"]) >= 0.5]
+    assert len(aisle) >= 2
+
+
+# ---- Dec 4 (Costco r4 review): numbers are shown by what they count; no figure on screen that the line did not say ----
+def test_counted_numbers_show_what_they_count():
+    assert lint.count_kind_errors("About 81 million paid members shop with you.", "push_button")
+    assert not lint.count_kind_errors("About 81 million paid members shop with you.", "staff_in")
+    assert lint.count_kind_errors("Today you run more than 900 warehouses worldwide.", "push_button") and not lint.count_kind_errors("Today you run more than 900 warehouses.", "place_model")
+    assert lint.count_kind_errors("You sell about 303 billion dollars a year.", "watch_counter") and not lint.count_kind_errors("You sell about 303 billion dollars a year.", "cash_cart")
+    assert not lint.count_kind_errors("In 1983, you open your first warehouse in Seattle.", "hand_disc")      # a year is not a count
+
+
+def test_board_acts_at_most_once_per_script_and_costco_has_none():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    assert lint.lint_build(s) == []
+    acts = [t.get("act") for sc in s["scenes"] for t in sc["toon"]]
+    assert acts.count("push_button") + acts.count("watch_counter") <= 1
+    for sc in s["scenes"][2:4]:
+        sc["toon"][0]["act"] = "watch_counter"
+    assert any("at most once" in e for e in lint.lint_build(s))
+
+
+def test_lint_v1_is_refused_on_new_scripts():
+    s = json.loads((ROOT / "content/scripts/225-build-costco.json").read_text(encoding="utf-8"))
+    s["lint_v1"] = True
+    assert any("lint_v1" in e for e in lint.lint_build(s))
+
+
+def test_no_act_shows_a_figure_the_line_did_not_say():
+    """every text drawn on an act prop is a label from the card / brand (ACT_BRAND), never a literal number or a count-up through other numbers; act screens are probe-checked (popup)"""
+    import re
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    for m in re.finditer(r"ftext\([^;]*", src):
+        assert not re.search(r'"[^"]*\d[^"]*"', m.group(0)), "a literal figure on an act screen: " + m.group(0)[:80]
+    assert "draw(target, t >= TD)" in src and "Math.pow(cl(t / TD), 1.6)" not in src
+    assert "face.userData.popup = true" in src      # the counter screen is in the probe's text-on-screen check
+
+
+def test_standing_acts_do_not_fake_motion():
+    src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert "AMB" not in src and "Math.sin(t * 6.5)" not in src
+
+
+def test_cafe_brand_must_say_its_core_product():
+    import copy, glob, json
+    from pipeline import lint
+    d = json.load(open(glob.glob("content/scripts/226-*.json")[0], encoding="utf-8"))
+    for sc in d["scenes"]:
+        sc["narration"] = sc["narration"].replace(", a cold coffee drink", "").replace("Frappuccino", "new drink")
+    assert any("core product" in e for e in lint.core_product_errors(d))      # Starbucks that never says coffee fails
+    d2 = copy.deepcopy(d)
+    d2["scenes"][1]["narration"] += " You serve coffee."
+    assert lint.core_product_errors(d2) == []
+    d3 = copy.deepcopy(d); d3["brand"]["hq"] = "open hall"; d3["brand"]["badge"] = "gear"; d3["brand"]["name"] = "Acme"
+    assert lint.core_product_errors(d3) == []                                  # not a food brand
+
+
+def test_repeated_shot_is_varied_by_the_planner():
+    a = {"a": 0, "view": "ms", "alt": {"k": 1.0, "yaw": 0.2}, "act": {"kind": "eat_bite", "zoom": 0.6}, "build": {"pieces": [{"name": "burrito"}]}}
+    b = {**a, "a": 40}
+    assert toon.repeated_shot_errors([a, b])
+    assert toon.vary_repeated_shots([a, dict(b)]) >= 1
+    b2 = dict(b); toon.vary_repeated_shots([a, b2]); assert not toon.repeated_shot_errors([a, b2])
+    import glob, json
+    for f in ("226", "228", "229"):
+        sc = json.load(open(glob.glob(f"content/scripts/{f}-*.json")[0], encoding="utf-8"))
+        assert toon.repeated_shot_errors(toon.ah_shots(toon.make_plan(sc))) == [], f
+
+
+def test_card_label_words_come_from_the_line_or_its_facts():
+    from pipeline import lint
+    line = "In 1987, you open your first store outside the United States, in Vancouver."
+    assert lint.card_label_errors(line, {"text": "1987", "sub": "FIRST STORE ABROAD"}, "")        # "abroad" was a template guess
+    assert not lint.card_label_errors(line, {"text": "1987", "sub": "VANCOUVER"}, "")
+    assert not lint.card_label_errors("Today you run 4,000 restaurants.", {"text": "4,000", "sub": "RESTAURANTS"}, "")
+    assert lint.lint_build({"format": "build", "scenes": [], "id": "1"}) is not None
+
+
+def test_every_product_noun_needs_a_piece_he_shows_and_the_library_matches_products_ts():
+    import pathlib, re
+    from pipeline import room_kits
+    ts = pathlib.Path("toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
+    parts = re.findall(r'"(prod_[a-z]+)"', re.search(r"PRODUCTS = \[(.*?)\]", ts, re.S).group(1))
+    assert parts == room_kits.PRODUCT_PARTS
+    line = "In 1989, you release the Game Boy."
+    assert room_kits.line_noun_errors(line, [], "point_map", strict=True)                      # nothing shown: error names the piece
+    assert not room_kits.line_noun_errors(line, [{"name": "prod_handheld", "at": "p1"}], "show_product", strict=True)
+    assert any("no 'prod_phone' piece" in e for e in room_kits.line_noun_errors("You sell a phone.", [], "type_code", strict=True))   # a missing part is named
+    assert not room_kits.line_noun_errors(line, [], "point_map", strict=False)                  # old scripts keep their lint
+
+
+def test_centerpiece_must_be_the_product_or_none_in_new_scripts():
+    from pipeline import lint
+    s = {"id": "230", "brand": {"centerpiece": "star", "product": "console"}}
+    assert lint.centerpiece_errors(s)
+    s["brand"]["centerpiece"] = "product"; assert lint.centerpiece_errors(s) == []
+    s["brand"]["product"] = "spaceship"; assert lint.centerpiece_errors(s)
+    s["brand"]["centerpiece"] = "none"; assert lint.centerpiece_errors(s) == []
+    assert lint.centerpiece_errors({"id": "222", "brand": {"centerpiece": "bricks"}}) == []
+
+
+def test_no_carry_box_in_the_street_or_as_a_default():
+    from pipeline import toon
+    assert toon.piece_act(None) != "carry_box" and toon.piece_act({"name": "unknown_thing"}) != "carry_box"
+    assert "carry_box" not in toon.BUILD_VARIETY

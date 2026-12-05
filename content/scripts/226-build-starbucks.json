@@ -1,0 +1,472 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "226",
+  "slug": "build-starbucks",
+  "company": "Starbucks",
+  "status": "draft",
+  "title": "You Build Starbucks: 40,990 Stores",
+  "name_card": "You are Starbucks",
+  "name_sub": "build the biggest cafe chain",
+  "description": "You're Starbucks, and you build the biggest cafe chain one store at a time. Facts from Wikipedia: founded in Seattle in 1971; Howard Schultz joined in 1982; first store outside the US in 1987 (Vancouver); Frappuccino launched in 1995; 40,990 stores in 87 countries; about 381,000 employees; US$37.18 billion revenue (2025).",
+  "tags": [
+    "starbucks",
+    "coffee",
+    "retail",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you order a Frappuccino, remember:",
+  "cta": "Starbucks or Dunkin? Comment your pick.",
+  "cta_question": "Starbucks or Dunkin?",
+  "first_comment": "Starbucks for me. Starbucks or Dunkin?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "00704a",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "STARBUCKS",
+    "trim": "1e3932",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Starbucks: build the biggest cafe chain ever. First, carry in a stack of boxes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "wood_box_large",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1971, you open your first store in Seattle.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_shop_shelf_end",
+              "at": "p2"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "1971",
+            "kind": "flip",
+            "sub": "FIRST STORE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1982, Howard Schultz joins the team.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "ms",
+          "card": {
+            "text": "1982",
+            "kind": "flip",
+            "sub": "SCHULTZ JOINS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1987, you open your first store outside the United States, in Vancouver.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall1"
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "1987",
+            "kind": "flip",
+            "sub": "VANCOUVER"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1995, you launch the Frappuccino, a cold coffee drink.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "coffee",
+              "at": "p3"
+            }
+          ],
+          "act": "eat_bite",
+          "view": "ms",
+          "card": {
+            "text": "1995",
+            "kind": "flip",
+            "sub": "FRAPPUCCINO"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you run 40,990 stores.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p4"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "40,990",
+            "kind": "screen",
+            "sub": "STORES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You now reach 87 countries.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p7"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "87",
+            "kind": "screen",
+            "sub": "COUNTRIES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 381,000 people work for you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p5"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "381,000",
+            "kind": "screen",
+            "sub": "EMPLOYEES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You earn about 37 billion dollars a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p6"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "$37 BILLION",
+            "kind": "screen",
+            "sub": "A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Starbucks.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Starbucks",
+    "colors": [
+      "#1E3932",
+      "#00A862"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "STARBUCKS",
+    "hq": "cozy cafe store with a long counter",
+    "centerpiece": "globe",
+    "badge": "coffee cup food",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Starbucks",
+      "url": "https://en.wikipedia.org/wiki/Starbucks"
+    }
+  ],
+  "length_test": "short"
+}

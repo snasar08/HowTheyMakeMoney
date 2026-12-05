@@ -3,6 +3,7 @@
   "slug": "build-rockstar",
   "company": "Rockstar Games",
   "format": "build",
+  "lint_v1": true,
   "story_mode": "build",
   "visual_style": "lowpoly",
   "hook_style": "number",

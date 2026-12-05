@@ -341,23 +341,25 @@ const open_door: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 0.7, 2.7, 0.2, WALL, DX0 - 0.35 - 0.05, 1.35, DZ, 0.015); bx(G, 0.9, 2.7, 0.2, WALL, DX1 + 0.45 + 0.05, 1.35, DZ, 0.015);
   bx(G, DX1 - DX0 + 0.1, 0.6, 0.2, WALL, (DX0 + DX1) / 2, DH + 0.3, DZ, 0.015);
   const room = new THREE.Mesh(new THREE.PlaneGeometry(DX1 - DX0 + 0.05, DH), new THREE.MeshBasicMaterial({ color: "#fff3b8", toneMapped: false }));
-  room.position.set((DX0 + DX1) / 2, DH / 2, DZ - 0.35); G.add(room);
+  room.position.set((DX0 + DX1) / 2, DH / 2, DZ - 1.6); G.add(room);   // Dec 4: a real lit hallway behind the door (side walls, floor, ceiling, back wall 1.6 m in), not a flat yellow plane that a walker reads as printed on
+  for (const x of [DX0 + 0.02, DX1 - 0.02]) bx(G, 0.04, DH, 1.4, "#f0c878", x, DH / 2, DZ - 0.9, 0.0);
+  bx(G, DX1 - DX0, 0.04, 1.4, "#c99a58", (DX0 + DX1) / 2, DH, DZ - 0.9, 0.0); bx(G, DX1 - DX0, 0.03, 1.4, "#e8c27a", (DX0 + DX1) / 2, 0.015, DZ - 0.9, 0.0);
   bx(G, 0.06, DH, 0.06, "#e8e1d0", DX0 - 0.03, DH / 2, DZ + 0.06, 0.01); bx(G, 0.06, DH, 0.06, "#e8e1d0", DX1 + 0.03, DH / 2, DZ + 0.06, 0.01);
   const rug = bx(G, 1.0, 0.02, 0.9, "#ffd23a", (DX0 + DX1) / 2, 0.011, DZ - 0.05, 0.0); void rug;
   const hinge = new THREE.Group(); hinge.position.set(DX1, 0, DZ + 0.02); G.add(hinge);
   bx(hinge, DX1 - DX0, DH - 0.04, 0.06, "#e07a2f", -(DX1 - DX0) / 2, (DH - 0.04) / 2, 0, 0.015); bx(hinge, 0.5, 0.9, 0.065, "#c9631f", -(DX1 - DX0) / 2, 1.2, 0, 0.0);
   const knob = mesh(new THREE.SphereGeometry(0.04, 10, 8), toonMat("#f2c230"), -(DX1 - DX0) + 0.1, 1.0, 0.06); outline(knob, 0.01); hinge.add(knob);
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,240,170,0.9)"); r.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  glow.position.set((DX0 + DX1) / 2, 1.2, DZ + 0.1); glow.renderOrder = 4; glow.visible = false; G.add(glow);
+  glow.position.set((DX0 + DX1) / 2, 1.2, DZ - 1.2);   // behind the walker (it used to hang in front of him and print over his face) glow.renderOrder = 4; glow.visible = false; G.add(glow);
   const spark = sparks(G, new Vec((DX0 + DX1) / 2, 1.6, 0.0), 12, c.seed);
-  const TK = 0.4, TO = 0.5, TOE = 1.05, TW = 0.95;
+  const TK = 0.4, TO = 0.5, TOE = 1.05, TW = 0.95, dArg = (c.arg ?? {}) as { doorClose?: (t: number) => number; noSpark?: boolean };   // BUILD: the door swings shut behind him, no ta-da sparks
   const HE: EL = [[0, "neutral"], [0.3, "focus"], [TOE, "grin"], [1.5, "laugh"]];
   const world = (v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
   const knobPos = new Vec(DX0 + 0.1, 1.0, DZ + 0.12);
   return { tick(t) {
     const he = ex(t, HE);
     const open = seg(t, TO, TOE);
-    hinge.rotation.y = -1.42 * open;
+    hinge.rotation.y = -1.42 * open * (1 - (dArg.doorClose ? dArg.doorClose(t) : 0));
     glow.visible = open > 0.05; (glow.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.65 * open;
     // phases: walk to the door, push it, step into the doorway and turn to the camera with arms open
     const wk = seg(t, 0, TK), stepIn = seg(t, TW, TW + 0.5);
@@ -378,7 +380,7 @@ const open_door: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     }
     if (t >= TW + 0.5) { const k = seg(t, TW + 0.5, TW + 0.85); armW(hero, os, lerpV(rest(hero, os, -0.4, 0.2), world(new Vec(px + 0.8 * (os === "r" ? 1 : -1) * 0.5, 1.75, pz + 0.1)), k), [os === "r" ? 1 : -1, -0.6, -0.1]); }
     else armW(hero, os, rest(hero, os, -0.5, 0.1));
-    spark(t - TW - 0.5);
+    if (!dArg.noSpark) spark(t - TW - 0.5);
     return { pose: "stand", t, expr: he };
   } };
 } };

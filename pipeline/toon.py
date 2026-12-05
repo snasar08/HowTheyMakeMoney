@@ -13,6 +13,7 @@ from __future__ import annotations
 from . import ah_actions
 from . import brand_hq
 import json
+import copy
 import math
 import os
 import re
@@ -96,7 +97,7 @@ def outfit(hero: dict | None, slug: str = "", sport: str = "", name: str = "", s
         o["kit"] = kind
         o["trim"] = _hex(s.get("tie") or s.get("trim"), "c0353a" if kind == "suit" else "ffffff")
     if s.get("chest"):
-        o["chest"] = str(s["chest"])[:6]
+        o["chest"] = chest_text(s["chest"])
     if s.get("outfit") == "dress":
         o["dress"] = o["jacket"]
     if float((hero or {}).get("height") or 1) >= 1.15:
@@ -361,7 +362,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     sport = next((sc["visual"].get("set") for _, sc in scenes if sc["visual"].get("set") in ("court", "pitch")), "")
     hero = outfit(script.get("hero"), script.get("slug", ""), sport, script.get("name_card", ""), script)
     if hq:   # Dec 3 round 3: the hero wears the company colours (shirt = accent, trim = dark) with the name as plain text on the chest
-        hero = {**hero, "jacket": hq["colors"]["accent"], "trim": hq["colors"]["dark"], "pants": hq["colors"]["dark"], "chest": hq["text"].upper()[:6]}
+        hero = {**hero, "jacket": hq["colors"]["accent"], "trim": hq["colors"]["dark"], "pants": hq["colors"]["dark"], "chest": chest_text(hq["text"])}
     plan = {"slug": slug, "fps": FPS, "total": a, "scenes": out, "brand": brand, "hero": hero,
             "seed": int(re.sub(r"\D", "", str(script.get("id", "1"))) or 1)}
     if build:
@@ -522,7 +523,7 @@ def ah_look(o: dict) -> dict:
     if o.get("num"):
         lk["text"] = str(o["num"])
     elif o.get("chest") and hat != "hardhat":
-        lk["text"] = str(o["chest"])[:6]
+        lk["text"] = chest_text(o["chest"])
     h = float(o.get("height") or 1)
     if abs(h - 1) > 0.03:
         lk["height"] = round(max(0.85, min(1.35, h)), 2)
@@ -550,6 +551,12 @@ AH_GRID_STRONG_RX = re.compile(r"\b(?:nfl|n\.f\.l\.?|quarterbacks?|touchdowns?|s
 AH_GRID_WEAK_RX = re.compile(r"\bfootball (?:teams?|players?|fields?|games?|coach\w*|season|stars?|careers?|scholarships?|stadiums?|leagues?)\b|\b(?:college|high school|pro|play(?:ed|ing)?|cut from|made) football\b", re.I)
 AH_TENNIS_NAMES = ("serena", "federer", "djokovic", "nadal", "alcaraz", "sinner", "osaka", "sharapova", "gauff", "sabalenka", "venus", "agassi", "sampras", "murray", "swiatek")
 AH_TENNIS_STRONG_RX = re.compile(r"\b(?:tennis|open era|wimbledon|us open|australian open|french open|roland garros|atp|wta|rackets?|racquets?|forehands?|backhands?|match point|double faults?)\b", re.I)
+def chest_text(t) -> str:
+    """Dec 4 (Chipotle: the shirt read "CHIPOT"): shirt text is WHOLE or absent. The texture shrinks to fit, so any name up to 12 characters is shown in full; a longer one is dropped."""
+    t = str(t or "").upper().strip()
+    return t if 0 < len(t) <= 12 else ""
+
+
 AH_TENNIS_WEAK_RX = re.compile(r"\b(?:grand slams?|serves?|served|serving|aces?)\b(?! (?:the |our |his |her )?(?:customers?|food|burgers?|coffee|drinks?|meals?|tables?|guests?|clients?|users?|ads?|ad\b))", re.I)
 
 
@@ -1913,9 +1920,9 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "home_cheer", "sign_at_desk", "slap_card", "raise_trophy", "bump_screen", "clean_ocean", "pump_well", "plant_tree")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game", "home_cheer", "sign_at_desk", "slap_card", "raise_trophy", "bump_screen", "clean_ocean", "pump_well", "plant_tree")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -1930,22 +1937,66 @@ def build_idle_errors(shots: list) -> list[str]:
         if not k or k in BUILD_IDLE_ACTS or k not in BUILD_USE_ACTS:
             out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
     return out
+
+def shot_signature(s: dict) -> tuple:
+    """Dec 4 (Chipotle: near-identical consecutive frames): what a viewer SEES of a room shot = camera preset + framing + main act + main prop (all plan data, no pixels)."""
+    alt, act, b = s.get("alt") or {}, s.get("act") if isinstance(s.get("act"), dict) else {"kind": s.get("act")}, s.get("build") or {}
+    q = lambda v, st=0.25: round(float(v or 0) / st) * st
+    prop = ((b.get("pieces") or [{}])[-1] or {}).get("name")
+    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), prop)
+
+
+def repeated_shot_errors(shots: list) -> list[str]:
+    """Two CONSECUTIVE room shots with the same signature are the same picture twice: the planner varies the camera or the act (ah_build), this reports any that remain."""
+    out, prev = [], None
+    for i, s in enumerate(shots):
+        if not s.get("build"):
+            prev = None
+            continue
+        sig = shot_signature(s)
+        if prev is not None and sig == prev:
+            out.append(f"repeated_shot: shot {i} (frame {s.get('a')}) has the same camera preset, framing, act and prop as shot {i - 1}")
+        prev = sig
+    return out
+
+
+def vary_repeated_shots(shots: list) -> int:
+    """planner fix for repeated_shot: swing the camera the other way, change its distance, slide the act camera; returns how many shots were changed"""
+    n, prev = 0, None
+    for s in shots:
+        if not s.get("build"):
+            prev = None
+            continue
+        for _try in range(3):
+            if prev is None or shot_signature(s) != prev:
+                break
+            alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+            k = float(alt.get("k", 1.0))
+            alt["k"] = k + 0.3 if k <= 1.2 else k - 0.3
+            alt["yaw"] = max(-0.45, min(0.45, -float(alt.get("yaw") or 0.0) if _try == 0 and alt.get("yaw") else 0.3 * (1 if _try % 2 else -1)))
+            s["alt"] = alt
+            if isinstance(s.get("act"), dict) and _try >= 1:
+                s["act"] = {**s["act"], "side": -float(s["act"].get("side") or 1.0)}
+            n += 1
+        prev = shot_signature(s)
+    return n
+
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
-BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
-BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "carry_box", "cut_ribbon", "point_map", "high_five", "watch_counter"]
+BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "show_product", "play_game", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
+BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
 
 
 def piece_act(piece: dict | None) -> str:
     """The act that USES this piece (desk -> type_code, map / screen -> point_map, a screen with a number -> watch_counter ...); carry_box otherwise."""
     if not piece:
-        return "carry_box"
+        return "hand_disc"
     nm = str(piece.get("name") or "").lower()
     for rx, act in PIECE_ACT:
         if re.search(rx, nm):
             if act == "point_map" and re.search(r"\d", str(piece.get("text") or "")):
                 return "watch_counter"
             return act
-    return "carry_box"
+    return "hand_disc"          # Dec 4: a piece with no known use is never answered with a cardboard box (carry_box only when the line names boxes)
 
 
 LIVE_PIECE_ACT = [(r"trophy|medal|cup|crown", "raise_trophy"), (r"desk|table", "sign_at_desk"), (r"chart|board|screen|map|poster|banner", "point_map"),
@@ -2126,13 +2177,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
                             s["act"] = {**(s.get("act") or {}), "kind": a}
             used[a] = used.get(a, 0) + 1
             prev_act = a
-    # the opening: he walks in through the door CARRYING the first piece (carry_box in the street), never a static open_door
-    if shots and not shots[0].get("build") and (shots[0].get("act") or {}).get("kind") == "open_door" and any(x.get("build") for x in shots):
-        for s in shots:
-            if s.get("build"):
-                break
-            if (s.get("act") or {}).get("kind") == "open_door":
-                s["act"] = {**s["act"], "kind": "carry_box"}
+    # the opening stays open_door (Dec 4: a cardboard box carried down the street read as nothing and is banned in street shots; lint_build refuses carry_box outside the room)
     for s in shots:        # brand outfits are unlit: exactly the brand colour (the warm key light washed the blue shirt to mint)
         for c in s.get("chars") or []:
             if isinstance(c.get("look"), dict):
@@ -2144,6 +2189,66 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         if s.get("build") and isinstance(a, dict) and a.get("zoom") is not None:
             floor = 1.1 if a.get("kind") in ("carry_box", "cash_cart", "high_five") else 0.85   # (zoom < 1 = camera closer)
             s["act"] = {**a, "zoom": max(floor, float(a["zoom"]))}
+    for s in shots:        # Dec 4 (Nintendo: the last room shot showed a dark empty wall with a tiny hero): a room camera never pulls back past k 1.1
+        if s.get("build") and isinstance(s.get("alt"), dict) and float(s["alt"].get("k", 1.0)) > 1.1:
+            s["alt"] = {**s["alt"], "k": 1.1}
+    # Dec 4 (Chipotle: burritos were tiny table props): a line about a food shows the product IN HIS HAND close up: every eat_bite shot has a close camera (probe gate: product piece >= 8% of the frame)
+    for s in shots:
+        a = s.get("act")
+        if s.get("build") and isinstance(a, dict) and a.get("kind") in ("eat_bite", "show_product"):
+            s["act"] = {**a, "zoom": min(float(a.get("zoom") or 1.0), 0.75 if (s.get("cards") or s.get("card")) else 0.55)}   # a card needs room in the frame: it is never hidden for a close product
+            if isinstance(s.get("alt"), dict):
+                s["alt"] = {**s["alt"], "k": min(float(s["alt"].get("k", 1.0)), 0.85)}
+    # Dec 4 (Nintendo v5: product size, card slot and his face can not all be met in ONE shot): every product line (show_product / play_game) is TWO kinds of shot.
+    # (a) a PRODUCT INSERT (act.pins = camera variant): tight on the hands using the product (a real use move), the product >= 15% of the frame, the line's card in the upper
+    #     corner, no face needed. (b) ACT shots: his face + the product at normal scale + the display shelf behind him, no card (it showed in the insert).
+    i = 0
+    while i < len(shots):
+        s = shots[i]; a = s.get("act")
+        if not (s.get("build") and isinstance(a, dict) and a.get("kind") in ("show_product", "play_game")):
+            i += 1
+            continue
+        k_ = s.get("_k"); j = i
+        while j + 1 < len(shots) and shots[j + 1].get("_k") == k_ and shots[j + 1].get("build") and (shots[j + 1].get("act") or {}).get("kind") == a.get("kind"):
+            j += 1
+        if j == i and int(s["n"]) >= 36:                       # a one-cut line: its first half is the insert, its second half the act shot
+            n1 = int(s["n"]) // 2
+            t = copy.deepcopy(s); t["a"] = int(s["a"]) + n1; t["n"] = int(s["n"]) - n1; t.pop("hit", None); t["t0"] = int(s.get("t0", 0) or 0) + n1
+            s["n"] = n1; shots.insert(i + 1, t); j = i + 1
+        nth = sum(1 for q in shots[:i] if (q.get("act") or {}).get("pins")) % 3 + 1      # camera variant 1..3 (a different angle each insert)
+        s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth}
+        s.pop("alt", None)
+        for q in shots[i + 1:j + 1]:
+            q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}      # (the figure card is a 2D overlay: it stays on every cut of its line)
+            if isinstance(q.get("alt"), dict):
+                q["alt"] = {**q["alt"], "k": max(0.95, min(1.1, float(q["alt"].get("k", 1.0))))}
+        i = j + 1
+    # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
+    n_room = 0
+    for s in shots:
+        b = s.get("build")
+        if not b:
+            continue
+        n_room += 1
+        if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "cash_cart", "staff_in", "open_door"):
+            s["alt"] = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
+    # Dec 4 (Starbucks): (1) every cut of ONE line CONTINUES the action (t0 = the frames already played), so a later cut never restarts from the idle first 0.7 s (the probe's idle frames were all
+    # the 2nd / 3rd cut of a line); (2) a room camera never swings past ~29 deg (face_hidden: 76-81 deg shots came from alt yaw -0.8)
+    prev_room = None
+    for s in shots:
+        b = s.get("build")
+        if not b:
+            prev_room = None
+            continue
+        if s.get("alt"):
+            s["alt"] = {**s["alt"], "yaw": max(-0.5, min(0.5, float(s["alt"].get("yaw", 0.0))))}
+        k_, kind = s.get("_k"), (s.get("act") or {}).get("kind")
+        if prev_room is not None and k_ is not None and prev_room.get("_k") == k_ and (prev_room.get("act") or {}).get("kind") == kind and kind not in ("open_door", "carry_box"):
+            s["t0"] = int(prev_room.get("t0", 0) or 0) + int(prev_room["n"])
+        prev_room = s
+    vary_repeated_shots(shots)      # Dec 4: no two consecutive room shots share camera preset + framing + act + prop
+    if shots and shots[-1].get("build") and not shots[-1].get("cam"):      # Dec 4 (Nintendo: the last room shot was a dark wide with him small in the corner): the last room picture is a centred, close-ish medium
+        shots[-1]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
     if shots and shots[-1].get("build") and not live:       # a LIVE Short ends IN his room, full of what he won
         last = shots[-1]
@@ -2152,13 +2257,16 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
             h = max(12, min(last["n"] // 2, 40))
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
                     "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "wide", "act": {"kind": "open_door"},
-                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": []}
+                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 45}
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [],
+            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 45,
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
+    for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
+        if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
+            s_["alt"] = {**s_["alt"], "k": max(0.9, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
 
 
 def ah_shots(plan: dict) -> list:

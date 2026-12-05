@@ -230,6 +230,12 @@ export const layoutCards = (cards: Box[], cams: THREE.PerspectiveCamera[], block
         }
       }
     }
+    if (!moved) {   // Dec 4 (Nintendo: 6 cards missing): card placement wins over everything but faces. Nothing free among the props: let the card sit over a prop / the shelf, only the faces stay clear
+      for (let shrink = 0; shrink < 10 && !moved; shrink++) {
+        const hw = cd.hw * 0.93 ** shrink, hh = cd.hh * 0.93 ** shrink; if (shrink && hNdc(cd, hh) < MIN_CARD_H * 0.7) break;
+        for (const [dx, dy] of spiral(act ? -3.6 : -0.4, act ? 3.2 : 1.6, 0.07)) { pos.set(base.x + dx, base.y + dy, base.z); if (free(pos, hw, hh, [...hb], false, "row")) { cd.pos.copy(pos); if (shrink) { cd.set?.(0.93 ** shrink); cd.hw = hw; cd.hh = hh; } moved = true; break; } }
+      }
+    }
     if (!moved && !free(cd.pos, cd.hw, cd.hh, hb, false, act ? "row" : false)) cd.hide = true;   // Dec 1 R1: no free spot that clears the face (a close-up fills the frame): the card is not drawn on this piece (faces are never covered; it showed in the piece before)
     bl.push(cd);
   }

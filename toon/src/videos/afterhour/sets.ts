@@ -206,9 +206,9 @@ const stars = (p: THREE.Object3D, n: number, seed: number, w: number, y0: number
   inst(p, new THREE.BoxGeometry(0.09, 0.09, 0.02), glowMat(col, 2), items, false);
 };
 const plant = (p: THREE.Object3D, x: number, z: number, s = 1, pot = "#d9663a") => {
-  cy(p, 0.28 * s, 0.2 * s, 0.4 * s, T(pot), x, 0.2 * s, z, 0.02);
+  cy(p, 0.28 * s, 0.2 * s, 0.4 * s, T(pot), x, 0.2 * s, z, 0.02).name = "plant_pot";
   const lc = ["#2fae4f", "#3ecb62", "#1f8c3d"];
-  for (let i = 0; i < 6; i++) { const a = i * 1.05; sp(p, 0.26 * s, T(lc[i % 3]), x + Math.cos(a) * 0.2 * s, (0.7 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.2 * s); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05; sp(p, 0.26 * s, T(lc[i % 3]), x + Math.cos(a) * 0.2 * s, (0.7 + (i % 3) * 0.2) * s, z + Math.sin(a) * 0.2 * s).name = "plant_leaves"; }
 };
 const crowd = (p: THREE.Object3D, x: number, y: number, z: number, ry: number, perRow: number, rows: number, seed: number, spacing = 0.55, step = 0.45, depth = 0.7, palette?: string[], arms = false) => {
   const r = seeded(seed); const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; p.add(g);
@@ -424,7 +424,7 @@ function buildroom(hq?: Hq): SetObj {
   plane(g, 4.0, 2.8, T(th.rug2 ?? "#8fc2b8"), 0, 0.016, 0.3); }
   plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
   // back wall with the door opening
-  const wl = T(WALL);
+  const wl = T(BIGHALL ? "#7f858e" : WALL);   // a hall: grey concrete walls, the brand colour is an upper band (hq.ts kindDecor)
   const back = (w: number, h: number, x: number, y: number) => { bx(g, w, h, 0.3, wl, x, y, -7.15).castShadow = false; };
   back(6.4, H, -4.8, H / 2); back(6.4, H, 4.8, H / 2); back(3.2, H - 3.4, 0, 3.4 + (H - 3.4) / 2);
   bx(g, 0.2, 3.5, 0.34, T(WOOD), -1.7, 1.75, -7.12, 0.02); bx(g, 0.2, 3.5, 0.34, T(WOOD), 1.7, 1.75, -7.12, 0.02); bx(g, 3.6, 0.2, 0.34, T(WOOD), 0, 3.5, -7.12, 0.02);

@@ -1,0 +1,558 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "228",
+  "slug": "build-chipotle",
+  "company": "Chipotle",
+  "status": "draft",
+  "title": "You Build Chipotle: 4,000 Restaurants",
+  "name_card": "You are Chipotle",
+  "name_sub": "build the biggest burrito chain",
+  "description": "You're Chipotle, and you build the biggest burrito chain one restaurant at a time. Facts from Wikipedia: first restaurant opened in Denver in 1993 with an $85,000 loan from founder Steve Ells' father; it needed to sell 107 burritos a day and after a month sold over 1,000 a day; McDonald's invested in 1998 when there were 16 restaurants; first location outside the US in Toronto in 2008; 4,000 locations as of December 2025; US$9.9 billion revenue in 2023; more than 100,000 employees in 2023.",
+  "tags": [
+    "chipotle",
+    "burrito",
+    "restaurant",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you order a burrito, remember:",
+  "cta": "Chipotle or Qdoba? Comment your pick.",
+  "cta_question": "Chipotle or Qdoba?",
+  "first_comment": "Chipotle for me. Chipotle or Qdoba?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "a81612",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "CHIPOTLE",
+    "trim": "4a1c10",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Chipotle: build the biggest fast casual chain ever. First, carry in a stack of boxes.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "wood_box_large",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1993, you open your first restaurant in Denver.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "view": "ms",
+          "add": [
+            {
+              "name": "k_shop_shelf_end",
+              "at": "p2"
+            }
+          ],
+          "act": "hand_disc",
+          "card": {
+            "text": "1993",
+            "kind": "flip",
+            "sub": "FIRST RESTAURANT"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You borrow 85,000 dollars from your father.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p3"
+            }
+          ],
+          "act": "cash_cart",
+          "card": {
+            "text": "$85,000",
+            "kind": "screen",
+            "sub": "LOAN FROM FATHER"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You need to sell 107 burritos a day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "view": "ms",
+          "add": [
+            {
+              "name": "burrito",
+              "at": "p4"
+            }
+          ],
+          "act": "eat_bite",
+          "card": {
+            "text": "107",
+            "kind": "screen",
+            "sub": "BURRITOS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "A month later, you sell over 1,000 burritos a day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "view": "cu",
+          "add": [
+            {
+              "name": "burrito",
+              "at": "p5"
+            }
+          ],
+          "act": "eat_bite",
+          "card": {
+            "text": "1,000+",
+            "kind": "screen",
+            "sub": "BURRITOS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You also serve burrito bowls.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "bowl",
+              "at": "p6"
+            }
+          ],
+          "act": "eat_bite"
+        }
+      ]
+    },
+    {
+      "narration": "McDonald's invests in your 16 restaurants.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p7"
+            }
+          ],
+          "act": "place_model",
+          "card": {
+            "text": "16",
+            "kind": "screen",
+            "sub": "RESTAURANTS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2008, you open your first restaurant outside the United States, in Toronto.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "scheme",
+          "view": "ms",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall1"
+            }
+          ],
+          "act": "point_map",
+          "card": {
+            "text": "2008",
+            "kind": "flip",
+            "sub": "TORONTO"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you run 4,000 restaurants.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p8"
+            }
+          ],
+          "act": "place_model",
+          "card": {
+            "text": "4,000",
+            "kind": "screen",
+            "sub": "RESTAURANTS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2023, you earn 9.9 billion dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "view": "ms",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p9"
+            }
+          ],
+          "act": "cash_cart",
+          "card": {
+            "text": "$9.9 BILLION",
+            "kind": "screen",
+            "sub": "IN 2023"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "More than 100,000 people work for you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "view": "ms",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p10"
+            }
+          ],
+          "act": "staff_in",
+          "card": {
+            "text": "100,000+",
+            "kind": "screen",
+            "sub": "EMPLOYEES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Chipotle.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "00704a",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "STARBU",
+          "trim": "1e3932",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Chipotle",
+    "colors": [
+      "#4a1c10",
+      "#c8281e"
+    ],
+    "props": [
+      "long benches"
+    ],
+    "wall_text": "CHIPOTLE",
+    "hq": "fast casual restaurant store with a long serving counter",
+    "product": "burrito",
+    "centerpiece": "globe",
+    "badge": "burrito food",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Chipotle Mexican Grill",
+      "url": "https://en.wikipedia.org/wiki/Chipotle_Mexican_Grill"
+    }
+  ],
+  "length_test": "short"
+}

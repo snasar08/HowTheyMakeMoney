@@ -10,6 +10,7 @@ import re
 
 SHAPES = ["hall", "chamfer", "alcove", "arches"]
 FAMILIES = ["slab", "round", "bench", "pod"]
+CENTERS_EXTRA = ("product", "none")
 CENTERS = ["star", "bricks", "globe", "podium", "ring", "tower"]
 BADGES = ["controller", "brick", "gear", "star", "burger", "ball", "rocket", "cart"]
 DETAILS = ["banners", "mural", "neon"]
@@ -91,6 +92,15 @@ def errors(block) -> list[str]:
     return err
 
 
+def piece_for_product(word: str) -> str | None:
+    """the library piece (room_kits PRODUCT_NOUNS / PRODUCT_NOUNS2) a brand's core product word maps to, or None"""
+    from . import room_kits
+    for rx, part in room_kits.PRODUCT_NOUNS + room_kits.PRODUCT_NOUNS2:
+        if re.search(rx, str(word or ""), re.I):
+            return part
+    return None
+
+
 def hq_for(script: dict) -> dict | None:
     b = script.get("brand")
     if not isinstance(b, dict) or errors(b):
@@ -104,7 +114,8 @@ def hq_for(script: dict) -> dict | None:
         "name": name, "text": text, "colors": palette(b["colors"]),
         "shape": _pick(b.get("hq"), WORDS["shape"], SHAPES, seed, 3),
         "family": _pick(b.get("props"), WORDS["family"], FAMILIES, seed, 5),
-        "center": _pick(b.get("centerpiece"), WORDS["center"], CENTERS, seed, 7),
+        "center": ("product" if str(b.get("centerpiece")).strip().lower() == "product" and piece_for_product(b.get("product")) else "none" if str(b.get("centerpiece")).strip().lower() == "none" else _pick(b.get("centerpiece"), WORDS["center"], CENTERS, seed, 7)),
+        "product": piece_for_product(b.get("product")) or "",
         "details": keyed,
         "badge": _pick([b.get("badge"), b.get("centerpiece")] if b.get("badge") else [b.get("hq"), b.get("props"), b.get("centerpiece")], WORDS["badge"], BADGES, seed, 11),
         "kind": kind_of(b),

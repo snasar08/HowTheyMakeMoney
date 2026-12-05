@@ -8,6 +8,8 @@ import type { Char } from "./char";
 import { lookFor } from "./crowd";
 import { Hq, badgePlane } from "./hq";
 import { foodStand, isFood } from "./food";
+import { isProduct, productStand, productItem } from "./products";
+import { nameSign, themeParkStand } from "./signs";
 
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
@@ -56,7 +58,7 @@ const souvenirPiece = (name: string): THREE.Group => {
 };
 /** the company's own desk (hq.family): never the stock desk model */
 const brandDesk = (hq: Hq): THREE.Group => {
-  const g = new THREE.Group(), C = hq.colors, top = 0.78;
+  const g = new THREE.Group(), C = hq.colors, top = 0.78; g.name = "brand_desk";
   const add = (w: number, h: number, d: number, col: string, x: number, y: number, z: number) => mb(g, w, h, d, col, x, y, z, 0.02);
   if (hq.family === "round") { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.07, 28), toonMat(C.accent)); t.position.y = top; outline(t, 0.02); g.add(t); const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, top, 14), toonMat(C.dark)); l.position.y = top / 2; outline(l, 0.02); g.add(l); }
   else if (hq.family === "bench") { add(2.7, 0.07, 0.75, C.mid, 0, top, 0); add(2.7, 0.04, 0.78, C.accent, 0, top - 0.06, 0); for (const x of [-1.25, 0, 1.25]) add(0.06, top, 0.7, C.dark, x, top / 2, 0); }
@@ -139,11 +141,28 @@ const wallScreen = (g: THREE.Group, thRoot: THREE.Object3D, idx: number, text?: 
 /** put every piece at its spot (pop animation is driven by tickPieces) */
 export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build: AhBuild): BuildPiece[] => {
   const puffGeo = new THREE.SphereGeometry(1, 8, 6);
+  { const prods = build.pieces.filter((q) => isProduct(q.name));   // Dec 4 (Nintendo: "the room doesn't visibly grow"): every product shown stays on a display shelf along the back wall: a lineup that grows line by line
+    if (prods.length && build.hq) {
+      const sh = new THREE.Group(); sh.name = "display_shelf"; const n = prods.length, w = 1.0 + n * 0.95;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(w, 0.07, 0.45), new THREE.MeshBasicMaterial({ color: build.hq.colors.accent })); board.name = "display_board"; board.position.set(0, 1.45, -5.55); sh.add(board);
+      for (const x of [-w / 2 + 0.1, w / 2 - 0.1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.06), new THREE.MeshBasicMaterial({ color: build.hq.colors.dark })); leg.name = "display_leg"; leg.position.set(x, 0.72, -5.55); sh.add(leg); }
+      prods.forEach((q, i) => { const it = productItem(q.name as never, build.hq!.colors.accent, build.hq!.colors.dark); it.scale.setScalar(1.7); it.position.set(-w / 2 + 0.6 + i * 0.95, 1.5 + 0.2, -5.5); it.rotation.y = -0.15; sh.add(it); });
+      root.add(sh);
+    } }
+  if (build.hq && build.pieces.length) {   // Dec 4 (Chipotle: "the room looks the same from shot 4 to 31"): the room visibly GROWS with every line: one more brand pennant on the bunting across the back wall per piece added so far
+    const gb = new THREE.Group(); gb.name = "growth_bunting"; const n = Math.min(14, build.pieces.length);
+    const cord = new THREE.Mesh(new THREE.BoxGeometry(1 + n * 0.5, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: "#2a2a30" })); cord.position.set(0, 3.62, -6.0); gb.add(cord);
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1, x = side * (0.3 + Math.floor(i / 2) * 0.5 + (i % 2 ? 0 : 0)), pen = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.46, 3), new THREE.MeshBasicMaterial({ color: i % 2 ? build.hq.colors.accent : build.hq.colors.light }));
+      pen.rotation.z = Math.PI; pen.position.set(x, 3.38, -5.98); pen.name = "pennant"; gb.add(pen);
+    }
+    root.add(gb);
+  }
   return build.pieces.map((pc, idx) => {
     const sp = spots[pc.at] ?? spots.p1 ?? [3, 0, -2], wall = /^wall/.test(pc.at), g = new THREE.Group();
     g.position.set(sp[0], sp[1], sp[2]);
     g.rotation.y = pc.rot ?? (wall ? WALL_ROT[pc.at] ?? 0 : Math.atan2(-sp[0], -sp[2]) * 0.7);   // floor pieces turn toward the hero
-    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : pc.name.startsWith("souv_") && !wall ? { root: souvenirPiece(pc.name), size: 1.4 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
+    const own = !!build.hq && !wall && pc.name === "desk", th = own ? { root: brandDesk(build.hq!), size: 2 } : pc.name === "workbench" && !wall ? { root: carpenterBench(), size: 2 } : pc.name === "mould_machine" && !wall ? { root: mouldMachine(), size: 2 } : pc.name.startsWith("souv_") && !wall ? { root: souvenirPiece(pc.name), size: 1.4 } : isFood(pc.name) && !wall ? { root: foodStand(pc.name), size: 2 } : isProduct(pc.name) && !wall ? { root: productStand(pc.name, build.hq?.colors.accent, build.hq?.colors.dark), size: 2 } : (pc.name === "theme_park" || pc.name === "mini_town") && !wall ? { root: themeParkStand(build.hq?.colors.accent, build.hq?.colors.dark, pc.name === "mini_town", build.hq?.kind, build.hq?.text), size: 2 } : pc.name === "name_sign" ? { root: nameSign(pc.text ?? build.hq?.text ?? "NAME", build.hq?.colors.dark, build.hq?.colors.accent), size: 2 } : makeThing(pc.name, { text: wall ? undefined : pc.text }), fit = fitOf(pc), ped = !wall && PEDESTAL.has(pc.name);
     th.root.updateMatrixWorld(true);
     const sz = new THREE.Box3().setFromObject(th.root).getSize(new THREE.Vector3()), mx = Math.max(0.05, sz.x, sz.y, sz.z);
     let k = fit / mx; if (sz.y * k > 2.7) k = 2.7 / sz.y;   // never taller than the room allows
@@ -220,7 +239,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

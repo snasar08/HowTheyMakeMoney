@@ -119,7 +119,7 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game", "open_door")
 
 
 _NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}
@@ -139,6 +139,102 @@ def card_in_line(card: dict, sentence: str) -> bool:
     return False
 
 
+# Dec 4 (LEGO r23): point_map is not a filler. Only a line about PLACES / EXPANSION may point at the map board.
+PLACE_RX = re.compile(r"\b(countr\w+|cit(?:y|ies)|world\w*|abroad|expan\w+|opens?|opened|headquarters|states?|continents?|locations?|warehouses?|stores?|shops?|branch\w*|across|map|towns?|regions?|global\w*)\b", re.I)
+_PLACE_NAME = re.compile(r"\b(?:in|to|from|across) [A-Z][a-z]{2,}")
+_FIGW = {"two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50", "hundred": "100"}
+
+
+def spoken_figures(sentence: str) -> list[str]:
+    """The numbers a sentence SPEAKS (digits, or number words two..hundred) as digit strings: each needs a card in that line."""
+    out = [m.replace(",", "").rstrip(".") for m in re.findall(r"\d[\d,\.]*", sentence)]
+    out += [_FIGW[w] for w in re.findall(r"\b(" + "|".join(_FIGW) + r")\b", sentence.lower())]
+    return out
+
+
+# Dec 4 (Costco r4 review): a counted number is shown by WHAT it counts, never by a board next to a number: people walk in, places become mini buildings, money fills a cart, things made pile up
+_COUNT_KINDS = [
+    ("people", re.compile(r"\b(members?|fans?|employees?|customers?|shoppers?|people|players|users|visitors|workers|staff|designers|engineers|subscribers|students|followers)\b", re.I), {"staff_in"}),
+    ("places", re.compile(r"\b(warehouses?|stores?|shops?|parks?|locations?|countries|cities|restaurants|branches|factories|offices|hotels|resorts?)\b", re.I), {"place_model"}),
+    ("things", re.compile(r"\b(bricks?|units?|games?|products?|cars?|toys?|items?|copies|pieces|burgers?|sold|made|makes?|produce[sd]?)\b", re.I), {"mould_bricks", "carry_box", "eat_bite", "show_product"}),
+    ("money", re.compile(r"[$]|\b(dollars?|euros?|revenue|sales|profit)\b", re.I), {"cash_cart", "eat_bite"}),
+]
+_YEAR = re.compile(r"^(1[5-9]\d\d|20\d\d)$")
+
+
+def count_kind_errors(sentence: str, act: str | None) -> list[str]:
+    """A line that speaks a COUNT (not a year) must show what it counts: people -> staff_in, places -> place_model, things made -> mould_bricks / carry_box, money -> cash_cart."""
+    figs = [f for f in spoken_figures(sentence) if not _YEAR.match(f)]
+    if not figs:
+        return []
+    for kind, rx, ok in _COUNT_KINDS:
+        m = rx.search(sentence)
+        if m:
+            return [] if act in ok else [f"the line counts {kind} ({m.group(0)!r}) but the act is {act!r}: show what it counts with {sorted(ok)} (never a board beside a number)"]
+    return []
+
+
+def card_figure_errors(sentence: str, card: dict | None) -> list[str]:
+    figs = spoken_figures(sentence)
+    if not figs:
+        return []
+    ctext = (str((card or {}).get("text", "")) + " " + str((card or {}).get("sub", ""))).replace(",", "")
+    miss = [f for f in figs if f not in ctext]
+    return [f"the line speaks {miss} but its card is {(card or {}).get('text')!r}: every spoken figure gets its own card in ITS line (one figure per sentence: split the sentence)"] if miss else []
+
+
+FOOD_BRAND_RX = re.compile(r"caf[eé]|coffee|restaurant|diner|pizzeria|burger|bakery|eatery|donut|taco|ice ?cream|sandwich", re.I)
+
+
+_LABEL_STOP = {"the", "and", "for", "per", "a", "an", "of", "in", "to", "on", "at", "is", "are", "was"}
+
+
+def card_label_errors(sent: str, card: dict | None, facts: str = "") -> list[str]:
+    """Dec 4 (Starbucks r24: a "FIRST STORE ABROAD" label on a line about the United States): every key word of a card's label (sub) appears in ITS line or in the script's cited facts (description). Never a template guess."""
+    if not card:
+        return []
+    hay = re.sub(r"[^a-z0-9 ]", " ", (sent + " " + facts).lower())
+    stems = {w[:4] for w in hay.split() if len(w) >= 3}
+    miss = [w for w in re.findall(r"[A-Za-z]+", str(card.get("sub") or "")) if len(w) >= 3 and w.lower() not in _LABEL_STOP and w.lower()[:4] not in stems]
+    return [f"card label {card.get('sub')!r} uses {miss} which the line and the cited facts never say: build the label from the line's own words (or the card text), not a template guess"] if miss else []
+
+
+def core_product_errors(s: dict) -> list[str]:
+    """Dec 4 (Starbucks): a cafe / restaurant brand must SAY its core product at least once (coffee for Starbucks); room_kits.product_noun_errors then makes that line show the piece. Never reword a line to dodge the product check: build the missing part."""
+    from . import room_kits
+    b = s.get("brand") or {}
+    txt = " ".join(str(b.get(k) or "") for k in ("name", "hq", "props", "badge", "wall_text", "product"))
+    if not FOOD_BRAND_RX.search(txt) or str(s.get("id", "")).isdigit() and int(s["id"]) <= 225:
+        return []
+    narr = " ".join(sc.get("narration", "") for sc in s.get("scenes", []))
+    prod = str(b.get("product") or "").strip().lower()
+    part = next((p for rx, p in room_kits.PRODUCT_NOUNS if re.search(rx, prod or txt, re.I)), None)
+    if not part and re.search(r"caf[eé]|coffee", txt, re.I):
+        part = "coffee"
+    if not part:
+        return ["build: a cafe / restaurant brand needs brand.product (its core food or drink, e.g. 'coffee') so the script says it and shows it"]
+    rx = next(r for r, p in room_kits.PRODUCT_NOUNS if p == part)
+    if not re.search(rx, narr, re.I):
+        return [f"build: the brand is a cafe / restaurant but no line says its core product ({part!r}): say it at least once (never reword a line to dodge the product check: if the {part!r} piece is missing, build it)"]
+    return []
+
+
+def centerpiece_errors(s: dict) -> list[str]:
+    """Dec 4 (Nintendo: a giant red star filled a third of every shot and meant nothing): in new scripts the centerpiece is the brand's PRODUCT (a big model of it on a plinth) or "none"."""
+    if not (str(s.get("id", "")).isdigit() and int(s["id"]) > 225) or s.get("lint_v1"):
+        return []
+    from . import brand_hq
+    b = s.get("brand") or {}
+    cp = str(b.get("centerpiece") or "").strip().lower()
+    if cp == "none":
+        return []
+    if cp != "product":
+        return [f"build: brand.centerpiece {cp!r} means nothing on screen: use \"product\" (a big model of what the brand makes, set brand.product) or \"none\""]
+    if not brand_hq.piece_for_product(b.get("product")):
+        return [f"build: brand.centerpiece is \"product\" but brand.product {b.get('product')!r} has no library piece: build it (food.ts / products.ts) and add its noun to room_kits"]
+    return []
+
+
 def lint_build(s: dict) -> list[str]:
     """build format (Dec 3): nobody idles (every toon direction has an add or an act), opens outside, ends 'you've built'."""
     if s.get("format") != "build":
@@ -155,6 +251,8 @@ def lint_build(s: dict) -> list[str]:
                 err.append(f"build scene {i + 1} direction {j + 1}: act {t['act']!r} is idle (stand / emote / cheer): use a hands-on act ({', '.join(BUILD_HANDS_ON)})")
             if not t.get("add") and not t.get("act"):
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
+            if t.get("act") == "carry_box" and t.get("place") in ("street", "outside"):
+                err.append(f"build scene {i + 1} direction {j + 1}: carry_box in the street (a cardboard box walked down a road) is banned: open the door and walk in (open_door)")
     from . import room_kits, toon_director
     for i, sc in enumerate(scenes):      # Dec 4 (222 LEGO: every card one line late): ONE toon beat per spoken sentence, and a card belongs to ITS sentence
         dirs = sc.get("toon") or []
@@ -169,8 +267,26 @@ def lint_build(s: dict) -> list[str]:
         for j, (t, sent) in enumerate(zip(dirs, sents)):
             if t.get("card") and not card_in_line(t["card"], sent):
                 err.append(f"build scene {i + 1} direction {j + 1}: card {t['card'].get('text')!r} is not in its own sentence {sent!r}")
-            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act")):
+            v2 = not s.get("lint_v1")      # Dec 4 rules (every figure has its card, point_map only for places): scripts written before them carry "lint_v1": true until they are re-planned
+            for e in room_kits.line_noun_errors(sent, t.get("add") or [], t.get("act"), strict=v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225) + (card_figure_errors(sent, t.get("card")) if v2 else []):
+                if not v2 and re.search(r"name sign|theme park", e):
+                    continue
                 err.append(f"build scene {i + 1} direction {j + 1}: {e}")
+            if v2:
+                err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in count_kind_errors(sent, t.get("act"))]
+            if v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225:
+                err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in card_label_errors(sent, t.get("card"), str(s.get("description") or ""))]
+            if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
+                err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
+    err += core_product_errors(s) + centerpiece_errors(s)
+    ch, wt = str((s.get("hero") or {}).get("chest") or "").strip(), str((s.get("brand") or {}).get("wall_text") or "").strip()
+    if ch and wt and len(wt) <= 12 and ch.upper() != wt.upper():
+        err.append(f"build: hero.chest {ch!r} is a cut-off name: shirt text is the WHOLE brand name {wt.upper()!r} (it shrinks to fit) or absent")
+    boards = sum(1 for sc in scenes for t in sc.get("toon") or [] if t.get("act") in ("push_button", "watch_counter"))
+    if boards > 1 and not s.get("lint_v1"):
+        err.append(f"build: push_button / watch_counter (a board beside a number) is allowed at most once per script, this one has {boards}: map each number by what it counts (people -> staff_in, places -> place_model, money -> cash_cart, things made -> mould_bricks)")
+    if s.get("lint_v1") and str(s.get("id", "")).isdigit() and int(s["id"]) > 222:
+        err.append("build: lint_v1 is only for scripts up to id 222; new scripts follow every rule")
     if scenes and (scenes[0].get("toon") or [{}])[0].get("place", "buildroom") == "buildroom":
         err.append("build: the first scene must open outside (place street, not buildroom)")
     if scenes and not re.search(r"you[\'\u2019]ve built", scenes[-1].get("narration", ""), re.I):
