@@ -5,7 +5,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "images": {},
   "hud_label": "THE AI RACE",
   "id": "122",
@@ -373,5 +373,13 @@
       "url": "https://en.wikipedia.org/wiki/Amazon_Bedrock"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "guard_frames: empty: 32 near-empty frames at 23.7s (frame 710-741)",
+    "act point_up_sign unclear at frames 278-366: The character is standing still and not pointing at the sign.",
+    "act drive_car unclear at frames 657-705: The character is standing in front of the car, not seated at the wheel.",
+    "act point_up_sign unclear at frames 751-826: The character is standing still and not pointing at the sign.",
+    "act rocket_launch unclear at frames 857-925: The rocket is stationary on the ground and does not launch.",
+    "act arms_wide_big unclear at frames 926-955: The character is standing still with arms at his sides."
+  ]
 }
