@@ -198,3 +198,12 @@ def test_gate_fails_closed_and_frames_are_validated():
     assert q.parse_frames("1 2,3") == [1, 2, 3]
     with pytest.raises(ValueError):
         q.parse_frames("")
+
+
+def test_forearm_long_gate():
+    from pipeline import quality_gates as qg
+    shots = [{"a": 0, "n": 30, "act": {"kind": "show_product", "pins": 1}, "build": {}}]
+    def pr(arm):
+        return {"shot": 0, "f": 10, "insert": True, "pins": True, "product": {"area": 0.3, "sleeve": 0.0, "arm": arm, "box": [-0.3, -0.3, 0.3, 0.3]}}
+    assert "forearm_long" in {x["rule"] for x in qg.check_build([pr(0.7)], shots)}
+    assert "forearm_long" not in {x["rule"] for x in qg.check_build([pr(0.35)], shots)}

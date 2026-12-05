@@ -82,7 +82,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string; body?: string; skin?: string; pins?: boolean; shelf?: { name: string; isNew: boolean }[] } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string; body?: string; skin?: string; pins?: boolean; pinsH?: number; shelf?: { name: string; isNew: boolean }[] } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -496,7 +496,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30", ins = !!ACT_BRAND.pins, kind: Product = isProduct(ACT_BRAND.product ?? "") ? (ACT_BRAND.product as Product) : "prod_console";
   const BASE = new Vec(-0.35, 0, 0.35), RY = 0.35, plate = new Vec(0.75, 1.15, 0.1), GRAB = 0.3, UP = 1.0, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
   // Dec 4 (Nintendo v7): a product INSERT is the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the product. The ACT shot keeps him: he uses the product, then reaches out and places it on the shelf.
-  const rig: InsertRig | undefined = ins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.5, 1.2, 0.65)), tableY: c.heroAt[1] + 0.55 }) : undefined;
+  const rig: InsertRig | undefined = ins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.5, 1.2, 0.65)), tableY: c.heroAt[1] + 0.55, H: ACT_BRAND.pinsH }) : undefined;
   const G = grp(c);
   actLight(G);
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand); }
@@ -520,7 +520,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move
     const rT = lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), lT = lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - 0.22 * (kind === "prod_cartridge" ? 0 : 1), p.y - 0.1, p.z + 0.02)), up);
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]);   // (his real arms keep working even when the rig shows the forearms: the idle probe watches the wrist path)
-    if (rig) rig.set(lT, rT);
+    if (rig) { const sh = rig.set(lT, rT); it.position.add(sh); }   // both hands must reach: the PRODUCT moves with the clamped hands, the arm never stretches
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -528,7 +528,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** play_game: a game line: a TV with a moving game (a scrolling course, a red jumper), a console on the table and a controller in his hands, thumbs working; he cheers when the jumper clears a gap */
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
-  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] + 0.3 }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
+  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] + 0.3, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
   const G = grp(c);
   actLight(G);
   const tv = new THREE.Group(); tv.name = "tv"; tv.userData.product = true;   // the game on the TV is the product being shown
@@ -549,7 +549,7 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1] + Math.abs(bob), c.heroAt[2] + 0.45); hero.root.rotation.y = 0.3;
     const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), hp = new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, Math.cos(t * 7) * 0.15);
     const rT = world(c, new Vec(hp.x + 0.1, hp.y + 0.05, hp.z + 0.02)), lT = world(c, new Vec(hp.x - 0.1, hp.y + 0.05, hp.z + 0.02));
-    armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) rig.set(lT, rT);
+    armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };
   } };
 } };

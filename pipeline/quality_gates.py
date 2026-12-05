@@ -145,6 +145,8 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         if pins and pb:      # Dec 4 (ported from style-s4 c8d922d): the insert rig's two framing rules
             if max(abs(v) for v in pb) > 0.97:
                 fails.append({"rule": "object_cut", "shot": sh, "frame": f, "detail": f"the product touches or leaves the frame edge {pb}"})
+            if float((p.get("product") or {}).get("arm") or 0) > 0.45:
+                fails.append({"rule": "forearm_long", "shot": sh, "frame": f, "detail": f"a forearm shows {float(p['product']['arm']) * 100:.0f}% of the frame height (> 45%): a pole across the picture"})
             if float((p.get("product") or {}).get("sleeve") or 0) > 0.10:
                 fails.append({"rule": "sleeve_over_object", "shot": sh, "frame": f, "detail": f"a sleeve covers {float(p['product']['sleeve']) * 100:.0f}% of the product (> 10%)"})
         if kind in ("show_product", "play_game") and pb and not pins and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
