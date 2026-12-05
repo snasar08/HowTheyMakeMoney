@@ -41,3 +41,7 @@ One line each: `- [ ] set|object NAME: what it must show (script ids that need i
 - [x] set diamond (baseball field), Nov 18
 - [x] objects soccerball, chatbot, glasses, dumbbell, hanger, dome, Nov 18
 - [x] object fort_fence: every library model (index*.json) is now drawable from `things` (toon.AH_ALL_THINGS), Nov 18
+- [ ] object bubblewrap (a clear sheet / roll of round air bubbles, a few popping), for 211-story-bubble-wrap (now white cards + box), Dec 5 p1
+- [ ] object wallpaper_roll (patterned paper roll, half unrolled), for 211 (now a paper card), Dec 5 p1
+- [ ] object shower_curtain (curtain on a rail with rings), for 211 (now `hanger`), Dec 5 p1
+- [ ] object mailbox (US curbside mailbox, flag up), for 208-famous-bobby-bonilla (now `letter`), Dec 5 p1
