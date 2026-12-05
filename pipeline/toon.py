@@ -419,7 +419,12 @@ def ah_models() -> dict:
     return _AH_MODELS
 
 
-AH_CODE_WORDS = [("tumbler", r"\btumblers?\b|\bquenchers?\b"),
+AH_CODE_WORDS = [("bubblewrap", r"\bbubble[- ]?wrap\b|\bbubble sheets?\b|\bair bubbles?\b"),
+                 ("wallpaper_roll", r"\bwallpapers?\b"),
+                 ("shower_curtain", r"\bshower curtains?\b"),
+                 ("mailbox", r"\bmail ?box(?:es)?\b"),
+                 ("cart", r"\bshopping (?:carts?|trolleys?)\b|\bcarts?\b"),
+                 ("tumbler", r"\btumblers?\b|\bquenchers?\b"),
                  ("puzzlecube", r"\brubik'?s? cubes?\b|\bpuzzle cubes?\b|\bmagic cubes?\b"),
                  ("slinky", r"\bslinkys?\b|\bspring toys?\b|\bcoil springs?\b"),
                  ("watergun", r"\bwater (?:guns?|blasters?)\b|\bsuper soakers?\b|\bsoakers?\b"),
