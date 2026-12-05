@@ -1,0 +1,65 @@
+{
+  "https://www.aljazeera.com/sports/2026/11/2/kimi-antonelli-becomes-formula-ones-youngest-world-champion-in-mexico-city": {
+    "file": "pages/43516dc2bab0.txt",
+    "fetched_at": "2026-12-05T16:26:35.214488+00:00",
+    "ok": true,
+    "chars": 6440,
+    "status": 200,
+    "final_url": "https://www.aljazeera.com/sports/2026/11/2/kimi-antonelli-becomes-formula-ones-youngest-world-champion-in-mexico-city",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.aljazeera.com/sports/2026/11/2/just-the-beginning-for-antonelli-f1s-prodigious-charismatic-new-king": {
+    "file": "pages/c6934db0982c.txt",
+    "fetched_at": "2026-12-05T16:26:35.792863+00:00",
+    "ok": true,
+    "chars": 8819,
+    "status": 200,
+    "final_url": "https://www.aljazeera.com/sports/2026/11/2/just-the-beginning-for-antonelli-f1s-prodigious-charismatic-new-king",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.crash.net/f1/feature/1107915/1/how-kimi-antonelli-defied-odds-and-silenced-his-doubters-win-f1-title": {
+    "file": "pages/98870680efba.txt",
+    "fetched_at": "2026-12-05T16:26:36.151311+00:00",
+    "ok": true,
+    "chars": 11668,
+    "status": 200,
+    "final_url": "https://www.crash.net/f1/feature/1107915/1/how-kimi-antonelli-defied-odds-and-silenced-his-doubters-win-f1-title",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Andrea_Kimi_Antonelli": {
+    "file": "pages/cbb50930a955.txt",
+    "fetched_at": "2026-12-05T16:26:36.561002+00:00",
+    "ok": true,
+    "chars": 135843,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Andrea_Kimi_Antonelli",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.flashscore.com/news/motorsport-formula-1-kimi-antonelli-seals-2026-title-to-become-youngest-ever-formula-1-world-champion/C6S9mEiC/": {
+    "file": "pages/9552ba3f1457.txt",
+    "fetched_at": "2026-12-05T16:26:37.321675+00:00",
+    "ok": true,
+    "chars": 7667,
+    "status": 200,
+    "final_url": "https://www.flashscore.com/news/motorsport-formula-1-kimi-antonelli-seals-2026-title-to-become-youngest-ever-formula-1-world-champion/C6S9mEiC/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.irishnews.com/sport/motorsport/kimi-antonelli-cherishes-a-day-i-will-remember-forever-as-he-makes-history-VY2EAMEW2JMVFNFYDC2D3UWIFY/": {
+    "file": "pages/ccabbd536d3c.txt",
+    "fetched_at": "2026-12-05T16:26:38.921173+00:00",
+    "ok": true,
+    "chars": 5591,
+    "status": 200,
+    "final_url": "https://www.irishnews.com/sport/motorsport/kimi-antonelli-cherishes-a-day-i-will-remember-forever-as-he-makes-history-VY2EAMEW2JMVFNFYDC2D3UWIFY/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.youtube.com/results?search_query=kimi+antonelli+champion&sp=EgIIAw%253D%253D": {
+    "file": "pages/cb1d8994b23f.txt",
+    "fetched_at": "2026-12-05T16:26:40.336191+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=kimi+antonelli+champion&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
