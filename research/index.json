@@ -1,0 +1,38 @@
+{
+  "https://en.wikipedia.org/wiki/Frisbee": {
+    "file": "pages/2aa5d04eff71.txt",
+    "fetched_at": "2026-12-05T21:19:02.223699+00:00",
+    "ok": true,
+    "chars": 35868,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Frisbee",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Frisbie_Pie_Company": {
+    "file": "pages/75c36adb4b1b.txt",
+    "fetched_at": "2026-12-05T21:19:02.592030+00:00",
+    "ok": true,
+    "chars": 5288,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Frisbie_Pie_Company",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Walter_Frederick_Morrison": {
+    "file": "pages/56ad4a455411.txt",
+    "fetched_at": "2026-12-05T21:19:02.960086+00:00",
+    "ok": true,
+    "chars": 7534,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Walter_Frederick_Morrison",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Wham-O": {
+    "file": "pages/6d124ed161a1.txt",
+    "fetched_at": "2026-12-05T21:19:03.371521+00:00",
+    "ok": true,
+    "chars": 17442,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Wham-O",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
