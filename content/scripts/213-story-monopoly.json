@@ -1,0 +1,458 @@
+{
+  "id": "213",
+  "slug": "story-monopoly",
+  "company": "Monopoly (Lizzie Magie)",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "clean_navy",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "score": 88,
+  "title": "Only 500 Dollars for Monopoly's Inventor",
+  "name_card": "You are Lizzie Magie",
+  "name_sub": "a true story",
+  "description": "You are Lizzie Magie. In 1903 you design The Landlord's Game to show how rent makes landlords rich, and in 1904 you get a patent. Parker Brothers turns it down, college students copy it, and in 1935 Parker Brothers starts selling Charles Darrow's version as Monopoly. When the company learns Darrow was not the only inventor, it buys your patent for 500 dollars. An estimated 275 million copies of Monopoly had sold by 2015.\n\nSources:\n- Wikipedia: The Landlord's Game: https://en.wikipedia.org/wiki/The_Landlord%27s_Game\n- Wikipedia: Lizzie Magie: https://en.wikipedia.org/wiki/Lizzie_Magie\n- Wikipedia: Monopoly (game): https://en.wikipedia.org/wiki/Monopoly_(game)\n\nFrom these pages: Magie designed the game in 1902-1903 and playtested it in Arden, Delaware; patent 748,626 granted January 5, 1904; Parker Brothers rejected it as too complicated (1909); college students copied it; Charles Todd recalled Darrow playing it at a dinner in 1932 and asking for written rules; Parker Brothers began marketing Monopoly on November 5, 1935; when it learned Darrow was not the sole inventor it bought Magie's patent for $500; it printed only a very small run of The Landlord's Game; Magie spoke to newspapers in 1936; about 275 million Monopoly copies sold as of 2015. Not financial advice.\n\n#shorts #monopoly #history #howtheymakemoney",
+  "tags": [
+    "monopoly",
+    "lizzie magie",
+    "story",
+    "history",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you pass Go, remember:",
+  "cta": "Magie or Darrow? Pick one.",
+  "cta_question": "Magie or Darrow?",
+  "first_comment": "She got 500 dollars. He got the credit. Whose name belongs on the box? 👇",
+  "hero": {
+    "skin": "f0c8a8",
+    "hair": "bun",
+    "hair_color": "5a3a22",
+    "beard": "none",
+    "outfit": "dress",
+    "shirt": "7a4bb0",
+    "pants": "4a2f70",
+    "shoes": "2a2a2a",
+    "chest": "",
+    "trim": "e8d8f4",
+    "extras": [],
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "house",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "The woman behind Monopoly got paid 500 dollars. But in 1903, you're Lizzie Magie, a game designer. You want to show how rent makes landlords rich.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "shock",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$500",
+            "kind": "screen",
+            "sub": "FOR THE GAME BEHIND MONOPOLY"
+          },
+          "beat": "money",
+          "view": "face"
+        },
+        {
+          "place": "classroom",
+          "mood": "calm",
+          "card": {
+            "text": "1903",
+            "kind": "flip",
+            "sub": "YOU ARE LIZZIE MAGIE"
+          },
+          "view": "ws"
+        },
+        {
+          "place": "mansion",
+          "mood": "stern",
+          "things": [
+            "house"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "So you design The Landlord's Game. In 1904, you get a patent, but Parker Brothers turns it down.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "excited",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "THE LANDLORD'S GAME",
+            "kind": "sign",
+            "sub": "A BOARD GAME"
+          },
+          "view": "low"
+        },
+        {
+          "place": "boardroom",
+          "mood": "sad",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "1904",
+            "kind": "flip",
+            "sub": "PATENT, THEN NO"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Then Charles Darrow, in a green suit, plays it at a dinner in 1932. He asks for the written rules.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "scheme",
+          "who": {
+            "skin": "e8bd98",
+            "hair": "short",
+            "hair_color": "2a2018",
+            "beard": "none",
+            "outfit": "suit",
+            "shirt": "2e7d4f",
+            "pants": "1f5a37",
+            "shoes": "111111",
+            "chest": "",
+            "trim": "ffffff",
+            "extras": [],
+            "height": 1.0
+          },
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "1932",
+            "kind": "flip",
+            "sub": "CHARLES DARROW"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "scheme",
+          "who": {
+            "skin": "e8bd98",
+            "hair": "short",
+            "hair_color": "2a2018",
+            "beard": "none",
+            "outfit": "suit",
+            "shirt": "2e7d4f",
+            "pants": "1f5a37",
+            "shoes": "111111",
+            "chest": "",
+            "trim": "ffffff",
+            "extras": [],
+            "height": 1.0
+          },
+          "action": "count",
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "In 1935, Parker Brothers sells his version as Monopoly. And Darrow says he invented it.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "proud",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "1935",
+            "kind": "flip",
+            "sub": "MONOPOLY ON SALE"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "stage",
+          "mood": "laugh",
+          "who": {
+            "skin": "e8bd98",
+            "hair": "short",
+            "hair_color": "2a2018",
+            "beard": "none",
+            "outfit": "suit",
+            "shirt": "2e7d4f",
+            "pants": "1f5a37",
+            "shoes": "111111",
+            "chest": "",
+            "trim": "ffffff",
+            "extras": [],
+            "height": 1.0
+          },
+          "action": "point",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But then Parker Brothers learns he isn't the only inventor. So it pays you 500 dollars for your patent.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "things": [
+            "newspaper"
+          ],
+          "view": "ws"
+        },
+        {
+          "place": "office",
+          "mood": "dazed",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$500",
+            "kind": "screen",
+            "sub": "FOR YOUR PATENT"
+          },
+          "beat": "money",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You tell reporters that Darrow did not invent it. But your game gets pushed aside.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "stern",
+          "things": [
+            "newspaper"
+          ],
+          "crowd": 5,
+          "action": "talk",
+          "view": "ms"
+        },
+        {
+          "place": "factory",
+          "mood": "sad",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Your game against landlords became the game about being one. An estimated 275 million copies had sold by 2015. And you're left holding one little house.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c8a8",
+          "hair": "bun",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "dress",
+          "shirt": "7a4bb0",
+          "pants": "4a2f70",
+          "shoes": "2a2a2a",
+          "chest": "",
+          "trim": "e8d8f4",
+          "extras": [],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "dazed",
+          "things": [
+            "house"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "stage",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "275 MILLION",
+            "kind": "screen",
+            "sub": "COPIES, ESTIMATED BY 2015"
+          },
+          "beat": "money",
+          "crowd": 200,
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "house"
+          ],
+          "view": "low"
+        }
+      ]
+    }
+  ],
+  "length_test": "long",
+  "look": "afterhour",
+  "outlier": null,
+  "sources": [
+    {
+      "title": "Wikipedia: The Landlord's Game",
+      "url": "https://en.wikipedia.org/wiki/The_Landlord%27s_Game"
+    },
+    {
+      "title": "Wikipedia: Lizzie Magie",
+      "url": "https://en.wikipedia.org/wiki/Lizzie_Magie"
+    },
+    {
+      "title": "Wikipedia: Monopoly (game)",
+      "url": "https://en.wikipedia.org/wiki/Monopoly_(game)"
+    }
+  ]
+}
