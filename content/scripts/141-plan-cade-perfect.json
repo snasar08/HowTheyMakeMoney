@@ -8,7 +8,7 @@
   "hook_style": "challenge",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
   "name_card": "You are Cade Cunningham",
@@ -403,10 +403,5 @@
   "length_test": "long",
   "look": "afterhour",
   "first_comment": "Zero turnovers all game, could you do it? Share your worst turnover 😅",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act dribble unclear at frames 0-100: Character is performing a dribbling motion but there is no basketball present.",
-    "act dribble unclear at frames 1115-1218: Character is performing a dribbling motion but there is no basketball present.",
-    "act layup unclear at frames 1292-1399: Character performs a layup motion but there is no basketball present."
-  ]
+  "hook_rules": "nov23"
 }

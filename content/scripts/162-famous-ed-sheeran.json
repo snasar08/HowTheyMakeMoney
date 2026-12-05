@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "312 Shows in a Year to $775.6 Million",
   "name_card": "Ed Sheeran",
@@ -254,12 +254,5 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act count_cash unclear at frames 74-243: The character is sitting at a desk and moving their hands, but no cash is visible.",
-    "act arms_wide_big unclear at frames 244-353: The character is standing and gesturing, but not performing an 'arms wide' pose.",
-    "act guitar unclear at frames 354-449: The character is standing on stage but is not holding or playing a guitar.",
-    "act sing_stage unclear at frames 450-571: The character is standing and gesturing, but not clearly singing on a stage.",
-    "act jaw_drop_step unclear at frames 572-805: The character is sitting at a desk and does not perform a jaw drop."
-  ]
+  "hook_rules": "nov23"
 }

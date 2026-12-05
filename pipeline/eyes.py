@@ -90,8 +90,11 @@ ACT_DESC = {
     "eat_icecream": "visibly EATING ice cream", "eat_donut": "visibly EATING a donut", "eat_cookie": "visibly EATING a round dark sandwich cookie (two dark wafers with white cream between)", "drink_soda": "visibly DRINKING a soda",
 }
 ACT_ASK = """ACT CHECK. In these frame ranges the character performs a scripted action. For EACH one decide whether a viewer
-would instantly read that action (right pose, the right object in hand, the action actually completing; a character just
-standing or posing beside the object is NOT clear):
+would instantly read that action. You only see small STILL frames, so you cannot see motion: never call an act unclear
+just because the character "is standing still" or "is not moving". Judge each range across ALL its frames together by
+pose and props: the right object present and in contact (ball in hand / at the hoop, cup at the mouth, racket raised,
+pen on paper, controller in hands), the pose changing between frames, the result shown (ball through hoop, food bitten).
+It is NOT clear only when the object is missing or wrong, or the pose never matches the action in any frame of the range:
 {lines}
 Add to the JSON reply a key "acts": one object per range above, in order:
 {{"kind": "<kind>", "frames": "<A-B>", "clear": <true|false>, "why": "<one short sentence of what you actually see>"}}

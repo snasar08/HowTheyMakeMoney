@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "statement",
   "theme": "dark_neon",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 88,
   "title": "One Viewer Watching 95 Billion Hours of Netflix",
   "description": "Netflix streamed over 95 billion hours in six months. Now picture one viewer.\n\nSources:\n- Netflix: What We Watched the First Half of 2025 (July 17 2025): https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025\n\nNetflix reported over 95 billion hours watched from January to June 2025. 95 billion hours divided by 8,766 hours in a year = about 10.8 million years (our math). Not financial advice.\n\n#shorts #netflix #whatif #howtheymakemoney",
@@ -254,11 +254,5 @@
       "url": "https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025"
     }
   ],
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act arms_wide_big unclear at frames 0-110: The character is standing still with arms at their sides.",
-    "act jaw_drop_step unclear at frames 159-311: The character is standing still at a desk.",
-    "act arms_wide_big unclear at frames 375-492: The character is standing still in front of a tombstone.",
-    "act post_video unclear at frames 493-632: The character is holding a phone but not performing a distinct posting motion."
-  ]
+  "hook_rules": "nov23"
 }

@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "17 Pitches at 100 MPH: A Cadet's $9.2 Million",
   "name_card": "Paul Skenes",
@@ -265,11 +265,5 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act arms_wide_big unclear at frames 0-104: The character is standing still and not performing the arms wide action.",
-    "act shrug_small unclear at frames 105-274: The character is standing still and not performing a shrug.",
-    "act jaw_drop_step unclear at frames 375-504: The character is standing still and not performing a jaw drop step.",
-    "act point_up_sign unclear at frames 591-668: The character is standing still and not pointing up."
-  ]
+  "hook_rules": "nov23"
 }

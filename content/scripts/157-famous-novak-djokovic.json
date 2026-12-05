@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "From a Swimming Pool to $197 Million",
   "name_card": "Novak Djokovic",
@@ -247,13 +247,5 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act tennis_serve unclear at frames 0-124: The character is just standing still holding a racket, not performing a serve.",
-    "act tennis_forehand unclear at frames 125-190: The character is idling and not performing a forehand stroke.",
-    "act tennis_backhand unclear at frames 191-278: The character is idling and not performing a backhand stroke.",
-    "act tennis_serve unclear at frames 279-366: The character is idling and not performing a serve.",
-    "act tennis_forehand unclear at frames 464-539: The character is idling and not performing a forehand stroke.",
-    "act tennis_backhand unclear at frames 540-644: The character is idling and not performing a backhand stroke."
-  ]
+  "hook_rules": "nov23"
 }

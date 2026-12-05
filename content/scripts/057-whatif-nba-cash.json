@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "whatif",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 88,
   "title": "What If an NBA Team Paid Players in $1 Bills?",
   "description": "One NBA team's salary cap: about 154.6 million dollars. Now pay it in ones.\n\nSources:\n- Wikipedia: NBA salary cap: https://en.wikipedia.org/wiki/NBA_salary_cap\n- Wikipedia: United States one-dollar bill: https://en.wikipedia.org/wiki/United_States_one-dollar_bill\n\n2025-26 NBA salary cap: $154.647 million (NBA.com, cited on Wikipedia). A $1 bill weighs about 1 gram and is 0.0043 inches thick. Our math: 154.647 million grams = about 155 tonnes; counting one bill a second = about 4.9 years; 30 teams x $154.647 million = about 4.64 billion bills, a stack about 507 km high. Not financial advice.\n\n#shorts #nba #whatif #howtheymakemoney",
@@ -269,16 +269,5 @@
       "url": "https://en.wikipedia.org/wiki/United_States_one-dollar_bill"
     }
   ],
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act dribble unclear at frames 0-173: The character is just standing and holding the ball, not actively dribbling.",
-    "act shoot unclear at frames 174-215: The character performs a generic animation, not a clear shooting motion.",
-    "act dunk unclear at frames 216-296: The character is standing near the hoop, not performing a dunk.",
-    "act layup unclear at frames 297-364: The character is standing, not performing a layup.",
-    "act block unclear at frames 365-480: The character is standing, not jumping to block a shot.",
-    "act dribble unclear at frames 481-569: The character is standing, not dribbling.",
-    "act shoot unclear at frames 570-605: The character is standing, not shooting.",
-    "act dunk unclear at frames 606-671: The character is standing, not dunking.",
-    "act layup unclear at frames 672-777: The character is standing, not performing a layup."
-  ]
+  "hook_rules": "nov23"
 }

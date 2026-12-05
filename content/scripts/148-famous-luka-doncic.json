@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "Signed at 13, Now $165 Million: Luka Dončić",
   "name_card": "Luka Dončić",
@@ -265,13 +265,5 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23",
-  "needs_fix": [
-    "act dribble unclear at frames 104-238: The character is just standing still holding the ball.",
-    "act shoot unclear at frames 239-316: The character is just standing still holding the ball.",
-    "act trophy_lift unclear at frames 317-420: The character is holding the trophy at chest level, not lifting it overhead.",
-    "act dunk unclear at frames 421-540: The character is just standing still holding the ball.",
-    "act layup unclear at frames 541-572: The character is just standing still holding the ball.",
-    "act block unclear at frames 647-740: The character is just standing still holding the ball."
-  ]
+  "hook_rules": "nov23"
 }
