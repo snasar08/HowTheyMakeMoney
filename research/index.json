@@ -1,0 +1,74 @@
+{
+  "https://news.adobe.com/news/2026/12/adobe-cyber-monday": {
+    "file": "pages/1ec544e6ce63.txt",
+    "fetched_at": "2026-12-05T23:42:59.221735+00:00",
+    "ok": true,
+    "chars": 1697,
+    "status": 200,
+    "final_url": "https://news.adobe.com/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://sell.amazon.com/pricing": {
+    "file": "pages/05162b962cb9.txt",
+    "fetched_at": "2026-12-05T23:42:59.741753+00:00",
+    "ok": true,
+    "chars": 15213,
+    "status": 200,
+    "final_url": "https://sell.amazon.com/pricing",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sell.amazon.com/pricing/referral-fees": {
+    "file": "pages/14bf4ecc7278.txt",
+    "fetched_at": "2026-12-05T23:43:00.185601+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/fulfillment-by-amazon": {
+    "file": "pages/b6112c8ad44b.txt",
+    "fetched_at": "2026-12-05T23:43:00.571492+00:00",
+    "ok": true,
+    "chars": 20527,
+    "status": 200,
+    "final_url": "https://sell.amazon.com/fulfillment-by-amazon",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://sell.amazon.com/pricing/fba-fees": {
+    "file": "pages/7d05649b9d03.txt",
+    "fetched_at": "2026-12-05T23:43:00.993915+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/fba-holiday-peak-fulfillment-fees": {
+    "file": "pages/3b4c3978bec2.txt",
+    "fetched_at": "2026-12-05T23:43:01.368981+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://news.adobe.com": {
+    "file": "pages/e7839ca579f4.txt",
+    "fetched_at": "2026-12-05T23:43:02.366807+00:00",
+    "ok": true,
+    "chars": 1697,
+    "status": 200,
+    "final_url": "https://news.adobe.com",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://sell.amazon.com/blog/2026-us-fee-changes": {
+    "file": "pages/6c52377fd5b5.txt",
+    "fetched_at": "2026-12-05T23:43:02.707280+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/blog/amazon-fba-fees": {
+    "file": "pages/0c8c9ed69c37.txt",
+    "fetched_at": "2026-12-05T23:43:03.383269+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://sell.amazon.com/pricing/fba-fees-and-pricing": {
+    "file": "pages/a44d04ec4d8a.txt",
+    "fetched_at": "2026-12-05T23:43:04.299253+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
