@@ -1,0 +1,44 @@
+{
+  "https://en.wikipedia.org/wiki/The_Landlord%27s_Game": {
+    "file": "pages/7d31827cbcd2.txt",
+    "fetched_at": "2026-12-05T16:18:15.787058+00:00",
+    "ok": true,
+    "chars": 18419,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/The_Landlord%27s_Game",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Lizzie_Magie": {
+    "file": "pages/2b8570a8526d.txt",
+    "fetched_at": "2026-12-05T16:18:16.154730+00:00",
+    "ok": true,
+    "chars": 19650,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Lizzie_Magie",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Monopoly_(game)": {
+    "file": "pages/79b6404ce389.txt",
+    "fetched_at": "2026-12-05T16:18:16.548564+00:00",
+    "ok": true,
+    "chars": 136655,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Monopoly_(game)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.smithsonianmag.com/history/monopoly-was-designed-to-teach-the-evils-of-capitalism-180957299/": {
+    "file": "pages/b571ac2725dc.txt",
+    "fetched_at": "2026-12-05T16:18:16.973330+00:00",
+    "ok": true,
+    "chars": 16440,
+    "status": 200,
+    "final_url": "https://www.smithsonianmag.com/air-space-magazine/mystery-star-eta-carinae-180957299/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.youtube.com/results?search_query=monopoly+lizzie+magie&sp=EgIIAw%253D%253D": {
+    "file": "pages/22488ca7368c.txt",
+    "fetched_at": "2026-12-05T16:18:17.728678+00:00",
+    "ok": false,
+    "error": "HTTP 429"
+  }
+}
