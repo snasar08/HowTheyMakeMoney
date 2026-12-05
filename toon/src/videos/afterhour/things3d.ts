@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart" | "backpack";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -930,6 +930,23 @@ const B: Record<ThingName, Builder> = {
     bx(flag, 0.03, 0.34, 0.025, "#e8242b", 0, 0.17, 0); bx(flag, 0.17, 0.1, 0.025, "#e8242b", 0.1, 0.3, 0);
     sp(o, 0.03, "#c9d0da", 0.0, 0.85, 0.16, undefined, 8);
     return { g, tick: (t) => { flag.rotation.z = Math.sin(t * 3) * 0.05; } };
+  },
+  // Dec 5: a chunky school backpack: bright red-orange rounded body, a bigger front pocket with a dark zipper line and a gold pull, two blue shoulder straps down the sides, a top carry handle, a small side bottle pocket; it bobs a little
+  backpack: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.5; const col = c ?? "#ff4b3e", dark = "#c92f2a", strap = "#2b6fe0";
+    const body = new THREE.Group(); body.position.y = 0.04; o.add(body);
+    bx(body, 0.62, 0.55, 0.32, col, 0, 0.38, 0);                                                          // main body
+    cy(body, 0.31, 0.31, 0.32, col, 0, 0.66, 0, [PI / 2, 0, 0], 24);                                       // rounded top
+    bx(body, 0.52, 0.34, 0.14, dark, 0, 0.3, 0.2);                                                         // front pocket
+    cy(body, 0.26, 0.26, 0.14, dark, 0, 0.47, 0.2, [PI / 2, 0, 0], 20);                                    // pocket top curve
+    bx(body, 0.5, 0.025, 0.03, "#2a1f2e", 0, 0.5, 0.275);                                                 // zipper line
+    sp(body, 0.035, "#ffd21f", 0.18, 0.5, 0.29, [1, 1, 0.6], 8);                                           // zip pull
+    bx(body, 0.12, 0.2, 0.04, "#ffd21f", 0, 0.1, 0.275);                                                   // name patch
+    bx(body, 0.14, 0.3, 0.12, dark, -0.37, 0.25, 0.04);                                                    // bottle pocket
+    for (const x of [-0.17, 0.17]) { bx(body, 0.1, 0.6, 0.05, strap, x, 0.4, -0.185, [0.1, 0, 0]); bx(body, 0.1, 0.05, 0.12, strap, x, 0.1, -0.2); }
+    to(body, 0.08, 0.025, strap, 0, 0.97, 0, [0, 0, 0], PI);                                               // top handle
+    for (const x of [-0.17, 0.17]) { to(o, 0.05, 0.02, strap, x * 1.8, 0.62, -0.2, [PI / 2, 0, 0]); }
+    return { g, tick: (t) => { body.position.y = 0.04 + Math.abs(Math.sin(t * 2.5)) * 0.04; body.rotation.z = Math.sin(t * 2.5) * 0.04; } };
   },
   // Dec 5: a chunky shopping cart: chrome wire basket (rails + bars) on a frame, four little wheels, a red handle bar with a child seat flap, a couple of boxed goods inside; the cart rolls a hair back and forth
   cart: (c) => {
