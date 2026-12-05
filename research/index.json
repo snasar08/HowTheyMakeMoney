@@ -1,0 +1,62 @@
+{
+  "https://www.mlb.com/news/carson-benge-mets-extension": {
+    "file": "pages/d099e0c18b02.txt",
+    "fetched_at": "2026-12-05T23:42:53.596160+00:00",
+    "ok": true,
+    "chars": 5873,
+    "status": 200,
+    "final_url": "https://www.mlb.com/news/carson-benge-mets-extension",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.spotrac.com/mlb/player/94554": {
+    "file": "pages/304c6dd9127e.txt",
+    "fetched_at": "2026-12-05T23:42:54.525769+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.amny.com/sports/mets/aj-ewing-extension": {
+    "file": "pages/05ff3d11f62d.txt",
+    "fetched_at": "2026-12-05T23:42:55.002727+00:00",
+    "ok": true,
+    "chars": 10108,
+    "status": 200,
+    "final_url": "https://www.amny.com/sports/aj-ewing-extension-voc-mets-11-30-26/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Carson_Benge": {
+    "file": "pages/40b9292d671f.txt",
+    "fetched_at": "2026-12-05T23:42:57.379786+00:00",
+    "ok": true,
+    "chars": 13991,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Carson_Benge",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/AJ_Ewing": {
+    "file": "pages/4b59d0a627ed.txt",
+    "fetched_at": "2026-12-05T23:42:57.866918+00:00",
+    "ok": true,
+    "chars": 8062,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/AJ_Ewing",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.baseball-reference.com/players/b/bengeca01.shtml": {
+    "file": "pages/b78c35002e6c.txt",
+    "fetched_at": "2026-12-05T23:42:58.576280+00:00",
+    "ok": true,
+    "chars": 16165,
+    "status": 200,
+    "final_url": "https://www.baseball-reference.com/players/b/bengeca01.shtml",
+    "content_type": "text/html"
+  },
+  "https://www.mlb.com/player/carson-benge-690953": {
+    "file": "pages/fcdd5314e9af.txt",
+    "fetched_at": "2026-12-05T23:42:59.070336+00:00",
+    "ok": true,
+    "chars": 2624,
+    "status": 200,
+    "final_url": "https://www.mlb.com/players",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
