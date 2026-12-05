@@ -1,0 +1,74 @@
+{
+  "https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher": {
+    "file": "pages/34dd8a306fee.txt",
+    "fetched_at": "2026-12-05T21:19:48.841882+00:00",
+    "ok": true,
+    "chars": 6420,
+    "status": 200,
+    "final_url": "https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher",
+    "content_type": "text/html;charset=utf-8"
+  },
+  "https://www.nbcsports.com/mlb/news/tarik-skubal-and-new-york-mets-finalize-450-million-9-year-contract-record-for-a-pitcher": {
+    "file": "pages/2af4edd0d487.txt",
+    "fetched_at": "2026-12-05T21:19:49.271888+00:00",
+    "ok": true,
+    "chars": 11950,
+    "status": 200,
+    "final_url": "https://www.nbcsports.com/mlb/news/tarik-skubal-and-new-york-mets-finalize-450-million-9-year-contract-record-for-a-pitcher",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Tarik_Skubal": {
+    "file": "pages/65f1e2c6159a.txt",
+    "fetched_at": "2026-12-05T21:19:49.801824+00:00",
+    "ok": true,
+    "chars": 41499,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Tarik_Skubal",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Bobby_Bonilla": {
+    "file": "pages/deb34329af46.txt",
+    "fetched_at": "2026-12-05T21:19:50.183405+00:00",
+    "ok": true,
+    "chars": 21849,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Bobby_Bonilla",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Yoshinobu_Yamamoto": {
+    "file": "pages/033b8c773b30.txt",
+    "fetched_at": "2026-12-05T21:19:50.539436+00:00",
+    "ok": true,
+    "chars": 44898,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Yoshinobu_Yamamoto",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://abcnews.com/Sports/wireStory/tarik-skubal-new-york-mets-finalize-450-million-138456021": {
+    "file": "pages/f72012d28071.txt",
+    "fetched_at": "2026-12-05T21:19:51.129010+00:00",
+    "ok": true,
+    "chars": 5620,
+    "status": 200,
+    "final_url": "https://abcnews.com/Sports/wireStory/tarik-skubal-new-york-mets-finalize-450-million-138456021",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://abc7ny.com/post/mets-owners-thrilled-add-impressive-tarik-skubal-rotation/20082285/": {
+    "file": "pages/32afb5f001fe.txt",
+    "fetched_at": "2026-12-05T21:19:51.884597+00:00",
+    "ok": true,
+    "chars": 5690,
+    "status": 200,
+    "final_url": "https://abc7ny.com/post/mets-owners-thrilled-add-impressive-tarik-skubal-rotation/20082285/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://rg.org/news/baseball/update-mets-finalize-tarik-skubal-contract-deferrals": {
+    "file": "pages/399c1df19b29.txt",
+    "fetched_at": "2026-12-05T21:19:52.393010+00:00",
+    "ok": true,
+    "chars": 10905,
+    "status": 200,
+    "final_url": "https://rg.org/news/baseball/update-mets-finalize-tarik-skubal-contract-deferrals",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
