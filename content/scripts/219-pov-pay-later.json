@@ -1,0 +1,352 @@
+{
+  "id": "219",
+  "slug": "pov-pay-later",
+  "company": "Buy now, pay later (Affirm, Klarna and others)",
+  "format": "pov",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "question",
+  "theme": "dark_neon",
+  "status": "ready",
+  "score": 86,
+  "length_test": "short",
+  "title": "Who Pays for Your Free 4 Payments?",
+  "pov": "POV: you split a 100 dollar purchase",
+  "name_card": "POV: you split a 100 dollar purchase",
+  "name_sub": "who pays for pay later",
+  "description": "POV: you split a 100 dollar purchase into 4 payments and pay no interest. Follow the fee to the shop.\n\nSources:\n- Adobe: U.S. Cyber Monday Hits Record $15.6 Billion Online (Dec 2026): https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record\n- CFPB: Buy Now, Pay Later: Market trends and consumer impacts (Sept 2022): https://www.consumerfinance.gov/data-research/research-reports/buy-now-pay-later-market-trends-and-consumer-impacts/\n- CFPB full report (PDF): https://files.consumerfinance.gov/f/documents/cfpb_buy-now-pay-later-market-trends-consumer-impacts_report_2022-09.pdf\n\nFrom these pages: Adobe says Buy Now Pay Later drove an all-time high $1.10 billion (about 1.1 billion) of online spend on Cyber Monday 2026; the CFPB says a typical BNPL loan splits a purchase into four equal installments, the first at checkout and three more at two-week intervals, with no interest; in the CFPB's data from five lenders the effective merchant discount rate was 3.08 percent in 2021 (3.84 percent in 2019); lenders pitch shops on \"incremental sales\" (a claim by the lenders, not proven here).\nOur math: 100 dollars / 4 = 25 dollars each; 100 x 3.08% = 3.08 dollars (about 3), so the shop keeps about 96.92 (about 97). The 100 dollar order is a made-up example; fees differ by shop and lender and have changed since 2021. Not financial advice.\n\n#shorts #buynowpaylater #cybermonday #howtheymakemoney",
+  "tags": [
+    "buy now pay later",
+    "bnpl",
+    "cyber monday",
+    "pov",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "WHO PAYS",
+  "loop": "So next time you split a payment, remember:",
+  "cta": "Pay now or pay later?",
+  "cta_question": "Pay now or pay later?",
+  "first_comment": "Pay now for me: the shop pays 3 dollars to let me wait. Pay now or pay later? 👇",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "2b6cb0",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Shoppers split 1.1 billion dollars of Cyber Monday orders. But you pay no interest, so who pays?",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "phone"
+          ],
+          "card": {
+            "text": "$1.1 BILLION",
+            "kind": "screen",
+            "sub": "PAY LATER, CYBER MONDAY 2026"
+          },
+          "crowd": 40,
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "scheme",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You split a 100 dollar purchase into 4 payments of 25 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "happy",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "4 x $25",
+            "kind": "screen",
+            "sub": "SAY YOUR ORDER: $100"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "$100",
+              "label": "example order"
+            },
+            {
+              "op": "÷",
+              "value": "4",
+              "label": "payments"
+            },
+            {
+              "op": "=",
+              "value": "$25",
+              "label": "each payment",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "But the shop pays a fee. In 2021, five big lenders charged shops about 3 percent.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "things": [
+            "cashstack"
+          ],
+          "view": "face",
+          "math": []
+        },
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "card": {
+            "text": "ABOUT 3%",
+            "kind": "flip",
+            "sub": "FEE TO THE SHOP, 2021"
+          },
+          "things": [
+            "chart"
+          ],
+          "view": "low",
+          "journey": "fee from the shop to the lender"
+        }
+      ]
+    },
+    {
+      "narration": "On your 100 dollars, that is about 3 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "scheme",
+          "things": [
+            "coins"
+          ],
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "$100",
+              "label": "example order"
+            },
+            {
+              "op": "×",
+              "value": "about 3%",
+              "label": "shop's fee"
+            },
+            {
+              "op": "=",
+              "value": "about $3",
+              "label": "paid by the shop",
+              "result": true
+            }
+          ],
+          "card": {
+            "text": "ABOUT $3",
+            "kind": "sign",
+            "sub": "ON YOUR $100"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Why pay it? Lenders tell shops pay-later buyers spend more.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "dazed",
+          "things": [
+            "laptop"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "mansion",
+          "mood": "excited",
+          "things": [
+            "arrowup"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Your free payment plan was already paid for, by the shop.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2b6cb0",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "laugh",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "PAID BY THE SHOP",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Adobe: U.S. Cyber Monday Hits Record $15.6 Billion Online",
+      "url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record"
+    },
+    {
+      "title": "CFPB: Buy Now, Pay Later: Market trends and consumer impacts",
+      "url": "https://www.consumerfinance.gov/data-research/research-reports/buy-now-pay-later-market-trends-and-consumer-impacts/"
+    },
+    {
+      "title": "CFPB: BNPL market trends and consumer impacts (full report PDF)",
+      "url": "https://files.consumerfinance.gov/f/documents/cfpb_buy-now-pay-later-market-trends-consumer-impacts_report_2022-09.pdf"
+    }
+  ],
+  "outlier": {
+    "url": null,
+    "note": "YouTube not reachable from the sandbox; not verified"
+  },
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
