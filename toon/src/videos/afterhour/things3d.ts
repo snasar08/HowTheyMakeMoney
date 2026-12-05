@@ -861,7 +861,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Dec 5 (v2): bubble wrap: a flat, see-through pale-blue plastic sheet covered in a grid of 8x6 small round bubbles, rolled up into a clear tube at one end; two bubbles squash and pop in turn
   bubblewrap: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.45;
+    const g = new THREE.Group(); const turn = new THREE.Group(); g.add(turn); turn.rotation.y = -PI / 2 + 0.45; const o = new THREE.Group(); turn.add(o); o.rotation.z = -PI / 2; o.position.y = 0.58;   // hangs upright: roll on top, bubble face toward the viewer (`fit` goes by height)
     const clear = new THREE.MeshToonMaterial({ color: c ?? "#bfe9ff", transparent: true, opacity: 0.6, depthWrite: false });
     const clear2 = new THREE.MeshToonMaterial({ color: "#e8f8ff", transparent: true, opacity: 0.8, depthWrite: false });
     bx(o, 0.95, 0.015, 0.7, clear, 0.1, 0.02, 0);                                                         // sheet
