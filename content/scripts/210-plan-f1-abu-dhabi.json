@@ -1,0 +1,397 @@
+{
+  "id": "210",
+  "slug": "plan-f1-abu-dhabi",
+  "company": "McLaren",
+  "format": "story",
+  "story_mode": "plan",
+  "length_test": "long",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "draft",
+  "score": 88,
+  "title": "Why Is 456 Points Not Enough?",
+  "name_card": "You are Lando Norris",
+  "name_sub": "a made-up plan",
+  "description": "You're Lando Norris, and one place in the standings is worth about 9 million dollars. The plan after the real facts (extra laps, a robot, a satellite, a rocket) is a made-up plan for fun, not McLaren news and not anything Norris or McLaren has said or planned.\n\nSources:\n- Sky Sports: How Red Bull, McLaren are in Abu Dhabi GP showdown over third place (Dec 2 2026): https://www.skysports.com/f1/news/13618731/how-red-bull-mclaren-are-in-abu-dhabi-gp-showdown-over-third-place-in-constructors-championship-in-f1-2026s-final-race\n- ABC News: Oscar Piastri finds form ahead of $14m F1 showdown between McLaren and Red Bull (Dec 4 2026): https://www.abc.net.au/news/2026-12-04/oscar-piastri-mclaren-red-bull-abu-dhabi-grand-prix/106998770\n- The Race: Five things at stake at F1's season-ending Abu Dhabi GP (Dec 3 2026): https://www.the-race.com/formula-1/five-things-at-stake-at-f1s-season-ending-abu-dhabi-gp/\n- Yahoo Sports / F1 Chronicle: Red Bull vs McLaren: Abu Dhabi stakes (Dec 2 2026): https://sports.yahoo.com/f1/articles/red-bull-vs-mclaren-95-183149297.html\n\nReal (from the cited pages): before the Abu Dhabi Grand Prix on December 6 2026, Red Bull and McLaren are level on 456 points in the constructors' standings; Red Bull is third on results countback because it won four races to McLaren's three, so McLaren must outscore it; the gap between third and fourth is estimated at about 9 million US dollars, and F1 does not publish the exact prize money; Norris races with the number 1. Everything else is a made-up plan. Not financial advice.\n\n#shorts #f1 #mclaren #howtheymakemoney",
+  "tags": [
+    "f1",
+    "mclaren",
+    "lando norris",
+    "plan",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "THE PLAN",
+  "loop": "So next time a rival ties your points, remember:",
+  "cta": "McLaren or Red Bull for third? Pick one.",
+  "cta_question": "McLaren or Red Bull for third?",
+  "first_comment": "McLaren for me: they just need one more point than Red Bull. McLaren or Red Bull? 👇",
+  "hero": {
+    "skin": "e8b896",
+    "hair": "curly",
+    "hair_color": "5a3a22",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "ff8000",
+    "pants": "ff8000",
+    "trim": "1b1b1b",
+    "socks": "ff8000",
+    "shoes": "1b1b1b",
+    "height": 1.05,
+    "number": 1
+  },
+  "motif": {
+    "thing": "coins",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "You're Lando Norris: one place, 9 million dollars. But McLaren and Red Bull are tied on 456 points.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "track",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "track",
+          "mood": "shock",
+          "beat": "money",
+          "card": {
+            "text": "$9 MILLION",
+            "kind": "screen",
+            "sub": "THIRD VS FOURTH (ESTIMATE)"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "stern",
+          "card": {
+            "text": "456 = 456",
+            "kind": "sign",
+            "sub": "MCLAREN AND RED BULL"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Red Bull sits third because it won four races to your three. So on Sunday, you must score more points than they do.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "nervous",
+          "card": {
+            "text": "4 WINS VS 3",
+            "kind": "white"
+          },
+          "things": [
+            "trophy"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "track",
+          "mood": "scheme",
+          "card": {
+            "text": "DEC 6",
+            "kind": "flip",
+            "sub": "ABU DHABI"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Here's your made-up plan. First, you drive one extra lap, just to be sure.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "track",
+        "action": "run",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "card": {
+            "text": "MADE-UP PLAN",
+            "kind": "sign"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "track",
+          "mood": "excited",
+          "things": [
+            "sportscar"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You hire a robot to check every single bolt.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "nervous",
+          "view": "face",
+          "things": [
+            "lightbulb"
+          ]
+        },
+        {
+          "place": "garage",
+          "mood": "scheme",
+          "things": [
+            "robot",
+            "sportscar"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You launch a satellite to find the fastest line.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "stern",
+          "view": "face"
+        },
+        {
+          "place": "lab",
+          "mood": "excited",
+          "things": [
+            "satellite",
+            "rocket"
+          ],
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Still not enough? You strap a rocket to your car. But a tie does not count.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "track",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "nervous",
+          "view": "face"
+        },
+        {
+          "place": "track",
+          "mood": "excited",
+          "things": [
+            "rocket",
+            "sportscar"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "stern",
+          "card": {
+            "text": "TIE = RED BULL",
+            "kind": "sign"
+          },
+          "things": [
+            "trophy"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "So you drop the rocket, because the rule is simple. Score one more point than Red Bull. One point, like the coin in your hand.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "track",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "curly",
+          "hair_color": "5a3a22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "ff8000",
+          "pants": "ff8000",
+          "trim": "1b1b1b",
+          "socks": "ff8000",
+          "shoes": "1b1b1b",
+          "height": 1.05,
+          "number": 1
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "calm",
+          "things": [
+            "rocket"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "proud",
+          "card": {
+            "text": "ONE MORE POINT",
+            "kind": "sign"
+          },
+          "view": "cu"
+        },
+        {
+          "place": "track",
+          "mood": "proud",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sky Sports: Red Bull, McLaren Abu Dhabi GP showdown over third",
+      "url": "https://www.skysports.com/f1/news/13618731/how-red-bull-mclaren-are-in-abu-dhabi-gp-showdown-over-third-place-in-constructors-championship-in-f1-2026s-final-race"
+    },
+    {
+      "title": "ABC News: Piastri finds form ahead of $14m F1 showdown",
+      "url": "https://www.abc.net.au/news/2026-12-04/oscar-piastri-mclaren-red-bull-abu-dhabi-grand-prix/106998770"
+    },
+    {
+      "title": "The Race: Five things at stake at the Abu Dhabi GP",
+      "url": "https://www.the-race.com/formula-1/five-things-at-stake-at-f1s-season-ending-abu-dhabi-gp/"
+    },
+    {
+      "title": "Yahoo Sports: Red Bull vs McLaren Abu Dhabi stakes",
+      "url": "https://sports.yahoo.com/f1/articles/red-bull-vs-mclaren-95-183149297.html"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "outlier": null,
+  "draft_note": "Dec 5 part 1: written before the Dec 6 2026 Abu Dhabi finale ('on Sunday'). Passes all checks, but the queue posts weeks out, so it would be stale. Next Saturday: rewrite the last third with the real result (who took third, from a fetched page), drop 'on Sunday', then set ready."
+}
