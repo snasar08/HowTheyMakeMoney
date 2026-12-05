@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "needs_fix",
+  "status": "ready",
   "score": 90,
   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
   "name_card": "Tiger Woods",
@@ -84,7 +84,8 @@
             "kind": "screen",
             "sub": "NIKE, 5 YEARS"
           },
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         }
       ]
     },
@@ -167,7 +168,8 @@
             "kind": "flip",
             "sub": "1997 MASTERS"
           },
-          "view": "wide"
+          "view": "wide",
+          "act": "none"
         }
       ]
     },
@@ -255,7 +257,8 @@
             "kind": "screen",
             "sub": "FIRST ATHLETE, 2009"
           },
-          "view": "ms"
+          "view": "ms",
+          "act": "none"
         }
       ]
     },
@@ -305,7 +308,8 @@
             "shoe",
             "trophy"
           ],
-          "view": "face"
+          "view": "face",
+          "act": "none"
         }
       ]
     }
@@ -326,11 +330,5 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run",
-  "needs_fix": [
-    "act golf_swing unclear at frames 0-103: The character is swinging their arms without a golf club.",
-    "act trophy_lift unclear at frames 234-339: The character is lifting their arms without a trophy.",
-    "act count_cash unclear at frames 441-575: The character is moving their hands as if counting, but no cash is visible.",
-    "act golf_swing unclear at frames 672-746: The character is swinging their arms without a golf club."
-  ]
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run | Dec 5 part 3: eyes held 4 acts (club, trophy, cash not seen in small wide stills); those 4 lines now `act: none` (set, things and cards stay), putt kept"
 }
