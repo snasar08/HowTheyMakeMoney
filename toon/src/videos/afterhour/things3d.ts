@@ -4,7 +4,7 @@ import { toonMat, metalMat, glowMat, canvasTex, seeded } from "./common";
 import { hasModel, makeModelGroup, MODEL_SIZE } from "./models";
 import { drawCard } from "./cards";
 
-export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart";
+export type ThingName = "shoe" | "springshoe" | "chip" | "gpu" | "cash" | "cashstack" | "coins" | "goldbar" | "trophy" | "medal" | "crown" | "ring" | "car" | "sportscar" | "bus" | "truck" | "rocket" | "phone" | "laptop" | "tv" | "monitor" | "clock" | "books" | "letter" | "newspaper" | "briefcase" | "shovel" | "pickaxe" | "box" | "crate" | "basketball" | "football" | "soccerball" | "hoop" | "mic" | "headset" | "controller" | "burger" | "pizza" | "coffee" | "plant" | "robot" | "drone" | "satellite" | "globe" | "house" | "factory" | "stadium" | "plane" | "yacht" | "chart" | "arrowup" | "arrowdown" | "lightbulb" | "lock" | "key" | "heart" | "bomb" | "fire" | "camera" | "chatbot" | "glasses" | "dumbbell" | "hanger" | "dome" | "console" | "golfball" | "golfclub" | "horse" | "baseball" | "guitar" | "rollercoaster" | "noodlecup" | "legobrick" | "eiffeltower" | "giantshovel" | "icepop" | "tradingcard" | "sandwichcookie" | "slingshot" | "angrybird" | "greenpig" | "puck" | "hockeystick" | "slinky" | "watergun" | "puzzlecube" | "tumbler" | "fountain" | "bubblewrap" | "wallpaper_roll" | "shower_curtain" | "mailbox" | "cart" | "frisbee";
 export type Thing = { root: THREE.Group; size: number; tick?(t: number): void };
 
 type M = string | THREE.Material;
@@ -859,29 +859,43 @@ const B: Record<ThingName, Builder> = {
       }
     } };
   },
-  // Dec 5 (v2): bubble wrap: a flat, see-through pale-blue plastic sheet covered in a grid of 8x6 small round bubbles, rolled up into a clear tube at one end; two bubbles squash and pop in turn
+  // Dec 5 (v3): bubble wrap: a fat cyan ROLL lying across the back with a sheet unrolled down in front, 5x4 big round domed bubbles in a grid, a white shine dot on each, two bubbles pop (flatten) in turn
   bubblewrap: (c) => {
-    const g = new THREE.Group(); const turn = new THREE.Group(); g.add(turn); turn.rotation.y = -PI / 2 + 0.45; const o = new THREE.Group(); turn.add(o); o.rotation.z = -PI / 2; o.position.y = 0.58;   // hangs upright: roll on top, bubble face toward the viewer (`fit` goes by height)
-    const clear = new THREE.MeshToonMaterial({ color: c ?? "#bfe9ff", transparent: true, opacity: 0.6, depthWrite: false });
-    const clear2 = new THREE.MeshToonMaterial({ color: "#e8f8ff", transparent: true, opacity: 0.8, depthWrite: false });
-    bx(o, 0.95, 0.015, 0.7, clear, 0.1, 0.02, 0);                                                         // sheet
-    const bub: THREE.Mesh[] = [];
-    for (let r = 0; r < 6; r++) for (let k = 0; k < 8; k++) {
-      const x = -0.25 + k * 0.1 + (r % 2) * 0.03, z = -0.27 + r * 0.108;
-      if ((r * 8 + k) % 11 === 5) { to(o, 0.03, 0.006, "#8fc9ee", x, 0.03, z, [PI / 2, 0, 0]); continue; }  // popped: flat ring
-      bub.push(sp(o, 0.042, clear2, x, 0.035, z, [1, 0.7, 1], 12));
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.35; const col = c ?? "#4fd8ff", film = "#8be9ff", shine = "#ffffff";
+    const roll = new THREE.Group(); roll.position.set(0, 0.25, -0.3); o.add(roll);
+    cy(roll, 0.25, 0.25, 0.9, col, 0, 0, 0, [0, 0, PI / 2], 28);
+    cy(roll, 0.1, 0.1, 0.94, "#c6f4ff", 0, 0, 0, [0, 0, PI / 2], 16);                                     // hollow-looking core
+    for (const x of [-0.46, 0.46]) { to(roll, 0.25, 0.02, film, x, 0, 0, [0, PI / 2, 0]); to(roll, 0.17, 0.014, "#2bb8e6", x, 0, 0, [0, PI / 2, 0]); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + 0.3; sp(roll, 0.05, film, -0.3 + (i % 3) * 0.3, Math.sin(a) * 0.27, Math.cos(a) * 0.27, [1, 1, 0.5], 10); }
+    const sheet = new THREE.Group(); sheet.position.set(0, 0.34, -0.1); sheet.rotation.x = 0.32; o.add(sheet);
+    bx(sheet, 0.98, 0.025, 0.86, col, 0, 0, 0.42);
+    const bub: THREE.Mesh[] = [], hi: THREE.Mesh[] = [];
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) {
+      const x = -0.38 + k * 0.19, z = 0.12 + r * 0.2;
+      bub.push(sp(sheet, 0.085, film, x, 0.045, z, [1, 0.7, 1], 14));
+      hi.push(sp(sheet, 0.02, shine, x - 0.03, 0.1, z - 0.03, [1, 0.6, 1], 8));
     }
-    const roll = new THREE.Group(); roll.position.set(-0.45, 0.17, 0); o.add(roll);                        // rolled end
-    cy(roll, 0.15, 0.15, 0.7, clear, 0, 0, 0, [PI / 2, 0, 0], 24);
-    cy(roll, 0.08, 0.08, 0.72, clear2, 0, 0, 0, [PI / 2, 0, 0], 20);
-    for (const z of [-0.36, 0.36]) { to(roll, 0.15, 0.012, "#7fc0ea", 0, 0, z); to(roll, 0.08, 0.01, "#7fc0ea", 0, 0, z); }
-    for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; for (const z of [-0.24, 0, 0.24]) sp(roll, 0.03, clear2, Math.cos(a) * 0.16, Math.sin(a) * 0.16, z, [0.7, 0.7, 0.7], 8); }
-    const pb = bub[10], pb2 = bub[31];
+    const p1 = 7, p2 = 16;
     return { g, tick: (t) => {
-      const u = (t * 0.8) % 1, v = (t * 0.8 + 0.5) % 1;
-      pb.scale.set(1 + u * 0.2, Math.max(0.1, 0.7 - u * u * 0.6), 1 + u * 0.2);
-      pb2.scale.set(1 + v * 0.2, Math.max(0.1, 0.7 - v * v * 0.6), 1 + v * 0.2);
+      for (const [bi, ph] of [[p1, 0], [p2, 0.5]] as [number, number][]) {
+        const u = (t * 0.7 + ph) % 1, k = Math.min(1, u / 0.35);                                           // squash fast, then reinflate
+        const f = u < 0.35 ? 1 - k * 0.8 : 0.2 + (u - 0.35) / 0.65 * 0.8;
+        bub[bi].scale.set(1 + (1 - f) * 0.15, 0.7 * f, 1 + (1 - f) * 0.15); hi[bi].visible = f > 0.5;
+      }
     } };
+  },
+  // Dec 5 (v3): a plastic flying disc: bright orange-red saucer with a raised chunky rim, two white ring lines on top and a small raised centre; tilted and spinning
+  frisbee: (c) => {
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.position.y = 0.45; const col = c ?? "#ff5a1f";
+    const tilt = new THREE.Group(); o.add(tilt); tilt.rotation.x = 0.35;
+    const spin = new THREE.Group(); tilt.add(spin);
+    cy(spin, 0.42, 0.34, 0.07, col, 0, 0, 0, undefined, 40);                                              // saucer
+    sp(spin, 0.3, col, 0, 0.03, 0, [1, 0.25, 1], 30);                                                     // gentle dome on top
+    to(spin, 0.4, 0.05, col, 0, -0.02, 0, [PI / 2, 0, 0]);                                                // raised rim
+    to(spin, 0.17, 0.014, "#ffffff", 0, 0.062, 0, [PI / 2, 0, 0]);
+    to(spin, 0.27, 0.014, "#ffffff", 0, 0.045, 0, [PI / 2, 0, 0]);
+    to(spin, 0.34, 0.012, "#ffd21f", 0, 0.02, 0, [PI / 2, 0, 0]);
+    return { g, tick: (t) => { spin.rotation.y = t * 5; tilt.rotation.x = 0.35 + Math.sin(t * 1.6) * 0.08; o.position.y = 0.45 + Math.sin(t * 2) * 0.04; } };
   },
   // Dec 5 (v2): wallpaper: a fat horizontal roll of cream paper with teal stripes and coral flowers, end circle showing the core and spiral, a long strip hanging down from it and curling onto the floor with the same pattern
   wallpaper_roll: (c) => {
