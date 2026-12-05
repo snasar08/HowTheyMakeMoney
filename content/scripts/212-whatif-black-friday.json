@@ -1,0 +1,209 @@
+{
+  "id": "212",
+  "slug": "whatif-black-friday",
+  "company": "Black Friday (Adobe Analytics)",
+  "format": "whatif",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "hook_rules": "nov23",
+  "length_test": "short",
+  "score": 86,
+  "title": "Paying for 1 Black Friday Takes 415 Years",
+  "name_card": "What if you paid Black Friday yourself",
+  "name_sub": "Black Friday 2026, online spending",
+  "description": "Americans spent about 13.1 billion dollars online on Black Friday (Nov 27 2026), says Adobe Analytics. What if you paid it yourself at one dollar a second? A made-up scenario, not company news. We did the math.\n\nSources:\n- News3LV / The National News Desk (Nov 29 2026), citing Adobe Analytics: https://news3lv.com/news/nation-world/online-black-friday-sales-beat-expectations-as-shoppers-spend-131-billion-amid-inflation-household-budgets-adobe-analytics-cyber-monday-increase-the-national-retail-federation\n- Stocktwits (Nov 28 2026), Adobe Analytics data: https://stocktwits.com/news-articles/markets/equity/us-black-friday-online-sales-2026-13b-adobe-report-inflation/cNRRA2QR9Vr\n\nFrom the cited pages: online Black Friday spending hit $13.1 billion, up 11% from last year. Our math: 13.1 billion dollars at one dollar a second = 13.1 billion seconds. 13.1 billion / 86,400 seconds in a day = about 151,600 days. 151,600 / 365 = about 415 years. In one day, 13.1 billion / 86,400 = about 151,000 dollars every second. 60 x 60 = 3,600 dollars an hour. Not financial advice.\n\n#shorts #blackfriday #adobe #howtheymakemoney",
+  "tags": [
+    "black friday",
+    "online shopping",
+    "adobe",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "YEARS TO PAY ONE DAY",
+  "loop": "So next time you click buy now, remember:",
+  "cta": "Black Friday or Cyber Monday? Pick one.",
+  "cta_question": "Black Friday or Cyber Monday?",
+  "first_comment": "Cyber Monday for me: Adobe expected 15.1 billion. Black Friday or Cyber Monday? 👇",
+  "motif": {
+    "thing": "box",
+    "plant": 0
+  },
+  "hero": {
+    "skin": "e0ac80",
+    "hair": "short",
+    "hair_color": "3a2a1a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "d6342c",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "f4f4f4",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Americans spent 13.1 billion dollars online on Black Friday. But what if you paid that yourself, one dollar a second?",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "cashstack",
+            "box"
+          ],
+          "card": {
+            "text": "13.1 BILLION",
+            "kind": "screen",
+            "sub": "BLACK FRIDAY ONLINE, ONE DAY"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "store",
+          "mood": "scheme",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$1 A SECOND",
+            "kind": "screen",
+            "sub": "YOUR SPEED"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "You stand at the checkout and hand over one dollar every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "calm",
+          "things": [
+            "cash",
+            "clock"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "That is 3,600 dollars an hour, with no lunch.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "nervous",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$3,600 AN HOUR",
+            "kind": "screen",
+            "sub": "NO LUNCH"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "But 13.1 billion seconds is about 415 years.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [
+            "clock"
+          ],
+          "card": {
+            "text": "ABOUT 415 YEARS",
+            "kind": "screen",
+            "sub": "OUR MATH"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Shoppers paid about 151,000 dollars every second. And your box is still empty.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "box",
+            "truck"
+          ],
+          "card": {
+            "text": "$151,000 A SECOND",
+            "kind": "screen",
+            "sub": "WHAT SHOPPERS PAID"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "store",
+          "mood": "sad",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "News3LV: Online Black Friday sales beat expectations, $13.1 billion (Adobe Analytics)",
+      "url": "https://news3lv.com/news/nation-world/online-black-friday-sales-beat-expectations-as-shoppers-spend-131-billion-amid-inflation-household-budgets-adobe-analytics-cyber-monday-increase-the-national-retail-federation"
+    },
+    {
+      "title": "Stocktwits: US Black Friday online sales, Adobe",
+      "url": "https://stocktwits.com/news-articles/markets/equity/us-black-friday-online-sales-2026-13b-adobe-report-inflation/cNRRA2QR9Vr"
+    }
+  ],
+  "outlier": null,
+  "look": "afterhour"
+}
