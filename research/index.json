@@ -28,7 +28,7 @@
   },
   "https://en.wikipedia.org/wiki/Mason_Miller_(baseball)": {
     "file": "pages/c352643307ad.txt",
-    "fetched_at": "2026-12-05T16:18:21.285737+00:00",
+    "fetched_at": "2026-12-05T16:19:27.029882+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -49,5 +49,62 @@
     "status": 200,
     "final_url": "https://www.baseball-reference.com/players/m/millema02.shtml",
     "content_type": "text/html"
+  },
+  "https://en.wikipedia.org/wiki/Mason_Miller_(pitcher)": {
+    "file": "pages/2f22fc65725b.txt",
+    "fetched_at": "2026-12-05T16:19:27.666945+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/Mason_Miller_(baseball,_born_1998)": {
+    "file": "pages/7ed683c14c03.txt",
+    "fetched_at": "2026-12-05T16:19:28.229770+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.baseball-reference.com/players/m/millema04.shtml": {
+    "file": "pages/3724fe6010e3.txt",
+    "fetched_at": "2026-12-05T16:19:28.807680+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.spotrac.com/mlb/player/_/id/mason-miller": {
+    "file": "pages/dd6462406861.txt",
+    "fetched_at": "2026-12-05T16:19:29.150859+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.mlb.com/player/mason-miller-695243": {
+    "file": "pages/5e4ebf173f9e.txt",
+    "fetched_at": "2026-12-05T16:19:29.473681+00:00",
+    "ok": true,
+    "chars": 23025,
+    "status": 200,
+    "final_url": "https://www.mlb.com/player/mason-miller-695243",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.espn.com/mlb/player/_/id/4917833/mason-miller": {
+    "file": "pages/5ce717116002.txt",
+    "fetched_at": "2026-12-05T16:19:30.542990+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://baseballsavant.mlb.com/savant-player/mason-miller-695243": {
+    "file": "pages/eebfbf0c13e8.txt",
+    "fetched_at": "2026-12-05T16:19:30.896581+00:00",
+    "ok": true,
+    "chars": 73040,
+    "status": 200,
+    "final_url": "https://baseballsavant.mlb.com/savant-player/mason-miller-695243",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.youtube.com/@Padres/about": {
+    "file": "pages/07bbbc2c80ac.txt",
+    "fetched_at": "2026-12-05T16:19:32.315061+00:00",
+    "ok": true,
+    "chars": 181,
+    "status": 200,
+    "final_url": "https://www.youtube.com/@Padres/about",
+    "content_type": "text/html; charset=utf-8"
   }
 }
