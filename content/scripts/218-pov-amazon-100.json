@@ -8,7 +8,7 @@
   "hook_style": "number",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "draft",
   "score": 88,
   "title": "Why Amazon Earns on Things It Never Owned",
   "pov": "POV: you spend 100 dollars on Amazon",
@@ -413,5 +413,6 @@
     "note": "YouTube not reachable from the sandbox; not verified"
   },
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "draft_reason": "Dec 5 p4: title failed the blind tap test twice ('Why Amazon Earns on Things It Never Owned', retest 'The Backpack Amazon Never Made Still Pays It'); dropped from the queue per ROUTINE step 3. Script itself passes all checks; a future part may retry with a new title."
 }
