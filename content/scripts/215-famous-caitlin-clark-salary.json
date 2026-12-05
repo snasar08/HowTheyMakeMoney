@@ -1,0 +1,392 @@
+{
+  "id": "215",
+  "slug": "famous-caitlin-clark-salary",
+  "company": "Caitlin Clark",
+  "format": "famous",
+  "length_test": "long",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "question",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 88,
+  "title": "Why Clark's Shoes Paid More Than the WNBA",
+  "name_card": "Caitlin Clark",
+  "name_sub": "Indiana Fever guard",
+  "description": "Caitlin Clark was the number 1 pick in 2024, but her Indiana Fever rookie scale contract paid a base salary of $78,066 in 2025. With bonuses, Sportico counted $114,000 from the league and about $16 million from sponsors that year, including a reported 8-year, $28 million Nike deal. After the new WNBA labor deal in 2026, ESPN reported her pay is poised to jump to $530,000.\n\nSources:\n- Wikipedia: Caitlin Clark: https://en.wikipedia.org/wiki/Caitlin_Clark\n- Sports Illustrated: Caitlin Clark's Salary Set for Massive Leap Under New WNBA CBA: https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-salary-set-for-massive-leap-under-new-wnba-cba\n- Sports Illustrated: Caitlin Clark Gets $5 Million Earnings Increase (Sportico list): https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-gets-5-million-earnings-increase-despite-injury-plagued-2025-01kbk21x2gt3\n- Pro Football Network: Inside Caitlin Clark's $16.1 Million in Earnings for 2025: https://www.profootballnetwork.com/wnba/inside-caitlin-clarks-16-1-million-in-earnings-for-2025-wnba-contract-endorsements-more/\n- Bleacher Report: Caitlin Clark's Salary Reportedly Could Grow 6x in 2026: https://bleacherreport.com/articles/25408833-caitlin-clarks-salary-reportedly-could-grow-6x-2026-how-new-wnba-cba-affects-stars-contract\n\nFrom these pages: $78,066 base salary (2025); $114,000 salary and bonuses; about $16 million total earnings per Sportico; reported 8-year, $28 million Nike deal; $530,000 in 2026 per ESPN's Alexa Philippou. 'More than 100 times' is our own division of $16 million by $114,000. Not financial advice.\n\n#shorts #caitlinclark #wnba #howtheymakemoney",
+  "tags": [
+    "caitlin clark",
+    "wnba",
+    "indiana fever",
+    "nike",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "SHOES VS LEAGUE",
+  "loop": "So next time you see a shoe on a shelf, remember:",
+  "cta": "League check or shoe check?",
+  "cta_question": "League check or shoe check?",
+  "first_comment": "Shoe check for me. 16 million beat 114,000. League check or shoe check? 👇",
+  "hero": {
+    "skin": "f0c9a4",
+    "hair": "ponytail",
+    "hair_color": "d8b060",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "0c2340",
+    "pants": "0c2340",
+    "trim": "fdb927",
+    "socks": "e03a3e",
+    "shoes": "f4f4f4",
+    "number": 22,
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "shoe",
+    "plant": 0
+  },
+  "scenes": [
+    {
+      "narration": "You're Caitlin Clark: the league pays you $78,066. But you were the number 1 pick, so why so little?",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "proud",
+          "beat": "money",
+          "things": [
+            "shoe"
+          ],
+          "card": {
+            "text": "$78,066",
+            "kind": "screen",
+            "sub": "LEAGUE PAY"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "court",
+          "mood": "shock",
+          "things": [
+            "basketball"
+          ],
+          "card": {
+            "text": "NUMBER 1 PICK",
+            "kind": "sign",
+            "sub": "SO WHY SO LITTLE?"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Because rookie pay follows a scale set by your draft spot. With bonuses, your 2025 league pay is $114,000.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "stern",
+          "things": [
+            "books"
+          ],
+          "card": {
+            "text": "ROOKIE SCALE",
+            "kind": "paper",
+            "sub": "PAY SET BY DRAFT SPOT"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "calm",
+          "beat": "money",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "$114,000",
+            "kind": "screen",
+            "sub": "SALARY + BONUSES, 2025"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "But shoes pay differently. Nike signs you for a reported 8 years and $28 million.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "showroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "scheme",
+          "things": [
+            "shoe"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "showroom",
+          "mood": "excited",
+          "things": [
+            "shoe",
+            "briefcase"
+          ],
+          "card": {
+            "text": "$28 MILLION",
+            "kind": "screen",
+            "sub": "REPORTED, 8 YEARS"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then sponsors push your 2025 pay to about $16 million. That is over 100 times your league pay!",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "laugh",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$16 MILLION",
+            "kind": "screen",
+            "sub": "SPONSORS, 2025"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "showroom",
+          "mood": "shock",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "100X",
+            "kind": "sign",
+            "sub": "MORE THAN"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But then the players win a new labor deal. The league signs it in a boardroom. Now your 2026 pay could jump to $530,000.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "excited",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "2026",
+            "kind": "flip",
+            "sub": "NEW LABOR DEAL"
+          },
+          "view": "wide",
+          "crowd": 40
+        },
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "things": [
+            "letter"
+          ],
+          "action": "stand",
+          "view": "ms"
+        },
+        {
+          "place": "throne",
+          "mood": "excited",
+          "beat": "money",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$530,000",
+            "kind": "screen",
+            "sub": "2026 PAY"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But your shoes still pay more than the league, and that shoe? Still on your foot.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f0c9a4",
+          "hair": "ponytail",
+          "hair_color": "d8b060",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "0c2340",
+          "pants": "0c2340",
+          "trim": "fdb927",
+          "socks": "e03a3e",
+          "shoes": "f4f4f4",
+          "number": 22,
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "scheme",
+          "things": [
+            "shoe"
+          ],
+          "card": {
+            "text": "SHOES BEAT LEAGUE",
+            "kind": "sign",
+            "sub": "STILL"
+          },
+          "view": "face"
+        },
+        {
+          "place": "court",
+          "mood": "proud",
+          "things": [
+            "shoe"
+          ],
+          "view": "low"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Caitlin Clark",
+      "url": "https://en.wikipedia.org/wiki/Caitlin_Clark"
+    },
+    {
+      "title": "Sports Illustrated: Caitlin Clark's Salary Set for Massive Leap Under New WNBA CBA",
+      "url": "https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-salary-set-for-massive-leap-under-new-wnba-cba"
+    },
+    {
+      "title": "Sports Illustrated: Caitlin Clark Gets $5 Million Earnings Increase (Sportico list)",
+      "url": "https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-gets-5-million-earnings-increase-despite-injury-plagued-2025-01kbk21x2gt3"
+    },
+    {
+      "title": "Pro Football Network: Inside Caitlin Clark's $16.1 Million in Earnings for 2025",
+      "url": "https://www.profootballnetwork.com/wnba/inside-caitlin-clarks-16-1-million-in-earnings-for-2025-wnba-contract-endorsements-more/"
+    },
+    {
+      "title": "Bleacher Report: Caitlin Clark's Salary Reportedly Could Grow 6x in 2026",
+      "url": "https://bleacherreport.com/articles/25408833-caitlin-clarks-salary-reportedly-could-grow-6x-2026-how-new-wnba-cba-affects-stars-contract"
+    }
+  ],
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
