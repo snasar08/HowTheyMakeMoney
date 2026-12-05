@@ -1,0 +1,74 @@
+{
+  "https://newsroom.spotify.com/2026-12-02/spotify-wrapped-2026-top-artists-songs-albums/": {
+    "file": "pages/749ccc106a13.txt",
+    "fetched_at": "2026-12-05T16:21:02.804115+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.musicbusinessworldwide.com/spotify-wrapped-2026-bad-bunny-is-the-platforms-most-streamed-artist-globally-for-a-record-fifth-time-with-over-19-5bn-streams/": {
+    "file": "pages/f6b9537e4c31.txt",
+    "fetched_at": "2026-12-05T16:21:05.511189+00:00",
+    "ok": true,
+    "chars": 11115,
+    "status": 200,
+    "final_url": "https://www.musicbusinessworldwide.com/spotify-wrapped-2026-bad-bunny-is-the-platforms-most-streamed-artist-globally-for-a-record-fifth-time-with-over-19-5bn-streams/",
+    "content_type": "text/html"
+  },
+  "https://euronews.com/2026/12/02/spotify-wrapped-2026-who-is-the-most-streamed-artist-in-the-world-this-year": {
+    "file": "pages/7258b39424f9.txt",
+    "fetched_at": "2026-12-05T16:21:06.112494+00:00",
+    "ok": true,
+    "chars": 10020,
+    "status": 200,
+    "final_url": "https://www.euronews.com:443/2026/12/02/spotify-wrapped-2026-who-is-the-most-streamed-artist-in-the-world-this-year",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://abc11.com/story/spotify-wrapped-2026-is-here-bad-bunny-makes-history-most-streamed-artist-fifth-time/20110206/": {
+    "file": "pages/cb07cc395180.txt",
+    "fetched_at": "2026-12-05T16:21:07.024098+00:00",
+    "ok": true,
+    "chars": 7821,
+    "status": 200,
+    "final_url": "https://abc11.com/story/spotify-wrapped-2026-is-here-bad-bunny-makes-history-most-streamed-artist-fifth-time/20110206/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Bad_Bunny": {
+    "file": "pages/31d426e9fba4.txt",
+    "fetched_at": "2026-12-05T16:21:07.674746+00:00",
+    "ok": true,
+    "chars": 117507,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Bad_Bunny",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Deb\u00ed_Tirar_M\u00e1s_Fotos_World_Tour": {
+    "file": "pages/f74b45556ff2.txt",
+    "fetched_at": "2026-12-05T16:21:08.191481+00:00",
+    "ok": false,
+    "error": "UnicodeEncodeError('ascii', 'GET /wiki/Deb\u00ed_Tirar_M\u00e1s_Fotos_World_Tour HTTP/1.1', 13, 14, 'ordinal not in range(128)')"
+  },
+  "https://en.wikipedia.org/wiki/Deb\u00ed_Tirar_M\u00e1s_Fotos": {
+    "file": "pages/7f2e0de39594.txt",
+    "fetched_at": "2026-12-05T16:21:08.495522+00:00",
+    "ok": false,
+    "error": "UnicodeEncodeError('ascii', 'GET /wiki/Deb\u00ed_Tirar_M\u00e1s_Fotos HTTP/1.1', 13, 14, 'ordinal not in range(128)')"
+  },
+  "https://en.wikipedia.org/wiki/Spotify_Wrapped": {
+    "file": "pages/40b94c4f69da.txt",
+    "fetched_at": "2026-12-05T16:21:08.799308+00:00",
+    "ok": true,
+    "chars": 26966,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Spotify_Wrapped",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.youtube.com/results?search_query=bad+bunny+spotify+wrapped&sp=EgIIAw%253D%253D": {
+    "file": "pages/f97ee83e01df.txt",
+    "fetched_at": "2026-12-05T16:21:09.212526+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=bad+bunny+spotify+wrapped&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
