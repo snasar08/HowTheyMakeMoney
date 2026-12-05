@@ -218,7 +218,7 @@ generic (STYLE.md "Real people and brands"): no faces, hair, outfits or signatur
 Shaquille O'Neal (Five Guys), Vinícius Júnior, Jude Bellingham, Cooper Flagg (card) (famous); Lamborghini, Walt Disney / Oswald (story history); Cristiano Ronaldo 1,000 goals (story plan). Skipped: Kobe Bryant / BodyArmor (no opened source for the stake: the BodyArmor Wikipedia URL redirects to the body-armor article).
 
 ## Used (Dec 5 2026, part 1)
-Monopoly / Lizzie Magie (story history)
+Monopoly / Lizzie Magie (story history), Mason Miller (famous)
 
 ## World-look candidates (Dec 2)
 Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`

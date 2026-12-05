@@ -1,0 +1,401 @@
+{
+  "id": "207",
+  "slug": "famous-mason-miller",
+  "company": "Mason Miller",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 85,
+  "title": "70 Innings But $83 Million Contract",
+  "name_card": "Mason Miller",
+  "name_sub": "Padres closer",
+  "description": "Padres closer Mason Miller agreed to a six-year, $83 million contract extension that the club announced on Tuesday, December 1, 2026 (MLB.com, MLB Trade Rumors). It covers his last three arbitration years plus one more at $45 million for four years, then two $19 million player options; if he declines, the Padres can pick up a two-year team option, which could take the deal to $110 million. In 2026 he struck out 129 hitters in 70 innings with a 1.67 ERA, and he once threw 34 2/3 scoreless innings in a row. He was a third-round pick (97th overall) of the Athletics in 2021 out of Gardner-Webb, and the Padres traded their top prospect to Oakland for him at the 2025 deadline. His fastball consistently sits over 100 mph. The contract has bonuses for starts: $500,000 for 10 starts, more at 15, 20 and 25.\n\nSources:\n- MLB.com: Star closer Miller signs long-term extension with Padres: https://www.mlb.com/news/mason-miller-padres-contract-extension\n- MLB Trade Rumors: Padres, Mason Miller Agree To Extension: https://www.mlbtraderumors.com/2026/12/padres-mason-miller-agree-to-extension.html\n- MLB.com: Mason Miller player page: https://www.mlb.com/player/mason-miller-695243\n\nNot financial advice.\n\n#shorts #masonmiller #howtheymakemoney",
+  "tags": [
+    "mason miller",
+    "padres",
+    "mlb",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "70 INNINGS",
+  "loop": "So next time someone says one inning is not much, remember:",
+  "cta": "Closer or starter? Pick one.",
+  "cta_question": "Closer or starter?",
+  "first_comment": "Starter for me: 83 million dollars for 70 innings is wild. Closer or starter? 👇",
+  "hero": {
+    "skin": "e0ac85",
+    "hair": "short",
+    "hair_color": "4a3320",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "4a2f1b",
+    "pants": "f4f4f4",
+    "trim": "ffc425",
+    "socks": "ffc425",
+    "shoes": "4a2f1b",
+    "height": 1.12,
+    "number": 22
+  },
+  "motif": {
+    "thing": "baseball",
+    "plant": 1
+  },
+  "outlier": null,
+  "scenes": [
+    {
+      "narration": "Mason Miller threw 70 innings, then got $83 million. But he is a closer, so he pitches the ninth.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "baseball",
+            "cashstack"
+          ],
+          "card": {
+            "text": "$83 MILLION",
+            "kind": "screen",
+            "sub": "70 INNINGS"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "diamond",
+          "mood": "calm",
+          "action": "stand",
+          "things": [
+            "clock"
+          ],
+          "card": {
+            "text": "9TH INNING",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "On December 1, 2026, the Padres signed him for six years.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "DEC 1, 2026",
+            "kind": "flip",
+            "sub": "SIGNED"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But he started as a third-round pick. Then the Padres traded their top prospect for him.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "nervous",
+          "things": [
+            "books"
+          ],
+          "card": {
+            "text": "3RD ROUND",
+            "kind": "flip",
+            "sub": "2021 DRAFT"
+          },
+          "view": "face"
+        },
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "TOP PROSPECT TRADED",
+            "kind": "paper"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So why pay that? His fastball sits over 100 miles per hour.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "stern",
+          "things": [
+            "baseball"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "diamond",
+          "mood": "excited",
+          "action": "throw",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "100+ MPH",
+            "kind": "screen",
+            "sub": "FASTBALL"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "In 2026 he struck out 129 batters. That took just 70 innings. Still not enough? He once threw thirty-four and two-thirds scoreless innings in a row.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "diamond",
+          "mood": "laugh",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "129 STRIKEOUTS",
+            "kind": "screen"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "field",
+          "mood": "proud",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "ONLY 70 INNINGS",
+            "kind": "sign"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "field",
+          "mood": "shock",
+          "view": "face",
+          "things": [
+            "arrowup"
+          ]
+        },
+        {
+          "place": "diamond",
+          "mood": "excited",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "34 2/3 SCORELESS",
+            "kind": "sign"
+          },
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "But his contract hides a twist. It pays the closer extra to start games. Ten starts adds five hundred thousand dollars. And the baseball stays in his hand.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diamond",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e0ac85",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "4a2f1b",
+          "pants": "f4f4f4",
+          "trim": "ffc425",
+          "socks": "ffc425",
+          "shoes": "4a2f1b",
+          "height": 1.12,
+          "number": 22
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "scheme",
+          "things": [
+            "letter"
+          ],
+          "card": {
+            "text": "THE TWIST",
+            "kind": "sign"
+          },
+          "view": "face"
+        },
+        {
+          "place": "office",
+          "mood": "happy",
+          "action": "point",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "CLOSER TO STARTER",
+            "kind": "paper"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "diamond",
+          "mood": "happy",
+          "beat": "money",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "10 STARTS: +$500K",
+            "kind": "screen"
+          },
+          "view": "cu"
+        },
+        {
+          "place": "diamond",
+          "mood": "proud",
+          "things": [
+            "baseball"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "MLB.com: Star closer Miller signs long-term extension with Padres",
+      "url": "https://www.mlb.com/news/mason-miller-padres-contract-extension"
+    },
+    {
+      "title": "MLB Trade Rumors: Padres, Mason Miller Agree To Extension",
+      "url": "https://www.mlbtraderumors.com/2026/12/padres-mason-miller-agree-to-extension.html"
+    },
+    {
+      "title": "MLB.com: Mason Miller player page",
+      "url": "https://www.mlb.com/player/mason-miller-695243"
+    }
+  ],
+  "length_test": "long",
+  "look": "afterhour",
+  "hook_rules": "nov23"
+}
