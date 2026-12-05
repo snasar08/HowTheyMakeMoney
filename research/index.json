@@ -1,0 +1,50 @@
+{
+  "https://en.wikipedia.org/wiki/Bubble_wrap": {
+    "file": "pages/c656e4f1107f.txt",
+    "fetched_at": "2026-12-05T16:22:47.321041+00:00",
+    "ok": true,
+    "chars": 14840,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Bubble_wrap",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Sealed_Air": {
+    "file": "pages/45b35799b4d2.txt",
+    "fetched_at": "2026-12-05T16:22:47.860104+00:00",
+    "ok": true,
+    "chars": 16020,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Sealed_Air",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Alfred_Fielding": {
+    "file": "pages/1f34379703f9.txt",
+    "fetched_at": "2026-12-05T16:22:48.418664+00:00",
+    "ok": true,
+    "chars": 6394,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Alfred_Fielding",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.sealedair.com/about-us/our-history": {
+    "file": "pages/790fdac2e98f.txt",
+    "fetched_at": "2026-12-05T16:22:48.960057+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.youtube.com/results?search_query=bubble+wrap+history&sp=EgIIAw%253D%253D": {
+    "file": "pages/8bc3641fe579.txt",
+    "fetched_at": "2026-12-05T16:22:50.454592+00:00",
+    "ok": true,
+    "chars": 153,
+    "status": 200,
+    "final_url": "https://www.youtube.com/results?search_query=bubble+wrap+history&sp=EgIIAw%253D%253D",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.smithsonianmag.com/innovation/bubble-wrap-was-originally-intended-to-be-wallpaper-180968160/": {
+    "file": "pages/60ee87f8940a.txt",
+    "fetched_at": "2026-12-05T16:22:51.450161+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
