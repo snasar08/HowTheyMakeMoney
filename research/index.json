@@ -19,13 +19,13 @@
   },
   "https://en.wikipedia.org/wiki/Women%27s_National_Basketball_Association_Collective_Bargaining_Agreement": {
     "file": "pages/4fcce07b6e0f.txt",
-    "fetched_at": "2026-12-05T21:19:10.062709+00:00",
+    "fetched_at": "2026-12-05T21:20:02.230771+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.spotrac.com/wnba/indiana-fever/caitlin-clark-97660": {
     "file": "pages/a635f935e504.txt",
-    "fetched_at": "2026-12-05T21:19:10.594480+00:00",
+    "fetched_at": "2026-12-05T21:20:02.787153+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -37,5 +37,74 @@
     "status": 202,
     "final_url": "https://www.espn.com/wnba/story/_/id/47000000/",
     "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.espn.com/wnba/story/_/id/48271630/wnba-cba-collective-bargaining-agreement-salary-supermax-rookie-wages-contracts": {
+    "file": "pages/9447275c8603.txt",
+    "fetched_at": "2026-12-05T21:20:03.322735+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/wnba/story/_/id/48271630/wnba-cba-collective-bargaining-agreement-salary-supermax-rookie-wages-contracts",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://bleacherreport.com/articles/25408833-caitlin-clarks-salary-reportedly-could-grow-6x-2026-how-new-wnba-cba-affects-stars-contract": {
+    "file": "pages/d217b1995fc4.txt",
+    "fetched_at": "2026-12-05T21:20:03.649098+00:00",
+    "ok": true,
+    "chars": 4135,
+    "status": 200,
+    "final_url": "https://bleacherreport.com/articles/25408833-caitlin-clarks-salary-reportedly-could-grow-6x-2026-how-new-wnba-cba-affects-stars-contract",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.sportico.com/leagues/basketball/2025/caitlin-clark-earnings-2025": {
+    "file": "pages/32debf31d24e.txt",
+    "fetched_at": "2026-12-05T21:20:05.008939+00:00",
+    "ok": true,
+    "chars": 6738,
+    "status": 200,
+    "final_url": "https://www.sportico.com/business/commerce/2017/trump-end-nfl-tax-breaks-2025/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.sportico.com/business/sports-money/2025/caitlin-clark-nike-2025-1234000000/": {
+    "file": "pages/33fba9d08221.txt",
+    "fetched_at": "2026-12-05T21:20:06.016814+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-gets-5-million-earnings-increase-despite-injury-plagued-2025-01kbk21x2gt3": {
+    "file": "pages/1f7ca0218e54.txt",
+    "fetched_at": "2026-12-05T21:20:06.651301+00:00",
+    "ok": true,
+    "chars": 5199,
+    "status": 200,
+    "final_url": "https://www.si.com/onsi/womens-fastbreak/news/caitlin-clark-gets-5-million-earnings-increase-despite-injury-plagued-2025-01kbk21x2gt3",
+    "content_type": "text/html"
+  },
+  "https://www.aol.com/news/caitlin-clark-rakes-16-million-233314658.html": {
+    "file": "pages/149d8c284b8d.txt",
+    "fetched_at": "2026-12-05T21:20:07.330120+00:00",
+    "ok": true,
+    "chars": 4936,
+    "status": 200,
+    "final_url": "https://www.aol.com/articles/caitlin-clark-rakes-16-million-233314658.html",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.profootballnetwork.com/wnba/inside-caitlin-clarks-16-1-million-in-earnings-for-2025-wnba-contract-endorsements-more/": {
+    "file": "pages/ed599c0de841.txt",
+    "fetched_at": "2026-12-05T21:20:08.139098+00:00",
+    "ok": true,
+    "chars": 8086,
+    "status": 200,
+    "final_url": "https://www.profootballnetwork.com/wnba/inside-caitlin-clarks-16-1-million-in-earnings-for-2025-wnba-contract-endorsements-more/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.hitc.com/how-caitlin-clark-made-16-million-in-2025-on-a-78k-wnba-salary/": {
+    "file": "pages/99f99bde389c.txt",
+    "fetched_at": "2026-12-05T21:20:09.061636+00:00",
+    "ok": true,
+    "chars": 6326,
+    "status": 200,
+    "final_url": "https://www.hitc.com/how-caitlin-clark-made-16-million-in-2025-on-a-78k-wnba-salary/",
+    "content_type": "text/html"
   }
 }
