@@ -2125,13 +2125,13 @@ def ah_build(shots: list) -> None:
         if last["n"] >= 24:
             h = max(12, min(last["n"] // 2, 40))
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
-                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "wide", "act": {"kind": "open_door"},
+                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": {"kind": "open_door"},
                     "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 70}
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "wide", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 70,
+            last.update({"set": out_set, "view": "ms", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 70,
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):

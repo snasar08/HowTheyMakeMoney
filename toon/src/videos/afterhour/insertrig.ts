@@ -23,17 +23,17 @@ export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: 
   const top = part(IR, new THREE.BoxGeometry(7, 0.06, 6), o.top, 0.02); top.position.set(o.look.x, o.tableY - 0.03, o.look.z); top.name = "insert_table"; top.userData.noOcc = true;
   const arms = [0, 1].map(() => {
     const g = new THREE.Group(); IR.add(g);
-    const sl = part(g, new THREE.CylinderGeometry(0.055, 0.055, 1, 20), o.sleeve, 0.008, true), cuff = part(g, new THREE.CylinderGeometry(0.064, 0.064, 0.06, 20), "#f4f1ea", 0.006, true);
-    const hand = part(g, new THREE.SphereGeometry(0.062, 14, 10), o.skin, 0.006, true), thumb = part(g, new THREE.SphereGeometry(0.026, 10, 8), o.skin, 0, true); thumb.position.set(0.05, 0.01, 0.03);
+    const sl = part(g, new THREE.CylinderGeometry(0.125, 0.075, 1, 20), o.sleeve, 0.008, true), cuff = part(g, new THREE.CylinderGeometry(0.086, 0.086, 0.07, 20), "#f4f1ea", 0.006, true);
+    const hand = part(g, new THREE.SphereGeometry(0.085, 14, 10), o.skin, 0.006, true), thumb = part(g, new THREE.SphereGeometry(0.035, 10, 8), o.skin, 0, true); thumb.position.set(0.05, 0.01, 0.03);
     [sl, cuff, hand, thumb].forEach((m) => { m.userData.noOcc = true; }); sl.userData.sleeve = true; sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; return { sl, cuff, hand, thumb };
   });
-  const up = new THREE.Vector3(0, 1, 0), dirs = o.dirs ?? [new THREE.Vector3(-0.3, -1, 0.35).normalize(), new THREE.Vector3(0.3, -1, 0.35).normalize()];
+  const up = new THREE.Vector3(0, 1, 0), dirs = o.dirs ?? [new THREE.Vector3(-0.18, -1, 0.3).normalize(), new THREE.Vector3(0.18, -1, 0.3).normalize()];
   return { group: IR, set(a, b) {
     [a, b].forEach((h, i) => {
-      const d = dirs[i].clone().multiplyScalar(4), L = d.length(), A = arms[i], n = d.clone().normalize();
-      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.05, 0.01, 0.03));
+      const d = dirs[i].clone().multiplyScalar(2.2), L = d.length(), A = arms[i], n = d.clone().normalize();
+      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.07, 0.015, 0.05));
       A.sl.position.copy(h).addScaledVector(d, 0.5); A.sl.scale.y = L; A.sl.quaternion.setFromUnitVectors(up, n);
-      A.cuff.position.copy(h).addScaledVector(n, 0.07); A.cuff.quaternion.copy(A.sl.quaternion);
+      A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion);
     });
   } };
 }

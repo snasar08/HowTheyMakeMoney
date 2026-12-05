@@ -500,7 +500,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const G = grp(c);
   actLight(G);
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand); }
-  const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC);   // (insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame) it.userData.product = true; G.add(it);
+  // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
+  const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
   const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.95, 1.05, 0.15); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   return { tick(t) {

@@ -168,3 +168,17 @@ def test_card_overlay_and_insert_head_cut_gate():
     assert {"object_cut", "sleeve_over_object"} <= {x["rule"] for x in qg.check_build([p], sh)}
     p["product"] = {"area": 0.3, "box": [-0.5, -0.5, 0.5, 0.5], "sleeve": 0.02}
     assert not qg.check_build([p], sh)
+
+
+def test_insert_product_is_added_to_the_scene():
+    """Dec 5 (Nintendo v9): an inline // comment swallowed `G.add(it)`, so every product insert showed sleeves and NO product.
+    The product must be added in real code (never after a // on the same line) and the insert rig must hold forearms, not 4 m sticks."""
+    import re, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent / "toon" / "src" / "videos" / "afterhour"
+    src = (root / "acts" / "build.ts").read_text(encoding="utf8")
+    lines = [ln for ln in src.splitlines() if "it.userData.product = true" in ln]
+    assert lines and all("//" not in ln.split("it.userData.product")[0] for ln in lines)
+    assert "G.add(it)" in "".join(lines)
+    rig = (root / "insertrig.ts").read_text(encoding="utf8")
+    m = re.search(r"multiplyScalar\(([\d.]+)\)", rig)
+    assert m and float(m.group(1)) <= 2.5          # forearm + cuff + hand entering from the edge, not full-length sticks
