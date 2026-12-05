@@ -62,6 +62,19 @@ def check(probes: list[dict]) -> dict:
             if p.get("clipped"):
                 fails.append({"rule": "text_clipped", "shot": sh, "frame": f, "detail": p["clipped"]})
             rc = lb.get("rect")
+            hb = (p.get("hero") or {}).get("box")
+            if rc and hb:      # the caption band is a safe zone: the hero must not stand in it
+                ox, oy = min(rc[2], hb[2]) - max(rc[0], hb[0]), min(rc[3], hb[3]) - max(rc[1], hb[1])
+                if ox > 0 and oy > 0 and ox * oy > 0.10 * (rc[2] - rc[0]) * (rc[3] - rc[1]):
+                    fails.append({"rule": "caption_over_hero", "shot": sh, "frame": f, "detail": {"label": rc, "hero": hb}})
+            if hb:      # a sign (a number, the HQ name) must not sit behind his head
+                w_, h_ = hb[2] - hb[0], hb[3] - hb[1]
+                hd = [hb[0] + 0.2 * w_, hb[3] - 0.38 * h_, hb[2] - 0.2 * w_, hb[3]]
+                for sg in p.get("sg") or []:
+                    ox, oy = min(sg[2], hd[2]) - max(sg[0], hd[0]), min(sg[3], hd[3]) - max(sg[1], hd[1])
+                    if ox > 0 and oy > 0 and ox * oy > 0.15 * (sg[2] - sg[0]) * (sg[3] - sg[1]):
+                        fails.append({"rule": "sign_covered", "shot": sh, "frame": f, "detail": {"sign": sg, "head": [round(v, 3) for v in hd]}})
+                        break
             if rc and (rc[0] < -1 or rc[2] > 1 or rc[1] < -1 or rc[3] > 1):
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"label": rc}})
             fc = p.get("face")
@@ -108,7 +121,7 @@ def check(probes: list[dict]) -> dict:
     hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
-               "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
+               "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 
@@ -214,7 +227,7 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
     line_of = lambda sh: shots[sh]["world"]["line"] if 0 <= sh < len(shots) and shots[sh].get("world") else None
-    for rule in ("label_over_sign", "text_off_screen"):
+    for rule in ("label_over_sign", "text_off_screen", "caption_over_hero"):
         for sh in sorted(by.get(rule, set())):
             li = line_of(sh)
             if li is None:
@@ -223,7 +236,7 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             nxt = LABEL_Y[(LABEL_Y.index(cur) + 1) % len(LABEL_Y)] if cur in LABEL_Y else LABEL_Y[1]
             lines[li]["ly"] = nxt
             done.append(f"line {li}: label height {cur} -> {nxt} ({rule})")
-    for sh in sorted(by.get("hero_off_frame", set()) - by.get("hero_big", set())):      # the hero slid off the frame: a different camera move (the move decides where the look point swings)
+    for sh in sorted((by.get("hero_off_frame", set()) | by.get("sign_covered", set())) - by.get("hero_big", set())):      # the hero slid off the frame: a different camera move (the move decides where the look point swings)
         li = line_of(sh)
         if li is not None:
             order = ["orbit", "push", "pullout", "fly"]

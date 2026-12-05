@@ -24,7 +24,7 @@
   "loop": "Next time you step on a brick, remember:",
   "cta": "LEGO or Minecraft? Pick one.",
   "cta_question": "LEGO or Minecraft?",
-  "first_comment": "What is the biggest LEGO set you ever built? \ud83d\udc47",
+  "first_comment": "What is the biggest LEGO set you ever built? 👇",
   "hero": {
     "skin": "e0ac84",
     "hair": "short",
@@ -53,9 +53,7 @@
         {
           "place": "factory",
           "mood": "shock",
-          "things": [
-            "chart"
-          ],
+          "things": [],
           "view": "wide",
           "picture": "tower of bricks",
           "move": "push",
@@ -81,11 +79,9 @@
         {
           "place": "factory",
           "mood": "dazed",
-          "things": [
-            "chart"
-          ],
+          "things": [],
           "view": "ms",
-          "picture": "mountain of bricks",
+          "picture": "pile of bricks",
           "move": "orbit",
           "card": {
             "text": "1.5 MILLION",
@@ -109,9 +105,7 @@
         {
           "place": "stall",
           "mood": "calm",
-          "things": [
-            "chart"
-          ],
+          "things": [],
           "view": "ms",
           "picture": "row of bricks stretching away",
           "move": "push",
@@ -137,11 +131,9 @@
         {
           "place": "track",
           "mood": "dazed",
-          "things": [
-            "chart"
-          ],
+          "things": [],
           "view": "ms",
-          "picture": "chart",
+          "picture": "tower of bricks again, higher",
           "move": "orbit",
           "card": {
             "text": "14.4 KM",
@@ -165,11 +157,9 @@
         {
           "place": "space",
           "mood": "excited",
-          "things": [
-            "trophy"
-          ],
+          "things": [],
           "view": "ms",
-          "picture": "trophy",
+          "picture": "mountain",
           "move": "push",
           "card": {
             "text": "8.8 KM",

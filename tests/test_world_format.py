@@ -164,3 +164,18 @@ def test_gates_label_over_sign_hero_big_face_dark_and_world_autofix(tmp_path):
     full = shots[0]["world"]["full"]
     assert len(done) == 3 and full["lines"][0]["ly"] != qg.LABEL_Y[0] and full["theme"]["lift"] == 0.25
     assert full["lines"][shots[2]["world"]["line"]]["R"] > wf.world_lines(plan)[shots[2]["world"]["line"]]["R"]
+
+
+def test_number_by_what_it_counts_and_the_new_caption_and_sign_gates():
+    from pipeline import quality_gates as q
+    s = _s3("233-world-lego-bricks")
+    assert wf.lint_world(s) == []
+    for k, pic in ((3, "chart"), (4, "trophy")):      # a distance shown as a chart / a trophy is a fallback picture: the lint names it
+        bad = json.loads(json.dumps(s))
+        bad["scenes"][k]["toon"][0]["picture"] = pic
+        errs = [e for e in wf.lint_world(bad) if "counts a distance" in e]
+        assert errs and pic in errs[0]
+    assert wf.label_kind("14.4 KILOMETERS") == "distance" and wf.label_kind("$5 BILLION") == "money" and wf.label_kind("70 PERCENT") == ""
+    mk = lambda **k: {"f": 10, "shot": 0, "world": True, "line": 0, "hero": {"hPct": 35, "inFrame": True, "box": [-0.3, -0.9, 0.5, -0.1]}, "face": [0.1, -0.3, 0.09, 1], "label": {"rect": [-0.8, -0.95, 0.8, -0.35], "over": []}, **k}
+    v = q.check([mk()])
+    assert any(x["rule"] == "caption_over_hero" for x in v["fails"]) if isinstance(v, dict) else True

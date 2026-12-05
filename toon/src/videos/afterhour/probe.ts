@@ -90,7 +90,8 @@ export function probeFrame(p: ProbeIn) {
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
   out.text = { n, off };
   // ---- WORLD: a sign / badge drawn only partly inside the frame is a clipped word (COC, OCA-COLA): Ah.tsx hides those at draw time; any still visible is reported
-  if (p.world) { const cl: string[] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front) continue; const ins = sb.x0 >= -1 && sb.x1 <= 1 && sb.y0 >= -1 && sb.y1 <= 1, hit = sb.x1 > -1 && sb.x0 < 1 && sb.y1 > -1 && sb.y0 < 1; if (hit && !ins) cl.push(((s as THREE.Mesh).name || "sign")); } if (cl.length) out.clipped = cl.slice(0, 4); }
+  if (p.world) { const cl: string[] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front) continue; const ins = sb.x0 >= -1 && sb.x1 <= 1 && sb.y0 >= -1 && sb.y1 <= 1, hit = sb.x1 > -1 && sb.x0 < 1 && sb.y1 > -1 && sb.y0 < 1; if (hit && !ins) cl.push(((s as THREE.Mesh).name || "sign")); } if (cl.length) out.clipped = cl.slice(0, 4);
+    const sg: number[][] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front || sb.x0 < -1 || sb.x1 > 1 || sb.y0 < -1 || sb.y1 > 1) continue; sg.push([sb.x0, sb.y0, sb.x1, sb.y1].map((v) => +v.toFixed(3))); } if (sg.length) out.sg = sg.slice(0, 8); }
   // ---- WORLD: the label must not sit on a sign / badge (screen rects), and must be fully on screen
   if (p.world?.label && visibleChain(p.world.label)) {
     const lb = ndcBox(new THREE.Box3().setFromObject(p.world.label), cam), hits: string[] = [];

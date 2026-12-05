@@ -196,17 +196,14 @@
         },
         {
           "place": "garage",
-          "things": [
-            "controller",
-            "tv"
-          ],
+          "things": [],
           "card": {
             "text": "2.8M BEHIND",
             "kind": "sign",
             "sub": "PLAYSTATION 2"
           },
           "mood": "stern",
-          "picture": "chart of sales",
+          "picture": "many handhelds piled up",
           "move": "push"
         }
       ]

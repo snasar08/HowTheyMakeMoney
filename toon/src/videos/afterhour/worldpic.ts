@@ -190,7 +190,7 @@ const truckIn = (g: THREE.Group, x1: number, z: number) => { const t = makeThing
   g.add(o); return { o, x1, th: t }; };
 // ---- the PARTS registry (round 3): every named thing has a part AND a matching act. No part = the plan fails (pipeline/world_format.py PART_ACTS mirrors this table; a test keeps both equal).
 // Library things (things3d.ts) come with a generic act per family; procedural parts are built here, each tested with stills + the render probe.
-const PART_ACTS: Record<string, string> = {"rocket":"ride","plane":"ride","yacht":"ride","car":"ride","truck":"ride","bus":"ride","satellite":"tour","factory":"tour","stadium":"tour","house":"tour","eiffeltower":"tour","rollercoaster":"tour","fountain":"tour","horse":"tour","tv":"use","robot":"use","chart":"use","console":"use","controller":"use","phone":"use","laptop":"use","clock":"use","chip":"use","gpu":"use","pizza":"eat","burger":"eat","trophy":"show","crown":"show","goldbar":"show","handheld":"play","moon":"hop"};
+const PART_ACTS: Record<string, string> = {"rocket":"ride","plane":"ride","yacht":"ride","car":"ride","truck":"ride","bus":"ride","satellite":"tour","factory":"tour","stadium":"tour","house":"tour","eiffeltower":"tour","rollercoaster":"tour","fountain":"tour","horse":"tour","tv":"use","robot":"use","chart":"use","console":"use","controller":"use","phone":"use","laptop":"use","clock":"use","chip":"use","gpu":"use","pizza":"eat","burger":"eat","trophy":"show","crown":"show","goldbar":"show","handheld":"play","moon":"hop","mountain":"tour"};
 const ACT_POSE: Record<string, string> = { ride: "cheer", tour: "point", use: "type", eat: "eat", show: "cheer", play: "type", hop: "jump" };
 const actHero = (act: string, t: number, phi: number, ho: number): Hero => { const u = tri(t * 0.3), a = phi + (u - 0.5) * 0.7; return { pos: at(a, ho), face: a + (u < 0.5 ? 0.45 : -0.45), pose: ACT_POSE[act] }; };
 type Proc = (th: WTheme, i: number, ln: WLine) => Piece;
@@ -214,7 +214,14 @@ const moonPart: Proc = (th) => {
   return { g, heroAt: (t, tl, phi, ho) => { const a = phi + Math.sin(t * 0.5) * 0.35; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose: "jump" }; },
     tick: (t, tl) => fl.forEach((p, k) => { const u = (tl * 0.35 + k / 7) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 3 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }) };
 };
-const PROC: Record<string, Proc> = { handheld, moon: moonPart };
+/** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
+const mountainPart: Proc = (th) => {
+  const g = new THREE.Group(), pr = th.prop, NSM = 15, STM = 2.75;
+  cy(g, 0.2, 13, 28, T("#8a7b70"), -9, 14, -10, 7); cy(g, 0.1, 4.6, 9, T("#fbfbff"), -9, 23.5, -10, 7); cy(g, 0.2, 8, 17, T("#7a6c62"), -19, 8.5, -14, 6);
+  for (let k = 0; k < NSM; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); p.position.set(7 + Math.sin(k * 1.7) * 0.2, 0.3 + k * STM, -9); p.rotation.set(0, k * 0.5, Math.sin(k * 1.3) * 0.05); g.add(p); }
+  return { g, heroAt: (t, tl, phi, ho) => actHero("tour", t, phi, ho), tick: () => {} };
+};
+const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };
 
 const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   const rnd = seeded(th.seed + i * 31 + 7), g = new THREE.Group(), pr = th.prop, base = key.split(":")[0];

@@ -196,12 +196,12 @@ def world_theme(script: dict) -> dict:
 PART_ACTS = {"rocket": "ride", "plane": "ride", "yacht": "ride", "car": "ride", "truck": "ride", "bus": "ride", "satellite": "tour", "factory": "tour", "stadium": "tour", "house": "tour",
              "eiffeltower": "tour", "rollercoaster": "tour", "fountain": "tour", "horse": "tour", "tv": "use", "robot": "use", "chart": "use", "console": "use", "controller": "use",
              "phone": "use", "laptop": "use", "clock": "use", "chip": "use", "gpu": "use", "pizza": "eat", "burger": "eat", "trophy": "show", "crown": "show", "goldbar": "show",
-             "handheld": "play", "moon": "hop"}
-PROCEDURAL = {"handheld", "moon"}
+             "handheld": "play", "moon": "hop", "mountain": "tour"}
+PROCEDURAL = {"handheld", "moon", "mountain"}
 SKIN_TONES = ["#f1c9a5", "#e0ac84", "#c68a5e", "#a86b45", "#8d5a3b", "#6f4428", "#563420", "#f6d7b9"]
 THING_NAMES = set(PART_ACTS)
 ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "hop": "bound across it"}
-PART_CAM = {"moon": (8.5, 14.0), "rocket": (8.0, 12.0)}      # (R, focus height): the camera TILTS UP for the sky Moon / the rocket line (focus above the hero, who stays in the lower frame)
+PART_CAM = {"moon": (8.5, 14.0), "rocket": (8.0, 12.0), "mountain": (8.0, 20.0)}      # (R, focus height): the camera TILTS UP for the sky Moon / the rocket line (focus above the hero, who stays in the lower frame)
 PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 1.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
 DH = {"push": (20.0, 13.5), "orbit": (16.0, 16.0), "pullout": (13.5, 20.0), "fly": (16.0, 16.0)}   # camera-to-HERO distance (m) at the start / end of each move: the hero is 30-45% of the frame in EVERY act shot (no wides)
 TILT_KEYS = {"thing:moon", "thing:rocket"}                              # lines whose camera tilts up to the sky Moon
@@ -227,7 +227,8 @@ def pic_key(word: str) -> str:
     w = (word or "").lower().strip()
     for al, t in ALIASES.items():
         w = re.sub(r"\b" + al + r"\b", t, w)
-    for t in sorted(THING_NAMES):
+    heap = re.search(r"\b(?:mountains?|piles?|heaps?|towers?|stacks?|rows?|lines?) of\b", w)      # "mountain of cans" is a pile of the prop, not the Mountain part
+    for t in ([] if heap else sorted(THING_NAMES)):
         if re.search(r"\b" + t + r"\b", w):
             return "thing:" + t
     for rx, k in PIC_RULES:
@@ -395,6 +396,23 @@ def world_lines(plan: dict) -> list:
     return lines
 
 
+# ---- "number by what it counts" (the BUILD rule, ported): the picture must show the KIND of thing the label counts
+DIST_RX = re.compile(r"(?:km|kilomet|mile|\bmi\b|meter|metre|millimet|\bmm\b|centimet|\bcm\b|\bfeet\b|\bft\b|light.?year)", re.I)
+MONEY_RX = re.compile(r"(?:[$€£]|dollar|euro|revenue|sales|profit|cash|\bmoney\b)", re.I)
+COUNT_RX = re.compile(r"(?:million|billion|trillion|thousand)", re.I)
+KIND_OK = {"distance": {"stack", "line", "earth", "ringearth", "thing:mountain", "thing:rocket", "thing:eiffeltower", "thing:moon", "thing:plane", "thing:satellite"},
+           "money": {"pile", "thing:chart", "thing:goldbar"}, "count": {"pile", "line", "stack", "thing:factory"}}
+
+
+def label_kind(label: str) -> str:
+    """what a label counts: distance / money / count / "" (time, percent and plain numbers are free)"""
+    if DIST_RX.search(label):
+        return "distance"
+    if MONEY_RX.search(label):
+        return "money"
+    return "count" if COUNT_RX.search(label) else ""
+
+
 def lint_world(script: dict) -> list:
     """Errors for a world script: every sentence needs a picture tag that maps to a set-piece with a hero verb, no picture twice, labels short + verbatim."""
     from . import toon
@@ -419,6 +437,10 @@ def lint_world(script: dict) -> list:
         if sig in seen:
             errs.append(f"world line {i}: picture {ln['pic']} shown twice (change the picture word)")
         seen.add(sig)
+        kd = label_kind(ln["label"])
+        dim = kd == "distance" and ln["pic"].startswith("thing:") and ln["pic"] != "thing:chart" and re.search(r"\b(?:thick|tall|wide|long|deep|across)\b", str(sc[i].get("text", "")), re.I)      # "14 millimeters thick" measures the thing itself
+        if kd and ln["pic"] not in KIND_OK[kd] and not dim and not ln["pic"].startswith("missing:"):
+            errs.append(f"world line {i}: label {ln['label']!r} counts a {kd}, but picture {ln['pic']!r} does not show one (use one of: {', '.join(sorted(KIND_OK[kd]))}; no part for the thing to measure against -> build it procedurally)")
         if len(ln["label"]) > LABEL_MAX:
             errs.append(f"world line {i}: label too long")
         if ln["label"] and re.sub(r"\D", "", ln["label"]) and re.sub(r"\D", "", ln["label"]) not in re.sub(r"[^\d]", "", text.replace(",", "")) :
