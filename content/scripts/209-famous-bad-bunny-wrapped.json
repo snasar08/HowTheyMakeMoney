@@ -1,0 +1,291 @@
+{
+  "id": "209",
+  "slug": "famous-bad-bunny-wrapped",
+  "company": "Bad Bunny",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 85,
+  "title": "81 Billion Streams, But 30 Home Shows",
+  "name_card": "Bad Bunny",
+  "name_sub": "Spotify's top artist",
+  "hud_label": "81B STREAMS",
+  "description": "Spotify named Bad Bunny its most-streamed artist in the world for a record fifth time on December 2, 2026, after 81 billion streams in five years at the top. Spotify says super fans are only about 2% of an artist's listeners but account for half of the tickets sold through Spotify. Bad Bunny's answer was a 30-show run at home in San Juan, a start from bagging groceries.\n\nSources:\n- Music Business Worldwide: Bad Bunny is Spotify's most-streamed artist for a record fifth time: https://www.musicbusinessworldwide.com/spotify-wrapped-2026-bad-bunny-is-the-platforms-most-streamed-artist-globally-for-a-record-fifth-time-with-over-19-5bn-streams/\n- Wikipedia: Bad Bunny: https://en.wikipedia.org/wiki/Bad_Bunny\n\nFrom these pages: Spotify revealed the 2026 Wrapped ranking on December 2, 2026; Bad Bunny has generated more than 81 billion streams in five years as Global Top Artist; Spotify's Sam Duboff said super listeners are on average 2% of an artist's monthly listeners and account for 50% of an artist's ticket sales through Spotify; Bad Bunny's 30-date No Me Quiero Ir de Aquí residency in San Juan (July-September 2025) was expected by a Moody's Analytics estimate to draw around 600,000 attendees and have a direct economic impact of $250 million; he worked part-time as a bagger and cashier at an Econo supermarket. Not financial advice.\n\n#shorts #badbunny #spotifywrapped #howtheymakemoney",
+  "tags": [
+    "bad bunny",
+    "spotify wrapped",
+    "music",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you scroll Spotify, remember:",
+  "cta": "Streams or shows? Pick one.",
+  "cta_question": "Streams or shows?",
+  "first_comment": "Shows for me: 250 million dollars for one island is wild. Streams or shows? 👇",
+  "hero": {
+    "skin": "c9956b",
+    "hair": "short",
+    "hair_color": "1c1612",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e85d9a",
+    "pants": "2a2a33",
+    "socks": "f4f4f4",
+    "shoes": "f4f4f4",
+    "extras": [
+      "glasses"
+    ],
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "mic",
+    "plant": 1
+  },
+  "outlier": null,
+  "length_test": "short",
+  "look": "afterhour",
+  "hook_rules": "nov23",
+  "scenes": [
+    {
+      "narration": "Bad Bunny got 81 billion streams in five years. Then on December 2, Spotify named him number one again.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c9956b",
+          "hair": "short",
+          "hair_color": "1c1612",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e85d9a",
+          "pants": "2a2a33",
+          "socks": "f4f4f4",
+          "shoes": "f4f4f4",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "phone",
+            "mic"
+          ],
+          "card": {
+            "text": "81 BILLION",
+            "kind": "screen",
+            "sub": "STREAMS, 5 YEARS"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "NUMBER 1",
+            "kind": "sign",
+            "sub": "SPOTIFY, DEC 2026"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But Spotify says super fans are 2% of listeners. They buy half the tickets sold through Spotify.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c9956b",
+          "hair": "short",
+          "hair_color": "1c1612",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e85d9a",
+          "pants": "2a2a33",
+          "socks": "f4f4f4",
+          "shoes": "f4f4f4",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "2%",
+            "kind": "screen",
+            "sub": "SUPER FANS"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "50% OF TICKETS",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "And his fans packed 30 shows at home in San Juan.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c9956b",
+          "hair": "short",
+          "hair_color": "1c1612",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e85d9a",
+          "pants": "2a2a33",
+          "socks": "f4f4f4",
+          "shoes": "f4f4f4",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "excited",
+          "action": "cheer",
+          "crowd": 200,
+          "things": [
+            "mic"
+          ],
+          "card": {
+            "text": "30 SHOWS",
+            "kind": "flip",
+            "sub": "SAN JUAN"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Then Moody's expected 250 million dollars for Puerto Rico.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c9956b",
+          "hair": "short",
+          "hair_color": "1c1612",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e85d9a",
+          "pants": "2a2a33",
+          "socks": "f4f4f4",
+          "shoes": "f4f4f4",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "beach",
+          "mood": "shock",
+          "beat": "money",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$250 MILLION",
+            "kind": "screen",
+            "sub": "MOODY'S ESTIMATE"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now 600,000 fans come to him, and he still holds the mic.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c9956b",
+          "hair": "short",
+          "hair_color": "1c1612",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e85d9a",
+          "pants": "2a2a33",
+          "socks": "f4f4f4",
+          "shoes": "f4f4f4",
+          "extras": [
+            "glasses"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stage",
+          "mood": "proud",
+          "action": "wave",
+          "crowd": 300,
+          "things": [
+            "mic"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Music Business Worldwide: Bad Bunny is Spotify's most-streamed artist for a record fifth time",
+      "url": "https://www.musicbusinessworldwide.com/spotify-wrapped-2026-bad-bunny-is-the-platforms-most-streamed-artist-globally-for-a-record-fifth-time-with-over-19-5bn-streams/"
+    },
+    {
+      "title": "Wikipedia: Bad Bunny",
+      "url": "https://en.wikipedia.org/wiki/Bad_Bunny"
+    }
+  ]
+}
