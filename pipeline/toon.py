@@ -2085,6 +2085,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
             s["chars"] = [c for i, c in enumerate(s.get("chars") or []) if i == 0 or (keep and not c.get("fg"))]
             if (s.get("act") or {}).get("kind") and (s.get("build") or {}).get("theme"):          # every live act can take the brand colour (chair, boat, well roof ...)
                 s["act"] = {**s["act"], "color": s["build"]["theme"].get("main") or "#2a6fd6"}
+            if (s.get("act") or {}).get("kind") in ("count_cash", "raise_trophy", "guitar", "sing_stage"):
+                s["act"] = {**s["act"], "sway": 0.32}      # arm-work acts: the body sways too (the probe's idle rule)
             for c in s["chars"]:
                 lk = c.get("look") or {}
                 if lk.get("outfit") == "jersey":

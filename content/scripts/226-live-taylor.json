@@ -97,12 +97,6 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "proud",
-          "add": [
-            {
-              "name": "mic",
-              "at": "p1"
-            }
-          ],
           "act": "sing_stage"
         }
       ]
@@ -132,12 +126,6 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "happy",
-          "add": [
-            {
-              "name": "guitar",
-              "at": "p2"
-            }
-          ],
           "act": "guitar"
         }
       ]
@@ -235,12 +223,6 @@
           "place": "buildroom",
           "beat": "walk",
           "mood": "proud",
-          "add": [
-            {
-              "name": "k_arena_trophy",
-              "at": "p3"
-            }
-          ],
           "act": "raise_trophy"
         }
       ]

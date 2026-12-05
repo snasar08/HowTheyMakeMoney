@@ -44,7 +44,7 @@ export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: numbe
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
 export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
-  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
+  /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; sway?: number; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
@@ -541,6 +541,7 @@ const Inner: React.FC = () => {
       else { b.chars[i].set(tt + i * 0.7, c.pose ?? "stand", e, blink); if (i === hi) heroPoseNow = c.pose ?? "stand"; }
     });
     b.run?.tick(tt);   // again, now that the hero is posed: props that follow the hands read the current pose
+    if (s.act?.sway && hi >= 0) b.chars[hi].root.position.x += s.act.sway * Math.sin(tt * 7);   // LIVE: acts that are mostly arm work get a body sway so he is never a held figure
   };
   poseAt(tl);
   tickExtras(b.setRoot, tl);   // round 2: the background people breathe / gesture

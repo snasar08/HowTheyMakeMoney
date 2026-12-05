@@ -307,7 +307,7 @@ def live_theme_text(script: dict, row) -> dict:
     b = script.get("brand") if isinstance(script.get("brand"), dict) else {}
     num = str(b.get("number") or (script.get("hero") or {}).get("number") or "")
     nm = str(script.get("name_card") or script.get("company") or "").replace("You are ", "").strip().split(" ")
-    return {"team": str(row[0] if row else script.get("company") or "").upper()[:14], "name": (nm[-1] if nm else "").upper()[:10], "num": num}
+    return {"team": str(row[0] if row else script.get("company") or "").upper()[:24], "name": (nm[-1] if nm else "").upper()[:10], "num": num}
 
 
 # ---- Dec 3 kit ledger: a reused room must never look the same twice in a row ----
