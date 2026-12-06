@@ -1648,7 +1648,10 @@ def ah_distinct(shots: list) -> None:
             if shots[j].get("set") != s.get("set"):
                 break
             prev.append(j)
-        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
+        # Dec 5 p4 (127 Luka: all-court Short, guard "repeat" 12 s apart): the picture must also differ from EVERY earlier shot of this place, not only the last two
+        # (best effort: if no camera is distinct from all of them, the old last-two rule still applies)
+        older = [j for j in range(0, i) if shots[j].get("set") == s.get("set") and j not in prev and sigs[j] is not None]
+        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev + older if sigs[j] is not None):
             continue
         base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
         views = ([s.get("view")] if s.get("act") else [s.get("view")] + [v for v in (_pov_views(s) if s.get("hud") else AH_DIST_VIEWS) if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)])
@@ -1661,10 +1664,10 @@ def ah_distinct(shots: list) -> None:
                 cands.append((cost, vi, v, {"k": k, "yaw": yaw, "dy": dy, "dx": float(base.get("dx", 0.0)) * (1 if yaw >= 0 else -1) * 0.5}))
         cands.sort(key=lambda c: c[0])
         prev_close = any((sigs[j] or (0,))[0] >= 0.6 for j in prev)
-        for cost, vi, v, alt in cands:
+        for need, cost, vi, v, alt in [(prev + older, *c) for c in cands] + [(prev, *c) for c in cands]:
             t = dict(s, view=v, alt=dict(alt))
             g = sig(t)
-            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in prev if sigs[j] is not None):
+            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in need if sigs[j] is not None):
                 continue
             if g[0] >= 0.6 and prev_close:
                 continue
@@ -2193,6 +2196,11 @@ def ah_shots(plan: dict) -> list:
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
+    # Dec 5 p4 (guard: 162 "short shot" x3 inside a 37-frame sing_stage act, 122 "empty" 32 frames in a 36-frame diner shot): the arrival crane (k x1.75, +2 m lift, over
+    # 55% of the shot) STACKED on a far swing (alt k 1.5-1.65) flies the camera 2.6x out and fast: the picture empties / jumps. Arrival crane only for shots of 48+ frames with alt k <= 1.2.
+    for sh in shots:
+        if sh.get("arr") and (int(sh.get("n", 0)) < 48 or float((sh.get("alt") or {}).get("k", 1.0)) > 1.2):
+            sh.pop("arr", None)
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:
