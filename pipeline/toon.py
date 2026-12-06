@@ -2196,11 +2196,6 @@ def ah_shots(plan: dict) -> list:
         ah_world(shots)                                             # round 3: place shots (hero small, on a third), reaction close-ups only now and then, foreground bystanders
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
-    # Dec 5 p4 (guard: 162 "short shot" x3 inside a 37-frame sing_stage act, 122 "empty" 32 frames in a 36-frame diner shot): the arrival crane (k x1.75, +2 m lift, over
-    # 55% of the shot) STACKED on a far swing (alt k 1.5-1.65) flies the camera 2.6x out and fast: the picture empties / jumps. Arrival crane only for shots of 48+ frames with alt k <= 1.2.
-    for sh in shots:
-        if sh.get("arr") and (int(sh.get("n", 0)) < 48 or float((sh.get("alt") or {}).get("k", 1.0)) > 1.2):
-            sh.pop("arr", None)
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:
