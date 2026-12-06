@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 94,
   "title": "Dallas Traded You. Now Make Them Regret It.",
   "name_card": "Luka Doncic",
@@ -367,5 +367,8 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Dec 5 part 4: guard repeat fixed in toon.ah_distinct (a picture must differ from every earlier shot of the same place); toon-test runs 47585611405 + 47590868124: guard_frames clean"
+  "fixed": "Dec 5 part 4: guard repeat fixed in toon.ah_distinct (a picture must differ from every earlier shot of the same place); toon-test runs 47585611405 + 47590868124: guard_frames clean",
+  "needs_fix": [
+    "act point_up_sign unclear at frames 757-833: Character is standing still and not performing a point up gesture."
+  ]
 }

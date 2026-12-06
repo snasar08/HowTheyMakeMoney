@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
   "name_card": "Tiger Woods",
@@ -333,5 +333,40 @@
   ],
   "look": "afterhour",
   "hook_rules": "nov23",
-  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run | Dec 5 part 3: eyes held 4 acts (club, trophy, cash not seen in small wide stills); those 4 lines now `act: none` (set, things and cards stay), putt kept | Dec 5 part 4: nightly re-held arms_wide_big (TV line), jaw_drop_step (Nike 105M line), golf_swing (prize-money line, act did not fit the words); those 3 lines now `act: none`"
+  "fixed": "Nov 28 part 3: renderer fix (outro keeps the hero, no bystander framings, no shots under 12 frames, fatter cookie cream) checked on toon-test run 46180565659: hero in every outro shot, acts move, no beige run | Dec 5 part 3: eyes held 4 acts (club, trophy, cash not seen in small wide stills); those 4 lines now `act: none` (set, things and cards stay), putt kept | Dec 5 part 4: nightly re-held arms_wide_big (TV line), jaw_drop_step (Nike 105M line), golf_swing (prize-money line, act did not fit the words); those 3 lines now `act: none`",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-135-famous-tiger-woods",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-135-famous-tiger-woods/135-famous-tiger-woods.mp4",
+    "post_at": "2026-12-07T12:00:00-05:00",
+    "buffer_post": "6b15dfd316ab0e50cab79b1a",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-06T22:21:08.190881+00:00",
+    "seconds": 27.12,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "Real brand logo 'NIKE' appears on screen multiple times.",
+        "The text 'a 40 million' appears on screen, which is grammatically awkward compared to the narration.",
+        "The caption 'Tiger or Jordan?' appears at the end, which is not mentioned in the narration."
+      ],
+      "best_fix": "Remove the visible 'NIKE' logos and replace them with generic sports brand iconography to avoid copyright issues.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": null
+    },
+    "scene_scan": [
+      "shot 2 @61: jump inside shot (27) - something teleports?",
+      "shot 2 @62: jump inside shot (21) - something teleports?",
+      "shot 2 @109: jump inside shot (22) - something teleports?",
+      "shot 7 @254: only 3 frames (flash cut?)",
+      "shot 9 @302: jump inside shot (22) - something teleports?",
+      "shot 9 @303: jump inside shot (19) - something teleports?",
+      "shot 9 @344: jump inside shot (27) - something teleports?",
+      "shot 9 @345: jump inside shot (28) - something teleports?",
+      "shot 14 @523: jump inside shot (20) - something teleports?",
+      "shot 14 @551: jump inside shot (24) - something teleports?",
+      "shot 16 @598: jump inside shot (27) - something teleports?",
+      "shot 16 @630: jump inside shot (27) - something teleports?"
+    ]
+  }
 }
