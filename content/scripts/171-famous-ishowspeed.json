@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "From 10 Viewers to 50 Million Subscribers",
   "name_card": "IShowSpeed",
@@ -236,5 +236,8 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "act arms_wide_big unclear at frames 107-273: The character is standing in a street scene but does not perform an 'arms wide' gesture."
+  ]
 }
