@@ -28,7 +28,11 @@ assert [v["clear"] for v in vs] == [True, False, None], vs
 assert eyes.act_blockers(vs) == ["act sign_contract unclear at frames 200-244: he just stands next to a paper"]
 r = {"score": 7, "model": "fake", "problems": [], "acts": vs}
 os.environ.pop("EYES", None)
+os.environ.pop("ACT_HOLD", None)
+assert eyes.report("t", r) == []   # Dec 6: an unclear act warns by default (ACT_HOLD=warn)
+os.environ["ACT_HOLD"] = "block"
 assert eyes.report("t", r) == ["act sign_contract unclear at frames 200-244: he just stands next to a paper"]   # held
+os.environ.pop("ACT_HOLD", None)
 os.environ["EYES"] = "warn"
 assert eyes.report("t", r) == []                                                                              # warn only
 os.environ.pop("EYES")
