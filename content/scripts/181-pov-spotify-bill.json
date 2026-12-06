@@ -55,7 +55,23 @@
         "set": "studio",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -95,7 +111,23 @@
         "set": "street",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -138,7 +170,23 @@
         "set": "boardroom",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -207,7 +255,23 @@
         "set": "stage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -265,7 +329,23 @@
         "set": "studio",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "quiff",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0,
+          "extras": [
+            "headband"
+          ]
+        }
       },
       "toon": [
         {
@@ -307,7 +387,72 @@
   "images": {},
   "look": "afterhour",
   "hook_rules": "nov23",
-  "status": "ready",
+  "status": "delivered",
   "format": "pov",
-  "visual_style": "lowpoly"
+  "visual_style": "lowpoly",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-181-pov-spotify-bill",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-181-pov-spotify-bill/181-pov-spotify-bill.mp4",
+    "post_at": "2026-12-07T20:15:00-05:00",
+    "buffer_post": "6b15f3d6ae5ec0475a7993cb",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-06T23:46:31.080530+00:00",
+    "seconds": 38.39,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "The character's 'pay_counter' action (frames 140-230) is not clearly visible as he is standing behind a counter with no clear interaction with money or a payment device.",
+        "The character's 'jaw_drop_step' action (frames 417-516) is not clearly visible as he is standing in a crowd with no distinct jaw-drop or stepping motion."
+      ],
+      "best_fix": "Ensure the character's animations are more expressive and distinct during the 'pay_counter' and 'jaw_drop_step' sequences to better match the narration.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-139",
+          "clear": true,
+          "why": "The character is shown with arms wide open in multiple frames."
+        },
+        {
+          "kind": "pay_counter",
+          "frames": "140-230",
+          "clear": false,
+          "why": "The character is just standing behind a counter with no clear payment action performed."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "311-416",
+          "clear": true,
+          "why": "The character is shown pointing up towards the sign/chart."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "417-516",
+          "clear": false,
+          "why": "The character is standing in a crowd and does not exhibit a clear jaw-drop or stepping motion."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "517-589",
+          "clear": true,
+          "why": "The character is shown with arms wide open while holding the stack of money."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "732-880",
+          "clear": true,
+          "why": "The character is shown pointing up towards the numbers on the screen."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @38: jump inside shot (27) - something teleports?",
+      "shot 1 @42: only 4 frames (flash cut?)",
+      "shot 2 @47: jump inside shot (24) - something teleports?",
+      "shot 2 @85: jump inside shot (25) - something teleports?",
+      "shot 3 @95: jump inside shot (26) - something teleports?",
+      "shot 14 @581: jump inside shot (19) - something teleports?"
+    ]
+  }
 }
