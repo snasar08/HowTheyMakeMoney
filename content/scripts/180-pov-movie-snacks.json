@@ -412,7 +412,11 @@
   "images": {},
   "look": "afterhour",
   "hook_rules": "nov23",
-  "status": "ready",
+  "status": "needs_fix",
   "format": "pov",
-  "visual_style": "lowpoly"
+  "visual_style": "lowpoly",
+  "needs_fix": [
+    "act jaw_drop_step unclear at frames 679-780: The character remains static and does not perform the jaw drop or step action.",
+    "act arms_wide_big unclear at frames 781-883: The character remains static and does not perform the arms wide motion."
+  ]
 }
