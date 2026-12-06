@@ -1650,7 +1650,10 @@ def ah_distinct(shots: list) -> None:
             if shots[j].get("set") != s.get("set"):
                 break
             prev.append(j)
-        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev if sigs[j] is not None):
+        # Dec 5 p4 (127 Luka: all-court Short, guard "repeat" 12 s apart): the picture must also differ from EVERY earlier shot of this place, not only the last two
+        # (best effort: if no camera is distinct from all of them, the old last-two rule still applies)
+        older = [j for j in range(0, i) if shots[j].get("set") == s.get("set") and j not in prev and sigs[j] is not None]
+        if not prev or all(facemap.pic_distinct(sigs[i], sigs[j]) for j in prev + older if sigs[j] is not None):
             continue
         base = s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0}
         views = ([s.get("view")] if s.get("act") else [s.get("view")] + [v for v in (_pov_views(s) if s.get("hud") else AH_DIST_VIEWS) if v != s.get("view") and not (v == "low" and s.get("set") in AH_NO_LOW)])
@@ -1663,10 +1666,10 @@ def ah_distinct(shots: list) -> None:
                 cands.append((cost, vi, v, {"k": k, "yaw": yaw, "dy": dy, "dx": float(base.get("dx", 0.0)) * (1 if yaw >= 0 else -1) * 0.5}))
         cands.sort(key=lambda c: c[0])
         prev_close = any((sigs[j] or (0,))[0] >= 0.6 for j in prev)
-        for cost, vi, v, alt in cands:
+        for need, cost, vi, v, alt in [(prev + older, *c) for c in cands] + [(prev, *c) for c in cands]:
             t = dict(s, view=v, alt=dict(alt))
             g = sig(t)
-            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in prev if sigs[j] is not None):
+            if g is None or not all(facemap.pic_distinct(g, sigs[j]) for j in need if sigs[j] is not None):
                 continue
             if g[0] >= 0.6 and prev_close:
                 continue
