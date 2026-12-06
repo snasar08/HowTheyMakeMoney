@@ -375,11 +375,9 @@
   ],
   "hook_rules": "nov23",
   "needs_fix": [
-    "guard_frames: empty: 32 near-empty frames at 23.7s (frame 710-741)",
-    "act point_up_sign unclear at frames 278-366: The character is standing still and not pointing at the sign.",
-    "act drive_car unclear at frames 657-705: The character is standing in front of the car, not seated at the wheel.",
-    "act point_up_sign unclear at frames 751-826: The character is standing still and not pointing at the sign.",
-    "act rocket_launch unclear at frames 857-925: The rocket is stationary on the ground and does not launch.",
-    "act arms_wide_big unclear at frames 926-955: The character is standing still with arms at his sides."
-  ]
+    "guard_frames: empty: 12 near-empty frames at 12.1s (frame 363-374)",
+    "guard_frames: short shot: 12 frames at 12.1s (frame 363-374)",
+    "eyes: blank/white flash at the transition 360-370"
+  ],
+  "fixed": "Dec 5 part 4: old empty run at 23.7s fixed (street/town camera was inside the shop wall: ROOM_HALF clamp); toon-test run 47590868124 found a NEW blank flash at 12.1s, still held; the 3 unclear acts not reviewed yet"
 }
