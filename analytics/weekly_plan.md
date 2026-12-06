@@ -1,4 +1,4 @@
-# This week's mix (2026-12-05)
+# This week's mix (2026-12-06)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -6,14 +6,14 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 19 | 1042 | 77% | FOCUS |
+| famous-athlete | 18 | 1040.0 | 74% |  |
 | famous-other | 9 | 1053 | 70% |  |
-| story-plan | 5 | 1010 | 60% |  |
+| story-plan | 6 | 1012.5 | 62% |  |
 | story-history | 1 | 256 | 58% | EXPERIMENT |
 | whatif | 6 | 1097.5 | 69% |  |
-| pov | 3 | 1151 | 68% |  |
-| how | 5 | 98 | – | paused |
-| careers | 5 | 113 | – | paused |
+| pov | 3 | 1151 | 68% | FOCUS |
+| how | 4 | 183.5 | – | paused |
+| careers | 3 | 213 | – | paused |
 
 ## Going viral (top 5, last 21 days)
 
@@ -26,23 +26,23 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 ## Not working (bottom 5)
 
 - 6 views, story-plan: Nike's Plan: Own Every Dunk, Even on the Moon — "Nike wants to own every dunk, even on the Moon. So step one: sign the best young athletes "
-- 12 views, careers: Vets Earn $130,100. Getting In Is the Hard Part — "The typical vet earns 130,100 dollars a year. Getting there is the hard part."
 - 19 views, how: $8.2 Billion From a Card, Not a Seat — "Delta got 8.2 billion dollars in 2025. Just from a credit card."
-- 45 views, careers: Soccer Agents Made $1.37 Billion in 2025 — "Soccer agents earned 1.37 billion dollars in 2025. Just in fees."
-- 97 views, how: $7.5 Million Per Store, Closed Every Sunday — "Closed every Sunday. Still, each Chick-fil-A makes 7.5 million dollars a year."
+- 98 views, how: One Air Mattress Became 2.5 Billion Stays — "One air mattress turned into 2.5 billion guest stays."
+- 113 views, careers: $102,030 a Year to Make Cartoons — "Making cartoons pays 102,030 dollars a year. That's the median."
+- 213 views, careers: Too Old at 31: This Job Pays $148,080 — "Too old at 31. For this job, you are."
 
-Look: old 24 Shorts (median 974.0), 3D 29 Shorts (median 1064).
+Look: old 19 Shorts (median 1007), 3D 31 Shorts (median 1061).
 
-Length test: short 2 Shorts (median 633.0 views, 29% watched), long 0 Shorts (median None views, – watched) — too few yet to call.
+Length test: short 3 Shorts (median 1010 views, 63% watched), long 0 Shorts (median None views, – watched) — too few yet to call.
 
 ## Plan for each Saturday part (10 scripts)
 
-- famous-athlete: **4** (FOCUS: best views x watched, x1.5)
+- famous-athlete: **4**
 - famous-other: **1**
 - story-plan: **1**
 - story-history: **2** (EXPERIMENT: least known; twist: open on a surprise number the viewer would not guess (the hook style that wins on this channel))
 - whatif: **1**
-- pov: **1**
+- pov: **1** (FOCUS: best views x watched, x1.5)
 - Athlete-money stories (famous-athlete + story-plan): **5** of 10 (about half, Dec 1: the best ones watch 100%+ and loop; write story-plan as a sport hero in a kit so the queue's athlete lane fills).
 - how / careers: 0 (paused by Sam)
 
