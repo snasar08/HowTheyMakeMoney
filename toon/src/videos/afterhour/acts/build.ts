@@ -497,12 +497,11 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const BASE = new Vec(-0.35, 0, 0.35), RY = 0.35, plate = new Vec(0.75, 1.15, 0.1), GRAB = 0.3, UP = 1.0, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
   // Dec 4 (Nintendo v7): a product INSERT is the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the product. The ACT shot keeps him: he uses the product, then reaches out and places it on the shelf.
   const rig: InsertRig | undefined = ins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.5, 1.2, 0.65)), tableY: c.heroAt[1] + 0.55, H: ACT_BRAND.pinsH }) : undefined;
-  const G = grp(c);
+  const G = grp(c); if (ins) G.userData.insertKeep = true;
   actLight(G);
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
-  const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
-  const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2) - 0.22, 0.5); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
+  const SC = ins ? ({ prod_cartridge: 5.2, prod_tablet: 2.05 } as Record<string, number>)[kind] ?? 2.6 : 2.6, port = false, it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;
   return { tick(t) {
@@ -514,19 +513,18 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     if (ins) {
       // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
       hold = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65);
-      if (dock) hold = hold.clone().add(new Vec(0, 0.22 * (1 - s * 0.9), 0));   // the cartridge goes into the console below it: a clear down-stroke
       if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.15 * s, 0));   // lifted to play, then lowered
     } else hold = hold.clone().lerp(SLOT, s);   // act shot: reach out and PLACE it on the shelf, then take the next
     const sc = ins ? SC : SC * (1 - 0.35 * s), p = lerpV(plate, hold, up);
     if (ins) {   // Dec 7 (object_cut): centre the product's real bounding box (not its origin) on the frame centre, measured once at rest
-      if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
+      if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(ins && kind === "prod_console" ? 0.3 : 0.1, 0.25, 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
         cen = world(c, H0).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())); }
       p.add(cen); }
     it.scale.setScalar(sc);
-    it.position.copy(p); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); const off0 = useProduct(it, kind, t, s).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
+    it.position.copy(p); it.rotation.set(ins && kind === "prod_console" ? 0.3 : 0.1, 0.25, 0); const off0 = useProduct(it, kind, t, s).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
     if (ins) { G.updateMatrixWorld(true); const dx = world(c, new Vec(0.5, 0, 0)).x - new THREE.Box3().setFromObject(it).getCenter(new Vec()).x; p.x += dx; it.position.x += dx; }   // the live box stays centred sideways (parts slide in the use-move)
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move
-    const rT = lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), lT = lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - 0.22 * (kind === "prod_cartridge" ? 0 : 1), p.y - 0.1, p.z + 0.02)), up);
+    const rT = lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), lT = lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - (kind === "prod_cartridge" ? 0.07 * sc : kind === "prod_tablet" && ins ? 0.157 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), up);
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]);   // (his real arms keep working even when the rig shows the forearms: the idle probe watches the wrist path)
     if (rig) { const sh = rig.set(lT, rT); it.position.add(sh); }   // both hands must reach: the PRODUCT moves with the clamped hands, the arm never stretches
     return { pose: "stand", t, expr: he };
@@ -537,7 +535,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
   const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] + 0.3, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
-  const G = grp(c), OX = ACT_BRAND.pins ? 0 : 0.6;   // Dec 7 (face_covered): in the act shot the TV and table sit further right, never behind his face
+  const G = grp(c), OX = ACT_BRAND.pins ? 0 : 0.6; if (ACT_BRAND.pins) G.userData.insertKeep = true;   // Dec 7 (face_covered): in the act shot the TV and table sit further right, never behind his face
   actLight(G);
   const tv = new THREE.Group(); tv.name = "tv"; tv.userData.product = true;   // the game on the TV is the product being shown
   const shelfTick = actShelf(G, A, D); tv.position.set(0.95 + OX, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
@@ -546,7 +544,7 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.84), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.5, 0.056); tv.add(scr);
   const table = bx(G, 1.4, 0.06, 0.6, "#f4efe6", 0.95 + OX, 0.62, 0.2, 0.015); void table; for (const x of [0.35 + OX, 1.55 + OX]) bx(G, 0.06, 0.6, 0.06, "#6b7280", x, 0.3, 0.2, 0.01);
   const con = productItem("prod_console", A, D); con.scale.setScalar(2.0); con.position.set(0.95 + OX, 0.75, 0.2); con.userData.product = true; G.add(con); (con.getObjectByName("cart") as THREE.Object3D).position.y = 0.045;
-  const pad = bx(G, 0.26, 0.07, 0.12, "#e9e9ee", 0, 0, 0, 0.008); bx(pad, 0.05, 0.012, 0.012, D, -0.06, 0.04, 0, 0); bx(pad, 0.012, 0.05, 0.012, D, -0.06, 0.04, 0, 0); for (const x of [0.04, 0.09]) bx(pad, 0.026, 0.012, 0.026, A, x, 0.04, 0, 0);
+  const pad = bx(G, 0.26, 0.07, 0.12, "#e9e9ee", 0, 0, 0, 0.008); bx(pad, 0.05, 0.012, 0.012, D, -0.06, 0.04, 0, 0); bx(pad, 0.012, 0.05, 0.012, D, -0.06, 0.04, 0, 0); const btns = [0.04, 0.09].map((x) => bx(pad, 0.026, 0.012, 0.026, A, x, 0.04, 0, 0));
   const HE: EL = [[0, "focus"], [1.6, "grin"], [2.6, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
@@ -554,9 +552,11 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const sc = (t * 90) % 64; g2.fillStyle = "#8a4b2a"; for (let i = -1; i < 6; i++) { if (i % 3 === 1) continue; g2.fillRect(i * 64 - sc, 120, 64, 40); }
     const jump = Math.max(0, Math.sin(t * 4)), jy = 100 - 46 * jump; g2.fillStyle = A; g2.fillRect(70, jy, 20, 20); g2.fillStyle = "#fff"; g2.fillRect(80, jy + 4, 6, 6); tex.needsUpdate = true;
     const bob = Math.sin(t * 6) * 0.015;
-    hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1] + Math.abs(bob), c.heroAt[2] + 0.45); hero.root.rotation.y = 0.3;
-    const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), hp = new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, Math.cos(t * 7) * 0.15);
-    const rT = world(c, new Vec(hp.x + 0.1, hp.y + 0.05, hp.z + 0.02)), lT = world(c, new Vec(hp.x - 0.1, hp.y + 0.05, hp.z + 0.02));
+    hero.root.position.set(c.heroAt[0] + (ACT_BRAND.pins ? 0.75 : -0.35), c.heroAt[1] + Math.abs(bob), c.heroAt[2] + (ACT_BRAND.pins ? 0.4 : 0.45)); hero.root.rotation.y = ACT_BRAND.pins ? 0 : 0.3;   // (insert: the hidden hero stands at the pad so his arms can really reach it: the probe measures his real hands)
+    const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.55 + 0.3 * lift + bob, 0.95) : new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85);   // insert: the pad is held low and centred under the TV, both forearms rise from the bottom edge pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);
+    // PLAYING: the right thumb hits A / B in rhythm (the button goes down with it), the left thumb works the D-pad on the off-beat: thumb presses of ~7 cm at ~1.4 Hz
+    const pr = Math.max(0, Math.sin(t * 9)), pl = Math.max(0, -Math.sin(t * 9)); const lean = ACT_BRAND.pins ? Math.sin(t * 4) : 0;   // the player leans the pad left / right with the jumps on the TV (the jumper jumps at sin(t * 4)) btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
+    const rT = world(c, new Vec(hp.x + 0.1, hp.y + 0.05 - 0.07 * pr + 0.06 * lean, hp.z + 0.02)), lT = world(c, new Vec(hp.x - 0.1, hp.y + 0.05 - 0.07 * pl - 0.06 * lean, hp.z + 0.02));
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };
   } };
