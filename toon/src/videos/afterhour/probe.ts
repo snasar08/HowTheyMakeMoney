@@ -18,6 +18,13 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
   for (const c of corners(bb)) { V.copy(c).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
   return { x0, x1, y0, y1, front };
 };
+/** a flat plate (a card) projected by its own corners: a world-axis box of a plate turned to a yawed camera over-states its size */
+const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
+  m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!;
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
+  for (const c of corners(g)) { V.copy(c).applyMatrix4(m.matrixWorld).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
+  return { x0, x1, y0, y1, front };
+};
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 /** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
@@ -98,7 +105,7 @@ export function probeFrame(p: ProbeIn) {
   out.idle = motion < 0.18;
   // ---- text panels fully on screen
   let off = 0, n = 0; const offBox: unknown[] = [];
-  for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }
+  for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ popup: o.name || o.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } });
   // ---- every big object is a recognisable thing: an UNNAMED primitive (sphere / cylinder / torus / cone / capsule) covering > 5% of the frame, not part of the hero, fails (name the model's group or mesh)
   { const un: { geo: string; area: number }[] = [];
