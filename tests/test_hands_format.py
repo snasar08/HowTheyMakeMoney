@@ -188,13 +188,26 @@ def test_round5_framing_rules_and_used_set():
     touch = dict(base, obj=dict(base["obj"], box=[-0.99, -0.3, 0.4, 0.3]))
     assert {f["rule"] for f in qg.check_hands([touch], shots)} == {"object_cut"}
     # the planner's framing rule: every insert camera frames every act's object inside the margin with no sleeve over it
+    n_ok = 0
     for v in hands.CLOSE_VIEWS:
-        for k in ("fold", "stack", "cook", "pour", "throw", "write"):
-            edge, sl = hands.insert_framing(v, k, hands.insert_scale(v, k))
-            assert edge <= hands.EDGE_MARGIN + 0.04 and sl <= hands.SLEEVE_MAX, (v, k, edge, sl)
+        for k in ("fold", "stack", "cook", "pour", "throw", "write", "open"):
+            ks, dolly, ok = hands.insert_setup(v, k)
+            if not ok:
+                continue
+            n_ok += 1
+            edge, sl = hands.insert_framing(v, k, ks, dolly)
+            share, full = hands.work_share(v, k, ks, dolly)
+            assert edge <= hands.EDGE_MARGIN + 0.04 and sl <= hands.SLEEVE_MAX and share >= hands.INSERT_MIN and full, (v, k, edge, sl, share)
+    assert n_ok >= 80                                                                   # every act has several clean insert cameras
+    for k in ("fold", "stack", "cook", "pour", "throw", "write", "open"):
+        assert sum(hands.insert_ok(v, k) for v in hands.CLOSE_VIEWS) >= 5, k
+    # face_covered: a result shot whose object box sits over his face box fails the gate
+    shots2 = [{"act": {"kind": "hand_open_mid"}}]
+    mid = {"shot": 0, "f": 1, "hands": True, "obj": {"share": 0.1, "full": True, "box": [-0.3, 0, 0.3, 0.5], "occ": [], "face": 0.6}, "arms": []}
+    assert {f["rule"] for f in qg.check_hands([mid], shots2)} == {"face_covered"}
     # per-script used-set: the same camera + act is not picked twice while an alternative exists
     used, picked = set(), []
-    for _ in range(len(hands.CLOSE_VIEWS)):
+    for _ in range(sum(hands.insert_ok(v, "fold") for v in hands.CLOSE_VIEWS)):
         v = hands._pick(hands.CLOSE_VIEWS, picked, used, "hand_fold", {})
         assert v not in picked
         picked.append(v)

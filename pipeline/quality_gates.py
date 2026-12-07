@@ -161,6 +161,8 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
         for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
             if a.get("hand") and not a.get("shoulder"):
                 add("arm_floating", "a hand is in frame but its shoulder is not (disembodied arm)")
+        if not close and float(o.get("face") or 0) > 0.25:
+            add("face_covered", f"the step object covers {float(o.get('face')) * 100:.0f}% of his face box")
         if not close and o.get("share", 0) < 0.003:
             add("result_invisible", "the result shot does not show the step object")
     return fails
@@ -191,7 +193,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
+    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

@@ -97,12 +97,30 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v) and (mid or hands.insert_ok(v, str(a["kind"])[len(hands.ACT_PREFIX):]))]
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
-    if not mid and "obj_small" in rules and float(arg.get("ks", 1.5)) < 4.0:             # an insert too small: scale the object first (then the camera)
+    kind = str(a["kind"])[len(hands.ACT_PREFIX):]
+    if not mid and "obj_small" in rules and not rules & {"object_cut", "sleeve_over_object"} and float(arg.get("ks", 1.5)) < 4.0:   # too small: scale the object UP first (never down: the 15% minimum is met by the object / the camera)
         arg["ks"] = round(float(arg.get("ks", 1.5)) * 1.25, 2)
         return f"object scale -> {arg['ks']}"
-    if not mid and ("object_cut" in rules or "sleeve_over_object" in rules) and float(arg.get("ks", 1.5)) > 1.0:
-        arg["ks"] = round(max(1.0, float(arg.get("ks", 1.5)) / 1.2), 2)
-        return f"object scale -> {arg['ks']}"
+    if not mid and rules & {"object_cut", "sleeve_over_object", "obj_small"}:
+        # the camera moves, never the minimum: orbit 20-40 degrees (the nearest insert camera to 30 degrees away that frames this object cleanly), toward the side the sleeves do not cover
+        done = tried.setdefault(i, {s["view"]})
+        az0 = hands.cam_az(s["view"])
+        cands = [v for v in pool if v not in done and v not in near]
+        def key(v: str):
+            d = abs(((hands.cam_az(v) - az0 + 180) % 360) - 180)
+            ks, dl, _ok = hands.insert_setup(v, kind)
+            return (0 if 20 <= d <= 40 else 1, hands.insert_framing(v, kind, ks, dl)[1], abs(d - 30))
+        if cands:
+            v = min(cands, key=key)
+            done.add(v)
+            s["view"] = v
+            from . import facemap
+            ks, dl, _ok = hands.insert_setup(v, kind)
+            a["arg"] = dict(a["arg"], view=v, cam=[list(p) for p in facemap.VIEWS[v]], ks=ks)
+            a.pop("zoom", None)
+            if dl != 1.0:
+                a["zoom"] = dl
+            return f"camera -> {v} (orbit {abs(((hands.cam_az(v) - az0 + 180) % 360) - 180):.0f} deg)"
     done = tried.setdefault(i, {s["view"]})
     taken = {sh2["view"] for j, sh2 in enumerate(shots) if j != i and str(sh2["act"]["kind"]).startswith(str(a["kind"]))}      # per-script used-set: a camera another shot of this act already uses is the LAST resort
     cand = [v for v in pool if v not in near and v not in done]
@@ -114,7 +132,11 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
         from . import facemap
         a["arg"] = dict(a["arg"], view=v, cam=[list(p) for p in facemap.VIEWS[v]])
         if not mid:
-            a["arg"]["ks"] = hands.insert_scale(v, str(a["kind"])[len(hands.ACT_PREFIX):])
+            ks, dl, _ok = hands.insert_setup(v, str(a["kind"])[len(hands.ACT_PREFIX):])
+            a["arg"]["ks"] = ks
+            a.pop("zoom", None)
+            if dl != 1.0:
+                a["zoom"] = dl
         return f"camera -> {v}"
     k = KIT_SWAP.get(a["arg"].get("kit", "desk"), "desk")
     a["arg"] = dict(a["arg"], kit=k)

@@ -85,7 +85,14 @@ export function probeFrame(p: ProbeIn) {
           for (let j = 0; j <= 60; j++) { const m = 0.12 / L + (1 - 0.12 / L) * (j / 60), q = a.clone().lerp(b, m).project(cam);
             if (pv && q.z < 1 && q.x >= nb.x0 && q.x <= nb.x1 && q.y >= nb.y0 && q.y <= nb.y1) ins += Math.hypot(q.x - pv.x, q.y - pv.y); pv = q; }
           sleeveOver = Math.max(sleeveOver, (ins * wid) / bw); }); }
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3) };
+      // the object's REAL footprint: world bounds of its visible meshes (no flight trail / tape / flag), divided by the group's scale: pipeline/footprint.py turns these into content/footprints.json
+      const fb = new THREE.Box3(); let gs = 1; for (const g of objs) { gs = g.scale.x || 1; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || o.userData.noBox) return; tb.setFromObject(m); if (!tb.isEmpty()) fb.union(tb); }); }
+      const fsz = fb.isEmpty() ? [0, 0, 0] : fb.getSize(new THREE.Vector3()).toArray().map((v) => +(v / gs).toFixed(3));
+      // face_covered: the object's screen box over his FACE box (a result shot must keep the face clear)
+      let faceCover = 0; if (!rig && hero.root.visible) { const hc = hero.root.getWorldPosition(new THREE.Vector3()); hc.y += hero.headY * hero.root.scale.y; const c0 = hc.clone().project(cam), c1 = hc.clone().add(new THREE.Vector3(0, 0.2, 0)).project(cam), c2 = hc.clone().add(new THREE.Vector3(0.2, 0, 0).applyQuaternion(cam.quaternion)).project(cam);
+        const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x), fx0 = c0.x - rx, fx1 = c0.x + rx, fy0 = c0.y - ry, fy1 = c0.y + ry;
+        if (objDist < cam.position.distanceTo(hc) && c0.z < 1) faceCover = (Math.max(0, Math.min(fx1, nb.x1) - Math.max(fx0, nb.x0)) * Math.max(0, Math.min(fy1, nb.y1) - Math.max(fy0, nb.y0))) / Math.max(1e-6, (fx1 - fx0) * (fy1 - fy0)); }
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3) };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
