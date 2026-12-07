@@ -316,6 +316,8 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         assert_shot_frames(cur)
         Path(f"{prefix}gates.json").unlink(missing_ok=True)
+        for stale in [f"{prefix}probe.json", *[f"{prefix}{x.strip()}.jpg" for x in frames.split(",") if x.strip()]]:   # never judge frames left by an earlier run
+            Path(stale).unlink(missing_ok=True)
         rc = subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False).returncode
         try:
             probes = load(f"{prefix}probe.json")
