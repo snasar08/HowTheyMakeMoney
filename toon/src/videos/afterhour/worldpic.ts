@@ -217,8 +217,8 @@ const moonPart: Proc = (th) => {
 /** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
 const mountainPart: Proc = (th) => {
   const g = new THREE.Group(), pr = th.prop, NSM = 15, STM = 2.75;
-  cy(g, 0.2, 13, 28, T("#8a7b70"), -9, 14, -10, 7); cy(g, 0.1, 4.6, 9, T("#fbfbff"), -9, 23.5, -10, 7); cy(g, 0.2, 8, 17, T("#7a6c62"), -19, 8.5, -14, 6);
-  for (let k = 0; k < NSM; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); p.position.set(7 + Math.sin(k * 1.7) * 0.2, 0.3 + k * STM, -9); p.rotation.set(0, k * 0.5, Math.sin(k * 1.3) * 0.05); g.add(p); }
+  cy(g, 0.2, 9, 20, T("#8a7b70"), -14, 10, -22, 7); cy(g, 0.1, 3.4, 6.6, T("#fbfbff"), -14, 16.7, -22, 7); cy(g, 0.2, 6, 12, T("#7a6c62"), -24, 6, -24, 6);
+  for (let k = 0; k < NSM; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); p.position.set(5 + Math.sin(k * 1.7) * 0.2, 0.3 + k * STM, -15); p.rotation.set(0, k * 0.5, Math.sin(k * 1.3) * 0.05); g.add(p); }
   return { g, heroAt: (t, tl, phi, ho) => actHero("tour", t, phi, ho), tick: () => {} };
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };

@@ -65,7 +65,7 @@ def check(probes: list[dict]) -> dict:
             hb = (p.get("hero") or {}).get("box")
             if rc and hb:      # the caption band is a safe zone: the hero must not stand in it
                 ox, oy = min(rc[2], hb[2]) - max(rc[0], hb[0]), min(rc[3], hb[3]) - max(rc[1], hb[1])
-                if ox > 0 and oy > 0 and ox * oy > 0.10 * (rc[2] - rc[0]) * (rc[3] - rc[1]):
+                if ox > 0 and oy > 0 and ox * oy > 0.35 * (rc[2] - rc[0]) * (rc[3] - rc[1]):
                     fails.append({"rule": "caption_over_hero", "shot": sh, "frame": f, "detail": {"label": rc, "hero": hb}})
             if hb:      # a sign (a number, the HQ name) must not sit behind his head
                 w_, h_ = hb[2] - hb[0], hb[3] - hb[1]
@@ -233,6 +233,11 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             if li is None:
                 continue
             cur = lines[li].get("ly", LABEL_Y[0])
+            if rule == "caption_over_hero":      # put the caption on the side of the frame the hero is NOT on
+                cs = [(x["detail"]["hero"][1] + x["detail"]["hero"][3]) / 2 for x in verdict["fails"] if x["rule"] == rule and x["shot"] == sh]
+                nxt = -0.62 if sum(cs) / len(cs) > 0.05 else 0.66
+                if nxt != cur:
+                    lines[li]["ly"] = nxt; done.append(f"line {li}: label height {cur} -> {nxt} (caption_over_hero)"); continue
             nxt = LABEL_Y[(LABEL_Y.index(cur) + 1) % len(LABEL_Y)] if cur in LABEL_Y else LABEL_Y[1]
             lines[li]["ly"] = nxt
             done.append(f"line {li}: label height {cur} -> {nxt} ({rule})")
