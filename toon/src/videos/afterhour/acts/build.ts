@@ -57,7 +57,7 @@ const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string
   if (ink) outline(m, ink);
   parent.add(m); return m;
 };
-const grp = (c: ActCtx) => { const g = new THREE.Group(); g.name = "build_act"; g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
+const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 type EL = [number, Expr][];
 const ex = (t: number, l: EL): Expr => { let e = l[0][1]; for (const [a, x] of l) if (t >= a) e = x; return e; };
 const world = (c: ActCtx, v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
@@ -226,11 +226,9 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     draw(target, t >= TD);   // ALWAYS the line's own figure (a count-up showed "$61 BILLION" next to the $303B card): it pops in, never counts through other numbers
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
-    if (t < TD) hero.root.position.x = c.heroAt[0] - 0.9 + 0.7 * Math.sin(t * 3.5);   // he steps in toward the screen while the number climbs (never a still stare)
+    if (t < TD) hero.root.position.x = c.heroAt[0] - 0.9 + 0.4 * Math.sin(t * 3);   // he steps in toward the screen while the number climbs (never a still stare)
     if (t >= TD) hero.root.position.x = c.heroAt[0] - 0.6 + 0.3 * Math.sin((t - TD) * 4);   // Dec 4: celebrates on the move
-    // while the number climbs: the right hand jabs at the screen in strokes (>= 0.3 m wrist travel each), then both arms go up
-    const jab = t < TD ? seg(t, 0.1, 0.4) * (0.5 + 0.5 * Math.sin(t * 7)) : 0;
-    armW(hero, "r", t < TD ? lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5, 1.75, -0.2)), jab) : lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
+    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.9, 2.4, 0.3)), up), [-1, -0.6, -0.3]);
     conf(t - TD); coin(t - TD - 0.2);
     return { pose: "stand", t, expr: he };

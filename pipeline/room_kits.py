@@ -254,6 +254,17 @@ def live_org(script: dict):
     return next((LIVE_PEOPLE[t] for t in sorted(LIVE_PEOPLE) if t in toks), None)
 
 
+# Dec 7 (Sam, Taylor Swift: a basketball symbol on a singer's badge): the room badge's generic symbol comes from the SUBJECT's category (field), never a default ball.
+# field -> the symbols sets.ts draws for it (first = the default). lint_live fails a script whose brand.symbol is not in its field's list.
+BADGE_SYMBOLS = {"locker": ("ball",), "music": ("note", "mic"), "tech": ("chip",), "film": ("camera",), "creator": ("play",), "default": ("star",)}
+
+
+def badge_symbol(field: str, wanted: str | None = None) -> str:
+    """the badge symbol for a room field: the script's own pick when it belongs to the field, else the field's default"""
+    allowed = BADGE_SYMBOLS.get(field) or BADGE_SYMBOLS["default"]
+    return wanted if wanted in allowed else allowed[0]
+
+
 def live_field(script: dict) -> str:
     txt = " ".join([str(script.get("name_sub") or ""), " ".join(script.get("tags") or []), str(script.get("title") or ""), str(script.get("home") or "")]).lower()
     if script.get("home") in FIELD_LOOK:
@@ -292,7 +303,7 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
     bname = str(row[0] if row else script.get("company") or "")
     variant = pick_variant(field, bname, script.get("id", 0), ledger)
     rep = brand_repeat(field, bname, script.get("id", 0), ledger)
-    theme.update({"kit": kit_name, "main": main, "accent": acc, "variant": variant, "symbol": str((script.get("brand") or {}).get("symbol") or ("chip" if field == "tech" else "ball")), **live_theme_text(script, row)})
+    theme.update({"kit": kit_name, "main": main, "accent": acc, "variant": variant, "symbol": badge_symbol(field, str((script.get("brand") or {}).get("symbol") or "")), **live_theme_text(script, row)})
     name = str(row[0] if row else script.get("name_card") or script.get("company") or "").upper()[:16]
     if row and field == "locker" and num:
         name = f"{name} {num}"                                    # his team's locker room, his number (plain text)

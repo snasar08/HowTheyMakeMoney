@@ -12,6 +12,8 @@ export type ProbeIn = {
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
+/** Dec 7: a blanket group name ("build_act", "group", "act") does not NAME an object: the previous helper silenced unnamed_big_object by naming every act group; only a name that says WHAT the thing is counts */
+const GENERIC_NAME = /^(build_?act|act|group|root|object|obj|mesh|node|scene|holder|container|stuff|thing|props?)\d*$/i;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
 const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
@@ -27,12 +29,34 @@ const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
 };
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
+/** Dec 7: the FACE as a screen rectangle (NDC): the head sphere (0.48 m) round his mouth, projected at the mouth's depth. Ah.tsx places the overlay cards with it, the probe gate tests the real card rects against it. */
+export const FACE_R = 0.48;
+export function faceNdc(hero: Char, cam: THREE.PerspectiveCamera, r = FACE_R): [number, number, number, number] | null {
+  cam.updateMatrixWorld(true); const fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), mp = hero.mouth(), tf = Math.tan((cam.fov * Math.PI) / 360);
+  const dist = Math.max(0.5, mp.clone().sub(cam.position).dot(fw)), v = new THREE.Vector3(mp.x, mp.y + 0.1, mp.z).project(cam);
+  if (v.z > 1) return null;
+  const rx = r / (dist * tf * cam.aspect), ry = r / (dist * tf);
+  return [v.x - rx, v.y - ry, v.x + rx, v.y + ry];
+}
+/** a text-bearing in-world mesh (a sign, banner, wall name, screen caption): its canvas texture saw fillText (common.ts canvasTex) or it is flagged wall text. Cards / popups are judged by their own rules. */
+export const isWorldText = (o: THREE.Object3D): boolean => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.popup || o.userData.card || o.userData.char) return false;
+  const mt = m.material as THREE.MeshBasicMaterial | undefined; return !!(o.userData.walltext || o.userData.wallText || (mt && !Array.isArray(mt) && mt.map && mt.map.userData && mt.map.userData.hasText)); };
+
 /** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
 export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
   let n = 0, hid = 0; const vis: unknown[] = [];
   scene.traverse((o) => {
-    if (!o.userData.wallText) return;
+    const flagged = !!o.userData.wallText;
+    if (!flagged) {      // Dec 7 (Sam, Taylor: "ERAS T" sign cut at the frame edge): EVERY in-world text mesh is whole or absent, not only the flagged wall names
+      if (!isWorldText(o)) return;
+      if (o.userData.edgeHid) { o.visible = true; o.userData.edgeHid = false; } else if (!visibleChain(o)) return;
+      const bb2 = new THREE.Box3().setFromObject(o); if (bb2.isEmpty()) return; const nb2 = ndcBox(bb2, cam);
+      if (nb2.front && nb2.x0 >= -1 && nb2.x1 <= 1 && nb2.y0 >= -1 && nb2.y1 <= 1) return;
+      const inX = Math.min(1, nb2.x1) - Math.max(-1, nb2.x0), inY = Math.min(1, nb2.y1) - Math.max(-1, nb2.y0), full = Math.max(1e-6, (nb2.x1 - nb2.x0) * (nb2.y1 - nb2.y0));
+      if (nb2.front && inX > 0 && inY > 0 && (inX * inY) / full < 0.98 && full < 3.2) { o.visible = false; o.userData.edgeHid = true; hid++; }       // partly in the frame (not a wall-sized plane): hidden whole
+      return;
+    }
     n++; o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
     const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) { o.visible = false; hid++; } else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
   });
@@ -133,7 +157,7 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
       const gt = m.geometry?.type ?? ""; if (!/^(Sphere|Cylinder|Torus|Cone|Capsule)Geometry$/.test(gt)) return;
-      for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.name || q.userData.char) return;      // named itself, inside a named group or part of a character (his hair is not an unnamed ball) = a known thing
+      for (let q: THREE.Object3D | null = o; q; q = q.parent) if ((q.name && !GENERIC_NAME.test(q.name)) || q.userData.char) return;      // named itself, inside a named group or part of a character (his hair is not an unnamed ball) = a known thing
       const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
       const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty() || Math.max(...bb.getSize(new THREE.Vector3()).toArray()) > BIG) return;
       const nb = ndcBox(bb, cam); if (!nb.front) return;
@@ -180,6 +204,18 @@ export function probeFrame(p: ProbeIn) {
       const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), fr = nb.front && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
       if (fr > 0.05 && fr < 0.95) cut++; });
     out.faceCut = cut; }
+  // ---- Dec 7 (Sam, Taylor: "149 SHOWS" / "$2 BILLION" cards sat on the singer's face): the FACE rectangle and every 2D card / popup rectangle, so the gate can test them against each other
+  { const fb = p.insert ? null : faceNdc(hero, cam); if (fb) out.faceBox = fb.map((v) => +v.toFixed(3));
+    const rects: { kind: string; box: number[] }[] = [];
+    for (const m of p.cards) { if (!visibleChain(m)) continue; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front) rects.push({ kind: "card", box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); }
+    scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (nb.front) rects.push({ kind: "popup", box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); });
+    if (rects.length) out.cardRects = rects; }
+  // ---- Dec 7: in-world signs (banners, wall names, screen captions): partly in the frame = cut text (draw time hides them, so a hit here means the hide did not run)
+  { const cut: unknown[] = []; let wn = 0;
+    scene.traverse((o) => { if (!isWorldText(o) || !visibleChain(o) || cardSet.has(o)) return; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); wn++;
+      const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), full = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
+      if (nb.front && inX > 0 && inY > 0 && (inX * inY) / full < 0.98 && full < 3.2) cut.push({ name: (o.name || o.parent?.name || "sign").toString().slice(0, 24), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(2)) }); });
+    out.signs = { n: wn, cut: cut.slice(0, 4) }; }
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

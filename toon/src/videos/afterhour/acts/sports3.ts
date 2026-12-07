@@ -500,7 +500,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
       else { const k = sm(Math.min(1, (a - 0.2) / 0.14)); b.position.copy(hp.clone().setY(hp.y)).lerp(dest, k); b.position.y += 0.05 * Math.sin(PI * k); b.rotation.set(mix(0.3, 0, k), mix(0.5, ro * 2, k), mix(0.25, 0, k)); }
     });
     const tEnd = T0 + NB * PER;
-    pop.visible = t > tEnd + 0.1; if (pop.visible) { const a = t - tEnd - 0.1, hd = wp(headOf(hero)!); pop.position.set(hd.x - 0.05, hd.y - 0.55, hd.z + 0.6); /* Nov 29: low over the table front, clear of the money sign card and the face. Dec 1 R2: ~0.4 m higher so the caption (bottom band, y ~1520-1614) sits under it, not on it (facemap.py has the same box) */ pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; pop.userData.p0 = pop.position.clone(); /* Ah.tsx keeps popups in frame from this base position (p0) */ }
+    pop.visible = t > tEnd + 0.1; if (pop.visible) { const a = t - tEnd - 0.1, hd = wp(headOf(hero)!); pop.position.set(hd.x - 0.05, hd.y - 0.8, hd.z + 0.6);   /* Dec 7: the face_covered gate (popup vs projected face) wants it clear of the chin */ /* Nov 29: low over the table front, clear of the money sign card and the face. Dec 1 R2: ~0.4 m higher so the caption (bottom band, y ~1520-1614) sits under it, not on it (facemap.py has the same box) */ pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; pop.userData.p0 = pop.position.clone(); /* Ah.tsx keeps popups in frame from this base position (p0) */ }
     return { pose: "stand", t, expr: exAt(t, [[0, "focus"], [0.9, "grin"], [tEnd - 0.1, "smug"]]) } as ActPose;
   } };
 } };

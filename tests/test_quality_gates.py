@@ -140,8 +140,8 @@ def test_half_visible_wall_text_fails_then_swings_then_hides():
 def test_trip_last_line_ends_in_the_room_with_all_souvenirs():
     s = json.loads((ROOT / "content/scripts/225-live-mrbeast.json").read_text(encoding="utf-8"))
     shots = toon.ah_shots(toon.make_plan(s))
-    assert shots[-1].get("build")
-    names = [p["name"] for p in shots[-1]["build"]["pieces"]]
+    last_room = [x for x in shots if x.get("build")][-1]      # Dec 7: the Short ends with the door walk-through, the last ROOM shot still shows every souvenir
+    names = [p["name"] for p in last_room["build"]["pieces"]]
     assert {"souv_sapling_pot", "souv_trash_trophy", "souv_water_jug"} <= set(names)
     src = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
     assert "pointed bow" in src and "flag with his badge" in src and "rail" in src          # a real boat: hull, rail, cabin, flag
@@ -291,3 +291,29 @@ def test_similar_shots_and_new_object_gates():
     assert "product_generic" in {x["rule"] for x in qg.check_build([{**pr(), "product": {**pr()["product"], "colours": 1}}], sh)}
     assert "product_generic" in {x["rule"] for x in qg.check_build([{**pr(), "product": {**pr()["product"], "blank": 0.8}}], sh)}
     assert "face_cut" in {x["rule"] for x in qg.check_build([pr(faceCut=1)], sh)}
+
+
+def test_card_on_face_and_in_world_sign_gates():
+    base = {"shot": 0, "f": 5, "hero": {"hPct": 60, "fullH": 70, "inFrame": True, "box": [-0.3, -1, 0.3, 0.8]}, "occluders": [], "face": {"ang": 10}, "sit": {}, "idle": False, "text": {"n": 1, "off": 0}}
+    face = [-0.3, 0.4, 0.3, 0.9]
+    on = {**base, "faceBox": face, "cardRects": [{"kind": "card", "box": [-0.5, 0.5, 0.5, 0.95]}]}
+    off = {**base, "faceBox": face, "cardRects": [{"kind": "card", "box": [0.35, 0.5, 0.95, 0.9]}]}
+    assert "face_covered" in {x["rule"] for x in qg.check([on])["fails"]}
+    assert "face_covered" not in {x["rule"] for x in qg.check([off])["fails"]}
+    cut = {**base, "signs": {"n": 1, "cut": [{"name": "sign", "box": [0.5, 0.5, 1.4, 0.9]}]}}
+    assert "text_off_screen" in {x["rule"] for x in qg.check([cut])["fails"]}
+
+
+def test_live_acts_door_ending_and_badge_symbol():
+    from pipeline import room_kits, lint
+    s = json.loads((ROOT / "content/scripts/226-live-taylor.json").read_text(encoding="utf-8"))
+    assert room_kits.live_home(s)["theme"]["symbol"] in ("note", "mic")
+    assert room_kits.badge_symbol("music", "ball") == "note" and room_kits.badge_symbol("locker", "ball") == "ball"
+    bad = {**s, "brand": {**s["brand"], "symbol": "ball"}}
+    assert any("brand.symbol" in e for e in lint.lint_live(bad))
+    shots = toon.make_plan(s)["ah"]["shots"] if "ah" in toon.make_plan(s) else toon.ah_shots(toon.make_plan(s))
+    kinds = [(x.get("act") or {}).get("kind") for x in shots]
+    assert "watch_counter" not in kinds and "raise_trophy" not in kinds       # a stare at a counter / a trophy stand answers no line about shows
+    assert kinds[-1] == "open_door" and shots[-1]["set"] != "buildroom"      # the door walk-through ending
+    assert toon.similar_shot_errors(shots) == []
+    assert toon.live_act_fits_line("watch_counter", "529 million people subscribe") and not toon.live_act_fits_line("watch_counter", "It spans 149 shows")

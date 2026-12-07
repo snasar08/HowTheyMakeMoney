@@ -369,6 +369,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
         plan["build"] = True
     if live:
         plan["live"] = True
+        plan["live_field"] = home["field"]
         if live_rep:
             plan["live_rep"] = live_rep       # the same brand's room again right after itself: ah_build swaps the camera side
     if script.get("format") == "pov":
@@ -1920,7 +1921,7 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"\bbox\b|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
 BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game", "home_cheer", "sign_at_desk", "slap_card", "raise_trophy", "bump_screen", "clean_ocean", "pump_well", "plant_tree")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
@@ -1979,6 +1980,8 @@ def _similar(a: dict, b: dict) -> bool:
     """Dec 7 (Sam: no picture twice): two shots look alike unless the camera angle differs >= 25 deg, OR the size class differs, OR one of them is a product insert"""
     if (a.get("act") or {}).get("pins") or (b.get("act") or {}).get("pins") or a.get("cam") or b.get("cam"):
         return False
+    if a.get("set") != b.get("set"):      # a different place is a different picture (the street door shot after the room shots)
+        return False
     ya, ca = shot_look(a)
     yb, cb = shot_look(b)
     return ca == cb and abs(ya - yb) < YAW_APART
@@ -1994,7 +1997,7 @@ def similar_shot_errors(shots: list) -> list[str]:
     return out
 
 
-def vary_similar_shots(shots: list) -> int:
+def vary_similar_shots(shots: list, kmax: float = 1.2) -> int:
     """planner fix for similar_shot: change the size class first (wide <-> medium <-> close), else swing the camera >= 25 deg; the closing door shot keeps its own framing; returns how many shots changed"""
     n = 0
     for i, s in enumerate(shots):
@@ -2005,7 +2008,7 @@ def vary_similar_shots(shots: list) -> int:
             continue
         alt0 = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
         kmin, door = (0.6 if i == len(shots) - 1 else 0.7), (s.get("act") or {}).get("kind") == "open_door"      # a door shot keeps its camera on the street side: size changes only
-        for k, yaw in ([(kmin, None), (1.2, None)] if i == len(shots) - 1 else [(1.2, None), (kmin, None)]) + ([] if door else [(None, 0.5), (None, -0.5), (1.2, 0.5), (1.2, -0.5), (kmin, 0.5), (kmin, -0.5)]):
+        for k, yaw in ([(kmin, None), (kmax, None)] if i == len(shots) - 1 else [(kmax, None), (kmin, None)]) + ([] if door else [(None, 0.5), (None, -0.5), (kmax, 0.5), (kmax, -0.5), (kmin, 0.5), (kmin, -0.5)]):
             alt = {**alt0, "k": k if k is not None else alt0.get("k", 1.0), "yaw": yaw if yaw is not None else alt0.get("yaw", 0.0)}
             trial = {**s, "alt": alt}
             if not any(_similar(trial, q) for q in prevs):
@@ -2075,6 +2078,29 @@ def live_figure(line: str) -> str:
     return ("$" if money else "") + m.group(2) + unit
 
 
+# Dec 7 (Sam, Taylor Swift: a counter stare on "149 shows", a trophy stand on "the tour ends"): the act must be what the LINE says. watch_counter is for a number on a SCREEN
+# (subscribers, views ...), raise_trophy for an award line; any other line is answered with HIS OWN work (a singer sings on the stage with the crowd, a coder codes ...)
+LIVE_SCREEN_RX = re.compile(r"\b(subscri\w+|followers?|views?|viewers?|likes?|downloads?|users?|streams?|listeners?|members?|ratings?|sales)\b", re.I)
+LIVE_TROPHY_RX = re.compile(r"\b(trophy|trophies|award|awards|medal|medals|cup|cups|champion\w*|titles?|won|wins?|winning|records?|grammys?|oscars?|mvp|crown\w*)\b", re.I)
+LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("mocap_suit",)}
+
+
+def live_act_fits_line(act: str, line: str) -> bool:
+    """False when a writer's act answers a line it does not belong to (watch_counter without a screen number, raise_trophy without an award)"""
+    if act == "watch_counter":
+        return bool(LIVE_SCREEN_RX.search(line or ""))
+    if act == "raise_trophy":
+        return bool(LIVE_TROPHY_RX.search(line or ""))
+    return True
+
+
+def live_own_act(field: str, prev: str | None = None) -> str | None:
+    acts = LIVE_OWN_WORK.get(field)
+    if not acts:
+        return None
+    return next((a for a in acts if a != prev), acts[0])
+
+
 def live_piece_act(piece: dict | None, line: str = "") -> str:
     nm = str((piece or {}).get("name") or "").lower()
     if re.search(r"chart|board|screen|map|poster|banner", nm) and re.search(r"\b(pick|draft|\d+(?:st|nd|rd|th))\b", line or "", re.I):
@@ -2087,7 +2113,7 @@ LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bu
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
 
-def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
+def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "") -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
     seen: set = set()
@@ -2110,6 +2136,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
             if s.get("alt"):
                 s["alt"] = {**s["alt"], "yaw": max(-0.3, min(0.3, s["alt"].get("yaw", 0)))}
     line_act: dict = {}
+    last_live_act = None
     prev, j = None, 0
     for s in shots:
         b = s.get("build")
@@ -2123,7 +2150,11 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
         if k not in line_act:
             if live:      # the planner rule: a hero shot in his room uses a MOVING act tied to this line's piece (stand / emotes are replaced)
                 from .room_kits import LIVE_MOVING_ACTS
-                line_act[k] = cur if cur in LIVE_MOVING_ACTS else live_piece_act((b.get("pieces") or [None])[-1], str(s.get("_txt") or s.get("text") or ""))
+                ltxt = str(s.get("_txt") or s.get("text") or "")
+                line_act[k] = cur if cur in LIVE_MOVING_ACTS else live_piece_act((b.get("pieces") or [None])[-1], ltxt)
+                if not live_act_fits_line(line_act[k], ltxt) and live_own_act(field, last_live_act):      # Dec 7: his own work, not a stare at a counter / a trophy stand
+                    line_act[k] = live_own_act(field, last_live_act)
+                last_live_act = line_act[k]
             else:
                 line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
         if cur != line_act[k]:
@@ -2305,7 +2336,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
     if shots and shots[-1].get("build") and not shots[-1].get("cam"):      # Dec 4 (Nintendo: the last room shot was a dark wide with him small in the corner): the last room picture is a centred, close-ish medium
         shots[-1]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}
     # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
-    if shots and shots[-1].get("build") and not live:       # a LIVE Short ends IN his room, full of what he won
+    if shots and shots[-1].get("build"):       # Dec 7 (Sam, Taylor): a LIVE Short ends like a BUILD one: the last cut walks out through the door (never standing beside boxes / walking away in the room)
         last = shots[-1]
         out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
         if last["n"] >= 24:
@@ -2323,7 +2354,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
-    vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
+    vary_similar_shots(shots, 0.85 if live else 1.2)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
 
 
 def ah_shots(plan: dict) -> list:
@@ -2648,7 +2679,7 @@ def ah_shots(plan: dict) -> list:
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
-        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0))
+        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0), str(plan.get("live_field") or ""))
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

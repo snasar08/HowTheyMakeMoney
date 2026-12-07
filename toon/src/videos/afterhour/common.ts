@@ -59,8 +59,10 @@ export const seeded = (seed: number) => {
 /** a canvas texture drawn once */
 export const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
-  draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const g = c.getContext("2d")!; let hasText = false; const ft = g.fillText.bind(g), st = g.strokeText.bind(g);
+  g.fillText = (...a: Parameters<CanvasRenderingContext2D["fillText"]>) => { hasText = true; ft(...a); }; g.strokeText = (...a: Parameters<CanvasRenderingContext2D["strokeText"]>) => { hasText = true; st(...a); };
+  draw(g);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.hasText = hasText;      // Dec 7: the probe finds in-world signs by this flag
   return t;
 };
 

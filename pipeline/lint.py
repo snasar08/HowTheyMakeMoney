@@ -334,6 +334,14 @@ def lint_live(s: dict) -> list[str]:
         err.append("live: an athlete's brand block needs his jersey number")
     if not re.match(r"\s*you['’]re",(s.get("scenes") or [{}])[0].get("narration", ""), re.I):
         err.append("live: the first line must start with \"You're <person>\"")
+    sym = str((b or {}).get("symbol") or "") if isinstance(b, dict) else ""
+    if sym:      # Dec 7 (Taylor Swift's badge showed a basketball): the badge symbol must come from the subject's category
+        try:
+            home = room_kits.live_home(s)
+            if sym not in (room_kits.BADGE_SYMBOLS.get(home["field"]) or room_kits.BADGE_SYMBOLS["default"]):
+                err.append(f'live: brand.symbol {sym!r} does not fit a {home["field"]} subject (allowed: {", ".join(room_kits.BADGE_SYMBOLS.get(home["field"]) or room_kits.BADGE_SYMBOLS["default"])}); drop it to take the default')
+        except Exception:      # noqa: BLE001
+            pass
     return err
 
 

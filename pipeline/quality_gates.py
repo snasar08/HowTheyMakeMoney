@@ -28,6 +28,7 @@ MAX_HERO_BOX = 105.0       # % of the frame height (the whole box incl. a croppe
 OCCLUDER_AREA = 0.08
 MAX_FACE_ANGLE = 70.0       # degrees between where his face points and the camera; more = the back of his head (a walk-away is exempt)
 IDLE_MOTION = 0.18         # metres over 0.6 s
+CARD_ON_FACE = 0.04        # Dec 7 (Taylor: "149 SHOWS" over the singer's face): a 2D card / popup may cover at most 4% of the projected face rectangle
 
 
 def load(path) -> list[dict]:
@@ -78,6 +79,8 @@ def check(probes: list[dict]) -> dict:
             t = p.get("text") or {}
             if t.get("off"):
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+            for sg in (p.get("signs") or {}).get("cut") or []:
+                fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"in_world_sign_cut": sg}})
             if p.get("pins") and p.get("idle"):      # Dec 4: a product insert is still a real use move (the wrist travels), never a held still
                 fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
             continue
@@ -99,6 +102,15 @@ def check(probes: list[dict]) -> dict:
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
+        for sg in (p.get("signs") or {}).get("cut") or []:      # Dec 7 (Taylor: "ERAS T..." sign cut by the frame edge): an in-world sign is whole or absent, like a card
+            fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"in_world_sign_cut": sg}})
+        fb = p.get("faceBox")
+        if fb:      # Dec 7 (Taylor: the number cards sat on the singer's face in 8 shots): the real 2D card / popup rectangles against the projected face rectangle
+            fa = max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1]))
+            for cr in p.get("cardRects") or []:
+                b = cr["box"]; ov = max(0.0, min(fb[2], b[2]) - max(fb[0], b[0])) * max(0.0, min(fb[3], b[3]) - max(fb[1], b[1]))
+                if ov / fa > CARD_ON_FACE:
+                    fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": f"a {cr.get('kind')} covers {ov / fa * 100:.0f}% of his face (card {b}, face {fb})"})
         tw = p.get("town") or {}
         if tw.get("untinted"):
             fails.append({"rule": "town_untinted", "shot": sh, "frame": f, "detail": f"{tw.get('untinted')} of {tw.get('n')} mini-town building parts are white / grey: they take the brand colours"})

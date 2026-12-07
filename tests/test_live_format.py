@@ -41,7 +41,7 @@ def test_every_shot_acts_and_athlete_plays_his_sport():
     assert all(s.get("act") for s in shots), [s["a"] for s in shots if not s.get("act")]
     court = [s for s in shots if s["set"] == "court"]
     assert court and all(s["act"]["kind"] in ("shoot", "dribble", "layup", "dunk", "block") for s in court)
-    assert shots[-1]["set"] == "buildroom"                                # a LIVE Short ends in his room
+    assert shots[-1]["act"]["kind"] == "open_door"                         # Dec 7: a LIVE Short ends like BUILD: the door walk-through
     room = [s for s in shots if s.get("build")]
     assert all(s["set"] == "buildroom" for s in room)
     for p, q in zip(shots, shots[1:]):

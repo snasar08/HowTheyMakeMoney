@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame, hideClippedWallText } from "./probe";
+import { probeFrame, hideClippedWallText, faceNdc, FACE_R } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -483,7 +483,7 @@ const build = (k: number, s: AhShot): Built => {
   });
   let coinGeo: THREE.InstancedMesh | undefined;
   if (s.coins) {
-    coinGeo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.8, roughness: 0.3, emissive: "#f2c230", emissiveIntensity: 0.4 }), 60);
+    coinGeo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.8, roughness: 0.3, emissive: "#f2c230", emissiveIntensity: 0.4 }), 60); coinGeo.name = "coin_rain";   // Dec 7: the big yellow "unnamed cylinder" in the MrBeast room was THIS: the 60 money-beat coins (one instanced mesh whose box spans every coin)
     root.add(coinGeo);
   }
   let conf: THREE.InstancedMesh | undefined;   // Nov 29 edit style: confetti behind the hero on a win
@@ -829,19 +829,29 @@ const Inner: React.FC = () => {
     const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
     const tf2 = Math.tan((cam.fov * Math.PI) / 360), asp = 1080 / 1920, hv = new THREE.Vector3(), n = b.cardMs.length;
     const DD = hero ? Math.min(9, Math.max(1.5, hero.mouth().clone().sub(cam.position).dot(fw))) : 4;   // at his depth: the lens / focus passes treat the card like him
-    let hx = 9, hy = 9, hrx = 0, hry = 0;
-    if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
+    // Dec 7 (Sam, Taylor: "149 SHOWS" / "$2 BILLION" sat right over the singer's face in 8 shots): the card goes to a FREE screen area. Candidate slots in order: the top band, then the
+    // side AWAY from his face (smaller card), each tested against the projected face rectangle (probe.faceNdc, the same rectangle the gate tests) and the cards already placed.
+    const fb = hero && !s.insert ? faceNdc(hero, cam, FACE_R + 0.08) : null, taken: number[][] = [];
+    const hit = (a: number[], r: number[]) => Math.max(0, Math.min(a[2], r[2]) - Math.max(a[0], r[0])) * Math.max(0, Math.min(a[3], r[3]) - Math.max(a[1], r[1]));
     let top = 0.9;
     b.cardMs.forEach((m) => {
-      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, kk = m.scale.x / ((m.userData.base as number) || 1), hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
-      let yc = Math.min(0.66, top - hc);
-      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.9 - hc);   // his head is in the way: the very top
-      top = yc - hc - 0.03;
-      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width;
+      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62;
+      const fcx = fb ? (fb[0] + fb[2]) / 2 : 0, away = fcx > 0 ? -1 : 1;       // the side away from the face
+      const slots: [number, number, number][] = [];       // [centre x, centre y, half-width]
+      { const hc = wf * ratio * asp; slots.push([0, Math.min(0.66, top - hc), wf], [0, 0.92 - hc, wf]); }
+      for (const sw of [Math.min(wf, 0.4), 0.32]) { const hc = sw * ratio * asp; for (const sd of [away, -away]) for (const y of [Math.min(0.66, top - hc), 0.92 - hc, 0.3]) slots.push([sd * (0.97 - sw), y, sw]); }
+      const rectOf = (sl: [number, number, number]) => { const hc = sl[2] * ratio * asp; return [sl[0] - sl[2], sl[1] - hc, sl[0] + sl[2], sl[1] + hc]; };
+      const cost = (sl: [number, number, number]) => { const r = rectOf(sl); return (fb ? hit(r, fb) : 0) * 4 + taken.reduce((a, q) => a + hit(r, q), 0) + (r[1] < CARD_FLOOR - 0.02 || r[3] > 0.97 || r[0] < -0.97 || r[2] > 0.97 ? 1 : 0); };
+      const prev = m.userData.slot as number | undefined;      // hysteresis: keep last frame's slot while it is still free (no jumping between slots while he moves)
+      let pick = prev !== undefined && prev < slots.length && cost(slots[prev]) < 1e-6 ? prev : slots.findIndex((sl) => cost(sl) < 1e-6);
+      if (pick < 0) pick = slots.reduce((bi, sl, i) => (cost(sl) < cost(slots[bi]) ? i : bi), 0);
+      m.userData.slot = pick;
+      const [xc, yc, wfk] = slots[pick], hcc = wfk * ratio * asp;
+      taken.push(rectOf(slots[pick])); top = yc - hcc - 0.03;
+      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
       m.userData.hide = false; m.visible = true;
-      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
-      m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
-      void rt;
+      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2).addScaledVector(rt, xc * DD * tf2 * asp); m.quaternion.copy(cam.quaternion);
+      m.scale.setScalar(((2 * wfk * DD * tf2 * asp) / gw) * kk);
       { cam.updateProjectionMatrix(); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), cs = [bb.min.x, bb.max.x], ys = [bb.min.y, bb.max.y], zs = [bb.min.z, bb.max.z]; let ymx = -9, ymn = 9;   // LIVE (Taylor): the placed card must be inside the frame whatever the lens did to the fov: measure it and pull it down / up
         for (const x of cs) for (const y of ys) for (const z of zs) { hv.set(x, y, z).project(cam); ymx = Math.max(ymx, hv.y); ymn = Math.min(ymn, hv.y); }
         const dy = ymx > 0.95 ? 0.95 - ymx : ymn < -0.95 ? -0.95 - ymn : 0; if (dy) m.position.addScaledVector(up, dy * DD * tf2); }
