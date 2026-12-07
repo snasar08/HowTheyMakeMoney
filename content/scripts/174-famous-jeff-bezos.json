@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "His Parents Put $245,573 Into Amazon",
   "name_card": "Jeff Bezos",
@@ -45,7 +45,20 @@
         "set": "garage",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -76,7 +89,20 @@
         "set": "office",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -100,7 +126,20 @@
         "set": "house",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -124,7 +163,20 @@
         "set": "mansion",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -150,7 +202,20 @@
         "set": "mansion",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -176,7 +241,20 @@
         "set": "street",
         "action": "idle",
         "crowd": 0,
-        "props": []
+        "props": [],
+        "hero": {
+          "skin": "e8bc92",
+          "hair": "bald",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "2b3a55",
+          "pants": "2b2f3a",
+          "shoes": "1a1a1a",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
       },
       "toon": [
         {
@@ -205,5 +283,64 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-174-famous-jeff-bezos",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-174-famous-jeff-bezos/174-famous-jeff-bezos.mp4",
+    "post_at": "2026-12-08T12:15:00-05:00",
+    "buffer_post": "6b169e4fbb167d85468c48a2",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-07T11:53:52.130494+00:00",
+    "seconds": 27.76,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "The caption 'Bezos or Musk?' appears at the bottom of the screen starting around frame 670, which is not part of the narration and is confusing for the viewer."
+      ],
+      "best_fix": "Remove the 'Bezos or Musk?' text overlay from the bottom of the screen.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "point_up_sign",
+          "frames": "0-160",
+          "clear": true,
+          "why": "The character is consistently shown with an arm raised in a pointing gesture."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "161-233",
+          "clear": true,
+          "why": "The character's mouth is open in a surprised expression while standing in the scene."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "234-327",
+          "clear": true,
+          "why": "The character displays a shrug-like posture while standing on the street."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "328-516",
+          "clear": true,
+          "why": "The character is shown with arms extended wide in front of the pile of money."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "517-643",
+          "clear": true,
+          "why": "The character maintains a surprised expression with mouth open while in the room."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @37: jump inside shot (21) - something teleports?",
+      "shot 1 @47: jump inside shot (23) - something teleports?",
+      "shot 1 @85: jump inside shot (24) - something teleports?",
+      "shot 3 @131: jump inside shot (23) - something teleports?",
+      "shot 3 @156: jump inside shot (24) - something teleports?",
+      "shot 13 @554: jump inside shot (23) - something teleports?",
+      "shot 13 @587: jump inside shot (25) - something teleports?"
+    ]
+  }
 }
