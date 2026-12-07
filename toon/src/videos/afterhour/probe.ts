@@ -10,7 +10,7 @@ export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
-  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { label?: THREE.Object3D; signs: THREE.Object3D[]; line?: number };
+  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[] };
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -25,7 +25,22 @@ export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.insert ? { insert: true } : {}), ...(p.world ? { world: true, line: p.world.line } : {}) };
-  if (!hero) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
+  // ---- WORLD (Dec 7): kind of shot, camera yaw round the pad, the 2D caption (overlay layer: nothing in 3D can cover it; every visible 3D mesh behind its rect is counted), the payoff box
+  if (p.world) {
+    out.kind = p.world.kind; out.act = p.world.act; out.yaw = +(p.world.yaw ?? 0).toFixed(3); out.pose = p.heroPose;
+    const cp = p.world.cap;
+    if (cp) {
+      const r = cp.rect, behind: string[] = [], hits: string[] = [];
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return;
+        if (Math.min(nb.x1, r[2]) - Math.max(nb.x0, r[0]) > 0 && Math.min(nb.y1, r[3]) - Math.max(nb.y0, r[1]) > 0) behind.push((m.name || m.geometry?.type || "mesh").toString().slice(0, 16)); });
+      for (const s2 of p.world.signs) { if (!visibleChain(s2)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s2), cam); if (!sb.front) continue; const ox = Math.min(r[2], sb.x1, 1) - Math.max(r[0], sb.x0, -1), oy = Math.min(r[3], sb.y1, 1) - Math.max(r[1], sb.y0, -1); if (ox > 0.02 && oy > 0.02) hits.push(((s2 as THREE.Mesh).name || "sign") + ":" + (ox * oy / 4).toFixed(3)); }
+      out.label = { rect: r.map((v) => +v.toFixed(3)), capH: +(cp.capH * 100).toFixed(2), layer: "overlay", over: hits.slice(0, 4), behind: behind.length };
+    }
+    const po = p.world.payoff ?? [];
+    if (po.length) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, any = false; for (const g of po) g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); });
+      if (any) out.payoff = [x0, y0, x1, y1].map((v) => +v.toFixed(3)); }
+  }
+  if (!hero || p.insert) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
   const heroBox = new THREE.Box3(), mb = new THREE.Box3(); let low = ""; let lowY = 9;
   hero.root.updateMatrixWorld(true);
@@ -74,15 +89,18 @@ export function probeFrame(p: ProbeIn) {
   out.sit = { sitting, seat, ...(sitting && !seat ? { low, pose: p.heroPose, tl: +p.tl.toFixed(2), root: hero.root.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), y0: +heroBox.min.y.toFixed(2) } : {}) };
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
   const track = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(), m = hero.mouth().clone(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); return [l, r, m, hero.root.position.clone()]; };
-  let motion = 9;
+  let motion = 9, limb = 9;
   if (p.tl > 0.65) {
     const times = [0.6, 0.45, 0.3, 0.15, 0], pts: THREE.Vector3[][] = [];
     for (const dt of times) { p.poseAt(p.tl - dt); pts.push(track()); }
     motion = 0;
     for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); motion = Math.max(motion, path); }
+    limb = 0; const sc = Math.max(0.5, hero.root.scale.y);      // hands RELATIVE to his root, in hero units: a hero sliding along with frozen arms moves no limb
+    for (const j of [0, 1]) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].clone().sub(pts[i][3]).distanceTo(pts[i - 1][j].clone().sub(pts[i - 1][3])) / sc; limb = Math.max(limb, path); }
     p.poseAt(p.tl);
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
-  out.motion = +motion.toFixed(3);
+  out.motion = +motion.toFixed(3); out.limb = +limb.toFixed(3);
+  { const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); hero.root.worldToLocal(l); hero.root.worldToLocal(r); out.armsOut = Math.abs(l.x) > 0.5 && Math.abs(r.x) > 0.5; }
   out.idle = motion < 0.18;
   // ---- text panels fully on screen
   let off = 0, n = 0;
@@ -92,11 +110,5 @@ export function probeFrame(p: ProbeIn) {
   // ---- WORLD: a sign / badge drawn only partly inside the frame is a clipped word (COC, OCA-COLA): Ah.tsx hides those at draw time; any still visible is reported
   if (p.world) { const cl: string[] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front) continue; const ins = sb.x0 >= -1 && sb.x1 <= 1 && sb.y0 >= -1 && sb.y1 <= 1, hit = sb.x1 > -1 && sb.x0 < 1 && sb.y1 > -1 && sb.y0 < 1; if (hit && !ins) cl.push(((s as THREE.Mesh).name || "sign")); } if (cl.length) out.clipped = cl.slice(0, 4);
     const sg: number[][] = []; for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front || sb.x0 < -1 || sb.x1 > 1 || sb.y0 < -1 || sb.y1 > 1) continue; sg.push([sb.x0, sb.y0, sb.x1, sb.y1].map((v) => +v.toFixed(3))); } if (sg.length) out.sg = sg.slice(0, 8); }
-  // ---- WORLD: the label must not sit on a sign / badge (screen rects), and must be fully on screen
-  if (p.world?.label && visibleChain(p.world.label)) {
-    const lb = ndcBox(new THREE.Box3().setFromObject(p.world.label), cam), hits: string[] = [];
-    for (const s of p.world.signs) { if (!visibleChain(s)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s), cam); if (!sb.front) continue; const ox = Math.min(lb.x1, sb.x1, 1) - Math.max(lb.x0, sb.x0, -1), oy = Math.min(lb.y1, sb.y1, 1) - Math.max(lb.y0, sb.y0, -1); if (ox > 0.02 && oy > 0.02) hits.push(((s as THREE.Mesh).name || "sign") + ":" + (ox * oy / 4).toFixed(3)); }
-    out.label = { rect: [lb.x0, lb.y0, lb.x1, lb.y1].map((v) => +v.toFixed(3)), over: hits.slice(0, 4) };
-  }
   console.log("AHPROBE " + JSON.stringify(out));
 }

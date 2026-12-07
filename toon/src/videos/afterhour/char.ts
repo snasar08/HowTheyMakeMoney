@@ -13,9 +13,9 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
-  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep";
+  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "pickup" | "place";
 export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", "dig", "shrug",
-  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep"];
+  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "pickup", "place"];
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
@@ -908,6 +908,50 @@ function buildChar(look: Look, cheap: boolean): Char {
         setArm(armL, -1, 0.5 * p.c * (1 - upk), mixn(0.25, 1.9, upk), -0.2, 0);
         rig.rotation.x = 0.08 * p.air;
         head.rotation.x += seg(u, 0.5, 0.62) * 0.2 - 0.1 * p.air;
+        break;
+      }
+      case "carry": {   // Dec 7 WORLD acts: walking with a thing held in both hands in front of the chest (the held prop follows the hands)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.55 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.65 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.65 + 0.05;
+        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5, 0.42, 1, -0.6, -0.4);
+        rig.rotation.x = 0.06; rig.rotation.y = sw * 0.05; head.rotation.y += Math.sin(t * 1.5) * 0.05;
+        break;
+      }
+      case "walk_point": {   // walking with one arm out pointing at the thing he is showing (legs + the other arm swing)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.62 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        hand(armR, 0.62, SHOULDER_Y + 0.05 + 0.03 * Math.sin(ph * 0.5), 0.5, 1, -1, -0.5);
+        setArm(armL, -1, sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.05; head.rotation.y += -0.1;
+        break;
+      }
+      case "walk_pointl": {   // the same with the LEFT arm out (the one on the object's side when he walks the other way)
+        const ph = t * 6.5, sw = Math.sin(ph), amp = 0.62 / Math.sqrt(sl);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        hand(armL, 0.62, SHOULDER_Y + 0.05 + 0.03 * Math.sin(ph * 0.5), 0.5, 1, -1, -0.5);
+        setArm(armR, 1, -sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.05; head.rotation.y += 0.1;
+        break;
+      }
+      case "pickup": {   // bending down to lift a thing off the ground: knees bent, back tilted, both hands low in front
+        const bend = 0.5 + 0.5 * Math.sin(t * 3.0);
+        const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
+        rig.position.y += -d; rig.rotation.x = 0.55 + 0.2 * bend;
+        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.12 - 0.05 * bend, 0.5, 1, -0.6, -0.4);
+        head.rotation.x += -0.25;
+        break;
+      }
+      case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
+        const u = 0.5 - 0.5 * Math.cos(t * 7);
+        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y + 0.1 + 0.2 * u, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+        legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
+        rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += 0.12;
         break;
       }
       case "run": {

@@ -31,6 +31,17 @@ WORLD_MIN_HERO = 30.0      # % of the frame height (median of a shot's probed fr
 WORLD_MAX_HERO = 62.0      # % per frame: above this the head blocks the frame
 FACE_MIN_LUMA = 40         # median luma (0..255) of the face region of the still: below this the face does not read
 FACE_REL = 0.40            # ... and never under 40% of the hero (calibrated on the toon ramp: a lit cheek reads ~0.45-0.5x its albedo luma and extra light cannot lift it past the top ramp step; a face in shadow reads 0.2-0.3x)'s own skin-tone luma (real varied skin tones: a dark tone reads at a lower absolute luma)
+# ---- Dec 7 WORLD round 4 (Sam's eye check of the LEGO sheet): the caption is a 2D overlay >= 6% of the frame tall, every shot has a real action, shots of a line alternate
+#      wide payoff / hero acting / insert, a scale payoff shows the WHOLE named thing, the world is lit (sky, ground, distance)
+CAP_MIN_H = 6.0            # % of the frame height: cap height of the caption's letters
+CAP_INK_MIN = 0.03         # share of the caption pill's pixels in the still that are the caption's gold: the text is really on top
+WIDE_MIN_HERO = 5.0        # % of the frame height: in a wide payoff shot the hero is the known reference object and must be in the frame
+EDGE = 0.97                # NDC: the payoff object's box may not touch the frame edge in a wide shot
+IDLE_POSES = {"stand", "cheer", "wave", "shrug", "think", "talk", "point", "facepalm", "sleep"}   # a pose that is not an action (arms out / standing); the hero walks, carries, stacks, measures, points while walking
+LIMB_MIN, TRAVEL_MIN = 0.15, 0.35     # hands moving relative to his root (hero units over 0.6 s) OR the root travelling (hero metres)
+YAW_APART = 0.436          # 25 degrees (BUILD's similar_shot rule)
+ENV_MIN_LUMA = 85          # mean luma of a world still: a lit daytime world (sky, ground, distance), never a dark purple void
+VIGNETTE_MIN = 0.80        # mean luma of the four corners / the centre
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
 
@@ -45,6 +56,16 @@ def check(probes: list[dict]) -> dict:
     for p in probes:
         by_shot.setdefault(p.get("shot"), []).append(p)
         h = p.get("hero")
+        lbw = p.get("label") or {}
+        if p.get("world") and lbw.get("rect"):
+            if lbw.get("capH", 0) < CAP_MIN_H:
+                fails.append({"rule": "caption_small", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"cap height {lbw.get('capH')}% of the frame < {CAP_MIN_H}%"})
+            if lbw.get("layer") != "overlay":      # a caption drawn inside the 3D scene can be covered by ANY mesh (flying bricks, the hero, a wall): only the 2D overlay is on top of everything
+                fails.append({"rule": "caption_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"caption is not an overlay layer; {lbw.get('behind')} 3D objects overlap its rect"})
+        if p.get("world") and p.get("kind") == "wide":
+            pb = p.get("payoff")
+            if not pb or max(abs(pb[0]), abs(pb[1]), abs(pb[2]), abs(pb[3])) >= EDGE:
+                fails.append({"rule": "payoff_cropped", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the named thing's box {pb} touches / leaves the frame edge in a wide payoff shot"})
         if not h:
             if p.get("world") and not p.get("insert"):
                 fails.append({"rule": "hero_missing", "shot": p.get("shot"), "frame": p.get("f"), "detail": "no hero on screen (world)"})
@@ -80,7 +101,13 @@ def check(probes: list[dict]) -> dict:
             fc = p.get("face")
             if fc and fc[3] and (abs(fc[0]) > 0.9 or abs(fc[1]) > 0.95):      # his FACE must be inside the frame (a hero half off the edge cannot read)
                 fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": f"face at {fc[0]:.2f},{fc[1]:.2f}"})
-            if h.get("fullH", 0) > WORLD_MAX_HERO:
+            if p.get("pose") in IDLE_POSES and p.get("kind") != "insert":
+                fails.append({"rule": "pose_idle", "shot": sh, "frame": f, "detail": f"pose {p.get('pose')} is not an action (act {p.get('act')})"})
+            if p.get("armsOut") and p.get("pose") != "jump":
+                fails.append({"rule": "arms_out", "shot": sh, "frame": f, "detail": f"both arms spread (pose {p.get('pose')})"})
+            if p.get("limb", 9) < LIMB_MIN and p.get("motion", 9) < TRAVEL_MIN * 2.9:
+                fails.append({"rule": "hero_idle", "shot": sh, "frame": f, "detail": f"limb {p.get('limb')} / travel {p.get('motion')}: no action"})
+            if h.get("fullH", 0) > WORLD_MAX_HERO and p.get("kind") != "wide":
                 fails.append({"rule": "hero_big", "shot": sh, "frame": f, "detail": f"{h.get('fullH')}% of the frame"})
         if not h.get("inFrame"):
             fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": h.get("box")})
@@ -108,20 +135,38 @@ def check(probes: list[dict]) -> dict:
             if abs(c1[0] - c2[0]) < 0.12 and abs(c1[1] - c2[1]) < 0.12 and abs(h1 - h2) < 5:
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"same framing as shot {prev} (line {wl[sh][0]})"})
         prev = sh
+    # BUILD's similar_shot (ported): within one line, a shot looks like one of the previous 2 unless the camera angle differs >= 25 deg, OR the size class differs, OR one is an insert
+    look = {}
+    for sh in sorted(k for k in by_shot if k is not None):
+        ps = [p for p in by_shot[sh] if p.get("world") and p.get("line") is not None]
+        if not ps:
+            continue
+        kind = ps[0].get("kind")
+        cls = 0 if kind == "insert" else (2 if kind == "wide" else 1)
+        look[sh] = (ps[0]["line"], kind == "insert", cls, statistics.median([p.get("yaw", 0.0) for p in ps]))
+    ks = sorted(look)
+    for n, sh in enumerate(ks):
+        for pj in ks[max(0, n - 2):n]:
+            (l1, i1, c1, y1), (l2, i2, c2, y2) = look[pj], look[sh]
+            dy = abs((y1 - y2 + 3.14159265) % 6.2831853 - 3.14159265)
+            if l1 == l2 and not i1 and not i2 and c1 == c2 and dy < YAW_APART:
+                fails.append({"rule": "similar_shot", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"looks like shot {pj}: same size class, camera angle {dy * 57.3:.0f} deg apart (< 25) and neither is an insert"})
+                break
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
-        floor = WORLD_MIN_HERO if any(p.get("world") for p in ps) else MIN_HERO
+        floor = (WIDE_MIN_HERO if any(p.get("kind") == "wide" for p in ps) else WORLD_MIN_HERO) if any(p.get("world") for p in ps) else MIN_HERO
         if hs and statistics.median(hs) < floor:
             small.append(sh)
     if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
         for sh in small:
-            fl = WORLD_MIN_HERO if any(p.get("world") for p in by_shot[sh]) else MIN_HERO
+            fl = (WIDE_MIN_HERO if any(p.get("kind") == "wide" for p in by_shot[sh]) else WORLD_MIN_HERO) if any(p.get("world") for p in by_shot[sh]) else MIN_HERO
             fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {fl}%"})
     hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 
@@ -214,6 +259,53 @@ def check_dark(probes: list[dict], prefix: str) -> list[dict]:
     return out
 
 
+def check_caption(probes: list[dict], prefix: str) -> list[dict]:
+    """WORLD: the caption must be really visible ON TOP in the still: its pill rect holds the caption's gold ink (nothing in 3D can have covered it)."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    out = []
+    for p in probes:
+        rc = (p.get("label") or {}).get("rect")
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not p.get("world") or not rc or not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        box = im.crop((int((rc[0] + 1) / 2 * W), int((1 - rc[3]) / 2 * H), int((rc[2] + 1) / 2 * W), int((1 - rc[1]) / 2 * H)))
+        px = list(box.getdata())
+        gold = sum(1 for r, g, b in px if r > 200 and 150 < g < 245 and b < 120)
+        if px and gold / len(px) < CAP_INK_MIN:
+            out.append({"rule": "caption_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"only {gold / len(px):.3f} of the caption pill is caption ink in the still"})
+    return out
+
+
+def check_env(probes: list[dict], prefix: str) -> list[dict]:
+    """WORLD: a real lit environment: the still's mean luma (not a dark purple void) and the corners not darker than the centre (no vignette)."""
+    try:
+        from PIL import Image, ImageStat
+    except Exception:
+        return []
+    out = []
+    for p in probes:
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not p.get("world") or not img.exists():
+            continue
+        im = Image.open(img).convert("L")
+        W, H = im.size
+        mean = ImageStat.Stat(im).mean[0]
+        cw, ch = W // 6, H // 8
+        corners = [im.crop(b) for b in ((0, 0, cw, ch), (W - cw, 0, W, ch), (0, H - ch, cw, H), (W - cw, H - ch, W, H))]
+        cm = sum(ImageStat.Stat(c).mean[0] for c in corners) / 4
+        mid = ImageStat.Stat(im.crop((W // 3, H // 3, 2 * W // 3, 2 * H // 3))).mean[0]
+        if mean < ENV_MIN_LUMA:
+            out.append({"rule": "env_dark", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"mean luma {mean:.0f} < {ENV_MIN_LUMA}: not a lit world"})
+        if mid > 1 and cm / mid < VIGNETTE_MIN and cm < ENV_MIN_LUMA:
+            out.append({"rule": "vignette", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"corners {cm:.0f} vs centre {mid:.0f}"})
+    return out
+
+
 LABEL_Y = [-0.62, 0.66, 0.3, -0.35]      # the label's height in the frame (fraction of the half height), tried in turn by the label_over_sign autofix
 
 
@@ -256,6 +348,17 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             lines[li]["move"] = nm
             lines[li]["R"] = wf.r0(lines[li].get("ho", 5.0))
             done.append(f"line {li}: move -> {nm} (repeated shot)")
+    for sh in sorted(by.get("payoff_cropped", set())):      # the named thing does not fit: the wide shot of that line goes 25% further back
+        li = line_of(sh)
+        if li is not None:
+            lines[li]["wk"] = round(float(lines[li].get("wk", 1.0)) * 1.25, 2)
+            done.append(f"line {li}: wide shot back (wk {lines[li]['wk']}) - payoff cropped")
+    for sh in sorted(by.get("similar_shot", set())):      # swing that shot's camera a further 30 degrees
+        parts = full.get("parts") or []
+        for q in parts:
+            if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and q["kind"] != "insert":
+                q["off"] = round(q["off"] + (0.5 if q["off"] >= 0 else -0.5), 2)
+                done.append(f"shot {sh}: camera swung (off {q['off']}) - similar shot")
     for sh in sorted(by.get("hero_big", set())):
         li = line_of(sh)
         if li is not None:
@@ -347,7 +450,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         else:
             verdict["warnings"] = col
         skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
-        verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
+        verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
         verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_warnings"] = len(col)

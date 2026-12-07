@@ -179,3 +179,24 @@ def test_number_by_what_it_counts_and_the_new_caption_and_sign_gates():
     mk = lambda **k: {"f": 10, "shot": 0, "world": True, "line": 0, "hero": {"hPct": 35, "inFrame": True, "box": [-0.3, -0.9, 0.5, -0.1]}, "face": [0.1, -0.3, 0.09, 1], "label": {"rect": [-0.8, -0.95, 0.8, -0.35], "over": []}, **k}
     v = q.check([mk()])
     assert any(x["rule"] == "caption_over_hero" for x in v["fails"]) if isinstance(v, dict) else True
+
+
+def test_round4_gates_caption_pose_payoff_similar_and_abbreviations():
+    from pipeline import quality_gates as q
+    assert wf._label({}, "Say each one is 9.6 millimeters tall.") == "9.6 MM" and wf._label({}, "that is 14.4 kilometers high") == "14.4 KM"
+    hero = {"hPct": 40, "fullH": 45, "inFrame": True, "box": [-0.3, -0.5, 0.3, 0.3]}
+    mk = lambda **k: {"f": 10, "shot": 0, "world": True, "line": 0, "kind": "act", "yaw": 0.0, "pose": "walk_point", "limb": 0.5, "motion": 3.0, "hero": hero, "face": [0.0, 0.2, 0.1, 1],
+                      "label": {"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 6.5, "layer": "overlay", "over": [], "behind": 0}, "text": {"n": 0, "off": 0}, "idle": False, **k}
+    rules = lambda *ps: {x["rule"] for x in q.check(list(ps))["fails"]}
+    assert not rules(mk())
+    assert "caption_small" in rules(mk(label={"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 3.0, "layer": "overlay", "over": []}))
+    assert "caption_occluded" in rules(mk(label={"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 6.5, "layer": "scene", "over": [], "behind": 3}))
+    assert {"pose_idle", "arms_out", "hero_idle"} <= rules(mk(pose="stand", armsOut=True, limb=0.0, motion=0.0))
+    wide = dict(kind="wide", hero={**hero, "hPct": 8, "fullH": 8}, payoff=[-0.4, -0.5, 0.4, 0.6])
+    assert not rules(mk(**wide))
+    assert "payoff_cropped" in rules(mk(**{**wide, "payoff": [-0.4, -0.5, 1.0, 0.6]}))
+    a, b = mk(shot=0, f=10), mk(shot=1, f=60, yaw=0.2)
+    assert "similar_shot" in rules(a, b)
+    assert "similar_shot" not in rules(a, mk(shot=1, f=60, yaw=0.7)) and "similar_shot" not in rules(a, mk(shot=1, f=60, kind="insert", hero=None))
+    parts = wf.world_parts([{"a": 0, "n": 150}, {"a": 150, "n": 100}])
+    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "insert"] and {x["kind"] for x in parts} >= {"wide", "act", "insert"}

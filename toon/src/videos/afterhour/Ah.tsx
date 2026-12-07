@@ -27,7 +27,8 @@ import { SPORTS4 } from "./acts/sports4";
 import { buildPops, tickPops, layoutPops, layoutCards, CARD_FLOOR, actPopupBoxes, PopSpec, PopObj } from "./pops";   // Nov 29 mention pops
 import type { ActRun, ActPose } from "./acts/types";
 import { probeFrame } from "./probe";   // Dec 4 render probe (shared)
-import { buildWorld, WorldFull } from "./worldpic";   // Dec 3 style 3 WORLD
+import { buildWorld, WorldFull } from "./worldpic";
+import { WorldCaption, capLayout } from "./worldcap";   // Dec 3 style 3 WORLD
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
 import { GradeEffect } from "./grade";
@@ -807,10 +808,11 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  if (s.world) { fx.grade.mood = [1, 1, 1]; fx.grade.beam = 0; fx.grade.phase = 0.1; fx.grade.edge = 0; fx.vig.darkness = 0; } else { fx.grade.edge = 0.28; fx.vig.darkness = 0.5; }   // Dec 7: a lit daytime world: no violet shadows, no vignette
   if (b.pov3?.fit && s.world) b.pov3.fit(cam);   // WORLD: a sign cut by the frame edge is hidden (never COC / OCA-COLA)
   if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
     const w = b.pov3.probe(ul), fr = f;
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], world: { label: w.label, signs: w.signs, line: w.line } });
+    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff } }); }
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
@@ -845,6 +847,7 @@ export const AhShort: React.FC = () => {
     </ThreeCanvas>}
     {ready && PROPS().pov && <PovOverlay hud={PROPS().pov!} />}
     {ready && PROPS().pov && <UnitLabel />}
+    {ready && SHOTS_.some((x) => x.world) && <WorldCaption lines={(SHOTS_.find((x) => x.world)?.world?.full.lines ?? []).map((l) => ({ a: l.a, n: l.n, label: l.label }))} />}
   </AbsoluteFill>
   );
 };

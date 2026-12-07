@@ -116,11 +116,11 @@ def brand_block(b, th: dict) -> dict:
         dark = sorted(cols, key=lambda c: sum(int(c[i:i + 2], 16) for i in (1, 3, 5)))
         out["cols"], out["acc"] = cols, cols
         out["rim"] = next((c for c in cols if max(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 150 and c != "#ffffff"), cols[0])
-        out["pad"] = dark[0] if th.get("tod") == "night" or sum(int(dark[0][i:i + 2], 16) for i in (1, 3, 5)) < 150 else cols[0]
-        dk = [c for c in cols if lum_hex(c) < 0.3 and sat_hex(c) / max(0.05, max(int(c[i:i + 2], 16) for i in (1, 3, 5)) / 255) >= 0.35]     # a dark coloured brand (navy) gives the dark sky
+        out["pad"] = dark[0] if th.get("tod") == "night" else mix_hex(max(cols, key=sat_hex), "#ffffff", 0.3)      # Dec 7: a day plaza is a pale tint of the brand colour (a black brand colour made a black pad)
+        dk = [c for c in cols if lum_hex(c) < 0.22 and sat_hex(c) / max(0.05, max(int(c[i:i + 2], 16) for i in (1, 3, 5)) / 255) >= 0.35]     # a dark coloured brand (navy) gives the dark sky
         main = dk[0] if dk else max(cols, key=sat_hex)               # else the most saturated colour (a black / white / grey brand keeps the topic's own sky)
         if dk or sat_hex(main) >= 0.3:
-            if th.get("tod") == "night" or lum_hex(main) < 0.3:     # a night topic (moon / space) or a dark brand: a deep gradient of the main colour (+ stars, + the Moon)
+            if th.get("tod") == "night" or (dk and lum_hex(main) < 0.22):     # (Dec 7: a saturated RED / blue brand is a bright brand, not a dark one: LEGO went maroon) a night topic (moon / space) or a dark brand: a deep gradient of the main colour (+ stars, + the Moon)
                 out["sky"] = [mix_hex(main, "#000000", 0.86), mix_hex(main, "#0b1030", 0.55)]
                 out["tod"] = th.get("tod") if th.get("tod") == "night" else "dusk"
             else:                    # a bright brand: a clear blue-ish day sky tinted by its main colour, with the sun
@@ -170,7 +170,7 @@ def world_theme(script: dict) -> dict:
     seed = _hash(str(script.get("id", "")) + str(script.get("slug", "")))
     th = {k: (list(v) if isinstance(v, list) else v) for k, v in base.items()}
     th["name"], th["seed"] = name, seed
-    if re.search(r"\b(moon|lunar|space|orbit|stars?|galaxy|night)\b", low):      # a night topic: stars, and the Moon in the sky when the lines name it
+    if re.search(r"\b(moon|lunar|stars?|galaxy|night)\b", head.lower()) or (re.search(r"\b(moon|lunar|galaxy|night)\b", low) and name != "company"):      # a night topic (the title / tags say so). A passing "space starts at 100 km" is NOT one (Dec 7: LEGO went dark purple)
         th["tod"], th["stars"] = "night", True
     th["body"] = "moon" if re.search(r"\bmoon\b", low) else ("stars" if th.get("tod") == "night" else "sun")
     th.update(brand_block(script.get("brand"), th))
@@ -202,7 +202,7 @@ SKIN_TONES = ["#f1c9a5", "#e0ac84", "#c68a5e", "#a86b45", "#8d5a3b", "#6f4428", 
 THING_NAMES = set(PART_ACTS)
 ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "hop": "bound across it"}
 PART_CAM = {"moon": (8.5, 14.0), "rocket": (8.0, 12.0), "mountain": (8.0, 9.0)}      # (R, focus height): the camera TILTS UP for the sky Moon / the rocket line (focus above the hero, who stays in the lower frame)
-PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 1.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
+PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 4.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
 DH = {"push": (20.0, 13.5), "orbit": (16.0, 16.0), "pullout": (13.5, 20.0), "fly": (16.0, 16.0)}   # camera-to-HERO distance (m) at the start / end of each move: the hero is 30-45% of the frame in EVERY act shot (no wides)
 TILT_KEYS = {"thing:moon", "thing:rocket"}                              # lines whose camera tilts up to the sky Moon
 HERO_NEAR = 13.5                                                        # never nearer than this to the hero (never a huge head)
@@ -257,7 +257,12 @@ def _label(entry: dict, text: str) -> str:
     """The number the line SAYS, verbatim (no card text the narration does not contain); at most one label per line, <= LABEL_MAX chars."""
     ms_ = [x for x in NUM.finditer(text or "") if not re.fullmatch(r"(?:19|20)\d\d", x.group(0).strip())]
     m = next((x for x in sorted(ms_, key=lambda y: -len(y.group(0))) if re.search(r"[a-z%]", x.group(0), re.I)), ms_[0] if ms_ else None)     # prefer the number with a unit
-    return re.sub(r"\s+", " ", m.group(0).strip().upper())[:LABEL_MAX] if m else ""
+    if not m:
+        return ""
+    t = re.sub(r"\s+", " ", m.group(0).strip().upper())
+    for long_, short in LABEL_ABBR:      # Dec 7: the caption is >= 6% of the frame tall, so a long unit word would not fit the width: the standard abbreviation
+        t = re.sub(r"\b" + long_ + r"\b", short, t)
+    return t[:LABEL_MAX]
 
 
 # ---- piece table: camera radius R, focus height ch (the TS set-pieces in worldpic.ts are built to these sizes) and the hero's verb on it
@@ -265,6 +270,7 @@ PIECES = {"earth": (8.0, 7.5, "unroll the tape"), "ringearth": (9.0, 7.5, "run t
           "stack": (9.0, 8.0, "climb the tower"), "thing": (8.0, 4.0, "")}
 SPACING, HERO_H, FOV = 44.0, 4.9, 44.0
 LABEL_MAX = 22
+LABEL_ABBR = [("MILLIMETERS?", "MM"), ("MILLIMETRES?", "MM"), ("CENTIMETERS?", "CM"), ("CENTIMETRES?", "CM"), ("KILOMETERS?", "KM"), ("KILOMETRES?", "KM"), ("PERCENT", "%")]
 TR_LOOK, TR_UP, TR_SW, YAW_END, TR_BUMP = 5.0, 0.0, 0.0, 0.5, 7.0
 
 
@@ -280,7 +286,7 @@ def piece_of(key: str) -> tuple:
 
 def centre(i: int) -> tuple:
     import math
-    return (0.0, math.sin(i * 1.3) * 5, -i * SPACING)
+    return (0.0, 0.0, -i * SPACING)
 
 
 def _lerp(a, b, k):
@@ -392,7 +398,7 @@ def world_lines(plan: dict) -> list:
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
-        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
+        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
     return lines
 
 
@@ -450,6 +456,32 @@ def lint_world(script: dict) -> list:
     return errs
 
 
+KIND_CYCLE = {2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}
+ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
+OFF = {"wide": 0.12, "insert": 0.8}
+
+
+def world_parts(sc: list) -> list:
+    """Dec 7 (Sam: no picture twice): every line is cut into 2-4 shots (~1.5-2 s) that ALTERNATE a wide payoff (the whole named thing, top included, the hero as the scale
+    reference), the hero acting (medium) and an insert close-up on the detail of the action. BUILD's similar_shot rule: against the previous 2 shots the size class
+    differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
+    out = []
+    for i, e in enumerate(sc):
+        np_ = max(2, min(4, round(e["n"] / 48)))
+        kinds = KIND_CYCLE[np_]
+        acts = 0
+        for j, kind in enumerate(kinds):
+            a0, a1 = e["a"] + round(j * e["n"] / np_), e["a"] + round((j + 1) * e["n"] / np_)
+            side = 0
+            if kind == "act":
+                off, side = ACT_OFF[acts % 2], (1 if acts % 2 == 0 else -1)
+                acts += 1
+            else:
+                off = OFF[kind] * (-1 if (i + j) % 2 else 1)
+            out.append({"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side})
+    return out
+
+
 def world_shots(plan: dict, shots: list) -> list:
     """One world shot per ~2 s piece of every line, all windows on ONE world with ONE continuous camera (the spec carries the sampled track)."""
     sc = plan["scenes"]
@@ -459,12 +491,12 @@ def world_shots(plan: dict, shots: list) -> list:
         hs = str((plan.get("hero") or {}).get("skin") or "").lstrip("#")
         look["skin"] = "#" + hs if re.fullmatch(r"[0-9a-fA-F]{6}", hs) else SKIN_TONES[script_theme.get("seed", 0) % len(SKIN_TONES)]
     lines = world_lines(plan)
-    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3}
+    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3, "parts": world_parts(sc)}
+    parts = world_parts(sc)
     out = []
     for i, e in enumerate(sc):
-        n_parts = max(1, round(e["n"] / 54))
-        for j in range(n_parts):
-            a0, a1 = e["a"] + round(j * e["n"] / n_parts), e["a"] + round((j + 1) * e["n"] / n_parts)
-            out.append({"a": a0, "n": a1 - a0, "set": "space", "view": "ws", "chars": [], "cards": [], "things": [],
-                        "world": {"line": i, "full": world}})
+        for q in parts:
+            if q["line"] == i:
+                out.append({"a": q["a"], "n": q["n"], "set": "space", "view": "ws", "chars": [], "cards": [], "things": [],
+                            "world": {"line": i, "full": world, "kind": q["kind"]}})
     return out

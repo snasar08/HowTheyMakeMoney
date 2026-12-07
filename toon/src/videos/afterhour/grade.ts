@@ -13,7 +13,8 @@ uniform vec3 lift;
 uniform float contrast;
 uniform vec3 mood;    // round 4: ONE dominant colour per place (warm gold interior / cool teal / violet night), multiplies the picture
 uniform float beam;   // round 4: cheap window light shaft + haze (screen space, soft diagonal beam from the upper left)
-uniform float beat;   // shot index: moves the light pool around so scenes differ
+uniform float beat;
+uniform float edge;   // Dec 7: how dark the corners get (0 for the lit WORLD format)   // shot index: moves the light pool around so scenes differ
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec3 c = pow(max(inputColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
   float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -37,7 +38,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   vec2 bq = uv - vec2(0.12, 1.06); float ang = dot(normalize(bq), normalize(vec2(0.5, -0.86)));
   float shaft = smoothstep(0.90, 1.0, ang) * (1.0 - smoothstep(0.25, 1.15, length(bq)));
   c += vec3(1.0, 0.86, 0.62) * shaft * 0.085 * beam + vec3(0.5, 0.55, 0.65) * 0.035 * beam * (1.0 - smoothstep(0.0, 0.9, uv.y));   // light shaft + a faint ground haze
-  c *= 1.0 - 0.28 * smoothstep(0.5, 1.0, length((uv - vec2(0.5, 0.5)) * vec2(1.0, 0.7)));   // light falls off to the dark edge
+  c *= 1.0 - edge * smoothstep(0.5, 1.0, length((uv - vec2(0.5, 0.5)) * vec2(1.0, 0.7)));   // light falls off to the dark edge
   outputColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(2.2)), inputColor.a);
 }`;
 
@@ -45,9 +46,10 @@ export class GradeEffect extends Effect {
   constructor() {
     super("GradeEffect", frag, {
       blendFunction: BlendFunction.NORMAL,
-      uniforms: new Map<string, Uniform>([["phase", new Uniform(0)], ["sat", new Uniform(0.98)], ["gammaMid", new Uniform(0.78)], ["lift", new Uniform([0.02, 0.015, 0.06])], ["contrast", new Uniform(1.1)], ["mood", new Uniform(new Vector3(1, 1, 1))], ["beam", new Uniform(0)], ["beat", new Uniform(0)]]),
+      uniforms: new Map<string, Uniform>([["phase", new Uniform(0)], ["sat", new Uniform(0.98)], ["gammaMid", new Uniform(0.78)], ["lift", new Uniform([0.02, 0.015, 0.06])], ["contrast", new Uniform(1.1)], ["mood", new Uniform(new Vector3(1, 1, 1))], ["beam", new Uniform(0)], ["beat", new Uniform(0)], ["edge", new Uniform(0.28)]]),
     });
   }
+  set edge(v: number) { this.uniforms.get("edge")!.value = v; }
   set beat(v: number) { this.uniforms.get("beat")!.value = v; }
   set mood(v: [number, number, number]) { (this.uniforms.get("mood")!.value as Vector3).set(v[0], v[1], v[2]); }
   set beam(v: number) { this.uniforms.get("beam")!.value = v; }
