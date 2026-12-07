@@ -504,7 +504,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
   const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
-  const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.95, 1.05, 0.15); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
+  const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2) - 0.22, 0.5); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
@@ -513,8 +513,10 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] + BASE.x + (ins ? 0 : 0.3 * s), c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
     const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // chest height, to the side of his head: never between the camera and his face
     if (ins) {
-      if (dock) hold = hold.clone().lerp(new Vec(0.95, 1.17, 0.3), s * 0.9);   // the cartridge goes into the console: a clear down-stroke
-      if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.4 * s, 0));   // lifted to play, then lowered
+      // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
+      hold = new Vec(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2), 0.65);
+      if (dock) hold = hold.clone().add(new Vec(0, 0.22 * (1 - s * 0.9), 0));   // the cartridge goes into the console below it: a clear down-stroke
+      if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.15 * s, 0));   // lifted to play, then lowered
     } else hold = hold.clone().lerp(SLOT, s);   // act shot: reach out and PLACE it on the shelf, then take the next
     const sc = ins ? SC : SC * (1 - 0.35 * s), p = lerpV(plate, hold, up);
     it.scale.setScalar(sc);
@@ -531,15 +533,15 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
   const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] + 0.3, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
-  const G = grp(c);
+  const G = grp(c), OX = ACT_BRAND.pins ? 0 : 0.6;   // Dec 7 (face_covered): in the act shot the TV and table sit further right, never behind his face
   actLight(G);
   const tv = new THREE.Group(); tv.name = "tv"; tv.userData.product = true;   // the game on the TV is the product being shown
-  const shelfTick = actShelf(G, A, D); tv.position.set(0.95, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
+  const shelfTick = actShelf(G, A, D); tv.position.set(0.95 + OX, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
   bx(tv, 1.5, 0.95, 0.1, "#15151a", 0, 0.5, 0, 0.015); bx(tv, 0.5, 0.08, 0.3, "#15151a", 0, 0.0, 0, 0.01);
   const W = 256, H = 160, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g2 = cv.getContext("2d")!, tex = new THREE.CanvasTexture(cv);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.84), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.5, 0.056); tv.add(scr);
-  const table = bx(G, 1.4, 0.06, 0.6, "#f4efe6", 0.95, 0.62, 0.2, 0.015); void table; for (const x of [0.35, 1.55]) bx(G, 0.06, 0.6, 0.06, "#6b7280", x, 0.3, 0.2, 0.01);
-  const con = productItem("prod_console", A, D); con.scale.setScalar(2.0); con.position.set(0.95, 0.75, 0.2); con.userData.product = true; G.add(con); (con.getObjectByName("cart") as THREE.Object3D).position.y = 0.045;
+  const table = bx(G, 1.4, 0.06, 0.6, "#f4efe6", 0.95 + OX, 0.62, 0.2, 0.015); void table; for (const x of [0.35 + OX, 1.55 + OX]) bx(G, 0.06, 0.6, 0.06, "#6b7280", x, 0.3, 0.2, 0.01);
+  const con = productItem("prod_console", A, D); con.scale.setScalar(2.0); con.position.set(0.95 + OX, 0.75, 0.2); con.userData.product = true; G.add(con); (con.getObjectByName("cart") as THREE.Object3D).position.y = 0.045;
   const pad = bx(G, 0.26, 0.07, 0.12, "#e9e9ee", 0, 0, 0, 0.008); bx(pad, 0.05, 0.012, 0.012, D, -0.06, 0.04, 0, 0); bx(pad, 0.012, 0.05, 0.012, D, -0.06, 0.04, 0, 0); for (const x of [0.04, 0.09]) bx(pad, 0.026, 0.012, 0.026, A, x, 0.04, 0, 0);
   const HE: EL = [[0, "focus"], [1.6, "grin"], [2.6, "laugh"]];
   return { tick(t) {
