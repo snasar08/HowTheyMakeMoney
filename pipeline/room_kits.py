@@ -74,7 +74,7 @@ LINE_NOUNS = [
 ]
 # Dec 3 (Costco round): FOOD / PRODUCT nouns. A line that names a food shows a real piece (a stand with a tray, the food and a drink) and the hero takes a bite (act eat_bite).
 # FOOD_PARTS = the library (toon/src/videos/afterhour/food.ts FOODS; a test keeps them equal). A noun in PRODUCT_NOUNS whose part is NOT in FOOD_PARTS fails lint and the message names the missing part to build.
-PRODUCT_PARTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge"]     # toon/src/videos/afterhour/products.ts PRODUCTS (a test keeps them equal)
+PRODUCT_PARTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet"]     # toon/src/videos/afterhour/products.ts PRODUCTS (a test keeps them equal)
 # non-food products a line may name: strict (new scripts) = the line shows the piece and he shows it (show_product); a part not built yet is named in the error
 PRODUCT_NOUNS2 = [
     (r"\b(playing cards?|decks? of cards)\b", "prod_deck"), (r"\b(consoles?|famicom|nes|entertainment system)\b", "prod_console"), (r"\b(game ?boys?|handhelds?)\b", "prod_handheld"),
@@ -93,7 +93,7 @@ PRODUCT_NOUNS = [
 for _t in KITS.values():
     for _w, _p in (("hot dog", "hot_dog"), ("burger", "burger"), ("pizza", "pizza"), ("ice cream", "ice_cream"), ("coffee", "coffee"), ("donut", "donut"), ("chicken", "chicken"), ("fries", "fries"), ("soda", "soda"), ("cake", "cake"), ("sandwich", "sandwich"), ("cookie", "cookie"), ("taco", "taco"), ("burrito", "burrito"), ("burrito bowl", "bowl")):
         _t.setdefault(_w, (_p, "floor", "eat_bite"))
-    for _w, _p in (("cards", "prod_deck"), ("deck", "prod_deck"), ("console", "prod_console"), ("consoles", "prod_console"), ("handheld", "prod_handheld"), ("tablet", "prod_tablet"), ("cartridge", "prod_cartridge"), ("games", "prod_cartridge")):
+    for _w, _p in (("cards", "prod_deck"), ("deck", "prod_deck"), ("console", "prod_console"), ("consoles", "prod_console"), ("handheld", "prod_handheld"), ("tablet", "prod_tablet"), ("consoles sold", "prod_fleet"), ("cartridge", "prod_cartridge"), ("games", "prod_cartridge")):
         _t[_w] = (_p, "floor", "show_product")
 
 

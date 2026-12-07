@@ -322,7 +322,7 @@
           "view": "ms",
           "add": [
             {
-              "name": "prod_console",
+              "name": "prod_fleet",
               "at": "p6"
             }
           ],

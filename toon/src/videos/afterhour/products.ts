@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { toonMat, outline } from "./common";
 
-export const PRODUCTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge"] as const;
+export const PRODUCTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet"] as const;
 export type Product = (typeof PRODUCTS)[number];
 export const isProduct = (n: string): n is Product => (PRODUCTS as readonly string[]).includes(n);
 
@@ -23,10 +23,15 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
       for (const [x, y] of [[-0.05, 0.19], [0.05, 0.03]]) { const pp = box(c, 0.026, 0.026, 0.008, i % 2 ? "#d3202f" : "#15151a", x, y, 0.002, 0); pp.rotation.z = Math.PI / 4; }
       const mid = box(c, 0.05, 0.05, 0.008, i % 2 ? "#d3202f" : "#15151a", 0, 0.11, 0.002, 0); mid.rotation.z = Math.PI / 4;
     }
-  } else if (kind === "prod_console") {                    // a box console: white lower body, RED top half, dark cartridge slot, a cartridge going in, and TWO WIRED CONTROLLERS (white, red buttons) on the front edge
-    box(g, 0.3, 0.045, 0.2, "#f4f1ea", 0, -0.014, 0, 0.007); const deep = "#" + new THREE.Color(accent).multiplyScalar(0.72).getHexString(); box(g, 0.3, 0.035, 0.2, deep, 0, 0.026, 0, 0.007); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.046, 0.0, 0); for (const z of [-0.06, 0.06]) box(g, 0.2, 0.004, 0.012, "#15151a", 0, 0.045, z, 0); box(g, 0.3, 0.012, 0.004, "#15151a", 0, 0.012, 0.101, 0);
+  } else if (kind === "prod_console") {                    // Dec 7 (Famicom read as a pink slab): a chunky TWO-TONE box: WHITE lower body + RED upper body (flat saturated colours), dark cartridge slot, a cartridge going in, and TWO WIRED CONTROLLERS (white pads, red buttons) joined to the front by cords
+    box(g, 0.3, 0.05, 0.2, "#fbfaf6", 0, -0.025, 0, 0.007); box(g, 0.3, 0.05, 0.2, "#" + new THREE.Color(accent).multiplyScalar(0.62).getHexString(), 0, 0.025, 0, 0.007); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.052, 0.0, 0); for (const z of [-0.06, 0.06]) box(g, 0.2, 0.004, 0.012, "#15151a", 0, 0.051, z, 0); box(g, 0.3, 0.012, 0.004, "#15151a", 0, 0.0, 0.101, 0);
+    box(g, 0.3, 0.01, 0.004, "#15151a", 0, 0.05, 0.101, 0); box(g, 0.06, 0.02, 0.004, "#fbfaf6", -0.09, 0.025, 0.102, 0);
     const cart = box(g, 0.1, 0.1, 0.018, "#9aa0a8", 0, 0.1, 0, 0.005); cart.name = "cart"; box(cart, 0.07, 0.04, 0.02, accent, 0, 0.01, 0, 0);
-    for (const sx of [-1, 1]) { box(g, 0.012, 0.012, 0.07, "#15151a", sx * 0.09, -0.012, 0.135, 0); box(g, 0.085, 0.022, 0.05, "#f4f1ea", sx * 0.09, -0.012, 0.19, 0.005); box(g, 0.03, 0.006, 0.02, "#15151a", sx * 0.105, 0.0, 0.19, 0); cyl(g, 0.009, 0.008, accent, sx * 0.07, 0.0, 0.19, 0); cyl(g, 0.009, 0.008, accent, sx * 0.095, 0.0, 0.19, 0); }
+    for (const [sx, nm] of [[-1, "L"], [1, "R"]] as const) {
+      const pad = new THREE.Group(); pad.name = "pad" + nm; g.add(pad); box(pad, 0.085, 0.022, 0.05, "#fbfaf6", 0, 0, 0, 0.005); box(pad, 0.085, 0.006, 0.05, "#c9c9cf", 0, 0.012, 0, 0); box(pad, 0.03, 0.006, 0.02, "#15151a", -0.02, 0.013, 0, 0); cyl(pad, 0.009, 0.008, accent, 0.012, 0.013, 0, 0); cyl(pad, 0.009, 0.008, accent, 0.034, 0.013, 0, 0);
+      const cord = box(g, 0.01, 0.01, 1, "#15151a", 0, 0, 0, 0); cord.name = "cord" + nm; cord.userData.sx = sx; pad.userData.sx = sx;
+    }
+    padRig(g, 0);
   } else if (kind === "prod_handheld") {                   // a grey handheld: lit screen, ROUND pad + 2 round buttons in a row (generic layout)
     box(g, 0.17, 0.27, 0.04, "#aeb3bb", 0, 0, 0, 0.007); box(g, 0.12, 0.1, 0.012, "#15151a", 0, 0.07, 0.022, 0);
     const scr = box(g, 0.1, 0.08, 0.013, "#9bd36a", 0, 0.07, 0.025, 0); scr.name = "screen";
@@ -36,12 +41,29 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
     box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); const sc = box(g, 0.235, 0.125, 0.022, "#8fe0ff", 0, 0, 0.002, 0); sc.name = "screen"; box(sc, 0.1, 0.03, 0.004, "#ffffff", -0.04, 0.03, 0.002, 0); box(sc, 0.05, 0.05, 0.004, "#3b82f6", 0.06, -0.02, 0.002, 0);
     const L = box(g, 0.05, 0.17, 0.03, "#e60026", -0.157, 0, 0, 0.006); L.name = "ctrlL"; const R = box(g, 0.05, 0.17, 0.03, "#1ea0e0", 0.157, 0, 0, 0.006); R.name = "ctrlR";
     cyl(L, 0.012, 0.016, "#f4f1ea", 0, 0.04, 0.02, 0).rotation.x = Math.PI / 2; cyl(R, 0.012, 0.016, "#f4f1ea", 0, -0.04, 0.02, 0).rotation.x = Math.PI / 2;
+  } else if (kind === "prod_fleet") {                      // Dec 7 ("consoles sold 870M+"): a growing ROW of DIFFERENT consoles: a box console, a handheld, a tablet console and a second console, ranked in a stack (useProduct adds units)
+    const row = (name: string, x: number, y: number, build: (u: THREE.Group) => void) => { const u = new THREE.Group(); u.name = name; u.position.set(x, y, 0); g.add(u); build(u); return u; };
+    row("unit0", -0.17, -0.09, (u) => { box(u, 0.2, 0.034, 0.14, "#fbfaf6", 0, -0.017, 0, 0.006); box(u, 0.2, 0.034, 0.14, accent, 0, 0.017, 0, 0.006); box(u, 0.07, 0.01, 0.02, "#15151a", 0, 0.036, 0, 0); });
+    row("unit1", 0.0, -0.065, (u) => { box(u, 0.1, 0.17, 0.035, "#aeb3bb", 0, 0.085, 0, 0.006); box(u, 0.075, 0.06, 0.012, "#9bd36a", 0, 0.12, 0.02, 0); cyl(u, 0.014, 0.012, dark, -0.022, 0.04, 0.02, 0).rotation.x = Math.PI / 2; });
+    row("unit2", 0.17, -0.07, (u) => { box(u, 0.2, 0.12, 0.022, "#15151a", 0, 0.06, 0, 0.006); box(u, 0.18, 0.1, 0.024, "#8fe0ff", 0, 0.06, 0.002, 0); box(u, 0.035, 0.125, 0.026, "#e60026", -0.118, 0.06, 0, 0.005); box(u, 0.035, 0.125, 0.026, "#1ea0e0", 0.118, 0.06, 0, 0.005); });
+    row("unit3", -0.17, -0.005, (u) => { box(u, 0.17, 0.03, 0.12, "#fbfaf6", 0, -0.015, 0, 0.006); box(u, 0.17, 0.03, 0.12, "#2f6bd8", 0, 0.015, 0, 0.006); });
+    row("unit4", 0.17, 0.05, (u) => { box(u, 0.12, 0.14, 0.03, "#e8b923", 0, 0.07, 0, 0.006); box(u, 0.08, 0.05, 0.012, "#2b3a2b", 0, 0.1, 0.018, 0); });
   } else {                                                 // a STACK of 4 game cases: each with a black spine and a different coloured cover art band (the top one is lifted by useProduct)
     const arts = ["#e63946", "#2a7de1", "#2fbf71", "#f4b400"];
     for (let i = 0; i < 4; i++) { const c = new THREE.Group(); c.name = "case" + i; c.position.set(0.004 * (i % 2 ? 1 : -1), -0.075 + i * 0.05, 0); c.rotation.x = -0.18; g.add(c);
       box(c, 0.12, 0.042, 0.1, "#f4f1ea", 0, 0, 0, 0.005); box(c, 0.122, 0.044, 0.02, "#15151a", 0, 0, -0.04, 0); box(c, 0.1, 0.03, 0.004, arts[i], 0, 0, 0.052, 0); box(c, 0.04, 0.012, 0.005, "#ffffff", 0.02, 0, 0.054, 0); }
   }
   return g;
+};
+
+/** console controllers: `drop` (item units) lowers the two pads below the front edge and stretches their cords to reach them (insert: the hands hold the pads, the console is seen above) */
+export const padRig = (g: THREE.Object3D, drop: number) => {
+  for (const nm of ["L", "R"]) {
+    const pad = g.getObjectByName("pad" + nm), cord = g.getObjectByName("cord" + nm); if (!pad || !cord) continue; const sx = pad.userData.sx as number;
+    pad.position.set(sx * (0.09 + 0.45 * drop), -0.012 - drop, 0.19 + 0.9 * drop);
+    const a = new THREE.Vector3(sx * 0.09, -0.02, 0.1), b = pad.position.clone().add(new THREE.Vector3(0, 0, -0.025)), L = a.distanceTo(b);
+    cord.position.copy(a).lerp(b, 0.5); cord.scale.set(1, 1, L); cord.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), b.clone().sub(a).normalize());
+  }
 };
 
 /** Dec 4 (Nintendo: "he just holds it"): the hero USES the product in real, readable moves, one stroke per ~1.1 s (s runs 0..1..0 smoothly; the wrist travels >= 0.4 m per stroke, no fidgeting):
@@ -54,7 +76,12 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THR
     const h = new THREE.Vector3(0.08 * s, -0.04 - 0.17 * s, 0.1); const top = by("card4"); if (top) { top.position.x = h.x * 0.8; top.position.y = h.y + 0.06; top.rotation.z = (4 - 2) * a * (1 - s); }
     return h;
   }
-  if (kind === "prod_console") { const c = by("cart"); const y = 0.025 + 0.17 * (1 - s); if (c) c.position.y = y; return new THREE.Vector3(0.0, y + 0.03, 0.05); }
+  if (kind === "prod_fleet") {      // units appear one after another (a growing row), the working hand lifts the newest one
+    const n = 3 + Math.min(2, Math.floor(s * 2 + t * 0.5)); for (let i = 0; i < 5; i++) { const u = by("unit" + i); if (u) { u.visible = i < n; const k = i < n ? 1 : 0; u.scale.setScalar(k); } }
+    const nu = by("unit" + (n - 1)); if (nu) nu.position.y += 0.012 * Math.sin(t * 6);
+    return new THREE.Vector3(0.0, 0.05 + 0.05 * s, 0.08);
+  }
+  if (kind === "prod_console") { padRig(g, (g.userData.padDrop as number) ?? 0); const c = by("cart"); const y = 0.025 + 0.17 * (1 - s); if (c) c.position.y = y; return new THREE.Vector3(0.0, y + 0.03, 0.05); }
   if (kind === "prod_handheld") {
     const sc = by("screen") as THREE.Mesh | undefined; if (sc) (sc.material as THREE.MeshBasicMaterial).color?.setHSL(s > 0.3 ? (t * 0.6) % 1 : 0.6, 0.6, s > 0.3 ? 0.62 : 0.3);
     const A = by("btnA"), B = by("btnB"); if (A) A.position.z = 0.026 - (s > 0.5 && Math.sin(t * 9) > 0 ? 0.008 : 0); if (B) B.position.z = 0.026 - (s > 0.5 && Math.sin(t * 9) < 0 ? 0.008 : 0);
