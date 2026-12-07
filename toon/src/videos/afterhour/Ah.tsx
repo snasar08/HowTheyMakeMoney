@@ -94,6 +94,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
 const INS_HID: THREE.Object3D[] = [];
+let LATE_HIDE: (() => void) | null = null;
 export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, tv: 4.2 };
 for (const s of SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
@@ -520,7 +521,10 @@ const Inner: React.FC = () => {
     const v = gl.getDrawingBufferSize(new THREE.Vector2()); c.setSize(v.x, v.y, false);
     return c;
   }, [gl, scene, camera, fx]);
-  useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; core.render(); }, 1);
+  useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
+    LATE_HIDE?.();   // Dec 7: the pins / noBystanders hiding is applied again right before the draw: something between the component body and the draw (the characters' and the room's own per-frame updates) re-shows pieces, and a monitor + desk + bystander showed through an insert at frame 325
+    core.render();
+  }, 1);
 
   const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], ts = (f - s.a) / 30, tl = ts + (s.t0 ?? 0) / 30 + (s.act?.off ?? 0), u = ease((f - s.a) / Math.max(1, s.n - 1));
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
@@ -865,7 +869,7 @@ const Inner: React.FC = () => {
     }
   if (s.noBystanders) { const cast = new Set<THREE.Object3D>(b.chars.map((c0) => c0.root)); scene.traverse((o) => { if (o.userData.char && !cast.has(o) && o.visible) { o.visible = false; INS_HID.push(o); } }); }   // decided per SHOT (never pops in and out): no bystanders in this whole shot
   };
-  hideNow();
+  hideNow(); LATE_HIDE = hideNow;
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
