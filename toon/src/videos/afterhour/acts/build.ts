@@ -534,16 +534,16 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** play_game: a game line: a TV with a moving game (a scrolling course, a red jumper), a console on the table and a controller in his hands, thumbs working; he cheers when the jumper clears a gap */
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
-  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] + 0.3, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
+  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: mixHex(A, "#ffffff", 0.7), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] - 0.5, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
   const G = grp(c), OX = ACT_BRAND.pins ? 0 : 0.6; if (ACT_BRAND.pins) G.userData.insertKeep = true;   // Dec 7 (face_covered): in the act shot the TV and table sit further right, never behind his face
   actLight(G);
   const tv = new THREE.Group(); tv.name = "tv"; tv.userData.product = true;   // the game on the TV is the product being shown
-  const shelfTick = actShelf(G, A, D); tv.position.set(0.95 + OX, 1.1, -0.1); tv.rotation.y = -0.3; G.add(tv);
+  const shelfTick = ACT_BRAND.pins ? (_t: number) => {} : actShelf(G, A, D); tv.position.set(0.95 + OX, ACT_BRAND.pins ? 1.18 : 1.1, -0.1); if (ACT_BRAND.pins) tv.scale.setScalar(0.8); tv.rotation.y = -0.3; G.add(tv);
   bx(tv, 1.5, 0.95, 0.1, "#15151a", 0, 0.5, 0, 0.015); bx(tv, 0.5, 0.08, 0.3, "#15151a", 0, 0.0, 0, 0.01);
   const W = 256, H = 160, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g2 = cv.getContext("2d")!, tex = new THREE.CanvasTexture(cv);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.84), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.5, 0.056); tv.add(scr);
-  const table = bx(G, 1.4, 0.06, 0.6, "#f4efe6", 0.95 + OX, 0.62, 0.2, 0.015); void table; for (const x of [0.35 + OX, 1.55 + OX]) bx(G, 0.06, 0.6, 0.06, "#6b7280", x, 0.3, 0.2, 0.01);
-  const con = productItem("prod_console", A, D); con.scale.setScalar(2.0); con.position.set(0.95 + OX, 0.75, 0.2); con.userData.product = true; G.add(con); (con.getObjectByName("cart") as THREE.Object3D).position.y = 0.045;
+  if (!ACT_BRAND.pins) { bx(G, 1.4, 0.06, 0.6, "#f4efe6", 0.95 + OX, 0.62, 0.2, 0.015); for (const x of [0.35 + OX, 1.55 + OX]) bx(G, 0.06, 0.6, 0.06, "#6b7280", x, 0.3, 0.2, 0.01); }
+  const con = productItem("prod_console", A, D); con.scale.setScalar(2.0); con.position.set(0.95 + OX, 0.75, 0.2); con.userData.product = true; (con.getObjectByName("cart") as THREE.Object3D).position.y = 0.045; if (!ACT_BRAND.pins) G.add(con);
   const pad = bx(G, 0.26, 0.07, 0.12, "#e9e9ee", 0, 0, 0, 0.008); bx(pad, 0.05, 0.012, 0.012, D, -0.06, 0.04, 0, 0); bx(pad, 0.012, 0.05, 0.012, D, -0.06, 0.04, 0, 0); const btns = [0.04, 0.09].map((x) => bx(pad, 0.026, 0.012, 0.026, A, x, 0.04, 0, 0));
   const HE: EL = [[0, "focus"], [1.6, "grin"], [2.6, "laugh"]];
   return { tick(t) {
@@ -553,10 +553,14 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const jump = Math.max(0, Math.sin(t * 4)), jy = 100 - 46 * jump; g2.fillStyle = A; g2.fillRect(70, jy, 20, 20); g2.fillStyle = "#fff"; g2.fillRect(80, jy + 4, 6, 6); tex.needsUpdate = true;
     const bob = Math.sin(t * 6) * 0.015;
     hero.root.position.set(c.heroAt[0] + (ACT_BRAND.pins ? 0.75 : -0.35), c.heroAt[1] + Math.abs(bob), c.heroAt[2] + (ACT_BRAND.pins ? 0.4 : 0.45)); hero.root.rotation.y = ACT_BRAND.pins ? 0 : 0.3;   // (insert: the hidden hero stands at the pad so his arms can really reach it: the probe measures his real hands)
-    const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.55 + 0.3 * lift + bob, 0.95) : new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85);   // insert: the pad is held low and centred under the TV, both forearms rise from the bottom edge pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2, 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);
+    const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), PS = ACT_BRAND.pins ? 2.0 : 1;
+    // Dec 7 (SMB insert: pad and hands not visible): the INSERT is a player-POV shot: the TV with the level in the upper half, the pad (2x) held in both hands in the lower half; the room, table and console are not drawn
+    const hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.62 + 0.02 * lift + bob, 1.5) : new Vec(0.3 * lift, 0.8 + 0.4 * lift + bob, 0.85);
+    pad.scale.setScalar(PS); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2 + (ACT_BRAND.pins ? 0.9 : 0), 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);   // (insert: tilted back toward the player's face so the buttons read)
     // PLAYING: the right thumb hits A / B in rhythm (the button goes down with it), the left thumb works the D-pad on the off-beat: thumb presses of ~7 cm at ~1.4 Hz
-    const pr = Math.max(0, Math.sin(t * 9)), pl = Math.max(0, -Math.sin(t * 9)); const lean = ACT_BRAND.pins ? Math.sin(t * 4) : 0;   // the player leans the pad left / right with the jumps on the TV (the jumper jumps at sin(t * 4)) btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
-    const rT = world(c, new Vec(hp.x + 0.1, hp.y + 0.05 - 0.07 * pr + 0.06 * lean, hp.z + 0.02)), lT = world(c, new Vec(hp.x - 0.1, hp.y + 0.05 - 0.07 * pl - 0.06 * lean, hp.z + 0.02));
+    const pr = Math.max(0, Math.sin(t * 9)), pl = Math.max(0, -Math.sin(t * 9)), lean = ACT_BRAND.pins ? Math.sin(t * 4) : 0;   // the player leans the pad left / right with the jumps on the TV
+    btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
+    const rT = world(c, new Vec(hp.x + 0.1 * PS, hp.y + (0.05 - 0.07 * pr) * PS + 0.06 * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0))), lT = world(c, new Vec(hp.x - 0.1 * PS, hp.y + (0.05 - 0.07 * pl) * PS - 0.06 * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0)));
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };
   } };
