@@ -818,11 +818,11 @@ const Inner: React.FC = () => {
     if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
     let top = 0.9;
     b.cardMs.forEach((m) => {
-      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, hc = wf * ratio * asp;
+      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, kk = m.scale.x / ((m.userData.base as number) || 1), hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
       let yc = Math.min(0.66, top - hc);
-      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.92 - hc);   // his head is in the way: the very top
+      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.9 - hc);   // his head is in the way: the very top
       top = yc - hc - 0.03;
-      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
+      const gw = (m.geometry as THREE.PlaneGeometry).parameters.width;
       m.userData.hide = false; m.visible = true;
       m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
       m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
