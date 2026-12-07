@@ -502,7 +502,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
   const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
-  const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2) - 0.22, 0.5); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
+  const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2) - 0.22, 0.5); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;
   return { tick(t) {
@@ -513,17 +513,18 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // chest height, to the side of his head: never between the camera and his face
     if (ins) {
       // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
-      hold = new Vec(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2), 0.65);
+      hold = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65);
       if (dock) hold = hold.clone().add(new Vec(0, 0.22 * (1 - s * 0.9), 0));   // the cartridge goes into the console below it: a clear down-stroke
       if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.15 * s, 0));   // lifted to play, then lowered
     } else hold = hold.clone().lerp(SLOT, s);   // act shot: reach out and PLACE it on the shelf, then take the next
     const sc = ins ? SC : SC * (1 - 0.35 * s), p = lerpV(plate, hold, up);
     if (ins) {   // Dec 7 (object_cut): centre the product's real bounding box (not its origin) on the frame centre, measured once at rest
-      if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
+      if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
         cen = world(c, H0).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())); }
       p.add(cen); }
     it.scale.setScalar(sc);
     it.position.copy(p); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); const off0 = useProduct(it, kind, t, s).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
+    if (ins) { G.updateMatrixWorld(true); const dx = world(c, new Vec(0.5, 0, 0)).x - new THREE.Box3().setFromObject(it).getCenter(new Vec()).x; p.x += dx; it.position.x += dx; }   // the live box stays centred sideways (parts slide in the use-move)
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move
     const rT = lerpV(rest(hero, "r", -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), lT = lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(p.x - 0.22 * (kind === "prod_cartridge" ? 0 : 1), p.y - 0.1, p.z + 0.02)), up);
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]);   // (his real arms keep working even when the rig shows the forearms: the idle probe watches the wrist path)
