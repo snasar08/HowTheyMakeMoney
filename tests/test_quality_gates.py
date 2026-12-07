@@ -242,3 +242,17 @@ def test_idle_measure_samples_finely_and_is_relative():
     f = pathlib.Path(__file__).resolve().parent.parent / "toon" / "src" / "videos" / "afterhour" / "idle.check.ts"
     r = subprocess.run([node, str(f)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_repeat_check_flags_the_same_picture_and_the_same_insert(tmp_path):
+    from PIL import Image, ImageDraw
+    def pic(name, rects):
+        im = Image.new("RGB", (180, 320), (200, 200, 200)); d = ImageDraw.Draw(im)
+        for r, c in rects: d.rectangle(r, fill=c)
+        p = tmp_path / name; im.save(p); return str(p)
+    a = pic("a.jpg", [((40, 100, 140, 300), (10, 10, 10))])
+    b = pic("b.jpg", [((42, 102, 142, 300), (10, 10, 10))])
+    c = pic("c.jpg", [((0, 0, 90, 150), (250, 250, 250)), ((100, 200, 180, 320), (0, 0, 0))])
+    from pipeline.repeat_check import repeated_shots
+    assert [x["shot"] for x in repeated_shots([(0, a), (1, c), (2, b)])] == [2]
+    assert not repeated_shots([(0, a), (1, c)])

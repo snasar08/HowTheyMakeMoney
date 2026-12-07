@@ -207,6 +207,34 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
     return fails
 
 
+CARD_MASK = [-1.0, 0.40, 1.0, 1.0]      # the year / figure card at the top of a line stays identical across the line's shots: blanked in both pictures
+
+
+def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+    """Dec 7 repeated_shot (pixel, ported from style-s3 98d77c1): each shot's middle probed frame, 32x57 grayscale, global SSIM against the previous 2 shots (card region blanked); AND every insert against EVERY earlier insert on its product crop."""
+    from .repeat_check import repeated_inserts, repeated_shots
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int):
+            by.setdefault(p["shot"], []).append(p)
+    items, ins = [], []
+    for sh in sorted(by):
+        ps = sorted(by[sh], key=lambda q: q.get("f", 0))
+        mid = ps[len(ps) // 2]
+        img = f"{prefix}{mid.get('f')}.jpg"
+        has_card = 0 <= sh < len(shots) and bool(shots[sh].get("cards"))
+        items.append((sh, img, CARD_MASK if has_card else None, f"insert{sh}" if mid.get("pins") else None))      # an insert's own group: insert vs insert is judged on the product crop only (whole inserts share the floor and wall)
+        if mid.get("pins"):
+            ins.append((sh, img, (mid.get("product") or {}).get("box")))
+    out = repeated_shots(items) + repeated_inserts(ins)
+    seen, res = set(), []
+    for x in out:
+        if x["shot"] in seen:
+            continue
+        seen.add(x["shot"]); x["frame"] = by[x["shot"]][0].get("f"); res.append(x)
+    return res
+
+
 def _hue(r, g, b):
     import colorsys
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
@@ -296,6 +324,13 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots):
             shots[i]["noBystanders"] = True
             done.append(f"shot {i}: bystanders left out of the whole shot (a face was cut by the frame edge)")
+    for i in sorted(by.get("repeated_shot", set())):      # Dec 7: the same picture twice: swing that shot's camera to the other side and change its size (a repeated INSERT is the planner's: another product / view)
+        if 0 <= i < len(shots) and not shots[i].get("cam") and not shots[i].get("insert"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            yaw = -0.6 if a.get("yaw", 0) >= 0 else 0.6
+            k = round(min(1.6, max(0.55, a.get("k", 1.0) * (0.8 if a.get("k", 1.0) >= 1.0 else 1.3))), 3)
+            shots[i]["alt"] = {**a, "yaw": yaw, "k": k}
+            done.append(f"shot {i}: repeated picture, camera yaw {yaw} k {k}")
     for i in sorted(by.get("sit_no_seat", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
@@ -326,7 +361,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
