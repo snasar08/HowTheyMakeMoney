@@ -299,7 +299,8 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
 /** Cards and things must sit fully inside the 9:16 frame (and clear of the top subtitle) at every moment of the shot's camera move:
  *  nudge them along the camera's right/up axes, and shrink them when they are simply too big for the view. */
 /** Dec 1 (best-shorts #2): the 2nd, 3rd ... piece of a long act shot is a new angle of the same moment: closer and / or slid sideways */
-const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number }): T => {
+const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number; kind?: string; arg?: { dolly?: number } }): T => {
+  if (a && a.kind?.startsWith("hand_") && a.arg?.dolly && a.arg.dolly > 1) a = { ...a, zoom: (a.zoom ?? 1) * a.arg.dolly };   // a hands insert pulls its camera back along the view ray until its object fits (acts/hands.ts self-fit)
   if (!a || (!a.zoom && !a.side)) return V;
   const d0 = Math.hypot(V.from[0] - V.look[0], V.from[2] - V.look[2]);
   let k = a.zoom ?? 1; if (k < 1 && d0 * k < 3.8) k = d0 < 3.8 ? 1.3 : 3.8 / d0;   // already a close view: pull back instead (a closer piece would crop the face / cards)

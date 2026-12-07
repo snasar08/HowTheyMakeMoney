@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { toonMat, glowMat, outline, canvasTex, seeded } from "../common";
 import { makeThing } from "../things3d";
 import { makeExtra } from "../char";
+import { makeInsertRig } from "../insertrig";
 import type { Char, Expr, Look } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
 
@@ -485,15 +486,19 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   hero.root.position.set(c.heroAt[0] + HERO_X0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
   let parent: THREE.Object3D = G;
   if (insert) {   // the insert rig: hide the person + the kit, draw a plain tabletop in the kit colours on a soft backdrop, two forearms from the frame edge
-    G.visible = false; hero.root.visible = false; (G.userData.extras as Char[]).forEach((e) => (e.root.visible = false));
-    c.root.children.forEach((o) => { if (!(o as THREE.Light).isLight) o.visible = false; });   // the whole room goes: the insert is its own little stage
-    const IR = grp(c); IR.userData.insertRig = true; parent = IR;
-    const bg = new THREE.Mesh(new THREE.SphereGeometry(3.0, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, fog: false, depthWrite: false, map: canvasTex(8, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(th.mat, "#ffffff", 0.55)); gr.addColorStop(0.5, mixc(th.mat, "#ffffff", 0.3)); gr.addColorStop(1, mixc(th.mat, "#000000", 0.3)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }) }));
-    bg.position.set(0, 1, 0.6); IR.add(bg);
-    bx(IR, 5.0, 0.06, 4.0, th.top, 0, TY - 0.03, 0.6, 0.02);
+    G.visible = false; (G.userData.extras as Char[]).forEach((e) => (e.root.visible = false));
+    // the shared insert rig (insertrig.ts, ported from BUILD): hides the person and EVERYTHING else that draws (the whole scene, once, for the whole shot: a prop can never sit between the camera and the named object),
+    // then two fixed-length forearms enter from the bottom edge, mirrored, elbows below the frame; the frame height at the work point sets their length
+    const dollyRef = { v: 1 }, cp = (arg as { cam?: number[][] }).cam, wk = new THREE.Vector3(c.heroAt[0] + P0.x, c.heroAt[1] + P0.y, c.heroAt[2] + P0.z);
+    let Hf = 2; if (cp && cp.length === 3) { const d = [cp[0], cp[1]].map((p) => new THREE.Vector3(c.heroAt[0] + p[0], c.heroAt[1] + p[1], c.heroAt[2] + p[2]).distanceTo(wk)); Hf = 2 * ((d[0] + d[1]) / 2) * Math.tan((62 * PI) / 360); }
+    const ir = makeInsertRig(c, hero, { sleeve: th.mat, skin: arg.skin ?? "#c68642", mat: th.mat, top: th.top, look: new Vec(wk.x, wk.y, wk.z), tableY: c.heroAt[1] + TY, H: () => Hf * dollyRef.v, cam: () => { const q = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), lk = new THREE.Vector3(c.heroAt[0] + (cp?.[2][0] ?? 0), c.heroAt[1] + (cp?.[2][1] ?? 0.9), c.heroAt[2] + (cp?.[2][2] ?? 0.55));
+      const m = cp && cp.length === 3 ? new THREE.Vector3(c.heroAt[0] + (cp[0][0] + cp[1][0]) / 2, c.heroAt[1] + (cp[0][1] + cp[1][1]) / 2, c.heroAt[2] + (cp[0][2] + cp[1][2]) / 2) : new THREE.Vector3(c.heroAt[0] - 0.2, c.heroAt[1] + 1.35, c.heroAt[2] + 1.5);
+      q.position.copy(lk).add(m.sub(lk).multiplyScalar(dollyRef.v)); q.up.set(0, 1, 0); q.lookAt(lk); q.updateMatrixWorld(true); return q; } });
+    (c as unknown as { dollyRef: { v: number } }).dollyRef = dollyRef;
+    const IR = grp(c); ir.group.add(IR); parent = IR;   // IR: the step objects' frame, at the hero root like the old stage
     const mm = mesh(new THREE.PlaneGeometry(1.5, 0.95), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.004, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; mm.userData.noOcc = true; IR.add(mm);
     const num = G.userData.num as THREE.Object3D | undefined; if (num) IR.add(num);
-    RIGS.set(hero, makeRig(c, IR, th.mat, arg.skin ?? "#c68642"));
+    RIGS.set(hero, ir);
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
   const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2);
@@ -502,7 +507,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   if (!insert) cull(c, G, entry);
   const tickAt = (t: number) => {
     const tt = t + t0;
-    entry.position.set(base.x + 0.9 * (1 - seg(tt, 0.0, 0.42)), base.y, base.z + 0.35 * (1 - seg(tt, 0.0, 0.42)));
+    const sl = 1 - seg(tt, 0.0, 0.42);
+    if (insert) entry.position.set(base.x, base.y + 0.1 * sl, base.z);   // an insert is framed on its object: it settles onto the table from just above (never arrives from outside the frame)
+    else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
     hero.set(tt, "stand", expr(tt)); run(tt);
     (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones
@@ -515,7 +522,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   if (camP && camP.length === 3) {
     const pc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), at = c.heroAt, LK = new THREE.Vector3(at[0] + camP[2][0], at[1] + camP[2][1], at[2] + camP[2][2]);   // cameras are relative to the hero's root (which stands at HERO_X0)
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
-    const times = insert ? [0.5, 0.9, 1.3, 1.7, 2.1] : [1.2, 2.0, 2.8];
+    const times = insert ? [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6] : [1.2, 2.0, 2.8];
     const objBox = (k: THREE.Vector3) => {
       pc.position.copy(k); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
       const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
@@ -527,14 +534,25 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     };
     const setKs = (k: number, dx = 0) => { (c as unknown as { ks: number; dx: number }).ks = k; (c as unknown as { dx: number }).dx = dx; G2.scale.setScalar(k); base = new Vec(P0.x * (1 - k) + dx, P0.y * (1 - k), P0.z * (1 - k)); };
     if (insert) {
-      let k = 4.0, fitted = false;
-      for (; k >= 0.4 && !fitted; k = Math.round(k * 0.92 * 1000) / 1000) {
-        setKs(k); let worst = 0;
-        for (const p of poses) for (const t of times) { tickAt(t); const b = objBox(p); if (b) worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); }
-        fitted = worst <= 0.9;
-        if (fitted) break;
+      // the object is framed from its MEASURED box (world bounds of its visible meshes, every pose and every moment of the shot): for each camera distance (the dolly: 1x = the planned view, then back along
+      // the view ray) the biggest scale (small things like a tea bag or spoon scale up to 14x) whose box stays inside +-0.9 of the frame; the first distance where the object's SMALLEST share of the frame is
+      // >= 20% (target ~25%, never above 45% at its biggest) wins. The gate minimum (15%) is never lowered.
+      const basePoses = poses.map((p) => p.clone()), dollied = (d: number) => basePoses.map((p) => LK.clone().add(p.clone().sub(LK).multiplyScalar(d)));
+      const dr = (c as unknown as { dollyRef?: { v: number } }).dollyRef;
+      let best = { d: 1, k: 0.4, lo: -1 }, k = 1, fitted = false;
+      for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2]) {
+        const ps = dollied(d); let found = false;
+        for (let kk = 14.0; kk >= 0.4; kk = Math.round(kk * 0.95 * 1000) / 1000) {
+          setKs(kk); let worst = 0, hi = 0, lo = 9;
+          for (const p of ps) for (const t of times) { tickAt(t); const b = objBox(p); if (!b) continue; worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
+            const sh = Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4; hi = Math.max(hi, sh); lo = Math.min(lo, sh); }
+          if (worst <= 0.9 && hi <= 0.45) { found = true; if (lo > best.lo) best = { d, k: kk, lo }; break; }
+          if (worst <= 0.9 && hi > 0.45) continue;
+        }
+        if (found && best.lo >= 0.2 && best.d === d) break;
       }
-      setKs(Math.max(0.4, k)); if ((globalThis as { AH_FITLOG?: boolean }).AH_FITLOG !== false) if (false) console.warn("HFIT " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
+      (arg as { dolly?: number }).dolly = best.d; if (dr) dr.v = best.d; k = best.k; fitted = best.lo >= 0;
+      setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
       const hp = new THREE.Vector3(at[0] + HERO_X0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
       const covered = () => { let worst = 0;
