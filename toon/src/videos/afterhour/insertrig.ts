@@ -13,14 +13,14 @@ const part = (g: THREE.Object3D, geo: THREE.BufferGeometry, col: string, ink = 0
 
 /** hide the person and the whole room (lights stay), then build the little stage: soft backdrop in the brand colour, a plain tabletop, two forearms.
  *  Call BEFORE the act creates its own groups (anything created afterwards is visible). The forearms run out through the BOTTOM edge of the frame. */
-export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: string; mat: string; top: string; look: THREE.Vector3; tableY: number; /** the frame height in metres at the product (2 d tan(fov/2)): the forearm is a fixed ~46% of it, its elbow just below the frame */ H?: number | (() => number); /** directions the forearms run out of the frame (default: down and a little toward the camera, ~17 deg off vertical: they enter from the bottom edge) */ dirs?: [THREE.Vector3, THREE.Vector3]; /** a slanted / top-down camera (hands-on): the forearms run along the camera's own DOWN vector (+ a little toward the lens), kept above the tabletop, and each hand is pulled down the screen until its elbow is below the frame bottom */ cam?: () => THREE.PerspectiveCamera }): InsertRig {
+export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: string; mat: string; top: string; look: THREE.Vector3; tableY: number; /** the frame height in metres at the product (2 d tan(fov/2)): the forearm is a fixed ~46% of it, its elbow just below the frame */ H?: number | (() => number); /** directions the forearms run out of the frame (default: down and a little toward the camera, ~17 deg off vertical: they enter from the bottom edge) */ dirs?: [THREE.Vector3, THREE.Vector3]; /** a slanted / top-down camera (hands-on): the forearms run along the camera's own DOWN vector (+ a little toward the lens), kept above the tabletop, and each hand is pulled down the screen until its elbow is below the frame bottom */ cam?: () => THREE.PerspectiveCamera; /** the backdrop colour (default: mat); the planner rotates it through the brand palette so consecutive inserts never share a wall */ bg?: string; /** the step object's world box (null when none): the hands grip its LEFT and RIGHT sides as the camera sees them, never its front */ obj?: () => THREE.Box3 | null }): InsertRig {
   hero.root.visible = false;
   c.root.children.forEach((ch) => { if (!(ch as THREE.Light).isLight) ch.visible = false; });
   // everything ELSE in the scene that draws (the room, its people, the sky) is hidden too, lights stay: a bystander's face can never sit at the edge of an insert
   for (let n: THREE.Object3D = c.root; n.parent; n = n.parent) n.parent.children.forEach((ch) => { if (ch === n) return; ch.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points; if (m.isMesh || m.isSprite || m.isLine || m.isPoints) o.visible = false; }); });
   const IR = new THREE.Group(); IR.userData.insertRig = true; c.root.add(IR);
   const bg = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, fog: false, depthWrite: false, map: canvasTex(8, 256, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(o.mat, "#000000", 0.5)); gr.addColorStop(0.5, mixc(o.mat, "#000000", 0.62)); gr.addColorStop(1, mixc(o.mat, "#000000", 0.74));
+    const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(o.bg ?? o.mat, "#000000", 0.5)); gr.addColorStop(0.5, mixc(o.bg ?? o.mat, "#000000", 0.62)); gr.addColorStop(1, mixc(o.bg ?? o.mat, "#000000", 0.74));
     g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }) }));   // a dark brand-colour wall: white / red products pop
   bg.name = "insert_backdrop"; bg.position.copy(o.look); IR.add(bg);
   const top = part(IR, new THREE.BoxGeometry(7, 0.06, 6), o.top, 0.02); top.position.set(o.look.x, o.tableY - 0.03, o.look.z); top.name = "insert_table"; top.userData.noOcc = true;
@@ -42,11 +42,27 @@ export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: 
     let nn: THREE.Vector3[] | null = null;
     if (cm) { cm.updateMatrixWorld(true); const e = cm.matrixWorld.elements, r = new THREE.Vector3(e[0], e[1], e[2]), u = new THREE.Vector3(e[4], e[5], e[6]), bk = new THREE.Vector3(e[8], e[9], e[10]);
       nn = [-1, 1].map((sg) => { const n = u.clone().multiplyScalar(-1).addScaledVector(r, sg * 0.22).addScaledVector(bk, 0.1); return n.normalize(); }); }
-    const hs = [a, b].map((h, i) => { const q = h.clone();
+    // the hands grip the object's LEFT and RIGHT sides AS THE CAMERA SEES THEM: the target that is further left on screen goes to the left forearm (arms never cross), and a hand that sits in front of the
+    // object (inside its screen-width, nearer the camera than its centre) slides sideways along the camera's right axis to the object's edge (<= 0.14 m), so it never hides the front of the object
+    let ta = a, tb = b;
+    if (cm) {
+      cm.updateMatrixWorld(true); const e = cm.matrixWorld.elements, r = new THREE.Vector3(e[0], e[1], e[2]), bk = new THREE.Vector3(e[8], e[9], e[10]);
+      if (a.dot(r) > b.dot(r)) { ta = b; tb = a; }
+      const bb = o.obj?.();
+      if (bb && !bb.isEmpty()) {
+        const ctr = bb.getCenter(new THREE.Vector3()); let lo = 9, hi = -9; const v = new THREE.Vector3();
+        for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const d = v.set(x, y, z).sub(ctr).dot(r); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+        const side = (h: THREE.Vector3, sg: number) => { const rel = h.clone().sub(ctr), s = rel.dot(r), inFront = rel.dot(bk) > 0.02;
+          if (!inFront || s < lo - 0.02 || s > hi + 0.02) return h;
+          const want = sg < 0 ? lo - 0.07 : hi + 0.07, mv = Math.max(-0.14, Math.min(0.14, want - s)); return h.clone().addScaledVector(r, mv); };
+        ta = side(ta, -1); tb = side(tb, 1);
+      }
+    }
+    const hs = [ta, tb].map((h, i) => { const q = h.clone();
       if (cm && nn) { q.y = Math.max(q.y, o.tableY + 0.03); for (let it = 0; it < 60; it++) { tmpV.copy(q).addScaledVector(nn[i], LF).project(cm); if (tmpV.y < -1.04 || tmpV.z > 1) break; q.addScaledVector(nn[i], 0.02); q.y = Math.max(q.y, o.tableY + 0.03); } }
       else q.y = Math.min(q.y, yMax(i));
       return q; });
-    const shift = hs[0].clone().sub(a).add(hs[1].clone().sub(b)).multiplyScalar(0.5);
+    const shift = hs[0].clone().sub(ta).add(hs[1].clone().sub(tb)).multiplyScalar(0.5);
     hs.forEach((h, i) => {
       const n = (nn ? nn[i] : dirs[i]).clone().normalize(), A = arms[i];
       A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.07, 0.015, 0.05));

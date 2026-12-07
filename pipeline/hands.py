@@ -191,12 +191,15 @@ def act_for(sc: dict, theme: dict) -> dict:
 
 
 KIT = {"throw": "range", "cook": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
-CLOSE_VIEWS = ["acthIa", "acthIb", "acthIe", "acthIf", "acthIg", "acthIh", "acthIi", "acthIj", "acthIk", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # INSERT RIG cameras (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
+CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
+CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
 HERO_X = -0.4                                                                # the recurring person stands left of the work area (acts/hands.ts)
+INS_ELEV = (25.0, 45.0)                                                      # an insert looks down at the object from 25-45 degrees above the table (a grazing low camera sees the front of everything; a steep one is a floor plan)
+INS_AZ_APART = 25.0                                                          # consecutive inserts differ by >= 25 degrees of azimuth
 INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
 FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25)}
 HGT = {"open": 0.32, "cook": 0.1}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
@@ -407,7 +410,7 @@ def insert_ok(view: str, kind: str, ks: float | None = None) -> bool:
 def insert_scale(view: str, kind: str, dolly: float = 1.0) -> float:
     """The object scale that makes the step object fill ~30% of this insert (25-45% target) and stay fully visible; the biggest scale in 0.5-4.0 that still fits."""
     best = 0.5
-    for i in range(0, 71):
+    for i in range(0, 271):                                                  # up to 14x: a tea bag or a spoon is scaled up to fill an insert (acts/hands.ts self-fit)
         ks = 0.5 + i * 0.05
         share, full = work_share(view, kind, ks, dolly)
         full = full and insert_framing(view, kind, ks, dolly)[0] <= EDGE_MARGIN
@@ -418,9 +421,24 @@ def insert_scale(view: str, kind: str, dolly: float = 1.0) -> float:
     return round(best, 2)
 
 
-def close_ok(view: str) -> bool:
-    """An insert camera: both hands in frame, both sleeves leave the frame (an arm can never float), and the step object can reach >= 15% of the frame while fully visible."""
+def cam_elev(view: str) -> float:
+    """Elevation (degrees above the table plane) of a camera looking at its work point."""
+    import math
     from . import facemap
+    f, _t, lk = facemap.VIEWS[view]
+    return math.degrees(math.atan2(f[1] - lk[1], math.hypot(f[0] - lk[0], f[2] - lk[2])))
+
+
+def az_apart(a: str, b: str) -> bool:
+    d = abs(cam_az(a) - cam_az(b)) % 360
+    return min(d, 360 - d) >= INS_AZ_APART
+
+
+def close_ok(view: str) -> bool:
+    """An insert camera: 25-45 degrees above the object, both hands in frame, both sleeves leave the frame (an arm can never float), and the step object can reach >= 15% of the frame while fully visible."""
+    from . import facemap
+    if view not in CLOSE_FALLBACK and not INS_ELEV[0] <= cam_elev(view) <= INS_ELEV[1]:
+        return False
     f, t, lk = facemap.VIEWS[view]
     for p in (f, t):
         for h in HANDS_AT:
@@ -449,6 +467,7 @@ def view_ok(view: str) -> bool:
 def hands_problems(shots: list) -> list[str]:
     """Plan check for a HANDS Short: every shot a hand act, head rules, no repeated picture, a mid-shot result at least every 3 close-ups."""
     out, close_run, seen_pairs = [], 0, {}
+    prev_in = None
     last: list = []
     last_mid = None
     for i, s in enumerate(shots):
@@ -457,7 +476,7 @@ def hands_problems(shots: list) -> list[str]:
         if not k.startswith(ACT_PREFIX):
             out.append(f"shot {i}: not a hand act ({k or 'none'})")
             continue
-        if v not in CLOSE_VIEWS + MID_VIEWS + WIDE_VIEWS or not view_ok(v):
+        if v not in CLOSE_VIEWS + CLOSE_FALLBACK + MID_VIEWS + WIDE_VIEWS or not view_ok(v):
             out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
         if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
@@ -471,6 +490,16 @@ def hands_problems(shots: list) -> list[str]:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
             last_mid = v
+        if v in CLOSE_VIEWS + CLOSE_FALLBACK and not k.endswith("_mid"):
+            ar_ = s["act"].get("arg") or {}
+            if prev_in is not None:
+                if not az_apart(prev_in[0], v):
+                    out.append(f"shot {i}: insert {v} is within {INS_AZ_APART:.0f} deg azimuth of the previous insert {prev_in[0]}")
+                if ar_.get("bg") and ar_.get("bg") == prev_in[1]:
+                    out.append(f"shot {i}: insert backdrop {ar_.get('bg')} repeats the previous insert's")
+                if ar_.get("size") and ar_.get("size") == prev_in[2]:
+                    out.append(f"shot {i}: insert size class {ar_.get('size')} repeats the previous insert's")
+            prev_in = (v, ar_.get("bg"), ar_.get("size"))
         last.append(v)
         close_run = 0 if k.endswith("_mid") else close_run + 1
         if close_run > 3:
@@ -489,13 +518,17 @@ def hands_problems(shots: list) -> list[str]:
     return out
 
 
-def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None) -> str:
+def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None, prev_ins: str | None = None, avoid: tuple = ()) -> str:
     """The camera for a shot: view_ok, and for an insert the framing rule for THIS act's object (insert_ok: the object never touches the edge, no sleeve over it). Order of
     preference: a camera never used in this script at all, then one not yet used with this act, then anything not in the last two; the per-script used-set means the
     same camera + object pair is only ever picked twice when every alternative is used up."""
     ok = [v for v in cands if view_ok(v)] or cands
     if prev_mid and cands[0] in MID_VIEWS:
         ok = [v for v in ok if mid_apart(prev_mid, v)] or ok
+    if avoid:
+        ok = [v for v in ok if v not in avoid] or ok                              # a result camera that was one of the last two results is a repeated picture (thumbnail gate)
+    if prev_ins and cands[0] not in MID_VIEWS and cands[0] not in WIDE_VIEWS:
+        ok = [v for v in ok if az_apart(prev_ins, v)] or ok                   # consecutive inserts look from a different side (>= 25 deg azimuth)
     base = kind[:-4] if kind.endswith("_mid") else kind
     far = [v for v in ok if v not in last[-2:]]
     for pool in ([v for v in far if ("*", v) not in used and (base, v) not in used], [v for v in far if (base, v) not in used], far, ok):
@@ -505,9 +538,10 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
 
 
 def _views_for(kind: str, mid: bool) -> list:
-    """The cameras an act twin may use: a close-up from the close list, a result from the mid list (a THROW result is the whole room: wide)."""
+    """The cameras an act twin may use: a close-up from the close list (25-45 deg above the object; the steeper fallback list only when none of those can frame this object), a result from the mid list (a THROW result is the whole room: wide)."""
     if not mid:
-        return CLOSE_VIEWS
+        base = kind[len(ACT_PREFIX):] if kind.startswith(ACT_PREFIX) else kind
+        return CLOSE_VIEWS if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + CLOSE_FALLBACK
     return WIDE_VIEWS if kind.startswith("hand_throw") else MID_VIEWS
 
 
@@ -546,7 +580,11 @@ def ah_hands(shots: list, plan: dict) -> None:
             out += [shots[i] for i in g]
     shots[:] = out
     groups = result_of(shots)
-    lastv, used, count, seen_n, prev_mid = [], set(), {}, [], None
+    lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist = [], set(), {}, [], None, None, 0, []
+    pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
+    for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
+        if q and q not in pal:
+            pal.append(q)
     for g in groups:
         for j, idx in enumerate(g):
             s = shots[idx]
@@ -568,15 +606,23 @@ def ah_hands(shots: list, plan: dict) -> None:
             a["kind"] = base + ("_mid" if result else "")
             if result:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
-            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None)
+            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else ())
             if result and not a["kind"].startswith("hand_throw"):
                 prev_mid = s["view"]
+                mid_hist.append(s["view"])
             count[s["view"]] = count.get(s["view"], 0) + 1
             from . import facemap
             a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])
             nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
             seen_n.append((a["kind"], s["view"]))
             if not result:
+                prev_ins = s["view"]
+                if pal:
+                    a["arg"]["bg"] = pal[n_ins % len(pal)]                            # the backdrop colour rotates through the brand palette
+                a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
+                a["arg"]["t0"] = float(a.get("off") or 0)
+                a["arg"]["size"] = "tight" if n_ins % 2 == 0 else "wide"             # size class alternates: tight (28-45% of the frame) / wide (20-42%)
+                n_ins += 1
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
                 # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size

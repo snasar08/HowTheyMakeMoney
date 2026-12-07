@@ -223,6 +223,7 @@ const pour: Body = (c, th, G, hero) => {
   const liq = cy(glass, 0.088, 1, th.liquid, 0, 0.0, 0, 0); liq.scale.y = 0.001;
   const bot = new THREE.Group(); G.add(bot);
   cy(bot, 0.075, 0.24, th.accent, 0, 0.12, 0, 0.01); cy(bot, 0.03, 0.12, th.accent, 0, 0.3, 0, 0.01, 0.075); cy(bot, 0.034, 0.03, "#f4f1ea", 0, 0.375, 0, 0);
+  bot.traverse((q) => { q.userData.noBox = true; });   // the pour is framed on its TARGET (cup + stream): the bottle tip sweeps wide and may cross out of frame
   const stream = cy(G, 0.014, 1, th.liquid, 0, 0, 0, 0); stream.visible = false;
   const mouth0 = new Vec(0.0, TY + 0.46, 0.6);
   return (t) => {
@@ -480,7 +481,7 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
-  const arg = (c.arg ?? {}) as { ks?: number; skin?: string };
+  const arg = (c.arg ?? {}) as { ks?: number; skin?: string; bg?: string; size?: string; dur?: number; t0?: number };
   const ks = insert ? (arg.ks ?? 1.5) : KS_MID;
   (c as unknown as { ks: number }).ks = ks;
   hero.root.position.set(c.heroAt[0] + HERO_X0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
@@ -491,7 +492,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     // then two fixed-length forearms enter from the bottom edge, mirrored, elbows below the frame; the frame height at the work point sets their length
     const dollyRef = { v: 1 }, cp = (arg as { cam?: number[][] }).cam, wk = new THREE.Vector3(c.heroAt[0] + P0.x, c.heroAt[1] + P0.y, c.heroAt[2] + P0.z);
     let Hf = 2; if (cp && cp.length === 3) { const d = [cp[0], cp[1]].map((p) => new THREE.Vector3(c.heroAt[0] + p[0], c.heroAt[1] + p[1], c.heroAt[2] + p[2]).distanceTo(wk)); Hf = 2 * ((d[0] + d[1]) / 2) * Math.tan((62 * PI) / 360); }
-    const ir = makeInsertRig(c, hero, { sleeve: th.mat, skin: arg.skin ?? "#c68642", mat: th.mat, top: th.top, look: new Vec(wk.x, wk.y, wk.z), tableY: c.heroAt[1] + TY, H: () => Hf * dollyRef.v, cam: () => { const q = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), lk = new THREE.Vector3(c.heroAt[0] + (cp?.[2][0] ?? 0), c.heroAt[1] + (cp?.[2][1] ?? 0.9), c.heroAt[2] + (cp?.[2][2] ?? 0.55));
+    const ir = makeInsertRig(c, hero, { sleeve: th.mat, skin: arg.skin ?? "#c68642", mat: th.mat, top: th.top, bg: (arg as { bg?: string }).bg, obj: () => { const bb = new THREE.Box3(), tb = new THREE.Box3(); const g = (c as unknown as { G2?: THREE.Object3D }).G2; if (!g) return null; g.updateWorldMatrix(true, true); g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); }); return bb.isEmpty() ? null : bb; }, look: new Vec(wk.x, wk.y, wk.z), tableY: c.heroAt[1] + TY, H: () => Hf * dollyRef.v, cam: () => { const q = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), lk = new THREE.Vector3(c.heroAt[0] + (cp?.[2][0] ?? 0), c.heroAt[1] + (cp?.[2][1] ?? 0.9), c.heroAt[2] + (cp?.[2][2] ?? 0.55));
       const m = cp && cp.length === 3 ? new THREE.Vector3(c.heroAt[0] + (cp[0][0] + cp[1][0]) / 2, c.heroAt[1] + (cp[0][1] + cp[1][1]) / 2, c.heroAt[2] + (cp[0][2] + cp[1][2]) / 2) : new THREE.Vector3(c.heroAt[0] - 0.2, c.heroAt[1] + 1.35, c.heroAt[2] + 1.5);
       q.position.copy(lk).add(m.sub(lk).multiplyScalar(dollyRef.v)); q.up.set(0, 1, 0); q.lookAt(lk); q.updateMatrixWorld(true); return q; } });
     (c as unknown as { dollyRef: { v: number } }).dollyRef = dollyRef;
@@ -501,7 +502,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     RIGS.set(hero, ir);
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
-  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2);
+  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
   if (!insert) cull(c, G, entry);
@@ -522,7 +523,8 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   if (camP && camP.length === 3) {
     const pc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), at = c.heroAt, LK = new THREE.Vector3(at[0] + camP[2][0], at[1] + camP[2][1], at[2] + camP[2][2]);   // cameras are relative to the hero's root (which stands at HERO_X0)
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
-    const times = insert ? [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6] : [1.2, 2.0, 2.8];
+    const win = arg;   // the fit judges the object over the seconds this shot really shows (planner: dur = shot length, t0 = where it starts in the act), not the whole act
+    const times = insert ? (win.dur ? [0, 1, 2, 3, 4, 5].map((i) => (win.t0 ?? 0) + 0.04 + (win.dur as number) * i / 5) : [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6]) : [1.2, 2.0, 2.8];
     const objBox = (k: THREE.Vector3) => {
       pc.position.copy(k); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
       const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
@@ -539,6 +541,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // >= 20% (target ~25%, never above 45% at its biggest) wins. The gate minimum (15%) is never lowered.
       const basePoses = poses.map((p) => p.clone()), dollied = (d: number) => basePoses.map((p) => LK.clone().add(p.clone().sub(LK).multiplyScalar(d)));
       const dr = (c as unknown as { dollyRef?: { v: number } }).dollyRef;
+      const SZ = arg.size === "wide" ? { lo: 0.2, hi: 0.42 } : { lo: 0.3, hi: 0.5 };   // size class: tight (28-45% of the frame) / wide (20-42%); the gate's 15% minimum is never lowered
       let best = { d: 1, k: 0.4, lo: -1 }, k = 1, fitted = false;
       for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2]) {
         const ps = dollied(d); let found = false;
@@ -546,10 +549,10 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
           setKs(kk); let worst = 0, hi = 0, lo = 9;
           for (const p of ps) for (const t of times) { tickAt(t); const b = objBox(p); if (!b) continue; worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
             const sh = Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4; hi = Math.max(hi, sh); lo = Math.min(lo, sh); }
-          if (worst <= 0.9 && hi <= 0.45) { found = true; if (lo > best.lo) best = { d, k: kk, lo }; break; }
-          if (worst <= 0.9 && hi > 0.45) continue;
+          if (worst <= 0.9 && hi <= SZ.hi) { found = true; if (lo > best.lo) best = { d, k: kk, lo }; break; }
+          if (worst <= 0.9 && hi > SZ.hi) continue;
         }
-        if (found && best.lo >= 0.2 && best.d === d) break;
+        if (found && best.lo >= SZ.lo && best.d === d) break;
       }
       (arg as { dolly?: number }).dolly = best.d; if (dr) dr.v = best.d; k = best.k; fitted = best.lo >= 0;
       setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
