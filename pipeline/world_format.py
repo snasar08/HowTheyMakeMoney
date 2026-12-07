@@ -398,8 +398,34 @@ def world_lines(plan: dict) -> list:
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
-        lines.append({"a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
+    prev = None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
+    for ln in lines:
+        if ln["qv"]:
+            if prev:
+                ln["qratio"] = ln["qv"] / prev
+            prev = ln["qv"]
     return lines
+
+
+UNIT_M = {"km": 1000.0, "kilometer": 1000.0, "kilometers": 1000.0, "kilometre": 1000.0, "kilometres": 1000.0, "mile": 1609.344, "miles": 1609.344, "mi": 1609.344, "mm": 0.001, "millimeter": 0.001, "millimeters": 0.001, "cm": 0.01,
+          "centimeter": 0.01, "centimeters": 0.01, "feet": 0.3048, "foot": 0.3048, "ft": 0.3048, "meter": 1.0, "meters": 1.0, "metre": 1.0, "metres": 1.0, "m": 1.0}
+
+
+def dist_metres(label: str):
+    """a distance label ("14.4 KM", "9.6 MM", "5,256 KM") in metres, or None (not a distance: "1.5 MILLION", "40 %", years ...)"""
+    m = re.match(r"\s*([\d,]*\.?\d+)\s*([a-z]+)", str(label or "").strip().lower())
+    f = UNIT_M.get(m.group(2)) if m else None
+    if not f:
+        return None
+    try:
+        return float(m.group(1).replace(",", "")) * f
+    except ValueError:
+        return None
+
+
+# pictures whose renderer can draw the EARLIER quantity beside this one at the true ratio (worldpic.ts Piece.q): a distance line after another distance line needs one of these
+Q_PICS = {"stack", "line", "earth", "thing:mountain"}
 
 
 # ---- "number by what it counts" (the BUILD rule, ported): the picture must show the KIND of thing the label counts
@@ -447,6 +473,8 @@ def lint_world(script: dict) -> list:
         dim = kd == "distance" and ln["pic"].startswith("thing:") and ln["pic"] != "thing:chart" and re.search(r"\b(?:thick|tall|wide|long|deep|across)\b", str(sc[i].get("text", "")), re.I)      # "14 millimeters thick" measures the thing itself
         if kd and ln["pic"] not in KIND_OK[kd] and not dim and not ln["pic"].startswith("missing:"):
             errs.append(f"world line {i}: label {ln['label']!r} counts a {kd}, but picture {ln['pic']!r} does not show one (use one of: {', '.join(sorted(KIND_OK[kd]))}; no part for the thing to measure against -> build it procedurally)")
+        if kd == "distance" and ln.get("qratio") and ln["pic"] not in Q_PICS and not (ln["pic"].startswith("thing:") and ln.get("meas")):      # round 6 scale_order
+            errs.append(f"world line {i}: scale_order: distance {ln['label']!r} follows an earlier distance line (x{ln['qratio']:.3g}) but picture {ln['pic']!r} cannot draw the earlier quantity beside it in proportion (use one of: {', '.join(sorted(Q_PICS))}, or a thing measured by a tower)")
         if len(ln["label"]) > LABEL_MAX:
             errs.append(f"world line {i}: label too long")
         if ln["label"] and re.sub(r"\D", "", ln["label"]) and re.sub(r"\D", "", ln["label"]) not in re.sub(r"[^\d]", "", text.replace(",", "")) :

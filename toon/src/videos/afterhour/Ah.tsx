@@ -812,7 +812,7 @@ const Inner: React.FC = () => {
   if (b.pov3?.fit && s.world) b.pov3.fit(cam);   // WORLD: a sign cut by the frame edge is hidden (never COC / OCA-COLA)
   if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
     const w = b.pov3.probe(ul), fr = f;
-    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff } }); }
+    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff, q: w.q } }); }
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

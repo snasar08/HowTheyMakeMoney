@@ -5,12 +5,13 @@
 // "AHPROBE {json}" line per frame; stills.mjs / frames.mjs collect them into <prefix>probe.json; pipeline/quality_gates.py reads that sidecar.
 import * as THREE from "three";
 import type { Char } from "./char";
+import { idleMotion, IDLE_DT, IDLE_WINDOW, IDLE_MIN, type IdleSample, type P3 } from "./idle";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
-  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[] };
+  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number } };
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -52,6 +53,22 @@ export function probeFrame(p: ProbeIn) {
       free++; const b = rc.intersectObjects(all, false)[0]; if (b && mainSet.has(b.object)) seen++; else if (b) { const nm = (b.object.name || b.object.parent?.name || (b.object as THREE.Mesh).geometry?.type || "mesh").toString().slice(0, 20); blockers[nm] = (blockers[nm] ?? 0) + 1; }
     }
     out.det = { free, seen, vis: free ? +(seen / free).toFixed(3) : 0, total: NX * NY, blockers };
+  }
+  // ---- round 6 scale_order: the on-screen height (NDC, NOT clipped: a tower running off the top counts in full) of the line's distance object and of the earlier quantity beside it
+  if (p.world && p.world.q) {
+    const hgt = (g: THREE.Object3D) => { let y0 = 9, y1 = -9, x0 = 9, x1 = -9, any = false; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); }); return any ? { h: y1 - y0, inF: x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1 } : null; };
+    const m = hgt(p.world.q.obj), r = p.world.q.ref ? hgt(p.world.q.ref) : null;
+    out.q = { m: m ? +(m.h / 2).toFixed(4) : null, r: r ? +(r.h / 2).toFixed(4) : null, rin: r ? r.inF : false, ratio: p.world.q.ratio ?? null };
+  }
+  // ---- round 6 forearm_short (BUILD insertrig.ts): every visible forearm of an insert is >= 20% of the frame height long inside the frame and reaches the bottom edge
+  if (p.world && p.insert) {
+    const fa: { len: number; touch: boolean }[] = [];
+    scene.traverse((o) => { if (o.name !== "forearm_sleeve" || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
+      const a0 = new THREE.Vector3(0, -0.5, 0).applyMatrix4(o.matrixWorld), b0 = new THREE.Vector3(0, 0.5, 0).applyMatrix4(o.matrixWorld);
+      let len = 0, touch = false, pv: THREE.Vector3 | null = null;
+      for (let j = 0; j <= 80; j++) { const q = a0.clone().lerp(b0, j / 80).project(cam), inF = q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; if (inF && q.y <= -0.97) touch = true; if (pv && inF) len += Math.hypot((q.x - pv.x) * cam.aspect, q.y - pv.y) / 2; pv = inF ? q : null; }
+      fa.push({ len: +len.toFixed(3), touch }); });
+    out.fa = fa;
   }
   if (!hero || p.insert) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
@@ -116,7 +133,18 @@ export function probeFrame(p: ProbeIn) {
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3); out.limb = +limb.toFixed(3);
   { const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); hero.root.worldToLocal(l); hero.root.worldToLocal(r); out.armsOut = Math.abs(l.x) > 0.5 && Math.abs(r.x) > 0.5; }
-  out.idle = motion < 0.18;
+  // Dec 7 round 6 (BUILD idle.ts, ported): 10 Hz samples over the last 0.6 s, each hand measured relative to the pair's midpoint, idle below 0.18; also whether an arm is held out to the side the whole 0.6 s ("presenting")
+  let idleM = 9, armHeld = false;
+  if (p.tl > 0.65) {
+    const smp: IdleSample[] = [], lat: boolean[] = [];
+    const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const m = hero.mouth(), q = hero.root.position; const l2 = hero.root.worldToLocal(l.clone()), r2 = hero.root.worldToLocal(r.clone()); lat.push(Math.max(Math.abs(l2.x), Math.abs(r2.x)) > 0.5);
+      return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3 }; };
+    for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tl - dt); smp.push(trk()); }
+    p.poseAt(p.tl); smp.push(trk());
+    idleM = idleMotion(smp); armHeld = lat.every((v) => v);
+  }
+  out.idleM = +idleM.toFixed(3); out.armHeld = armHeld; out.tl = +p.tl.toFixed(2);
+  out.idle = idleM < IDLE_MIN;
   // ---- text panels fully on screen
   let off = 0, n = 0;
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }

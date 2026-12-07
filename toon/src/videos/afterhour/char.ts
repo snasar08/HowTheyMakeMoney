@@ -13,9 +13,9 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
-  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "pickup" | "place";
+  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "walk_up" | "pickup" | "place";
 export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", "dig", "shrug",
-  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "pickup", "place"];
+  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "walk_up", "pickup", "place"];
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
@@ -863,6 +863,16 @@ function buildChar(look: Look, cheap: boolean): Char {
         legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
         setArm(armR, 1, -sw * 0.6, 0.1, -0.35, 0); setArm(armL, -1, sw * 0.6, 0.1, -0.35, 0);
         rig.rotation.y = sw * 0.06;
+        break;
+      }
+      case "walk_up": {   // Dec 7 round 6: walking toward the thing with the head tipped back, looking UP at it (arms swing; never an arm held out to "present")
+        const ph = t * 6.5, sw = Math.sin(ph);
+        rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
+        const amp = 0.62 / Math.sqrt(sl);
+        legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
+        legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.7 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.7 + 0.05;
+        setArm(armR, 1, -sw * 0.6, 0.1, -0.35, 0); setArm(armL, -1, sw * 0.6, 0.1, -0.35, 0);
+        rig.rotation.y = sw * 0.06; head.rotation.x += -0.42 + 0.04 * Math.sin(ph * 0.5); head.rotation.y += Math.sin(t * 1.3) * 0.08;
         break;
       }
       case "dig": {

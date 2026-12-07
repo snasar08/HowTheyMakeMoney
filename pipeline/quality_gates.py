@@ -39,6 +39,10 @@ WIDE_MIN_HERO = 5.0        # % of the frame height: in a wide payoff shot the he
 EDGE = 0.97                # NDC: the payoff object's box may not touch the frame edge in a wide shot
 IDLE_POSES = {"stand", "cheer", "wave", "shrug", "think", "talk", "point", "facepalm", "sleep"}   # a pose that is not an action (arms out / standing); the hero walks, carries, stacks, measures, points while walking
 LIMB_MIN, TRAVEL_MIN = 0.15, 0.35     # hands moving relative to his root (hero units over 0.6 s) OR the root travelling (hero metres)
+PRESENT_POSES = {"walk_point", "walk_pointl", "point"}      # round 6: an arm held out to PRESENT the thing is not an act; held > 0.5 s (a probed frame past 0.65 s into its shot) it fails pose_idle
+FOREARM_MIN = 0.20         # round 6 forearm_short (BUILD insertrig.ts): a visible forearm of an insert shows >= 20% of the frame height inside the frame ...
+FOREARM_EDGE = True        # ... and reaches the bottom edge of the frame (a stub floating in the picture fails)
+SCALE_STEP = 1.5           # round 6 scale_order: when the real ratio between two number shots of one unit family is >= 1.5x (or <= 1/1.5), the on-screen ratio must go the same way by at least this much
 YAW_APART = 0.436          # 25 degrees (BUILD's similar_shot rule)
 ENV_MIN_LUMA = 85          # mean luma of a world still: a lit daytime world (sky, ground, distance), never a dark purple void
 VIGNETTE_MIN = 0.80        # mean luma of the four corners / the centre
@@ -97,6 +101,22 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "detail_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the named object covers only {dt.get('free', 0)} of {dt.get('total')} samples of the insert frame: it is not shown"})
             elif dt.get("vis", 0) < DETAIL_MIN_VIS:
                 fails.append({"rule": "detail_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"named object {dt['vis'] * 100:.0f}% visible (< {DETAIL_MIN_VIS * 100:.0f}%), covered by {dt.get('blockers')}"})
+        if p.get("world") and p.get("insert") and p.get("fa") is not None:      # round 6 forearm_short: both forearms on screen, each >= 20% of the frame height long and touching the bottom edge
+            fa = p["fa"]
+            if len(fa) < 2:
+                fails.append({"rule": "forearm_short", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"{len(fa)} forearm(s) visible in an insert (need 2)"})
+            for a in fa:
+                if a.get("len", 0) < FOREARM_MIN or (FOREARM_EDGE and not a.get("touch")):
+                    fails.append({"rule": "forearm_short", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"forearm shows {a.get('len', 0) * 100:.0f}% of the frame height (< {FOREARM_MIN * 100:.0f}%) / bottom edge touched: {a.get('touch')}: a stub, not an arm"})
+        qq = p.get("q")
+        if p.get("world") and p.get("kind") == "wide" and qq and qq.get("ratio"):      # round 6 scale_order: the earlier number's object beside this one: bigger must LOOK bigger, in proportion direction
+            m_, r_, rt = qq.get("m"), qq.get("r"), qq["ratio"]
+            if not m_ or not r_ or not qq.get("rin"):
+                fails.append({"rule": "scale_order", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the earlier quantity (x{rt:.3g} of this one) is not in the frame: no scale reference"})
+            else:
+                on = m_ / r_
+                if (rt >= SCALE_STEP and on < SCALE_STEP) or (rt <= 1 / SCALE_STEP and on > 1 / SCALE_STEP) or (1 / SCALE_STEP < rt < SCALE_STEP and not (1 / SCALE_STEP <= on <= SCALE_STEP)):
+                    fails.append({"rule": "scale_order", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"real ratio x{rt:.3g} but on screen x{on:.2f} (this {m_:.2f} vs the earlier {r_:.2f} of the frame height): the bigger number does not look bigger"})
         if not h:
             if p.get("world") and not p.get("insert"):
                 fails.append({"rule": "hero_missing", "shot": p.get("shot"), "frame": p.get("f"), "detail": "no hero on screen (world)"})
@@ -134,6 +154,10 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": f"face at {fc[0]:.2f},{fc[1]:.2f}"})
             if fc and fc[3] and (abs(fc[0]) + fc[2] * FRAME_ASPECT > FACE_EDGE or abs(fc[1]) + fc[2] > FACE_EDGE):      # round 5 face_cut: a face PARTLY outside the frame (head cut at the edge)
                 fails.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"face circle at {fc[0]:.2f},{fc[1]:.2f} radius {fc[2] * FRAME_ASPECT:.2f} x / {fc[2]:.2f} y reaches the frame edge"})
+            if p.get("pose") in PRESENT_POSES and p.get("kind") != "insert" and p.get("tl", 0) > 0.65:
+                fails.append({"rule": "pose_idle", "shot": sh, "frame": f, "detail": f"pose {p.get('pose')} (an arm held out to present) held {p.get('tl')} s: not an act (act {p.get('act')})"})
+            if p.get("armHeld") and p.get("kind") != "insert" and p.get("pose") != "jump":
+                fails.append({"rule": "arms_out", "shot": sh, "frame": f, "detail": f"an arm held out to the side for the whole last 0.6 s (pose {p.get('pose')})"})
             if p.get("pose") in IDLE_POSES and p.get("kind") != "insert":
                 fails.append({"rule": "pose_idle", "shot": sh, "frame": f, "detail": f"pose {p.get('pose')} is not an action (act {p.get('act')})"})
             if p.get("armsOut") and p.get("pose") != "jump":
@@ -205,7 +229,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 
