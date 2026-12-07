@@ -45,7 +45,27 @@ VIGNETTE_MIN = 0.80        # mean luma of the four corners / the centre
 FRAME_ASPECT = 1920 / 1080  # frame height / width: the probe's face radius is in NDC-y units, in NDC-x it is this much wider
 FACE_EDGE = 0.98           # NDC: the whole face circle (centre + radius) must lie inside +-0.98 (a face partly outside the frame is a cut head)
 BACK_DOT = -0.15           # facing (his forward . direction to the camera) at or under this = seen from behind
+DETAIL_MIN_VIS = 0.70      # insert / detail shot: the named object's VISIBLE area >= 70% of its unoccluded area (the hero / a prop / an arm is never in front of it)
+PAYOFF_FILL = 0.20         # wide payoff shot: the named object (or its sign) fills >= 20% of the frame area ...
+PAYOFF_LONG = 0.55         # ... or, for an elongated object (a tower / a row, long side >= 3x the short side in pixels), spans >= 55% of the frame along its long side
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
+
+
+def payoff_fill(box, signs=None, raw: bool = False) -> float:
+    """how much of the frame the named thing fills: >= 1.0 passes. box = payoff NDC [x0, y0, x1, y1]; signs = boxes of the fully visible signs / badges (the named sign counts as the named thing).
+    Area share of the frame, or for an elongated object (long side >= 3x the short side in pixels) the share of the frame along its long side."""
+    best = 0.0
+    for b in [box] + list(signs or []):
+        if not b:
+            continue
+        w, h = max(0.0, min(1, b[2]) - max(-1, b[0])), max(0.0, min(1, b[3]) - max(-1, b[1]))
+        area = w * h / 4
+        wp, hp = w / 2, h / 2 * FRAME_ASPECT      # both in frame-width units
+        r = area / PAYOFF_FILL
+        if min(wp, hp) > 1e-6 and max(wp, hp) / min(wp, hp) >= 3:
+            r = max(r, (w / 2 if wp > hp else h / 2) / PAYOFF_LONG)
+        best = max(best, r)
+    return best * PAYOFF_FILL if raw else best
 
 
 def load(path) -> list[dict]:
@@ -69,6 +89,14 @@ def check(probes: list[dict]) -> dict:
             pb = p.get("payoff")
             if not pb or max(abs(pb[0]), abs(pb[1]), abs(pb[2]), abs(pb[3])) >= EDGE:
                 fails.append({"rule": "payoff_cropped", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the named thing's box {pb} touches / leaves the frame edge in a wide payoff shot"})
+            elif payoff_fill(pb, p.get("sg")) < 1.0:      # round 5 payoff_small: tiny is fine only if the named thing is big
+                fails.append({"rule": "payoff_small", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the named thing fills {payoff_fill(pb, p.get('sg'), raw=True) * 100:.0f}% of the frame (< {PAYOFF_FILL * 100:.0f}% area; a sign counts too; a long thin thing needs {PAYOFF_LONG * 100:.0f}% along its length)"})
+        dt = p.get("det")
+        if p.get("world") and p.get("insert") and dt is not None:      # round 5 detail_occluded: ray-sampled in the probe (first hit is the named object vs anything in front of it)
+            if dt.get("free", 0) < 4:
+                fails.append({"rule": "detail_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the named object covers only {dt.get('free', 0)} of {dt.get('total')} samples of the insert frame: it is not shown"})
+            elif dt.get("vis", 0) < DETAIL_MIN_VIS:
+                fails.append({"rule": "detail_occluded", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"named object {dt['vis'] * 100:.0f}% visible (< {DETAIL_MIN_VIS * 100:.0f}%), covered by {dt.get('blockers')}"})
         if not h:
             if p.get("world") and not p.get("insert"):
                 fails.append({"rule": "hero_missing", "shot": p.get("shot"), "frame": p.get("f"), "detail": "no hero on screen (world)"})
@@ -177,7 +205,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 
@@ -317,6 +345,24 @@ def check_env(probes: list[dict], prefix: str) -> list[dict]:
     return out
 
 
+def check_repeat(probes: list[dict], prefix: str) -> list[dict]:
+    """Round 5 repeated_shot (pixel): each shot's middle probed frame, 32x57 grayscale, SSIM against the previous 2 shots (pipeline/repeat_check.py, self-contained: shared with the other styles)."""
+    from .repeat_check import repeated_shots
+    by: dict = {}
+    for p in probes:
+        if p.get("shot") is not None and p.get("world"):
+            by.setdefault(p["shot"], []).append(p)
+    items = []
+    for sh in sorted(by):
+        ps = sorted(by[sh], key=lambda q: q.get("f", 0))
+        mid = ps[len(ps) // 2]
+        items.append((sh, f"{prefix}{mid.get('f')}.jpg", (mid.get("label") or {}).get("rect"), mid.get("line")))
+    out = repeated_shots(items)
+    for x in out:
+        x["frame"] = (by[x["shot"]][0] or {}).get("f")
+    return out
+
+
 LABEL_Y = [-0.62, 0.66, 0.3, -0.35]      # the label's height in the frame (fraction of the half height), tried in turn by the label_over_sign autofix
 
 
@@ -344,7 +390,7 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             nxt = LABEL_Y[(LABEL_Y.index(cur) + 1) % len(LABEL_Y)] if cur in LABEL_Y else LABEL_Y[1]
             lines[li]["ly"] = nxt
             done.append(f"line {li}: label height {cur} -> {nxt} ({rule})")
-    for sh in sorted((by.get("hero_off_frame", set()) | by.get("sign_covered", set())) - by.get("hero_big", set())):      # the hero slid off the frame: a different camera move (the move decides where the look point swings)
+    for sh in sorted((by.get("hero_off_frame", set()) | by.get("sign_covered", set()) | by.get("face_cut", set())) - by.get("hero_big", set())):      # the hero slid off the frame: a different camera move (the move decides where the look point swings)
         li = line_of(sh)
         if li is not None:
             order = ["orbit", "push", "pullout", "fly"]
@@ -359,15 +405,25 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             lines[li]["move"] = nm
             lines[li]["R"] = wf.r0(lines[li].get("ho", 5.0))
             done.append(f"line {li}: move -> {nm} (repeated shot)")
+    for sh in sorted(by.get("occlusion", set())):      # something stands between the camera and the hero: the other side of him (the camera stays on his front side)
+        for q in full.get("parts") or []:
+            if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and q["kind"] == "act":
+                q["off"] = -q["off"]; q["side"] = -q.get("side", 1) or 1
+                done.append(f"shot {sh}: camera to the other side of the hero (off {q['off']}) - occlusion")
+    for sh in sorted(by.get("payoff_small", set())):      # the named thing is too small in the wide shot: that line's wide shot 20% nearer
+        li = line_of(sh)
+        if li is not None:
+            lines[li]["wk"] = round(max(0.5, float(lines[li].get("wk", 1.0)) * 0.8), 2)
+            done.append(f"line {li}: wide shot nearer (wk {lines[li]['wk']}) - payoff small")
     for sh in sorted(by.get("payoff_cropped", set())):      # the named thing does not fit: the wide shot of that line goes 25% further back
         li = line_of(sh)
         if li is not None:
             lines[li]["wk"] = round(float(lines[li].get("wk", 1.0)) * 1.25, 2)
             done.append(f"line {li}: wide shot back (wk {lines[li]['wk']}) - payoff cropped")
-    for sh in sorted(by.get("similar_shot", set())):      # swing that shot's camera a further 30 degrees
+    for sh in sorted(by.get("similar_shot", set()) | by.get("repeated_shot", set()) | by.get("detail_occluded", set())):      # swing that shot's camera a further 30 degrees (a pixel-level repeat or an occluded detail too)
         parts = full.get("parts") or []
         for q in parts:
-            if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and q["kind"] != "insert":
+            if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and (q["kind"] != "insert" or sh in by.get("detail_occluded", set())):
                 q["off"] = round(q["off"] + (0.5 if q["off"] >= 0 else -0.5), 2)
                 done.append(f"shot {sh}: camera swung (off {q['off']}) - similar shot")
     for sh in sorted(by.get("hero_big", set())):
@@ -461,7 +517,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         else:
             verdict["warnings"] = col
         skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
-        verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
+        verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix) + check_repeat(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
         verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_warnings"] = len(col)

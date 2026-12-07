@@ -57,3 +57,34 @@ def test_face_cut_and_back_only():
     assert "face_cut" not in rules(qg.check([wp(0, 0, face=(-0.4, 0.0, 0.145, 1))]))
     assert "back_only" in rules(qg.check([wp(0, 0, line=0, facing=-0.8), wp(40, 1, line=1)]))
     assert "back_only" not in rules(qg.check([wp(0, 0, line=0), wp(40, 1, line=1, facing=-0.8)]))      # the ending (last line) may show his back
+
+
+def test_detail_occluded():
+    ins = lambda vis, free=100: {"f": 5, "shot": 2, "line": 0, "world": True, "insert": True, "kind": "insert", "hero": None, "det": {"free": free, "seen": int(free * vis), "vis": vis, "total": 336, "blockers": {"head": 3}}}
+    assert "detail_occluded" in rules(qg.check([ins(0.4)]))      # the hero's huge head in front of the brick
+    assert "detail_occluded" in rules(qg.check([ins(1.0, free=0)]))      # the named object is not in the insert frame at all
+    assert "detail_occluded" not in rules(qg.check([ins(0.9)]))
+
+
+def test_pixel_repeat(tmp_path):
+    from PIL import Image, ImageDraw
+    from pipeline import repeat_check as rc
+    def pic(name, boxes):
+        im = Image.new("RGB", (108, 192), (170, 210, 240)); d = ImageDraw.Draw(im)
+        for b, c in boxes:
+            d.rectangle(b, fill=c)
+        p = tmp_path / name; im.save(p); return str(p)
+    a = pic("a.png", [((10, 100, 70, 180), (200, 40, 40)), ((60, 60, 100, 150), (240, 200, 60))])
+    a2 = pic("a2.png", [((12, 102, 72, 182), (200, 40, 40)), ((62, 62, 102, 152), (240, 200, 60))])       # same picture, 2 px shifted
+    b = pic("b.png", [((0, 0, 108, 70), (30, 30, 90)), ((30, 120, 80, 150), (240, 240, 240))])
+    assert rc.repeated_shots([(0, a), (1, b), (2, a2)])[0]["shot"] == 2      # shot 2 repeats shot 0 (within the previous 2)
+    assert not rc.repeated_shots([(0, a), (1, b)])
+    assert not rc.repeated_shots([(0, a), (1, b), (2, b.replace("b.png", "nope.png"))])      # a missing still is skipped
+
+
+def test_payoff_small():
+    wide = lambda pb, sg=None: {**wp(0, 0, kind="wide"), "payoff": pb, "sg": sg or []}
+    assert "payoff_small" in rules(qg.check([wide([-0.078, -0.228, 0.641, 0.011])]))      # the LEGO truck wide shot: 4% of the frame
+    assert "payoff_small" not in rules(qg.check([wide([-0.8, -0.4, 0.8, 0.4])]))           # 32%
+    assert "payoff_small" not in rules(qg.check([wide([-0.014, -0.658, 0.164, 0.502])]))   # a thin tower spanning 58% of the frame height
+    assert "payoff_small" not in rules(qg.check([wide([-0.05, -0.05, 0.05, 0.05], [[-0.9, -0.3, 0.9, 0.3]])]))   # a big sign counts

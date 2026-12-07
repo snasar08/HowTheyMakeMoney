@@ -1,0 +1,67 @@
+"""Near-repeat shot detector (pixel check). SELF-CONTAINED (numpy + PIL only) so every style's gate can import it unchanged.
+
+Spec (Sam / Dec 7): downscale each shot's middle frame to 32x57 grayscale and compare it with the previous 2 shots; SSIM (global-statistics form, see ssim()) above SSIM_MAX = "repeated_shot".
+
+    from pipeline.repeat_check import repeated_shots
+    fails = repeated_shots([(shot_id, "path/to/middle_frame.jpg", optional_mask_rect_ndc, optional_group), ...])      # shots in playing order
+    -> [{"rule": "repeated_shot", "shot": 6, "frame": None, "detail": "..."}]
+
+The optional group (a WORLD / BUILD "line": one sentence = one picture) limits the comparison to shots of the same group: across groups the picture changes by construction (another set-piece, another caption) while the sky / ground gradient of a
+wide shot always correlates, so a cross-group score is noise. The optional mask rect ([x0, y0, x1, y1] in NDC, e.g. the caption pill that stays identical across a line) is blanked in both pictures so a shared caption cannot make two different pictures look alike.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+SIZE = (32, 57)          # width x height of the comparison picture (9:16)
+SSIM_MAX = 0.45          # above this = the same picture twice. Sam's spec said 0.85 (windowed SSIM); calibrated on the LEGO sheet (lego4): the known near-repeat (truck + hero, act vs insert) scores 0.50, the most similar pair of clearly different shots 0.37, all others <= 0.32
+LOOKBACK = 2             # compared with the previous 2 shots
+
+
+def _gray(path, mask=None):
+    import numpy as np
+    from PIL import Image
+    im = Image.open(path).convert("L").resize(SIZE, Image.BILINEAR)
+    a = np.asarray(im, dtype=np.float64)
+    m = np.zeros(a.shape, dtype=bool)
+    if mask:
+        W, H = SIZE
+        x0, x1 = int(max(0, (min(mask[0], mask[2]) + 1) / 2 * W)), int(min(W, (max(mask[0], mask[2]) + 1) / 2 * W + 1))
+        y0, y1 = int(max(0, (1 - max(mask[1], mask[3])) / 2 * H)), int(min(H, (1 - min(mask[1], mask[3])) / 2 * H + 1))
+        m[y0:y1, x0:x1] = True
+    return a, m
+
+
+def ssim(a, b, valid=None) -> float:
+    """SSIM of two equally sized grayscale arrays (0..255) from the GLOBAL statistics of the picture (one window = the whole 32x57 frame, masked pixels left out).
+    Windowed SSIM on a 32x57 picture is dominated by pixel-level structure (a hero shifted by 3 px scored 0.26); the global form measures the shared layout / tone, which is what 'the same picture twice' means."""
+    import numpy as np
+    v = np.ones(a.shape, dtype=bool) if valid is None else valid
+    if v.sum() < 50:
+        return 0.0
+    x, y = a[v], b[v]
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    mx, my = x.mean(), y.mean()
+    cv = ((x - mx) * (y - my)).mean()
+    return float(((2 * mx * my + c1) * (2 * cv + c2)) / ((mx ** 2 + my ** 2 + c1) * (x.var() + y.var() + c2)))
+
+
+def repeated_shots(items, thresh: float = SSIM_MAX, lookback: int = LOOKBACK) -> list[dict]:
+    """items: [(shot, image_path, mask_rect_ndc | None, group | None), ...] in playing order (the 3rd and 4th elements are optional). Returns the repeated_shot fails."""
+    pics = []
+    for it in items:
+        shot, path = it[0], it[1]
+        mask = it[2] if len(it) > 2 else None
+        grp = it[3] if len(it) > 3 else None
+        if path and Path(path).exists():
+            pics.append((shot, *_gray(path, mask), grp))
+    fails = []
+    for n, (sh, a, ma, ga) in enumerate(pics):
+        for pj, b, mb, gb in pics[max(0, n - lookback):n]:
+            if ga is not None and gb is not None and ga != gb:
+                continue
+            s = ssim(a, b, ~(ma | mb))
+            if s > thresh:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"looks like shot {pj}: SSIM {s:.2f} > {thresh} (32x57 grayscale middle frames)"})
+                break
+    return fails
