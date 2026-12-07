@@ -8,7 +8,7 @@
   "hook_style": "challenge",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
   "name_card": "You are Cade Cunningham",
@@ -403,5 +403,146 @@
   "length_test": "long",
   "look": "afterhour",
   "first_comment": "Zero turnovers all game, could you do it? Share your worst turnover 😅",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-141-plan-cade-perfect",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-141-plan-cade-perfect/141-plan-cade-perfect.mp4",
+    "post_at": "2026-12-08T20:30:00-05:00",
+    "buffer_post": "6b173808ed2dd96a906440f0",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-07T22:49:44.439290+00:00",
+    "seconds": 46.44,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "Subtitles occasionally flash slightly ahead of narration audio sync",
+        "Brief rapid camera panning blur during transition cuts"
+      ],
+      "best_fix": "Ensure exact timestamp alignment between caption words and the audio track to improve readability rhythm.",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "dribble",
+          "frames": "0-89",
+          "clear": true,
+          "why": "Character is visibly bouncing and dribbling the basketball on the court."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "90-275",
+          "clear": true,
+          "why": "Character stands with arms spread wide while holding the basketball."
+        },
+        {
+          "kind": "shoot",
+          "frames": "276-353",
+          "clear": true,
+          "why": "Character shoots the basketball towards the hoop with swish results."
+        },
+        {
+          "kind": "dunk",
+          "frames": "426-514",
+          "clear": true,
+          "why": "Character performs slam dunks at the basket."
+        },
+        {
+          "kind": "shoot",
+          "frames": "515-558",
+          "clear": true,
+          "why": "Character shoots from long distance toward the net."
+        },
+        {
+          "kind": "layup",
+          "frames": "559-586",
+          "clear": true,
+          "why": "Character drives and executes a close layup shot."
+        },
+        {
+          "kind": "dunk",
+          "frames": "587-691",
+          "clear": true,
+          "why": "Teammates and character execute slam dunks with 'SLAM!' text indicator."
+        },
+        {
+          "kind": "lift_weights",
+          "frames": "692-818",
+          "clear": true,
+          "why": "Character is inside a gym lifting heavy barbells."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "819-892",
+          "clear": true,
+          "why": "Character lifts championship trophies overhead on the court."
+        },
+        {
+          "kind": "block",
+          "frames": "893-917",
+          "clear": true,
+          "why": "Defensive posture blocking opponent scoring attempts with zero on the scoreboard."
+        },
+        {
+          "kind": "shoot",
+          "frames": "918-1042",
+          "clear": true,
+          "why": "Character takes precise shots keeping opponent score at zero."
+        },
+        {
+          "kind": "dribble",
+          "frames": "1043-1151",
+          "clear": true,
+          "why": "Character dribbling the ball while pondering loneliness and perfection."
+        },
+        {
+          "kind": "layup",
+          "frames": "1229-1331",
+          "clear": true,
+          "why": "Character passes the ball to the front row for the first turnover."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @42: jump inside shot (22) - something teleports?",
+      "shot 1 @43: jump inside shot (16) - something teleports?",
+      "shot 1 @44: jump inside shot (20) - something teleports?",
+      "shot 1 @45: jump inside shot (23) - something teleports?",
+      "shot 1 @46: jump inside shot (24) - something teleports?",
+      "shot 1 @47: jump inside shot (20) - something teleports?",
+      "shot 3 @157: jump inside shot (24) - something teleports?",
+      "shot 3 @209: jump inside shot (22) - something teleports?",
+      "shot 4 @210: only 9 frames (flash cut?)",
+      "shot 6 @308: jump inside shot (23) - something teleports?",
+      "shot 7 @318: jump inside shot (27) - something teleports?",
+      "shot 7 @347: jump inside shot (27) - something teleports?",
+      "shot 13 @513: jump inside shot (16) - something teleports?",
+      "shot 13 @514: jump inside shot (24) - something teleports?",
+      "shot 13 @515: jump inside shot (26) - something teleports?",
+      "shot 13 @516: jump inside shot (17) - something teleports?",
+      "shot 15 @580: only 4 frames (flash cut?)",
+      "shot 17 @632: only 4 frames (flash cut?)",
+      "shot 18 @637: jump inside shot (23) - something teleports?",
+      "shot 18 @680: jump inside shot (27) - something teleports?",
+      "shot 20 @730: jump inside shot (24) - something teleports?",
+      "shot 20 @763: jump inside shot (22) - something teleports?",
+      "shot 21 @771: jump inside shot (28) - something teleports?",
+      "shot 21 @772: jump inside shot (25) - something teleports?",
+      "shot 21 @805: jump inside shot (16) - something teleports?",
+      "shot 21 @806: jump inside shot (26) - something teleports?",
+      "shot 21 @807: jump inside shot (28) - something teleports?",
+      "shot 22 @810: only 5 frames (flash cut?)",
+      "shot 25 @908: jump inside shot (25) - something teleports?",
+      "shot 27 @985: jump inside shot (28) - something teleports?",
+      "shot 28 @992: jump inside shot (22) - something teleports?",
+      "shot 28 @993: jump inside shot (19) - something teleports?",
+      "shot 28 @994: jump inside shot (20) - something teleports?",
+      "shot 28 @995: jump inside shot (14) - something teleports?",
+      "shot 28 @1027: jump inside shot (15) - something teleports?",
+      "shot 28 @1028: jump inside shot (18) - something teleports?",
+      "shot 28 @1029: jump inside shot (18) - something teleports?",
+      "shot 28 @1031: jump inside shot (25) - something teleports?",
+      "shot 29 @1035: jump inside shot (20) - something teleports?",
+      "shot 30 @1098: jump inside shot (25) - something teleports?"
+    ]
+  }
 }
