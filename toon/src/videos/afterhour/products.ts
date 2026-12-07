@@ -23,21 +23,23 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
       for (const [x, y] of [[-0.05, 0.19], [0.05, 0.03]]) { const pp = box(c, 0.026, 0.026, 0.008, i % 2 ? "#d3202f" : "#15151a", x, y, 0.002, 0); pp.rotation.z = Math.PI / 4; }
       const mid = box(c, 0.05, 0.05, 0.008, i % 2 ? "#d3202f" : "#15151a", 0, 0.11, 0.002, 0); mid.rotation.z = Math.PI / 4;
     }
-  } else if (kind === "prod_console") {                    // a box console: white body, brand stripe, a cartridge going into the top slot, a small controller in front
-    box(g, 0.3, 0.07, 0.2, "#f4f1ea", 0, 0, 0, 0.007); box(g, 0.3, 0.02, 0.202, accent, 0, 0.03, 0, 0); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.036, 0.0, 0);
+  } else if (kind === "prod_console") {                    // a box console: white lower body, RED top half, dark cartridge slot, a cartridge going in, and TWO WIRED CONTROLLERS (white, red buttons) on the front edge
+    box(g, 0.3, 0.045, 0.2, "#f4f1ea", 0, -0.014, 0, 0.007); const deep = "#" + new THREE.Color(accent).multiplyScalar(0.72).getHexString(); box(g, 0.3, 0.035, 0.2, deep, 0, 0.026, 0, 0.007); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.046, 0.0, 0); for (const z of [-0.06, 0.06]) box(g, 0.2, 0.004, 0.012, "#15151a", 0, 0.045, z, 0); box(g, 0.3, 0.012, 0.004, "#15151a", 0, 0.012, 0.101, 0);
     const cart = box(g, 0.1, 0.1, 0.018, "#9aa0a8", 0, 0.1, 0, 0.005); cart.name = "cart"; box(cart, 0.07, 0.04, 0.02, accent, 0, 0.01, 0, 0);
-    box(g, 0.1, 0.03, 0.06, "#cfd3d8", 0.02, -0.01, 0.15, 0.005); cyl(g, 0.008, 0.01, accent, 0.05, 0.008, 0.15, 0);
+    for (const sx of [-1, 1]) { box(g, 0.012, 0.012, 0.07, "#15151a", sx * 0.09, -0.012, 0.135, 0); box(g, 0.085, 0.022, 0.05, "#f4f1ea", sx * 0.09, -0.012, 0.19, 0.005); box(g, 0.03, 0.006, 0.02, "#15151a", sx * 0.105, 0.0, 0.19, 0); cyl(g, 0.009, 0.008, accent, sx * 0.07, 0.0, 0.19, 0); cyl(g, 0.009, 0.008, accent, sx * 0.095, 0.0, 0.19, 0); }
   } else if (kind === "prod_handheld") {                   // a grey handheld: lit screen, ROUND pad + 2 round buttons in a row (generic layout)
     box(g, 0.17, 0.27, 0.04, "#aeb3bb", 0, 0, 0, 0.007); box(g, 0.12, 0.1, 0.012, "#15151a", 0, 0.07, 0.022, 0);
     const scr = box(g, 0.1, 0.08, 0.013, "#9bd36a", 0, 0.07, 0.025, 0); scr.name = "screen";
     cyl(g, 0.03, 0.012, dark, -0.04, -0.07, 0.026, 0).rotation.x = Math.PI / 2;
     const b1 = cyl(g, 0.016, 0.012, accent, 0.02, -0.07, 0.026, 0); b1.rotation.x = Math.PI / 2; b1.name = "btnA"; const b2 = cyl(g, 0.016, 0.012, accent, 0.06, -0.07, 0.026, 0); b2.rotation.x = Math.PI / 2; b2.name = "btnB";
-  } else if (kind === "prod_tablet") {                     // a tablet with two side grips, both in the brand colour (never one red + one blue)
-    box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); const sc = box(g, 0.235, 0.125, 0.022, "#6fd0ff", 0, 0, 0.002, 0); sc.name = "screen";
-    const L = box(g, 0.05, 0.17, 0.03, accent, -0.157, 0, 0, 0.006); L.name = "ctrlL"; const R = box(g, 0.05, 0.17, 0.03, accent, 0.157, 0, 0, 0.006); R.name = "ctrlR";
+  } else if (kind === "prod_tablet") {                     // a tablet console: dark frame, bright screen, a RED grip on the left and a BLUE grip on the right (generic layout, plain colours)
+    box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); const sc = box(g, 0.235, 0.125, 0.022, "#8fe0ff", 0, 0, 0.002, 0); sc.name = "screen"; box(sc, 0.1, 0.03, 0.004, "#ffffff", -0.04, 0.03, 0.002, 0); box(sc, 0.05, 0.05, 0.004, "#3b82f6", 0.06, -0.02, 0.002, 0);
+    const L = box(g, 0.05, 0.17, 0.03, "#e60026", -0.157, 0, 0, 0.006); L.name = "ctrlL"; const R = box(g, 0.05, 0.17, 0.03, "#1ea0e0", 0.157, 0, 0, 0.006); R.name = "ctrlR";
     cyl(L, 0.012, 0.016, "#f4f1ea", 0, 0.04, 0.02, 0).rotation.x = Math.PI / 2; cyl(R, 0.012, 0.016, "#f4f1ea", 0, -0.04, 0.02, 0).rotation.x = Math.PI / 2;
-  } else {                                                 // cartridge: a grey game cartridge with a label
-    box(g, 0.12, 0.14, 0.022, "#9aa0a8", 0, 0, 0, 0.006); box(g, 0.09, 0.07, 0.024, accent, 0, 0.015, 0, 0); box(g, 0.08, 0.03, 0.022, "#5c626b", 0, -0.065, 0, 0);
+  } else {                                                 // a STACK of 4 game cases: each with a black spine and a different coloured cover art band (the top one is lifted by useProduct)
+    const arts = ["#e63946", "#2a7de1", "#2fbf71", "#f4b400"];
+    for (let i = 0; i < 4; i++) { const c = new THREE.Group(); c.name = "case" + i; c.position.set(0.004 * (i % 2 ? 1 : -1), -0.075 + i * 0.05, 0); c.rotation.x = -0.18; g.add(c);
+      box(c, 0.12, 0.042, 0.1, "#f4f1ea", 0, 0, 0, 0.005); box(c, 0.122, 0.044, 0.02, "#15151a", 0, 0, -0.04, 0); box(c, 0.1, 0.03, 0.004, arts[i], 0, 0, 0.052, 0); box(c, 0.04, 0.012, 0.005, "#ffffff", 0.02, 0, 0.054, 0); }
   }
   return g;
 };
@@ -59,10 +61,11 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THR
     return new THREE.Vector3(0.05, -0.07, 0.06);
   }
   if (kind === "prod_tablet") {
-    const x = 0.157 + 0.13 * (1 - s), R = by("ctrlR"); if (R) R.position.x = x;   // one grip slides off and back on (the other stays)
+    const x = 0.157 + 0.05 * (1 - s), R = by("ctrlR"); if (R) R.position.x = x;   // one grip slides off and back on (the other stays)
     return new THREE.Vector3(x, 0, 0.05);
   }
-  return new THREE.Vector3(0, 0, 0.05);
+  const top = by("case3"); if (top) { top.position.y = 0.075 + 0.1 * s; top.position.z = 0.04 * s; }   // the top game is lifted off the stack and set back
+  return new THREE.Vector3(0.07, 0.03 + 0.08 * s, 0.06);
 };
 
 /** the library piece: a small table with a tray and the product on it (~1.2 m wide), like foodStand */
