@@ -1978,7 +1978,7 @@ def shot_look(s: dict) -> tuple[float, int]:
 
 def _similar(a: dict, b: dict) -> bool:
     """Dec 7 (Sam: no picture twice): two shots look alike unless the camera angle differs >= 25 deg, OR the size class differs, OR one of them is a product insert"""
-    if (a.get("act") or {}).get("pins") or (b.get("act") or {}).get("pins") or a.get("cam") or b.get("cam"):
+    if (a.get("act") or {}).get("pins") or (b.get("act") or {}).get("pins") or a.get("cam") or b.get("cam") or a.get("pic") or b.get("pic"):
         return False
     if a.get("set") != b.get("set"):      # a different place is a different picture (the street door shot after the room shots)
         return False
@@ -2015,6 +2015,61 @@ def vary_similar_shots(shots: list, kmax: float = 1.2) -> int:
                 s["alt"] = alt
                 n += 1
                 break
+    return n
+
+
+PIC_PERFORM = ("sing_stage", "guitar")                       # acts played FOR an audience: the crowd pictures apply
+PIC_ORDER = {True: ["wide", "face", "hand", "crowd", "prop"], False: ["wide", "face", "hand"]}
+PIC_POPUP_ACTS = ("count_cash", "throw_cash")             # acts with a floating popup word ("CHA-CHING!"): a close picture would cut it, so only the opening wide applies
+PIC_NO_CARD = ("face", "hand", "prop")                       # a close picture leaves the figure card to the wide cuts of its line
+
+
+def live_picture_cycle(shots: list) -> int:
+    """Dec 7 (Sam, Taylor: shots 1-4 and 9-11 were the same picture): a LINE cut into 3+ shots of one act cycles through REALLY different pictures, not the same framing nudged:
+    a wide of the stage with the crowd / a close-up of the face / an insert of the hand / a crowd POV toward the stage / the prop (renderer: Ah.tsx camOf `pic`, solved from the real hero
+    + piece positions). The first cut of a line keeps the act's own framing; the order rotates per line, so two lines of the same act do not open the same way. Returns how many cuts changed."""
+    n, i, gi, npk = 0, 0, 0, {}
+    while i < len(shots):
+        s = shots[i]
+        kind = (s.get("act") or {}).get("kind")
+        j = i
+        while j + 1 < len(shots) and shots[j + 1].get("build") and (shots[j + 1].get("act") or {}).get("kind") == kind and shots[j + 1].get("set") == s.get("set"):
+            j += 1
+        if s.get("build") and kind and kind != "open_door" and j - i >= 2 and not any(shots[q].get("cam") or (shots[q].get("act") or {}).get("pins") for q in range(i, j + 1)):
+            crowd = kind in PIC_PERFORM
+            order = list(PIC_ORDER[crowd])
+            if kind in PIC_POPUP_ACTS:
+                order = ["wide"]
+            carded = bool(s.get("cards"))      # a line with a figure card OPENS on the wide: the face is small there, so the big card has a free top band
+            if carded:
+                order = [t for t in order if t != "wide"]
+            if kind in PIC_POPUP_ACTS:
+                order = []
+                for q in range(i + 1, j + 1):      # the card stays on the opening wide only: the act camera frames his face right under it on the later cuts
+                    shots[q]["cards"] = []
+            r = (gi * 2) % len(order) if order else 0      # each line of the same act starts one step further round the cycle
+            order = order[r:] + order[:r]
+            if carded:
+                s["pic"], s["insert"] = "wide", True
+                s.pop("alt", None); s.pop("cam", None)
+                if crowd:
+                    s["crowd"] = True
+                n += 1
+            for q in range(i + 1, j + 1 if order else i + 1):
+                t = order[(q - i - 1) % len(order)]
+                x = shots[q]
+                x["pic"], x["insert"] = t, True
+                x.pop("alt", None); x.pop("cam", None)
+                if t in ("wide", "crowd") and crowd:
+                    x["crowd"] = True
+                x["pk"] = npk.get(t, 0)      # the nth cut of this picture type: a different piece / the other hand / the other side
+                npk[t] = x["pk"] + 1
+                if t in PIC_NO_CARD:
+                    x["cards"] = []
+                    x["things"] = []
+                n += 1
+            gi += 1
+        i = j + 1
     return n
 
 
@@ -2354,6 +2409,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
+    if live:
+        live_picture_cycle(shots)      # Dec 7 (Sam, Taylor): a long line cycles wide + crowd / face / hand / crowd POV / prop, never the same picture nudged
     vary_similar_shots(shots, 0.85 if live else 1.2)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
 
 

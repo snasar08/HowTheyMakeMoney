@@ -28,6 +28,7 @@ MAX_HERO_BOX = 105.0       # % of the frame height (the whole box incl. a croppe
 OCCLUDER_AREA = 0.08
 MAX_FACE_ANGLE = 70.0       # degrees between where his face points and the camera; more = the back of his head (a walk-away is exempt)
 IDLE_MOTION = 0.18         # metres over 0.6 s
+MIN_CARD_TEXT = 0.06       # Dec 7 (Sam, Taylor: "149 SHOWS" was ~3% of the frame): the biggest text on a number card is >= 6% of the frame height
 CARD_ON_FACE = 0.04        # Dec 7 (Taylor: "149 SHOWS" over the singer's face): a 2D card / popup may cover at most 4% of the projected face rectangle
 
 
@@ -66,6 +67,17 @@ def integrity_fails(probes: list, shots: list, frames: list[int], rc: int) -> li
     return f
 
 
+def _face_covered(p: dict, sh, f) -> list[dict]:
+    out, fb = [], p.get("faceBox")
+    if fb:      # Dec 7 (Taylor: the number cards sat on the singer's face in 8 shots): the real 2D card / popup rectangles against the projected face rectangle
+        fa = max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1]))
+        for cr in p.get("cardRects") or []:
+            b = cr["box"]; ov = max(0.0, min(fb[2], b[2]) - max(fb[0], b[0])) * max(0.0, min(fb[3], b[3]) - max(fb[1], b[1]))
+            if ov / fa > CARD_ON_FACE:
+                out.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": f"a {cr.get('kind')} covers {ov / fa * 100:.0f}% of his face (card {b}, face {fb})"})
+    return out
+
+
 def check(probes: list[dict]) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
@@ -75,6 +87,11 @@ def check(probes: list[dict]) -> dict:
         if not h:
             continue
         f, sh = p.get("f"), p.get("shot")
+        for cr in p.get("cardRects") or []:
+            if cr.get("kind") == "card" and cr.get("text") is not None and cr["text"] < MIN_CARD_TEXT:
+                fails.append({"rule": "card_small", "shot": sh, "frame": f, "detail": f"card text is {cr['text'] * 100:.1f}% of the frame height (< {MIN_CARD_TEXT * 100:.0f}%)"})
+        if p.get("insert") and p.get("faceBox"):      # a LIVE picture-cycle cut (wide / crowd POV): hero-size rules are off, but a card still never sits on the face
+            fails += _face_covered(p, sh, f)
         if p.get("insert"):          # an explicit-camera cutaway on an object: only the text rule applies
             t = p.get("text") or {}
             if t.get("off"):
@@ -104,13 +121,7 @@ def check(probes: list[dict]) -> dict:
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
         for sg in (p.get("signs") or {}).get("cut") or []:      # Dec 7 (Taylor: "ERAS T..." sign cut by the frame edge): an in-world sign is whole or absent, like a card
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"in_world_sign_cut": sg}})
-        fb = p.get("faceBox")
-        if fb:      # Dec 7 (Taylor: the number cards sat on the singer's face in 8 shots): the real 2D card / popup rectangles against the projected face rectangle
-            fa = max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1]))
-            for cr in p.get("cardRects") or []:
-                b = cr["box"]; ov = max(0.0, min(fb[2], b[2]) - max(fb[0], b[0])) * max(0.0, min(fb[3], b[3]) - max(fb[1], b[1]))
-                if ov / fa > CARD_ON_FACE:
-                    fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": f"a {cr.get('kind')} covers {ov / fa * 100:.0f}% of his face (card {b}, face {fb})"})
+        fails += _face_covered(p, sh, f)
         tw = p.get("town") or {}
         if tw.get("untinted"):
             fails.append({"rule": "town_untinted", "shot": sh, "frame": f, "detail": f"{tw.get('untinted')} of {tw.get('n')} mini-town building parts are white / grey: they take the brand colours"})
@@ -251,6 +262,54 @@ def check_repeats(probes: list[dict], prefix: str, thr: float = 20.0) -> list[di
     return fails
 
 
+REPEAT_MAD = 14.0         # Dec 7 (Sam, Taylor: shots 1-4 and 9-11 "look the same"): mean abs grey difference (of 255) of the 32x57 middle frames below this = the same picture
+REPEAT_SSIM = 0.85        # ... or a structural similarity above this
+
+
+def _ssim(a, b) -> float:
+    """one-window SSIM of two equal-length grey lists (0..255)"""
+    n = len(a)
+    ma, mb = sum(a) / n, sum(b) / n
+    va = sum((x - ma) ** 2 for x in a) / n
+    vb = sum((y - mb) ** 2 for y in b) / n
+    cv = sum((x - ma) * (y - mb) for x, y in zip(a, b)) / n
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    return ((2 * ma * mb + c1) * (2 * cv + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2))
+
+
+def middle_frames(probes: list[dict], shots: list[dict]) -> dict[int, int]:
+    """shot index -> the probed frame closest to that shot's middle"""
+    out: dict[int, int] = {}
+    for i, s in enumerate(shots):
+        mid = int(s["a"]) + int(s["n"]) // 2
+        fs = [p["f"] for p in probes if p.get("shot") == i and p.get("f") is not None]
+        if fs:
+            out[i] = min(fs, key=lambda f: abs(f - mid))
+    return out
+
+
+def check_repeated_shots(probes: list[dict], prefix: str, shots: list[dict], mad: float = REPEAT_MAD, ssim: float = REPEAT_SSIM) -> list[dict]:
+    """Dec 7 pixel check behind similar_shot: each shot's middle frame, 32x57 grey, against the previous TWO shots; a mean abs diff below `mad` or an SSIM above `ssim` = repeated_shot"""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    mids, th, fails = middle_frames(probes, shots), {}, []
+    for i, f in mids.items():
+        fp = Path(f"{prefix}{f}.jpg")
+        if fp.exists():
+            th[i] = list(Image.open(fp).convert("L").resize((32, 57)).getdata())
+    for i in sorted(th):
+        for j in (i - 2, i - 1):
+            if j in th:
+                d = sum(abs(x - y) for x, y in zip(th[i], th[j])) / len(th[i])
+                ss = _ssim(th[i], th[j])
+                if d < mad or ss > ssim:
+                    fails.append({"rule": "repeated_shot", "shot": i, "frame": mids[i], "detail": f"shot {i} looks like shot {j}: mean abs diff {d:.1f} (< {mad}) / SSIM {ss:.2f} (> {ssim})"})
+                    break
+    return fails
+
+
 SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
@@ -314,7 +373,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
-    for i in sorted(by.get("repeated_picture", set())):       # a different picture of the same moment: swing the camera to the other side and change height
+    for i in sorted(by.get("repeated_picture", set()) | by.get("repeated_shot", set())):       # a different picture of the same moment: swing the camera to the other side and change height
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             a["yaw"] = -0.5 if a.get("yaw", 0) >= 0 else 0.5; a["dy"] = a.get("dy", 0.0) + 0.3
@@ -346,7 +405,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

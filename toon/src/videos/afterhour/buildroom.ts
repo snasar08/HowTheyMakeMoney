@@ -230,24 +230,24 @@ const proj = (x: number, y: number, z: number) => PV.set(x, y, z).project(PROBE)
 const FEET_NDC = -0.58;   // the floor below the hero's feet is at most a quarter of the frame
 
 /** pitch the lens (look.y) so the hero's feet land at FEET_NDC; returns the look point */
-const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3 => {
+const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number, feet = FEET_NDC): V3 => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix(); PROBE.position.set(...cam);
   let lo = -1, hi = 4;
   for (let i = 0; i < 14; i++) {
     const m = (lo + hi) / 2; PROBE.lookAt(lookXZ[0], m, lookXZ[1]); PROBE.updateMatrixWorld(true);
     const ft = proj(hero[0], hero[1], hero[2]);
-    if (ft.y > FEET_NDC) lo = m; else hi = m;   // feet too high in frame -> look higher moves them down
+    if (ft.y > feet) lo = m; else hi = m;   // feet too high in frame -> look higher moves them down
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
 export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
-export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
+export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number, feet = FEET_NDC): { pos: V3; look: V3 } => {
   PROBE.fov = fov; PROBE.updateProjectionMatrix();
   const head = hero[1] + hy + 0.4, mid = hero[1] + (head - hero[1]) * 0.5;
   let p: V3 = [pos[0], Math.min(pos[1], hero[1] + 1.55), pos[2]];
   for (let it = 0; it < 14; it++) {
-    const lk = pitchLook(p, [look[0], look[2]], hero, fov);
+    const lk = pitchLook(p, [look[0], look[2]], hero, fov, feet);
     PROBE.position.set(...p); PROBE.lookAt(...lk); PROBE.updateMatrixWorld(true);
     const top = proj(hero[0], head, hero[2]), bot = proj(hero[0], hero[1], hero[2]);
     const frac = Math.abs(top.y - bot.y) / 2;
@@ -256,10 +256,10 @@ export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, f
     if (Math.hypot(dx, dz) < 2.1) break;
     p = [hero[0] + dx * kk, mid + (p[1] - mid) * kk, hero[2] + dz * kk];
   }
-  let out = { pos: p, look: pitchLook(p, [look[0], look[2]], hero, fov) };
+  let out = { pos: p, look: pitchLook(p, [look[0], look[2]], hero, fov, feet) };
   for (const bl of [0.5, 0.3, 0]) {   // keep the hero near the middle: props beside him come second
     const lx: [number, number] = [hero[0] + (look[0] - hero[0]) * bl, hero[2] + (look[2] - hero[2]) * bl];
-    out = { pos: p, look: pitchLook(p, lx, hero, fov) };
+    out = { pos: p, look: pitchLook(p, lx, hero, fov, feet) };
     PROBE.position.set(...p); PROBE.lookAt(...out.look); PROBE.updateMatrixWorld(true);
     if (Math.abs(proj(hero[0], hero[1] + 1, hero[2]).x) <= 0.5) break;
   }

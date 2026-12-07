@@ -5,11 +5,12 @@
 // "AHPROBE {json}" line per frame; stills.mjs / frames.mjs collect them into <prefix>probe.json; pipeline/quality_gates.py reads that sidecar.
 import * as THREE from "three";
 import type { Char } from "./char";
+import { cardTextFrac } from "./cards";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
-  cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
+  cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean; /** a LIVE picture-cycle cut: an insert whose face is still tested against the cards */ pic?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 /** Dec 7: a blanket group name ("build_act", "group", "act") does not NAME an object: the previous helper silenced unnamed_big_object by naming every act group; only a name that says WHAT the thing is counts */
@@ -205,9 +206,9 @@ export function probeFrame(p: ProbeIn) {
       if (fr > 0.05 && fr < 0.95) cut++; });
     out.faceCut = cut; }
   // ---- Dec 7 (Sam, Taylor: "149 SHOWS" / "$2 BILLION" cards sat on the singer's face): the FACE rectangle and every 2D card / popup rectangle, so the gate can test them against each other
-  { const fb = p.insert ? null : faceNdc(hero, cam); if (fb) out.faceBox = fb.map((v) => +v.toFixed(3));
-    const rects: { kind: string; box: number[] }[] = [];
-    for (const m of p.cards) { if (!visibleChain(m)) continue; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front) rects.push({ kind: "card", box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); }
+  { const fb = p.insert && !p.pic ? null : faceNdc(hero, cam); if (fb) out.faceBox = fb.map((v) => +v.toFixed(3));
+    const rects: { kind: string; box: number[]; text?: number }[] = [];
+    for (const m of p.cards) { if (!visibleChain(m)) continue; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front) { const cd = m.userData.card as { c: never; W: number; Hh: number } | undefined; rects.push({ kind: "card", box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), ...(cd ? { text: +(((nb.y1 - nb.y0) / 2) * cardTextFrac(cd.c, cd.W, cd.Hh)).toFixed(4) } : {}) }); } }
     scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (nb.front) rects.push({ kind: "popup", box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); });
     if (rects.length) out.cardRects = rects; }
   // ---- Dec 7: in-world signs (banners, wall names, screen captions): partly in the frame = cut text (draw time hides them, so a hit here means the hide did not run)

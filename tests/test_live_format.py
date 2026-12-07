@@ -46,7 +46,7 @@ def test_every_shot_acts_and_athlete_plays_his_sport():
     assert all(s["set"] == "buildroom" for s in room)
     for p, q in zip(shots, shots[1:]):
         if p["set"] == "buildroom" and q["set"] == "buildroom" and p["act"]["kind"] == q["act"]["kind"] and "cam" not in q:
-            assert (p.get("view"), p.get("alt")) != (q.get("view"), q.get("alt"))      # a line's cuts never repeat the picture
+            assert (p.get("view"), p.get("alt"), p.get("pic")) != (q.get("view"), q.get("alt"), q.get("pic"))      # a line's cuts never repeat the picture
 
 
 def test_two_people_look_different():

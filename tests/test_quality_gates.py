@@ -317,3 +317,37 @@ def test_live_acts_door_ending_and_badge_symbol():
     assert kinds[-1] == "open_door" and shots[-1]["set"] != "buildroom"      # the door walk-through ending
     assert toon.similar_shot_errors(shots) == []
     assert toon.live_act_fits_line("watch_counter", "529 million people subscribe") and not toon.live_act_fits_line("watch_counter", "It spans 149 shows")
+
+
+def test_card_small_fails_under_6_percent():
+    p = pr(0, 0)
+    p["cardRects"] = [{"kind": "card", "box": [-0.3, 0.5, 0.3, 0.9], "text": 0.03}]
+    assert "card_small" in rules(qg.check([p]))
+    p["cardRects"][0]["text"] = 0.07
+    assert "card_small" not in rules(qg.check([p]))
+
+
+def _still(tmp_path, name, draw):
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (108, 192), (40, 20, 60))
+    draw(ImageDraw.Draw(im))
+    im.save(tmp_path / f"{name}.jpg", quality=95)
+
+
+def test_repeated_shot_pixel_check(tmp_path):
+    same = lambda d: d.rectangle([40, 40, 70, 150], fill=(240, 200, 150))          # a singer in the middle
+    other = lambda d: (d.rectangle([0, 120, 108, 192], fill=(220, 150, 40)), d.ellipse([60, 20, 100, 60], fill=(20, 200, 90)))      # a table and a sign
+    for n, dr in ((10, same), (20, same), (30, other)):
+        _still(tmp_path, str(n), dr)
+    shots = [{"a": 0, "n": 20}, {"a": 11, "n": 20}, {"a": 21, "n": 20}]
+    probes = [{"f": f, "shot": i} for i, f in enumerate((10, 20, 30))]
+    fails = qg.check_repeated_shots(probes, str(tmp_path) + "/", shots)
+    assert [x["shot"] for x in fails] == [1] and fails[0]["rule"] == "repeated_shot"
+
+
+def test_live_picture_cycle_gives_a_long_line_different_pictures():
+    sh = [{"build": {"pieces": []}, "set": "buildroom", "act": {"kind": "sing_stage"}, "a": i * 40, "n": 40, "cards": [{"text": "149 SHOWS"}]} for i in range(4)]
+    assert toon.live_picture_cycle(sh) >= 3
+    pics = [s.get("pic") for s in sh]
+    assert pics[0] == "wide" and len(set(pics)) == 4          # a line with a figure card opens on the wide; the other cuts differ
+    assert all(s["insert"] for s in sh) and not toon._similar(sh[0], sh[1])

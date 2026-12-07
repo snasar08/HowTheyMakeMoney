@@ -4,16 +4,23 @@ import { canvasTex } from "./common";
 
 export type CardSpec = { text: string; kind?: "sign" | "screen" | "paper" | "flip" | "tomb" | "white"; sub?: string; bg?: string; fg?: string; shown?: number /* Dec 1: sign writes itself, this many letters so far (layout uses the full text) */ };
 const CACHE = new Map<string, THREE.Texture>();
+export const CARD_TEXT_MIN = 0.0605;      // the card's biggest text is at least this share of the frame height (the card_small gate fails below 0.06)
+const CAPS = new Map<string, number>();
+/** Dec 7 (Sam, Taylor: "149 SHOWS" was ~3% of the frame): "149 SHOWS" / "$2 BILLION" draw as a big NUMBER over a smaller word, so the number can be read on a phone */
+export const splitNum = (text: string): [string, string] | null => { const m = /^([$€£]?\d[\d.,]*[%kKmMbB]?)\s+([^\d\n]+)$/.exec(text.trim()); return m ? [m[1], m[2].trim()] : null; };
+/** cap height of the biggest text line as a fraction of the plate height (the card_small gate multiplies it by the plate's share of the frame) */
+export const cardTextFrac = (C: CardSpec, W: number, H: number): number => { drawCard(C, W, H); return CAPS.get(JSON.stringify([C, W, H])) ?? 0.2; };
 
 export const drawCard = (C: CardSpec, W: number, H: number) => {
   const key = JSON.stringify([C, W, H]);
   const hit = CACHE.get(key); if (hit) return hit;
+  let cap = 0;
   const t = canvasTex(W, H, (g) => {
     const kind = C.kind ?? "sign";
     const rr = (x0: number, y0: number, x1: number, y1: number, r: number) => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x1, y0, x1, y1, r); g.arcTo(x1, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x1, y0, r); g.closePath(); };
     const fit = (s: string, maxW: number, size: number, font = '900 SIZEpx "Arial Black", Arial, sans-serif') => {
       g.font = font.replace("SIZE", String(size)); const w = g.measureText(s).width;
-      if (w > maxW) { size = (size * maxW) / w; g.font = font.replace("SIZE", String(size)); } return size; };
+      if (w > maxW) { size = (size * maxW) / w; g.font = font.replace("SIZE", String(size)); } cap = Math.max(cap, size * 0.72 / H); return size; };
     const lines = C.text.split("\n");
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const ink = (lw: number) => { g.lineWidth = lw; g.strokeStyle = "#141018"; g.stroke(); };
@@ -22,6 +29,7 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       rr(14, 14, W - 14, H - 14, 36); g.fillStyle = C.bg ?? "#111316"; g.fill(); ink(18);
       rr(34, 34, W - 34, H - 34, 26); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5; g.stroke();
       g.fillStyle = "rgba(255,255,255,0.35)"; for (const [bx, by] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill(); }
+      const sgn = lines.length === 1 && !C.sub ? splitNum(lines[0]) : null; if (sgn) { lines.length = 0; lines.push(sgn[0], sgn[1]); }
       if (C.sub && lines.length === 1) lines.push(C.sub);   // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
       const sz = (H - 140) / lines.length;
       let left = C.shown === undefined ? 1e9 : C.shown;
@@ -37,8 +45,14 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       rr(14, 14, W - 14, H - 14, 50); g.fillStyle = "#d9d6cf"; g.fill(); ink(18);
       rr(70, 70, W - 70, H - 70, 24); g.fillStyle = C.bg ?? "#0c1a12"; g.fill(); ink(10);
       if (C.sub) { fit(C.sub, W - 240, 64, '800 SIZEpx Arial, sans-serif'); g.fillStyle = "#cfe8d8"; g.fillText(C.sub, W / 2, 150); }
+      const sn = lines.length === 1 ? splitNum(lines[0]) : null;
+      if (sn) {      // number slot ~60% of the plate, the word under it
+        const y0 = C.sub ? 190 : 100, hN = C.sub ? 290 : 340, hW = C.sub ? 130 : 170;
+        fit(sn[0], W - 220, hN * 0.9); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(sn[0], W / 2, y0 + hN / 2);
+        fit(sn[1], W - 220, hW * 0.8); g.fillText(sn[1], W / 2, y0 + hN + hW / 2);
+      } else {
       const sz = (H - (C.sub ? 300 : 220)) / lines.length;
-      lines.forEach((ln, i) => { fit(ln, W - 220, sz * 0.8); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(ln, W / 2, (C.sub ? 230 : 110) + sz * (i + 0.5)); });
+      lines.forEach((ln, i) => { fit(ln, W - 220, sz * 0.8); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(ln, W / 2, (C.sub ? 230 : 110) + sz * (i + 0.5)); }); }
     } else if (kind === "flip") {
       rr(14, 14, W - 14, H - 14, 30); g.fillStyle = "#ffffff"; g.fill(); ink(16);
       g.save(); rr(14, 14, W - 14, 200, 30); g.clip(); g.fillStyle = C.bg ?? "#e0343a"; g.fillRect(0, 0, W, 200); g.restore();
@@ -62,9 +76,9 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       lines.forEach((ln, i) => { fit(ln, W - 140, sz * 0.8); g.fillStyle = C.fg ?? "#e0343a"; g.fillText(ln, W / 2, (C.sub ? 190 : 80) + sz * (i + 0.5)); });
     }
   });
-  CACHE.set(key, t);
+  CACHE.set(key, t); CAPS.set(key, cap || 0.2);
   return t;
 };
 
 // Nov 29 edit style: a counting number card draws a new texture every few frames; the one it leaves is freed
-export const forgetCard = (C: CardSpec, W: number, H: number) => { const k = JSON.stringify([C, W, H]); CACHE.get(k)?.dispose(); CACHE.delete(k); };
+export const forgetCard = (C: CardSpec, W: number, H: number) => { const k = JSON.stringify([C, W, H]); CACHE.get(k)?.dispose(); CACHE.delete(k); CAPS.delete(k); };

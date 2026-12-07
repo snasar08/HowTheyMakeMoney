@@ -10,7 +10,7 @@ import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, Vignett
 import { LensBlur } from "../htmm/lensblur";
 import { makeChar, Char, Look, Pose, Expr } from "./char";
 import { makeSet, SetName } from "./sets";
-import { drawCard, forgetCard, CardSpec } from "./cards";
+import { drawCard, forgetCard, CardSpec, cardTextFrac, CARD_TEXT_MIN } from "./cards";
 import { addStand, tickStand, typedCount, Stand, INDOOR_CEIL } from "./worldtext";   // Dec 1 world look: cards stand on posts, signs write themselves
 import { EditFx, whipSameSet, popK, parseCount, countText, shake, makeConfetti, tickConfetti, noFlyOf, cullFx } from "./editfx";   // Nov 29 edit style
 import { makeThing, isCodeThing, Thing } from "./things3d";
@@ -34,7 +34,8 @@ import type { ActRun, ActPose } from "./acts/types";
 import { buildUnits, buildJourney, Pov3, UnitsSpec, JourneySpec } from "./pov3d";
 import { PovOverlay, PovHud } from "./pov";
 import { GradeEffect } from "./grade";
-import { tickExtras } from "./crowd";
+import { tickExtras, addExtra } from "./crowd";
+import { seeded } from "./common";
 import { MotionBlurEffect } from "./motionblur";
 import { InkEffect } from "./ink";
 
@@ -44,7 +45,7 @@ export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
-export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
+export type AhShot = { a: number; n: number; set: SetName; /** Dec 7 LIVE picture cycle: a different PICTURE of the same moment (wide + crowd / face / hand / crowd POV / prop); the camera is solved from the real hero + piece positions (camOf) */ pic?: "wide" | "crowd" | "face" | "hand" | "prop"; /** which real piece a "prop" cut films (rotates per cut) */ pk?: number; /** fans standing between the lens and the stage (wide / crowd POV) */ crowd?: boolean; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; sway?: number; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number; /** Dec 4 product INSERT (1..3 = camera variant): tight on the hands using the product, no face needed */ pins?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
@@ -92,6 +93,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
   if (p.test === "sets") return SETS.map((s, k) => ({ a: k * 30, n: 30, set: s, cam: { from: [0, 1.6, 7], to: [0, 1.6, 6.6], look: [0, 1.2, 0] }, chars: [{ look: JEN, at: [0, 0, 0], pose: "stand", expr: "smile" }] }));
   return p.shots ?? DEMO;
 };
+const PROP_PICK: Record<string, string[]> = { sing_stage: ["trophy", "guitar", "banner", "mic"], guitar: ["trophy", "mic", "banner", "guitar"], default: ["cash", "desk", "screen", "trophy", "banner"] };   // Dec 7: which real piece a "prop" cut films (first match)
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
 export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, tv: 4.2 };
@@ -211,7 +213,7 @@ export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
 const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.view ?? "")) return "push"; const h = (s.a * 7 + 3) % 10; return h < 5 || h === 9 ? "push" : h < 7 ? "pull" : "crane"; };
 
-type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
+type Built = { crowdG?: THREE.Group; setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
@@ -364,6 +366,13 @@ const build = (k: number, s: AhShot): Built => {
     if (c.scale) ch.root.scale.setScalar(c.scale);   // small figures (a "1 in 10" row)
     root.add(ch.root); return ch;
   });
+  let crowdG: THREE.Group | undefined;
+  if (s.crowd && chars[s.subject ?? 0]) {      // Dec 7: an audience (backs to the lens) standing in rows with an aisle, facing the singer
+    const hp0 = chars[s.subject ?? 0].root.position, rr = seeded(900 + k); crowdG = new THREE.Group(); crowdG.name = "stage_crowd"; root.add(crowdG);
+    for (const [fx, fz] of [[0.5, 3.4], [-0.38, 2.9]]) addExtra(crowdG, { x: hp0.x + fx, z: hp0.z + fz, ry: Math.PI, role: "fan", r: rr, pose: "cheer" });      // two fans on the crowd POV's sightline: over their shoulders
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) { const sx = i < 3 ? -1 : 1, j = i % 3;
+      addExtra(crowdG, { x: hp0.x + sx * (1.05 + j * 0.95 + rr() * 0.25) + (row % 2) * 0.4, z: hp0.z + 3.0 + row * 0.95 + rr() * 0.2, ry: Math.PI + (rr() - 0.5) * 0.3, role: "fan", r: rr, pose: rr() < 0.5 ? "cheer" : "wave" }); }
+  }
   const fitItems: FitItem[] = [], cardItems: (FitItem & { sign: boolean })[] = [];   // Round 4: cards / signs draw over the set and held things, so they get their own face / thing avoidance
   const cardMs: THREE.Mesh[] = [];   // Nov 29 edit style
   (s.cards ?? []).forEach((c0) => {
@@ -488,7 +497,7 @@ const build = (k: number, s: AhShot): Built => {
   }
   let conf: THREE.InstancedMesh | undefined;   // Nov 29 edit style: confetti behind the hero on a win
   if (s.fx === "confetti" && !s.act) { conf = makeConfetti(); root.add(conf); }
-  const b: Built = { root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops, pieces, bsol: pieces ? new Map() : undefined };
+  const b: Built = { crowdG, root, chars, things, bg: set.bg, fog: set.fog, spots: set.spots as Record<string, V3>, coinGeo, cardMs, conf, run, view, setRoot: set.root, setLights: set.lights, hide, instHide, pops, pieces, bsol: pieces ? new Map() : undefined };
   BUILT.set(k, b); return b;
 };
 
@@ -556,7 +565,7 @@ const Inner: React.FC = () => {
     if (s.act?.sway && hi >= 0) b.chars[hi].root.position.x += s.act.sway * Math.sin(tt * 7);   // LIVE: acts that are mostly arm work get a body sway so he is never a held figure
   };
   poseAt(tl);
-  tickExtras(b.setRoot, tl);   // round 2: the background people breathe / gesture
+  tickExtras(b.setRoot, tl); if (b.crowdG) tickExtras(b.crowdG, tl);   // round 2: the background people breathe / gesture
   const hookF = Math.min(HOOK_F, s.n);   // the title leaves with the first cut (render.py _hook_dur = first shot - 0.05 s)
   if (k === 0) for (const p of b.pops ?? []) if (p.f < s.a + hookF) p.f = s.a + hookF;   // Round 5: pops wait for the hook title too
   tickPops(b.pops, f);   // Nov 29 mention pops (before the hook-title hide below)
@@ -614,6 +623,18 @@ const Inner: React.FC = () => {
     const hy = (bb.chars[ss.subject ?? 0] as Char & { headY?: number } | undefined)?.headY ?? 1.55;   // tall people (height 1.3) carry the head higher
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
     const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
+    if (ss.pic && subj && bb.chars[ss.subject ?? 0]) {      // Dec 7 LIVE picture cycle: five really different pictures of one moment, solved from the hero's real position (and the real piece for "prop")
+      const ch0 = bb.chars[ss.subject ?? 0], rp = ch0.root.position, hx = rp.x, hz = rp.z, hb = rp.y, kind = ss.act?.kind ?? "", mo = ch0.mouth(), odd = (ss.pk ?? 0) % 2, hd = ch0.hand(odd ? "l" : "r").getWorldPosition(new THREE.Vector3());
+      let from: V3, look: V3;
+      if (ss.pic === "wide") { from = [hx + 1.4, hb + 2.4, hz + 7.4]; look = [hx, hb + 1.25, hz - 0.5]; }
+      else if (ss.pic === "crowd") { from = [hx + 0.1, hb + 1.7, hz + 5.4]; look = [hx, hb + 1.4, hz]; }
+      else if (ss.pic === "face") { look = [mo.x, mo.y + 0.02, mo.z]; from = [look[0] + (odd ? -0.45 : 0.35), look[1] + 0.05, look[2] + (odd ? 2.2 : 1.8)]; }
+      else if (ss.pic === "hand") { look = [hd.x, hd.y + 0.05, hd.z]; from = [look[0] + (odd ? 0.3 : -0.25), look[1] + 0.15, look[2] + 1.0]; }
+      else { const nm = [...new Set((bb.pieces ?? []).filter((q) => !q.hidden).map((q) => PROP_PICK[kind] ?? PROP_PICK.default).flatMap((w) => w).filter((w) => (bb.pieces ?? []).some((q) => q.name.includes(w))))], want = nm[(ss.pk ?? 0) % Math.max(1, nm.length)] ?? "trophy", pc = (bb.pieces ?? []).find((q) => !q.hidden && q.name.includes(want));
+        look = pc ? [pc.cx, hb + Math.max(0.5, pc.y1 * 0.6), pc.cz] : [hx - 1.3, hb + 0.9, hz + 0.2]; from = [look[0] + 0.9, look[1] + 0.35, look[2] + 2.1]; }
+      const t = 0.06 * uu, pos: V3 = [from[0] + (look[0] - from[0]) * t, from[1] + (look[1] - from[1]) * t, from[2] + (look[2] - from[2]) * t];
+      return { pos, look, blur: 4 };
+    }
     if (bb.pieces && bb.bsol && !ss.cam && !ss.act && !ss.hud && subj && !subj.fg && subj.pose !== "sit") {   // Dec 3 BUILD: hero AND the newest piece in frame
       const bc = buildCam(bb.bsol, ss.view ?? "ms", ss.a, ss.build?.add ?? -1, [sp[0], rootY, sp[2]], hy, fovOf(ss), bb.pieces, uu);
       if (bc) return { pos: bc.pos, look: bc.look, blur: V.blur };
@@ -647,7 +668,7 @@ const Inner: React.FC = () => {
     }
     if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
-      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42);
+      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.cards?.length ? -0.8 : undefined);   // Dec 7: a figure card needs the top band, so the hero stands lower in the frame
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
     return { pos, look, blur: V.blur };
@@ -831,15 +852,15 @@ const Inner: React.FC = () => {
     const DD = hero ? Math.min(9, Math.max(1.5, hero.mouth().clone().sub(cam.position).dot(fw))) : 4;   // at his depth: the lens / focus passes treat the card like him
     // Dec 7 (Sam, Taylor: "149 SHOWS" / "$2 BILLION" sat right over the singer's face in 8 shots): the card goes to a FREE screen area. Candidate slots in order: the top band, then the
     // side AWAY from his face (smaller card), each tested against the projected face rectangle (probe.faceNdc, the same rectangle the gate tests) and the cards already placed.
-    const fb = hero && !s.insert ? faceNdc(hero, cam, FACE_R + 0.08) : null, taken: number[][] = [];
+    const fb = hero && (!s.insert || s.pic) ? faceNdc(hero, cam, FACE_R + 0.08) : null, taken: number[][] = [];
     const hit = (a: number[], r: number[]) => Math.max(0, Math.min(a[2], r[2]) - Math.max(a[0], r[0])) * Math.max(0, Math.min(a[3], r[3]) - Math.max(a[1], r[1]));
     let top = 0.9;
     b.cardMs.forEach((m) => {
-      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62;
+      const { c: c9, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, ratio = Hh / W, wfMin = Math.min(0.92, CARD_TEXT_MIN / (ratio * asp * cardTextFrac(c9, W, Hh))), wf = Math.max(ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, wfMin);   // Dec 7 (Sam, Taylor: tiny cards): the number text is >= 6.2% of the frame height, so the plate is as wide as that needs
       const fcx = fb ? (fb[0] + fb[2]) / 2 : 0, away = fcx > 0 ? -1 : 1;       // the side away from the face
       const slots: [number, number, number][] = [];       // [centre x, centre y, half-width]
-      { const hc = wf * ratio * asp; slots.push([0, Math.min(0.66, top - hc), wf], [0, 0.92 - hc, wf]); }
-      for (const sw of [Math.min(wf, 0.4), 0.32]) { const hc = sw * ratio * asp; for (const sd of [away, -away]) for (const y of [Math.min(0.66, top - hc), 0.92 - hc, 0.3]) slots.push([sd * (0.97 - sw), y, sw]); }
+      { const hc = wf * ratio * asp; slots.push([0, Math.min(0.66, top - hc), wf], [0, 0.92 - hc, wf], [0, 0.97 - hc, wf]); }
+      for (const sw of [wf, Math.max(wfMin, wf * 0.85)]) { const hc = sw * ratio * asp; for (const sd of [away, -away]) for (const y of [Math.min(0.66, top - hc), 0.92 - hc, 0.3]) slots.push([sd * (0.97 - sw), y, sw]); }
       const rectOf = (sl: [number, number, number]) => { const hc = sl[2] * ratio * asp; return [sl[0] - sl[2], sl[1] - hc, sl[0] + sl[2], sl[1] + hc]; };
       const cost = (sl: [number, number, number]) => { const r = rectOf(sl); return (fb ? hit(r, fb) : 0) * 4 + taken.reduce((a, q) => a + hit(r, q), 0) + (r[1] < CARD_FLOOR - 0.02 || r[3] > 0.97 || r[0] < -0.97 || r[2] > 0.97 ? 1 : 0); };
       const prev = m.userData.slot as number | undefined;      // hysteresis: keep last frame's slot while it is still free (no jumping between slots while he moves)
@@ -847,6 +868,7 @@ const Inner: React.FC = () => {
       if (pick < 0) pick = slots.reduce((bi, sl, i) => (cost(sl) < cost(slots[bi]) ? i : bi), 0);
       m.userData.slot = pick;
       const [xc, yc, wfk] = slots[pick], hcc = wfk * ratio * asp;
+      if (fb && hit(rectOf(slots[pick]), fb) / Math.max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1])) > 0.03) { m.userData.hide = true; m.visible = false; return; }      // Dec 7: a card big enough to read has no free spot in THIS picture: it is not drawn here (faces are never covered; the wide cuts of the line carry it)
       taken.push(rectOf(slots[pick])); top = yc - hcc - 0.03;
       const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
       m.userData.hide = false; m.visible = true;
@@ -882,9 +904,10 @@ const Inner: React.FC = () => {
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
+  if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });      // Dec 7: a close picture never shows half of an act popup
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     b.root.traverse((o) => { if (o.userData.walltext) o.visible = !s.noWallText; });      // the gate autofix hides a wall name a close shot can only show half of
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
