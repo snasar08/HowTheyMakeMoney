@@ -11,7 +11,7 @@ import type { Char, Look } from "./char";
 import type { Pov3, CamOut } from "./pov3d";
 
 type V3 = [number, number, number];
-export type WLine = { /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height in the frame (quality-gate autofix moves it off a sign) */ ly?: number };
+export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height in the frame (quality-gate autofix moves it off a sign) */ ly?: number };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number };
 
@@ -217,8 +217,8 @@ const moonPart: Proc = (th) => {
 /** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
 const mountainPart: Proc = (th) => {
   const g = new THREE.Group(), pr = th.prop, NSM = 15, STM = 2.75;
-  cy(g, 0.2, 9, 20, T("#8a7b70"), -14, 10, -22, 7); cy(g, 0.1, 3.4, 6.6, T("#fbfbff"), -14, 16.7, -22, 7); cy(g, 0.2, 6, 12, T("#7a6c62"), -24, 6, -24, 6);
-  for (let k = 0; k < NSM; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); p.position.set(5 + Math.sin(k * 1.7) * 0.2, 0.3 + k * STM, -15); p.rotation.set(0, k * 0.5, Math.sin(k * 1.3) * 0.05); g.add(p); }
+  cy(g, 0.2, 11, 26, T("#8a7b70"), -7, 13, -9, 7); cy(g, 0.1, 4.4, 8.6, T("#fbfbff"), -7, 21.7, -9, 7); cy(g, 0.2, 7, 14, T("#7a6c62"), -19, 7, -12, 6);
+  for (let k = 0; k < NSM; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(2.0); p.position.set(7 + Math.sin(k * 1.7) * 0.2, 0.3 + k * STM, -12); p.rotation.set(0, k * 0.5, Math.sin(k * 1.3) * 0.05); g.add(p); }
   return { g, heroAt: (t, tl, phi, ho) => actHero("tour", t, phi, ho), tick: () => {} };
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };
@@ -342,9 +342,24 @@ const makeCore = (w: WorldFull): Core => {
     const k = clamp(f / st, 0, tr.length - 1.001), i = Math.floor(k), a = tr[i], b = tr[i + 1] ?? a, q = k - i;
     return { from: [lerp(a[1], b[1], q), lerp(a[2], b[2], q), lerp(a[3], b[3], q)], look: [lerp(a[4], b[4], q), lerp(a[5], b[5], q), lerp(a[6], b[6], q)] };
   };
-  const camAt = (f: number): CamOut => { const p = trackAt(f); return { from: p.from, look: p.look, blur: 1 }; };
+  // ---- the fixed layout (one step, no loop): caption band = top 14% of the frame, subtitle band = bottom 12%; the hero lives in the safe zone between them,
+  // fills 45% of its height (camera distance from the hero box by the fov maths), is centred in it, and the camera side alternates between the shots of a line
+  const DCAM = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180)), OFFS = [0, 0.55, -0.55, 0.4];
+  const camAt = (f: number): CamOut => {
+    const p = trackAt(f); let best = 0, bw = -1;
+    L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; best = i; } });
+    const w = sm(bw); if (w < 0.01) return { from: p.from, look: p.look, blur: 1 };
+    const ln = L[best], c = stations[best].grp.position, tl = Math.max(0, (f - ln.a) / 30), np = Math.max(1, Math.round(ln.n / 54)), j = clamp(Math.floor(((f - ln.a) / ln.n) * np), 0, np - 1);
+    const phi = Math.atan2(p.from[0] - c.x, p.from[2] - c.z) + OFFS[j % 4], h = stations[best].piece.heroAt(tl + 0.8 + best * 0.3, tl, phi, ln.ho ?? 6);
+    const H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (j % 2 ? 0.94 : 1), dy = ln.tilt ? 0.02 : clamp((p.from[1] - H[1]) / d, -0.05, 0.26), cs = Math.sqrt(1 - dy * dy);
+    const sd = [0, 1.24, -1.24, 1.24][j % 4], sx = Math.cos(phi) * sd, sz = -Math.sin(phi) * sd;   // the hero alternates sides of the frame between the shots of a line
+    const from: V3 = [H[0] + Math.sin(phi) * d * cs, H[1] + dy * d, H[2] + Math.cos(phi) * d * cs], look: V3 = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0), H[2] + sz];
+    return { from: [lerp(p.from[0], from[0], w), lerp(p.from[1], from[1], w), lerp(p.from[2], from[2], w)], look: [lerp(p.look[0], look[0], w), lerp(p.look[1], look[1], w), lerp(p.look[2], look[2], w)], blur: 1 };
+  };
   const pos = new THREE.Vector3(), dir = new THREE.Vector3(), lastCam = new THREE.Vector3();
+  let fitF = 0;
   const tickAt = (f: number, cam: THREE.Vector3) => {
+    fitF = f;
     const t = f / 30; dome.position.copy(cam);
     let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++;
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
@@ -360,11 +375,11 @@ const makeCore = (w: WorldFull): Core => {
       if (!m) return;
       m.visible = i === cur && f >= L[i].a - 2;                // one label per number, only while its line plays
       if (!m.visible) return;
-      const p = trackAt(f), D = 14, halfH = D * Math.tan((44 / 2) * PI / 180), ly = halfH * (L[i].ly ?? -0.62);
+      const p = camAt(f), D = 14, halfH = D * Math.tan((44 / 2) * PI / 180), ly = halfH * (L[i].ly ?? 0.83);
       dir.set(p.look[0] - p.from[0], p.look[1] - p.from[1], p.look[2] - p.from[2]).normalize();
       pos.set(p.from[0] + dir.x * D, p.from[1] + dir.y * D + ly, p.from[2] + dir.z * D);
       m.position.copy(pos); m.lookAt(p.from[0], p.from[1] + ly, p.from[2]);
-      m.scale.setScalar(Math.max(0.001, pop((f - L[i].a) / 10)));
+      m.scale.setScalar(Math.max(0.001, 0.46 * pop((f - L[i].a) / 10)));
     });
   };
   const signList: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signList.push(o); });
@@ -372,12 +387,18 @@ const makeCore = (w: WorldFull): Core => {
   /** a sign / badge only PARTLY inside the frame would show a clipped word (COC, OCA-COLA): hide it at draw time; fully in or fully out stays */
   const fitSigns = (cam: THREE.Camera) => {
     cam.updateMatrixWorld(true); (cam as THREE.PerspectiveCamera).updateProjectionMatrix(); root.updateMatrixWorld(true);
+    // the active hero's head rectangle (top 38% of his screen box): a sign behind it is hidden (never a sign over the head)
+    let hd: number[] | null = null; { let cur = 0; while (cur + 1 < L.length && fitF >= L[cur + 1].a) cur++; const hs = (stations[cur + 1] && stations[cur + 1].hero.root.scale.x > stations[cur].hero.root.scale.x) ? stations[cur + 1] : stations[cur];
+      if (hs.hero.root.scale.x > HERO_K * 0.3) { const hb = new THREE.Box3().setFromObject(hs.hero.root); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const x of [hb.min.x, hb.max.x]) for (const y of [hb.min.y, hb.max.y]) for (const z of [hb.min.z, hb.max.z]) { fitV.set(x, y, z).project(cam); x0 = Math.min(x0, fitV.x); x1 = Math.max(x1, fitV.x); y0 = Math.min(y0, fitV.y); y1 = Math.max(y1, fitV.y); } const w_ = x1 - x0, h_ = y1 - y0; hd = [x0 + 0.2 * w_, y1 - 0.38 * h_, x1 - 0.2 * w_, y1]; } }
+    let lr: number[] | null = null; { let cur = 0; while (cur + 1 < L.length && fitF >= L[cur + 1].a) cur++; const lm = labels[cur]; if (lm && lm.visible) { const lb = new THREE.Box3().setFromObject(lm); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const x of [lb.min.x, lb.max.x]) for (const y of [lb.min.y, lb.max.y]) for (const z of [lb.min.z, lb.max.z]) { fitV.set(x, y, z).project(cam); x0 = Math.min(x0, fitV.x); x1 = Math.max(x1, fitV.x); y0 = Math.min(y0, fitV.y); y1 = Math.max(y1, fitV.y); } lr = [x0, y0, x1, y1]; } }
     for (const s of signList) {
       s.visible = true; fitBox.setFromObject(s); if (fitBox.isEmpty()) continue;
       let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
       for (const x of [fitBox.min.x, fitBox.max.x]) for (const y of [fitBox.min.y, fitBox.max.y]) for (const z of [fitBox.min.z, fitBox.max.z]) { fitV.set(x, y, z).project(cam); if (fitV.z > 1) front = false; x0 = Math.min(x0, fitV.x); x1 = Math.max(x1, fitV.x); y0 = Math.min(y0, fitV.y); y1 = Math.max(y1, fitV.y); }
       const hit = front && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1, ins = x0 >= -1 && x1 <= 1 && y0 >= -1 && y1 <= 1;
       if (hit && !ins) s.visible = false;
+      else if (hit && lr && Math.min(x1, lr[2]) - Math.max(x0, lr[0]) > 0 && Math.min(y1, lr[3]) - Math.max(y0, lr[1]) > 0) s.visible = false;   // a sign behind the caption band is hidden
+      else if (hit && hd) { const ox = Math.min(x1, hd[2]) - Math.max(x0, hd[0]), oy = Math.min(y1, hd[3]) - Math.max(y0, hd[1]); if (ox > 0 && oy > 0 && ox * oy > 0.08 * (x1 - x0) * (y1 - y0)) s.visible = false; }
     }
   };
   const probeAt = (f: number): WProbe => {   // the render probe (probe.ts) measures the REAL active hero, its label and every sign / badge of the world

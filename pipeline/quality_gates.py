@@ -65,7 +65,7 @@ def check(probes: list[dict]) -> dict:
             hb = (p.get("hero") or {}).get("box")
             if rc and hb:      # the caption band is a safe zone: the hero must not stand in it
                 ox, oy = min(rc[2], hb[2]) - max(rc[0], hb[0]), min(rc[3], hb[3]) - max(rc[1], hb[1])
-                if ox > 0 and oy > 0 and ox * oy > 0.35 * (rc[2] - rc[0]) * (rc[3] - rc[1]):
+                if ox > 0 and oy > 0 and ox * oy > 0.10 * (rc[2] - rc[0]) * (rc[3] - rc[1]):
                     fails.append({"rule": "caption_over_hero", "shot": sh, "frame": f, "detail": {"label": rc, "hero": hb}})
             if hb:      # a sign (a number, the HQ name) must not sit behind his head
                 w_, h_ = hb[2] - hb[0], hb[3] - hb[1]
