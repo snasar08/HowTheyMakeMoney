@@ -168,7 +168,7 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
 // ---- Dec 7: every piece has a WIDE box (the whole compared thing + the hero), an INSERT detail point and an ACT the hero really performs
 type Hero = { pos: V3; face: number; pose: string; expr?: string; /** he holds the story's prop in both hands (scale 0..1) */ held?: number };
 type Piece = { g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
-  wide: { c: V3; hw: number; hh: number }; detail: { c: V3; d: number }; /** the objects that ARE the named thing (the probe's payoff box) */ main: THREE.Object3D[]; act: string };
+  wide: { c: V3; hw: number; hh: number; /** camera elevation as a fraction of the distance (default 0.08): a landscape thing seen from higher up fills more of a portrait frame */ el?: number; /** frame the box of the named objects (piece.main) itself, not the hand-tuned c / hw / hh: the named thing fills the frame (gate payoff_small) */ fit?: boolean }; detail: { c: V3; d: number }; /** the objects that ARE the named thing (the probe's payoff box) */ main: THREE.Object3D[]; /** the objects the INSERT (detail) shot is about, when that is only a part of the named thing (the mini stack being built) */ dmain?: THREE.Object3D[]; act: string };
 const at = (a: number, r: number, y = 0): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
 const tri = (u: number) => { const q = u % 2; return q < 1 ? q : 2 - q; };
 /** pad-local point from the line's camera frame: u = screen-right, v = toward the camera */
@@ -294,9 +294,9 @@ const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   }
   if (base === "pile") {
     const N = 120, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0, h * R * 0.9, Math.sin(a) * r0); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
-    const tk = truckIn(g, -9, 6); tk.o.position.x = tk.x1;
+    const tk = truckIn(g, -7.5, 6); tk.o.position.x = tk.x1;
     const A: V3 = [1.6, 0.4, 5.6], B: V3 = [-5.0, 0, 7.4];
-    return { g, act: "load_truck", main: [heap], wide: { c: [-3, 3.5, 4], hw: 13, hh: 6.5 }, detail: { c: [-1, 3, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
+    return { g, act: "load_truck", main: [heap, tk.o], wide: { c: [-2, 3.2, 5], hw: 9.5, hh: 5.5, el: 0.5, fit: true }, detail: { c: [-1, 3, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
     const BL = 28, NI = 10, SP = BL / NI, items: THREE.Group[] = [], row = new THREE.Group(); g.add(row);
@@ -315,7 +315,7 @@ const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const K = F(phi, 4.4, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K;
     for (let k = 0; k < 6; k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
     const A = F(phi, -5.8, 4.8), B = F(phi, 1.9, 4.8);
-    return { g, act: "stack_bricks", main: [tw.g], wide: { c: [0, tw.top / 2, 2], hw: 11, hh: tw.top / 2 + 3 }, detail: { c: [K[0], 2.5, K[2]], d: 15 },
+    return { g, act: "stack_bricks", main: [tw.g], dmain: [...mini, heap], wide: { c: [0, tw.top / 2, 2], hw: 11, hh: tw.top / 2 + 3 }, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       heroAt: (t) => carryCycle(t, A, B, phi).hero,
       tick: (t) => { const r = carryCycle(t, A, B, phi), n = 2 + (r.c % 3) + (r.placed ? 1 : 0); mini.forEach((p, k) => { p.visible = k < n; });
         fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(tw.top + 22, tw.top + 1.4, u), 0); p.rotation.y = t * 3; }); } };
@@ -428,8 +428,15 @@ const makeCore = (w: WorldFull): Core => {
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3, tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3;
     if (part.kind === "wide") {
-      const W = stn.piece.wide, P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1);
-      from = [P[0] + Math.sin(ph) * D, P[1] * 0.55 + D * 0.08, P[2] + Math.cos(ph) * D]; look = [P[0], P[1] + D * 0.03, P[2]];
+      const W = stn.piece.wide;
+      let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
+      if (W.fit) {   // Dec 7 round 5: the camera is fitted to the REAL box of the named objects seen from this azimuth + elevation (width and height 78% of the frame at most: the projected box of the real meshes reads ~8% wider than the model), so a landscape thing fills a portrait frame
+        const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); stn.piece.main.forEach((o) => bb.expandByObject(o));
+        const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()), el = Math.atan(W.el ?? 0.08), dv = sz.x * Math.abs(Math.sin(ph)) + sz.z * Math.abs(Math.cos(ph));
+        const hw = 0.5 * (sz.x * Math.abs(Math.cos(ph)) + sz.z * Math.abs(Math.sin(ph))), hh = 0.5 * (sz.y * Math.cos(el) + dv * Math.sin(el));
+        P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1); lowY = P[1];
+      }
+      from = [P[0] + Math.sin(ph) * D, lowY + D * (W.el ?? 0.08), P[2] + Math.cos(ph) * D]; look = [P[0], P[1] + D * 0.03, P[2]];
     } else if (part.kind === "insert") {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
       from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
@@ -452,7 +459,9 @@ const makeCore = (w: WorldFull): Core => {
   const tickAt = (f: number, cam: THREE.Vector3) => {
     fitF = f;
     const t = f / 30; dome.position.copy(cam);
-    const cur = curLine(f);
+    const cur = curLine(f), insPart = partAt(f, cur), isIns = insPart.kind === "insert" && f >= L[cur].a;
+    FA.visible = isIns;
+    if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position; placeForearms(cam, new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), Dt.d, (f - L[cur].a) / 30); }
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it
@@ -461,10 +470,31 @@ const makeCore = (w: WorldFull): Core => {
       { const T0 = Math.min(16, L[i].n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }
       s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
       s.pose = h.pose;
-      if (h.held && h.held > 0.01) {   // the story's prop in both hands: it follows them
+      s.hero.root.visible = !(isIns && i === cur);      // an insert shows two forearms, never his body
+      if (h.held && h.held > 0.01 && !(isIns && i === cur)) {   // the story's prop in both hands: it follows them
         s.hero.root.updateMatrixWorld(true); s.hero.hand("l").getWorldPosition(tmpA); s.hero.hand("r").getWorldPosition(tmpB); tmpA.add(tmpB).multiplyScalar(0.5); s.grp.worldToLocal(tmpA);
         s.carry.position.set(tmpA.x, tmpA.y + 0.1, tmpA.z); s.carry.rotation.y = h.face; s.carry.scale.setScalar(HELD_K * h.held); s.carry.visible = true;
       } else s.carry.visible = false;
+    });
+  };
+  // ---- Dec 7 round 5: BUILD's INSERT RIG (insertrig.ts), world flavour: in an insert (detail) shot the hero's BODY is hidden and two sleeved forearms (his outfit colour + skin tone) come up from the bottom edge
+  //      to the detail point, so the hero is never between the camera and the named object. The arms live in camera space at the detail point (a fixed length, a hand can only reach as high as its forearm).
+  const FA = new THREE.Group(); FA.visible = false; FA.userData.insertRig = true; root.add(FA);
+  const faParts = [0, 1].map(() => {
+    const g = new THREE.Group(), flat = (c: string) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.075, 1, 20), flat(w.look.body ?? "#2f6fdd")), cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.07, 20), flat("#f4f1ea"));
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), flat(w.look.skin ?? "#c68642")), thumb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), flat(w.look.skin ?? "#c68642"));
+    sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; g.add(sl, cuff, hand, thumb); FA.add(g); return { sl, cuff, hand, thumb };
+  });
+  const faUp = new THREE.Vector3(0, 1, 0), faM = new THREE.Matrix4();
+  const placeForearms = (cam: THREE.Vector3, P: THREE.Vector3, d: number, t: number) => {
+    FA.position.copy(P); faM.lookAt(cam, P, faUp); FA.quaternion.setFromRotationMatrix(faM); FA.scale.setScalar(Math.tan(22 * PI / 180) * d);   // unit frame height 2 -> the real frame height 2 d tan(fov/2)
+    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 0.92;
+    faParts.forEach((A, i) => {
+      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.2, -1, 0.3).normalize(), h = new THREE.Vector3(sg * (0.3 - 0.1 * lift), -0.3 + 0.12 * lift, 0.1);
+      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.07, 0.015, 0.05));
+      A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.02); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(faUp, n);
+      A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion);
     });
   };
   const signList: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signList.push(o); });
@@ -489,7 +519,7 @@ const makeCore = (w: WorldFull): Core => {
   const probeAt = (f: number): WProbe => {   // the render probe (probe.ts) measures the REAL active hero, the caption rectangle, the payoff object and every sign / badge of the world
     const cur = curLine(f), s = (stations[cur + 1] && stations[cur + 1].hero.root.scale.x > stations[cur].hero.root.scale.x) ? stations[cur + 1] : stations[cur], signs: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signs.push(o); });
     const part = partAt(f, cur), c = stations[cur].grp.position, cam = lastCam;
-    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, payoff: stations[cur].piece.main, signs,
+    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };

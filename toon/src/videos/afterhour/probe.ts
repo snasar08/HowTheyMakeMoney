@@ -40,6 +40,19 @@ export function probeFrame(p: ProbeIn) {
     if (po.length) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, any = false; for (const g of po) g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); });
       if (any) out.payoff = [x0, y0, x1, y1].map((v) => +v.toFixed(3)); }
   }
+  // ---- WORLD insert / detail shot (round 5, detail_occluded): of the area the NAMED object (the payoff objects) would cover in the frame unoccluded, how much is really visible (first ray hit is the object, not the hero / a prop / an arm)
+  if (p.world && p.insert) {
+    const mainSet = new Set<THREE.Object3D>(); (p.world.payoff ?? []).forEach((g) => g.traverse((o) => mainSet.add(o)));
+    const all: THREE.Mesh[] = [], own: THREE.Mesh[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.label) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && mt.transparent && mt.opacity < 0.5) return; all.push(m); if (mainSet.has(o)) own.push(m); });
+    const rc = new THREE.Raycaster(), NX = 14, NY = 24; let free = 0, seen = 0; const blockers: Record<string, number> = {};
+    for (let ix = 0; ix < NX; ix++) for (let iy = 0; iy < NY; iy++) {
+      rc.setFromCamera(new THREE.Vector2(-0.96 + 1.92 * (ix + 0.5) / NX, -0.96 + 1.92 * (iy + 0.5) / NY), cam);
+      if (!rc.intersectObjects(own, false).length) continue;
+      free++; const b = rc.intersectObjects(all, false)[0]; if (b && mainSet.has(b.object)) seen++; else if (b) { const nm = (b.object.name || b.object.parent?.name || (b.object as THREE.Mesh).geometry?.type || "mesh").toString().slice(0, 20); blockers[nm] = (blockers[nm] ?? 0) + 1; }
+    }
+    out.det = { free, seen, vis: free ? +(seen / free).toFixed(3) : 0, total: NX * NY, blockers };
+  }
   if (!hero || p.insert) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
   const heroBox = new THREE.Box3(), mb = new THREE.Box3(); let low = ""; let lowY = 9;
