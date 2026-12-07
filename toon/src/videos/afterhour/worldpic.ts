@@ -421,7 +421,10 @@ const makeCore = (w: WorldFull): Core => {
   const curLine = (f: number) => { let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++; return cur; };
   const DCAM = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180)), TAN_V = Math.tan((22 * PI) / 180), TAN_H = TAN_V * (1080 / 1920);
   const shotAt = (f: number, best: number) => {
-    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), ph = (ln.phiL ?? 0.8) + part.off, tl = Math.max(0, (f - ln.a) / 30);
+    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30);
+    // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
+    let ph = (ln.phiL ?? 0.8) + part.off;
+    if (part.kind === "act") { const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3, tm, ln.phiL ?? 0.8, ln.ho ?? 6); ph = hm.face + part.off * 0.5; }
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3, tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3;
     if (part.kind === "wide") {

@@ -42,6 +42,9 @@ LIMB_MIN, TRAVEL_MIN = 0.15, 0.35     # hands moving relative to his root (hero 
 YAW_APART = 0.436          # 25 degrees (BUILD's similar_shot rule)
 ENV_MIN_LUMA = 85          # mean luma of a world still: a lit daytime world (sky, ground, distance), never a dark purple void
 VIGNETTE_MIN = 0.80        # mean luma of the four corners / the centre
+FRAME_ASPECT = 1920 / 1080  # frame height / width: the probe's face radius is in NDC-y units, in NDC-x it is this much wider
+FACE_EDGE = 0.98           # NDC: the whole face circle (centre + radius) must lie inside +-0.98 (a face partly outside the frame is a cut head)
+BACK_DOT = -0.15           # facing (his forward . direction to the camera) at or under this = seen from behind
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
 
@@ -101,6 +104,8 @@ def check(probes: list[dict]) -> dict:
             fc = p.get("face")
             if fc and fc[3] and (abs(fc[0]) > 0.9 or abs(fc[1]) > 0.95):      # his FACE must be inside the frame (a hero half off the edge cannot read)
                 fails.append({"rule": "hero_off_frame", "shot": sh, "frame": f, "detail": f"face at {fc[0]:.2f},{fc[1]:.2f}"})
+            if fc and fc[3] and (abs(fc[0]) + fc[2] * FRAME_ASPECT > FACE_EDGE or abs(fc[1]) + fc[2] > FACE_EDGE):      # round 5 face_cut: a face PARTLY outside the frame (head cut at the edge)
+                fails.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"face circle at {fc[0]:.2f},{fc[1]:.2f} radius {fc[2] * FRAME_ASPECT:.2f} x / {fc[2]:.2f} y reaches the frame edge"})
             if p.get("pose") in IDLE_POSES and p.get("kind") != "insert":
                 fails.append({"rule": "pose_idle", "shot": sh, "frame": f, "detail": f"pose {p.get('pose')} is not an action (act {p.get('act')})"})
             if p.get("armsOut") and p.get("pose") != "jump":
@@ -152,6 +157,12 @@ def check(probes: list[dict]) -> dict:
             if l1 == l2 and not i1 and not i2 and c1 == c2 and dy < YAW_APART:
                 fails.append({"rule": "similar_shot", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"looks like shot {pj}: same size class, camera angle {dy * 57.3:.0f} deg apart (< 25) and neither is an insert"})
                 break
+    # round 5 back_only: a hero seen only from behind in a shot (every probed frame of it) fails, except in the ending (the last line: he walks off / looks at the result)
+    last_line = max([p.get("line") for p in probes if p.get("world") and p.get("line") is not None] or [None], key=lambda v: -1 if v is None else v)
+    for sh in sorted(k for k in by_shot if k is not None):
+        fs = [p["facing"] for p in by_shot[sh] if p.get("world") and p.get("hero") and not p.get("insert") and p.get("facing") is not None]
+        if fs and all(v <= BACK_DOT for v in fs) and by_shot[sh][0].get("line") != last_line:
+            fails.append({"rule": "back_only", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"hero seen only from behind (facing {statistics.median(fs):.2f})"})
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
@@ -166,7 +177,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 

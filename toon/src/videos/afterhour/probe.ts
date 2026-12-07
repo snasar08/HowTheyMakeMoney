@@ -51,6 +51,8 @@ export function probeFrame(p: ProbeIn) {
   const inFrame = hb.front && hb.y1 < 1.0 && Math.abs((hb.x0 + hb.x1) / 2) < 0.9 && vis >= 0.55;
   out.hero = { hPct: +(heroH * 100).toFixed(1), fullH: +(((hb.y1 - hb.y0) / 2) * 100).toFixed(1), inFrame, box: [hb.x0, hb.y0, hb.x1, hb.y1].map((v) => +v.toFixed(3)) };
   // ---- face region (round 3): the head's screen circle (centre = mouth, radius from a 0.3 m offset), so quality_gates.py can sample the still's brightness there
+  // ---- facing (round 5, back_only): dot of his forward direction (+z of the root) with the direction to the camera: 1 = full face, 0 = profile, -1 = back to the camera
+  { const fw = new THREE.Vector3(0, 0, 1).transformDirection(hero.root.matrixWorld); fw.y = 0; fw.normalize(); const tc = cam.position.clone().sub(hero.root.getWorldPosition(new THREE.Vector3())); tc.y = 0; tc.normalize(); out.facing = +fw.dot(tc).toFixed(3); }
   { const mo = hero.mouth().clone(), up = mo.clone(); up.y += 0.3 * Math.max(0.6, hero.root.scale.y); mo.project(cam); up.project(cam); out.face = [+mo.x.toFixed(3), +(mo.y + (up.y - mo.y) * 0.9).toFixed(3), +Math.abs(up.y - mo.y).toFixed(3), mo.z < 1 ? 1 : 0]; }
   // ---- torso sample points from the SHOULDER JOINTS (the real skeleton): just inside each shoulder, a little below it: above the chest number, inside the arm meshes
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);

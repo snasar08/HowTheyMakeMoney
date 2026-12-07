@@ -45,3 +45,15 @@ def test_autofix_edits_the_plan():
     done = qg.autofix(shots, v)
     assert done and shots[0]["act"]["kind"] == "point_map" and not any(c.get("fg") for c in shots[0]["chars"])
     assert shots[1]["alt"]["k"] < 1.0 and shots[1]["act"]["kind"] == "carry_box"
+
+
+def wp(f, shot, line=0, face=(0.0, 0.0, 0.1, 1), facing=0.9, kind="act"):
+    return {"f": f, "shot": shot, "line": line, "world": True, "kind": kind, "pose": "walk", "yaw": 0.1 * shot, "face": list(face), "facing": facing,
+            "hero": {"hPct": 45, "fullH": 45, "inFrame": True, "box": [-0.3, -0.5, 0.3, 0.4]}, "occluders": [], "sit": {"sitting": False, "seat": True}, "motion": 3.0, "limb": 1.0, "idle": False, "text": {"n": 0, "off": 0}}
+
+
+def test_face_cut_and_back_only():
+    assert "face_cut" in rules(qg.check([wp(0, 0, face=(-0.81, 0.0, 0.145, 1))]))      # centre inside but the head circle reaches past the left edge
+    assert "face_cut" not in rules(qg.check([wp(0, 0, face=(-0.4, 0.0, 0.145, 1))]))
+    assert "back_only" in rules(qg.check([wp(0, 0, line=0, facing=-0.8), wp(40, 1, line=1)]))
+    assert "back_only" not in rules(qg.check([wp(0, 0, line=0), wp(40, 1, line=1, facing=-0.8)]))      # the ending (last line) may show his back
