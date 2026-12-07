@@ -41,12 +41,15 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
 }
 
 /** characters (userData.char, visible, not in `skip`) whose HEAD is partly inside the frame and partly cut by its edge */
-export function faceCutChars(scene: THREE.Scene, cam: THREE.Camera, skip: Set<THREE.Object3D>): THREE.Object3D[] {
+export const FACE_MARGIN = 0.82;   // Dec 7 (Nintendo shot 7: a bystander's face at the right edge behind the cards): a head showing at all must sit inside +-0.82 of the frame AND not under the held product, in EVERY shot type
+export function faceCutChars(scene: THREE.Scene, cam: THREE.Camera, skip: Set<THREE.Object3D>, blocker?: number[]): THREE.Object3D[] {
   const res: THREE.Object3D[] = [];
   scene.traverse((o) => { if (!o.userData.char || skip.has(o) || !visibleChain(o)) return; const bb = new THREE.Box3(); o.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && visibleChain(q)) { const b2 = new THREE.Box3().setFromObject(m); if (!b2.isEmpty()) bb.union(b2); } }); if (bb.isEmpty()) return;
     const h = bb.max.y - bb.min.y, hb2 = new THREE.Box3(new THREE.Vector3(bb.min.x, bb.max.y - 0.3 * h, bb.min.z), bb.max.clone()), nb = ndcBox(hb2, cam);
     const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), fr = nb.front && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
-    if (fr > 0.05 && fr < 0.95) res.push(o); });
+    const inM = nb.front ? Math.max(0, Math.min(FACE_MARGIN, nb.x1) - Math.max(-FACE_MARGIN, nb.x0)) * inY / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
+    let under = 0; if (blocker && nb.front && inX > 0 && inY > 0) under = Math.max(0, Math.min(nb.x1, blocker[2]) - Math.max(nb.x0, blocker[0])) * Math.max(0, Math.min(nb.y1, blocker[3]) - Math.max(nb.y0, blocker[1])) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
+    if ((fr > 0.05 && fr < 0.95) || (fr >= 0.95 && (inM < 0.95 || under > 0.1))) res.push(o); });
   return res;
 }
 
@@ -164,7 +167,7 @@ export function probeFrame(p: ProbeIn) {
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });
   if (tn) out.town = { n: tn, untinted: tu };
   // ---- Dec 7: another person's FACE half out of the frame fails (Ah.tsx hides such a bystander for the frame, so this stays 0 unless it is the cast)
-  { const cut = faceCutChars(scene, cam, new Set(hero ? [hero.root] : [])); out.faceCut = cut.length; if (cut.length) out.faceCutAt = cut.map((o) => [+o.getWorldPosition(new THREE.Vector3()).x.toFixed(2), +o.getWorldPosition(new THREE.Vector3()).z.toFixed(2)]); }
+  { const cut = faceCutChars(scene, cam, new Set(hero ? [hero.root] : []), (out.product as { box?: number[] } | undefined)?.box); out.faceCut = cut.length; if (cut.length) out.faceCutAt = cut.map((o) => [+o.getWorldPosition(new THREE.Vector3()).x.toFixed(2), +o.getWorldPosition(new THREE.Vector3()).z.toFixed(2)]); }
   // ---- Dec 7: an INSERT shows only its stage (rig + product + card): any other visible thing inside the frame is a leak (a desk, a bystander's face at the edge)
   if (p.pins) { const keep = new Set<THREE.Object3D>(p.cards); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); }); const leak: string[] = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); leak.push(path.join("<")); } });
