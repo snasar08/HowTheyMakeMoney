@@ -4,6 +4,7 @@
 // Ah.tsx calls probeFrame() at the end of every frame it draws when the props carry `probe` (stills.mjs always sets it; cloud renders set AH_PROBE=1) and logs one
 // "AHPROBE {json}" line per frame; stills.mjs / frames.mjs collect them into <prefix>probe.json; pipeline/quality_gates.py reads that sidecar.
 import * as THREE from "three";
+import { idleMotion, IDLE_DT, IDLE_WINDOW, IDLE_MIN, type IdleSample, type P3 } from "./idle";
 import type { Char } from "./char";
 
 export type ProbeIn = {
@@ -37,6 +38,16 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
     const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) { o.visible = false; hid++; } else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
   });
   scene.userData.wallTextStat = { n, hidden: hid, vis: vis };
+}
+
+/** characters (userData.char, visible, not in `skip`) whose HEAD is partly inside the frame and partly cut by its edge */
+export function faceCutChars(scene: THREE.Scene, cam: THREE.Camera, skip: Set<THREE.Object3D>): THREE.Object3D[] {
+  const res: THREE.Object3D[] = [];
+  scene.traverse((o) => { if (!o.userData.char || skip.has(o) || !visibleChain(o)) return; const bb = new THREE.Box3(); o.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && visibleChain(q)) { const b2 = new THREE.Box3().setFromObject(m); if (!b2.isEmpty()) bb.union(b2); } }); if (bb.isEmpty()) return;
+    const h = bb.max.y - bb.min.y, hb2 = new THREE.Box3(new THREE.Vector3(bb.min.x, bb.max.y - 0.3 * h, bb.min.z), bb.max.clone()), nb = ndcBox(hb2, cam);
+    const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), fr = nb.front && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
+    if (fr > 0.05 && fr < 0.95) res.push(o); });
+  return res;
 }
 
 export function probeFrame(p: ProbeIn) {
@@ -92,17 +103,16 @@ export function probeFrame(p: ProbeIn) {
   }
   out.sit = { sitting, seat, ...(sitting && !seat ? { low, pose: p.heroPose, tl: +p.tl.toFixed(2), root: hero.root.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), y0: +heroBox.min.y.toFixed(2) } : {}) };
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
-  const track = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(), m = hero.mouth().clone(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); return [l, r, m, hero.root.position.clone()]; };
+  const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const m = hero.mouth(), q = hero.root.position; return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3 }; };
   let motion = 9;
-  if (p.tl > 0.65) {
-    const times = [0.6, 0.45, 0.3, 0.15, 0], pts: THREE.Vector3[][] = [];
-    for (const dt of times) { p.poseAt(p.tl - dt); pts.push(track()); }
-    motion = 0;
-    for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); motion = Math.max(motion, path); }
-    p.poseAt(p.tl);
+  if (p.tl > 0.65) {   // sampled at 10 Hz over the last 0.6 s (idle.ts): 4 coarse samples aliased real thumb presses
+    const smp: IdleSample[] = [];
+    for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tl - dt); smp.push(trk()); }
+    p.poseAt(p.tl); smp.push(trk());
+    motion = idleMotion(smp);
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3);
-  out.idle = motion < 0.18;
+  out.idle = motion < IDLE_MIN;
   // ---- text panels fully on screen
   let off = 0, n = 0; const offBox: unknown[] = [];
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }
@@ -135,7 +145,12 @@ export function probeFrame(p: ProbeIn) {
           // Dec 5: the VISIBLE forearm (clipped to the frame) as a fraction of the frame height: a long pole across the picture is a fail (<= 0.45)
           let vis = 0, pv2: THREE.Vector3 | null = null; for (let j3 = 0; j3 <= 80; j3++) { const q = a0.clone().lerp(b0, j3 / 80).project(cam), inF = q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; if (pv2 && inF) vis += Math.hypot((q.x - pv2.x) * cam.aspect, q.y - pv2.y) / 2; pv2 = inF ? q : null; }
           armVis = Math.max(armVis, vis); }); }
-      out.product = { sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
+      // Dec 7 (product_generic): how many distinct colours the product shows and how much of its box ONE plain mesh covers
+      const cols = new Set<string>(); let blank = 0; const boxA = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let hit2 = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) { hit2 = true; break; } if (!hit2) return;
+        const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
+        if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
+      out.product = { colours: cols.size, blank: +blank.toFixed(2), sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
   // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
   { const ins: { name: string; geo: string; size: number }[] = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
@@ -148,6 +163,13 @@ export function probeFrame(p: ProbeIn) {
   let tn = 0, tu = 0;
   scene.traverse((o) => { if (!o.userData.town || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; const mt = (o as THREE.Mesh).material as THREE.MeshBasicMaterial; const col = mt?.color; if (!col) return; tn++; const mx = Math.max(col.r, col.g, col.b), mn = Math.min(col.r, col.g, col.b); if (mx > 0.55 && mx - mn < 0.12) tu++; });
   if (tn) out.town = { n: tn, untinted: tu };
+  // ---- Dec 7: another person's FACE half out of the frame fails (Ah.tsx hides such a bystander for the frame, so this stays 0 unless it is the cast)
+  { const cut = faceCutChars(scene, cam, new Set(hero ? [hero.root] : [])); out.faceCut = cut.length; if (cut.length) out.faceCutAt = cut.map((o) => [+o.getWorldPosition(new THREE.Vector3()).x.toFixed(2), +o.getWorldPosition(new THREE.Vector3()).z.toFixed(2)]); }
+  // ---- Dec 7: an INSERT shows only its stage (rig + product + card): any other visible thing inside the frame is a leak (a desk, a bystander's face at the edge)
+  if (p.pins) { const keep = new Set<THREE.Object3D>(p.cards); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); }); const leak: string[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); leak.push(path.join("<")); } });
+    if (leak.length) out.insertLeak = leak;
+  }
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

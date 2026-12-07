@@ -49,7 +49,7 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
+  t0?: number; /** Dec 7: bystanders (people of the set who are not the cast) are left out of this WHOLE shot (set by the gate when one was cut by the frame edge) */ noBystanders?: boolean; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -93,6 +93,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
 };
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
+const INS_HID: THREE.Object3D[] = [];
 export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, tv: 4.2 };
 for (const s of SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
@@ -431,6 +432,7 @@ const build = (k: number, s: AhShot): Built => {
     ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
+    if (s.act?.pins) chars.forEach((ch) => { ch.root.visible = false; });   // Dec 7: a product insert shows hands + product only: no other person's face may sit at its edge
   }
   {   // Nov 28 round 2: loose balls lying on a court / pitch are never shown (they read as dropped props mid-scene); an act or a ball thing brings its own ball
     let ev = EVER_HIDDEN.get(set.root); if (!ev) EVER_HIDDEN.set(set.root, ev = new Set());
@@ -853,6 +855,17 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  INS_HID.forEach((o) => { o.visible = true; }); INS_HID.length = 0;   // whatever an earlier insert hid comes back for this frame
+  // Dec 7: insert / bystander hiding runs now (the probe sees it)
+  const hideNow = () => {
+    if (s.act?.pins) {   // Dec 7: an INSERT draws only its stage (the rig + what the act marked insertKeep) and the figure card: nothing of the room, its people or its desk is ever visible (per frame: the room's own logic re-shows pieces)
+      const keep = new Set<THREE.Object3D>(); (b.cardMs ?? []).forEach((m) => keep.add(m)); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); });
+      const kept = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return true; return false; };
+      scene.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points; if ((m.isMesh || m.isSprite || m.isLine || m.isPoints) && o.visible && !kept(o)) { o.visible = false; INS_HID.push(o); } });
+    }
+  if (s.noBystanders) { const cast = new Set<THREE.Object3D>(b.chars.map((c0) => c0.root)); scene.traverse((o) => { if (o.userData.char && !cast.has(o) && o.visible) { o.visible = false; INS_HID.push(o); } }); }   // decided per SHOT (never pops in and out): no bystanders in this whole shot
+  };
+  hideNow();
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });

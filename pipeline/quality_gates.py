@@ -123,6 +123,42 @@ MIN_PINS = 0.15         # a product insert shows the piece at least this big
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
+def check_product_pixels(probes: list[dict], prefix: str) -> list[dict]:
+    """Dec 7 (product_generic, blank face): in the still, the product's box must not be one flat colour: the dominant colour (8 levels per channel) covers <= 50% of its pixels"""
+    try:
+        from PIL import Image
+        from collections import Counter
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        pq = p.get("product") or {}
+        if not pq.get("box") or not p.get("pins"):
+            continue
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        x0, y0, x1, y1 = pq["box"]
+        box = (max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H)))
+        if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+            continue
+        qz = lambda im2: [tuple(v // 32 for v in q) for q in (im2.get_flattened_data() if hasattr(Image.Image, "get_flattened_data") else im2.getdata())]
+        mx, my = max(4, (box[2] - box[0]) // 8), max(4, (box[3] - box[1]) // 8)
+        big = (max(0, box[0] - mx), max(0, box[1] - my), min(W, box[2] + mx), min(H, box[3] + my))
+        ring = qz(im.crop(big).resize((60, 60)))
+        inner = {(int((x - big[0]) / max(1, big[2] - big[0]) * 60), int((y - big[1]) / max(1, big[3] - big[1]) * 60)) for x, y in [(box[0], box[1]), (box[2], box[3])]}
+        (ix0, iy0), (ix1, iy1) = sorted(inner)[0], sorted(inner)[-1]
+        ringpx = [c for k, c in enumerate(ring) if not (ix0 <= k % 60 < ix1 and iy0 <= k // 60 < iy1)]
+        bg = {c for c, n in Counter(ringpx).items() if n / max(1, len(ringpx)) >= 0.08}      # the backdrop colours just outside the product
+        px = [c for c in qz(im.crop(box).resize((40, 40))) if c not in bg] or [(0, 0, 0)]
+        share = Counter(px).most_common(1)[0][1] / len(px)
+        if share > 0.5:
+            fails.append({"rule": "product_generic", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat colour covers {share * 100:.0f}% of the product (> 50%): a blank face"})
+    return fails
+
+
 def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
     """per-shot rules that need the plan: a food shot shows the product big, a place_model shot shows the brand buildings, no big unnamed primitive"""
     fails = []
@@ -130,6 +166,13 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         sh, f = p.get("shot"), p.get("f")
         if (p.get("insert") and not p.get("pins")) or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
+        if int(p.get("faceCut") or 0) > 0:      # Dec 7 (Nintendo shot 8: half a face at the right edge): a person's face is never cut by the frame edge
+            fails.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"{p['faceCut']} face(s) cut by the frame edge at {p.get('faceCutAt')}"})
+        pq = p.get("product") or {}
+        if pq and int(pq.get("colours", 9)) < 3 and (p.get("pins") or (shots[sh].get("act") or {}).get("kind") in ("show_product", "play_game")):      # Dec 7: a product is recognisable: 2+ colours, no blank face over half of its box
+            fails.append({"rule": "product_generic", "shot": sh, "frame": f, "detail": f"the product shows only {pq.get('colours')} colour(s) (< 3): a plain slab, not a recognisable product"})
+        if p.get("pins") and p.get("insertLeak"):      # Dec 7: an insert draws only its stage
+            fails.append({"rule": "insert_leak", "shot": sh, "frame": f, "detail": p["insertLeak"]})
         for ci in p.get("camInside") or []:      # Dec 4 (Nintendo: the walk-through camera was inside the door): the camera is never inside a solid
             fails.append({"rule": "camera_inside", "shot": sh, "frame": f, "detail": ci})
         for u in p.get("unnamed") or []:
@@ -249,6 +292,10 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             a = shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}
             shots[i]["alt"] = {**a, "k": max(1.15, a.get("k", 1.0))}
             done.append(f"shot {i}: pull back for the text panel")
+    for i in sorted(by.get("face_cut", set())):      # Dec 7: a bystander's face cut by the frame: decided per SHOT, the set's people are left out of the whole shot (never popping in and out)
+        if 0 <= i < len(shots):
+            shots[i]["noBystanders"] = True
+            done.append(f"shot {i}: bystanders left out of the whole shot (a face was cut by the frame edge)")
     for i in sorted(by.get("sit_no_seat", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
@@ -277,7 +324,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
