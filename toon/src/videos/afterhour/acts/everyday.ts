@@ -352,6 +352,7 @@ const open_door: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,240,170,0.9)"); r.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   glow.position.set((DX0 + DX1) / 2, 1.2, DZ - 1.2);   // behind the walker (it used to hang in front of him and print over his face) glow.renderOrder = 4; glow.visible = false; G.add(glow);
   const spark = sparks(G, new Vec((DX0 + DX1) / 2, 1.6, 0.0), 12, c.seed);
+  G.traverse((o) => { o.userData.noOcc = true; });   // the doorway posts / header / hallway are the place he walks through, not blockers (probe occluder rule)
   const TK = 0.4, TO = 0.5, TOE = 1.05, TW = 0.95, dArg = (c.arg ?? {}) as { doorClose?: (t: number) => number; noSpark?: boolean };   // BUILD: the door swings shut behind him, no ta-da sparks
   const HE: EL = [[0, "neutral"], [0.3, "focus"], [TOE, "grin"], [1.5, "laugh"]];
   const world = (v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));

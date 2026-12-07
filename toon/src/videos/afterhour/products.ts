@@ -59,7 +59,7 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THR
     return new THREE.Vector3(0.05, -0.07, 0.06);
   }
   if (kind === "prod_tablet") {
-    const x = 0.157 + 0.17 * (1 - s), L = by("ctrlL"), R = by("ctrlR"); if (L) L.position.x = -0.157 - 0.17 * (1 - s) * 0.0 - 0.0; if (R) R.position.x = x;
+    const x = 0.157 + 0.13 * (1 - s), R = by("ctrlR"); if (R) R.position.x = x;   // one grip slides off and back on (the other stays)
     return new THREE.Vector3(x, 0, 0.05);
   }
   return new THREE.Vector3(0, 0, 0.05);

@@ -234,3 +234,42 @@ def test_card_overlay_and_insert_head_cut_gate():
     assert {"object_cut", "sleeve_over_object"} <= {x["rule"] for x in qg.check_build([p], sh)}
     p["product"] = {"area": 0.3, "box": [-0.5, -0.5, 0.5, 0.5], "sleeve": 0.02}
     assert not qg.check_build([p], sh)
+
+
+def test_insert_product_is_added_to_the_scene():
+    """Dec 5 (Nintendo v9): an inline // comment swallowed `G.add(it)`, so every product insert showed sleeves and NO product.
+    The product must be added in real code (never after a // on the same line) and the insert rig must hold forearms, not 4 m sticks."""
+    import re, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent / "toon" / "src" / "videos" / "afterhour"
+    src = (root / "acts" / "build.ts").read_text(encoding="utf8")
+    lines = [ln for ln in src.splitlines() if "it.userData.product = true" in ln]
+    assert lines and all("//" not in ln.split("it.userData.product")[0] for ln in lines)
+    assert "G.add(it)" in "".join(lines)
+    rig = (root / "insertrig.ts").read_text(encoding="utf8")
+    m = re.search(r"multiplyScalar\(([\d.]+)\)", rig)
+    assert m and float(m.group(1)) <= 2.5          # forearm + cuff + hand entering from the edge, not full-length sticks
+
+
+def test_gate_fails_closed_and_frames_are_validated():
+    import pytest
+    from pipeline import quality_gates as q
+    shots = [{"a": 0, "n": 30}, {"a": 30, "n": 30}]
+    assert q.integrity_fails([], shots, [10, 40], 1)                       # nothing rendered + renderer failed
+    assert q.integrity_fails([{"shot": 0}], shots, [10, 40], 0)             # a shot missing
+    assert not q.integrity_fails([{"shot": 0}, {"shot": 1}], shots, [10, 40], 0)
+    with pytest.raises(AssertionError):
+        q.assert_shot_frames([{"a": float("nan"), "n": 30}])
+    with pytest.raises(AssertionError):
+        q.assert_shot_frames([{"a": 0, "n": 0}])
+    assert q.parse_frames("1 2,3") == [1, 2, 3]
+    with pytest.raises(ValueError):
+        q.parse_frames("")
+
+
+def test_forearm_long_gate():
+    from pipeline import quality_gates as qg
+    shots = [{"a": 0, "n": 30, "act": {"kind": "show_product", "pins": 1}, "build": {}}]
+    def pr(arm):
+        return {"shot": 0, "f": 10, "insert": True, "pins": True, "product": {"area": 0.3, "sleeve": 0.0, "arm": arm, "box": [-0.3, -0.3, 0.3, 0.3]}}
+    assert "forearm_long" in {x["rule"] for x in qg.check_build([pr(0.7)], shots)}
+    assert "forearm_long" not in {x["rule"] for x in qg.check_build([pr(0.35)], shots)}

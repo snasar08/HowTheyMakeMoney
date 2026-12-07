@@ -35,6 +35,36 @@ def load(path) -> list[dict]:
     return d if isinstance(d, list) else d.get("probes", [])
 
 
+def assert_shot_frames(shots: list) -> None:
+    """every shot needs finite integer frames a >= 0, n > 0 (a NaN here once rendered 0 frames and the gate said ok)"""
+    for i, sh in enumerate(shots):
+        for k, lo in (("a", 0), ("n", 1)):
+            v = sh.get(k)
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")) or int(v) != v or v < lo:
+                raise AssertionError(f"shot {i}: bad frame field {k}={v!r}")
+
+
+def parse_frames(frames: str) -> list[int]:
+    """comma or space separated frame numbers; anything else raises"""
+    out = [int(x) for x in str(frames).replace(",", " ").split()]
+    if not out:
+        raise ValueError("empty frame list")
+    return out
+
+
+def integrity_fails(probes: list, shots: list, frames: list[int], rc: int) -> list[dict]:
+    """FAIL CLOSED: the stills renderer must exit 0, render every requested frame, and cover every planned shot"""
+    f = []
+    if rc != 0:
+        f.append({"rule": "render_failed", "shot": -1, "frame": -1, "detail": f"stills renderer exited {rc}"})
+    if not probes or len(probes) != len(frames):
+        f.append({"rule": "frames_missing", "shot": -1, "frame": -1, "detail": f"{len(probes)} probes for {len(frames)} frames"})
+    seen = {p.get("shot") for p in probes}
+    if len(seen - {None}) != len(shots):
+        f.append({"rule": "shots_missing", "shot": -1, "frame": -1, "detail": f"{len(seen - {None})} shots probed of {len(shots)} planned"})
+    return f
+
+
 def check(probes: list[dict]) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
@@ -119,6 +149,8 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         if pins and pb:      # Dec 4 (ported from style-s4 c8d922d): the insert rig's two framing rules
             if max(abs(v) for v in pb) > 0.97:
                 fails.append({"rule": "object_cut", "shot": sh, "frame": f, "detail": f"the product touches or leaves the frame edge {pb}"})
+            if float((p.get("product") or {}).get("arm") or 0) > 0.45:
+                fails.append({"rule": "forearm_long", "shot": sh, "frame": f, "detail": f"a forearm shows {float(p['product']['arm']) * 100:.0f}% of the frame height (> 45%): a pole across the picture"})
             if float((p.get("product") or {}).get("sleeve") or 0) > 0.10:
                 fails.append({"rule": "sleeve_over_object", "shot": sh, "frame": f, "detail": f"a sleeve covers {float(p['product']['sleeve']) * 100:.0f}% of the product (> 10%)"})
         if kind in ("show_product", "play_game") and pb and not pins and (p.get("hero") or {}).get("box"):      # Dec 4 (Nintendo: cards / handheld over his face): nothing held covers the head
@@ -282,21 +314,24 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
     tooldir = Path(__file__).resolve().parent.parent / "toon"
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
     verdict: dict = {}
+    fl = parse_frames(frames)
+    frames = ",".join(str(x) for x in fl)
     for r in range(rounds):
-        subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
-        probes = load(f"{prefix}probe.json")
-        verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
-        verdict["fails"] += check_repeats(probes, prefix)
-        col = check_colour(probes, prefix, cur)
-        # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
-        if os.environ.get("QG_STRICT_COLOUR") == "1":
-            verdict["fails"] += col
-        else:
-            verdict["warnings"] = col
-        verdict["fails"] += check_build(probes, cur)
+
+        assert_shot_frames(cur)
+        Path(f"{prefix}gates.json").unlink(missing_ok=True)
+        rc = subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False).returncode
+        try:
+            probes = load(f"{prefix}probe.json")
+        except Exception:
+            probes = []
+        verdict = check(probes)
+        verdict["fails"] += integrity_fails(probes, cur, fl, rc)
+        if probes:
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur)
         verdict["ok"] = not verdict["fails"]
-        verdict["summary"]["jersey_colour_warnings"] = len(col)
+        verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"]:

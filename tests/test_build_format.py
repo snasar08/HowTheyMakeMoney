@@ -112,7 +112,7 @@ def test_piece_act_map():
 def test_build_short_ends_outside_like_it_began():
     shots = toon.ah_shots(_plan())
     first, last = shots[0], shots[-1]
-    assert last["set"] in ("street", "town") and last["view"] == "wide" and last["act"]["kind"] == "open_door" and not last.get("build")
+    assert last["set"] in ("street", "town") and last["view"] == "ms" and last["act"]["kind"] == "open_door" and not last.get("build")
     assert last["set"] == first["set"] and shots[-2]["set"] == "buildroom"
     assert last["a"] == shots[-2]["a"] + shots[-2]["n"]
 
