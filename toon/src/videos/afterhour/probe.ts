@@ -92,6 +92,7 @@ export function probeFrame(p: ProbeIn) {
       let faceCover = 0; if (!rig && hero.root.visible) { const hc = hero.root.getWorldPosition(new THREE.Vector3()); hc.y += hero.headY * hero.root.scale.y; const c0 = hc.clone().project(cam), c1 = hc.clone().add(new THREE.Vector3(0, 0.2, 0)).project(cam), c2 = hc.clone().add(new THREE.Vector3(0.2, 0, 0).applyQuaternion(cam.quaternion)).project(cam);
         const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x), fx0 = c0.x - rx, fx1 = c0.x + rx, fy0 = c0.y - ry, fy1 = c0.y + ry;
         if (objDist < cam.position.distanceTo(hc) && c0.z < 1) faceCover = (Math.max(0, Math.min(fx1, nb.x1) - Math.max(fx0, nb.x0)) * Math.max(0, Math.min(fy1, nb.y1) - Math.max(fy0, nb.y0))) / Math.max(1e-6, (fx1 - fx0) * (fy1 - fy0)); }
+      out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
       out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3) };
       out.arms = arms;
     } }

@@ -56,7 +56,7 @@ const cy = (p: THREE.Object3D, r: number, h: number, col: string | THREE.Materia
 const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 const KS = 2.2, KS_MID = 2.0;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
 const P0 = new Vec(0, 0.86, 0.6);
-const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1; return new Vec(c.heroAt[0] + P0.x + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + k * (z - P0.z)); };
+const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1, dx = (c as unknown as { dx?: number }).dx ?? 0; return new Vec(c.heroAt[0] + P0.x + dx + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + k * (z - P0.z)); };
 const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
@@ -205,7 +205,7 @@ const itemH = (th: Required<HTheme>) => ({ coin: 0.024, cash: 0.022, card: 0.014
 
 const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, col = "#fff3a6") => {
   const rnd = seeded(seed * 53 + 5), geo = new THREE.OctahedronGeometry(0.035), mat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
-  const items = Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, mat); m.visible = false; parent.add(m); const a = rnd() * PI * 2;
+  const items = Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, mat); m.visible = false; m.userData.noBox = true; parent.add(m); const a = rnd() * PI * 2;
     return { m, v: new Vec(Math.cos(a) * 0.5, 0.8 + rnd() * 0.5, Math.sin(a) * 0.3), d: rnd() * 0.1 }; });
   return (a: number) => { for (const it of items) { const q = a - it.d; if (q < 0 || q > 0.8) { it.m.visible = false; continue; }
     it.m.visible = true; it.m.position.set(o.x + it.v.x * q, o.y + it.v.y * q - 2.4 * q * q, o.z + it.v.z * q); it.m.rotation.set(q * 6, q * 8, 0); it.m.scale.setScalar(1 - 0.8 * (q / 0.8) ** 2); } };
@@ -354,7 +354,7 @@ const cook: Body = (c, th, G, hero) => {
   const sw = new THREE.Group(); pan.add(sw);
   const b1 = bx(sw, 0.2, 0.03, 0.2, "#e8b868", 0, 0, 0, 0.007), ch = bx(sw, 0.21, 0.014, 0.21, "#ffc933", 0, 0.022, 0, 0.004), b2 = bx(sw, 0.2, 0.03, 0.2, "#f1d49a", 0, 0.046, 0, 0.007);
   const oozeL = bx(sw, 0.05, 0.012, 0.16, "#ffc933", 0.115, 0.022, 0, 0); oozeL.visible = false;
-  const steam = Array.from({ length: 6 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, toneMapped: false }), 0, 0, 0); m.castShadow = false; m.visible = false; pan.add(m); return m; });
+  const steam = Array.from({ length: 6 }, (_, i) => { const m = mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, toneMapped: false }), 0, 0, 0); m.castShadow = false; m.visible = false; pan.add(m); m.userData.noBox = true; return m; });
   const spat = new THREE.Group(); G.add(spat); bx(spat, 0.1, 0.006, 0.12, "#c9ccd6", 0, 0, 0.06, 0.004); cy(spat, 0.01, 0.2, "#7a4b22", 0, 0.01, 0.2, 0.003).rotation.x = PI / 2;
   const gold = new THREE.Color("#a8651f"), pale = new THREE.Color("#f1d49a");
   return (t) => {
@@ -497,17 +497,60 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
   const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2);
-  const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined, base = G2.position.clone();
+  const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
   if (!insert) cull(c, G, entry);
-  return { tick(t) {
+  const tickAt = (t: number) => {
     const tt = t + t0;
     entry.position.set(base.x + 0.9 * (1 - seg(tt, 0.0, 0.42)), base.y, base.z + 0.35 * (1 - seg(tt, 0.0, 0.42)));
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
     hero.set(tt, "stand", expr(tt)); run(tt);
     (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones
-    return { pose: "stand", t: tt, expr: expr(tt) };
-  } };
+    return { pose: "stand" as const, t: tt, expr: expr(tt) };
+  };
+  // SELF-FRAMING (Dec 5): the act knows its own object, so it fits itself to the camera it is shot with (arg.cam, hero-relative) instead of trusting a footprint model.
+  //  insert: the biggest scale at which the object's screen box, in its BIGGEST state over the shot, stays inside +-0.9 of the frame (never cut, as large as the frame allows);
+  //  mid / result: the object may not sit between the camera and his face: shrink it, then move it aside (+x, away from him) until its box clears the face box.
+  const camP = (arg as { cam?: number[][] }).cam;
+  if (camP && camP.length === 3) {
+    const pc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), at = c.heroAt, LK = new THREE.Vector3(at[0] + camP[2][0], at[1] + camP[2][1], at[2] + camP[2][2]);   // cameras are relative to the hero's root (which stands at HERO_X0)
+    const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
+    const times = insert ? [0.5, 0.9, 1.3, 1.7, 2.1] : [1.2, 2.0, 2.8];
+    const objBox = (k: THREE.Vector3) => {
+      pc.position.copy(k); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
+      const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
+      G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
+      if (bb.isEmpty()) return null;
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true; const v = new THREE.Vector3();
+      for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { v.set(x, y, z).project(pc); if (v.z > 1) front = false; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      return { x0, x1, y0, y1, front };
+    };
+    const setKs = (k: number, dx = 0) => { (c as unknown as { ks: number; dx: number }).ks = k; (c as unknown as { dx: number }).dx = dx; G2.scale.setScalar(k); base = new Vec(P0.x * (1 - k) + dx, P0.y * (1 - k), P0.z * (1 - k)); };
+    if (insert) {
+      let k = 4.0, fitted = false;
+      for (; k >= 0.4 && !fitted; k = Math.round(k * 0.92 * 1000) / 1000) {
+        setKs(k); let worst = 0;
+        for (const p of poses) for (const t of times) { tickAt(t); const b = objBox(p); if (b) worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); }
+        fitted = worst <= 0.9;
+        if (fitted) break;
+      }
+      setKs(Math.max(0.4, k)); if ((globalThis as { AH_FITLOG?: boolean }).AH_FITLOG !== false) if (false) console.warn("HFIT " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
+    } else {
+      const hp = new THREE.Vector3(at[0] + HERO_X0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
+      const covered = () => { let worst = 0;
+        for (const p of poses) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
+          const c0 = hp.clone().project(pc), c1 = hp.clone().add(new THREE.Vector3(0, hR, 0)).project(pc), c2 = hp.clone().add(new THREE.Vector3(hR, 0, 0).applyQuaternion(pc.quaternion)).project(pc);
+          const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x);
+          for (const t of times) { tickAt(t); const b = objBox(p); if (!b || !b.front) continue;
+            const ov = Math.max(0, Math.min(c0.x + rx, b.x1) - Math.max(c0.x - rx, b.x0)) * Math.max(0, Math.min(c0.y + ry, b.y1) - Math.max(c0.y - ry, b.y0)); worst = Math.max(worst, ov / Math.max(1e-6, 4 * rx * ry)); } }
+        return worst; };
+      let k = KS_MID, dx = 0;
+      setKs(k, dx);
+      if (covered() > 0.05) { for (const f of [0.8, 0.65]) { k = KS_MID * f; setKs(k, dx); if (covered() <= 0.05) break; }
+        for (const d of [0.2, 0.35, 0.5, 0.65, 0.8]) { if (covered() <= 0.05) break; dx = d; setKs(k, dx); } }
+    }
+  }
+  return { tick: tickAt };
 } });
 
 export const HANDS_KINDS = Object.keys(BODY);

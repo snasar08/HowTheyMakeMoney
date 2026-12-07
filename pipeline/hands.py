@@ -494,8 +494,6 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     preference: a camera never used in this script at all, then one not yet used with this act, then anything not in the last two; the per-script used-set means the
     same camera + object pair is only ever picked twice when every alternative is used up."""
     ok = [v for v in cands if view_ok(v)] or cands
-    if cands[0] in CLOSE_VIEWS and kind.startswith(ACT_PREFIX):
-        ok = [v for v in ok if insert_ok(v, kind[len(ACT_PREFIX):])] or ok
     if prev_mid and cands[0] in MID_VIEWS:
         ok = [v for v in ok if mid_apart(prev_mid, v)] or ok
     base = kind[:-4] if kind.endswith("_mid") else kind
@@ -581,8 +579,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             if not result:
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
-                if dolly_ != 1.0:
-                    a["zoom"] = dolly_                                                  # Ah.tsx zoomV: the camera dollies (the 15% minimum is met by the camera, never lowered)             # the object fills ~30% of the insert, whatever the act's real size
+                # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size
             a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
             used.add((base, s["view"]))
             used.add(("*", s["view"]))

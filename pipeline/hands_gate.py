@@ -94,7 +94,7 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     s = shots[i]
     a = s["act"]
     mid = str(a["kind"]).endswith("_mid")
-    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v) and (mid or hands.insert_ok(v, str(a["kind"])[len(hands.ACT_PREFIX):]))]
+    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v)]
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
@@ -118,8 +118,6 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
             ks, dl, _ok = hands.insert_setup(v, kind)
             a["arg"] = dict(a["arg"], view=v, cam=[list(p) for p in facemap.VIEWS[v]], ks=ks)
             a.pop("zoom", None)
-            if dl != 1.0:
-                a["zoom"] = dl
             return f"camera -> {v} (orbit {abs(((hands.cam_az(v) - az0 + 180) % 360) - 180):.0f} deg)"
     done = tried.setdefault(i, {s["view"]})
     taken = {sh2["view"] for j, sh2 in enumerate(shots) if j != i and str(sh2["act"]["kind"]).startswith(str(a["kind"]))}      # per-script used-set: a camera another shot of this act already uses is the LAST resort
@@ -135,8 +133,6 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
             ks, dl, _ok = hands.insert_setup(v, str(a["kind"])[len(hands.ACT_PREFIX):])
             a["arg"]["ks"] = ks
             a.pop("zoom", None)
-            if dl != 1.0:
-                a["zoom"] = dl
         return f"camera -> {v}"
     k = KIT_SWAP.get(a["arg"].get("kit", "desk"), "desk")
     a["arg"] = dict(a["arg"], kit=k)

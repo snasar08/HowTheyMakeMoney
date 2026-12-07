@@ -207,7 +207,7 @@ def test_round5_framing_rules_and_used_set():
     assert {f["rule"] for f in qg.check_hands([mid], shots2)} == {"face_covered"}
     # per-script used-set: the same camera + act is not picked twice while an alternative exists
     used, picked = set(), []
-    for _ in range(sum(hands.insert_ok(v, "fold") for v in hands.CLOSE_VIEWS)):
+    for _ in range(len(hands.CLOSE_VIEWS)):
         v = hands._pick(hands.CLOSE_VIEWS, picked, used, "hand_fold", {})
         assert v not in picked
         picked.append(v)

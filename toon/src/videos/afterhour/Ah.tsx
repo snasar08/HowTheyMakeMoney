@@ -701,7 +701,7 @@ const Inner: React.FC = () => {
     if (ball) { const v = new THREE.Vector3(); for (let it = 0; it < 10; it++) { cam.updateMatrixWorld(true); v.copy((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3())).project(cam); if (Math.abs(v.x) < 0.9 && v.y > -0.9 && v.y < 0.88) break; if (hh() < tgt * 0.93) { cen.lerp((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3()), 0.25); } d *= 1.05; place(); } }
     look = [cen.x, cen.y, cen.z]; pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
-  if (b.run && hero && !s.insert) {
+  if (b.run && hero && !s.insert && hero.root.visible) {   // (a hidden hero - an insert rig - must not push the camera back to find a head that is not drawn)
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {
       cam.updateMatrixWorld(true);
