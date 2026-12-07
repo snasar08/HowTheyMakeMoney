@@ -312,8 +312,8 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
   type Fan = { arms: THREE.Group[]; ph: number };
   const fans: Fan[] = [];
   const cols = ["#3a2a5e", "#2c3a6e", "#5a2a58", "#2a4a5e", "#4a2a4a", "#33336e"];
-  [[-1.9, 2.2], [-1.5, 3.4], [1.9, 2.5], [1.45, 3.6]].forEach(([x, z], i) => {
-    const f = group(G, x, 0, z); f.scale.setScalar(0.95);
+  [[-2.4, -1.2], [-1.9, -2.5], [2.4, -1.3], [1.9, -2.6]].forEach(([x, z], i) => {
+    const f = group(G, x, 0, z); f.scale.setScalar(0.95); f.name = "crowd_fan";
     const body = cy(f, 0.27, 1.0, cols[i % cols.length], 0, 0.5, 0, 0.02); void body;
     sp(f, 0.28, "#2a2034", 0, 1.3, 0, 1, 1, 1, 0.02);
     const arms: THREE.Group[] = [];

@@ -57,7 +57,7 @@ const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string
   if (ink) outline(m, ink);
   parent.add(m); return m;
 };
-const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
+const grp = (c: ActCtx) => { const g = new THREE.Group(); g.name = "build_act"; g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 type EL = [number, Expr][];
 const ex = (t: number, l: EL): Expr => { let e = l[0][1]; for (const [a, x] of l) if (t >= a) e = x; return e; };
 const world = (c: ActCtx, v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
