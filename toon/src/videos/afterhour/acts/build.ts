@@ -508,14 +508,14 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     const bob = Math.sin(t * 5) * 0.03;
     const ss = 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, t - UP) / 1.4), s = t > UP ? ss : 0;   // one real stroke every 0.7 s: the wrist travels >= 0.4 m each way, never a held still
-    hero.root.position.set(c.heroAt[0] + BASE.x + (ins ? 0 : 0.3 * s), c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
+    hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
     const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // chest height, to the side of his head: never between the camera and his face
     if (ins) {
       // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
       hold = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65);
       if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.15 * s, 0));   // lifted to play, then lowered
-    } else hold = hold.clone().lerp(SLOT, s);   // act shot: reach out and PLACE it on the shelf, then take the next
-    const sc = ins ? SC : SC * (1 - 0.35 * s), p = lerpV(plate, hold, up);
+    } else hold = hold.clone().add(new Vec(-0.2 + 0.05 * s, 0.1 + 0.12 * s, 0.25));   // Dec 7 (every medium read 'points at a desk'): the ACT shot keeps the product HELD UP in front of his chest and uses it (deals / fans the cards, cartridge in and out, plays the handheld, slides the grips): it is never carried off to a shelf (the shelf already shows the earlier products)
+    const sc = SC, p = lerpV(plate, hold, up);
     if (ins) {   // Dec 7 (object_cut): centre the product's real bounding box (not its origin) on the frame centre, measured once at rest
       if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(ins && kind === "prod_console" ? 0.3 : 0.1, 0.25, 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
         cen = world(c, H0).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())); }

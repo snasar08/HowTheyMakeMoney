@@ -2021,6 +2021,22 @@ def vary_repeated_shots(shots: list) -> int:
         prev = shot_signature(s)
     return n
 
+def vary_product_mediums(shots: list) -> int:
+    """Dec 7 (Nintendo: every medium was the same hero-at-a-desk picture): the ACT shots of product lines (show_product / play_game, not the insert) alternate the camera SIDE (yaw sign) and SIZE (k) shot after shot; returns how many changed"""
+    n, seq = 0, 0
+    YAW, K = [0.4, -0.4, -0.3, 0.3], [0.8, 1.1, 0.9, 1.15]
+    for s in shots:
+        a = s.get("act") or {}
+        if not s.get("build") or s.get("cam") or a.get("pins") or a.get("kind") not in ("show_product", "play_game"):
+            continue
+        alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+        alt["yaw"], alt["k"] = YAW[seq % 4], K[seq % 4]
+        s["alt"] = alt
+        seq += 1
+        n += 1
+    return n
+
+
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
 BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "show_product", "play_game", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
 BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
@@ -2192,6 +2208,7 @@ def ah_build(shots: list) -> None:
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
+    vary_product_mediums(shots)      # Dec 7: consecutive product act shots alternate camera side and size
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
 
 
