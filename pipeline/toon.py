@@ -1957,7 +1957,62 @@ def repeated_shot_errors(shots: list) -> list[str]:
         if prev is not None and sig == prev:
             out.append(f"repeated_shot: shot {i} (frame {s.get('a')}) has the same camera preset, framing, act and prop as shot {i - 1}")
         prev = sig
+    return out + similar_shot_errors(shots)
+
+
+_VIEW_CLASS = {"ws": 2, "wide": 2, "wideL": 2, "wideR": 2, "hi": 2, "cu": 0, "face": 0, "low": 0}
+_VIEW_YAW = {"msL": -0.4, "msR": 0.4, "wideL": -0.45, "wideR": 0.45}
+YAW_APART = 0.436      # 25 degrees
+
+
+def shot_look(s: dict) -> tuple[float, int]:
+    """(camera angle in rad, size class 0 close / 1 medium / 2 wide) of a shot: what the viewer sees, from plan data (view preset + alt swing / distance)"""
+    alt = s.get("alt") or {}
+    acted = bool(s.get("act")) and not s.get("cam")      # an act shot is filmed from its OWN act view (the plan's `view` is ignored): only alt moves its camera
+    cls = 1 if acted else _VIEW_CLASS.get(s.get("view") or "ms", 1)
+    k = float(alt.get("k", 1.0) or 1.0)
+    cls = max(0, min(2, cls + (1 if k >= 1.15 else -1 if k <= 0.8 else 0)))
+    return float(alt.get("yaw") or 0.0) + (0.0 if acted else _VIEW_YAW.get(s.get("view") or "", 0.0)), cls
+
+
+def _similar(a: dict, b: dict) -> bool:
+    """Dec 7 (Sam: no picture twice): two shots look alike unless the camera angle differs >= 25 deg, OR the size class differs, OR one of them is a product insert"""
+    if (a.get("act") or {}).get("pins") or (b.get("act") or {}).get("pins") or a.get("cam") or b.get("cam"):
+        return False
+    ya, ca = shot_look(a)
+    yb, cb = shot_look(b)
+    return ca == cb and abs(ya - yb) < YAW_APART
+
+
+def similar_shot_errors(shots: list) -> list[str]:
+    out = []
+    for i, s in enumerate(shots):
+        for j in (i - 1, i - 2):
+            if j >= 0 and _similar(s, shots[j]):
+                out.append(f"similar_shot: shot {i} (frame {s.get('a')}) looks like shot {j}: same size class and camera angle within 25 deg (and neither is an insert)")
+                break
     return out
+
+
+def vary_similar_shots(shots: list) -> int:
+    """planner fix for similar_shot: change the size class first (wide <-> medium <-> close), else swing the camera >= 25 deg; the closing door shot keeps its own framing; returns how many shots changed"""
+    n = 0
+    for i, s in enumerate(shots):
+        if s.get("cam") or (s.get("act") or {}).get("pins") or not (s.get("act") or s.get("build")):
+            continue
+        prevs = [shots[j] for j in (i - 1, i - 2) if j >= 0]
+        if not any(_similar(s, q) for q in prevs):
+            continue
+        alt0 = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+        kmin, door = (0.6 if i == len(shots) - 1 else 0.7), (s.get("act") or {}).get("kind") == "open_door"      # a door shot keeps its camera on the street side: size changes only
+        for k, yaw in ([(kmin, None), (1.2, None)] if i == len(shots) - 1 else [(1.2, None), (kmin, None)]) + ([] if door else [(None, 0.5), (None, -0.5), (1.2, 0.5), (1.2, -0.5), (kmin, 0.5), (kmin, -0.5)]):
+            alt = {**alt0, "k": k if k is not None else alt0.get("k", 1.0), "yaw": yaw if yaw is not None else alt0.get("yaw", 0.0)}
+            trial = {**s, "alt": alt}
+            if not any(_similar(trial, q) for q in prevs):
+                s["alt"] = alt
+                n += 1
+                break
+    return n
 
 
 def vary_repeated_shots(shots: list) -> int:
@@ -2267,7 +2322,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
-            s_["alt"] = {**s_["alt"], "k": max(0.55 if s_ is shots[-1] else 0.9, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
+            s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
+    vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
 
 
 def ah_shots(plan: dict) -> list:

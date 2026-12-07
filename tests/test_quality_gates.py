@@ -273,3 +273,21 @@ def test_forearm_long_gate():
         return {"shot": 0, "f": 10, "insert": True, "pins": True, "product": {"area": 0.3, "sleeve": 0.0, "arm": arm, "box": [-0.3, -0.3, 0.3, 0.3]}}
     assert "forearm_long" in {x["rule"] for x in qg.check_build([pr(0.7)], shots)}
     assert "forearm_long" not in {x["rule"] for x in qg.check_build([pr(0.35)], shots)}
+
+
+def test_similar_shots_and_new_object_gates():
+    from pipeline import quality_gates as qg, toon
+    a = {"a": 0, "view": "ms", "build": {}, "act": {"kind": "type_code"}}
+    b = {"a": 40, "view": "ms", "build": {}, "act": {"kind": "type_code"}}
+    c = {"a": 80, "view": "ms", "build": {}, "act": {"kind": "type_code"}}
+    assert toon.similar_shot_errors([a, b, c])
+    ins = {**b, "act": {"kind": "show_product", "pins": 1}, "cam": {}}
+    assert not toon.similar_shot_errors([a, ins, c][:2])
+    shots = [dict(a), dict(b), dict(c)]; toon.vary_similar_shots(shots); assert not toon.similar_shot_errors(shots)
+    sh = [{"a": 0, "n": 30, "act": {"kind": "show_product", "pins": 1}, "build": {}}]
+    base = {"shot": 0, "f": 5, "insert": True, "pins": True}
+    pr = lambda **k: {**base, "product": {"area": 0.3, "sleeve": 0, "arm": 0.3, "box": [-0.3, -0.3, 0.3, 0.3], "colours": 4, "blank": 0.2}, **k}
+    assert qg.check_build([pr()], sh) == []
+    assert "product_generic" in {x["rule"] for x in qg.check_build([{**pr(), "product": {**pr()["product"], "colours": 1}}], sh)}
+    assert "product_generic" in {x["rule"] for x in qg.check_build([{**pr(), "product": {**pr()["product"], "blank": 0.8}}], sh)}
+    assert "face_cut" in {x["rule"] for x in qg.check_build([pr(faceCut=1)], sh)}

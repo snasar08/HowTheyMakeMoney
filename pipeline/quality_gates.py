@@ -134,6 +134,11 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         sh, f = p.get("shot"), p.get("f")
         if (p.get("insert") and not p.get("pins")) or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
+        if int(p.get("faceCut") or 0) > 0:      # Dec 7 (Nintendo shot 8: half a face at the right edge): a person's face is never cut by the frame edge
+            fails.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"{p['faceCut']} face(s) cut by the frame edge"})
+        pq = p.get("product") or {}
+        if pq and (int(pq.get("colours", 9)) < 2 or float(pq.get("blank", 0)) > 0.5) and (p.get("pins") or (shots[sh].get("act") or {}).get("kind") in ("show_product", "play_game")):      # Dec 7: a product is recognisable: 2+ colours, no blank face over half of its box
+            fails.append({"rule": "product_generic", "shot": sh, "frame": f, "detail": f"{pq.get('colours')} colour(s), one plain face covers {float(pq.get('blank', 0)) * 100:.0f}% of the product"})
         for ci in p.get("camInside") or []:      # Dec 4 (Nintendo: the walk-through camera was inside the door): the camera is never inside a solid
             fails.append({"rule": "camera_inside", "shot": sh, "frame": f, "detail": ci})
         for u in p.get("unnamed") or []:

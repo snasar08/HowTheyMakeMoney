@@ -27,14 +27,15 @@ export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: 
     const hand = part(g, new THREE.SphereGeometry(0.085, 14, 10), o.skin, 0.006, true), thumb = part(g, new THREE.SphereGeometry(0.035, 10, 8), o.skin, 0, true); thumb.position.set(0.05, 0.01, 0.03);
     [sl, cuff, hand, thumb].forEach((m) => { m.userData.noOcc = true; }); sl.userData.sleeve = true; sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; return { sl, cuff, hand, thumb };
   });
-  const up = new THREE.Vector3(0, 1, 0), H = o.H ?? 2, LF = 0.46 * H, dirs = o.dirs;
-  // the elbow pivots sit just below the bottom edge (a little apart, a little toward the camera); the forearm is a FIXED length from the hand toward its pivot
-  const piv = [-1, 1].map((sg) => o.look.clone().add(new THREE.Vector3(sg * 0.18 * H, -0.53 * H, 0.2)));
+  const up = new THREE.Vector3(0, 1, 0), H = o.H ?? 2, LF = 0.46 * H;
+  // both forearms come up from the BOTTOM edge, mirrored (~12 deg out of vertical, a little toward the camera), a FIXED length each; a hand can only be as high as its forearm reaches from just below the frame edge
+  const dirs = o.dirs ?? [-1, 1].map((sg) => new THREE.Vector3(sg * 0.2, -1, 0.3).normalize()) as [THREE.Vector3, THREE.Vector3];
+  const yMax = (i: number) => o.look.y - 0.52 * H + LF * Math.abs(dirs[i].y);
   return { group: IR, set(a, b) {
-    const hs = [a, b].map((h, i) => { const v = h.clone().sub(piv[i]), L = v.length(); return L > LF ? piv[i].clone().addScaledVector(v, LF / L) : h.clone(); });
+    const hs = [a, b].map((h, i) => { const q = h.clone(); q.y = Math.min(q.y, yMax(i)); return q; });
     const shift = hs[0].clone().sub(a).add(hs[1].clone().sub(b)).multiplyScalar(0.5);
     hs.forEach((h, i) => {
-      const n = (dirs ? dirs[i].clone().normalize() : piv[i].clone().sub(h).normalize()), A = arms[i];
+      const n = dirs[i].clone().normalize(), A = arms[i];
       A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.07, 0.015, 0.05));
       A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.02); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(up, n);
       A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion);
