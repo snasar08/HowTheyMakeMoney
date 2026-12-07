@@ -13,7 +13,7 @@ const part = (g: THREE.Object3D, geo: THREE.BufferGeometry, col: string, ink = 0
 
 /** hide the person and the whole room (lights stay), then build the little stage: soft backdrop in the brand colour, a plain tabletop, two forearms.
  *  Call BEFORE the act creates its own groups (anything created afterwards is visible). The forearms run out through the BOTTOM edge of the frame. */
-export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: string; mat: string; top: string; look: THREE.Vector3; tableY: number; /** the frame height in metres at the product (2 d tan(fov/2)): the forearm is a fixed ~42% of it, its elbow just below the frame */ H?: number; /** directions the forearms run out of the frame (default: down and a little toward the camera, ~17 deg off vertical: they enter from the bottom edge) */ dirs?: [THREE.Vector3, THREE.Vector3] }): InsertRig {
+export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: string; mat: string; top: string; look: THREE.Vector3; tableY: number; /** the frame height in metres at the product (2 d tan(fov/2)): the forearm is a fixed ~46% of it, its elbow just below the frame */ H?: number; /** directions the forearms run out of the frame (default: down and a little toward the camera, ~17 deg off vertical: they enter from the bottom edge) */ dirs?: [THREE.Vector3, THREE.Vector3] }): InsertRig {
   hero.root.visible = false;
   c.root.children.forEach((ch) => { if (!(ch as THREE.Light).isLight) ch.visible = false; });
   const IR = new THREE.Group(); IR.userData.insertRig = true; c.root.add(IR);
@@ -27,9 +27,9 @@ export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: 
     const hand = part(g, new THREE.SphereGeometry(0.085, 14, 10), o.skin, 0.006, true), thumb = part(g, new THREE.SphereGeometry(0.035, 10, 8), o.skin, 0, true); thumb.position.set(0.05, 0.01, 0.03);
     [sl, cuff, hand, thumb].forEach((m) => { m.userData.noOcc = true; }); sl.userData.sleeve = true; sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; return { sl, cuff, hand, thumb };
   });
-  const up = new THREE.Vector3(0, 1, 0), H = o.H ?? 2, LF = 0.42 * H, dirs = o.dirs;
+  const up = new THREE.Vector3(0, 1, 0), H = o.H ?? 2, LF = 0.46 * H, dirs = o.dirs;
   // the elbow pivots sit just below the bottom edge (a little apart, a little toward the camera); the forearm is a FIXED length from the hand toward its pivot
-  const piv = [-1, 1].map((sg) => o.look.clone().add(new THREE.Vector3(sg * 0.18 * H, -0.56 * H, 0.2)));
+  const piv = [-1, 1].map((sg) => o.look.clone().add(new THREE.Vector3(sg * 0.18 * H, -0.53 * H, 0.2)));
   return { group: IR, set(a, b) {
     const hs = [a, b].map((h, i) => { const v = h.clone().sub(piv[i]), L = v.length(); return L > LF ? piv[i].clone().addScaledVector(v, LF / L) : h.clone(); });
     const shift = hs[0].clone().sub(a).add(hs[1].clone().sub(b)).multiplyScalar(0.5);
