@@ -841,6 +841,9 @@ const Inner: React.FC = () => {
       m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
       m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
       void rt;
+      { cam.updateProjectionMatrix(); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), cs = [bb.min.x, bb.max.x], ys = [bb.min.y, bb.max.y], zs = [bb.min.z, bb.max.z]; let ymx = -9, ymn = 9;   // LIVE (Taylor): the placed card must be inside the frame whatever the lens did to the fov: measure it and pull it down / up
+        for (const x of cs) for (const y of ys) for (const z of zs) { hv.set(x, y, z).project(cam); ymx = Math.max(ymx, hv.y); ymn = Math.min(ymn, hv.y); }
+        const dy = ymx > 0.95 ? 0.95 - ymx : ymn < -0.95 ? -0.95 - ymn : 0; if (dy) m.position.addScaledVector(up, dy * DD * tf2); }
     });
   }
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
