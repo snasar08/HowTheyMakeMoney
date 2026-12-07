@@ -504,6 +504,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const SC = ins && kind === "prod_cartridge" ? 5.5 : 2.6, port = ins && kind === "prod_tablet", it = productItem(kind, A, D); it.scale.setScalar(SC); it.userData.product = true; G.add(it);
   const dock = ins && kind === "prod_cartridge" ? productItem("prod_console", A, D) : undefined; if (dock) { dock.scale.setScalar(2.2); dock.position.set(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2) - 0.22, 0.5); (dock.getObjectByName("cart") as THREE.Object3D).visible = false; G.add(dock); }
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
+  let cen: THREE.Vector3 | undefined;
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     const bob = Math.sin(t * 5) * 0.03;
@@ -517,6 +518,10 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       if (kind === "prod_handheld") hold = hold.clone().add(new Vec(0, 0.15 * s, 0));   // lifted to play, then lowered
     } else hold = hold.clone().lerp(SLOT, s);   // act shot: reach out and PLACE it on the shelf, then take the next
     const sc = ins ? SC : SC * (1 - 0.35 * s), p = lerpV(plate, hold, up);
+    if (ins) {   // Dec 7 (object_cut): centre the product's real bounding box (not its origin) on the frame centre, measured once at rest
+      if (!cen) { const H0 = new Vec(0.5, 1.2 - 0.07 * (ACT_BRAND.pinsH ?? 2), 0.65); it.scale.setScalar(sc); it.position.copy(H0); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); useProduct(it, kind, 0, 0); G.updateMatrixWorld(true);
+        cen = world(c, H0).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())); }
+      p.add(cen); }
     it.scale.setScalar(sc);
     it.position.copy(p); it.rotation.set(0.1, 0.25, port ? Math.PI / 2 : 0); const off0 = useProduct(it, kind, t, s).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move
