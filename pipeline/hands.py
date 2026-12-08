@@ -209,7 +209,7 @@ def act_for(sc: dict, theme: dict) -> dict:
 KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
@@ -304,7 +304,9 @@ def mid_apart(a: str, b: str) -> bool:
     from . import facemap
     pa, pb = facemap.VIEWS[a][0], facemap.VIEWS[b][0]
     d = abs(math.degrees(math.atan2(pa[0], pa[2]) - math.atan2(pb[0], pb[2])))
-    return d >= MID_AZ or abs(pa[1] - pb[1]) >= MID_DY
+    la, lb = facemap.VIEWS[a][2], facemap.VIEWS[b][2]
+    da, db = math.dist(pa, la), math.dist(pb, lb)
+    return d >= MID_AZ or abs(pa[1] - pb[1]) >= MID_DY or abs(da - db) >= 0.9 or abs(la[0] - lb[0]) >= 0.4      # Dec 8: or a different SIZE class (distance) / hero position in the frame (look point)
 
 
 def _proj(p, lk, pt):
@@ -642,6 +644,9 @@ def ah_hands(shots: list, plan: dict) -> None:
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
                 # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size
+            if result:      # Dec 8: a result shot is fitted over the seconds it really shows too (the face-clear fit judged act seconds 1.2-2.8, a shot that shows 0-0.6 s had the cup flying across his face)
+                a["arg"]["dur"] = round(s["n"] / 30, 3)
+                a["arg"]["t0"] = float(a.get("off") or 0)
             a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
             used.add((base, s["view"]))
             used.add(("*", s["view"]))

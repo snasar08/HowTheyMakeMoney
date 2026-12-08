@@ -165,6 +165,14 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actmidL: { from: [-2.5, 1.7, 3.4], to: [-2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
   actmidR: { from: [2.5, 1.7, 3.4], to: [2.3, 1.65, 3.2], look: [0.0, 1.2, 0.3], blur: 1 },
   actmidH: { from: [0.4, 3.0, 3.8], to: [0.35, 2.9, 3.5], look: [0.0, 1.0, 0.3], blur: 1 },
+  actmidA: { from: [-1.0, 1.4, 2.7], to: [-0.9, 1.37, 2.55], look: [0.3, 1.2, 0.3], blur: 1 },
+  actmidB: { from: [1.0, 1.4, 2.7], to: [0.9, 1.37, 2.55], look: [-0.3, 1.2, 0.3], blur: 1 },
+  actmidC: { from: [-3.8, 2.6, 2.0], to: [-3.6, 2.55, 1.9], look: [0.0, 1.1, 0.3], blur: 1 },
+  actmidD: { from: [3.8, 2.6, 2.0], to: [3.6, 2.55, 1.9], look: [0.0, 1.1, 0.3], blur: 1 },
+  actmidE: { from: [-1.6, 2.2, 3.0], to: [-1.5, 2.1, 2.85], look: [0.5, 1.0, 0.3], blur: 1 },
+  actmidF: { from: [1.6, 2.2, 3.0], to: [1.5, 2.1, 2.85], look: [-0.5, 1.0, 0.3], blur: 1 },
+  actmidG: { from: [-2.0, 1.2, 2.4], to: [-1.9, 1.2, 2.3], look: [-0.3, 1.3, 0.3], blur: 1 },
+  actmidI: { from: [2.0, 1.2, 2.4], to: [1.9, 1.2, 2.3], look: [0.3, 1.3, 0.3], blur: 1 },
   // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
