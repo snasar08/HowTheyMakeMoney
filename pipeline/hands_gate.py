@@ -98,9 +98,27 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
-    if not mid and "obj_small" in rules and not rules & {"object_cut", "sleeve_over_object"} and float(arg.get("ks", 1.5)) < 4.0:   # too small: scale the object UP first (never down: the 15% minimum is met by the object / the camera)
-        arg["ks"] = round(float(arg.get("ks", 1.5)) * 1.25, 2)
-        return f"object scale -> {arg['ks']}"
+    if "repeated_picture" in rules:
+        # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
+        pool2 = pool + [v for v in hands.WIDE_VIEWS if mid and v not in pool and hands.view_ok(v) and not str(a["kind"]).startswith("hand_throw")]
+        seen = {(sh["view"], int((sh["act"].get("arg") or {}).get("var", 0)) % 2) for j, sh in enumerate(shots) if j != i}
+        seen_v = {v for v, _ in seen}
+        done = tried.setdefault(i, {s["view"]})
+        cur = (s["view"], int(arg.get("var", 0)) % 2)
+        cands = [(v, m) for v in pool2 for m in (0, 1) if (v, m) not in seen and (v, m) != cur and (v, m) not in done and v not in near and v not in done]
+        cands = cands or [(v, m) for v in pool2 for m in (0, 1) if (v, m) not in seen and (v, m) != cur and (v, m) not in done and v not in near]
+        if cands:
+            v, m = min(cands, key=lambda c: (c[0] in seen_v, c[0] in {sh["view"] for sh in shots}, pool2.index(c[0]), c[1]))
+            done.add((v, m))
+            s["view"] = v
+            from . import facemap
+            a["arg"] = dict(a["arg"], view=v, cam=[list(p_) for p_ in facemap.VIEWS[v]], var=m)
+            if not mid:
+                ks, dl, _ok = hands.insert_setup(v, kind)
+                a["arg"]["ks"] = ks
+                a.pop("zoom", None)
+            return f"picture -> {v} mirror {m} (no other shot shows it)"
+    # (no "scale the object up" step: the act fits its own scale + dolly + aim at build time, arg.ks is only a hint, so a scale bump never changed a frame: obj_small goes straight to a new camera)
     if not mid and rules & {"object_cut", "sleeve_over_object", "obj_small"}:
         # the camera moves, never the minimum: orbit 20-40 degrees (the nearest insert camera to 30 degrees away that frames this object cleanly), toward the side the sleeves do not cover
         done = tried.setdefault(i, {s["view"]})

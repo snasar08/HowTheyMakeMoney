@@ -270,6 +270,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        print(f"[gates] round {r}: fails {[(x['rule'], x['shot']) for x in verdict['fails']]} -> autofix {verdict['autofix']}", flush=True)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
 
