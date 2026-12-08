@@ -346,8 +346,62 @@ def test_repeated_shot_pixel_check(tmp_path):
 
 
 def test_live_picture_cycle_gives_a_long_line_different_pictures():
-    sh = [{"build": {"pieces": []}, "set": "buildroom", "act": {"kind": "sing_stage"}, "a": i * 40, "n": 40, "cards": [{"text": "149 SHOWS"}]} for i in range(4)]
-    assert toon.live_picture_cycle(sh) >= 3
+    sh = [{"build": {"pieces": []}, "set": "buildroom", "act": {"kind": "sing_stage"}, "a": i * 40, "n": 40, "cards": [{"text": "149 SHOWS"}], "_txt": "It ends in Vancouver, Canada."} for i in range(5)]
+    assert toon.live_picture_cycle(sh) >= 4
     pics = [s.get("pic") for s in sh]
-    assert pics[0] == "wide" and len(set(pics)) == 4          # a line with a figure card opens on the wide; the other cuts differ
+    assert pics[0] == "wide" and len(set(p for p in pics if p)) >= 3          # a line with a figure card opens on the wide; the other cuts differ
     assert all(s["insert"] for s in sh) and not toon._similar(sh[0], sh[1])
+    hands = [s for s in sh if (s.get("act") or {}).get("pins")]
+    assert hands and all("pic" not in s for s in hands)          # Dec 7: a hand cut is the shared insert rig (act.pins), not a camera on the hand
+    props = [s for s in sh if s.get("pic") == "prop"]
+    assert all(s["pw"] != "trophy" and s["award"] is False for s in props)          # not an award line: the line's own prop
+
+
+def test_prop_cut_is_the_lines_own_prop_trophy_only_on_an_award_line():
+    assert toon.live_prop_for("sing_stage", "It ends in Vancouver, Canada, on December 8, 2024.", 0)[0] != "trophy"
+    assert toon.live_prop_for("sing_stage", "She plays her guitar for 149 shows.", 0) == ("guitar", False)
+    assert toon.live_prop_for("sing_stage", "She won a Grammy award.", 0) == ("trophy", True)
+    shots = [{"build": {"pieces": []}, "set": "buildroom", "act": {"kind": "sing_stage"}, "a": 0, "n": 20}]
+    v = qg.check_build([{"f": 1, "shot": 0, "insert": True}], [{**shots[0], "pic": "prop", "pw": "trophy", "award": False}])
+    assert "trophy_off_line" in rules({"fails": v})
+    assert "trophy_off_line" not in rules({"fails": qg.check_build([{"f": 1, "shot": 0, "insert": True}], [{**shots[0], "pic": "prop", "pw": "trophy", "award": True}])})
+
+
+def lp(f, shot, head=(-0.3, 0.2, 0.3, 0.9), inf=1.0, vis=100, occ=0, hvis=30, hocc=0, by=None, crowd=False, h=30, pic=None):
+    return {"f": f, "shot": shot, "hero": {"hPct": h, "inFrame": True, "box": [-0.3, -0.5, 0.3, 0.9]}, "occluders": [], "sit": {"sitting": False, "seat": True}, "motion": 1.0, "idle": False, "text": {"n": 0, "off": 0},
+            "head": {"box": list(head), "inFrac": inf, "front": True}, "subj": {"vis": vis, "occ": occ, "out": 0, "hvis": hvis, "hocc": hocc, "hout": 0},
+            **({"bystanders": by} if by else {}), **({"crowd": True} if crowd else {}), **({"pic": pic} if pic else {"insert": False})}
+
+
+def test_subject_occluded_bystander_big_face_cut_and_crowd_pov_gates():
+    assert qg.check([lp(0, 0)])["ok"]
+    assert "subject_occluded" in rules(qg.check([lp(0, 0, vis=30, occ=70)]))          # a fan head covers 70% of him
+    assert "subject_occluded" in rules(qg.check([lp(0, 0, hvis=10, hocc=20)]))          # ... or his face
+    assert "subject_occluded" not in rules(qg.check([lp(0, 0, vis=85, occ=15)]))
+    assert "bystander_big" in rules(qg.check([lp(0, 0, by=[{"a": 0.31, "t": 0.5, "b": -1, "near": 1}])]))
+    assert "bystander_big" not in rules(qg.check([lp(0, 0, by=[{"a": 0.12, "t": -0.55, "b": -1, "near": 1}])]))
+    assert "face_cut" in rules(qg.check([lp(0, 0, head=(-0.3, 0.2, 0.3, 1.2), inf=0.85)]))          # the head cut at the top of the frame
+    assert "face_cut" in rules(qg.check([lp(0, 0, head=(-0.3, 0.2, 0.3, 0.99), inf=1.0)]))          # no headroom
+    assert "face_cut" not in rules(qg.check([lp(0, 0, head=(-0.3, 1.2, 0.3, 1.9), inf=0.0)]))          # a head entirely outside the frame is a hand insert, not a cut face
+    low = {"a": 0.08, "t": -0.55, "b": -1, "near": 1}
+    assert qg.check([lp(0, 0, crowd=True, pic="crowd", by=[low], head=(-0.1, 0.1, 0.1, 0.4))])["ok"]
+    assert "crowd_pov" in rules(qg.check([lp(0, 0, crowd=True, pic="crowd", by=[{**low, "t": -0.1}], head=(-0.1, 0.1, 0.1, 0.4))]))          # a fan head rises into the middle
+    assert "crowd_pov" in rules(qg.check([lp(0, 0, crowd=True, pic="crowd", by=[low], head=(-0.1, 0.1, 0.1, 0.4), h=9)]))          # the singer is tiny
+
+
+def test_repeat_threshold_tuned_on_taylor_sheets_separates_same_from_different(tmp_path):
+    from PIL import Image, ImageDraw
+    def pic(name, bg, figs):
+        im = Image.new("RGB", (216, 384), bg); d = ImageDraw.Draw(im)
+        for box, col in figs:
+            d.rectangle(box, fill=col)
+        im.save(tmp_path / f"{name}.jpg", quality=95)
+    pic("1", (90, 40, 140), [([80, 120, 140, 300], (240, 200, 150))])
+    pic("2", (90, 40, 140), [([90, 125, 150, 305], (240, 200, 150))])          # the same picture, the singer nudged 10 px
+    pic("3", (200, 140, 60), [([0, 250, 216, 384], (120, 60, 20)), ([20, 30, 180, 150], (20, 160, 90))])      # a different picture
+    shots = [{"a": 0, "n": 20}, {"a": 21, "n": 20}, {"a": 41, "n": 20}]
+    probes = [{"f": f, "shot": i} for i, f in enumerate((10, 30, 50))]
+    for src, dst in (("1", "10"), ("2", "30"), ("3", "50")):
+        (tmp_path / f"{src}.jpg").rename(tmp_path / f"{dst}.jpg")
+    fails = qg.check_repeated_shots(probes, str(tmp_path) + "/", shots)
+    assert [x["shot"] for x in fails] == [1]

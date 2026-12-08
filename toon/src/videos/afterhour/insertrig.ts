@@ -16,9 +16,12 @@ const part = (g: THREE.Object3D, geo: THREE.BufferGeometry, col: string, ink = 0
 export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: string; mat: string; top: string; look: THREE.Vector3; tableY: number; /** the frame height in metres at the product (2 d tan(fov/2)): the forearm is a fixed ~46% of it, its elbow just below the frame */ H?: number; /** directions the forearms run out of the frame (default: down and a little toward the camera, ~17 deg off vertical: they enter from the bottom edge) */ dirs?: [THREE.Vector3, THREE.Vector3] }): InsertRig {
   hero.root.visible = false;
   c.root.children.forEach((ch) => { if (!(ch as THREE.Light).isLight) ch.visible = false; });
+  // everything ELSE in the scene that draws (the room, its people, the sky) is hidden too, lights stay: a bystander's face can never sit at the edge of an insert
+  for (let n: THREE.Object3D = c.root; n.parent; n = n.parent) n.parent.children.forEach((ch) => { if (ch === n) return; ch.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points; if (m.isMesh || m.isSprite || m.isLine || m.isPoints) o.visible = false; }); });
   const IR = new THREE.Group(); IR.userData.insertRig = true; c.root.add(IR);
+  // the wall is a dark brand colour so white / red products pop (a pale pink wall swallowed them)
   const bg = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, fog: false, depthWrite: false, map: canvasTex(8, 256, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(o.mat, "#ffffff", 0.55)); gr.addColorStop(0.5, mixc(o.mat, "#ffffff", 0.3)); gr.addColorStop(1, mixc(o.mat, "#000000", 0.3)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }) }));
+    const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, mixc(o.mat, "#000000", 0.5)); gr.addColorStop(0.5, mixc(o.mat, "#000000", 0.62)); gr.addColorStop(1, mixc(o.mat, "#000000", 0.74)); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); }) }));
   bg.name = "insert_backdrop"; bg.position.copy(o.look); IR.add(bg);
   const top = part(IR, new THREE.BoxGeometry(7, 0.06, 6), o.top, 0.02); top.position.set(o.look.x, o.tableY - 0.03, o.look.z); top.name = "insert_table"; top.userData.noOcc = true;
   const arms = [0, 1].map(() => {

@@ -10,7 +10,7 @@ import { cardTextFrac } from "./cards";
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
-  cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean; /** a LIVE picture-cycle cut: an insert whose face is still tested against the cards */ pic?: boolean;
+  cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean; /** a LIVE picture-cycle cut: an insert whose face is still tested against the cards */ pic?: boolean; /** which picture (wide / crowd / face / hand / prop) */ picKind?: string; /** fans stand between the lens and the stage (the crowd rules apply) */ crowd?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 /** Dec 7: a blanket group name ("build_act", "group", "act") does not NAME an object: the previous helper silenced unnamed_big_object by naming every act group; only a name that says WHAT the thing is counts */
@@ -67,7 +67,7 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, pose: p.heroPose, ...(p.insert ? { insert: true } : {}), ...(p.pins ? { pins: true } : {}) };
+  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, pose: p.heroPose, ...(p.insert ? { insert: true } : {}), ...(p.pins ? { pins: true } : {}), ...(p.picKind ? { pic: p.picKind } : {}), ...(p.crowd ? { crowd: true } : {}) };
   if (!hero) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
   const heroBox = new THREE.Box3(), mb = new THREE.Box3(); let low = ""; let lowY = 9;
@@ -185,7 +185,7 @@ export function probeFrame(p: ProbeIn) {
       const cols = new Set<string>(); let blank = 0; const boxA = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let hit2 = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) { hit2 = true; break; } if (!hit2) return;
         const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
-        if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
+        if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
       out.product = { colours: cols.size, blank: +blank.toFixed(2), sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
   // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
   { const ins: { name: string; geo: string; size: number }[] = [];
@@ -205,6 +205,33 @@ export function probeFrame(p: ProbeIn) {
       const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), fr = nb.front && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
       if (fr > 0.05 && fr < 0.95) cut++; });
     out.faceCut = cut; }
+  // ---- Dec 7 (Sam, Taylor: walls of fan heads, head cut at the top, singer hidden): the HEAD box (face_cut), how much of the SUBJECT and of his FACE is really visible (ray-cast, subject_occluded), every bystander's share of the frame (bystander_big) and where the near fans stand (crowd_pov)
+  if (visibleChain(hero.root)) {
+    const hg = hero.root.userData.headGroup as THREE.Object3D | undefined, sk = hero.root.userData.skull as THREE.Object3D | undefined;
+    if (sk) { const hx = new THREE.Box3().setFromObject(sk); hx.max.y += 0.12;      // the skull + its hair
+      if (!hx.isEmpty()) { const nb = ndcBox(hx, cam), w = Math.max(1e-6, nb.x1 - nb.x0), h = Math.max(1e-6, nb.y1 - nb.y0), inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0);
+        out.head = { box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), inFrac: nb.front && inX > 0 && inY > 0 ? +((inX * inY) / (w * h)).toFixed(3) : 0, front: nb.front }; } }
+    const rc = new THREE.Raycaster(), hm: THREE.Mesh[] = [], om: THREE.Mesh[] = [], nd = new THREE.Vector2();
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; if (heroSet.has(o)) { hm.push(m); return; }
+      const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.userData.noOcc || m.userData.popup || cardSet.has(o) || (mt && !Array.isArray(mt) && ((mt.transparent && mt.opacity < 0.9) || mt.side === THREE.BackSide))) return;
+      om.push(m); });
+    const NX = 14, NY = 26, yCut = heroBox.min.y + 0.45 * (heroBox.max.y - heroBox.min.y); let vis = 0, occ = 0, outF = 0, hvis = 0, hocc = 0, hout = 0;      // the subject = his head and upper body (his legs behind his own table are the act)
+    for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix < NX; ix++) {
+      const x = hb.x0 + ((ix + 0.5) / NX) * (hb.x1 - hb.x0), y = hb.y0 + ((iy + 0.5) / NY) * (hb.y1 - hb.y0); nd.set(x, y); rc.setFromCamera(nd, cam);
+      const h1 = rc.intersectObjects(hm, false)[0]; if (!h1 || h1.point.y < yCut) continue;
+      let isHead = false; if (hg) for (let q: THREE.Object3D | null = h1.object; q; q = q.parent) if (q === hg) { isHead = true; break; }
+      if (Math.abs(x) > 1 || Math.abs(y) > 1) { outF++; if (isHead) hout++; continue; }
+      const o1 = rc.intersectObjects(om, false)[0], blocked = !!o1 && o1.distance < h1.distance - 0.03;
+      if (blocked) { occ++; if (isHead) hocc++; } else { vis++; if (isHead) hvis++; }
+    }
+    out.subj = { vis, occ, out: outF, hvis, hocc, hout };
+    const by: { a: number; t: number; b: number; near: number }[] = [];
+    scene.traverse((o) => { if (!o.userData.char || o === hero.root || !visibleChain(o)) return; const bb = new THREE.Box3();
+      o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && !Array.isArray(mt) && mt.transparent) return; const b2 = new THREE.Box3().setFromObject(m); if (!b2.isEmpty()) bb.union(b2); });
+      if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; const a = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4; if (a <= 0) return;
+      by.push({ a: +a.toFixed(3), t: +Math.min(1, nb.y1).toFixed(3), b: +Math.max(-1, nb.y0).toFixed(3), near: cam.position.distanceTo(bb.getCenter(new THREE.Vector3())) < heroDist - 0.3 ? 1 : 0 }); });
+    if (by.length) out.bystanders = by.sort((a, b) => b.a - a.a).slice(0, 8);
+  }
   // ---- Dec 7 (Sam, Taylor: "149 SHOWS" / "$2 BILLION" cards sat on the singer's face): the FACE rectangle and every 2D card / popup rectangle, so the gate can test them against each other
   { const fb = p.insert && !p.pic ? null : faceNdc(hero, cam); if (fb) out.faceBox = fb.map((v) => +v.toFixed(3));
     const rects: { kind: string; box: number[]; text?: number }[] = [];
@@ -217,6 +244,11 @@ export function probeFrame(p: ProbeIn) {
       const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), full = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
       if (nb.front && inX > 0 && inY > 0 && (inX * inY) / full < 0.98 && full < 3.2) cut.push({ name: (o.name || o.parent?.name || "sign").toString().slice(0, 24), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(2)) }); });
     out.signs = { n: wn, cut: cut.slice(0, 4) }; }
+  // ---- Dec 7 (ported from BUILD 2d8755a): an INSERT shows only its stage (rig + product + card): any other visible thing inside the frame is a leak
+  if (p.pins) { const keep = new Set<THREE.Object3D>(p.cards); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); }); const leak: string[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); leak.push(path.join("<")); } });
+    if (leak.length) out.insertLeak = leak;
+  }
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

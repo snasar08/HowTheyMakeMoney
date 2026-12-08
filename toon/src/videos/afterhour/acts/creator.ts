@@ -6,6 +6,8 @@ import { toonMat, glowMat, outline, canvasTex, seeded } from "../common";
 import { makeThing } from "../things3d";
 import type { Char, Expr } from "../char";
 import type { ActDef, ActCtx, ActRun } from "./types";
+import { makeInsertRig } from "../insertrig";
+import { ACT_BRAND } from "./build";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -293,8 +295,66 @@ const streaming: ActDef = { pose: "talk", view: "actm", build(c: ActCtx): ActRun
   } };
 } };
 
+/** the acoustic guitar model (shared by the stage act and the hand insert): body + sound hole + neck with frets + strings + strap, built in `gt` (origin at the lower bout, neck along +x) */
+const buildGuitar = (gt: THREE.Group): { strings: THREE.Mesh[] } => {
+  const sun = "#e8622a", edge = "#8a2f12";
+  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016); void bodyL; void bodyU;
+  sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
+  cy(gt, 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
+  const pg = bx(gt, 0.1, 0.17, 0.012, "#f6e8c6", -0.1, -0.1, 0.068, 0.006); pg.rotation.z = 0.4;
+  bx(gt, 0.2, 0.025, 0.02, "#2a1a10", -0.12, -0.14, 0.07, 0.006);
+  // neck + frets + head
+  const neck = group(gt, 0.34, 0.02, 0.05);
+  bx(neck, 0.78, 0.062, 0.04, "#6e3d1c", 0.2, 0, 0, 0.01);
+  for (let i = 0; i < 9; i++) bx(neck, 0.008, 0.066, 0.046, "#e8e8f0", -0.12 + i * 0.075, 0, 0, 0);
+  for (let i = 0; i < 4; i++) cy(neck, 0.011, 0.012, "#ffd23a", 0.66 + i * 0.045, i % 2 ? 0.034 : -0.034, 0.0, 0).rotation.x = PI / 2;
+  const hd = bx(neck, 0.2, 0.09, 0.034, "#2a1a10", 0.68, 0, 0, 0.012); hd.rotation.z = 0.08;
+  const strings: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#f2f2fa" })); m.position.set(0.28, -0.022 + i * 0.015 + 0.0, 0.082); gt.add(m); strings.push(m); }
+  // strap
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.26, -0.0); strap.rotation.z = -0.4; gt.add(strap);
+  return { strings };
+};
+
+// ================================================================ Dec 7 LIVE hand inserts (guitar / sing_stage): the shared INSERT RIG (insertrig.ts, BUILD): the person and the room are hidden, two sleeved forearms come up from the bottom edge and DO the act
+const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
+  const { root, hero, heroAt: H } = c, Hh = ACT_BRAND.pinsH ?? 2, look = new Vec(H[0] + 0.5, H[1] + 1.2, H[2] + 0.65), col = c.arg?.color ?? "#7a4ab0";
+  const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: kind === "guitar" ? "#1f6f86" : col, top: mixc(kind === "guitar" ? "#1f6f86" : col, "#ffffff", 0.7), look, tableY: look.y - 0.55 * Hh, H: Hh });      // (the guitar insert is on a teal wall: it must not look like the mic insert)
+  const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
+  const L = new THREE.PointLight("#fff1d6", 34, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
+  const P = group(G, 0, 0, 0); P.userData.product = true; P.name = kind === "guitar" ? "acoustic_guitar" : "hand_mic";      // the object being played: >= 15% of the frame, whole, recognisable
+  const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
+  hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
+  if (kind === "guitar") {
+    const S = 0.52 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.setScalar(S); gt.rotation.z = 1.2; gt.position.set(-0.03 * Hh, -0.29 * Hh, 0);      // held up: the neck points up the tall frame, the body low (both hands stay below the rig's reach line)
+    const { strings } = buildGuitar(gt);
+    return { tick(t) {
+      const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
+      strings.forEach((s, i) => { s.position.z = 0.082 + 0.006 * Math.sin(t * 60 + i) * (0.5 + 0.5 * st); });
+      P.position.copy(base); G.updateMatrixWorld(true);
+      const strum = gt.localToWorld(new Vec(0.05, -0.05 + 0.15 * st, 0.12)), fret = gt.localToWorld(new Vec(0.46 + 0.05 * sw, -0.005, 0.1));
+      const sh = rig.set(strum, fret); P.position.add(sh);
+      armW(hero, "l", strum, [-1.2, -0.5, -0.4]); armW(hero, "r", fret, [1.0, -0.2, -0.6]);
+      return { pose: "stand", t, expr: "focus" as Expr };
+    } };
+  }
+  const S = 1.7 * Math.min(1, Hh / 0.9), mic = handMic(); mic.name = "mic"; mic.scale.setScalar(S); P.add(mic);
+  const notes = [noteTex("#ffffff", false), noteTex("#ffd23a", true), noteTex("#ff6fd8", false)];
+  void notes;
+  return { tick(t) {
+    const bob = 0.04 * Hh * Math.sin(t * 9), sw = Math.sin(t * 3.2);
+    P.position.copy(base).add(new Vec(0.02 * Hh * sw, 0.0, 0)); mic.position.set(0, -0.1 * Hh + bob, 0); mic.rotation.z = -0.22 + 0.08 * sw; G.updateMatrixWorld(true);
+    const grip = mic.localToWorld(new Vec(0, 0.0, 0.0)), wave = new Vec(look.x - 0.32 * Hh + 0.12 * Hh * sw, look.y - 0.3 * Hh + 0.05 * Hh * Math.sin(t * 6.4), look.z + 0.05);
+    const sh = rig.set(wave, grip); P.position.add(sh);
+    armW(hero, "l", wave, [-1.2, -0.7, -0.3]); armW(hero, "r", grip, [1.2, -0.3, -0.5]);
+    return { pose: "stand", t, expr: "laugh" as Expr };
+  } };
+}
+
 // ================================================================ 3. sing_stage
 const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRun {
+  if (c.arg?.pins) return singInsert(c, "sing_stage");      // Dec 7: the hand insert
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.25;
   const G = group(root, H[0], H[1], H[2]);
@@ -350,26 +410,12 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
 
 // ================================================================ 4. guitar
 const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRun {
+  if (c.arg?.pins) return singInsert(c, "guitar");      // Dec 7: the hand insert
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.3;
   // the guitar lives in the rig so it follows the body: body at the hip, neck to the player's right (a left-handed player)
   const gt = new THREE.Group(); rig.add(gt); gt.position.set(0.02, 0.78, 0.3); gt.rotation.z = 0.42;
-  const sun = "#e8622a", edge = "#8a2f12";
-  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016); void bodyL; void bodyU;
-  sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
-  cy(gt, 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
-  const pg = bx(gt, 0.1, 0.17, 0.012, "#f6e8c6", -0.1, -0.1, 0.068, 0.006); pg.rotation.z = 0.4;
-  bx(gt, 0.2, 0.025, 0.02, "#2a1a10", -0.12, -0.14, 0.07, 0.006);
-  // neck + frets + head
-  const neck = group(gt, 0.34, 0.02, 0.05);
-  bx(neck, 0.78, 0.062, 0.04, "#6e3d1c", 0.2, 0, 0, 0.01);
-  for (let i = 0; i < 9; i++) bx(neck, 0.008, 0.066, 0.046, "#e8e8f0", -0.12 + i * 0.075, 0, 0, 0);
-  for (let i = 0; i < 4; i++) cy(neck, 0.011, 0.012, "#ffd23a", 0.66 + i * 0.045, i % 2 ? 0.034 : -0.034, 0.0, 0).rotation.x = PI / 2;
-  const hd = bx(neck, 0.2, 0.09, 0.034, "#2a1a10", 0.68, 0, 0, 0.012); hd.rotation.z = 0.08;
-  const strings: THREE.Mesh[] = [];
-  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#f2f2fa" })); m.position.set(0.28, -0.022 + i * 0.015 + 0.0, 0.082); gt.add(m); strings.push(m); }
-  // strap
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.26, -0.0); strap.rotation.z = -0.4; gt.add(strap);
+  const { strings } = buildGuitar(gt);
   const notes = [noteTex("#ffffff", false), noteTex("#ffd23a", true), noteTex("#ff6fd8", false), noteTex("#5affc8", true), noteTex("#6fa8ff", false)];
   const fn = floaters(root, notes, 9, 0.34, { x: H[0] + 0.7, y: H[1] + 1.4, z: H[2] + 0.5, spread: 0.6, rise: 1.9, life: 1.5, drift: 0.2, wob: 0.15 });
   const fh = floaters(root, [heartTex("#ff4d6d")], 3, 0.22, { x: H[0] + 1.3, y: H[1] + 1.2, z: H[2] + 0.5, spread: 0.4, rise: 1.5, life: 1.3, start: 0.3 });

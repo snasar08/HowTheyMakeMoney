@@ -2019,8 +2019,23 @@ def vary_similar_shots(shots: list, kmax: float = 1.2) -> int:
 
 
 PIC_PERFORM = ("sing_stage", "guitar")                       # acts played FOR an audience: the crowd pictures apply
-PIC_ORDER = {True: ["wide", "face", "hand", "crowd", "prop"], False: ["wide", "face", "hand"]}
+PIC_ORDER = {True: ["wide", "face", "hand", "crowd", "prop"], False: ["wide", "face", "prop"]}      # (a hand insert exists only for the performance acts: guitar strumming, mic held; Dec 7)
 PIC_POPUP_ACTS = ("count_cash", "throw_cash")             # acts with a floating popup word ("CHA-CHING!"): a close picture would cut it, so only the opening wide applies
+PIC_AWARD_RX = re.compile(r"\b(awards?|trophy|trophies|grammys?|oscars?|won|wins?|winner|prizes?|champions?|medals?|titles?|album of the year)\b", re.I)
+PIC_PROP_OWN = [(re.compile(r"\b(guitar|acoustic|strum\w*|chords?)\b", re.I), "guitar"), (re.compile(r"\b(sing\w*|songs?|mic|vocals?|albums?|perform\w*|concerts?|shows?|tours?)\b", re.I), "mic")]
+
+
+def live_prop_for(kind: str, text: str, pk: int) -> tuple[str, bool]:
+    """Dec 7 (Sam, Taylor: a trophy close-up on "It ends in Vancouver"): a prop cut films the LINE'S OWN prop; the trophy only on an award line. Returns (piece name, award line?)"""
+    if PIC_AWARD_RX.search(text or ""):
+        return "trophy", True
+    if kind not in PIC_PERFORM:
+        return "", False      # the renderer picks the act's own piece (desk, screen, cash ...)
+    own = [w for rx, w in PIC_PROP_OWN if rx.search(text or "")]
+    order = own + [w for w in (["mic", "banner", "guitar"] if kind == "sing_stage" else ["guitar", "mic", "banner"]) if w not in own]
+    return order[pk % len(order)], False
+
+
 PIC_NO_CARD = ("face", "hand", "prop")                       # a close picture leaves the figure card to the wide cuts of its line
 
 
@@ -2039,13 +2054,12 @@ def live_picture_cycle(shots: list) -> int:
             crowd = kind in PIC_PERFORM
             order = list(PIC_ORDER[crowd])
             if kind in PIC_POPUP_ACTS:
-                order = ["wide"]
+                order = ["face", "hand", "wide"]      # counting cash: his face / a camera on his hands and the cash / a wide of the stage (the popup word shows on the wide cuts only)
             carded = bool(s.get("cards"))      # a line with a figure card OPENS on the wide: the face is small there, so the big card has a free top band
-            if carded:
+            if carded and kind not in PIC_POPUP_ACTS:
                 order = [t for t in order if t != "wide"]
             if kind in PIC_POPUP_ACTS:
-                order = []
-                for q in range(i + 1, j + 1):      # the card stays on the opening wide only: the act camera frames his face right under it on the later cuts
+                for q in range(i + 1, j + 1):      # the card stays on the opening cut only: the later cuts are close pictures
                     shots[q]["cards"] = []
             r = (gi * 2) % len(order) if order else 0      # each line of the same act starts one step further round the cycle
             order = order[r:] + order[:r]
@@ -2064,6 +2078,11 @@ def live_picture_cycle(shots: list) -> int:
                     x["crowd"] = True
                 x["pk"] = npk.get(t, 0)      # the nth cut of this picture type: a different piece / the other hand / the other side
                 npk[t] = x["pk"] + 1
+                if t == "hand" and crowd:      # Dec 7 (Sam, Taylor: a giant guitar body filled the frame): a hand cut is the shared INSERT RIG (act.pins): forearms from the bottom doing the act, the object >= 15% of the frame
+                    x.pop("pic", None)
+                    x["act"] = {**(x.get("act") or {}), "pins": 1 + x["pk"] % 3}
+                elif t == "prop":
+                    x["pw"], x["award"] = live_prop_for(kind, str(x.get("_txt") or ""), x["pk"])
                 if t in PIC_NO_CARD:
                     x["cards"] = []
                     x["things"] = []

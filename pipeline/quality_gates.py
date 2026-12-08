@@ -29,6 +29,11 @@ OCCLUDER_AREA = 0.08
 MAX_FACE_ANGLE = 70.0       # degrees between where his face points and the camera; more = the back of his head (a walk-away is exempt)
 IDLE_MOTION = 0.18         # metres over 0.6 s
 MIN_CARD_TEXT = 0.06       # Dec 7 (Sam, Taylor: "149 SHOWS" was ~3% of the frame): the biggest text on a number card is >= 6% of the frame height
+SUBJ_VISIBLE = 0.80         # Dec 7 (Sam, Taylor: the singer hidden behind fan heads): the line's subject AND his face are >= 80% visible (unoccluded, inside the frame): ray-cast in the probe
+BYSTANDER_MAX = 0.20        # Dec 7: any bystander (fan, passer-by) over 20% of the frame area fails (a wall of giant heads)
+HEAD_EDGE = 0.97            # Dec 7 (Sam, Taylor: the head cut off at the top of a close-up): the head box lies fully inside +-0.97 (headroom) or is not in the frame at all
+CROWD_FAN_TOP = -0.5        # Dec 7: in a crowd POV / wide the fans in front of the singer are LOW silhouettes: their head tops are inside the bottom 25% of the frame (NDC y <= -0.5)
+CROWD_HERO_MIN = 15.0       # ... and the singer stands in the upper middle, at least 15% of the frame height
 CARD_ON_FACE = 0.04        # Dec 7 (Taylor: "149 SHOWS" over the singer's face): a 2D card / popup may cover at most 4% of the projected face rectangle
 
 
@@ -78,6 +83,43 @@ def _face_covered(p: dict, sh, f) -> list[dict]:
     return out
 
 
+def _live_checks(p: dict, sh, f) -> list[dict]:
+    """Dec 7 (Sam, Taylor, picture cycle): the subject is >= 80% visible with his face, no bystander over 20% of the frame, his head never cut by the frame edge, and the crowd POV keeps the fans low"""
+    out = []
+    sj, hd = p.get("subj"), p.get("head")
+    if sj is not None:
+        n_in = sj.get("vis", 0) + sj.get("occ", 0)
+        if n_in and sj["vis"] / n_in < SUBJ_VISIBLE:
+            out.append({"rule": "subject_occluded", "shot": sh, "frame": f, "detail": f"only {sj['vis'] / n_in * 100:.0f}% of the subject in the frame is visible (< {SUBJ_VISIBLE * 100:.0f}%): something stands in front of him"})
+        hn = sj.get("hvis", 0) + sj.get("hocc", 0)
+        if hn and sj["hvis"] / hn < SUBJ_VISIBLE:
+            out.append({"rule": "subject_occluded", "shot": sh, "frame": f, "detail": f"only {sj['hvis'] / hn * 100:.0f}% of his face / head is visible (< {SUBJ_VISIBLE * 100:.0f}%)"})
+        if p.get("pic") in ("wide", "crowd", "face") and n_in < 8:
+            out.append({"rule": "subject_occluded", "shot": sh, "frame": f, "detail": f"the subject is not in this {p['pic']} picture ({n_in} of his pixels in the frame)"})
+    if hd and hd.get("front", True):
+        x0, y0, x1, y1 = hd["box"]; fr = hd.get("inFrac", 0)
+        if 0.02 < fr < 0.985:
+            out.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"his head box {hd['box']} is only {fr * 100:.0f}% inside the frame: a head cut by the frame edge"})
+        elif fr >= 0.985 and max(y1, -y0, -x0, x1) > HEAD_EDGE:
+            out.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"no headroom: his head box {hd['box']} touches the frame edge (> {HEAD_EDGE})"})
+    for b in p.get("bystanders") or []:
+        if b.get("a", 0) > BYSTANDER_MAX:
+            out.append({"rule": "bystander_big", "shot": sh, "frame": f, "detail": f"a bystander covers {b['a'] * 100:.0f}% of the frame (> {BYSTANDER_MAX * 100:.0f}%)"})
+    if p.get("crowd"):
+        for b in p.get("bystanders") or []:
+            if b.get("near") and b.get("t", -1) > CROWD_FAN_TOP:
+                out.append({"rule": "crowd_pov", "shot": sh, "frame": f, "detail": f"a fan in front of the singer rises to {b['t']:.2f} (> {CROWD_FAN_TOP}): fans are low silhouettes in the bottom 25%"})
+                break
+        hh = (p.get("hero") or {}).get("hPct", 0)
+        if hh < CROWD_HERO_MIN:
+            out.append({"rule": "crowd_pov", "shot": sh, "frame": f, "detail": f"the singer is {hh}% of the frame height (< {CROWD_HERO_MIN:.0f}%)"})
+        if hd:
+            cx, cy = (hd["box"][0] + hd["box"][2]) / 2, (hd["box"][1] + hd["box"][3]) / 2
+            if cy < -0.1 or abs(cx) > 0.6:
+                out.append({"rule": "crowd_pov", "shot": sh, "frame": f, "detail": f"the singer's head is at {cx:.2f},{cy:.2f}: he stands in the upper middle of the picture"})
+    return out
+
+
 def check(probes: list[dict]) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
@@ -87,6 +129,7 @@ def check(probes: list[dict]) -> dict:
         if not h:
             continue
         f, sh = p.get("f"), p.get("shot")
+        fails += _live_checks(p, sh, f)
         for cr in p.get("cardRects") or []:
             if cr.get("kind") == "card" and cr.get("text") is not None and cr["text"] < MIN_CARD_TEXT:
                 fails.append({"rule": "card_small", "shot": sh, "frame": f, "detail": f"card text is {cr['text'] * 100:.1f}% of the frame height (< {MIN_CARD_TEXT * 100:.0f}%)"})
@@ -150,18 +193,58 @@ MIN_PINS = 0.15         # a product insert shows the piece at least this big
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
+def check_product_pixels(probes: list[dict], prefix: str) -> list[dict]:
+    """Dec 7 (product_generic, blank face): in the still, the product's box must not be one flat colour: the dominant colour (8 levels per channel) covers <= 50% of its pixels"""
+    try:
+        from PIL import Image
+        from collections import Counter
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        pq = p.get("product") or {}
+        if not pq.get("box") or not p.get("pins"):
+            continue
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        x0, y0, x1, y1 = pq["box"]
+        box = (max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H)))
+        if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+            continue
+        qz = lambda im2: [tuple(v // 32 for v in q) for q in (im2.get_flattened_data() if hasattr(Image.Image, "get_flattened_data") else im2.getdata())]
+        mx, my = max(4, (box[2] - box[0]) // 8), max(4, (box[3] - box[1]) // 8)
+        big = (max(0, box[0] - mx), max(0, box[1] - my), min(W, box[2] + mx), min(H, box[3] + my))
+        ring = qz(im.crop(big).resize((60, 60)))
+        inner = {(int((x - big[0]) / max(1, big[2] - big[0]) * 60), int((y - big[1]) / max(1, big[3] - big[1]) * 60)) for x, y in [(box[0], box[1]), (box[2], box[3])]}
+        (ix0, iy0), (ix1, iy1) = sorted(inner)[0], sorted(inner)[-1]
+        ringpx = [c for k, c in enumerate(ring) if not (ix0 <= k % 60 < ix1 and iy0 <= k // 60 < iy1)]
+        bg = {c for c, n in Counter(ringpx).items() if n / max(1, len(ringpx)) >= 0.08}      # the backdrop colours just outside the product
+        px = [c for c in qz(im.crop(box).resize((40, 40))) if c not in bg] or [(0, 0, 0)]
+        share = Counter(px).most_common(1)[0][1] / len(px)
+        if share > 0.5:
+            fails.append({"rule": "product_generic", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat colour covers {share * 100:.0f}% of the product (> 50%): a blank face"})
+    return fails
+
+
 def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
     """per-shot rules that need the plan: a food shot shows the product big, a place_model shot shows the brand buildings, no big unnamed primitive"""
     fails = []
     for p in probes:
         sh, f = p.get("shot"), p.get("f")
+        if isinstance(sh, int) and 0 <= sh < len(shots) and shots[sh].get("pw") == "trophy" and not shots[sh].get("award") and shots[sh].get("pic") == "prop":      # Dec 7 (Sam, Taylor: a trophy close-up on "It ends in Vancouver"): a trophy cut only on an award line
+            fails.append({"rule": "trophy_off_line", "shot": sh, "frame": f, "detail": "a trophy close-up on a line that is not about an award: film the line's own prop"})
         if (p.get("insert") and not p.get("pins")) or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
         if int(p.get("faceCut") or 0) > 0:      # Dec 7 (Nintendo shot 8: half a face at the right edge): a person's face is never cut by the frame edge
             fails.append({"rule": "face_cut", "shot": sh, "frame": f, "detail": f"{p['faceCut']} face(s) cut by the frame edge"})
         pq = p.get("product") or {}
-        if pq and (int(pq.get("colours", 9)) < 2 or float(pq.get("blank", 0)) > 0.5) and (p.get("pins") or (shots[sh].get("act") or {}).get("kind") in ("show_product", "play_game")):      # Dec 7: a product is recognisable: 2+ colours, no blank face over half of its box
+        if pq and (int(pq.get("colours", 9)) < 3 or float(pq.get("blank", 0)) > 0.5) and (p.get("pins") or (shots[sh].get("act") or {}).get("kind") in ("show_product", "play_game")):      # Dec 7: a product is recognisable: 2+ colours, no blank face over half of its box
             fails.append({"rule": "product_generic", "shot": sh, "frame": f, "detail": f"{pq.get('colours')} colour(s), one plain face covers {float(pq.get('blank', 0)) * 100:.0f}% of the product"})
+        if p.get("pins") and p.get("insertLeak"):      # Dec 7 (ported from BUILD 2d8755a): an insert draws only its stage
+            fails.append({"rule": "insert_leak", "shot": sh, "frame": f, "detail": p["insertLeak"]})
         for ci in p.get("camInside") or []:      # Dec 4 (Nintendo: the walk-through camera was inside the door): the camera is never inside a solid
             fails.append({"rule": "camera_inside", "shot": sh, "frame": f, "detail": ci})
         for u in p.get("unnamed") or []:
@@ -187,7 +270,7 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
             ov = max(0.0, min(hx1, pb[2]) - max(hx0, pb[0])) * max(0.0, min(hy1, pb[3]) - max(hy0, pb[1]))
             if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
-        if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
+        if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game", "guitar", "sing_stage") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
             a, need = (p.get("product") or {}).get("area", 0), (MIN_PINS if pins else MIN_PRODUCT)
             if a < need:
                 fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"product piece covers {a:.3f} of the frame (< {need})"})
@@ -262,19 +345,20 @@ def check_repeats(probes: list[dict], prefix: str, thr: float = 20.0) -> list[di
     return fails
 
 
-REPEAT_MAD = 14.0         # Dec 7 (Sam, Taylor: shots 1-4 and 9-11 "look the same"): mean abs grey difference (of 255) of the 32x57 middle frames below this = the same picture
-REPEAT_SSIM = 0.85        # ... or a structural similarity above this
+REPEAT_MAD = 34.0         # Dec 7 (tuned on Taylor 3 / 4): mean abs RGB difference (of 255) of two shots' middle frames, each Gaussian-blurred and shrunk to 8x14, below this = the same picture
+REPEAT_BLUR = 6           # (blur radius at 170x302): small shifts of the same composition must not count as "different"
 
 
-def _ssim(a, b) -> float:
-    """one-window SSIM of two equal-length grey lists (0..255)"""
-    n = len(a)
-    ma, mb = sum(a) / n, sum(b) / n
-    va = sum((x - ma) ** 2 for x in a) / n
-    vb = sum((y - mb) ** 2 for y in b) / n
-    cv = sum((x - ma) * (y - mb) for x, y in zip(a, b)) / n
-    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
-    return ((2 * ma * mb + c1) * (2 * cv + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2))
+def _repeat_thumb(path):
+    """8x14 blurred RGB thumbnail of a still (shift-tolerant: the same picture nudged a few pixels still matches)"""
+    from PIL import Image, ImageFilter
+    im = Image.open(path).convert("RGB").resize((170, 302), Image.BILINEAR).filter(ImageFilter.GaussianBlur(REPEAT_BLUR)).resize((8, 14), Image.BILINEAR)
+    return list(im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata())
+
+
+def repeat_score(a, b) -> float:
+    """mean abs difference over the RGB channels of two thumbnails (0 = identical, ~100 = unrelated)"""
+    return sum(abs(x[k] - y[k]) for x, y in zip(a, b) for k in range(3)) / (3 * len(a))
 
 
 def middle_frames(probes: list[dict], shots: list[dict]) -> dict[int, int]:
@@ -288,24 +372,23 @@ def middle_frames(probes: list[dict], shots: list[dict]) -> dict[int, int]:
     return out
 
 
-def check_repeated_shots(probes: list[dict], prefix: str, shots: list[dict], mad: float = REPEAT_MAD, ssim: float = REPEAT_SSIM) -> list[dict]:
-    """Dec 7 pixel check behind similar_shot: each shot's middle frame, 32x57 grey, against the previous TWO shots; a mean abs diff below `mad` or an SSIM above `ssim` = repeated_shot"""
+def check_repeated_shots(probes: list[dict], prefix: str, shots: list[dict], mad: float = REPEAT_MAD) -> list[dict]:
+    """Dec 7 pixel check behind similar_shot: each shot's middle frame against the previous TWO shots; a blurred-thumbnail difference below `mad` = repeated_shot (threshold tuned on real Taylor sheets: see REPEAT_MAD)"""
     try:
-        from PIL import Image
+        from PIL import Image  # noqa: F401
     except Exception:
         return []
     mids, th, fails = middle_frames(probes, shots), {}, []
     for i, f in mids.items():
         fp = Path(f"{prefix}{f}.jpg")
         if fp.exists():
-            th[i] = list(Image.open(fp).convert("L").resize((32, 57)).getdata())
+            th[i] = _repeat_thumb(fp)
     for i in sorted(th):
         for j in (i - 2, i - 1):
             if j in th:
-                d = sum(abs(x - y) for x, y in zip(th[i], th[j])) / len(th[i])
-                ss = _ssim(th[i], th[j])
-                if d < mad or ss > ssim:
-                    fails.append({"rule": "repeated_shot", "shot": i, "frame": mids[i], "detail": f"shot {i} looks like shot {j}: mean abs diff {d:.1f} (< {mad}) / SSIM {ss:.2f} (> {ssim})"})
+                d = repeat_score(th[i], th[j])
+                if d < mad:
+                    fails.append({"rule": "repeated_shot", "shot": i, "frame": mids[i], "detail": f"shot {i} looks like shot {j}: blurred-picture difference {d:.1f} (< {mad})"})
                     break
     return fails
 
@@ -374,6 +457,15 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
     for i in sorted(by.get("repeated_picture", set()) | by.get("repeated_shot", set())):       # a different picture of the same moment: swing the camera to the other side and change height
+        if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd", "face"):      # a PICTURE shot is solved from the real positions (the swing `alt` does not apply): the other side of the stage = the other mirror
+            if shots[i].get("pic") in ("wide", "crowd") and shots[i].get("_mirrored"):      # already mirrored and still the same picture: a different TYPE of picture (the face)
+                shots[i]["pic"] = "face"; shots[i].pop("crowd", None); shots[i]["pk"] = 0
+                done.append(f"shot {i}: repeated picture - a face picture instead")
+                continue
+            shots[i]["_mirrored"] = True
+            shots[i]["pk"] = int(shots[i].get("pk") or 0) + 1
+            done.append(f"shot {i}: repeated picture - the picture is filmed from the other side")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             a["yaw"] = -0.5 if a.get("yaw", 0) >= 0 else 0.5; a["dy"] = a.get("dy", 0.0) + 0.3
@@ -405,7 +497,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

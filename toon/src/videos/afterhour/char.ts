@@ -532,7 +532,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     }
     g.computeVertexNormals(); return g;
   };
-  head.add(outline(mesh(egg(new THREE.SphereGeometry(HEAD_R, cheap ? 22 : 40, cheap ? 16 : 28)), skinMat), 0.03));
+  const skull = outline(mesh(egg(new THREE.SphereGeometry(HEAD_R, cheap ? 22 : 40, cheap ? 16 : 28)), skinMat), 0.03); head.add(skull); skull.userData.skull = true;
   const face = new THREE.Mesh(
     egg(new THREE.SphereGeometry(HEAD_R + 0.006, cheap ? 14 : 32, cheap ? 10 : 24, Math.PI / 2 - PHI_HALF, PHI_HALF * 2, TH0, TH_LEN)), faceMat("neutral", false, faceHalo));
   face.renderOrder = 2; head.add(face);
@@ -1069,7 +1069,7 @@ function buildChar(look: Look, cheap: boolean): Char {
     if (expr === "gulp") head.rotation.x -= 0.05;
   };
   set(0, "stand", "neutral", false);
-  root.userData.char = true;
+  root.userData.char = true; root.userData.headGroup = head; root.userData.skull = skull;   // Dec 7: the probe measures the head (face_cut) and ray-casts it (subject_occluded)
   return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
     mouth: () => { head.updateWorldMatrix(true, false); return _mouth.set(0, MY, MZ).applyMatrix4(head.matrixWorld).clone(); } };
 }

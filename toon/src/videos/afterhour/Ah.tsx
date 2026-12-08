@@ -45,7 +45,7 @@ export type FgSpot = { x: number; y: number; d: number };
 export type AhChar = { look: Look; at?: string | V3; rot?: number; scale?: number; pose?: Pose; expr?: Expr; exprAt?: [number, Expr][]; fg?: FgSpot };
 export type AhCard = CardSpec & { at?: string | V3; w?: number; rot?: number };
 export type AhThing = { name: string; at?: string | V3; scale?: number; rot?: number; color?: string; text?: string; pop?: boolean; fg?: FgSpot; bg?: boolean /* Dec 2: a landmark standing big behind the hero (no slide, no shrink-to-fit) */ };
-export type AhShot = { a: number; n: number; set: SetName; /** Dec 7 LIVE picture cycle: a different PICTURE of the same moment (wide + crowd / face / hand / crowd POV / prop); the camera is solved from the real hero + piece positions (camOf) */ pic?: "wide" | "crowd" | "face" | "hand" | "prop"; /** which real piece a "prop" cut films (rotates per cut) */ pk?: number; /** fans standing between the lens and the stage (wide / crowd POV) */ crowd?: boolean; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
+export type AhShot = { a: number; n: number; set: SetName; /** Dec 7 LIVE picture cycle: a different PICTURE of the same moment (wide + crowd / face / hand / crowd POV / prop); the camera is solved from the real hero + piece positions (camOf) */ pic?: "wide" | "crowd" | "face" | "hand" | "prop"; /** a prop cut films this piece (planner: the line's own prop; a trophy only on an award line) */ pw?: string; award?: boolean; /** which real piece a "prop" cut films (rotates per cut) */ pk?: number; /** fans standing between the lens and the stage (wide / crowd POV) */ crowd?: boolean; /** Dec 3 BUILD: every piece built so far; pieces with index >= add pop in on this shot (add < 0: none new) */ build?: AhBuild; view?: string; subject?: number; cam?: { from: V3; to: V3; look: V3 }; chars: AhChar[]; cards?: AhCard[]; things?: AhThing[]; coins?: boolean; pops?: PopSpec[];
   /** a scripted action around the subject (acts/*.ts): the ball, hoop, opponent... really happen; `at` places the hero */ act?: { kind: string; sway?: number; text?: string; text2?: string; color?: string; at?: V3; /** Dec 1: a long act is cut into pieces: seconds already played (the act is a pure function of time) */ off?: number; /** camera pulled in along its view ray (k < 1) */ zoom?: number; /** camera slid sideways (metres) so the piece is a new angle */ side?: number; /** Dec 4 product INSERT (1..3 = camera variant): tight on the hands using the product, no face needed */ pins?: number };
   /** POV format (Nov 24): a row of everyday objects / a follow-the-object flythrough (pov3d.ts); `hud` = the math-card stack is on screen: shift the picture down `shift` (fraction of the frame) and keep props below `ndc` */
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
@@ -93,6 +93,17 @@ const shotsFor = (p: AhProps): AhShot[] => {
   if (p.test === "sets") return SETS.map((s, k) => ({ a: k * 30, n: 30, set: s, cam: { from: [0, 1.6, 7], to: [0, 1.6, 6.6], look: [0, 1.2, 0] }, chars: [{ look: JEN, at: [0, 0, 0], pose: "stand", expr: "smile" }] }));
   return p.shots ?? DEMO;
 };
+/** Dec 7 (Sam, Taylor: walls of giant fan heads): the crowd POV and the wide are HIGH angles from the back of the hall; the fans are LOW silhouettes (their head tops solved onto the bottom quarter of the frame) and the singer stands in the upper middle, face clear */
+export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1): { from: V3; look: V3 } => pic === "crowd"
+  ? { from: [hx + 0.3, hb + 5.4, hz + 8.8], look: [hx, hb + 0.55, hz] }
+  : { from: [hx + 3.2 * sd, hb + 4.2, hz + 7.4], look: [hx, hb + 0.7, hz - 0.3] };
+/** solves where a fan of height `topY` must stand so that his head top lands on NDC y = ty in this camera (fans differ in height: each is solved on its own); `row` = lateral positions across the frame */
+const fanSolver = (rig: { from: V3; look: V3 }, fov: number) => {
+  const cam = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 100); cam.position.set(...rig.from); cam.lookAt(...rig.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  const fx = rig.look[0] - rig.from[0], fz = rig.look[2] - rig.from[2], fl = Math.hypot(fx, fz), f: [number, number] = [fx / fl, fz / fl], rt: [number, number] = [-f[1], f[0]], tf = Math.tan((fov * Math.PI) / 360);
+  const depth = (topY: number, ty: number) => { let lo = 1.2, hi = 9; for (let i = 0; i < 26; i++) { const d = (lo + hi) / 2, p = new THREE.Vector3(rig.from[0] + f[0] * d, topY, rig.from[2] + f[1] * d).project(cam); if (p.y > ty) hi = d; else lo = d; } return (lo + hi) / 2; };
+  return { depth, at: (d: number, lat: number): [number, number] => [rig.from[0] + f[0] * d + rt[0] * lat, rig.from[2] + f[1] * d + rt[1] * lat], halfW: (d: number) => d * tf * (1080 / 1920) };
+};
 const PROP_PICK: Record<string, string[]> = { sing_stage: ["trophy", "guitar", "banner", "mic"], guitar: ["trophy", "mic", "banner", "guitar"], default: ["cash", "desk", "screen", "trophy", "banner"] };   // Dec 7: which real piece a "prop" cut films (first match)
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
@@ -100,6 +111,10 @@ export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 
 for (const s of SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
+  if (s.act.kind === "guitar" || s.act.kind === "sing_stage") {      // Dec 7 (Sam, Taylor: a giant guitar body filled the frame): the LIVE hand insert = the shared insert rig, the object >= 15% of the frame, forearms from the bottom doing the act
+    const look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = s.act.kind === "guitar" ? 1.9 : 1.15, yaw = 0.1 * sg;
+    s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02, look[2] + Math.cos(yaw) * d * 0.96], look }; s.insert = true; delete s.alt; continue;
+  }
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
   const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.95, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
   const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
@@ -215,6 +230,8 @@ const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.v
 
 type Built = { crowdG?: THREE.Group; setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
+const INS_HID: THREE.Object3D[] = [];
+let LATE_HIDE: (() => void) | null = null;
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
 /** set meshes that would block or clutter an act shot: anything between the camera and the hero, or within 1.5 m of the act area
@@ -367,11 +384,13 @@ const build = (k: number, s: AhShot): Built => {
     root.add(ch.root); return ch;
   });
   let crowdG: THREE.Group | undefined;
-  if (s.crowd && chars[s.subject ?? 0]) {      // Dec 7: an audience (backs to the lens) standing in rows with an aisle, facing the singer
+  if (s.crowd && chars[s.subject ?? 0]) {      // Dec 7: an audience (backs to the lens) as LOW silhouettes: head tops on the bottom quarter of THIS picture's frame (fanSpots solves them from the real camera)
     const hp0 = chars[s.subject ?? 0].root.position, rr = seeded(900 + k); crowdG = new THREE.Group(); crowdG.name = "stage_crowd"; root.add(crowdG);
-    for (const [fx, fz] of [[0.5, 3.4], [-0.38, 2.9]]) addExtra(crowdG, { x: hp0.x + fx, z: hp0.z + fz, ry: Math.PI, role: "fan", r: rr, pose: "cheer" });      // two fans on the crowd POV's sightline: over their shoulders
-    for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) { const sx = i < 3 ? -1 : 1, j = i % 3;
-      addExtra(crowdG, { x: hp0.x + sx * (1.05 + j * 0.95 + rr() * 0.25) + (row % 2) * 0.4, z: hp0.z + 3.0 + row * 0.95 + rr() * 0.2, ry: Math.PI + (rr() - 0.5) * 0.3, role: "fan", r: rr, pose: rr() < 0.5 ? "cheer" : "wave" }); }
+    const rg = picRig(s.pic === "crowd" ? "crowd" : "wide", hp0.x, hp0.y, hp0.z, (s.pk ?? 0) % 2 ? -1 : 1), sv = fanSolver(rg, 44), probe0 = addExtra(crowdG, { x: 0, z: 0, ry: Math.PI, role: "fan", r: seeded(1), pose: "stand" }); probe0.root.updateMatrixWorld(true);
+    const top0 = new THREE.Box3().setFromObject(probe0.root).max.y - hp0.y; crowdG.remove(probe0.root); (crowdG.userData.extras as unknown[]).pop();
+    [-0.86, -0.76].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty), hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
+      for (let i2 = 0; i2 < n; i2++) { const lat = -hw + ((i2 + 0.5) / n) * 2 * hw + (ri % 2) * 0.22 + (rr() - 0.5) * 0.14, fan = addExtra(crowdG!, { x: 0, z: 0, ry: Math.PI + (rr() - 0.5) * 0.3, role: "fan", r: rr, pose: "stand" });
+        fan.root.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(fan.root).max.y, [x, z] = sv.at(sv.depth(top * 1.03, ty), lat); fan.root.position.set(x, hp0.y, z); } });
   }
   const fitItems: FitItem[] = [], cardItems: (FitItem & { sign: boolean })[] = [];   // Round 4: cards / signs draw over the set and held things, so they get their own face / thing avoidance
   const cardMs: THREE.Mesh[] = [];   // Nov 29 edit style
@@ -529,7 +548,7 @@ const Inner: React.FC = () => {
     const v = gl.getDrawingBufferSize(new THREE.Vector2()); c.setSize(v.x, v.y, false);
     return c;
   }, [gl, scene, camera, fx]);
-  useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; core.render(); }, 1);
+  useFrame(() => { gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; LATE_HIDE?.(); core.render(); }, 1);
 
   const k = Math.max(0, SHOTS_.findIndex((s) => f >= s.a && f < s.a + s.n)), s = SHOTS_[k], ts = (f - s.a) / 30, tl = ts + (s.t0 ?? 0) / 30 + (s.act?.off ?? 0), u = ease((f - s.a) / Math.max(1, s.n - 1));
   // refgap round 3: transitions are camera moves, not hard cuts. Same set: the camera glides from where the last shot ended (ease-out burst + motion blur).
@@ -562,7 +581,7 @@ const Inner: React.FC = () => {
       else { b.chars[i].set(tt + i * 0.7, c.pose ?? "stand", e, blink); if (i === hi) heroPoseNow = c.pose ?? "stand"; }
     });
     b.run?.tick(tt);   // again, now that the hero is posed: props that follow the hands read the current pose
-    if (s.act?.sway && hi >= 0) b.chars[hi].root.position.x += s.act.sway * Math.sin(tt * 7);   // LIVE: acts that are mostly arm work get a body sway so he is never a held figure
+    if (s.act?.sway && hi >= 0) { const hr0 = b.chars[hi].root, add = s.act.sway * Math.sin(tt * 7); hr0.position.x += add - ((hr0.userData.swayAdd as number) ?? 0); hr0.userData.swayAdd = add; }   // LIVE: acts that are mostly arm work get a body sway so he is never a held figure
   };
   poseAt(tl);
   tickExtras(b.setRoot, tl); if (b.crowdG) tickExtras(b.crowdG, tl);   // round 2: the background people breathe / gesture
@@ -624,13 +643,18 @@ const Inner: React.FC = () => {
     const rootY = subj?.pose === "sit" ? Math.max(0, sp[1] - 0.55) : sp[1], drop = rootY + (subj?.pose === "sit" ? 0 : hy - 1.55);
     const V = zoomV(ss.cam ? { ...ss.cam, blur: 4 } : VIEWS[(bb.view && VIEWS[bb.view] ? bb.view : ss.view) ?? "ms"] ?? VIEWS.ms, ss.act);
     if (ss.pic && subj && bb.chars[ss.subject ?? 0]) {      // Dec 7 LIVE picture cycle: five really different pictures of one moment, solved from the hero's real position (and the real piece for "prop")
-      const ch0 = bb.chars[ss.subject ?? 0], rp = ch0.root.position, hx = rp.x, hz = rp.z, hb = rp.y, kind = ss.act?.kind ?? "", mo = ch0.mouth(), odd = (ss.pk ?? 0) % 2, hd = ch0.hand(odd ? "l" : "r").getWorldPosition(new THREE.Vector3());
+      const ch0 = bb.chars[ss.subject ?? 0], rp = ch0.root.position, hx = rp.x, hz = rp.z, hb = rp.y, kind = ss.act?.kind ?? "", mo = ch0.mouth(), odd = (ss.pk ?? 0) % 2;
       let from: V3, look: V3;
-      if (ss.pic === "wide") { from = [hx + 1.4, hb + 2.4, hz + 7.4]; look = [hx, hb + 1.25, hz - 0.5]; }
-      else if (ss.pic === "crowd") { from = [hx + 0.1, hb + 1.7, hz + 5.4]; look = [hx, hb + 1.4, hz]; }
-      else if (ss.pic === "face") { look = [mo.x, mo.y + 0.02, mo.z]; from = [look[0] + (odd ? -0.45 : 0.35), look[1] + 0.05, look[2] + (odd ? 2.2 : 1.8)]; }
-      else if (ss.pic === "hand") { look = [hd.x, hd.y + 0.05, hd.z]; from = [look[0] + (odd ? 0.3 : -0.25), look[1] + 0.15, look[2] + 1.0]; }
-      else { const nm = [...new Set((bb.pieces ?? []).filter((q) => !q.hidden).map((q) => PROP_PICK[kind] ?? PROP_PICK.default).flatMap((w) => w).filter((w) => (bb.pieces ?? []).some((q) => q.name.includes(w))))], want = nm[(ss.pk ?? 0) % Math.max(1, nm.length)] ?? "trophy", pc = (bb.pieces ?? []).find((q) => !q.hidden && q.name.includes(want));
+      if (ss.pic === "wide" || ss.pic === "crowd") { const rg = picRig(ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1); from = rg.from; look = rg.look; }
+      else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
+        ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
+        const hc = hbx.isEmpty() ? new THREE.Vector3(mo.x, mo.y + 0.25, mo.z) : hbx.getCenter(new THREE.Vector3()), hs = hbx.isEmpty() ? new THREE.Vector3(0.9, 0.9, 0.9) : hbx.getSize(new THREE.Vector3()), tf0 = Math.tan((fovOf(ss) * Math.PI) / 360);
+        const fx = mo.x - rp.x, fz = mo.z - rp.z, fl = Math.hypot(fx, fz) || 1, an = (odd ? -0.35 : 0.3), dd = Math.max((Math.max(hs.x, hs.z) / 2) / (0.74 * tf0 * (1080 / 1920)), (hs.y / 2 + 0.1) / (0.62 * tf0)), cs = Math.cos(an), sn = Math.sin(an), dx = (fx / fl) * cs - (fz / fl) * sn, dz = (fx / fl) * sn + (fz / fl) * cs;
+        look = [hc.x, hc.y - 0.12, hc.z]; from = [hc.x + dx * dd, hc.y + 0.12, hc.z + dz * dd]; }
+      else if (ss.pic === "hand") {      // a hand cut of a non-performance act (counting cash): the camera sits above and in front of his two hands, his head is out of the picture
+        const hl = ch0.hand("l").getWorldPosition(new THREE.Vector3()), hr2 = ch0.hand("r").getWorldPosition(new THREE.Vector3()), mid = hl.clone().add(hr2).multiplyScalar(0.5), sg = odd ? -1 : 1;
+        look = [mid.x, mid.y - 0.12, mid.z]; from = [mid.x + 0.35 * sg, mid.y + 0.62, mid.z + 1.05]; }
+      else { const want0 = ss.pw ?? "", nm = [...new Set((bb.pieces ?? []).filter((q) => !q.hidden).map((q) => PROP_PICK[kind] ?? PROP_PICK.default).flatMap((w) => w).filter((w) => (bb.pieces ?? []).some((q) => q.name.includes(w))))], want = (want0 && (bb.pieces ?? []).some((q) => !q.hidden && q.name.includes(want0)) ? want0 : nm.filter((w) => w !== "trophy")[(ss.pk ?? 0) % Math.max(1, nm.filter((w) => w !== "trophy").length)]) ?? "mic", pc = (bb.pieces ?? []).find((q) => !q.hidden && q.name.includes(want));
         look = pc ? [pc.cx, hb + Math.max(0.5, pc.y1 * 0.6), pc.cz] : [hx - 1.3, hb + 0.9, hz + 0.2]; from = [look[0] + 0.9, look[1] + 0.35, look[2] + 2.1]; }
       const t = 0.06 * uu, pos: V3 = [from[0] + (look[0] - from[0]) * t, from[1] + (look[1] - from[1]) * t, from[2] + (look[2] - from[2]) * t];
       return { pos, look, blur: 4 };
@@ -733,7 +757,23 @@ const Inner: React.FC = () => {
         cam.position.addScaledVector(rt, sh); look = [look[0] + rt.x * sh, look[1] + rt.y * sh, look[2] + rt.z * sh]; cam.lookAt(...look); pos = [cam.position.x, cam.position.y, cam.position.z]; }
     }
   }
-  if (yaw) cam.rotateY(yaw);
+  let yawDone = false;
+  if (hero && !b.pov3 && !s.hud && !s.act?.pins && s.pic !== "prop" && s.pic !== "hand" && hero.root.visible && hero.root.userData.skull) {      // Dec 7 (Sam, Taylor: his head cut by the frame edge): the head is fully inside with headroom: pan, or dolly back when it is simply too big
+    const sk = hero.root.userData.skull as THREE.Object3D, hb2 = new THREE.Box3(), v2 = new THREE.Vector3(), tf3 = Math.tan((cam.fov * Math.PI) / 360), lk = new THREE.Vector3(...look);
+    cam.updateProjectionMatrix(); hero.root.updateMatrixWorld(true); yawDone = true; cam.lookAt(lk); if (yaw) cam.rotateY(yaw);      // the fit is measured through the FINAL aim (the swing yaw moved the head off the frame edge after the fit, shots 4 and 8)
+    for (let it = 0; it < 16; it++) {
+      cam.updateMatrixWorld(true); hb2.setFromObject(sk); hb2.max.y += 0.12; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, fr = true;
+      for (const x of [hb2.min.x, hb2.max.x]) for (const y of [hb2.min.y, hb2.max.y]) for (const z of [hb2.min.z, hb2.max.z]) { v2.set(x, y, z).project(cam); if (v2.z > 1) fr = false; x0 = Math.min(x0, v2.x); x1 = Math.max(x1, v2.x); y0 = Math.min(y0, v2.y); y1 = Math.max(y1, v2.y); }
+      const inX = Math.min(1, x1) - Math.max(-1, x0), inY = Math.min(1, y1) - Math.max(-1, y0), share = fr && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (x1 - x0) * (y1 - y0)) : 0;
+      if (share < 0.02 || (x0 >= -0.93 && x1 <= 0.93 && y1 <= 0.93 && share > 0.985 && y0 >= -1)) break;      // out of the picture on purpose (a hand cut) or already fine
+      if (x1 - x0 > 1.84 || y1 - y0 > 1.84) { cam.position.set(lk.x + (cam.position.x - lk.x) * 1.08, lk.y + (cam.position.y - lk.y) * 1.08, lk.z + (cam.position.z - lk.z) * 1.08); cam.lookAt(lk); if (yaw) cam.rotateY(yaw); continue; }
+      const dx = x1 > 0.93 ? 0.93 - x1 : x0 < -0.93 ? -0.93 - x0 : 0, dy = y1 > 0.93 ? 0.93 - y1 : 0, dist = Math.max(0.5, hb2.getCenter(v2).sub(cam.position).dot(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld)));
+      const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), sx = -dx * dist * tf3 * (1080 / 1920), sy = -dy * dist * tf3;
+      cam.position.addScaledVector(rt, sx).addScaledVector(up, sy); lk.addScaledVector(rt, sx).addScaledVector(up, sy); cam.lookAt(lk); if (yaw) cam.rotateY(yaw);
+    }
+    pos = [cam.position.x, cam.position.y, cam.position.z]; look = [lk.x, lk.y, lk.z];
+  }
+  if (yaw && !yawDone) cam.rotateY(yaw);
   if (!b.run && !b.pov3 && !s.hud) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera
   if (s.fx === "slam" && !b.run && !b.pov3) { const sk = shake(f - s.a - 1 - (pairWhip(prevS, s, k) ? WHIP_F : 0)); cam.translateX(sk.x); cam.translateY(sk.y); cam.rotateZ(sk.r); }   // Nov 29 edit style
   // camera staging: glued-to-the-lens bystanders / foreground props (after the final camera pose, tilt included)
@@ -903,11 +943,21 @@ const Inner: React.FC = () => {
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
   { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  const hideNow = () => {
+    INS_HID.forEach((o) => { o.visible = true; }); INS_HID.length = 0;   // whatever an earlier insert hid comes back for this frame
+    if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });   // Dec 7: a close picture never shows half of an act popup (also re-applied right before the draw, the act re-shows it per frame)
+    if (s.act?.pins) {   // Dec 7 (ported from BUILD 2d8755a): an INSERT draws only its stage (the rig + what the act marked insertKeep) and the figure card: nothing of the room or its people is ever visible
+      const keep = new Set<THREE.Object3D>(); (b.cardMs ?? []).forEach((m) => keep.add(m)); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); });
+      const kept = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return true; return false; };
+      scene.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points; if ((m.isMesh || m.isSprite || m.isLine || m.isPoints) && o.visible && !kept(o)) { o.visible = false; INS_HID.push(o); } });
+    }
+  };
+  hideNow(); LATE_HIDE = hideNow;      // (applied again right before the draw: the room's own per-frame updates re-show pieces)
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });      // Dec 7: a close picture never shows half of an act popup
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     b.root.traverse((o) => { if (o.userData.walltext) o.visible = !s.noWallText; });      // the gate autofix hides a wall name a close shot can only show half of
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, pins: !!s.act?.pins });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
