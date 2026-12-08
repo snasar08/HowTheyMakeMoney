@@ -69,6 +69,7 @@ export function probeFrame(p: ProbeIn) {
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || objSet.has(o) || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
         const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
         const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;
+        if (bb.max.y <= ob.min.y + 0.03) return;   // Dec 8: a surface the object stands on (the table top / its pedestal, entirely below the object's base) cannot hide it from a camera above the table
         if (cam.position.distanceTo(bb.getCenter(new THREE.Vector3())) >= objDist - 0.1) return; const b2 = ndcBox(bb, cam); if (!b2.front) return;
         const a = (Math.max(0, Math.min(1, b2.x1) - Math.max(-1, b2.x0)) * Math.max(0, Math.min(1, b2.y1) - Math.max(-1, b2.y0))) / 4;
         if (a > 0.08 && b2.x0 < nb.x1 && b2.x1 > nb.x0 && b2.y0 < nb.y1 && b2.y1 > nb.y0) oc.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +a.toFixed(3) }); });
