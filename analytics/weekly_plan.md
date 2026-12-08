@@ -6,14 +6,14 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 17 | 1040 | 72% |  |
+| famous-athlete | 15 | 1040 | 72% |  |
 | famous-other | 9 | 1053 | 68% |  |
 | story-plan | 7 | 1010 | 63% |  |
 | story-history | 1 | 256 | 58% | EXPERIMENT |
-| whatif | 4 | 1100.5 | 69% |  |
-| pov | 3 | 1151 | 68% | FOCUS |
-| how | 2 | 613.5 | – | paused |
-| careers | 1 | 818 | – | paused |
+| whatif | 5 | 1107 | 75% | FOCUS |
+| pov | 3 | 1151 | 68% |  |
+| how | 1 | 1208 | – | paused |
+| careers | 0 | – | – | paused |
 
 ## Going viral (top 5, last 21 days)
 
@@ -26,12 +26,12 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 ## Not working (bottom 5)
 
 - 6 views, story-plan: Nike's Plan: Own Every Dunk, Even on the Moon — "Nike wants to own every dunk, even on the Moon. So step one: sign the best young athletes "
-- 19 views, how: $8.2 Billion From a Card, Not a Seat — "Delta got 8.2 billion dollars in 2025. Just from a credit card."
 - 256 views, story-history: From Selling Japan's Shoes to $46.3 Billion — "You are Nike, and you make 46.3 billion dollars a year. But it's 1964, and you don't make "
 - 492 views, story-plan: Quit After 33 Years. Now He Wants to Beat Nvidia. — "You're Jensen Huang. After 33 years, you resign from the company you built. It all started"
 - 636 views, famous-athlete: From a Dream Board to a $28 Million Deal — "A reported 28 million dollar shoe deal. Before her first pro game."
+- 750 views, famous-athlete: The Kelce Brothers' $100 Million Podcast — "Travis and Jason Kelce get over 100 million dollars for talking."
 
-Look: old 11 Shorts (median 1007), 3D 33 Shorts (median 1044).
+Look: old 7 Shorts (median 1040), 3D 34 Shorts (median 1052.5).
 
 Length test: short 4 Shorts (median 1003.0 views, 78% watched), long 0 Shorts (median None views, – watched) — too few yet to call.
 
@@ -41,8 +41,8 @@ Length test: short 4 Shorts (median 1003.0 views, 78% watched), long 0 Shorts (m
 - famous-other: **1**
 - story-plan: **1**
 - story-history: **2** (EXPERIMENT: least known; twist: pick names trending this week (a record, a new contract, a viral moment) instead of evergreen ones)
-- whatif: **1**
-- pov: **1** (FOCUS: best views x watched, x1.5)
+- whatif: **1** (FOCUS: best views x watched, x1.5)
+- pov: **1**
 - Athlete-money stories (famous-athlete + story-plan): **5** of 10 (about half, Dec 1: the best ones watch 100%+ and loop; write story-plan as a sport hero in a kit so the queue's athlete lane fills).
 - how / careers: 0 (paused by Sam)
 
