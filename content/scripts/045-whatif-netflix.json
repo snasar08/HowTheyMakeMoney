@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "statement",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "delivered",
   "score": 88,
   "title": "One Viewer Watching 95 Billion Hours of Netflix",
   "description": "Netflix streamed over 95 billion hours in six months. Now picture one viewer.\n\nSources:\n- Netflix: What We Watched the First Half of 2025 (July 17 2025): https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025\n\nNetflix reported over 95 billion hours watched from January to June 2025. 95 billion hours divided by 8,766 hours in a year = about 10.8 million years (our math). Not financial advice.\n\n#shorts #netflix #whatif #howtheymakemoney",
@@ -254,5 +254,68 @@
       "url": "https://about.netflix.com/en/news/what-we-watched-the-first-half-of-2025"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-045-whatif-netflix",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-045-whatif-netflix/045-whatif-netflix.mp4",
+    "post_at": "2026-12-09T20:45:00-05:00",
+    "buffer_post": "6b186f05f9df6c0f0aa3a367",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-08T20:56:37.959053+00:00",
+    "seconds": 27.89,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The Netflix logo is clearly visible on the screens in the background throughout the video.",
+        "The character in the 'post_video' act (frames 495-631) is just standing in front of a screen, not performing any action that looks like posting a video on a phone."
+      ],
+      "best_fix": "Remove or blur the Netflix logos on the background screens and add a phone prop with an animation of the character tapping it to signify posting.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-112",
+          "clear": true,
+          "why": "The character is shown with arms raised wide in a celebratory pose."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "163-315",
+          "clear": true,
+          "why": "The character's mouth is open in a surprised expression while standing in the office setting."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "378-494",
+          "clear": true,
+          "why": "The character is shown with arms wide open in front of the graveyard scene."
+        },
+        {
+          "kind": "post_video",
+          "frames": "495-631",
+          "clear": false,
+          "why": "The character is just standing in front of a computer screen; no phone is present and no posting action is performed."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @41: jump inside shot (28) - something teleports?",
+      "shot 0 @44: jump inside shot (26) - something teleports?",
+      "shot 1 @47: jump inside shot (24) - something teleports?",
+      "shot 2 @108: jump inside shot (25) - something teleports?",
+      "shot 3 @112: only 5 frames (flash cut?)",
+      "shot 7 @268: jump inside shot (28) - something teleports?",
+      "shot 7 @309: jump inside shot (28) - something teleports?",
+      "shot 10 @373: only 4 frames (flash cut?)",
+      "shot 12 @409: only 7 frames (flash cut?)",
+      "shot 13 @417: jump inside shot (25) - something teleports?",
+      "shot 13 @446: jump inside shot (25) - something teleports?",
+      "shot 14 @448: only 7 frames (flash cut?)",
+      "shot 15 @456: jump inside shot (20) - something teleports?",
+      "shot 15 @485: jump inside shot (18) - something teleports?",
+      "shot 15 @487: jump inside shot (20) - something teleports?",
+      "shot 21 @721: only 3 frames (flash cut?)"
+    ]
+  }
 }
