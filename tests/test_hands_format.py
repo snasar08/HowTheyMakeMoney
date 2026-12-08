@@ -1,4 +1,5 @@
 """Dec 3 HANDS-ON format (style 4): step verb -> hand act, topic theme from the script's brand block, close/mid cadence, other formats untouched."""
+import inspect
 import json
 from pathlib import Path
 
@@ -237,6 +238,10 @@ def test_dec8_object_features_hand_clearance_wide_hero_and_tags():
     assert {f["rule"] for f in qg.check_hands([dict(base, obj=dict(base["obj"], colours=2))], shots)} == {"product_generic"}        # fewer than 3 colours
     assert {f["rule"] for f in qg.check_hands([dict(base, obj=dict(base["obj"], handPen=0.03))], shots)} == {"hand_intersects"}      # a hand 3 cm inside the object box
     assert qg.check_hands([dict(base, obj=dict(base["obj"], handPen=0.008))], shots) == []
+    # Dec 8 (Sam, tea7: no hands in the inserts): an insert with no hand in the frame fails; two hands in frame pass
+    assert {f["rule"] for f in qg.check_hands([dict(base, obj=dict(base["obj"], handsIn=0))], shots)} == {"hands_empty"}
+    assert qg.check_hands([dict(base, obj=dict(base["obj"], handsIn=2))], shots) == [] and qg.check_hands([dict(base, obj=dict(base["obj"], handsIn=1))], shots) == []
+    assert "hands_empty" in inspect.getsource(qg.autofix)
     wide = [{"act": {"kind": "hand_open_mid"}, "view": "actwide"}]
     mid = {"shot": 0, "f": 3, "hands": True, "obj": {"share": 0.05, "full": True, "box": [0, 0, 0.2, 0.2], "occ": []}, "arms": []}
     tiny, big = dict(mid, hero={"box": [-0.9, -0.2, -0.4, 0.2]}), dict(mid, hero={"box": [-1.0, -0.8, 0.2, 0.9]})

@@ -104,8 +104,11 @@ export function probeFrame(p: ProbeIn) {
         const q = ctr.clone().clamp(ob.min, ob.max), d = ctr.distanceTo(q);
         const pen = d > 1e-6 ? Math.max(0, rad - d) : rad + Math.min(ctr.x - ob.min.x, ob.max.x - ctr.x, ctr.y - ob.min.y, ob.max.y - ctr.y, ctr.z - ob.min.z, ob.max.z - ctr.z);
         handPen = Math.max(handPen, pen); });
+      // Dec 8 (Sam: hands missing from the inserts): how many rig hands have their centre inside the frame (hands_empty gate: 0 = no hand in the picture)
+      let handsIn = 0;
+      if (rig) scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const q = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).project(cam); if (q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1) handsIn++; });
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3) };
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

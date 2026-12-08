@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { toonMat, outline, canvasTex } from "./common";
 import type { Char } from "./char";
 import type { ActCtx } from "./acts/types";
+import { placeHands, THUMB_OFF } from "./handplace";
 
 export type InsertRig = { group: THREE.Group; /** a = left-hand target, b = right-hand target, world coordinates; returns the shift the caller applies to the PRODUCT so both hands still reach it (the arm never stretches: the product moves, not the arm) */ set: (a: THREE.Vector3, b: THREE.Vector3) => THREE.Vector3 };
 const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
@@ -38,46 +39,22 @@ export function makeInsertRig(c: ActCtx, hero: Char, o: { sleeve: string; skin: 
   // both forearms come up from the BOTTOM edge, mirrored (~12 deg out of vertical, a little toward the camera), a FIXED length each; a hand can only be as high as its forearm reaches from just below the frame edge
   const dirs = o.dirs ?? [-1, 1].map((sg) => new THREE.Vector3(sg * 0.2, -1, 0.3).normalize()) as [THREE.Vector3, THREE.Vector3];
   const yMax = (i: number) => o.look.y - 0.52 * Hn() + 0.46 * Hn() * Math.abs(dirs[i].y);
-  const tmpV = new THREE.Vector3();
   return { group: IR, set(a, b) {
     const LF = 0.46 * Hn(), cm = o.cam?.();
-    let nn: THREE.Vector3[] | null = null;
-    if (cm) { cm.updateMatrixWorld(true); const e = cm.matrixWorld.elements, r = new THREE.Vector3(e[0], e[1], e[2]), u = new THREE.Vector3(e[4], e[5], e[6]), bk = new THREE.Vector3(e[8], e[9], e[10]);
-      nn = [-1, 1].map((sg) => { const n = u.clone().multiplyScalar(-1).addScaledVector(r, sg * 0.22).addScaledVector(bk, 0.1); return n.normalize(); }); }
-    // the hands grip the object's LEFT and RIGHT sides AS THE CAMERA SEES THEM: the target that is further left on screen goes to the left forearm (arms never cross), and a hand that sits in front of the
-    // object (inside its screen-width, nearer the camera than its centre) slides sideways along the camera's right axis to the object's edge (<= 0.14 m), so it never hides the front of the object
-    let ta = a, tb = b;
-    if (cm) {
-      cm.updateMatrixWorld(true); const e = cm.matrixWorld.elements, r = new THREE.Vector3(e[0], e[1], e[2]), bk = new THREE.Vector3(e[8], e[9], e[10]);
-      if (a.dot(r) > b.dot(r)) { ta = b; tb = a; }
-      const bb = o.obj?.();
-      if (bb && !bb.isEmpty()) {
-        const ctr = bb.getCenter(new THREE.Vector3()); let lo = 9, hi = -9; const v = new THREE.Vector3();
-        for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const d = v.set(x, y, z).sub(ctr).dot(r); lo = Math.min(lo, d); hi = Math.max(hi, d); }
-        const side = (h: THREE.Vector3, sg: number) => { const rel = h.clone().sub(ctr), s = rel.dot(r), inFront = rel.dot(bk) > 0.02;
-          if (!inFront || s < lo - 0.02 || s > hi + 0.02) return h;
-          const want = sg < 0 ? lo - 0.07 : hi + 0.07, mv = Math.max(-0.14, Math.min(0.14, want - s)); return h.clone().addScaledVector(r, mv); };
-        ta = side(ta, -1); tb = side(tb, 1);
-      }
+    if (cm) {   // a slanted insert camera (hands-on): handplace.ts puts the hands on the object's sides, never off screen, with the forearms running out through the bottom edge
+      const pl = placeHands(cm, a, b, o.fitting?.() ? null : o.obj?.() ?? null, o.tableY, LF);
+      pl.hands.forEach((h, i) => { const n = pl.dirs[i], A = arms[i], Li = pl.lens[i];
+        A.hand.position.copy(h); A.thumb.position.copy(h).add(THUMB_OFF);
+        A.sl.position.copy(h).addScaledVector(n, Li * 0.5 + 0.02); A.sl.scale.y = Li; A.sl.quaternion.setFromUnitVectors(up, n);
+        A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion); });
+      return new THREE.Vector3();
     }
-    const hs = [ta, tb].map((h, i) => { const q = h.clone();
-      if (cm && nn) { q.y = Math.max(q.y, o.tableY + 0.03); for (let it = 0; it < 60; it++) { tmpV.copy(q).addScaledVector(nn[i], LF).project(cm); if (tmpV.y < -1.04 || tmpV.z > 1) break; q.addScaledVector(nn[i], 0.02); q.y = Math.max(q.y, o.tableY + 0.03); } }
-      else q.y = Math.min(q.y, yMax(i));
-      return q; });
-    const shift = hs[0].clone().sub(ta).add(hs[1].clone().sub(tb)).multiplyScalar(0.5);
-    // Dec 8 (Sam, tea6: hands drawn through the object): a hand never sits INSIDE the object. Each hand slides out of the object's box along the camera's right axis, its own side (the
-    // left forearm to the left, the right to the right), so it grips the object's side; if that is not enough it comes toward the camera. Same measure as the probe's hand_intersects gate (sphere vs box, 1 cm).
-    const bb2 = cm && !o.fitting?.() ? o.obj?.() : null;
-    if (cm && bb2 && !bb2.isEmpty()) {
-      cm.updateMatrixWorld(true); const e2 = cm.matrixWorld.elements, rr = new THREE.Vector3(e2[0], 0, e2[2]).normalize(), bk2 = new THREE.Vector3(e2[8], 0, e2[10]).normalize();
-      const thOff = new THREE.Vector3(0.07, 0.015, 0.05), tq = new THREE.Vector3();
-      const pen = (c: THREE.Vector3, rad: number) => { tq.copy(c).clamp(bb2.min, bb2.max); const d = c.distanceTo(tq); if (d > 1e-6) return Math.max(0, rad - d); return rad + Math.min(c.x - bb2.min.x, bb2.max.x - c.x, c.y - bb2.min.y, bb2.max.y - c.y, c.z - bb2.min.z, bb2.max.z - c.z); };
-      const bad = (h: THREE.Vector3) => pen(h, 0.085) > 0.002 || pen(tq.copy(h).add(thOff), 0.035) > 0.002;
-      hs.forEach((h, i) => { for (let it = 0; it < 90 && bad(h); it++) h.addScaledVector(rr, (i === 0 ? -1 : 1) * 0.01); for (let it = 0; it < 90 && bad(h); it++) h.addScaledVector(bk2, 0.01); });
-    }
+    // a flat camera (BUILD's rig): a fixed-length forearm, a hand can only be as high as its forearm reaches from just below the frame edge
+    const hs = [a, b].map((h, i) => { const q = h.clone(); q.y = Math.min(q.y, yMax(i)); return q; });
+    const shift = hs[0].clone().sub(a).add(hs[1].clone().sub(b)).multiplyScalar(0.5);
     hs.forEach((h, i) => {
-      const n = (nn ? nn[i] : dirs[i]).clone().normalize(), A = arms[i];
-      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(0.07, 0.015, 0.05));
+      const n = dirs[i].clone().normalize(), A = arms[i];
+      A.hand.position.copy(h); A.thumb.position.copy(h).add(THUMB_OFF);
       A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.02); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(up, n);
       A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion);
     });

@@ -160,6 +160,8 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("sleeve_over_object", f"a sleeve covers {float(o.get('sleeve')) * 100:.0f}% of the object (> 10%)")
         if close and o.get("colours") is not None and int(o["colours"]) < 3:      # Dec 8 (BUILD product_generic, ported): the object shows 3+ colours: a plain slab / blank box is not a recognisable object
             add("product_generic", f"the object shows only {o['colours']} colour(s) (< 3): a plain slab, not a recognisable object")
+        if close and p.get("rig") and "handsIn" in o and int(o["handsIn"]) < 1:      # Dec 8 (Sam: hands missing from the inserts): a rig insert shows at least one hand in the frame
+            add("hands_empty", "no hand is in the frame of this insert (both forearms left the picture)")
         if close and p.get("rig") and float(o.get("handPen") or 0) > HAND_PEN_MAX:      # Dec 8 (Sam, tea6: hands drawn through the box): a hand never sits inside the object box deeper than 1 cm
             add("hand_intersects", f"a hand is {float(o['handPen']) * 100:.1f} cm inside the object box (> 1 cm)")
         if o.get("occ"):
@@ -265,7 +267,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects")
+    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
