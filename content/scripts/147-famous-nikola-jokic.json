@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
   "name_card": "Nikola Jokić",
@@ -279,5 +279,78 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-147-famous-nikola-jokic",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-147-famous-nikola-jokic/147-famous-nikola-jokic.mp4",
+    "post_at": "2026-12-09T12:30:00-05:00",
+    "buffer_post": "6b17add27206e7ff6213dede",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-08T07:12:18.852972+00:00",
+    "seconds": 29.0,
+    "eyes": {
+      "score": 6,
+      "problems": [
+        "The caption text at the end (frames 692-871) is completely different from the narration provided.",
+        "The narration mentions 'Taco Bell' but the visual shows a generic 'YEAR 2014' sign, failing to illustrate the specific story point.",
+        "The character's actions in the 'dunk' range (466-578) show him shooting/dribbling rather than performing a dunk animation.",
+        "The caption 'Jokic or Embiid?' appears in the final frames, which is not part of the provided narration."
+      ],
+      "best_fix": "Update the visual assets to include a Taco Bell logo/ad during the 2014 draft segment and fix the final caption sequence to match the provided narration script.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "dribble",
+          "frames": "0-135",
+          "clear": true,
+          "why": "The character is shown bouncing the basketball."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "136-265",
+          "clear": true,
+          "why": "The character is shown with arms extended wide."
+        },
+        {
+          "kind": "shoot",
+          "frames": "266-416",
+          "clear": true,
+          "why": "The character performs a shooting motion towards the hoop."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "417-465",
+          "clear": true,
+          "why": "The character is holding a trophy overhead."
+        },
+        {
+          "kind": "dunk",
+          "frames": "466-578",
+          "clear": false,
+          "why": "The character is shown shooting/dribbling rather than performing a dunking motion."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @42: jump inside shot (22) - something teleports?",
+      "shot 1 @44: jump inside shot (22) - something teleports?",
+      "shot 1 @45: jump inside shot (26) - something teleports?",
+      "shot 1 @46: jump inside shot (25) - something teleports?",
+      "shot 1 @47: jump inside shot (22) - something teleports?",
+      "shot 1 @85: jump inside shot (22) - something teleports?",
+      "shot 2 @95: jump inside shot (21) - something teleports?",
+      "shot 2 @131: jump inside shot (21) - something teleports?",
+      "shot 3 @133: only 8 frames (flash cut?)",
+      "shot 5 @201: only 4 frames (flash cut?)",
+      "shot 6 @206: jump inside shot (25) - something teleports?",
+      "shot 7 @328: jump inside shot (23) - something teleports?",
+      "shot 8 @369: jump inside shot (28) - something teleports?",
+      "shot 9 @374: only 4 frames (flash cut?)",
+      "shot 10 @379: jump inside shot (21) - something teleports?",
+      "shot 14 @541: jump inside shot (27) - something teleports?",
+      "shot 14 @571: jump inside shot (28) - something teleports?",
+      "shot 14 @572: jump inside shot (22) - something teleports?"
+    ]
+  }
 }
