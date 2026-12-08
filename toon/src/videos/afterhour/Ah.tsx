@@ -392,7 +392,7 @@ const build = (k: number, s: AhShot): Built => {
     const hp0 = chars[s.subject ?? 0].root.position, rr = seeded(900 + k); crowdG = new THREE.Group(); crowdG.name = "stage_crowd"; root.add(crowdG);
     const rg = picRig(s.pic === "crowd" ? "crowd" : "wide", hp0.x, hp0.y, hp0.z, (s.pk ?? 0) % 2 ? -1 : 1, s.wr), sv = fanSolver(rg, 44), probe0 = addExtra(crowdG, { x: 0, z: 0, ry: Math.PI, role: "fan", r: seeded(1), pose: "stand" }); probe0.root.updateMatrixWorld(true);
     const top0 = new THREE.Box3().setFromObject(probe0.root).max.y - hp0.y; crowdG.remove(probe0.root); (crowdG.userData.extras as unknown[]).pop();
-    [-0.86, -0.76].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty), hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
+    [-0.9, -0.8].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty), hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
       for (let i2 = 0; i2 < n; i2++) { const lat = -hw + ((i2 + 0.5) / n) * 2 * hw + (ri % 2) * 0.22 + (rr() - 0.5) * 0.14, fan = addExtra(crowdG!, { x: 0, z: 0, ry: Math.PI + (rr() - 0.5) * 0.3, role: "fan", r: rr, pose: "stand" });
         fan.root.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(fan.root).max.y, [x, z] = sv.at(sv.depth(top * 1.03, ty), lat); fan.root.position.set(x, hp0.y, z); } });
   }

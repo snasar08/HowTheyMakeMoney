@@ -2037,9 +2037,9 @@ PROP_NAMED = [(re.compile(r"\b(guitars?|acoustic)\b", re.I), "guitar"), (re.comp
 # (camera azimuth a round him, distance k, height h, where he stands in the frame sx), so no two wides share (side, size, background zone, hero position); the gate (quality_gates.wide_combo) checks the same key
 WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.1, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.1, "sx": 0.5}, {"a": 0.1, "k": 1.3, "h": 1.2, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]
 CROWD_VARIANTS = [{"a": 0.05, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.45, "k": 0.9, "h": 0.95, "sx": -0.5}, {"a": -0.45, "k": 1.1, "h": 1.05, "sx": 0.5}, {"a": -0.8, "k": 1.0, "h": 1.0, "sx": 0.0}]
-FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx": 0.5}, {"an": 0.9, "dk": 1.25, "sx": -0.5}, {"an": -1.0, "dk": 1.0, "sx": 0.0}]
+FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx": 0.6}, {"an": 0.9, "dk": 1.25, "sx": -0.6}, {"an": -1.0, "dk": 1.0, "sx": 0.0}]
 # Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
-MID_VARIANTS = [{"a": 0.9, "k": 0.45, "h": 0.5, "sx": 0.5}, {"a": -0.9, "k": 0.45, "h": 0.4, "sx": -0.5}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 1.4, "k": 0.5, "h": 0.8, "sx": 0.0}, {"a": -1.4, "k": 0.5, "h": 0.8, "sx": 0.0}, {"a": 0.4, "k": 0.35, "h": 1.1, "sx": 0.3}]
+MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.7, "h": 1.3, "sx": -1.0}, {"a": -0.5, "k": 0.7, "h": 1.3, "sx": 1.0}, {"a": 0.0, "k": 0.3, "h": 0.6, "sx": 0.8}]
 FACE_MAX = 2      # face pictures per reel
 LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
 

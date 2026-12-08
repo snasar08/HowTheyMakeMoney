@@ -161,7 +161,7 @@ const mouthOf = (c: Char, ry = c.root.rotation.y) => {
 };
 /** a handheld mic: grip along local +y, ball head at the top */
 const handMic = (headK = 1, shortGrip = false) => {
-  const g = new THREE.Group(), grid = canvasTex(64, 64, (x) => { x.fillStyle = "#b9c0cf"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#2d3342"; for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) x.fillRect(i * 8 + 1, k * 8 + 1, 6, 6); });
+  const g = new THREE.Group(), grid = canvasTex(64, 64, (x) => { x.fillStyle = "#8793b4"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#1e2433"; for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) x.fillRect(i * 8 + 1, k * 8 + 1, 5, 5); });
   cy(g, 0.03, shortGrip ? 0.12 : 0.2, "#23252f", 0, shortGrip ? 0.04 : 0, 0, 0.014, 0.022);      // (shortGrip: the insert mic handle ends just under the hand, it never pokes out of the frame)
   cy(g, 0.034, 0.02, "#ffcf2b", 0, 0.105, 0, 0.01);
   const head = sp(g, 0.062 * headK, toonMat("#98a0ae", { map: grid }), 0, 0.1 + 0.065 * headK, 0, 1, 1.05, 1, 0.016);
@@ -299,7 +299,7 @@ const streaming: ActDef = { pose: "talk", view: "actm", build(c: ActCtx): ActRun
 /** the acoustic guitar model (shared by the stage act and the hand insert): body + sound hole + neck with frets + strings + strap, built in `gt` (origin at the lower bout, neck along +x) */
 const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
   const sun = "#e8622a", edge = "#8a2f12";
-  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, neckK < 1 ? "#b8431a" : sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016);      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
+  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, neckK < 1 ? "#8f2f10" : sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016);      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
   sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
   cy(gt, neckK < 1 ? 0.11 : 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
   if (neckK < 1) { bx(gt, 0.34, 0.07, 0.02, "#5a2a12", -0.12, -0.14, 0.075, 0.004); sp(gt, 0.1, "#f6e8c6", -0.1, 0.1, 0.07, 1, 1, 0.1, 0); }
@@ -322,14 +322,14 @@ const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
 const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const { root, hero, heroAt: H } = c, Hh = ACT_BRAND.pinsH ?? 2, look = new Vec(H[0] + 0.5, H[1] + 1.2, H[2] + 0.65), col = c.arg?.color ?? "#7a4ab0";
-  const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: kind === "guitar" ? "#1f6f86" : col, top: mixc(kind === "guitar" ? "#1f6f86" : col, "#ffffff", 0.7), look, tableY: look.y - 0.55 * Hh, H: Hh, ...(kind === "guitar" ? { dirs: [new Vec(-0.05, -1, 0.3).normalize(), new Vec(0.05, -1, 0.3).normalize()] as [THREE.Vector3, THREE.Vector3] } : {}) });      // (the guitar insert is on a teal wall: it must not look like the mic insert)
+  const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: kind === "guitar" ? "#1f6f86" : "#b8791a", top: mixc(kind === "guitar" ? "#1f6f86" : "#b8791a", "#ffffff", 0.7), look, tableY: look.y - 0.55 * Hh, H: Hh, ...(kind === "guitar" ? { dirs: [new Vec(-0.05, -1, 0.3).normalize(), new Vec(0.05, -1, 0.3).normalize()] as [THREE.Vector3, THREE.Vector3] } : {}) });      // (the guitar insert is on a teal wall: it must not look like the mic insert)
   const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
-  const L = new THREE.PointLight("#fff1d6", 34, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
+  const L = new THREE.PointLight("#fff1d6", 20, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
   const P = group(G, 0, 0, 0); P.userData.product = true; P.name = kind === "guitar" ? "acoustic_guitar" : "hand_mic";      // the object being played: >= 15% of the frame, whole, recognisable
   const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
-    const S = 0.76 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.05 * Hh, -0.2 * Hh, 0);
+    const S = 0.8 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.07 * Hh, -0.2 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
@@ -360,7 +360,7 @@ export function cashInsert(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c, Hh = ACT_BRAND.pinsH ?? 2, look = new Vec(H[0] + 0.5, H[1] + 1.2, H[2] + 0.65), grn = "#1f7a45";
   const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: grn, top: mixc(grn, "#ffffff", 0.7), look, tableY: look.y - 0.55 * Hh, H: Hh, dirs: [new Vec(-0.12, -1, 0.3).normalize(), new Vec(0.12, -1, 0.3).normalize()] as [THREE.Vector3, THREE.Vector3] });
   const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
-  const L = new THREE.PointLight("#fff1d6", 34, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
+  const L = new THREE.PointLight("#fff1d6", 20, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
   const P = group(G, 0, 0, 0); P.userData.product = true; P.name = "cash_fan";
   const NB = 9, W = 0.55 * Hh, notes: THREE.Group[] = [];
   for (let i = 0; i < NB; i++) { const pv = new THREE.Group(), b = fatBill(W); b.position.x = W * 0.42; b.rotation.x = PI / 2; pv.add(b); pv.position.z = i * 0.006; P.add(pv); notes.push(pv); }
