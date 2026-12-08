@@ -2021,18 +2021,37 @@ def vary_repeated_shots(shots: list) -> int:
         prev = shot_signature(s)
     return n
 
+PRODUCT_SIDES, PRODUCT_SIZES, PRODUCT_ZONES, PRODUCT_POS = (1, -1), (0.85, 1.05, 1.2), (0.25, 0.6), (-0.5, 0.0, 0.5)      # camera side (yaw sign), size class (dolly k), background zone (|yaw|: front wall / side wall), hero position in the frame (camera pan dx)
+PRODUCT_DY = {0.85: 0.3, 1.05: 0.1, 1.2: 0.0}
+
+
 def vary_product_mediums(shots: list) -> int:
-    """Dec 7 (Nintendo: every medium was the same hero-at-a-desk picture): the ACT shots of product lines (show_product / play_game, not the insert) alternate the camera SIDE (yaw sign) and SIZE (k) shot after shot; returns how many changed"""
-    n, seq = 0, 0
-    YAW, K, DY, DX = [0.45, -0.45, -0.3, 0.3], [0.85, 1.1, 0.95, 1.2], [0.3, 0.0, 0.2, -0.1], [-0.5, 0.5, 0.35, -0.4]
+    """Dec 7/8 (Nintendo: every medium was the same hero-at-a-desk picture; consecutive mediums still looked alike): each product ACT shot (show_product / play_game, not the insert) takes a (camera side, size class, background zone, hero position) combination NOT used yet in this reel (the pool resets when it is spent): the one least like the previous three (the previous shot must also switch side), so two mediums never share their picture; returns how many changed"""
+    import itertools
+    pool = list(itertools.product(PRODUCT_SIDES, PRODUCT_SIZES, PRODUCT_ZONES, PRODUCT_POS))
+    used: list = []
+    n = 0
     for s in shots:
         a = s.get("act") or {}
         if not s.get("build") or s.get("cam") or a.get("pins") or a.get("kind") not in ("show_product", "play_game"):
             continue
+        fresh = [c for c in pool if c not in used]
+        if not fresh:
+            used = used[-1:]
+            fresh = [c for c in pool if c not in used]
+        def score(c):
+            sc = 0
+            for w, q in zip((6, 3, 1), reversed(used[-3:])):
+                sc += w * sum(1 for x, y in zip(c, q) if x != y)
+            if used and c[0] == used[-1][0]:
+                sc -= 100      # the product side flips every shot
+            return sc
+        best = max(fresh, key=score)
+        used.append(best)
+        side, k, zone, pos = best
         alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-        alt["yaw"], alt["k"], alt["dy"], alt["dx"] = YAW[seq % 4], K[seq % 4], DY[seq % 4], DX[seq % 4]
+        alt["yaw"], alt["k"], alt["dy"], alt["dx"] = side * zone, k, PRODUCT_DY[k], pos
         s["alt"] = alt
-        seq += 1
         n += 1
     return n
 

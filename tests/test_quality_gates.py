@@ -267,3 +267,14 @@ def test_face_cut_probe_flags_a_synthetic_head_half_outside_the_frame():
     d = pathlib.Path(__file__).resolve().parent.parent / "toon"
     r = subprocess.run([deno, "run", "-A", "--sloppy-imports", "src/videos/afterhour/probe.check.ts"], cwd=d, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_product_mediums_take_unused_combinations():
+    """Dec 8: every product act shot gets a (side, size, zone, position) combination not used before in the reel, the side flips every shot, and consecutive picks differ in >= 3 of the 4 fields"""
+    from pipeline import toon
+    shots = [{"build": {"pieces": []}, "act": {"kind": "show_product" if i % 3 else "play_game"}} for i in range(14)]
+    assert toon.vary_product_mediums(shots) == 14
+    combos = [(1 if s["alt"]["yaw"] > 0 else -1, s["alt"]["k"], abs(s["alt"]["yaw"]), s["alt"]["dx"]) for s in shots]
+    assert len(set(combos)) == 14
+    for a, b in zip(combos, combos[1:]):
+        assert a[0] != b[0] and sum(x != y for x, y in zip(a, b)) >= 3
