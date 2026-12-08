@@ -200,3 +200,13 @@ def test_round4_gates_caption_pose_payoff_similar_and_abbreviations():
     assert "similar_shot" not in rules(a, mk(shot=1, f=60, yaw=0.7)) and "similar_shot" not in rules(a, mk(shot=1, f=60, kind="insert", hero=None))
     parts = wf.world_parts([{"a": 0, "n": 150}, {"a": 150, "n": 100}])
     assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "insert"] and {x["kind"] for x in parts} >= {"wide", "act", "insert"}
+
+
+def test_round7_inserts_only_for_small_objects_and_scale_classes():
+    assert [wf.scale_class(v) for v in (0.0096, 14400, 8800, 5256000)] == ["hand", "far", "far", "orbit"]
+    assert wf.insert_ok({"pic": "line"}, "brick") and not any(wf.insert_ok({"pic": k}, "brick") for k in ("stack", "pile", "earth", "thing:rocket", "thing:mountain", "thing:truck"))
+    sc = [{"a": 0, "n": 150}, {"a": 150, "n": 150}]
+    parts = wf.world_parts(sc, [{"pic": "stack"}, {"pic": "line"}], "brick")
+    assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "act"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
+    lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
+    assert [l.get("cls") for l in lines if l.get("cls")] == ["hand", "far", "far", "orbit"] and lines[3]["far"] and lines[5]["pic"] == "earth"

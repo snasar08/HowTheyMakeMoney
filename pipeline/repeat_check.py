@@ -1,21 +1,20 @@
 """Near-repeat shot detector (pixel check). SELF-CONTAINED (numpy + PIL only) so every style's gate can import it unchanged.
 
-Spec (Sam / Dec 7): downscale each shot's middle frame to 32x57 grayscale and compare it with the previous 2 shots; SSIM (global-statistics form, see ssim()) above SSIM_MAX = "repeated_shot".
+Spec (Sam / Dec 7, round 7): downscale each shot's middle frame to 32x57 grayscale and compare it with EVERY earlier shot of the reel (not only the previous 2, not only the same line); SSIM (global-statistics form, see ssim()) above SSIM_MAX = "repeated_shot".
 
     from pipeline.repeat_check import repeated_shots
     fails = repeated_shots([(shot_id, "path/to/middle_frame.jpg", optional_mask_rect_ndc, optional_group), ...])      # shots in playing order
     -> [{"rule": "repeated_shot", "shot": 6, "frame": None, "detail": "..."}]
 
-The optional group (a WORLD / BUILD "line": one sentence = one picture) limits the comparison to shots of the same group: across groups the picture changes by construction (another set-piece, another caption) while the sky / ground gradient of a
-wide shot always correlates, so a cross-group score is noise. The optional mask rect ([x0, y0, x1, y1] in NDC, e.g. the caption pill that stays identical across a line) is blanked in both pictures so a shared caption cannot make two different pictures look alike.
+The optional group element of an item is ignored (kept so older callers still work): a picture that returns later in the reel is a repeat whatever line it belongs to. The optional mask rect ([x0, y0, x1, y1] in NDC, e.g. the caption pill that stays identical across a line) is blanked in both pictures so a shared caption cannot make two different pictures look alike.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
 SIZE = (32, 57)          # width x height of the comparison picture (9:16)
-SSIM_MAX = 0.45          # above this = the same picture twice. Sam's spec said 0.85 (windowed SSIM); calibrated on the LEGO sheet (lego4): the known near-repeat (truck + hero, act vs insert) scores 0.50, the most similar pair of clearly different shots 0.37, all others <= 0.32
-LOOKBACK = 2             # compared with the previous 2 shots
+SSIM_MAX = 0.45          # above this = the same picture twice. Sam's spec said 0.85 (windowed SSIM). Re-calibrated on the LEGO sheet lego6 against EVERY earlier shot: the three near-identical tower wides (shots 1, 10, 16) score 0.84 (1/10), 0.64 (10/16), 0.63 (1/16) and fail; a high-pass / row-mean variant of the metric would have let 10/16 and 1/16 through (0.2), so the plain grayscale form stays
+LOOKBACK = None          # None = every earlier shot of the reel
 
 
 def _gray(path, mask=None):
@@ -46,8 +45,8 @@ def ssim(a, b, valid=None) -> float:
     return float(((2 * mx * my + c1) * (2 * cv + c2)) / ((mx ** 2 + my ** 2 + c1) * (x.var() + y.var() + c2)))
 
 
-def repeated_shots(items, thresh: float = SSIM_MAX, lookback: int = LOOKBACK) -> list[dict]:
-    """items: [(shot, image_path, mask_rect_ndc | None, group | None), ...] in playing order (the 3rd and 4th elements are optional). Returns the repeated_shot fails."""
+def repeated_shots(items, thresh: float = SSIM_MAX, lookback=LOOKBACK) -> list[dict]:
+    """items: [(shot, image_path, mask_rect_ndc | None, group | None), ...] in playing order (the 3rd and 4th elements are optional). Every shot is compared with every earlier shot. Returns the repeated_shot fails."""
     pics = []
     for it in items:
         shot, path = it[0], it[1]
@@ -57,11 +56,9 @@ def repeated_shots(items, thresh: float = SSIM_MAX, lookback: int = LOOKBACK) ->
             pics.append((shot, *_gray(path, mask), grp))
     fails = []
     for n, (sh, a, ma, ga) in enumerate(pics):
-        for pj, b, mb, gb in pics[max(0, n - lookback):n]:
-            if ga is not None and gb is not None and ga != gb:
-                continue
+        for pj, b, mb, gb in (pics[:n] if lookback is None else pics[max(0, n - lookback):n]):
             s = ssim(a, b, ~(ma | mb))
             if s > thresh:
-                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"looks like shot {pj}: SSIM {s:.2f} > {thresh} (32x57 grayscale middle frames)"})
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"looks like shot {pj}: SSIM {s:.2f} > {thresh} (32x57 grayscale middle frames, compared with every earlier shot)"})
                 break
     return fails

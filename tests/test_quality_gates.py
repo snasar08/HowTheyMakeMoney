@@ -78,6 +78,9 @@ def test_pixel_repeat(tmp_path):
     a2 = pic("a2.png", [((12, 102, 72, 182), (200, 40, 40)), ((62, 62, 102, 152), (240, 200, 60))])       # same picture, 2 px shifted
     b = pic("b.png", [((0, 0, 108, 70), (30, 30, 90)), ((30, 120, 80, 150), (240, 240, 240))])
     assert rc.repeated_shots([(0, a), (1, b), (2, a2)])[0]["shot"] == 2      # shot 2 repeats shot 0 (within the previous 2)
+    b2 = pic("b2.png", [((0, 0, 108, 40), (60, 90, 30)), ((5, 150, 60, 190), (10, 10, 10))])
+    assert rc.repeated_shots([(0, a), (1, b), (2, b2), (3, a2)])[0]["shot"] == 3      # round 7: compared with EVERY earlier shot (shot 0 is 3 back), whatever its line
+    assert rc.repeated_shots([(0, a, None, 0), (1, b, None, 1), (2, a2, None, 2)])[0]["shot"] == 2
     assert not rc.repeated_shots([(0, a), (1, b)])
     assert not rc.repeated_shots([(0, a), (1, b), (2, b.replace("b.png", "nope.png"))])      # a missing still is skipped
 
@@ -88,3 +91,13 @@ def test_payoff_small():
     assert "payoff_small" not in rules(qg.check([wide([-0.8, -0.4, 0.8, 0.4])]))           # 32%
     assert "payoff_small" not in rules(qg.check([wide([-0.014, -0.658, 0.164, 0.502])]))   # a thin tower spanning 58% of the frame height
     assert "payoff_small" not in rules(qg.check([wide([-0.05, -0.05, 0.05, 0.05], [[-0.9, -0.3, 0.9, 0.3]])]))   # a big sign counts
+
+
+def test_round7_hands_empty_and_reference_visible():
+    ins = lambda gaps: {"f": 5, "shot": 2, "line": 0, "world": True, "insert": True, "kind": "insert", "hero": None, "ha": [{"gap": g} for g in gaps]}
+    assert "hands_empty" not in rules(qg.check([ins([0.0, 0.02])]))
+    assert "hands_empty" in rules(qg.check([ins([0.0, 0.3])]))      # 0.3 rig units = 16 cm from the object
+    assert "hands_empty" in rules(qg.check([ins([None, None])]))
+    wide = lambda r, lab: {"f": 5, "shot": 3, "line": 1, "world": True, "kind": "wide", "hero": None, "payoff": [-0.5, -0.5, 0.5, 0.5], "q": {"m": 0.5, "r": r, "rin": True, "ratio": 1e6, "rlab": lab}}
+    assert "reference_visible" in rules(qg.check([wide(0.005, False)]))      # 3.8 px, no label
+    assert "reference_visible" not in rules(qg.check([wide(0.005, True)])) and "reference_visible" not in rules(qg.check([wide(0.03, False)]))

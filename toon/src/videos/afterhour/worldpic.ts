@@ -12,7 +12,7 @@ import type { Pov3, CamOut } from "./pov3d";
 import { capLayout } from "./worldcap";
 
 type V3 = [number, number, number];
-export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number };
+export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string };
 export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
@@ -167,7 +167,7 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
 // ------------------------------------------------------------------ set-pieces (local origin = pad centre, y up). Camera + hero frame of every line: phiL.
 // ---- Dec 7: every piece has a WIDE box (the whole compared thing + the hero), an INSERT detail point and an ACT the hero really performs
 type Hero = { pos: V3; face: number; pose: string; expr?: string; /** he holds the story's prop in both hands (scale 0..1) */ held?: number };
-type Piece = { /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D }; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
+type Piece = { /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D; /** round 7: the small text label next to the earlier quantity (gate reference_visible) */ lab?: THREE.Object3D }; /** round 7 (hands_empty): the SMALL object the hands hold in the line's insert shot (visible only then); the insert frames it and the forearms grip its sides */ grip?: THREE.Group; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
   wide: { c: V3; hw: number; hh: number; /** camera elevation as a fraction of the distance (default 0.08): a landscape thing seen from higher up fills more of a portrait frame */ el?: number; /** frame the box of the named objects (piece.main) itself, not the hand-tuned c / hw / hh: the named thing fills the frame (gate payoff_small) */ fit?: boolean }; detail: { c: V3; d: number }; /** the objects that ARE the named thing (the probe's payoff box) */ main: THREE.Object3D[]; /** the objects the INSERT (detail) shot is about, when that is only a part of the named thing (the mini stack being built) */ dmain?: THREE.Object3D[]; act: string };
 const at = (a: number, r: number, y = 0): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
 const tri = (u: number) => { const q = u % 2; return q < 1 ? q : 2 - q; };
@@ -244,6 +244,12 @@ const refTower = (th: WTheme, h: number): THREE.Group => {
   if (h >= 2.4) return towerOf(th, h).g;
   const g = new THREE.Group(), p = unit(th.prop, th.cols, 0, 1.2); p.scale.setScalar(h / (PROP_H[th.prop] ?? 1.0)); g.add(p); return g;
 };
+/** round 7 reference_visible: a small label board standing beside / over an object ("9.6 MM", "EVEREST 8.8 KM"), turned to the camera every frame (userData.bill) */
+const refLabel = (g: THREE.Group, text: string, x: number, y: number, z: number, h: number): THREE.Mesh => {
+  const w = Math.max(h * 2.2, h * 0.62 * text.length * 0.62), m = textPlane(text, w, h, "#fff6d8", "#14161c", "#14161c"); m.position.set(x, y, z); m.name = "reflabel"; m.userData.bill = true; m.userData.noOcc = true; g.add(m); return m;
+};
+/** a rounded mountain of exactly `h` scene units (grey-brown with a snow cap): Everest next to a taller tower */
+const everest = (h: number): THREE.Group => { const g = new THREE.Group(); cy(g, 0.3, h * 0.36, h, T("#7d6a5c"), 0, h / 2, 0, 7); cy(g, 0.2, h * 0.36 * 0.42, h * 0.3, T("#ffffff"), 0, h * 0.85, 0, 7); return g; };
 type Proc = (th: WTheme, i: number, ln: WLine) => Piece;
 /** a handheld console: a tablet on a stand with two coloured side controllers that slide on at the start of the line; the hero plays it */
 const handheld: Proc = (th) => {
@@ -274,7 +280,8 @@ const mountainPart: Proc = (th, _i, ln) => {
   cy(mt, 0.1, 4.6, 8.8, T("#ffffff"), -7, 21.6, -9, 7); flagAt(mt, -7, 26, -9, "#e63946");
   const rh = ln.qratio ? clamp(29.2 / ln.qratio, 1.3, 29.2 * 60) : 48, tw = refTower(th, rh); tw.position.set(7, 0, -9); g.add(tw); if (rh > 8) flagAt(g, 7, rh, -9, "#ffd23f");   // round 6: the earlier distance (the previous number line) stands beside the peak in true proportion
   levelLine(g, -7, 7, 26, -10.5, "#ffd23f");
-  return { g, act: "patrol", main: [mt, tw], q: { obj: mt, h: 29.2, w: 11, at: [-7, 0, -9], ref: tw }, wide: { c: [-3, 21, -6], hw: 14, hh: 23 }, detail: { c: [-7, 26, -9], d: 26 }, heroAt: (t, tl, phi, ho) => patrol(phi, ho, 6.5, t), tick: () => {} };
+  const lab = ln.qlabel ? refLabel(g, ln.qlabel, 7, Math.min(rh, 60) + 3.4, -9, 3.0) : undefined;      // round 7: the earlier number's text label stands over its tower
+  return { g, act: "patrol", main: [mt, tw], q: { obj: mt, h: 29.2, w: 11, at: [-7, 0, -9], ref: tw, lab }, wide: { c: [-3, Math.max(21, rh / 2), -6], hw: 14, hh: Math.max(23, rh / 2 + 3) }, detail: { c: [-7, 26, -9], d: 26 }, heroAt: (t, tl, phi, ho) => patrol(phi, ho, 6.5, t), tick: () => {} };
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };
 
@@ -284,20 +291,33 @@ const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   if (p.q && ln.qratio && !p.q.ref) {
     const phi = ln.phiL ?? 0.8, h = clamp(p.q.h / ln.qratio, 1.3, p.q.h * 60), r = refTower(th, h), u = F(phi, -(p.q.w + 2.6), 0.6);
     r.position.set(p.q.at[0] + u[0], p.q.at[1], p.q.at[2] + u[2]); p.g.add(r); p.q.ref = r;
+    if (ln.qlabel) p.q.lab = refLabel(p.g, ((ln.qname ? ln.qname + " " : "") + ln.qlabel).trim(), r.position.x, r.position.y + h + Math.max(1.6, p.q.h * 0.05), r.position.z, Math.max(1.4, p.q.h * 0.05));
   }
   return p;
 };
 const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   const rnd = seeded(th.seed + i * 31 + 7), g = new THREE.Group(), pr = th.prop, base = key.split(":")[0], phi = ln.phiL ?? 0.8;
   if (base === "earth" || base === "ringearth") {
-    const Re = 5, cyH = ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
+    const orb = ln.cls === "orbit" && base === "earth" && !!ln.qv;      // round 7 scale class "orbit": a big globe (its curve fills the frame) with the tower line standing on it and the earlier object a labelled dot
+    const Re = orb ? 7 : 5, cyH = orb ? Re + 6.5 : ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
     cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
     sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
-    const wide = { c: [0, cyH, 3] as V3, hw: 11, hh: 10.5 }, detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
+    let wide = { c: [0, cyH, 3] as V3, hw: 11, hh: 10.5 }; const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
+    let oq: Piece["q"], omain: THREE.Object3D[] = [e];
+    if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
+      const Ht = clamp(ln.qv! / 6.371e6 * Re, 0.5, Re * 3), tl = new THREE.Group(), nS = Math.max(4, Math.round(Ht / 0.6)), U = F(phi, 1, 0), Cm = F(phi, 0, 1);
+      for (let k = 0; k < nS; k++) cy(tl, 0.5, 0.5, Ht / nS, T(th.cols[k % 2 ? 1 : 0] ?? "#e63946"), 0, (k + 0.5) * Ht / nS, 0, 8);
+      tl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(U[0], 0, U[2])); tl.position.set(U[0] * Re, cyH, U[2] * Re); g.add(tl);
+      const th0 = 0.3, dp = new THREE.Group(); sp(dp, 0.42, glowMat("#ff3b3b", 1.3), 0, 0, 0);      // the dot sits on the globe a little round toward the camera, under the line's root
+      dp.position.set((U[0] * Math.cos(th0) + Cm[0] * Math.sin(th0)) * Re * 1.01, cyH + 0.9, (U[2] * Math.cos(th0) + Cm[2] * Math.sin(th0)) * Re * 1.01); g.add(dp);
+      const lp = F(phi, 0.6, 0.6, 1.9), lab = ln.qlabel ? refLabel(g, ((ln.qname ? ln.qname + " " : "") + ln.qlabel).trim(), dp.position.x + lp[0], dp.position.y + lp[1], dp.position.z + lp[2], 1.15) : undefined;
+      const wc = F(phi, Ht / 2, 3, cyH + 0.5);
+      wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
+    }
     if (base === "earth") {   // the hero walks round the planet unrolling a yellow measuring tape: a tape runs from his hand to the equator, a ring grows behind him
       const tapeMat = glowMat("#ffd23f", 1.3), ring = ms(g, new THREE.TorusGeometry(Re * 1.03, 0.16, 8, 72, PI * 2), tapeMat, 0, cyH, 0); ring.rotation.x = PI / 2;
       const line = cy(g, 0.1, 0.1, 1, tapeMat, 0, 0, 0, 6);
-      return { g, act: "measure_tape", main: [e], q: { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, heroAt: (t, tl, ph, ho) => arcWalk(phi, ho, 0.7, t),
+      return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, heroAt: (t, tl, ph, ho) => arcWalk(phi, ho, 0.7, t),
         tick: (t, tl, hp) => { const a = Math.atan2(hp[0], hp[2]), hx = hp[0], hz = hp[2], ex = Math.sin(a) * Re * 1.03, ez = Math.cos(a) * Re * 1.03, hy = 2.5, ey = cyH, dx = ex - hx, dy = ey - hy, dz = ez - hz, L = Math.hypot(dx, dy, dz);
           line.position.set((ex + hx) / 2, (ey + hy) / 2, (ez + hz) / 2); line.scale.y = L; line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize()); } };
     }
@@ -318,20 +338,29 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const belt = bx(row, BL + 2, 0.5, 3.4, T("#3a3f4a"), 0, 0.25, 0); belt.rotation.y = phi;
     for (let k = 0; k < NI; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.7); p.rotation.y = phi; row.add(p); items.push(p); }
     const qb = { g: refTower(th, 1.2), top: 1.2 }; { const u0 = F(phi, 16.5, 1.2); qb.g.position.set(u0[0], 0, u0[2]); } g.add(qb.g);   // round 6: ONE brick at the end of the row is the measured height
-    return { g, act: "walk_row", main: [row], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 19, hh: 3.5 }, detail: { c: [0, 1.2, 0], d: 18 },
+    const grip = new THREE.Group(), gi = unit(pr, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; g.add(grip);      // round 7 hands_empty: the insert shows ONE item of the row held in both hands (a hand close-up), the only forearm insert of the line
+    { const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3); }      // the forearm rig's hands reach up to 0.4 half-frame-heights below the detail point: the held object hangs 0.25 below it, between them
+    const gw = 3.4;
+    return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 19, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
       heroAt: (t, tl, ph, ho) => patrol(phi, ho, 8, t, 0.5),
       tick: (t) => items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }) };
   }
   if (base === "stack") {
     const tw = towerOf(th, 42, th.body === "moon"); g.add(tw.g); flagAt(g, 0, tw.top, 0, "#ffd23f");
+    let wideS = { c: [0, tw.top / 2, 2] as V3, hw: 11, hh: tw.top / 2 + 3 };
+    if (ln.far && ln.qv) {   // round 7 scale class "far": the tower seen from far away with Everest (true ratio, text label) standing beside it
+      const eh = clamp(tw.top * 8848 / ln.qv, 3, tw.top * 0.95), ev = everest(eh), E = F(phi, 4 + eh * 0.42, -4); ev.position.set(E[0], 0, E[2]); g.add(ev);
+      refLabel(g, "EVEREST 8.8 KM", E[0], eh + 2.6, E[2], 2.6); const cc = F(phi, 4, 2, tw.top / 2);
+      wideS = { c: [cc[0], cc[1], cc[2]] as V3, hw: 4 + eh * 0.9 + 6, hh: tw.top / 2 + 4 };
+    }
     const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
     const S = F(phi, -8.2, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     for (let k = 0; k < 7; k++) { const p = unit(pr, th.cols, k + 2, 1.2); p.scale.setScalar(1.6); p.position.set(Math.sin(k * 2.1) * 1.3, (k % 3) * 0.6 * (PROP_H[pr] ?? 1) * 1.6, Math.cos(k * 2.1) * 0.9); p.rotation.y = k; heap.add(p); }
     const K = F(phi, 4.4, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K;
     for (let k = 0; k < 6; k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
     const A = F(phi, -5.8, 4.8), B = F(phi, 1.9, 4.8);
-    return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: { c: [0, tw.top / 2, 2], hw: 11, hh: tw.top / 2 + 3 }, detail: { c: [K[0], 2.5, K[2]], d: 15 },
-      heroAt: (t) => carryCycle(t, A, B, phi).hero,
+    return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
+      heroAt: ln.far ? (t, tl, ph, ho) => patrol(phi, ho, 7, t) : (t) => carryCycle(t, A, B, phi).hero,      // far class: he walks along the foot of the tower facing the lens (a carry that ends facing the tower is a back view in the far wide)
       tick: (t) => { const r = carryCycle(t, A, B, phi), n = 2 + (r.c % 3) + (r.placed ? 1 : 0); mini.forEach((p, k) => { p.visible = k < n; });
         fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(tw.top + 22, tw.top + 1.4, u), 0); p.rotation.y = t * 3; }); } };
   }
@@ -403,6 +432,7 @@ const makeCore = (w: WorldFull): Core => {
   const trk = (f: number) => { const k = clamp(f / w.step, 0, w.track.length - 1.001), i = Math.floor(k), a = w.track[i], b = w.track[i + 1] ?? a, q = k - i; return [lerp(a[1], b[1], q), lerp(a[3], b[3], q)]; };
   L.forEach((ln, i) => { const c = centre(i), q = trk(ln.a + Math.min(ln.n * 0.4, 30)); ln.phiL = Math.atan2(q[0] - c[0], q[1] - c[2]); });
   const stations: { grp: THREE.Group; piece: Piece; hero: Char; t0: number; carry: THREE.Group; pose?: string }[] = [];
+  const bills: THREE.Object3D[] = [];
   L.forEach((ln, i) => {
     const c = centre(i), grp = new THREE.Group(); grp.position.set(...c); root.add(grp);
     cy(grp, PAD_R, PAD_R, 0.6, new THREE.MeshToonMaterial({ color: new THREE.Color(th.pad) }), 0, -0.3, 0, 40);
@@ -417,6 +447,7 @@ const makeCore = (w: WorldFull): Core => {
     const carry = unit(th.prop, th.cols, 0, 1.2); carry.scale.setScalar(HELD_K); carry.visible = false; grp.add(carry);
     stations.push({ grp, piece, hero, t0: ln.a - 44, carry });
   });
+  root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
   for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); }
   // round 3 LIGHTING: faces must read. A brand-palette ambient FLOOR (a pale tint of the brand's main colour, never below 0.9) plus a KEY light that follows the camera and aims at the active hero, so no scene is ever too dark for a face
@@ -456,8 +487,8 @@ const makeCore = (w: WorldFull): Core => {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
       from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
-      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (part.side ? 0.94 : 1), dy = ln.tilt ? 0.02 : clamp((p.from[1] - H[1]) / d, -0.05, 0.26), cs = Math.sqrt(1 - dy * dy);
-      const sd = 1.24 * part.side, sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
+      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), dy = ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], cs = Math.sqrt(1 - dy * dy);
+      const sd = 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0), H[2] + sz];
     }
     return { from, look, part, ph };
@@ -476,6 +507,8 @@ const makeCore = (w: WorldFull): Core => {
     const t = f / 30; dome.position.copy(cam);
     const cur = curLine(f), insPart = partAt(f, cur), isIns = insPart.kind === "insert" && f >= L[cur].a;
     FA.visible = isIns;
+    for (const b of bills) b.lookAt(cam);      // text labels face the camera
+    stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2), Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position; placeForearms(cam, new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), Dt.d, (f - L[cur].a) / 30, stations[cur].piece.dmain ?? stations[cur].piece.main); }
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
@@ -543,7 +576,7 @@ const makeCore = (w: WorldFull): Core => {
   const probeAt = (f: number): WProbe => {   // the render probe (probe.ts) measures the REAL active hero, the caption rectangle, the payoff object and every sign / badge of the world
     const cur = curLine(f), s = (stations[cur + 1] && stations[cur + 1].hero.root.scale.x > stations[cur].hero.root.scale.x) ? stations[cur + 1] : stations[cur], signs: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signs.push(o); });
     const part = partAt(f, cur), c = stations[cur].grp.position, cam = lastCam;
-    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
+    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio, label: stations[cur].piece.q!.lab } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };

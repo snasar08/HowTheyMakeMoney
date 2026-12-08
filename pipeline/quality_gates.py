@@ -43,6 +43,10 @@ PRESENT_POSES = {"walk_point", "walk_pointl", "point"}      # round 6: an arm he
 FOREARM_MIN = 0.20         # round 6 forearm_short (BUILD insertrig.ts): a visible forearm of an insert shows >= 20% of the frame height inside the frame ...
 FOREARM_EDGE = True        # ... and reaches the bottom edge of the frame (a stub floating in the picture fails)
 SCALE_STEP = 1.5           # round 6 scale_order: when the real ratio between two number shots of one unit family is >= 1.5x (or <= 1/1.5), the on-screen ratio must go the same way by at least this much
+HAND_CM = 9.0              # round 7 hands_empty: a hand (the sphere of the forearm rig, 0.17 rig units across) is ~9 cm wide: the scale of the rig ...
+HAND_GAP_CM = 3.0          # ... each hand of a forearm insert must reach the held object's bounding box within 3 cm (a hand with nothing in it floats beside the thing)
+HAND_D = 0.17              # the hand sphere's diameter in rig units (worldpic.ts faParts)
+REF_MIN_PX, STILL_H = 12, 768      # round 7 reference_visible: the earlier number's object is >= 12 px tall in the 0.4-scale still (768 px high) ...
 YAW_APART = 0.436          # 25 degrees (BUILD's similar_shot rule)
 ENV_MIN_LUMA = 85          # mean luma of a world still: a lit daytime world (sky, ground, distance), never a dark purple void
 VIGNETTE_MIN = 0.80        # mean luma of the four corners / the centre
@@ -108,7 +112,17 @@ def check(probes: list[dict]) -> dict:
             for a in fa:
                 if a.get("len", 0) < FOREARM_MIN or (FOREARM_EDGE and not a.get("touch")):
                     fails.append({"rule": "forearm_short", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"forearm shows {a.get('len', 0) * 100:.0f}% of the frame height (< {FOREARM_MIN * 100:.0f}%) / bottom edge touched: {a.get('touch')}: a stub, not an arm"})
+        if p.get("world") and p.get("insert") and p.get("ha") is not None:      # round 7 hands_empty: each forearm's hand touches the held object (a gap under 3 cm at the rig's hand scale)
+            ha = p["ha"]
+            if len(ha) < 2:
+                fails.append({"rule": "hands_empty", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"{len(ha)} hand(s) in an insert (need 2)"})
+            for a in ha:
+                cm = None if a.get("gap") is None else a["gap"] * HAND_CM / HAND_D
+                if cm is None or cm >= HAND_GAP_CM:
+                    fails.append({"rule": "hands_empty", "shot": p.get("shot"), "frame": p.get("f"), "detail": ("no held object in the frame" if cm is None else f"a hand is {cm:.1f} cm from the held object (>= {HAND_GAP_CM:.0f} cm): it holds nothing")})
         qq = p.get("q")
+        if p.get("world") and p.get("kind") == "wide" and qq and qq.get("ratio") and qq.get("m") and qq.get("r") and qq.get("rin") and qq["r"] * STILL_H < REF_MIN_PX and not qq.get("rlab"):      # ... or carries a small text label that is fully in the frame
+            fails.append({"rule": "reference_visible", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"the earlier number's object is {qq['r'] * STILL_H:.0f} px tall (< {REF_MIN_PX} px of {STILL_H}) and has no text label in the frame"})
         if p.get("world") and p.get("kind") == "wide" and qq and qq.get("ratio"):      # round 6 scale_order: the earlier number's object beside this one: bigger must LOOK bigger, in proportion direction
             m_, r_, rt = qq.get("m"), qq.get("r"), qq["ratio"]
             if not m_ or not r_ or not qq.get("rin"):
@@ -229,7 +243,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"), "hands_empty": sum(1 for x in fails if x["rule"] == "hands_empty"), "reference_visible": sum(1 for x in fails if x["rule"] == "reference_visible"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 

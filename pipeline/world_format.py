@@ -393,19 +393,56 @@ def world_lines(plan: dict) -> list:
         if tilt:
             mv = "push"          # the camera TILTS UP to the sky Moon: a push at yaw 0.8 -> 0.56 keeps the Moon (heading 0.68) in the frame while the hero stays in the lower frame
         prev_move = mv
+        qv0, orbit_v = dist_metres(w.get("label", "")), None
+        if qv0 and qv0 >= ORBIT_M and key in ORBIT_FROM and any(x["qv"] for x in lines) and not any(x.get("orbit") for x in lines):      # round 7 scale class "orbit": a distance past 100 km is seen from orbit (Earth's curve, the tower line, the earlier object as a labelled dot), never beside the hero
+            key, orbit_v = "earth", 6      # variant 6: a different picture signature than an earth line of the same script
         R, ch, verb = piece_of(key)
         ho = PIECE_HO.get(key.split(":")[1] if key.startswith("thing:") and key.split(":")[1] in PIECE_HO else key.split(":")[0], 5.0)
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
-        variant = 4 if re.search(r"many|again|rings|laps", word.lower()) else 1
-        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant})
-    prev = None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
+        variant = orbit_v or (4 if re.search(r"many|again|rings|laps", word.lower()) else 1)
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6})
+    prev, pl = None, None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
     for ln in lines:
         if ln["qv"]:
+            ln["cls"] = scale_class(ln["qv"])
+            ln["far"] = ln["cls"] == "far" and ln["pic"] in FAR_PICS      # round 7: a tower of 1-100 km stands beside Everest (labelled), seen from far away
             if prev:
                 ln["qratio"] = ln["qv"] / prev
-            prev = ln["qv"]
+                ln["qlabel"] = pl["label"]      # round 7 reference_visible: the earlier number's object carries this small text label
+                ln["qname"] = "EVEREST" if pl["pic"] == "thing:mountain" else ""
+            prev, pl = ln["qv"], ln
     return lines
+
+
+EVEREST_M = 8848.0
+ORBIT_M = 100000.0       # >= 100 km: scale class "orbit"
+ORBIT_FROM = {"stack", "line", "pile", "thing:rocket", "thing:plane", "thing:satellite"}      # pictures replaced by the orbit view (earth with the tower line): the Earth-scale pictures (earth, ringearth, moon) already are one
+FAR_PICS = {"stack", "line"}
+CLASS_RANK = {"hand": 0, "human": 1, "far": 2, "orbit": 3}
+
+
+def scale_class(qv: float) -> str:
+    """the camera SCALE CLASS of a distance (round 7: each bigger number changes the class, so 9.6 mm / 14.4 km / 5,256 km never look like the same tower): hand (< 10 cm: a close-up of the object in the hands),
+    human (< 300 m: the hero beside it), far (< 100 km: the tower next to Everest from far away), orbit (>= 100 km: Earth's curve, the tower line, Everest a labelled dot)"""
+    return "hand" if qv < 0.1 else "human" if qv < 300 else "far" if qv < ORBIT_M else "orbit"
+
+
+# round 7 (Sam's eye check of lego6: empty forearms floating beside a tower / truck / mountain / rocket): a forearm insert shows the hero HANDLING a small object, so the planner may cut an insert only
+# for an object smaller than INSERT_MAX_CM; every big payoff (tower, truck, mountain, rocket, factory) gets a wide / medium shot with the hero acting beside it
+INSERT_MAX_CM = 40.0
+PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0}      # real size of one story prop
+SMALL_PICS = {"line"}      # pictures whose insert is ONE item of the row held in both hands (worldpic.ts Piece.grip)
+
+
+def insert_cm(ln: dict, prop: str):
+    """real size (cm) of the object an insert on this line would show in the hero's hands, or None (the object is big: no insert)"""
+    return PROP_CM.get(prop, 10.0) if ln.get("pic") in SMALL_PICS else None
+
+
+def insert_ok(ln: dict, prop: str) -> bool:
+    cm = insert_cm(ln, prop)
+    return cm is not None and cm < INSERT_MAX_CM
 
 
 UNIT_M = {"km": 1000.0, "kilometer": 1000.0, "kilometers": 1000.0, "kilometre": 1000.0, "kilometres": 1000.0, "mile": 1609.344, "miles": 1609.344, "mi": 1609.344, "mm": 0.001, "millimeter": 0.001, "millimeters": 0.001, "cm": 0.01,
@@ -475,29 +512,39 @@ def lint_world(script: dict) -> list:
             errs.append(f"world line {i}: label {ln['label']!r} counts a {kd}, but picture {ln['pic']!r} does not show one (use one of: {', '.join(sorted(KIND_OK[kd]))}; no part for the thing to measure against -> build it procedurally)")
         if kd == "distance" and ln.get("qratio") and ln["pic"] not in Q_PICS and not (ln["pic"].startswith("thing:") and ln.get("meas")):      # round 6 scale_order
             errs.append(f"world line {i}: scale_order: distance {ln['label']!r} follows an earlier distance line (x{ln['qratio']:.3g}) but picture {ln['pic']!r} cannot draw the earlier quantity beside it in proportion (use one of: {', '.join(sorted(Q_PICS))}, or a thing measured by a tower)")
+        if ln.get("cls") and ln.get("qratio") and (ln["qratio"] >= 10 or ln["qratio"] <= 0.1) and ln["cls"] != "orbit":      # (orbit is the largest class)      # round 7: a 10x bigger / smaller number changes the camera scale class
+            pcl = next((x.get("cls") for x in reversed(lines[:i]) if x.get("cls")), None)
+            if pcl == ln["cls"]:
+                errs.append(f"world line {i}: scale_class: {ln['label']!r} is x{ln['qratio']:.3g} of the earlier number but both are scale class {pcl!r} (hand / human / far / orbit)")
         if len(ln["label"]) > LABEL_MAX:
             errs.append(f"world line {i}: label too long")
         if ln["label"] and re.sub(r"\D", "", ln["label"]) and re.sub(r"\D", "", ln["label"]) not in re.sub(r"[^\d]", "", text.replace(",", "")) :
             errs.append(f"world line {i}: label number {ln['label']!r} is not in the narration")
+    prop = (plan.get("world_theme") or {}).get("prop", "brick")
+    for q in world_parts(sc, lines, prop):      # round 7: a forearm insert only for an object smaller than INSERT_MAX_CM
+        if q["kind"] == "insert" and not insert_ok(lines[q["line"]], prop):
+            errs.append(f"world line {q['line']}: insert on a big object ({lines[q['line']]['pic']!r} is not under {INSERT_MAX_CM:.0f} cm): empty forearms beside it; use a wide / medium shot")
     if plan["total"]:
         errs += check_world(lines, camera_track(lines, plan["total"]))
     return errs
 
 
-KIND_CYCLE = {2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}
+KIND_CYCLE = {2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}      # a line whose object is small (insert_ok)
+KIND_CYCLE_BIG = {2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
 
 
-def world_parts(sc: list) -> list:
+def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> list:
     """Dec 7 (Sam: no picture twice): every line is cut into 2-4 shots (~1.5-2 s) that ALTERNATE a wide payoff (the whole named thing, top included, the hero as the scale
     reference), the hero acting (medium) and an insert close-up on the detail of the action. BUILD's similar_shot rule: against the previous 2 shots the size class
     differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
     out = []
     for i, e in enumerate(sc):
         np_ = max(2, min(4, round(e["n"] / 48)))
-        kinds = KIND_CYCLE[np_]
+        kinds = KIND_CYCLE[np_] if (lines is None or insert_ok(lines[i], prop)) else KIND_CYCLE_BIG[np_]
         acts = 0
+        wides = 0
         for j, kind in enumerate(kinds):
             a0, a1 = e["a"] + round(j * e["n"] / np_), e["a"] + round((j + 1) * e["n"] / np_)
             side = 0
@@ -505,7 +552,8 @@ def world_parts(sc: list) -> list:
                 off, side = ACT_OFF[acts % 2], (1 if acts % 2 == 0 else -1)
                 acts += 1
             else:
-                off = OFF[kind] * (-1 if (i + j) % 2 else 1)
+                off = OFF["insert" if (kind == "wide" and wides) else kind] * (-1 if (i + j) % 2 else 1)      # a second wide of a line is seen from the other side
+                wides += kind == "wide"
             out.append({"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side})
     return out
 
@@ -519,8 +567,8 @@ def world_shots(plan: dict, shots: list) -> list:
         hs = str((plan.get("hero") or {}).get("skin") or "").lstrip("#")
         look["skin"] = "#" + hs if re.fullmatch(r"[0-9a-fA-F]{6}", hs) else SKIN_TONES[script_theme.get("seed", 0) % len(SKIN_TONES)]
     lines = world_lines(plan)
-    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3, "parts": world_parts(sc)}
-    parts = world_parts(sc)
+    world = {"theme": script_theme, "lines": lines, "look": look, "track": camera_track(lines, plan["total"]), "step": 3, "parts": world_parts(sc, lines, script_theme.get("prop", "brick"))}
+    parts = world["parts"]
     out = []
     for i, e in enumerate(sc):
         for q in parts:

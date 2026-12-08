@@ -11,7 +11,7 @@ export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
-  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number } };
+  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number; /** round 7 reference_visible: the small text label standing next to the earlier quantity */ label?: THREE.Object3D } };
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -56,9 +56,11 @@ export function probeFrame(p: ProbeIn) {
   }
   // ---- round 6 scale_order: the on-screen height (NDC, NOT clipped: a tower running off the top counts in full) of the line's distance object and of the earlier quantity beside it
   if (p.world && p.world.q) {
-    const hgt = (g: THREE.Object3D) => { let y0 = 9, y1 = -9, x0 = 9, x1 = -9, any = false; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); }); return any ? { h: y1 - y0, inF: x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1 } : null; };
+    const hgt = (g: THREE.Object3D) => { let y0 = 9, y1 = -9, x0 = 9, x1 = -9, any = false; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); }); return any ? { h: Math.max(y1 - y0, (x1 - x0) * cam.aspect) /* the LENGTH on screen: a line reaching out sideways (orbit view) counts along its length */, inF: x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1 } : null; };
     const m = hgt(p.world.q.obj), r = p.world.q.ref ? hgt(p.world.q.ref) : null;
-    out.q = { m: m ? +(m.h / 2).toFixed(4) : null, r: r ? +(r.h / 2).toFixed(4) : null, rin: r ? r.inF : false, ratio: p.world.q.ratio ?? null };
+    // round 7 reference_visible: the label of the earlier quantity counts only when it is drawn and lies completely inside the frame
+    let rlab = false; const lb = p.world.q.label; if (lb && visibleChain(lb)) { const bb = new THREE.Box3().setFromObject(lb); if (!bb.isEmpty()) { const nb = ndcBox(bb, cam); rlab = nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1; } }
+    out.q = { m: m ? +(m.h / 2).toFixed(4) : null, r: r ? +(r.h / 2).toFixed(4) : null, rin: r ? r.inF : false, ratio: p.world.q.ratio ?? null, rlab };
   }
   // ---- round 6 forearm_short (BUILD insertrig.ts): every visible forearm of an insert is >= 20% of the frame height long inside the frame and reaches the bottom edge
   if (p.world && p.insert) {
@@ -69,6 +71,13 @@ export function probeFrame(p: ProbeIn) {
       for (let j = 0; j <= 80; j++) { const q = a0.clone().lerp(b0, j / 80).project(cam), inF = q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; if (inF && q.y <= -0.97) touch = true; if (pv && inF) len += Math.hypot((q.x - pv.x) * cam.aspect, q.y - pv.y) / 2; pv = inF ? q : null; }
       fa.push({ len: +len.toFixed(3), touch }); });
     out.fa = fa;
+    // round 7 hands_empty: the gap between each hand (the rig's sphere surface) and the bounding box of the held object (the insert's payoff meshes), in rig units (the rig's frame height is 2)
+    const hb = new THREE.Box3(), pm: THREE.Mesh[] = []; (p.world.payoff ?? []).forEach((g) => g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && visibleChain(o)) pm.push(m); }));
+    for (const m of pm) hb.expandByObject(m);
+    const ha: { gap: number | null }[] = [];
+    scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), sc = o.matrixWorld.getMaxScaleOnAxis();
+      ha.push({ gap: hb.isEmpty() ? null : +(Math.max(0, hb.distanceToPoint(c) - 0.085 * sc) / sc).toFixed(4) }); });
+    out.ha = ha;
   }
   if (!hero || p.insert) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
