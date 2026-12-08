@@ -152,7 +152,8 @@ def check(probes: list[dict]) -> dict:
             if o.get("area", 0) > OCCLUDER_AREA:
                 fails.append({"rule": "occlusion", "shot": sh, "frame": f, "detail": o})
         fa = (p.get("face") or {}).get("ang")
-        if fa is not None and fa > MAX_FACE_ANGLE and p.get("pose") != "walk":
+        last = max((q.get("shot") for q in probes if isinstance(q.get("shot"), int)), default=-1)
+        if fa is not None and fa > MAX_FACE_ANGLE and (p.get("pose") != "walk" or sh == last):      # Dec 8 (Sam, Taylor 5: the ending showed him only from behind): a walk-away is exempt everywhere EXCEPT the last shot, which must show the face (a turn back, a wave, a look to the camera)
             fails.append({"rule": "face_hidden", "shot": sh, "frame": f, "detail": f"face {fa} deg off the camera"})
         s = p.get("sit") or {}
         if s.get("sitting") and not s.get("seat"):
@@ -236,6 +237,11 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         sh, f = p.get("shot"), p.get("f")
         if isinstance(sh, int) and 0 <= sh < len(shots) and shots[sh].get("pw") == "trophy" and not shots[sh].get("award") and shots[sh].get("pic") == "prop":      # Dec 7 (Sam, Taylor: a trophy close-up on "It ends in Vancouver"): a trophy cut only on an award line
             fails.append({"rule": "trophy_off_line", "shot": sh, "frame": f, "detail": "a trophy close-up on a line that is not about an award: film the line's own prop"})
+        if isinstance(sh, int) and 0 <= sh < len(shots) and not p.get("pins"):      # Dec 8 (Sam, Taylor 5: an empty mic stand with nobody in it): a shot that is not a product insert shows the person doing the line's action, unless the line names a place / object as its subject
+            sj = p.get("subj")
+            n_in = (sj.get("vis", 0) + sj.get("occ", 0)) if sj is not None else (8 if (p.get("hero") or {}).get("inFrame") else 0)
+            if n_in < 8 and not shots[sh].get("obj_line"):
+                fails.append({"rule": "no_person", "shot": sh, "frame": f, "detail": f"nobody is in this {p.get('pic') or 'shot'} ({n_in} of the subject's pixels in the frame) and the line does not name a place or object as its subject"})
         if (p.get("insert") and not p.get("pins")) or not isinstance(sh, int) or not (0 <= sh < len(shots)):
             continue
         if int(p.get("faceCut") or 0) > 0:      # Dec 7 (Nintendo shot 8: half a face at the right edge): a person's face is never cut by the frame edge
@@ -270,10 +276,13 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
             ov = max(0.0, min(hx1, pb[2]) - max(hx0, pb[0])) * max(0.0, min(hy1, pb[3]) - max(hy0, pb[1]))
             if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
-        if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game", "guitar", "sing_stage") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
-            a, need = (p.get("product") or {}).get("area", 0), (MIN_PINS if pins else MIN_PRODUCT)
+        if s.get("build") and (kind == "eat_bite" or pins):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
+            pq = p.get("product") or {}
+            a, need = pq.get("area", 0), (MIN_PINS if pins else MIN_PRODUCT)
             if a < need:
                 fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"product piece covers {a:.3f} of the frame (< {need})"})
+            if pins and pq.get("vis") is not None and pq["vis"] < MIN_PINS:      # Dec 8 (Sam, Taylor 5: the guitar hidden behind a sleeve tube): the VISIBLE (ray-cast) area of the insert object is >= 15% of the frame, every insert kind
+                fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"only {pq['vis'] * 100:.1f}% of the frame shows the insert object (< {MIN_PINS * 100:.0f}% visible area): hidden behind sleeves or too small"})
         if kind == "place_model" and any(q.get("name") == "mini_town" for q in (s.get("build") or {}).get("pieces", [])) and not (p.get("town") or {}).get("n"):
             fails.append({"rule": "town_missing", "shot": sh, "frame": f, "detail": "a counted-places shot shows no brand mini buildings"})
     return fails
@@ -320,6 +329,39 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
         dh = min(abs(hh - wh), 360 - abs(hh - wh))
         if ws > 0.15 and (ss < 0.12 or dh > 45):
             fails.append({"rule": "jersey_colour", "shot": sh, "frame": f, "detail": f"torso hue {hh:.0f} sat {ss:.2f} vs kit {want} hue {wh:.0f}"})
+    return fails
+
+
+def card_key(c: dict) -> tuple:
+    return (str(c.get("text") or "").strip().lower(), str(c.get("sub") or "").strip().lower())
+
+
+def wide_combo(s: dict) -> tuple | None:
+    """(picture, camera side, size, background zone, hero position) of a wide / crowd picture, from its solved rig numbers (plan data `wr` = {a: azimuth rad, k: distance scale, h: height scale, sx: hero offset in the frame})"""
+    wr = s.get("wr")
+    if s.get("pic") not in ("wide", "crowd") or not isinstance(wr, dict):
+        return None
+    a, k, sx = float(wr.get("a", 0) or 0), float(wr.get("k", 1) or 1), float(wr.get("sx", 0) or 0)
+    return (s["pic"], 1 if a >= 0 else -1, round(k / 0.15) * 0.15, round(a / 0.35), (sx > 0.2) - (sx < -0.2))
+
+
+def check_plan(shots: list[dict], live: bool) -> list[dict]:
+    """Dec 8 (Sam, Taylor 5: the "149 SHOWS" card twice, five wides of one stage): plan rules for a LIVE reel. (1) each figure card plays ONCE per reel; (2) every wide / crowd picture is a combination of
+    (camera side, size, background zone, hero position) not used yet in the reel"""
+    fails, seen_c, seen_w = [], {}, {}
+    if not live:
+        return fails
+    for i, s in enumerate(shots):
+        for c in s.get("cards") or []:
+            k = card_key(c)
+            if k[0] and k in seen_c and seen_c[k] != i:
+                fails.append({"rule": "card_repeat", "shot": i, "frame": s.get("a"), "detail": f"the card {k[0]!r} already played in shot {seen_c[k]}: each card plays once per reel"})
+            seen_c.setdefault(k, i)
+        w = wide_combo(s)
+        if w is not None:
+            if w in seen_w:
+                fails.append({"rule": "wide_repeat", "shot": i, "frame": s.get("a"), "detail": f"wide {w} already used in shot {seen_w[w]}: a wide must be a new (side, size, zone, hero position) combination"})
+            seen_w.setdefault(w, i)
     return fails
 
 
@@ -373,7 +415,9 @@ def middle_frames(probes: list[dict], shots: list[dict]) -> dict[int, int]:
 
 
 def check_repeated_shots(probes: list[dict], prefix: str, shots: list[dict], mad: float = REPEAT_MAD) -> list[dict]:
-    """Dec 7 pixel check behind similar_shot: each shot's middle frame against the previous TWO shots; a blurred-thumbnail difference below `mad` = repeated_shot (threshold tuned on real Taylor sheets: see REPEAT_MAD)"""
+    """Dec 8 (Sam, Taylor 5: shots 4 and 10 were the same mic close-up, 7 / 8 / 12 / 15 the same stage wide): each shot's middle frame is compared with ALL earlier shots (not only the previous two):
+    a blurred-thumbnail difference below `mad` = repeated_shot (threshold tuned on real Taylor sheets: see REPEAT_MAD, unchanged). Plus the BUILD insert rule (repeat_check.repeated_inserts, SSIM 0.70):
+    every product insert against EVERY earlier insert, compared on the PRODUCT crop (whole inserts share the floor and wall)."""
     try:
         from PIL import Image  # noqa: F401
     except Exception:
@@ -384,12 +428,22 @@ def check_repeated_shots(probes: list[dict], prefix: str, shots: list[dict], mad
         if fp.exists():
             th[i] = _repeat_thumb(fp)
     for i in sorted(th):
-        for j in (i - 2, i - 1):
-            if j in th:
-                d = repeat_score(th[i], th[j])
-                if d < mad:
-                    fails.append({"rule": "repeated_shot", "shot": i, "frame": mids[i], "detail": f"shot {i} looks like shot {j}: blurred-picture difference {d:.1f} (< {mad})"})
-                    break
+        for j in sorted(k for k in th if k < i):
+            d = repeat_score(th[i], th[j])
+            if d < mad:
+                fails.append({"rule": "repeated_shot", "shot": i, "frame": mids[i], "detail": f"shot {i} looks like shot {j}: blurred-picture difference {d:.1f} (< {mad})"})
+                break
+    ins = []
+    for i, f in mids.items():
+        pr = next((p for p in probes if p.get("shot") == i and p.get("f") == f), None)
+        if pr and pr.get("pins") and (pr.get("product") or {}).get("box"):
+            ins.append((i, f"{prefix}{f}.jpg", pr["product"]["box"]))
+    from .repeat_check import repeated_inserts
+    seen = {x["shot"] for x in fails}
+    for x in repeated_inserts(ins):
+        if x["shot"] not in seen:
+            x["frame"] = mids[x["shot"]]
+            fails.append(x)
     return fails
 
 
@@ -496,6 +550,8 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
             probes = []
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
+        plan_live = bool((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live"))
+        verdict["fails"] += check_plan(cur, plan_live)
         if probes:
             verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix)
         verdict["ok"] = not verdict["fails"]
