@@ -2024,13 +2024,13 @@ def vary_repeated_shots(shots: list) -> int:
 def vary_product_mediums(shots: list) -> int:
     """Dec 7 (Nintendo: every medium was the same hero-at-a-desk picture): the ACT shots of product lines (show_product / play_game, not the insert) alternate the camera SIDE (yaw sign) and SIZE (k) shot after shot; returns how many changed"""
     n, seq = 0, 0
-    YAW, K = [0.4, -0.4, -0.3, 0.3], [0.8, 1.1, 0.9, 1.15]
+    YAW, K, DY, DX = [0.45, -0.45, -0.3, 0.3], [0.85, 1.1, 0.95, 1.2], [0.3, 0.0, 0.2, -0.1], [-0.5, 0.5, 0.35, -0.4]
     for s in shots:
         a = s.get("act") or {}
         if not s.get("build") or s.get("cam") or a.get("pins") or a.get("kind") not in ("show_product", "play_game"):
             continue
         alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-        alt["yaw"], alt["k"] = YAW[seq % 4], K[seq % 4]
+        alt["yaw"], alt["k"], alt["dy"], alt["dx"] = YAW[seq % 4], K[seq % 4], DY[seq % 4], DX[seq % 4]
         s["alt"] = alt
         seq += 1
         n += 1
