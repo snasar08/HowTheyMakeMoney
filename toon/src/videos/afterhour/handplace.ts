@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 export type Placed = { hands: THREE.Vector3[]; dirs: THREE.Vector3[]; lens: number[] };
 export const HAND_R = 0.085, THUMB_R = 0.035, THUMB_OFF = new THREE.Vector3(0.07, 0.015, 0.05);
-const inFrame = (cm: THREE.PerspectiveCamera, h: THREE.Vector3, v: THREE.Vector3) => { v.copy(h).project(cm); return v.z < 1 && Math.abs(v.x) < 0.93 && v.y > -0.9 && v.y < 0.9; };
+const inFrame = (cm: THREE.PerspectiveCamera, h: THREE.Vector3, v: THREE.Vector3) => { v.copy(h).project(cm); return v.z < 1 && Math.abs(v.x) < 0.95 && v.y > -0.95 && v.y < 0.9; };
 
 /** the deepest a hand / thumb sphere sits inside the object's world box (0 = outside or touching): the same measure as the probe's handPen */
 export function handPen(h: THREE.Vector3, box: THREE.Box3): number {

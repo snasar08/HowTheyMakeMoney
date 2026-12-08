@@ -333,7 +333,8 @@ const serve: Body = (c, th, G, hero) => {
   const stm = steam(cup, new Vec(0, 0.17, 0), c.seed, 9);
   return (t) => {
     const a = seg(t, 0.0, 0.8), put = seg(t, 0.8, 1.2);
-    cup.position.set(mix(0.38, 0, a), TY + 0.1 * (1 - put) * Math.sin(a * PI * 0.5) + 0.002, 0.6); cup.rotation.y = mix(0.9, 0.0, a);
+    const ins = RIGS.has(hero);   // Dec 8: an insert is framed on the cup, so it only settles (a short slide), it does not cross the table: the fit saw a 0.38 m travel and shrank the cup to 7% of the frame
+    cup.position.set(mix(ins ? 0.1 : 0.38, 0, a), TY + 0.1 * (1 - put) * Math.sin(a * PI * 0.5) + 0.002, 0.6); cup.rotation.y = mix(ins ? 0.3 : 0.9, 0.0, a);
     stm(t, seg(t, 0.4, 0.9));
     twoHands(hero, W(c, cup.position.x - 0.13, cup.position.y + 0.07, 0.62), W(c, cup.position.x + 0.13, cup.position.y + 0.07, 0.62));
   };
@@ -624,7 +625,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const pc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), at = c.heroAt, LK = new THREE.Vector3(at[0] + camP[2][0], at[1] + camP[2][1], at[2] + camP[2][2]);   // cameras are relative to the hero's root (which stands at HERO_X0)
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
     const win = arg;   // the fit judges the object over the seconds this shot really shows (planner: dur = shot length, t0 = where it starts in the act), not the whole act
-    const times = insert ? (win.dur ? [0, 1, 2, 3, 4, 5].map((i) => (win.t0 ?? 0) + 0.04 + (win.dur as number) * i / 5) : [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6]) : [1.2, 2.0, 2.8];
+    const times = win.dur ? [0, 1, 2, 3, 4, 5].map((i) => (win.t0 ?? 0) + 0.04 + (win.dur as number) * i / 5) : insert ? [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6] : [1.2, 2.0, 2.8];   // result shots too (Dec 8): the seconds the shot really shows
     const worldBox = () => {
       const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
       G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
@@ -661,8 +662,8 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
           const pan = panFor(ps, bbs); let worst = 0, hi = 0, lo = 9;
           for (const p of ps) for (const w of bbs) { const b = projBox(w, p, pan); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
             const sh = Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4; hi = Math.max(hi, sh); lo = Math.min(lo, sh); }
-          if (worst <= 0.9 && hi <= SZ.hi) { found = true; if (lo > best.lo) best = { d, k: kk, lo, pan }; break; }
-          if (worst <= 0.9 && hi > SZ.hi) continue;
+          if (worst <= 0.72 && hi <= SZ.hi) { found = true; if (lo > best.lo) best = { d, k: kk, lo, pan }; break; }
+          if (worst <= 0.72 && hi > SZ.hi) continue;
         }
         if (found && best.lo >= SZ.lo && best.d === d) break;
       }
@@ -677,10 +678,14 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
           for (const t of times) { tickAt(t); const b = objBox(p); if (!b || !b.front) continue;
             const ov = Math.max(0, Math.min(c0.x + rx, b.x1) - Math.max(c0.x - rx, b.x0)) * Math.max(0, Math.min(c0.y + ry, b.y1) - Math.max(c0.y - ry, b.y0)); worst = Math.max(worst, ov / Math.max(1e-6, 4 * rx * ry)); } }
         return worst; };
-      let k = KS_MID, dx = 0;
+      // BUILD rule (Dec 8, face_covered): a result shot holds the object chest-low and on the side AWAY from the camera: sd = -(the side the camera is on, relative to him). Shrink first, then slide
+      // it sideways that way (never toward the camera's side) until its box clears his face box.
+      const camX = (poses[0].x + poses[1].x) / 2 - (at[0] + HERO_X0), sd = camX >= 0 ? -1 : 1;
+      let k = KS_MID, dx = sd * 0.15;
       setKs(k, dx);
       if (covered() > 0.05) { for (const f of [0.8, 0.65]) { k = KS_MID * f; setKs(k, dx); if (covered() <= 0.05) break; }
-        for (const d of [0.2, 0.35, 0.5, 0.65, 0.8]) { if (covered() <= 0.05) break; dx = d; setKs(k, dx); } }
+        for (const d of [0.3, 0.45, 0.6, 0.75, 0.9, 1.05]) { if (covered() <= 0.05) break; dx = sd * d; setKs(k, dx); }
+        for (const f of [0.55, 0.45]) { if (covered() <= 0.05) break; k = KS_MID * f; setKs(k, dx); } }
     }
   }
   FITTING = false;
