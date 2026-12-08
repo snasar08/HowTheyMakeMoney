@@ -278,3 +278,20 @@ def test_product_mediums_take_unused_combinations():
     assert len(set(combos)) == 14
     for a, b in zip(combos, combos[1:]):
         assert a[0] != b[0] and sum(x != y for x, y in zip(a, b)) >= 3
+
+
+def test_same_street_door_three_times_is_caught_and_the_opening_cuts_inside():
+    """Dec 8 (Nintendo tt50 frames 1-3, real stills in tests/fixtures/tt50): the whole-frame luma SSIM (0.45) scored them 0.04-0.34 and MISSED the same door three times; the palette check catches shots 1 and 2.
+    The planner keeps ONE outside door shot and cuts the rest of the opening line inside."""
+    from pipeline.repeat_check import repeated_sets, repeated_shots
+    from pipeline import toon
+    fx = ROOT / "tests" / "fixtures" / "tt50"
+    pics = [str(fx / f"door{i}.jpg") for i in (1, 2, 3)]
+    assert not repeated_shots([(i, p) for i, p in enumerate(pics)]), "the old luma SSIM check is blind to these"
+    assert [x["shot"] for x in repeated_sets([(i, p, None) for i, p in enumerate(pics)])] == [1, 2]
+    door = lambda a, n: {"a": a, "n": n, "set": "town", "act": {"kind": "open_door"}, "chars": [{}]}
+    room = {"a": 121, "n": 48, "set": "buildroom", "act": {"kind": "type_code"}, "build": {"pieces": [{"name": "desk"}]}, "chars": [{}], "_k": 1, "hit": True}
+    shots = [door(0, 42), door(42, 48), door(90, 31), room]
+    assert toon.limit_opening_door(shots) == 2
+    assert [s.get("set") for s in shots[:2]] == ["town", "buildroom"] and sum(1 for s in shots if (s.get("act") or {}).get("kind") == "open_door") == 1
+    assert shots[1]["a"] == 42 and sum(s["n"] for s in shots[1:-1]) == 79 and all(s["a"] + s["n"] == t["a"] for s, t in zip(shots, shots[1:]))

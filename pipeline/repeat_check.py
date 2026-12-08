@@ -96,3 +96,37 @@ def repeated_inserts(items, thresh: float = INSERT_SSIM_MAX) -> list[dict]:
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert looks like the earlier insert of shot {pj}: product-crop SSIM {s:.2f} > {thresh}"})
                 break
     return fails
+
+
+PALETTE_MAX = 0.45       # Dec 8 (Nintendo tt50, shots 1-3: the same street door three times, whole-frame SSIM 0.04-0.34 so repeated_shot missed it): histogram intersection of the two frames' colours (hue 12 x saturation 3 x value 3, card region blanked)
+PALETTE_LOOKBACK = 3     # above this = the same set + the same prop again. The luma SSIM above compares WHERE things sit, so a door / hero that moved scores low; the palette does not care where. Used only for shots of ONE set with ONE landmark (the outside street / town door), never for room shots (they share the red room by design: same_framing judges those)
+
+
+def _palette(path, mask=None):
+    import numpy as np
+    from PIL import Image
+    im = Image.open(path).convert("RGB").resize((54, 96), Image.BILINEAR)
+    a = np.asarray(im.convert("HSV"), dtype=np.float64)
+    k = ((a[..., 0] / 256 * 12).astype(int) % 12) * 9 + (a[..., 1] / 256 * 3).astype(int) * 3 + (a[..., 2] / 256 * 3).astype(int)
+    ok = np.ones(k.shape, dtype=bool)
+    if mask:
+        W, H = k.shape[1], k.shape[0]
+        x0, x1 = int(max(0, (min(mask[0], mask[2]) + 1) / 2 * W)), int(min(W, (max(mask[0], mask[2]) + 1) / 2 * W + 1))
+        y0, y1 = int(max(0, (1 - max(mask[1], mask[3])) / 2 * H)), int(min(H, (1 - min(mask[1], mask[3])) / 2 * H + 1))
+        ok[y0:y1, x0:x1] = False
+    h = np.bincount(k[ok].ravel(), minlength=108).astype(np.float64)
+    return h / max(1.0, h.sum())
+
+
+def repeated_sets(items, thresh: float = PALETTE_MAX, lookback: int = PALETTE_LOOKBACK) -> list[dict]:
+    """items: [(shot, image_path, mask_rect_ndc | None), ...] of the shots of ONE outside set in playing order (only these are passed). Each is compared with the previous `lookback` of them by colour-palette intersection."""
+    import numpy as np
+    pics = [(it[0], _palette(it[1], it[2] if len(it) > 2 else None)) for it in items if it[1] and Path(it[1]).exists()]
+    fails = []
+    for n, (sh, a) in enumerate(pics):
+        for pj, b in pics[max(0, n - lookback):n]:
+            s = float(np.minimum(a, b).sum())
+            if s > thresh:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"same outside set and prop as shot {pj}: palette intersection {s:.2f} > {thresh}"})
+                break
+    return fails

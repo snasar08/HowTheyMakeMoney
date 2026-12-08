@@ -212,7 +212,7 @@ CARD_MASK = [-1.0, 0.40, 1.0, 1.0]      # the year / figure card at the top of a
 
 def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Dec 7 repeated_shot (pixel, ported from style-s3 98d77c1): each shot's middle probed frame, 32x57 grayscale, global SSIM against the previous 2 shots (card region blanked); AND every insert against EVERY earlier insert on its product crop."""
-    from .repeat_check import repeated_inserts, repeated_shots
+    from .repeat_check import repeated_inserts, repeated_sets, repeated_shots
     by: dict = {}
     for p in probes:
         if isinstance(p.get("shot"), int):
@@ -226,7 +226,8 @@ def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
         items.append((sh, img, CARD_MASK if has_card else None, f"insert{sh}" if mid.get("pins") else None))      # an insert's own group: insert vs insert is judged on the product crop only (whole inserts share the floor and wall)
         if mid.get("pins"):
             ins.append((sh, img, (mid.get("product") or {}).get("box")))
-    out = repeated_shots(items) + repeated_inserts(ins)
+    outside = [(it[0], it[1], it[2]) for it in items if 0 <= it[0] < len(shots) and not shots[it[0]].get("build") and shots[it[0]].get("set") in ("street", "town") and not it[3]]      # Dec 8: the outside door shots (one street, one door) are compared by palette too
+    out = repeated_shots(items) + repeated_inserts(ins) + repeated_sets(outside)
     seen, res = set(), []
     for x in out:
         if x["shot"] in seen:

@@ -2074,9 +2074,35 @@ def piece_act(piece: dict | None) -> str:
     return "hand_disc"          # Dec 4: a piece with no known use is never answered with a cardboard box (carry_box only when the line names boxes)
 
 
+def limit_opening_door(shots: list, max_inner: int = 45) -> int:
+    """Dec 8 (Nintendo tt50: shots 1-3 were the same street door three times): the opening line may have ONE outside door shot; the rest of its frames CUT INSIDE (copies of the first room line's shot, the room's pieces pop there). Returns how many shots were turned inside."""
+    n = 0
+    while n < len(shots) and not shots[n].get("build") and (shots[n].get("act") or {}).get("kind") == "open_door":
+        n += 1
+    if n < 2 or n >= len(shots) or not shots[n].get("build"):
+        return 0
+    nxt, rest = shots[n], shots[1:n]
+    start, total = int(rest[0]["a"]), sum(int(r["n"]) for r in rest)
+    parts = max(1, -(-total // max_inner))
+    base, extra = divmod(total, parts)
+    inner, a = [], start
+    for q in range(parts):
+        ln = base + (1 if q < extra else 0)
+        t = copy.deepcopy(nxt)
+        t["a"], t["n"], t["cards"], t["things"] = a, ln, [], []
+        t.pop("pops", None)
+        if q:
+            t.pop("hit", None)
+        inner.append(t); a += ln
+    nxt.pop("hit", None)
+    shots[1:n] = inner
+    return n - 1
+
+
 def ah_build(shots: list) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
+    limit_opening_door(shots)
     seen: set = set()
     for s in shots:
         b = s.get("build")
