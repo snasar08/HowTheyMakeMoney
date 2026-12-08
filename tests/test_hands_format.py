@@ -212,3 +212,17 @@ def test_round5_framing_rules_and_used_set():
         assert v not in picked
         picked.append(v)
         used.add(("hand_fold", v)); used.add(("*", v))
+
+
+def test_every_planner_camera_exists_in_the_renderer():
+    """Dec 7: 8 insert cameras lived only in pipeline/facemap.py, the renderer fell back to acthI for them (the fit framed one camera, the frame was shot with another): obj_small for rounds."""
+    import re
+    ts = (ROOT / "toon" / "src" / "videos" / "afterhour" / "Ah.tsx").read_text(encoding="utf-8")
+    names = set(re.findall(r"^\s*(act\w+):\s*\{ from", ts, re.M))
+    from pipeline import facemap
+    for v in hands.CLOSE_VIEWS + hands.CLOSE_FALLBACK + hands.MID_VIEWS + hands.WIDE_VIEWS:
+        assert v in names, f"{v} is planned (hands.py) but not defined in Ah.tsx VIEWS"
+        a, b, l = facemap.VIEWS[v]
+        m = re.search(rf"^\s*{v}:\s*\{{ from: \[([^\]]*)\], to: \[([^\]]*)\], look: \[([^\]]*)\]", ts, re.M)
+        got = [[float(x) for x in g.split(",")] for g in m.groups()]
+        assert got == [list(a), list(b), list(l)], f"{v}: Ah.tsx differs from facemap.py"
