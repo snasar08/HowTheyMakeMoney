@@ -357,7 +357,7 @@ def check_plan(shots: list[dict], live: bool) -> list[dict]:
             if k[0] and k in seen_c and seen_c[k] != i:
                 fails.append({"rule": "card_repeat", "shot": i, "frame": s.get("a"), "detail": f"the card {k[0]!r} already played in shot {seen_c[k]}: each card plays once per reel"})
             seen_c.setdefault(k, i)
-        w = wide_combo(s)
+        w = (wide_combo(s) or (None,))[1:] or None      # (side, size, zone, hero position): a crowd POV counts like a wide
         if w is not None:
             if w in seen_w:
                 fails.append({"rule": "wide_repeat", "shot": i, "frame": s.get("a"), "detail": f"wide {w} already used in shot {seen_w[w]}: a wide must be a new (side, size, zone, hero position) combination"})
@@ -510,6 +510,29 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
+    from . import toon as _toon
+    for i in sorted(by.get("card_repeat", set())):      # Dec 8: a card plays once per reel: the repeat is dropped
+        if 0 <= i < len(shots):
+            shots[i]["cards"] = []; done.append(f"shot {i}: card already played, dropped")
+    for i in sorted(by.get("no_person", set())):      # Dec 8: a prop picture with nobody in it becomes a face picture of the singer
+        if 0 <= i < len(shots) and shots[i].get("pic") == "prop":
+            used_f = {tuple(sorted((x.get("fr") or {}).items())) for x in shots if x.get("fr")}
+            shots[i].update({"pic": "face", "fr": next((dict(v) for v in _toon.FACE_VARIANTS if tuple(sorted(v.items())) not in used_f), dict(_toon.FACE_VARIANTS[0]))}); shots[i].pop("pw", None); shots[i].pop("obj_line", None)
+            done.append(f"shot {i}: nobody in the prop picture, a face picture instead")
+    for i in sorted(by.get("wide_repeat", set()) | by.get("repeated_shot", set()) | by.get("repeated_picture", set())):      # Dec 8: a wide / crowd / face picture takes the next UNUSED camera variant of the ledger tables
+        if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd") and shots[i].get("wr"):
+            tab = _toon.WIDE_VARIANTS if shots[i]["pic"] == "wide" else _toon.CROWD_VARIANTS
+            used = {wide_combo(x)[1:] for j, x in enumerate(shots) if j != i and wide_combo(x)}
+            nxt = next((dict(v) for v in tab if wide_combo({"pic": shots[i]["pic"], "wr": v})[1:] not in used and v != shots[i]["wr"] and not shots[i].get("_wtried", 0) & (1 << tab.index(v))), None)
+            if nxt:
+                shots[i]["_wtried"] = int(shots[i].get("_wtried", 0)) | (1 << tab.index(nxt)); shots[i]["wr"] = nxt
+                done.append(f"shot {i}: repeated wide - the next unused camera variant {nxt}"); by.get("repeated_shot", set()).discard(i); by.get("repeated_picture", set()).discard(i)
+        elif 0 <= i < len(shots) and shots[i].get("pic") == "face" and shots[i].get("fr") and i in by.get("repeated_shot", set()):
+            tried = int(shots[i].get("_ftried", 0)); cur = shots[i]["fr"]
+            nxt = next((dict(v) for k, v in enumerate(_toon.FACE_VARIANTS) if v != cur and not tried & (1 << k) and all(x.get("fr") != v for x in shots)), None)
+            if nxt:
+                shots[i]["_ftried"] = tried | (1 << _toon.FACE_VARIANTS.index(nxt)); shots[i]["fr"] = nxt
+                done.append(f"shot {i}: repeated face - the next unused face camera {nxt}"); by["repeated_shot"].discard(i); by.get("repeated_picture", set()).discard(i)
     for i in sorted(by.get("repeated_picture", set()) | by.get("repeated_shot", set())):       # a different picture of the same moment: swing the camera to the other side and change height
         if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd", "face"):      # a PICTURE shot is solved from the real positions (the swing `alt` does not apply): the other side of the stage = the other mirror
             if shots[i].get("pic") in ("wide", "crowd") and shots[i].get("_mirrored"):      # already mirrored and still the same picture: a different TYPE of picture (the face)

@@ -1997,16 +1997,18 @@ def similar_shot_errors(shots: list) -> list[str]:
     return out
 
 
-def vary_similar_shots(shots: list, kmax: float = 1.2) -> int:
+def vary_similar_shots(shots: list, kmax: float = 1.2, lookback: int = 2) -> int:
     """planner fix for similar_shot: change the size class first (wide <-> medium <-> close), else swing the camera >= 25 deg; the closing door shot keeps its own framing; returns how many shots changed"""
     n = 0
     for i, s in enumerate(shots):
         if s.get("cam") or (s.get("act") or {}).get("pins") or not (s.get("act") or s.get("build")):
             continue
-        prevs = [shots[j] for j in (i - 1, i - 2) if j >= 0]
+        prevs = [shots[j] for j in range(max(0, i - lookback), i)]      # Dec 8: a LIVE reel compares each shot with ALL earlier ones (lookback = the whole reel); the previous TWO stay a hard rule
+        prev2 = [shots[j] for j in (i - 1, i - 2) if j >= 0]
         if not any(_similar(s, q) for q in prevs):
             continue
         alt0 = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+        fallback = None
         kmin, door = (0.6 if i == len(shots) - 1 else 0.7), (s.get("act") or {}).get("kind") == "open_door"      # a door shot keeps its camera on the street side: size changes only
         for k, yaw in ([(kmin, None), (kmax, None)] if i == len(shots) - 1 else [(kmax, None), (kmin, None)]) + ([] if door else [(None, 0.5), (None, -0.5), (kmax, 0.5), (kmax, -0.5), (kmin, 0.5), (kmin, -0.5)]):
             alt = {**alt0, "k": k if k is not None else alt0.get("k", 1.0), "yaw": yaw if yaw is not None else alt0.get("yaw", 0.0)}
@@ -2015,6 +2017,12 @@ def vary_similar_shots(shots: list, kmax: float = 1.2) -> int:
                 s["alt"] = alt
                 n += 1
                 break
+            if fallback is None and not any(_similar(trial, q) for q in prev2):
+                fallback = alt
+        else:
+            if fallback is not None and any(_similar(s, q) for q in prev2):
+                s["alt"] = fallback
+                n += 1
     return n
 
 
@@ -2023,27 +2031,65 @@ PIC_ORDER = {True: ["wide", "face", "hand", "crowd", "prop"], False: ["wide", "f
 PIC_POPUP_ACTS = ("count_cash", "throw_cash")             # acts with a floating popup word ("CHA-CHING!"): a close picture would cut it, so only the opening wide applies
 PIC_AWARD_RX = re.compile(r"\b(awards?|trophy|trophies|grammys?|oscars?|won|wins?|winner|prizes?|champions?|medals?|titles?|album of the year)\b", re.I)
 PIC_PROP_OWN = [(re.compile(r"\b(guitar|acoustic|strum\w*|chords?)\b", re.I), "guitar"), (re.compile(r"\b(sing\w*|songs?|mic|vocals?|albums?|perform\w*|concerts?|shows?|tours?)\b", re.I), "mic")]
+PROP_NAMED = [(re.compile(r"\b(guitars?|acoustic)\b", re.I), "guitar"), (re.compile(r"\b(mics?|microphones?)\b", re.I), "mic")]      # Dec 8: the line must NAME the object for a prop picture (an empty mic stand on "149 shows" was a shot with nobody in it)
+
+# Dec 8 (Sam, Taylor 5: five wides of one stage, the same mic close-up twice): the reel keeps a LEDGER. Every wide / crowd picture takes the next UNUSED variant of these tables
+# (camera azimuth a round him, distance k, height h, where he stands in the frame sx), so no two wides share (side, size, background zone, hero position); the gate (quality_gates.wide_combo) checks the same key
+WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.1, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.1, "sx": 0.5}, {"a": 0.1, "k": 1.3, "h": 1.2, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]
+CROWD_VARIANTS = [{"a": 0.05, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.45, "k": 0.9, "h": 0.95, "sx": -0.5}, {"a": -0.45, "k": 1.1, "h": 1.05, "sx": 0.5}, {"a": -0.8, "k": 1.0, "h": 1.0, "sx": 0.0}]
+FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.35, "dk": 1.0, "sx": 0.0}, {"an": 0.0, "dk": 1.35, "sx": 0.5}, {"an": 0.7, "dk": 1.15, "sx": -0.5}, {"an": -0.8, "dk": 1.2, "sx": 0.5}]
+FACE_MAX = 3      # face pictures per reel
+LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
+
+
+def live_insert_obj(kind: str, text: str, used: set) -> str | None:
+    """the insert object for a hand cut of this act: the one the line names first, else the act's own; an object already shown in this reel is never filmed again (None = no insert left)"""
+    own = [w for rx, w in PROP_NAMED if rx.search(text or "") and w in LIVE_INSERT_OBJS.get(kind, [])]
+    order = own + [w for w in LIVE_INSERT_OBJS.get(kind, []) if w not in own]
+    return next((w for w in order if w not in used), None)
 
 
 def live_prop_for(kind: str, text: str, pk: int) -> tuple[str, bool]:
-    """Dec 7 (Sam, Taylor: a trophy close-up on "It ends in Vancouver"): a prop cut films the LINE'S OWN prop; the trophy only on an award line. Returns (piece name, award line?)"""
+    """Dec 7 (Sam, Taylor: a trophy close-up on "It ends in Vancouver"): a prop cut films the LINE'S OWN prop; the trophy only on an award line. Returns (piece name, award line?)
+    Dec 8: only an object the line NAMES (guitar / mic / an award word) gets a prop picture: "" = none"""
     if PIC_AWARD_RX.search(text or ""):
         return "trophy", True
     if kind not in PIC_PERFORM:
         return "", False      # the renderer picks the act's own piece (desk, screen, cash ...)
-    own = [w for rx, w in PIC_PROP_OWN if rx.search(text or "")]
-    order = own + [w for w in (["mic", "banner", "guitar"] if kind == "sing_stage" else ["guitar", "mic", "banner"]) if w not in own]
-    return order[pk % len(order)], False
+    own = [w for rx, w in PROP_NAMED if rx.search(text or "")]
+    return (own[pk % len(own)] if own else ""), False
 
 
 PIC_NO_CARD = ("face", "hand", "prop")                       # a close picture leaves the figure card to the wide cuts of its line
 
 
+def live_cards_once(shots: list) -> int:
+    """Dec 8 (Sam, Taylor 5: the "149 SHOWS" card on shots 8 and 11): each figure card plays ONCE per reel, on the first cut that shows it; later cuts drop it. Returns how many were dropped."""
+    seen, n = set(), 0
+    for s in shots:
+        keep = []
+        for c in s.get("cards") or []:
+            k = (str(c.get("text") or "").strip().lower(), str(c.get("sub") or "").strip().lower())
+            if k[0] and k in seen:
+                n += 1
+                continue
+            seen.add(k); keep.append(c)
+        if len(keep) != len(s.get("cards") or []):
+            s["cards"] = keep
+    return n
+
+
 def live_picture_cycle(shots: list) -> int:
     """Dec 7 (Sam, Taylor: shots 1-4 and 9-11 were the same picture): a LINE cut into 3+ shots of one act cycles through REALLY different pictures, not the same framing nudged:
     a wide of the stage with the crowd / a close-up of the face / an insert of the hand / a crowd POV toward the stage / the prop (renderer: Ah.tsx camOf `pic`, solved from the real hero
-    + piece positions). The first cut of a line keeps the act's own framing; the order rotates per line, so two lines of the same act do not open the same way. Returns how many cuts changed."""
+    + piece positions). The first cut of a line keeps the act's own framing; the order rotates per line, so two lines of the same act do not open the same way.
+    Dec 8 (Sam, Taylor 5): the cycle is ONE LEDGER for the whole reel: wides + crowd POVs are capped (a reel is not five shots of one stage) and each takes a new unused camera variant; a face picture takes the
+    next unused face variant; a hand insert takes an object not filmed yet (mic / guitar / cash fan: a different OBJECT each time, never the same close-up twice); a prop picture only for an object the line names;
+    a figure card plays once. When a picture type has run out the cut keeps the act's own framing (the camera then varies by angle / size, vary_similar_shots). Returns how many cuts changed."""
     n, i, gi, npk = 0, 0, 0, {}
+    led = {"wide": 0, "crowd": 0, "face": 0, "objs": set()}
+    n_lines = sum(1 for k, s in enumerate(shots) if s.get("cards") and (k == 0 or not shots[k - 1].get("cards")))
+    wide_cap = max(3, n_lines + 1)      # wides + crowd POVs together (every carded line opens on one wide)
     while i < len(shots):
         s = shots[i]
         kind = (s.get("act") or {}).get("kind")
@@ -2054,7 +2100,7 @@ def live_picture_cycle(shots: list) -> int:
             crowd = kind in PIC_PERFORM
             order = list(PIC_ORDER[crowd])
             if kind in PIC_POPUP_ACTS:
-                order = ["face", "hand", "wide"]      # counting cash: his face / a camera on his hands and the cash / a wide of the stage (the popup word shows on the wide cuts only)
+                order = ["face", "hand", "wide"]      # counting cash: his face / the cash fan insert / a wide of the stage (the popup word shows on the wide cuts only)
             carded = bool(s.get("cards"))      # a line with a figure card OPENS on the wide: the face is small there, so the big card has a free top band
             if carded and kind not in PIC_POPUP_ACTS:
                 order = [t for t in order if t != "wide"]
@@ -2063,28 +2109,63 @@ def live_picture_cycle(shots: list) -> int:
                     shots[q]["cards"] = []
             r = (gi * 2) % len(order) if order else 0      # each line of the same act starts one step further round the cycle
             order = order[r:] + order[:r]
+
+            def wide_ok(t):
+                return led["wide"] + led["crowd"] < wide_cap and led[t] < len(WIDE_VARIANTS if t == "wide" else CROWD_VARIANTS)
+
             if carded:
-                s["pic"], s["insert"] = "wide", True
-                s.pop("alt", None); s.pop("cam", None)
-                if crowd:
-                    s["crowd"] = True
-                n += 1
+                if led["wide"] + led["crowd"] < wide_cap and led["wide"] < len(WIDE_VARIANTS):
+                    s["pic"], s["insert"] = "wide", True
+                    s["wr"] = dict(WIDE_VARIANTS[led["wide"]]); led["wide"] += 1
+                    s["pk"] = npk.get("wide", 0); npk["wide"] = s["pk"] + 1
+                    s.pop("alt", None); s.pop("cam", None)
+                    if crowd:
+                        s["crowd"] = True
+                    n += 1
             for q in range(i + 1, j + 1 if order else i + 1):
-                t = order[(q - i - 1) % len(order)]
                 x = shots[q]
-                x["pic"], x["insert"] = t, True
+                txt = str(x.get("_txt") or "")
+                x["cards"] = []      # (Dec 8) a figure card stays on the line's opening cut only
+                ptype, obj, pw, award = None, None, "", False
+                for step in range(len(order)):      # the first picture type of the rotation that this reel still has in stock
+                    t = order[(q - i - 1 + step) % len(order)]
+                    if t in ("wide", "crowd"):
+                        if wide_ok(t):
+                            ptype = t
+                    elif t == "face":
+                        if led["face"] < min(FACE_MAX, len(FACE_VARIANTS)):
+                            ptype = t
+                    elif t == "hand":
+                        obj = live_insert_obj(kind, txt, led["objs"])
+                        if obj:
+                            ptype = t
+                    elif t == "prop":
+                        pw, award = live_prop_for(kind, txt, npk.get("prop", 0))
+                        if pw:
+                            ptype = t
+                    if ptype:
+                        break
+                if not ptype:
+                    continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
+                x["pic"], x["insert"] = ptype, True
                 x.pop("alt", None); x.pop("cam", None)
-                if t in ("wide", "crowd") and crowd:
-                    x["crowd"] = True
-                x["pk"] = npk.get(t, 0)      # the nth cut of this picture type: a different piece / the other hand / the other side
-                npk[t] = x["pk"] + 1
-                if t == "hand" and crowd:      # Dec 7 (Sam, Taylor: a giant guitar body filled the frame): a hand cut is the shared INSERT RIG (act.pins): forearms from the bottom doing the act, the object >= 15% of the frame
-                    x.pop("pic", None)
-                    x["act"] = {**(x.get("act") or {}), "pins": 1 + x["pk"] % 3}
-                elif t == "prop":
-                    x["pw"], x["award"] = live_prop_for(kind, str(x.get("_txt") or ""), x["pk"])
-                if t in PIC_NO_CARD:
-                    x["cards"] = []
+                x["pk"] = npk.get(ptype, 0)      # the nth cut of this picture type: a different piece / the other hand / the other side
+                npk[ptype] = x["pk"] + 1
+                if ptype in ("wide", "crowd"):
+                    tab = WIDE_VARIANTS if ptype == "wide" else CROWD_VARIANTS
+                    x["wr"] = dict(tab[led[ptype]]); led[ptype] += 1
+                    if crowd:
+                        x["crowd"] = True
+                elif ptype == "face":
+                    x["fr"] = dict(FACE_VARIANTS[led["face"]]); led["face"] += 1
+                elif ptype == "hand":      # Dec 7 (Sam, Taylor: a giant guitar body filled the frame): a hand cut is the shared INSERT RIG (act.pins): forearms from the bottom doing the act, the object >= 15% of the frame
+                    x.pop("pic", None)      # Dec 8: the object (mic / guitar / cash fan) is a NEW one for this reel
+                    led["objs"].add(obj)
+                    x["act"] = {**(x.get("act") or {}), "pins": 1 + (len(led["objs"]) % 2), "obj": obj}
+                elif ptype == "prop":
+                    x["pw"], x["award"] = pw, award
+                    x["obj_line"] = True      # the line names this object as its subject: a picture of it with nobody in it is allowed
+                if ptype in PIC_NO_CARD:
                     x["things"] = []
                 n += 1
             gi += 1
@@ -2413,24 +2494,30 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
     if shots and shots[-1].get("build"):       # Dec 7 (Sam, Taylor): a LIVE Short ends like a BUILD one: the last cut walks out through the door (never standing beside boxes / walking away in the room)
         last = shots[-1]
         out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
-        if last["n"] >= 24:
-            h = max(12, min(last["n"] // 2, 40))
+        d_act, d_t0 = ({"kind": "open_door", "lookBack": True}, 48) if live else ({"kind": "open_door"}, 70)      # Dec 8 (Sam, Taylor 5: only his back): a LIVE ending steps into the doorway, TURNS BACK to the camera and waves (act.lookBack); it needs >= 36 frames (1.2 s) to show the turn
+        h_live = 36      # (the turn back + wave: 1.2 s)
+        if live and last["n"] - h_live < 12 and len(shots) >= 2 and shots[-2]["n"] - (h_live - (last["n"] - 12)) >= 24:
+            rest = h_live - (last["n"] - 12)      # the room cut keeps >= 12 frames; the rest of the door's frames come off the cut before
+            shots[-2]["n"] -= rest; last["a"] -= rest; last["n"] += rest
+        if last["n"] >= (h_live + 12 if live else 24):
+            h = h_live if live else max(12, min(last["n"] // 2, 40))
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
-                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": {"kind": "open_door"},
-                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 70,
+                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": d_act,
+                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": d_t0,
                     "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25}}      # Dec 5: from just behind him, medium: the back-walk fills >= 30% of the frame, the door closes after
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "ms", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 70, "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
+            last.update({"set": out_set, "view": "ms", "act": d_act, "cards": [], "things": [], "t0": d_t0, "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
     if live:
         live_picture_cycle(shots)      # Dec 7 (Sam, Taylor): a long line cycles wide + crowd / face / hand / crowd POV / prop, never the same picture nudged
-    vary_similar_shots(shots, 0.85 if live else 1.2)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
+        live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
+    vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
 def ah_shots(plan: dict) -> list:

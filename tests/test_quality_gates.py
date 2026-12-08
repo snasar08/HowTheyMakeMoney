@@ -112,7 +112,8 @@ def test_hidden_face_fails_and_autofix_swings_the_camera():
     v = qg.check([back])
     assert "face_hidden" in rules(v)
     walk = dict(back, pose="walk")
-    assert "face_hidden" not in rules(qg.check([walk]))
+    assert "face_hidden" not in rules(qg.check([walk, dict(pr(10, 1), face={"ang": 10})]))      # a walk-away is exempt ...
+    assert "face_hidden" in rules(qg.check([dict(pr(0, 0), face={"ang": 10}), walk]))           # ... EXCEPT on the last shot (Dec 8, Taylor 5: the ending must show the face)
     shots = [{"alt": {"yaw": 0.8, "k": 1.0, "dy": 0.0}}]
     qg.autofix(shots, v)
     assert shots[0]["alt"]["yaw"] == 0.0
@@ -405,3 +406,34 @@ def test_repeat_threshold_tuned_on_taylor_sheets_separates_same_from_different(t
         (tmp_path / f"{src}.jpg").rename(tmp_path / f"{dst}.jpg")
     fails = qg.check_repeated_shots(probes, str(tmp_path) + "/", shots)
     assert [x["shot"] for x in fails] == [1]
+
+
+def test_dec8_live_gates():
+    """Dec 8 (Sam, Taylor 5): insert object >= 15% VISIBLE, nobody in a shot, a card once per reel, a wide combination once per reel"""
+    ins = dict(pr(0, 0, insert=True), pins=True, product={"area": 0.6, "vis": 0.08, "box": [-0.5, -0.5, 0.5, 0.5], "colours": 4, "blank": 0.2, "sleeve": 0.0, "arm": 0.3})
+    shots = [{"build": True, "act": {"kind": "guitar", "pins": 1}}]
+    assert "product_small" in rules({"fails": qg.check_build([ins], shots)})
+    ok = dict(ins, product=dict(ins["product"], vis=0.2))
+    assert not qg.check_build([ok], shots)
+    nobody = dict(pr(0, 0, insert=True), pic="prop", subj={"vis": 0, "occ": 0})
+    assert "no_person" in rules({"fails": qg.check_build([nobody], [{"build": True, "pic": "prop"}])})
+    assert not [x for x in qg.check_build([nobody], [{"build": True, "pic": "prop", "obj_line": True}]) if x["rule"] == "no_person"]
+    card = {"text": "149", "sub": "SHOWS"}
+    assert "card_repeat" in rules({"fails": qg.check_plan([{"cards": [card]}, {"cards": []}, {"cards": [dict(card)]}], True)})
+    w = {"a": 0.4, "k": 1.0, "h": 1.0, "sx": 0.0}
+    assert "wide_repeat" in rules({"fails": qg.check_plan([{"pic": "wide", "wr": w}, {"pic": "crowd", "wr": dict(w)}], True)})
+    assert not qg.check_plan([{"pic": "wide", "wr": w}, {"pic": "wide", "wr": dict(w, a=-0.4)}], True)
+
+
+def test_dec8_ledger_every_wide_new_and_each_insert_object_once():
+    """the planner's ledger tables give every wide / crowd a different (side, size, zone, hero position); the insert objects are never repeated"""
+    keys = [qg.wide_combo({"pic": "wide", "wr": v}) for v in toon.WIDE_VARIANTS] + [qg.wide_combo({"pic": "wide", "wr": v}) for v in toon.CROWD_VARIANTS]
+    assert len({k[1:] for k in keys}) == len(keys)
+    used = set()
+    assert toon.live_insert_obj("sing_stage", "she sings", used) == "mic"
+    used.add("mic")
+    assert toon.live_insert_obj("sing_stage", "she sings", used) == "guitar"
+    used.add("guitar")
+    assert toon.live_insert_obj("sing_stage", "she sings", used) is None
+    cards = [{"cards": [{"text": "149", "sub": "SHOWS"}]}, {"cards": [{"text": "149", "sub": "SHOWS"}]}]
+    assert toon.live_cards_once(cards) == 1 and not cards[1]["cards"]
