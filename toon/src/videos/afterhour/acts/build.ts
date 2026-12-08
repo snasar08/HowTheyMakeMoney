@@ -656,11 +656,19 @@ const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_mod
 const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });
 export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, LOOP[k] ? { ...d, build(c: ActCtx): ActRun { const r = d.build(c), L = LOOP[k]; return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } } : d]));
 BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4: never a man standing in the doorway: he walks up, pushes the door and WALKS THROUGH it into the lit room, then it loops
-  c.arg = { ...((c.arg ?? {}) as object), noSpark: true, doorClose: (t: number) => seg(t >= 3.4 ? t % 3.4 : t, 2.6, 3.2) };   // he walks in, back to the camera, and the door swings shut behind him
+  const lookBack = !!(c.arg as { lookBack?: boolean } | undefined)?.lookBack;      // Dec 8 (Sam, Taylor 5: the ending showed him only from behind): a LIVE ending walks to the door, steps in, TURNS BACK to the camera and waves (the door stays open)
+  c.arg = { ...((c.arg ?? {}) as object), noSpark: true, doorClose: lookBack ? undefined : (t: number) => seg(t >= 3.4 ? t % 3.4 : t, 2.6, 3.2) };   // he walks in, back to the camera, and the door swings shut behind him
   const inner = EVERYDAY.open_door.build(c), L = 3.4, { hero } = c;
   return { tick(t: number) {
     const tt = t >= L ? t % L : t, out = inner.tick(tt);
     if (tt < 0.55) return out;
+    if (lookBack) {
+      const kx = seg(tt, 0.55, 1.45), kz = seg(tt, 1.45, 1.7), tn = seg(tt, 1.7, 2.0), x0 = 0.55;
+      hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + 0.28 - 0.4 * kz);
+      hero.root.rotation.y = tt < 1.7 ? 1.2 + (Math.PI - 1.2) * seg(tt, 0.9, 1.45) : Math.PI + (0.12 - Math.PI) * tn;      // away into the doorway, then round to face the lens (through the side: a real turn)
+      const pose = tn >= 1 ? ("wave" as const) : ("walk" as const), ex2 = tn >= 1 ? ("laugh" as const) : ("smile" as const);
+      hero.set(tt, pose, ex2); return { pose, t: tt, expr: ex2 };
+    }
     const k = Math.min(1, (tt - 0.55) / (2.95 - 0.55)), x0 = 0.55, z0 = 0.28, kx = Math.min(1, k / 0.4), kz = Math.max(0, (k - 0.4) / 0.6), turn = Math.min(1, Math.max(0, (k - 0.3) / 0.15));
     hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + z0 - (z0 + 1.2) * kz);   // along the wall to the door, then THROUGH it (away from the camera) into the lit hallway
     hero.root.rotation.y = 1.2 + (Math.PI - 1.2) * turn;
