@@ -256,3 +256,14 @@ def test_repeat_check_flags_the_same_picture_and_the_same_insert(tmp_path):
     from pipeline.repeat_check import repeated_shots
     assert [x["shot"] for x in repeated_shots([(0, a), (1, c), (2, b)])] == [2]
     assert not repeated_shots([(0, a), (1, c)])
+
+
+def test_face_cut_probe_flags_a_synthetic_head_half_outside_the_frame():
+    """Dec 8: faceCutChars on synthetic people: a head half outside the frame fails (and one mostly inside the edge margin), a centred / fully gone / skipped (cast) one does not"""
+    import shutil, subprocess, pathlib
+    deno = shutil.which("deno")
+    if not deno:
+        import pytest; pytest.skip("no deno")
+    d = pathlib.Path(__file__).resolve().parent.parent / "toon"
+    r = subprocess.run([deno, "run", "-A", "--sloppy-imports", "src/videos/afterhour/probe.check.ts"], cwd=d, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
