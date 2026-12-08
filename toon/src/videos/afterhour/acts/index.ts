@@ -3,7 +3,7 @@ import { SPORTS } from "./sports";
 import { DAILY } from "./daily";
 import { SPORTS2 } from "./sports2";
 import { BIZ } from "./biz";
-import { CREATOR } from "./creator";
+import { CREATOR, cashInsert } from "./creator";
 import { FOOD } from "./food";
 import { SPORTS3 } from "./sports3";
 import { SPORTS4 } from "./sports4";
@@ -12,3 +12,4 @@ import { BUILD } from "./build";
 import { LIVE } from "./live";
 export type { ActCtx, ActRun, ActDef } from "./types";
 export const ACTS: Record<string, ActDef> = { ...SPORTS, ...DAILY, ...SPORTS2, ...BIZ, ...CREATOR, ...FOOD, ...SPORTS3, ...SPORTS4, ...EVERYDAY, ...BUILD, ...LIVE };   // SPORTS3: its golf_swing / count_cash replace the Nov 27 failures; SPORTS4: football_catch, gym_flip, swim, boxing_combo
+const CC0 = ACTS.count_cash; if (CC0) ACTS.count_cash = { ...CC0, build: (c) => (c.arg?.pins ? cashInsert(c) : CC0.build(c)) };      // Dec 8: the cash hand INSERT is the shared insert rig (fanned notes), not a camera on the act
