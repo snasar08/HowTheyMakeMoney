@@ -92,8 +92,20 @@ export function probeFrame(p: ProbeIn) {
       let faceCover = 0; if (!rig && hero.root.visible) { const hc = hero.root.getWorldPosition(new THREE.Vector3()); hc.y += hero.headY * hero.root.scale.y; const c0 = hc.clone().project(cam), c1 = hc.clone().add(new THREE.Vector3(0, 0.2, 0)).project(cam), c2 = hc.clone().add(new THREE.Vector3(0.2, 0, 0).applyQuaternion(cam.quaternion)).project(cam);
         const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x), fx0 = c0.x - rx, fx1 = c0.x + rx, fy0 = c0.y - ry, fy1 = c0.y + ry;
         if (objDist < cam.position.distanceTo(hc) && c0.z < 1) faceCover = (Math.max(0, Math.min(fx1, nb.x1) - Math.max(fx0, nb.x0)) * Math.max(0, Math.min(fy1, nb.y1) - Math.max(fy0, nb.y0))) / Math.max(1e-6, (fx1 - fx0) * (fy1 - fy0)); }
+      // Dec 8 (product_generic, ported from BUILD 2d8755a): how many distinct colours the object shows and how much of its box ONE plain mesh covers (a blank slab = < 3 colours or > 50%)
+      const cols = new Set<string>(); let blank = 0; const boxA = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
+      for (const g of objs) g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color || (mt.transparent && mt.opacity < 0.5)) return;
+        const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
+        if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
+      // Dec 8 (hands drawn through the object): the deepest a rig hand / thumb sphere sits inside the object's world box (0 = outside or touching)
+      let handPen = 0;
+      if (rig && !ob.isEmpty()) scene.traverse((o) => { if ((o.name !== "forearm_hand" && o.name !== "forearm_thumb") || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
+        const ctr = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), rad = ((o as THREE.Mesh).geometry as THREE.SphereGeometry).parameters.radius * new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x;
+        const q = ctr.clone().clamp(ob.min, ob.max), d = ctr.distanceTo(q);
+        const pen = d > 1e-6 ? Math.max(0, rad - d) : rad + Math.min(ctr.x - ob.min.x, ob.max.x - ctr.x, ctr.y - ob.min.y, ob.max.y - ctr.y, ctr.z - ob.min.z, ob.max.z - ctr.z);
+        handPen = Math.max(handPen, pen); });
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3) };
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3) };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

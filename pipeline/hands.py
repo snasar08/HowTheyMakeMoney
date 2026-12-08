@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import re
 
-KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook")
+KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook", "serve")
 ACT_PREFIX = "hand_"
 CYCLE = (2, 3, 2)          # close-ups between two mid-shot results: 2, 3, 2, 2, 3 ...
 
 # step verb -> act (first match wins; the object tag decides when the verb is generic)
-_VERB = [("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|serve|mix|stir"),
+_VERB = [("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("serve", r"serve|present|offer|enjoy|sip"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|mix|stir"),
          ("tap", r"tap|swipe|pay|scan|insert|check ?out|touch|charge|buy|purchase"),
          ("press", r"press|push|click|dial|type|enter|order|call|choose|select|text|scroll|play|subscribe|log|sign in|punch|key"),
          ("hide", r"hide|pocket|slip|stash|sneak|tuck|keep|pocketing|conceal|bury|skim"),
@@ -156,7 +156,7 @@ MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juic
           "stack": r"coin|cash|money|bill|card|book|paper|sheet|bread|cheese|slice|toast", "press": r"keypad|button|key|pin|phone|screen|atm",
           "hide": r"cash|coin|card|money|bill", "open": r"box|gift|parcel|package|crate|envelope|bag|case",
           "write": r"paper|receipt|form|note|list|bill|check|contract|notebook|page|sheet", "fold": r"paper|sheet|plane|corner|wing|flap|edge",
-          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|pan|skillet|butter"}
+          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|pan|skillet|butter", "serve": r"cup|mug|tea|coffee"}
 
 
 def hands_missing(step: str | None, obj: str | None) -> str | None:
@@ -170,6 +170,20 @@ def hands_missing(step: str | None, obj: str | None) -> str | None:
     if not re.search(r"\b(?:" + MODELS[kind] + r")", ob):
         return f"act hand_{kind} has no model for the object {obj!r}: build it in acts/hands.ts (item / body) and add it to hands.MODELS"
     return None
+
+
+OBJ_SYN = {"note": r"write|written|time|jot|list|note|pad|paper", "tea": r"tea|brew|steep|cup", "water": r"water|pour|kettle|boil", "hot water": r"water|kettle|boil", "milk": r"milk|cream|splash", "cup": r"cup|mug|tea|coffee", "card": r"card|tap|pay", "cash": r"cash|money|bill|dollar|coins?"}
+
+
+def object_named(obj: str | None, text: str | None) -> bool:
+    """The hands object is something the line itself names (a word of it, a plural / synonym): an insert shows what its own line says (Dec 8)."""
+    o, t = (obj or "").lower().strip(), (text or "").lower()
+    if not o or not t:
+        return True
+    words = [w for w in re.findall(r"[a-z]+", o) if len(w) > 2 and w not in ("the", "and", "with", "for", "of")]
+    if any(re.search(r"\b" + re.escape(w.rstrip("s")) + r"s?\b", t) for w in words):
+        return True
+    return any(re.search(r"\b(?:" + rx + r")", t) for k, rx in OBJ_SYN.items() if k in o)
 
 
 def liquid_of(obj: str, fallback: str = "#6b3f1d") -> str:
@@ -186,11 +200,13 @@ def act_for(sc: dict, theme: dict) -> dict:
         num = str(cd["text"])[:8]
     obj = str(sc.get("hands") or "")
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
+    line = re.sub(r"\s+", " ", str(sc.get("text") or sc.get("line") or sc.get("narration") or "")).strip()[:140]
+    arg.update(line=line, **({"reveal": "teabag"} if kind == "open" and re.search(r"tea ?bag", line, re.I) else {}))        # the sentence: the room keeps only props it names; a box that "takes out a tea bag" shows the bag coming out
     arg.update(skin="#" + str((theme.get("hero") or {}).get("skin") or "c68642").lstrip("#"), kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
-KIT = {"throw": "range", "cook": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
@@ -201,8 +217,8 @@ HERO_X = -0.4                                                                # t
 INS_ELEV = (25.0, 45.0)                                                      # an insert looks down at the object from 25-45 degrees above the table (a grazing low camera sees the front of everything; a steep one is a floor plan)
 INS_AZ_APART = 25.0                                                          # consecutive inserts differ by >= 25 degrees of azimuth
 INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
-FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25)}
-HGT = {"open": 0.32, "cook": 0.1}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
+FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25), "serve": (0.28, 0.28)}
+HGT = {"open": 0.32, "cook": 0.1, "serve": 0.3}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
 def _vw(view: str, dolly: float = 1.0):
     """(from, to, look) of a named camera pulled back (dolly > 1) or pushed in (< 1) along its line to the look point (Ah.tsx zoomV does the same with act.zoom)."""
     from . import facemap

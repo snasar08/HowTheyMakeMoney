@@ -131,6 +131,8 @@ SWAP_ACT = {"idle": "point_map"}
 
 _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap never returns to a camera that failed)
 OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
+HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
+HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
 
 
@@ -156,6 +158,10 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("object_cut", f"step object touches or leaves the frame edge {o.get('box')}")
         if close and p.get("rig") and float(o.get("sleeve") or 0) > 0.10:
             add("sleeve_over_object", f"a sleeve covers {float(o.get('sleeve')) * 100:.0f}% of the object (> 10%)")
+        if close and o.get("colours") is not None and int(o["colours"]) < 3:      # Dec 8 (BUILD product_generic, ported): the object shows 3+ colours: a plain slab / blank box is not a recognisable object
+            add("product_generic", f"the object shows only {o['colours']} colour(s) (< 3): a plain slab, not a recognisable object")
+        if close and p.get("rig") and float(o.get("handPen") or 0) > HAND_PEN_MAX:      # Dec 8 (Sam, tea6: hands drawn through the box): a hand never sits inside the object box deeper than 1 cm
+            add("hand_intersects", f"a hand is {float(o['handPen']) * 100:.1f} cm inside the object box (> 1 cm)")
         if o.get("occ"):
             add("obj_occluded", o["occ"])
         for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
@@ -165,6 +171,11 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("face_covered", f"the step object covers {float(o.get('face')) * 100:.0f}% of his face box")
         if not close and o.get("share", 0) < 0.003:
             add("result_invisible", "the result shot does not show the step object")
+        hb = (p.get("hero") or {}).get("box")
+        if not close and str(shots[sh].get("view") or "").startswith("actwide") and not kind.startswith("hand_throw") and hb:      # Dec 8 (tea6 shot 6: a tiny hero in a whole cafe): a wide shows the hero at >= 15% of the frame
+            ar = max(0.0, min(1.0, hb[2]) - max(-1.0, hb[0])) * max(0.0, min(1.0, hb[3]) - max(-1.0, hb[1])) / 4
+            if ar < HERO_WIDE_MIN:
+                add("wide_hero_small", f"the hero covers {ar * 100:.1f}% of the wide frame (< 15%)")
     return fails
 
 
@@ -187,19 +198,82 @@ def thumb_repeats(prefix: str, shots: list[dict], frames: list[int]) -> list[dic
     return out
 
 
+def check_object_pixels(probes: list[dict], prefix: str) -> list[dict]:
+    """Dec 8 (BUILD product_generic pixel rule, ported 2d8755a): in the still, the step object's box must not be one flat colour: the dominant colour (8 levels per channel, the backdrop's own colours left out) covers <= 50% of its pixels."""
+    try:
+        from PIL import Image
+        from collections import Counter
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        o = p.get("obj") or {}
+        if not p.get("hands") or not p.get("rig") or not o.get("box"):
+            continue
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        W, H = im.size
+        x0, y0, x1, y1 = o["box"]
+        box = (max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H)))
+        if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+            continue
+        qz = lambda im2: [tuple(v // 32 for v in q) for q in (im2.get_flattened_data() if hasattr(Image.Image, "get_flattened_data") else im2.getdata())]
+        mx, my = max(4, (box[2] - box[0]) // 8), max(4, (box[3] - box[1]) // 8)
+        big = (max(0, box[0] - mx), max(0, box[1] - my), min(W, box[2] + mx), min(H, box[3] + my))
+        ring = qz(im.crop(big).resize((60, 60)))
+        inner = {(int((x - big[0]) / max(1, big[2] - big[0]) * 60), int((y - big[1]) / max(1, big[3] - big[1]) * 60)) for x, y in [(box[0], box[1]), (box[2], box[3])]}
+        (ix0, iy0), (ix1, iy1) = sorted(inner)[0], sorted(inner)[-1]
+        ringpx = [c for k, c in enumerate(ring) if not (ix0 <= k % 60 < ix1 and iy0 <= k // 60 < iy1)]
+        bg = {c for c, n in Counter(ringpx).items() if n / max(1, len(ringpx)) >= 0.08}      # the backdrop colours just outside the object
+        px = [c for c in qz(im.crop(box).resize((40, 40))) if c not in bg] or [(0, 0, 0)]
+        share = Counter(px).most_common(1)[0][1] / len(px)
+        if share > 0.5:
+            fails.append({"rule": "product_generic", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat colour covers {share * 100:.0f}% of the object (> 50%): a blank face"})
+    return fails
+
+
+def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+    """Dec 8 repeated_shot (pixel, s3 repeat_check.py, threshold 0.45): every shot's probed frame (32x57 grayscale, global SSIM) against EVERY earlier non-insert shot, and every INSERT against EVERY earlier insert on the object's own crop (BUILD rule, ported)."""
+    from .repeat_check import repeated_inserts, repeated_shots
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int) and p.get("hands"):
+            by.setdefault(p["shot"], []).append(p)
+    items, ins = [], []
+    for sh in sorted(by):
+        ps = sorted(by[sh], key=lambda q: q.get("f", 0))
+        mid = ps[len(ps) // 2]
+        img = f"{prefix}{mid.get('f')}.jpg"
+        if mid.get("rig"):
+            ins.append((sh, img, (mid.get("obj") or {}).get("box")))
+        else:
+            items.append((sh, img))
+    out = repeated_shots(items) + repeated_inserts(ins)
+    seen, res = set(), []
+    for x in out:
+        if x["shot"] in seen:
+            continue
+        seen.add(x["shot"]); x["frame"] = by[x["shot"]][0].get("f"); res.append(x)
+    return res
+
+
 def autofix(shots: list[dict], verdict: dict) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
     done = []
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "result_invisible")
+    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
         for i in sorted(set().union(*[by[r] for r in hand_rules if r in by])):
             if 0 <= i < len(shots):
                 rules = {r for r in hand_rules if i in by.get(r, set())}
+                if "repeated_shot" in rules:
+                    rules.add("repeated_picture")      # the pixel rule uses the same swap as the thumbnail one
                 done.append(f"shot {i}: {hands_gate.swap(shots, i, tried, rules)}")
         for r in hand_rules:
             by.pop(r, None)
@@ -250,7 +324,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur)
+            hf = check_hands(probes, cur) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)

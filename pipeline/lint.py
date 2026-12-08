@@ -74,8 +74,17 @@ def lint_hands(s: dict) -> list[str]:
     cited = re.split(r"Our math", s.get("description") or "")[0]   # only what the sources say; derived "Our math" figures and made-up examples stay in the narration
     flat = cited.replace(",", "")
     for i, sc in enumerate(s.get("scenes", [])):
-        for j, t in enumerate(sc.get("toon") or []):
+        from . import tts as _tts
+        sents = [x for x, _q, bq in _tts.sentences(_tts.speakable(sc.get("narration", ""))) if not bq] or [sc.get("narration", "")]
+        tl = sc.get("toon") or []
+        if len(tl) != len(sents):          # Dec 8 (tea 228: 8 tags on 5 lines made the planner read the first five and show a box for "pour milk"): ONE tag per sentence, in order
+            err.append(f"scene {i + 1}: {len(tl)} toon tags for {len(sents)} sentence(s): the planner pairs them in order, so write exactly one {{step, hands}} per sentence")
+        for j, t in enumerate(tl):
             w = f"scene {i + 1} sentence {j + 1}"
+            if int(re.sub(r"\D", "", str(s.get("id") or "0")) or 0) >= 228 and isinstance(t, dict) and j < len(sents) and str(t.get("hands") or "").strip():      # scripts 224-227 predate this rule (their tags are re-checked when they are next touched)
+                from . import hands as _h
+                if not _h.object_named(t.get("hands"), sents[j]):      # Dec 8: an insert shows the object its OWN line names
+                    err.append(f"{w}: the hands object {t.get('hands')!r} is not named in the line {sents[j]!r}: every insert shows what its own line says")
             if not isinstance(t, dict) or not str(t.get("step") or "").strip() or not str(t.get("hands") or "").strip():
                 err.append(f"{w}: hands format needs both a step verb and a hands object (e.g. \"step\": \"tap\", \"hands\": \"card\")")
                 continue

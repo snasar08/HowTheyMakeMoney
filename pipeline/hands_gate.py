@@ -100,7 +100,7 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
     if "repeated_picture" in rules:
         # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
-        pool2 = pool + [v for v in hands.WIDE_VIEWS if mid and v not in pool and hands.view_ok(v) and not str(a["kind"]).startswith("hand_throw")]
+        pool2 = list(pool)      # Dec 8: never a wide as the fallback for a repeated mid (tea6 shot 6: a tiny hero in a whole cafe); wide_hero_small gates any wide that is planned
         seen = {(sh["view"], int((sh["act"].get("arg") or {}).get("var", 0)) % 2) for j, sh in enumerate(shots) if j != i}
         seen_v = {v for v, _ in seen}
         done = tried.setdefault(i, {s["view"]})

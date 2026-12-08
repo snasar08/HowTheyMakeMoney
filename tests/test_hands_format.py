@@ -226,3 +226,45 @@ def test_every_planner_camera_exists_in_the_renderer():
         m = re.search(rf"^\s*{v}:\s*\{{ from: \[([^\]]*)\], to: \[([^\]]*)\], look: \[([^\]]*)\]", ts, re.M)
         got = [[float(x) for x in g.split(",")] for g in m.groups()]
         assert got == [list(a), list(b), list(l)], f"{v}: Ah.tsx differs from facemap.py"
+
+
+def test_dec8_object_features_hand_clearance_wide_hero_and_tags():
+    """Dec 8 (Sam, tea6): blank boxes, hands through the object, a tiny hero in a wide, tags that do not match the lines."""
+    from pipeline import quality_gates as qg
+    base = {"shot": 0, "f": 3, "hands": True, "rig": True, "obj": {"share": 0.2, "full": True, "box": [-0.5, -0.5, 0.5, 0.5], "occ": [], "colours": 4, "handPen": 0.0}, "arms": [{"shoulder": True, "hand": True}] * 2}
+    shots = [{"act": {"kind": "hand_open"}, "view": "acthIf"}]
+    assert qg.check_hands([base], shots) == []
+    assert {f["rule"] for f in qg.check_hands([dict(base, obj=dict(base["obj"], colours=2))], shots)} == {"product_generic"}        # fewer than 3 colours
+    assert {f["rule"] for f in qg.check_hands([dict(base, obj=dict(base["obj"], handPen=0.03))], shots)} == {"hand_intersects"}      # a hand 3 cm inside the object box
+    assert qg.check_hands([dict(base, obj=dict(base["obj"], handPen=0.008))], shots) == []
+    wide = [{"act": {"kind": "hand_open_mid"}, "view": "actwide"}]
+    mid = {"shot": 0, "f": 3, "hands": True, "obj": {"share": 0.05, "full": True, "box": [0, 0, 0.2, 0.2], "occ": []}, "arms": []}
+    tiny, big = dict(mid, hero={"box": [-0.9, -0.2, -0.4, 0.2]}), dict(mid, hero={"box": [-1.0, -0.8, 0.2, 0.9]})
+    assert {f["rule"] for f in qg.check_hands([tiny], wide)} == {"wide_hero_small"} and qg.check_hands([big], wide) == []
+    assert qg.check_hands([tiny], [{"act": {"kind": "hand_throw_mid"}, "view": "actwide"}]) == []                                    # the plane's flight keeps its whole-room wide
+    # the line names the object; one tag per sentence
+    assert hands.object_named("box", "Open the box and take out one tea bag.") and hands.object_named("hot water", "Pour hot water over the tea bag.")
+    assert not hands.object_named("coins", "Open the box and take out one tea bag.")
+    sc = json.loads(Path("content/scripts/228-hands-perfect-tea.json").read_text(encoding="utf-8"))
+    assert lint.lint_hands(sc) == []
+    bad = json.loads(json.dumps(sc)); bad["scenes"][3]["toon"].append({"mood": "happy", "step": "pour", "hands": "tea"})
+    assert any("toon tags for" in e for e in lint.lint_hands(bad))
+    bad = json.loads(json.dumps(sc)); bad["scenes"][1]["toon"][0]["hands"] = "coins"
+    assert any("not named in the line" in e for e in lint.lint_hands(bad))
+    # the plan carries the line + the tea bag reveal to the act; each line draws its own object
+    sh = toon.ah_shots(toon.make_plan(sc))
+    args = [s["act"]["arg"] for s in sh]
+    assert {a["obj"] for a in args} == {"cup of tea", "box", "hot water", "milk", "note"}
+    assert all(a.get("reveal") == "teabag" for a in args if a["obj"] == "box") and all("tea bag" in a["line"].lower() for a in args if a["obj"] == "box")
+
+
+def test_dec8_repeat_inserts_use_the_object_crop(tmp_path):
+    from PIL import Image, ImageDraw
+    from pipeline.repeat_check import repeated_inserts
+    def pic(name, rect, col):
+        im = Image.new("RGB", (180, 320), (30, 60, 40)); d = ImageDraw.Draw(im); d.rectangle(rect, fill=col); p = tmp_path / name; im.save(p); return str(p)
+    box = [-0.5, -0.4, 0.5, 0.4]
+    a, b = pic("a.jpg", (45, 90, 135, 230), (240, 240, 200)), pic("b.jpg", (47, 92, 137, 232), (240, 240, 200))
+    c = pic("c.jpg", (10, 10, 100, 80), (240, 240, 200))
+    assert [x["shot"] for x in repeated_inserts([(0, a, box), (1, c, box), (2, b, box)])] == [2]
+    assert repeated_inserts([(0, a, box), (1, c, box)]) == []

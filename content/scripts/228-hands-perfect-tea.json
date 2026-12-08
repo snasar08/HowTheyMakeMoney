@@ -64,8 +64,8 @@
    "toon": [
     {
      "mood": "happy",
-     "step": "open",
-     "hands": "box"
+     "step": "serve",
+     "hands": "cup of tea"
     }
    ]
   },
@@ -92,11 +92,6 @@
     }
    },
    "toon": [
-    {
-     "mood": "happy",
-     "step": "open",
-     "hands": "box"
-    },
     {
      "mood": "happy",
      "step": "open",
@@ -130,12 +125,7 @@
     {
      "mood": "happy",
      "step": "pour",
-     "hands": "water"
-    },
-    {
-     "mood": "happy",
-     "step": "pour",
-     "hands": "tea"
+     "hands": "hot water"
     }
    ]
   },
@@ -166,11 +156,6 @@
      "mood": "happy",
      "step": "pour",
      "hands": "milk"
-    },
-    {
-     "mood": "happy",
-     "step": "pour",
-     "hands": "tea"
     }
    ]
   },
