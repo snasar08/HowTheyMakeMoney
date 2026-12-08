@@ -161,7 +161,7 @@ const mouthOf = (c: Char, ry = c.root.rotation.y) => {
 };
 /** a handheld mic: grip along local +y, ball head at the top */
 const handMic = (headK = 1, shortGrip = false) => {
-  const g = new THREE.Group(), grid = canvasTex(64, 64, (x) => { x.fillStyle = "#98a0ae"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#3d4352"; for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) x.fillRect(i * 8 + 2, k * 8 + 2, 4, 4); });
+  const g = new THREE.Group(), grid = canvasTex(64, 64, (x) => { x.fillStyle = "#b9c0cf"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#2d3342"; for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) x.fillRect(i * 8 + 1, k * 8 + 1, 6, 6); });
   cy(g, 0.03, shortGrip ? 0.12 : 0.2, "#23252f", 0, shortGrip ? 0.04 : 0, 0, 0.014, 0.022);      // (shortGrip: the insert mic handle ends just under the hand, it never pokes out of the frame)
   cy(g, 0.034, 0.02, "#ffcf2b", 0, 0.105, 0, 0.01);
   const head = sp(g, 0.062 * headK, toonMat("#98a0ae", { map: grid }), 0, 0.1 + 0.065 * headK, 0, 1, 1.05, 1, 0.016);
@@ -299,9 +299,10 @@ const streaming: ActDef = { pose: "talk", view: "actm", build(c: ActCtx): ActRun
 /** the acoustic guitar model (shared by the stage act and the hand insert): body + sound hole + neck with frets + strings + strap, built in `gt` (origin at the lower bout, neck along +x) */
 const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
   const sun = "#e8622a", edge = "#8a2f12";
-  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016); void bodyL; void bodyU;
+  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, neckK < 1 ? "#b8431a" : sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016);      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
   sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
-  cy(gt, 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
+  cy(gt, neckK < 1 ? 0.11 : 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
+  if (neckK < 1) { bx(gt, 0.34, 0.07, 0.02, "#5a2a12", -0.12, -0.14, 0.075, 0.004); sp(gt, 0.1, "#f6e8c6", -0.1, 0.1, 0.07, 1, 1, 0.1, 0); }
   const pg = bx(gt, 0.1, 0.17, 0.012, "#f6e8c6", -0.1, -0.1, 0.068, 0.006); pg.rotation.z = 0.4;
   bx(gt, 0.2, 0.025, 0.02, "#2a1a10", -0.12, -0.14, 0.07, 0.006);
   // neck + frets + head
@@ -328,7 +329,7 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
-    const S = 0.72 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.02 * Hh, -0.2 * Hh, 0);
+    const S = 0.76 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.05 * Hh, -0.2 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
@@ -345,7 +346,7 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   void notes;
   return { tick(t) {
     const bob = 0.04 * Hh * Math.sin(t * 9), sw = Math.sin(t * 3.2);
-    P.position.copy(base).add(new Vec(-0.1 * Hh + 0.02 * Hh * sw, 0.0, 0)); mic.position.set(0, -0.2 * Hh + bob, 0); mic.rotation.z = -0.22 + 0.08 * sw; G.updateMatrixWorld(true);
+    P.position.copy(base).add(new Vec(-0.04 * Hh + 0.02 * Hh * sw, 0.0, 0)); mic.position.set(0, -0.2 * Hh + bob, 0); mic.rotation.z = 0.05 * sw; G.updateMatrixWorld(true);
     const grip = mic.localToWorld(new Vec(0, 0.0, 0.0)), wave = new Vec(look.x - 0.32 * Hh + 0.12 * Hh * sw, look.y - 0.3 * Hh + 0.05 * Hh * Math.sin(t * 6.4), look.z + 0.05);
     const sh = rig.set(wave, grip); P.position.add(sh);
     armW(hero, "l", wave, [-1.2, -0.7, -0.3]); armW(hero, "r", grip, [1.2, -0.3, -0.5]);

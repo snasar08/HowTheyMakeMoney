@@ -2037,8 +2037,10 @@ PROP_NAMED = [(re.compile(r"\b(guitars?|acoustic)\b", re.I), "guitar"), (re.comp
 # (camera azimuth a round him, distance k, height h, where he stands in the frame sx), so no two wides share (side, size, background zone, hero position); the gate (quality_gates.wide_combo) checks the same key
 WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.1, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.1, "sx": 0.5}, {"a": 0.1, "k": 1.3, "h": 1.2, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]
 CROWD_VARIANTS = [{"a": 0.05, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.45, "k": 0.9, "h": 0.95, "sx": -0.5}, {"a": -0.45, "k": 1.1, "h": 1.05, "sx": 0.5}, {"a": -0.8, "k": 1.0, "h": 1.0, "sx": 0.0}]
-FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.35, "dk": 1.0, "sx": 0.0}, {"an": 0.0, "dk": 1.35, "sx": 0.5}, {"an": 0.7, "dk": 1.15, "sx": -0.5}, {"an": -0.8, "dk": 1.2, "sx": 0.5}]
-FACE_MAX = 3      # face pictures per reel
+FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx": 0.5}, {"an": 0.9, "dk": 1.25, "sx": -0.5}, {"an": -1.0, "dk": 1.0, "sx": 0.0}]
+# Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
+MID_VARIANTS = [{"a": 0.9, "k": 0.45, "h": 0.5, "sx": 0.5}, {"a": -0.9, "k": 0.45, "h": 0.4, "sx": -0.5}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 1.4, "k": 0.5, "h": 0.8, "sx": 0.0}, {"a": -1.4, "k": 0.5, "h": 0.8, "sx": 0.0}, {"a": 0.4, "k": 0.35, "h": 1.1, "sx": 0.3}]
+FACE_MAX = 2      # face pictures per reel
 LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
 
 
@@ -2087,8 +2089,9 @@ def live_picture_cycle(shots: list) -> int:
     next unused face variant; a hand insert takes an object not filmed yet (mic / guitar / cash fan: a different OBJECT each time, never the same close-up twice); a prop picture only for an object the line names;
     a figure card plays once. When a picture type has run out the cut keeps the act's own framing (the camera then varies by angle / size, vary_similar_shots). Returns how many cuts changed."""
     n, i, gi, npk = 0, 0, 0, {}
-    led = {"wide": 0, "crowd": 0, "face": 0, "objs": set()}
-    n_lines = sum(1 for k, s in enumerate(shots) if s.get("cards") and (k == 0 or not shots[k - 1].get("cards")))
+    led = {"wide": 0, "crowd": 0, "face": 0, "mid": 0, "objs": set()}
+    n_lines = sum(1 for k, s in enumerate(shots) if s.get("cards") and (k == 0 or not shots[k - 1].get("cards") or shots[k - 1]["cards"][0].get("text") != s["cards"][0].get("text")))
+    gc = [0]      # carded lines seen so far
     wide_cap = max(3, n_lines + 1)      # wides + crowd POVs together (every carded line opens on one wide)
     while i < len(shots):
         s = shots[i]
@@ -2102,6 +2105,8 @@ def live_picture_cycle(shots: list) -> int:
             if kind in PIC_POPUP_ACTS:
                 order = ["face", "hand", "wide"]      # counting cash: his face / the cash fan insert / a wide of the stage (the popup word shows on the wide cuts only)
             carded = bool(s.get("cards"))      # a line with a figure card OPENS on the wide: the face is small there, so the big card has a free top band
+            if carded:
+                gc[0] += 1
             if carded and kind not in PIC_POPUP_ACTS:
                 order = [t for t in order if t != "wide"]
             if kind in PIC_POPUP_ACTS:
@@ -2110,8 +2115,8 @@ def live_picture_cycle(shots: list) -> int:
             r = (gi * 2) % len(order) if order else 0      # each line of the same act starts one step further round the cycle
             order = order[r:] + order[:r]
 
-            def wide_ok(t):
-                return led["wide"] + led["crowd"] < wide_cap and led[t] < len(WIDE_VARIANTS if t == "wide" else CROWD_VARIANTS)
+            def wide_ok(t):      # (the wides still owed to the carded lines to come are kept back)
+                return led["wide"] + led["crowd"] + max(0, n_lines - gc[0]) < wide_cap and led[t] < len(WIDE_VARIANTS if t == "wide" else CROWD_VARIANTS)
 
             if carded:
                 if led["wide"] + led["crowd"] < wide_cap and led["wide"] < len(WIDE_VARIANTS):
@@ -2145,13 +2150,17 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     if ptype:
                         break
+                if not ptype and led["mid"] < len(MID_VARIANTS):
+                    ptype = "mid"      # nothing else in stock: the act's cut from a really different place (side-on / low / high)
                 if not ptype:
                     continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
                 x["pic"], x["insert"] = ptype, True
                 x.pop("alt", None); x.pop("cam", None)
                 x["pk"] = npk.get(ptype, 0)      # the nth cut of this picture type: a different piece / the other hand / the other side
                 npk[ptype] = x["pk"] + 1
-                if ptype in ("wide", "crowd"):
+                if ptype == "mid":
+                    x["wr"] = dict(MID_VARIANTS[led["mid"]]); led["mid"] += 1
+                elif ptype in ("wide", "crowd"):
                     tab = WIDE_VARIANTS if ptype == "wide" else CROWD_VARIANTS
                     x["wr"] = dict(tab[led[ptype]]); led[ptype] += 1
                     if crowd:
