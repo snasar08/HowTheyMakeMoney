@@ -307,7 +307,9 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
 /** Cards and things must sit fully inside the 9:16 frame (and clear of the top subtitle) at every moment of the shot's camera move:
  *  nudge them along the camera's right/up axes, and shrink them when they are simply too big for the view. */
 /** Dec 1 (best-shorts #2): the 2nd, 3rd ... piece of a long act shot is a new angle of the same moment: closer and / or slid sideways */
-const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number; kind?: string; arg?: { dolly?: number } }): T => {
+const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number; kind?: string; arg?: { dolly?: number; pan?: number[] } }): T => {
+  const pan = a?.kind?.startsWith("hand_") && a.arg?.pan?.length === 3 ? a.arg.pan as V3 : null;   // a hands insert AIMS at its object: the whole camera (from, to, look) slides by the fit's pan vector (acts/hands.ts self-fit)
+  if (pan) { const z = zoomV(V, a && { ...a, arg: { ...a.arg, pan: undefined } }), sh = (p: V3): V3 => [p[0] + pan[0], p[1] + pan[1], p[2] + pan[2]]; return { ...z, from: sh(z.from), to: sh(z.to), look: sh(z.look) }; }
   if (a && a.kind?.startsWith("hand_") && a.arg?.dolly && a.arg.dolly > 1) a = { ...a, zoom: (a.zoom ?? 1) * a.arg.dolly };   // a hands insert pulls its camera back along the view ray until its object fits (acts/hands.ts self-fit)
   if (!a || (!a.zoom && !a.side)) return V;
   const d0 = Math.hypot(V.from[0] - V.look[0], V.from[2] - V.look[2]);
