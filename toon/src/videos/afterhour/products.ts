@@ -48,10 +48,9 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
     row("unit2", 0.17, -0.07, (u) => { box(u, 0.2, 0.12, 0.022, "#15151a", 0, 0.06, 0, 0.006); box(u, 0.18, 0.1, 0.024, "#8fe0ff", 0, 0.06, 0.002, 0); box(u, 0.035, 0.125, 0.026, "#e60026", -0.118, 0.06, 0, 0.005); box(u, 0.035, 0.125, 0.026, "#1ea0e0", 0.118, 0.06, 0, 0.005); });
     row("unit3", -0.17, -0.005, (u) => { box(u, 0.17, 0.03, 0.12, "#fbfaf6", 0, -0.015, 0, 0.006); box(u, 0.17, 0.03, 0.12, "#2f6bd8", 0, 0.015, 0, 0.006); });
     row("unit4", 0.17, 0.05, (u) => { box(u, 0.12, 0.14, 0.03, "#e8b923", 0, 0.07, 0, 0.006); box(u, 0.08, 0.05, 0.012, "#2b3a2b", 0, 0.1, 0.018, 0); });
-  } else {                                                 // a STACK of 4 game cases: each with a black spine and a different coloured cover art band (the top one is lifted by useProduct)
-    const arts = ["#e63946", "#2a7de1", "#2fbf71", "#f4b400"];
-    for (let i = 0; i < 4; i++) { const c = new THREE.Group(); c.name = "case" + i; c.position.set(0.004 * (i % 2 ? 1 : -1), -0.075 + i * 0.05, 0); c.rotation.x = -0.18; g.add(c);
-      box(c, 0.12, 0.042, 0.1, "#f4f1ea", 0, 0, 0, 0.005); box(c, 0.122, 0.044, 0.02, "#15151a", 0, 0, -0.04, 0); box(c, 0.1, 0.03, 0.004, arts[i], 0, 0, 0.052, 0); box(c, 0.04, 0.012, 0.005, "#ffffff", 0.02, 0, 0.054, 0); }
+  } else {                                                 // Dec 8 (a game line): a CARTRIDGE going into a slot dock: grey dock with a dark slot + accent stripe, a grey cartridge with a coloured label (useProduct pushes it in and pulls it out)
+    box(g, 0.22, 0.09, 0.14, "#3a3f4a", 0, -0.07, 0, 0.007); box(g, 0.22, 0.02, 0.145, accent, 0, -0.105, 0, 0.004); box(g, 0.13, 0.012, 0.03, "#0d0d11", 0, -0.0235, 0, 0);
+    const cart = new THREE.Group(); cart.name = "cart"; cart.position.set(0, 0.04, 0); g.add(cart); box(cart, 0.1, 0.12, 0.022, "#b7bcc4", 0, 0, 0, 0.005); box(cart, 0.07, 0.05, 0.024, accent, 0, 0.012, 0, 0); box(cart, 0.04, 0.012, 0.026, "#ffffff", 0, 0.012, 0, 0); box(cart, 0.08, 0.016, 0.024, "#15151a", 0, -0.04, 0, 0);
   }
   return g;
 };
@@ -69,17 +68,17 @@ export const padRig = (g: THREE.Object3D, drop: number) => {
 /** Dec 4 (Nintendo: "he just holds it"): the hero USES the product in real, readable moves, one stroke per ~1.1 s (s runs 0..1..0 smoothly; the wrist travels >= 0.4 m per stroke, no fidgeting):
  *  deck: the hand fans the cards and DEALS the top card down onto the table; console: the cartridge is lifted out, then pushed in with a clear down-stroke; handheld: lifted up to play (screen lit, buttons
  *  pressed), then lowered (the lift itself is done by the act); tablet: a grip slides off and back on. Returns where his working hand goes (offset from the item centre, item units). */
-export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THREE.Vector3 => {
+export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0, sd = 1): THREE.Vector3 => {   // sd: +1 = the working hand is on the item's +x side, -1 = on its -x side (the act holds the product away from the camera)
   const by = (n: string) => g.getObjectByName(n);
   if (kind === "prod_deck") {
     const a = 0.1 + 0.3 * Math.min(1, s * 2); for (let i = 0; i < 5; i++) { const c = by("card" + i); if (c) c.rotation.z = (i - 2) * a; }
-    const h = new THREE.Vector3(0.08 * s, -0.04 - 0.17 * s, 0.1); const top = by("card4"); if (top) { top.position.x = h.x * 0.8; top.position.y = h.y + 0.06; top.rotation.z = (4 - 2) * a * (1 - s); }
+    const h = new THREE.Vector3(sd * 0.14 * s, -0.04 - 0.2 * s, 0.1); const top = by("card4"); if (top) { top.position.x = h.x * 0.8; top.position.y = h.y + 0.06; top.rotation.z = (4 - 2) * a * (1 - s); }
     return h;
   }
   if (kind === "prod_fleet") {      // units appear one after another (a growing row), the working hand lifts the newest one
     const n = 3 + Math.min(2, Math.floor(s * 2 + t * 0.5)); for (let i = 0; i < 5; i++) { const u = by("unit" + i); if (u) { u.visible = i < n; const k = i < n ? 1 : 0; u.scale.setScalar(k); } }
-    const nu = by("unit" + (n - 1)); if (nu) nu.position.y += 0.012 * Math.sin(t * 6);
-    return new THREE.Vector3(0.0, 0.05 + 0.05 * s, 0.08);
+    const ka = g.userData.ins ? 0.25 : 1, nu = by("unit" + (n - 1)); const fr = (s * 2 + t * 0.5) % 1; if (nu) { const b0 = (nu.userData.p0 ??= nu.position.clone()) as THREE.Vector3, p = 1 - Math.min(1, fr * 2.5); nu.position.set(b0.x + sd * ka * 0.2 * p * p, b0.y + ka * 0.2 * p * p, b0.z); }   // Dec 8: the next console is PLACED in the row: it comes in from above and the working hand carries it down onto its spot
+    return new THREE.Vector3(sd * 0.0, 0.05 + ka * 0.25 * (1 - Math.min(1, fr * 2.5)), 0.08);
   }
   if (kind === "prod_console") { padRig(g, (g.userData.padDrop as number) ?? 0); const c = by("cart"); const y = 0.025 + 0.17 * (1 - s); if (c) c.position.y = y; return new THREE.Vector3(0.0, y + 0.03, 0.05); }
   if (kind === "prod_handheld") {
@@ -88,11 +87,11 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0): THR
     return new THREE.Vector3(0.05, -0.07, 0.06);
   }
   if (kind === "prod_tablet") {
-    const x = 0.157 + 0.05 * (1 - s), R = by("ctrlR"); if (R) R.position.x = x;   // one grip slides off and back on (the other stays)
-    return new THREE.Vector3(x, 0, 0.05);
+    const x = 0.157 + (g.userData.ins ? 0.05 : 0.12) * (1 - s), R = by(sd > 0 ? "ctrlR" : "ctrlL"); if (R) R.position.x = sd * x;   // Dec 8: the side grip on the working hand's side is DETACHED (slides clear) and attached again
+    return new THREE.Vector3(sd * x, 0, 0.05);
   }
-  const top = by("case3"); if (top) { top.position.y = 0.075 + 0.1 * s; top.position.z = 0.04 * s; }   // the top game is lifted off the stack and set back
-  return new THREE.Vector3(0.07, 0.03 + 0.08 * s, 0.06);
+  const cart = by("cart"); const y = 0.04 + 0.16 * (1 - s); if (cart) cart.position.y = y;   // Dec 8: the cartridge is pushed down into the slot and pulled out again
+  return new THREE.Vector3(0, y + 0.075, 0.04);
 };
 
 /** the library piece: a small table with a tray and the product on it (~1.2 m wide), like foodStand */
