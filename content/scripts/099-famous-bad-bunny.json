@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 89,
   "title": "From Bagging Groceries to $232.5 Million",
   "name_card": "Bad Bunny",
@@ -357,5 +357,85 @@
     "height": 1.0
   },
   "first_comment": "What was your very first job? Bagging groceries is a great start 🛒",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-099-famous-bad-bunny",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-099-famous-bad-bunny/099-famous-bad-bunny.mp4",
+    "post_at": "2026-12-10T21:00:00-05:00",
+    "buffer_post": "6b1977d7a8fc8e54a056fb05",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-09T15:46:31.686241+00:00",
+    "seconds": 28.71,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The character is not visibly counting cash in the first act; he is just holding a stack of bills.",
+        "The character is not pointing up at a sign in the second act; he is holding a grocery bag.",
+        "The character is not performing a jaw drop in the third act; he is standing still.",
+        "The character is not singing on a stage in the fourth act; he is standing still.",
+        "The character is not performing an arms-wide gesture in the fifth act; he is standing still.",
+        "The character is not pointing up at a sign in the sixth act; he is standing still.",
+        "The character is not performing a jaw drop in the seventh act; he is standing still."
+      ],
+      "best_fix": "Animate the character to perform the specific physical actions described in the script for each segment rather than keeping him static.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "count_cash",
+          "frames": "0-153",
+          "clear": false,
+          "why": "The character is holding a stack of cash but not performing a counting motion."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "154-260",
+          "clear": false,
+          "why": "The character is holding a grocery bag and not pointing at a sign."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "374-397",
+          "clear": false,
+          "why": "The character is standing still and not performing a jaw drop."
+        },
+        {
+          "kind": "sing_stage",
+          "frames": "398-453",
+          "clear": false,
+          "why": "The character is standing still and not performing a singing action."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "454-514",
+          "clear": false,
+          "why": "The character is standing still and not performing an arms-wide gesture."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "515-656",
+          "clear": false,
+          "why": "The character is standing still and not pointing at a sign."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "657-793",
+          "clear": false,
+          "why": "The character is standing still and not performing a jaw drop."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 4 @206: only 4 frames (flash cut?)",
+      "shot 5 @211: jump inside shot (22) - something teleports?",
+      "shot 5 @254: jump inside shot (23) - something teleports?",
+      "shot 12 @511: jump inside shot (28) - something teleports?",
+      "shot 13 @596: jump inside shot (26) - something teleports?",
+      "shot 15 @647: jump inside shot (20) - something teleports?",
+      "shot 15 @650: jump inside shot (20) - something teleports?",
+      "shot 16 @734: jump inside shot (25) - something teleports?",
+      "shot 17 @740: jump inside shot (18) - something teleports?",
+      "shot 18 @779: only 7 frames (flash cut?)"
+    ]
+  }
 }

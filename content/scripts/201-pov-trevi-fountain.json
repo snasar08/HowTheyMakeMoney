@@ -7,7 +7,7 @@
   "hook_style": "number",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 87,
   "title": "Your 1 Coin Joins 1.5 Million Euros a Year",
   "pov": "POV: you toss a coin in a fountain",
@@ -418,5 +418,68 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "delivered": {
+    "mode": "buffer",
+    "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/short-201-pov-trevi-fountain",
+    "asset_url": "https://github.com/snasar08/HowTheyMakeMoney/releases/download/short-201-pov-trevi-fountain/201-pov-trevi-fountain.mp4",
+    "post_at": "2026-12-10T12:45:00-05:00",
+    "buffer_post": "6b197713a168942c29cf5f30",
+    "buffer_status": "scheduled",
+    "rendered_at": "2026-12-09T15:43:16.321453+00:00",
+    "seconds": 44.12,
+    "eyes": {
+      "score": 9,
+      "problems": [
+        "Minor fast camera panning blur between scenes"
+      ],
+      "best_fix": "Smooth out quick camera pans to reduce motion blur",
+      "model": "gemini-3.5-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-124",
+          "clear": true,
+          "why": "The character holds their arms wide open next to the fountain."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "184-264",
+          "clear": true,
+          "why": "The character poses with one hand gesturing upwards near the Trevi fountain sign."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "536-634",
+          "clear": true,
+          "why": "The character stands with arms extended wide beside the financial statistics chart."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "635-788",
+          "clear": true,
+          "why": "The character gestures pointing upwards near the daily breakdown figures."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "789-923",
+          "clear": true,
+          "why": "The character displays a shocked facial expression with an open mouth."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "1021-1166",
+          "clear": true,
+          "why": "The character opens arms wide inside the grand hall with record funding on display."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @47: jump inside shot (27) - something teleports?",
+      "shot 1 @85: jump inside shot (28) - something teleports?",
+      "shot 5 @263: jump inside shot (25) - something teleports?",
+      "shot 10 @377: jump inside shot (27) - something teleports?",
+      "shot 26 @1102: jump inside shot (28) - something teleports?"
+    ]
+  }
 }

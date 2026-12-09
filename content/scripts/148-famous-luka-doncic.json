@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "dark_neon",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 90,
   "title": "Signed at 13, Now $165 Million: Luka Dončić",
   "name_card": "Luka Dončić",
@@ -265,5 +265,8 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "needs_fix": [
+    "eyes hold: The video contains a major factual error: Luka Dončić is a real NBA player, and the claim that he was traded to the Lakers in 2025 is false and confusing for vi"
+  ]
 }
