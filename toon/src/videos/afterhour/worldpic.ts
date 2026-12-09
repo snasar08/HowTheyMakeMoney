@@ -13,7 +13,7 @@ import { capLayout } from "./worldcap";
 
 type V3 = [number, number, number];
 export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string };
-export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number };
+export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
 
@@ -306,13 +306,13 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     let oq: Piece["q"], omain: THREE.Object3D[] = [e];
     if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
       const Ht = clamp(ln.qv! / 6.371e6 * Re, 0.5, Re * 3), tl = new THREE.Group(), nS = Math.max(4, Math.round(Ht / 0.6)), U = F(phi, 1, 0), Cm = F(phi, 0, 1);
-      for (let k = 0; k < nS; k++) cy(tl, 0.5, 0.5, Ht / nS, T(th.cols[k % 2 ? 1 : 0] ?? "#e63946"), 0, (k + 0.5) * Ht / nS, 0, 8);
+      for (let k = 0; k < nS; k++) cy(tl, 1.0, 1.0, Ht / nS, glowMat(th.cols[k % 2 ? 1 : 0] ?? "#e63946", 1.4), 0, (k + 0.5) * Ht / nS, 0, 8);      // round 8: thick + emissive so the line reads at orbit scale
       tl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(U[0], 0, U[2])); tl.position.set(U[0] * Re, cyH, U[2] * Re); g.add(tl);
       const th0 = 0.3, dp = new THREE.Group(); sp(dp, 0.42, glowMat("#ff3b3b", 1.3), 0, 0, 0);      // the dot sits on the globe a little round toward the camera, under the line's root
       dp.position.set((U[0] * Math.cos(th0) + Cm[0] * Math.sin(th0)) * Re * 1.01, cyH + 0.9, (U[2] * Math.cos(th0) + Cm[2] * Math.sin(th0)) * Re * 1.01); g.add(dp);
       const lp = F(phi, 0.6, 0.6, 1.9), lab = ln.qlabel ? refLabel(g, ((ln.qname ? ln.qname + " " : "") + ln.qlabel).trim(), dp.position.x + lp[0], dp.position.y + lp[1], dp.position.z + lp[2], 1.15) : undefined;
       const wc = F(phi, Ht / 2, 3, cyH + 0.5);
-      wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
+      wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; if (ln.label) omain.push(refLabel(g, ln.label, U[0] * (Re + Ht * 0.5), cyH + 2.4, U[2] * (Re + Ht * 0.5), 1.5)); oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
     }
     if (base === "earth") {   // the hero walks round the planet unrolling a yellow measuring tape: a tape runs from his hand to the equator, a ring grows behind him
       const tapeMat = glowMat("#ffd23f", 1.3), ring = ms(g, new THREE.TorusGeometry(Re * 1.03, 0.16, 8, 72, PI * 2), tapeMat, 0, cyH, 0); ring.rotation.x = PI / 2;
@@ -466,30 +466,78 @@ const makeCore = (w: WorldFull): Core => {
   const partAt = (f: number, line: number): WPart => { let p = PARTS.find((q) => q.line === line) ?? PARTS[0]; for (const q of PARTS) if (q.line === line && f >= q.a) p = q; return p; };
   const curLine = (f: number) => { let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++; return cur; };
   const DCAM = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180)), TAN_V = Math.tan((22 * PI) / 180), TAN_H = TAN_V * (1080 / 1920);
-  const shotAt = (f: number, best: number) => {
+  const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  /** round 8 (back_only): the camera stays on the hero's FRONT half, within +-70 degrees of his facing */
+  const frontPh = (want: number, face: number, lim = 1.2) => face + clamp(wrapA(want - face), -lim, lim);
+  const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30);
+    const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3, tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
     let ph = (ln.phiL ?? 0.8) + part.off;
-    if (part.kind === "act") { const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3, tm, ln.phiL ?? 0.8, ln.ho ?? 6); ph = hm.face + part.off * 0.5; }
+    if (part.kind === "act") ph = hm.face + part.off * 0.5;
+    else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh(ph, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3, tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3;
+    // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
+    const cp = part.kind === "act" && !ln.tilt ? part.comp : undefined;
+    let cdy = NaN, clookUp = 0, csd = 0, ck = 1;
+    if (cp) {
+      stn.grp.updateMatrixWorld(true);
+      const Hw = [c.x + hm.pos[0], c.z + hm.pos[2]], bb = new THREE.Box3(); stn.piece.main.forEach((o) => bb.expandByObject(o)); const tc = bb.getCenter(new THREE.Vector3());
+      const fac = [c.x - 15, c.z - 10], tow = [tc.x, tc.z], u = (p: number[]) => { const dx = p[0] - Hw[0], dz = p[1] - Hw[1], m = Math.hypot(dx, dz) || 1; return [dx / m, dz / m]; };
+      const qr = stn.piece.q?.ref; const mt = qr ? qr.getWorldPosition(new THREE.Vector3()) : null;
+      let T: number[] | null = null;
+      if (cp.bg === "factory") T = fac; else if (cp.bg === "tower") T = tow; else if (cp.bg === "mountain") T = mt ? [mt.x, mt.z] : [c.x + 20, c.z - 400];
+      else if (cp.bg === "field") { const a = u(fac), b = u(tow); let dx = -(a[0] + b[0]), dz = -(a[1] + b[1]); if (Math.hypot(dx, dz) < 0.3) { dx = 1; dz = 0; } T = [Hw[0] + dx * 100, Hw[1] + dz * 100]; }
+      if (T) ph = frontPh(Math.atan2(Hw[0] - T[0], Hw[1] - T[1]), hm.face);
+      cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
+      csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
+      if (!noRef) {      // similar_shot: against the previous act of this line the camera azimuth round the pad differs >= 28 degrees: step the azimuth (inside the front half) until it does
+        const pv = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-1)[0];
+        if (pv) {
+          const yw = (pp: number) => { const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy); return Math.atan2(hm.pos[0] + Math.sin(pp) * d0 * cs0, hm.pos[2] + Math.cos(pp) * d0 * cs0); };
+          const ps = shotAt(pv.a + pv.n / 2, best), py = Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z);
+          const gap = (pp: number) => Math.abs(wrapA(yw(pp) - py));
+          if (gap(ph) < 0.5) { let bp = ph, bg = gap(ph); for (const dd of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = frontPh(ph + dd, hm.face); if (gap(q) > bg) { bg = gap(q); bp = q; } } ph = bp; }
+        }
+      }
+    }
     if (part.kind === "wide") {
-      const W = stn.piece.wide;
+      const W = stn.piece.wide, qq = stn.piece.q, hasRef = !!(qq && (qq.ref || qq.lab)), fitMode = W.fit || hasRef, wc = !ln.tilt ? part.comp : undefined;
+      let wel = W.el ?? 0.08, wsd = 0, wsx = 0, wsz = 0;
+      if (wc) {      // round 8: the wide shots differ too: camera height, the named thing's place in the frame, and (when no reference object has to stand beside it) the background behind it
+        wsd = hasRef ? 0 : ({ L: 0.09, C: 0, R: -0.09 }[wc.pos] ?? 0);      // the named thing's place in the frame (the fit below keeps it inside the margin)
+        wel = Math.max(0.03, (W.el ?? 0.08) * (hasRef && !(ln as any).orbit ? 1 : ({ low: 0.4, eye: 1, high: hasRef ? 3 : 1.6 }[wc.h] ?? 1)));      // the horizon moves with the camera height (a piece whose heights must stay in true proportion keeps its elevation)
+        if (!hasRef && !W.fit && !(ln as any).orbit) {
+          stn.grp.updateMatrixWorld(true); const bw = new THREE.Box3(); stn.piece.main.forEach((o) => bw.expandByObject(o)); const pc = bw.getCenter(new THREE.Vector3());
+          const T2 = wc.bg === "factory" ? [c.x - 15, c.z - 10] : wc.bg === "tower" ? null : wc.bg === "mountain" ? [c.x + 20, c.z - 400] : wc.bg === "field" ? [pc.x + 100, pc.z + 30] : null;
+          if (T2) ph = frontPh(Math.atan2(pc.x - T2[0], pc.z - T2[1]), hm.face);
+        }
+      }
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
-      if (W.fit) {   // Dec 7 round 5: the camera is fitted to the REAL box of the named objects seen from this azimuth + elevation (width and height 78% of the frame at most: the projected box of the real meshes reads ~8% wider than the model), so a landscape thing fills a portrait frame
-        const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); stn.piece.main.forEach((o) => bb.expandByObject(o));
-        const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()), el = Math.atan(W.el ?? 0.08), dv = sz.x * Math.abs(Math.sin(ph)) + sz.z * Math.abs(Math.cos(ph));
+      if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
+        const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
+        const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()), el = Math.atan(wel), dv = sz.x * Math.abs(Math.sin(ph)) + sz.z * Math.abs(Math.cos(ph));
         const hw = 0.5 * (sz.x * Math.abs(Math.cos(ph)) + sz.z * Math.abs(Math.sin(ph))), hh = 0.5 * (sz.y * Math.cos(el) + dv * Math.sin(el));
         P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1); lowY = P[1];
+        const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), cs: THREE.Vector3[] = [];
+        for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(X, Y, Z));
+        const lim = hasRef ? 0.9 : 0.96, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
+        for (let it = 0; it < 8; it++) {
+          cam.position.set(P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D); cam.lookAt(P[0] + rx * wsd * D, P[1] + D * 0.03, P[2] + rz * wsd * D); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+          let m = 0; for (const q of cs) { pt.copy(q).project(cam); m = Math.max(m, Math.abs(pt.x), Math.abs(pt.y)); }
+          const r = m / lim; if (hasRef ? Math.abs(r - 1) < 0.02 : r <= 1) break; D *= clamp(r, 0.7, 2.5);
+        }
+        wsx = rx * wsd * D; wsz = rz * wsd * D;
       }
-      from = [P[0] + Math.sin(ph) * D, lowY + D * (W.el ?? 0.08), P[2] + Math.cos(ph) * D]; look = [P[0], P[1] + D * 0.03, P[2]];
+      from = [P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D]; look = [P[0] + wsx, P[1] + D * 0.03, P[2] + wsz];
     } else if (part.kind === "insert") {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
       from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
-      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), dy = ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], cs = Math.sqrt(1 - dy * dy);
-      const sd = 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
-      from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0), H[2] + sz];
+      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), dy = cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], cs = Math.sqrt(1 - dy * dy);
+      const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
+      from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0) + clookUp * d, H[2] + sz];
     }
     return { from, look, part, ph };
   };

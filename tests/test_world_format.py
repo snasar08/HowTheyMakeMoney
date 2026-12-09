@@ -210,3 +210,14 @@ def test_round7_inserts_only_for_small_objects_and_scale_classes():
     assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "act"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
     lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
     assert [l.get("cls") for l in lines if l.get("cls")] == ["hand", "far", "far", "orbit"] and lines[3]["far"] and lines[5]["pic"] == "earth"
+
+
+def test_round8_act_compositions_never_repeat_over_the_reel():
+    sc = [{"a": i * 150, "n": 150} for i in range(6)]
+    parts = wf.world_parts(sc, [{"pic": "stack"}] * 6, "brick")
+    comps = [p["comp"] for p in parts if p["kind"] != "insert"]
+    assert len(comps) == 18 and all(comps.count(c) == 1 for c in comps)      # no (background, height, position, size) twice
+    for a, b in zip(comps, comps[1:]):      # neighbours differ in background, camera height AND the hero's place in the frame
+        assert a["bg"] != b["bg"] and a["h"] != b["h"] and a["pos"] != b["pos"]
+    assert all(c["h"] == "low" for c in comps if c["bg"] == "sky")      # sky only from a low angle
+    assert len({c["bg"] for c in comps}) >= 4 and {c["pos"] for c in comps} == {"L", "C", "R"} and {c["h"] for c in comps} == {"low", "eye", "high"}

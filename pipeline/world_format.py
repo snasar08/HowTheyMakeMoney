@@ -395,7 +395,7 @@ def world_lines(plan: dict) -> list:
         prev_move = mv
         qv0, orbit_v = dist_metres(w.get("label", "")), None
         if qv0 and qv0 >= ORBIT_M and key in ORBIT_FROM and any(x["qv"] for x in lines) and not any(x.get("orbit") for x in lines):      # round 7 scale class "orbit": a distance past 100 km is seen from orbit (Earth's curve, the tower line, the earlier object as a labelled dot), never beside the hero
-            key, orbit_v = "earth", 6      # variant 6: a different picture signature than an earth line of the same script
+            key, orbit_v, tilt = "earth", 6, False      # variant 6: a different picture signature than an earth line of the same script; the orbit view is NOT the tilted rocket-to-the-Moon camera (round 8: a leftover tilt hid the tower line)
         R, ch, verb = piece_of(key)
         ho = PIECE_HO.get(key.split(":")[1] if key.startswith("thing:") and key.split(":")[1] in PIECE_HO else key.split(":")[0], 5.0)
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
@@ -535,11 +535,39 @@ ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own ca
 OFF = {"wide": 0.12, "insert": 0.8}
 
 
+# round 8 composition variety (Sam: different lines must LOOK different, not just differ in angle): every ACT and WIDE shot gets a composition = (background behind the hero, camera height, the hero's place in the frame,
+# size class); the planner tracks the combinations already used over the whole reel and picks the least similar unused one (worldpic.ts shotAt realises it: the camera azimuth is solved inside the hero's front half)
+COMP_BG = ["factory", "field", "tower", "mountain", "sky"]
+COMP_H = ["low", "eye", "high"]
+COMP_POS = ["L", "C", "R"]
+COMP_SIZE = ["near", "mid", "far"]
+
+
+def comp_pick(used: list, k: int) -> dict:
+    """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position)"""
+    import itertools
+    cands = []
+    for n, (bg, h, pos, size) in enumerate(itertools.product(COMP_BG, COMP_H, COMP_POS, COMP_SIZE)):
+        if bg == "sky" and h != "low":
+            continue      # sky only is seen from a LOW angle
+        c = {"bg": bg, "h": h, "pos": pos, "size": size}
+        if c in used:
+            continue
+        sc = 0.0
+        for j, u in enumerate(reversed(used)):
+            w = 4.0 if j == 0 else 2.0 if j < 3 else 0.5
+            sc += w * ((c["bg"] == u["bg"]) * 1.5 + (c["h"] == u["h"]) + (c["pos"] == u["pos"]) + (c["size"] == u["size"]) * 0.5)
+            if j == 0 and (c["bg"] == u["bg"] or c["h"] == u["h"] or c["pos"] == u["pos"]):
+                sc += 100.0
+        cands.append((sc, (n * 7 + k * 13) % 97, c))
+    return min(cands, key=lambda t: (t[0], t[1]))[2]
+
+
 def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> list:
     """Dec 7 (Sam: no picture twice): every line is cut into 2-4 shots (~1.5-2 s) that ALTERNATE a wide payoff (the whole named thing, top included, the hero as the scale
     reference), the hero acting (medium) and an insert close-up on the detail of the action. BUILD's similar_shot rule: against the previous 2 shots the size class
     differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
-    out = []
+    out, used = [], []
     for i, e in enumerate(sc):
         np_ = max(2, min(4, round(e["n"] / 48)))
         kinds = KIND_CYCLE[np_] if (lines is None or insert_ok(lines[i], prop)) else KIND_CYCLE_BIG[np_]
@@ -554,7 +582,11 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
             else:
                 off = OFF["insert" if (kind == "wide" and wides) else kind] * (-1 if (i + j) % 2 else 1)      # a second wide of a line is seen from the other side
                 wides += kind == "wide"
-            out.append({"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side})
+            q = {"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side}
+            if kind in ("act", "wide"):      # the wide payoffs differ too (camera height, the thing's place in the frame, the background behind it)
+                q["comp"] = comp_pick(used, len(used))
+                used.append(q["comp"])
+            out.append(q)
     return out
 
 
