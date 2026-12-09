@@ -536,7 +536,14 @@ def hands_problems(shots: list) -> list[str]:
     return out
 
 
-def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None, prev_ins: str | None = None, avoid: tuple = ()) -> str:
+def ins_spread(v: str, hist: list) -> float:
+    """Dec 8 (repeated_shot on the object crop): how far camera v is, in azimuth + 2 x elevation (degrees), from the NEAREST insert camera this reel already used (the object's silhouette and shading change with both)."""
+    if not hist:
+        return 999.0
+    return min(abs(((cam_az(v) - cam_az(h) + 180) % 360) - 180) + 2 * abs(cam_elev(v) - cam_elev(h)) for h in hist)
+
+
+def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None, prev_ins: str | None = None, avoid: tuple = (), ins_hist: list | None = None) -> str:
     """The camera for a shot: view_ok, and for an insert the framing rule for THIS act's object (insert_ok: the object never touches the edge, no sleeve over it). Order of
     preference: a camera never used in this script at all, then one not yet used with this act, then anything not in the last two; the per-script used-set means the
     same camera + object pair is only ever picked twice when every alternative is used up."""
@@ -551,6 +558,8 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     far = [v for v in ok if v not in last[-2:]]
     for pool in ([v for v in far if ("*", v) not in used and (base, v) not in used], [v for v in far if (base, v) not in used], far, ok):
         if pool:
+            if ins_hist is not None and cands[0] not in MID_VIEWS and cands[0] not in WIDE_VIEWS:
+                return min(pool, key=lambda v: (count.get(v, 0), -ins_spread(v, ins_hist), ok.index(v)))      # the insert camera farthest (azimuth + elevation) from every earlier insert
             return min(pool, key=lambda v: (count.get(v, 0), ok.index(v)))
     return ok[0]
 
@@ -598,7 +607,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             out += [shots[i] for i in g]
     shots[:] = out
     groups = result_of(shots)
-    lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist = [], set(), {}, [], None, None, 0, []
+    lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams = [], set(), {}, [], None, None, 0, [], []
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
         if q and q not in pal:
@@ -624,7 +633,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             a["kind"] = base + ("_mid" if result else "")
             if result:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
-            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else ())
+            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
             if result and not a["kind"].startswith("hand_throw"):
                 prev_mid = s["view"]
                 mid_hist.append(s["view"])
@@ -635,6 +644,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             seen_n.append((a["kind"], s["view"]))
             if not result:
                 prev_ins = s["view"]
+                ins_cams.append(s["view"])
                 if pal:
                     a["arg"]["bg"] = pal[n_ins % len(pal)]                            # the backdrop colour rotates through the brand palette
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
