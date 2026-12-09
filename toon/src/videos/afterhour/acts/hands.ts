@@ -538,6 +538,10 @@ const open: Body = (c, th, G, hero) => {
 const write: Body = (c, th, G, hero) => {
   const P = new Vec(-0.02, TY, 0.6);
   bx(G, 0.5, 0.008, 0.38, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
+  // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
+  bx(G, 0.5, 0.004, 0.07, th.mat, P.x, TY + 0.0145, P.z - 0.155, 0); bx(G, 0.012, 0.004, 0.31, th.accent, P.x - 0.205, TY + 0.0145, P.z + 0.045, 0);
+  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.26, 0.04, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.04, TY + 0.0175, P.z - 0.155); G.add(hn);
+  const hb = badge(th, 0.07, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17, TY + 0.0178, P.z - 0.155); G.add(hb);
   const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z - 0.12 + i * 0.075, 0); m.scale.x = 0.001; lines.push(m); }
   const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25, TY + 0.016, P.z + 0.1, 0); tickM.rotation.y = -0.6; tickM.visible = false;
   const pen = new THREE.Group(); G.add(pen); cy(pen, 0.011, 0.2, th.accent, 0, 0.1, 0, 0.004, 0.011); cy(pen, 0.003, 0.03, "#22252e", 0, -0.012, 0, 0); pen.rotation.set(0.0, 0, -0.5);
@@ -626,9 +630,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
     const win = arg;   // the fit judges the object over the seconds this shot really shows (planner: dur = shot length, t0 = where it starts in the act), not the whole act
     const times = win.dur ? [0, 1, 2, 3, 4, 5].map((i) => (win.t0 ?? 0) + 0.04 + (win.dur as number) * i / 5) : insert ? [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6] : [1.2, 2.0, 2.8];   // result shots too (Dec 8): the seconds the shot really shows
-    const worldBox = () => {
+    const worldBox = (all = false) => {   // all: a result shot's gate box counts the effects too (steam, trail: probe.ts only skips noBox parts of an insert rig)
       const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
-      G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
+      G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (o.userData.noBox && !all)) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
       return bb.isEmpty() ? null : bb;
     };
     const projBox = (bb: THREE.Box3, k: THREE.Vector3, pan?: THREE.Vector3) => {
@@ -637,7 +641,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { v.set(x, y, z).project(pc); if (v.z > 1) front = false; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
       return { x0, x1, y0, y1, front };
     };
-    const objBox = (k: THREE.Vector3) => { const bb = worldBox(); return bb ? projBox(bb, k) : null; };
+    const objBox = (k: THREE.Vector3) => { const bb = worldBox(true); return bb ? projBox(bb, k) : null; };
     const setKs = (k: number, dx = 0) => { (c as unknown as { ks: number; dx: number }).ks = k; (c as unknown as { dx: number }).dx = dx; G2.scale.setScalar(k); base = new Vec(P0.x * (1 - k) + dx, P0.y * (1 - k), P0.z * (1 - k)); };
     FITTING = true;
     if (insert) {
