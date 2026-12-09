@@ -462,6 +462,8 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
         parts = full.get("parts") or []
         for q in parts:
             if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and (q["kind"] != "insert" or sh in by.get("detail_occluded", set())):
+                if q["kind"] == "wide" and q.get("line") is not None and q["line"] < len(lines) and lines[q["line"]].get("orbit"):      # round 9: the orbit view's tower line must stay side-on to the camera: never swing its wide shot (the backdrop makes it differ)
+                    continue
                 q["off"] = round(q["off"] + (0.5 if q["off"] >= 0 else -0.5), 2)
                 done.append(f"shot {sh}: camera swung (off {q['off']}) - similar shot")
     for sh in sorted(by.get("hero_big", set())):

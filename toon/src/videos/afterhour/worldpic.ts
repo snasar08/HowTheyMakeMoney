@@ -10,9 +10,10 @@ import { makeChar } from "./char";
 import type { Char, Look } from "./char";
 import type { Pov3, CamOut } from "./pov3d";
 import { capLayout } from "./worldcap";
+import { makeBackdrop } from "./worldbd";
 
 type V3 = [number, number, number];
-export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string };
+export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
 export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
@@ -407,7 +408,7 @@ const makeCore = (w: WorldFull): Core => {
   const sky = new THREE.SphereGeometry(900, 24, 16), cs: number[] = [], A = new THREE.Color(top), B = new THREE.Color(hor), p0 = sky.attributes.position;
   for (let k = 0; k < p0.count; k++) { const y = p0.getY(k) / 900, c = B.clone().lerp(A, clamp(Math.pow(Math.max(0, y), 0.7) * 1.15)); cs.push(c.r, c.g, c.b); }
   sky.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
-  const dome = new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -10; root.add(dome);
+  const dome = new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -10; dome.userData.gsky = true; root.add(dome);
   if (th.stars || th.tod !== "day") { const n = 420, pa = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = rnd() * PI * 2, y = 0.15 + rnd() * 0.85, r = 850; pa[k * 3] = Math.cos(a) * Math.sqrt(1 - y * y) * r; pa[k * 3 + 1] = y * r; pa[k * 3 + 2] = Math.sin(a) * Math.sqrt(1 - y * y) * r; }
     const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); root.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: "#ffffff", size: 4, sizeAttenuation: false, fog: false }))); }
   { const bearing = MOON_BEARING, ex = -Math.sin(bearing) * SKY_R, ez = -Math.cos(bearing) * SKY_R, ey = SKY_R * 0.47;   // a real sky: the Moon (grey, shaded, far away) for a moon topic, a sun with a halo by day
@@ -427,7 +428,7 @@ const makeCore = (w: WorldFull): Core => {
     const gr = ms(root, new THREE.CircleGeometry(1400, 48), gm, 0, -0.62, -SPACING * 2); gr.rotation.x = -PI / 2; gr.userData.noOcc = true;
     const hz = new THREE.Color(hor), gc = new THREE.Color(gcol), hr = seeded(th.seed + 77);
     for (let k = 0; k < 26; k++) { const a = (k / 26) * PI * 2 + hr() * 0.2, r = 520 + hr() * 220, h = 40 + hr() * 90, col = "#" + gc.clone().lerp(hz, 0.45 + hr() * 0.2).multiplyScalar(0.9).getHexString();
-      const m = ms(root, new THREE.ConeGeometry(70 + hr() * 90, h, 7), new THREE.MeshBasicMaterial({ color: col }), Math.cos(a) * r, h / 2 - 1, -SPACING * 2 + Math.sin(a) * r); m.userData.noOcc = true; } }
+      const m = ms(root, new THREE.ConeGeometry(70 + hr() * 90, h, 7), new THREE.MeshBasicMaterial({ color: col }), Math.cos(a) * r, h / 2 - 1, -SPACING * 2 + Math.sin(a) * r); m.userData.noOcc = true; m.userData.gsky = true; } }
   // the azimuth of the track camera at the middle of each line's first shot: the hero's act and every shot of the line are framed from it
   const trk = (f: number) => { const k = clamp(f / w.step, 0, w.track.length - 1.001), i = Math.floor(k), a = w.track[i], b = w.track[i + 1] ?? a, q = k - i; return [lerp(a[1], b[1], q), lerp(a[3], b[3], q)]; };
   L.forEach((ln, i) => { const c = centre(i), q = trk(ln.a + Math.min(ln.n * 0.4, 30)); ln.phiL = Math.atan2(q[0] - c[0], q[1] - c[2]); });
@@ -449,7 +450,10 @@ const makeCore = (w: WorldFull): Core => {
   });
   root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
-  for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); }
+  for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); c.userData.gsky = true; }
+  // round 9 SCALE LADDER: one backdrop group per line (sky dome + ground + its own features), shown only while its line is on screen; the global sky, hills and clouds hide meanwhile
+  const bds: (THREE.Group | null)[] = L.map((ln, i) => { if (!ln.bd) return null; const b = makeBackdrop(ln.bd, th.seed + i * 31); if (b) { b.position.set(...centre(i)); root.add(b); } return b; });
+  const gsky: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.gsky) gsky.push(o); });
   // round 3 LIGHTING: faces must read. A brand-palette ambient FLOOR (a pale tint of the brand's main colour, never below 0.9) plus a KEY light that follows the camera and aims at the active hero, so no scene is ever too dark for a face
   const floorCol = "#" + new THREE.Color(th.cols[0] ?? "#ffffff").lerp(new THREE.Color("#ffffff"), 0.75).getHexString();
   const lift = 1 + (th.lift ?? 0), key = new THREE.DirectionalLight("#fff6ea", (night ? 2.2 : 1.7) * lift); root.add(key.target);
@@ -476,6 +480,7 @@ const makeCore = (w: WorldFull): Core => {
     let ph = (ln.phiL ?? 0.8) + part.off;
     if (part.kind === "act") ph = hm.face + part.off * 0.5;
     else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh(ph, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
+    else if (part.kind === "wide") ph = (ln.phiL ?? 0.8) + clamp(part.off, -0.3, 0.3);      // round 9: the orbit view's tower line stands side-on to the phiL camera; the gate autofix may swing a repeated shot by 30 degrees a time, which turned the line END-ON: the swing is capped at 17 degrees
     const h = stn.piece.heroAt(tl + 0.8 + best * 0.3, tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3;
     // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
@@ -513,6 +518,11 @@ const makeCore = (w: WorldFull): Core => {
           const T2 = wc.bg === "factory" ? [c.x - 15, c.z - 10] : wc.bg === "tower" ? null : wc.bg === "mountain" ? [c.x + 20, c.z - 400] : wc.bg === "field" ? [pc.x + 100, pc.z + 30] : null;
           if (T2) ph = frontPh(Math.atan2(pc.x - T2[0], pc.z - T2[1]), hm.face);
         }
+      }
+      if (hasRef && qq?.ref && qq.obj && !(ln as any).orbit) {      // round 9 scale_order: the named thing and its reference object stand at the SAME depth (the camera looks along the normal of the line between them), so the on-screen height ratio is the real ratio, not a perspective accident
+        stn.grp.updateMatrixWorld(true); const pa = new THREE.Box3().setFromObject(qq.obj).getCenter(new THREE.Vector3()), pb = new THREE.Box3().setFromObject(qq.ref).getCenter(new THREE.Vector3());
+        const ax = pb.x - pa.x, az = pb.z - pa.z;
+        if (Math.hypot(ax, az) > 0.5) { const n0 = Math.atan2(-az, ax), cands = [n0, n0 + PI].map(wrapA).filter((q) => Math.abs(wrapA(q - hm.face)) <= 1.2); if (cands.length) ph = cands.reduce((u, v) => (Math.abs(wrapA(u - ph)) <= Math.abs(wrapA(v - ph)) ? u : v)); }
       }
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
@@ -553,6 +563,8 @@ const makeCore = (w: WorldFull): Core => {
   const tickAt = (f: number, cam: THREE.Vector3) => {
     fitF = f;
     const t = f / 30; dome.position.copy(cam);
+    { let bl = curLine(f), bw = 0.5; L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; bl = i; } });   // the line the camera is on (camAt's own weights)
+      bds.forEach((b, i) => { if (b) b.visible = i === bl; }); const on = !!bds[bl]; gsky.forEach((o) => { o.visible = !on; }); }
     const cur = curLine(f), insPart = partAt(f, cur), isIns = insPart.kind === "insert" && f >= L[cur].a;
     FA.visible = isIns;
     for (const b of bills) b.lookAt(cam);      // text labels face the camera
