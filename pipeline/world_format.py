@@ -412,7 +412,7 @@ def world_lines(plan: dict) -> list:
                 ln["qlabel"] = pl["label"]      # round 7 reference_visible: the earlier number's object carries this small text label
                 ln["qname"] = "EVEREST" if pl["pic"] == "thing:mountain" else ""
             prev, pl = ln["qv"], ln
-    return lines
+    return assign_backdrops(lines)
 
 
 EVEREST_M = 8848.0
@@ -459,6 +459,34 @@ def dist_metres(label: str):
         return float(m.group(1).replace(",", "")) * f
     except ValueError:
         return None
+
+
+# round 9 SCALE LADDER (the wide shots of lego8 all shared one sky-over-green-ground layout and a reference object pins the camera, so the camera cannot vary them): the WORLD changes with the size a line
+# talks about. Each ladder step is its own setting with its own ground, horizon and sky colours (worldpic.ts backdrop); a line is placed on the step nearest its size (log scale), never on the step of the line before
+LADDER = [("room", 0.1), ("street", 15.0), ("skyline", 400.0), ("coast", 6000.0), ("fields", 40000.0), ("orbit", 1.0e7)]      # (backdrop, typical size in metres)
+PIC_M = {"stack": 30.0, "pile": 20.0, "line": 0.5, "earth": 1.0e7, "ringearth": 4.0e7, "thing:mountain": EVEREST_M, "thing:rocket": 60.0, "thing:plane": 40.0, "thing:truck": 12.0, "thing:house": 10.0}
+
+
+def line_size_m(ln: dict) -> float:
+    """the size (metres) a line talks about: its distance when it has one, else a typical size of its picture"""
+    return float(ln["qv"]) if ln.get("qv") else PIC_M.get(ln.get("pic", ""), 5.0)
+
+
+def assign_backdrops(lines: list) -> list:
+    """give every line its ladder step: the step nearest its size (log scale), but never the step of the previous line, and (as far as the nearest steps allow) not one of the last two. Tilt lines (the sky Moon / the rocket) keep the global sky."""
+    import math
+    hist = []
+    for ln in lines:
+        if ln.get("tilt"):
+            ln["bd"] = ""
+            hist.append("")
+            continue
+        sz = math.log10(max(1e-4, line_size_m(ln)))
+        prev = hist[-1] if hist else None
+        cand = sorted((abs(math.log10(c) - sz) + (0.6 if n in hist[-3:-1] else 0.0), k, n) for k, (n, c) in enumerate(LADDER) if n != prev)
+        ln["bd"] = cand[0][2]
+        hist.append(ln["bd"])
+    return lines
 
 
 # pictures whose renderer can draw the EARLIER quantity beside this one at the true ratio (worldpic.ts Piece.q): a distance line after another distance line needs one of these

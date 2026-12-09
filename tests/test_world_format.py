@@ -221,3 +221,28 @@ def test_round8_act_compositions_never_repeat_over_the_reel():
         assert a["bg"] != b["bg"] and a["h"] != b["h"] and a["pos"] != b["pos"]
     assert all(c["h"] == "low" for c in comps if c["bg"] == "sky")      # sky only from a low angle
     assert len({c["bg"] for c in comps}) >= 4 and {c["pos"] for c in comps} == {"L", "C", "R"} and {c["h"] for c in comps} == {"low", "eye", "high"}
+
+
+def test_round9_scale_ladder_backdrops_never_repeat_in_a_row_and_follow_size():
+    lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
+    bd = [l["bd"] for l in lines]
+    assert all(b in {n for n, _ in wf.LADDER} for b in bd) and all(a != b for a, b in zip(bd, bd[1:]))      # a different setting for every wide, never the same twice in a row
+    by_size = {l["qv"]: l["bd"] for l in lines if l.get("qv")}
+    assert by_size[0.0096] == "room" and by_size[5256000.0] == "orbit"      # 9.6 mm in a room, 5,256 km seen from orbit
+    steps = [n for n, _ in wf.LADDER]
+    assert steps.index(by_size[14400.0]) > steps.index(by_size[0.0096]) and steps.index(by_size[5256000.0]) > steps.index(by_size[8800.0])      # bigger numbers sit on bigger steps
+    mk = lambda pic, qv=None, **k: {"pic": pic, "qv": qv, **k}
+    same = wf.assign_backdrops([mk("stack", 30.0), mk("stack", 31.0), mk("stack", 32.0), mk("stack", 33.0)])      # equal sizes still change the setting every line
+    assert all(a["bd"] != b["bd"] for a, b in zip(same, same[1:])) and wf.assign_backdrops([mk("thing:moon", tilt=True)])[0]["bd"] == ""
+
+
+def test_round9_scale_order_reference_is_on_the_same_depth_and_orbit_wide_is_never_swung():
+    from pipeline import quality_gates as q
+    hero = {"hPct": 8, "fullH": 8, "inFrame": True, "box": [-0.3, -0.5, 0.3, 0.3]}
+    mk = lambda m, r: {"f": 10, "shot": 12, "world": True, "line": 4, "kind": "wide", "yaw": 0.0, "pose": "stand", "hero": hero, "payoff": [-0.4, -0.5, 0.4, 0.6], "label": {"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 6.5, "layer": "overlay", "over": [], "behind": 0},
+                       "q": {"m": m, "r": r, "rin": True, "ratio": 8.8 / 14.4, "rlab": True}, "text": {"n": 0, "off": 0}}
+    rules = lambda *ps: {x["rule"] for x in q.check(list(ps))["fails"]}
+    assert "scale_order" in rules(mk(0.43, 0.644))      # 8.8 km beside 14.4 km drawn x0.668 (< 1/1.5 required): the perspective error that failed lego8 shot 12
+    assert "scale_order" not in rules(mk(0.39, 0.644))      # same depth: x0.61, the real ratio
+    src = open(q.__file__, encoding="utf-8").read()
+    assert 'lines[q["line"]].get("orbit")' in src
