@@ -280,6 +280,9 @@ function teaBox(th: Required<HTheme>): { box: THREE.Group; lid: THREE.Group } {
   const bd = badge(th, 0.1, false); bd.position.set(-0.12, 0.1, 0.1545); box.add(bd);
   const lid = new THREE.Group(); lid.position.set(0, 0.2, -0.15); box.add(lid);
   bx(lid, 0.42, 0.05, 0.32, th.accent, 0, 0.025, 0.15, 0.012); bx(lid, 0.3, 0.052, 0.04, th.mat, 0, 0.026, 0.3, 0);
+  // Dec 8 (product_generic): the lid top is not one blank slab: a brand name plate, a badge and two stripes
+  const ln = label((th.name || th.text || "TEA").toUpperCase().slice(0, 10), 0.26, 0.07, th.mat, th.accent2, 90); ln.rotation.x = -PI / 2; ln.position.set(0.06, 0.0515, 0.15); lid.add(ln);
+  const lb = badge(th, 0.12, false); lb.rotation.x = -PI / 2; lb.position.set(-0.14, 0.0518, 0.15); lid.add(lb); bx(lid, 0.4, 0.002, 0.03, th.mat, 0, 0.0515, 0.03, 0); bx(lid, 0.4, 0.002, 0.03, th.mat, 0, 0.0515, 0.27, 0);
   return { box, lid };
 }
 
@@ -334,7 +337,7 @@ const serve: Body = (c, th, G, hero) => {
   return (t) => {
     const a = seg(t, 0.0, 0.8), put = seg(t, 0.8, 1.2);
     const ins = RIGS.has(hero);   // Dec 8: an insert is framed on the cup, so it only settles (a short slide), it does not cross the table: the fit saw a 0.38 m travel and shrank the cup to 7% of the frame
-    cup.position.set(mix(ins ? 0.1 : 0.38, 0, a), TY + 0.1 * (1 - put) * Math.sin(a * PI * 0.5) + 0.002, 0.6); cup.rotation.y = mix(ins ? 0.3 : 0.9, 0.0, a);
+    cup.position.set(mix(ins ? 0.1 : 0.38, 0, a), TY + 0.1 * (1 - put) * Math.sin(a * PI * 0.5) + 0.002, 0.6); cup.rotation.y = mix(ins ? 0.3 : 0.9, 0.0, a) + (ins ? ((c.arg ?? {}) as { yaw?: number }).yaw ?? 0 : 0);   // the third cup insert shows the cup from the other side (planner: arg.yaw)
     stm(t, seg(t, 0.4, 0.9));
     twoHands(hero, W(c, cup.position.x - 0.13, cup.position.y + 0.07, 0.62), W(c, cup.position.x + 0.13, cup.position.y + 0.07, 0.62));
   };
@@ -539,16 +542,16 @@ const write: Body = (c, th, G, hero) => {
   const P = new Vec(-0.02, TY, 0.6);
   bx(G, 0.5, 0.008, 0.38, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
   // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
-  bx(G, 0.5, 0.004, 0.07, th.mat, P.x, TY + 0.0145, P.z - 0.155, 0); bx(G, 0.012, 0.004, 0.31, th.accent, P.x - 0.205, TY + 0.0145, P.z + 0.045, 0);
-  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.26, 0.04, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.04, TY + 0.0175, P.z - 0.155); G.add(hn);
-  const hb = badge(th, 0.07, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17, TY + 0.0178, P.z - 0.155); G.add(hb);
-  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z - 0.12 + i * 0.075, 0); m.scale.x = 0.001; lines.push(m); }
+  bx(G, 0.5, 0.004, 0.17, th.mat, P.x, TY + 0.0145, P.z - 0.105, 0); bx(G, 0.5, 0.004, 0.04, th.accent, P.x, TY + 0.0145, P.z + 0.17, 0); bx(G, 0.012, 0.004, 0.15, th.accent, P.x - 0.205, TY + 0.0145, P.z + 0.085, 0);
+  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3, 0.06, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05, TY + 0.0175, P.z - 0.105); G.add(hn);
+  const hb = badge(th, 0.11, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17, TY + 0.0178, P.z - 0.105); G.add(hb);
+  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + 0.0 + i * 0.045, 0); m.scale.x = 0.001; lines.push(m); }
   const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25, TY + 0.016, P.z + 0.1, 0); tickM.rotation.y = -0.6; tickM.visible = false;
   const pen = new THREE.Group(); G.add(pen); cy(pen, 0.011, 0.2, th.accent, 0, 0.1, 0, 0.004, 0.011); cy(pen, 0.003, 0.03, "#22252e", 0, -0.012, 0, 0); pen.rotation.set(0.0, 0, -0.5);
   return (t) => {
-    const per = 0.42; let tip = new Vec(P.x - 0.18, TY + 0.03, P.z - 0.24);
+    const per = 0.42; let tip = new Vec(P.x - 0.18, TY + 0.03, P.z - 0.02);
     for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 + (0.36 * u) / 2;
-      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 + 0.36 * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z - 0.12 + i * 0.075); if (u >= 1) tip = new Vec(P.x - 0.18 + 0.36, TY + 0.03, P.z - 0.12 + i * 0.075); }
+      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 + 0.36 * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z + 0.0 + i * 0.045); if (u >= 1) tip = new Vec(P.x - 0.18 + 0.36, TY + 0.03, P.z + 0.0 + i * 0.045); }
     const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28, TY + 0.03, P.z + 0.1), fin);
     pen.position.copy(tip);
     twoHands(hero, W(c, P.x - 0.3, TY + 0.06, P.z + 0.12), W(c, tip.x + 0.1, tip.y + 0.17, tip.z + 0.05));

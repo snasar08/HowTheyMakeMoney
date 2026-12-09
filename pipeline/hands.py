@@ -607,7 +607,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             out += [shots[i] for i in g]
     shots[:] = out
     groups = result_of(shots)
-    lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams = [], set(), {}, [], None, None, 0, [], []
+    lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
         if q and q not in pal:
@@ -645,6 +645,8 @@ def ah_hands(shots: list, plan: dict) -> None:
             if not result:
                 prev_ins = s["view"]
                 ins_cams.append(s["view"])
+                a["arg"]["yaw"] = round(2.1 * sum(1 for q in ins_objs if q == a["arg"].get("obj")), 2)      # the same object shown again turns about its axis (handle / spout on another side): its crop differs
+                ins_objs.append(a["arg"].get("obj"))
                 if pal:
                     a["arg"]["bg"] = pal[n_ins % len(pal)]                            # the backdrop colour rotates through the brand palette
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
