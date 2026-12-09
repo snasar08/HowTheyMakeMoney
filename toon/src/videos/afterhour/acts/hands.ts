@@ -660,6 +660,10 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       const panFor = (ps: THREE.Vector3[], bbs: THREE.Box3[]) => {
         const u = new THREE.Box3(); bbs.forEach((q) => u.union(q)); const ctr = u.getCenter(new THREE.Vector3()).sub(LK), dir = LK.clone().sub(ps[0]).normalize();
         ctr.addScaledVector(dir, -ctr.dot(dir)); return ctr.length() > 0.5 ? ctr.setLength(0.5) : ctr; };
+      // pass 1 keeps the size class (hi cap) and leaves room for the hands (0.72); pass 2 only when the smallest state is still under 17% (an object that grows a lot during the shot, e.g. a lid that opens): the cap rises to 60% / 0.8, the gate's 15% minimum is never lowered
+      for (const pass of [0, 1]) {
+        if (pass === 1 && best.lo >= 0.17) break;
+        const hiCap = pass ? 0.6 : SZ.hi, wCap = pass ? 0.8 : 0.72;
       for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2]) {
         const ps = dollied(d); let found = false;
         for (let kk = 14.0; kk >= 0.4; kk = Math.round(kk * 0.95 * 1000) / 1000) {
@@ -669,10 +673,11 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
           const pan = panFor(ps, bbs); let worst = 0, hi = 0, lo = 9;
           for (const p of ps) for (const w of bbs) { const b = projBox(w, p, pan); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
             const sh = Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4; hi = Math.max(hi, sh); lo = Math.min(lo, sh); }
-          if (worst <= 0.72 && hi <= SZ.hi) { found = true; if (lo > best.lo) best = { d, k: kk, lo, pan }; break; }
-          if (worst <= 0.72 && hi > SZ.hi) continue;
+          if (worst <= wCap && hi <= hiCap) { found = true; if (lo > best.lo) best = { d, k: kk, lo, pan }; break; }
+          if (worst <= wCap && hi > hiCap) continue;
         }
-        if (found && best.lo >= SZ.lo && best.d === d) break;
+        if (found && best.lo >= (pass ? 0.17 : SZ.lo) && best.d === d) break;
+      }
       }
       (arg as { dolly?: number; pan?: number[] }).dolly = best.d; (arg as { pan?: number[] }).pan = best.pan.toArray(); if (dr) { dr.v = best.d; dr.pan.copy(best.pan); } k = best.k; fitted = best.lo >= 0;
       setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
