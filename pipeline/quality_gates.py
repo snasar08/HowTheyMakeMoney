@@ -827,7 +827,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             used_f = {tuple(sorted((x.get("fr") or {}).items())) for x in shots if x.get("fr")}
             shots[i].update({"pic": "face", "fr": next((dict(v) for v in _toon.FACE_VARIANTS if tuple(sorted(v.items())) not in used_f), dict(_toon.FACE_VARIANTS[0]))}); shots[i].pop("pw", None); shots[i].pop("obj_line", None)
             done.append(f"shot {i}: nobody in the prop picture, a face picture instead")
-    for i in sorted(set().union(*(by.get(r, set()) for r in ("text_off_screen", "wall_text_partial", "subject_occluded", "crowd_pov", "bystander_big"))) | {k for k in by.get("repeated_shot", set()) if 0 <= k < len(shots) and shots[k].get("pic") == "mid"}):      # Dec 8: a picture variant that hides a sign / the singer / puts fans too high is swapped for the next unused camera variant
+    for i in sorted(set().union(*(by.get(r, set()) for r in ("text_off_screen", "wall_text_partial", "subject_occluded", "crowd_pov", "bystander_big", "face_covered"))) | {k for k in by.get("repeated_shot", set()) if 0 <= k < len(shots) and shots[k].get("pic") == "mid"}):      # Dec 8: a picture variant that hides a sign / the singer / puts fans too high is swapped for the next unused camera variant
         if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd", "mid") and shots[i].get("wr"):
             tab = {"wide": _toon.WIDE_VARIANTS, "crowd": _toon.CROWD_VARIANTS, "mid": _toon.MID_VARIANTS}[shots[i]["pic"]]
             usedv = [x.get("wr") for j, x in enumerate(shots) if j != i and x.get("wr")]

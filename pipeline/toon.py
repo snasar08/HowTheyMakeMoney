@@ -2090,6 +2090,9 @@ def live_cards_once(shots: list) -> int:
     return n
 
 
+LIVE_MID_MAX = 3      # Dec 10 (Taylor: 6 mid pictures = 3 repeated_shot, they share one look whatever the zone): the last-resort mid picture is capped, later cuts keep the act's own framing (the place track gives them another zone / side / size)
+
+
 def live_picture_cycle(shots: list) -> int:
     """Dec 7 (Sam, Taylor: shots 1-4 and 9-11 were the same picture): a LINE cut into 3+ shots of one act cycles through REALLY different pictures, not the same framing nudged:
     a wide of the stage with the crowd / a close-up of the face / an insert of the hand / a crowd POV toward the stage / the prop (renderer: Ah.tsx camOf `pic`, solved from the real hero
@@ -2161,7 +2164,7 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     if ptype:
                         break
-                if not ptype and led["mid"] < len(MID_VARIANTS):
+                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)):
                     ptype = "mid"      # nothing else in stock: the act's cut from a really different place (side-on / low / high)
                 if not ptype:
                     continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
