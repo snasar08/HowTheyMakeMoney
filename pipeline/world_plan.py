@@ -27,8 +27,8 @@ ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_
 TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
-MAX_RUNS = 16
-PHASE_TRIES = 3          # act phases a line may try (the best, then the next two) before its parts are declared unsolvable
+MAX_RUNS = 40
+PHASE_TRIES = 7          # act phases a line may try (best first) before its parts are declared unsolvable
 
 
 def available() -> bool:
@@ -160,7 +160,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     comp_ps_line = {pi: q["line"] for pi, q, _ in comp_ps}
 
     def mkey(pi: int, v: tuple, pj, pcomp) -> tuple:
-        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None, lines[comp_ps_line[pi]].get("ph", 0.0))
+        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None, lines[comp_ps_line[pi]].get("ph", 0.0), lines[comp_ps_line[pi]].get("wk", 1.0))
 
     def variants(pi: int, q: dict, ranked: list) -> list:
         """(composition, camera side): a wide shot keeps its side first; the other side of the pad (its offset flipped) is tried for the best-ranked compositions when the first side fails (the hero stands behind the thing)"""
@@ -213,6 +213,18 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     unsolv: list = []
     for _ in range(max_runs):
         chosen, need, unsolv = walk()
+        if not need and unsolv:      # a wide whose named thing is too small whatever the composition: dolly the line's camera in (lego13: the pile line's wide needed the 0.64 the old autofix gave it); 0.8 a step, never under 0.5
+            zoomed = False
+            for ln_i in sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & {"payoff_small", "wide_unreadable"}}):
+                wk = float(lines[ln_i].get("wk", 1.0))
+                if wk > 0.52:
+                    lines[ln_i]["wk"] = round(max(0.5, wk * 0.8), 2)
+                    zoomed = True
+                    log(f"[world_plan] line {ln_i}: the wide is too small at every composition: camera distance x{lines[ln_i]['wk']}")
+            if zoomed:
+                tries.clear()
+                bad.clear()
+                continue
         if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
             moved = False
             for ln_i in sorted({u["line"] for u in unsolv}):
@@ -255,7 +267,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.add((pi, key(q["comp"])))
     else:      # out of measuring runs before the plan settled: never report a half-measured plan as solved
         _, need, unsolv = walk()
-        unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_runs"], "tried": 0} for pi, q, si, *_ in need]
+        seen = {u["part"] for u in unsolv}
+        unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_runs"], "tried": 0} for pi, q, si, *_ in {x[0]: x for x in need if x[0] not in seen}.values()]
     rules_of = lambda si: sorted({f["rule"] for f in final if f["shot"] == si})
     report["unsolvable"] = [dict(u, rules=rules_of(u["shot"]) or u["rules"]) for u in unsolv] + [
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
