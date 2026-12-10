@@ -1,0 +1,133 @@
+bundle 17.7s
+still 10 19.0s
+still 25 17.1s
+still 59 11.4s
+still 84 11.5s
+still 127 11.7s
+still 146 11.8s
+still 187 12.5s
+still 196 12.5s
+still 232 12.1s
+still 240 12.1s
+still 276 11.9s
+still 285 12.0s
+still 321 12.7s
+still 327 12.7s
+still 362 12.7s
+still 368 12.6s
+still 402 12.3s
+still 408 12.3s
+still 437 12.3s
+still 453 12.1s
+still 485 11.7s
+still 502 11.6s
+still 534 12.6s
+still 550 12.6s
+still 588 12.3s
+still 600 12.4s
+still 638 12.0s
+still 649 12.1s
+still 687 12.6s
+still 691 12.5s
+still 725 12.5s
+still 729 12.7s
+still 763 12.1s
+still 767 12.2s
+still 800 12.8s
+still 804 12.8s
+still 837 12.2s
+still 841 12.4s
+still 866 12.2s
+still 880 12.2s
+still 907 12.6s
+still 921 12.7s
+still 947 12.4s
+still 961 12.4s
+still 986 12.1s
+still 997 12.3s
+still 1019 17.2s
+still 1030 16.7s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 800,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.125,
+    "dist": 3.85
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 800,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.125,
+    "dist": 3.85
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 804,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.127,
+    "dist": 3.84
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 17,
+   "frame": 804,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.127,
+    "dist": 3.84
+   }
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.39,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 763,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.78 > 0.7, head size 0.23 vs 0.25, facing 57.5 vs 45.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 534,
+   "detail": "looks like shot 10: SSIM 0.62 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 638,
+   "detail": "looks like shot 12: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 35.6,
+  "hero_pct_median": 55.2,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.225,
+  "jersey_colour_fails": 0
+ }
+}
