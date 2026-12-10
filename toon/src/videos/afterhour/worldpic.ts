@@ -550,11 +550,12 @@ const makeCore = (w: WorldFull): Core => {
         P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1); lowY = P[1];
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), cs: THREE.Vector3[] = [];
         for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(X, Y, Z));
-        if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) cs.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2])); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
-        const lim = hasRef ? 0.9 : 0.84, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
+        const hps: THREE.Vector3[] = [];
+        if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) hps.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2])); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
+        const lim = hasRef ? 0.9 : 0.96, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
         for (let it = 0; it < 8; it++) {
           cam.position.set(P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D); cam.lookAt(P[0] + rx * wsd * D, P[1] + D * 0.03, P[2] + rz * wsd * D); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-          let m = 0; for (const q of cs) { pt.copy(q).project(cam); m = Math.max(m, Math.abs(pt.x), Math.abs(pt.y)); }
+          let m = 0; for (const q of cs) { pt.copy(q).project(cam); m = Math.max(m, Math.abs(pt.x), Math.abs(pt.y)); } for (const q of hps) { pt.copy(q).project(cam); m = Math.max(m, (Math.abs(pt.x) / 0.84) * lim, (Math.abs(pt.y) / 0.9) * lim); }
           const r = m / lim; if (hasRef ? Math.abs(r - 1) < 0.02 : r <= 1) break; D *= clamp(r, 0.7, 2.5);
         }
         wsx = rx * wsd * D; wsz = rz * wsd * D;
@@ -575,12 +576,11 @@ const makeCore = (w: WorldFull): Core => {
           pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.0, Z));
           if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
         const hbb = new THREE.Box3().setFromPoints(pts);
-        for (const o of stn.piece.tools ?? []) { const ob = new THREE.Box3().setFromObject(o); if (!ob.isEmpty() && ob.distanceToPoint(hbb.getCenter(new THREE.Vector3())) < 9 + hbb.getSize(new THREE.Vector3()).length() * 0.4) { for (const X of [ob.min.x, ob.max.x]) for (const Y of [ob.min.y, ob.max.y]) for (const Z of [ob.min.z, ob.max.z]) pts.push(new THREE.Vector3(X, Y, Z)); } }
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };
         if (worst(from, look) > 1) {
           const ub = new THREE.Box3().setFromPoints(pts), uc = ub.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(from[0] - H[0], from[1] - H[1], from[2] - H[2]).normalize(), d0 = d;
           let dd = d0, fr: V3 = from, lk: V3 = look;
-          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.8, dd * clamp(m, 0.8, 1.6)); }
+          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.1, dd * clamp(m, 0.8, 1.6)); }
           from = fr; look = lk; fitted = true;
         } }
       // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
