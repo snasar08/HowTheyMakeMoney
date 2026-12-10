@@ -227,7 +227,10 @@ BLOB_FLAT = 16            # a pixel is "flat" when no neighbour differs by more 
 BLOB_SIZE = (85, 151)
 
 
-def blob_stats(img) -> tuple[float, int]:
+BLOB_MIN_LUMA = 45        # a flat region darker than this (mean luma 0-255) is a dim studio / night backdrop behind a visible singer, not an object in the lens (Taylor: 3 false hits)
+
+
+def blob_stats(img) -> tuple[float, int, float]:
     """(share of the frame covered by the biggest flat-shaded region + its 3 px rim, colours of that region). A toon sphere / wall / one big prop filling the frame is ~0.6+ with 1-2 colours; a real picture (person, room, props) stays under ~0.45."""
     import numpy as np
     from collections import deque
@@ -251,7 +254,7 @@ def blob_stats(img) -> tuple[float, int]:
             if len(comp) > len(best):
                 best = comp
     if not best:
-        return 0.0, 9
+        return 0.0, 9, 0.0
     m = np.zeros_like(flat)
     ys, xs = zip(*best); m[list(ys), list(xs)] = True
     d = m.copy()
@@ -259,7 +262,7 @@ def blob_stats(img) -> tuple[float, int]:
         e = d.copy(); e[1:] |= d[:-1]; e[:-1] |= d[1:]; e[:, 1:] |= d[:, :-1]; e[:, :-1] |= d[:, 1:]; d = e
     qn = (a[m] // 64).astype(int); key = qn[:, 0] * 16 + qn[:, 1] * 4 + qn[:, 2]
     cols = int((np.bincount(key, minlength=64) / max(1, m.sum()) >= 0.05).sum())
-    return float(d.mean()), cols
+    return float(d.mean()), cols, float((a[m] @ np.array([0.3, 0.59, 0.11])).mean())
 
 
 def check_blob_frame(probes: list[dict], prefix: str) -> list[dict]:
@@ -273,8 +276,8 @@ def check_blob_frame(probes: list[dict], prefix: str) -> list[dict]:
         img = Path(f"{prefix}{p.get('f')}.jpg")
         if not img.exists():
             continue
-        share, cols = blob_stats(Image.open(img))
-        if share > BLOB_AREA and cols < BLOB_COLOURS:
+        share, cols, lum = blob_stats(Image.open(img))
+        if share > BLOB_AREA and cols < BLOB_COLOURS and lum >= BLOB_MIN_LUMA:
             fails.append({"rule": "blob_frame", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat object covers {share * 100:.0f}% of the frame with {cols} colour(s): no readable picture"})
     return fails
 

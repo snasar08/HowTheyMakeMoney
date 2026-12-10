@@ -2310,7 +2310,8 @@ def zone_colour(z: dict) -> tuple:
     cols = [th.get(k) for k in ("wall", "wall", "floorA", "floorB", "rug")]
     cols = [c for c in cols if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c)] or [th.get("main") if isinstance(th.get("main"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", th.get("main")) else "#7a4ab0"]
     rgb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in cols]
-    return tuple(sum(c[i] for c in rgb) / len(rgb) for i in range(3))
+    lit = ZONE_DIM.get(str((z or {}).get("kind") or ""), 1.0)      # a dimmed zone (studio 0.25, bus 0.4 ...) is dark in the picture: its walls count at that light, so two dark zones read as one background
+    return tuple(lit * sum(c[i] for c in rgb) / len(rgb) for i in range(3))
 
 
 def zone_distance(a: dict, b: dict) -> float:

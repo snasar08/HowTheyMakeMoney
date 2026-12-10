@@ -463,3 +463,9 @@ def test_dec9_close_ups_spread_over_different_zone_colours():
     two = zones[:2]      # no other zone to go to: the size class changes
     shots = [shot(0, pic="face", fr={"an": 0.3, "dk": 1.0, "sx": 0.0}), shot(1, alt={"k": 0.6, "yaw": 0.3, "dy": 0.3, "dx": 0.0})]
     assert toon.live_spread_closeups(shots, two) >= 1 and shots[1]["alt"]["k"] == 0.85
+
+
+def test_dec9_blob_frame_ignores_a_dim_backdrop_behind_a_visible_singer():
+    """Dec 9 (Taylor, dim studio / bus zones): a near-black flat backdrop behind a lit singer is not a blob in the lens"""
+    fx = Path(__file__).parent / "fixtures" / "taylor8"
+    assert not qg.check_blob_frame([{"f": 102, "shot": 2}, {"f": 419, "shot": 9}], str(fx / "t"))
