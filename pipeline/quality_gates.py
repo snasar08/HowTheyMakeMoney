@@ -729,6 +729,15 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                         shots[q]["_atried"] = int(shots[q].get("_atried", 0)) + 1
                     done.append(f"shot {i}: repeats shot {same[0]}'s act in the same zone - the line plays {nxt!r} instead of {k!r}")
                     by.get("repeated_shot", set()).discard(i)
+    for i in sorted(by.get("unnamed_big_object", set())):      # Dec 10: the act draws an unnamed primitive (plates, discs): the line plays another action act
+        if 0 <= i < len(shots) and shots[i].get("build") and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in (None, "open_door"):
+            nxt = _toon.live_other_act(shots, i, field, sport, zones)
+            if nxt:
+                done.append(f"shots {_toon.live_swap_act(shots, i, nxt)}: act draws an unnamed object - {nxt!r} instead")
+    for i in sorted(by.get("object_cut", set())):      # Dec 10: a hand insert whose object touches the frame edge takes the next insert camera
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins") and int(shots[i].get("_octried", 0)) < 2:
+            shots[i]["act"] = {**shots[i]["act"], "pins": int(shots[i]["act"]["pins"]) % 3 + 1}; shots[i]["_octried"] = int(shots[i].get("_octried", 0)) + 1
+            done.append(f"shot {i}: insert object cut by the frame - camera variant {shots[i]['act']['pins']}")
     for i in sorted(by.get("face_variant", set())):      # Dec 10: the hero's look is the one of shot 0 in every shot
         if 0 < i < len(shots) and shots[0].get("chars") and shots[i].get("chars"):
             shots[i]["chars"][0]["look"] = dict(shots[0]["chars"][0].get("look") or {})

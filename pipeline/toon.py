@@ -2483,7 +2483,7 @@ def live_alt_pool(field: str, sport: str | None) -> list[str]:
     """Dec 10: the acts a hero shot may play, best first: an athlete's own sport acts, then his field's work acts / behind-the-scenes acts (room_kits.LIVE_ALT_ACTS), then the generic action acts"""
     base = list(room_kits_mod().LIVE_ALT_ACTS.get(field) or room_kits_mod().LIVE_ALT_ACTS["default"])
     if field == "locker":
-        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash", "lift_weights", "home_cheer"]
+        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash", "home_cheer"]
     out: list = []
     for a in base:
         if a not in out and a in LIVE_ACTION_ACTS:
