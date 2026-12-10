@@ -169,8 +169,31 @@ export function probeFrame(p: ProbeIn) {
       }
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
       out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), headShare, headOver, headClip, colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup, fore: +fore.toFixed(2), foreLen: +foreLen.toFixed(3), foreHand: +foreHand.toFixed(3) };
+      // Dec 10 (tea17 shot 17: hands over a note and NO pen): a write act holds a visible pen (userData.pen, the group origin is the nib) whose tip rests on the paper (userData.paper); the gate also needs it to move between the shot's frames
+      { const pens: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.pen && visibleChain(o)) pens.push(o); });
+        if (pens.length) { const pb = new THREE.Box3(), tp = new THREE.Vector3(); pens[0].traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; tb.setFromObject(m); if (!tb.isEmpty()) pb.union(tb); });
+          pens[0].updateWorldMatrix(true, false); tp.setFromMatrixPosition(pens[0].matrixWorld);
+          let paperTop = -9; const pq = new THREE.Box3(); scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !o.userData.paper || !visibleChain(o)) return; tb.setFromObject(m); if (!tb.isEmpty()) { pq.union(tb); paperTop = Math.max(paperTop, tb.max.y); } });
+          const ks2 = Math.max(0.3, objs[0].scale.x || 1), np = ndcBox(pb, cam), tn = tp.clone().project(cam), pw = Math.max(0, Math.min(1, np.x1) - Math.max(-1, np.x0)), ph = Math.max(0, Math.min(1, np.y1) - Math.max(-1, np.y0));
+          const onPaper = paperTop > -9 && Math.abs(tp.y - paperTop) <= 0.012 * ks2 && tp.x >= pq.min.x - 0.03 * ks2 && tp.x <= pq.max.x + 0.03 * ks2 && tp.z >= pq.min.z - 0.03 * ks2 && tp.z <= pq.max.z + 0.03 * ks2;
+          const inF2 = tn.z < 1 && Math.abs(tn.x) < 0.98 && Math.abs(tn.y) < 0.98;
+          const covered = rig && hbx.some((h) => tn.x > h[0] && tn.x < h[2] && tn.y > h[1] && tn.y < h[3]);
+          out.pen = { share: +((pw * ph) / 4).toFixed(4), onPaper, gap: +((tp.y - paperTop) / ks2).toFixed(4), inFrame: inF2, covered, tip: tp.toArray().map((v) => +v.toFixed(3)) }; } }
       out.arms = arms;
     } }
+  // ---- Dec 10 (tea17 shot 4: a cluster of tea boxes hung in the air at head height): every tagged piece of the room dressing (userData.dress, acts/hands.ts) must stand on the floor or on another piece below it
+  // (a mesh whose box reaches from under its base up to it and overlaps its footprint); wall decals (< 6 cm deep) are exempt. out.floating lists the unsupported pieces that show in the frame.
+  { const it: { m: THREE.Mesh; bb: THREE.Box3; sz: THREE.Vector3 }[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !o.userData.dress || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return;
+      const bb = new THREE.Box3().setFromObject(m); if (!bb.isEmpty()) it.push({ m, bb, sz: bb.getSize(new THREE.Vector3()) }); });
+    if (it.length) {
+      const ok = it.map((q) => q.bb.min.y <= 0.1 || Math.max(q.sz.x, q.sz.y) > 3 || q.sz.z < 0.06 || (q.sz.y < 0.004 && q.bb.min.y < 1.2));
+      const sup = (a: (typeof it)[0], b: (typeof it)[0]) => b !== a && b.sz.z >= 0.06 && b.bb.min.y < a.bb.min.y - 0.005 && b.bb.max.y >= a.bb.min.y - 0.03 && b.bb.min.x < a.bb.max.x + 0.03 && b.bb.max.x > a.bb.min.x - 0.03 && b.bb.min.z < a.bb.max.z + 0.03 && b.bb.max.z > a.bb.min.z - 0.03;
+      for (let r = 0; r < 8; r++) { let ch = false; it.forEach((a, i) => { if (ok[i]) return; if (it.some((b, j) => ok[j] && sup(a, b))) { ok[i] = true; ch = true; } }); if (!ch) break; }
+      const fl: { name: string; y: number; share: number }[] = [];
+      it.forEach((a, i) => { if (ok[i]) return; const nb = ndcBox(a.bb, cam); if (!nb.front) return; const sh = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4; if (sh < 0.003) return;
+        fl.push({ name: (a.m.name || a.m.parent?.name || a.m.geometry?.type || "mesh").toString().slice(0, 24), y: +a.bb.min.y.toFixed(2), share: +sh.toFixed(3) }); });
+      out.floating = fl.sort((x, y) => y.share - x.share).slice(0, 4); } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
   const sitting = p.heroPose === "sit";
   let seat = true;

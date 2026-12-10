@@ -1,0 +1,227 @@
+{
+ "id": "229",
+ "slug": "hands-lemonade",
+ "company": "Home kitchen",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make A Cup Of Lemonade",
+ "name_card": "Hands-on: a cup of lemonade",
+ "name_sub": "five steps",
+ "description": "A step-by-step cup of lemonade: squeeze lemon juice into a jug, add cold water, sweeten it with a little honey, stir, and pour. A grown-up cuts the lemons. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Lemonade https://en.wikipedia.org/wiki/Lemonade (general method; no figures used)\n\nOur math: none.\n#shorts #lemonade #howtheymakemoney",
+ "tags": [
+  "lemonade",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time it is a hot day, remember:",
+ "cta": "Sweet or sour? Pick one.",
+ "cta_question": "Sweet or sour?",
+ "first_comment": "Sour for me: more lemon, less honey. Which team are you?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "3b7a3b",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Lemonade (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Lemonade"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make a cup of lemonade, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3b7a3b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "cup of lemonade"
+    }
+   ]
+  },
+  {
+   "narration": "Ask a grown-up to cut the lemons, then squeeze the lemon juice into a jug.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3b7a3b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "lemon juice"
+    }
+   ]
+  },
+  {
+   "narration": "Add cold water to the jug.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3b7a3b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "water"
+    }
+   ]
+  },
+  {
+   "narration": "Sweeten it with a little honey and stir.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3b7a3b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "honey"
+    }
+   ]
+  },
+  {
+   "narration": "Pour the lemonade into your cup and enjoy.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "3b7a3b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "lemonade"
+    },
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "cup of lemonade"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "LEMON LANE",
+  "colors": [
+   "#e8b923",
+   "#2f7d4f",
+   "#fff6dc"
+  ],
+  "props": [
+   "plant",
+   "coffee"
+  ],
+  "wall_text": [
+   "LEMON LANE",
+   "FRESH"
+  ],
+  "hq": "shop",
+  "centerpiece": "globe",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}

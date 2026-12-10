@@ -185,6 +185,8 @@ SWAP_ACT = {"idle": "point_map"}
 
 
 _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap never returns to a camera that failed)
+IDLE_REACH = 0.06          # Dec 10 idle_hands: a hand / thumb sphere is within 6 cm of one of the key object's parts in every probed frame (tea17 shot 18: two hands hovered at the edges of an empty table, the timer 30 cm away)
+PEN_MOVE_MIN = 0.01        # Dec 10 pen_still: the pen tip travels at least 1 cm between the shot's probed frames
 OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
@@ -222,6 +224,8 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("hands_empty", "no hand is in the frame of this insert (both forearms left the picture)")
         if close and p.get("rig") and float(o.get("handPen") or 0) > HAND_PEN_MAX:      # Dec 8 (Sam, tea6: hands drawn through the box): a hand never sits inside the object box deeper than 1 cm
             add("hand_intersects", f"a hand is {float(o['handPen']) * 100:.1f} cm inside the object box (> 1 cm)")
+        if "handGap" in o and not kind.startswith("hand_throw") and float(o.get("handGap") or 0) > IDLE_REACH:      # Dec 10 (tea17 shot 18): hands that touch nothing are idle hands, whatever else the frame holds
+            add("idle_hands", f"no hand is within reach of the key object: nearest hand {float(o['handGap']) * 100:.0f} cm away (> {IDLE_REACH * 100:.0f} cm)")
         if close and p.get("rig") and o.get("handBoxes") is not None and bx_ and len(bx_) == 4:      # Dec 9 (tea9 tiles 1 + 5: hands BESIDE the saucer / cup, 4 cm "near" passed): at the shot's midpoint a hand's screen box overlaps the object's box AND a hand / thumb sphere really overlaps one of the object's part boxes by >= 2 mm (hand_intersects keeps it under 1 cm)
             ov = any(min(h[2], bx_[2]) > max(h[0], bx_[0]) and min(h[3], bx_[3]) > max(h[1], bx_[1]) for h in o["handBoxes"])
             pen = float(o.get("handPen") or 0)
@@ -251,6 +255,41 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             ar = max(0.0, min(1.0, hb[2]) - max(-1.0, hb[0])) * max(0.0, min(1.0, hb[3]) - max(-1.0, hb[1])) / 4
             if ar < HERO_WIDE_MIN:
                 add("wide_hero_small", f"the hero covers {ar * 100:.1f}% of the wide frame (< 15%)")
+    return fails
+
+
+def check_props(probes: list[dict], shots: list[dict]) -> list[dict]:
+    """Dec 10 (tea17 shots 4 + 17): floating_prop = a piece of the room's dressing (probe.ts userData.dress) hangs in the air: it neither stands on the floor nor on another piece below it;
+    no_pen / pen_off_paper / pen_hidden / pen_still = a write act (a pen is the thing that writes): the pen must exist, its tip rests on the paper (<= 1.2 cm), the tip is not under a hand in an insert, and the tip moves between the shot's frames."""
+    fails, seen, tips = [], set(), {}
+    for p in probes:
+        sh = p.get("shot")
+        if not p.get("hands") or not isinstance(sh, int) or not 0 <= sh < len(shots):
+            continue
+        f = p.get("f")
+        def add(rule, detail):
+            if (rule, sh) not in seen:
+                seen.add((rule, sh))
+                fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
+        for q in (p.get("floating") or [])[:1]:
+            add("floating_prop", f"'{q.get('name')}' hangs {float(q.get('y', 0)):.2f} m above the floor with nothing under it ({float(q.get('share', 0)) * 100:.1f}% of the frame)")
+        arg = (shots[sh].get("act") or {}).get("arg") or {}
+        kind = str((shots[sh].get("act") or {}).get("kind") or "")
+        if kind.startswith("hand_write") and arg.get("sub") != "time":
+            pen = p.get("pen")
+            if not pen:
+                add("no_pen", "a write step with no pen in the picture")
+                continue
+            if not pen.get("onPaper"):
+                add("pen_off_paper", f"the pen tip is {float(pen.get('gap', 0)) * 100:.1f} cm off the paper (or beside it)")
+            if not pen.get("inFrame") or pen.get("covered"):
+                add("pen_hidden", "the pen tip is outside the frame or under a hand")
+            tips.setdefault(sh, []).append((f, pen.get("tip")))
+    for sh, ts in tips.items():
+        if len(ts) >= 2 and ("pen_still", sh) not in seen:
+            mv = max(sum((a - b) ** 2 for a, b in zip(x[1], y[1])) ** 0.5 for x in ts for y in ts)
+            if mv < PEN_MOVE_MIN:
+                fails.append({"rule": "pen_still", "shot": sh, "frame": ts[0][0], "detail": f"the pen tip moved {mv * 100:.1f} cm between this shot's frames (< 1 cm): nobody is writing"})
     return fails
 
 
@@ -450,7 +489,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -518,7 +557,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_held(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_held(probes, cur) + check_props(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)

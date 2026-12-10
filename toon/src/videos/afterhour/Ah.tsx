@@ -330,10 +330,11 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
 const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number; kind?: string; arg?: { dolly?: number; pan?: number[] } }): T => {
   const pan = a?.kind?.startsWith("hand_") && a.arg?.pan?.length === 3 ? a.arg.pan as V3 : null;   // a hands insert AIMS at its object: the whole camera (from, to, look) slides by the fit's pan vector (acts/hands.ts self-fit)
   if (pan) { const z = zoomV(V, a && { ...a, arg: { ...a.arg, pan: undefined } }), sh = (p: V3): V3 => [p[0] + pan[0], p[1] + pan[1], p[2] + pan[2]]; return { ...z, from: sh(z.from), to: sh(z.to), look: sh(z.look) }; }
-  if (a && a.kind?.startsWith("hand_") && a.arg?.dolly && a.arg.dolly > 1) a = { ...a, zoom: (a.zoom ?? 1) * a.arg.dolly };   // a hands insert pulls its camera back along the view ray until its object fits (acts/hands.ts self-fit)
+  const handDolly = !!(a && a.kind?.startsWith("hand_") && a.arg?.dolly && a.arg.dolly !== 1);   // Dec 10 (tea17 shot 18: the fit framed the timer at 24%, the render showed 14%): a dolly UNDER 1 (camera nearer) was dropped here, so the fitted frame and the drawn frame differed; both directions apply now
+  if (a && handDolly) a = { ...a, zoom: (a.zoom ?? 1) * (a.arg!.dolly as number) };   // a hands insert pulls its camera back along the view ray until its object fits (acts/hands.ts self-fit)
   if (!a || (!a.zoom && !a.side)) return V;
   const d0 = Math.hypot(V.from[0] - V.look[0], V.from[2] - V.look[2]);
-  let k = a.zoom ?? 1; if (k < 1 && d0 * k < 3.8) k = d0 < 3.8 ? 1.3 : 3.8 / d0;   // already a close view: pull back instead (a closer piece would crop the face / cards)
+  let k = a.zoom ?? 1; if (k < 1 && !handDolly && d0 * k < 3.8) k = d0 < 3.8 ? 1.3 : 3.8 / d0;   // already a close view: pull back instead (a closer piece would crop the face / cards)
   const sd = a.side ?? 0, c = (p: V3): V3 => [V.look[0] + (p[0] - V.look[0]) * k + sd, V.look[1] + (p[1] - V.look[1]) * k, V.look[2] + (p[2] - V.look[2]) * k];
   return { ...V, from: c(V.from), to: c(V.to) };
 };

@@ -29,7 +29,7 @@ _OBJ = [("pour", r"cup|glass|bottle|coffee|milk|water|juice|soda|tea|drink|jug|m
         ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket")]
 ITEM_RX = [("coin", r"coin|penny|pennies|cent|chip|token"), ("cash", r"cash|bill|money|dollar|note"), ("card", r"card|ticket|pass"),
            ("bread", r"bread|toast|bun"), ("cheese", r"cheese|slice"), ("paper", r"paper|sheet|page|plane"), ("book", r"book"), ("box", r"box|gift|package|crate|snack|popcorn")]
-LIQUID = [("milk", "#f4f1ea"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
+LIQUID = [("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
           ("lemon", "#f2e04a"), ("coffee", "#6b3f1d"), ("oil", "#e8c23a")]
 DECO = {"coffee": "mug", "mug": "mug", "cup": "cup", "plant": "plant", "coins": "jar", "coin": "jar", "jar": "jar", "cash": "jar", "book": "books", "books": "books", "popcorn": "bucket",
         "bucket": "bucket", "lamp": "lamp", "headphones": "headphones", "ticket": "ticket", "phone": "phone", "card": "phone", "snack": "bucket"}
@@ -152,11 +152,11 @@ def item_of(obj: str, theme_item: str = "coin") -> str:
 
 
 # ---- NO generic fallback: every (step, object) must have its own act AND its own object model (acts/hands.ts), else the plan / lint fails and lists the missing parts
-MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juice|soda|tea|butter|oil|cola|lemonade|cup|glass|bottle|mug|jug",
+MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juice|soda|tea|butter|oil|cola|lemonade|cup|glass|bottle|mug|jug|honey|syrup|chocolate|cocoa",
           "stack": r"coin|cash|money|bill|card|book|paper|sheet|bread|cheese|slice|toast", "press": r"keypad|button|key|pin|phone|screen|atm",
           "hide": r"cash|coin|card|money|bill", "open": r"box|gift|parcel|package|crate|envelope|bag|case",
           "write": r"paper|receipt|form|note|list|bill|check|contract|notebook|page|sheet", "fold": r"paper|sheet|plane|corner|wing|flap|edge",
-          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|pan|skillet|butter", "serve": r"cup|mug|tea|coffee"}
+          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|butter", "serve": r"cup|mug|tea|coffee"}
 
 
 def hands_missing(step: str | None, obj: str | None) -> str | None:
@@ -574,6 +574,7 @@ def ins_spread(v: str, hist: list) -> float:
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
 SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+SUB_NEEDS = {("serve", "dunk"): r"tea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"timer|minutes?|steep|time"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 HEAD_FOV = 62.0
 SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
@@ -915,6 +916,8 @@ def ah_hands(shots: list, plan: dict) -> None:
                 cands = c2 or cands
             s["view"] = _pick(cands, lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
             subs = SUBS.get(base[len(ACT_PREFIX):]) or [""]
+            _txt = (str((a.get("arg") or {}).get("line") or "") + " " + str((a.get("arg") or {}).get("obj") or "")).lower()
+            subs = [x for x in subs if not SUB_NEEDS.get((base[len(ACT_PREFIX):], x)) or re.search(SUB_NEEDS[(base[len(ACT_PREFIX):], x)], _txt)] or subs[:1]
             if result and not a["kind"].startswith("hand_throw"):
                 mid_heads.append(head_box(s["view"], hs if facemap_x(s["view"]) * hs >= 0.9 else -hs))
                 if facemap_x(s["view"]) * hs < 0.9:

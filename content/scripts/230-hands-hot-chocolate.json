@@ -1,0 +1,222 @@
+{
+ "id": "230",
+ "slug": "hands-hot-chocolate",
+ "company": "Home cooking",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make Hot Chocolate",
+ "name_card": "Hands-on: a mug of hot chocolate",
+ "name_sub": "five steps",
+ "description": "A step-by-step mug of hot chocolate: warm some milk with a grown-up, pour it into a mug, swirl in chocolate syrup, stir, and sip it slowly. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Hot chocolate https://en.wikipedia.org/wiki/Hot_chocolate (general method; no figures used)\n\nOur math: none.\n#shorts #hotchocolate #howtheymakemoney",
+ "tags": [
+  "hot chocolate",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time it is cold outside, remember:",
+ "cta": "Marshmallows or cream? Pick one.",
+ "cta_question": "Marshmallows or cream?",
+ "first_comment": "Marshmallows for me: they melt on top. Which team are you?",
+ "hero": {
+  "skin": "e0ac69",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "6b3a1e",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Hot chocolate (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Hot_chocolate"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make hot chocolate, in five easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "6b3a1e",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "mug of hot chocolate"
+    }
+   ]
+  },
+  {
+   "narration": "Ask a grown-up to warm some milk, then pour it into your mug.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "6b3a1e",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milk"
+    }
+   ]
+  },
+  {
+   "narration": "Pour in a swirl of chocolate syrup.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "6b3a1e",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "chocolate syrup"
+    }
+   ]
+  },
+  {
+   "narration": "Stir your hot chocolate until the colour is even.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "6b3a1e",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "mug of hot chocolate"
+    }
+   ]
+  },
+  {
+   "narration": "Sip your hot chocolate slowly while it is warm.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e0ac69",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "6b3a1e",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "mug of hot chocolate"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "COCOA CORNER",
+  "colors": [
+   "#6b3a1e",
+   "#f4b6c2",
+   "#fff1dc"
+  ],
+  "props": [
+   "coffee",
+   "books"
+  ],
+  "wall_text": [
+   "COCOA CORNER",
+   "WARM UP"
+  ],
+  "hq": "kitchen",
+  "centerpiece": "globe",
+  "hq_details": [
+   "window",
+   "posters"
+  ]
+ }
+}

@@ -146,8 +146,10 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, spot === "shelf" ? 3.15 : 2.3, wz + 0.05); if (spot !== "counter" && !th.nosign) G.add(wb);
   if (th.walls[1] && spot === "table") { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); s2.userData.wallText = true; if (!th.nosign) G.add(s2); }
   const det = th.details.length ? th.details : ["shelves", "screens"];
-  if (spot === "shelf") {   // Dec 9 (tea9: the same café 8 times): the SHELF spot, a wall of tea boxes + tins right behind him (picked when the step uses a box / bag)
-    for (let r = 0; r < 4; r++) { bx(G, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(G, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(G, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
+  if (spot === "shelf") {   const un = new THREE.Group(); G.add(un);   // one group: the cull never hides half a unit (a hidden upright left its boards hanging)
+   // Dec 9 (tea9: the same café 8 times): the SHELF spot, a wall of tea boxes + tins right behind him (picked when the step uses a box / bag)
+    for (const px of [-1.9, 1.9]) bx(un, 0.07, 2.9, 0.3, mixc(th.table, "#ffffff", 0.18), px, 1.45, wz + 0.2, 0.01);   // Dec 10: the wall of shelves stands on two floor-to-ceiling uprights
+    for (let r = 0; r < 4; r++) { bx(un, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(un, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(un, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
   }
   if (spot === "counter") {   // the COUNTER spot (picked for a kettle / cup step): the diner's own counter behind him, with the kettle, a rack of cups and tea tins on it (the counter top is y 1.1, 2.6 m behind him)
     const CZ = -2.6; const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
@@ -164,7 +166,9 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   }
   if (spot === "table") det.slice(0, 3).forEach((d, i) => {
     const x0 = -sgn * (1.0 + i * 0.1);
-    if (d === "shelves") for (let r = 0; r < 2; r++) { bx(G, 1.6, 0.04, 0.3, th.table, x0 - 0.4, 1.2 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 4; k++) pack(G, th, x0 - 1.0 + k * 0.4, 1.22 + r * 0.55, wz + 0.2, 0.28, 0.22 + (k % 2) * 0.06, 0.2, k + r); }
+    if (d === "shelves") { const un = new THREE.Group(); G.add(un); for (const px of [-0.82, 0.82]) bx(un, 0.06, 1.74, 0.3, mixc(th.table, "#ffffff", 0.18), x0 - 0.4 + px, 0.87, wz + 0.2, 0.01);   // Dec 10 (tea17 shot 4: a cluster of boxes floated at head height): the unit stands on the floor on two uprights with a back panel, never boards hung in the air
+      bx(un, 1.6, 1.0, 0.03, mixc(th.table, "#ffffff", 0.08), x0 - 0.4, 1.5, wz + 0.07, 0.008);
+    for (let r = 0; r < 2; r++) { bx(un, 1.6, 0.05, 0.3, mixc(th.table, "#ffffff", 0.18), x0 - 0.4, 1.2 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 4; k++) pack(un, th, x0 - 1.0 + k * 0.4, 1.22 + r * 0.55, wz + 0.2, 0.28, 0.22 + (k % 2) * 0.06, 0.2, k + r); } }
     else if (d === "screens") for (let k = 0; k < 2; k++) { const m = label(["BAR", "OK"][k], 0.62, 0.38, "#0e1018", k ? th.accent2 : th.accent, 120); m.position.set(x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.06); G.add(m); bx(G, 0.66, 0.42, 0.03, th.table, x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.04, 0.008); }
     else if (d === "posters") for (let k = 0; k < 3; k++) { bx(G, 0.5, 0.7, 0.03, "#f4f1ea", x0 - 0.4 + k * 0.6, 1.5, wz + 0.04, 0.008); bx(G, 0.4, 0.35, 0.035, [th.mat, th.accent, th.accent2][(k + th.seed) % 3], x0 - 0.4 + k * 0.6, 1.62, wz + 0.05, 0); }
     else if (d === "neon") { const n = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.22), new THREE.MeshBasicMaterial({ color: new THREE.Color(th.accent2).multiplyScalar(1.6), toneMapped: false })); n.position.set(x0 - 0.3, 1.25, wz + 0.05); G.add(n); }
@@ -184,7 +188,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     if (th.view.startsWith("actmid")) { mk(0); mk(1); mk(2); }                                                                                                                                // the queue
   } else if (th.kit === "bar") {
     if (said(/machine|coffee|espresso/)) { bx(G, 0.5, 0.42, 0.32, th.mat, -sgn * 0.78, TY + 0.21, 0.2, 0.012); bx(G, 0.4, 0.1, 0.34, th.accent, -sgn * 0.78, TY + 0.47, 0.2, 0.012); cy(G, 0.025, 0.1, "#2b2b33", -sgn * 0.78, TY + 0.3, 0.38, 0.006); }
-    if (said(/cup|mug|tea/)) for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, sgn * (0.6 + i * 0.12), TY + 0.055, 0.2, 0.008, 0.035);                                 // a rack of cups
+    if (said(/cup|mug|tea/)) for (let i = 0; i < 3; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, sgn * (0.6 + i * 0.12), TY + 0.055, 0.2, 0.008, 0.035);                                 // a rack of cups
   } else if (th.kit === "desk") {
     if (said(/screen|monitor|computer|tray|paper/)) { const m = label(["OK", "BAR"][th.seed % 2], 0.5, 0.32, "#0e1018", th.accent2, 110); m.position.set(-sgn * 0.8, TY + 0.36, 0.21); G.add(m); bx(G, 0.54, 0.36, 0.03, th.table, -sgn * 0.8, TY + 0.36, 0.2, 0.008); bx(G, 0.06, 0.2, 0.06, th.table, -sgn * 0.8, TY + 0.1, 0.2, 0); }
     if (said(/tray|paper|note|receipt/)) { bx(G, 0.26, 0.04, 0.34, "#f7f4ea", sgn * 0.82, TY + 0.02, 0.3, 0.006); bx(G, 0.24, 0.03, 0.32, th.accent, sgn * 0.82, TY + 0.055, 0.31, 0.006); }                          // paper tray
@@ -614,29 +618,34 @@ const open: Body = (c, th, G, hero) => {
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
 const write: Body = (c, th, G, hero) => {
   const M = 0.68, P = new Vec(-0.02, TY, 0.6), sub  /* Dec 9: a real note pad, not a poster: a smaller sheet lets the camera sit nearer, so the hands are big in the frame (forearm_long) */ = subOf(c, "write");
-  bx(G, 0.5 * M, 0.008, 0.38 * M, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
+  const timeSub = sub === "time";
+  const parts: THREE.Object3D[] = [];   // the note's own pieces: hidden in the timer insert (Dec 10, tea17 shot 18: a white sheet on a cream tray was invisible but still counted in the object's box, so a 4% timer passed obj_small and no hand touched it)
+  const paper = bx(G, 0.5 * M, 0.008, 0.38 * M, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006); paper.userData.paper = true; parts.push(paper);
   // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
-  bx(G, 0.5 * M, 0.004, 0.17 * M, th.mat, P.x, TY + 0.0145, P.z - 0.105 * M, 0); bx(G, 0.5 * M, 0.004, 0.04 * M, th.accent, P.x, TY + 0.0145, P.z + 0.17 * M, 0); bx(G, 0.012, 0.004, 0.15 * M, th.accent, P.x - 0.205 * M, TY + 0.0145, P.z + 0.085 * M, 0);
-  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3 * M, 0.06 * M, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05 * M, TY + 0.0175, P.z - 0.105 * M); G.add(hn);
-  const hb = badge(th, 0.11 * M, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17 * M, TY + 0.0178, P.z - 0.105 * M); G.add(hb);
-  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36 * M, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + i * 0.045 * M, 0); m.scale.x = 0.001; lines.push(m); }
+  parts.push(bx(G, 0.5 * M, 0.004, 0.17 * M, th.mat, P.x, TY + 0.0145, P.z - 0.105 * M, 0), bx(G, 0.5 * M, 0.004, 0.04 * M, th.accent, P.x, TY + 0.0145, P.z + 0.17 * M, 0), bx(G, 0.012, 0.004, 0.15 * M, th.accent, P.x - 0.205 * M, TY + 0.0145, P.z + 0.085 * M, 0));
+  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3 * M, 0.06 * M, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05 * M, TY + 0.0175, P.z - 0.105 * M); G.add(hn); parts.push(hn);
+  const hb = badge(th, 0.11 * M, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17 * M, TY + 0.0178, P.z - 0.105 * M); G.add(hb); parts.push(hb);
+  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36 * M, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + i * 0.045 * M, 0); m.scale.x = 0.001; lines.push(m); parts.push(m); }
   const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25 * M, TY + 0.016, P.z + 0.1 * M, 0); tickM.rotation.y = -0.6; tickM.visible = false;
-  const pen = new THREE.Group(); G.add(pen); cy(pen, 0.011, 0.2, th.accent, 0, 0.1, 0, 0.004, 0.011); cy(pen, 0.003, 0.03, "#22252e", 0, -0.012, 0, 0); pen.rotation.set(0.0, 0, -0.5);
-  // Dec 9 (arg.sub "time"): the second write insert shows the kitchen TIMER being set beside the note (a different object and action): one hand holds the note, the other turns the timer's knob
-  const timer = new THREE.Group(); timer.position.set(P.x + 0.34 * M, TY, P.z + 0.02); timer.name = "timer"; G.add(timer); timer.visible = sub === "time";
-  cy(timer, 0.085, 0.06, th.mat, 0, 0.03, 0, 0.01, 0.07); cy(timer, 0.062, 0.006, "#fbf9f1", 0, 0.063, 0, 0.003); for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; bx(timer, 0.008, 0.004, 0.018, k % 2 ? th.accent : th.accent2, Math.sin(a) * 0.048, 0.068, Math.cos(a) * 0.048, 0).rotation.y = a; }
-  const dial = bx(timer, 0.008, 0.004, 0.05, "#22252e", 0, 0.07, 0.02, 0); cy(timer, 0.022, 0.03, th.accent, 0, 0.08, 0, 0.004, 0.02);
-  if (sub === "time") { pen.visible = false; lines.forEach((m, i) => { if (i < 2) { m.scale.x = 1; m.position.x = P.x; } }); tickM.visible = true; }
+  // Dec 10 (tea17 shot 17: hands over a note and NO pen): a real pen, dark barrel + bright cap, leaning so it reads from above; its tip rests ON the paper and travels along the lines (pen group origin = the nib)
+  const pen = new THREE.Group(); G.add(pen); pen.userData.pen = true; pen.rotation.set(0.0, 0, -0.9);
+  cy(pen, 0.0135, 0.26, "#22252e", 0, 0.14, 0, 0.004, 0.0135); cy(pen, 0.0145, 0.05, th.accent2, 0, 0.215, 0, 0.003, 0.0145); cy(pen, 0.015, 0.035, th.accent, 0, 0.27, 0, 0.003, 0.015); cy(pen, 0.0135, 0.04, "#d8d8dc", 0, 0.02, 0, 0.003, 0.004); bx(pen, 0.006, 0.12, 0.012, "#d8d8dc", 0.0125, 0.19, 0, 0.002);
+  // Dec 9 (arg.sub "time"): the second write insert shows the kitchen TIMER being set (a different object and action): one hand steadies it, the other turns its knob. It is THE object of the shot: big dial face, no note in the frame
+  const TP = timeSub ? new Vec(P.x, TY, P.z + 0.03) : new Vec(P.x + 0.34 * M, TY, P.z + 0.02);
+  const timer = new THREE.Group(); timer.position.copy(TP); timer.name = "timer"; G.add(timer); timer.visible = timeSub;
+  cy(timer, 0.085, 0.06, th.mat, 0, 0.03, 0, 0.01, 0.07); cy(timer, 0.062, 0.006, "#fbf9f1", 0, 0.063, 0, 0.003); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; bx(timer, 0.008, 0.004, k % 3 === 0 ? 0.02 : 0.012, k % 2 ? th.accent : "#22252e", Math.sin(a) * 0.048, 0.068, Math.cos(a) * 0.048, 0).rotation.y = a; }
+  const dial = bx(timer, 0.008, 0.004, 0.05, "#c0392b", 0, 0.07, 0.02, 0); cy(timer, 0.022, 0.03, th.accent, 0, 0.08, 0, 0.004, 0.02);
+  if (timeSub) { parts.forEach((o) => { o.visible = false; }); pen.visible = false; }
   return (t) => {
-    if (sub === "time") { const a = -1.2 * seg(t, 0.2, 1.8); dial.rotation.y = a; dial.position.set(Math.sin(a) * 0.02, 0.07, Math.cos(a) * 0.02);
-      const k = new Vec(timer.position.x + Math.sin(a) * 0.03, TY + 0.13, timer.position.z + Math.cos(a) * 0.03);
-      twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
-    const per = 0.42; let tip = new Vec(P.x - 0.18 * M, TY + 0.03, P.z - 0.02 * M);
+    if (timeSub) { const a = -1.2 * seg(t, 0.2, 1.8); dial.rotation.y = a; dial.position.set(Math.sin(a) * 0.02, 0.07, Math.cos(a) * 0.02);
+      const k = new Vec(TP.x + Math.sin(a) * 0.03, TY + 0.13, TP.z + Math.cos(a) * 0.03);
+      twoHands(hero, W(c, TP.x - 0.07, TY + 0.075, TP.z + 0.01), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
+    const per = 0.42; let tip = new Vec(P.x - 0.18 * M, TY + 0.02, P.z - 0.02 * M);
     for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 * M + (0.36 * M * u) / 2;
-      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z + i * 0.045 * M); if (u >= 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M, TY + 0.03, P.z + i * 0.045 * M); }
-    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28 * M, TY + 0.03, P.z + 0.1 * M), fin);
+      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M * u, TY + 0.02 + Math.abs(Math.sin(u * 28)) * 0.003, P.z + i * 0.045 * M); if (u >= 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M, TY + 0.02, P.z + i * 0.045 * M); }
+    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28 * M, TY + 0.02, P.z + 0.1 * M), fin);
     pen.position.copy(tip);
-    twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, tip.x + 0.1, tip.y + 0.17, tip.z + 0.05));
+    twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, tip.x + 0.12, tip.y + 0.1, tip.z + 0.03));
   };
 };
 
@@ -671,6 +680,7 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
+  G.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.dress = true; });   // Dec 10: every piece of the room dressing is tagged; probe.ts floating_prop checks each one stands on the floor or on another piece (the step object is added after this, so it is not tagged)
   const arg = (c.arg ?? {}) as { ks?: number; skin?: string; bg?: string; size?: string; dur?: number; t0?: number };
   const KSM = /^(serve|pour|open|write)$/.test(name) ? 1.45 : KS_MID;   // Dec 9: a tea-step mid keeps the work within HIS reach (the hands must hold what they work on: 2x objects floated out of his arms)
   const ks = insert ? (arg.ks ?? 1.5) : KSM, DZ = insert || !/^(serve|pour|open|write)$/.test(name) ? 0 : -0.2;   // a tea-step mid works 20 cm nearer him: his arms reach what they hold
