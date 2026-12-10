@@ -102,6 +102,21 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
+    if "repeated_picture" in rules and mid and arg.get("surf") and arg.get("hs") is not None:      # Dec 10 (tea13 shots 15 / 18): a repeated mid first changes what is around him (the table layout, then the place) before it changes camera
+        hs_ = arg.get("hs")
+        used = {(sh["act"]["arg"].get("spot"), hands.LAY_CLASS.get(sh["act"]["arg"].get("lay")), sh["act"]["arg"].get("hs")) for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf")}
+        done0 = tried.setdefault(("lay", i), set())
+        for lay in (1, 0, 2):
+            if (arg.get("spot"), hands.LAY_CLASS[lay], hs_) not in used and (arg.get("spot"), lay) not in done0 and hands.LAY_CLASS[lay] != hands.LAY_CLASS.get(arg.get("lay")):
+                done0.add((arg.get("spot"), lay))
+                arg["lay"] = lay
+                return f"table layout -> {hands.LAY_CLASS[lay]} (same place + table look + side as another mid)"
+        for sp in hands.SPOT_AT:
+            if sp != arg.get("spot") and hands.spot_ok(sp, s["view"]) and (sp, hands.LAY_CLASS.get(arg.get("lay")), hs_) not in used and (sp, "spot") not in done0:
+                done0.add((sp, "spot"))
+                arg["spot"] = sp
+                a["at"] = list(hands.SPOT_AT[sp])
+                return f"place -> {sp}"
     if "repeated_picture" in rules:
         # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
         pool2 = list(pool)      # Dec 8: never a wide as the fallback for a repeated mid (tea6 shot 6: a tiny hero in a whole cafe); wide_hero_small gates any wide that is planned

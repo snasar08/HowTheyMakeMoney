@@ -566,6 +566,7 @@ HEAD_FOV = 62.0
 SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
 STEP_SPOTS = {"serve": ["table", "window", "counter"], "pour": ["counter", "table", "window"], "open": ["shelf", "counter", "window"], "write": ["window", "table", "shelf"], "cook": ["counter", "table", "window"], "stack": ["shelf", "table", "window"], "hide": ["shelf", "window", "table"]}   # what the step uses decides: cups -> table / window / counter, kettle -> counter, a box of tea bags -> shelf
 LAYS = {"table": [1, 2], "window": [0, 1], "counter": [3, 0], "shelf": [0, 2]}                      # Dec 10 (tea12: every mid on the same round pedestal): the table layout of a shot (acts/hands.ts stage: 0 = rectangle on legs, 1 = round pedestal, 2 = L-desk, 3 = solid counter front), taken from the place's own list in turn
+LAY_CLASS = {0: "rect", 1: "round", 2: "L", 3: "rect"}                                              # what a layout looks like (acts/hands.ts stage: a counter-style brand draws 0 and 3 alike)
 SURFS = ["mat", "cloth", "wood", "board", "tray"]                                                  # Dec 10 (tea12: ten inserts on the same green checker top): the work surface (acts/hands.ts stage arg.surf): patterned mat / striped cloth / bare wood top / cutting board / tray
 INS_WINDOW = 4                                                                                       # two inserts closer than this many shots never share surface + camera angle band
 
@@ -808,7 +809,10 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["at"] = list(SPOT_AT[sp_])
                 a["arg"]["lay"] = pick_lay(sp_, lay_hist)
                 lay_hist.append(sp_)
-                a["arg"]["surf"] = pick_surf(surf_hist, "mid", idx)
+                seen_ = {(q.get("spot"), LAY_CLASS.get(q.get("lay")), q.get("hs")) for q in (x["act"].get("arg") or {} for x in shots[:idx]) if q.get("surf") and q.get("hs") is not None}      # Dec 10 (tea13 shots 15 / 18 vs 5 / 7, SSIM 0.58 / 0.47): the same place + table look + side of the table twice is the same picture of him
+                a["arg"]["lay"] = next((x for x in [a["arg"]["lay"], 1, 0, 2, 3] if (sp_, LAY_CLASS[x], hs) not in seen_), a["arg"]["lay"])
+                sf_ = pick_surf(surf_hist, "mid", idx)
+                a["arg"]["surf"] = sf_
                 surf_hist.append((idx, a["arg"]["surf"], "mid"))
             if not result:
                 line_ig[lk_] = ig + 1
