@@ -42,4 +42,5 @@ Rules and how to make them: [FILM_GUIDE.md](FILM_GUIDE.md) section 12.
 ## Dry run / testing
 - Actions -> Films -> Run workflow with `dry` = true (optionally `file` = `content/films2d/test/tiny.json`), or push branch `films-dry`.
   Renders into prerelease `films-dry`; no upload, nothing marked delivered. `force` ignores the Mon/Wed/Fri cadence.
+- Thumbnail round 2 (Dec 10): films 101 and 102 each have 3 of 3 candidates passing the new rules (emotion, skin tone, figure/ground, object size, spoiler); full pytest 447 passed (the known test_guard_cards script check excluded).
 - `python -m unittest tests.test_films tests.test_thumb_check` checks the Mon/Wed/Fri due logic, the 900+ guard, publish time, the upload body, thumbnail retry and the thumbnail rules.

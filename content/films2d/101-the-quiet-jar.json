@@ -2318,109 +2318,148 @@
  ],
  "thumbs": [
   {
-   "words": "GONE",
+   "words": "JUST ONE",
+   "red": [
+    "ONE"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "wow"
+     }
+    ],
+    "things": [
+     {
+      "name": "coinbig",
+      "hand": 0,
+      "dx": 62,
+      "dy": -4,
+      "s": 1.9
+     }
+    ]
+   },
+   "back": [
+    "#2f78e6",
+    "#0c2b80"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0
+  },
+  {
+   "words": "WHERE?",
+   "red": [
+    "WHERE?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "gasp",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "cashbig",
+      "hand": 0,
+      "dx": -74,
+      "dy": -6,
+      "s": 0.62
+     }
+    ]
+   },
+   "back": [
+    "#1fa89a",
+    "#07403c"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e8fff6"
+  },
+  {
+   "words": "ALL GONE",
    "red": [
     "GONE"
    ],
    "pos": "tr",
    "beat": {
-    "set": "hill",
+    "set": "void",
     "cam": {
      "from": [
-      606,
-      382,
-      3.2
+      603,
+      400,
+      3.3
      ]
     },
     "chars": [
      {
       "look": "hero",
       "x": 500,
-      "pose": "stand",
-      "expr": "cry"
+      "pose": "reach",
+      "expr": "despair"
      }
     ],
     "things": [
      {
-      "name": "jar",
-      "x": 700,
-      "s": 1.5,
-      "v": 0.05
-     }
-    ],
-    "arg": {
-     "glow": 0.35,
-     "hx": 300
-    }
-   },
-   "bright": 1.6
-  },
-  {
-   "words": "ONE COIN",
-   "red": [
-    "COIN"
-   ],
-   "pos": "tr",
-   "beat": {
-    "set": "street",
-    "cam": {
-     "from": [
-      606,
-      382,
-      3.2
-     ]
-    },
-    "chars": [
-     {
-      "look": "hero",
-      "x": 500,
-      "pose": "stand",
-      "expr": "determined"
-     }
-    ],
-    "things": [
-     {
-      "name": "coin",
-      "x": 720,
-      "y": 425,
-      "s": 3.4
+      "name": "jarglass",
+      "x": 712,
+      "y": 488,
+      "s": 0.95,
+      "v": 0.11
      }
     ]
    },
-   "bright": 1.5
-  },
-  {
-   "words": "365 DAYS",
-   "red": [
-    "365"
+   "back": [
+    "#8a45c4",
+    "#2c0f4d"
    ],
-   "pos": "tr",
-   "beat": {
-    "set": "hill",
-    "cam": {
-     "from": [
-      606,
-      382,
-      3.2
-     ]
-    },
-    "chars": [
-     {
-      "look": "hero",
-      "x": 500,
-      "pose": "stand",
-      "expr": "grin"
-     }
-    ],
-    "things": [
-     {
-      "name": "jar",
-      "x": 700,
-      "s": 1.5,
-      "v": 1
-     }
-    ]
-   }
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#ffe8f6"
   }
- ]
+ ],
+ "spoilers": {
+  "things": [
+   {
+    "name": "jar",
+    "v_min": 0.5
+   },
+   {
+    "name": "jarglass",
+    "v_min": 0.5
+   }
+  ],
+  "words": [
+   "FULL",
+   "RICH",
+   "SAVED",
+   "WEALTH"
+  ]
+ }
 }
