@@ -571,7 +571,7 @@ COMP_POS = ["L", "C", "R"]
 COMP_SIZE = ["near", "mid", "far"]
 
 
-def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> dict:
+def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
     (the hero stands in front of the same tower: the frames match), and a WIDE shot (the fit pins its position and size, only the camera height is free) takes a height different from the last two wide shots."""
@@ -601,7 +601,12 @@ def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind:
             if len(prev_w) > 1 and c["h"] == prev_w[-2]:
                 sc += 30.0
         cands.append((sc, (n * 7 + k * 13) % 97, c))
-    return min(cands, key=lambda t: (t[0], t[1]))[2]
+    return [c for _, _, c in sorted(cands, key=lambda t: (t[0], t[1]))]
+
+
+def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> dict:
+    """the best-ranked unused composition (comp_rank()[0]); world_plan.py walks the ranking further down when the measured camera fails a gate"""
+    return comp_rank(used, k, meta, pic, kind)[0]
 
 
 def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> list:

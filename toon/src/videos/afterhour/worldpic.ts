@@ -13,7 +13,7 @@ import { capLayout } from "./worldcap";
 import { makeBackdrop } from "./worldbd";
 
 type V3 = [number, number, number];
-export type WLine = { tilt?: boolean; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
+export type WLine = { tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
 export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
@@ -415,7 +415,7 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
 };
 
 // ------------------------------------------------------------------ the world
-type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
+type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; setComp: (i: number, comp: WPart["comp"]) => void; setPhase: (line: number, ph: number) => void; setOff: (i: number, off: number) => void; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
 export type WProbe = { q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number }; line: number; hero?: Char; pose: string; poseAt: (frame: number) => void; kind: string; act: string; yaw: number; label: string; held: boolean; payoff: THREE.Object3D[]; signs: THREE.Object3D[]; /** round 10: the hands' work objects (presenting gate) + the pad's ground height (unsupported gate) */ tools: THREE.Object3D[]; ground: number };
 const CORES = new Map<number, Core>();
 const centre = (i: number): V3 => [0, 0, -i * SPACING];   // same route as world_format.centre
@@ -493,13 +493,13 @@ const makeCore = (w: WorldFull): Core => {
   const frontPh = (want: number, face: number, lim = 1.2) => face + clamp(wrapA(want - face), -lim, lim);
   const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30);
-    const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3, tm, ln.phiL ?? 0.8, ln.ho ?? 6);
+    const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
     let ph = (ln.phiL ?? 0.8) + part.off;
     if (part.kind === "act") ph = hm.face + part.off * 0.5;
     else if (part.kind === "wide" && !(ln as any).orbit) ph = frontPh(ph, hm.face);      // round 8: a wide shot never shows his back either (the orbit view keeps its side-on azimuth: the line must stand side-on)
     else if (part.kind === "wide") ph = (ln.phiL ?? 0.8) + clamp(part.off, -0.3, 0.3);      // round 9: the orbit view's tower line stands side-on to the phiL camera; the gate autofix may swing a repeated shot by 30 degrees a time, which turned the line END-ON: the swing is capped at 17 degrees
-    const h = stn.piece.heroAt(tl + 0.8 + best * 0.3, tl, ln.phiL ?? 0.8, ln.ho ?? 6);
+    const h = stn.piece.heroAt(tl + 0.8 + best * 0.3 + (ln.ph ?? 0), tl, ln.phiL ?? 0.8, ln.ho ?? 6);
     let from: V3, look: V3;
     // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
     const cp = part.kind === "act" && !ln.tilt ? part.comp : undefined;
@@ -551,7 +551,7 @@ const makeCore = (w: WorldFull): Core => {
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), cs: THREE.Vector3[] = [];
         for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(X, Y, Z));
         const hps: THREE.Vector3[] = [];
-        if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) hps.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2])); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
+        if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) hps.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2])); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
         const lim = hasRef ? 0.9 : 0.96, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
         for (let it = 0; it < 8; it++) {
           cam.position.set(P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D); cam.lookAt(P[0] + rx * wsd * D, P[1] + D * 0.03, P[2] + rz * wsd * D); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -572,7 +572,7 @@ const makeCore = (w: WorldFull): Core => {
       // from the same side and height; the framing is kept as is when it already holds all of that (and then keeps following him)
       let fitted = false;
       { const pts: THREE.Vector3[] = [], tl0 = (part.a - ln.a) / 30; stn.grp.updateMatrixWorld(true);
-        for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
+        for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
           pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.0, Z));
           if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
         const hbb = new THREE.Box3().setFromPoints(pts);
@@ -585,7 +585,7 @@ const makeCore = (w: WorldFull): Core => {
         } }
       // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
       // The occluders are everything on the pad (the truck, the stacks, the walls); the hero himself, the brick in his hands and labels never count.
-      { const occ: THREE.Object3D[] = [stn.grp], tmd = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hmd = stn.piece.heroAt(tmd + 0.8 + best * 0.3, tmd, ln.phiL ?? 0.8, ln.ho ?? 6),
+      { const occ: THREE.Object3D[] = [stn.grp], tmd = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hmd = stn.piece.heroAt(tmd + 0.8 + best * 0.3 + (ln.ph ?? 0), tmd, ln.phiL ?? 0.8, ln.ho ?? 6),
           hp0 = new THREE.Vector3(c.x + hmd.pos[0], c.y + hmd.pos[1] + 4.3, c.z + hmd.pos[2]), rc = new THREE.Raycaster(), sh: V3 = fitted ? [0, 0, 0] : [hmd.pos[0] - h.pos[0], hmd.pos[1] - h.pos[1], hmd.pos[2] - h.pos[2]],
           isIn = (o: THREE.Object3D, r: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === r) return true; return false; },
           hitsOf = (fr: V3): number => {      // decided at the MIDDLE of the shot (the same swing for every frame of it, never a flicker): the camera as it stands there
@@ -603,7 +603,9 @@ const makeCore = (w: WorldFull): Core => {
     }
     return { from, look, part, ph };
   };
+  let tickRef: (f: number, cam: THREE.Vector3) => void = () => {};
   const camAt = (f: number): CamOut => {
+    tickRef(f, lastCam);      // plan-time framing: the camera is a pure function of the frame: the world is posed AT f first (the fits read the pieces' boxes: a growing stack, a lifted brick), never left as the last frame / the build left it
     const p = trackAt(f); let best = 0, bw = -1;
     L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; best = i; } });
     const w2 = sm(bw); if (w2 < 0.01) return { from: p.from, look: p.look, blur: 1 };
@@ -638,7 +640,7 @@ const makeCore = (w: WorldFull): Core => {
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it
-      const tl = Math.max(0, (f - L[i].a) / 30), pl = L[i].phiL ?? 0.8, h = s.piece.heroAt(tl + 0.8 + i * 0.3, tl, pl, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
+      const tl = Math.max(0, (f - L[i].a) / 30), pl = L[i].phiL ?? 0.8, h = s.piece.heroAt(tl + 0.8 + i * 0.3 + (L[i].ph ?? 0), tl, pl, L[i].ho ?? 6); s.hero.root.position.set(...h.pos); s.hero.root.rotation.y = h.face;
       s.piece.tick?.(t + i * 1.7, tl, h.pos, pl);
       { const T0 = Math.min(16, L[i].n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, vin = sm((f - (L[i].a - 30)) / 10), vout = 1 - sm((f - (nx - T0)) / (T0 * 0.6)); s.hero.root.scale.setScalar(Math.max(0.001, HERO_K * vin * vout)); }
       s.hero.set(t, h.pose as never, ((t * 0.7) | 0) % 2 ? "grin" : "smile");
@@ -718,11 +720,12 @@ const makeCore = (w: WorldFull): Core => {
     return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, tools: [...(s.carry.visible ? [s.carry] : []), ...(s.piece.tools ?? []), ...s.piece.main, ...(s.piece.dmain ?? [])], ground: s.grp.position.y, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio, label: stations[cur].piece.q!.lab } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
-  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
+  tickRef = tickAt;
+  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 
 export const buildWorld = (w: WorldFull, a: number, n: number): Pov3 => {
   let core = CORES.get(w.theme.seed); if (!core) { core = makeCore(w); CORES.set(w.theme.seed, core); }
   const c = core, fr = (u: number) => a + u * Math.max(1, n - 1);
-  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
+  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), setComp: (i, comp) => c.setComp(i, comp), setPhase: (line, ph) => c.setPhase(line, ph), setOff: (i, off) => c.setOff(i, off), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
 };

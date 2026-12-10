@@ -1,0 +1,228 @@
+"""Dec 9 WORLD plan-time framing (lego11: every render swapped one gate fail for another: payoff_small, presenting, a truck box beside the head, hero_big, hero_small, repeated_shot).
+The renderer's camera of a shot depends on its composition (background, height, hero place, size class: world_format.comp_rank) and on the hero's act clock. This planner measures the REAL camera:
+planprobe.mjs renders ONE tiny still of the props whose `ah.planProbe` lists (shot, composition) candidates; Ah.tsx places the camera of each candidate at the gate frames of its shot (25% / 60%)
+and logs the same probe the render gate reads (hero box, payoff box, head rays, hands on the object ...). The SAME gate functions (quality_gates.check) then judge every candidate, and the planner walks
+down the composition ranking of each part (the repeat key background + height + size + side never repeats for a kind of picture) until one passes. Nothing is rendered per candidate.
+  1. act phase per line: the hero's act clock is shifted until the shots of the line cut onto his WORK (no presenting / idle pose)
+  2. composition per wide / act part, in reel order, each judged with the shots chosen before it (repeated_shot / similar_shot / back_only see the same neighbours as the gate)
+  3. a final run measures the chosen plan from scratch; a shot that fails there loses that composition and the walk continues
+A part no composition can solve is returned in report["unsolvable"] with the rules that fail (for example the thing is too big for the hero to share the frame: the act choice must change).
+The pixel gates (face_dark, caption ink, vignette, SSIM repeat) stay with the render gate: quality_gates.run_loop.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+from . import quality_gates as qg
+from . import world_format as wf
+
+FRACS = (0.25, 0.6)      # the two frames of a shot the gate stills use (ci/run_gate.py "auto")
+PHASES = (0.0, 0.6, 1.2, 1.8, 2.4, 3.0, 3.6)      # seconds added to a line's act clock (the carry cycle is 3.8 s)
+ACT_RULES = {"presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle"}      # fails of the hero's WORK, not of the camera
+TOON = Path(__file__).resolve().parent.parent / "toon"
+BATCH = 8                # compositions measured per part and run
+LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
+MAX_RUNS = 8
+
+
+def available() -> bool:
+    """the renderer tooling (node_modules + node / deno) is there"""
+    import shutil
+    return (TOON / "node_modules").exists() and bool(shutil.which("node") or shutil.which("deno"))
+
+
+def share(props: dict) -> dict:
+    """every world shot of a freshly loaded props file carries its own copy of the world: make them ONE object again (the planner edits it in place)"""
+    shots = [s for s in props["ah"]["shots"] if s.get("world")]
+    full = shots[0]["world"]["full"]
+    for s in shots:
+        s["world"]["full"] = full
+    return full
+
+
+def key(c: dict | None) -> tuple:
+    return tuple((c or {}).get(k) for k in ("bg", "h", "pos", "size"))
+
+
+def repeat_key(c: dict, part: dict) -> tuple:
+    """the BUILD same_framing key: background + height + size + side of the frame the hero stands on"""
+    return (c["bg"], c["h"], c["size"], part.get("side", 0), part.get("kind"))
+
+
+def measure_node(props: dict, cands: list) -> list:
+    """run planprobe.mjs on `props` + the candidates; returns the probe dicts (each carries "cand")"""
+    p = copy.copy(props)
+    p["ah"] = dict(props["ah"], planProbe=cands)
+    with tempfile.TemporaryDirectory() as td:
+        pf, out = str(Path(td) / "props.json"), str(Path(td) / "pp.json")
+        Path(pf).write_text(json.dumps(p), encoding="utf-8")
+        env = {**os.environ, "GL": os.environ.get("GL", "angle")}
+        subprocess.run([*qg.node_cmd(), "scripts/planprobe.mjs", "AhShort", out, pf], cwd=TOON, env=env, check=False)
+        return json.loads(Path(out).read_text(encoding="utf-8")) if Path(out).exists() else []
+
+
+def _by_cand(probes: list) -> dict:
+    d: dict = {}
+    for p in probes:
+        d.setdefault(p["cand"], []).append(p)
+    return d
+
+
+def _fails(probes: list, shot: int | None = None) -> list:
+    out = qg.check(probes)["fails"]
+    return [f for f in out if shot is None or f["shot"] == shot]
+
+
+def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print) -> dict:
+    """choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
+    measure = measure or measure_node
+    full = share(props)
+    parts, lines, shots = full["parts"], full["lines"], [s for s in props["ah"]["shots"]]
+    shot_of = {s["a"]: i for i, s in enumerate(shots)}
+    ps = [(pi, q, shot_of[q["a"]]) for pi, q in enumerate(parts) if q["a"] in shot_of]
+    comp_ps = [(pi, q, si) for pi, q, si in ps if q.get("comp")]
+    fixed_ps = [(pi, q, si) for pi, q, si in ps if not q.get("comp")]
+    runs, cid = [0], [0]
+
+    def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None) -> dict:
+        cid[0] += 1
+        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(FRACS), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
+
+    def run(cs: list) -> dict:
+        runs[0] += 1
+        log(f"[world_plan] run {runs[0]}: measuring {len(cs)} candidate(s)")
+        return _by_cand(measure(props, cs))
+
+    # ---- 1. the act phase of every line: fewest work-rule fails over the line's parts (a phase of 0 wins ties)
+    phase = {}
+    pc = []
+    for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
+        for ph in PHASES:
+            for pi, q, si in comp_ps:
+                if q["line"] == ln_i:
+                    c = cand(pi, q, si, q["comp"], ph=ph)
+                    c["_line"], c["_ph"] = ln_i, ph
+                    pc.append(c)
+    got = run([{k: v for k, v in c.items() if not k.startswith("_")} for c in pc])
+    score: dict = {}
+    for c in pc:
+        pr = got.get(c["id"], [])
+        n = sum(1 for f in _fails(pr, c["shot"]) if f["rule"] in ACT_RULES) if pr else 99
+        score[(c["_line"], c["_ph"])] = score.get((c["_line"], c["_ph"]), 0) + n
+    for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
+        best = min(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), ph))
+        phase[ln_i] = best
+        lines[ln_i]["ph"] = best
+    log(f"[world_plan] act phase per line {phase} (work-rule fails {{line, phase}}: { {k: v for k, v in score.items() if k[1] == phase[k[0]]} })")
+
+    # ---- 2. + 3. compositions
+    M: dict = {}      # (part, comp key, previous-act comp key) -> probes
+    bad: set = set()      # (part, comp key) the real final run rejected
+    report: dict = {"unsolvable": [], "phase": phase}
+    fixed_probes: dict = {}      # the forearm inserts have no composition to choose: the render gate judges them (their rig is placed by the real frame loop)
+    off0 = {pi: q.get("off", 0.0) for pi, q, _ in comp_ps}
+
+    def prev_act(pi: int, q: dict, chosen: dict):
+        for pj, qj, _ in reversed(comp_ps):
+            if pj < pi and qj["line"] == q["line"] and qj["kind"] == "act":
+                return pj, (chosen[pj][0] if pj in chosen else None)
+        return None, None
+
+    def mkey(pi: int, v: tuple, pj, pcomp) -> tuple:
+        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None)
+
+    def variants(pi: int, q: dict, ranked: list) -> list:
+        """(composition, camera side): a wide shot keeps its side first; the other side of the pad (its offset flipped) is tried for the best-ranked compositions when the first side fails (the hero stands behind the thing)"""
+        o = off0[pi]
+        vs = [(c, o) for c in ranked]
+        return vs + ([(c, -o) for c in ranked[:24]] if q["kind"] == "wide" and o else [])
+
+    def walk() -> tuple[dict, list, list]:
+        """reel order: the best-ranked composition whose measured camera passes the gate functions next to the shots chosen before it"""
+        chosen: dict = {}
+        used, meta, keys = [], [], set()
+        need, unsolv = [], []
+        done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
+        for pi, q, si in comp_ps:
+            pic = str(lines[q["line"]].get("pic", ""))
+            ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"]) if repeat_key(c, q) not in keys and (pi, key(c)) not in bad][:limit]
+            pj, pcomp = prev_act(pi, q, chosen)
+            near = [x for sj in sorted(done) if si - 3 <= sj < si for x in done[sj]]
+            pick, unmeasured, best = None, [], None
+            for v in variants(pi, q, ranked):
+                mk = mkey(pi, v, pj, pcomp)
+                if mk not in M:
+                    if len(unmeasured) < batch * 2 ** tries.get(pi, 0):
+                        unmeasured.append(v)
+                    continue
+                fl = _fails(near + M[mk], si) if M[mk] else [{"rule": "no_probe", "shot": si}]
+                if not fl:
+                    pick = (v, mk)
+                    break
+                if best is None or len(fl) < best[0]:
+                    best = (len(fl), v, mk, sorted({f["rule"] for f in fl}))
+            if pick is None and unmeasured:
+                tries[pi] = tries.get(pi, 0) + 1
+                need += [(pi, q, si, v, pj, pcomp) for v in unmeasured]
+                pick = (unmeasured[0], mkey(pi, unmeasured[0], pj, pcomp))
+            elif pick is None:
+                unsolv.append({"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": pic, "rules": best[3] if best else ["no composition left"], "tried": len(ranked)})
+                pick = (best[1], best[2]) if best else ((q["comp"], off0[pi]), mkey(pi, (q["comp"], off0[pi]), pj, pcomp))
+            v, mk = pick
+            chosen[pi] = v
+            used.append(v[0])
+            meta.append((pic, q["kind"]))
+            keys.add(repeat_key(v[0], q))
+            done[si] = M.get(mk, [])
+        return chosen, need, unsolv
+
+    tries: dict = {}      # part -> measuring rounds it needed: the batch doubles each time (the composition that passes may sit far down the ranking)
+    final: list = []
+    unsolv: list = []
+    for _ in range(max_runs):
+        chosen, need, unsolv = walk()
+        if need:      # measure the next compositions of the parts that still have none that passes, then walk again
+            cs = []
+            for pi, q, si, v, pj, pcomp in need:
+                cc = cand(pi, q, si, v[0], ctx=[[pj, pcomp]] if pj is not None else None, off=v[1] if q["kind"] == "wide" else None)
+                cc["_mk"] = mkey(pi, v, pj, pcomp)
+                cs.append(cc)
+            got = run([{k: v for k, v in c.items() if not k.startswith("_")} for c in cs])
+            for c in cs:
+                M[c["_mk"]] = got.get(c["id"], [])
+            continue
+        for pi, q, si in comp_ps:      # the plan is chosen: write it and measure it from scratch (the init the renderer really has)
+            q["comp"] = dict(chosen[pi][0])
+            if q["kind"] == "wide" and off0[pi]:
+                q["off"] = chosen[pi][1]
+        got = run([cand(pi, q, si, q["comp"]) for pi, q, si in comp_ps])
+        allp = [p for v in got.values() for p in v]
+        final = _fails(allp)
+        failing = {f["shot"] for f in final}
+        known = {u["shot"] for u in unsolv}
+        retry = [(pi, q, si) for pi, q, si in comp_ps if si in failing and si not in known]
+        if not retry:
+            break
+        for pi, q, si in retry:      # the real run rejects this composition: remember its probes (and never take it again when it fails alone too)
+            pj, pcomp = prev_act(pi, q, chosen)
+            mk = mkey(pi, chosen[pi], pj, pcomp)
+            M[mk] = [p for p in allp if p["shot"] == si]
+            if _fails(M[mk], si):
+                bad.add((pi, key(q["comp"])))
+    rules_of = lambda si: sorted({f["rule"] for f in final if f["shot"] == si})
+    report["unsolvable"] = [dict(u, rules=rules_of(u["shot"]) or u["rules"]) for u in unsolv] + [
+        {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
+        for pi, q, si in comp_ps if si in {f["shot"] for f in final} and si not in {u["shot"] for u in unsolv}]
+    report["final_fails"] = [{"rule": f["rule"], "shot": f["shot"], "frame": f["frame"]} for f in final]
+    report["inserts"] = "left to the render gate"
+    report["runs"] = runs[0]
+    report["ok"] = not report["unsolvable"]
+    for s in shots:
+        s["world"]["full"] = full
+    props["world_plan"] = report
+    return report

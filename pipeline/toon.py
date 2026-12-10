@@ -2662,6 +2662,15 @@ if __name__ == "__main__":
                 props["ah"]["tag"] = int(min(980, tg))
             if "pov" in plan:
                 props["ah"]["pov"] = pov_hud(plan)        # POV format: the pill + math-card overlay timeline
+            if script.get("format") == "world" and os.environ.get("WORLD_PLAN") != "0":      # Dec 9: WORLD framing is solved at PLAN time (measured camera + the gate functions), not fixed after the render
+                from . import world_plan
+                if world_plan.available():
+                    rep = world_plan.solve(props)
+                    for u in rep["unsolvable"]:
+                        print(f"[toon] WORLD PLAN UNSOLVABLE shot {u['shot']} ({u['kind']} of '{u['pic']}', line {u['line']}): {u['rules']}: the act / picture choice must change", flush=True)
+                    print(f"[toon] world plan: {'ok' if rep['ok'] else 'UNSOLVED'} in {rep['runs']} measuring runs", flush=True)
+                else:
+                    print("[toon] WARNING: world framing NOT planned (no toon/node_modules or node / deno): the render gate is the only check", flush=True)
         Path(sys.argv[3]).write_text(json.dumps(props), encoding="utf-8")
         print(f"[toon] plan {plan['slug']}: {len(plan['scenes'])} scenes, {plan['total']} frames, lights {[s['light'] for s in plan['scenes']]}")
     elif cmd == "plates":
