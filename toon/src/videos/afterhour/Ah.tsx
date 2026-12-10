@@ -154,6 +154,10 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   acthIF: { from: [-0.08, 1.59, -0.4], to: [-0.07, 1.56, -0.41], look: [0.0, 0.9, 0.55], blur: 1 },
   acthIG: { from: [-0.74, 1.46, 1.07], to: [-0.73, 1.43, 1.06], look: [0.0, 0.9, 0.55], blur: 1 },
   acthIH: { from: [-0.85, 1.67, 0.62], to: [-0.84, 1.64, 0.61], look: [0.0, 0.9, 0.55], blur: 1 },
+  acthLa: { from: [1.09, 1.2, 0.74], to: [1.09, 1.18, 0.75], look: [0.0, 0.9, 0.55], blur: 1 },
+  acthLb: { from: [-1.09, 1.22, 0.7], to: [-1.1, 1.2, 0.69], look: [0.0, 0.9, 0.55], blur: 1 },
+  acthLc: { from: [0.49, 1.17, 1.61], to: [0.49, 1.15, 1.61], look: [0.0, 0.9, 0.55], blur: 1 },
+  acthLd: { from: [-0.46, 1.24, 1.55], to: [-0.47, 1.22, 1.54], look: [0.0, 0.9, 0.55], blur: 1 },
   actwideE: { from: [4.2, 0.9, 3.2], to: [4.0, 0.95, 3.0], look: [1.6, 0.6, 0.2], blur: 1 },
   actwideF: { from: [-1.2, 2.3, 4.4], to: [-1.0, 2.25, 4.2], look: [1.7, 0.5, 0.0], blur: 1 },
   actwideG: { from: [0.2, 1.2, 2.6], to: [2.8, 1.2, 2.6], look: [1.8, 0.7, 0.0], blur: 1 },
@@ -175,6 +179,12 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actmidI: { from: [2.0, 1.2, 2.4], to: [1.9, 1.2, 2.3], look: [0.3, 1.3, 0.3], blur: 1 },
   actmidM: { from: [-1.9, 2.3, 1.9], to: [-1.8, 2.25, 1.8], look: [0.1, 1.2, 0.3], blur: 1 },
   actmidQ: { from: [1.9, 2.3, 1.9], to: [1.8, 2.25, 1.8], look: [-0.1, 1.2, 0.3], blur: 1 },
+  actmidN: { from: [-1.2, 2.6, 2.4], to: [-1.1, 2.56, 2.28], look: [0.1, 1.1, 0.3], blur: 1 },
+  actmidO: { from: [-2.4, 2.6, 1.8], to: [-2.3, 2.56, 1.68], look: [-0.2, 1.15, 0.3], blur: 1 },
+  actmidP: { from: [-1.6, 2.6, 3.0], to: [-1.5, 2.56, 2.88], look: [0.1, 1.1, 0.3], blur: 1 },
+  actmidNr: { from: [1.2, 2.6, 2.4], to: [1.1, 2.56, 2.28], look: [-0.1, 1.1, 0.3], blur: 1 },
+  actmidOr: { from: [2.4, 2.6, 1.8], to: [2.3, 2.56, 1.68], look: [0.2, 1.15, 0.3], blur: 1 },
+  actmidPr: { from: [1.6, 2.6, 3.0], to: [1.5, 2.56, 2.88], look: [-0.1, 1.1, 0.3], blur: 1 },
   // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };

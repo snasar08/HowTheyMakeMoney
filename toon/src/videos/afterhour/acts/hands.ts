@@ -773,11 +773,11 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
         if (base0.fo > 1.4) {
           // slide first (a hand flanking the object sits nearer its edge when the object is off-centre), then make the object a little bigger too (its hands flank it further out: both stay inside the +-0.9 frame (the gate cuts at 0.97) and a 60% share)
           let pick = { fo: base0.fo, pn: best.pan.clone(), k: best.k, cost: 0 }, done = false;
-          for (const mult of [1, 1.12, 1.25, 1.4, 1.6, 1.8]) { if (done) break; setKs(Math.max(0.4, best.k * mult));
+          for (const mult of [1, 1.12, 1.25, 1.4, 1.6, 1.8, 2.1, 2.5]) { if (done) break; setKs(Math.max(0.4, best.k * mult));
             // Dec 9 (tea11 shot 10, the pour: a tall object that cannot grow, 1.7 x): also slide the camera UP (dy: the work sits lower in the frame, nearer the bottom edge the forearms come in through), for every two-hand insert around a held object (pour, stir, hold, lift)
-            for (const dy of [0, 0.06, 0.12, 0.2, 0.3]) for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24, -0.32, 0.32]) {
+            for (const dy of [0, 0.06, 0.12, 0.2, 0.3, 0.45]) for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24, -0.32, 0.32, -0.45, 0.45]) {   // Dec 10: wider slide + bigger object (tea13 shot 0: the saucer hand sits mid-frame, 1.7-2.0 x)
               if (done) break;
-              const pn = best.pan.clone().addScaledVector(rgt, dx).addScaledVector(upv, dy); if (pn.length() > 0.5) pn.setLength(0.5);
+              const pn = best.pan.clone().addScaledVector(rgt, dx).addScaledVector(upv, dy); if (pn.length() > 0.7) pn.setLength(0.7);
               const r = evalPan(pn), cost = Math.hypot(dx, dy, mult - 1);
               if (r.worst > 0.9 || r.hi > 0.6) continue;
               if (r.fo < pick.fo - 0.05 || (Math.abs(r.fo - pick.fo) <= 0.05 && cost < pick.cost)) pick = { fo: r.fo, pn, k: best.k * mult, cost };
@@ -789,7 +789,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       }
       k = best.k; setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
-      const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
+      const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.5;   // Dec 10 (tea12 shots 9 + 12: the work hidden by the back of his head): the object clears his whole head OUTLINE (0.42 m x 1.2), not only the 0.22 m face box (the face_covered gate still judges the face)
       const covered = () => { let worst = 0;
         for (const p of poses) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
           const c0 = hp.clone().project(pc), c1 = hp.clone().add(new THREE.Vector3(0, hR, 0)).project(pc), c2 = hp.clone().add(new THREE.Vector3(hR, 0, 0).applyQuaternion(pc.quaternion)).project(pc);

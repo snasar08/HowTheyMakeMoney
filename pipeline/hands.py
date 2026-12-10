@@ -209,7 +209,8 @@ def act_for(sc: dict, theme: dict) -> dict:
 KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+CLOSE_LOW = ["acthLa", "acthLb", "acthLc", "acthLd"]   # Dec 10 (tea12: every insert from the same 30-45 degree top view): side-on inserts 13-17 degrees above the table, the camera at table height (the room behind the work). Only when the object can be framed (close_ok) from them
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
@@ -455,7 +456,10 @@ def az_apart(a: str, b: str) -> bool:
 def close_ok(view: str) -> bool:
     """An insert camera: 25-45 degrees above the object, both hands in frame, both sleeves leave the frame (an arm can never float), and the step object can reach >= 15% of the frame while fully visible."""
     from . import facemap
-    if view not in CLOSE_FALLBACK and not INS_ELEV[0] <= cam_elev(view) <= INS_ELEV[1]:
+    if view in CLOSE_LOW:
+        if not 10.0 <= cam_elev(view) <= 20.0:
+            return False
+    elif view not in CLOSE_FALLBACK and not INS_ELEV[0] <= cam_elev(view) <= INS_ELEV[1]:
         return False
     f, t, lk = facemap.VIEWS[view]
     for p in (f, t):
@@ -463,11 +467,11 @@ def close_ok(view: str) -> bool:
             q = _proj(p, lk, h)
             if q is None or abs(q[0]) > 0.95 or abs(q[1]) > 0.95:
                 return False
-        for e in arm_edges():
+        for e in ([] if view in CLOSE_LOW else arm_edges()):                  # (a side-on camera sees the forearms lie on the table toward the lens / the side, handplace.ts: the hero-shoulder line does not apply)
             q = _proj(p, lk, e)
             if q is not None and abs(q[0]) < 1.05 and abs(q[1]) < 1.05:
                 return False
-    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open")) >= 3   # a camera that frames at least three kinds of object cleanly
+    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open", "serve")) >= (2 if view in CLOSE_LOW else 3)   # a camera that frames at least three kinds of object cleanly (a side-on one: two, and _views_for offers it only for an object it frames)
 
 
 def view_ok(view: str) -> bool:
@@ -496,7 +500,7 @@ def hands_problems(shots: list) -> list[str]:
         if not k.startswith(ACT_PREFIX):
             out.append(f"shot {i}: not a hand act ({k or 'none'})")
             continue
-        if v not in CLOSE_VIEWS + CLOSE_FALLBACK + MID_VIEWS + WIDE_VIEWS or not view_ok(v):
+        if v not in CLOSE_VIEWS + CLOSE_LOW + CLOSE_FALLBACK + MID_VIEWS + WIDE_VIEWS or not view_ok(v):
             out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
         if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
@@ -515,7 +519,7 @@ def hands_problems(shots: list) -> list[str]:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
             last_mid = v
-        if v in CLOSE_VIEWS + CLOSE_FALLBACK and not k.endswith("_mid"):
+        if v in CLOSE_VIEWS + CLOSE_LOW + CLOSE_FALLBACK and not k.endswith("_mid"):
             ar_ = s["act"].get("arg") or {}
             if prev_in is not None:
                 if not az_apart(prev_in[0], v):
@@ -699,7 +703,8 @@ def _views_for(kind: str, mid: bool) -> list:
     """The cameras an act twin may use: a close-up from the close list (25-45 deg above the object; the steeper fallback list only when none of those can frame this object), a result from the mid list (a THROW result is the whole room: wide)."""
     if not mid:
         base = kind[len(ACT_PREFIX):] if kind.startswith(ACT_PREFIX) else kind
-        return CLOSE_VIEWS if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + CLOSE_FALLBACK
+        low = [v for v in CLOSE_LOW if view_ok(v) and insert_ok(v, base)]
+        return CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
     return WIDE_VIEWS if kind.startswith("hand_throw") else MID_VIEWS
 
 

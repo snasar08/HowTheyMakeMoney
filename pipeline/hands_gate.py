@@ -143,6 +143,8 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
             return f"camera -> {v} (orbit {abs(((hands.cam_az(v) - az0 + 180) % 360) - 180):.0f} deg)"
     done = tried.setdefault(i, {s["view"]})
     taken = {sh2["view"] for j, sh2 in enumerate(shots) if j != i and str(sh2["act"]["kind"]).startswith(str(a["kind"]))}      # per-script used-set: a camera another shot of this act already uses is the LAST resort
+    if mid:
+        taken |= {sh2["view"] for j, sh2 in enumerate(shots) if j != i and sh2["view"] in hands.MID_VIEWS}      # Dec 10 (tea13: a swap put shot 15 on shot 5's camera, SSIM 0.97): a mid camera ANY other mid already uses is the last resort, whatever the act
     cand = [v for v in pool if v not in near and v not in done]
     cand = [v for v in cand if v not in taken] + [v for v in cand if v in taken]
     if cand:
