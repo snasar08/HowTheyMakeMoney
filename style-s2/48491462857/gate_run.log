@@ -1,0 +1,63 @@
+bundle 13.9s
+still 10 10.0s
+still 25 9.2s
+still 54 9.1s
+still 70 9.1s
+still 103 9.3s
+still 123 9.2s
+still 160 9.1s
+still 181 9.4s
+still 221 9.0s
+still 242 9.1s
+still 278 7.6s
+still 294 7.5s
+still 323 9.4s
+still 338 9.5s
+still 367 9.6s
+still 383 9.6s
+still 413 8.7s
+still 429 8.4s
+still 461 9.7s
+still 478 9.5s
+still 510 10.5s
+still 526 10.5s
+still 558 7.9s
+still 574 7.9s
+still 606 9.3s
+still 623 9.2s
+still 655 9.2s
+still 671 8.9s
+still 703 9.3s
+still 719 9.2s
+still 751 9.8s
+still 768 9.7s
+still 791 9.4s
+still 795 9.4s
+still 809 8.7s
+still 821 8.6s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 1: blurred-picture difference 26.0 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 34.7,
+  "hero_pct_median": 54.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.051,
+  "jersey_colour_fails": 0
+ }
+}
