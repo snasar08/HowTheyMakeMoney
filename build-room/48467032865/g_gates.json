@@ -1,0 +1,349 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "back_only",
+   "shot": 21,
+   "frame": 940,
+   "detail": "his face points 178 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 21,
+   "frame": 951,
+   "detail": "100% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 2,
+   "frame": 91,
+   "detail": "his head sits where it did in shot 1 (centre -0.17,0.20 vs -0.16,0.20; size 0.23 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 3,
+   "frame": 133,
+   "detail": "his head sits where it did in shot 1 (centre -0.16,0.20 vs -0.16,0.20; size 0.23 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 6,
+   "frame": 269,
+   "detail": "his head sits where it did in shot 5 (centre -0.29,0.08 vs -0.15,0.09; size 0.18 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 8,
+   "frame": 358,
+   "detail": "his head sits where it did in shot 5 (centre -0.21,0.07 vs -0.15,0.09; size 0.16 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 447,
+   "detail": "his head sits where it did in shot 5 (centre -0.11,0.13 vs -0.15,0.09; size 0.19 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 491,
+   "detail": "his head sits where it did in shot 8 (centre -0.27,0.07 vs -0.21,0.07; size 0.16 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 679,
+   "detail": "his head sits where it did in shot 11 (centre -0.27,0.07 vs -0.27,0.07; size 0.15 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 866,
+   "detail": "his head sits where it did in shot 17 (centre -0.21,0.06 vs -0.12,0.09; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 2,
+   "frame": 91,
+   "detail": "same background zone, size class and facing as shot 1: background palette 0.72 > 0.7, head size 0.23 vs 0.23, facing 45.0 vs 44.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 3,
+   "frame": 133,
+   "detail": "same background zone, size class and facing as shot 1: background palette 0.85 > 0.7, head size 0.23 vs 0.23, facing 43.0 vs 44.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 8,
+   "frame": 358,
+   "detail": "same background zone, size class and facing as shot 5: background palette 0.76 > 0.7, head size 0.16 vs 0.18, facing 52.0 vs 48.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 447,
+   "detail": "same background zone, size class and facing as shot 5: background palette 0.75 > 0.7, head size 0.19 vs 0.18, facing 48.0 vs 48.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 11,
+   "frame": 491,
+   "detail": "same background zone, size class and facing as shot 8: background palette 0.82 > 0.7, head size 0.16 vs 0.16, facing 39.5 vs 52.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 13,
+   "frame": 587,
+   "detail": "same background zone, size class and facing as shot 6: background palette 0.82 > 0.7, head size 0.18 vs 0.18, facing 50.0 vs 49.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 679,
+   "detail": "same background zone, size class and facing as shot 11: background palette 0.80 > 0.7, head size 0.15 vs 0.16, facing 52.0 vs 39.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 774,
+   "detail": "same background zone, size class and facing as shot 10: background palette 0.90 > 0.7, head size 0.18 vs 0.19, facing 56.5 vs 48.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 19,
+   "frame": 866,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.71 > 0.7, head size 0.17 vs 0.18, facing 56.5 vs 50.0 deg"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 52,
+   "detail": "1 face(s) cut by the frame edge at [[3.23, -3.56]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 66,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 91,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 105,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 133,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 149,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 180,
+   "vis": 0.105,
+   "detail": "product piece covers 0.105 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 7,
+   "frame": 314,
+   "vis": 0.066,
+   "detail": "product piece covers 0.066 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 7,
+   "frame": 329,
+   "vis": 0.091,
+   "detail": "product piece covers 0.091 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 9,
+   "frame": 402,
+   "vis": 0.127,
+   "detail": "product piece covers 0.127 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 9,
+   "frame": 418,
+   "vis": 0.133,
+   "detail": "product piece covers 0.133 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 447,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 462,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 12,
+   "frame": 537,
+   "vis": 0.098,
+   "detail": "product piece covers 0.098 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 14,
+   "frame": 635,
+   "vis": 0.099,
+   "detail": "product piece covers 0.099 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 16,
+   "frame": 724,
+   "vis": 0.048,
+   "detail": "product piece covers 0.048 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 16,
+   "frame": 742,
+   "vis": 0.065,
+   "detail": "product piece covers 0.065 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 17,
+   "frame": 791,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 18,
+   "frame": 822,
+   "vis": 0.035,
+   "detail": "product piece covers 0.035 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 18,
+   "frame": 837,
+   "vis": 0.05,
+   "detail": "product piece covers 0.050 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 7,
+   "frame": 329,
+   "detail": "one flat colour covers 56% of the product (> 50%): a blank face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 91,
+   "detail": "looks like shot 1: SSIM 0.82 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 133,
+   "detail": "looks like shot 1: SSIM 0.97 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 0,
+   "frame": 10,
+   "detail": "shot 0 frames 10 and 25 show the same picture twice: SSIM 0.87 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 1,
+   "frame": 52,
+   "detail": "shot 1 frames 52 and 66 show the same picture twice: SSIM 0.98 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 225,
+   "detail": "shot 5 frames 225 and 240 show the same picture twice: SSIM 0.93 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 269,
+   "detail": "shot 6 frames 269 and 285 show the same picture twice: SSIM 0.99 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 358,
+   "detail": "shot 8 frames 358 and 373 show the same picture twice: SSIM 0.99 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 447,
+   "detail": "shot 10 frames 447 and 462 show the same picture twice: SSIM 0.91 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 491,
+   "detail": "shot 11 frames 491 and 507 show the same picture twice: SSIM 0.98 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 587,
+   "detail": "shot 13 frames 587 and 604 show the same picture twice: SSIM 0.98 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 679,
+   "detail": "shot 15 frames 679 and 694 show the same picture twice: SSIM 0.99 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 774,
+   "detail": "shot 17 frames 774 and 791 show the same picture twice: SSIM 0.97 > 0.45 (the shot does not move: push the camera or change the pose)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 866,
+   "detail": "shot 19 frames 866 and 881 show the same picture twice: SSIM 0.98 > 0.45 (the shot does not move: push the camera or change the pose)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 41.8,
+  "hero_pct_median": 56.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.192,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
