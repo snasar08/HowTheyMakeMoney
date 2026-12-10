@@ -6,7 +6,7 @@ name: Style gate (test render, never posts)
 # Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
 on:
   push:
-    branches: ["build-room", "style-s2", "style-s3", "style-s4", "render-infra"]   # render-infra: TEMPORARY (first test run), removed right after
+    branches: ["build-room", "style-s2", "style-s3", "style-s4"]
   workflow_dispatch:
 
 permissions:
