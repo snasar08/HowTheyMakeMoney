@@ -1,0 +1,39 @@
+"""Dec 10: the planner's head box (pipeline/framing.py) against what the renderer MEASURED (Nintendo tt52 / tt53 probes, the same props): one camera model for both sides, no per-case corrections."""
+from pipeline import framing
+
+BASE = {"set": "buildroom", "view": "wide", "n": 44, "a": 0, "build": {"pieces": []}, "chars": [{"look": {}, "at": [0, 0, 0], "pose": "stand"}]}
+
+
+def shot(kind, **alt):
+    return {**BASE, "act": {"kind": kind}, "alt": {"k": 1.0, "dy": 0.0, "dx": 0.0, **alt}}
+
+
+# (act, alt, frame fraction, measured head cx, cy, r): the probe's head box in the rendered frame
+RIGHT = [  # camera on his RIGHT (alt.yaw > 0)
+    ("show_product", {"yaw": 0.25, "dy": 0.2, "dx": 0.5, "fr": 0.58}, -0.221, 0.197, 0.160),
+    ("show_product", {"yaw": 0.25, "k": 1.4, "dx": 0.5, "fr": 0.3}, -0.332, -0.104, 0.126),
+    ("show_product", {"yaw": 0.6, "k": 1.4, "fr": 0.3}, -0.293, -0.101, 0.127),
+]
+LEFT = [  # camera on his LEFT (alt.yaw < 0)
+    ("play_game", {"yaw": -0.25, "dy": 0.1, "dx": 0.5, "fr": 0.42}, -0.348, 0.075, 0.177),
+    ("show_product", {"yaw": -0.25, "dy": 0.0, "fr": 0.42, "camY": 0.35}, -0.381, 0.094, 0.177),
+    ("show_product", {"yaw": -0.6, "dx": -0.5, "fr": 0.42, "camY": 0.35}, -0.118, 0.101, 0.178),
+]
+
+
+def check(rows):
+    for kind, alt, cx, cy, r in rows:
+        h = framing.head_at(shot(kind, **alt), 0.5)
+        assert abs(h[0] - cx) < 0.07 and abs(h[1] - cy) < 0.07 and abs(h[2] - r) < 0.03, (kind, alt, h, (cx, cy, r))
+
+
+def test_camera_on_his_right_matches_the_render():
+    check(RIGHT)
+
+
+def test_camera_on_his_left_matches_the_render():
+    check(LEFT)
+
+
+def test_no_per_case_correction_left():
+    assert not hasattr(framing, "_measured") and not hasattr(framing, "YAW_DOUBT")

@@ -450,23 +450,52 @@ SWAP_ACT = {"idle": "point_map"}
 
 def autofix(shots: list[dict], verdict: dict) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
+    from . import framing
     done = []
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
+    heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
+    taken: set = set()      # shots whose camera a rule already moved this round (one move a round: the next rule works on the re-render)
+
+    def slotted(i: int) -> bool:
+        """a build-room hero shot: its camera is the planner's slot list's, every rule moves it by taking the next slot (framing.retake), never by editing yaw / k"""
+        s = shots[i] if isinstance(i, int) and 0 <= i < len(shots) else {}
+        act = s.get("act") or {}
+        return bool(s.get("build")) and not s.get("cam") and not s.get("insert") and not act.get("pins")
+
+    def retake(i: int, want, why: str) -> bool:
+        if i in taken:
+            return True
+        pick = framing.retake(shots, i, want, heads)
+        if pick:
+            taken.add(i)
+            a = pick["alt"]
+            done.append(f"shot {i}: {why}, planner slot {pick['slot']}: size fr {a.get('fr')} low {a.get('camY')} yaw {a.get('yaw')} dx {a.get('dx')}")
+        return bool(pick)
+
     for i in sorted(by.get("hero_small", set()) | by.get("hero_off_frame", set())):
+        if slotted(i):
+            retake(i, framing.want_closer, "hero small / off frame")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             k = max(0.4, round((shots[i].get("alt") or {}).get("k", 1.0) * 0.75, 3))   # stepwise: each round dollies 25% closer
             shots[i]["alt"] = {**a, "k": k}
             done.append(f"shot {i}: dolly in (k {k})")
     for i in sorted(by.get("hero_huge", set())):
+        if slotted(i):
+            retake(i, framing.want_wider, "hero fills the frame")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             k = min(2.2, round(a.get("k", 1.0) * 1.3, 3))
             shots[i]["alt"] = {**a, "k": k}
             done.append(f"shot {i}: hero fills the frame, dolly out (k {k})")
     for i in sorted(by.get("face_hidden", set())):
+        if slotted(i):
+            retake(i, framing.want_front, "face hidden")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
             n = int(a.get("faceFix", 0))
@@ -474,12 +503,19 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["alt"] = {**a, "yaw": yaw, "faceFix": n + 1}
             done.append(f"shot {i}: face hidden, camera yaw {yaw}")
     for i in sorted(by.get("occlusion", set())):
+        if slotted(i):
+            retake(i, framing.want_other_side, "something in front of him")
+            shots[i]["chars"] = [c for c in shots[i].get("chars", []) if not c.get("fg")]
+            continue
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0}
             shots[i]["alt"] = {**a, "yaw": -0.4 if a.get("yaw", 0) >= 0 else 0.4, "k": min(0.85, a.get("k", 1.0)), "dy": 0.25}
             shots[i]["chars"] = [c for c in shots[i].get("chars", []) if not c.get("fg")]
             done.append(f"shot {i}: swing camera + drop foreground people")
     for i in sorted(by.get("text_off_screen", set())):
+        if slotted(i):
+            retake(i, framing.want_wider, "pull back for the text panel")
+            continue
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}
             shots[i]["alt"] = {**a, "k": max(1.15, a.get("k", 1.0))}
@@ -489,11 +525,11 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["noBystanders"] = True
             done.append(f"shot {i}: bystanders left out of the whole shot (a face was cut by the frame edge)")
     for i in sorted(by.get("repeated_shot", set())):      # Dec 7: the same picture twice: swing that shot's camera to the other side and change its size (a repeated INSERT is the planner's: another product / view)
-        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door") and not shots[i].get("cam"):      # a door shot stays on the street side: a wider lens, the other side within +-0.3
-            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
-            a.update({"k": round(min(1.6, float(a.get("k", 1.0)) * 1.2), 3), "yaw": -0.3 if float(a.get("yaw") or 0) >= 0 else 0.3})
-            shots[i]["alt"] = a
-            done.append(f"shot {i}: door shot repeated, camera yaw {a['yaw']} k {a['k']}")
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door") and not shots[i].get("cam"):      # a door shot stays on the street side: the next lens of its short list
+            retake(i, None, "door shot repeated")
+            continue
+        if slotted(i):      # a room shot: the other side AND another size, from the planner's list
+            retake(i, framing.want_new_picture, "repeated picture")
             continue
         if 0 <= i < len(shots) and not shots[i].get("cam") and not shots[i].get("insert"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
@@ -502,33 +538,21 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["alt"] = {**a, "yaw": yaw, "k": k}
             done.append(f"shot {i}: repeated picture, camera yaw {yaw} k {k}")
     for i in sorted(by.get("faces_lens", set())):      # Dec 8: he faces the lens: swing the camera further round to his profile (same side, up to ~35 deg)
+        if slotted(i):
+            retake(i, framing.want_profile, "faces the lens")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             y = float(a.get("yaw") or 0.3)
             a["yaw"] = round(max(-0.6, min(0.6, y * 1.8 if abs(y) < 0.55 else -y)), 3)
             shots[i]["alt"] = a
             done.append(f"shot {i}: faces the lens, camera yaw {a['yaw']}")
-    heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
+    for i in sorted(by.get("back_only", set()) | by.get("face_covered", set())):      # Dec 8: only his back / something in front of his face (a door leaf, a prop): the camera goes to the other side, nearer the front: the next slot of the planner's list (a door shot: the next lens of its short list)
+        if 0 <= i < len(shots) and not shots[i].get("cam") and (slotted(i) or (shots[i].get("act") or {}).get("kind") in framing.DOOR_HEAD):
+            retake(i, framing.want_front, "face hidden (only his back / covered)")
     for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 9: move to the NEXT unused slot of the planner's list (never a random / least-used pick): the first whose head box (the planner's model) clears the neighbours' MEASURED boxes
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and not ((shots[i].get("alt") or {}).get("dy") == -0.35 and abs((shots[i].get("alt") or {}).get("yaw", 0)) >= 0.5):      # (the warehouse's down-the-aisle camera stays)
-            from . import framing
-            pick = framing.next_slot(shots, i, heads)
-            if pick:
-                shots[i]["alt"] = pick["alt"]; shots[i]["slots"] = pick["slots"]; shots[i]["slot"] = pick["slot"]; shots[i]["tried"] = pick["tried"]
-                done.append(f"shot {i}: same framing as an earlier shot, planner slot {pick['slot']}: size fr {pick['alt'].get('fr')} low {pick['alt'].get('camY')} yaw {pick['alt']['yaw']} dx {pick['alt'].get('dx')}")
-    for i in sorted(by.get("back_only", set())):      # Dec 8: only his back in a room shot (a walking act exempt from face_hidden): the camera swings to the other side, nearer the front
-        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and (shots[i].get("act") or {}).get("kind") not in ("door_wave", "open_door"):
-            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
-            a["yaw"] = round(-0.25 if float(a.get("yaw") or 0) > 0 else 0.25, 3)
-            shots[i]["alt"] = a
-            done.append(f"shot {i}: only his back is seen, camera yaw {a['yaw']}")
-    for i in sorted(by.get("face_covered", set()) | by.get("back_only", set())):      # Dec 8: something in front of his face / only his back: the camera moves to the other side of the door / prop
-        if 0 <= i < len(shots) and not shots[i].get("cam") and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door"):
-            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
-            n = int(a.get("faceFix", 0))
-            a.update({"yaw": [0.3, -0.3, 0.0][n % 3], "faceFix": n + 1})
-            shots[i]["alt"] = a
-            done.append(f"shot {i}: door shot, face hidden: camera yaw {a['yaw']}")
+            retake(i, None, "same framing as an earlier shot")
     for x in verdict["fails"]:      # Dec 8: an insert whose product is too small (VISIBLE pixels < 15%): the camera comes in by the square root of the missing area (area goes with 1 / distance^2); one that does not read: flip the table tone
         i = x["shot"]
         if not (isinstance(i, int) and 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins")):

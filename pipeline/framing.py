@@ -34,31 +34,17 @@ def head_at(s: dict, frac: float) -> tuple[float, float, float] | None:
     return c[0], c[1], abs(t[1] - c[1])
 
 
-def _measured(alt: dict, h: tuple) -> tuple:
-    """What the renderer was MEASURED to do where the camera model above is not exact (Nintendo tt52 / tt53, every sample of these configurations agreed): a camera on his RIGHT (yaw > 0) at the close size (fr .58) frames him
-    at (cx -0.18, cy 0.23, r 0.18) whatever its dx / yaw (5 of 5 renders; the model said r 0.25); at the medium size with no pan (dx 0) his head sits at cx -0.26 (model -0.42; 2 of 2); at the full size panned right (dx .5) at cx -0.33 (model -0.44; 3 of 3)."""
-    yaw, fr, dx = float(alt.get("yaw") or 0.0), alt.get("fr"), float(alt.get("dx") or 0.0)
-    if yaw <= 0 or fr is None:
-        return h
-    if fr > 0.5:
-        return (-0.18, 0.23, 0.18)
-    if abs(fr - 0.42) < 1e-6 and dx == 0.0 and not alt.get("camY"):
-        return (-0.26, h[1], h[2])
-    if abs(fr - 0.3) < 1e-6 and dx >= 0.5:
-        return (-0.33, h[1], h[2])
-    return h
-
-
 def head_box(s: dict) -> tuple[float, float, float] | None:
     """median over the gate's two frames, the way check_framing medians a shot's probed frames"""
     hs = [h for h in (head_at(s, f) for f in PROBE_AT) if h]
     if not hs:
         return None
     box = tuple(statistics.median(h[i] for h in hs) for i in range(3))
-    return _measured(s.get("alt") or {}, box) if (s.get("act") or {}).get("kind") in ("show_product", "play_game") else box
+    return box
 
 
 CLASH_MARGIN = 1.5      # the planner wants every head box this many gate-thresholds away from the 3 before it (the gate's own limit is 1.0): room for the model's small error
+THIN_MARGIN = 1.1       # a slot below CLASH_MARGIN is still listed (up to 3 a shot) when it clears the gate's own limit (1.0) by this much
 LOOKBACK = 3            # quality_gates.FRAME_LOOKBACK
 DOOR_HEAD = {"open_door": (0.0, 0.15, 0.15), "door_wave": (0.22, 0.15, 0.15)}      # measured (Nintendo tt50-52): the door acts walk him in / out, so the room camera model does not apply to them
 
@@ -128,49 +114,115 @@ def acceptable(shots: list, i: int, alt: dict) -> bool:
     return True
 
 
-def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bool = False, limit: int = 8) -> list[dict]:
+def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bool = False, limit: int = 8, thin_max: int = 3) -> list[dict]:
     """the planner's slot list for shot i: every (size class, camera side, background zone, hero position) whose head box clears the neighbours, widest clearance first"""
     from . import toon
-    out = []
+    out, thin = [], []
     for c in toon.framing_pool():
         alt = toon.slot_alt(c)
         d = clearance(shots, i, alt, heads, before_only)
         if d >= CLASH_MARGIN and acceptable(shots, i, alt):
             out.append((d, alt))
+        elif d > THIN_MARGIN and acceptable(shots, i, alt):
+            thin.append((d, alt))
     out.sort(key=lambda x: -x[0])
-    return [a for _d, a in out[:limit]]
+    thin.sort(key=lambda x: -x[0])
+    return [a for _d, a in (out + thin[:max(0, thin_max - len(out))])[:limit]]      # late in a crowded reel fewer than 3 slots keep the full margin: the best ones that still clear the gate (> THIN_MARGIN) fill the list up to 3
 
 
-YAW_DOUBT = 0.8      # measured (Nintendo tt52 / tt53): the model's head box is exact for a camera on his left (yaw < 0) and off by up to ~2 gate units for a camera on his right close in (yaw > 0, fr .58): that side's clearance counts this much less
-
-
-def next_slot(shots: list, i: int, heads: dict | None = None) -> dict | None:
+def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict | None:
     """the NEXT unused slot of shot i's planner list (the list is made now when the plan has none): slots already tried on this shot are never taken again; the first untried slot that clears both neighbours' boxes
-    (the measured ones where known) wins, else the widest-clearing untried one; a list with nothing left is rebuilt against the measured boxes"""
+    (the measured ones where known) wins, else the widest-clearing untried one; a list with nothing left is rebuilt against the measured boxes.
+    `want(cur_alt, slot_alt) -> bool` is a rule's own wish (the other side of the camera, nearer the front, a wider size ...): slots that satisfy it come first, the wish is dropped only when none does."""
     s = shots[i]
+    cur_alt = dict(s.get("alt") or {})
     slots = list(s.get("slots") or [])
     tried = set(s.get("tried") or [])
     cur = int(s.get("slot", 0)) if slots else -1
     if not slots:
-        slots = [s.get("alt") or {}] + ranked_slots(shots, i, heads)
+        slots = [cur_alt] + ranked_slots(shots, i, heads)
         cur = 0
     tried.add(cur)
-    eff = lambda alt: clearance(shots, i, alt, heads) - (YAW_DOUBT if float(alt.get("yaw") or 0) > 0 and (alt.get("fr") or 0) > 0.5 else 0.0)
-    best = None
-    for k in list(range(cur + 1, len(slots))) + list(range(0, cur)):
-        if k in tried or not acceptable(shots, i, slots[k]):
+    order = list(range(cur + 1, len(slots))) + list(range(0, cur))
+
+    def scan(w):
+        best = None
+        for k in order:
+            if k in tried or slots[k] == cur_alt or not acceptable(shots, i, slots[k]) or (w and not w(cur_alt, slots[k])):
+                continue
+            d = clearance(shots, i, slots[k], heads)
+            if d >= CLASH_MARGIN:
+                return d, k
+            if best is None or d > best[0]:
+                best = (d, k)
+        return best
+
+    for w in ((want, None) if want else (None,)):
+        best = scan(w)
+        if best and best[0] >= CLASH_MARGIN:
+            return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
+        if best is None or best[0] <= 1.0:      # nothing left in the list clears: a fresh list against the measured boxes
+            fresh = [a for a in ranked_slots(shots, i, heads, limit=24 if w else 8, thin_max=12 if w else 3) if a != cur_alt and (not w or w(cur_alt, a))]
+            if fresh:
+                return {"alt": fresh[0], "slots": [fresh[0]] + fresh[1:], "slot": 0, "tried": []}
             continue
-        d = eff(slots[k])
-        if d >= CLASH_MARGIN:
-            return {"alt": slots[k], "slots": slots, "slot": k, "tried": sorted(tried | {k})}
-        if best is None or d > best[0]:
-            best = (d, k)
-    if best is None or best[0] <= 1.0:      # nothing left in the list clears: a fresh list against the measured boxes
-        fresh = [a for a in ranked_slots(shots, i, heads) if a != s.get("alt") and float(a.get("yaw") or 0) <= 0 or a != s.get("alt") and (a.get("fr") or 0) <= 0.5]
-        if fresh:
-            return {"alt": fresh[0], "slots": [fresh[0]] + fresh[1:], "slot": 0, "tried": []}
-        return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})} if best else None
-    return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
+        return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
+    return None
+
+
+DOOR_SLOTS = [{"k": 1.2, "yaw": 0.3, "dy": 0.0, "dx": 0.0}, {"k": 1.2, "yaw": -0.3, "dy": 0.0, "dx": 0.0}, {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}, {"k": 1.5, "yaw": -0.3, "dy": 0.0, "dx": 0.0}, {"k": 1.5, "yaw": 0.3, "dy": 0.0, "dx": 0.0}]
+
+
+def next_door_slot(s: dict) -> dict | None:
+    """a door shot (the street side, DOOR_HEAD) has no room slots: its list is these few lenses, the next untried one"""
+    tried = set(s.get("tried") or [])
+    for k, alt in enumerate(DOOR_SLOTS):
+        if k not in tried and alt != {x: (s.get("alt") or {}).get(x) for x in alt}:
+            return {"alt": dict(alt), "slots": [dict(a) for a in DOOR_SLOTS], "slot": k, "tried": sorted(tried | {k})}
+    return None
+
+
+def side(alt: dict | None) -> int:
+    y = float((alt or {}).get("yaw") or 0.0)
+    return (y > 0) - (y < 0)
+
+
+def retake(shots: list, i: int, want=None, heads: dict | None = None) -> dict | None:
+    """the one place an autofix moves a shot's camera: the next slot of the planner's ranked list (clear of the neighbours' head boxes, never the look of the shots around it), chosen by the rule's wish.
+    Applies it to shots[i] and returns the pick (None: no slot left)."""
+    s = shots[i]
+    door = (s.get("act") or {}).get("kind") in DOOR_HEAD
+    pick = next_door_slot(s) if door else next_slot(shots, i, heads, want)
+    if pick:
+        s["alt"], s["slots"], s["slot"], s["tried"] = pick["alt"], pick["slots"], pick["slot"], pick["tried"]
+    return pick
+
+
+# the rules' wishes (cur = the alt now in use, c = a candidate slot)
+def want_other_side(cur, c):
+    return side(c) != side(cur)
+
+
+def want_new_picture(cur, c):
+    return side(c) != side(cur) and c.get("fr") != cur.get("fr")
+
+
+def want_front(cur, c):
+    """face_hidden / back_only: his face turned from the lens: a slot nearer the front (smaller swing), the other side first"""
+    return abs(float(c.get("yaw") or 0)) <= abs(float(cur.get("yaw") or 0)) and (side(c) != side(cur) or abs(float(c.get("yaw") or 0)) < abs(float(cur.get("yaw") or 0)))
+
+
+def want_profile(cur, c):
+    """faces_lens: further round to his profile, same side"""
+    return side(c) == side(cur) and abs(float(c.get("yaw") or 0)) > abs(float(cur.get("yaw") or 0))
+
+
+def want_closer(cur, c):
+    return (c.get("fr") or 0.42) > (cur.get("fr") or 0.42)
+
+
+def want_wider(cur, c):
+    return (c.get("fr") or 0.42) < (cur.get("fr") or 0.42)
 
 
 def clashes(shots: list, heads: dict | None = None) -> list[tuple[int, int]]:

@@ -2252,7 +2252,7 @@ def ah_build(shots: list) -> None:
             t = copy.deepcopy(s); t["a"] = int(s["a"]) + n1; t["n"] = int(s["n"]) - n1; t.pop("hit", None); t["t0"] = int(s.get("t0", 0) or 0) + n1
             s["n"] = n1; shots.insert(i + 1, t); j = i + 1
         nth = sum(1 for q in shots[:i] if (q.get("act") or {}).get("pins")) % 3 + 1      # camera variant 1..3 (a different angle each insert)
-        s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth}
+        s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth, "comp": next_insert_comp(shots, i)}
         s.pop("alt", None)
         for q in shots[i + 1:j + 1]:
             q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}      # (the figure card is a 2D overlay: it stays on every cut of its line)

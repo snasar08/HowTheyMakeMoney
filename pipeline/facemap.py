@@ -260,13 +260,18 @@ def _camof(s: dict, u: float):
             pos, look = frame_fix(pos, look, fov, (rx, root_y, rz), hy if not sit else 1.15, fr, (al or {}).get("camY"), 1.6 if fr > 0.5 else 2.1)
         if act and s.get("set") == "buildroom" and not cam and not s.get("insert"):      # Ah.tsx: an act shot's head (mouth + 0.8 m, +-0.5 m) stays in frame: the lens backs off along its look ray 7 % at a time
             my = root_y + (1.15 if sit else hy) - 0.1
-            rx, rz = root_of(s, sp)
+            rx, rz = mouth_of(s, sp)
             mp = [(rx, my + 0.8, rz), (rx + 0.5, my + 0.2, rz), (rx - 0.5, my + 0.2, rz), (rx, my - 0.14, rz)]
             for _ in range(14):
                 if not any((lambda q: abs(q[0]) > 0.9 or q[1] > 0.86 or q[1] < -0.9 or q[2] <= 0)(_ndc(pos, look, fov, p)) for p in mp):
                     break
                 pos = tuple(look[i] + (pos[i] - look[i]) * 1.07 for i in range(3))
-        if not (s.get("set") == "buildroom" and act and not cam):      # (measured, Nintendo tt52: the build room's act shots are not panned: the model matches the probe's head box without it)
+        if s.get("set") == "buildroom" and act and not cam:      # Ah.tsx: the safe-area pan works on his real MOUTH (+-0.5 m at mouth height + 0.1) and root (+-0.4 m at 0.3 m), the lens-guard above has already run
+            my = root_y + (1.15 if sit else hy) - 0.1
+            mx, mz = mouth_of(s, sp)
+            rx, rz = root_of(s, sp)
+            pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15, pts=[(mx - 0.5, my + 0.1, mz), (mx + 0.5, my + 0.1, mz), (rx - 0.4, root_y + 0.3, rz), (rx + 0.4, root_y + 0.3, rz)], at=(mx, my, mz))
+        else:
             pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15)
     return pos, look, fov
 
@@ -282,6 +287,26 @@ def root_of(s: dict, sp) -> tuple[float, float]:
     """(x, z) of the hero's root in the build room: heroAt + the act's own offset (the lens frames HIM, not the spot)"""
     o = ACT_ROOT.get((s.get("act") or {}).get("kind"), (0.0, 0.0, 0.0)) if s.get("set") == "buildroom" else (0.0, 0.0, 0.0)
     return sp[0] + o[0], sp[2] + o[2]
+
+
+# the hero's facing (root.rotation.y, rad) in each build-room act (acts/build.ts); show_product turns him 0.45 rad TOWARD the product's side = away from the camera: -0.45 for a camera on his right (alt.yaw >= 0), +0.45 on his left
+ACT_FACE = {"type_code": 0.5, "point_map": 0.55, "watch_counter": 0.5, "hand_disc": 0.5, "push_button": 0.55, "sand_wood": 0.5, "mould_bricks": 0.5, "eat_bite": 0.6, "hang_sign": 0.5, "place_model": 0.55, "staff_in": 0.6, "cut_ribbon": 0.35, "play_game": 0.3}
+MOUTH_FWD = 0.4      # how far in front of his root (along his facing) hero.mouth() sits: fitted on the Nintendo tt52 / tt53 probes (tests/test_framing.py)
+
+
+def facing_of(s: dict) -> float:
+    """root.rotation.y of the hero in this shot's act"""
+    kind = (s.get("act") or {}).get("kind")
+    if kind == "show_product":
+        return 0.45 * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
+    return ACT_FACE.get(kind, 0.0)
+
+
+def mouth_of(s: dict, sp) -> tuple[float, float]:
+    """(x, z) of hero.mouth(): his root + MOUTH_FWD along his facing (the lens-guard and the safe-area pan in Ah.tsx work on the MOUTH, not the root)"""
+    rx, rz = root_of(s, sp)
+    f = facing_of(s)
+    return rx + MOUTH_FWD * math.sin(f), rz + MOUTH_FWD * math.cos(f)
 
 
 FEET_NDC = -0.58      # buildroom.ts: the floor below the hero's feet is at most a quarter of the frame
@@ -354,10 +379,10 @@ def _min_size(pos, look, fov, sp, root_y, hy, target=MIN_HERO_RENDER):
 HERO_SAFE = 0.76   # NDC: the hero (head width + body) stays inside the 12% side margins (Ah.tsx: camera pan after the final pose)
 
 
-def _hero_pan(pos, look, fov, sp, root_y, hy):
+def _hero_pan(pos, look, fov, sp, root_y, hy, pts=None, at=None):
     """Mirror of the Ah.tsx hero safe-area pan (Dec 1, 184 hockey: the hero stood at the right frame edge in far views)."""
     cam = Cam(pos, look, fov)
-    pts = [(sp[0] - 0.5, root_y + hy - 0.2, sp[2]), (sp[0] + 0.5, root_y + hy - 0.2, sp[2]), (sp[0] - 0.4, root_y + 0.3, sp[2]), (sp[0] + 0.4, root_y + 0.3, sp[2])]
+    pts = pts or [(sp[0] - 0.5, root_y + hy - 0.2, sp[2]), (sp[0] + 0.5, root_y + hy - 0.2, sp[2]), (sp[0] - 0.4, root_y + 0.3, sp[2]), (sp[0] + 0.4, root_y + 0.3, sp[2])]
     xs = []
     for p in pts:
         q = cam.project(p)
@@ -373,7 +398,7 @@ def _hero_pan(pos, look, fov, sp, root_y, hy):
         dx = HERO_SAFE - max(xs) if max(xs) > HERO_SAFE else (-HERO_SAFE - min(xs) if min(xs) < -HERO_SAFE else 0.0)
     if not dx:
         return pos, look
-    dd = sum((sp[i] - pos[i]) * cam.fw[i] for i in range(3))
+    dd = sum(((at or sp)[i] - pos[i]) * cam.fw[i] for i in range(3))
     sh = -dx * dd * cam.tf * _ASP
     return (tuple(pos[i] + cam.rt[i] * sh for i in range(3)), tuple(look[i] + cam.rt[i] * sh for i in range(3)))
 
