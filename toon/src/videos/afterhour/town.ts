@@ -110,7 +110,7 @@ export const cone = (g: THREE.Object3D, x: number, y: number, z: number, color: 
 
 export const lamp = (g: THREE.Object3D, x: number, z: number, night: boolean, col = "#ffcf6b", h = 4.4) => {
   const pole = toonMat("#2a2a36");
-  cyl(g, 0.07, 0.1, h, pole, x, h / 2, z, 0.015, 8);
+  const post = cyl(g, 0.07, 0.1, h, pole, x, h / 2, z, 0.015, 8); if (post && typeof post === "object") (post as THREE.Object3D).name = "lamp_post";   // Dec 8: named (a tall unnamed cylinder in the ending was the unnamed_big_object gate)
   const arm = Math.sign(-x) * 0.9; bxm(g, 0.9, 0.08, 0.08, pole, x + arm / 2, h, z, 0.01);
   const lx = x + arm;
   bxm(g, 0.5, 0.12, 0.3, toonMat("#1c1c26"), lx, h - 0.04, z, 0.01);

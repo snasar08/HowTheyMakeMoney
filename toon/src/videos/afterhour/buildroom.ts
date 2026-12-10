@@ -230,10 +230,10 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
 };
 export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
-export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number): { pos: V3; look: V3 } => {
+export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number, camY?: number, minD = 2.1): { pos: V3; look: V3 } => {   // Dec 8: camY = a fixed camera height above the floor (a LOW ANGLE: the lens below his chin looking up)
   PROBE.fov = fov; PROBE.updateProjectionMatrix();
   const head = hero[1] + hy + 0.4, mid = hero[1] + (head - hero[1]) * 0.5;
-  let p: V3 = [pos[0], Math.min(pos[1], hero[1] + 1.55), pos[2]];
+  let p: V3 = [pos[0], camY !== undefined ? hero[1] + camY : Math.min(pos[1], hero[1] + 1.55), pos[2]];
   for (let it = 0; it < 14; it++) {
     const lk = pitchLook(p, [look[0], look[2]], hero, fov);
     PROBE.position.set(...p); PROBE.lookAt(...lk); PROBE.updateMatrixWorld(true);
@@ -241,8 +241,8 @@ export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, f
     const frac = Math.abs(top.y - bot.y) / 2;
     if (top.z > 1 || frac >= fr || frac < 0.01) break;
     const kk = Math.max(0.8, frac / fr), dx = p[0] - hero[0], dz = p[2] - hero[2];
-    if (Math.hypot(dx, dz) < 2.1) break;
-    p = [hero[0] + dx * kk, mid + (p[1] - mid) * kk, hero[2] + dz * kk];
+    if (Math.hypot(dx, dz) < minD) break;
+    p = [hero[0] + dx * kk, camY !== undefined ? hero[1] + camY : mid + (p[1] - mid) * kk, hero[2] + dz * kk];
   }
   let out = { pos: p, look: pitchLook(p, [look[0], look[2]], hero, fov) };
   for (const bl of [0.5, 0.3, 0]) {   // keep the hero near the middle: props beside him come second

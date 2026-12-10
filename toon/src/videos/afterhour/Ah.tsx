@@ -49,7 +49,7 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   units?: UnitsSpec & { label?: string }; journey?: JourneySpec; hud?: { shift: number; ndc: number };
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
-  t0?: number; /** Dec 7: bystanders (people of the set who are not the cast) are left out of this WHOLE shot (set by the gate when one was cut by the frame edge) */ noBystanders?: boolean; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
+  t0?: number; /** Dec 7: bystanders (people of the set who are not the cast) are left out of this WHOLE shot (set by the gate when one was cut by the frame edge) */ noBystanders?: boolean; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number; /** Dec 8: target hero height fraction of an act shot in the buildroom (full .30 / medium .42 / close .60) */ fr?: number; /** Dec 8: a fixed camera height over the floor (a low angle) */ camY?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
 type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
@@ -99,7 +99,7 @@ export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 
 for (const s of SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
-  const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
+  const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = (s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4) * ((s.act as { pinsK?: number }).pinsK ?? 1);   // Dec 8: pinsK = the gate's camera-in factor (product >= 15% visible)
   const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.95, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
   const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
   s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
@@ -430,7 +430,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.camYaw = s.alt?.yaw ?? 0;   /* Dec 8: the product acts hold the product on the side AWAY from the camera */ ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.pinsTop = (s.act as { pinsTop?: string } | undefined)?.pinsTop; ACT_BRAND.camYaw = s.alt?.yaw ?? 0;   /* Dec 8: the product acts hold the product on the side AWAY from the camera */ ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
     if (s.act?.pins) chars.forEach((ch) => { ch.root.visible = false; });   // Dec 7: a product insert shows hands + product only: no other person's face may sit at its edge
@@ -650,7 +650,7 @@ const Inner: React.FC = () => {
     }
     if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
-      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42);
+      const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, ss.alt?.fr ?? (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.alt?.camY, ss.alt?.fr !== undefined && ss.alt.fr > 0.5 ? 1.6 : 2.1);
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
     return { pos, look, blur: V.blur };
@@ -872,7 +872,7 @@ const Inner: React.FC = () => {
   hideNow(); LATE_HIDE = hideNow;
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
+    probeFrame({ frame: f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

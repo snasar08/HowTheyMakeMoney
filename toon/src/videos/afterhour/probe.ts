@@ -10,7 +10,7 @@ import type { Char } from "./char";
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
-  cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
+  /** Dec 8: the renderer, for the product mask pass (visible product pixels) */ gl?: THREE.WebGLRenderer; cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -53,6 +53,41 @@ export function faceCutChars(scene: THREE.Scene, cam: THREE.Camera, skip: Set<TH
   return res;
 }
 
+
+// ---- Dec 8 (Nintendo tt50 inserts 19 / 21: "the product is a small pink box / a small cartridge", yet the probe said 0.29 of the frame): the old product box was the AABB union of every product mesh, which counted hidden
+// and white-on-white parts and the hands' space. This renders a MASK pass at 72x128 (product meshes white, the rig's hands / forearms grey, everything else black; depth-tested, so a hand in front of the product removes those pixels)
+// and a COLOUR pass of the same frame: vis = the share of the frame the product really shows, vbox = its tight screen box, contrast = the share of its pixels that differ from the backdrop around it (a white box on a white table is NOT readable).
+const PW = 72, PH = 128;
+let PRT: THREE.WebGLRenderTarget | null = null;
+export function productMask(gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera): { vis: number; vbox: number[] | null; contrast: number; hands: number } {
+  if (!PRT) PRT = new THREE.WebGLRenderTarget(PW, PH);
+  const col = new Uint8Array(PW * PH * 4), msk = new Uint8Array(PW * PH * 4);
+  const bg0 = scene.background, fog0 = scene.fog, ca = gl.getClearAlpha(), cc = gl.getClearColor(new THREE.Color()), rt0 = gl.getRenderTarget();
+  const hasUp = (o: THREE.Object3D, f: (q: THREE.Object3D) => boolean) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (f(q)) return true; return false; };
+  try {
+    gl.setRenderTarget(PRT); gl.setClearColor(0x000000, 1); gl.clear(); gl.render(scene, cam); gl.readRenderTargetPixels(PRT, 0, 0, PW, PH, col);
+    gl.setClearColor(0xff0000, 1);
+    const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false }), GREY = new THREE.MeshBasicMaterial({ color: 0x808080, toneMapped: false, fog: false }), BLACK = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false, fog: false });
+    const saved: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [], hid: THREE.Object3D[] = [];
+    scene.background = null; scene.fog = null;
+    scene.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points;
+      if (m.isMesh) { if (!visibleChain(o)) return; saved.push([m, m.material]); m.material = hasUp(o, (q) => q.userData.product === true) ? WHITE : hasUp(o, (q) => (q.name || "").startsWith("forearm_")) ? GREY : BLACK; }
+      else if ((m.isSprite || m.isLine || m.isPoints) && o.visible) { o.visible = false; hid.push(o); } });
+    gl.clear(); gl.render(scene, cam); gl.readRenderTargetPixels(PRT, 0, 0, PW, PH, msk);
+    saved.forEach(([m, mt]) => { m.material = mt; }); hid.forEach((o) => { o.visible = true; });
+  } finally { scene.background = bg0; scene.fog = fog0; gl.setRenderTarget(rt0); gl.setClearColor(cc, ca); }
+  let n = 0, hands = 0, x0 = PW, x1 = -1, y0 = PH, y1 = -1; const isP = (i: number) => msk[i * 4] > 200 && msk[i * 4 + 1] > 200 && msk[i * 4 + 2] > 200;
+  for (let i = 0; i < PW * PH; i++) { if (isP(i)) { n++; const x = i % PW, y = Math.floor(i / PW); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } else if (Math.abs(msk[i * 4] - msk[i * 4 + 1]) < 8 && msk[i * 4] > 90) hands++; }
+  if (!n) return { vis: 0, vbox: null, contrast: 0, hands: +(hands / (PW * PH)).toFixed(3) };
+  // the backdrop around it: non-product, non-hand pixels inside its box grown by 25%
+  const gx = Math.ceil((x1 - x0 + 1) * 0.25), gy = Math.ceil((y1 - y0 + 1) * 0.25); let rs = [0, 0, 0], rn = 0;
+  for (let y = Math.max(0, y0 - gy); y <= Math.min(PH - 1, y1 + gy); y++) for (let x = Math.max(0, x0 - gx); x <= Math.min(PW - 1, x1 + gx); x++) { const i = y * PW + x; if (!(msk[i * 4] > 90 && msk[i * 4 + 1] > 90)) { rs[0] += col[i * 4]; rs[1] += col[i * 4 + 1]; rs[2] += col[i * 4 + 2]; rn++; } }
+  const bgc = rn ? rs.map((v) => v / rn) : [0, 0, 0]; let diff = 0;
+  for (let i = 0; i < PW * PH; i++) if (isP(i)) { const d = (Math.abs(col[i * 4] - bgc[0]) + Math.abs(col[i * 4 + 1] - bgc[1]) + Math.abs(col[i * 4 + 2] - bgc[2])) / 3; if (d > 40) diff++; }
+  // readRenderTargetPixels rows run bottom -> top: NDC y = (row / PH) * 2 - 1
+  return { vis: +(n / (PW * PH)).toFixed(3), vbox: [(x0 / PW) * 2 - 1, (y0 / PH) * 2 - 1, ((x1 + 1) / PW) * 2 - 1, ((y1 + 1) / PH) * 2 - 1].map((v) => +v.toFixed(3)), contrast: +(diff / n).toFixed(2), hands: +(hands / (PW * PH)).toFixed(3) };
+}
+
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -67,6 +102,19 @@ export function probeFrame(p: ProbeIn) {
   const bw = Math.max(1e-6, hb.x1 - hb.x0), bh = Math.max(1e-6, hb.y1 - hb.y0), vis = (Math.max(0, Math.min(1, hb.x1) - Math.max(-1, hb.x0)) * Math.max(0, Math.min(1, hb.y1) - Math.max(-1, hb.y0))) / (bw * bh);
   const inFrame = hb.front && hb.y1 < 1.0 && Math.abs((hb.x0 + hb.x1) / 2) < 0.9 && vis >= 0.55;
   out.hero = { hPct: +(heroH * 100).toFixed(1), fullH: +(((hb.y1 - hb.y0) / 2) * 100).toFixed(1), inFrame, box: [hb.x0, hb.y0, hb.x1, hb.y1].map((v) => +v.toFixed(3)) };
+  // ---- Dec 8 (same_framing): his HEAD in the frame (centre + radius in NDC; r = the head's half height as a fraction of the frame half height) and the camera's elevation over his middle (< 0 = a low angle)
+  { const rs = hero.root.getWorldScale(new THREE.Vector3()).y, hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), pc = hc.clone().project(cam);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(0.42 * rs), pt = hc.clone().add(up).project(cam), mid = heroBox.getCenter(new THREE.Vector3());
+    out.head = { cx: +pc.x.toFixed(3), cy: +pc.y.toFixed(3), r: +Math.abs(pt.y - pc.y).toFixed(3) };
+    // Dec 8 (face_covered, Nintendo ending: the door leaf hung in front of his face): 5 rays from the camera to points just under the front of his head; a visible mesh (not him, not a card, not a glow / sky) hit first covers his face
+    { const hs0 = new Set<THREE.Object3D>(); hero.root.traverse((o) => hs0.add(o)); const cs0 = new Set<THREE.Object3D>(p.cards);
+      const cand: THREE.Object3D[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || hs0.has(o) || !visibleChain(o) || cs0.has(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand.push(o); });
+      const toC = cam.position.clone().sub(hc).normalize(), R = 0.42 * rs, rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), rc = new THREE.Raycaster(); let blocked = 0; const by2: Record<string, number> = {};
+      for (const [ax, ay] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const pt = hc.clone().addScaledVector(toC, R * 0.8).addScaledVector(rt, ax * R * 0.6).addScaledVector(upv, ay * R * 0.6), d = pt.clone().sub(cam.position), L = d.length();
+        rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(cand, false)[0];
+        if (hit) { blocked++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by2[nm] = (by2[nm] ?? 0) + 1; } }
+      out.headHidden = +(blocked / 5).toFixed(2); if (blocked) out.headBy = Object.entries(by2).sort((a, b) => b[1] - a[1])[0][0]; }
+    out.camEl = +(Math.atan2(cam.position.y - mid.y, Math.hypot(cam.position.x - mid.x, cam.position.z - mid.z)) * 180 / Math.PI).toFixed(0); }
   // ---- face visible: the direction his face points (root -> mouth, horizontal) against the direction to the camera; > 70 degrees off-axis = the back of his head
   { const rp = hero.root.getWorldPosition(new THREE.Vector3()), mp = hero.mouth().clone(), f = new THREE.Vector3(mp.x - rp.x, 0, mp.z - rp.z), c2 = new THREE.Vector3(cam.position.x - rp.x, 0, cam.position.z - rp.z);
     const fl = f.length();
@@ -154,6 +202,7 @@ export function probeFrame(p: ProbeIn) {
         const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
         if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
       out.product = { colours: cols.size, blank: +blank.toFixed(2), sleeve: +sleeveOver.toFixed(3), arm: +armVis.toFixed(3),  area: +((Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4).toFixed(3), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; } }
+  if (p.gl && p.pins && out.product) { const pm = productMask(p.gl, scene, cam); (out.product as Record<string, unknown>).vis = pm.vis; (out.product as Record<string, unknown>).vbox = pm.vbox; (out.product as Record<string, unknown>).contrast = pm.contrast; (out.product as Record<string, unknown>).hands = pm.hands; }
   // ---- Dec 4 (Nintendo: the walk-through camera sat inside the door): the camera must never be inside any solid mesh's bounds
   { const ins: { name: string; geo: string; size: number }[] = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;

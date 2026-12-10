@@ -41,15 +41,15 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
     box(g, 0.26, 0.15, 0.02, "#15151a", 0, 0, 0, 0.006); const sc = box(g, 0.235, 0.125, 0.022, "#8fe0ff", 0, 0, 0.002, 0); sc.name = "screen"; box(sc, 0.1, 0.03, 0.004, "#ffffff", -0.04, 0.03, 0.002, 0); box(sc, 0.05, 0.05, 0.004, "#3b82f6", 0.06, -0.02, 0.002, 0);
     const L = box(g, 0.05, 0.17, 0.03, "#e60026", -0.157, 0, 0, 0.006); L.name = "ctrlL"; const R = box(g, 0.05, 0.17, 0.03, "#1ea0e0", 0.157, 0, 0, 0.006); R.name = "ctrlR";
     cyl(L, 0.012, 0.016, "#f4f1ea", 0, 0.04, 0.02, 0).rotation.x = Math.PI / 2; cyl(R, 0.012, 0.016, "#f4f1ea", 0, -0.04, 0.02, 0).rotation.x = Math.PI / 2;
-  } else if (kind === "prod_fleet") {                      // Dec 7 ("consoles sold 870M+"): a growing ROW of DIFFERENT consoles: a box console, a handheld, a tablet console and a second console, ranked in a stack (useProduct adds units)
+  } else if (kind === "prod_fleet") {                      // Dec 8: a compact two-tier stack (about 2:1), not a long row (a wide product could not be 15% of the frame without touching its edges). Dec 7 ("consoles sold 870M+"): a growing ROW of DIFFERENT consoles: a box console, a handheld, a tablet console and a second console, ranked in a stack (useProduct adds units)
     const row = (name: string, x: number, y: number, build: (u: THREE.Group) => void) => { const u = new THREE.Group(); u.name = name; u.position.set(x, y, 0); g.add(u); build(u); return u; };
-    row("unit0", -0.17, -0.09, (u) => { box(u, 0.2, 0.034, 0.14, "#fbfaf6", 0, -0.017, 0, 0.006); box(u, 0.2, 0.034, 0.14, accent, 0, 0.017, 0, 0.006); box(u, 0.07, 0.01, 0.02, "#15151a", 0, 0.036, 0, 0); });
-    row("unit1", 0.0, -0.065, (u) => { box(u, 0.1, 0.17, 0.035, "#aeb3bb", 0, 0.085, 0, 0.006); box(u, 0.075, 0.06, 0.012, "#9bd36a", 0, 0.12, 0.02, 0); cyl(u, 0.014, 0.012, dark, -0.022, 0.04, 0.02, 0).rotation.x = Math.PI / 2; });
-    row("unit2", 0.17, -0.07, (u) => { box(u, 0.2, 0.12, 0.022, "#15151a", 0, 0.06, 0, 0.006); box(u, 0.18, 0.1, 0.024, "#8fe0ff", 0, 0.06, 0.002, 0); box(u, 0.035, 0.125, 0.026, "#e60026", -0.118, 0.06, 0, 0.005); box(u, 0.035, 0.125, 0.026, "#1ea0e0", 0.118, 0.06, 0, 0.005); });
-    row("unit3", -0.17, -0.005, (u) => { box(u, 0.17, 0.03, 0.12, "#fbfaf6", 0, -0.015, 0, 0.006); box(u, 0.17, 0.03, 0.12, "#2f6bd8", 0, 0.015, 0, 0.006); });
-    row("unit4", 0.17, 0.05, (u) => { box(u, 0.12, 0.14, 0.03, "#e8b923", 0, 0.07, 0, 0.006); box(u, 0.08, 0.05, 0.012, "#2b3a2b", 0, 0.1, 0.018, 0); });
+    row("unit0", -0.07, -0.09, (u) => { box(u, 0.2, 0.034, 0.14, "#fbfaf6", 0, -0.017, 0, 0.006); box(u, 0.2, 0.034, 0.14, accent, 0, 0.017, 0, 0.006); box(u, 0.07, 0.01, 0.02, "#15151a", 0, 0.036, 0, 0); });
+    row("unit1", 0.14, -0.065, (u) => { box(u, 0.1, 0.17, 0.035, "#aeb3bb", 0, 0.085, 0, 0.006); box(u, 0.075, 0.06, 0.012, "#9bd36a", 0, 0.12, 0.02, 0); cyl(u, 0.014, 0.012, dark, -0.022, 0.04, 0.02, 0).rotation.x = Math.PI / 2; });
+    row("unit2", -0.07, -0.02, (u) => { box(u, 0.2, 0.12, 0.022, "#15151a", 0, 0.06, 0, 0.006); box(u, 0.18, 0.1, 0.024, "#8fe0ff", 0, 0.06, 0.002, 0); box(u, 0.035, 0.125, 0.026, "#e60026", -0.118, 0.06, 0, 0.005); box(u, 0.035, 0.125, 0.026, "#1ea0e0", 0.118, 0.06, 0, 0.005); });
+    row("unit3", 0.14, 0.11, (u) => { box(u, 0.17, 0.03, 0.12, "#fbfaf6", 0, -0.015, 0, 0.006); box(u, 0.17, 0.03, 0.12, "#2f6bd8", 0, 0.015, 0, 0.006); });
+    row("unit4", -0.07, 0.1, (u) => { box(u, 0.12, 0.14, 0.03, "#e8b923", 0, 0.07, 0, 0.006); box(u, 0.08, 0.05, 0.012, "#2b3a2b", 0, 0.1, 0.018, 0); });
   } else {                                                 // Dec 8 (a game line): a CARTRIDGE going into a slot dock: grey dock with a dark slot + accent stripe, a grey cartridge with a coloured label (useProduct pushes it in and pulls it out)
-    box(g, 0.22, 0.09, 0.14, "#3a3f4a", 0, -0.07, 0, 0.007); box(g, 0.22, 0.02, 0.145, accent, 0, -0.105, 0, 0.004); box(g, 0.13, 0.012, 0.03, "#0d0d11", 0, -0.0235, 0, 0);
+    box(g, 0.15, 0.09, 0.14, "#3a3f4a", 0, -0.07, 0, 0.007); box(g, 0.15, 0.02, 0.145, accent, 0, -0.105, 0, 0.004); box(g, 0.12, 0.012, 0.03, "#0d0d11", 0, -0.0235, 0, 0);   // Dec 8: a narrower dock (the cartridge + dock unit is nearly portrait: it can be 15% of the frame without touching its edges)
     const cart = new THREE.Group(); cart.name = "cart"; cart.position.set(0, 0.04, 0); g.add(cart); box(cart, 0.1, 0.12, 0.022, "#b7bcc4", 0, 0, 0, 0.005); box(cart, 0.07, 0.05, 0.024, accent, 0, 0.012, 0, 0); box(cart, 0.04, 0.012, 0.026, "#ffffff", 0, 0.012, 0, 0); box(cart, 0.08, 0.016, 0.024, "#15151a", 0, -0.04, 0, 0);
   }
   return g;
@@ -87,10 +87,10 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0, sd =
     return new THREE.Vector3(0.05, -0.07, 0.06);
   }
   if (kind === "prod_tablet") {
-    const x = 0.157 + (g.userData.ins ? 0.05 : 0.12) * (1 - s), R = by(sd > 0 ? "ctrlR" : "ctrlL"); if (R) R.position.x = sd * x;   // Dec 8: the side grip on the working hand's side is DETACHED (slides clear) and attached again
+    const x = 0.157 + (g.userData.ins ? 0.02 : 0.12) * (1 - s), R = by(sd > 0 ? "ctrlR" : "ctrlL"); if (R) R.position.x = sd * x;   // Dec 8: the side grip on the working hand's side is DETACHED (slides clear) and attached again
     return new THREE.Vector3(sd * x, 0, 0.05);
   }
-  const cart = by("cart"); const y = 0.04 + 0.16 * (1 - s); if (cart) cart.position.y = y;   // Dec 8: the cartridge is pushed down into the slot and pulled out again
+  const cart = by("cart"); const y = 0.04 + (g.userData.ins ? 0.07 : 0.16) * (1 - s); if (cart) cart.position.y = y;   // (insert: a short stroke keeps the cartridge + dock unit compact)   // Dec 8: the cartridge is pushed down into the slot and pulled out again
   return new THREE.Vector3(0, y + 0.075, 0.04);
 };
 
