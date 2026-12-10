@@ -2970,7 +2970,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
-def ah_shots(plan: dict) -> list:
+def ah_shots(plan: dict, search: bool | None = None) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
     prev_acts: list = []
@@ -3306,6 +3306,10 @@ def ah_shots(plan: dict) -> list:
             c.pop("who", None)
     from pipeline.quality_gates import assert_shot_frames
     assert_shot_frames(shots)
+    if search is not False and plan.get("live"):      # Dec 10: the plan-time render search on the gate's own measures (pipeline/shot_search.py); SHOT_SEARCH=0 or search=False (plan_check, guard_cards) skips it
+        from . import shot_search as _ss
+        if _ss.enabled():
+            _ss.run_live(shots, plan)
     return shots
 
 

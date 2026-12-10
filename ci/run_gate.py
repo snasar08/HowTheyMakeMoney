@@ -1,4 +1,4 @@
-"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false}
+"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false, "search": false}
 and runs `pipeline.quality_gates.run_loop` on that props file, then tiles the stills into <prefix>sheet.jpg (170x302, 8 per row).
 Stills only: no voice / TTS (the props carry the shot timings), no upload, no posting, no secrets.
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
@@ -71,6 +71,14 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
+    if job.get("search"):      # Dec 10 (LIVE IT): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
+        from pipeline import shot_search as ss
+        pj = json.loads(Path(props).read_text(encoding="utf-8"))
+        rep = ss.run_live(pj["ah"]["shots"], pj["plan"])
+        Path(props).write_text(json.dumps(pj), encoding="utf-8")
+        Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+        print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("changed", "unresolved", "failing", "reverted", "renders", "cached", "failed", "seconds", "rounds", "skipped")}), flush=True)
+        shots = pj["ah"]["shots"]
     frames = job.get("frames", "auto")
     if frames == "auto":      # two frames per shot (25% and 60%), the same set the local gate runs use
         frames = ",".join(str(s["a"] + int(s["n"] * k)) for s in shots for k in (0.25, 0.6))

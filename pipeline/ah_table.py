@@ -38,7 +38,7 @@ def table(path: str) -> str:
         out.append(f"!! only {given}/{total} toon dicts: the script's own picks are IGNORED until every sentence has one")
     with contextlib.redirect_stdout(io.StringIO()):
         plan = toon.make_plan(script, None)
-        shots = toon.ah_shots(plan)
+        shots = toon.ah_shots(plan, search=False)
     for s in shots:
         line = next((c["line"] for c in plan["scenes"] if c["a"] <= s["a"] < c["a"] + c["n"]), "?")
         ch = []
