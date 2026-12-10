@@ -1,0 +1,35 @@
+bundle 14.3s
+still 10 12.4s
+still 60 9.0s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 2,
+ "fails": [
+  {
+   "rule": "shots_missing",
+   "shot": -1,
+   "frame": -1,
+   "detail": "2 shots probed of 22 planned"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 60,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  }
+ ],
+ "summary": {
+  "frames": 2,
+  "shots": 2,
+  "hero_pct_min": 41.8,
+  "hero_pct_median": 49.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 2.149,
+  "jersey_colour_fails": 0
+ }
+}

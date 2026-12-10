@@ -1,0 +1,9 @@
+{
+ "reels": [
+  {"name": "nintendo-a", "props": "ci/gate_props/nintendo.json", "frames": "10,60"},
+  {"name": "nintendo-b", "props": "ci/gate_props/nintendo.json", "frames": "230,420"}
+ ],
+ "prefix": "gate_out/g_",
+ "rounds": 1,
+ "quick": false
+}

@@ -1,0 +1,89 @@
+[
+ {
+  "f": 10,
+  "shot": 0,
+  "pose": "walk",
+  "hero": {
+   "hPct": 41.8,
+   "fullH": 41.8,
+   "inFrame": true,
+   "box": [
+    -0.568,
+    -0.452,
+    0.509,
+    0.384
+   ]
+  },
+  "face": {
+   "ang": 66,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 2.149,
+  "idle": false,
+  "faceCut": 0,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 0,
+   "hidden": 0,
+   "vis": []
+  }
+ },
+ {
+  "f": 60,
+  "shot": 1,
+  "pose": "sit",
+  "hero": {
+   "hPct": 57,
+   "fullH": 57,
+   "inFrame": true,
+   "box": [
+    -0.84,
+    -0.557,
+    0.815,
+    0.583
+   ]
+  },
+  "face": {
+   "ang": 45,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 1,
+  "faceCutAt": [
+   [
+    3.21,
+    -3.52
+   ]
+  ],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 13,
+   "hidden": 12,
+   "vis": [
+    [
+     0.22,
+     0.6,
+     0.61,
+     0.91
+    ]
+   ]
+  }
+ }
+]
