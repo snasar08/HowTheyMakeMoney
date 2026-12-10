@@ -1,0 +1,217 @@
+bundle 18.2s
+still 10 16.4s
+still 25 15.0s
+still 61 11.3s
+still 89 11.2s
+still 133 12.1s
+still 149 12.0s
+[warning] [.WebGL-0x173c037cce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 180 13.2s
+[warning] [.WebGL-0x31fc03807c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 13.5s
+still 225 12.1s
+still 240 12.0s
+still 269 13.1s
+still 285 13.2s
+[warning] [.WebGL-0x20a4039bf400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 314 13.4s
+[warning] [.WebGL-0x16cc003bf800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 13.1s
+still 358 13.1s
+still 373 13.4s
+[warning] [.WebGL-0x2ef40383b600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 402 13.9s
+[warning] [.WebGL-0x21340380b600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 13.9s
+still 447 12.6s
+still 462 12.6s
+still 491 12.5s
+still 507 12.5s
+[warning] [.WebGL-0x3c34035c4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 537 10.8s
+[warning] [.WebGL-0x2f3403914000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 10.9s
+still 587 12.3s
+still 604 12.5s
+[warning] [.WebGL-0x1fa4038ab400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 635 14.2s
+[warning] [.WebGL-0x26e40038c200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 12.4s
+still 679 12.4s
+still 694 12.4s
+[warning] [.WebGL-0x149403903800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 724 13.2s
+[warning] [.WebGL-0xb040369a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 13.3s
+still 774 12.3s
+still 791 12.3s
+[warning] [.WebGL-0x2a9403739a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 822 13.6s
+[warning] [.WebGL-0x31f403895000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 13.5s
+still 866 12.8s
+still 881 12.6s
+still 907 11.8s
+still 918 12.0s
+still 940 14.7s
+still 951 14.2s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 14,
+   "frame": 679,
+   "detail": "face 71 deg off the camera"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 358,
+   "detail": "his head sits where it did in shot 2 (centre -0.34,0.21 vs -0.32,0.20; size 0.21 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 18 (centre -0.11,0.28 vs -0.17,0.34; size 0.24 vs 0.25): within 10% position and 10% size"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 149,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 6,
+   "frame": 314,
+   "vis": 0.146,
+   "detail": "product piece covers 0.146 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 6,
+   "frame": 329,
+   "detail": "the product touches or leaves the frame edge [-0.611, -0.516, 1, 0.672]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 8,
+   "frame": 402,
+   "detail": "the product touches or leaves the frame edge [-0.278, 0.016, 1, 0.656]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 8,
+   "frame": 402,
+   "vis": 0.125,
+   "detail": "product piece covers 0.125 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 8,
+   "frame": 418,
+   "detail": "the product touches or leaves the frame edge [-0.278, 0, 1, 0.688]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 8,
+   "frame": 418,
+   "vis": 0.134,
+   "detail": "product piece covers 0.134 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "sleeve_over_object",
+   "shot": 11,
+   "frame": 537,
+   "detail": "a sleeve covers 14% of the product (> 10%)"
+  },
+  {
+   "rule": "product_small",
+   "shot": 11,
+   "frame": 537,
+   "vis": 0.087,
+   "detail": "product piece covers 0.087 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 11,
+   "frame": 555,
+   "vis": 0.121,
+   "detail": "product piece covers 0.121 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 13,
+   "frame": 635,
+   "detail": "the product touches or leaves the frame edge [-1, -0.141, 1, 0.641]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 13,
+   "frame": 650,
+   "detail": "the product touches or leaves the frame edge [-1, -0.672, 1, 0.422]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 15,
+   "frame": 724,
+   "vis": 0.147,
+   "detail": "product piece covers 0.147 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 15,
+   "frame": 742,
+   "detail": "the product touches or leaves the frame edge [-1, -0.672, 1, 0.172]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 17,
+   "frame": 822,
+   "vis": 0.067,
+   "detail": "product piece covers 0.067 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "product_small",
+   "shot": 17,
+   "frame": 837,
+   "vis": 0.106,
+   "detail": "product piece covers 0.106 of the frame (< 0.15); the hands in front of it cover 0"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 19,
+   "frame": 918,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 358,
+   "detail": "looks like shot 5: SSIM 0.57 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 907,
+   "detail": "looks like shot 18: SSIM 0.62 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.6,
+  "hero_pct_median": 53.150000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.19,
+  "jersey_colour_fails": 0
+ }
+}
