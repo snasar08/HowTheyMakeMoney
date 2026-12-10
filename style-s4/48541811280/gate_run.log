@@ -1,0 +1,84 @@
+bundle 14.4s
+still 5 11.1s
+still 13 10.4s
+still 27 11.1s
+still 34 11.2s
+still 48 10.0s
+still 57 10.0s
+still 73 10.7s
+still 81 11.0s
+still 97 10.8s
+still 108 11.0s
+still 126 10.4s
+still 135 10.4s
+still 153 10.4s
+still 165 10.4s
+still 185 10.7s
+still 195 10.9s
+still 214 11.3s
+still 226 11.3s
+still 246 11.3s
+still 256 11.3s
+still 278 11.0s
+still 294 11.0s
+still 323 11.5s
+still 338 11.7s
+still 367 10.5s
+still 383 10.8s
+still 414 11.1s
+still 432 11.3s
+still 466 9.7s
+still 484 9.9s
+still 519 10.6s
+still 537 10.6s
+still 569 9.5s
+still 585 9.7s
+still 614 11.0s
+still 629 11.3s
+still 658 10.2s
+still 674 10.3s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 414,
+   "detail": "insert has the same surface + backdrop as the insert of shot 10 3 shots earlier: colour-histogram intersection 0.73 > 0.62"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 466,
+   "detail": "insert has the same surface + backdrop as the insert of shot 11 3 shots earlier: colour-histogram intersection 0.79 > 0.62"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 569,
+   "detail": "insert has the same surface + backdrop as the insert of shot 14 2 shots earlier: colour-histogram intersection 0.63 > 0.62"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 614,
+   "detail": "insert has the same surface + backdrop as the insert of shot 14 3 shots earlier: colour-histogram intersection 0.63 > 0.62"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 4,
+  "jersey_colour_warnings": 0
+ }
+}
