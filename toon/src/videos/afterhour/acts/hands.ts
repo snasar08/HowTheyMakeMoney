@@ -758,8 +758,11 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
           // slide first (a hand flanking the object sits nearer its edge when the object is off-centre), then make the object a little bigger too (its hands flank it further out: both stay inside the +-0.9 frame (the gate cuts at 0.97) and a 60% share)
           let pick = { fo: base0.fo, pn: best.pan.clone(), k: best.k, cost: 0 }, done = false;
           for (const mult of [1, 1.12, 1.25, 1.4, 1.6, 1.8]) { if (done) break; setKs(Math.max(0.4, best.k * mult));
-            for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24, -0.32, 0.32]) {
-              const pn = best.pan.clone().addScaledVector(rgt, dx), r = evalPan(pn), cost = Math.hypot(dx, mult - 1);
+            // Dec 9 (tea11 shot 10, the pour: a tall object that cannot grow, 1.7 x): also slide the camera UP (dy: the work sits lower in the frame, nearer the bottom edge the forearms come in through), for every two-hand insert around a held object (pour, stir, hold, lift)
+            for (const dy of [0, 0.06, 0.12, 0.2, 0.3]) for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24, -0.32, 0.32]) {
+              if (done) break;
+              const pn = best.pan.clone().addScaledVector(rgt, dx).addScaledVector(upv, dy); if (pn.length() > 0.5) pn.setLength(0.5);
+              const r = evalPan(pn), cost = Math.hypot(dx, dy, mult - 1);
               if (r.worst > 0.9 || r.hi > 0.6) continue;
               if (r.fo < pick.fo - 0.05 || (Math.abs(r.fo - pick.fo) <= 0.05 && cost < pick.cost)) pick = { fo: r.fo, pn, k: best.k * mult, cost };
               if (r.fo <= 1.4) { done = true; break; } } }
