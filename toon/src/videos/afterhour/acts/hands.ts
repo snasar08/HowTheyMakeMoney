@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; nosign?: number; bg?: string };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; vessel?: string; nosign?: number; bg?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "" };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "", vessel: a.vessel ?? "" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -157,12 +157,13 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     for (let i = 0; i < 3; i++) cy(G, 0.09, 0.22, [th.mat, th.accent2, th.accent][i], 0.2 + i * 0.3, 1.1 + 0.11, CZ - 0.05, 0.01);
   }
   if (spot === "window") {   // Dec 10 (tea12: the same table 5 times): the WINDOW SEAT, a big sunny window and a booth bench behind him, the sill with a plant
-    const wx0 = -sgn * 1.0;
+    const wx0 = -sgn * 1.0, w0 = G.children.length;
     bx(G, 1.5, 1.2, 0.04, "#cfeaff", wx0, 1.75, wz + 0.035, 0.014); bx(G, 0.05, 1.2, 0.06, th.table, wx0, 1.75, wz + 0.06, 0); bx(G, 1.5, 0.05, 0.06, th.table, wx0, 1.75, wz + 0.06, 0);
     for (const dy of [-0.62, 0.62]) bx(G, 1.58, 0.05, 0.07, th.table, wx0, 1.75 + dy, wz + 0.06, 0.006);
     for (const dx of [-0.77, 0.77]) bx(G, 0.05, 1.24, 0.07, th.table, wx0 + dx, 1.75, wz + 0.06, 0.006);
     bx(G, 1.7, 0.05, 0.28, th.table, wx0, 1.08, wz + 0.16, 0.008); deco(G, "plant", wx0 + 0.4, 1.105, wz + 0.16, th);
     bx(G, 2.0, 0.42, 0.55, th.accent, 0, 0.21, wz + 0.55, 0.014); bx(G, 2.0, 0.6, 0.12, mixc(th.accent, "#000000", 0.18), 0, 0.72, wz + 0.3, 0.014);
+    for (let i = w0; i < G.children.length - 2; i++) G.children[i].traverse((q) => { q.userData.wall = true; });   // Dec 10 (tea18): the window frame, panes and sill are fixed to the wall (probe floating_prop reads userData.wall); the bench (the last two boxes) stands on the floor
   }
   if (spot === "table") det.slice(0, 3).forEach((d, i) => {
     const x0 = -sgn * (1.0 + i * 0.1);
@@ -204,6 +205,11 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   if (th.num) { const n = label(th.num, 0.34, 0.17, th.accent2, "#10131c", 150); n.position.set(0.3, TY + 0.2, 0.3); n.rotation.x = -0.25; G.add(n); G.userData.num = n; }
   th.props.slice(0, 2).filter((p) => said(new RegExp(p.replace(/[^a-z]/g, "")))).forEach((p, i) => { try { const o = thingH(p, 0.28, th.mat); o.position.set(-sgn * (0.95 + i * 0.3) * (v === 1 ? 0.7 : 1), TY, 0.12 + i * 0.1); G.add(o); } catch { /* unknown thing: skip */ } });
   th.deco.slice(0, 2).filter((d) => said(DECO_SAID[d] ?? new RegExp(d))).forEach((d, i) => deco(G, d, sgn * (1.2 - i * 0.55) * (v === 1 ? 0.6 : 1), TY, 0.42 + i * 0.1, th));
+  {   // Dec 10 (tea18 shots 5, 7, 12, floating_prop: a parcel and a mug hung 10 cm past the table edge): everything standing on the top is pulled inward, uniformly, until it is within the top (round: radius 0.85 about x 0 z 0.6; rectangle: half-width tw / 2)
+    const R = v === 1 ? 0.66 : tw / 2 - 0.16, onTop = G.children.slice(nKeep).filter((o) => o.position.y > TY - 0.01 && o.position.y < TY + 0.7 && o.position.z > -0.2 && o.position.z < 1.4 && o !== sign && o !== wb);
+    const far = Math.max(0, ...onTop.map((o) => (v === 1 ? Math.hypot(o.position.x, o.position.z - 0.6) : Math.abs(o.position.x))));
+    if (far > R) for (const o of onTop) { o.position.x *= R / far; if (v === 1) o.position.z = 0.6 + (o.position.z - 0.6) * (R / far); }
+  }
   return G;
 }
 const DECO_SAID: Record<string, RegExp> = { mug: /mug|cup|tea|coffee/, cup: /cup|mug|tea|coffee|glass/, plant: /plant|leaf|leaves|tree/, jar: /jar|coin|cash|money|penn/, books: /book/, bucket: /bucket|popcorn|snack/, lamp: /lamp|light/, headphones: /headphone|music|song/, ticket: /ticket|pass/, phone: /phone|card|app/ };
@@ -321,7 +327,8 @@ function teaBox(th: Required<HTheme>): { box: THREE.Group; lid: THREE.Group } {
 
 /** pour: the right hand tips a bottle / kettle / milk jug over a glass or mug the left hand holds still; the liquid rises (steam on a hot one, a tea bag in the cup when the line names it) */
 const pour: Body = (c, th, G, hero) => {
-  const ob = th.obj.toLowerCase(), milk = /milk|cream/.test(ob), hot = !milk && /water|tea|coffee|kettle|cocoa/.test(ob), mugV = milk || hot || /cup|mug/.test(ob);
+  // Dec 10 (hands2 / hands3: held_tilt 111-115 deg on every lemon juice / honey / syrup pour, a clear tumbler for a mug of hot chocolate, product_generic): the TARGET is the vessel the recipe serves (arg.vessel: mug / cup), a cold or juicy liquid pours from a pitcher (jug), a thick one from a squeeze bottle that tips no further than 92 degrees
+  const ob = th.obj.toLowerCase(), txt = ob + " " + th.line.toLowerCase(), milk = /milk|cream/.test(ob), cold = !milk && /\bcold\b|juice|lemonade|squash|iced/.test(txt), hot = !milk && !cold && /water|tea|coffee|kettle|cocoa/.test(ob), mugV = milk || hot || /cup|mug/.test(ob) || /^(mug|cup)$/.test(th.vessel);
   const bag = mugV && nameHas(th, /tea ?bag|steep/);
   const glass = new THREE.Group(); glass.position.set(0, TY, 0.6); G.add(glass);
   let liq: THREE.Mesh, lm: THREE.MeshToonMaterial | null = null, vTop = 0.24, vR = 0.088;
@@ -329,16 +336,20 @@ const pour: Body = (c, th, G, hero) => {
   else {
     const gm = mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.24, 20, 1, true), new THREE.MeshToonMaterial({ color: "#d8f0f8", transparent: true, opacity: 0.35, side: THREE.DoubleSide }), 0, 0.12, 0); glass.add(gm);
     cy(glass, 0.08, 0.012, "#cfe7ee", 0, 0.006, 0, 0); liq = cy(glass, 0.088, 1, th.liquid, 0, 0.0, 0, 0); liq.scale.y = 0.001;
+    cy(glass, 0.0905, 0.03, th.mat, 0, 0.075, 0, 0.004, 0.0905); const straw = bx(glass, 0.012, 0.3, 0.012, th.accent2, 0.045, 0.16, -0.03, 0.002); straw.rotation.z = -0.12;   // a brand band + a straw: a clear tumbler + one liquid is a plain slab (product_generic)
   }
   const cupFull = mugV ? 0.112 : 0.2, pre = milk ? 0.07 : 0;                                   // milk goes into a cup that already holds tea
   if (bag) { const b = teabag(th, true, 0.08); b.position.set(0.0, 0.085, 0.0); b.rotation.z = 0.12; glass.add(b);
     const th2 = bx(glass, 0.004, 0.07, 0.004, "#f4f1ea", -0.04, 0.145, 0, 0); th2.rotation.z = 0.9; const tg = bx(glass, 0.046, 0.058, 0.006, th.mat, -0.103, 0.115, 0.0, 0.004); tg.rotation.z = 0.15; bx(tg, 0.03, 0.016, 0.0065, th.accent2, 0, 0.012, 0, 0); }
-  const kind = milk ? "jug" : hot ? "kettle" : "bottle";
-  const bot = new THREE.Group(); G.add(bot);
+  const kind = milk || cold ? "jug" : hot ? "kettle" : "bottle";
+  // Dec 10 (hands2 / hands3 spout_hidden + spout_away): the vessel's spout is on its LEFT (-x), its handle on the right; a camera on the +x side of the table looks from behind the vessel's body, so there the vessel is mirrored (spout toward the lens, handle away): the planner never needs a handle-side camera filter
+  const camP = (c.arg as { cam?: number[][] } | undefined)?.cam, sx = camP && (camP[0][0] + camP[1][0]) / 2 > camP[2][0] + 0.2 ? -1 : 1;
+  const flipG = new THREE.Group(); flipG.scale.x = sx; G.add(flipG);
+  const bot = new THREE.Group(); flipG.add(bot);
   if (kind === "kettle") bot.add(kettleModel(th)); else if (kind === "jug") bot.add(jugModel(th));
   else { cy(bot, 0.075, 0.24, th.accent, 0, 0.12, 0, 0.01); cy(bot, 0.03, 0.12, th.accent, 0, 0.3, 0, 0.01, 0.075); cy(bot, 0.034, 0.03, "#f4f1ea", 0, 0.375, 0, 0);
     bot.traverse((q) => { q.userData.noBox = true; }); }   // a bottle's tip sweeps wide: the pour is framed on its TARGET (cup + stream); a kettle / jug is part of the object
-  const TIP = kind === "kettle" ? new Vec(-0.19, 0.2, 0) : kind === "jug" ? new Vec(-0.105, 0.215, 0) : new Vec(0, 0.4, 0), MAXTILT = kind === "bottle" ? 2.0 : kind === "kettle" ? 0.85 : 1.0;
+  const TIP = kind === "kettle" ? new Vec(-0.19, 0.2, 0) : kind === "jug" ? new Vec(-0.105, 0.215, 0) : new Vec(0, 0.4, 0), MAXTILT = kind === "bottle" ? 1.6 : kind === "kettle" ? 0.85 : 1.0;
   const GRIP = kind === "kettle" ? new Vec(0.15, 0.1, 0.04) : kind === "jug" ? new Vec(0.12, 0.12, 0.04) : new Vec(0, 0.14, 0.09);
   const stream = cy(G, 0.014, 1, th.liquid, 0, 0, 0, 0); stream.visible = false; stream.userData.noSupport = true;
   bot.userData.heldVessel = true; glass.userData.pourTarget = true; glass.userData.rimTop = vTop; glass.userData.rimR = vR + 0.03;   // Dec 10 (probe held_tilt / spout_off_target / spout_hidden): the held vessel, the spout tip marker and the cup it pours into
@@ -362,14 +373,14 @@ const pour: Body = (c, th, G, hero) => {
     if (stm) stm(t, hot ? 1 : 0);
     // right hand grips the handle / body, left hand holds the cup
     const gb = new Vec(bot.position.x, bot.position.y, bot.position.z).add(GRIP.clone().applyMatrix4(r));
-    twoHands(hero, W(c, glass.position.x - 0.11, TY + 0.1, 0.62), W(c, gb.x + 0.02, gb.y, gb.z + 0.03));
+    twoHands(hero, W(c, glass.position.x - 0.11 * sx, TY + 0.1, 0.62), W(c, sx * (gb.x + 0.02), gb.y, gb.z + 0.03));
   };
 };
 
 /** a teaspoon: a long thin handle, a small oval bowl at the bottom end (pivot = the bowl) */
 function spoonModel(): THREE.Group {
   const g = new THREE.Group(), steel = "#cfd5dd";
-  cy(g, 0.006, 0.2, steel, 0, 0.1, 0, 0.003, 0.006);
+  cy(g, 0.006, 0.17, steel, 0, 0.085, 0, 0.003, 0.006);   // 17 cm: a forearm reaches the top of a spoon that is not taller than the cup + 3 cm
   const b = mesh(new THREE.SphereGeometry(0.026, 12, 8), toonMat(steel), 0, 0.0, 0); b.scale.set(1, 0.4, 1.3); outline(b, 0.003); g.add(b);
   return g;
 }
@@ -405,9 +416,9 @@ const serve: Body = (c, th, G, hero) => {
       const gripTop = new Vec(bp.x + 0.02, bp.y + (RIGS.has(hero) ? 0.27 : 0.15), bp.z);
       twoHands(hero, W(c, cup.position.x - 0.14, TY + 0.09, cup.position.z + 0.02), W(c, gripTop.x + 0.01, gripTop.y, gripTop.z + 0.02));
     } else {
-      const ph = t * 7, r0 = 0.022, sp = new Vec(cup.position.x + r0 * Math.cos(ph), TY + 0.03 + 0.014, cup.position.z + r0 * Math.sin(ph));
+      const ph = t * 7, r0 = 0.022, sp = new Vec(cup.position.x + r0 * Math.cos(ph), TY + 0.0105, cup.position.z + r0 * Math.sin(ph));   // Dec 10 (all 3 reels, unsupported shot 2: the spoon hung 7 cm over the table): the bowl rests on the cup floor (under the opaque tea), the hand only moves the handle
       spoon!.position.copy(sp); spoon!.rotation.set(0.35 * Math.sin(ph), 0, -0.35 * Math.cos(ph));
-      const top = new Vec(sp.x + 0.2 * Math.sin(spoon!.rotation.z) * -1, sp.y + 0.2 * Math.cos(0.35), sp.z + 0.07 * Math.sin(ph));
+      const top = new Vec(sp.x + 0.15 * Math.sin(spoon!.rotation.z) * -1, sp.y + 0.15 * Math.cos(0.35), sp.z + 0.05 * Math.sin(ph));   // the hand grips the handle just over the cup rim (a fixed-length forearm cannot reach the very top)
       twoHands(hero, W(c, cup.position.x - 0.14, TY + 0.09, cup.position.z + 0.02), W(c, top.x + 0.01, top.y - 0.01, top.z + 0.02));
     }
   };

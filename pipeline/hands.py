@@ -114,6 +114,16 @@ def hands_hq(script: dict) -> str:
     return next((h for rx, h in TOPIC_HQ if re.search(rx, topic.lower())), "office")
 
 
+def _vessel_of(script: dict) -> str:
+    """Dec 10 (hands3: a mug of hot chocolate poured into a clear tumbler): the vessel the recipe serves ("mug of hot chocolate" -> mug, "cup of lemonade" -> cup): every pour fills THAT vessel, whatever its own line names."""
+    for sc in script.get("scenes") or []:
+        for t in (sc.get("toon") or []) if isinstance(sc, dict) else []:
+            m = re.search(r"\b(mug|cup)\b", str(t.get("hands") or "").lower()) if isinstance(t, dict) else None
+            if m:
+                return m.group(1)
+    return ""
+
+
 def hands_theme(script: dict) -> dict:
     """The topic's own look. Brand block from the script writer wins (name, colours, props, wall text, hq); a topic-derived fallback fills what is missing."""
     b = script.get("brand") if isinstance(script.get("brand"), dict) else {}
@@ -139,11 +149,12 @@ def hands_theme(script: dict) -> dict:
         det = [base[(sd >> 3) % len(base)]] + [d for d in DETAILS if d not in base[:1]][(sd >> 5) % 3: (sd >> 5) % 3 + 1]
     wall = [str(x) for x in (b.get("wall_text") or []) if str(x).strip()]
     text = (wall[0] if wall else name)[:22]
+    vessel = _vessel_of(script)
     sk = SKINS[_h(slug + "skin") % len(SKINS)]
     hero = {"skin": sk, "hair": ("short", "buzz", "curly", "long", "quiff")[_h(slug + "hair") % 5], "hair_color": HAIRS[_h(slug + "hc") % len(HAIRS)], "beard": "none",
             "outfit": ("hoodie", "tee")[_h(slug + "fit") % 2], "shirt": prim.lstrip("#"), "pants": "2b2f3a", "shoes": "f4f4f4", "chest": "", "trim": acc.lstrip("#"), "height": 1.0}
     return {"name": name, "set": st, "style": style, "table": _mix(prim, "#000000", 0.45), "top": _mix(acc, "#d9c9a8", 0.55) if style != "bench" else _mix("#e8ecf2", prim, 0.15),
-            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
+            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "vessel": vessel, "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
 
 
 def item_of(obj: str, theme_item: str = "coin") -> str:
@@ -200,6 +211,8 @@ def act_for(sc: dict, theme: dict) -> dict:
         num = str(cd["text"])[:8]
     obj = str(sc.get("hands") or "")
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
+    if theme.get("vessel"):
+        arg["vessel"] = theme["vessel"]
     line = re.sub(r"\s+", " ", str(sc.get("text") or sc.get("line") or sc.get("narration") or "")).strip()[:140]
     arg.update(line=line, **({"reveal": "teabag"} if kind == "open" and re.search(r"tea ?bag", line, re.I) else {}))        # the sentence: the room keeps only props it names; a box that "takes out a tea bag" shows the bag coming out
     arg.update(skin="#" + str((theme.get("hero") or {}).get("skin") or "c68642").lstrip("#"), kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
@@ -820,13 +833,16 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     return ok[0]
 
 
+POUR_HANDLE_CONE = 1.7                                                       # Dec 10 (hands2 / hands3: spout_hidden from cameras 58-59 degrees off the pour axis, actmidNr / actmidPr / acthI*): the vessel body hides the spout up to ~60 degrees (was 50)
+
+
 def pour_side_ok(view: str) -> bool:
     """Dec 10 (tea13 shot 11: the kettle's body between the lens and the cup, the spout hidden): a pour insert never looks from the kettle's HANDLE side (acts/hands.ts pour: spout on the left (-x), handle on the right (+x), the cup under the spout):
     a camera whose line of sight runs within ~50 degrees of the pour axis from +x has the kettle in front of the cup and the spout behind its body."""
     from . import facemap
     f, t, lk = facemap.VIEWS[view]
     vx, vz = (f[0] + t[0]) / 2 - lk[0], (f[2] + t[2]) / 2 - lk[2]
-    return not (vx > 0 and abs(vz) < 1.2 * vx)
+    return not (vx > 0 and abs(vz) < POUR_HANDLE_CONE * vx)
 
 
 def _views_for(kind: str, mid: bool) -> list:
@@ -910,6 +926,8 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
             hs = -1 if n_mid % 2 == 0 else 1
             cands = mid_cands(hs, mid_heads) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
+            if result and base == "hand_pour":      # Dec 10 (hands2 / hands3 spout_hidden + spout_away on the pour mids): a pour result never looks from the vessel's handle side either
+                cands = [v for v in cands if pour_side_ok(v)] or cands
             adj = bool(not result and last_ins and last_ins[0] == idx - 1 and last_ins[1] == base)
             if adj:      # Dec 10 (tea16 shots 13 / 14: two pours in a row): the second insert of the same step is a clearly different composition: another angle band (side-on vs three-quarter) and the other side of the room when the cameras allow
                 c2 = [v for v in cands if angle_band(v) != last_ins[2] and cam_side(v) != last_ins[3]] or [v for v in cands if angle_band(v) != last_ins[2]] or [v for v in cands if cam_side(v) != last_ins[3]]

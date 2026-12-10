@@ -164,7 +164,7 @@ export function probeFrame(p: ProbeIn) {
           ch.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || o.userData.noBox || o.userData.noSupport) return; const mt = m.material as THREE.MeshBasicMaterial; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return; tb.setFromObject(m); if (!tb.isEmpty()) { bq.union(tb); any = true; } });
           if (any) kids.push({ n: (ch.name || "part") + "#" + g.children.indexOf(ch), b: bq }); }
         const okv = kids.map((k) => k.b.min.y <= tY + 0.03 || gapTo(k.b) <= 0.04);
-        for (let it = 0; it < 4; it++) kids.forEach((k, i) => { if (okv[i]) return; kids.forEach((q, j) => { if (okv[j] && Math.abs(k.b.min.y - q.b.max.y) <= 0.03 && k.b.min.x < q.b.max.x && k.b.max.x > q.b.min.x && k.b.min.z < q.b.max.z && k.b.max.z > q.b.min.z) okv[i] = true; }); });
+        for (let it = 0; it < 4; it++) kids.forEach((k, i) => { if (okv[i]) return; kids.forEach((q, j) => { if (okv[j] && (q.b.containsPoint(k.b.getCenter(new THREE.Vector3())) /* Dec 10: a part INSIDE a supported container (a spoon in the cup) is carried by it */ || Math.abs(k.b.min.y - q.b.max.y) <= 0.03) && k.b.min.x < q.b.max.x && k.b.max.x > q.b.min.x && k.b.min.z < q.b.max.z && k.b.max.z > q.b.min.z) okv[i] = true; }); });
         kids.forEach((k, i) => { if (!okv[i]) unsup.push(k.n + " base " + (k.b.min.y - tY).toFixed(2) + " m over the table, nearest hand " + (gapTo(k.b) * 100).toFixed(0) + " cm"); });
       }
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
@@ -187,12 +187,15 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !o.userData.dress || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return;
       const bb = new THREE.Box3().setFromObject(m); if (!bb.isEmpty()) it.push({ m, bb, sz: bb.getSize(new THREE.Vector3()) }); });
     if (it.length) {
-      const ok = it.map((q) => q.bb.min.y <= 0.1 || Math.max(q.sz.x, q.sz.y) > 3 || q.sz.z < 0.06 || (q.sz.y < 0.004 && q.bb.min.y < 1.2));
+      // Dec 10 (tea18: 6 shots flagged cups on a diner counter and a window frame): anything that rests on ANY visible mesh below it counts, not only on tagged dressing (a counter / bench / table of the place kit is no "dress"), and a piece tagged userData.wall is fixed to the wall (window frame + sill)
+      const others: typeof it = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.dress || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return;
+        const bb = new THREE.Box3().setFromObject(m); if (!bb.isEmpty()) others.push({ m, bb, sz: bb.getSize(new THREE.Vector3()) }); });
+      const ok = it.map((q) => q.m.userData.wall === true || q.bb.min.y <= 0.1 || Math.max(q.sz.x, q.sz.y) > 3 || q.sz.z < 0.06 || (q.sz.y < 0.004 && q.bb.min.y < 1.2));
       const sup = (a: (typeof it)[0], b: (typeof it)[0]) => b !== a && b.sz.z >= 0.06 && b.bb.min.y < a.bb.min.y - 0.005 && b.bb.max.y >= a.bb.min.y - 0.03 && b.bb.min.x < a.bb.max.x + 0.03 && b.bb.max.x > a.bb.min.x - 0.03 && b.bb.min.z < a.bb.max.z + 0.03 && b.bb.max.z > a.bb.min.z - 0.03;
-      for (let r = 0; r < 8; r++) { let ch = false; it.forEach((a, i) => { if (ok[i]) return; if (it.some((b, j) => ok[j] && sup(a, b))) { ok[i] = true; ch = true; } }); if (!ch) break; }
-      const fl: { name: string; y: number; share: number }[] = [];
+      for (let r = 0; r < 8; r++) { let ch = false; it.forEach((a, i) => { if (ok[i]) return; if (it.some((b, j) => ok[j] && sup(a, b)) || others.some((b) => sup(a, b))) { ok[i] = true; ch = true; } }); if (!ch) break; }
+      const fl: { name: string; y: number; share: number; box: number[]; up: string }[] = [];
       it.forEach((a, i) => { if (ok[i]) return; const nb = ndcBox(a.bb, cam); if (!nb.front) return; const sh = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4; if (sh < 0.003) return;
-        fl.push({ name: (a.m.name || a.m.parent?.name || a.m.geometry?.type || "mesh").toString().slice(0, 24), y: +a.bb.min.y.toFixed(2), share: +sh.toFixed(3) }); });
+        fl.push({ name: (a.m.name || a.m.parent?.name || a.m.geometry?.type || "mesh").toString().slice(0, 24), y: +a.bb.min.y.toFixed(2), share: +sh.toFixed(3), up: ((): string => { const r: string[] = []; let o: THREE.Object3D | null = a.m; for (let k = 0; o && k < 6; k++, o = o.parent) r.push((o.name || o.type) + (o.userData.dress ? "*" : "")); return r.join("<"); })(), box: [a.bb.min.x, a.bb.min.y, a.bb.min.z, a.bb.max.x, a.bb.max.y, a.bb.max.z].map((v) => +v.toFixed(2)) }); });
       out.floating = fl.sort((x, y) => y.share - x.share).slice(0, 4); } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
   const sitting = p.heroPose === "sit";

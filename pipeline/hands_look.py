@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = Path(__file__).with_name("hands_look.json")
 SRC = ROOT / "toon/src/videos/afterhour/acts/hands.ts"
+CAM_SRC = ROOT / "toon/src/videos/afterhour/Ah.tsx"
 REPS = {("three-quarter", 1): "acthIf", ("three-quarter", -1): "acthIz", ("low", 1): "acthLa", ("low", -1): "acthLb"}
 PLACES = ("table", "window", "shelf", "counter")
 BG_PLACES = ("table", "window", "shelf")            # the counter spot has no stage wall: a backdrop colour changes nothing there
@@ -38,7 +39,10 @@ def source_hash() -> str:
     """hash of the stage (table / surface / wall) code of acts/hands.ts: a change to what the table, the surface or the wall look like makes the table stale"""
     t = SRC.read_text(encoding="utf-8").replace("\r\n", "\n")
     a, b = t.index("function stage("), t.index("const sgn =")
-    return hashlib.sha256(t[a:b].encode()).hexdigest()[:16]
+    # Dec 10 (tea18: repeated_shot / same_framing came back): the real camera of an insert is Ah.tsx zoomV (dolly + pan); a change there (a dolly under 1 now renders) makes every measured look stale
+    c = CAM_SRC.read_text(encoding="utf-8").replace("\r\n", "\n")
+    cam = c[c.index("const zoomV ="):c.index("type FitItem")]
+    return hashlib.sha256((t[a:b] + "\n" + cam).encode()).hexdigest()[:16]
 
 
 def load() -> dict:
