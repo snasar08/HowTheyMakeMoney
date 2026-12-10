@@ -1,0 +1,156 @@
+bundle 10.8s
+still 5 7.2s
+still 13 7.6s
+still 27 7.7s
+still 34 7.5s
+still 48 6.5s
+still 57 6.5s
+still 73 7.5s
+still 81 7.2s
+still 97 6.8s
+still 108 6.7s
+still 126 6.9s
+still 135 6.9s
+still 153 6.9s
+still 165 6.9s
+still 185 7.2s
+still 195 7.3s
+still 214 7.0s
+still 226 6.9s
+still 246 7.4s
+still 256 7.3s
+still 278 6.7s
+still 294 6.5s
+still 323 6.9s
+still 338 7.0s
+still 367 7.0s
+still 383 7.0s
+still 414 7.1s
+still 432 7.1s
+still 466 7.7s
+still 484 7.5s
+still 519 7.2s
+still 537 7.2s
+still 569 7.3s
+still 585 7.2s
+still 614 6.6s
+still 629 6.8s
+still 658 6.9s
+still 674 6.8s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "unsupported",
+   "shot": 2,
+   "frame": 48,
+   "detail": "floating in mid-air, neither held nor resting: spoon#2 base 0.07 m over the table, nearest hand 10 cm"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 5,
+   "frame": 126,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 6,
+   "frame": 153,
+   "detail": "a forearm shows 2.0 x the hand's size on screen (19% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 3,
+   "frame": 73,
+   "detail": "'BoxGeometry' hangs 2.34 m above the floor with nothing under it (2.1% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 5,
+   "frame": 126,
+   "detail": "'CylinderGeometry' hangs 1.10 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 7,
+   "frame": 185,
+   "detail": "'CylinderGeometry' hangs 0.85 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 9,
+   "frame": 246,
+   "detail": "'BoxGeometry' hangs 1.07 m above the floor with nothing under it (0.5% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 12,
+   "frame": 367,
+   "detail": "'BoxGeometry' hangs 0.85 m above the floor with nothing under it (1.3% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 18,
+   "frame": 658,
+   "detail": "'BoxGeometry' hangs 1.05 m above the floor with nothing under it (3.0% of the frame)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 126,
+   "detail": "his head sits where it did in shot 1 (centre -0.38,0.21 vs -0.40,0.22; size 0.25 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 9,
+   "frame": 246,
+   "detail": "his head sits where it did in shot 5 (centre -0.28,0.14 vs -0.38,0.21; size 0.25 vs 0.25): within 10% position and 10% size"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 4,
+   "frame": 108,
+   "detail": "one flat colour covers 53% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 185,
+   "detail": "looks like shot 5: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 246,
+   "detail": "looks like shot 1: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 658,
+   "detail": "looks like shot 7: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 569,
+   "detail": "insert looks like the earlier insert of shot 8: object-crop SSIM 0.48 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 16,
+  "jersey_colour_warnings": 0
+ }
+}
