@@ -543,6 +543,55 @@ def ins_spread(v: str, hist: list) -> float:
     return min(abs(((cam_az(v) - cam_az(h) + 180) % 360) - 180) + 2 * abs(cam_elev(v) - cam_elev(h)) for h in hist)
 
 
+SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
+HEAD_FOV = 62.0
+
+
+def head_box(view: str, hs: int) -> tuple[float, float, float]:
+    """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table): the numbers the same_framing gate measures."""
+    import math
+    from . import facemap
+    f, _t, lk = facemap.VIEWS[view]
+    fw = [lk[i] - f[i] for i in range(3)]
+    n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
+    rt = [-fw[2], 0.0, fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
+    up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]]
+    v = [hs * 0.4 - f[0], 1.55 - f[1], 0.0 - f[2]]
+    z = sum(v[i] * fw[i] for i in range(3))
+    th, asp = math.tan(math.radians(HEAD_FOV / 2)), 1080 / 1920
+    if z <= 0.05:
+        return 9.0, 9.0, 0.0
+    return sum(v[i] * rt[i] for i in range(3)) / (z * th * asp), sum(v[i] * up[i] for i in range(3)) / (z * th), 0.42 / (z * th)
+
+
+def face_angle(view: str, hs: int) -> float:
+    """Degrees between the way he faces (toward the work point on the table) and the direction to this camera: < 35 = he faces the lens; 40-110 = profile / three-quarter."""
+    import math
+    from . import facemap
+    f = facemap.VIEWS[view][0]
+    yaw = math.atan2(-hs * 0.4, 0.6)
+    a = math.degrees(math.atan2(f[0] - hs * 0.4, f[2]) - yaw)
+    return abs((a + 180) % 360 - 180)
+
+
+def same_framing(a: tuple, b: tuple) -> bool:
+    """BUILD's same_framing (quality_gates.check_framing): head centre within 10% of the frame (x and y, of the 2-wide NDC) AND head size within 10%."""
+    return abs(a[0] - b[0]) / 2 <= 0.10 and abs(a[1] - b[1]) / 2 <= 0.10 and abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) <= 0.10
+
+
+def mid_cands(hs: int, heads: list) -> list:
+    """The mid cameras for a person standing on side hs: the camera on his side of the table (so the shot looks at his profile / three-quarter face, never the lens), whose head box is not the same as any of the last 3 mids'."""
+    base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0]
+    ok = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads[-3:])]
+    return ok or base or [v for v in MID_VIEWS if view_ok(v)]
+
+
+def facemap_x(view: str) -> float:
+    from . import facemap
+    return facemap.VIEWS[view][0][0]
+
+
 def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: str | None = None, prev_ins: str | None = None, avoid: tuple = (), ins_hist: list | None = None) -> str:
     """The camera for a shot: view_ok, and for an insert the framing rule for THIS act's object (insert_ok: the object never touches the edge, no sleeve over it). Order of
     preference: a camera never used in this script at all, then one not yet used with this act, then anything not in the last two; the per-script used-set means the
@@ -608,6 +657,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     shots[:] = out
     groups = result_of(shots)
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
+    n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
         if q and q not in pal:
@@ -633,13 +683,38 @@ def ah_hands(shots: list, plan: dict) -> None:
             a["kind"] = base + ("_mid" if result else "")
             if result:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
-            s["view"] = _pick(_views_for(a["kind"], result), lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
+            hs = -1 if n_mid % 2 == 0 else 1
+            cands = mid_cands(hs, mid_heads) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
+            s["view"] = _pick(cands, lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
+            subs = SUBS.get(base[len(ACT_PREFIX):]) or [""]
+            if result and not a["kind"].startswith("hand_throw"):
+                mid_heads.append(head_box(s["view"], hs if facemap_x(s["view"]) * hs >= 0.9 else -hs))
+                if facemap_x(s["view"]) * hs < 0.9:
+                    hs = -hs                                                                 # (a fallback camera on the other side: he stands on that side)
+                n_mid += 1
             if result and not a["kind"].startswith("hand_throw"):
                 prev_mid = s["view"]
                 mid_hist.append(s["view"])
             count[s["view"]] = count.get(s["view"], 0) + 1
             from . import facemap
             a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])
+            lk_ = str((a.get("arg") or {}).get("line") or "")      # the pieces of one sentence may sit in several groups: count its inserts by the line's text
+            ig = line_ig.get(lk_, 0)
+            if subs[0]:
+                if not result:      # a step shows each of its hand steps once, and prefers one no other line of the reel has shown (two pours into the same cup = the same picture)
+                    mine = line_subs.setdefault(lk_, [])
+                    pick = [x for x in subs if x not in mine and (base, x) not in reel_subs] or [x for x in subs if x not in mine] or subs
+                    sub_i = pick[0]
+                    mine.append(sub_i)
+                    reel_subs.add((base, sub_i))
+                    last_sub[lk_] = sub_i
+                else:
+                    sub_i = last_sub.get(lk_, subs[0])
+                a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
+            if result and not a["kind"].startswith("hand_throw"):
+                a["arg"]["hs"] = hs
+            if not result:
+                line_ig[lk_] = ig + 1
             nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
             seen_n.append((a["kind"], s["view"]))
             if not result:

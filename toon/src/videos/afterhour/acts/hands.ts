@@ -190,7 +190,7 @@ function deco(G: THREE.Object3D, kind: string, x: number, y: number, z: number, 
 
 const HE: [number, Expr][] = [[0, "neutral"], [0.9, "smile"], [1.8, "grin"]];
 const expr = (t: number): Expr => { let e = HE[0][1]; for (const [a, x] of HE) if (t >= a) e = x; return e; };
-const MID_T = 2.0; const MIDT: Record<string, number> = { throw: 1.15, cook: 2.3 };   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
+const MID_T = 2.0; const MIDT: Record<string, number> = { throw: 1.15, cook: 2.3, serve: 1.0, pour: 1.3, open: 1.4, write: 1.1 };   // Dec 9: a tea-step mid shows the hero DOING the step (stream falling, lid up, pen moving), not a finished still   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
 const HERO_X0 = -0.4;   // the recurring person stands left of the work area (pipeline/hands.py HERO_X): a top-down camera sees him from behind   // the _mid twin starts here: the action is done and the result holds
 
 /** the item on the table: coin / cash / card / box / book, in brand colours */
@@ -307,8 +307,10 @@ const pour: Body = (c, th, G, hero) => {
     bot.traverse((q) => { q.userData.noBox = true; }); }   // a bottle's tip sweeps wide: the pour is framed on its TARGET (cup + stream); a kettle / jug is part of the object
   const TIP = kind === "kettle" ? new Vec(-0.19, 0.2, 0) : kind === "jug" ? new Vec(-0.105, 0.215, 0) : new Vec(0, 0.4, 0), MAXTILT = kind === "bottle" ? 2.0 : kind === "kettle" ? 0.85 : 1.0;
   const GRIP = kind === "kettle" ? new Vec(0.15, 0.1, 0.04) : kind === "jug" ? new Vec(0.12, 0.12, 0.04) : new Vec(0, 0.14, 0.09);
-  const stream = cy(G, 0.014, 1, th.liquid, 0, 0, 0, 0); stream.visible = false;
-  const mouth0 = new Vec(0.0, TY + (kind === "bottle" ? 0.46 : 0.36), 0.6);
+  const stream = cy(G, 0.014, 1, th.liquid, 0, 0, 0, 0); stream.visible = false; stream.userData.noSupport = true;
+  if (subOf(c, "tilt") === "jug" && RIGS.has(hero)) glass.traverse((q) => { q.userData.noBox = true; });   // Dec 9: the "jug" insert is framed on the jug in the hand and its stream; the cup is only seen below it
+  if (subOf(c, "tilt") === "cup" && RIGS.has(hero)) bot.traverse((q) => { q.userData.noBox = true; });   // Dec 9: the second pour insert is framed on the CUP receiving the stream (its steam, the level rising); the kettle / jug is only seen at the frame edge, in the hand
+  const mouth0 = new Vec(0.0, TY + (kind === "bottle" ? 0.46 : RIGS.has(hero) ? 0.36 : 0.26), 0.6);
   const stm = hot ? steam(glass, new Vec(0, vTop + 0.02, 0), c.seed) : null;
   const c0 = new THREE.Color(milk ? "#a8671f" : hot && bag ? th.liquid : th.liquid), c1 = new THREE.Color(milk ? "#d6a56a" : hot && bag ? "#a8671f" : th.liquid);
   return (t) => {
@@ -328,18 +330,50 @@ const pour: Body = (c, th, G, hero) => {
   };
 };
 
-/** serve: both hands carry a steaming mug of tea in on its saucer and set it down (the line's cup of tea) */
+/** a teaspoon: a long thin handle, a small oval bowl at the bottom end (pivot = the bowl) */
+function spoonModel(): THREE.Group {
+  const g = new THREE.Group(), steel = "#cfd5dd";
+  cy(g, 0.006, 0.2, steel, 0, 0.1, 0, 0.003, 0.006);
+  const b = mesh(new THREE.SphereGeometry(0.026, 12, 8), toonMat(steel), 0, 0.0, 0); b.scale.set(1, 0.4, 1.3); outline(b, 0.003); g.add(b);
+  return g;
+}
+const subOf = (c: ActCtx, d: string) => ((c.arg ?? {}) as { sub?: string }).sub || d;
+
+/** serve (Dec 9: three different hand steps, arg.sub): "lift" one hand holds the saucer by its rim and the other lifts the cup by its handle; "dunk" one hand steadies the cup and the other dips the tea bag by its string;
+ *  "stir" one hand steadies the cup and the other stirs a spoon. The saucer and cup always rest on the table or are held; the room stays (the café table). */
 const serve: Body = (c, th, G, hero) => {
-  const cup = new THREE.Group(); G.add(cup);
-  const m = mugModel(th); m.g.position.y = 0.014; cup.add(m.g); cy(cup, 0.14, 0.014, th.accent2, 0, 0.007, 0, 0.006, 0.12); m.liq.scale.y = 0.108; m.liq.position.y = 0.014 + 0.012 + 0.054;
-  (m.lm as THREE.MeshToonMaterial).color.set("#b0702a"); if (nameHas(th, /tea ?bag|steep/)) { const b = teabag(th, true, 0.08); b.position.set(0, 0.1, 0); b.rotation.z = 0.12; cup.add(b); }
+  const sub = subOf(c, "lift"), ins = RIGS.has(hero), yaw0 = ins ? ((c.arg ?? {}) as { yaw?: number }).yaw ?? 0 : 0;
+  const sauc = new THREE.Group(); G.add(sauc); cy(sauc, 0.14, 0.014, th.accent2, 0, 0.007, 0, 0.006, 0.12); sauc.name = "saucer";
+  const cup = new THREE.Group(); G.add(cup); cup.name = "cup";
+  const m = mugModel(th); cup.add(m.g); m.liq.scale.y = 0.108; m.liq.position.y = 0.012 + 0.054;
+  (m.lm as THREE.MeshToonMaterial).color.set("#b0702a");
   const stm = steam(cup, new Vec(0, 0.17, 0), c.seed, 9);
+  const bag = sub === "dunk" ? teabag(th, true, RIGS.has(hero) ? 0.2 : 0.08) : null; if (bag) { bag.name = "teabag"; G.add(bag); }
+  const spoon = sub === "stir" ? spoonModel() : null; if (spoon) { spoon.name = "spoon"; G.add(spoon); }
+  const base = new Vec(0, TY + 0.014, 0.6);
   return (t) => {
-    const a = seg(t, 0.0, 0.8), put = seg(t, 0.8, 1.2);
-    const ins = RIGS.has(hero);   // Dec 8: an insert is framed on the cup, so it only settles (a short slide), it does not cross the table: the fit saw a 0.38 m travel and shrank the cup to 7% of the frame
-    cup.position.set(mix(ins ? 0.1 : 0.38, 0, a), TY + 0.1 * (1 - put) * Math.sin(a * PI * 0.5) + 0.002, 0.6); cup.rotation.y = mix(ins ? 0.3 : 0.9, 0.0, a) + (ins ? ((c.arg ?? {}) as { yaw?: number }).yaw ?? 0 : 0);   // the third cup insert shows the cup from the other side (planner: arg.yaw)
+    const a = seg(t, 0.0, 0.7), ang = (ins ? 0.3 : 0.9) * (1 - a) + yaw0 + (sub === "lift" ? 0 : 0.0);
+    let lift = 0;
+    if (sub === "lift") lift = 0.13 * seg(t, 0.05, 0.6);
+    const pos = new Vec(base.x + (ins ? 0.1 : 0.2) * (1 - a), base.y + lift + 0.06 * (1 - a), base.z);
+    sauc.position.set(base.x + (ins ? 0.1 : 0.2) * (1 - a), TY + 0.06 * (1 - a), 0.6); sauc.rotation.y = ang;
+    cup.position.set(pos.x, pos.y - 0.014 + 0.014, pos.z); cup.rotation.y = ang; cup.position.y = pos.y;
     stm(t, seg(t, 0.4, 0.9));
-    twoHands(hero, W(c, cup.position.x - 0.13, cup.position.y + 0.07, 0.62), W(c, cup.position.x + 0.13, cup.position.y + 0.07, 0.62));
+    const rot = (x: number, y: number, z: number) => new Vec(x * Math.cos(ang) + z * Math.sin(ang), y, -x * Math.sin(ang) + z * Math.cos(ang));
+    const hnd = rot(0.125, 0.09, 0), rim = rot(-0.15, 0.02, 0);
+    if (sub === "lift") {      // left hand: the saucer's rim; right hand: the cup's handle (the cup rises with it)
+      twoHands(hero, W(c, sauc.position.x + rim.x, TY + 0.03, sauc.position.z + rim.z), W(c, cup.position.x + hnd.x, cup.position.y + hnd.y, cup.position.z + hnd.z));
+    } else if (sub === "dunk") {
+      const d = 0.5 + 0.5 * Math.sin(t * 5.5), by = TY + 0.14 + 0.07 * (1 - d) + 0.05 * (1 - seg(t, 0.0, 0.5)), bp = new Vec(cup.position.x - 0.005, by, cup.position.z);
+      bag!.position.copy(bp); bag!.rotation.z = 0.05 * Math.sin(t * 3);
+      const gripTop = new Vec(bp.x + 0.02, bp.y + (RIGS.has(hero) ? 0.27 : 0.15), bp.z);
+      twoHands(hero, W(c, cup.position.x - 0.14, TY + 0.09, cup.position.z + 0.02), W(c, gripTop.x + 0.01, gripTop.y, gripTop.z + 0.02));
+    } else {
+      const ph = t * 7, r0 = 0.022, sp = new Vec(cup.position.x + r0 * Math.cos(ph), TY + 0.03 + 0.014, cup.position.z + r0 * Math.sin(ph));
+      spoon!.position.copy(sp); spoon!.rotation.set(0.35 * Math.sin(ph), 0, -0.35 * Math.cos(ph));
+      const top = new Vec(sp.x + 0.2 * Math.sin(spoon!.rotation.z) * -1, sp.y + 0.2 * Math.cos(0.35), sp.z + 0.07 * Math.sin(ph));
+      twoHands(hero, W(c, cup.position.x - 0.14, TY + 0.09, cup.position.z + 0.02), W(c, top.x + 0.01, top.y - 0.01, top.z + 0.02));
+    }
   };
 };
 
@@ -516,22 +550,30 @@ const hide: Body = (c, th, G, hero) => {
   };
 };
 
-/** open: both hands lift the lid of a gift box; something glowing rises out and sparkles */
+/** open (Dec 9, arg.sub): "lid" both hands lift the lid of the box (the box rests on the table); "bag" the lid is already up, one hand steadies the box and the other pinches the tea bag's tag and pulls the bag out by its string */
 const open: Body = (c, th, G, hero) => {
-  const B = new Vec(0, TY, 0.6), tb = teaBox(th), box = tb.box, lid = tb.lid; box.position.copy(B); G.add(box);
+  const sub = subOf(c, "lid"), B = new Vec(0, TY, 0.6), tb = teaBox(th), box = tb.box, lid = tb.lid; box.position.copy(B); box.name = "box"; G.add(box);
   const rev = th.reveal === "teabag";
   const gem = mesh(new THREE.OctahedronGeometry(0.1), glowMat("#ffe27a", 1.2), 0, 0.15, 0); gem.userData.noBox = false; if (!rev) box.add(gem); gem.visible = false;
-  const bagG = rev ? teabag(th, true, 0.12) : null; if (bagG) { bagG.scale.setScalar(1.5); bagG.visible = false; box.add(bagG); }
+  const bagG = rev ? teabag(th, true, RIGS.has(hero) ? 0.16 : 0.06) : null; if (bagG) { bagG.scale.setScalar(1.5); bagG.visible = false; bagG.name = "teabag"; if (sub === "bag") G.add(bagG); else box.add(bagG); }
   const spk = rev ? null : sparks(G, new Vec(B.x, TY + 0.4, B.z), 12, c.seed);
+  if (sub === "bag") lid.traverse((q) => { q.userData.noBox = true; });   // the bag insert is framed on the bag and the box body, the open lid is only at the frame edge
   return (t) => {
+    if (sub === "bag") {
+      lid.rotation.x = -2.05;
+      const pull = seg(t, 0.35, 1.5), bp = new Vec(B.x + 0.01, TY + 0.2 + (RIGS.has(hero) ? 0.2 : 0.1) * pull, B.z + 0.02);
+      if (bagG) { bagG.visible = true; bagG.position.copy(bp).sub(new Vec(0, 0, 0)); bagG.rotation.z = 0.12 * Math.sin(t * 2.5) * pull; }
+      const tagTop = new Vec(bp.x + 0.04, bp.y + (RIGS.has(hero) ? 0.3 : 0.2), bp.z + 0.02);
+      twoHands(hero, W(c, B.x - 0.26, TY + 0.1, B.z + 0.05), W(c, tagTop.x, tagTop.y, tagTop.z));
+      return;
+    }
     const up = seg(t, 0.45, 1.25), reach = seg(t, 0, 0.45), ang = -2.05 * up; lid.rotation.x = ang;
     const rs = seg(t, 1.0, 1.9);
     gem.visible = !rev && up > 0.5; gem.position.y = 0.2 + 0.2 * rs; gem.rotation.y = t * 3; gem.scale.setScalar(Math.max(0.01, rs));
-    if (bagG) { bagG.visible = up > 0.5; bagG.position.set(0, 0.2 + 0.2 * rs, 0.02); bagG.rotation.z = 0.12 * Math.sin(t * 2.5) * rs; }
+    if (bagG) { bagG.visible = up > 0.5 && rs < 0.02; bagG.position.set(0, 0.2, 0.02); }
     const lidFront = new Vec(B.x, B.y + 0.2 + Math.sin(-ang) * 0.3, B.z - 0.15 + Math.cos(ang) * 0.3);
-    const spread = seg(t, 1.5, 2.1);
-    const hl = lerpV(lerpV(new Vec(-0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(-0.19, 0.0, 0.02)), reach), new Vec(-0.4, TY + 0.4, 0.75), spread);
-    const hr = lerpV(lerpV(new Vec(0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(0.19, 0.0, 0.02)), reach), new Vec(0.4, TY + 0.4, 0.75), spread);
+    const hl = lerpV(new Vec(-0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(-0.19, 0.0, 0.02)), reach);
+    const hr = lerpV(new Vec(0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(0.19, 0.0, 0.02)), reach);
     twoHands(hero, W(c, hl.x, hl.y, hl.z), W(c, hr.x, hr.y, hr.z));
     if (spk) spk(t - 1.45);
   };
@@ -539,7 +581,7 @@ const open: Body = (c, th, G, hero) => {
 
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
 const write: Body = (c, th, G, hero) => {
-  const P = new Vec(-0.02, TY, 0.6);
+  const P = new Vec(-0.02, TY, 0.6), sub = subOf(c, "write");
   bx(G, 0.5, 0.008, 0.38, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
   // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
   bx(G, 0.5, 0.004, 0.17, th.mat, P.x, TY + 0.0145, P.z - 0.105, 0); bx(G, 0.5, 0.004, 0.04, th.accent, P.x, TY + 0.0145, P.z + 0.17, 0); bx(G, 0.012, 0.004, 0.15, th.accent, P.x - 0.205, TY + 0.0145, P.z + 0.085, 0);
@@ -548,7 +590,15 @@ const write: Body = (c, th, G, hero) => {
   const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + 0.0 + i * 0.045, 0); m.scale.x = 0.001; lines.push(m); }
   const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25, TY + 0.016, P.z + 0.1, 0); tickM.rotation.y = -0.6; tickM.visible = false;
   const pen = new THREE.Group(); G.add(pen); cy(pen, 0.011, 0.2, th.accent, 0, 0.1, 0, 0.004, 0.011); cy(pen, 0.003, 0.03, "#22252e", 0, -0.012, 0, 0); pen.rotation.set(0.0, 0, -0.5);
+  // Dec 9 (arg.sub "time"): the second write insert shows the kitchen TIMER being set beside the note (a different object and action): one hand holds the note, the other turns the timer's knob
+  const timer = new THREE.Group(); timer.position.set(P.x + 0.34, TY, P.z + 0.02); timer.name = "timer"; G.add(timer); timer.visible = sub === "time";
+  cy(timer, 0.085, 0.06, th.mat, 0, 0.03, 0, 0.01, 0.07); cy(timer, 0.062, 0.006, "#fbf9f1", 0, 0.063, 0, 0.003); for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; bx(timer, 0.008, 0.004, 0.018, k % 2 ? th.accent : th.accent2, Math.sin(a) * 0.048, 0.068, Math.cos(a) * 0.048, 0).rotation.y = a; }
+  const dial = bx(timer, 0.008, 0.004, 0.05, "#22252e", 0, 0.07, 0.02, 0); cy(timer, 0.022, 0.03, th.accent, 0, 0.08, 0, 0.004, 0.02);
+  if (sub === "time") { pen.visible = false; lines.forEach((m, i) => { if (i < 2) { m.scale.x = 1; m.position.x = P.x; } }); tickM.visible = true; }
   return (t) => {
+    if (sub === "time") { const a = -1.2 * seg(t, 0.2, 1.8); dial.rotation.y = a; dial.position.set(Math.sin(a) * 0.02, 0.07, Math.cos(a) * 0.02);
+      const k = new Vec(timer.position.x + Math.sin(a) * 0.03, TY + 0.13, timer.position.z + Math.cos(a) * 0.03);
+      twoHands(hero, W(c, P.x - 0.3, TY + 0.06, P.z + 0.12), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
     const per = 0.42; let tip = new Vec(P.x - 0.18, TY + 0.03, P.z - 0.02);
     for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 + (0.36 * u) / 2;
       if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 + 0.36 * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z + 0.0 + i * 0.045); if (u >= 1) tip = new Vec(P.x - 0.18 + 0.36, TY + 0.03, P.z + 0.0 + i * 0.045); }
@@ -590,39 +640,43 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
   const arg = (c.arg ?? {}) as { ks?: number; skin?: string; bg?: string; size?: string; dur?: number; t0?: number };
-  const ks = insert ? (arg.ks ?? 1.5) : KS_MID;
+  const KSM = /^(serve|pour|open|write)$/.test(name) ? 1.45 : KS_MID;   // Dec 9: a tea-step mid keeps the work within HIS reach (the hands must hold what they work on: 2x objects floated out of his arms)
+  const ks = insert ? (arg.ks ?? 1.5) : KSM;
   (c as unknown as { ks: number }).ks = ks;
-  hero.root.position.set(c.heroAt[0] + HERO_X0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0;
+  // Dec 9: a mid shows him at the table facing his WORK in profile / three-quarter (planner arg.hs = the side of the table he stands on, -1 left / +1 right; the camera is on that side too): he turns toward the work point, never to the lens
+  const hs = ((c.arg as { hs?: number } | undefined)?.hs ?? -1) < 0 ? -1 : 1, HX0 = insert ? HERO_X0 : hs * 0.4;
+  hero.root.position.set(c.heroAt[0] + HX0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = insert ? 0 : Math.atan2(-HX0, 0.6);
   let parent: THREE.Object3D = G;
   if (insert) {   // the insert rig: hide the person + the kit, draw a plain tabletop in the kit colours on a soft backdrop, two forearms from the frame edge
-    G.visible = false; (G.userData.extras as Char[]).forEach((e) => (e.root.visible = false));
+    const ROOM = (c.arg as { room?: boolean } | undefined)?.room !== false;   // Dec 9: the insert is shot ON the café table (real table + mat + a bit of the room); arg.room=false = the old studio backdrop
+    if (!ROOM) G.visible = false; (G.userData.extras as Char[]).forEach((e) => (e.root.visible = false));
     // the shared insert rig (insertrig.ts, ported from BUILD): hides the person and EVERYTHING else that draws (the whole scene, once, for the whole shot: a prop can never sit between the camera and the named object),
     // then two fixed-length forearms enter from the bottom edge, mirrored, elbows below the frame; the frame height at the work point sets their length
     const dollyRef = { v: 1, pan: new THREE.Vector3() }, cp = (arg as { cam?: number[][] }).cam, wk = new THREE.Vector3(c.heroAt[0] + P0.x, c.heroAt[1] + P0.y, c.heroAt[2] + P0.z);
     let Hf = 2; if (cp && cp.length === 3) { const d = [cp[0], cp[1]].map((p) => new THREE.Vector3(c.heroAt[0] + p[0], c.heroAt[1] + p[1], c.heroAt[2] + p[2]).distanceTo(wk)); Hf = 2 * ((d[0] + d[1]) / 2) * Math.tan((62 * PI) / 360); }
-    const ir = makeInsertRig(c, hero, { sleeve: th.mat, skin: arg.skin ?? "#c68642", mat: th.mat, top: th.top, bg: (arg as { bg?: string }).bg, fitting: () => FITTING, obj: () => { const bb = new THREE.Box3(), tb = new THREE.Box3(); const g = (c as unknown as { G2?: THREE.Object3D }).G2; if (!g) return null; g.updateWorldMatrix(true, true); g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); }); return bb.isEmpty() ? null : bb; }, look: new Vec(wk.x, wk.y, wk.z), tableY: c.heroAt[1] + TY, H: () => Hf * dollyRef.v, cam: () => { const q = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), lk = new THREE.Vector3(c.heroAt[0] + (cp?.[2][0] ?? 0), c.heroAt[1] + (cp?.[2][1] ?? 0.9), c.heroAt[2] + (cp?.[2][2] ?? 0.55));
+    const ir = makeInsertRig(c, hero, { sleeve: th.mat, skin: arg.skin ?? "#c68642", mat: th.mat, top: th.top, bg: (arg as { bg?: string }).bg, fitting: () => FITTING, room: ROOM, obj: () => { const bb = new THREE.Box3(), tb = new THREE.Box3(); const g = (c as unknown as { G2?: THREE.Object3D }).G2; if (!g) return null; g.updateWorldMatrix(true, true); const parts: THREE.Box3[] = []; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.noBox) return; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) return; tb.setFromObject(m); if (!tb.isEmpty()) { bb.union(tb); parts.push(tb.clone()); } }); (bb as THREE.Box3 & { parts?: THREE.Box3[] }).parts = parts; return bb.isEmpty() ? null : bb; }, look: new Vec(wk.x, wk.y, wk.z), tableY: c.heroAt[1] + TY, H: () => Hf * dollyRef.v, cam: () => { const q = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), lk = new THREE.Vector3(c.heroAt[0] + (cp?.[2][0] ?? 0), c.heroAt[1] + (cp?.[2][1] ?? 0.9), c.heroAt[2] + (cp?.[2][2] ?? 0.55));
       const m = cp && cp.length === 3 ? new THREE.Vector3(c.heroAt[0] + (cp[0][0] + cp[1][0]) / 2, c.heroAt[1] + (cp[0][1] + cp[1][1]) / 2, c.heroAt[2] + (cp[0][2] + cp[1][2]) / 2) : new THREE.Vector3(c.heroAt[0] - 0.2, c.heroAt[1] + 1.35, c.heroAt[2] + 1.5);
       q.position.copy(lk).add(m.sub(lk).multiplyScalar(dollyRef.v)).add(dollyRef.pan); q.up.set(0, 1, 0); q.lookAt(lk.clone().add(dollyRef.pan)); q.updateMatrixWorld(true); return q; } });
     (c as unknown as { dollyRef: { v: number; pan: THREE.Vector3 } }).dollyRef = dollyRef;
     const IR = grp(c); ir.group.add(IR); parent = IR;   // IR: the step objects' frame, at the hero root like the old stage
-    const mm = mesh(new THREE.PlaneGeometry(1.5, 0.95), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.004, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; mm.userData.noOcc = true; mm.renderOrder = -1; (mm.material as THREE.Material).depthWrite = false; IR.add(mm);
-    const num = G.userData.num as THREE.Object3D | undefined; if (num) IR.add(num);
+    if (!ROOM) { const mm = mesh(new THREE.PlaneGeometry(1.5, 0.95), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.004, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; mm.userData.noOcc = true; mm.renderOrder = -1; (mm.material as THREE.Material).depthWrite = false; IR.add(mm); }
+    const num = G.userData.num as THREE.Object3D | undefined; if (num && !ROOM) IR.add(num); else if (num) num.visible = false;
     RIGS.set(hero, ir);
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
-  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
+  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
-  if (!insert) cull(c, G, entry);
+  if (!insert || (c.arg as { room?: boolean } | undefined)?.room !== false) cull(c, G, entry);
   const tickAt = (t: number) => {
     const tt = t + t0;
     const sl = 1 - seg(tt, 0.0, 0.42);
     if (insert) entry.position.set(base.x, base.y + 0.1 * sl, base.z);   // an insert is framed on its object: it settles onto the table from just above (never arrives from outside the frame)
     else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
-    hero.set(tt, "stand", expr(tt)); run(tt);
+    hero.set(tt, "stand", insert ? expr(tt) : "neutral"); run(tt);
     (G.userData.extras as Char[]).forEach((e, i) => e.set(tt + i * 0.4, "phone", "neutral"));      // the queue behind: waiting, on their phones
-    return { pose: "stand" as const, t: tt, expr: expr(tt) };
+    return { pose: "stand" as const, t: tt, expr: insert ? expr(tt) : "neutral" as Expr };
   };
   // SELF-FRAMING (Dec 5): the act knows its own object, so it fits itself to the camera it is shot with (arg.cam, hero-relative) instead of trusting a footprint model.
   //  insert: the biggest scale at which the object's screen box, in its BIGGEST state over the shot, stays inside +-0.9 of the frame (never cut, as large as the frame allows);
@@ -682,7 +736,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       (arg as { dolly?: number; pan?: number[] }).dolly = best.d; (arg as { pan?: number[] }).pan = best.pan.toArray(); if (dr) { dr.v = best.d; dr.pan.copy(best.pan); } k = best.k; fitted = best.lo >= 0;
       setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
-      const hp = new THREE.Vector3(at[0] + HERO_X0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
+      const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
       const covered = () => { let worst = 0;
         for (const p of poses) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
           const c0 = hp.clone().project(pc), c1 = hp.clone().add(new THREE.Vector3(0, hR, 0)).project(pc), c2 = hp.clone().add(new THREE.Vector3(hR, 0, 0).applyQuaternion(pc.quaternion)).project(pc);
@@ -692,12 +746,12 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
         return worst; };
       // BUILD rule (Dec 8, face_covered): a result shot holds the object chest-low and on the side AWAY from the camera: sd = -(the side the camera is on, relative to him). Shrink first, then slide
       // it sideways that way (never toward the camera's side) until its box clears his face box.
-      const camX = (poses[0].x + poses[1].x) / 2 - (at[0] + HERO_X0), sd = camX >= 0 ? -1 : 1;
-      let k = KS_MID, dx = sd * 0.15;
+      const camX = (poses[0].x + poses[1].x) / 2 - (at[0] + HX0), sd = camX >= 0 ? -1 : 1;
+      let k = KSM, dx = sd * 0.15;
       setKs(k, dx);
-      if (covered() > 0.05) { for (const f of [0.8, 0.65]) { k = KS_MID * f; setKs(k, dx); if (covered() <= 0.05) break; }
+      if (covered() > 0.05) { for (const f of [0.8, 0.65]) { k = KSM * f; setKs(k, dx); if (covered() <= 0.05) break; }
         for (const d of [0.3, 0.45, 0.6, 0.75, 0.9, 1.05]) { if (covered() <= 0.05) break; dx = sd * d; setKs(k, dx); }
-        for (const f of [0.55, 0.45]) { if (covered() <= 0.05) break; k = KS_MID * f; setKs(k, dx); } }
+        for (const f of [0.55, 0.45]) { if (covered() <= 0.05) break; k = KSM * f; setKs(k, dx); } }
     }
   }
   FITTING = false;
