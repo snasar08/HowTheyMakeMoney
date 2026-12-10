@@ -495,6 +495,7 @@ def hands_problems(shots: list) -> list[str]:
     spots_run: list = []
     ins_keys: list = []
     mid_keys: dict = {}
+    ins_full: dict = {}
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -540,6 +541,11 @@ def hands_problems(shots: list) -> list[str]:
                 if i - j_ < INS_WINDOW and k2_ == key_:
                     out.append(f"shot {i}: insert on {key_[0] or 'the same top'} from a {key_[1]} angle, the same surface + angle as the insert of shot {j_} (within {INS_WINDOW} shots)")
             ins_keys.append((i, key_))
+            if ar_.get("spot") and ar_.get("lay") is not None:
+                ik = ins_key(ar_, v)
+                if ik in ins_full:
+                    out.append(f"shot {i}: the same place + table look + camera side {ik} as the insert of shot {ins_full[ik]} (a repeated picture of the room)")
+                ins_full.setdefault(ik, i)
         last.append(v)
         close_run = 0 if k.endswith("_mid") else close_run + 1
         if close_run > 3:
@@ -584,10 +590,11 @@ def angle_band(view: str) -> str:
     return "low" if e < 22 else ("three-quarter" if e <= 45 else "top-down")
 
 
-def pick_surf(hist: list, band: str, idx: int) -> str:
+def pick_surf(hist: list, band: str, idx: int, avoid: list | None = None) -> str:
     """The surface of a shot at index idx: not the surface+band of any shot within INS_WINDOW shots, then the least recently used surface. hist = [(shot, surf, band), ...]."""
     near = {(sf, b) for i, sf, b in hist if idx - i < INS_WINDOW}
     ok = [x for x in SURFS if (x, band) not in near] or SURFS
+    ok = [x for x in ok if x not in (avoid or [])] or ok                                                  # (Dec 10) and a surface no earlier insert in the same place has
     age = {x: max((i for i, sf, _b in hist if sf == x), default=-99) for x in SURFS}
     return min(ok, key=lambda x: (age[x], SURFS.index(x)))
 
@@ -603,6 +610,33 @@ def pick_lay(spot: str, hist: list) -> int:
     pool = LAYS.get(spot) or [1]
     n = sum(1 for x in hist if x == spot)
     return pool[n % len(pool)]
+
+
+def cam_side(view: str) -> int:
+    """Which side of the room an insert camera stands on (-1 left / +1 right of the work point): the room behind the table is seen from that side."""
+    from . import facemap
+    f, _t, lk = facemap.VIEWS[view]
+    return -1 if f[0] < lk[0] else 1
+
+
+def ins_key(arg: dict, view: str) -> tuple:
+    """Dec 10 (tea15 shots 13 / 14 vs 6, object-crop SSIM 0.59 / 0.46): the repeat key of an insert = the place (the room behind the table) + the table look + the camera side. Inserts that share a place and a side show the same room and the same table edge."""
+    return (arg.get("spot"), LAY_CLASS.get(arg.get("lay")), cam_side(view))
+
+
+def pick_ins_slot(step: str, view: str, hist: list, seen: list, lay_hist: list) -> tuple:
+    """The (place, layout) of an insert, planned so that no earlier insert (the whole reel: the gate compares with every earlier insert) has the same key (ins_key): first a place + camera side nobody used, then a place + layout class + side nobody used
+    (the least used place first, the step's own places first, never the previous insert's place). seen = [(spot, layout class, side), ...] of the earlier inserts."""
+    side = cam_side(view)
+    pool = STEP_SPOTS.get(step) or list(SPOT_AT)
+    prev = hist[-1] if hist else None
+    slots = [(sp, lay) for sp in SPOT_AT for lay in [1, 2, 0, 3] if sp != prev or len(SPOT_AT) < 2]
+    def cost(sl):
+        sp, lay = sl
+        cls = LAY_CLASS[lay]
+        own = 0 if lay in LAYS.get(sp, [1]) else 1
+        return ((sp, cls, side) in seen, sum(1 for x in seen if x[0] == sp and x[2] == side), sum(1 for x in seen if x[0] == sp), hist[-3:].count(sp), 0 if sp in pool else 1, own, pool.index(sp) if sp in pool else 9, sum(1 for x in seen if x[1] == cls))
+    return min(slots, key=cost)
 
 
 SPOT_RUN_MAX = 2                                                                                  # never the same spot for more than 2 mids in a row
@@ -807,6 +841,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     groups = result_of(shots)
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
+    ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
@@ -894,19 +929,29 @@ def ah_hands(shots: list, plan: dict) -> None:
                 n_ins += 1
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
-                sp_ = pick_ins_spot(base[len(ACT_PREFIX):], ins_spots)               # Dec 10 (tea12: ten inserts on the same table with the same booth behind): each insert is shot in its own place, with its own table layout and its own surface (no two within 4 shots share surface + angle band)
+                sp_, lay_ = pick_ins_slot(base[len(ACT_PREFIX):], s["view"], ins_spots, ins_seen, lay_hist)      # Dec 10 (tea15): the repeat key (place + table look + camera side) is planned unique against EVERY earlier insert; each insert is shot in its own place, with its own table layout, surface and backdrop
                 ins_spots.append(sp_)
                 a["arg"]["spot"] = sp_
                 a["at"] = list(SPOT_AT[sp_])
-                a["arg"]["lay"] = pick_lay(sp_, lay_hist)
+                a["arg"]["lay"] = lay_
+                ins_seen.append(ins_key(a["arg"], s["view"]))
                 lay_hist.append(sp_)
-                a["arg"]["surf"] = pick_surf(surf_hist, angle_band(s["view"]), idx)
+                a["arg"]["surf"] = pick_surf(surf_hist, angle_band(s["view"]), idx, [x[1] for x in ins_sp_surf if x[0] == sp_])
                 surf_hist.append((idx, a["arg"]["surf"], angle_band(s["view"])))
+                ins_sp_surf.append((sp_, a["arg"]["surf"]))
+                if pal:
+                    bgs_ = {x[1] for x in ins_sp_bg if x[0] == sp_} | ({ins_sp_bg[-1][1]} if ins_sp_bg else set())      # the backdrop colour: one no earlier insert in this place has, never the previous insert's
+                    rot_ = [pal[(n_ins - 1 + q_) % len(pal)] for q_ in range(len(pal))]
+                    a["arg"]["bg"] = next((c for c in rot_ if c not in bgs_), a["arg"].get("bg"))
+                    ins_sp_bg.append((sp_, a["arg"]["bg"]))
                 # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size
             if result:      # Dec 8: a result shot is fitted over the seconds it really shows too (the face-clear fit judged act seconds 1.2-2.8, a shot that shows 0-0.6 s had the cup flying across his face)
                 a["arg"]["dur"] = round(s["n"] / 30, 3)
                 a["arg"]["t0"] = float(a.get("off") or 0)
             a["arg"]["var"] = nth                                                      # 0, 1 = mirrored room, 2 = unavoidable repeat (hands_problems flags it)
+            if not result and nth == 0 and a["arg"].get("obj") in ins_objs[:-1]:      # Dec 10 (tea16 shot 14 vs 13, the same milk pour, object-crop SSIM 0.61): the same object shown again is shot MIRRORED (the crop is the object's pose: jug / cup sides swap)
+                a["arg"]["var"] = 1
+                seen_n.append((a["kind"], s["view"]))
             used.add((base, s["view"]))
             used.add(("*", s["view"]))
             lastv.append(s["view"])

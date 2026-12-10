@@ -459,6 +459,8 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
                 rules = {r for r in hand_rules if i in by.get(r, set())}
                 if "repeated_shot" in rules:
                     rules.add("repeated_picture")      # the pixel rule uses the same swap as the thumbnail one
+                    why = " ".join(str(x.get("detail")) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i)
+                    rules.add("repeated_crop" if "object-crop" in why else ("repeated_setup" if "surface + backdrop" in why else "repeated_other"))      # Dec 10 (tea16): WHAT repeated decides the repair: the object's pose (camera + mirror) or the surround (surface, backdrop, place)
                 done.append(f"shot {i}: {hands_gate.swap(shots, i, tried, rules)}")
         for r in hand_rules:
             by.pop(r, None)

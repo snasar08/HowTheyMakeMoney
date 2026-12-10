@@ -55,3 +55,19 @@ def test_person_cut_edge_in_an_insert():
 
 def test_lid_insert_starts_with_the_lid_up():
     assert hands.INS_OFF_SUB[("open", "lid")] >= 0.9
+
+
+def test_insert_repeat_key_is_unique_at_plan_time_and_autofix_changes_the_surround():
+    """Dec 10 (tea15 shots 13 / 14 vs 6, object-crop SSIM 0.59 / 0.46): no insert shares place + table look + camera side with ANY earlier insert; a repeated insert is repaired by its surface / backdrop first."""
+    from pipeline import toon, hands_gate
+    import json
+    from pathlib import Path
+    sc = json.loads((Path(__file__).resolve().parent.parent / "content" / "scripts" / "228-hands-perfect-tea.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(sc))
+    ins = [(i, s) for i, s in enumerate(sh) if not s["act"]["kind"].endswith("_mid")]
+    keys = [hands.ins_key(s["act"]["arg"], s["view"]) for _i, s in ins]
+    assert len(set(keys)) == len(keys)
+    i, s = ins[3]
+    before = (s["act"]["arg"]["surf"], s["act"]["arg"]["bg"], s["view"])
+    msg = hands_gate.swap(sh, i, {}, {"repeated_picture"})
+    assert msg.startswith("work surface") and s["view"] == before[2] and s["act"]["arg"]["surf"] != before[0]

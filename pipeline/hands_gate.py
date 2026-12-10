@@ -117,6 +117,34 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
                 arg["spot"] = sp
                 a["at"] = list(hands.SPOT_AT[sp])
                 return f"place -> {sp}"
+    if "repeated_picture" in rules and "repeated_crop" not in rules and not mid and arg.get("surf") and s["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK:      # Dec 10 (tea15 shots 13 / 14 vs 6): a repeated INSERT first changes what is around the object (the work surface, the backdrop colour, then the table layout and the place), then the camera
+        others = [sh["act"]["arg"] for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf") and not str(sh["act"]["kind"]).endswith("_mid")]
+        done0 = tried.setdefault(("ins", i), set())
+        used_s = {o.get("surf") for o in others if o.get("spot") == arg.get("spot")} | {arg.get("surf")}
+        for sf in hands.SURFS:
+            if sf not in used_s and ("surf", sf) not in done0:
+                done0.add(("surf", sf))
+                arg["surf"] = sf
+                return f"work surface -> {sf} (a repeated insert: no other insert in this place has it)"
+        pal = []
+        for o in others:
+            if o.get("bg") and o["bg"] not in pal:
+                pal.append(o["bg"])
+        for bg in pal:
+            if bg not in {o.get("bg") for o in others if o.get("spot") == arg.get("spot")} | {arg.get("bg")} and ("bg", bg) not in done0 and bg not in {shots[j]["act"]["arg"].get("bg") for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j]["act"].get("arg")}:
+                done0.add(("bg", bg))
+                arg["bg"] = bg
+                return f"backdrop -> {bg} (a repeated insert: no other insert in this place has it)"
+        side = hands.cam_side(s["view"])
+        used_k = {hands.ins_key(o, shots[j]["view"]) for j, sh in enumerate(shots) for o in [sh["act"].get("arg") or {}] if j != i and o.get("surf") and not str(sh["act"]["kind"]).endswith("_mid")}
+        for sp in hands.SPOT_AT:
+            for lay in (1, 2, 0, 3):
+                key = (sp, hands.LAY_CLASS[lay], side)
+                if key not in used_k and (sp, lay) not in done0 and (sp, lay) != (arg.get("spot"), arg.get("lay")):
+                    done0.add((sp, lay))
+                    arg["spot"], arg["lay"] = sp, lay
+                    a["at"] = list(hands.SPOT_AT[sp])
+                    return f"place -> {sp}, table layout {hands.LAY_CLASS[lay]} (same place + table look + camera side as another insert)"
     if "repeated_picture" in rules:
         # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
         pool2 = list(pool)      # Dec 8: never a wide as the fallback for a repeated mid (tea6 shot 6: a tiny hero in a whole cafe); wide_hero_small gates any wide that is planned
@@ -132,11 +160,18 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
             s["view"] = v
             from . import facemap
             a["arg"] = dict(a["arg"], view=v, cam=[list(p_) for p_ in facemap.VIEWS[v]], var=m)
+            extra = ""
             if not mid:
                 ks, dl, _ok = hands.insert_setup(v, kind)
                 a["arg"]["ks"] = ks
                 a.pop("zoom", None)
-            return f"picture -> {v} mirror {m} (no other shot shows it)"
+                if a["arg"].get("surf"):      # Dec 10 (tea16): an insert repeated on the object's crop also gets a surface no insert in its place has
+                    used_s = {sh2["act"]["arg"].get("surf") for j, sh2 in enumerate(shots) if j != i and (sh2.get("act") or {}).get("arg", {}).get("spot") == a["arg"].get("spot")}
+                    free = [x for x in hands.SURFS if x not in used_s]
+                    if free and a["arg"]["surf"] not in free:
+                        a["arg"]["surf"] = free[0]
+                        extra = f", work surface -> {free[0]}"
+            return f"picture -> {v} mirror {m}{extra} (no other shot shows it)"
     # (no "scale the object up" step: the act fits its own scale + dolly + aim at build time, arg.ks is only a hint, so a scale bump never changed a frame: obj_small goes straight to a new camera)
     if not mid and rules & {"object_cut", "sleeve_over_object", "obj_small", "person_cut_edge"}:
         # the camera moves, never the minimum: orbit 20-40 degrees (the nearest insert camera to 30 degrees away that frames this object cleanly), toward the side the sleeves do not cover
