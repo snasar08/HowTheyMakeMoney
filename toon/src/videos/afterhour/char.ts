@@ -567,6 +567,8 @@ function buildChar(look: Look, cheap: boolean): Char {
       // jaw band from ear to ear under the mouth, chin tuft, moustache
       for (let k = -3; k <= 3; k++) blob(2.26 + 0.03 * Math.abs(k), k * 0.22, 0.1, 0.085);
       blob(2.38, 0, 0.1, 0.07); mous();
+      // Dec 10 (Sam, Messi: "moustache only" in the shots with a closed flat mouth): the beard FILLS the lower face under the mouth line too, so it reads as a full beard in every expression (the face drawing sits on top, the mouth stays visible)
+      for (let k = -2; k <= 2; k++) blob(2.03 + 0.04 * Math.abs(k), k * 0.27, 0.11, 0.075);
     } else {
       blob(2.3, 0, 0.1, 0.07); blob(2.22, 0.3, 0.06, 0.045); blob(2.22, -0.3, 0.06, 0.045);
     }
