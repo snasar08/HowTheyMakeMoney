@@ -571,9 +571,13 @@ COMP_POS = ["L", "C", "R"]
 COMP_SIZE = ["near", "mid", "far"]
 
 
-def comp_pick(used: list, k: int) -> dict:
-    """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position)"""
+def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> dict:
+    """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
+    round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
+    (the hero stands in front of the same tower: the frames match), and a WIDE shot (the fit pins its position and size, only the camera height is free) takes a height different from the last two wide shots."""
     import itertools
+    meta = meta or [("", "")] * len(used)
+    prev_w = [u["h"] for u, m in zip(used, meta) if m[1] == "wide"][-2:]
     cands = []
     for n, (bg, h, pos, size) in enumerate(itertools.product(COMP_BG, COMP_H, COMP_POS, COMP_SIZE)):
         if bg == "sky" and h != "low":
@@ -587,6 +591,15 @@ def comp_pick(used: list, k: int) -> dict:
             sc += w * ((c["bg"] == u["bg"]) * 1.5 + (c["h"] == u["h"]) + (c["pos"] == u["pos"]) + (c["size"] == u["size"]) * 0.5)
             if j == 0 and (c["bg"] == u["bg"] or c["h"] == u["h"] or c["pos"] == u["pos"]):
                 sc += 100.0
+        for u, m in zip(used, meta):
+            if pic and m[0] == pic and m[1] == kind:      # the same picture seen the same way
+                same = (c["bg"] == u["bg"]) + (c["h"] == u["h"]) + (c["size"] == u["size"])
+                sc += {3: 200.0, 2: 40.0}.get(same, 0.0)
+        if kind == "wide":
+            if prev_w and c["h"] == prev_w[-1]:
+                sc += 150.0
+            if len(prev_w) > 1 and c["h"] == prev_w[-2]:
+                sc += 30.0
         cands.append((sc, (n * 7 + k * 13) % 97, c))
     return min(cands, key=lambda t: (t[0], t[1]))[2]
 
@@ -595,7 +608,7 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
     """Dec 7 (Sam: no picture twice): every line is cut into 2-4 shots (~1.5-2 s) that ALTERNATE a wide payoff (the whole named thing, top included, the hero as the scale
     reference), the hero acting (medium) and an insert close-up on the detail of the action. BUILD's similar_shot rule: against the previous 2 shots the size class
     differs, or the angle differs >= 25 deg (60 deg between two acts), or it is an insert."""
-    out, used = [], []
+    out, used, meta = [], [], []
     for i, e in enumerate(sc):
         np_ = max(2, min(4, round(e["n"] / 48)))
         kinds = KIND_CYCLE[np_] if (lines is None or insert_ok(lines[i], prop)) else KIND_CYCLE_BIG[np_]
@@ -612,8 +625,8 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
                 wides += kind == "wide"
             q = {"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side}
             if kind in ("act", "wide"):      # the wide payoffs differ too (camera height, the thing's place in the frame, the background behind it)
-                q["comp"] = comp_pick(used, len(used))
-                used.append(q["comp"])
+                q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind)
+                used.append(q["comp"]); meta.append((str((lines[i] if lines else {}).get("pic", "")), kind))
             out.append(q)
     return out
 
