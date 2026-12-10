@@ -510,10 +510,10 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   let cen: THREE.Vector3 | undefined;
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
-    const bob = Math.sin(t * 5) * 0.03;
-    const u = Math.max(0, t - GRAB), ss = ins ? 0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, t - UP) / 1.4) : 0.5 - 0.5 * Math.cos(Math.PI * 2 * u / 0.9), s = ins ? (t > UP ? ss : 0) : ss, tz = 0.5 * Math.sin(Math.PI * 2 * u / 0.9) * seg(t, GRAB, GRAB + 0.25);   // Dec 8 (idle): the ACT's use stroke starts the moment the hands arrive (the probe frame sits ~0.75 s into the shot) and repeats every 0.9 s; tz = the Game Boy's small tilt   // one real stroke every 0.7 s: the wrist travels >= 0.4 m each way, never a held still
+    const bob = Math.sin(t * 5) * 0.03;   // Dec 10 (insert window): an INSERT holds the product in both hands from its FIRST frame and the use stroke runs the whole shot (it used to glide in from the shelf for 1 s, so the product's size in the frame doubled between the two gate frames and no camera distance could keep it >= 15% and uncut: tt54)
+    const u = Math.max(0, t - GRAB), ss = ins ? 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4) : 0.5 - 0.5 * Math.cos(Math.PI * 2 * u / 0.9), s = ss, tz = 0.5 * Math.sin(Math.PI * 2 * u / 0.9) * seg(t, GRAB, GRAB + 0.25);   // Dec 8 (idle): the ACT's use stroke starts the moment the hands arrive (the probe frame sits ~0.75 s into the shot) and repeats every 0.9 s; tz = the Game Boy's small tilt   // one real stroke every 0.7 s: the wrist travels >= 0.4 m each way, never a held still
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
-    const up = seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // chest height, to the side of his head: never between the camera and his face
+    const up = ins ? 1 : seg(t, GRAB, UP); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // chest height, to the side of his head: never between the camera and his face
     if (ins) {
       // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
       hold = new Vec(0.5, 1.2 - 0.02 * (ACT_BRAND.pinsH ?? 2), 0.65);
@@ -529,14 +529,15 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     if (ins) { G.updateMatrixWorld(true); const rr = camRight(), gap = world(c, rr ? new Vec(0.5, 1.2, 0.65) : new Vec(0.5, 0, 0)).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())), sh = rr ? rr.multiplyScalar(gap.dot(rr)) : new Vec(gap.x, 0, 0); p.add(sh); it.position.add(sh); }   // the live box stays centred sideways (parts slide in the use-move)
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
     const wsd = ins ? 1 : -sd, wN: "l" | "r" = wsd > 0 ? "r" : "l", hN: "l" | "r" = wsd > 0 ? "l" : "r";   // the working hand is the one on the near (body) side, the holding hand grips the far side
-    const wT = lerpV(rest(hero, wN, -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), up);
+    const hTar = world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), wTar = world(c, free);
+    const wT = lerpV(rest(hero, wN, -0.35, 0.3), wTar, seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), hTar, seg(t, GRAB, UP));   // (the hands ARRIVE over the first second, the idle gate's relative hand motion; the INSERT's product does not move with them: it is placed from the hands' final targets, below)
     let rT = wsd > 0 ? wT : hT, lT = wsd > 0 ? hT : wT;
     if (!ins && kind === "prod_handheld") { G.updateMatrixWorld(true); it.updateMatrixWorld(true); lT = it.localToWorld(new Vec(-0.1, -0.06, 0.04)); rT = it.localToWorld(new Vec(0.1, -0.06, 0.04)); }   // Dec 8: both thumbs on the Game Boy's grips; the small tilt moves the two hands against each other (a real stroke)
     if (ins && kind === "prod_console") {   // Dec 7 (Famicom insert: no controllers visible): the two WIRED PADS hang below the console and the hands hold them, thumbs working
       it.updateMatrixWorld(true); const hp = (n: string, sx: number) => { const q = it.getObjectByName(n); return q ? q.getWorldPosition(new Vec()).add(new Vec(0.08 * sx * Math.sin(t * 8), -0.075 + 0.08 * Math.sin(t * 8 + (sx > 0 ? 0 : 2)), 0.07)) : undefined; };
       lT = hp("padL", -1) ?? lT; rT = hp("padR", 1) ?? rT; }
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]);   // (his real arms keep working even when the rig shows the forearms: the idle probe watches the wrist path)
-    if (rig) { const sh = rig.set(lT, rT); it.position.add(sh); }   // both hands must reach: the PRODUCT moves with the clamped hands, the arm never stretches
+    if (rig) { const fin = kind === "prod_console" ? [lT, rT] : wsd > 0 ? [hTar, wTar] : [wTar, hTar]; const sh = rig.set(fin[0], fin[1]); it.position.add(sh); rig.set(lT, rT); }   // Dec 10: the product keeps the place the hands' FINAL targets give it from the first frame (a constant shift: the insert's size in the frame is the same at every gate frame); the visible forearms are drawn where the hands are now (arriving)   // both hands must reach: the PRODUCT moves with the clamped hands, the arm never stretches
     return { pose: "stand", t, expr: he };
   } };
 } };

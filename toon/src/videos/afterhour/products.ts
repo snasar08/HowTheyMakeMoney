@@ -76,7 +76,8 @@ export const useProduct = (g: THREE.Group, kind: Product, t: number, s = 0, sd =
     return h;
   }
   if (kind === "prod_fleet") {      // units appear one after another (a growing row), the working hand lifts the newest one
-    const n = 3 + Math.min(2, Math.floor(s * 2 + t * 0.5)); for (let i = 0; i < 5; i++) { const u = by("unit" + i); if (u) { u.visible = i < n; const k = i < n ? 1 : 0; u.scale.setScalar(k); } }
+    const n = g.userData.ins ? 5 : 3 + Math.min(2, Math.floor(s * 2 + t * 0.5));   // Dec 10: an INSERT shows the whole row from its first frame (units popping in changed the product's size between the gate's frames: no camera distance kept it >= 15% and uncut, tt54)
+    for (let i = 0; i < 5; i++) { const u = by("unit" + i); if (u) { u.visible = i < n; const k = i < n ? 1 : 0; u.scale.setScalar(k); } }
     const ka = g.userData.ins ? 0.25 : 1, nu = by("unit" + (n - 1)); const fr = (s * 2 + t * 0.5) % 1; if (nu) { const b0 = (nu.userData.p0 ??= nu.position.clone()) as THREE.Vector3, p = 1 - Math.min(1, fr * 2.5); nu.position.set(b0.x + sd * ka * 0.2 * p * p, b0.y + ka * 0.2 * p * p, b0.z); }   // Dec 8: the next console is PLACED in the row: it comes in from above and the working hand carries it down onto its spot
     return new THREE.Vector3(sd * 0.0, 0.05 + ka * 0.25 * (1 - Math.min(1, fr * 2.5)), 0.08);
   }
