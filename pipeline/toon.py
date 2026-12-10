@@ -2050,7 +2050,7 @@ FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx"
 # Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
 MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.7, "h": 1.3, "sx": -1.0}, {"a": -0.5, "k": 0.7, "h": 1.3, "sx": 1.0}, {"a": 0.0, "k": 0.3, "h": 0.6, "sx": 0.8}]
 FACE_MAX = 2      # face pictures per reel
-LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"]}      # Dec 10 (Messi shot 15: the banknote fan filled the frame in all 3 insert cameras, object_cut): cash is never a hand insert, the line stays an acted cut. The objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
+LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
 
 
 def live_insert_obj(kind: str, text: str, used: set) -> str | None:

@@ -749,7 +749,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 done.append(f"shots {_toon.live_swap_act(shots, i, nxt)}: act draws an unnamed object - {nxt!r} instead")
     for i in sorted(by.get("object_cut", set())):      # Dec 10: a hand insert whose object touches the frame edge takes the next insert camera; after the 3 cameras it becomes an ordinary acted cut
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins"):
-            if int(shots[i].get("_octried", 0)) < 2:
+            if int(shots[i].get("_octried", 0)) < (0 if shots[i]["act"].get("obj") == "cash" else 2):      # Dec 10 (Messi shot 15: the banknote fan is wider than the frame in all 3 insert cameras): cash goes straight to the ordinary acted cut
                 shots[i]["act"] = {**shots[i]["act"], "pins": int(shots[i]["act"]["pins"]) % 3 + 1}; shots[i]["_octried"] = int(shots[i].get("_octried", 0)) + 1
                 done.append(f"shot {i}: insert object cut by the frame - camera variant {shots[i]['act']['pins']}")
             else:

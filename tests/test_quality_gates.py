@@ -501,8 +501,7 @@ def test_autofix_changes_the_act_for_a_repeated_act_in_the_same_zone_and_never_p
 
 
 def test_live_face_side_flips_a_heading_act_camera_to_its_side():
-    """Dec 10 (Messi shot 4: face_hidden 79 / 88 deg): a soccer_dribble shot filmed from the -x side flips to the side the hero faces; cash is never a hand insert"""
+    """Dec 10 (Messi shot 4: face_hidden 79 / 88 deg): a soccer_dribble shot filmed from the -x side flips to the side the hero faces; """
     from pipeline import toon
     shots = [{"act": {"kind": "soccer_dribble"}, "alt": {"yaw": -0.3, "k": 0.75}}, {"act": {"kind": "sign_at_desk"}, "alt": {"yaw": -0.3}}]
     assert toon.live_face_side(shots) == 1 and shots[0]["alt"]["yaw"] > 0 and shots[1]["alt"]["yaw"] == -0.3
-    assert toon.live_insert_obj("count_cash", "he counts cash", set()) is None
