@@ -2476,7 +2476,7 @@ def live_sport_acts(sport: str | None) -> list[str]:
     """Dec 10: the hero's own sport acts (approved ones only), in the order the planner rotates them"""
     fam = ah_actions.SPORT_FAMILY.get(sport or "", [])
     ok = _approved_acts()
-    return [a for a in fam if a in ok and a in LIVE_ACTION_ACTS]
+    return [a for a in fam if a in ok and a in LIVE_ACTION_ACTS and a in LIVE_ROOM_ACTS]      # (only acts the room renderer is proven for: kick / header turned his back and drew a goal post blob there)
 
 
 def live_alt_pool(field: str, sport: str | None) -> list[str]:
@@ -2586,6 +2586,7 @@ def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
         a = shots[q].get("act") or {}
         if a.get("pins"):
             continue
+        shots[q]["_ahist"] = list(shots[q].get("_ahist") or []) + [a.get("kind")]      # the acts this cut already played (the autofix never flips back to one)
         a = {k: v for k, v in a.items() if k not in ("kind", "text", "text2", "sway", "obj")}
         a["kind"] = kind
         if kind in ("count_cash", "raise_trophy", "guitar", "sing_stage"):
@@ -2604,13 +2605,11 @@ def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: li
     zs = [shots[q].get("zi") for q in run if shots[q].get("zi") is not None]
     near = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, run[0] - 1), min(len(shots), run[-1] + 2)) if j not in run}
     used = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run and abs(j - i) <= LIVE_REPEAT_WINDOW and shots[j].get("zi") in zs}
-    for a in live_alt_pool(field, sport):
-        if a == kind or a in near or a in used or not live_act_fits_line(a, ""):
-            continue
-        if zones and not all(live_zone_allows(a, zones[z]) for z in zs):
-            continue
-        return a
-    return None
+    hist = {h for q in run for h in (shots[q].get("_ahist") or [])}
+    anywhere = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run}
+    cands = [a for a in live_alt_pool(field, sport) if a != kind and a not in hist and a not in near and a not in used and live_act_fits_line(a, "")
+             and (not zones or all(live_zone_allows(a, zones[z]) for z in zs))]
+    return next((a for a in cands if a not in anywhere), cands[0] if cands else None)      # an act no other line plays first
 
 
 def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "", zones: list | None = None, sport: str | None = None) -> None:
