@@ -2550,7 +2550,9 @@ const poolTex = () => POOL_TEX ?? (POOL_TEX = canvasTex(128, 128, (c) => {
   c.clearRect(0, 0, 128, 128); c.fillStyle = g; c.fillRect(0, 0, 128, 128);
 }));
 const addPools = (s: SetObj, name: SetName) => {
-  const pools = POOLS[name] ?? [WARM, COOL];
+  const zl = name === "buildroom" && ROOM_THEME.zone ? ZONE_LIGHT[ROOM_THEME.zone] : undefined;
+  // Dec 9 LIVE zones: the home room's big cream pool under the hero (r 3.6, additive) painted the floor pale in EVERY zone; a zone gets one faint pool in its own light colour, so its own floor (dark wood / carpet / aisle) shows
+  const pools: Pool[] = zl ? [[zl[0], 0, 0.3, 2.4, 0.07 * zl[2]]] : POOLS[name] ?? [WARM, COOL];
   const tex = poolTex();
   pools.forEach(([col, x, z, r, k = 0.4], i) => {
     const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, opacity: Math.min(1, k * 1.9), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));

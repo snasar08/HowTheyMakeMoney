@@ -207,6 +207,8 @@ def test_place_track_moves_lines_through_zones_and_never_three_in_a_row():
     away = [x for x in room if toon.shot_zone(x)]
     assert away and all(pc.get("skip") for x in away for pc in x["build"]["pieces"] if str(pc["at"]).startswith("wall"))      # his wall banners are not drawn in another zone
     assert all(not x.get("crowd") for x in away)      # no stage audience in a dressing room / studio / bus
+    acted = [x for x in room if (x.get("act") or {}).get("kind") and not x["act"].get("pins") and x["act"]["kind"] != "open_door"]
+    assert all(bool(x["act"].get("zoned")) == bool(toon.shot_zone(x)) for x in acted)      # Dec 9: an act away from home brings no stage / floor / audience of its own (renderer drops them), at home it keeps its stage
     combos = {}
     for x in room:
         a = x.get("alt") or {}

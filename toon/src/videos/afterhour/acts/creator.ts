@@ -397,22 +397,26 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.25;
   const G = group(root, H[0], H[1], H[2]);
-  // spotlight cones from above (additive, see-through) + real spots on the singer
+  // Dec 9 LIVE zones: a shot in a backstage / studio / bus zone (arg.zoned) brings NO stage of its own: no spot cones, no light pool, no fans.
+  // The picture is the zone's own floor, walls and light; the singer only gets one soft key light so he is not lost in a dark zone.
+  const zoned = !!(c.arg as { zoned?: boolean } | undefined)?.zoned;
+  const dim = Number((c.arg as { dim?: number } | undefined)?.dim ?? 1);
+  // spotlight cones from above (additive, see-through) + real spots on the singer (the home stage only)
   const cone = (col: string, x: number, op: number) => {
     const m = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 28, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     m.position.set(x * 0.5, 4.8, -2.0); m.rotation.z = Math.atan2(x, 9.2) * -1; m.renderOrder = 3; G.add(m); return m;
   };
-  const cones = [cone("#fff2c0", 0, 0.1), cone("#ff5ad8", -3.2, 0.07), cone("#4ad8ff", 3.2, 0.07)];
-  const dim = Number((c.arg as { dim?: number } | undefined)?.dim ?? 1);      // Dec 9: the zone's light (LIVE place track): a studio / bus is dimmer than the stage, so the floor under him is not the same blown-out cream
-  const spot = new THREE.SpotLight("#fff2d8", 90 * dim, 18, 0.5, 0.5, 1.2); spot.position.set(0.5, 8, 4); spot.target.position.set(0, 1.2, 0); G.add(spot); G.add(spot.target);
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: "#ffe9a8", transparent: true, opacity: 0.35 * dim, depthWrite: false })); pool.rotation.x = -PI / 2; pool.position.y = 0.02; pool.renderOrder = 2; G.add(pool);
+  const cones = zoned ? [] : [cone("#fff2c0", 0, 0.1), cone("#ff5ad8", -3.2, 0.07), cone("#4ad8ff", 3.2, 0.07)];
+  const spot = new THREE.SpotLight("#fff2d8", zoned ? 0 : 90 * dim, 18, 0.5, 0.5, 1.2); spot.position.set(0.5, 8, 4); spot.target.position.set(0, 1.2, 0); if (!zoned) { G.add(spot); G.add(spot.target); }
+  if (zoned) { const key = new THREE.PointLight("#fff2d8", 7, 7, 2); key.position.set(0.6, 2.4, 2.2); G.add(key); }
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: "#ffe9a8", transparent: true, opacity: 0.35 * dim, depthWrite: false })); pool.rotation.x = -PI / 2; pool.position.y = 0.02; pool.renderOrder = 2; pool.visible = !zoned; if (!zoned) G.add(pool);
   // the mic in the right hand, the left arm sweeping to the crowd
   const mic = handMic(); root.add(mic);
   // crowd silhouettes at both edges with waving arms
   type Fan = { arms: THREE.Group[]; ph: number };
   const fans: Fan[] = [];
   const cols = ["#3a2a5e", "#2c3a6e", "#5a2a58", "#2a4a5e", "#4a2a4a", "#33336e"];
-  [[-2.4, -1.2], [-1.9, -2.5], [2.4, -1.3], [1.9, -2.6]].forEach(([x, z], i) => {
+  (zoned ? [] as number[][] : [[-2.4, -1.2], [-1.9, -2.5], [2.4, -1.3], [1.9, -2.6]]).forEach(([x, z], i) => {
     const f = group(G, x, 0, z); f.scale.setScalar(0.95); f.name = "crowd_fan";
     const body = cy(f, 0.27, 1.0, cols[i % cols.length], 0, 0.5, 0, 0.02); void body;
     sp(f, 0.28, "#2a2034", 0, 1.3, 0, 1, 1, 1, 0.02);

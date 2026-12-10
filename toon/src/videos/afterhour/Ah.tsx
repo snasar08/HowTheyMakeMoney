@@ -217,6 +217,8 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
+/** Dec 9 LIVE zones: the shot's key / rim / window lights follow the ZONE (tint, strength): the stage-bright key (130) on a dark studio / bus floor was the pale cream floor under the person in every zone */
+const ZONE_KEY: Record<string, [string, number]> = { mirror: ["#ffb4c4", 0.62], studio: ["#7088ff", 0.3], bus: ["#ff9c40", 0.38], gym: ["#e4f2ff", 0.7], press: ["#8a98ff", 0.5], field: ["#fff4d0", 0.85], board: ["#ffffff", 0.7], lab: ["#eef6ff", 0.7], edit: ["#6a6aff", 0.3] };
 const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [0.62, 0.74, 1.1], bus: [1.12, 0.84, 0.6], gym: [0.9, 1.0, 1.1], press: [0.8, 0.85, 1.15], field: [0.95, 1.1, 0.9], board: [1, 1, 1], lab: [0.92, 1.0, 1.1], edit: [0.7, 0.7, 1.15] };
 const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
@@ -465,7 +467,17 @@ const build = (k: number, s: AhShot): Built => {
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
     ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    const before = new Set<THREE.Object3D>(); root.traverse((o) => before.add(o));
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1, arg: s.act });
+    if ((s.act as { zoned?: boolean } | undefined)?.zoned) {   // Dec 9 LIVE zones: an act in a backstage / studio / bus / gym ... zone brings no stage of its own: its floor paint / light pool / spot / fans are dropped, the zone's own floor, walls and light stay (audit of every act rig, one generic rule)
+      const bb = new THREE.Box3(), sz = new THREE.Vector3();
+      root.updateMatrixWorld(true);
+      root.traverse((o) => {
+        if (before.has(o) || o.userData.noZoneDrop) return;
+        if ((o as THREE.SpotLight).isSpotLight || (o as THREE.DirectionalLight).isDirectionalLight || o.name === "crowd_fan") { o.visible = false; return; }
+        if ((o as THREE.Mesh).isMesh) { bb.setFromObject(o); bb.getSize(sz); if (!bb.isEmpty() && sz.y < 0.15 && Math.max(sz.x, sz.z) >= 2.8) o.visible = false; }   // a floor patch / pool / road >= 2.8 m wide and flat
+      });
+    }
     view = def.view;
     if (s.act?.pins) chars.forEach((ch) => { ch.root.visible = false; });   // Dec 7: a product insert shows hands + product only: no other person's face may sit at its edge
   }
@@ -937,12 +949,13 @@ const Inner: React.FC = () => {
   fx.lens.focus = Math.hypot(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
   { const ph = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0, cx = look[0], cz = look[2];
     rig.key.position.set(cx - 2.4, 4.8, cz + 3.6); rig.key.target.position.set(cx, 0.7, cz); rig.key.target.updateMatrixWorld(true);
-    rig.key.color.set("#fff1cf").lerp(new THREE.Color("#9fb4ff"), ph * 0.7); rig.key.intensity = 130 - 45 * ph;
+    const zk = s.build?.theme?.zone ? ZONE_KEY[s.build.theme.zone] : undefined, zm = zk ? zk[1] : 1;
+    rig.key.color.set("#fff1cf").lerp(new THREE.Color("#9fb4ff"), ph * 0.7); if (zk) rig.key.color.lerp(new THREE.Color(zk[0]), 0.55); rig.key.intensity = (130 - 45 * ph) * zm;
     rig.fill.position.set(cx + 3.2, 1.8, cz + 2.2);
     { const pl = b.setLights.find((l) => (l as THREE.PointLight).isPointLight); const hl = b.setLights.find((l) => (l as THREE.HemisphereLight).isHemisphereLight);
       rig.fill.color.set("#7a70ff"); if (pl) rig.fill.color.lerp(pl.color, 0.35); if (hl) rig.fill.color.lerp((hl as THREE.HemisphereLight).color, 0.2); rig.fill.intensity = 26; }
-    rig.rim.position.set(cx - 3.4, 3.4, cz - 4.6); rig.rim.target.position.set(cx + 0.2, 1.2, cz); rig.rim.target.updateMatrixWorld(true); rig.rim.intensity = 95 - 35 * ph;
-    rig.win.position.set(cx + 4.2, 4.6, cz - 2.6); rig.win.target.position.set(cx - 1.6, 0, cz + 0.4); rig.win.target.updateMatrixWorld(true); rig.win.intensity = 70 - 25 * ph; }
+    rig.rim.position.set(cx - 3.4, 3.4, cz - 4.6); rig.rim.target.position.set(cx + 0.2, 1.2, cz); rig.rim.target.updateMatrixWorld(true); rig.rim.intensity = (95 - 35 * ph) * (0.5 + 0.5 * zm);
+    rig.win.position.set(cx + 4.2, 4.6, cz - 2.6); rig.win.target.position.set(cx - 1.6, 0, cz + 0.4); rig.win.target.updateMatrixWorld(true); rig.win.intensity = (70 - 25 * ph) * zm; }
   fx.lens.cInf = blur * 0.6;   // lighter background blur: crisp like the reference
   fx.motion.set(mx, my); if (mp.pass) mp.pass.enabled = Math.abs(mx) + Math.abs(my) > 0.002;
   fx.grade.beat = k;

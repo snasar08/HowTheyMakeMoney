@@ -2269,7 +2269,8 @@ def live_place_track(shots: list, zones: list) -> int:
         a = s.get("act") if isinstance(s.get("act"), dict) else {}
         dim = ZONE_DIM.get(str(zones[zi].get("kind") or ""))
         if a.get("kind") and not a.get("pins"):
-            s["act"] = a = {k: v for k, v in a.items() if k != "dim"} | ({"dim": dim} if dim else {})
+            zoned = bool(zones[zi].get("kind"))      # away from home: the act rig brings no stage / floor / audience of its own (renderer: acts with arg.zoned use the zone's floor, walls and light)
+            s["act"] = a = {k: v for k, v in a.items() if k not in ("dim", "zoned")} | ({"dim": dim} if dim else {}) | ({"zoned": True} if zoned else {})
         if s.get("cam") or s.get("pic") or a.get("pins") or not a.get("kind") or a.get("kind") == "open_door":
             continue
         used = cams.setdefault(zi, [])
