@@ -254,6 +254,41 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
     return fails
 
 
+HELD_UP_MAX, SIGN_PARTIAL, SPOUT_AWAY_MIN = 100.0, (0.03, 0.97), 40.0      # Dec 10 (tea13 shot 11 / shot 1): a held vessel's up-axis stays within 100 degrees of vertical; wall text is fully visible (>= 97% of its surface in the frame and not behind him) or fully hidden (< 3%)
+
+
+def check_held(probes: list[dict]) -> list[dict]:
+    """Dec 10 (tea13 shot 11: a kettle upside down / sideways over no cup; shot 1: his head over half of the LEAF & CO sign). Probe-based, one fail per rule and shot:
+    held_tilt = a held vessel's up-axis past 100 degrees from vertical; spout_off_target = while it pours its spout tip is not over the cup's rim circle and above its rim;
+    spout_away = while it pours its spout points within 40 degrees of straight away from the lens; spout_hidden / cup_hidden = while it pours the spout tip / the cup's rim is behind the vessel's own body; wall_text_partial = a wall sign that is neither fully visible nor fully hidden."""
+    fails, seen = [], set()
+    for p in probes:
+        sh, f = p.get("shot"), p.get("f")
+        if not isinstance(sh, int):
+            continue
+        def add(rule, detail):
+            if (rule, sh) not in seen:
+                seen.add((rule, sh))
+                fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
+        h = p.get("held")
+        if h:
+            if float(h.get("up", 0)) > HELD_UP_MAX:
+                add("held_tilt", f"the held vessel's up-axis is {h.get('up')} degrees from vertical (> {HELD_UP_MAX:.0f}): it is upside down / sideways")
+            if h.get("pouring"):
+                if not h.get("over"):
+                    add("spout_off_target", "the pouring spout is not above the cup (its rim circle)")
+                if float(h.get("away", 180)) < SPOUT_AWAY_MIN:
+                    add("spout_away", f"the spout points away from the lens ({h.get('away')} degrees off straight away < {SPOUT_AWAY_MIN:.0f}): the camera looks from the kettle's handle side, the pour is behind its body")
+                if h.get("spoutHidden") and h.get("tipIn"):
+                    add("spout_hidden", "the spout tip is behind the vessel's own body (the camera looks from the handle side)")
+                if h.get("cupHidden") and h.get("cupIn"):
+                    add("cup_hidden", "the cup the vessel pours into is hidden behind the vessel")
+        for k, v in enumerate(p.get("signs") or []):
+            if SIGN_PARTIAL[0] < float(v) < SIGN_PARTIAL[1]:
+                add("wall_text_partial", f"wall text {k} is only {float(v) * 100:.0f}% visible (cut by the frame edge or behind his head): fully visible or fully hidden")
+    return fails
+
+
 FRAME_POS, FRAME_SIZE, FRAME_LOOKBACK = 0.10, 0.10, 3      # Dec 9 same_framing (ported from BUILD quality_gates.check_framing, Dec 8): his head centre within 10% of the frame AND its size within 10% of any of the previous 3 mids = the same picture of him
 FRONT_ANG, MAX_FRONT_SHARE = 25.0, 0.5                    # his face within 25 deg of the lens = "faces the camera, not his work"; at most half of the mids may
 
@@ -390,7 +425,12 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
+    for i in sorted(by.get("wall_text_partial", set())):      # Dec 10: wall text is fully visible or fully hidden: a sign neither is hidden for this shot (the room keeps its other walls)
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("arg") is not None:
+            shots[i]["act"]["arg"]["nosign"] = 1
+            done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
+    by.pop("wall_text_partial", None)
+    hand_rules = ("held_tilt", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -456,7 +496,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_held(probes) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)

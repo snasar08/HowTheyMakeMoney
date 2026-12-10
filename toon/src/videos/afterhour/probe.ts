@@ -200,5 +200,33 @@ export function probeFrame(p: ProbeIn) {
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) off++; });
   out.text = { n, off };
+  // ---- Dec 10 (tea13 shot 11: a kettle turned upside down / sideways over no cup): a HELD VESSEL (userData.heldVessel, acts/hands.ts pour) keeps its up-axis within 100 degrees of vertical; while it pours
+  // (userData.pouring) its spout tip (userData.pourTip) is over the target cup's rim circle and above its rim; neither the spout nor the cup's rim is hidden behind the vessel's own body (userData.pourTarget = the cup group); held.away = how far (degrees) the spout points from straight away from the lens.
+  { let vessel: THREE.Object3D | undefined, target: THREE.Object3D | undefined, tipO: THREE.Object3D | undefined;
+    scene.traverse((o) => { if (!visibleChain(o)) return; if (o.userData.heldVessel) vessel = o; if (o.userData.pourTarget) target = o; if (o.userData.pourTip) tipO = o; });
+    if (vessel && target && tipO) {
+      const ves = vessel as THREE.Object3D, tg = target as THREE.Object3D;
+      ves.updateWorldMatrix(true, true); tg.updateWorldMatrix(true, true);
+      const upv = new THREE.Vector3(0, 1, 0).transformDirection(ves.matrixWorld), upDeg = Math.acos(Math.max(-1, Math.min(1, upv.y))) * 180 / Math.PI;
+      const tip = (tipO as THREE.Object3D).getWorldPosition(new THREE.Vector3()), ctr = tg.getWorldPosition(new THREE.Vector3()), rim = tg.localToWorld(new THREE.Vector3(0, (tg.userData.rimTop as number) ?? 0.14, 0));
+      const sc = tg.getWorldScale(new THREE.Vector3()).x || 1, rimR = ((tg.userData.rimR as number) ?? 0.11) * sc, pouring = !!ves.userData.pouring;
+      const over = Math.hypot(tip.x - ctr.x, tip.z - ctr.z) <= rimR + 0.03 * sc && tip.y >= rim.y - 0.01 * sc;
+      const vm: THREE.Object3D[] = []; ves.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) vm.push(o); });
+      const rc = new THREE.Raycaster(), hid = (pt: THREE.Vector3, tol: number) => { const d = pt.clone().sub(cam.position), L = d.length(); rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = Math.max(0, L - tol * sc); return rc.intersectObjects(vm, false).length > 0; };
+      const inF = (pt: THREE.Vector3) => { const q = pt.clone().project(cam); return q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; };
+      const bp = ves.getWorldPosition(new THREE.Vector3()), sd = new THREE.Vector2(tip.x - bp.x, tip.z - bp.z).normalize(), vd = new THREE.Vector2(bp.x - cam.position.x, bp.z - cam.position.z).normalize();
+      const away = Math.acos(Math.max(-1, Math.min(1, sd.dot(vd)))) * 180 / Math.PI;      // 0 = the spout points straight away from the lens (the kettle's body is between the lens and the cup: a view from the handle side)
+      out.held = { up: +upDeg.toFixed(0), away: +away.toFixed(0), pouring, over, spoutHidden: hid(tip, 0.07), cupHidden: hid(rim, 0.05), tipIn: inF(tip), cupIn: inF(rim) };
+    } }
+  // ---- Dec 10 (tea13 shot 1: the head covered half of the LEAF & CO sign): wall text (userData.wallText) is fully visible or fully hidden: the share of a sign's surface that is inside the frame and not behind the hero (a grid of rays) is 0 or ~1
+  { const signs: number[] = []; const hrc = new THREE.Raycaster(), hm: THREE.Object3D[] = []; hero.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) hm.push(o); });
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!o.userData.wallText || !m.isMesh || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
+      const gp = (m.geometry as THREE.PlaneGeometry).parameters, N = 10, M = 5; let ok = 0;
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const pt = o.localToWorld(new THREE.Vector3(((i + 0.5) / N - 0.5) * gp.width, ((j + 0.5) / M - 0.5) * gp.height, 0)), q = pt.clone().project(cam);
+        if (q.z >= 1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue;
+        const d = pt.clone().sub(cam.position), L = d.length(); hrc.set(cam.position, d.normalize()); hrc.near = 0; hrc.far = Math.max(0, L - 0.02);
+        if (hrc.intersectObjects(hm, false).length) continue; ok++; }
+      signs.push(+(ok / (N * M)).toFixed(2)); });
+    if (signs.length) out.signs = signs; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

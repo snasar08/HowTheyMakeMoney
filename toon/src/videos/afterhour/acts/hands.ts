@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; nosign?: number };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1 };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0 };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -137,9 +137,9 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   if (spot !== "counter") { const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), spot === "shelf" ? pmat((th.seed >> 4) % 4, mixc(th.table, "#ffffff", 0.12), mixc(th.table, "#ffffff", 0.24), 3) : pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
     bx(G, W0, 0.5, 0.08, th.table, wx, 0.25, wz + 0.05, 0.01); }                                                        // skirting (Dec 9: the counter spot works at the diner's own counter: no stage wall in front of it)
   const sgn = (rnd() < 0.5 ? -1 : 1) * (th.var % 2 ? -1 : 1);   // the second time a camera comes back the room is mirrored
-  const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, spot === "shelf" ? 3.15 : 2.3, wz + 0.04); if (spot !== "counter") G.add(sign);
-  const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, spot === "shelf" ? 3.15 : 2.3, wz + 0.05); if (spot !== "counter") G.add(wb);
-  if (th.walls[1] && spot === "table") { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); G.add(s2); }
+  const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, spot === "shelf" ? 3.15 : 2.3, wz + 0.04); sign.userData.wallText = true; if (spot !== "counter" && !th.nosign) G.add(sign);   // Dec 10: wall text is fully visible or fully hidden (probe: wall_text_partial; the autofix sets arg.nosign)
+  const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, spot === "shelf" ? 3.15 : 2.3, wz + 0.05); if (spot !== "counter" && !th.nosign) G.add(wb);
+  if (th.walls[1] && spot === "table") { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); s2.userData.wallText = true; if (!th.nosign) G.add(s2); }
   const det = th.details.length ? th.details : ["shelves", "screens"];
   if (spot === "shelf") {   // Dec 9 (tea9: the same café 8 times): the SHELF spot, a wall of tea boxes + tins right behind him (picked when the step uses a box / bag)
     for (let r = 0; r < 4; r++) { bx(G, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(G, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(G, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
@@ -332,6 +332,8 @@ const pour: Body = (c, th, G, hero) => {
   const TIP = kind === "kettle" ? new Vec(-0.19, 0.2, 0) : kind === "jug" ? new Vec(-0.105, 0.215, 0) : new Vec(0, 0.4, 0), MAXTILT = kind === "bottle" ? 2.0 : kind === "kettle" ? 0.85 : 1.0;
   const GRIP = kind === "kettle" ? new Vec(0.15, 0.1, 0.04) : kind === "jug" ? new Vec(0.12, 0.12, 0.04) : new Vec(0, 0.14, 0.09);
   const stream = cy(G, 0.014, 1, th.liquid, 0, 0, 0, 0); stream.visible = false; stream.userData.noSupport = true;
+  bot.userData.heldVessel = true; glass.userData.pourTarget = true; glass.userData.rimTop = vTop; glass.userData.rimR = vR + 0.03;   // Dec 10 (probe held_tilt / spout_off_target / spout_hidden): the held vessel, the spout tip marker and the cup it pours into
+  const tipM = new THREE.Object3D(); tipM.position.copy(TIP); tipM.userData.pourTip = true; bot.add(tipM);
   if (subOf(c, "tilt") === "jug" && RIGS.has(hero)) glass.traverse((q) => { q.userData.noBox = true; });   // Dec 9: the "jug" insert is framed on the jug in the hand and its stream; the cup is only seen below it
   if (subOf(c, "tilt") === "cup" && RIGS.has(hero)) bot.traverse((q) => { q.userData.noBox = true; });   // Dec 9: the second pour insert is framed on the CUP receiving the stream (its steam, the level rising); the kettle / jug is only seen at the frame edge, in the hand
   const mouth0 = new Vec(0.0, TY + (kind === "bottle" ? 0.46 : RIGS.has(hero) ? 0.36 : 0.26), 0.6);
@@ -345,7 +347,7 @@ const pour: Body = (c, th, G, hero) => {
     bot.position.set(mouth.x - local.x + 0.1 * (1 - tip) * 3.0, mouth.y - local.y, mouth.z); bot.rotation.z = th2;
     const lh = pre + (cupFull - pre) * fill; liq.scale.y = Math.max(0.001, lh); liq.position.y = 0.012 + lh / 2;
     if (lm) lm.color.copy(c0).lerp(c1, mugV ? fill : 0);
-    const on = tip > 0.65 && back < 0.2; stream.visible = on;
+    const on = tip > 0.65 && back < 0.2; stream.visible = on; bot.userData.pouring = on;
     if (on) { const top = mouth.y - TY, hh = Math.max(0.01, top - (0.012 + lh)); stream.scale.y = hh; stream.position.set(mouth.x - c.heroAt[0], TY + 0.012 + lh + hh / 2, 0.6); }
     if (stm) stm(t, hot ? 1 : 0);
     // right hand grips the handle / body, left hand holds the cup
