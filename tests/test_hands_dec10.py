@@ -68,6 +68,6 @@ def test_insert_repeat_key_is_unique_at_plan_time_and_autofix_changes_the_surrou
     keys = [hands.ins_key(s["act"]["arg"], s["view"]) for _i, s in ins]
     assert len(set(keys)) == len(keys)
     i, s = ins[3]
-    before = (s["act"]["arg"]["surf"], s["act"]["arg"]["bg"], s["view"])
+    before = (s["act"]["arg"]["surf"], s["act"]["arg"]["bg"], s["view"], s["act"]["arg"]["spot"])
     msg = hands_gate.swap(sh, i, {}, {"repeated_picture"})
-    assert msg.startswith("work surface") and s["view"] == before[2] and s["act"]["arg"]["surf"] != before[0]
+    assert (msg.startswith("work surface") or msg.startswith("calibrated look")) and s["view"] == before[2] and (s["act"]["arg"]["surf"], s["act"]["arg"].get("bg"), s["act"]["arg"]["spot"]) != (before[0], before[1], before[3])      # the calibrated look (hands_look) re-picks the whole surround; without a calibration the surface + backdrop + place

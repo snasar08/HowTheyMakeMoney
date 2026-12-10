@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; nosign?: number };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; nosign?: number; bg?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0 };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -125,6 +125,11 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   const flat = (w: number, d: number, m: THREE.Material, x = 0, z = 0.6, y = SY) => { const q = mesh(v === 1 && w > 0.9 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(w, d), m, x, y, z); q.rotation.x = -PI / 2; q.castShadow = false; G.add(q); return q; };
   if (sf === "cloth") { flat(v === 1 ? 1.1 : 1.3, 0.8, pmat(0, th.accent, mixc(th.accent, "#ffffff", 0.45), 1)); bx(G, 1.34, 0.012, 0.03, th.mat, 0, SY + 0.003, 0.2, 0); }
   else if (sf === "wood") { flat(1.5, 0.95, pmat(0, th.top, mixc(th.top, "#000000", 0.14), 1)); bx(G, 1.3, 0.012, 0.02, mixc(th.top, "#000000", 0.3), 0, SY + 0.003, 0.14, 0); }
+  else if (sf === "darkwood") { flat(1.7, 1.05, pmat(0, "#3a2415", "#2c1a0e", 1)); bx(G, 1.5, 0.012, 0.02, "#1c0f07", 0, SY + 0.003, 0.14, 0); bx(G, 1.5, 0.012, 0.02, "#1c0f07", 0, SY + 0.003, 0.95, 0); }   // Dec 10 (tea16: cream + green surfaces all landed in the same histogram bins): contrasting MATERIALS, not brand colours: dark wood / slate / brushed steel / a coloured cloth
+  else if (sf === "slate") { flat(1.7, 1.05, pmat(0, "#3b424a", "#343a41", 1)); bx(G, 1.5, 0.012, 0.02, "#22272c", 0, SY + 0.003, 0.14, 0); }
+  else if (sf === "steel") { flat(1.7, 1.05, pmat(0, "#b4bcc4", "#c9d0d6", 1)); bx(G, 1.5, 0.012, 0.02, "#7d868e", 0, SY + 0.003, 0.14, 0); }
+  else if (sf === "redcloth") { flat(1.7, 1.05, pmat(0, "#b24a32", "#c25c42", 1)); bx(G, 1.74, 0.012, 0.03, "#f4ead2", 0, SY + 0.003, 0.2, 0); }
+  else if (sf === "navycloth") { flat(1.7, 1.05, pmat(0, "#24396a", "#2d4580", 1)); bx(G, 1.74, 0.012, 0.03, "#f2c14e", 0, SY + 0.003, 0.2, 0); }
   else if (sf === "board") { bx(G, 0.86, 0.018, 0.56, "#c8955a", 0, TY + 0.009, 0.6, 0.008); bx(G, 0.78, 0.019, 0.48, "#dcae78", 0, TY + 0.0095, 0.6, 0.004); bx(G, 0.16, 0.018, 0.06, "#c8955a", 0.5, TY + 0.009, 0.6, 0.004); cy(G, 0.025, 0.02, "#6b4a2a", 0.5, TY + 0.009, 0.6, 0); }
   else if (sf === "tray") { bx(G, 0.92, 0.02, 0.6, th.accent, 0, TY + 0.01, 0.6, 0.01); bx(G, 0.84, 0.021, 0.52, mixc(th.accent, "#ffffff", 0.55), 0, TY + 0.0105, 0.6, 0.004);
     for (const [w, d, x, z] of [[0.92, 0.03, 0, 0.6 - 0.285], [0.92, 0.03, 0, 0.6 + 0.285], [0.03, 0.6, -0.445, 0.6], [0.03, 0.6, 0.445, 0.6]] as number[][]) bx(G, w, 0.05, d, th.accent, x, TY + 0.025, z, 0.006); }
@@ -134,7 +139,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   const nKeep = G.children.length;   // the table + the surface stay whatever the camera does (cull below)
   // --- the brand's wall behind the hero: its colour, a pattern, the name in plain text, the hq details
   const spot = th.spot, W0 = th.kit === "range" ? 12 : spot === "shelf" ? 4.4 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
-  if (spot !== "counter") { const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), spot === "shelf" ? pmat((th.seed >> 4) % 4, mixc(th.table, "#ffffff", 0.12), mixc(th.table, "#ffffff", 0.24), 3) : pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
+  if (spot !== "counter") { const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), th.bg ? pmat((th.seed >> 4) % 4, mixc(th.bg, "#000000", 0.1), mixc(th.bg, "#ffffff", 0.12), 3) : spot === "shelf" ? pmat((th.seed >> 4) % 4, mixc(th.table, "#ffffff", 0.12), mixc(th.table, "#ffffff", 0.24), 3) : pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
     bx(G, W0, 0.5, 0.08, th.table, wx, 0.25, wz + 0.05, 0.01); }                                                        // skirting (Dec 9: the counter spot works at the diner's own counter: no stage wall in front of it)
   const sgn = (rnd() < 0.5 ? -1 : 1) * (th.var % 2 ? -1 : 1);   // the second time a camera comes back the room is mirrored
   const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, spot === "shelf" ? 3.15 : 2.3, wz + 0.04); sign.userData.wallText = true; if (spot !== "counter" && !th.nosign) G.add(sign);   // Dec 10: wall text is fully visible or fully hidden (probe: wall_text_partial; the autofix sets arg.nosign)

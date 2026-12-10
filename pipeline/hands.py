@@ -580,7 +580,7 @@ SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2
 STEP_SPOTS = {"serve": ["table", "window", "counter"], "pour": ["counter", "table", "window"], "open": ["shelf", "counter", "window"], "write": ["window", "table", "shelf"], "cook": ["counter", "table", "window"], "stack": ["shelf", "table", "window"], "hide": ["shelf", "window", "table"]}   # what the step uses decides: cups -> table / window / counter, kettle -> counter, a box of tea bags -> shelf
 LAYS = {"table": [1, 2], "window": [0, 1], "counter": [3, 0], "shelf": [0, 2]}                      # Dec 10 (tea12: every mid on the same round pedestal): the table layout of a shot (acts/hands.ts stage: 0 = rectangle on legs, 1 = round pedestal, 2 = L-desk, 3 = solid counter front), taken from the place's own list in turn
 LAY_CLASS = {0: "rect", 1: "round", 2: "L", 3: "rect"}                                              # what a layout looks like (acts/hands.ts stage: a counter-style brand draws 0 and 3 alike)
-SURFS = ["mat", "cloth", "wood", "board", "tray"]                                                  # Dec 10 (tea12: ten inserts on the same green checker top): the work surface (acts/hands.ts stage arg.surf): patterned mat / striped cloth / bare wood top / cutting board / tray
+SURFS = ["mat", "cloth", "wood", "board", "tray", "darkwood", "slate", "steel", "redcloth", "navycloth"]                                                  # Dec 10 (tea12: ten inserts on the same green checker top): the work surface (acts/hands.ts stage arg.surf): patterned mat / striped cloth / bare wood top / cutting board / tray
 INS_WINDOW = 4                                                                                       # two inserts closer than this many shots never share surface + camera angle band
 
 
@@ -637,6 +637,42 @@ def pick_ins_slot(step: str, view: str, hist: list, seen: list, lay_hist: list) 
         own = 0 if lay in LAYS.get(sp, [1]) else 1
         return ((sp, cls, side) in seen, sum(1 for x in seen if x[0] == sp and x[2] == side), sum(1 for x in seen if x[0] == sp), hist[-3:].count(sp), 0 if sp in pool else 1, own, pool.index(sp) if sp in pool else 9, sum(1 for x in seen if x[1] == cls))
     return min(slots, key=cost)
+
+
+PLAN_SETUP_MAX = 0.50                                                                                # the planner keeps a margin under the gate's SETUP_MAX (0.62): the table predicts from a representative camera per band + side
+PLAN_SETUP_ADJ = 0.42                                                                                # two inserts of the same step back to back (two pours in a row) must look clearly different: a stricter target
+
+
+def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: list, surf_uses: dict, bg_uses: dict, pal: list, adj: bool = False, exclude: tuple = ()) -> tuple | None:
+    """Dec 10 (tea16, cream + green dominate every insert): the (place, layout, surface, backdrop) of an insert chosen with the CALIBRATED look (hands_look.Look, measured once by the real renderer) and the gate's own metric: of every candidate, the one whose predicted
+    colour-histogram intersection with EVERY insert inside the repeat window (near = [(histogram), ...]) is under the target (PLAN_SETUP_ADJ for a same-step neighbour, else PLAN_SETUP_MAX), the (place + table look + camera side) repeat key unused (seen),
+    then the least used place / surface / backdrop, then the smallest similarity. Returns (place, layout, surface, backdrop, predicted similarity) or None when there is no calibrated look for this theme."""
+    if look is None or not look.ok:
+        return None
+    from .hands_look import CONTRAST_BG, similarity
+    side = cam_side(view)
+    prev = hist[-1] if hist else None
+    bgs = list(pal) + [c for c in CONTRAST_BG if c not in pal]
+    thr = PLAN_SETUP_ADJ if adj else PLAN_SETUP_MAX
+    best, best_c = None, None
+    for sp in SPOT_AT:
+        if sp == prev and len(SPOT_AT) > 1:
+            continue
+        for lay in (1, 2, 0, 3):
+            cls = LAY_CLASS[lay]
+            own = 0 if lay in LAYS.get(sp, [1]) else 1
+            for sf in SURFS:
+                for bg in (bgs if sp != "counter" else [None]):
+                    if (sp, sf, bg) in exclude:
+                        continue
+                    h = look.look(view, sp, sf, bg)
+                    if h is None:
+                        continue
+                    ms = max([similarity(h, q) for q in near] or [0.0])
+                    c = ((sp, cls, side) in seen, ms > thr, hist[-3:].count(sp), 0 if sp in pool else 1, surf_uses.get(sf, 0), bg_uses.get(bg, 0), own, round(ms, 3))
+                    if best_c is None or c < best_c:
+                        best, best_c = (sp, lay, sf, bg, ms), c
+    return best
 
 
 SPOT_RUN_MAX = 2                                                                                  # never the same spot for more than 2 mids in a row
@@ -842,6 +878,9 @@ def ah_hands(shots: list, plan: dict) -> None:
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
     ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
+    from . import hands_look as _hl
+    look = _hl.Look(th)
+    ins_looks, surf_uses, bg_uses, last_ins = [], {}, {}, None                                     # Dec 10: the calibrated look of every planned insert (idx, histogram), how often each surface / backdrop was used, the previous insert (idx, step, band, side)
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
@@ -870,6 +909,10 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
             hs = -1 if n_mid % 2 == 0 else 1
             cands = mid_cands(hs, mid_heads) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
+            adj = bool(not result and last_ins and last_ins[0] == idx - 1 and last_ins[1] == base)
+            if adj:      # Dec 10 (tea16 shots 13 / 14: two pours in a row): the second insert of the same step is a clearly different composition: another angle band (side-on vs three-quarter) and the other side of the room when the cameras allow
+                c2 = [v for v in cands if angle_band(v) != last_ins[2] and cam_side(v) != last_ins[3]] or [v for v in cands if angle_band(v) != last_ins[2]] or [v for v in cands if cam_side(v) != last_ins[3]]
+                cands = c2 or cands
             s["view"] = _pick(cands, lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
             subs = SUBS.get(base[len(ACT_PREFIX):]) or [""]
             if result and not a["kind"].startswith("hand_throw"):
@@ -929,21 +972,40 @@ def ah_hands(shots: list, plan: dict) -> None:
                 n_ins += 1
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
-                sp_, lay_ = pick_ins_slot(base[len(ACT_PREFIX):], s["view"], ins_spots, ins_seen, lay_hist)      # Dec 10 (tea15): the repeat key (place + table look + camera side) is planned unique against EVERY earlier insert; each insert is shot in its own place, with its own table layout, surface and backdrop
-                ins_spots.append(sp_)
-                a["arg"]["spot"] = sp_
-                a["at"] = list(SPOT_AT[sp_])
-                a["arg"]["lay"] = lay_
-                ins_seen.append(ins_key(a["arg"], s["view"]))
-                lay_hist.append(sp_)
-                a["arg"]["surf"] = pick_surf(surf_hist, angle_band(s["view"]), idx, [x[1] for x in ins_sp_surf if x[0] == sp_])
-                surf_hist.append((idx, a["arg"]["surf"], angle_band(s["view"])))
-                ins_sp_surf.append((sp_, a["arg"]["surf"]))
-                if pal:
-                    bgs_ = {x[1] for x in ins_sp_bg if x[0] == sp_} | ({ins_sp_bg[-1][1]} if ins_sp_bg else set())      # the backdrop colour: one no earlier insert in this place has, never the previous insert's
-                    rot_ = [pal[(n_ins - 1 + q_) % len(pal)] for q_ in range(len(pal))]
-                    a["arg"]["bg"] = next((c for c in rot_ if c not in bgs_), a["arg"].get("bg"))
-                    ins_sp_bg.append((sp_, a["arg"]["bg"]))
+                near_ = [h_ for j_, h_ in ins_looks if idx - j_ < INS_WINDOW]
+                pl_ = pick_ins_look(look, s["view"], near_, ins_seen, ins_spots, STEP_SPOTS.get(base[len(ACT_PREFIX):]) or list(SPOT_AT), surf_uses, bg_uses, pal, adj)
+                if pl_ is not None:      # Dec 10: the calibrated look (hands_look) decides place + table layout + surface + backdrop, the gate's own histogram metric against every insert inside the repeat window
+                    sp_, lay_, sf_, bg_, _ms = pl_
+                    ins_spots.append(sp_)
+                    a["arg"]["spot"], a["arg"]["lay"], a["arg"]["surf"] = sp_, lay_, sf_
+                    a["at"] = list(SPOT_AT[sp_])
+                    if bg_:
+                        a["arg"]["bg"] = bg_
+                    else:
+                        a["arg"].pop("bg", None)
+                    ins_seen.append(ins_key(a["arg"], s["view"]))
+                    lay_hist.append(sp_)
+                    surf_hist.append((idx, sf_, angle_band(s["view"])))
+                    ins_looks.append((idx, look.look(s["view"], sp_, sf_, bg_)))
+                    surf_uses[sf_] = surf_uses.get(sf_, 0) + 1
+                    bg_uses[bg_] = bg_uses.get(bg_, 0) + 1
+                    last_ins = (idx, base, angle_band(s["view"]), cam_side(s["view"]))
+                else:
+                    sp_, lay_ = pick_ins_slot(base[len(ACT_PREFIX):], s["view"], ins_spots, ins_seen, lay_hist)      # Dec 10 (tea15): the repeat key (place + table look + camera side) is planned unique against EVERY earlier insert; each insert is shot in its own place, with its own table layout, surface and backdrop
+                    ins_spots.append(sp_)
+                    a["arg"]["spot"] = sp_
+                    a["at"] = list(SPOT_AT[sp_])
+                    a["arg"]["lay"] = lay_
+                    ins_seen.append(ins_key(a["arg"], s["view"]))
+                    lay_hist.append(sp_)
+                    a["arg"]["surf"] = pick_surf(surf_hist, angle_band(s["view"]), idx, [x[1] for x in ins_sp_surf if x[0] == sp_])
+                    surf_hist.append((idx, a["arg"]["surf"], angle_band(s["view"])))
+                    ins_sp_surf.append((sp_, a["arg"]["surf"]))
+                    if pal:
+                        bgs_ = {x[1] for x in ins_sp_bg if x[0] == sp_} | ({ins_sp_bg[-1][1]} if ins_sp_bg else set())      # the backdrop colour: one no earlier insert in this place has, never the previous insert's
+                        rot_ = [pal[(n_ins - 1 + q_) % len(pal)] for q_ in range(len(pal))]
+                        a["arg"]["bg"] = next((c for c in rot_ if c not in bgs_), a["arg"].get("bg"))
+                        ins_sp_bg.append((sp_, a["arg"]["bg"]))
                 # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size
             if result:      # Dec 8: a result shot is fitted over the seconds it really shows too (the face-clear fit judged act seconds 1.2-2.8, a shot that shows 0-0.6 s had the cup flying across his face)
                 a["arg"]["dur"] = round(s["n"] / 30, 3)

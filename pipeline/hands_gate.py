@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import hands
+from . import hands, hands_look
 
 API = "https://generativelanguage.googleapis.com/v1beta"
 MODELS = [m for m in os.environ.get("EYES_MODELS", "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-2.5-flash-lite").split(",") if m]
@@ -89,7 +89,61 @@ def passed(r: dict | None, mid: bool) -> bool:
 KIT_SWAP = {"checkout": "desk", "desk": "parcel", "parcel": "bar", "bar": "desk"}
 
 
+def _relook(shots: list, i: int, tried: dict, only_if_over: bool = False) -> str | None:
+    """Dec 10: re-pick an insert's (place, layout, surface, backdrop) with the CALIBRATED look (hands_look: the real renderer measured every place x surface x backdrop x side once): the candidate whose predicted histogram is farthest from every insert inside the repeat window,
+    with the gate's own metric. only_if_over: only when the current look is predicted over the planner's target (after a camera swap, whose side / band changes the look). None = no calibration for this theme / nothing to do."""
+    s = shots[i]
+    a = s["act"]
+    arg = a["arg"]
+    lk_ = hands_look.Look(arg)
+    if not lk_.ok or not arg.get("surf"):
+        return None
+    ins_j = [j for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf") and not str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK]
+    others = [shots[j]["act"]["arg"] for j in ins_j]
+    near_j = [j for j in ins_j if abs(j - i) < hands.INS_WINDOW]
+    near_h = [lk_.look(shots[j]["view"], shots[j]["act"]["arg"].get("spot") or "table", shots[j]["act"]["arg"].get("surf") or "mat", shots[j]["act"]["arg"].get("bg")) for j in near_j]
+    near_h = [h for h in near_h if h is not None]
+    prev_same = any(abs(j - i) == 1 and str(shots[j]["act"]["kind"]) == str(a["kind"]) for j in ins_j)
+    if only_if_over:
+        cur = lk_.look(s["view"], arg.get("spot") or "table", arg.get("surf") or "mat", arg.get("bg"))
+        if cur is None or max([hands_look.similarity(cur, q) for q in near_h] or [0.0]) <= (hands.PLAN_SETUP_ADJ if prev_same else hands.PLAN_SETUP_MAX):
+            return None
+    pal_ = []
+    for o in others + [arg]:
+        if o.get("bg") and o["bg"] not in pal_:
+            pal_.append(o["bg"])
+    su, bu = {}, {}
+    for o in others:
+        su[o.get("surf")] = su.get(o.get("surf"), 0) + 1
+        bu[o.get("bg")] = bu.get(o.get("bg"), 0) + 1
+    seen_k = [hands.ins_key(shots[j]["act"]["arg"], shots[j]["view"]) for j in ins_j]
+    done_l = tried.setdefault(("look", i), set())
+    pk = hands.pick_ins_look(lk_, s["view"], near_h, seen_k, [], [], su, bu, pal_, prev_same, exclude=tuple(done_l) + (() if only_if_over else ((arg.get("spot"), arg.get("surf"), arg.get("bg")),)))
+    if not pk:
+        return None
+    sp, lay, sf, bg, ms = pk
+    done_l.add((sp, sf, bg))
+    arg["spot"], arg["lay"], arg["surf"] = sp, lay, sf
+    a["at"] = list(hands.SPOT_AT[sp])
+    if bg:
+        arg["bg"] = bg
+    else:
+        arg.pop("bg", None)
+    return f"calibrated look -> place {sp}, table {hands.LAY_CLASS[lay]}, surface {sf}, backdrop {bg} (predicted histogram intersection {ms:.2f} with the inserts inside the window)"
+
+
 def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()) -> str:
+    """swap one failed shot (see _swap); an insert whose camera changed is then re-looked with the calibrated table (the look depends on the camera's band + side)"""
+    v0 = shots[i]["view"]
+    r = _swap(shots, i, tried, rules)
+    if shots[i]["view"] != v0 and not str(shots[i]["act"]["kind"]).endswith("_mid"):
+        r2 = _relook(shots, i, tried, only_if_over=True)
+        if r2:
+            r += " + " + r2
+    return r
+
+
+def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()) -> str:
     """Auto-swap for a failed shot: the next camera of its kind that the plan rules allow (not equal to its neighbours); the second failure swaps the kit as well."""
     s = shots[i]
     a = s["act"]
@@ -122,10 +176,13 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
         others = [shots[j]["act"]["arg"] for j in ins_j]
         near_j = [j for j in ins_j if abs(j - i) < hands.INS_WINDOW]                       # the inserts this one is compared with for its surround (SETUP_WINDOW)
         done0 = tried.setdefault(("ins", i), set())
-        if "combo" not in done0:
+        if "combo" not in done0 or hands_look.Look(arg).ok:
             # (the colour histogram of the whole frame, and the object crop, are dominated by the room + table + backdrop: change ALL of them in one repair, against the inserts within the window)
             done0.add("combo")
             did = []
+            r_ = _relook(shots, i, tried)
+            if r_:
+                return r_
             used_s = {shots[j]["act"]["arg"].get("surf") for j in near_j} | {arg.get("surf")}
             free_s = [x for x in hands.SURFS if x not in used_s] or [x for x in hands.SURFS if x != arg.get("surf")]
             arg["surf"] = free_s[0]
