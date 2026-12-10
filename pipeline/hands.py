@@ -488,6 +488,7 @@ def hands_problems(shots: list) -> list[str]:
     prev_in = None
     last: list = []
     last_mid = None
+    spots_run: list = []
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -504,6 +505,11 @@ def hands_problems(shots: list) -> list[str]:
         if pic in seen_pairs:
             out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[pic]}")
         seen_pairs[pic] = i
+        if v in MID_VIEWS and not k.startswith("hand_throw"):
+            sp = str((s["act"].get("arg") or {}).get("spot") or "table")
+            spots_run = (spots_run + [sp])[-(SPOT_RUN_MAX + 1):]
+            if len(spots_run) > SPOT_RUN_MAX and len(set(spots_run)) == 1:
+                out.append(f"shot {i}: the work spot {sp} repeats for more than {SPOT_RUN_MAX} mids in a row")
         if v in MID_VIEWS:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
@@ -546,6 +552,19 @@ def ins_spread(v: str, hist: list) -> float:
 SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 HEAD_FOV = 62.0
+SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes (acts/hands.ts dresses each)
+STEP_SPOTS = {"serve": ["table", "counter"], "pour": ["counter", "table"], "open": ["shelf", "counter"], "write": ["table", "shelf"], "cook": ["counter", "table"], "stack": ["shelf", "table"], "hide": ["shelf", "table"]}   # what the step uses decides: cups -> table / counter, kettle -> counter, a box of tea bags -> shelf
+SPOT_RUN_MAX = 2                                                                                  # never the same spot for more than 2 mids in a row
+
+
+def pick_spot(step: str, hist: list) -> str:
+    """The work spot of a mid: the first of the step's spots that would not make 3 mids in a row (then the least used so far), else any spot that breaks the run."""
+    pool = STEP_SPOTS.get(step) or list(SPOT_AT)
+    run = hist[-SPOT_RUN_MAX:] if len(hist) >= SPOT_RUN_MAX and len(set(hist[-SPOT_RUN_MAX:])) == 1 else []
+    ok = [x for x in pool if not (run and x == run[0])]
+    if not ok:
+        ok = [x for x in SPOT_AT if not (run and x == run[0]) and x != hist[-1]] or [x for x in SPOT_AT if x != run[0]]
+    return min(ok, key=lambda x: (hist.count(x), ok.index(x)))
 
 
 def head_box(view: str, hs: int) -> tuple[float, float, float]:
@@ -673,6 +692,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     shots[:] = out
     groups = result_of(shots)
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
+    mid_spots = []
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
@@ -729,6 +749,10 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
+                sp_ = pick_spot(base[len(ACT_PREFIX):], mid_spots)
+                mid_spots.append(sp_)
+                a["arg"]["spot"] = sp_
+                a["at"] = list(SPOT_AT[sp_])
             if not result:
                 line_ig[lk_] = ig + 1
             nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))

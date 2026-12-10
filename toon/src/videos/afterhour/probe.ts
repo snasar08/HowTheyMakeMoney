@@ -129,6 +129,18 @@ export function probeFrame(p: ProbeIn) {
       // Dec 8 (Sam: hands missing from the inserts): how many rig hands have their centre inside the frame (hands_empty gate: 0 = no hand in the picture)
       let handsIn = 0;
       if (rig) scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const q = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).project(cam); if (q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1) handsIn++; });
+      // Dec 9 (tea9 tiles 3 + 15: a tube forearm across half the picture; gate forearm_long): the part of each forearm that shows (hand centre -> where the sleeve leaves the frame, or its far end if that is inside), in frame heights,
+      // divided by the hand's own diameter in frame heights. A forearm has a fixed length: a long visible one means the hand is far from the edge it comes from.
+      let fore = 0, foreLen = 0, foreHand = 0;
+      if (rig) scene.traverse((o) => { if (o.name !== "forearm_sleeve" || !visibleChain(o)) return; const hd = o.parent?.children.find((q) => q.name === "forearm_hand"); if (!hd) return; o.updateWorldMatrix(true, false); hd.updateWorldMatrix(true, false);
+        const h = new THREE.Vector3().setFromMatrixPosition(hd.matrixWorld), rad = ((hd as THREE.Mesh).geometry as THREE.SphereGeometry).parameters.radius * new THREE.Vector3().setFromMatrixScale(hd.matrixWorld).x;
+        const ea = o.localToWorld(new THREE.Vector3(0, 0.5, 0)), eb = o.localToWorld(new THREE.Vector3(0, -0.5, 0)), far = ea.distanceTo(h) > eb.distanceTo(h) ? ea : eb;
+        const p0 = h.clone().project(cam); if (p0.z > 1 || Math.abs(p0.x) > 1 || Math.abs(p0.y) > 1) return;
+        const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), hs = Math.abs(h.clone().addScaledVector(up, rad).project(cam).y - p0.y);
+        let ln = 0, prev = p0, vq = new THREE.Vector3();   // walk the sleeve in 3D (a far end behind the lens projects wrongly): the screen path length until it leaves the frame
+        for (let i = 1; i <= 48; i++) { vq.copy(h).lerp(far, i / 48).project(cam); if (vq.z > 1 || Math.abs(vq.x) > 1 || Math.abs(vq.y) > 1) break; ln += Math.hypot((vq.x - prev.x) * (1080 / 1920) / 2, (vq.y - prev.y) / 2); prev = vq.clone(); }
+        const ratio = ln / Math.max(1e-6, hs);
+        if (ratio > fore) { fore = ratio; foreLen = ln; foreHand = hs; } });
       // Dec 9 (Sam, tea8: the hands never touched the cup, the jug floated): (1) hand_contact: the screen boxes of the rig hands + the gap (metres) from the nearest hand / thumb sphere to the object's world box;
       // (2) unsupported: every top-level part of the step object must rest on the table (its base at the table top) or on another supported part, or be held (a hand / thumb sphere within 4 cm), else it floats
       const hp: { c: THREE.Vector3; r: number; hand: boolean }[] = [];
@@ -150,7 +162,7 @@ export function probeFrame(p: ProbeIn) {
         kids.forEach((k, i) => { if (!okv[i]) unsup.push(k.n + " base " + (k.b.min.y - tY).toFixed(2) + " m over the table, nearest hand " + (gapTo(k.b) * 100).toFixed(0) + " cm"); });
       }
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup };
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup, fore: +fore.toFixed(2), foreLen: +foreLen.toFixed(3), foreHand: +foreHand.toFixed(3) };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

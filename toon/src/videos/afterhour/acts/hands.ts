@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "" };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -125,15 +125,23 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   const mm = mesh(v === 1 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(1.0, 0.62), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.006, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; G.add(mm);
   if (v !== 1) bx(G, 1.25, 0.014, 0.05, th.accent, 0, TY + 0.009, 0.28, 0);
   // --- the brand's wall behind the hero: its colour, a pattern, the name in plain text, the hq details
-  const W0 = th.kit === "range" ? 12 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
-  const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
-  bx(G, W0, 0.5, 0.08, th.table, wx, 0.25, wz + 0.05, 0.01);                                                         // skirting
+  const spot = th.spot, W0 = th.kit === "range" ? 12 : spot === "shelf" ? 4.4 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
+  if (spot !== "counter") { const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), spot === "shelf" ? pmat((th.seed >> 4) % 4, mixc(th.table, "#ffffff", 0.12), mixc(th.table, "#ffffff", 0.24), 3) : pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
+    bx(G, W0, 0.5, 0.08, th.table, wx, 0.25, wz + 0.05, 0.01); }                                                        // skirting (Dec 9: the counter spot works at the diner's own counter: no stage wall in front of it)
   const sgn = (rnd() < 0.5 ? -1 : 1) * (th.var % 2 ? -1 : 1);   // the second time a camera comes back the room is mirrored
-  const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, 2.3, wz + 0.04); G.add(sign);
-  const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, 2.3, wz + 0.05); G.add(wb);
-  if (th.walls[1]) { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); G.add(s2); }
+  const sign = label((th.walls[0] || th.name || th.text).toUpperCase().slice(0, 22), 1.3, 0.38, th.accent, "#10131c", 100); sign.position.set(sgn * 0.7, spot === "shelf" ? 3.15 : 2.3, wz + 0.04); if (spot !== "counter") G.add(sign);
+  const wb = badge(th, 0.5, false); wb.position.set(sgn * 0.7 - sgn * 0.95, spot === "shelf" ? 3.15 : 2.3, wz + 0.05); if (spot !== "counter") G.add(wb);
+  if (th.walls[1] && spot === "table") { const s2 = label(th.walls[1].toUpperCase().slice(0, 24), 1.2, 0.2, th.mat, th.tcol, 70); s2.position.set(sgn * 0.7, 2.02, wz + 0.04); G.add(s2); }
   const det = th.details.length ? th.details : ["shelves", "screens"];
-  det.slice(0, 3).forEach((d, i) => {
+  if (spot === "shelf") {   // Dec 9 (tea9: the same café 8 times): the SHELF spot, a wall of tea boxes + tins right behind him (picked when the step uses a box / bag)
+    for (let r = 0; r < 4; r++) { bx(G, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(G, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(G, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
+  }
+  if (spot === "counter") {   // the COUNTER spot (picked for a kettle / cup step): the diner's own counter behind him, with the kettle, a rack of cups and tea tins on it (the counter top is y 1.1, 2.6 m behind him)
+    const CZ = -2.6; const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
+    for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, -1.0 + i * 0.13, 1.1 + 0.055, CZ + 0.1, 0.008, 0.035);
+    for (let i = 0; i < 3; i++) cy(G, 0.09, 0.22, [th.mat, th.accent2, th.accent][i], 0.2 + i * 0.3, 1.1 + 0.11, CZ - 0.05, 0.01);
+  }
+  if (spot === "table") det.slice(0, 3).forEach((d, i) => {
     const x0 = -sgn * (1.0 + i * 0.1);
     if (d === "shelves") for (let r = 0; r < 2; r++) { bx(G, 1.6, 0.04, 0.3, th.table, x0 - 0.4, 1.2 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 4; k++) pack(G, th, x0 - 1.0 + k * 0.4, 1.22 + r * 0.55, wz + 0.2, 0.28, 0.22 + (k % 2) * 0.06, 0.2, k + r); }
     else if (d === "screens") for (let k = 0; k < 2; k++) { const m = label(["BAR", "OK"][k], 0.62, 0.38, "#0e1018", k ? th.accent2 : th.accent, 120); m.position.set(x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.06); G.add(m); bx(G, 0.66, 0.42, 0.03, th.table, x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.04, 0.008); }
