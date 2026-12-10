@@ -717,7 +717,8 @@ def head_fits(view: str, hs: int) -> bool:
 def mid_cands(hs: int, heads: list) -> list:
     """The mid cameras for a person standing on side hs: the camera on his side of the table (so the shot looks at his profile / three-quarter face, never the lens), whose head box is not the same as any of the last 3 mids'."""
     base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
-    ok = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads[-3:])]
+    ok_all = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads)]      # Dec 10 (tea13 shot 18 vs 7, SSIM 0.50): the repeat gate compares a mid with EVERY earlier shot: first a head box unlike all earlier mids'
+    ok = ok_all or [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads[-3:])]
     return ok or base or [v for v in MID_VIEWS if view_ok(v) and head_fits(v, hs)] or [v for v in MID_VIEWS if view_ok(v)]
 
 
