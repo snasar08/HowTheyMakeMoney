@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from pipeline import quality_gates as qg, toon
+from pipeline import quality_gates as qg, toon, room_kits
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -52,7 +52,8 @@ def test_messi_plan_causes_fixed():
     p = toon.make_plan(s)
     shots = p["ah"]["shots"] if "ah" in p else toon.ah_shots(p)
     kinds = [(x.get("act") or {}).get("kind") for x in shots]
-    assert "bump_screen" in kinds and "watch_counter" not in kinds       # an athlete does something to his number screen
+    assert "bump_screen" not in kinds and "watch_counter" not in kinds       # Dec 10: a wind-up behind a wall screen / a counter stare reads as standing: an athlete plays his sport / a real action
+    assert set(kinds) - {None} <= set(room_kits.LIVE_ACTION_ACTS) and not qg.check_hero_acts(shots)
     for x in shots:
         assert not any(c.get("fg") for c in x["chars"][1:])
         for c in x["chars"]:
@@ -469,3 +470,31 @@ def test_dec9_blob_frame_ignores_a_dim_backdrop_behind_a_visible_singer():
     """Dec 9 (Taylor, dim studio / bus zones): a near-black flat backdrop behind a lit singer is not a blob in the lens"""
     fx = Path(__file__).parent / "fixtures" / "taylor8"
     assert not qg.check_blob_frame([{"f": 102, "shot": 2}, {"f": 419, "shot": 9}], str(fx / "t"))
+
+
+def test_hero_act_rules_idle_indoor_outdoor_repeat_and_face():
+    mk = lambda kind, zone="", zi=0, **kw: {"a": 0, "n": 40, "build": {"theme": {"zone": zone}}, "act": {"kind": kind}, "zi": zi, "chars": [{"look": {"beard": "full", "skin": "#d9a577"}}], **kw}
+    rules = lambda shots: [f["rule"] for f in qg.check_hero_acts(shots)]
+    assert "hero_idle_act" in rules([mk("stand")]) and "hero_idle_act" in rules([mk("bump_screen")]) and "hero_idle_act" in rules([{"a": 0, "build": {"theme": {}}, "chars": []}])
+    assert "hero_idle_act" not in rules([mk("soccer_dribble")])
+    assert "indoor_act_outdoors" in rules([mk("sign_at_desk", "field")]) and "indoor_act_outdoors" not in rules([mk("sign_at_desk", "press")])
+    assert "indoor_act_outdoors" in rules([{**mk("sign_at_desk"), "build": None, "set": "pitch"}])
+    assert "act_zone_repeat" in rules([mk("sing_stage", "", 0), mk("guitar", "", 0), mk("sing_stage", "", 0)])      # another line, same act + zone
+    assert "act_zone_repeat" not in rules([mk("sing_stage", "", 0), mk("sing_stage", "", 0), mk("sing_stage", "", 1)])      # cuts of one line
+    assert "act_zone_repeat" not in rules([mk("sing_stage", "", 0), mk("guitar", "", 0), mk("sing_stage", "mirror", 1)])
+    shots = [mk("sing_stage"), mk("sing_stage", zi=1)]
+    shots[1]["chars"] = [{"look": {"beard": "goatee", "skin": "#d9a577"}}]
+    assert "face_variant" in rules(shots)
+
+
+def test_autofix_changes_the_act_for_a_repeated_act_in_the_same_zone_and_never_puts_a_desk_on_a_pitch():
+    zones = [{"id": "stage", "kind": "", "theme": {}}, {"id": "field", "kind": "field", "theme": {"zone": "field"}}, {"id": "press", "kind": "press", "theme": {"zone": "press"}}]
+    mk = lambda kind, zi, n0: {"a": n0, "n": 40, "build": {"theme": {"zone": zones[zi]["kind"]}, "pieces": []}, "act": {"kind": kind}, "zi": zi, "chars": [{"look": {}}]}
+    shots = [mk("sing_stage", 0, 0), mk("guitar", 0, 40), mk("sing_stage", 0, 80)]
+    plan = {"live_zones": zones, "live_field": "music", "live_sport": None}
+    v = {"fails": [{"rule": "repeated_shot", "shot": 2, "frame": 100, "detail": "shot 2 looks like shot 0: blurred-picture difference 20 (< 34)"}]}
+    done = qg.autofix(shots, v, plan)
+    assert shots[2]["act"]["kind"] not in ("sing_stage", "guitar") and any("instead of 'sing_stage'" in d for d in done)
+    desk = [mk("sign_at_desk", 1, 0)]
+    qg.autofix(desk, {"fails": [{"rule": "indoor_act_outdoors", "shot": 0, "frame": 0, "detail": ""}]}, plan)
+    assert desk[0]["zi"] != 1

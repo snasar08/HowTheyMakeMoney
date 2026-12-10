@@ -408,6 +408,31 @@ LIVE_MOVING_ACTS = ("home_cheer", "clean_ocean", "pump_well", "plant_tree", "bum
                     "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")
 
 
+# Dec 10 (Sam, Messi sheet): nobody is ever idle, and a desk never stands on a pitch.
+# LIVE_PASSIVE_ACTS look like standing in the picture (a wind-up behind a wall screen, a stare at a counter): never planned for the hero.
+# LIVE_ACTION_ACTS = the acts a hero shot may play (his body does something the whole time). INDOOR_ACTS need a room (desk / board / screen / counter), never a field zone.
+LIVE_PASSIVE_ACTS = ("bump_screen", "watch_counter")
+LIVE_ACTION_ACTS = tuple(a for a in LIVE_MOVING_ACTS if a not in LIVE_PASSIVE_ACTS) + (
+    "trophy_lift", "goal_celebrate", "tennis_serve", "golf_swing", "sprint_finish", "punch", "swim", "gym_flip", "hockey_skate", "touchdown", "bat_swing", "pitch", "throw_cash")
+INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map")
+OUTDOOR_ZONE_KINDS = ("field",)
+LIVE_REPEAT_WINDOW = 12      # two non-insert hero shots within this many shots never share (act, zone) unless they are cuts of ONE line (a run of the same act)
+OUTDOOR_SETS = ("pitch", "court", "gridiron", "diamond", "tennis", "golf", "rink", "track", "pool", "quay", "farm", "beach", "town", "street", "oldtown")
+# the acts that can stand in for another one on a different line / in a different room: his own work first (performance), then behind-the-scenes acts
+LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "home_cheer", "count_cash", "raise_trophy", "sign_at_desk"),
+                 "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer", "gaming"),
+                 "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer", "code_screens"),
+                 "film": ("mocap_suit", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer"),
+                 "default": ("sign_at_desk", "count_cash", "raise_trophy", "carry_box", "home_cheer", "slap_card")}
+# what a line says -> the act (first match wins); "SPORT" = the hero's own sport act, "OWN" = his field's own work act
+LIVE_LINE_ACTS = [(r"\b(sign\w*|contract|deal|agree\w*|join\w*|offer\w*|draft\w*)\b", "sign_at_desk"),
+                  (r"\b(trophy|trophies|won|wins?|winning|champion\w*|titles?|cups?|awards?|medals?|mvp|crown\w*|grammys?|oscars?|records?)\b", "raise_trophy"),
+                  (r"\b(paid|pays?|earn\w*|made|million|billion|dollars?|cash|money|salary|worth|sales?)\b", "count_cash"),
+                  (r"\b(goals?|scor\w*|shoot\w*|shots?|kick\w*|points?|penalt\w*|dribbl\w*|jugg\w*|passes|train\w*|practi[cs]\w*|match\w*|games?|play\w*)\b", "SPORT"),
+                  (r"\b(sing\w*|sang|songs?|concerts?|perform\w*|stage|tours?|shows?|crowds?|fans?|dance\w*|album\w*|records?)\b", "OWN"),
+                  (r"\b(writ\w+|wrote|notes?|lyrics?|letters?|desk)\b", "sign_at_desk")]
+
+
 def live_theme_text(script: dict, row) -> dict:
     """the plain-text strings of his room: team / company (brand name), his surname, his number (brand block "number" first)"""
     b = script.get("brand") if isinstance(script.get("brand"), dict) else {}

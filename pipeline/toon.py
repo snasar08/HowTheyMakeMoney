@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 from . import lp_hero
+from .room_kits import LIVE_REPEAT_WINDOW, LIVE_ACTION_ACTS, LIVE_PASSIVE_ACTS, LIVE_LINE_ACTS, INDOOR_ACTS, OUTDOOR_ZONE_KINDS, OUTDOOR_SETS
 
 FPS = 30
 SKIN = {"light": "#f5c9a0", "tan": "#d9a577", "brown": "#a8744a", "dark": "#6b4630"}
@@ -2231,9 +2232,11 @@ def live_zone_hits(zones: list, text: str) -> list[int]:
     return [len(re.findall(z.get("rx") or r"$^", text or "", re.I)) for z in zones]
 
 
-def live_zone_pick(hits: list, used: dict, run: list, n: int) -> int:
+def live_zone_pick(hits: list, used: dict, run: list, n: int, zones: list | None = None, act: str | None = None) -> int:
     """the zone for one cut: the one the line talks about most, but a zone that already has many shots of the reel loses 1 point per shot (the reel visits ALL its zones), and a zone is never the 3rd shot in a row"""
     ok = [i for i in range(len(hits)) if not (len(run) >= LIVE_ZONE_RUN and all(r == i for r in run[-LIVE_ZONE_RUN:]))]
+    if zones:      # Dec 10 (Messi: a desk on the pitch): an indoor-only act never goes to an outdoor zone
+        ok = [i for i in ok if live_zone_allows(act, zones[i])] or [i for i in range(len(hits)) if live_zone_allows(act, zones[i])] or ok
     return max(ok, key=lambda i: (4 * hits[i] - used.get(i, 0), -i))
 
 
@@ -2260,10 +2263,11 @@ def live_place_track(shots: list, zones: list) -> int:
         if s.get("_k") != cur_k:
             cur_k = s.get("_k")
             hits = live_zone_hits(zones, str(s.get("_txt") or s.get("text") or ""))
+        akind = (s.get("act") or {}).get("kind") if isinstance(s.get("act"), dict) else None
         if zone_insert(s):
-            zi = prev_zi if prev_zi is not None else live_zone_pick(hits, used_z, run, n)      # (an insert has no room behind it: it keeps the zone of the shot before)
+            zi = prev_zi if prev_zi is not None else live_zone_pick(hits, used_z, run, n, zones, akind)      # (an insert has no room behind it: it keeps the zone of the shot before)
         else:
-            zi = live_zone_pick(hits, used_z, run, n)
+            zi = live_zone_pick(hits, used_z, run, n, zones, akind)
             run.append(zi)
             used_z[zi] = used_z.get(zi, 0) + 1
         if zi != prev_zi and not zone_insert(s):
@@ -2351,7 +2355,7 @@ def live_spread_closeups(shots: list, zones: list) -> int:
         def run_ok(c):
             zs = [c if q == me else z for q, z in enumerate(seq)]
             return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
-        cand = [c for c in range(len(zones)) if c != s["zi"] and not bad(c) and run_ok(c)]
+        cand = [c for c in range(len(zones)) if c != s["zi"] and not bad(c) and run_ok(c) and live_zone_allows((s.get("act") or {}).get("kind"), zones[c])]
         if cand:
             c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0]))
             visit = sum(1 for j in idx if j < i and shots[j]["zi"] == c)
@@ -2461,12 +2465,155 @@ def live_piece_act(piece: dict | None, line: str = "") -> str:
     return next((a for rx, a in LIVE_PIECE_ACT if re.search(rx, nm)), "carry_box")
 
 
+def _approved_acts() -> set:
+    try:
+        return set(json.loads((Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts/approved.json").read_text(encoding="utf-8")).get("approved") or [])
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def live_sport_acts(sport: str | None) -> list[str]:
+    """Dec 10: the hero's own sport acts (approved ones only), in the order the planner rotates them"""
+    fam = ah_actions.SPORT_FAMILY.get(sport or "", [])
+    ok = _approved_acts()
+    return [a for a in fam if a in ok and a in LIVE_ACTION_ACTS]
+
+
+def live_alt_pool(field: str, sport: str | None) -> list[str]:
+    """Dec 10: the acts a hero shot may play, best first: an athlete's own sport acts, then his field's work acts / behind-the-scenes acts (room_kits.LIVE_ALT_ACTS), then the generic action acts"""
+    base = list(room_kits_mod().LIVE_ALT_ACTS.get(field) or room_kits_mod().LIVE_ALT_ACTS["default"])
+    if field == "locker":
+        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash", "lift_weights", "home_cheer"]
+    out: list = []
+    for a in base:
+        if a not in out and a in LIVE_ACTION_ACTS:
+            out.append(a)
+    return out
+
+
+def room_kits_mod():
+    from . import room_kits
+    return room_kits
+
+
+def live_zone_allows(act_kind: str | None, zone: dict | None) -> bool:
+    """Dec 10 (Sam, Messi sheet: a desk and chair on the grass pitch): an indoor-only act (desk, board, screen, counter) never plays in an outdoor zone"""
+    if act_kind in INDOOR_ACTS and str((zone or {}).get("kind") or "") in OUTDOOR_ZONE_KINDS:
+        return False
+    return True
+
+
+def live_hero_act(line: str, cur: str | None, field: str, sport: str | None, prev: str | None = None, avoid: tuple = ()) -> str:
+    """Dec 10 (Sam, Messi sheet: shots standing and smiling): nobody is ever idle. The act a hero shot plays: his planned act if it is a real action tied to this line;
+    else the act the line's verbs / nouns ask for (a signing -> the desk, an award -> the trophy, a goal -> his sport, a song -> his own work); else his sport / field act."""
+    pool = live_alt_pool(field, sport)
+    good = bool(cur in LIVE_ACTION_ACTS and cur not in LIVE_PASSIVE_ACTS and live_act_fits_line(cur, line))
+    if good and cur not in avoid:
+        return cur
+    own = pool[0] if pool else "home_cheer"
+    sport_acts = live_sport_acts(sport)
+    for rx, act in LIVE_LINE_ACTS:
+        if not re.search(rx, line or "", re.I):
+            continue
+        a = (sport_acts[0] if sport_acts else None) if act == "SPORT" else own if act == "OWN" else act
+        if a and a in LIVE_ACTION_ACTS and a != prev and a not in avoid and live_act_fits_line(a, line) and (a in pool or act not in ("SPORT", "OWN")):
+            return a
+    alt = next((a for a in pool if a != prev and a not in avoid and live_act_fits_line(a, line)), None)
+    return alt or (cur if good else next((a for a in pool if a != prev and live_act_fits_line(a, line)), own))      # (every act of the pool is used: reuse; the zone then differs, live_act_zone_unique)
+
+
 LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
 
-def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "", zones: list | None = None) -> None:
+def act_runs(shots: list) -> list[list[int]]:
+    """the cuts of ONE line = consecutive room shots (inserts included) playing the same act"""
+    runs: list = []
+    for i, s in enumerate(shots):
+        k = (s.get("act") or {}).get("kind") if isinstance(s.get("act"), dict) else None
+        if not s.get("build") or not k:
+            continue
+        if runs and shots[runs[-1][-1]].get("build") and runs[-1][-1] == i - 1 and (shots[i - 1].get("act") or {}).get("kind") == k:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    return runs
+
+
+def live_act_zone_unique(shots: list, zones: list) -> int:
+    """Dec 10 (Sam, Taylor: three repeated_shot fails = the same singer pose on the same pink stage): two hero shots of DIFFERENT lines within LIVE_REPEAT_WINDOW shots never share (act, zone).
+    The planner already gives every line an act no earlier line has (live_hero_act); where the pool ran out, the later shot moves to another ROOM (a zone whose (act, zone) is free, the act's
+    indoor rule kept, never a 3rd shot in a row in one zone), not just another camera. Returns how many shots moved."""
+    if len(zones) < 2:
+        return 0
+    n, home = 0, dict(zones[0].get("theme") or {})
+    runs = act_runs(shots)
+    run_of = {i: r for r, ids in enumerate(runs) for i in ids}
+    for r, ids in enumerate(runs):
+        for i in ids:
+            s = shots[i]
+            if zone_insert(s) or s.get("zi") is None or (s.get("act") or {}).get("kind") == "open_door":
+                continue
+            kind = s["act"]["kind"]
+            taken = lambda c, i=i, r=r, kind=kind: any(run_of.get(j) != r and (shots[j].get("act") or {}).get("kind") == kind and shots[j].get("zi") == c and abs(i - j) <= LIVE_REPEAT_WINDOW   # noqa: E731
+                                                       for j in run_of if j != i and shots[j].get("zi") is not None and not zone_insert(shots[j]))
+            if not taken(s["zi"]):
+                continue
+            idx = [k for k, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not zone_insert(x)]
+            seq = [shots[k]["zi"] for k in idx]
+            me = idx.index(i)
+
+            def run_ok(c, me=me, seq=seq):
+                zs = [c if q == me else z for q, z in enumerate(seq)]
+                return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
+            cand = [c for c in range(len(zones)) if c != s["zi"] and not taken(c) and run_ok(c) and live_zone_allows(kind, zones[c])]
+            if cand:
+                near = [shots[j]["zi"] for j in idx if j != i and abs(j - i) <= 2 and shots[j].get("zi") is not None]
+                c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[z]) for z in near] or [1.0]))
+                visit = sum(1 for j in idx if j < i and shots[j]["zi"] == c)
+                live_set_zone(s, zones[c], home, min(visit, 2))
+                s["zi"] = c
+                n += 1
+    return n
+
+
+def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
+    """Dec 10: shot i's whole line (its run of cuts with the same act) plays `kind` instead; hand inserts keep their object rig. Returns the shots changed"""
+    run = next((r for r in act_runs(shots) if i in r), [i])
+    done = []
+    for q in run:
+        a = shots[q].get("act") or {}
+        if a.get("pins"):
+            continue
+        a = {k: v for k, v in a.items() if k not in ("kind", "text", "text2", "sway", "obj")}
+        a["kind"] = kind
+        if kind in ("count_cash", "raise_trophy", "guitar", "sing_stage"):
+            a["sway"] = 0.32
+        shots[q]["act"] = a
+        done.append(q)
+    return done
+
+
+def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: list | None = None) -> str | None:
+    """Dec 10: another action act for shot i's line: not the act itself, not an act a shot within LIVE_REPEAT_WINDOW (outside the line) plays in this zone, not an act its neighbours play,
+    and one this shot's zone allows (a desk never on a pitch). Performance acts come first, behind-the-scenes acts after (room_kits.LIVE_ALT_ACTS)."""
+    s = shots[i]
+    kind = (s.get("act") or {}).get("kind")
+    run = next((r for r in act_runs(shots) if i in r), [i])
+    zs = [shots[q].get("zi") for q in run if shots[q].get("zi") is not None]
+    near = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, run[0] - 1), min(len(shots), run[-1] + 2)) if j not in run}
+    used = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run and abs(j - i) <= LIVE_REPEAT_WINDOW and shots[j].get("zi") in zs}
+    for a in live_alt_pool(field, sport):
+        if a == kind or a in near or a in used or not live_act_fits_line(a, ""):
+            continue
+        if zones and not all(live_zone_allows(a, zones[z]) for z in zs):
+            continue
+        return a
+    return None
+
+
+def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "", zones: list | None = None, sport: str | None = None) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
     seen: set = set()
@@ -2507,6 +2654,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
                 line_act[k] = cur if cur in LIVE_MOVING_ACTS else live_piece_act((b.get("pieces") or [None])[-1], ltxt)
                 if not live_act_fits_line(line_act[k], ltxt) and live_own_act(field, last_live_act):      # Dec 7: his own work, not a stare at a counter / a trophy stand
                     line_act[k] = live_own_act(field, last_live_act)
+                line_act[k] = live_hero_act(ltxt, line_act[k], field, sport, last_live_act, tuple(v for kk, v in line_act.items() if kk != k))      # Dec 10 (Taylor: three sing_stage lines = the same pink-stage picture 3 times): each line takes an act no earlier line has; Dec 10: a real action tied to the line (never a passive wind-up / counter stare / stand)
                 last_live_act = line_act[k]
             else:
                 line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
@@ -2717,6 +2865,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
+        live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
@@ -3042,7 +3191,8 @@ def ah_shots(plan: dict) -> list:
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
-        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0), str(plan.get("live_field") or ""), plan.get("live_zones"))
+        plan["live_sport"] = ctx.get("sport") if plan.get("live") else None
+        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0), str(plan.get("live_field") or ""), plan.get("live_zones"), ctx.get("sport"))
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

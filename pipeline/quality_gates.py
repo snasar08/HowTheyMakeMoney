@@ -460,6 +460,7 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
                 fails.append({"rule": "zone_run", "shot": i, "frame": s.get("a"), "detail": f"{run} non-insert shots in a row in zone {z or 'home'!r}: move the line to another zone of his world"})
         if len(seen_z) < 2 and sum(1 for s in shots if s.get("build")) >= 6:
             fails.append({"rule": "zone_track", "shot": 0, "frame": 0, "detail": "the whole reel stays in one place: the lines must move through the zones of his world"})
+    fails += check_hero_acts(shots)
     for i, s in enumerate(shots):
         for c in s.get("cards") or []:
             k = card_key(c)
@@ -471,6 +472,57 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
             if w in seen_w:
                 fails.append({"rule": "wide_repeat", "shot": i, "frame": s.get("a"), "detail": f"wide {w} already used in shot {seen_w[w]}: a wide must be a new (side, size, zone, hero position) combination"})
             seen_w.setdefault(w, i)
+    return fails
+
+
+FACE_KEYS_IGNORED = ("flat", "text")
+
+
+def check_hero_acts(shots: list[dict]) -> list[dict]:
+    """Dec 10 (Sam, Messi sheet: shots standing and smiling, a desk on the pitch, a moustache-only face, Taylor's same pose on the same stage): plan rules for a LIVE reel.
+    (1) hero_idle_act: every hero shot plays a real ACTION act (room_kits.LIVE_ACTION_ACTS): a stand / idle / talk pose, no act, or a passive one (a wind-up behind a wall screen, a counter stare) fails.
+    (2) indoor_act_outdoors: an indoor-only act (desk, board, screen, counter) in an outdoor zone / outdoor set fails.
+    (3) act_zone_repeat: two shots of DIFFERENT lines (a line = a run of cuts with the same act) within LIVE_REPEAT_WINDOW shots never share (act, zone): another act or another room, not just another camera.
+    (4) face_variant: the hero's look (beard, hair, skin, hat, glasses ...) is the same in every shot."""
+    from . import room_kits as rk
+    fails: list[dict] = []
+    for i, s in enumerate(shots):
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        kind = a.get("kind")
+        if a.get("pins") or s.get("pic") == "prop" or not (s.get("build") or s.get("act") or s.get("chars")):      # a hand insert / an object picture / a bare plan stub: no person to judge
+            continue
+        if kind not in rk.LIVE_ACTION_ACTS:
+            fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is a stand / idle / talk pose or a passive act: nobody is ever idle, give him an action tied to the line (his sport, his work, a signing, a trophy ...)"})
+        zone = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
+        if kind in rk.INDOOR_ACTS and (zone in rk.OUTDOOR_ZONE_KINDS or (not s.get("build") and s.get("set") in rk.OUTDOOR_SETS)):
+            fails.append({"rule": "indoor_act_outdoors", "shot": i, "frame": s.get("a"), "detail": f"{kind!r} needs a room (desk / board / screen / counter) but the shot is in the outdoor {zone or s.get('set')!r}"})
+    runs, run_of = [], {}
+    for i, s in enumerate(shots):
+        k = (s.get("act") or {}).get("kind") if isinstance(s.get("act"), dict) else None
+        if not s.get("build") or not k:
+            continue
+        if runs and runs[-1][-1] == i - 1 and (shots[i - 1].get("act") or {}).get("kind") == k:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+        run_of[i] = len(runs) - 1
+    for i, r in sorted(run_of.items()):
+        s = shots[i]
+        a = s["act"]
+        if a.get("pins") or s.get("zi") is None or a.get("kind") == "open_door":
+            continue
+        for j, rj in run_of.items():
+            x = shots[j]
+            if j < i and rj != r and not (x.get("act") or {}).get("pins") and x.get("zi") == s.get("zi") and x["act"].get("kind") == a.get("kind") and i - j <= rk.LIVE_REPEAT_WINDOW:
+                fails.append({"rule": "act_zone_repeat", "shot": i, "frame": s.get("a"), "detail": f"act {a.get('kind')!r} in zone #{s.get('zi')} was already played by shot {j} (a different line): another act or another room, not just another camera"})
+                break
+    looks = [(i, {k: v for k, v in ((s.get("chars") or [{}])[0].get("look") or {}).items() if k not in FACE_KEYS_IGNORED}) for i, s in enumerate(shots) if s.get("chars")]
+    if looks:
+        ref = looks[0][1]
+        for i, lk in looks[1:]:
+            diff = sorted(k for k in set(ref) | set(lk) if ref.get(k) != lk.get(k))
+            if diff:
+                fails.append({"rule": "face_variant", "shot": i, "frame": shots[i].get("a"), "detail": f"the hero's look differs from shot {looks[0][0]} in {diff}: his face / kit must be the same in every shot"})
     return fails
 
 
@@ -642,6 +694,45 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
     from . import toon as _toon
     zones = (plan or {}).get("live_zones") or []
+    field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
+    for i in sorted(by.get("hero_idle_act", set())):      # Dec 10: nobody is ever idle: the line's act becomes an action act of his sport / work
+        if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in _toon.LIVE_ACTION_ACTS:
+            nxt = _toon.live_other_act(shots, i, field, sport, zones) or next((a for a in _toon.live_alt_pool(field, sport)), None)
+            if nxt:
+                live = _toon.live_swap_act(shots, i, nxt)
+                done.append(f"shots {live}: idle / passive act replaced by the action act {nxt!r}")
+    for i in sorted(by.get("indoor_act_outdoors", set())):      # Dec 10: a desk never stands on a pitch: the shot moves to an indoor zone of his world; none -> another act
+        if 0 <= i < len(shots):
+            k = (shots[i].get("act") or {}).get("kind")
+            ok = [c for c in range(len(zones)) if _toon.live_zone_allows(k, zones[c])] if shots[i].get("zi") is not None and not _toon.live_zone_allows(k, zones[shots[i]["zi"]]) else []
+            if ok:
+                idx = [q for q, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
+                seq, me = [shots[q]["zi"] for q in idx], (idx.index(i) if i in idx else -1)
+                run_ok = lambda c: all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
+                good = [c for c in ok if run_ok(c)] or ok
+                c = max(good, key=lambda c: min([_toon.zone_distance(zones[c], zones[shots[q]["zi"]]) for q in idx if q != i and abs(q - i) <= 2] or [1.0]))
+                _toon.live_set_zone(shots[i], zones[c], dict(zones[0].get("theme") or {}), 0); shots[i]["zi"] = c
+                done.append(f"shot {i}: {k!r} needs a room - moved to the indoor zone {zones[c]['id']!r}")
+            else:
+                nxt = _toon.live_other_act(shots, i, field, sport, zones)
+                if nxt:
+                    done.append(f"shots {_toon.live_swap_act(shots, i, nxt)}: {k!r} cannot play outdoors - {nxt!r} instead")
+    for i in sorted(by.get("act_zone_repeat", set()) | by.get("repeated_shot", set())):      # Dec 10 (Taylor 3x repeated_shot: the same singer pose on the same pink stage): a shot that repeats another one's act in the same zone changes the ACT first (another performance / behind-the-scenes act), then the room
+        if 0 <= i < len(shots) and shots[i].get("build") and not _toon.zone_insert(shots[i]) and (shots[i].get("act") or {}).get("kind") not in (None, "open_door"):
+            like = {int(m) for x in verdict["fails"] if x["rule"] in ("repeated_shot", "act_zone_repeat") and x["shot"] == i for m in re.findall(r"(?:like shot|by shot) (\d+)", str(x["detail"]))}
+            k = shots[i]["act"]["kind"]
+            same = [j for j in like if 0 <= j < len(shots) and (shots[j].get("act") or {}).get("kind") == k] or ([j for j in range(i) if (shots[j].get("act") or {}).get("kind") == k and shots[j].get("zi") == shots[i].get("zi") and j not in next((r for r in _toon.act_runs(shots) if i in r), [])] if i in by.get("act_zone_repeat", set()) else [])
+            if same and int(shots[i].get("_atried", 0)) < 2:
+                nxt = _toon.live_other_act(shots, i, field, sport, zones)
+                if nxt:
+                    for q in _toon.live_swap_act(shots, i, nxt):
+                        shots[q]["_atried"] = int(shots[q].get("_atried", 0)) + 1
+                    done.append(f"shot {i}: repeats shot {same[0]}'s act in the same zone - the line plays {nxt!r} instead of {k!r}")
+                    by.get("repeated_shot", set()).discard(i)
+    for i in sorted(by.get("face_variant", set())):      # Dec 10: the hero's look is the one of shot 0 in every shot
+        if 0 < i < len(shots) and shots[0].get("chars") and shots[i].get("chars"):
+            shots[i]["chars"][0]["look"] = dict(shots[0]["chars"][0].get("look") or {})
+            done.append(f"shot {i}: hero look reset to the look of shot 0")
     if len(zones) >= 2:      # Dec 9: a repeated shot of the LIVE place track moves to ANOTHER ZONE of his world (not the zone of the shot it repeats, and never a 3rd shot in a row in one zone)
         for i in sorted(by.get("repeated_shot", set())):
             s = shots[i] if 0 <= i < len(shots) else {}
@@ -654,10 +745,11 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             def run_ok(c):
                 zs = [c if k == i else z for k, z in seq]
                 return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
-            cand = [c for c in range(len(zones)) if c not in avoid and not tried & (1 << c) and run_ok(c)]
+            akind = (s.get("act") or {}).get("kind")
+            cand = [c for c in range(len(zones)) if c not in avoid and not tried & (1 << c) and run_ok(c) and _toon.live_zone_allows(akind, zones[c])]
             nxt = max(cand, key=lambda c: min([_toon.zone_distance(zones[c], zones[a]) for a in avoid if a is not None] or [1.0]), default=None)      # Dec 9: the zone whose colour is FARTHEST from the zones of the shots it repeats (two dark zones look alike)
             if nxt is None:
-                nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c)), None)
+                nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c) and _toon.live_zone_allows(akind, zones[c])), None)
             if nxt is not None:
                 s["_ztried"] = tried | (1 << nxt)
                 before = [(k, x) for k, x in enumerate(shots[:i]) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
@@ -687,7 +779,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             continue
         if 0 <= i < len(shots) and len(zs) >= 2 and shots[i].get("build") and shots[i].get("zi") is not None and not int(shots[i].get("_jtried", 0)):
             lum = lambda z: sum(_toon.zone_colour(z))      # noqa: E731
-            best = max((c for c in range(len(zs)) if c != shots[i]["zi"]), key=lambda c: lum(zs[c]))
+            best = max((c for c in range(len(zs)) if c != shots[i]["zi"] and _toon.live_zone_allows((shots[i].get("act") or {}).get("kind"), zs[c])), key=lambda c: lum(zs[c]), default=shots[i]["zi"])
             _toon.live_set_zone(shots[i], zs[best], dict(zs[0].get("theme") or {}), 0); shots[i]["zi"] = best; shots[i]["_jtried"] = 1
             done.append(f"shot {i}: kit colour lost in the zone light - moved to the zone {zs[best]['id']!r}")
     for i in sorted(by.get("card_repeat", set())):      # Dec 8: a card plays once per reel: the repeat is dropped
