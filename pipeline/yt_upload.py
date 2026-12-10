@@ -56,35 +56,27 @@ def _clean(t: str) -> str:
     return t.replace("<", "").replace(">", "")
 
 
-def _description(script: dict) -> str:
-    desc = script["description"].strip()
-    try:  # free-license photos of real people need their credit line (pipeline/photos.py)
-        from .photos import credits
-        cr = credits(script)
-    except Exception:
-        cr = []
-    if cr and "Wikimedia Commons" not in desc:
-        desc += "\n\nPhotos: " + "; ".join(cr)
-    return _clean(desc)[:4900]
+def _description(doc: dict, kind: str = "short") -> str:
+    """Built by pipeline/metadata.py (keyword hook, what it covers, facts from the script, chapters for films, credits)."""
+    from . import metadata
+    return _clean(metadata.description(doc, kind))[:4900]
 
 
-def _tags(script: dict) -> list[str]:
-    out, n = [], 0
-    for t in script.get("tags", []):
-        t = _clean(str(t)).strip()
-        if t and n + len(t) + 1 <= 450 and len(out) < 15:  # YouTube: all tags together at most 500 chars
-            out.append(t)
-            n += len(t) + 1
-    return out
+def _tags(doc: dict, kind: str = "short") -> list[str]:
+    from . import metadata
+    return metadata.tags(doc, kind)  # all tags together stay under YouTube's 500-character cap
 
 
 def video_body(script: dict, when: dt.datetime | None, category: str = CATEGORY) -> dict:
-    """videos.insert body. when=None -> private with no publishAt (test uploads)."""
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    """videos.insert body. when=None -> private with no publishAt (test uploads). category FILM_CATEGORY = a film."""
+    from . import metadata
+    kind = "film" if category == FILM_CATEGORY else "short"
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+              "containsSyntheticMedia": metadata.synthetic(script)}
     if when is not None:
         status["publishAt"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"snippet": {"title": _clean(script["title"])[:100], "description": _description(script),
-                        "tags": _tags(script), "categoryId": category},
+    return {"snippet": {"title": _clean(script["title"])[:100], "description": _description(script, kind),
+                        "tags": _tags(script, kind), "categoryId": category},
             "status": status}
 
 
