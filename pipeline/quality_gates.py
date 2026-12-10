@@ -136,6 +136,10 @@ def check(probes: list[dict]) -> dict:
     if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
         for sh in small:
             fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {MIN_HERO}%"})
+    for sh, ps in by_shot.items():      # Dec 10 (cloud 48633625812: the 32-frame ending door shot + high five were never judged for idle, probe motion 9 at BOTH gate frames = before 0.65 s of the act, and the eye saw him STANDING in the doorway): a hero shot with no judged frame is a hole in the idle rule
+        hp = [p for p in ps if p.get("hero") and not p.get("insert")]
+        if hp and all(float(p.get("motion", 9)) >= 9 for p in hp):
+            fails.append({"rule": "idle_unjudged", "shot": sh, "frame": hp[0].get("f"), "detail": f"none of the {len(hp)} probed frame(s) is judged for motion (the act is under 0.65 s old at each): start the act later (t0) so its gate frames sit inside the action"})
     hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
@@ -411,6 +415,9 @@ def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list
         if kind not in ok_acts or kind in toon.BUILD_IDLE_ACTS:
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is no action of the build format: nobody is ever idle, give him an act tied to the line ({', '.join(toon.BUILD_USE_ACTS)})"})
             continue
+        from . import act_motion
+        if act_motion.unjudged(s):      # plan rule (no render): the two gate frames both sit in the act's first 0.65 s, where the probe measures no motion
+            fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"act {kind!r} is under 0.65 s old at both gate frames (n {s.get('n')}, t0 {s.get('t0', 0)}): no motion is ever measured, he may just stand there: start it later (t0)"})
         if kind == "carry_in":
             from . import framing
             if not framing.carry_framed(s):
@@ -702,6 +709,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
     from . import act_motion
+    for i in sorted(by.get("idle_unjudged", set()) | {x for x in by.get("hero_idle_act", set()) if 0 <= x < len(shots) and act_motion.unjudged(shots[x])}):      # Dec 10: the same act, started where both gate frames are judged
+        if 0 <= i < len(shots) and act_motion.unjudged(shots[i]):
+            act_motion.fix_unjudged(shots[i])
+            done.append(f"shot {i}: act started at {act_motion.start_of(shots[i]):.1f} s so both gate frames are judged for motion")
     for i in sorted(by.get("idle", set())):      # Dec 4: an idle shot is NOT papered over with another act (that repeated carry_box under a warehouse line). Dec 10 (cloud 48588032593: "reported only" = nothing ever changed): the SAME act plays from the next
         if 0 <= i < len(shots) and act_motion.applies(shots[i]):      # start time where the measured act motion (pipeline/act_motion.json) clears the gate at both frames; an act with no measurement is only reported
             old = act_motion.start_of(shots[i])

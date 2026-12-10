@@ -93,10 +93,46 @@ def pick_start(shot: dict, around: float | None = None, avoid: tuple = ()) -> fl
     return best[1] if best else None
 
 
+JUDGE_AFTER = 0.65      # probe.ts: a probed frame is judged for idle only when its act time (tl = shot time + t0 + act.off) is above this; before it the probe reports motion 9 (not judged)
+JUDGE_AIR = 0.12      # the start moves the LATER gate frame this far past it
+
+
+def _offsets(shot: dict) -> list:
+    from . import quality_gates as qg
+    n = int(shot["n"])
+    s = {k: shot.get(k) for k in ("cards", "set")}
+    return [f - 1000 for f in qg.auto_frames([dict(s, a=0, n=n), dict(s, a=1000, n=n)])[2:4]]      # a shot after the first: the same two frames the gate samples
+
+
+def unjudged(shot: dict) -> bool:
+    """True when NEITHER gate frame of this hero shot is judged for idle (both at an act time <= 0.65 s): the shot may be a man standing and no gate looks. Only hero shots with an act."""
+    a = shot.get("act") or {}
+    if not shot.get("chars") or not a.get("kind") or shot.get("cam") or shot.get("pic") == "prop":
+        return False
+    st = start_of(shot)
+    return all(st + o / FPS <= JUDGE_AFTER for o in _offsets(shot))
+
+
+def fix_unjudged(shot: dict) -> float:
+    """start the act so that the LATER gate frame is judged (a looping act / a continued act: the cut replays another part of the same take); returns the start (s)"""
+    last = _offsets(shot)[-1] / FPS
+    start = round(JUDGE_AFTER + JUDGE_AIR - last, 2)
+    cur = start_of(shot)
+    if start > cur:
+        a = dict(shot.get("act") or {})
+        a.pop("off", None)
+        shot["act"] = a
+        shot["t0"] = int(round(start * FPS))
+    return start_of(shot)
+
+
 def plan(shots: list) -> int:
     """give every hero act cut its start (planner pass after the continuation t0 is set): a cut that already moves keeps its start. Returns how many changed."""
     n = 0
     for s in shots:
+        if unjudged(s):      # Dec 10: both gate frames inside the act's first 0.65 s (the short ending shots): replay the take from later
+            fix_unjudged(s)
+            n += 1
         if not applies(s):
             continue
         kind = s["act"]["kind"]

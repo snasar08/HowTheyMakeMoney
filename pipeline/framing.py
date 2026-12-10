@@ -129,7 +129,7 @@ def carry_framed(s: dict) -> bool:
 
 
 # text an act draws in the room that must be fully in frame (gate text_off_screen), as 4 corners relative to heroAt: watch_counter's big screen (acts/build.ts: face 1.88 x 0.94 at (0.8, 1.9, -0.33))
-ACT_TEXT = {"watch_counter": [(-0.14, 1.43, -0.33), (1.74, 1.43, -0.33), (-0.14, 2.37, -0.33), (1.74, 2.37, -0.33)]}
+ACT_TEXT = {"watch_counter": [(-0.28, 1.36, -1.23), (1.88, 1.36, -1.23), (-0.28, 2.44, -1.23), (1.88, 2.44, -1.23)]}      # (the counter face of acts/build.ts watch_counter: 2.16 x 1.08 at x 0.8, y 1.9, 1.5 m behind him)
 TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of air
 
 

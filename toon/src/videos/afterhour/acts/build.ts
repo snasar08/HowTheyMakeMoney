@@ -208,10 +208,10 @@ const mocap_suit: ActDef = { pose: "stand", view: "actm", hideHat: true, build(c
 const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] - 0.6, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.5;
-  bx(G, 2.0, 1.1, 0.12, "#14141c", 0.8, 1.9, -0.4, 0.02);
+  bx(G, 2.3, 1.27, 0.12, "#14141c", 0.8, 1.9, -1.3, 0.02);      // Dec 10 (cloud occlusion 9.5%: the counter beside him was NEARER the lens than he was from a camera on its side): it hangs 1.5 m behind him, 15% bigger, a backdrop from every camera slot
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.94), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -0.33); face.userData.popup = true; G.add(face);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; G.add(face);
   let last = "";
   // Dec 4 (Costco: the counter said "DAY ONE SALES $3.79B"): it counts up to the figure on the line's own card (ACT_BRAND.value, e.g. "$303 BILLION") with the card's label
   const m = /^(\D*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(ACT_BRAND.value ?? "100"), pre = m ? m[1] : "", target = m ? parseFloat(m[2].replace(/,/g, "")) : 100, suf = m ? m[3] : "", dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0, comma = !!m && m[2].includes(",");
@@ -280,13 +280,16 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
   const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
   const homeRot = cp ? cp.g.rotation.y : 0;
-  const W = cp ? Math.max(0.2, cp.x1 - cp.x0, cp.z1 - cp.z0) : 1, H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.5 / W, 0.9 / H);
+  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.6 / W, 0.95 / H);
+  // Dec 10 (eye check: the carried desk / board read as a thin sliver): the piece is turned so its LONG side faces the lens while he walks past in profile (its long axis runs along his heading), and held far enough ahead that his body does not hide it
+  const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.5 + 0.22 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
   if (cp) cp.carried = true;
   const dust = sparks(G, new Vec(home.x - F.x, 0.15, home.z - F.z), 10, c.seed + 3);
   const HE: EL = [[0, "focus"], [T_S, "smile"], [T_R1, "grin"]];
   const BASE_Y = 0.5;      // held at the belt: above the red floor band, below his chin
   // Dec 10 (Nintendo cloud, eye check: the desk he carries is tiny and dark in a dim corner): a warm key light travels WITH the piece (above it, on the lens side), so what he carries is always lit
-  const key = new THREE.PointLight("#fff4dc", 38, 7, 2); G.add(key);      // (G is the act's own group at heroAt: removed with the shot)
+  const key = new THREE.PointLight("#fff4dc", 95, 8, 2); G.add(key);      // (Dec 10: 38 -> 95, a second warm fill from the lens side: the piece is the brightest thing in the shot)
+  const fill = new THREE.PointLight("#ffe2b0", 45, 6, 2); G.add(fill);      // (G is the act's own group at heroAt: removed with the shot)
   return { tick(t) {
     const he = ex(t, HE), tt = cp ? t : T_R1 + 0.01 + t;      // no piece to carry (a later cut of the line): straight to the brushing
     let pos: THREE.Vector3, yaw: number, pose: "walk" | "stand" = "stand";
@@ -295,17 +298,17 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     else if (tt < T_R1) { const k = (tt - T_R0) / (T_R1 - T_R0); pos = D.clone().lerp(F, seg(tt, T_R0, T_R1) * 0.5 + k * 0.5); yaw = yawR + (0 - yawR) * seg(k, 0.8, 1); pose = "walk"; }
     else { pos = F.clone(); yaw = 0; }
     hero.set(tt, pose, he);
-    hero.root.position.copy(pos); hero.root.rotation.y = yaw; hero.root.updateMatrixWorld(true);
+    hero.root.position.copy(pos); hero.root.rotation.y = yaw; if (tt >= T_S + 0.2 && pose === "stand") hero.root.position.y += 0.07 * Math.abs(Math.sin((tt - T_S) * 6.5)); hero.root.updateMatrixWorld(true);
     const fw = new Vec(Math.sin(yaw), 0, Math.cos(yaw)), rt = new Vec(Math.cos(yaw), 0, -Math.sin(yaw));
     const rl = (s: "l" | "r", dy: number, z: number, dx = 0.2) => rigOf(hero).localToWorld(new Vec(s === "r" ? dx : -dx, shY(hero) + dy, z));
     // Dec 10 (eye check: "stands beside the desk smiling, arms down" = idle): after the set-down he CLAPS the dust off, both hands travelling together and apart at the chest (about 0.3 m a stroke), never hanging
-    const clapDx = 0.05 + 0.13 * (0.5 + 0.5 * Math.sin((tt - T_S - 0.2) * 13));
+    const clapDx = 0.04 + 0.27 * (0.5 + 0.5 * Math.sin((tt - T_S - 0.2) * 13));      // Dec 10: a real clap at the chest (each hand ~0.3 m a stroke) + a bounce: later cuts of the line show him celebrating the piece, never standing with his hands down
     if (cp && tt < T_S) {
-      const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, 0.55); hold.y += BASE_Y;
+      const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, ahead); hold.y += BASE_Y;
       const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.3;
-      cp.g.position.copy(at); cp.g.rotation.y = yaw + (homeRot - yaw) * u; cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
+      cp.g.position.copy(at); cp.g.rotation.y = (yaw + turn) + (homeRot - yaw - turn) * u; cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
       cp.g.userData.down = false; cp.g.visible = true;
-      const half = Math.max(0.22, Math.min(0.6, W * sc / 2 + 0.05));
+      const half = Math.max(0.24, Math.min(0.6, SIDE * sc / 2 + 0.08));
       for (const s of ["l", "r"] as const) {
         const side = rt.clone().multiplyScalar(s === "r" ? half : -half), pc = at.clone().add(side); pc.y += H * sc * 0.5 * (1 - u);
         const tgt = u > 0.55 ? lerpV(pc, rl(s, -0.5, 0.15), seg(u, 0.55, 1)) : pc;
@@ -314,10 +317,10 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
       dust(tt - T_W - 0.3);
     } else {
       if (cp) { cp.g.position.copy(home); cp.g.rotation.y = homeRot; cp.g.scale.setScalar(1); cp.g.userData.down = true; }
-      for (const s of ["l", "r"] as const) armW(hero, s, tt >= T_S + 0.2 ? rl(s, -0.28, 0.34, clapDx) : rl(s, -0.45, 0.3), [s === "r" ? 1 : -1, -0.6, -0.1]);
+      for (const s of ["l", "r"] as const) armW(hero, s, tt >= T_S + 0.2 ? rl(s, -0.1, 0.42, clapDx) : rl(s, -0.45, 0.3), [s === "r" ? 1 : -1, -0.6, -0.1]);
       if (cp) dust(tt - T_W - 0.3);
     }
-    { const lp = cp && tt < T_S ? cp.g.position : pos; key.position.set(lp.x - F.x, lp.y + 2.1 - F.y, lp.z + 1.5 - F.z); }
+    { const lp = cp && tt < T_S ? cp.g.position : pos; key.position.set(lp.x - F.x, lp.y + 2.1 - F.y, lp.z + 1.5 - F.z); fill.position.set(lp.x - F.x + sgn * 1.2, lp.y + 0.6 - F.y, lp.z + 1.9 - F.z); }
     void F; void rt;
     return { pose, t: tt, expr: he };
   } };
@@ -710,20 +713,21 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256; const g2 = cv.getContext("2d")!;
   g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 256, 256); g2.fillStyle = "#ffd84a"; ftext(g2, "$", 128, 120, 200, 220); g2.fillStyle = "#8fa3b5"; ftext(g2, "SALES", 128, 226, 200, 40, 700);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  bx(G, 1.1, 1.1, 0.08, "#14141c", 0.2, 2.15, -0.7, 0.02);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.2, 2.15, -0.65); G.add(face);
+  bx(G, 1.1, 1.1, 0.08, "#14141c", 0.2, 2.15, -1.3, 0.02);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.2, 2.15, -1.25); G.add(face);
   const cart = new THREE.Group(); G.add(cart);
   bx(cart, 0.9, 0.35, 0.6, "#555a66", 0, 0.45, 0, 0.02); bx(cart, 0.04, 0.5, 0.04, "#555a66", -0.5, 0.9, 0, 0.01); bx(cart, 0.04, 0.04, 0.6, "#555a66", -0.5, 1.15, 0, 0.01);
   for (const [x, z] of [[-0.35, -0.25], [0.35, -0.25], [-0.35, 0.25], [0.35, 0.25]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12), toonMat("#222")); w.rotation.x = PI / 2; w.position.set(x, 0.12, z); cart.add(w); }
   for (let i = 0; i < 6; i++) bx(cart, 0.34, 0.1, 0.22, i % 2 ? "#4fbf6a" : "#3aa05a", -0.2 + (i % 3) * 0.22, 0.68 + Math.floor(i / 3) * 0.1, (i % 2) * 0.16 - 0.08, 0.008);
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), new THREE.MeshBasicMaterial({ color: "#f6c21f", toneMapped: false })); m.position.set(0.2 + (i % 4) * 0.1 - 0.05, 0.8 + (i >> 2) * 0.03, (i % 3) * 0.1 - 0.1); cart.add(m); }
-  const bills = sparks(G, new Vec(0.3, 1.0, 0.1), 16, c.seed + 2, "coin");
+  const CZ = -0.45;      // Dec 10 (cloud occlusion 12.5%: the cart beside him was nearer the lens than he was): the cart rolls 0.45 m BEHIND his line (never a mesh in front of him), he steers it from the lens side
+  const bills = sparks(G, new Vec(0.3, 1.0, 0.1 + CZ), 16, c.seed + 2, "coin");
   const TS = 1.3, HE: EL = [[0, "focus"], [TS, "grin"], [TS + 0.5, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE), k = seg(t, 0, TS), x = t < TS ? mix(-1.5, 0.15, k) : 0.15 + 0.35 * Math.sin((t - TS) * 2.5), pose = "walk";   // he keeps rolling the cart back and forth (never stands)
-    hero.set(t, pose, he); hero.root.position.set(c.heroAt[0] + x - 0.75, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = PI / 2 - 0.6 + 0.4 * k;
-    cart.position.set(x, 0, 0); cart.rotation.y = 0;
-    const hs = world(c, new Vec(x - 0.5, 1.15, 0.2)), hs2 = world(c, new Vec(x - 0.5, 1.15, -0.2));
+    hero.set(t, pose, he); hero.root.position.set(c.heroAt[0] + x - 0.75, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0.75 - 0.15 * k;      // (cloud back_only 84 deg: a camera on the far side saw his back: he steers three-quarter to the lens, never in profile)
+    cart.position.set(x, 0, CZ); cart.rotation.y = 0;
+    const hs = world(c, new Vec(x - 0.5, 1.15, 0.2 + CZ)), hs2 = world(c, new Vec(x - 0.5, 1.15, -0.2 + CZ));
     armW(hero, "r", hs, [1, -0.6, -0.2]); armW(hero, "l", hs2, [-1, -0.6, -0.2]);
     bills(t - TS);
     return { pose, t, expr: he };
@@ -754,8 +758,11 @@ BUILD.door_wave = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {
   const inner = EVERYDAY.open_door.build(c), { hero } = c, T0 = 1.5;      // inner time 1.5 s: stepped into the doorway and turned to the lens, the leaf open behind him
   return { tick(t: number) {
     const out = inner.tick(T0 + (t % 3.0));
-    const w = world(c, new Vec(hero.root.position.x - c.heroAt[0] + 0.3 + 0.2 * Math.sin(t * 12), 1.95 + 0.06 * Math.sin(t * 6), hero.root.position.z - c.heroAt[2] + 0.1));
-    armW(hero, "r", w, [1, -0.6, -0.1]);      // the wave (his right arm up beside his head, the hand swinging)
+    // Dec 10 (eye check: the ending read as him STANDING in the doorway): a big two-arm wave, hands swinging ~0.7 m across above his head, a bounce on the doorstep
+    const bx0 = hero.root.position.x - c.heroAt[0], bz0 = hero.root.position.z - c.heroAt[2] + 0.1;
+    hero.root.position.y += 0.06 * Math.abs(Math.sin(t * 7));
+    armW(hero, "r", world(c, new Vec(bx0 + 0.42 + 0.35 * Math.sin(t * 11), 2.05 + 0.1 * Math.sin(t * 6), bz0)), [1, -0.6, -0.1]);
+    armW(hero, "l", world(c, new Vec(bx0 - 0.42 - 0.35 * Math.sin(t * 11 + 1.6), 2.0 + 0.1 * Math.sin(t * 6 + 1), bz0)), [-1, -0.6, -0.1]);
     return out;
   } };
 } };

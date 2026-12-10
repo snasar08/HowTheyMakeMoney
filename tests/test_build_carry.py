@@ -31,7 +31,7 @@ def test_planner_plays_carry_in_on_the_nintendo_carry_line():
 
 
 def _shot(kind, a=0, build=None, **kw):
-    return {"a": a, "n": 30, "chars": [{"pose": "stand"}], "act": {"kind": kind} if kind else {}, "build": build, **kw}
+    return {"a": a, "n": 60, "chars": [{"pose": "stand"}], "act": {"kind": kind} if kind else {}, "build": build, **kw}
 
 
 def test_hero_idle_act_gate_blocks_idle_and_missing_acts():
