@@ -60,10 +60,8 @@ jobs:
           [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
           cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
           # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
-          echo "::notice title=style-gate files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '
-' ';')"
-          echo "::notice title=style-gate log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '
-' ' ')"
+          echo "::notice title=style-gate files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '\n' ';')"
+          echo "::notice title=style-gate log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '\n' ' ')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
