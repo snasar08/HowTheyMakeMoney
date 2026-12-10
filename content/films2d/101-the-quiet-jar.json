@@ -2324,7 +2324,7 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
+    "set": "hill",
     "cam": {
      "from": [
       606,
@@ -2349,10 +2349,11 @@
      }
     ],
     "arg": {
-     "x": 520
+     "glow": 0.35,
+     "hx": 300
     }
    },
-   "bright": 2.4
+   "bright": 1.6
   },
   {
    "words": "ONE COIN",
@@ -2389,7 +2390,7 @@
      "x": 520
     }
    },
-   "bright": 1.9
+   "bright": 2.4
   },
   {
    "words": "365 DAYS",

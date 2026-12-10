@@ -1,9 +1,48 @@
 {
  "film": "102-the-blank-page",
  "passed": true,
- "picked": 0,
- "picked_words": "BLANK",
+ "picked": 2,
+ "picked_words": "NOBODY",
  "candidates": [
+  {
+   "words": "NOBODY",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 4.39,
+    "face": {
+     "diam_px": 220,
+     "diam_px_small": 28.9,
+     "cx": 0.243,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 265
+    },
+    "expr": "sad",
+    "objects": 1,
+    "luma_mean": 0.482,
+    "luma_range": 0.544,
+    "jpeg_bytes": 99966,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb.jpg",
+     "dist": 0.096
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.15
+    },
+    "sibling_min": 0.149
+   },
+   "fails": [],
+   "index": 2,
+   "frame": 60,
+   "score": 89.4,
+   "passed": true,
+   "saved_as": "102-the-blank-page-thumb.jpg",
+   "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
+  },
   {
    "words": "BLANK",
    "metrics": {
@@ -15,74 +54,33 @@
      "diam_px": 220,
      "diam_px_small": 28.9,
      "cx": 0.243,
-     "visible": 0.9,
+     "visible": 0.97,
      "text_px": 0,
      "cut": false,
      "text_gap_px": 392
     },
     "expr": "sad",
     "objects": 1,
-    "luma_mean": 0.332,
+    "luma_mean": 0.325,
     "luma_range": 0.965,
-    "jpeg_bytes": 76237,
+    "jpeg_bytes": 75484,
     "nearest_film": {
      "name": "101-the-quiet-jar-thumb-b.jpg",
-     "dist": 0.147
+     "dist": 0.154
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.16
+     "dist": 0.157
     },
-    "sibling_min": 0.13
+    "sibling_min": 0.133
    },
    "fails": [],
    "index": 0,
    "frame": 0,
-   "score": 85.0,
+   "score": 85.3,
    "passed": true,
-   "saved_as": "102-the-blank-page-thumb.jpg",
-   "sha1": "f80c78c7777ad5aaf24e8f578fe884ffa0dda62f"
-  },
-  {
-   "words": "NOBODY",
-   "metrics": {
-    "words": 1,
-    "text_cap_px": 99,
-    "text_cap_px_small": 13.0,
-    "text_contrast": 2.67,
-    "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
-     "visible": 0.91,
-     "text_px": 0,
-     "cut": false,
-     "text_gap_px": 265
-    },
-    "expr": "sad",
-    "objects": 1,
-    "luma_mean": 0.474,
-    "luma_range": 0.542,
-    "jpeg_bytes": 100030,
-    "nearest_film": {
-     "name": "101-the-quiet-jar-thumb.jpg",
-     "dist": 0.1
-    },
-    "nearest_cover": {
-     "name": "055-famous-eras-tour.jpg",
-     "dist": 0.15
-    },
-    "sibling_min": 0.144
-   },
-   "fails": [
-    "contrast"
-   ],
-   "index": 2,
-   "frame": 60,
-   "score": 86.9,
-   "passed": false,
    "saved_as": "102-the-blank-page-thumb-b.jpg",
-   "sha1": "5dfee6fd0e356772a50cfddc95dad0be0ca80ea1"
+   "sha1": "d543981f53e87ee752e121d0d596def25f9a351d"
   },
   {
    "words": "10 MIN",
@@ -90,42 +88,41 @@
     "words": 2,
     "text_cap_px": 97,
     "text_cap_px_small": 12.7,
-    "text_contrast": 9.69,
+    "text_contrast": 9.42,
     "face": {
      "diam_px": 220,
      "diam_px_small": 28.9,
      "cx": 0.243,
-     "visible": 0.84,
+     "visible": 0.97,
      "text_px": 0,
      "cut": false,
      "text_gap_px": 346
     },
     "expr": "determined",
     "objects": 1,
-    "luma_mean": 0.183,
-    "luma_range": 0.647,
-    "jpeg_bytes": 91690,
+    "luma_mean": 0.24,
+    "luma_range": 0.896,
+    "jpeg_bytes": 99161,
     "nearest_film": {
      "name": "101-the-quiet-jar-thumb-c.jpg",
-     "dist": 0.113
+     "dist": 0.104
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.151
+     "dist": 0.157
     },
-    "sibling_min": 0.13
+    "sibling_min": 0.133
    },
    "fails": [
-    "bright",
-    "face_clear"
+    "bright"
    ],
    "index": 1,
    "frame": 30,
-   "score": 84.7,
+   "score": 87.8,
    "passed": false,
    "saved_as": "102-the-blank-page-thumb-c.jpg",
-   "sha1": "24d8f0c3463484c37c9c103fb35ca6a9233c8164"
+   "sha1": "df315ba0b402efabea4da7f286b1ed968367e1d4"
   }
  ],
- "sha1": "f80c78c7777ad5aaf24e8f578fe884ffa0dda62f"
+ "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
 }

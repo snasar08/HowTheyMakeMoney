@@ -15,7 +15,7 @@
      "diam_px": 220,
      "diam_px_small": 28.9,
      "cx": 0.243,
-     "visible": 0.9,
+     "visible": 0.97,
      "text_px": 0,
      "cut": false,
      "text_gap_px": 198
@@ -26,19 +26,19 @@
     "luma_range": 0.769,
     "jpeg_bytes": 90497,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb.jpg",
-     "dist": 0.186
+     "name": "102-the-blank-page-thumb-b.jpg",
+     "dist": 0.1
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
      "dist": 0.138
     },
-    "sibling_min": 0.14
+    "sibling_min": 0.146
    },
    "fails": [],
    "index": 2,
    "frame": 60,
-   "score": 91.5,
+   "score": 92.2,
    "passed": true,
    "saved_as": "101-the-quiet-jar-thumb.jpg",
    "sha1": "d56dc57dd79890d287bc50aae0ee85d70cd3ecd4"
@@ -49,41 +49,40 @@
     "words": 2,
     "text_cap_px": 98,
     "text_cap_px_small": 12.9,
-    "text_contrast": 12.35,
+    "text_contrast": 12.31,
     "face": {
      "diam_px": 220,
      "diam_px_small": 28.9,
      "cx": 0.243,
-     "visible": 0.84,
+     "visible": 0.97,
      "text_px": 0,
      "cut": false,
      "text_gap_px": 144
     },
     "expr": "determined",
     "objects": 1,
-    "luma_mean": 0.221,
-    "luma_range": 0.882,
-    "jpeg_bytes": 77194,
+    "luma_mean": 0.248,
+    "luma_range": 0.915,
+    "jpeg_bytes": 80890,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb.jpg",
-     "dist": 0.18
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.123
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.14
+     "dist": 0.15
     },
-    "sibling_min": 0.135
+    "sibling_min": 0.111
    },
    "fails": [
-    "bright",
-    "face_clear"
+    "bright"
    ],
    "index": 1,
    "frame": 30,
-   "score": 86.8,
+   "score": 86.7,
    "passed": false,
    "saved_as": "101-the-quiet-jar-thumb-b.jpg",
-   "sha1": "a6d93fe56ead639dbca80956965bc74b9305634d"
+   "sha1": "06a931ada6fb5fae2ef07e531c4836e6d0f05015"
   },
   {
    "words": "GONE",
@@ -96,35 +95,35 @@
      "diam_px": 220,
      "diam_px_small": 28.9,
      "cx": 0.243,
-     "visible": 0.89,
+     "visible": 0.97,
      "text_px": 0,
      "cut": false,
      "text_gap_px": 433
     },
     "expr": "cry",
     "objects": 1,
-    "luma_mean": 0.141,
-    "luma_range": 0.465,
-    "jpeg_bytes": 61156,
+    "luma_mean": 0.184,
+    "luma_range": 0.835,
+    "jpeg_bytes": 67489,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb.jpg",
-     "dist": 0.19
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.102
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.135
+     "dist": 0.134
     },
-    "sibling_min": 0.135
+    "sibling_min": 0.111
    },
    "fails": [
     "bright"
    ],
    "index": 0,
    "frame": 0,
-   "score": 82.4,
+   "score": 84.0,
    "passed": false,
    "saved_as": "101-the-quiet-jar-thumb-c.jpg",
-   "sha1": "078a07a9cd3f415c9ef32e8d5c039d94142019bf"
+   "sha1": "88e76ec7b8dd8ebea123f1133f888c744444d5c1"
   }
  ],
  "sha1": "d56dc57dd79890d287bc50aae0ee85d70cd3ecd4"
