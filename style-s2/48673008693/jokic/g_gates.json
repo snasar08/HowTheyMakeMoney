@@ -1,0 +1,152 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 76,
+   "detail": "motion 0.042 m / 0.6 s, body 0 m, hands 0.58 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 5,
+   "frame": 267,
+   "detail": "a card covers 11% of his face (card [-0.853, 0.331, 0.9, 0.932], face [-0.051, 0.069, 0.474, 0.364])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 5,
+   "frame": 283,
+   "detail": "a card covers 14% of his face (card [-0.853, 0.357, 0.9, 0.953], face [-0.043, 0.095, 0.501, 0.401])"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 312,
+   "detail": "only 69% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 312,
+   "detail": "only 63% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 2.194 m / 0.6 s, body 0 m, hands 0.89 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 12,
+   "frame": 581,
+   "detail": "a card covers 23% of his face (card [-0.837, 0.307, 0.858, 0.938], face [-0.074, 0.047, 0.529, 0.386])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 12,
+   "frame": 597,
+   "detail": "a card covers 24% of his face (card [-0.837, 0.326, 0.858, 0.952], face [-0.276, 0.062, 0.342, 0.409])"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 641,
+   "detail": "motion 0.078 m / 0.6 s, body 0 m, hands 0.04 m from any prop"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 717,
+   "detail": "torso hue 151 sat 0.28 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 735,
+   "detail": "torso hue 89 sat 0.40 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 17,
+   "frame": 818,
+   "detail": "torso hue 161 sat 0.33 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 18,
+   "frame": 834,
+   "detail": "torso hue 136 sat 0.11 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 18,
+   "frame": 846,
+   "detail": "torso hue 83 sat 0.21 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 10,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 33.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 1: blurred-picture difference 29.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 552,
+   "detail": "shot 11 looks like shot 3: blurred-picture difference 19.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 1: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 641,
+   "detail": "shot 13 looks like shot 12: blurred-picture difference 30.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 686,
+   "detail": "shot 14 looks like shot 0: blurred-picture difference 26.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 44.2,
+  "hero_pct_median": 65.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 5
+ },
+ "round": 0,
+ "quick": false
+}

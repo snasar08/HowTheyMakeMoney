@@ -1,0 +1,371 @@
+bundle 13.6s
+still 10 9.3s
+still 25 8.4s
+still 56 7.3s
+still 76 7.3s
+still 112 8.6s
+still 130 8.6s
+still 164 9.8s
+still 182 9.8s
+still 217 8.7s
+still 235 8.8s
+still 267 8.9s
+still 283 8.9s
+still 312 10.0s
+still 328 10.1s
+still 357 9.2s
+still 373 9.0s
+still 402 9.0s
+still 418 9.2s
+still 447 7.9s
+still 463 8.2s
+still 492 9.9s
+still 507 9.9s
+still 536 10.7s
+still 552 10.8s
+still 581 8.6s
+still 597 8.7s
+still 626 7.4s
+still 641 7.3s
+still 670 7.6s
+still 686 7.3s
+still 717 7.4s
+still 735 7.4s
+still 769 9.0s
+still 787 9.0s
+still 813 8.5s
+still 818 8.8s
+still 834 8.8s
+still 846 8.7s
+bundle 3.0s
+still 10 7.0s
+still 25 7.2s
+still 52 7.9s
+still 67 7.9s
+still 94 7.9s
+still 109 7.7s
+still 136 6.6s
+still 151 6.8s
+still 178 6.8s
+still 193 6.9s
+still 224 6.8s
+still 244 6.8s
+still 281 6.8s
+still 301 6.7s
+still 338 6.7s
+still 358 6.6s
+still 395 6.7s
+still 415 6.7s
+still 452 6.6s
+still 472 6.6s
+still 506 6.7s
+still 522 6.9s
+still 551 6.8s
+still 567 7.0s
+still 596 8.0s
+still 612 8.0s
+still 641 6.6s
+still 657 6.8s
+still 686 7.0s
+still 702 7.1s
+still 731 6.5s
+still 746 6.6s
+still 775 8.3s
+still 790 8.3s
+still 819 8.5s
+still 834 8.6s
+still 863 6.7s
+still 878 6.5s
+still 907 6.6s
+still 922 6.6s
+still 953 8.3s
+still 971 8.8s
+still 1005 6.7s
+still 1023 6.8s
+still 1057 7.7s
+still 1075 8.2s
+still 1109 8.0s
+still 1127 8.6s
+bundle 2.8s
+still 13 7.0s
+still 31 7.2s
+still 56 9.0s
+still 61 9.1s
+still 72 8.8s
+still 77 9.1s
+still 88 9.1s
+still 93 9.1s
+still 104 7.0s
+still 109 6.8s
+still 120 7.4s
+still 125 7.3s
+bundle 2.8s
+still 10 8.0s
+still 25 7.9s
+still 52 6.7s
+still 67 6.7s
+still 94 6.7s
+still 109 6.7s
+still 136 6.8s
+still 151 6.6s
+still 178 8.1s
+still 193 7.9s
+still 224 6.7s
+still 244 6.6s
+still 281 6.4s
+still 301 6.5s
+still 338 6.6s
+still 358 6.7s
+still 395 6.7s
+still 415 6.6s
+still 452 6.6s
+still 472 6.6s
+still 506 6.6s
+still 522 6.9s
+still 551 6.8s
+still 567 7.1s
+still 596 8.2s
+still 612 8.4s
+still 641 8.2s
+still 657 8.5s
+still 686 7.8s
+still 702 8.0s
+still 731 6.7s
+still 746 6.5s
+still 775 8.0s
+still 790 8.0s
+still 819 8.5s
+still 834 8.4s
+still 863 6.5s
+still 878 6.4s
+still 907 8.4s
+still 922 8.4s
+still 951 7.9s
+still 967 7.9s
+still 996 8.1s
+still 1012 7.9s
+still 1041 7.8s
+still 1057 7.9s
+still 1086 6.4s
+still 1102 6.5s
+bundle 2.7s
+still 11 6.6s
+still 27 6.4s
+still 58 7.4s
+still 76 7.4s
+still 110 7.7s
+still 128 7.9s
+still 162 8.5s
+still 180 8.8s
+still 214 7.1s
+still 232 7.5s
+still 266 6.6s
+still 284 6.7s
+still 309 7.4s
+still 314 7.4s
+still 325 8.5s
+still 330 8.7s
+still 341 8.8s
+still 346 8.3s
+still 357 7.0s
+still 362 6.8s
+still 373 7.0s
+still 378 7.0s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed), unresolved [0, 1, 5, 6, 8, 9, 11, 12, 13, 15, 17, 18]
+[shot_search]   why: {"0": ["occlusion", "occlusion", "card_hidden", "card_hidden", "jersey_colour", "jersey_colour"], "1": ["idle"], "5": ["face_covered", "face_covered", "repeated_shot"], "6": ["subject_occluded", "subject_occluded"], "8": ["repeated_shot"], "9": ["idle"], "11": ["repeated_shot"], "12": ["face_covered", "face_covered", "repeated_shot"], "13": ["idle", "repeated_shot"], "15": ["jersey_colour"], "17": ["face_cut", "face_cut", "jersey_colour"], "18": ["jersey_colour", "jersey_colour"]}
+[shot_search] round 1: 30 candidates (49 rendered, 0 cached, 0 failed), unresolved [0, 1, 5, 6, 8, 9, 11, 12, 13, 14, 15, 17, 18]
+[shot_search]   why: {"0": ["card_hidden", "card_hidden"], "1": ["idle"], "5": ["face_covered", "face_covered", "repeated_shot"], "6": ["subject_occluded", "subject_occluded"], "8": ["repeated_shot"], "9": ["idle"], "11": ["repeated_shot"], "12": ["face_covered", "face_covered", "repeated_shot"], "13": ["idle"], "14": ["repeated_shot"], "15": ["jersey_colour", "jersey_colour"], "17": ["jersey_colour"], "18": ["jersey_colour", "jersey_colour"]}
+[shot_search] round 2: 35 candidates (84 rendered, 0 cached, 0 failed), unresolved [0, 1, 5, 6, 8, 9, 11, 12, 13, 15, 18]
+[shot_search]   why: {"0": ["card_hidden", "card_hidden"], "1": ["idle"], "5": ["face_covered", "face_covered", "repeated_shot"], "6": ["subject_occluded", "subject_occluded"], "8": ["repeated_shot"], "9": ["idle"], "11": ["repeated_shot"], "12": ["face_covered", "face_covered", "repeated_shot"], "13": ["idle"], "15": ["jersey_colour", "jersey_colour"], "18": ["jersey_colour", "jersey_colour"]}
+[shot_search] {"changed": [0, 1, 9, 15, 17], "unresolved": [0, 1, 5, 6, 8, 9, 11, 12, 13, 15, 18], "rounds": 3, "failing": [0, 1, 5, 6, 8, 9, 11, 12, 13, 15, 18], "renders": 84, "cached": 0, "failed": 0, "seconds": 1333.0, "reverted": [13, 14]}
+bundle 2.7s
+still 10 7.4s
+still 25 7.6s
+still 56 7.2s
+still 76 7.2s
+still 112 8.5s
+still 130 8.4s
+still 164 9.6s
+still 182 9.8s
+still 217 8.7s
+still 235 8.7s
+still 267 8.8s
+still 283 8.8s
+still 312 9.8s
+still 328 9.9s
+still 357 9.0s
+still 373 8.9s
+still 402 8.9s
+still 418 8.8s
+still 447 7.3s
+still 463 7.5s
+still 492 9.4s
+still 507 9.5s
+still 536 10.1s
+still 552 10.1s
+still 581 8.4s
+still 597 8.5s
+still 626 7.2s
+still 641 7.2s
+still 670 7.3s
+still 686 7.1s
+still 717 7.3s
+still 735 7.4s
+still 769 8.8s
+still 787 8.8s
+still 813 7.9s
+still 818 8.0s
+still 834 8.5s
+still 846 8.4s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 76,
+   "detail": "motion 0.042 m / 0.6 s, body 0 m, hands 0.58 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 5,
+   "frame": 267,
+   "detail": "a card covers 11% of his face (card [-0.853, 0.331, 0.9, 0.932], face [-0.051, 0.069, 0.474, 0.364])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 5,
+   "frame": 283,
+   "detail": "a card covers 14% of his face (card [-0.853, 0.357, 0.9, 0.953], face [-0.043, 0.095, 0.501, 0.401])"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 312,
+   "detail": "only 69% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 312,
+   "detail": "only 63% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 2.194 m / 0.6 s, body 0 m, hands 0.89 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 12,
+   "frame": 581,
+   "detail": "a card covers 23% of his face (card [-0.837, 0.307, 0.858, 0.938], face [-0.074, 0.047, 0.529, 0.386])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 12,
+   "frame": 597,
+   "detail": "a card covers 24% of his face (card [-0.837, 0.326, 0.858, 0.952], face [-0.276, 0.062, 0.342, 0.409])"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 641,
+   "detail": "motion 0.078 m / 0.6 s, body 0 m, hands 0.04 m from any prop"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 717,
+   "detail": "torso hue 151 sat 0.28 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 735,
+   "detail": "torso hue 89 sat 0.40 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 17,
+   "frame": 818,
+   "detail": "torso hue 161 sat 0.33 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 18,
+   "frame": 834,
+   "detail": "torso hue 136 sat 0.11 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 18,
+   "frame": 846,
+   "detail": "torso hue 83 sat 0.21 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 10,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 33.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 1: blurred-picture difference 29.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 552,
+   "detail": "shot 11 looks like shot 3: blurred-picture difference 19.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 1: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 641,
+   "detail": "shot 13 looks like shot 12: blurred-picture difference 30.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 686,
+   "detail": "shot 14 looks like shot 0: blurred-picture difference 26.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 44.2,
+  "hero_pct_median": 65.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 5
+ }
+}
