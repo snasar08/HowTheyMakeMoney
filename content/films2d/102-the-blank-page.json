@@ -22,7 +22,9 @@
   "a notebook with visible lettering"
  ],
  "cast": {
-  "hero": {},
+  "hero": {
+   "skin": "#c58c5f"
+  },
   "nova": {
    "band": "#2fa8a0"
   },
@@ -1931,45 +1933,101 @@
  ],
  "thumbs": [
   {
-   "words": "EMPTY",
+   "words": "BLANK",
    "red": [
-    "EMPTY"
+    "BLANK"
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
-    "arg": {
-     "x": 560
-    },
+    "set": "desk",
     "cam": {
      "from": [
-      560,
-      470,
-      2.1
+      630,
+      270,
+      2.4
      ]
     },
     "chars": [
      {
-      "look": "nova",
-      "x": 470,
-      "pose": "hug",
-      "expr": "cry"
-     },
-     {
-      "look": "voice",
-      "x": 790,
-      "y": 600,
-      "pose": "loom",
-      "scale": 0.9,
-      "dir": -1
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "sad"
      }
     ],
     "things": [
      {
       "name": "book",
-      "x": 548,
-      "y": 535,
-      "s": 0.9
+      "x": 730,
+      "y": 420,
+      "s": 2.6
+     }
+    ]
+   }
+  },
+  {
+   "words": "10 MIN",
+   "red": [
+    "10"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "desk",
+    "cam": {
+     "from": [
+      630,
+      270,
+      2.4
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "determined"
+     }
+    ],
+    "things": [
+     {
+      "name": "alarm",
+      "x": 730,
+      "y": 380,
+      "s": 3,
+      "text": "10:00"
+     }
+    ]
+   }
+  },
+  {
+   "words": "NOBODY",
+   "red": [
+    "NOBODY"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "store",
+    "cam": {
+     "from": [
+      630,
+      270,
+      2.4
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "sad"
+     }
+    ],
+    "things": [
+     {
+      "name": "sign",
+      "x": 740,
+      "y": 340,
+      "s": 2.0
      }
     ]
    }

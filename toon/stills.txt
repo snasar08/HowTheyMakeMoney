@@ -1,1 +1,6 @@
-HtmmShort 5,60,150,200,250,300,400,530,560,600 0.5 plans/060.json swangle
+Film2D 0,30,60 1 thumbs101.json swangle
+Film2D 0,30,60 1 thumbs101_face.json swangle
+Film2D 0,30,60 1 thumbs101_heads.json swangle
+Film2D 0,30,60 1 thumbs102.json swangle
+Film2D 0,30,60 1 thumbs102_face.json swangle
+Film2D 0,30,60 1 thumbs102_heads.json swangle
