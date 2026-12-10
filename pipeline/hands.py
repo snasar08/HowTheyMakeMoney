@@ -654,8 +654,19 @@ def pick_mid_slot(step: str, view: str, hs: int, seen: set, spot_hist: list, lay
     return slots[0]
 
 
+HEAD_LIM = 0.88                                                              # acts/Ah.tsx (HANDS mids): the camera pans sideways until his head box lies inside +-0.88
+
+
 def head_box(view: str, hs: int) -> tuple[float, float, float]:
-    """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table): the numbers the same_framing gate measures."""
+    """(centre x, centre y, radius) of his head as the same_framing gate MEASURES it (Dec 10, tea13: planner x -0.88 / -0.67 vs measured -0.40 / -0.41): the raw box (head_raw) after Ah.tsx's sideways pan, which slides the head in until its far edge is at +-0.88."""
+    cx, cy, r = head_raw(view, hs)
+    if r > 0 and abs(cx) + r / (1080 / 1920) > HEAD_LIM:
+        cx = (1 if cx > 0 else -1) * max(0.0, HEAD_LIM - r / (1080 / 1920))
+    return cx, cy, r
+
+
+def head_raw(view: str, hs: int) -> tuple[float, float, float]:
+    """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table), before the camera pans."""
     import math
     from . import facemap
     f0, t0, lk = facemap.VIEWS[view]
@@ -699,7 +710,7 @@ def hero_up(view: str, hs: int = -1) -> float:
 
 def head_fits(view: str, hs: int) -> bool:
     """Dec 9 (tea9, face_cut + hero_far): at the camera's middle his head box is not further out than the pan can bring in, and he is at least 25% of the frame tall."""
-    cx, cy, r = head_box(view, hs)
+    cx, cy, r = head_raw(view, hs)
     return abs(cx) + r / (1080 / 1920) <= HEAD_X_PLAN and abs(cy) + r <= 0.9 and hero_up(view, hs) >= HERO_UP_PLAN and r <= HEAD_R_PLAN
 
 
