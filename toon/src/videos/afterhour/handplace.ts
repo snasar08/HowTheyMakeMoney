@@ -4,6 +4,7 @@
 import * as THREE from "three";
 
 export type Placed = { hands: THREE.Vector3[]; dirs: THREE.Vector3[]; lens: number[] };
+export const PEN_MIN = 0.002, PEN_AIM = 0.005, PEN_MAX = 0.008;   // a hand overlaps the object's part box by 2-8 mm (aim 5)
 export const HAND_R = 0.085, THUMB_R = 0.035, THUMB_OFF = new THREE.Vector3(0.07, 0.015, 0.05);
 const inFrame = (cm: THREE.PerspectiveCamera, h: THREE.Vector3, v: THREE.Vector3) => { v.copy(h).project(cm); return v.z < 1 && Math.abs(v.x) < 0.95 && v.y > -0.95 && v.y < 0.9; };
 
@@ -35,17 +36,23 @@ export function placeHands(cm: THREE.PerspectiveCamera, a: THREE.Vector3, b: THR
   }
   const hs = [ta, tb].map((h) => { const q = h.clone(); q.y = Math.max(q.y, tableY + 0.03); return q; });
   if (has) {   // a hand never sits INSIDE the object (hand_intersects gate, 1 cm): slide it along the camera's right axis, its own side, while it stays in the frame; then a little toward the camera
-    const rr = new THREE.Vector3(e[0], 0, e[2]).normalize(), bb = new THREE.Vector3(e[8], 0, e[10]).normalize(), bad = (h: THREE.Vector3) => penOf(h) > 0.002;
+    const rr = new THREE.Vector3(e[0], 0, e[2]).normalize(), bb = new THREE.Vector3(e[8], 0, e[10]).normalize(), bad = (h: THREE.Vector3) => penOf(h) > PEN_MAX;
     hs.forEach((h, i) => { const h0 = h.clone(), sg = i === 0 ? -1 : 1;
       for (let it = 0; it < 45 && bad(h); it++) { h.addScaledVector(rr, sg * 0.01); if (!inFrame(cm, h, v)) { h.addScaledVector(rr, -sg * 0.01); break; } }
       for (let it = 0; it < 70 && bad(h); it++) { h.addScaledVector(bb, 0.01); if (!inFrame(cm, h, v)) { h.addScaledVector(bb, -0.01); break; } }
       if (bad(h) && inFrame(cm, h0, v)) h.copy(h0);   // no clean spot in the frame: stay on the grip point (the hand_intersects gate reports it)
     });
   }
-  if (has) {   // Dec 9 (hand_contact gate, Sam: "the hands never touch anything"): a hand that ended up more than ~1 cm off the object slides straight onto its surface (a 4 mm gap), while it stays in frame and never inside the box
-    hs.forEach((h) => { const { q, d } = nearest(h), gap = d - HAND_R;
-      if (d > 1e-6 && gap > 0.012) { const h2 = h.clone().addScaledVector(q.clone().sub(h).normalize(), gap - 0.004); h2.y = Math.max(h2.y, tableY + 0.03); if (inFrame(cm, h2, v) && penOf(h2) <= 0.002) h.copy(h2); } });
+  if (has) {   // Dec 9 (hand_contact gate, tea9 tiles 1 + 5: hands BESIDE the saucer / cup): a hand must OVERLAP the object's part box by PEN_MIN..PEN_MAX (2-8 mm, the hand_intersects gate allows 1 cm): it slides straight to the part and settles PEN_AIM into it, in frame, never deeper
+    hs.forEach((h) => { const { q, d } = nearest(h), pen = HAND_R - d;
+      if (d > 1e-6 && (pen < PEN_MIN || pen > PEN_MAX)) { const h2 = h.clone().addScaledVector(q.clone().sub(h).normalize(), d - (HAND_R - PEN_AIM)); h2.y = Math.max(h2.y, tableY + 0.03); const p2 = penOf(h2); if (inFrame(cm, h2, v) && p2 >= PEN_MIN * 0.5 && p2 <= PEN_MAX) h.copy(h2); } });
   }
-  const lens = hs.map((h, i) => { let L = LF; for (let it = 0; it < 90; it++) { v.copy(h).addScaledVector(dirs[i], L).project(cm); if (v.y < -1.06 || v.z > 1) break; L += 0.05; } return L; });
-  return { hands: hs, dirs, lens };
+  // Dec 9 (tea9 tiles 3 + 15: a tube forearm across half the picture): a forearm has a FIXED length (BUILD's rule: 0.46 x the frame height at the product), never stretched to reach the edge. Each arm lies on the table (horizontal, so it never sinks into it)
+  // and comes in from the nearest side: of 5 directions (toward the camera .. straight sideways) the one whose visible part on screen is shortest. The planner / gate (forearm_long: <= 1.6 x the hand's size) moves the camera when none is short enough.
+  const rh = new THREE.Vector3(r.x, 0, r.z).normalize(), bh = new THREE.Vector3(bk.x, 0, bk.z).normalize(), p3 = new THREE.Vector3();
+  const visLen = (h: THREE.Vector3, dir: THREE.Vector3) => { let ln = 0, prev = h.clone().project(cm); for (let i = 1; i <= 40; i++) { p3.copy(h).addScaledVector(dir, LF * i / 40).project(cm); if (p3.z > 1 || Math.abs(p3.x) > 1 || Math.abs(p3.y) > 1) return ln; ln += Math.hypot((p3.x - prev.x) * 9 / 32, (p3.y - prev.y) / 2); prev.copy(p3); } return ln; };
+  const dirs2 = hs.map((h, i) => { const sg = i === 0 ? -1 : 1; let best = dirs[i], bl = 9;
+    for (const th of [90, 70, 50, 30, 10]) { const a = (th * Math.PI) / 180, dd = bh.clone().multiplyScalar(Math.cos(a)).addScaledVector(rh, sg * Math.sin(a)).normalize(), l = visLen(h, dd); if (l < bl - 1e-6) { bl = l; best = dd; } }
+    return best; });
+  return { hands: hs, dirs: dirs2, lens: hs.map(() => LF) };
 }

@@ -133,7 +133,8 @@ _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap n
 OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
-HAND_GAP_MAX = 0.04        # Dec 9 hand_contact: the nearest hand / thumb sphere surface is within 4 cm of the object's box at the shot's midpoint
+HAND_OVERLAP_MIN = 0.002   # Dec 9 hand_contact: a hand / thumb sphere sits at least 2 mm INSIDE one of the object's part boxes at the shot's midpoint (not merely near it)
+FOREARM_MAX = 1.6          # Dec 9 forearm_long: the visible forearm (hand centre to the frame edge / its end) is at most 1.6 x the hand's diameter on screen
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
 
 
@@ -165,10 +166,13 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("hands_empty", "no hand is in the frame of this insert (both forearms left the picture)")
         if close and p.get("rig") and float(o.get("handPen") or 0) > HAND_PEN_MAX:      # Dec 8 (Sam, tea6: hands drawn through the box): a hand never sits inside the object box deeper than 1 cm
             add("hand_intersects", f"a hand is {float(o['handPen']) * 100:.1f} cm inside the object box (> 1 cm)")
-        if close and p.get("rig") and o.get("handBoxes") is not None and bx_ and len(bx_) == 4:      # Dec 9 (Sam, tea8: the cup floated between two arms that never touched it): at the shot's midpoint a hand box overlaps the object's box AND a hand sphere touches it
+        if close and p.get("rig") and o.get("handBoxes") is not None and bx_ and len(bx_) == 4:      # Dec 9 (tea9 tiles 1 + 5: hands BESIDE the saucer / cup, 4 cm "near" passed): at the shot's midpoint a hand's screen box overlaps the object's box AND a hand / thumb sphere really overlaps one of the object's part boxes by >= 2 mm (hand_intersects keeps it under 1 cm)
             ov = any(min(h[2], bx_[2]) > max(h[0], bx_[0]) and min(h[3], bx_[3]) > max(h[1], bx_[1]) for h in o["handBoxes"])
-            if not ov or float(o.get("handGap", 9)) > HAND_GAP_MAX:
-                add("hand_contact", f"no hand touches the object: hand boxes {'overlap' if ov else 'do not overlap'} its box, nearest hand {float(o.get('handGap', 9)) * 100:.0f} cm away (> {HAND_GAP_MAX * 100:.0f} cm)")
+            pen = float(o.get("handPen") or 0)
+            if not ov or pen < HAND_OVERLAP_MIN:
+                add("hand_contact", f"no hand grips the object: hand boxes {'overlap' if ov else 'do not overlap'} its box, deepest hand overlap {pen * 1000:.1f} mm (< {HAND_OVERLAP_MIN * 1000:.0f} mm), nearest hand {float(o.get('handGap', 9)) * 100:.0f} cm away")
+        if close and p.get("rig") and o.get("fore") is not None and float(o["fore"]) > FOREARM_MAX:      # Dec 9 (tea9 tiles 3 + 15: a tube forearm across half the picture): a forearm has a fixed length; the part that shows is at most 1.6 x the hand's own size (the hand sits near the edge its arm comes from)
+            add("forearm_long", f"a forearm shows {float(o['fore']):.1f} x the hand's size on screen ({float(o.get('foreLen', 0)) * 100:.0f}% of the frame height; > {FOREARM_MAX})")
         if o.get("unsup"):      # Dec 9 (tea8 shot 15: a jug stacked over a cup in mid-air): every part of the step object rests on the table / on another part, or is held by a hand
             add("unsupported", "floating in mid-air, neither held nor resting: " + "; ".join(o["unsup"][:3]))
         if o.get("occ"):
@@ -324,7 +328,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far")
+    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

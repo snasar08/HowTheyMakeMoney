@@ -32,15 +32,15 @@ def test_a_different_object_is_not_flagged():
     assert repeated_objects([(0, "hand_pour", [0.4, 0.594, 0.4]), (1, "hand_open", [0.4, 0.613, 0.4])]) == []      # a coincidental height of two different acts (tea9: milk pour 0.613 m, tea bag out of the box 0.594 m)
 
 
-def _p(shot, box, hbox, gap, unsup=()):
-    return {"shot": shot, "f": 10 + shot, "hands": True, "rig": True, "obj": {"share": 0.3, "full": True, "box": box, "occ": [], "sleeve": 0, "colours": 5, "handsIn": 2, "handPen": 0, "handBoxes": hbox, "handGap": gap, "unsup": list(unsup)}}
+def _p(shot, box, hbox, gap, unsup=(), pen=0.004):
+    return {"shot": shot, "f": 10 + shot, "hands": True, "rig": True, "obj": {"share": 0.3, "full": True, "box": box, "occ": [], "sleeve": 0, "colours": 5, "handsIn": 2, "handPen": pen, "handBoxes": hbox, "handGap": gap, "unsup": list(unsup)}}
 
 
 def test_hand_contact_needs_a_hand_on_the_object():
     shots = [{"act": {"kind": "hand_serve"}, "view": "x"}] * 4
-    ok = _p(0, [-0.5, -0.4, 0.5, 0.3], [[-0.7, -0.5, -0.45, -0.2]], 0.0)                   # a hand box overlaps the object box and touches it
-    apart = _p(1, [-0.5, -0.4, 0.5, 0.3], [[-0.95, -0.5, -0.75, -0.2], [0.8, -0.5, 0.95, -0.2]], 0.2)      # two arms apart, the cup floats between them
-    far = _p(2, [-0.5, -0.4, 0.5, 0.3], [[-0.7, -0.5, -0.45, -0.2]], 0.12)                  # boxes overlap on screen but the hand is 12 cm in front of the object
+    ok = _p(0, [-0.5, -0.4, 0.5, 0.3], [[-0.7, -0.5, -0.45, -0.2]], 0.0)                   # a hand box overlaps the object box and its sphere sits 4 mm inside a part box
+    apart = _p(1, [-0.5, -0.4, 0.5, 0.3], [[-0.95, -0.5, -0.75, -0.2], [0.8, -0.5, 0.95, -0.2]], 0.2, pen=0)      # two arms apart, the cup floats between them
+    far = _p(2, [-0.5, -0.4, 0.5, 0.3], [[-0.7, -0.5, -0.45, -0.2]], 0.12, pen=0)                  # boxes overlap on screen but the hand is 12 cm in front of the object
     rules = {(f["rule"], f["shot"]) for f in qg.check_hands([ok, apart, far], shots)}
     assert ("hand_contact", 0) not in rules and ("hand_contact", 1) in rules and ("hand_contact", 2) in rules
 

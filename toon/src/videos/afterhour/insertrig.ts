@@ -38,7 +38,8 @@ function rigArms(IR: THREE.Group, o: { sleeve: string; skin: string; look: THREE
     const sl = part(g, new THREE.CylinderGeometry(0.125, 0.075, 1, 20), o.sleeve, 0.008, true), cuff = part(g, new THREE.CylinderGeometry(0.086, 0.086, 0.07, 20), "#f4f1ea", 0.006, true);
     const hand = part(g, new THREE.SphereGeometry(0.085, 14, 10), o.skin, 0.006, true), thumb = part(g, new THREE.SphereGeometry(0.035, 10, 8), o.skin, 0, true); thumb.position.set(0.05, 0.01, 0.03);
     [sl, cuff, hand, thumb].forEach((m, j) => { m.traverse((q) => { q.userData.noOcc = true; });   // the rig's own parts (outline shells included) are judged by sleeve_over_object, not as occluders
-       m.traverse((q) => { const mm = (q as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthTest = true; mm.transparent = false; mm.opacity = 1; } }); }); sl.userData.sleeve = true; sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; return { sl, cuff, hand, thumb };
+       m.traverse((q) => { const mm = (q as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthTest = true; mm.transparent = false; mm.opacity = 1; } }); }); sl.userData.sleeve = true; sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; const fingers = [0, 1, 2].map((k) => { const f = part(g, new THREE.SphereGeometry(0.03, 10, 8), o.skin, 0.004, true); f.name = "forearm_finger"; f.visible = false; f.traverse((q) => { q.userData.noOcc = true; q.userData.noBox = true; }); return f; });
+    return { sl, cuff, hand, thumb, fingers };
   });
   const up = new THREE.Vector3(0, 1, 0), Hn = () => (typeof o.H === "function" ? o.H() : o.H ?? 2);   // H may change after the rig is built (the act dollies the camera back to frame its object)
   // both forearms come up from the BOTTOM edge, mirrored (~12 deg out of vertical, a little toward the camera), a FIXED length each; a hand can only be as high as its forearm reaches from just below the frame edge
@@ -52,6 +53,17 @@ function rigArms(IR: THREE.Group, o: { sleeve: string; skin: string; look: THREE
         A.hand.position.copy(h); A.thumb.position.copy(h).add(THUMB_OFF);
         A.sl.position.copy(h).addScaledVector(n, Li * 0.5 + 0.02); A.sl.scale.y = Li; A.sl.quaternion.setFromUnitVectors(up, n);
         A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion); });
+      // Dec 9 (tea9 tiles 1 + 5: hands beside the saucer / cup): the grip is real: three fingers curl onto the object's nearest part, over its RIM when the hand is at the top of the part, on its side otherwise
+      const bx0 = o.fitting?.() ? null : o.obj?.() ?? null, pts = (bx0 as (THREE.Box3 & { parts?: THREE.Box3[] }) | null)?.parts?.filter((b) => !b.isEmpty()) ?? (bx0 && !bx0.isEmpty() ? [bx0] : []);
+      pl.hands.forEach((h, i) => { const A = arms[i]; let bp: THREE.Box3 | null = null, bq = new THREE.Vector3(), bd = 9;
+        for (const b of pts) { const q = h.clone().clamp(b.min, b.max), d = h.distanceTo(q); if (d < bd) { bd = d; bp = b; bq = q; } }
+        const grip = !!bp && bd < 0.1;
+        A.fingers.forEach((f, k) => { f.visible = grip; if (!grip || !bp) return;
+          const dir = new THREE.Vector3(bq.x - h.x, 0, bq.z - h.z); if (dir.lengthSq() < 1e-8) dir.set(0, 0, 1); dir.normalize();
+          const lat = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), top = h.y > bp.max.y - 0.07, base = bq.clone();
+          if (top) base.y = bp.max.y + 0.012; else base.y = Math.min(bp.max.y - 0.02, Math.max(bp.min.y + 0.02, h.y));
+          f.position.copy(base).addScaledVector(dir, top ? -0.012 : 0.018).addScaledVector(lat, (k - 1) * 0.05); });
+      });
       return new THREE.Vector3();
     }
     // a flat camera (BUILD's rig): a fixed-length forearm, a hand can only be as high as its forearm reaches from just below the frame edge
