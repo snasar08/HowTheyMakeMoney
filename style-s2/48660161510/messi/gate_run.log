@@ -1,0 +1,95 @@
+bundle 13.7s
+still 10 8.7s
+still 25 9.5s
+still 54 10.7s
+still 70 9.5s
+still 103 8.2s
+still 123 8.3s
+still 160 8.4s
+still 181 8.4s
+still 221 8.2s
+still 242 8.3s
+still 278 8.1s
+still 294 8.0s
+still 323 9.3s
+still 338 9.4s
+still 367 8.9s
+still 383 8.5s
+still 413 7.0s
+still 429 7.1s
+still 461 9.3s
+still 478 8.9s
+still 510 8.3s
+still 526 8.5s
+still 558 7.1s
+still 574 7.1s
+still 606 8.6s
+still 623 8.4s
+still 655 10.5s
+still 671 10.3s
+still 703 7.8s
+still 719 7.8s
+still 751 9.0s
+still 768 9.1s
+still 791 9.6s
+still 795 9.6s
+still 809 8.3s
+still 821 8.2s
+bundle 3.0s
+still 11 7.1s
+still 27 7.2s
+still 56 7.7s
+still 72 7.8s
+still 101 8.6s
+still 117 8.5s
+still 146 6.8s
+still 162 7.1s
+still 191 8.5s
+still 207 8.7s
+still 237 7.4s
+still 253 7.4s
+still 285 6.4s
+still 301 6.7s
+still 333 6.8s
+still 349 6.6s
+still 381 6.6s
+still 397 6.4s
+still 429 8.0s
+still 445 8.0s
+still 477 6.7s
+still 493 6.9s
+still 525 7.5s
+still 541 7.7s
+still 573 7.7s
+still 589 8.0s
+still 621 7.2s
+still 637 7.3s
+still 669 8.1s
+still 685 8.6s
+bundle 3.0s
+still 11 7.4s
+still 27 7.6s
+still 56 7.7s
+still 72 7.7s
+still 101 6.8s
+still 117 6.8s
+still 146 7.7s
+still 162 7.6s
+still 191 6.6s
+still 207 6.5s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 11, 12, 13, 14, 15]
+[shot_search] round 1: 15 candidates (33 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 12, 13, 15]
+[shot_search] round 2: 5 candidates (38 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 12, 13, 15]
+Traceback (most recent call last):
+  File "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/ci/run_gate.py", line 96, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/ci/run_gate.py", line 79, in main
+    Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_props_searched.json'
