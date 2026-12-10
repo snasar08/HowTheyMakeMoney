@@ -1,0 +1,269 @@
+bundle 15.0s
+still 10 10.4s
+still 25 10.1s
+still 56 9.4s
+still 76 9.3s
+still 112 9.1s
+still 130 9.4s
+still 164 10.9s
+still 182 10.7s
+still 217 11.4s
+still 235 11.6s
+still 268 10.8s
+still 284 10.7s
+still 316 12.2s
+still 333 11.6s
+still 365 10.3s
+still 381 10.4s
+still 412 10.2s
+still 428 10.2s
+still 457 11.6s
+still 472 11.6s
+still 501 10.7s
+still 517 10.5s
+still 548 11.8s
+still 566 12.2s
+still 600 8.9s
+still 618 9.0s
+still 653 10.5s
+still 671 10.5s
+still 705 10.8s
+still 723 11.0s
+still 757 11.0s
+still 775 10.9s
+still 801 8.8s
+still 806 8.8s
+still 822 10.5s
+still 834 10.3s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 10,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.261,
+    "dist": 3.38
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 10,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.261,
+    "dist": 3.38
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 25,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.237,
+    "dist": 3.46
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 25,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.237,
+    "dist": 3.46
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 130,
+   "detail": "motion 0.122 m / 0.6 s, body 0 m, hands 0.12 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 548,
+   "detail": "a card covers 47% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.068, 0.343, 0.385])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a bystander covers 21% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a card covers 55% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.088, 0.36, 0.416])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 600,
+   "detail": "a bystander covers 31% of the frame (> 20%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.066 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 618,
+   "detail": "a bystander covers 32% of the frame (> 20%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.067 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 653,
+   "detail": "a bystander covers 32% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 13,
+   "frame": 653,
+   "detail": "face 89 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.054 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 671,
+   "detail": "a bystander covers 30% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 13,
+   "frame": 671,
+   "detail": "face 90 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 671,
+   "detail": "motion 0.047 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 801,
+   "detail": {
+    "name": "live_act",
+    "area": 0.089,
+    "dist": 4.18
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 801,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.089,
+    "dist": 4.18
+   }
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 112 deg off the camera"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 806,
+   "detail": {
+    "name": "live_act",
+    "area": 0.093,
+    "dist": 4.05
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 806,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.093,
+    "dist": 4.05
+   }
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 113 deg off the camera"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 600,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 618,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 653,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 671,
+   "detail": "2 face(s) cut by the frame edge"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 56.5,
+  "hero_pct_median": 71.85,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0.047,
+  "jersey_colour_fails": 0
+ }
+}

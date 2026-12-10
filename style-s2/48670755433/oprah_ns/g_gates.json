@@ -1,0 +1,298 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 10,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.261,
+    "dist": 3.38
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 10,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.261,
+    "dist": 3.38
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 25,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.237,
+    "dist": 3.46
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 0,
+   "frame": 25,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.237,
+    "dist": 3.46
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 130,
+   "detail": "motion 0.122 m / 0.6 s, body 0 m, hands 0.12 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 548,
+   "detail": "a card covers 47% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.068, 0.343, 0.385])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a bystander covers 21% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a card covers 55% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.088, 0.36, 0.416])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 600,
+   "detail": "a bystander covers 31% of the frame (> 20%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.066 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 618,
+   "detail": "a bystander covers 32% of the frame (> 20%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.067 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 653,
+   "detail": "a bystander covers 32% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 13,
+   "frame": 653,
+   "detail": "face 89 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.054 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 671,
+   "detail": "a bystander covers 30% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 13,
+   "frame": 671,
+   "detail": "face 90 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 671,
+   "detail": "motion 0.047 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 801,
+   "detail": {
+    "name": "live_act",
+    "area": 0.089,
+    "dist": 4.18
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 801,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.089,
+    "dist": 4.18
+   }
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 112 deg off the camera"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 806,
+   "detail": {
+    "name": "live_act",
+    "area": 0.093,
+    "dist": 4.05
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 16,
+   "frame": 806,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.093,
+    "dist": 4.05
+   }
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 113 deg off the camera"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 600,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 618,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 653,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 671,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 1,
+   "frame": 76,
+   "detail": "shot 1 looks like shot 0: blurred-picture difference 31.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 182,
+   "detail": "shot 3 looks like shot 0: blurred-picture difference 30.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "shot 5 looks like shot 3: blurred-picture difference 23.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 333,
+   "detail": "shot 6 looks like shot 4: blurred-picture difference 23.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 0: blurred-picture difference 31.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 428,
+   "detail": "shot 8 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 3: blurred-picture difference 24.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 618,
+   "detail": "shot 12 looks like shot 3: blurred-picture difference 22.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 2: blurred-picture difference 24.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 0: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.0 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 56.5,
+  "hero_pct_median": 71.85,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0.047,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
