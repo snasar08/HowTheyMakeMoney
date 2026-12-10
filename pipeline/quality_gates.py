@@ -592,6 +592,13 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 done.append(f"shot {i}: partner act swapped for a solo one (the partner stayed cut by the frame)")
                 continue
             k0 = float(a.get("k", 1.0)); yaw0 = float(a.get("yaw") or 0.0)
+            if n >= 2 and (shots[i].get("build") or {}).get("pieces"):      # a desk worker / seated person of the room stays cut by the edge: the room's people-pieces are left out of THIS shot (the line's act and the hero stay)
+                pcs = shots[i]["build"]["pieces"]; hid = [pc for pc in pcs if pc.get("name") in ("desk", "counter", "pcmonitor") and not pc.get("skip")]
+                if hid:
+                    shots[i]["build"]["pieces"] = [({**pc, "skip": True} if pc in hid else pc) for pc in pcs]
+                    done.append(f"shot {i}: a seated person stays cut by the frame - desk pieces left out of this shot")
+                    a["bsFix"] = n + 1; shots[i]["alt"] = a
+                    continue
             step = [(0.0, yaw0, min(1.5, k0 * 1.2)), (0.0, -(yaw0 or 0.3), min(1.5, k0 * 1.3)), (0.0, 0.0, min(1.6, k0 * 1.45)), (-float(a.get("dx") or 0.2), 0.2, 1.5)][min(n, 3)]
             a.update({"dx": step[0], "yaw": step[1], "k": round(step[2], 3), "bsFix": n + 1})
             shots[i]["alt"] = a
