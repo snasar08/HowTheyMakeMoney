@@ -1,0 +1,74 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 1,
+   "frame": 54,
+   "detail": "a bystander covers 22% of the frame (> 20%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 305,
+   "detail": "only 77% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 786,
+   "detail": "motion 0.179 m / 0.6 s, body 0 m, hands 0.1 m from any prop"
+  },
+  {
+   "rule": "act_run_look",
+   "shot": 14,
+   "frame": 655,
+   "detail": "shot 14 repeats act 'count_cash' right after shot 13 in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 32.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 6: blurred-picture difference 28.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 526,
+   "detail": "shot 11 looks like shot 0: blurred-picture difference 30.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 10: blurred-picture difference 28.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 24.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 66.1,
+  "hero_pct_median": 71.94999999999999,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.179,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}

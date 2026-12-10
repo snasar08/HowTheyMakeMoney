@@ -1,0 +1,221 @@
+bundle 14.9s
+still 10 9.6s
+still 25 9.5s
+still 54 13.6s
+still 70 14.3s
+still 102 11.8s
+still 118 10.7s
+still 148 9.2s
+still 163 9.1s
+still 192 9.4s
+still 208 9.5s
+still 240 9.2s
+still 257 9.2s
+still 289 11.3s
+still 305 11.1s
+still 335 10.4s
+still 350 10.4s
+still 377 11.5s
+still 392 11.6s
+still 419 10.5s
+still 434 10.6s
+still 462 10.8s
+still 477 10.7s
+still 507 10.6s
+still 526 10.5s
+still 561 10.5s
+still 580 10.7s
+still 615 8.8s
+still 633 9.1s
+still 668 9.4s
+still 687 9.7s
+still 719 9.9s
+still 733 9.9s
+still 758 10.4s
+still 769 10.8s
+still 786 9.1s
+still 790 9.1s
+still 804 10.5s
+still 816 10.2s
+bundle 3.7s
+still 13 7.9s
+still 31 8.6s
+still 66 8.5s
+still 84 8.2s
+still 119 7.9s
+still 137 7.8s
+still 172 9.4s
+still 190 9.5s
+still 225 8.3s
+still 243 8.0s
+still 278 8.4s
+still 297 8.4s
+still 332 7.9s
+still 351 8.0s
+still 386 8.5s
+still 405 8.4s
+still 440 8.1s
+still 459 8.2s
+still 494 8.4s
+still 513 8.4s
+still 543 9.7s
+still 554 9.6s
+still 576 8.6s
+still 587 8.7s
+still 609 7.7s
+still 620 7.7s
+still 642 7.6s
+still 653 7.6s
+still 675 10.0s
+still 686 9.9s
+still 703 7.7s
+still 707 7.8s
+still 715 8.0s
+still 719 8.0s
+still 727 8.1s
+still 731 8.3s
+still 739 7.8s
+still 743 7.7s
+still 751 8.2s
+still 755 8.4s
+bundle 4.3s
+still 8 8.0s
+still 19 8.0s
+still 41 7.7s
+still 52 7.8s
+still 74 10.0s
+still 85 10.0s
+still 107 7.4s
+still 118 7.3s
+still 140 10.1s
+still 151 10.0s
+still 168 8.4s
+still 172 8.3s
+still 180 8.3s
+still 184 8.3s
+still 192 7.9s
+still 196 7.8s
+still 204 7.5s
+still 208 7.3s
+still 216 8.1s
+still 220 8.3s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed), unresolved [1, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17]
+[shot_search]   why: {"1": ["bystander_big"], "6": ["subject_occluded"], "7": ["repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "13": ["occlusion", "occlusion", "occlusion", "occlusion"], "14": ["repeated_shot"], "16": ["repeated_shot"], "17": ["idle", "repeated_shot"]}
+[shot_search] round 1: 20 candidates (39 rendered, 0 cached, 0 failed), unresolved [1, 6, 7, 8, 9, 10, 11, 16, 17]
+[shot_search]   why: {"1": ["bystander_big"], "6": ["subject_occluded"], "7": ["repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "16": ["repeated_shot"], "17": ["idle", "repeated_shot"]}
+[shot_search] round 2: 10 candidates (49 rendered, 0 cached, 0 failed), unresolved [1, 6, 7, 8, 9, 10, 11, 16, 17]
+[shot_search]   why: {"1": ["bystander_big"], "6": ["subject_occluded"], "7": ["repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "16": ["repeated_shot"], "17": ["idle", "repeated_shot"]}
+[shot_search] {"changed": [13, 16], "unresolved": [1, 6, 7, 8, 9, 10, 11, 16, 17], "rounds": 3, "failing": [1, 6, 9, 10, 11, 16, 17], "renders": 49, "cached": 0, "failed": 0, "seconds": 930.3, "reverted": [17]}
+bundle 3.6s
+still 10 8.9s
+still 25 8.7s
+still 54 13.5s
+still 70 13.0s
+still 102 11.8s
+still 118 10.8s
+still 148 9.2s
+still 163 9.1s
+still 192 9.3s
+still 208 9.4s
+still 240 9.1s
+still 257 9.2s
+still 289 11.0s
+still 305 11.1s
+still 335 10.4s
+still 350 10.4s
+still 377 11.4s
+still 392 11.4s
+still 419 10.6s
+still 434 10.4s
+still 462 10.7s
+still 477 10.8s
+still 507 10.4s
+still 526 10.5s
+still 561 10.6s
+still 580 10.8s
+still 615 10.1s
+still 633 10.3s
+still 668 9.4s
+still 687 9.6s
+still 719 9.9s
+still 733 9.8s
+still 758 8.5s
+still 769 8.5s
+still 786 9.0s
+still 790 9.1s
+still 804 10.3s
+still 816 10.3s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 1,
+   "frame": 54,
+   "detail": "a bystander covers 22% of the frame (> 20%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 6,
+   "frame": 305,
+   "detail": "only 77% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 786,
+   "detail": "motion 0.179 m / 0.6 s, body 0 m, hands 0.1 m from any prop"
+  },
+  {
+   "rule": "act_run_look",
+   "shot": 14,
+   "frame": 655,
+   "detail": "shot 14 repeats act 'count_cash' right after shot 13 in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 32.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 6: blurred-picture difference 28.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 526,
+   "detail": "shot 11 looks like shot 0: blurred-picture difference 30.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 10: blurred-picture difference 28.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 24.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 66.1,
+  "hero_pct_median": 71.94999999999999,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.179,
+  "jersey_colour_fails": 0
+ }
+}
