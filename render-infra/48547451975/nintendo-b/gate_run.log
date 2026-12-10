@@ -1,0 +1,29 @@
+bundle 15.5s
+still 230 9.7s
+still 420 10.7s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 2,
+ "fails": [
+  {
+   "rule": "shots_missing",
+   "shot": -1,
+   "frame": -1,
+   "detail": "2 shots probed of 22 planned"
+  }
+ ],
+ "summary": {
+  "frames": 2,
+  "shots": 2,
+  "hero_pct_min": 56.1,
+  "hero_pct_median": 56.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.203,
+  "jersey_colour_fails": 0
+ }
+}
