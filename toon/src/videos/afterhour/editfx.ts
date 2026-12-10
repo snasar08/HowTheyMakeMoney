@@ -12,12 +12,13 @@ export const whipSameSet = (k: number): boolean => (k * 7 + 3) % 10 < 7;
 export const popK = (x: number): number => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
 
 const NUM = /^([^0-9\n]{0,2})([0-9][0-9,]*)(\.[0-9]+)?(.*)$/;
-/** a plain number card ("$27B", "43%", "244", "$154.6M", "500 HOURS"): returns the pieces, or null (years, "AGE 15", words, small numbers) */
+/** a plain number card ("$27B", "43%", "244", "$154.6M", "500 HOURS"): returns the pieces, or null (years / any value with no unit, "AGE 15", words, small numbers) */
 export const parseCount = (text: string) => {
   if (text.includes("\n")) return null;
   const m = text.match(NUM); if (!m) return null;
   const whole = Number(m[2].replace(/,/g, "")), val = whole + (m[3] ? Number(m[3]) : 0);
-  if (/^[#]/.test(m[1]) || (m[1] === "" && !m[3] && whole >= 1900 && whole <= 2100 && m[4] === "")) return null;   // "#1", a bare year
+  if (/^[#]/.test(m[1])) return null;   // "#1"
+  if (m[1] === "" && m[4].trim() === "" && !m[3]) return null;   // Dec 9 (Nintendo tt51: a "1889" card showed 1876): a value with NO unit (a year, a bare count) never counts up, it shows its final value at once
   if (/[A-Za-z]{2,}/.test(m[1])) return null;
   if (!(val >= 20 || /^[KMBT]/i.test(m[4]))) return null;
   return { pre: m[1], val, dec: m[3] ? m[3].length - 1 : 0, comma: m[2].includes(","), post: m[4] };

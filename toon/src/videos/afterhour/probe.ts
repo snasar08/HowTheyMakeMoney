@@ -222,6 +222,8 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); leak.push(path.join("<")); } });
     if (leak.length) out.insertLeak = leak;
   }
+  // ---- Dec 9: what each visible card SAYS at this frame vs the script's value (a count-up caught mid-way showed 1876 for 1889)
+  out.cardText = p.cards.filter((m) => visibleChain(m)).map((m) => { const want = (m.userData.card?.c?.text ?? null) as string | null, sp = m.userData.spec as { text: string; shown?: number } | undefined; return { shown: sp && sp.shown === undefined ? sp.text : want, want }; });   // a counting card keeps its mid-count text in userData.spec
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

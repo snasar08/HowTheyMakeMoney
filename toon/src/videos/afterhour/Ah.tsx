@@ -146,6 +146,7 @@ for (const [n, [k, dy]] of Object.entries(ACT_CLOSER)) {
   const v = VIEWS[n], c = (p: V3): V3 => [v.look[0] + (p[0] - v.look[0]) * k, v.look[1] + (p[1] - v.look[1]) * k + dy, v.look[2] + (p[2] - v.look[2]) * k];
   v.from = c(v.from); v.to = c(v.to); v.look = [v.look[0], v.look[1] + dy, v.look[2]];
 }
+const COUNT_S = [1.0, 0.3];   // Dec 9: seconds a number card counts up (room / other): over before the gate samples the shot (pipeline.quality_gates.gate_frames mirrors it)
 const GLIDE_F = 9, WHIP_F = 5, WHIP_YAW = 0.7, WHIP_BLUR = 0.17;
 const HOOK_F = 52;   // frames the frame-0 hook title can stay up (render.py _hook_dur caps it at 1.7 s)
 const lerp = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -584,7 +585,7 @@ const Inner: React.FC = () => {
     let kk = 1, txt = c.text;
     if (fresh && !s.hud) {
       kk = s.fx === "slam" ? (t <= 0 ? 0.001 : (1 + 0.7 * (1 - Math.min(1, t / 0.2)) ** 2) * Math.min(1, t / 0.04)) : popK(t / 0.27);
-      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / (s.set === "buildroom" ? 0.55 : 1.0))) * 14) / 14);
+      if (parseCount(c.text)) txt = countText(c.text, Math.floor(Math.max(0, Math.min(1, t / COUNT_S[s.set === "buildroom" ? 1 : 0])) * 14) / 14);
     }
     m.scale.setScalar(bs * Math.max(0.001, kk));
     const mat = m.material as THREE.MeshBasicMaterial;
