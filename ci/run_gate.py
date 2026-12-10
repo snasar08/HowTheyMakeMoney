@@ -2,9 +2,14 @@
 and runs `pipeline.quality_gates.run_loop` on that props file, then tiles the stills into <prefix>sheet.jpg (170x302, 8 per row).
 Stills only: no voice / TTS (the props carry the shot timings), no upload, no posting, no secrets.
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
-usage: python ci/run_gate.py [ci/gate_job.json]"""
+Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
+  top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
+usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
+       python ci/run_gate.py [ci/gate_job.json] --matrix      print the GitHub Actions matrix {"include": [{"idx": 0, "name": "..."}, ...]}
+       python ci/run_gate.py [ci/gate_job.json] --prefix N    print reel N's prefix"""
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -26,10 +31,39 @@ def sheet(prefix: str, frames: list[int], out: str) -> int:
     return len(got)
 
 
+def reels(job: dict) -> list[dict]:
+    """every reel of a job file as a flat job dict (defaults from the top level); the single-reel format gives one"""
+    base = {k: v for k, v in job.items() if k != "reels"}
+    out = []
+    for r in job.get("reels") or [{}]:
+        d = {**base, **r}
+        nm = str(d.get("name") or Path(str(d.get("props", "reel"))).stem)
+        d["name"] = re.sub(r"[^A-Za-z0-9_.-]+", "-", nm).strip("-") or "reel"
+        out.append(d)
+    names = [d["name"] for d in out]
+    if len(set(names)) != len(names):
+        raise ValueError(f"reel names must be unique: {names}")
+    return out
+
+
+def matrix(job: dict) -> dict:
+    return {"include": [{"idx": i, "name": d["name"]} for i, d in enumerate(reels(job))]}
+
+
 def main() -> int:
-    job_file = sys.argv[1] if len(sys.argv) > 1 else "ci/gate_job.json"
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and not a.isdigit()]
+    job_file = args[0] if args else "ci/gate_job.json"
+    num = next((int(a) for a in sys.argv[1:] if a.isdigit()), 0)
     try:
         job = json.loads(Path(job_file).read_text(encoding="utf-8"))
+        rl = reels(job)
+        if "--matrix" in sys.argv:
+            print(json.dumps(matrix(job), separators=(",", ":")))
+            return 0
+        job = rl[num]
+        if "--prefix" in sys.argv:
+            print(job["prefix"])
+            return 0
         props, prefix = job["props"], job["prefix"]
         assert Path(props).is_file(), f"props file not found: {props}"
         props, prefix = str(Path(props).resolve()), str(Path(prefix).resolve()) + ("/" if prefix.endswith("/") else "")      # stills.mjs runs in toon/: relative paths would not resolve
