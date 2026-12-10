@@ -24,7 +24,7 @@ Then it checks the thumbnail (`pipeline.thumb_check verify`, blocking), renders 
 `content/films2d/NNN-slug-thumb.jpg` (a frame of the film only when none exists, i.e. test films), runs `pipeline.scenesheet` (warn only; artifact `film-scenesheet`),
 creates GitHub release `film-NNN` (MP4 + thumbnail, title/description/tags in the body), optionally uploads to YouTube, and commits `status: delivered` + `posted_at` to main.
 Shorts on a film day (Sam, Nov 19): 2 Shorts every day, but on a day a film posts only 1 Short (12:00) + the film (17:00).
-`pipeline.films.film_days` predicts those days from the queue (the next Mon/Wed/Fri for each ready film, up to 3); `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 1).
+`pipeline.films.film_days` predicts those days from the queue (the next Mon/Wed/Fri for each ready film, up to 3); `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 2 since Dec 10: Sam wants 2 Shorts every day plus the film).
 The Saturday routine writes 3 films a week (parts 2, 3 and 4, one each; ROUTINE.md step 9), so the queue never runs dry.
 
 ## Thumbnails

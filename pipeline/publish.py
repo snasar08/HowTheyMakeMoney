@@ -46,7 +46,7 @@ def posting_started(now: dt.datetime | None = None) -> bool:
 
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "2"))
 # Sam, Nov 19: on a day a long-form film posts (pipeline.films, every 3 days), only 1 Short + the film.
-FILM_DAY_SHORTS = int(os.environ.get("FILM_DAY_SHORTS", "1"))
+FILM_DAY_SHORTS = int(os.environ.get("FILM_DAY_SHORTS", "2"))  # Sam, Dec 10: 2 Shorts every day plus the film
 
 
 def film_days(now: dt.datetime | None = None) -> set[dt.date]:

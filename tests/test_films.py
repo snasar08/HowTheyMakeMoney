@@ -196,7 +196,7 @@ class ThumbRetry(unittest.TestCase):
 
 
 class FilmDayShorts(unittest.TestCase):
-    """Sam, Nov 19: 2 Shorts a day, but 1 Short + 1 film on a film day (now Mon / Wed / Fri)."""
+    """Film days are Mon / Wed / Fri; since Dec 10 (Sam) they keep 2 Shorts plus the film."""
     D = dt.date
 
     def test_days_follow_mon_wed_fri(self):
@@ -223,7 +223,8 @@ class FilmDayShorts(unittest.TestCase):
     def test_no_ready_film_no_film_day(self):
         self.assertEqual(F.film_days(T("2026-12-09T09:00:00"), [item(101, "draft")]), set())
 
-    def test_one_short_on_film_day(self):
+    def test_two_shorts_on_film_day(self):
+        """Sam, Dec 10: 2 Shorts every day plus the film (was 1 Short on a film day since Nov 19)."""
         from unittest import mock
         from zoneinfo import ZoneInfo
         from pipeline import publish as P
@@ -232,8 +233,7 @@ class FilmDayShorts(unittest.TestCase):
             got = P.publish_slots(5, now=dt.datetime(2026, 11, 20, 1, 0, tzinfo=ny))
         days = [t.date() for t in got]
         self.assertEqual(days.count(self.D(2026, 11, 20)), 2)
-        self.assertEqual(days.count(self.D(2026, 11, 21)), 1)
-        self.assertEqual([t.hour for t in got if t.date() == self.D(2026, 11, 21)], [12])
+        self.assertEqual(days.count(self.D(2026, 11, 21)), 2)
 
 
 class Paused(unittest.TestCase):
