@@ -1,0 +1,67 @@
+bundle 14.8s
+still 5 10.3s
+still 13 10.1s
+still 27 11.1s
+still 34 12.2s
+still 48 10.1s
+still 57 10.0s
+still 73 10.8s
+still 81 10.9s
+still 97 11.1s
+still 108 11.1s
+still 126 10.3s
+still 135 10.5s
+still 153 11.2s
+still 165 11.0s
+still 185 10.7s
+still 195 10.9s
+still 214 10.5s
+still 226 10.5s
+still 246 11.4s
+still 256 11.5s
+still 278 11.6s
+still 294 11.7s
+still 323 10.9s
+still 338 11.1s
+still 367 10.5s
+still 383 10.7s
+still 414 11.1s
+still 432 11.1s
+still 466 11.8s
+still 484 11.8s
+still 519 10.4s
+still 537 10.5s
+still 569 9.8s
+still 585 9.7s
+still 614 11.3s
+still 629 11.2s
+still 658 10.3s
+still 674 10.2s
+[gates] round 0: fails [('obj_small', 6)] -> autofix ['shot 6: camera -> acthIf (orbit 90 deg)']
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "obj_small",
+   "shot": 6,
+   "frame": 153,
+   "detail": "step object covers 10.1% of the frame (< 15%)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
