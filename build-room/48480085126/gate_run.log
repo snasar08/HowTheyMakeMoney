@@ -1,0 +1,79 @@
+bundle 12.4s
+still 13 9.1s
+still 68 6.5s
+still 136 7.0s
+[warning] [.WebGL-0x3884003af000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 183 7.4s
+still 228 7.0s
+still 272 7.4s
+[warning] [.WebGL-0x1eac003bfe00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 317 7.7s
+still 361 7.4s
+[warning] [.WebGL-0x17bc03817000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 405 7.6s
+still 450 7.2s
+still 494 7.2s
+[warning] [.WebGL-0x34840382ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 541 7.3s
+still 591 7.3s
+[warning] [.WebGL-0x3a7403c0e600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 638 7.4s
+still 682 7.4s
+[warning] [.WebGL-0xe4403c52400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 728 7.5s
+still 778 7.2s
+[warning] [.WebGL-0x724039de200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 825 7.9s
+still 869 7.3s
+still 909 7.0s
+still 942 8.2s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 21,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 361,
+   "detail": "his head sits where it did in shot 2 (centre -0.34,0.20 vs -0.32,0.20; size 0.21 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 909,
+   "detail": "his head sits where it did in shot 18 (centre -0.12,0.28 vs -0.15,0.32; size 0.24 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 494,
+   "detail": "same background zone, size class and facing as shot 4: background palette 0.71 > 0.7, head size 0.13 vs 0.13, facing 49 vs 52 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 361,
+   "detail": "looks like shot 5: SSIM 0.63 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 909,
+   "detail": "looks like shot 18: SSIM 0.57 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 21,
+  "shots": 21,
+  "hero_pct_min": 36.8,
+  "hero_pct_median": 53.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.21,
+  "jersey_colour_fails": 0
+ }
+}

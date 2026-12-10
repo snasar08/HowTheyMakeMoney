@@ -1,0 +1,7 @@
+{
+ "props": "ci/gate_props/nintendo.json",
+ "prefix": "gate_out/g_",
+ "frames": "13,68,136,183,228,272,317,361,405,450,494,541,591,638,682,728,778,825,869,909,942",
+ "rounds": 1,
+ "quick": false
+}

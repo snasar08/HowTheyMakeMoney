@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 361,
+   "detail": "his head sits where it did in shot 2 (centre -0.34,0.20 vs -0.32,0.20; size 0.21 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 909,
+   "detail": "his head sits where it did in shot 18 (centre -0.12,0.28 vs -0.15,0.32; size 0.24 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 494,
+   "detail": "same background zone, size class and facing as shot 4: background palette 0.71 > 0.7, head size 0.13 vs 0.13, facing 49 vs 52 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 361,
+   "detail": "looks like shot 5: SSIM 0.63 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 909,
+   "detail": "looks like shot 18: SSIM 0.57 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 21,
+  "shots": 21,
+  "hero_pct_min": 36.8,
+  "hero_pct_median": 53.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.21,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   -0.039,
+   0.149,
+   0.15
+  ],
+  "1": [
+   -0.422,
+   -0.026,
+   0.159
+  ],
+  "2": [
+   -0.321,
+   0.2,
+   0.227
+  ],
+  "4": [
+   -0.332,
+   -0.104,
+   0.126
+  ],
+  "5": [
+   -0.118,
+   0.098,
+   0.178
+  ],
+  "7": [
+   -0.338,
+   0.205,
+   0.206
+  ],
+  "9": [
+   -0.375,
+   0.325,
+   0.249
+  ],
+  "10": [
+   -0.069,
+   -0.099,
+   0.128
+  ],
+  "12": [
+   -0.12,
+   0.089,
+   0.181
+  ],
+  "14": [
+   -0.263,
+   0.074,
+   0.157
+  ],
+  "16": [
+   -0.405,
+   -0.105,
+   0.127
+  ],
+  "18": [
+   -0.153,
+   0.318,
+   0.235
+  ],
+  "19": [
+   -0.123,
+   0.283,
+   0.24
+  ],
+  "20": [
+   0.211,
+   0.145,
+   0.142
+  ]
+ }
+}
