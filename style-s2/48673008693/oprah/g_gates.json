@@ -1,0 +1,158 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 130,
+   "detail": "motion 0.122 m / 0.6 s, body 0 m, hands 0.12 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 548,
+   "detail": "a card covers 47% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.068, 0.343, 0.385])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a bystander covers 21% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a card covers 55% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.088, 0.36, 0.416])"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.066 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.067 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.054 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 671,
+   "detail": "motion 0.047 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 10,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 600,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 618,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 653,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 671,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 182,
+   "detail": "shot 3 looks like shot 2: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "shot 5 looks like shot 3: blurred-picture difference 23.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 333,
+   "detail": "shot 6 looks like shot 4: blurred-picture difference 23.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 3: blurred-picture difference 21.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 428,
+   "detail": "shot 8 looks like shot 1: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 2: blurred-picture difference 22.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 618,
+   "detail": "shot 12 looks like shot 2: blurred-picture difference 18.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 3: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 54.6,
+  "hero_pct_median": 66.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0.047,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
