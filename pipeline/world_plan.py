@@ -23,11 +23,12 @@ from . import world_format as wf
 
 FRACS = (0.25, 0.6)      # the two frames of a shot the gate stills use (ci/run_gate.py "auto")
 PHASES = (0.0, 0.6, 1.2, 1.8, 2.4, 3.0, 3.6)      # seconds added to a line's act clock (the carry cycle is 3.8 s)
-ACT_RULES = {"presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle"}      # fails of the hero's WORK, not of the camera
+ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle"}      # fails of the hero's WORK, not of the camera
 TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
-MAX_RUNS = 8
+MAX_RUNS = 16
+PHASE_TRIES = 3          # act phases a line may try (the best, then the next two) before its parts are declared unsolvable
 
 
 def available() -> bool:
@@ -57,7 +58,8 @@ def repeat_key(c: dict, part: dict) -> tuple:
 def same_pic_keys(c: dict, part: dict, pic: str) -> list:
     """the same picture (a tower line after a tower line) must not come back from the same side at the same camera height and hero place, nor at the same height and size from any side:
     both look like the same frame to the SSIM repeat gate (lego12 shots 2 and 11: stack, high, near / from the other side)"""
-    return [(pic, part.get("kind"), part.get("side", 0), c["h"], c["pos"]), (pic, part.get("kind"), c["h"], c["size"])]
+    return [(pic, part.get("kind"), part.get("side", 0), c["h"], c["pos"]), (pic, part.get("kind"), c["h"], c["size"]),
+            (pic, part.get("kind"), "place", c["pos"], c["size"])]      # round 11: the same act with the hero on the same place of the frame and the same pad coverage is one picture from any height / side (lego12 shots 2 / 11)
 
 
 def measure_node(props: dict, cands: list) -> list:
@@ -132,8 +134,12 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         pr = got.get(c["id"], [])
         n = sum(1 for f in _fails(pr, c["shot"]) if f["rule"] in ACT_RULES) if pr else 99
         score[(c["_line"], c["_ph"])] = score.get((c["_line"], c["_ph"]), 0) + n
+    order: dict = {}      # line -> the phases best first: a line whose parts no composition can solve at its best phase moves on to the next one (lego13: the wide of the pile line passed payoff_small at 1.8 s only)
+    pidx: dict = {}
     for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
-        best = min(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), ph))
+        order[ln_i] = sorted(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), ph))
+        pidx[ln_i] = 0
+        best = order[ln_i][0]
         phase[ln_i] = best
         lines[ln_i]["ph"] = best
     log(f"[world_plan] act phase per line {phase} (work-rule fails {{line, phase}}: { {k: v for k, v in score.items() if k[1] == phase[k[0]]} })")
@@ -151,8 +157,10 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 return pj, (chosen[pj][0] if pj in chosen else None)
         return None, None
 
+    comp_ps_line = {pi: q["line"] for pi, q, _ in comp_ps}
+
     def mkey(pi: int, v: tuple, pj, pcomp) -> tuple:
-        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None)
+        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None, lines[comp_ps_line[pi]].get("ph", 0.0))
 
     def variants(pi: int, q: dict, ranked: list) -> list:
         """(composition, camera side): a wide shot keeps its side first; the other side of the pad (its offset flipped) is tried for the best-ranked compositions when the first side fails (the hero stands behind the thing)"""
@@ -205,6 +213,18 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     unsolv: list = []
     for _ in range(max_runs):
         chosen, need, unsolv = walk()
+        if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
+            moved = False
+            for ln_i in sorted({u["line"] for u in unsolv}):
+                if pidx[ln_i] + 1 < min(PHASE_TRIES, len(order[ln_i])):
+                    pidx[ln_i] += 1
+                    phase[ln_i] = lines[ln_i]["ph"] = order[ln_i][pidx[ln_i]]
+                    moved = True
+                    log(f"[world_plan] line {ln_i}: no composition passes at the best act phase, trying {phase[ln_i]}")
+            if moved:
+                tries.clear()
+                bad.clear()
+                continue
         if need:      # measure the next compositions of the parts that still have none that passes, then walk again
             cs = []
             for pi, q, si, v, pj, pcomp in need:
@@ -233,6 +253,9 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             M[mk] = [p for p in allp if p["shot"] == si]
             if _fails(M[mk], si):
                 bad.add((pi, key(q["comp"])))
+    else:      # out of measuring runs before the plan settled: never report a half-measured plan as solved
+        _, need, unsolv = walk()
+        unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_runs"], "tried": 0} for pi, q, si, *_ in need]
     rules_of = lambda si: sorted({f["rule"] for f in final if f["shot"] == si})
     report["unsolvable"] = [dict(u, rules=rules_of(u["shot"]) or u["rules"]) for u in unsolv] + [
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}

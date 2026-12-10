@@ -113,3 +113,12 @@ def test_lego_plan_solves_from_scratch():
     props = lego_props()
     rep = wp.solve(props, log=lambda *a: None)
     assert rep["ok"] and not rep["final_fails"], json.dumps(rep["unsolvable"], default=str)
+
+
+def test_same_act_hero_place_and_coverage_is_one_picture():
+    """round 11 (lego12 repeated_shot 11~2): the same act with the hero on the same place of the frame and the same pad coverage is the same picture from any height / side"""
+    a = {"bg": "field", "h": "high", "pos": "R", "size": "near"}
+    b = {"bg": "mountain", "h": "low", "pos": "R", "size": "near"}
+    part = {"kind": "act", "side": -1}
+    assert set(wp.same_pic_keys(a, part, "tower")) & set(wp.same_pic_keys(b, dict(part, side=1), "tower"))
+    assert not set(wp.same_pic_keys(a, part, "tower")) & set(wp.same_pic_keys(dict(b, pos="C"), dict(part, side=1), "tower"))
