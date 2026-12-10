@@ -118,33 +118,37 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
                 a["at"] = list(hands.SPOT_AT[sp])
                 return f"place -> {sp}"
     if "repeated_picture" in rules and "repeated_crop" not in rules and not mid and arg.get("surf") and s["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK:      # Dec 10 (tea15 shots 13 / 14 vs 6): a repeated INSERT first changes what is around the object (the work surface, the backdrop colour, then the table layout and the place), then the camera
-        others = [sh["act"]["arg"] for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf") and not str(sh["act"]["kind"]).endswith("_mid")]
+        ins_j = [j for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf") and not str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.CLOSE_VIEWS + hands.CLOSE_LOW + hands.CLOSE_FALLBACK]
+        others = [shots[j]["act"]["arg"] for j in ins_j]
+        near_j = [j for j in ins_j if abs(j - i) < hands.INS_WINDOW]                       # the inserts this one is compared with for its surround (SETUP_WINDOW)
         done0 = tried.setdefault(("ins", i), set())
-        used_s = {o.get("surf") for o in others if o.get("spot") == arg.get("spot")} | {arg.get("surf")}
-        for sf in hands.SURFS:
-            if sf not in used_s and ("surf", sf) not in done0:
-                done0.add(("surf", sf))
-                arg["surf"] = sf
-                return f"work surface -> {sf} (a repeated insert: no other insert in this place has it)"
-        pal = []
-        for o in others:
-            if o.get("bg") and o["bg"] not in pal:
-                pal.append(o["bg"])
-        for bg in pal:
-            if bg not in {o.get("bg") for o in others if o.get("spot") == arg.get("spot")} | {arg.get("bg")} and ("bg", bg) not in done0 and bg not in {shots[j]["act"]["arg"].get("bg") for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j]["act"].get("arg")}:
-                done0.add(("bg", bg))
-                arg["bg"] = bg
-                return f"backdrop -> {bg} (a repeated insert: no other insert in this place has it)"
-        side = hands.cam_side(s["view"])
-        used_k = {hands.ins_key(o, shots[j]["view"]) for j, sh in enumerate(shots) for o in [sh["act"].get("arg") or {}] if j != i and o.get("surf") and not str(sh["act"]["kind"]).endswith("_mid")}
-        for sp in hands.SPOT_AT:
-            for lay in (1, 2, 0, 3):
-                key = (sp, hands.LAY_CLASS[lay], side)
-                if key not in used_k and (sp, lay) not in done0 and (sp, lay) != (arg.get("spot"), arg.get("lay")):
-                    done0.add((sp, lay))
-                    arg["spot"], arg["lay"] = sp, lay
-                    a["at"] = list(hands.SPOT_AT[sp])
-                    return f"place -> {sp}, table layout {hands.LAY_CLASS[lay]} (same place + table look + camera side as another insert)"
+        if "combo" not in done0:
+            # (the colour histogram of the whole frame, and the object crop, are dominated by the room + table + backdrop: change ALL of them in one repair, against the inserts within the window)
+            done0.add("combo")
+            did = []
+            used_s = {shots[j]["act"]["arg"].get("surf") for j in near_j} | {arg.get("surf")}
+            free_s = [x for x in hands.SURFS if x not in used_s] or [x for x in hands.SURFS if x != arg.get("surf")]
+            arg["surf"] = free_s[0]
+            did.append(f"work surface -> {free_s[0]}")
+            pal = []
+            for o in others:
+                if o.get("bg") and o["bg"] not in pal:
+                    pal.append(o["bg"])
+            nb = {shots[j]["act"]["arg"].get("bg") for j in near_j} | {arg.get("bg")} | {shots[j]["act"]["arg"].get("bg") for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j]["act"].get("arg")}
+            fb = [c for c in pal if c not in nb]
+            if fb:
+                arg["bg"] = fb[0]
+                did.append(f"backdrop -> {fb[0]}")
+            side = hands.cam_side(s["view"])
+            used_k = {hands.ins_key(shots[j]["act"]["arg"], shots[j]["view"]) for j in ins_j}
+            near_sp = {shots[j]["act"]["arg"].get("spot") for j in near_j}
+            slots = [(sp, lay) for sp in hands.SPOT_AT for lay in (1, 2, 0, 3) if (sp, hands.LAY_CLASS[lay], side) not in used_k and (sp, lay) != (arg.get("spot"), arg.get("lay"))]
+            slots.sort(key=lambda x: (x[0] in near_sp, x[0] == arg.get("spot"), hands.LAY_CLASS[x[1]] == hands.LAY_CLASS.get(arg.get("lay"))))
+            if slots:
+                arg["spot"], arg["lay"] = slots[0]
+                a["at"] = list(hands.SPOT_AT[slots[0][0]])
+                did.append(f"place -> {slots[0][0]}, table layout {hands.LAY_CLASS[slots[0][1]]}")
+            return " + ".join(did) + " (a repeated insert: the surround changes, not only the camera)"
     if "repeated_picture" in rules:
         # a picture that already appeared in the reel is never replaced by another earlier picture: take a (camera, mirror) pair NO other shot of the reel shows, views no shot uses first, then a mirrored view
         pool2 = list(pool)      # Dec 8: never a wide as the fallback for a repeated mid (tea6 shot 6: a tiny hero in a whole cafe); wide_hero_small gates any wide that is planned
