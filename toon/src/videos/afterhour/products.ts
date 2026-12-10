@@ -49,8 +49,8 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
     row("unit3", 0.14, 0.11, (u) => { box(u, 0.17, 0.03, 0.12, "#fbfaf6", 0, -0.015, 0, 0.006); box(u, 0.17, 0.03, 0.12, "#2f6bd8", 0, 0.015, 0, 0.006); });
     row("unit4", -0.07, 0.1, (u) => { box(u, 0.12, 0.14, 0.03, "#e8b923", 0, 0.07, 0, 0.006); box(u, 0.08, 0.05, 0.012, "#2b3a2b", 0, 0.1, 0.018, 0); });
   } else {                                                 // Dec 8 (a game line): a CARTRIDGE going into a slot dock: grey dock with a dark slot + accent stripe, a grey cartridge with a coloured label (useProduct pushes it in and pulls it out)
-    box(g, 0.15, 0.09, 0.14, "#3a3f4a", 0, -0.07, 0, 0.007); box(g, 0.15, 0.02, 0.145, accent, 0, -0.105, 0, 0.004); box(g, 0.12, 0.012, 0.03, "#0d0d11", 0, -0.0235, 0, 0);   // Dec 8: a narrower dock (the cartridge + dock unit is nearly portrait: it can be 15% of the frame without touching its edges)
-    const cart = new THREE.Group(); cart.name = "cart"; cart.position.set(0, 0.04, 0); g.add(cart); box(cart, 0.1, 0.12, 0.022, "#b7bcc4", 0, 0, 0, 0.005); box(cart, 0.07, 0.05, 0.024, accent, 0, 0.012, 0, 0); box(cart, 0.04, 0.012, 0.026, "#ffffff", 0, 0.012, 0, 0); box(cart, 0.08, 0.016, 0.024, "#15151a", 0, -0.04, 0, 0);
+    box(g, 0.16, 0.09, 0.14, "#3a3f4a", 0, -0.07, 0, 0.007); box(g, 0.16, 0.02, 0.145, accent, 0, -0.105, 0, 0.004); box(g, 0.13, 0.012, 0.03, "#0d0d11", 0, -0.0235, 0, 0);   // Dec 8: Dec 9 (Nintendo tt52 shot 17: the product's SILHOUETTE covered 0.109 of the frame at its largest camera that kept the frame edge clear): the cartridge is as wide as its dock, so the unit is one solid block, not a T (the mask pass counts silhouette pixels)
+    const cart = new THREE.Group(); cart.name = "cart"; cart.position.set(0, 0.04, 0); g.add(cart); box(cart, 0.145, 0.13, 0.022, "#b7bcc4", 0, 0, 0, 0.005); box(cart, 0.1, 0.055, 0.024, accent, 0, 0.014, 0, 0); box(cart, 0.06, 0.014, 0.026, "#ffffff", 0, 0.014, 0, 0); box(cart, 0.12, 0.018, 0.024, "#15151a", 0, -0.045, 0, 0);
   }
   return g;
 };
