@@ -30,10 +30,10 @@ def load(p):
 
 
 def strip_noise(desc: str) -> str:
-    """Drop what is not content: hashtags, the channel handle, chapter timestamps."""
+    """Drop what is not content: hashtags, the channel handle, chapter timestamps, cited source rows."""
     out = []
     for ln in desc.splitlines():
-        if ln.startswith("#") or re.match(r"^\d+:\d\d(:\d\d)? ", ln):
+        if ln.startswith("#") or (ln.startswith("- ") and "http" in ln) or re.match(r"^\d+:\d\d(:\d\d)? ", ln):
             continue
         out.append(ln)
     return "\n".join(out)

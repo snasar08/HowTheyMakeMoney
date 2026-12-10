@@ -6,7 +6,7 @@ script already has (narration, cta question, writer's own notes paragraphs); the
 
 Shorts description:  keyword-first hook (first ~100 chars show in search) / "In this Short" lines (2-4, from the
   narration) / the question / writer's notes (facts, "Our math:", made-up-plan disclosure, Not financial advice) /
-  Sources (titles only, no links) / Photos credits / AI line / subscribe line / 3-5 hashtags (#shorts first).
+  Sources (cited links) / Photos credits / AI line / subscribe line / 3-5 hashtags (#shorts first).
 Film description:    logline with keywords / story / CHAPTERS (from the beat timings: first 0:00, at least 3, each
   at least 10 s) / the lesson (closing card) / AI line / subscribe line / hashtags.
 Tags: subject, the script's own tags, names the video really mentions, format tags, broad tags; deduped; at most
@@ -261,13 +261,20 @@ def notes_blocks(doc: dict) -> list[str]:
 
 
 def sources_line(doc: dict) -> str:
-    titles = []
+    """Sources as cited links (Sam, Dec 10: keep the citations people can check), one per line, max 6."""
+    rows = []
     for s in doc.get("sources", []) or []:
-        t = (s.get("title") if isinstance(s, dict) else str(s)) or ""
-        t = clean(re.sub(r"https?://\S+", "", t)).strip(" :-")
-        if t and t not in titles:
-            titles.append(t[:110])
-    return ("Sources: " + "; ".join(titles[:6])) if titles else ""
+        if isinstance(s, dict):
+            title, url = s.get("title") or "", s.get("url") or ""
+        else:
+            m = re.search(r"https?://\S+", str(s))
+            url = m.group(0) if m else ""
+            title = str(s)
+        title = clean(re.sub(r"https?://\S+", "", title)).strip(" :-")
+        row = f"- {title[:110]}: {url}" if title and url else (f"- {title[:110]}" if title else (f"- {url}" if url else ""))
+        if row and row not in rows:
+            rows.append(row)
+    return ("Sources:\n" + "\n".join(rows[:6])) if rows else ""
 
 
 def short_description(doc: dict) -> str:
