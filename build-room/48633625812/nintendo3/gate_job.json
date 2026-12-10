@@ -1,0 +1,1 @@
+{"reels":[{"name":"nintendo3","props":"ci/gate_props/nintendo3.json"},{"name":"build2b","props":"ci/gate_props/build2b.json"},{"name":"build3b","props":"ci/gate_props/build3b.json"}],"prefix":"gate_out/g_","frames":"auto","rounds":1,"quick":false}
