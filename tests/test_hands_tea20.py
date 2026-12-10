@@ -90,3 +90,10 @@ def test_person_cut_in_a_mid_hides_the_bystanders():
     from pipeline import hands_gate
     shots = [{"view": "actmidA", "act": {"kind": "hand_pour_mid", "arg": {"hs": -1, "spot": "table", "surf": "mat"}}}]
     assert "bystanders hidden" in hands_gate._swap(shots, 0, {}, {"person_cut_edge"}) and shots[0]["act"]["arg"]["noextra"] == 1
+
+
+def test_autofix_never_pulls_unrelated_levers():
+    """Dec 10: person_cut_edge / work_hidden never change the kit; floating_prop changes the place first"""
+    from pipeline import hands_gate
+    assert hands_gate.KIT_RULES == {"floating_prop", "obj_occluded"}
+    assert not ({"person_cut_edge", "work_hidden"} & hands_gate.KIT_RULES)

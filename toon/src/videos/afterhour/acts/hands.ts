@@ -152,7 +152,8 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     for (let r = 0; r < 4; r++) { bx(un, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(un, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(un, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
   }
   if (spot === "counter") {   // the COUNTER spot (picked for a kettle / cup step): the diner's own counter behind him, with the kettle, a rack of cups and tea tins on it (the counter top is y 1.1, 2.6 m behind him)
-    const CZ = -2.6; const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
+    const CZ = -2.6; bx(G, 3.4, 1.08, 0.6, mixc(th.table, "#000000", 0.15), 0.2, 0.54, CZ, 0.012);      // Dec 10 (hands2e shot 8: tins at x 0.5 / 0.8 hung in the air): the counter body is drawn under everything on it, wide enough for kettle, cups and tins
+    const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
     for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, -1.0 + i * 0.13, 1.1 + 0.055, CZ + 0.1, 0.008, 0.035);
     for (let i = 0; i < 3; i++) cy(G, 0.09, 0.22, [th.mat, th.accent2, th.accent][i], 0.2 + i * 0.3, 1.1 + 0.11, CZ - 0.05, 0.01);
   }
@@ -768,6 +769,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
   if (!insert || (c.arg as { room?: boolean } | undefined)?.room !== false) cull(c, G, entry);
+  if (th.noextra) { let top: THREE.Object3D = c.root; while (top.parent) top = top.parent; top.traverse((q) => { if (q.userData.extra) q.visible = false; }); }      // Dec 10 (hands2e shot 8 / hands3e shot 13: noextra only hid the checkout queue, a room person of the place stayed cut at the frame edge): arg.noextra hides EVERY background person of the scene, the room keeps its furniture
   const tickAt = (t: number) => {
     const tt = t + t0;
     const sl = 1 - seg(tt, 0.0, 0.42);

@@ -132,6 +132,9 @@ def _relook(shots: list, i: int, tried: dict, only_if_over: bool = False) -> str
     return f"calibrated look -> place {sp}, table {hands.LAY_CLASS[lay]}, surface {sf}, backdrop {bg} (predicted histogram intersection {ms:.2f} with the inserts inside the window)"
 
 
+KIT_RULES = frozenset({"floating_prop", "obj_occluded"})      # the rules a place kit itself can cause
+
+
 def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()) -> str:
     """swap one failed shot (see _swap); an insert whose camera changed is then re-looked with the calibrated table (the look depends on the camera's band + side)"""
     v0 = shots[i]["view"]
@@ -174,6 +177,14 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
     if "person_cut_edge" in rules and not arg.get("noextra"):      # Dec 10 (hands3b shot 13: a bystander of the room cut by the frame edge in a mid): the hands format needs no bystanders; the room keeps its furniture, the people go from this shot
         arg["noextra"] = 1
         return "bystanders hidden (a person cut by the frame edge)"
+    if "floating_prop" in rules and arg.get("spot") in hands.SPOT_AT:      # Dec 10 (hands2e shot 8: tins of the COUNTER spot hung in the air, three kit swaps never touched it): the dressing belongs to the place, so the place changes, not the kit
+        done_p = tried.setdefault(("spot", i), {arg.get("spot")})
+        for sp in hands.SPOT_AT:
+            if sp not in done_p and hands.spot_ok(sp, s["view"]):
+                done_p.add(sp)
+                arg["spot"] = sp
+                a["at"] = list(hands.SPOT_AT[sp])
+                return f"place -> {sp} (a prop of the old place hung in the air)"
     if "repeated_picture" in rules and mid and arg.get("surf") and arg.get("hs") is not None:      # Dec 10 (tea13 shots 15 / 18): a repeated mid first changes what is around him (the table layout, then the place) before it changes camera
         hs_ = arg.get("hs")
         used = {(sh["act"]["arg"].get("spot"), hands.LAY_CLASS.get(sh["act"]["arg"].get("lay")), sh["act"]["arg"].get("hs")) for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf")}
@@ -276,6 +287,8 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
         taken |= {sh2["view"] for j, sh2 in enumerate(shots) if j != i and sh2["view"] in hands.MID_VIEWS}      # Dec 10 (tea13: a swap put shot 15 on shot 5's camera, SSIM 0.97): a mid camera ANY other mid already uses is the last resort, whatever the act
     cand = [v for v in pool if v not in near and v not in done]
     cand = [v for v in cand if v not in taken] + [v for v in cand if v in taken]
+    if not cand and rules:      # Dec 10 (hands2e shot 4 work_hidden): a camera next to the neighbours beats changing the kit, which has nothing to do with his head over the work
+        cand = [v for v in pool if v not in done]
     if cand:
         v = cand[0]
         done.add(v)
@@ -287,6 +300,8 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
             a["arg"]["ks"] = ks
             a.pop("zoom", None)
         return f"camera -> {v}"
+    if rules and not rules & KIT_RULES:      # Dec 10: a lever unrelated to the failing rule is never pulled (hands3e: person_cut_edge cycled the kit; hands2e: work_hidden cycled three kits)
+        return "no lever left for " + ", ".join(sorted(rules)) + " (the kit is not the cause)"
     k = KIT_SWAP.get(a["arg"].get("kit", "desk"), "desk")
     a["arg"] = dict(a["arg"], kit=k)
     return f"kit -> {k}"
