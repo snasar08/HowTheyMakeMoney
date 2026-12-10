@@ -1,0 +1,73 @@
+bundle 17.9s
+still 5 13.4s
+still 13 11.7s
+still 27 13.5s
+still 34 13.6s
+still 48 12.5s
+still 57 12.6s
+still 73 12.9s
+still 81 12.8s
+still 97 12.9s
+still 108 12.9s
+still 126 12.7s
+still 135 12.5s
+still 153 12.2s
+still 165 12.2s
+still 185 13.0s
+still 195 13.3s
+still 214 11.7s
+still 226 11.7s
+still 246 13.2s
+still 256 13.5s
+still 278 13.2s
+still 294 13.1s
+still 323 11.8s
+still 338 12.0s
+still 367 12.7s
+still 383 12.6s
+still 414 12.7s
+still 432 12.7s
+still 466 12.0s
+still 484 12.3s
+still 519 12.8s
+still 537 12.8s
+still 569 12.6s
+still 585 12.8s
+still 614 12.3s
+still 629 12.0s
+still 658 12.6s
+still 674 12.6s
+[gates] round 0: fails [('forearm_long', 0), ('obj_small', 13)] -> autofix ['shot 0: camera -> acthIg', 'shot 13: camera -> acthIH (orbit 30 deg)']
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (20% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 13,
+   "frame": 414,
+   "detail": "step object covers 12.3% of the frame (< 15%)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
