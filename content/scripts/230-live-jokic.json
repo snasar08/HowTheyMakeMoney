@@ -1,0 +1,330 @@
+{
+ "id": "230",
+ "slug": "live-jokic",
+ "company": "Nikola Jokic",
+ "format": "live",
+ "story_mode": "live",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "bold_bright",
+ "status": "draft",
+ "score": 90,
+ "title": "You're Jokic: Pick 41 to $264 Million",
+ "name_card": "You are Nikola Jokic",
+ "name_sub": "Denver Nuggets center",
+ "description": "In this Live It Short you are Nikola Jokic. The Denver Nuggets picked him 41st overall on June 26, 2014, while a Taco Bell commercial aired on the ESPN telecast and his pick appeared on a news ticker. He won NBA MVP in 2021, 2022 and 2024 and Finals MVP in 2023, and he is the lowest-drafted player to win either award. On July 1, 2022 he agreed to a five-year, 264 million dollar supermax extension, the richest deal in NBA history at the time. Not financial advice.\n\nSources:\n- Wikipedia: Nikola Jokic: https://en.wikipedia.org/wiki/Nikola_Joki%C4%87\n- Wikipedia: 2014 NBA draft: https://en.wikipedia.org/wiki/2014_NBA_draft\n\n#shorts #nba #nuggets #howtheymakemoney",
+ "tags": [
+  "nikola jokic",
+  "nuggets",
+  "nba",
+  "live-it",
+  "you-are",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HIS TEAM",
+ "loop": "So next time someone says you will never make it, remember:",
+ "cta": "Pick 41 or the supermax?",
+ "cta_question": "Pick 41 or the supermax?",
+ "first_comment": "Pick 41 for me: from a ticker during a Taco Bell ad to 264 million dollars. Who is your next draft steal?",
+ "sources": [
+  {
+   "title": "Wikipedia: Nikola Jokic",
+   "url": "https://en.wikipedia.org/wiki/Nikola_Joki%C4%87"
+  },
+  {
+   "title": "Wikipedia: 2014 NBA draft",
+   "url": "https://en.wikipedia.org/wiki/2014_NBA_draft"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "brand": {
+  "name": "NUGGETS",
+  "colors": [
+   "#0e2240",
+   "#fec524",
+   "#ffffff"
+  ],
+  "props": [
+   "basketball"
+  ],
+  "wall_text": [
+   "NUGGETS"
+  ],
+  "hq": "locker_room",
+  "centerpiece": "trophy",
+  "hq_details": [
+   "k_arena_statue",
+   "k_arena_banner"
+  ],
+  "number": "15",
+  "symbol": "ball"
+ },
+ "hero": {
+  "skin": "d9a577",
+  "hair": "long",
+  "hair_color": "4a3320",
+  "beard": "full",
+  "beard_color": "4a3320",
+  "outfit": "kit",
+  "shirt": "0e2240",
+  "pants": "0e2240",
+  "trim": "fec524",
+  "socks": "fec524",
+  "shoes": "f4f4f4",
+  "height": 1.1,
+  "number": 15
+ },
+ "scenes": [
+  {
+   "narration": "You're Nikola Jokic, and you go 41st.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "slap_card",
+     "card": {
+      "text": "PICK 41",
+      "kind": "sign",
+      "sub": "2014 NBA DRAFT"
+     },
+     "add": [
+      {
+       "name": "chart",
+       "at": "wall1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "But on draft night, a Taco Bell ad plays over your pick.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "dazed",
+     "act": "point_map",
+     "add": [
+      {
+       "name": "flatscreen",
+       "at": "wall1",
+       "text": "41ST: JOKIC"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "Then you win MVP in 2021, 2022 and 2024, and Finals MVP in 2023.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "raise_trophy",
+     "card": {
+      "text": "3 MVPS",
+      "kind": "sign",
+      "sub": "2021, 2022, 2024"
+     },
+     "add": [
+      {
+       "name": "trophy",
+       "at": "p1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "You are the lowest-drafted player ever to win either award.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "shoot",
+     "things": [
+      "basketball"
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "Then you agree to a 264 million dollar supermax extension.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "sign_at_desk",
+     "card": {
+      "text": "$264 MILLION",
+      "kind": "screen",
+      "sub": "JULY 1, 2022"
+     },
+     "add": [
+      {
+       "name": "desk",
+       "at": "p3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "It is the richest deal in the league's history at the time.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "beard_color": "4a3320",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "count_cash",
+     "add": [
+      {
+       "name": "cashstack",
+       "at": "p4"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,307 @@
+{
+ "id": "231",
+ "slug": "live-oprah",
+ "company": "Oprah Winfrey",
+ "format": "live",
+ "story_mode": "live",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "clean_navy",
+ "status": "draft",
+ "score": 86,
+ "title": "You're Oprah: Last Place to $3.4 Billion",
+ "name_card": "You are Oprah Winfrey",
+ "name_sub": "Talk show host and owner",
+ "description": "In this Live It Short you are Oprah Winfrey. She got a part-time radio news job as a teenager, then in 1984 took over WLS-TV's low-rated Chicago morning show, AM Chicago. Within months it went from last place to the highest-rated talk show in Chicago. She founded Harpo Productions in 1986 (Harpo is Oprah spelled backwards) and in 1988 Harpo bought her talk show from the station. Forbes listed her as the first Black woman billionaire in 2003 and puts her net worth at 3.4 billion dollars as of 11/28/26. Not financial advice.\n\nSources:\n- Wikipedia: Oprah Winfrey: https://en.wikipedia.org/wiki/Oprah_Winfrey\n- Wikipedia: Harpo Productions: https://en.wikipedia.org/wiki/Harpo_Productions\n- Wikipedia: The Oprah Winfrey Show: https://en.wikipedia.org/wiki/The_Oprah_Winfrey_Show\n- Forbes: Oprah Winfrey profile: https://www.forbes.com/profile/oprah-winfrey/\n\n#shorts #oprah #howtheymakemoney",
+ "tags": [
+  "oprah winfrey",
+  "talk show",
+  "live-it",
+  "you-are",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HER SHOW",
+ "loop": "So next time you feel stuck in last place, remember:",
+ "cta": "Own it or last place? Pick one.",
+ "cta_question": "Own it or last place?",
+ "first_comment": "Own it for me: last place to 3.4 billion dollars. Would you take the paycheck or own the show?",
+ "sources": [
+  {
+   "title": "Wikipedia: Oprah Winfrey",
+   "url": "https://en.wikipedia.org/wiki/Oprah_Winfrey"
+  },
+  {
+   "title": "Wikipedia: Harpo Productions",
+   "url": "https://en.wikipedia.org/wiki/Harpo_Productions"
+  },
+  {
+   "title": "Wikipedia: The Oprah Winfrey Show",
+   "url": "https://en.wikipedia.org/wiki/The_Oprah_Winfrey_Show"
+  },
+  {
+   "title": "Forbes: Oprah Winfrey profile",
+   "url": "https://www.forbes.com/profile/oprah-winfrey/"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "brand": {
+  "name": "HARPO",
+  "colors": [
+   "#b3262e",
+   "#1f2a44",
+   "#f0c36a"
+  ],
+  "props": [
+   "mic"
+  ],
+  "wall_text": [
+   "HARPO"
+  ],
+  "hq": "film_studio",
+  "centerpiece": "trophy",
+  "hq_details": [
+   "k_arena_banner"
+  ],
+  "symbol": "camera"
+ },
+ "hero": {
+  "skin": "8a5a3c",
+  "hair": "curly",
+  "hair_color": "1a1210",
+  "beard": "none",
+  "outfit": "suit",
+  "shirt": "b3262e",
+  "pants": "1f2a44",
+  "shoes": "111111",
+  "trim": "1f2a44",
+  "height": 0.98
+ },
+ "scenes": [
+  {
+   "narration": "You're Oprah Winfrey, worth 3.4 billion dollars.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "count_cash",
+     "card": {
+      "text": "$3.4 BILLION",
+      "kind": "screen",
+      "sub": "FORBES, 2026"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "But you start with a part-time radio news job as a teenager.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "post_video",
+     "add": [
+      {
+       "name": "mic",
+       "at": "p1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "Then in 1984 you take over a last-place Chicago morning show.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "sign_at_desk",
+     "card": {
+      "text": "1984",
+      "kind": "flip",
+      "sub": "LAST PLACE"
+     },
+     "add": [
+      {
+       "name": "desk",
+       "at": "p3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "Within months, it is the highest-rated talk show in Chicago.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "home_cheer",
+     "card": {
+      "text": "NUMBER 1 IN CHICAGO",
+      "kind": "sign"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 1986 you start Harpo, and in 1988 it buys your show.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "handshake_deal",
+     "card": {
+      "text": "HARPO",
+      "kind": "sign",
+      "sub": "OPRAH SPELLED BACKWARDS"
+     },
+     "add": [
+      {
+       "name": "chart",
+       "at": "wall1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "In 2003 you win a Forbes first: the first Black woman billionaire.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8a5a3c",
+     "hair": "curly",
+     "hair_color": "1a1210",
+     "beard": "none",
+     "outfit": "suit",
+     "shirt": "b3262e",
+     "pants": "1f2a44",
+     "shoes": "111111",
+     "trim": "1f2a44",
+     "height": 0.98
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "raise_trophy",
+     "card": {
+      "text": "2003",
+      "kind": "flip",
+      "sub": "FIRST BILLIONAIRE"
+     }
+    }
+   ]
+  }
+ ]
+}

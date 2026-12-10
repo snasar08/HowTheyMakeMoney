@@ -28,5 +28,17 @@
     "brand": "WILLIAMS",
     "kit": "locker",
     "variant": 2
+  },
+  {
+    "script_id": "230",
+    "brand": "NUGGETS",
+    "kit": "locker",
+    "variant": 3
+  },
+  {
+    "script_id": "231",
+    "brand": "HARPO",
+    "kit": "film",
+    "variant": 0
   }
 ]
