@@ -56,6 +56,8 @@ BACK_DOT = -0.15           # facing (his forward . direction to the camera) at o
 DETAIL_MIN_VIS = 0.70      # insert / detail shot: the named object's VISIBLE area >= 70% of its unoccluded area (the hero / a prop / an arm is never in front of it)
 PAYOFF_FILL = 0.20         # wide payoff shot: the named object (or its sign) fills >= 20% of the frame area ...
 PAYOFF_LONG = 0.55         # ... or, for an elongated object (a tower / a row, long side >= 3x the short side in pixels), spans >= 55% of the frame along its long side
+HEAD_HIDDEN = 0.4          # round 10 face_covered (ported from BUILD): share of the head's 5 sample rays blocked by something in front of his face (a tower, a prop, a wall)
+PRESENT_MAX = 0.40         # round 10 presenting: share of the last 1.4 s of a shot (8 samples) in which he faces the lens (> 0.6) with neither hand within 0.25 hero units of a tool / the named thing: he presents, he does not work
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
 
@@ -88,6 +90,18 @@ def check(probes: list[dict]) -> dict:
         by_shot.setdefault(p.get("shot"), []).append(p)
         h = p.get("hero")
         lbw = p.get("label") or {}
+        rl = p.get("rl") or []      # round 10 label_overlap / label_cropped: the in-world size labels that are drawn (probe.ts "reflabel" boards)
+        for r_ in rl:
+            if not r_.get("ins"):
+                fails.append({"rule": "label_cropped", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"an in-world size label {r_.get('r')} is cut by the frame edge"})
+        cr = lbw.get("rect")
+        if p.get("world") and rl:
+            if cr and p.get("kind") != "wide":
+                fails.append({"rule": "label_overlap", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"{len(rl)} in-world size label(s) on screen beside the caption in a {p.get('kind')} shot: two size labels at once"})
+            elif len(rl) > 1:
+                fails.append({"rule": "label_overlap", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"{len(rl)} in-world size labels on screen at once (one per shot)"})
+            elif cr and any(min(r_["r"][2], cr[2]) - max(r_["r"][0], cr[0]) > 0 and min(r_["r"][3], cr[3]) - max(r_["r"][1], cr[1]) > 0 for r_ in rl):
+                fails.append({"rule": "label_overlap", "shot": p.get("shot"), "frame": p.get("f"), "detail": "an in-world size label sits behind the caption"})
         if p.get("world") and lbw.get("rect"):
             if lbw.get("capH", 0) < CAP_MIN_H:
                 fails.append({"rule": "caption_small", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"cap height {lbw.get('capH')}% of the frame < {CAP_MIN_H}%"})
@@ -178,6 +192,12 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "arms_out", "shot": sh, "frame": f, "detail": f"both arms spread (pose {p.get('pose')})"})
             if p.get("limb", 9) < LIMB_MIN and p.get("motion", 9) < TRAVEL_MIN * 2.9:
                 fails.append({"rule": "hero_idle", "shot": sh, "frame": f, "detail": f"limb {p.get('limb')} / travel {p.get('motion')}: no action"})
+            if float(p.get("headHidden") or 0) >= HEAD_HIDDEN:      # round 10 face_covered (BUILD's rays): something stands in front of his face
+                fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": f"{float(p['headHidden']) * 100:.0f}% of his head is hidden behind {p.get('headBy')}"})
+            if p.get("unsup"):      # round 10 unsupported (HANDS-ON's check): a rope / tape hanging in mid-air, a hero off the ground
+                fails.append({"rule": "unsupported", "shot": sh, "frame": f, "detail": "floating in mid-air, neither held nor resting: " + "; ".join(p["unsup"][:3])})
+            if float(p.get("pres") or 0) > PRESENT_MAX:      # round 10 presenting: facing the lens with empty hands for > 40% of the shot (a talking gesture / a walk in place is not an act)
+                fails.append({"rule": "presenting", "shot": sh, "frame": f, "detail": f"faces the lens with his hands on nothing for {float(p['pres']) * 100:.0f}% of the last 1.4 s (> {PRESENT_MAX * 100:.0f}%): he presents instead of working (act {p.get('act')}, pose {p.get('pose')})"})
             if h.get("fullH", 0) > WORLD_MAX_HERO and p.get("kind") != "wide":
                 fails.append({"rule": "hero_big", "shot": sh, "frame": f, "detail": f"{h.get('fullH')}% of the frame"})
         if not h.get("inFrame"):
@@ -243,7 +263,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"), "hands_empty": sum(1 for x in fails if x["rule"] == "hands_empty"), "reference_visible": sum(1 for x in fails if x["rule"] == "reference_visible"),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "presenting": sum(1 for x in fails if x["rule"] == "presenting"), "face_covered": sum(1 for x in fails if x["rule"] == "face_covered"), "unsupported": sum(1 for x in fails if x["rule"] == "unsupported"), "label_overlap": sum(1 for x in fails if x["rule"] == "label_overlap"), "label_cropped": sum(1 for x in fails if x["rule"] == "label_cropped"), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"), "hands_empty": sum(1 for x in fails if x["rule"] == "hands_empty"), "reference_visible": sum(1 for x in fails if x["rule"] == "reference_visible"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 
@@ -448,6 +468,15 @@ def _world_fix(shots: list[dict], verdict: dict) -> list[str]:
             if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and q["kind"] == "act":
                 q["off"] = -q["off"]; q["side"] = -q.get("side", 1) or 1
                 done.append(f"shot {sh}: camera to the other side of the hero (off {q['off']}) - occlusion")
+    for sh in sorted(by.get("face_covered", set())):      # round 10: something stands in front of his face: an act shot goes to the other side of him, any other shot swings 30 degrees
+        for q in full.get("parts") or []:
+            if q["a"] <= shots[sh]["a"] < q["a"] + q["n"] and q["kind"] != "insert":
+                if q["kind"] == "act":
+                    q["off"] = -q["off"]; q["side"] = -q.get("side", 1) or 1
+                    done.append(f"shot {sh}: camera to the other side of the hero (off {q['off']}) - face covered")
+                elif not (q["kind"] == "wide" and q.get("line") is not None and q["line"] < len(lines) and lines[q["line"]].get("orbit")):
+                    q["off"] = round(q["off"] + (0.5 if q["off"] >= 0 else -0.5), 2)
+                    done.append(f"shot {sh}: camera swung (off {q['off']}) - face covered")
     for sh in sorted(by.get("payoff_small", set())):      # the named thing is too small in the wide shot: that line's wide shot 20% nearer
         li = line_of(sh)
         if li is not None:

@@ -11,7 +11,7 @@ export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
-  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number; /** round 7 reference_visible: the small text label standing next to the earlier quantity */ label?: THREE.Object3D } };
+  /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number; /** round 7 reference_visible: the small text label standing next to the earlier quantity */ label?: THREE.Object3D }; /** round 10: the objects the hands work with (the held prop, the reel, the piece's named things) for presenting / hand contact */ tools?: THREE.Object3D[]; /** the pad's ground height (unsupported) */ ground?: number };
 };
 const V = new THREE.Vector3(), BIG = 6.0;
 const corners = (bb: THREE.Box3) => { const o: THREE.Vector3[] = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
@@ -37,6 +37,9 @@ export function probeFrame(p: ProbeIn) {
       for (const s2 of p.world.signs) { if (!visibleChain(s2)) continue; const sb = ndcBox(new THREE.Box3().setFromObject(s2), cam); if (!sb.front) continue; const ox = Math.min(r[2], sb.x1, 1) - Math.max(r[0], sb.x0, -1), oy = Math.min(r[3], sb.y1, 1) - Math.max(r[1], sb.y0, -1); if (ox > 0.02 && oy > 0.02) hits.push(((s2 as THREE.Mesh).name || "sign") + ":" + (ox * oy / 4).toFixed(3)); }
       out.label = { rect: r.map((v) => +v.toFixed(3)), capH: +(cp.capH * 100).toFixed(2), layer: "overlay", over: hits.slice(0, 4), behind: behind.length };
     }
+    // round 10 label_overlap / label_cropped: every in-world size label ("reflabel" boards) that is drawn: its NDC rect and whether it lies fully inside the frame
+    { const rl: { r: number[]; ins: boolean }[] = []; scene.traverse((o) => { if (o.name !== "reflabel" || !visibleChain(o)) return; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front) return; if (nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1) return;
+        rl.push({ r: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), ins: nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1 }); }); if (rl.length) out.rl = rl; }
     const po = p.world.payoff ?? [];
     if (po.length) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9, any = false; for (const g of po) g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return; any = true; x0 = Math.min(x0, nb.x0); x1 = Math.max(x1, nb.x1); y0 = Math.min(y0, nb.y0); y1 = Math.max(y1, nb.y1); });
       if (any) out.payoff = [x0, y0, x1, y1].map((v) => +v.toFixed(3)); }
@@ -97,6 +100,25 @@ export function probeFrame(p: ProbeIn) {
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
+  // ---- round 10 face_covered (BUILD's rays, ported): 5 rays from the camera to points just under the front of his head; a visible mesh (not him, not a glow / sky) hit first covers his face
+  { const hs0 = new Set<THREE.Object3D>(); hero.root.traverse((o) => hs0.add(o));
+    const hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), rs = hero.root.getWorldScale(new THREE.Vector3()).y, cand: THREE.Object3D[] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || hs0.has(o) || !visibleChain(o) || m.userData.label || m.userData.bill) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand.push(o); });
+    const toC = cam.position.clone().sub(hc).normalize(), R = 0.42 * rs, rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), rc = new THREE.Raycaster(); let blocked = 0; const by2: Record<string, number> = {};
+    for (const [ax, ay] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const pt = hc.clone().addScaledVector(toC, R * 0.8).addScaledVector(rt, ax * R * 0.6).addScaledVector(upv, ay * R * 0.6), d = pt.clone().sub(cam.position), L = d.length();
+      rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(cand, false)[0];
+      if (hit) { blocked++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by2[nm] = (by2[nm] ?? 0) + 1; } }
+    out.headHidden = +(blocked / 5).toFixed(2); if (blocked) out.headBy = Object.entries(by2).sort((a, b) => b[1] - a[1])[0][0]; }
+  // ---- round 10 unsupported (SP/s4 HANDS-ON's check, WORLD flavour): the hero stands on the pad (root at the ground, no jump) and every rope / tape (userData.rope) ends on the ground or in a hand
+  if (p.world) {
+    const uns: string[] = [], gy = p.world.ground ?? 0, rp = hero.root.getWorldPosition(new THREE.Vector3());
+    if (rp.y - gy > 0.35 && p.heroPose !== "jump") uns.push(`hero ${(rp.y - gy).toFixed(2)} above the ground`);
+    const hands: THREE.Vector3[] = (["l", "r"] as const).map((hn) => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); return v; }), sc0 = Math.max(0.5, hero.root.scale.y);
+    scene.traverse((o) => { if (!o.userData.rope || !visibleChain(o)) return; o.updateWorldMatrix(true, false); if (new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).setY(rp.y).distanceTo(rp) > 40) return;      // another pad's rope
+      const ends = [new THREE.Vector3(0, -0.5, 0).applyMatrix4(o.matrixWorld), new THREE.Vector3(0, 0.5, 0).applyMatrix4(o.matrixWorld)];
+      ends.forEach((e, k) => { const onG = e.y - gy < 0.6, inHand = hands.some((h) => h.distanceTo(e) < 0.35 * sc0); if (!onG && !inHand) uns.push(`${o.name || "rope"} end ${k} hangs ${(e.y - gy).toFixed(1)} above the ground, in no hand`); }); });
+    if (uns.length) out.unsup = uns.slice(0, 4);
+  }
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
   const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
@@ -151,6 +173,18 @@ export function probeFrame(p: ProbeIn) {
     for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tl - dt); smp.push(trk()); }
     p.poseAt(p.tl); smp.push(trk());
     idleM = idleMotion(smp); armHeld = lat.every((v) => v);
+  }
+  // ---- round 10 presenting: 8 samples over the last 1.4 s; a sample is PRESENTING when he faces the lens (> 0.6) and neither hand is within 0.25 hero units of a tool / the named thing (a talking gesture is not an act)
+  if (p.world && p.tl > 0.65) {
+    const tools = p.world.tools ?? [], N = 8, win = Math.min(1.4, p.tl - 0.05); let pres = 0, onObj = 0;
+    for (let i = 0; i < N; i++) {
+      p.poseAt(p.tl - win * (1 - i / (N - 1))); hero.root.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+      const fw = new THREE.Vector3(0, 0, 1).transformDirection(hero.root.matrixWorld); fw.y = 0; fw.normalize(); const tc = cam.position.clone().sub(hero.root.getWorldPosition(new THREE.Vector3())); tc.y = 0; tc.normalize();
+      const sc1 = Math.max(0.5, hero.root.scale.y), hs: THREE.Vector3[] = (["l", "r"] as const).map((hn) => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); return v; }); let gap = 9;
+      for (const o of tools) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; for (const h of hs) gap = Math.min(gap, bb.distanceToPoint(h) / sc1); }
+      const on = gap <= 0.25; if (on) onObj++; if (fw.dot(tc) > 0.6 && !on) pres++;
+    }
+    p.poseAt(p.tl); out.pres = +(pres / N).toFixed(2); out.onObj = +(onObj / N).toFixed(2);
   }
   out.idleM = +idleM.toFixed(3); out.armHeld = armHeld; out.tl = +p.tl.toFixed(2);
   out.idle = idleM < IDLE_MIN;
