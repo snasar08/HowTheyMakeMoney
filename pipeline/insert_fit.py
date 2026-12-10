@@ -25,6 +25,7 @@ SMALL_LIM = 0.155    # the gate fails under 0.15 (MIN_PINS): 10% margin in area
 LATE_LIM = 1.0       # the late frame (90%) is not a gate frame: the product must still be inside the frame there (not cut off), not 4 points inside it
 MIN_RATIO = 1.05     # a window narrower than hi / lo = this is not "the middle with margin": the composition is left out
 SLEEVE_MAX = 0.08    # gate 0.10
+FLAT_MAX = 0.42      # the gate (product_generic) fails above 0.50 of one flat colour in the product's box: a composition whose measured share in a gate frame is above this reads as a blank face and is left out
 ARM_MAX = 0.42       # gate 0.45
 K_MIN, K_MAX = 0.25, 2.0
 PROBE_AT = (0.25, 0.6, 0.9)      # the two gate frames of a shot (the gate's "auto" frames) + one late frame (the act's motion range: the use stroke and the push-in are at their furthest)
@@ -63,6 +64,8 @@ def window(key: str, comp: str, table: dict | None = None, strict: bool = True) 
     fr = c["frames"]
     g = fr[:GATE_FRAMES]
     if any(float(f["vis"]) <= 0 for f in g) or max(float(f.get("sleeve") or 0) for f in g) > SLEEVE_MAX or max(float(f.get("arm") or 0) for f in fr) > ARM_MAX:
+        return None
+    if strict and max((float(f.get("flat") or 0) for f in g), default=0.0) > FLAT_MAX:      # Dec 10 (Nintendo cloud: the deck in side34 = 52% one flat colour): measured per product x composition (python -m pipeline.insert_fit flat)
         return None
     lo, hi = estimate(c)
     if strict and (hi / lo < MIN_RATIO or lo > K_MAX or hi < K_MIN):
@@ -193,8 +196,57 @@ def calibrate(kinds=KINDS, comps=COMPS, k0: float = 1.3, props_dir: str = "inser
     return table
 
 
+def calibrate_flat(kinds=KINDS, comps=COMPS, props_dir: str = "insert_fit_out") -> dict:
+    """the flat-colour share (the gate's product_generic measure, quality_gates.flat_share) of every product x composition: one render each at the combo's PLANNED distance (the middle of its window, k0 when it has none), the two gate frames;
+    merged into insert_fit.json as `flat` on those two frames (the other numbers stay)"""
+    from . import quality_gates as qg, toon
+    d = json.loads((ROOT / "content" / "scripts" / "229-build-nintendo.json").read_text(encoding="utf-8"))
+    plan = toon.make_plan(d)
+    base = toon.ah_shots(plan)
+    out = Path(props_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    table = load()
+    shots, meta, a = [], [], 0
+    for key in kinds:
+        for comp in comps:
+            cc = (table.get("combos") or {}).get(f"{key}|{comp}")
+            if not cc or not cc.get("frames"):
+                continue
+            kk = k_for(key, comp, table) or float(cc["k0"])
+            t = _template(base, key == "tv")
+            if key != "tv":
+                pcs = t["build"]["pieces"]
+                pcs[-1] = {**pcs[-1], "name": key}
+            t["a"], t["n"] = a, 44
+            t["act"] = {"kind": "play_game" if key == "tv" else "show_product", "pins": 1, "comp": comp, "pinsK": kk}
+            t.pop("cam", None); t.pop("insert", None)
+            shots.append(t); meta.append((key, comp, a)); a += 44
+    pj = out / "flat.json"
+    pj.write_text(json.dumps({"plan": plan, "ah": {"shots": shots}}), encoding="utf-8")
+    frames = ",".join(str(m[2] + int(44 * f)) for m in meta for f in PROBE_AT[:GATE_FRAMES])
+    prefix = str(out.resolve()) + "/f_"
+    qg.run_loop(str(pj.resolve()), prefix, frames, rounds=1)
+    probes = qg.load(f"{prefix}probe.json")
+    by: dict = {}
+    for p in probes:
+        by.setdefault(p["shot"], []).append(p)
+    for i, (key, comp, _a) in enumerate(meta):
+        fr = table["combos"][f"{key}|{comp}"]["frames"]
+        ps = sorted(by.get(i, []), key=lambda q: q.get("f", 0))
+        for n, p in enumerate(ps[:GATE_FRAMES]):
+            box = (p.get("product") or {}).get("box")
+            sh = qg.flat_share(f"{prefix}{p.get('f')}.jpg", box) if box else None
+            if sh is not None and n < len(fr):
+                fr[n]["flat"] = round(sh, 3)
+        print(f"[insert_fit] {key:14s} {comp:9s} flat {[f.get('flat') for f in fr[:GATE_FRAMES]]}  window {window(key, comp, table)}", flush=True)
+    TABLE.write_text(json.dumps(table, indent=1), encoding="utf-8")
+    return table
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "calibrate":
+    if len(sys.argv) > 1 and sys.argv[1] == "flat":
+        calibrate_flat()
+    elif len(sys.argv) > 1 and sys.argv[1] == "calibrate":
         ks = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else KINDS
         calibrate(ks)
     elif len(sys.argv) > 1 and sys.argv[1] == "refine":

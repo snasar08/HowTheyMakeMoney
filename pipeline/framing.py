@@ -129,6 +129,38 @@ def facing_key(alt: dict | None) -> tuple:
     return (a.get("fr"), a.get("camY"), (yaw > 0) - (yaw < 0), round(abs(yaw), 2))
 
 
+def _face_med(s: dict) -> float | None:
+    a = [x for x in (face_angle(s, f) for f in PROBE_AT) if x is not None]
+    return statistics.median(a) if a else None
+
+
+def palette_clash(shots: list, i: int, alt: dict) -> bool:
+    """Dec 10 (Nintendo cloud: shot 10 vs shot 4 = same_zone, palette 0.74 > 0.7 between two DIFFERENT slots): the gate's same_zone from the plan: a hero shot within 4 either side with a similar head size (the gate's 10% + 2 points of air)
+    and a similar facing (15 + 4 deg) whose slot's MEASURED background palette (pipeline/room_fit.py) is within the gate limit (MARGIN) of this slot's. A room / slot that was never measured never clashes."""
+    from . import room_fit
+    from .repeat_check import ZONE_SIZE, ZONE_ANG
+    s = dict(shots[i], alt=alt)
+    h = head_box(s)
+    if h is None or room_fit.palette_of(s, alt) is None:
+        return False
+    ang = _face_med(s)
+    hero = [j for j, o in enumerate(shots) if j == i or (o.get("build") and not o.get("cam") and not (o.get("act") or {}).get("pins"))]
+    k = hero.index(i)
+    for j in hero[max(0, k - 4):k] + hero[k + 1:k + 5]:
+        o = shots[j]
+        if not o.get("alt") or (o.get("act") or {}).get("kind") in DOOR_HEAD:
+            continue
+        h2 = head_box(o)
+        if h2 is None or abs(h[2] - h2[2]) / max(h[2], h2[2], 1e-6) > ZONE_SIZE + 0.02:
+            continue
+        ang2 = _face_med(o)
+        if ang is not None and ang2 is not None and abs(ang - ang2) > ZONE_ANG + 4:
+            continue
+        if room_fit.clash(s, alt, o, o["alt"]):
+            return True
+    return False
+
+
 def acceptable(shots: list, i: int, alt: dict) -> bool:
     """a slot shot i may take: not the look of its 2 neighbours either side (similar_shot) and not the size class + side + zone of any room shot within 4 either side (same_zone)"""
     from . import toon
@@ -147,6 +179,10 @@ def acceptable(shots: list, i: int, alt: dict) -> bool:
     return True
 
 
+def framing_pal(shots: list, i: int, alt: dict) -> int:
+    return 1 if palette_clash(shots, i, alt) else 0
+
+
 def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bool = False, limit: int = 8, thin_max: int = 3) -> list[dict]:
     """the planner's slot list for shot i: every (size class, camera side, background zone, hero position) whose head box clears the neighbours, widest clearance first"""
     from . import toon
@@ -158,8 +194,9 @@ def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bo
             out.append((d, alt))
         elif d > THIN_MARGIN and acceptable(shots, i, alt):
             thin.append((d, alt))
-    out.sort(key=lambda x: -x[0])
-    thin.sort(key=lambda x: -x[0])
+    pc = lambda x: framing_pal(shots, i, x[1])      # Dec 10: a slot whose measured palette repeats a neighbour's (same_zone) is listed AFTER every slot that does not (a crowded reel may have nothing else)
+    out.sort(key=lambda x: (pc(x), -x[0]))
+    thin.sort(key=lambda x: (pc(x), -x[0]))
     return [a for _d, a in (out + thin[:max(0, thin_max - len(out))])[:limit]]      # late in a crowded reel fewer than 3 slots keep the full margin: the best ones that still clear the gate (> THIN_MARGIN) fill the list up to 3
 
 
@@ -178,10 +215,10 @@ def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict
     tried.add(cur)
     order = list(range(cur + 1, len(slots))) + list(range(0, cur))
 
-    def scan(w):
+    def scan(w, pal=True):
         best = None
         for k in order:
-            if k in tried or slots[k] == cur_alt or not acceptable(shots, i, slots[k]) or (w and not w(cur_alt, slots[k])):
+            if k in tried or slots[k] == cur_alt or not acceptable(shots, i, slots[k]) or (w and not w(cur_alt, slots[k])) or (pal and palette_clash(shots, i, slots[k])):
                 continue
             d = clearance(shots, i, slots[k], heads)
             if d >= CLASH_MARGIN:
@@ -192,6 +229,13 @@ def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict
 
     for w in ((want, None) if want else (None,)):
         best = scan(w)
+        if best is None:      # every listed slot repeats a neighbour's palette: first a fresh list (the neighbours' slots have moved since it was made), then the palette is a preference, the head box + facing are the rule
+            every = [a for a in ranked_slots(shots, i, heads, limit=24, thin_max=12) if a != cur_alt and (not w or w(cur_alt, a))]
+            fresh = [a for a in every if not palette_clash(shots, i, a)]
+            if fresh:
+                rest = [a for a in every if a != fresh[0]]
+                return {"alt": fresh[0], "slots": [fresh[0]] + (rest if rest else [cur_alt]), "slot": 0, "tried": []}      # (the list keeps the others: the autofix needs somewhere to go)
+            best = scan(w, False)
         if best and best[0] >= CLASH_MARGIN:
             return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
         if best is None or best[0] <= 1.0:      # nothing left in the list clears: a fresh list against the measured boxes

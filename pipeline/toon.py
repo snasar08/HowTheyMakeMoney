@@ -2140,7 +2140,7 @@ def vary_room_mediums(shots: list) -> int:
             if c not in memo:
                 memo[c] = framing.clearance(shots, i, slot_alt(c), None, before_only=True)
             return memo[c]
-        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c)))      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
+        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.palette_clash(shots, i, slot_alt(c))      # + Dec 10 (cloud same_zone, palette 0.74): a slot whose measured background palette repeats a similar-sized, same-facing shot within 4 is not taken either      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
         cands = ([c for c in fresh if clr(c) >= framing.CLASH_MARGIN and face(c)] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN and face(c)]
                  or [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool, key=clr)])
         best = max(cands, key=score)
@@ -2156,16 +2156,20 @@ def repair_framing(shots: list) -> int:
     """Dec 9: after every later planner pass (vary_similar_shots may have nudged an alt): a shot whose head box still clashes with one of the 3 before it takes the next slot of its list. Returns how many changed."""
     from . import framing
     n = 0
+    def bad_now() -> set:
+        return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and framing.palette_clash(shots, i, o["alt"])})      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
     for _ in range(4):
-        bad = sorted({i for i, _j in framing.clashes(shots)})
+        bad = sorted(bad_now(), reverse=True)      # (the later shot of a clashing pair moves; the earlier one is settled)
         if not bad:
             break
         for i in bad:
+            if i not in bad_now():      # (a move of a neighbour may have cleared this one)
+                continue
             if shots[i].get("cam") or not shots[i].get("build") or not shots[i].get("slots"):      # (only shots the planner gave a slot list: the warehouse's down-the-aisle camera and the door shots stay)
                 continue
             pick = framing.next_slot(shots, i)
             if pick and pick["alt"] != shots[i].get("alt"):
-                shots[i]["alt"], shots[i]["slots"], shots[i]["slot"], shots[i]["tried"] = pick["alt"], pick["slots"], pick["slot"], pick["tried"]
+                shots[i]["alt"], shots[i]["slots"], shots[i]["slot"], shots[i]["tried"] = pick["alt"], [pick["alt"]] + [a for a in pick["slots"] if a != pick["alt"]], 0, []      # (the plan's list starts with the slot in use; the autofix's tried-set starts empty)
                 n += 1
     return n
 

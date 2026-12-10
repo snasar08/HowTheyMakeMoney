@@ -67,7 +67,7 @@ def test_the_face_model_follows_the_acts_facing_side():
 def test_unreadable_insert_flips_the_tone_once_then_changes_composition():
     from pipeline import quality_gates as qg
     shots = _plan()
-    i = next(n for n, s in enumerate(shots) if (s.get("act") or {}).get("pins"))
+    i = next(n for n, s in enumerate(shots) if (s.get("act") or {}).get("pins") and toon.next_insert_comp(shots, n, avoid=[s["act"]["comp"]]) != s["act"]["comp"])      # (an insert whose product has no other free composition has nothing to change to)
     f = [{"rule": "product_unreadable", "shot": i, "frame": shots[i]["a"] + 10, "detail": "x"}, {"rule": "product_unreadable", "shot": i, "frame": shots[i]["a"] + 20, "detail": "x"}]
     tone, comp = shots[i]["act"].get("pinsTop"), shots[i]["act"]["comp"]
     done = qg.autofix(shots, {"fails": f, "heads": {}})
@@ -75,3 +75,19 @@ def test_unreadable_insert_flips_the_tone_once_then_changes_composition():
     qg.autofix(shots, {"fails": f, "heads": {}})
     assert shots[i]["act"]["comp"] != comp      # still unreadable on the other tone: another composition (with its own planned distance)
     assert "pinsK" in shots[i]["act"] or not fit.fitting(fit.product_key(shots[i]))
+
+
+def test_a_flat_composition_is_left_out():
+    fr = lambda flat: [{"m": 0.4, "vis": 0.3, "sleeve": 0.0, "arm": 0.3, "flat": flat}, {"m": 0.4, "vis": 0.3, "sleeve": 0.0, "arm": 0.3, "flat": flat}, {"m": 0.4, "vis": 0.3, "sleeve": 0.0, "arm": 0.3}]
+    t = {"combos": {"p|two_hands": {"k0": 1.0, "frames": fr(0.2)}, "p|side34": {"k0": 1.0, "frames": fr(0.52)}}}
+    assert fit.window("p", "two_hands", t) and fit.window("p", "side34", t) is None
+    assert fit.window("p", "side34", t, strict=False)      # the last resort keeps it
+    assert fit.fitting("p", t) == ["two_hands"]
+
+
+def test_no_planned_insert_uses_a_measured_flat_composition():
+    for i, s in enumerate(_plan()):
+        if (s.get("act") or {}).get("pins"):
+            c = (fit.load().get("combos") or {}).get(f"{fit.product_key(s)}|{s['act']['comp']}") or {}
+            if fit.fitting(fit.product_key(s)):
+                assert max(float(f.get("flat") or 0) for f in c.get("frames", [])[:2]) <= fit.FLAT_MAX, (i, s["act"]["comp"])

@@ -281,38 +281,42 @@ MIN_CONTRAST = 0.5      # Dec 8: and at least half of its pixels differ from the
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
-def check_product_pixels(probes: list[dict], prefix: str) -> list[dict]:
-    """Dec 7 (product_generic, blank face): in the still, the product's box must not be one flat colour: the dominant colour (8 levels per channel) covers <= 50% of its pixels"""
+def flat_share(img, pbox) -> float | None:
+    """the gate's measure, also used by pipeline/insert_fit.py (plan time): the share of the product's box covered by its dominant colour (8 levels per channel), the backdrop colours just outside the box not counted. None = no usable box"""
     try:
         from PIL import Image
         from collections import Counter
     except Exception:
-        return []
+        return None
+    if not Path(img).exists():
+        return None
+    im = Image.open(img).convert("RGB")
+    W, H = im.size
+    x0, y0, x1, y1 = pbox
+    box = (max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H)))
+    if box[2] - box[0] < 4 or box[3] - box[1] < 4:
+        return None
+    qz = lambda im2: [tuple(v // 32 for v in q) for q in (im2.get_flattened_data() if hasattr(Image.Image, "get_flattened_data") else im2.getdata())]
+    mx, my = max(4, (box[2] - box[0]) // 8), max(4, (box[3] - box[1]) // 8)
+    big = (max(0, box[0] - mx), max(0, box[1] - my), min(W, box[2] + mx), min(H, box[3] + my))
+    ring = qz(im.crop(big).resize((60, 60)))
+    inner = {(int((x - big[0]) / max(1, big[2] - big[0]) * 60), int((y - big[1]) / max(1, big[3] - big[1]) * 60)) for x, y in [(box[0], box[1]), (box[2], box[3])]}
+    (ix0, iy0), (ix1, iy1) = sorted(inner)[0], sorted(inner)[-1]
+    ringpx = [c for k, c in enumerate(ring) if not (ix0 <= k % 60 < ix1 and iy0 <= k // 60 < iy1)]
+    bg = {c for c, n in Counter(ringpx).items() if n / max(1, len(ringpx)) >= 0.08}      # the backdrop colours just outside the product
+    px = [c for c in qz(im.crop(box).resize((40, 40))) if c not in bg] or [(0, 0, 0)]
+    return Counter(px).most_common(1)[0][1] / len(px)
+
+
+def check_product_pixels(probes: list[dict], prefix: str) -> list[dict]:
+    """Dec 7 (product_generic, blank face): in the still, the product's box must not be one flat colour: the dominant colour (8 levels per channel) covers <= 50% of its pixels"""
     fails = []
     for p in probes:
         pq = p.get("product") or {}
         if not pq.get("box") or not p.get("pins"):
             continue
-        img = Path(f"{prefix}{p.get('f')}.jpg")
-        if not img.exists():
-            continue
-        im = Image.open(img).convert("RGB")
-        W, H = im.size
-        x0, y0, x1, y1 = pq["box"]
-        box = (max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H)))
-        if box[2] - box[0] < 4 or box[3] - box[1] < 4:
-            continue
-        qz = lambda im2: [tuple(v // 32 for v in q) for q in (im2.get_flattened_data() if hasattr(Image.Image, "get_flattened_data") else im2.getdata())]
-        mx, my = max(4, (box[2] - box[0]) // 8), max(4, (box[3] - box[1]) // 8)
-        big = (max(0, box[0] - mx), max(0, box[1] - my), min(W, box[2] + mx), min(H, box[3] + my))
-        ring = qz(im.crop(big).resize((60, 60)))
-        inner = {(int((x - big[0]) / max(1, big[2] - big[0]) * 60), int((y - big[1]) / max(1, big[3] - big[1]) * 60)) for x, y in [(box[0], box[1]), (box[2], box[3])]}
-        (ix0, iy0), (ix1, iy1) = sorted(inner)[0], sorted(inner)[-1]
-        ringpx = [c for k, c in enumerate(ring) if not (ix0 <= k % 60 < ix1 and iy0 <= k // 60 < iy1)]
-        bg = {c for c, n in Counter(ringpx).items() if n / max(1, len(ringpx)) >= 0.08}      # the backdrop colours just outside the product
-        px = [c for c in qz(im.crop(box).resize((40, 40))) if c not in bg] or [(0, 0, 0)]
-        share = Counter(px).most_common(1)[0][1] / len(px)
-        if share > 0.5:
+        share = flat_share(Path(f"{prefix}{p.get('f')}.jpg"), pq["box"])
+        if share is not None and share > 0.5:
             fails.append({"rule": "product_generic", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat colour covers {share * 100:.0f}% of the product (> 50%): a blank face"})
     return fails
 
