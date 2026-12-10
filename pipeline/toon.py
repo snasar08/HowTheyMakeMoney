@@ -2097,7 +2097,7 @@ def live_picture_cycle(shots: list) -> int:
     next unused face variant; a hand insert takes an object not filmed yet (mic / guitar / cash fan: a different OBJECT each time, never the same close-up twice); a prop picture only for an object the line names;
     a figure card plays once. When a picture type has run out the cut keeps the act's own framing (the camera then varies by angle / size, vary_similar_shots). Returns how many cuts changed."""
     n, i, gi, npk = 0, 0, 0, {}
-    led = {"wide": 0, "crowd": 0, "face": 0, "mid": 0, "objs": set()}
+    led = {"wide": 0, "crowd": 0, "face": 0, "mid": 0, "objs": set(), "props": set()}
     n_lines = sum(1 for k, s in enumerate(shots) if s.get("cards") and (k == 0 or not shots[k - 1].get("cards") or shots[k - 1]["cards"][0].get("text") != s["cards"][0].get("text")))
     gc = [0]      # carded lines seen so far
     wide_cap = max(3, n_lines + 1)      # wides + crowd POVs together (every carded line opens on one wide)
@@ -2154,6 +2154,8 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     elif t == "prop":
                         pw, award = live_prop_for(kind, txt, npk.get("prop", 0))
+                        if pw in led["props"]:
+                            pw = ""      # Dec 9 (Messi: three close-ups of the same trophy = repeated_shot): each prop is filmed ONCE per reel
                         if pw:
                             ptype = t
                     if ptype:
@@ -2181,6 +2183,7 @@ def live_picture_cycle(shots: list) -> int:
                     x["act"] = {**(x.get("act") or {}), "pins": 1 + (len(led["objs"]) % 2), "obj": obj}
                 elif ptype == "prop":
                     x["pw"], x["award"] = pw, award
+                    led["props"].add(pw)
                     x["obj_line"] = True      # the line names this object as its subject: a picture of it with nobody in it is allowed
                 if ptype in PIC_NO_CARD:
                     x["things"] = []
@@ -2294,6 +2297,74 @@ def live_place_track(shots: list, zones: list) -> int:
         alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
         alt["yaw"], alt["k"], alt["dy"], alt["dx"] = (max(-0.28, min(0.28, side * bg)) if desk else side * bg), k, LIVE_DY[k], pos
         s["alt"] = alt
+    return n
+
+
+ZONE_SIMILAR = 0.22       # colour distance (0-1, RGB euclid / 441) below which two zones read as "the same background" behind a close-up
+CLOSE_WINDOW = 4          # two close-ups of the hero within this many shots must sit in zones of different colour
+
+
+def zone_colour(z: dict) -> tuple:
+    """the dominant colour of a zone's background: walls x2, floor x2, rug (home room: its main colour) as an RGB mean"""
+    th = (z or {}).get("theme") or {}
+    cols = [th.get(k) for k in ("wall", "wall", "floorA", "floorB", "rug")]
+    cols = [c for c in cols if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c)] or [th.get("main") if isinstance(th.get("main"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", th.get("main")) else "#7a4ab0"]
+    rgb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in cols]
+    return tuple(sum(c[i] for c in rgb) / len(rgb) for i in range(3))
+
+
+def zone_distance(a: dict, b: dict) -> float:
+    ca, cb = zone_colour(a), zone_colour(b)
+    return (sum((x - y) ** 2 for x, y in zip(ca, cb)) ** 0.5) / 441.7
+
+
+def is_closeup(s: dict) -> bool:
+    """a face / mid picture or an acted cut filmed close (dolly k <= 0.6): the hero fills the frame, so the background decides whether two of them look alike"""
+    if not s.get("build") or zone_insert(s):
+        return False
+    if s.get("pic") in ("face", "mid"):
+        return True
+    return not s.get("pic") and not s.get("cam") and bool((s.get("act") or {}).get("kind")) and float((s.get("alt") or {}).get("k", 1.0)) <= 0.6
+
+
+def live_spread_closeups(shots: list, zones: list) -> int:
+    """Dec 9 (Sam, Taylor 8: four repeated_shot fails = close-ups of the same hero on similar colours): no two close-ups of the hero within CLOSE_WINDOW shots sit in zones of similar dominant colour
+    (zone_distance < ZONE_SIMILAR). The later one moves to a zone far from every close-up near it (never a 3rd shot in a row in one zone); with no such zone, it takes another SIZE CLASS (a face picture
+    steps back / forward, a mid picture a wider variant, an acted cut a wider dolly). Returns how many shots changed."""
+    if len(zones) < 2:
+        return 0
+    n, home = 0, dict(zones[0].get("theme") or {})
+    idx = [k for k, s in enumerate(shots) if s.get("build") and s.get("zi") is not None]
+    for pos, i in enumerate(idx):
+        s = shots[i]
+        if not is_closeup(s):
+            continue
+        near = [shots[j] for j in idx[max(0, pos - CLOSE_WINDOW):pos] if is_closeup(shots[j])]
+        near += [shots[j] for j in idx[pos + 1:pos + 1 + CLOSE_WINDOW] if is_closeup(shots[j]) and j > i]
+        bad = lambda c: any(zone_distance(zones[c], zones[x["zi"]]) < ZONE_SIMILAR for x in near)      # noqa: E731
+        if not bad(s["zi"]):
+            continue
+        seq = [shots[j]["zi"] for j in idx if not zone_insert(shots[j])]
+        me = [j for j in idx if not zone_insert(shots[j])].index(i) if not zone_insert(s) else -1
+
+        def run_ok(c):
+            zs = [c if q == me else z for q, z in enumerate(seq)]
+            return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
+        cand = [c for c in range(len(zones)) if c != s["zi"] and not bad(c) and run_ok(c)]
+        if cand:
+            c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0]))
+            visit = sum(1 for j in idx if j < i and shots[j]["zi"] == c)
+            live_set_zone(s, zones[c], home, min(visit, 2))
+            s["zi"] = c
+            n += 1
+            continue
+        if s.get("pic") == "face":
+            fr = dict(s.get("fr") or {}); fr["dk"] = 1.5 if float(fr.get("dk", 1.0)) < 1.4 else 1.0; s["fr"] = fr
+        elif s.get("pic") == "mid":
+            wr = dict(s.get("wr") or {}); wr["k"] = 0.9; wr["h"] = 1.0; s["wr"] = wr
+        else:
+            alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}); alt["k"] = 0.85; alt["dy"] = LIVE_DY[0.85]; s["alt"] = alt
+        n += 1
     return n
 
 
@@ -2642,6 +2713,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_picture_cycle(shots)      # Dec 7 (Sam, Taylor): a long line cycles wide + crowd / face / hand / crowd POV / prop, never the same picture nudged
         live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
+        live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
