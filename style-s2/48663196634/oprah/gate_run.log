@@ -1,0 +1,348 @@
+bundle 15.4s
+still 10 9.0s
+still 25 9.7s
+still 56 9.0s
+still 76 8.9s
+still 112 8.7s
+still 130 9.0s
+still 164 10.4s
+still 182 10.3s
+still 217 11.2s
+still 235 11.0s
+still 268 10.1s
+still 284 10.4s
+still 316 11.7s
+still 333 11.1s
+still 365 10.2s
+still 381 10.1s
+still 412 10.0s
+still 428 9.8s
+still 457 11.4s
+still 472 11.3s
+still 501 10.5s
+still 517 10.3s
+still 548 11.3s
+still 566 11.7s
+still 600 8.5s
+still 618 8.5s
+still 653 10.0s
+still 671 10.0s
+still 705 10.8s
+still 723 11.0s
+still 757 11.0s
+still 775 10.9s
+still 801 8.5s
+still 806 8.4s
+still 822 10.2s
+still 834 10.0s
+bundle 3.6s
+still 10 7.8s
+still 25 8.3s
+still 52 8.5s
+still 67 8.7s
+still 94 8.6s
+still 109 8.6s
+still 136 8.2s
+still 151 8.3s
+still 178 7.9s
+still 193 7.9s
+still 224 8.5s
+still 244 8.5s
+still 281 8.6s
+still 301 8.8s
+still 338 8.6s
+still 358 8.8s
+still 395 7.9s
+still 415 8.2s
+still 452 7.7s
+still 472 7.8s
+still 508 8.0s
+still 526 8.4s
+still 560 7.6s
+still 578 7.8s
+still 612 7.2s
+still 630 7.7s
+still 664 7.7s
+still 682 8.0s
+still 716 8.4s
+still 734 8.5s
+still 768 7.9s
+still 786 7.9s
+still 821 8.3s
+still 839 8.2s
+still 874 7.8s
+still 892 7.7s
+still 927 7.9s
+still 945 7.9s
+still 980 7.8s
+still 998 7.6s
+still 1033 8.7s
+still 1051 8.7s
+still 1085 8.8s
+still 1103 8.9s
+still 1137 8.3s
+still 1155 8.3s
+still 1189 9.0s
+still 1207 9.2s
+bundle 3.5s
+still 13 8.4s
+still 31 8.6s
+still 56 8.7s
+still 61 8.6s
+still 72 8.4s
+still 77 8.4s
+still 88 8.5s
+still 93 8.5s
+still 104 7.7s
+still 109 7.8s
+still 120 8.2s
+still 125 7.9s
+bundle 3.6s
+still 10 8.6s
+still 25 8.8s
+still 52 9.2s
+still 67 9.4s
+still 94 8.0s
+still 109 8.1s
+still 136 8.4s
+still 151 8.6s
+still 178 8.2s
+still 193 8.1s
+still 223 7.9s
+still 241 8.1s
+still 275 7.3s
+still 293 7.8s
+still 327 8.8s
+still 345 9.0s
+still 379 8.9s
+still 397 9.3s
+still 431 7.8s
+still 449 8.0s
+still 483 8.0s
+still 501 8.0s
+still 536 8.5s
+still 554 8.5s
+still 589 8.0s
+still 607 7.9s
+still 642 8.0s
+still 660 7.9s
+still 694 8.4s
+still 712 8.3s
+still 746 8.6s
+still 764 8.6s
+still 798 7.8s
+still 816 7.8s
+still 850 7.6s
+still 868 7.7s
+still 893 8.5s
+still 898 8.5s
+still 909 8.4s
+still 914 8.7s
+still 925 7.5s
+still 930 7.7s
+still 941 8.6s
+still 946 8.6s
+still 957 8.0s
+still 962 8.1s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed), unresolved [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16]
+[shot_search]   why: {"0": ["card_small", "occlusion", "occlusion", "occlusion", "occlusion", "card_hidden"], "1": ["repeated_shot"], "2": ["idle"], "3": ["repeated_shot"], "5": ["repeated_shot"], "6": ["repeated_shot"], "7": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["face_covered", "bystander_big", "face_covered"], "12": ["bystander_big", "idle", "bystander_big", "idle", "face_cut", "face_cut", "repeated_shot"], "13": ["bystander_big", "face_hidden", "idle", "bystander_big", "face_hidden", "idle", "face_cut", "face_cut", "repeated_shot"], "14": ["repeated_shot"], "16": ["occlusion", "occlusion", "face_hidden", "occlusion", "occlusion", "face_hidden", "repeated_shot"]}
+[shot_search] round 1: 30 candidates (48 rendered, 0 cached, 0 failed), unresolved [0, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16]
+[shot_search]   why: {"0": ["card_hidden", "card_hidden"], "2": ["idle"], "3": ["repeated_shot"], "5": ["repeated_shot"], "6": ["repeated_shot"], "7": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["face_covered", "bystander_big", "face_covered"], "12": ["idle", "idle", "face_cut", "face_cut", "repeated_shot"], "13": ["bystander_big", "idle", "bystander_big", "idle", "face_cut", "face_cut", "repeated_shot"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 2: 23 candidates (71 rendered, 0 cached, 0 failed), unresolved [0, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16]
+[shot_search]   why: {"0": ["card_hidden", "card_hidden"], "2": ["idle"], "3": ["repeated_shot"], "5": ["repeated_shot"], "6": ["repeated_shot"], "7": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["face_covered", "bystander_big", "face_covered"], "12": ["idle", "idle", "face_cut", "face_cut", "repeated_shot"], "13": ["idle", "idle", "face_cut", "face_cut", "repeated_shot"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] {"changed": [0, 2, 12, 13, 16], "unresolved": [0, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16], "rounds": 3, "failing": [0, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16], "renders": 71, "cached": 0, "failed": 0, "seconds": 1278.4}
+bundle 3.7s
+still 10 9.3s
+still 25 9.4s
+still 56 9.0s
+still 76 9.0s
+still 112 8.7s
+still 130 8.9s
+still 164 10.6s
+still 182 10.7s
+still 217 11.5s
+still 235 11.6s
+still 268 10.4s
+still 284 10.6s
+still 316 11.7s
+still 333 11.4s
+still 365 10.4s
+still 381 10.3s
+still 412 10.1s
+still 428 10.0s
+still 457 11.5s
+still 472 11.5s
+still 501 10.7s
+still 517 10.4s
+still 548 11.6s
+still 566 12.0s
+still 600 8.8s
+still 618 8.7s
+still 653 9.5s
+still 671 9.4s
+still 705 11.1s
+still 723 11.0s
+still 757 11.2s
+still 775 11.1s
+still 801 9.3s
+still 806 9.3s
+still 822 10.3s
+still 834 10.1s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 130,
+   "detail": "motion 0.122 m / 0.6 s, body 0 m, hands 0.12 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 548,
+   "detail": "a card covers 47% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.068, 0.343, 0.385])"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a bystander covers 21% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 566,
+   "detail": "a card covers 55% of his face (card [-0.983, 0.235, 0.955, 0.958], face [-0.221, 0.088, 0.36, 0.416])"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.066 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.067 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.054 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 671,
+   "detail": "motion 0.047 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 10,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 0,
+   "frame": 25,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 600,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 618,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 653,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 671,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 182,
+   "detail": "shot 3 looks like shot 2: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "shot 5 looks like shot 3: blurred-picture difference 23.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 333,
+   "detail": "shot 6 looks like shot 4: blurred-picture difference 23.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 3: blurred-picture difference 21.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 428,
+   "detail": "shot 8 looks like shot 1: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 2: blurred-picture difference 22.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 618,
+   "detail": "shot 12 looks like shot 2: blurred-picture difference 18.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 3: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 54.6,
+  "hero_pct_median": 66.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0.047,
+  "jersey_colour_fails": 0
+ }
+}
