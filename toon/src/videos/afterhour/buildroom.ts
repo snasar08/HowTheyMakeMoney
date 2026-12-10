@@ -14,7 +14,7 @@ import { nameSign, themeParkStand } from "./signs";
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string; /** Dec 9 LIVE place track: kept in the list (so the pop-in indexes stay) but not drawn in this zone (a wall banner in the studio) */ skip?: boolean };
 export type AhBuild = { pieces: AhBuildPiece[]; add?: number; hq?: Hq; theme?: import("./sets").RoomTheme };
-export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean };
+export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; skipped?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean };
 export type DeskWorker = { ch: Char; deskTop: number; kb: number; ph: number };
 export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 
@@ -178,7 +178,7 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
     const hiddenMon = !!pc.skip || (pc.name === "pcmonitor" || pc.name === "monitor") && build.pieces.some((o) => o.at === pc.at && (o.name === "desk" || o.name === "workbench"));
     let worker: DeskWorker | undefined;
     if (hiddenMon) th.root.visible = false;
-    if (!wall && pc.name === "desk") worker = deskWorker(g, th.root, k, idx, build.hq);
+    if (!wall && pc.name === "desk" && !pc.skip) worker = deskWorker(g, th.root, k, idx, build.hq);
     if (wall && /screen|tv|flat|monitor/.test(pc.name)) wallScreen(g, th.root, idx, pc.text);
     g.updateMatrixWorld(true);
     const bb = hiddenMon ? new THREE.Box3(new THREE.Vector3(sp[0], 0, sp[2]), new THREE.Vector3(sp[0], 0, sp[2])) : new THREE.Box3().setFromObject(g);
@@ -188,13 +188,14 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
       const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({ color: "#fff4e0", transparent: true, opacity: 0, depthWrite: false, fog: false }));
       m.visible = false; m.userData.a = (i / 7) * Math.PI * 2 + 0.4; m.userData.w = bw; m.renderOrder = 6; root.add(m); m.position.set(sp[0], sp[1], sp[2]); puff.push(m);
     }
-    return { g, puff, idx, name: pc.name, at: pc.at, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y, cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, r: hiddenMon ? 0 : bw / 2, hidden: hiddenMon, worker, home: [sp[0], sp[1], sp[2]], veh: VEH.has(pc.name) };
+    return { g, puff, idx, name: pc.name, at: pc.at, x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z, y1: bb.max.y, cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, r: hiddenMon ? 0 : bw / 2, hidden: hiddenMon, skipped: !!pc.skip, worker, home: [sp[0], sp[1], sp[2]], veh: VEH.has(pc.name) };
   });
 };
 
 /** pieces with idx >= add pop in (scale 0 -> 1.1 -> 1 in ~0.4 s, staggered, with a dust puff) unless `fresh` is false (a later shot of the same line: already there) */
 export const tickPieces = (pieces: BuildPiece[] | undefined, add: number, fresh: boolean, ts: number) => {
   for (const p of pieces ?? []) {
+    if (p.skipped) { p.g.visible = false; p.puff.forEach((m) => { m.visible = false; }); continue; }      // Dec 10: a piece skipped in this zone stays hidden with its worker / monitor (the pop-in used to switch the group back on)
     const isNew = fresh && add >= 0 && p.idx >= add, t = ts - 0.12 - (p.idx - add) * 0.16;
     if (p.veh && p.home) {   // a vehicle is wheeled in through the door, then settles (no pop)
       const w = isNew ? Math.max(0, Math.min(1, t / 1.0)) : 1, e = 1 - (1 - w) ** 2;

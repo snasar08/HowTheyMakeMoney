@@ -207,6 +207,10 @@ def check(probes: list[dict]) -> dict:
     if small:        # Dec 4 round 5: EVERY non-cutaway shot's hero median must be >= 30% (the one-in-four allowance let a tiny hero through)
         for sh in small:
             fails.append({"rule": "hero_small", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"median {statistics.median([p['hero']['hPct'] for p in by_shot[sh] if p.get('hero')]):.1f}% < {MIN_HERO}%"})
+    for sh, ps in by_shot.items():      # Dec 10 (build-room e1821db idle_unjudged): a hero shot with no frame judged for motion is a hole in the idle rule (probe motion 9 = under 0.65 s into the act at every probed frame)
+        hp = [p for p in ps if p.get("hero") and not p.get("insert")]
+        if hp and all(float(p.get("motion", 9)) >= 9 for p in hp):
+            fails.append({"rule": "idle_unjudged", "shot": sh, "frame": hp[0].get("f"), "detail": f"none of the {len(hp)} probed frame(s) is judged for motion (the act is under 0.65 s old at each): start the act later (t0) so its gate frames sit inside the action"})
     hs_all = [p["hero"]["hPct"] for p in probes if p.get("hero") and not p.get("insert")]
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
@@ -461,6 +465,12 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         if len(seen_z) < 2 and sum(1 for s in shots if s.get("build")) >= 6:
             fails.append({"rule": "zone_track", "shot": 0, "frame": 0, "detail": "the whole reel stays in one place: the lines must move through the zones of his world"})
     fails += check_hero_acts(shots)
+    from . import toon as _toon
+    for i in range(1, len(shots) if zones >= 2 else 0):      # (5) act_run_look: consecutive cuts of one act differ in zone colour or camera (planner: toon.live_run_look)
+        s, p = shots[i], shots[i - 1]
+        okc = lambda x: x.get("build") and not (x.get("act") or {}).get("pins") and not x.get("pic") and not x.get("cam") and isinstance(x.get("act"), dict) and x["act"].get("kind") and x["act"].get("kind") != "open_door"      # noqa: E731
+        if okc(s) and okc(p) and s["act"]["kind"] == p["act"]["kind"] and _toon.run_cut_alike(p, s):
+            fails.append({"rule": "act_run_look", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {s['act']['kind']!r} right after shot {i - 1} in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"})
     for i, s in enumerate(shots):
         for c in s.get("cards") or []:
             k = card_key(c)
@@ -493,6 +503,9 @@ def check_hero_acts(shots: list[dict]) -> list[dict]:
             continue
         if kind not in rk.LIVE_ACTION_ACTS:
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is a stand / idle / talk pose or a passive act: nobody is ever idle, give him an action tied to the line (his sport, his work, a signing, a trophy ...)"})
+        from . import act_judge
+        if kind in rk.LIVE_ACTION_ACTS and act_judge.unjudged(s):      # plan rule (no render): both gate frames sit in the act's first 0.65 s, where the probe measures no motion
+            fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"act {kind!r} is under 0.65 s old at both gate frames (n {s.get('n')}, t0 {s.get('t0', 0)}): no motion is ever measured, he may just stand there: start it later (t0)"})
         zone = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
         if kind in rk.INDOOR_ACTS and (zone in rk.OUTDOOR_ZONE_KINDS or (not s.get("build") and s.get("set") in rk.OUTDOOR_SETS)):
             fails.append({"rule": "indoor_act_outdoors", "shot": i, "frame": s.get("a"), "detail": f"{kind!r} needs a room (desk / board / screen / counter) but the shot is in the outdoor {zone or s.get('set')!r}"})
@@ -708,6 +721,19 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     from . import toon as _toon
     zones = (plan or {}).get("live_zones") or []
     field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
+    if by.get("act_run_look"):      # Dec 10: consecutive cuts of one act in the same colour + camera: the planner's own fix (other zone colour, else opposite side + another size)
+        moved = _toon.live_run_look(shots, zones)
+        if moved:
+            done.append(f"{moved} cut(s) of a repeated act moved to another zone colour / camera")
+    from . import act_judge
+    for i in sorted(by.get("idle_unjudged", set()) | {x for x in by.get("hero_idle_act", set()) if 0 <= x < len(shots) and act_judge.unjudged(shots[x])}):      # Dec 10: the same act, started where the later gate frame is judged
+        if 0 <= i < len(shots) and act_judge.unjudged(shots[i]):
+            act_judge.fix_unjudged(shots[i])
+            done.append(f"shot {i}: act started at {act_judge.start_of(shots[i]):.1f} s so the later gate frame is judged for motion")
+        elif 0 <= i < len(shots) and i in by.get("idle_unjudged", set()) and shots[i].get("act"):
+            a = dict(shots[i]["act"]); off = float(a.pop("off", 0) or 0); shots[i]["act"] = a
+            shots[i]["t0"] = int(shots[i].get("t0") or 0) + int(round(off * 30)) + 12      # (the plan thought it judged: 12 frames later still)
+            done.append(f"shot {i}: act replayed 0.4 s later (probe judged no frame)")
     for i in sorted(by.get("hero_idle_act", set())):      # Dec 10: nobody is ever idle: the line's act becomes an action act of his sport / work
         if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in _toon.LIVE_ACTION_ACTS:
             nxt = _toon.live_other_act(shots, i, field, sport, zones) or next((a for a in _toon.live_alt_pool(field, sport)), None)

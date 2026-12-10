@@ -10,6 +10,7 @@ Without a recorded plan the scene lengths are estimated from the words (for look
 """
 from __future__ import annotations
 
+from . import act_judge
 from . import ah_actions
 from . import brand_hq
 import json
@@ -2625,6 +2626,55 @@ def live_act_zone_unique(shots: list, zones: list) -> int:
     return n
 
 
+def run_cut_alike(a: dict, b: dict) -> bool:
+    """Dec 10 (Messi sheet: two cuts of one line, same chair, same wall colour): two consecutive cuts of the SAME act read as one picture unless the zone colour differs (zone_distance >= ZONE_SIMILAR)
+    or the camera does (opposite side AND a size class >= 0.12 apart). Both are LIVE room shots with an acted rig (no insert, no picture cut)."""
+    ta, tb = (a.get("build") or {}).get("theme") or {}, (b.get("build") or {}).get("theme") or {}
+    za, zb = {"theme": ta, "kind": ta.get("zone")}, {"theme": tb, "kind": tb.get("zone")}
+    if zone_distance(za, zb) >= ZONE_SIMILAR:
+        return False
+    aa, ab = a.get("alt") or {}, b.get("alt") or {}
+    ya, yb = float(aa.get("yaw") or 0.0), float(ab.get("yaw") or 0.0)
+    opposite = ya * yb < 0 or (abs(ya - yb) >= 0.4)
+    return not (opposite and abs(float(aa.get("k", 1.0)) - float(ab.get("k", 1.0))) >= 0.12)
+
+
+def live_run_look(shots: list, zones: list) -> int:
+    """Dec 10 process fix: no two consecutive cuts of the same act look alike (run_cut_alike). The later cut moves to the zone farthest in colour from its neighbours (the act's indoor rule kept, never a 3rd
+    shot in a row in one zone, not a (act, zone) another line already has); with no such zone it takes the opposite camera side and another size class. Returns how many cuts changed."""
+    n, home = 0, (dict(zones[0].get("theme") or {}) if zones else {})
+    for i in range(1, len(shots)):
+        s, p = shots[i], shots[i - 1]
+        ok = lambda x: x.get("build") and not zone_insert(x) and not x.get("pic") and not x.get("cam") and isinstance(x.get("act"), dict) and x["act"].get("kind") and x["act"].get("kind") != "open_door"      # noqa: E731
+        if not (ok(s) and ok(p)) or s["act"]["kind"] != p["act"]["kind"] or not run_cut_alike(p, s):
+            continue
+        kind = s["act"]["kind"]
+        idx = [k for k, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not zone_insert(x)]
+        if len(zones) >= 2 and s.get("zi") is not None and i in idx:
+            seq = [shots[k]["zi"] for k in idx]
+            me = idx.index(i)
+            run_ok = lambda c: all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
+            near = [shots[j] for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j].get("zi") is not None and shots[j].get("build")]
+            taken = lambda c: any(shots[j].get("zi") == c and (shots[j].get("act") or {}).get("kind") == kind and j not in (i - 1, i, i + 1) and abs(i - j) <= LIVE_REPEAT_WINDOW and not zone_insert(shots[j]) for j in idx)      # noqa: E731
+            cand = [c for c in range(len(zones)) if c != s["zi"] and run_ok(c) and not taken(c) and live_zone_allows(kind, zones[c]) and all(zone_distance(zones[c], zones[x["zi"]]) >= ZONE_SIMILAR for x in near)]
+            if cand:
+                c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0]))
+                live_set_zone(s, zones[c], home, min(sum(1 for j in idx if j < i and shots[j]["zi"] == c), 2))
+                s["zi"] = c
+                n += 1
+                continue
+        pa = p.get("alt") or {}
+        side = -1.0 if float(pa.get("yaw") or 0.0) > 0 else 1.0
+        k0 = float(pa.get("k", 1.0))
+        k = next((c for c in LIVE_SIZES if abs(c - k0) >= 0.12), 0.85 if k0 < 0.8 else 0.6)
+        alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+        desk = kind in ("sign_at_desk", "slap_card", "type_code")
+        alt["yaw"], alt["k"], alt["dy"] = (side * 0.25 if desk else side * 0.45), k, LIVE_DY.get(k, 0.2)
+        s["alt"] = alt
+        n += 1
+    return n
+
+
 def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
     """Dec 10: shot i's whole line (its run of cuts with the same act) plays `kind` instead; hand inserts keep their object rig. Returns the shots changed"""
     run = next((r for r in act_runs(shots) if i in r), [i])
@@ -2912,6 +2962,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
         live_travel_once(shots, field, sport)
+        act_judge.plan(shots)      # Dec 10 (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
+        live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
     if live:
