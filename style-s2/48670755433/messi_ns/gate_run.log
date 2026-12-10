@@ -1,0 +1,165 @@
+bundle 15.5s
+still 10 11.5s
+still 25 11.3s
+still 54 12.4s
+still 70 12.4s
+still 103 11.0s
+still 123 10.9s
+still 160 10.9s
+still 181 11.3s
+still 221 11.2s
+still 242 11.2s
+still 278 10.9s
+still 294 10.9s
+still 323 12.6s
+still 338 12.6s
+still 367 11.6s
+still 383 11.5s
+still 413 9.1s
+still 429 9.0s
+still 461 11.8s
+still 478 11.8s
+still 510 10.7s
+still 526 10.8s
+still 558 8.9s
+still 574 8.9s
+still 606 10.8s
+still 623 10.8s
+still 655 13.1s
+still 671 13.0s
+still 703 9.9s
+still 719 9.8s
+still 751 11.6s
+still 768 11.7s
+still 791 12.2s
+still 795 12.1s
+still 809 10.6s
+still 821 10.7s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 278,
+   "detail": "a bystander covers 24% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 5,
+   "frame": 278,
+   "detail": "face 77 deg off the camera"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 294,
+   "detail": "a bystander covers 27% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 5,
+   "frame": 294,
+   "detail": "face 77 deg off the camera"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 703,
+   "detail": "torso hue 123 sat 0.45 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 719,
+   "detail": "torso hue 121 sat 0.35 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 278,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 294,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 14,
+   "frame": 703,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 14,
+   "frame": 719,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 15,
+   "frame": 751,
+   "detail": "the product touches or leaves the frame edge [-1.183, -0.802, 1.188, 0.571]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 15,
+   "frame": 768,
+   "detail": "the product touches or leaves the frame edge [-1.272, -0.839, 0.981, 0.595]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 338,
+   "detail": "shot 6 looks like shot 5: blurred-picture difference 31.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 7: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 8: blurred-picture difference 27.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 8: blurred-picture difference 33.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 0: blurred-picture difference 33.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 66.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.051,
+  "jersey_colour_fails": 2
+ }
+}
