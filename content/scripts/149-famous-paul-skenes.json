@@ -281,5 +281,6 @@
   "look": "afterhour",
   "hook_rules": "nov23",
   "angle": "Treats the record bonus as a puzzle about an Air Force cadet and answers it with one number, 17 fastballs, not a rags-to-riches arc.",
-  "story_rules": "dec10"
+  "story_rules": "dec10",
+  "length_test": "long"
 }

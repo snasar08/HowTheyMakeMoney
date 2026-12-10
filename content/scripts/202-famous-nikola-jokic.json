@@ -315,5 +315,6 @@
  "look": "afterhour",
  "hook_rules": "nov23",
  "angle": "Tells the draft as a TV mistake, a burrito ad that covered the pick, instead of the usual underdog-contract story.",
- "story_rules": "dec10"
+ "story_rules": "dec10",
+ "length_test": "long"
 }
