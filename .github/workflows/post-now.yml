@@ -1,0 +1,22 @@
+name: Post now (one-off)
+on:
+  push:
+    branches: ["post-now"]
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      YTC_CLIENT_ID: ${{ secrets.YTC_CLIENT_ID }}
+      YTC_CLIENT_SECRET: ${{ secrets.YTC_CLIENT_SECRET }}
+      YTC_REFRESH_TOKEN: ${{ secrets.YTC_REFRESH_TOKEN }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get install -y -q ffmpeg >/dev/null
+      - run: python -m ci.post_now
