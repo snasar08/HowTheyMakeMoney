@@ -53,9 +53,9 @@ export type Line2 = { a: number; n: number; t: string; red?: boolean; white?: bo
 export type Card2 = { a: number; n: number; big: string; line?: string; cmd?: string; tagAt?: number; cmdAt?: number; fs?: number; outAt?: number; outLen?: number; sy?: number };
 export type Day2 = { a: number; n: number; t: string };
 export type Hud2 = { a: number; n: number; label: string; from: number; to: number; unit?: string };
-/** thumbnail overlay: pos = corner of the words (tl/tr/bl/br), size = font px (default 150, 120 for long words), bright = scene brightness (default 1.3),
+/** thumbnail overlay: pos = corner of the words (tl/tr/bl/br), size = font px (default 150, 120 for long words), bright = scene brightness (default 1.3; keep it <= 1.6, more washes the skin tone to cream), lift = grey level (0-0.3) screened over the picture to raise dark backgrounds without whitening the hero,
  *  a/n = frame range when several candidates sit in one props file (film.thumbs, one 30-frame shot each) */
-export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" | "bl" | "br"; size?: number; bright?: number; a?: number; n?: number };
+export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" | "bl" | "br"; size?: number; bright?: number; lift?: number; a?: number; n?: number };
 type Props = { shots: Shot2[]; film: { lines?: Line2[]; cards?: Card2[]; day?: Day2[]; hud?: Hud2[]; thumb?: Thumb2; thumbs?: Thumb2[]; mask?: "face" | "heads" } };
 
 const P = (): Props => ((getInputProps() as { d2?: Props }).d2 ?? { shots: [], film: {} });
@@ -325,6 +325,7 @@ export const Film2D: React.FC = () => {
         <Defs />
         <Shot s={s} f={f} />
       </svg>
+      {thumb?.lift ? <AbsoluteFill style={{ background: `rgb(${Math.round(255 * thumb.lift)},${Math.round(255 * thumb.lift)},${Math.round(255 * thumb.lift) + 6})`, mixBlendMode: "screen" }} /> : null}
       {/* static vignette: flat centre, falls to ~40 % at the corners */}
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,${dark}) 100%)` }} />
       {s.grade === "sunset" && <AbsoluteFill style={{ opacity: gAmt, background: "radial-gradient(ellipse at 50% 88%, rgba(255,190,90,0.34) 0%, rgba(255,120,50,0.0) 55%), linear-gradient(to bottom, rgba(70,30,60,0.22) 0%, rgba(255,110,50,0.20) 62%, rgba(255,150,70,0.30) 100%)" }} />}

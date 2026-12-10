@@ -1972,7 +1972,7 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "bedroomdawn",
+    "set": "couch",
     "cam": {
      "from": [
       606,
@@ -1998,7 +1998,8 @@
      }
     ]
    },
-   "bright": 1.5
+   "bright": 1.3,
+   "lift": 0.16
   },
   {
    "words": "NOBODY",

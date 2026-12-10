@@ -65,8 +65,8 @@
     "luma_range": 0.905,
     "jpeg_bytes": 84214,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb-b.jpg",
-     "dist": 0.124
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.128
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
@@ -104,8 +104,8 @@
     "luma_range": 0.472,
     "jpeg_bytes": 80267,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb-b.jpg",
-     "dist": 0.081
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.092
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",

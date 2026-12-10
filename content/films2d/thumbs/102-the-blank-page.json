@@ -102,16 +102,16 @@
     "objects": 1,
     "luma_mean": 0.154,
     "luma_range": 0.649,
-    "jpeg_bytes": 85834,
+    "jpeg_bytes": 88708,
     "nearest_film": {
      "name": "101-the-quiet-jar-thumb-c.jpg",
-     "dist": 0.092
+     "dist": 0.096
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.155
+     "dist": 0.158
     },
-    "sibling_min": 0.163
+    "sibling_min": 0.166
    },
    "fails": [
     "bright"
@@ -121,7 +121,7 @@
    "score": 85.7,
    "passed": false,
    "saved_as": "102-the-blank-page-thumb-c.jpg",
-   "sha1": "99f078cbe45bfaae7be6da0bc7ea72d914e3fe69"
+   "sha1": "a78ae2b8e8bc02e2e17b647125504435f78a78f4"
   }
  ],
  "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"

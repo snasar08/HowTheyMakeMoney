@@ -119,7 +119,7 @@ def split(beats: list, shards: int = 20) -> list:
     return out
 
 
-THUMB_KEYS = ("red", "pos", "size", "bright")
+THUMB_KEYS = ("red", "pos", "size", "bright", "lift")
 
 
 def _thumb_over(th: dict, **extra) -> dict:
