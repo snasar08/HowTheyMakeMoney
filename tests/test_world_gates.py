@@ -47,3 +47,36 @@ def test_face_covered_fails():
 
 def test_unsupported_rope_fails():
     assert "unsupported" in rules(unsup=["tape end 1 hangs 11.0 above the ground, in no hand"])
+
+
+# ---- round 11 (Sam's eye check of lego12): head_edge, body_covered, wide_unreadable, ending_presenting. Values are the probe's of the lego12 frames (quick render of the same plan).
+def test_head_edge_fails_a_head_at_the_frame_edge():
+    """lego12 shot 1 (frame 60): the head circle ends at -0.965 NDC, inside the frame but under the 5% safe margin (0.90)"""
+    assert "head_edge" in rules(head=[-0.72, 0.167, 0.245, 0.138, 1])
+    assert "head_edge" in rules(head=[0.0, -0.85, 0.2, 0.1, 1])      # a head cut at the bottom edge (lego12 shot 13)
+    assert "head_edge" not in rules(head=[-0.4, 0.167, 0.245, 0.138, 1])      # 0.645 + ... well inside
+
+
+def test_body_covered_fails_scenery_in_front_of_the_hero():
+    """lego12 shot 14: a mountain face slicing over half of him; shot 10: 17% behind a ring"""
+    assert "body_covered" in rules(bodyHidden=0.5, bodyBy="ConeGeometry")
+    assert "body_covered" in rules(bodyHidden=0.17, bodyBy="TorusGeometry")
+    assert "body_covered" not in rules(bodyHidden=0.11, bodyBy="CylinderGeometry")
+
+
+def test_wide_unreadable_fails_a_speck_on_an_empty_floor():
+    """lego12 shot 6: a walk_row wide, hero 7% of the frame, the row a 2% sliver (the long-thin allowance of payoff_small does not make it readable)"""
+    sliver = [-0.57, -0.128, 0.783, -0.065]
+    assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 6.9, "fullH": 6.9, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)
+    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 9.1, "fullH": 9.1, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # the hero reads
+    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 6.9, "fullH": 6.9, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=[-0.8, -0.6, 0.8, 0.6])      # the named thing fills >= 20%
+
+
+def test_ending_presenting_fails_a_hero_facing_the_lens_with_the_reel():
+    """lego12 shots 16 / 17 (the last line): he faces the lens (0.97 / 0.999) holding the reel, hands still (limb 0.11 / 0.067), pose carry"""
+    assert "ending_presenting" in rules(facing=0.973, limb=0.11, pose="carry")
+    assert "ending_presenting" not in rules(facing=0.973, limb=0.11, pose="place")      # setting the peg
+    assert "ending_presenting" not in rules(facing=0.43, limb=0.11, pose="carry")      # walking along the tape, face along the path
+    assert "ending_presenting" not in rules(facing=0.973, limb=0.6, pose="carry")      # hands at work
+    ends = check([probe(line=0), probe(line=1, shot=1, facing=0.99, limb=0.05, pose="carry")])["fails"]
+    assert [f["shot"] for f in ends if f["rule"] == "ending_presenting"] == [1]      # only the last line is the ending

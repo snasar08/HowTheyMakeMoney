@@ -64,10 +64,15 @@ PAYOFF_FILL = 0.20         # wide payoff shot: the named object (or its sign) fi
 PAYOFF_LONG = 0.55         # ... or, for an elongated object (a tower / a row, long side >= 3x the short side in pixels), spans >= 55% of the frame along its long side
 HEAD_HIDDEN = 0.4          # round 10 face_covered (ported from BUILD): share of the head's 5 sample rays blocked by something in front of his face (a tower, a prop, a wall)
 PRESENT_MAX = 0.40         # round 10 presenting: share of the last 1.4 s of a shot (8 samples) in which he faces the lens (> 0.6) with neither hand within 0.25 hero units of a tool / the named thing: he presents, he does not work
+HEAD_MARGIN = 0.90         # round 11 head_edge: NDC; the WHOLE head circle (centre + radius, probe "head") stays inside +-0.90 = a 5% safe margin of the frame on every side
+BODY_COVER_MAX = 0.15      # round 11 body_covered: share of the hero's body sample rays (head, hands, 5 heights x 3 widths) blocked by scenery in front of him
+WIDE_READ_HERO = 8.0       # round 11 wide_unreadable: a wide shows the hero at >= 8% of the frame height ...
+WIDE_READ_PAYOFF = 0.20    # ... or the named thing's box fills >= 20% of the frame AREA (no long-thin allowance, no sign: a tiny pad on an empty floor is not a readable wide)
+END_POSES = {"place", "pickup"}      # round 11 ending_presenting: poses that are work; in the ending a hero facing the lens (> 0.6) with the hands still on an object in any other pose presents it
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
 
-def payoff_fill(box, signs=None, raw: bool = False) -> float:
+def payoff_fill(box, signs=None, raw: bool = False, area_only: bool = False) -> float:
     """how much of the frame the named thing fills: >= 1.0 passes. box = payoff NDC [x0, y0, x1, y1]; signs = boxes of the fully visible signs / badges (the named sign counts as the named thing).
     Area share of the frame, or for an elongated object (long side >= 3x the short side in pixels) the share of the frame along its long side."""
     best = 0.0
@@ -78,7 +83,7 @@ def payoff_fill(box, signs=None, raw: bool = False) -> float:
         area = w * h / 4
         wp, hp = w / 2, h / 2 * FRAME_ASPECT      # both in frame-width units
         r = area / PAYOFF_FILL
-        if min(wp, hp) > 1e-6 and max(wp, hp) / min(wp, hp) >= 3:
+        if not area_only and min(wp, hp) > 1e-6 and max(wp, hp) / min(wp, hp) >= 3:
             r = max(r, (w / 2 if wp > hp else h / 2) / PAYOFF_LONG)
         best = max(best, r)
     return best * PAYOFF_FILL if raw else best
@@ -125,6 +130,7 @@ def quick_frames(frames: list[int], shots: list[dict]) -> list[int]:
 def check(probes: list[dict]) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
+    end_line = max([p.get("line") for p in probes if p.get("world") and p.get("line") is not None] or [None], key=lambda v: -1 if v is None else v)
     for p in probes:
         by_shot.setdefault(p.get("shot"), []).append(p)
         h = p.get("hero")
@@ -231,6 +237,15 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "arms_out", "shot": sh, "frame": f, "detail": f"both arms spread (pose {p.get('pose')})"})
             if p.get("limb", 9) < LIMB_MIN and p.get("motion", 9) < TRAVEL_MIN * 2.9:
                 fails.append({"rule": "hero_idle", "shot": sh, "frame": f, "detail": f"limb {p.get('limb')} / travel {p.get('motion')}: no action"})
+            hd_ = p.get("head")      # round 11 head_edge: the whole head circle + a 5% margin inside the frame
+            if hd_ and hd_[4] and (abs(hd_[0]) + hd_[2] > HEAD_MARGIN or abs(hd_[1]) + hd_[3] > HEAD_MARGIN):
+                fails.append({"rule": "head_edge", "shot": sh, "frame": f, "detail": f"head circle at {hd_[0]:.2f},{hd_[1]:.2f} radius {hd_[2]:.2f} x / {hd_[3]:.2f} y reaches past +-{HEAD_MARGIN} (5% safe margin)"})
+            if float(p.get("bodyHidden") or 0) > BODY_COVER_MAX:      # round 11 body_covered: scenery (a mountain face, a bar, a giant brick) between the lens and his body
+                fails.append({"rule": "body_covered", "shot": sh, "frame": f, "detail": f"{float(p['bodyHidden']) * 100:.0f}% of his body is hidden behind {p.get('bodyBy')} (> {BODY_COVER_MAX * 100:.0f}%)"})
+            if p.get("kind") == "wide" and h.get("hPct", 0) < WIDE_READ_HERO and (p.get("payoff") is None or payoff_fill(p.get("payoff"), None, raw=True, area_only=True) < WIDE_READ_PAYOFF):
+                fails.append({"rule": "wide_unreadable", "shot": sh, "frame": f, "detail": f"hero {h.get('hPct')}% of the frame height (< {WIDE_READ_HERO}%) and the named thing fills {0 if not p.get('payoff') else payoff_fill(p['payoff'], None, raw=True, area_only=True) * 100:.0f}% of the frame (< {WIDE_READ_PAYOFF * 100:.0f}%): a speck on an empty floor"})
+            if p.get("line") == end_line and p.get("kind") != "insert" and p.get("tl", 0) > 0.65 and p.get("facing") is not None and p["facing"] > 0.6 and p.get("limb", 9) < LIMB_MIN and p.get("pose") not in END_POSES:
+                fails.append({"rule": "ending_presenting", "shot": sh, "frame": f, "detail": f"ending: faces the lens (facing {p['facing']}) with his hands still on the object (limb {p.get('limb')}, pose {p.get('pose')}): present, not work (place the last piece, plant, measure)"})
             if float(p.get("headHidden") or 0) >= HEAD_HIDDEN:      # round 10 face_covered (BUILD's rays): something stands in front of his face
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": f"{float(p['headHidden']) * 100:.0f}% of his head is hidden behind {p.get('headBy')}"})
             if p.get("unsup"):      # round 10 unsupported (HANDS-ON's check): a rope / tape hanging in mid-air, a hero off the ground
@@ -283,7 +298,7 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "similar_shot", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"looks like shot {pj}: same size class, camera angle {dy * 57.3:.0f} deg apart (< 25) and neither is an insert"})
                 break
     # round 5 back_only: a hero seen only from behind in a shot (every probed frame of it) fails, except in the ending (the last line: he walks off / looks at the result)
-    last_line = max([p.get("line") for p in probes if p.get("world") and p.get("line") is not None] or [None], key=lambda v: -1 if v is None else v)
+    last_line = end_line
     for sh in sorted(k for k in by_shot if k is not None):
         fs = [p["facing"] for p in by_shot[sh] if p.get("world") and p.get("hero") and not p.get("insert") and p.get("facing") is not None]
         if fs and all(v <= BACK_DOT for v in fs) and by_shot[sh][0].get("line") != last_line:
@@ -302,7 +317,7 @@ def check(probes: list[dict]) -> dict:
     summary = {"frames": len(probes), "shots": len(by_shot), "hero_pct_min": min(hs_all) if hs_all else None, "hero_pct_median": statistics.median(hs_all) if hs_all else None,
                "small_shots": small, "occlusions": sum(1 for x in fails if x["rule"] == "occlusion"), "sit_no_seat": sum(1 for x in fails if x["rule"] == "sit_no_seat"),
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "label_over_sign": sum(1 for x in fails if x["rule"] == "label_over_sign"), "caption_over_hero": sum(1 for x in fails if x["rule"] == "caption_over_hero"), "sign_covered": sum(1 for x in fails if x["rule"] == "sign_covered"), "hero_big": sum(1 for x in fails if x["rule"] == "hero_big"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
-               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "presenting": sum(1 for x in fails if x["rule"] == "presenting"), "face_covered": sum(1 for x in fails if x["rule"] == "face_covered"), "unsupported": sum(1 for x in fails if x["rule"] == "unsupported"), "label_overlap": sum(1 for x in fails if x["rule"] == "label_overlap"), "label_cropped": sum(1 for x in fails if x["rule"] == "label_cropped"), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"), "hands_empty": sum(1 for x in fails if x["rule"] == "hands_empty"), "reference_visible": sum(1 for x in fails if x["rule"] == "reference_visible"),
+               "caption_small": sum(1 for x in fails if x["rule"] == "caption_small"), "caption_occluded": sum(1 for x in fails if x["rule"] == "caption_occluded"), "payoff_cropped": sum(1 for x in fails if x["rule"] == "payoff_cropped"), "similar_shot": sum(1 for x in fails if x["rule"] == "similar_shot"), "detail_occluded": sum(1 for x in fails if x["rule"] == "detail_occluded"), "payoff_small": sum(1 for x in fails if x["rule"] == "payoff_small"), "face_cut": sum(1 for x in fails if x["rule"] == "face_cut"), "back_only": sum(1 for x in fails if x["rule"] == "back_only"), "pose_idle": sum(1 for x in fails if x["rule"] in ("pose_idle", "arms_out", "hero_idle")), "presenting": sum(1 for x in fails if x["rule"] == "presenting"), "face_covered": sum(1 for x in fails if x["rule"] == "face_covered"), "unsupported": sum(1 for x in fails if x["rule"] == "unsupported"), "label_overlap": sum(1 for x in fails if x["rule"] == "label_overlap"), "label_cropped": sum(1 for x in fails if x["rule"] == "label_cropped"), "forearm_short": sum(1 for x in fails if x["rule"] == "forearm_short"), "scale_order": sum(1 for x in fails if x["rule"] == "scale_order"), "hands_empty": sum(1 for x in fails if x["rule"] == "hands_empty"), "reference_visible": sum(1 for x in fails if x["rule"] == "reference_visible"), "head_edge": sum(1 for x in fails if x["rule"] == "head_edge"), "body_covered": sum(1 for x in fails if x["rule"] == "body_covered"), "wide_unreadable": sum(1 for x in fails if x["rule"] == "wide_unreadable"), "ending_presenting": sum(1 for x in fails if x["rule"] == "ending_presenting"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
 

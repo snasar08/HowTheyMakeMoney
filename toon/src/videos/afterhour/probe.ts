@@ -108,7 +108,18 @@ export function probeFrame(p: ProbeIn) {
     for (const [ax, ay] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const pt = hc.clone().addScaledVector(toC, R * 0.8).addScaledVector(rt, ax * R * 0.6).addScaledVector(upv, ay * R * 0.6), d = pt.clone().sub(cam.position), L = d.length();
       rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(cand, false)[0];
       if (hit) { blocked++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by2[nm] = (by2[nm] ?? 0) + 1; } }
-    out.headHidden = +(blocked / 5).toFixed(2); if (blocked) out.headBy = Object.entries(by2).sort((a, b) => b[1] - a[1])[0][0]; }
+    out.headHidden = +(blocked / 5).toFixed(2); if (blocked) out.headBy = Object.entries(by2).sort((a, b) => b[1] - a[1])[0][0];
+    // ---- round 11 head_edge: the WHOLE head circle (centre hc, radius R in world units, projected along the camera's right / up axes) in NDC: [cx, cy, rx, ry, inFront]; the gate keeps it >= 5% of the frame away from every edge
+    { const hm = hero.mouth().clone(); hm.y += 0.13 * rs; /* the REAL head (his mouth is on the skeleton: a bent / leaning pose moves it; headY is the rest pose) */ const c0 = hm.clone().project(cam), px = hm.clone().addScaledVector(rt, R).project(cam), py = hm.clone().addScaledVector(upv, R).project(cam); out.head = [+c0.x.toFixed(3), +c0.y.toFixed(3), +Math.abs(px.x - c0.x).toFixed(3), +Math.abs(py.y - c0.y).toFixed(3), c0.z < 1 ? 1 : 0]; }
+    // ---- round 11 body_covered: rays from the camera to 18 points of his body (5 heights x 3 widths of his box + head + hands); any scenery mesh hit first (a mountain face, a tall bar, a giant brick: not him, not something small he holds / touches) covers that part of him
+    { const hh = heroBox.max.y - heroBox.min.y, rp0 = hero.root.getWorldPosition(new THREE.Vector3()), near = heroBox.clone().expandByScalar(0.3 * rs), body: THREE.Object3D[] = [];
+      for (const o of cand) { const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; const sz = bb.getSize(new THREE.Vector3()); if (bb.intersectsBox(near) && Math.max(sz.x, sz.y, sz.z) < 1.2 * hh) continue; body.push(o); }      // a brick in his arms / a tool in his hand is not scenery
+      const pts: THREE.Vector3[] = [hero.mouth().clone()]; for (const hn of ["l", "r"] as const) { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); pts.push(v); }
+      for (const fy of [0.12, 0.3, 0.5, 0.7, 0.88]) for (const fx of [-0.5, 0, 0.5]) pts.push(new THREE.Vector3(rp0.x, heroBox.min.y + fy * hh, rp0.z).addScaledVector(rt, fx * 0.3 * rs));
+      let bl = 0; const by3: Record<string, number> = {};
+      for (const pt of pts) { const d = pt.clone().sub(cam.position), L = d.length(); rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(body, false)[0];
+        if (hit) { bl++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by3[nm] = (by3[nm] ?? 0) + 1; } }
+      out.bodyHidden = +(bl / pts.length).toFixed(2); if (bl) out.bodyBy = Object.entries(by3).sort((a, b) => b[1] - a[1])[0][0]; } }
   // ---- round 10 unsupported (SP/s4 HANDS-ON's check, WORLD flavour): the hero stands on the pad (root at the ground, no jump) and every rope / tape (userData.rope) ends on the ground or in a hand
   if (p.world) {
     const uns: string[] = [], gy = p.world.ground ?? 0, rp = hero.root.getWorldPosition(new THREE.Vector3());
