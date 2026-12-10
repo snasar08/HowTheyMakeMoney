@@ -1,5 +1,5 @@
 {
- "props": "ci/gate_props/nintendo.json",
+ "props": "ci/gate_props/lego.json",
  "prefix": "gate_out/g_",
  "frames": "auto",
  "rounds": 1,
