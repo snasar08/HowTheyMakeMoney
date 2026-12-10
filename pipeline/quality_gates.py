@@ -534,6 +534,22 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door") and not shots[i].get("cam"):      # a door shot stays on the street side: the next lens of its short list
             retake(i, None, "door shot repeated")
             continue
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins"):      # Dec 10: a repeated INSERT (an insert has no room camera: the old yaw / k nudge changed nothing): the other table tone first, then another composition that fits (never within 5 shots of the same one)
+            act = shots[i]["act"]
+            if not act.get("toneTried"):
+                top = "dark" if act.get("pinsTop") == "pale" else "pale"
+                shots[i]["act"] = {**act, "pinsTop": top, "toneTried": True}
+                done.append(f"shot {i}: repeated insert, other table tone {top}")
+                switched.add(i)
+                continue
+            from . import toon
+            tried = [*(act.get("compTried") or []), act.get("comp")]
+            new = toon.next_insert_comp(shots, i, avoid=tried)
+            if new != act.get("comp"):
+                shots[i]["act"] = {**insert_fit.apply(dict(shots[i], act=act), new), "compTried": tried, "toneTried": True}
+                switched.add(i)
+                done.append(f"shot {i}: repeated insert, now composition {new}")
+            continue
         if slotted(i):      # a room shot: the other side AND another size, from the planner's list
             retake(i, framing.want_new_picture, "repeated picture")
             continue

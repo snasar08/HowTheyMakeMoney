@@ -1972,10 +1972,12 @@ def assign_insert_comps(shots: list) -> list[str]:
     for n, i in enumerate(ins):
         old = (shots[i].get("act") or {}).get("pinsTop")
         act = insert_fit.apply(shots[i], best[n])
-        near = [m for m in range(n) if best[m] == best[n] and ins[n] - ins[m] <= INSERT_COMP_GAP]
+        near = [m for m in range(n) if best[m] == best[n]]      # Dec 10 (Nintendo local: shot 15 = shoulder again, 12 shots after shot 3, product-crop SSIM 0.75): the gate compares an insert with EVERY earlier insert, not only the last 5 shots: any earlier insert with this composition counts for the tone
         if near:
-            prev = (shots[ins[near[-1]]].get("act") or {}).get("pinsTop") or "dark"
-            act["pinsTop"] = "dark" if prev == "pale" else "pale"      # (the default table is dark)
+            used = {(shots[ins[m]].get("act") or {}).get("pinsTop") or "dark" for m in near}
+            act["pinsTop"] = "pale" if "dark" in used else "dark"      # (the default table is dark): the tone no earlier insert of this product x composition has
+            if "pale" in used and "dark" in used:
+                act["pinsTop"] = "pale"
             done.append(f"insert {i}: {best[n]} repeats the one of shot {ins[near[-1]]} (its product has no other composition that fits): other table tone {act['pinsTop']}")
         elif old:
             act["pinsTop"] = old
