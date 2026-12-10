@@ -1,0 +1,128 @@
+bundle 15.1s
+still 5 9.3s
+still 13 10.7s
+still 27 11.0s
+still 34 11.0s
+still 48 10.1s
+still 57 10.1s
+still 73 10.6s
+still 81 10.5s
+still 97 9.2s
+still 108 9.4s
+still 126 9.7s
+still 135 9.9s
+still 152 9.4s
+still 163 9.4s
+still 182 10.3s
+still 191 10.5s
+still 208 8.7s
+still 219 8.9s
+still 238 10.5s
+still 247 10.5s
+still 265 10.4s
+still 276 10.4s
+still 295 10.0s
+still 304 10.2s
+still 326 9.9s
+still 344 9.7s
+still 376 10.0s
+still 393 9.8s
+still 423 9.7s
+still 437 9.5s
+still 464 8.8s
+still 478 8.8s
+still 504 9.9s
+still 518 9.9s
+still 545 11.0s
+still 559 11.1s
+still 586 9.3s
+still 600 9.4s
+still 626 10.7s
+still 640 10.8s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 2,
+   "frame": 48,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (12% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 15,
+   "frame": 464,
+   "detail": "a forearm shows 2.4 x the hand's size on screen (15% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 16,
+   "frame": 504,
+   "detail": "his head sits where it did in shot 7 (centre 0.47,0.23 vs 0.47,0.23; size 0.23 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 626,
+   "detail": "his head sits where it did in shot 9 (centre -0.40,0.22 vs -0.40,0.24; size 0.27 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 376,
+   "detail": "a bystander shows only partly at the frame edge (box 0.54,-0.07 .. 1.70,0.65): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 393,
+   "detail": "a bystander shows only partly at the frame edge (box 0.55,-0.07 .. 1.72,0.65): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 295,
+   "detail": "looks like shot 3: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 326,
+   "detail": "insert looks like the earlier insert of shot 8: object-crop SSIM 0.48 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 586,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.56 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 464,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.192 / 0.190 m, width 0.40 / 0.41 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 545,
+   "detail": "insert shows the same object as the earlier insert of shot 4 (height 0.289 / 0.289 m, width 0.40 / 0.40 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 11,
+  "jersey_colour_warnings": 0
+ }
+}

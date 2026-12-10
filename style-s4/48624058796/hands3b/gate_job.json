@@ -1,0 +1,1 @@
+{"reels": [{"name": "tea19", "props": "ci/gate_props/tea19.json"}, {"name": "hands2b", "props": "ci/gate_props/hands2b.json"}, {"name": "hands3b", "props": "ci/gate_props/hands3b.json"}], "prefix": "gate_out/g_", "frames": "auto", "rounds": 0, "quick": false}
