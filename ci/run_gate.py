@@ -71,6 +71,7 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
+    Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     if job.get("search"):      # Dec 10 (LIVE IT): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))

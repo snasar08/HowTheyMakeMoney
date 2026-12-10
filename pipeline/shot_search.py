@@ -3,14 +3,14 @@
 WHY. The LIVE autofix only learns about repeated_shot / face_hidden / occlusion / hero_small ... after a whole reel was rendered (a cloud round trip per fix). Proxy predictors never matched the gate's pixel verdicts.
 HOW. Round 0 renders only the planner's own pick of every shot (BOTH gate frames, 25% / 60% of the cut, at the gate's quick scale; all shots in a few batched stills.mjs calls, RENDER_SLOTS chunks in parallel) and a greedy pass walks the shots
 in order, judging each against the shots ALREADY CHOSEN with the gate's own functions (quality_gates.check / check_build / check_colour / check_product_pixels / check_blob_frame per shot, quality_gates.REPEAT_MAD
-blurred-picture difference against ALL earlier shots, repeat_check.repeated_inserts for hand inserts) with a MARGIN (picture difference 38 against the gate's 34). A shot that fails gets K fresh candidates in the next round
+blurred-picture difference against ALL earlier shots, repeat_check.repeated_inserts for hand inserts) with a MARGIN (picture difference 36 against the gate's 34). A shot that fails gets K fresh candidates in the next round
 (live_variants_fn: other zones of his world far in colour from its neighbours, other camera combinations of the place track: side x size x background x hero position, other face / mid sizes); the passing candidate with the largest difference wins.
 Renders are cached by a candidate hash (shot + plan + scale + every afterhour source file), so a rerun costs nothing. The act, the line, the cards, the zone-run rule (<= 2 shots in a row in one zone) and the act's indoor rule stay.
 
     from pipeline import shot_search
     rep = shot_search.run_live(shots, plan)       # edits `shots` in place, returns the report (renders, cache hits, seconds, unresolved shots)
     python -m pipeline.shot_search props.json [out.json]      # the same on a props file
-Env: SHOT_SEARCH=0 turns it off (toon.ah_shots; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_MAD (38), RENDER_SLOTS (parallel stills processes).
+Env: SHOT_SEARCH=0 turns it off (toon.ah_shots; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_MAD (36), RENDER_SLOTS (parallel stills processes).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ TOON = ROOT / "toon"
 SCALE = "0.2"               # the gate's quick scale (run_loop: 0.4 x QUICK_SCALE_FACTOR 0.5)
 CHUNK = 24                  # candidates per stills.mjs call
 SRC_GLOB = "toon/src/videos/afterhour"      # every source file of the afterhour renderer (acts, room, probe ...) is part of the render cache key
-MAD_TARGET = 38.0           # the gate's REPEAT_MAD is 34: a candidate must clear it with this margin (a stricter test)
+MAD_TARGET = 36.0           # the gate's REPEAT_MAD is 34: a candidate must clear it with this margin (a stricter test)
 FRACS = (0.25, 0.6)         # the LIVE gate's two frames of a shot (ci/run_gate.py "auto"); the LAST is the middle frame the repeat rule compares
 
 
@@ -185,6 +185,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
         pick, unresolved, hard = _greedy(n, pool, keys, cache, gate, frames_of)
         rep["rounds"] = rnd + 1
         log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed), unresolved {sorted(unresolved)}")
+        log("[shot_search]   why: " + json.dumps({i: getattr(gate, "why", {}).get(i) for i in sorted(unresolved)}))
         if not unresolved:
             break
     for i, c in pick.items():
@@ -218,7 +219,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
             rf_t, worst = gate.repeat(i, rec, earlier, True)
             rf_l, _w = gate.repeat(i, rec, earlier, False)
             tight, loose = sf + rf_t, sf + rf_l
-            evs.append((c, not tight, len(loose), len(tight), round(worst, 3), rec))
+            evs.append((c, not tight, len(loose), len(tight), round(worst, 3), rec, tight))
             if c == 0 and not tight:
                 break      # the planner's own choice passes with the margin: keep it
         if not evs:
@@ -227,6 +228,9 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[4], e[0]))
         pick[i] = best[0]
         earlier.append(best[5])
+        why = getattr(gate, 'why', None)
+        if isinstance(why, dict):
+            why[i] = best[6]      # the rules the chosen candidate still fails with the margin (the log says WHY a shot stays unresolved)
         if not best[1]:
             bad.add(i)
         if best[2]:
@@ -241,10 +245,11 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
 class LiveGate:
     """What the LIVE render gate would say about one candidate room shot, from BOTH its gate frames (25% / 60%), against the shots already chosen. Every verdict comes from the gate's own functions:
     quality_gates.check (occlusion, face_hidden, hero_small, text_off_screen, idle, idle_unjudged, face_covered ...), check_build, check_colour (jersey colour), check_product_pixels, check_blob_frame per shot;
-    quality_gates.REPEAT_MAD blurred-picture difference of the middle frames against EVERY earlier shot (the gate's repeated_shot), repeat_check.repeated_inserts for hand inserts. Margin: difference 38 (gate 34)."""
+    quality_gates.REPEAT_MAD blurred-picture difference of the middle frames against EVERY earlier shot (the gate's repeated_shot), repeat_check.repeated_inserts for hand inserts. Margin: difference 36 (gate 34)."""
 
     def __init__(self, mad_target: float = MAD_TARGET):
         self.target = mad_target
+        self.why: dict = {}
 
     def frames_of(self, shot: dict) -> list:
         n = int(shot["n"])
