@@ -387,3 +387,40 @@ def test_gate_frames_sample_after_the_count_up_settles():
 def test_unitless_values_never_count_up():
     src = (ROOT / "toon" / "src" / "videos" / "afterhour" / "editfx.ts").read_text(encoding="utf-8")
     assert 'm[1] === "" && m[4].trim() === "" && !m[3]) return null' in src
+
+
+def test_quick_mode_gives_the_same_verdict_on_the_tt50_repeat(tmp_path, monkeypatch):
+    """Dec 9 QG_QUICK: half-size stills + one frame per shot must still fail tt50 frames 1-3 (the same street door three times) with the SAME rule + shots; thresholds untouched."""
+    from PIL import Image
+    fx = ROOT / "tests" / "fixtures" / "tt50"
+    shots = [{"a": i * 10, "n": 10, "set": "town", "act": {"kind": "open_door"}} for i in range(3)]      # shot i = frames 10i..10i+9; the still of shot i sits at 10i+4 and 10i+6
+
+    def verdict(prefix_dir, scale, quick):
+        prefix_dir.mkdir()
+        probes = []
+        for i in range(3):
+            src = Image.open(fx / f"door{i + 1}.jpg").convert("RGB")
+            for f in (10 * i + 4, 10 * i + 6):
+                src.resize((max(1, int(src.width * scale)), max(1, int(src.height * scale)))).save(prefix_dir / f"g_{f}.jpg")
+                probes.append({"f": f, "shot": i, "hero": None})
+        if quick:
+            keep = set(qg.quick_frames([p["f"] for p in probes], shots))
+            probes = [p for p in probes if p["f"] in keep]
+            assert len(probes) == 6 and {p["shot"] for p in probes} == {0, 1, 2}      # a 2-frame set is kept whole
+        v = qg.check_repeat(probes, str(prefix_dir / "g_"), shots)
+        return sorted((x["rule"], x["shot"]) for x in v)
+
+    full = verdict(tmp_path / "full", 1.0, False)
+    quick = verdict(tmp_path / "quick", 0.5, True)
+    assert full == [("repeated_shot", 1), ("repeated_shot", 2)]
+    assert quick == full
+
+
+def test_quick_mode_switch_and_frames(monkeypatch):
+    monkeypatch.delenv("QG_QUICK", raising=False)
+    assert not qg.quick_on()
+    monkeypatch.setenv("QG_QUICK", "1")
+    assert qg.quick_on()
+    shots = [{"a": 0, "n": 10}, {"a": 10, "n": 10}]
+    assert qg.quick_frames([2, 6, 12, 16], shots) == [2, 6, 12, 16]      # the 2-frame gate set is kept whole
+    assert qg.quick_frames([1, 3, 5, 7, 9, 12], shots) == [1, 5, 12]      # more than 2: the earliest + the frame the repeat check judges (ps[len // 2])

@@ -1,0 +1,89 @@
+name: Style gate (test render, never posts)
+
+# Dec 9: cloud test renders for the four style branches. Push to build-room / style-s2 / style-s3 / style-s4 (or run by hand):
+# renders the quality-gate stills for the props file named in ci/gate_job.json, uploads <prefix>gates.json + probe.json + the contact sheet + stills as ONE artifact.
+# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
+# Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
+on:
+  push:
+    branches: ["build-room", "style-s2", "style-s3", "style-s4"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: style-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GL: swangle              # software GL on GitHub's machines
+  EGL_PLATFORM: surfaceless
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toon/node_modules
+            ~/.npm
+          key: toon-npm-${{ hashFiles('toon/package.json', 'toon/package-lock.json') }}
+      - run: pip install -q pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 libegl1 libgl1-mesa-dri libegl-mesa0 || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+      - working-directory: toon
+        run: |
+          [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          npx remotion browser ensure 2>&1 | tail -1
+      - name: Render the gate
+        run: |
+          set -o pipefail
+          python ci/run_gate.py ci/gate_job.json 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p gate_out
+          P=$(python -c "import json;print(json.load(open('ci/gate_job.json'))['prefix'])" 2>/dev/null || echo gate_out/g_)
+          D=$(dirname "$P")
+          [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
+          cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
+          # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
+          echo "::notice title=style-gate files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '\n' ';')"
+          echo "::notice title=style-gate log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: style-gate-${{ github.ref_name }}
+          path: gate_out/
+          retention-days: 3
+      - name: Publish sheet + verdict to the branch gate-results
+        if: always()
+        run: |
+          set -e
+          git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin gate-results >/dev/null 2>&1; then
+            git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
+          else
+            git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
+          fi
+          mkdir -p "/tmp/gr/$D"
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cd /tmp/gr
+          git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
+          for i in 1 2 3 4; do git push -q origin HEAD:refs/heads/gate-results && exit 0; git fetch -q origin gate-results; git rebase -q origin/gate-results; done
+          exit 1
