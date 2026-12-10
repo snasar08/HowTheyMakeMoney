@@ -2214,6 +2214,8 @@ def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) ->
         th["variant"] = (int(th.get("variant") or 0) + 2 * visit) % 5
     b["theme"] = th
     away = bool(z.get("kind"))
+    if z.get("kind") and z["kind"] not in ZONE_AUDIENCE:
+        s.pop("crowd", None)      # no stage audience in a dressing room / studio / bus (also when the gate autofix moves a shot there)
     a = s.get("act")
     if isinstance(a, dict) and a.get("kind") and not a.get("pins"):      # the act's light + rig follow the zone it is in NOW (also when the gate autofix moves a shot to another zone)
         dim = ZONE_DIM.get(str(z.get("kind") or ""))
