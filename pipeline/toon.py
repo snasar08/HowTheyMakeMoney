@@ -2102,10 +2102,27 @@ def framing_pool() -> list:
     return list(itertools.product(tuple(SIZE_CLASSES), PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS))
 
 
+# Dec 10 (IKEA cloud: same_framing / repeated_shot / same_zone left over after shot_search): the framing SLOT ALLOCATOR's wider pool.
+# MEASURED with framing.head_box (Spotify staff_in): the room camera re-centres him, so his head box depends almost only on the size class: r = 0.16 for fr <= 0.38 (floor), 0.18 at 0.42, 0.20 at 0.46, 0.21 at 0.50, 0.23 at 0.54, 0.25 at 0.58+; the x moves only with
+# dx on a close frame (fr >= 0.50: x -0.37 -> -0.02 at dx 0.5). The gate calls two heads one picture within 10% of the frame (r within 10% of each other), so the 4 base classes leave 3-4 distinct head boxes for a 21-shot reel (the 6 neighbours of a shot hold them all:
+# 170 of 212 slots clashed). FINE classes fill in the missing size tiers (fr 0.46 / 0.50 / 0.54) and a third swing angle (0.4): the base pool stays the one the room palette was measured on (room_fit.json); a fine slot reads the palette of its nearest measured
+# slot (room_fit.palette_of). Used when the base list is spent (framing.ranked_slots fine=True, balance_faces, shot_search variants).
+FINE_CLASSES = {"mid_plus": {"k": 1.0, "fr": 0.46, "dy": 0.12}, "near": {"k": 1.0, "fr": 0.50, "dy": 0.15}, "near_plus": {"k": 1.0, "fr": 0.54, "dy": 0.18}}
+FINE_ZONES, FINE_POS = (0.4,), ()
+
+
+def fine_pool() -> list:
+    """the slots between the base ones: every (size class, side, zone, position) of the extended grid that is not in framing_pool()"""
+    import itertools
+    base = set(framing_pool())
+    allc = itertools.product((*SIZE_CLASSES, *FINE_CLASSES), PRODUCT_SIDES, (*PRODUCT_ZONES, *FINE_ZONES), (*PRODUCT_POS, *FINE_POS))
+    return [c for c in allc if c not in base and not (c[0] == "low" and (c[2] in FINE_ZONES or c[3] in FINE_POS))]      # (a low angle stays on the measured grid)
+
+
 def slot_alt(c: tuple) -> dict:
     cls, side, zone, pos = c
     alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}
-    alt.update(SIZE_CLASSES[cls]); alt["yaw"], alt["dx"] = side * zone, pos
+    alt.update(SIZE_CLASSES.get(cls) or FINE_CLASSES[cls]); alt["yaw"], alt["dx"] = side * zone, pos
     return alt
 
 
@@ -2139,6 +2156,9 @@ def vary_room_mediums(shots: list) -> int:
                     sc += 4 * w      # the SIZE class differs from the last three above all
             if used and c[1] == used[-1][1]:
                 sc -= 100      # the camera side flips every shot
+            fa = framing._face_med(dict(s, alt=slot_alt(c)))
+            if fa is not None and fa < framing.FRONT_ANG + framing.FRONT_AIR:
+                sc -= 30      # Dec 10 (IKEA faces_lens 14 of 24): a slot that turns his face to the lens is the last resort (the reel may have < 46% of them: framing.balance_faces)
             return sc
         memo: dict = {}
         def clr(c):
@@ -2198,6 +2218,7 @@ def repair_framing(shots: list) -> int:
             if pick and pick["alt"] != shots[i].get("alt"):
                 shots[i]["alt"], shots[i]["slots"], shots[i]["slot"], shots[i]["tried"] = pick["alt"], [pick["alt"]] + [a for a in pick["slots"] if a != pick["alt"]], 0, []      # (the plan's list starts with the slot in use; the autofix's tried-set starts empty)
                 n += 1
+    n += framing.balance_faces(shots)      # Dec 10 (IKEA cloud: faces_lens 14 of 24 shots): a reel never plans more than 46% of its hero shots facing the lens
     return n
 
 
@@ -2239,6 +2260,51 @@ def carry_piece(text: str, pieces: list, add: int) -> dict | None:
         if any(re.search(r"\b" + re.escape(w) + r"(?:e?s)?\b", low) for w in words):
             return pc
     return None
+
+
+ACT_CAP = 3      # Dec 10 (nintendo4 eye check: show_product 7 times in one reel; IKEA place_model 4): one act plays at most 3 hero shots of a reel
+ACT_SUBS = {"show_product": ("hand_disc", "push_button", "watch_counter", "cut_ribbon"), "play_game": ("hand_disc", "push_button", "watch_counter"), "place_model": ("hand_disc", "cut_ribbon", "watch_counter")}      # acts that also show him presenting / reacting to a thing (acts/build.ts): the first choices of a swap
+CAP_FIXED = ("open_door", "door_wave", "carry_in", "carry_box")      # the opening / closing door shots and the carry line are the line's own story
+
+
+def cap_act_uses(shots: list, cap: int = ACT_CAP) -> int:
+    """Dec 10: the planner's act variety rule. A hero room act is used at most `cap` times in a reel: a LATER CUT of a line whose act would be the cap+1th use (another cut of the same line, or its product insert, still shows the act's thing) takes another act that is
+    used less, is not the act of its neighbours and is not a place-only act (point_map). Product INSERTS (pins) do not count: they are a different picture. Returns how many cuts changed."""
+    def room(o):
+        a = o.get("act") or {}
+        return bool(o.get("build") and not o.get("cam") and not a.get("pins") and a.get("kind") and a["kind"] not in CAP_FIXED and o.get("chars"))
+    n = 0
+    for _round in range(3):
+        used: dict = {}
+        for o in shots:
+            if room(o):
+                used[o["act"]["kind"]] = used.get(o["act"]["kind"], 0) + 1
+        changed = False
+        seen: dict = {}
+        for i, o in enumerate(shots):
+            if not room(o):
+                continue
+            k = o["act"]["kind"]
+            seen[k] = seen.get(k, 0) + 1
+            if k not in BUILD_NOUN_ACTS or seen[k] <= cap or used[k] <= cap:      # (the acts the line's own piece asks for - type_code on a desk ... - and the acts the line-level variety rule already limits stay)
+                continue
+            same_line_before = any(q.get("_k") == o.get("_k") and ((room(q) and q["act"]["kind"] == k) or ((q.get("act") or {}).get("pins") and (q["act"].get("kind") == k))) for q in shots[:i] + shots[i + 1:])      # (an earlier cut OR the line's product insert already shows the act's thing)
+            if not same_line_before:
+                continue
+            around = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots)}
+            pool = [x for x in (*ACT_SUBS.get(k, ()), *BUILD_VARIETY) if x not in around and x != k and x != "point_map" and used.get(x, 0) < 2]      # (a substitute is itself limited to 2 cuts: the line-level variety rule)
+            if not pool:
+                continue
+            sub = min(pool, key=lambda x: (used.get(x, 0), pool.index(x)))
+            set_build_act(o, sub, keep=False)
+            o.pop("t0", None)
+            used[k] -= 1
+            used[sub] = used.get(sub, 0) + 1
+            n += 1
+            changed = True
+        if not changed:
+            break
+    return n
 
 
 def set_build_act(s: dict, kind: str, keep: bool = True) -> None:
@@ -2388,15 +2454,20 @@ def ah_build(shots: list) -> None:
             if isinstance(q.get("alt"), dict):
                 q["alt"] = {**q["alt"], "k": max(0.95, min(1.1, float(q["alt"].get("k", 1.0))))}
         i = j + 1
+    cap_act_uses(shots)      # Dec 10: no act more than ACT_CAP times in one reel (the later cuts of a line take another act)
     # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
     n_room = 0
+    from . import framing
     for s in shots:
         b = s.get("build")
         if not b:
             continue
         n_room += 1
         if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "cash_cart", "staff_in", "open_door"):
-            s["alt"] = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
+            al = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
+            fa = {y: framing._face_med(dict(s, alt={**al, "yaw": y})) for y in (0.5, -0.5)}      # Dec 10 (IKEA faces_lens: the aisle camera at +0.5 showed a sand_wood hero at 3 deg): the swing side that does not turn his face to the lens (profile, never his back)
+            ok_ = [y for y in (0.5, -0.5) if fa[y] is not None and framing.FRONT_ANG + framing.FRONT_AIR + 2 <= fa[y] <= framing.FACE_LIMIT - 4]
+            s["alt"] = {**al, "yaw": ok_[0] if ok_ else 0.5}
     # Dec 4 (Starbucks): (1) every cut of ONE line CONTINUES the action (t0 = the frames already played), so a later cut never restarts from the idle first 0.7 s (the probe's idle frames were all
     # the 2nd / 3rd cut of a line); (2) a room camera never swings past ~29 deg (face_hidden: 76-81 deg shots came from alt yaw -0.8)
     prev_room = None

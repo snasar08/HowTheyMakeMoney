@@ -500,17 +500,34 @@ def build_variants_fn(plan: dict):
         seen = tried.setdefault(i, {dump(s["alt"])})
         hard = lambda al: framing.act_text_ok(dict(s, alt=al)) and framing.carry_framed(dict(s, alt=al))
         own = [al for al in s["slots"] if dump(al) not in seen and hard(al)]
-        rest = [(framing.face_ok(dict(s, alt=al)) is False, -framing.clearance(shots, i, al, None), n, al) for n, al in enumerate(toon.slot_alt(c) for c in toon.framing_pool())
-                if dump(al) not in seen and not any(dump(al) == dump(o) for o in own) and hard(al)]
-        rest.sort(key=lambda x: x[:3])
+        base = {dump(toon.slot_alt(c)) for c in toon.framing_pool()}
+        rest = []
+        for n, al in enumerate(toon.slot_alt(c) for c in (toon.framing_pool() + toon.fine_pool())):      # Dec 10 slot allocator: the in-between lenses (toon.fine_pool) are candidates too, after the base ones that clear the neighbours
+            if dump(al) in seen or any(dump(al) == dump(o) for o in own) or not hard(al):
+                continue
+            d = framing.clearance(shots, i, al, None)
+            rest.append((framing.face_ok(dict(s, alt=al)) is False, d < framing.CLASH_MARGIN, dump(al) not in base, -d, n, al))
+        rest.sort(key=lambda x: x[:5])
         out = []
-        for al in own + [x[3] for x in rest]:
+        for al in own + [x[5] for x in rest]:
             if len(out) >= k:
                 break
             seen.add(dump(al))
             c = copy.deepcopy(s)
             c["alt"] = dict(al)
             out.append(c)
+        # Dec 10: a repeat that no camera cures (the same room, the same act, the same pose: repeated_shot 0.64 between two cuts of one line) is also tried at ANOTHER START of the act (act_motion: where both gate frames still move)
+        from . import act_motion
+        if out and act_motion.applies(s) and rnd >= 1:
+            for st in act_motion.candidates(s["act"]["kind"], s, act_motion.start_of(s), tuple(s["act"].get("startTried") or []) + (round(act_motion.start_of(s), 1),)):
+                if act_motion.span(s["act"]["kind"], s, st) >= act_motion.MOTION_OK:
+                    c = copy.deepcopy(out[0])
+                    act_motion.apply(c, st)
+                    if len(out) >= k:
+                        out[-1] = c
+                    else:
+                        out.append(c)
+                    break
         return out
 
     return variants

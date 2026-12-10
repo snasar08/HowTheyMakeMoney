@@ -58,7 +58,7 @@ def test_shots_stay_in_buildroom_and_pop_once():
     adds = [s["build"]["add"] for s in room if s["build"]["add"] >= 0]
     assert adds == [0, 1]
     # no random emote / sport act in a build Short: only the script's acts
-    assert {s["act"]["kind"] for s in shots if s.get("act")} <= {"type_code", "point_map", "watch_counter", "open_door", "door_wave"}
+    assert {s["act"]["kind"] for s in shots if s.get("act")} <= {"type_code", "point_map", "watch_counter", "open_door", "door_wave", *toon.BUILD_VARIETY}      # (Dec 10: + the build variety acts: a noun act used on more than toon.ACT_CAP cuts hands its later cuts to them)
 
 
 def test_trip_out_comes_back_with_pending_pieces():

@@ -219,11 +219,12 @@ def framing_pal(shots: list, i: int, alt: dict) -> int:
     return 1 if palette_clash(shots, i, alt) else 0
 
 
-def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bool = False, limit: int = 8, thin_max: int = 3) -> list[dict]:
-    """the planner's slot list for shot i: every (size class, camera side, background zone, hero position) whose head box clears the neighbours, widest clearance first"""
+def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bool = False, limit: int = 8, thin_max: int = 3, fine: bool = False) -> list[dict]:
+    """the planner's slot list for shot i: every (size class, camera side, background zone, hero position) whose head box clears the neighbours, widest clearance first.
+    fine=True (Dec 10 slot allocator): the in-between lenses (toon.fine_pool) join the pool, after the base slots of equal clearance"""
     from . import toon
     out, thin = [], []
-    for c in toon.framing_pool():
+    for c in (toon.framing_pool() + (toon.fine_pool() if fine else [])):
         alt = toon.slot_alt(c)
         d = clearance(shots, i, alt, heads, before_only)
         if d >= CLASH_MARGIN and acceptable(shots, i, alt):
@@ -234,6 +235,56 @@ def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bo
     out.sort(key=lambda x: (pc(x), -x[0]))
     thin.sort(key=lambda x: (pc(x), -x[0]))
     return [a for _d, a in (out + thin[:max(0, thin_max - len(out))])[:limit]]      # late in a crowded reel fewer than 3 slots keep the full margin: the best ones that still clear the gate (> THIN_MARGIN) fill the list up to 3
+
+
+FRONT_ANG = 25.0       # quality_gates.FRONT_ANG: a face within 25 deg of the camera "faces the lens"
+FRONT_AIR = 4.0        # the model is within ~4 deg of the probe: a shot under FRONT_ANG + 4 counts as front
+FRONT_SHARE = 0.46     # the gate fails more than 50% of the hero shots facing the lens: the planner stays under 46%
+
+
+def front_excess(shots: list) -> list[int]:
+    """Dec 10 (IKEA cloud: faces_lens, 14 of 24 shots; the gate only reports the most frontal ones past half, the autofix has to guess): the shots, most frontal first, that put the reel over FRONT_SHARE of its hero shots facing the lens, from the plan's own face model.
+    A hero shot the model does not cover (a walking act) counts in the total only; a door_wave ending counts as front (it faces the lens)."""
+    rows = []
+    for i, o in enumerate(shots):
+        if o.get("cam") or o.get("insert") or (o.get("act") or {}).get("pins") or not o.get("chars") or not o.get("build"):
+            continue
+        a = _face_med(o)
+        if a is None and (o.get("act") or {}).get("kind") == "door_wave":
+            a = 5.0
+        rows.append((a, i))
+    front = sorted((a, i) for a, i in rows if a is not None and a < FRONT_ANG + FRONT_AIR)
+    keep = int(FRONT_SHARE * len(rows))
+    return [i for _a, i in front[:max(0, len(front) - keep)]]
+
+
+def balance_faces(shots: list) -> int:
+    """the planner's faces_lens rule: a shot over the quota takes the best slot (clear of its neighbours, face between FRONT_ANG + air and FACE_LIMIT: profile / three-quarter, never his back) from the base slots, then the in-between ones.
+    A shot with no such slot stays (the gate and the autofix still look). Returns how many changed."""
+    n = 0
+    for _ in range(4):
+        moved = False
+        for i in front_excess(shots):
+            s = shots[i]
+            if not s.get("slots") or not isinstance(s.get("alt"), dict) or (s.get("act") or {}).get("kind") in DOOR_HEAD:
+                continue
+            ok = lambda al, s=s: (a := _face_med(dict(s, alt=al))) is not None and FRONT_ANG + FRONT_AIR + 2 <= a <= FACE_LIMIT - 4
+            for fine in (False, True):
+                cand = [a for a in ranked_slots(shots, i, None, limit=80, thin_max=80, fine=fine) if a != s["alt"] and ok(a)]
+                if cand:
+                    s["alt"], s["slots"], s["slot"], s["tried"] = cand[0], [cand[0]] + [a for a in s["slots"] if a != cand[0]], 0, []
+                    n += 1
+                    moved = True
+                    break
+        if not moved:
+            break
+    return n
+
+
+def _ranked_keep(shots: list, i: int, heads, limit: int, thin_max: int, keep) -> list[dict]:
+    """ranked_slots filtered by `keep`: the base slots first; only when none of them is left the in-between (fine) slots join (Dec 10 slot allocator)"""
+    got = [a for a in ranked_slots(shots, i, heads, limit=limit, thin_max=thin_max) if keep(a)]
+    return got or [a for a in ranked_slots(shots, i, heads, limit=limit, thin_max=thin_max, fine=True) if keep(a)]
 
 
 def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict | None:
@@ -266,7 +317,7 @@ def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict
     for w in ((want, None) if want else (None,)):
         best = scan(w)
         if best is None:      # every listed slot repeats a neighbour's palette: first a fresh list (the neighbours' slots have moved since it was made), then the palette is a preference, the head box + facing are the rule
-            every = [a for a in ranked_slots(shots, i, heads, limit=24, thin_max=12) if a != cur_alt and (not w or w(cur_alt, a))]
+            every = _ranked_keep(shots, i, heads, 24, 12, lambda a: a != cur_alt and (not w or w(cur_alt, a)))
             fresh = [a for a in every if not palette_clash(shots, i, a)]
             if fresh:
                 rest = [a for a in every if a != fresh[0]]
@@ -275,7 +326,7 @@ def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict
         if best and best[0] >= CLASH_MARGIN:
             return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
         if best is None or best[0] <= 1.0:      # nothing left in the list clears: a fresh list against the measured boxes
-            fresh = [a for a in ranked_slots(shots, i, heads, limit=24 if w else 8, thin_max=12 if w else 3) if a != cur_alt and (not w or w(cur_alt, a))]
+            fresh = _ranked_keep(shots, i, heads, 24 if w else 8, 12 if w else 3, lambda a: a != cur_alt and (not w or w(cur_alt, a)))
             if fresh:
                 return {"alt": fresh[0], "slots": [fresh[0]] + fresh[1:], "slot": 0, "tried": []}
             continue

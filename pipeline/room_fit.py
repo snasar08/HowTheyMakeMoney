@@ -45,7 +45,32 @@ def palette_of(shot: dict, alt: dict) -> "object | None":
     """the measured background palette (108-bin histogram) of this room with this slot, None when the room / slot was never measured"""
     r = (load().get("rooms") or {}).get(room_key(shot) or "")
     p = (r or {}).get(slot_id(alt))
+    if not p and r:      # Dec 10: a FINE slot (toon.fine_pool, between the measured lenses) reads the palette of its nearest measured slot (same camera side + low angle, nearest swing, size and position)
+        p = r.get(nearest_id(alt, r))
     return _hist(p) if p else None
+
+
+def _parse(sid: str):
+    try:
+        fr, camy, yaw, dx, k, dy = (None if x == "None" else float(x) for x in sid.split("|"))
+        return fr, camy, yaw, dx
+    except Exception:
+        return None
+
+
+def nearest_id(alt: dict, table: dict) -> str | None:
+    a = _parse(slot_id(alt))
+    if not a or a[2] is None:
+        return None
+    best, bd = None, 9e9
+    for sid in table:
+        b = _parse(sid)
+        if not b or b[2] is None or (a[1] is None) != (b[1] is None) or (a[2] > 0) != (b[2] > 0):
+            continue
+        d = 2.0 * abs(a[2] - b[2]) + 3.0 * abs((a[0] or 0) - (b[0] or 0)) + abs((a[3] or 0) - (b[3] or 0))
+        if d < bd:
+            best, bd = sid, d
+    return best
 
 
 def overlap(shot_a: dict, alt_a: dict, shot_b: dict, alt_b: dict) -> float | None:
