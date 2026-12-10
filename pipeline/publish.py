@@ -446,11 +446,16 @@ def deliver(video: Path, script: dict, when: dt.datetime) -> dict:
             raise BufferError(f"buffer dry run: {problems}")
         return out
     if mode == "youtube":
-        try:
-            return _youtube(video, script, when)
-        except Exception as exc:  # never lose a finished video
-            print(f"[publish] YouTube upload failed ({exc!r}); saving as a release instead")
-            return _release(video, script, when)
+        # Dec 10 (Sam): direct upload through the tested path (pipeline.yt_upload: YTC_* login, cover thumbnail,
+        # lock check). If it fails or YouTube locks it to private, fall back to Buffer so no post is lost.
+        from . import yt_upload
+        res = yt_upload.upload_short(video, script, when)
+        if res and not res.get("locked"):
+            return {"mode": "youtube", "video_id": res["video_id"], "url": res["url"],
+                    "post_at": when.isoformat(), "thumbnail": res.get("thumbnail")}
+        why = (res or {}).get("locked") or "upload failed"
+        print(f"::warning title=YouTube upload {script.get('id')}::{why}; posting through Buffer instead")
+        return _buffer(video, script, when)
     if mode == "release":
         return _release(video, script, when)
     return {"mode": "none", "path": str(video)}
