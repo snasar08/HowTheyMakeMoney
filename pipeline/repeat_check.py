@@ -142,8 +142,13 @@ FROZEN_BOX = 0.08       # Dec 10 in-shot frozen: his box edges (NDC) / head cent
 FROZEN_HEAD = 0.03
 
 
+WORK_MOTION = 0.18      # idle.ts IDLE_MIN: his hands / root / head travel at least this far (m, over 0.6 s) at BOTH samples = he is working
+
+
 def hero_frozen(p1: dict | None, p2: dict | None) -> bool:
-    """did the hero stand exactly as before between two probes of ONE shot? His box (limbs included: an arm that works changes it) and head centre / size are all within FROZEN_BOX / FROZEN_HEAD. No box to judge by = frozen (the old, strict reading)."""
+    """did the hero do nothing between two probes of ONE shot? Not frozen when (a) his box (limbs included) or head moved / changed size, or (b) he stands / sits and his hands keep working at both samples (the probe's wrist / root / head
+    path >= WORK_MOTION: a typing or product-using hero barely changes his box). A WALKING hero must change place: walking on the spot (tt51's ending: pose walk, box unchanged) is frozen whatever his legs do.
+    No box to judge by = frozen (the strict, old reading)."""
     b1, b2 = ((p1 or {}).get("hero") or {}).get("box"), ((p2 or {}).get("hero") or {}).get("box")
     if not b1 or not b2 or any(v is None for v in list(b1) + list(b2)):
         return True
@@ -151,6 +156,10 @@ def hero_frozen(p1: dict | None, p2: dict | None) -> bool:
         return False
     h1, h2 = (p1 or {}).get("head"), (p2 or {}).get("head")
     if h1 and h2 and max(abs(h1[k] - h2[k]) for k in ("cx", "cy", "r")) > FROZEN_HEAD:
+        return False
+    walking = "walk" in ((p1 or {}).get("pose"), (p2 or {}).get("pose"))
+    m1, m2 = (p1 or {}).get("motion"), (p2 or {}).get("motion")
+    if not walking and m1 is not None and m2 is not None and min(m1, m2) >= WORK_MOTION:
         return False
     return True
 

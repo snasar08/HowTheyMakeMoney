@@ -105,7 +105,7 @@ def test_build_gates_product_town_and_unnamed():
 
 def test_wall_text_whole_or_absent_and_chest_not_cut():
     src = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
-    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam, !!s.act?.pins)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
     assert toon.chest_text("Chipotle") == "CHIPOTLE" and toon.chest_text("A very long company name") == ""
 
 
@@ -455,7 +455,8 @@ def test_planner_gives_the_nintendo_script_no_same_framing_pairs_before_any_rend
 
 def test_autofix_same_framing_moves_to_the_next_planner_slot_not_a_guess():
     shots = _nintendo_plan()
-    i = next(n for n, s in enumerate(shots) if s.get("slots") and n > 2)
+    from pipeline import framing
+    i = next(n for n, s in enumerate(shots) if s.get("slots") and n > 2 and any(framing.clearance(shots, n, a) >= framing.CLASH_MARGIN and framing.acceptable(shots, n, a) for a in s["slots"][1:]))      # (a shot whose list still has a clear next slot)
     first = shots[i]["slots"]
     v = {"fails": [{"rule": "same_framing", "shot": i, "frame": shots[i]["a"], "detail": "x"}]}
     done = qg.autofix(shots, v)
@@ -477,9 +478,13 @@ def test_in_shot_frozen_fails_the_tt51_ending_but_a_working_hero_in_a_held_shot_
     fx = ROOT / "tests" / "fixtures" / "tt51"
     a, b = str(fx / "end942.jpg"), str(fx / "end960.jpg")
     assert SSIM_MAX == 0.45
-    frozen = [{"hero": {"box": [-0.691, -0.56, 0.791, 0.511]}, "head": {"cx": 0.148, "cy": 0.216, "r": 0.198}}, {"hero": {"box": [-0.684, -0.542, 0.787, 0.536]}, "head": {"cx": 0.149, "cy": 0.219, "r": 0.197}}]
-    working = [frozen[0], {"hero": {"box": [-0.52, -0.54, 0.95, 0.60]}, "head": {"cx": 0.17, "cy": 0.25, "r": 0.2}}]      # the working arm widens the box, he leans
+    frozen = [{"pose": "walk", "motion": 1.395, "hero": {"box": [-0.691, -0.56, 0.791, 0.511]}, "head": {"cx": 0.148, "cy": 0.216, "r": 0.198}}, {"pose": "walk", "motion": 1.427, "hero": {"box": [-0.684, -0.542, 0.787, 0.536]}, "head": {"cx": 0.149, "cy": 0.219, "r": 0.197}}]      # tt51: walking on the spot
+    working = [frozen[0], {"pose": "walk", "hero": {"box": [-0.52, -0.54, 0.95, 0.60]}, "head": {"cx": 0.17, "cy": 0.25, "r": 0.2}}]      # the working arm widens the box, he leans
+    typing = [{**p, "pose": "stand", "motion": m} for p, m in zip(frozen, (0.39, 0.35))]      # a working medium: his box barely changes but his hands work at both samples (tt53 show_product: motion 0.39 / 0.35)
+    still = [{**p, "pose": "stand", "motion": m} for p, m in zip(frozen, (0.05, 0.04))]      # standing with nothing moving: frozen
     run = lambda pr: [x["shot"] for x in repeated_samples([(21, [(942, a, pr[0]), (960, b, pr[1])], None)])]
     assert run(frozen) == [21]
     assert run(working) == []
+    assert run(typing) == []
+    assert run(still) == [21]
     assert run([None, None]) == [21]      # nothing to judge the hero by = the strict reading
