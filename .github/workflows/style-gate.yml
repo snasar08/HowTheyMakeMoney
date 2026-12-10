@@ -2,11 +2,11 @@ name: Style gate (test render, never posts)
 
 # Dec 9: cloud test renders for the four style branches. Push to build-room / style-s2 / style-s3 / style-s4 (or run by hand):
 # renders the quality-gate stills for the props file named in ci/gate_job.json, uploads <prefix>gates.json + probe.json + the contact sheet + stills as ONE artifact.
-# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (permissions: contents read; stills need no voice).
+# It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
 # Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
 on:
   push:
-    branches: ["build-room", "style-s2", "style-s3", "style-s4"]
+    branches: ["build-room", "style-s2", "style-s3", "style-s4", "render-infra"]   # render-infra: TEMPORARY test trigger
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,8 @@ env:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -68,3 +70,20 @@ jobs:
           name: style-gate-${{ github.ref_name }}
           path: gate_out/
           retention-days: 3
+      - name: Publish sheet + verdict to the branch gate-results
+        if: always()
+        run: |
+          set -e
+          git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          if git ls-remote --exit-code --heads origin gate-results >/dev/null 2>&1; then
+            git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
+          else
+            git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
+          fi
+          mkdir -p "/tmp/gr/$D"
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cd /tmp/gr
+          git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
+          for i in 1 2 3 4; do git push -q origin HEAD:refs/heads/gate-results && exit 0; git fetch -q origin gate-results; git rebase -q origin/gate-results; done
+          exit 1
