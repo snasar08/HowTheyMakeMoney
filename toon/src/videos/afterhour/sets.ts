@@ -493,8 +493,10 @@ function buildroom(hq?: Hq): SetObj {
   const STRIPE = HP ? HP.dark : th.stripe ?? "#e8b48a", WALL = HP ? HP.wall : th.wall ?? "#f6e7d0", TRIM = HP ? HP.trim : th.trim ?? "#8c5a3a", WOOD = HP ? HP.accent : th.wood ?? "#7a4a2a", BIGHALL = !!hq && (hq.kind === "warehouse" || hq.kind === "factory"), H = BIGHALL ? 9 : 6.5;   // Dec 3: the hq KIND drives the geometry (a warehouse / factory hall has a high ceiling, racks, no office clutter: hq.ts kindDecor)
   if (HP) plane(g, 16, 22, T(HP.carpet), 0, 0, 3.0); else {
   plane(g, 16, 22, T("#ffffff", { map: woodTex(th.floorA ?? "#e2b878", th.floorB ?? "#d3a565", 3, 4, th.planks ?? 6) }), 0, 0, 3.0);
-  plane(g, 4.6, 3.4, T(th.rug ?? "#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
-  plane(g, 4.0, 2.8, T(th.rug2 ?? "#8fc2b8"), 0, 0.016, 0.3); }
+  if (!ZONED || th.zone !== "bus") {      // Dec 9: a zone's floor shows (dark wood / carpet): the hero rug is small there, and the tour bus has none (its aisle runner is the only floor piece)
+    const zs = ZONED ? 0.55 : 1;
+    plane(g, 4.6 * zs, 3.4 * zs, T(th.rug ?? "#6fa8a0"), 0, 0.012, 0.3);   // rug under the hero
+    plane(g, 4.0 * zs, 2.8 * zs, T(th.rug2 ?? "#8fc2b8"), 0, 0.016, 0.3); } }
   plane(g, 3.2, 4, T("#cfc3b0"), 0, 0.01, -8.8);   // pavement outside the door
   // back wall with the door opening
   const wl = T(BIGHALL ? "#7f858e" : WALL);   // a hall: grey concrete walls, the brand colour is an upper band (hq.ts kindDecor)

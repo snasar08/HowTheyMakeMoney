@@ -358,7 +358,7 @@ def zone_palette(kind: str, main: str, acc: str) -> dict:
     """the theme overrides of a zone: its walls / floor / ceiling in HIS colours (main / accent) but a clearly different light + hue family from the home room, so two zones never share a background"""
     if kind == "mirror":     # warm peach walls (a touch of his colour) over a rich brown wood floor with a rose rug, gold trim: nothing like the purple stage and its pale floor
         return {"wall": mix("#ffd9c9", main, 0.16), "trim": mix(acc, "#000000", 0.3), "wood": mix(acc, "#000000", 0.55), "stripe": acc, "floorA": mix("#7b5236", acc, 0.15), "floorB": mix("#68422b", acc, 0.15), "planks": 9,
-                "rug": mix("#e8a0b8", main, 0.25), "rug2": mix("#f4c6d4", acc, 0.2), "ceil": "#fff4ec", "plant2": acc}
+                "rug": mix("#a8456a", main, 0.25), "rug2": mix("#c9708f", acc, 0.2), "ceil": "#fff4ec", "plant2": acc}
     if kind == "studio":     # near-black charcoal with his accent as the only colour (gold strips, gold knobs)
         return {"wall": mix("#1b1c22", main, 0.1), "trim": "#0e0e12", "wood": "#17171d", "stripe": mix(acc, "#000000", 0.35), "floorA": "#16161b", "floorB": "#101015", "planks": 4,
                 "rug": "#23232b", "rug2": mix(acc, "#000000", 0.6), "ceil": "#0f0f13", "plant2": acc}
