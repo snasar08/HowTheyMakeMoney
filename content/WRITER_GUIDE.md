@@ -264,6 +264,10 @@ bold_bright / clean_navy; rotate), `status: "ready"`, `score`, `title`, `name_ca
 (story + "Sources:" list + the cited facts + "#shorts #topic #howtheymakemoney"; a `plan` says it is made up),
 `tags`, `images: {}`, `loop`, `cta`, `cta_question`, `first_comment`, `hero`, `scenes` (5-9), `sources`, `length_test` (story only),
 `look: "afterhour"` (story only).
+Upload text is automatic (pipeline/metadata.py): the YouTube description (keyword hook from the first narration line, what the
+Short covers, then YOUR description paragraphs after the first one: facts, "Our math:", made-up-plan notice, Not financial
+advice; Sources as titles only, no links; photo credits; AI line; hashtags) and the tags (company / person, your `tags`,
+names the voice text repeats, format tags) are built from the script. Write nothing extra; an optional `keywords` list adds tags.
 `hero`: `{skin hex, hair short|buzz|bald|quiff|long|bangs|ponytail|bun|afro|curly|mohawk, hair_color, beard
 none|stubble|full|goatee|mustache, outfit tee|kit|suit|hoodie|dress, shirt, pants, shoes, chest, trim, number,
 extras [glasses|cap|headband], height}` (hex colours without #).
