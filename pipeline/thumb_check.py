@@ -2,11 +2,12 @@
 "maybe the most important thing").
 
 A film lists 3 distinct candidates in its json "thumbs" (different moment / composition, see docs/FILM_GUIDE.md section 12).
-Each candidate is rendered in THREE passes by the Film2D composition (toon/src/videos/film2d/Film2D.tsx):
+Each candidate is rendered in FOUR passes by the Film2D composition (toon/src/videos/film2d/Film2D.tsx):
   normal  the thumbnail itself (1280x720)
   face    mask pass: hero heads green, monster heads blue, everything else black, the big words red (additive: yellow where a
           word lies on a visible head)
   heads   mask pass: the heads only (the full head area, to see how much of a face a prop hides)
+  obj     mask pass: the story things only, white on black (their size and contrast against the ground are measured)
 `python -m pipeline.film2d thumbs FILM out.json` writes the three props files; stills give <prefix><frame>.jpg for each pass.
 
 BLOCKING checks (a candidate with any fail never becomes the thumbnail):
@@ -18,7 +19,16 @@ BLOCKING checks (a candidate with any fail never becomes the thumbnail):
   face_side  hero head centre at least 8 % of the width off the middle (one side), not cut by the frame edge
   face_clear >= 85 % of the hero head visible (props / words do not cover it)
   text_face  0 px of words on a hero head and a 10 px gap between the words box and the head box
-  emotion    hero expression is a strong one (cry sad angry shock scared determined grin smile), not sleep / neutral / tired
+  emotion    hero expression is one of the BIG ones (wow = joy, despair, gasp = shock: huge eyes, open mouth, strong brows); the
+             old small faces (cry sad angry shock scared determined grin smile, which read as a grimace) no longer count
+  skin_tone  the hero's skin in the picture (median inside the head) within dE 30 of the film's cast.hero.skin (no wash-out to cream / orange)
+  fig_ground the head against the ground just around it (10-30 px and 30-90 px ring, above the shoulders): CIE dE76 >= 28 in both rings
+  hue_clash  skin and ground not both saturated with hues within 35 degrees (brown hero on an orange sky)
+  obj_size   the story object (obj pass) >= 130 px on its long side and >= 9000 px area (>= 17 px at 168x94), fully inside the frame (obj_edge)
+  obj_contrast  the object's colour against the ground around it: dE >= 22
+  spoiler    no end-state prop (film json "spoilers": {"things": [{"name", "v_min", "text"}], "words": []}) and no spoiler word on the picture
+  hl_count / hl_clash  at most ONE highlighted word (th.red) and its colour (th.hl, default yellow) dE >= 40 from the ground around the words
+             (red on an orange sky is the case this stops)
   object     1 or 2 story objects (beat "things")
   bright     mean luma >= 0.25 and p95-p5 luma range >= 0.45
   dup_film   not a near-duplicate (luma distance >= 0.06) of another film's thumbnail, and not the same words
@@ -27,11 +37,11 @@ BLOCKING checks (a candidate with any fail never becomes the thumbnail):
 Candidates of one film must also differ from each other (distance >= 0.06), else the later one is dropped (dup_sibling).
 Score 0-100 among the passing ones: bigger face, bigger words, strong emotion, one object, brightness, distinct, hero on the left.
 
-  python -m pipeline.thumb_check pick FILM.json --normal P --face P --heads P [--sheet OUT.jpg]   P = prefix, files <P><frame>.jpg
+  python -m pipeline.thumb_check pick FILM.json --normal P --face P --heads P --obj P [--sheet OUT.jpg]   P = prefix, files <P><frame>.jpg
       writes content/films2d/<stem>-thumb.jpg (best), -thumb-b.jpg, -thumb-c.jpg (the rest, best first) and
       content/films2d/thumbs/<stem>.json (scores, metrics, sha1 of the saved thumbnail); exit 1 when no candidate passes
   python -m pipeline.thumb_check verify FILM.json     blocking: saved thumbnail exists, its sha1 matches the report, report passed
-  python -m pipeline.thumb_check sheet OUT.jpg FILM.json [FILM.json ...]   all candidates + scores + 168x94 row (from the reports)
+  python -m pipeline.thumb_check sheet OUT.jpg FILM.json [FILM.json ...] [--old OLD.jpg ...]   all candidates + scores + 168x94 row (from the reports); --old = one earlier thumbnail per film, drawn first
 """
 from __future__ import annotations
 
@@ -50,8 +60,9 @@ REPORTS = FILMS / "thumbs"
 COVERS = ROOT / "analytics" / "covers"
 W, H = 1280, 720
 SW, SH = 168, 94
-STRONG = {"cry", "sad", "angry", "shock", "scared", "determined", "grin", "smile"}
+BIG = {"wow", "despair", "gasp"}   # Sam, Dec 10: expressions must be BIG and readable at 168x94 (the old cry / determined faces were tiny or a toothy grimace)
 MAX_BYTES = 1_900_000
+DE_GROUND, DE_SKIN, DE_OBJ, DE_HL, HUE_MIN = 28.0, 30.0, 22.0, 40.0, 35.0
 DUP = 0.06           # mean |luma difference| at 48x27 (contrast-normalised) below which two pictures count as the same picture
 
 
@@ -93,6 +104,45 @@ def _comps(mask: np.ndarray, min_area: int):
     return sorted(out, key=lambda c: -c["area"])
 
 
+def lab(rgb) -> np.ndarray:
+    """sRGB 0-255 (..., 3) -> CIE Lab (D65)"""
+    c = np.asarray(rgb, dtype=np.float64) / 255.0
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    xyz = lin @ np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]).T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def delta_e(a, b) -> float:
+    return float(np.linalg.norm(lab(a) - lab(b)))
+
+
+def hue_sat(rgb) -> tuple[float, float, float]:
+    import colorsys
+    r, g, b = (float(x) / 255 for x in rgb)
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return h * 360, s, v
+
+
+def hue_dist(a: float, b: float) -> float:
+    d = abs(a - b) % 360
+    return min(d, 360 - d)
+
+
+def hex_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def median_rgb(img: np.ndarray, mask: np.ndarray):
+    return np.median(img[mask], axis=0) if mask.any() else None
+
+
+def _ring(dist: np.ndarray, lo: float, hi: float, keep: np.ndarray) -> np.ndarray:
+    r = (dist >= lo) & (dist <= hi) & keep
+    return r
+
+
 def _box_gap(a, b) -> int:
     """pixel gap between two boxes (x0,y0,x1,y1); negative = overlap"""
     dx = max(a[0] - b[2], b[0] - a[2])
@@ -112,14 +162,16 @@ def hero_expr(beat: dict, cast_names=("voice",)) -> str:
     return "neutral"
 
 
-def analyze(normal: Path, face: Path, heads: Path, th: dict) -> dict:
-    """metrics + fails of one candidate (th = the film's thumbs entry)"""
+def analyze(normal: Path, face: Path, heads: Path, th: dict, obj: Path | None = None, film: dict | None = None) -> dict:
+    """metrics + fails of one candidate (th = the film's thumbs entry, obj = the story-thing mask pass, film = the film json for cast skin + spoilers)"""
+    film = film or {}
     from scipy import ndimage
     img = _load(normal)
     a = np.asarray(img, dtype=np.float64)
     fa = np.asarray(_load(face))
     ha = np.asarray(_load(heads))
     fails, m = [], {}
+    hm = None
     words = th["words"].split()
     m["words"] = len(words)
     if not 1 <= len(words) <= 3 or len(th["words"].replace(" ", "")) > 14:
@@ -163,6 +215,8 @@ def analyze(normal: Path, face: Path, heads: Path, th: dict) -> dict:
     else:
         c = comps[0]
         x0, y0, x1, y1 = c["box"]
+        lb, _n = ndimage.label(full)
+        hm = lb == (np.bincount(lb.ravel())[1:].argmax() + 1)
         diam = float(np.sqrt(4 * c["area"] / np.pi))
         cx = (x0 + x1) / 2 / W
         pad = 30
@@ -185,12 +239,103 @@ def analyze(normal: Path, face: Path, heads: Path, th: dict) -> dict:
     # --- story: emotion + object
     expr = hero_expr(th["beat"])
     m["expr"] = expr
-    if expr not in STRONG:
+    if expr not in BIG:
         fails.append("emotion")
     n_obj = len(th["beat"].get("things", []))
     m["objects"] = n_obj
     if n_obj not in (1, 2):
         fails.append("object")
+    # --- figure / ground, skin tone, object, highlight (Sam, Dec 10: the hero must not melt into the sky)
+    ext = np.zeros((H, W), bool)
+    if tbox:
+        ext[max(0, tbox[1] - 12):tbox[3] + 12, max(0, tbox[0] - 12):tbox[2] + 12] = True
+    omask = None
+    if obj is not None:
+        oa = np.asarray(_load(obj))
+        omask = oa[..., 0] > 128
+        ocs = _comps(omask, 300)
+        if not ocs:
+            m["obj"] = None
+            fails += ["obj_size"]
+        else:
+            ox0 = min(c["box"][0] for c in ocs); oy0 = min(c["box"][1] for c in ocs)
+            ox1 = max(c["box"][2] for c in ocs); oy1 = max(c["box"][3] for c in ocs)
+            big = ocs[0]["box"]
+            long_side = max(big[2] - big[0], big[3] - big[1])
+            area = sum(c["area"] for c in ocs)
+            m["obj"] = {"long_px": int(long_side), "long_px_small": round(long_side * SW / W, 1), "area_px": int(area),
+                        "box": [int(ox0), int(oy0), int(ox1), int(oy1)]}
+            if long_side < 130 or area < 9000:
+                fails.append("obj_size")
+            if ox0 < 6 or oy0 < 6 or ox1 > W - 6 or oy1 > H - 6:
+                fails.append("obj_edge")
+    else:
+        fails.append("obj_size")
+        m["obj"] = None
+    objz = ndimage.binary_dilation(omask, iterations=12) if omask is not None and omask.any() else np.zeros((H, W), bool)
+    if hm is not None:
+        dist = ndimage.distance_transform_edt(~hm)
+        ys, xs = np.nonzero(hm)
+        cy, ry = (ys.min() + ys.max()) / 2, (ys.max() - ys.min()) / 2
+        above = np.arange(H)[:, None] < cy + 0.3 * ry          # above the shoulders: the ground behind the head, not the hero's own body
+        keep = above & ~ext & ~objz
+        near_m, far_m = _ring(dist, 10, 30, keep), _ring(dist, 30, 90, keep)
+        if near_m.sum() < 400:
+            near_m = _ring(dist, 10, 30, ~ext)
+        if far_m.sum() < 400:
+            far_m = _ring(dist, 30, 90, ~ext)
+        er = ndimage.binary_erosion(hm, iterations=14)        # inside the ink outline / rim: skin, eyes, mouth (the median is the skin)
+        skin = median_rgb(a, er if er.any() else hm)
+        near, far = median_rgb(a, near_m), median_rgb(a, far_m)
+        d_near, d_far = delta_e(skin, near), delta_e(skin, far)
+        hs, hg = hue_sat(skin), hue_sat(far)
+        hd = hue_dist(hs[0], hg[0]) if hs[1] > 0.25 and hg[1] > 0.25 and hs[2] > 0.2 and hg[2] > 0.2 else 180.0
+        m["ground"] = {"skin": [int(v) for v in skin], "near": [int(v) for v in near], "far": [int(v) for v in far],
+                       "de_near": round(d_near, 1), "de_far": round(d_far, 1), "hue_dist": round(hd, 1)}
+        if min(d_near, d_far) < DE_GROUND:
+            fails.append("fig_ground")
+        if hd < HUE_MIN:
+            fails.append("hue_clash")
+        want = ((film.get("cast") or {}).get("hero") or {}).get("skin")
+        if want:
+            m["skin_de"] = round(delta_e(skin, hex_rgb(want)), 1)
+            if m["skin_de"] > DE_SKIN:
+                fails.append("skin_tone")
+        if omask is not None and omask.any() and m.get("obj"):
+            eo = ndimage.binary_erosion(omask, iterations=2)
+            oc = median_rgb(a, eo if eo.any() else omask)
+            ring_o = _ring(ndimage.distance_transform_edt(~omask), 20, 70, ~ext & ~ndimage.binary_dilation(hm, iterations=20))
+            m["obj"]["de"] = round(delta_e(oc, median_rgb(a, ring_o) if ring_o.any() else far), 1)
+            if m["obj"]["de"] < DE_OBJ:
+                fails.append("obj_contrast")
+    else:
+        fails += ["fig_ground"]
+    # highlighted word (th.red): at most one, and a colour that stands out from the ground around the words
+    hlw = [w for w in th.get("red", []) if w]
+    if len(hlw) > 1:
+        fails.append("hl_count")
+    if hlw and tc:
+        hl = hex_rgb(th.get("hl", "#ffe21f"))
+        wd = ndimage.distance_transform_edt(~txt)
+        ring_w = _ring(wd, 16, 70, ~hm if hm is not None else np.ones((H, W), bool))
+        if ring_w.sum() > 200:
+            gw = median_rgb(a, ring_w)
+            d_hl = delta_e(hl, gw)
+            hh, gh = hue_sat(hl), hue_sat(gw)
+            red_on_warm = (hue_dist(hh[0], 10) < 25 and gh[1] > 0.3 and (gh[0] < 55 or gh[0] > 340))
+            m["hl"] = {"de": round(d_hl, 1), "ground": [int(v) for v in gw]}
+            if d_hl < DE_HL or red_on_warm:
+                fails.append("hl_clash")
+    # spoilers: the end-state props / words listed in the film json must not be on the picture
+    sp = film.get("spoilers") or {}
+    for t in th["beat"].get("things", []):
+        v = t.get("v", 0)
+        v = max(v) if isinstance(v, (list, tuple)) and v else (v or 0)
+        for r in sp.get("things", []):
+            if r.get("name") == t.get("name") and v >= r.get("v_min", 0) and (not r.get("text") or r["text"].lower() in str(t.get("text", "")).lower()):
+                fails.append("spoiler")
+    if {w.upper() for w in words} & {w.upper() for w in sp.get("words", [])}:
+        fails.append("spoiler")
     # --- brightness / contrast of the whole picture
     y = _luma(a)
     m["luma_mean"] = round(float(y.mean()), 3)
@@ -212,7 +357,12 @@ def score(c: dict) -> float:
     s += min(1.0, m.get("text_cap_px", 0) / 130) * 15 + min(1.0, m.get("text_contrast", 0) / 8) * 10
     s += {1: 5, 2: 5, 3: 2}.get(m["words"], 0)
     s += max(0.0, 1 - abs(m["luma_mean"] - 0.45) / 0.3) * 10 + min(1.0, m["luma_range"] / 0.7) * 5
-    s += {"cry": 10, "shock": 10, "angry": 10, "scared": 9, "determined": 8, "sad": 8, "grin": 7, "smile": 6}.get(m["expr"], 0)
+    s += 10 if m["expr"] in BIG else 0
+    g = m.get("ground")
+    if g:
+        s += min(1.0, min(g["de_near"], g["de_far"]) / 60) * 10      # figure / ground separation
+    if m.get("obj"):
+        s += min(1.0, m["obj"]["area_px"] / 30000) * 5 + min(1.0, m["obj"].get("de", 0) / 50) * 5
     s += 10 if m["objects"] == 1 else 6 if m["objects"] == 2 else 0
     s += min(1.0, m.get("sibling_min", 1.0) / 0.15) * 10
     return round(s, 1)
@@ -304,14 +454,15 @@ def _save_jpeg(src: Path, dst: Path) -> None:
     dst.write_bytes(buf.getvalue())
 
 
-def pick(film_path: Path, normal: str, face: str, heads: str, write: bool = True) -> dict:
+def pick(film_path: Path, normal: str, face: str, heads: str, obj: str | None = None, write: bool = True) -> dict:
     film = json.loads(film_path.read_text(encoding="utf-8"))
     stem = film_path.stem
     ths = film["thumbs"]
     cands = []
     for i, th in enumerate(ths):
         f = 30 * i
-        c = analyze(Path(f"{normal}{f}.jpg"), Path(f"{face}{f}.jpg"), Path(f"{heads}{f}.jpg"), th)
+        c = analyze(Path(f"{normal}{f}.jpg"), Path(f"{face}{f}.jpg"), Path(f"{heads}{f}.jpg"), th,
+                    Path(f"{obj}{f}.jpg") if obj else None, film)
         c["index"], c["frame"] = i, f
         cands.append(c)
     if len(cands) < 3:
@@ -372,26 +523,35 @@ def _font(n: int):
     return ImageFont.load_default()
 
 
-def sheet(out: Path, films: list[Path]) -> None:
-    """per film: 3 candidates side by side (640x360) with rank / score / fails, and each at 168x94 (native size) below"""
+def sheet(out: Path, films: list[Path], olds: list[Path] | None = None) -> None:
+    """per film: 3 candidates side by side (640x360) with rank / score / fails, and each at 168x94 (native size) below;
+    olds = one earlier thumbnail per film, drawn first (OLD) so the new ones can be compared with it"""
     tw, th_ = 640, 360
     rows = []
     for fp in films:
         stem = fp.stem
         r = json.loads((REPORTS / f"{stem}.json").read_text(encoding="utf-8"))
-        big = Image.new("RGB", (tw * 3 + 20, 34 + th_ + 70 + SH + 14), (24, 24, 24))
+        nold = 1 if olds else 0
+        big = Image.new("RGB", (tw * (3 + nold) + 10 * (2 + nold), 34 + th_ + 70 + SH + 14), (24, 24, 24))
         d = ImageDraw.Draw(big)
         d.text((8, 4), f"{stem}   picked: {r.get('picked_words') or 'NONE PASSED'}", font=_font(22), fill=(255, 255, 255))
+        if olds:
+            im = Image.open(olds[films.index(fp)]).convert("RGB")
+            big.paste(im.resize((tw, th_), Image.LANCZOS), (0, 34))
+            d.text((4, 34 + th_ + 4), "[OLD pick] for comparison", font=_font(20), fill=(255, 200, 90))
+            big.paste(im.resize((SW, SH), Image.BOX), (4, 34 + th_ + 70))
+            d.text((SW + 12, 34 + th_ + 76), "168x94 (native size)", font=_font(14), fill=(160, 160, 160))
         for k, c in enumerate(r["candidates"][:3]):
             im = Image.open(FILMS / c["saved_as"]).convert("RGB")
-            x = k * (tw + 10)
+            x = (k + nold) * (tw + 10)
             big.paste(im.resize((tw, th_), Image.LANCZOS), (x, 34))
             tag = "PICK" if k == 0 and r.get("passed") else ("FAIL" if c["fails"] else "ok")
             col = (90, 230, 120) if c["passed"] else (255, 110, 90)
             d.text((x + 4, 34 + th_ + 4), f"[{tag}] {c['words']}   {c['score']} pts", font=_font(20), fill=col)
             m = c["metrics"]
             fc = m.get("face") or {}
-            d.text((x + 4, 34 + th_ + 28), f"face {fc.get('diam_px', '-')}px  words cap {m.get('text_cap_px', '-')}px  luma {m['luma_mean']}  {m['expr']}", font=_font(15), fill=(200, 200, 200))
+            g = m.get("ground") or {}
+            d.text((x + 4, 34 + th_ + 28), f"face {fc.get('diam_px', '-')}px  words {m.get('text_cap_px', '-')}px  {m['expr']}  ground dE {g.get('de_near', '-')}/{g.get('de_far', '-')}  obj {(m.get('obj') or {}).get('long_px', '-')}px", font=_font(14), fill=(200, 200, 200))
             d.text((x + 4, 34 + th_ + 46), ("fails: " + ",".join(c["fails"])) if c["fails"] else "all checks passed", font=_font(15), fill=col)
             big.paste(im.resize((SW, SH), Image.BOX), (x + 4, 34 + th_ + 70))
             d.text((x + SW + 12, 34 + th_ + 76), "168x94 (native size)", font=_font(14), fill=(160, 160, 160))
@@ -416,7 +576,7 @@ def main(a: list[str]) -> int:
 
     if cmd == "pick":
         film = Path(a[1])
-        rep = pick(film, opt("--normal"), opt("--face"), opt("--heads"))
+        rep = pick(film, opt("--normal"), opt("--face"), opt("--heads"), opt("--obj"))
         for c in rep["candidates"]:
             print(f"{c['index']} {c['words']:<10} {c['score']:5.1f}  {'PASS' if c['passed'] else 'FAIL ' + ','.join(c['fails'])}  -> {c.get('saved_as')}")
         if opt("--sheet"):
@@ -433,7 +593,10 @@ def main(a: list[str]) -> int:
         print(("::notice title=thumbnail::" if ok else "::error title=thumbnail::") + why)
         return 0 if ok else 1
     if cmd == "sheet":
-        sheet(Path(a[1]), [Path(x) for x in a[2:]])
+        rest = a[2:]
+        olds = [Path(x) for x in rest[rest.index("--old") + 1:]] if "--old" in rest else None
+        films = [Path(x) for x in (rest[:rest.index("--old")] if "--old" in rest else rest)]
+        sheet(Path(a[1]), films, olds)
         return 0
     print(__doc__)
     return 1
