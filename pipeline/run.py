@@ -262,6 +262,15 @@ def run_remake(jobs: list, args) -> int:
         old = dict(script.get("delivered") or {})
         video = OUT / f"{path.stem}.mp4"
         try:
+            from .script_check import story_problems, story_tagged
+            if story_tagged(script) and (sp := story_problems(script)) and not args.dry:   # Dec 10: story-first rules block BEFORE any render
+                script["status"] = "needs_fix"
+                script["needs_fix"] = ["story rules: " + m for m in sp]
+                path.write_text(json.dumps(script, indent=2, ensure_ascii=False) + chr(10))
+                print(f"::error title={path.stem} blocked::story rules, not rendered — {'; '.join(sp)}")
+                if spares:
+                    jobs.append((spares.pop(0), when))
+                continue
             info = render_script(path, video)
             print(f"[remake] rendered {video.name}: {info['seconds']}s")
             blockers = gate(script, info) + guards(script, video)

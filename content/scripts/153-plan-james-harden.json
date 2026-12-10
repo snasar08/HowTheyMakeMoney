@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "plan",
   "visual_style": "lowpoly",
-  "hook_style": "number",
-  "title_style": "number",
+  "hook_style": "surprise",
+  "title_style": "statement",
   "theme": "dark_neon",
   "status": "ready",
   "score": 88,
-  "title": "Harden's 51 Points: A Made-Up Plan",
+  "title": "Harden Passed Kobe, So We Gave Him a Plan",
   "name_card": "You're James Harden",
   "name_sub": "a made-up plan",
   "description": "You're James Harden, and you just scored 51 points. This is a made-up plan for fun, not news about James Harden or the Cavaliers. Only step one is real.\n\nSources:\n- FSD Morning Brief, Saturday, November 21, 2026: https://fsdstaff.substack.com/p/fsd-morning-brief-saturday-november-5ab\n- Wikipedia: James Harden: https://en.wikipedia.org/wiki/James_Harden\n\nFrom the cited pages: on Friday, November 20, 2026, James Harden scored 51 points in Cleveland's 128 to 119 NBA Cup win over Indiana; it was his 26th career 50-point game, passing Kobe Bryant for third place all time. He wears number 1 for the Cleveland Cavaliers (2026 to present). Every later step in the Short (the half-court shot, the dunk, the blocks, the teammate) is imagined. Not financial advice.\n\n#shorts #jamesharden #nba #madeupplan #howtheymakemoney",
@@ -22,7 +22,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So next time you score a point, remember:",
+  "loop": "So next time you pass a record, ask:",
   "cta": "Harden or Kobe? Pick one.",
   "cta_question": "Harden or Kobe?",
   "hero": {
@@ -41,7 +41,33 @@
   },
   "scenes": [
     {
-      "narration": "You're James Harden, and you just scored 51 points. Now it's your 26th 50-point game, passing Kobe Bryant for third all time.",
+      "narration": "You passed Kobe, yet something is still missing.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "PASSED KOBE",
+            "kind": "sign",
+            "sub": "3RD ALL TIME"
+          },
+          "crowd": 100,
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Now you've scored 51 points, your 26th 50-point game, third all time.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -60,20 +86,6 @@
           },
           "crowd": 150,
           "view": "low"
-        },
-        {
-          "place": "court",
-          "mood": "laugh",
-          "things": [
-            "trophy"
-          ],
-          "card": {
-            "text": "26TH",
-            "kind": "sign",
-            "sub": "50-POINT GAME"
-          },
-          "crowd": 100,
-          "view": "ms"
         }
       ]
     },
@@ -172,7 +184,7 @@
       ]
     },
     {
-      "narration": "Then you set up a teammate, and you cheer harder than anyone. Turns out the biggest coin in your pocket is a team win.",
+      "narration": "Then you set up a teammate, and you cheer harder than anyone. Turns out the missing coin was a team win.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -197,7 +209,8 @@
           ],
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     }
   ],
   "sources": [
@@ -217,5 +230,7 @@
   "length_test": "short",
   "look": "afterhour",
   "first_comment": "Pass or shoot at 51 points? Be honest, no ball hogs here 🏀",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Turns a scoring record into a made-up plan about the wrong kind of 'enough': a point is a coin, but only a team win pays.",
+  "story_rules": "dec10"
 }

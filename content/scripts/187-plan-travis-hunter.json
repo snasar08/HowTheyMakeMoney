@@ -5,12 +5,12 @@
  "format": "story",
  "story_mode": "plan",
  "visual_style": "lowpoly",
- "hook_style": "number",
+ "hook_style": "surprise",
  "title_style": "number",
  "theme": "bold_bright",
  "status": "ready",
  "score": 88,
- "title": "Travis Hunter: 1,400 Snaps, Then 46.65M",
+ "title": "Hunter's Two Positions, One $46.65M Contract",
  "name_card": "Travis Hunter",
  "name_sub": "Jaguars, a made-up plan",
  "description": "You're Travis Hunter: nearly 1,400 snaps on offense and defense in 2024, a Heisman, a second overall pick and a 46.65 million dollar rookie deal. Then it gets silly. The steps after the real facts are a made-up plan for fun, not news and not anything Travis Hunter has said or planned.\n\nSources:\n- Wikipedia: Travis Hunter: https://en.wikipedia.org/wiki/Travis_Hunter\n- NFL.com: https://www.nfl.com/news/jaguars-sign-no-2-overall-pick-travis-hunter-to-four-year-rookie-contract\n- On3: https://www.on3.com/pro/news/jacksonville-jaguars-sign-travis-hunter-four-year-46-65-million-rookie-contract\n\nReal (Wikipedia): he played nearly 1,400 scrimmage snaps on offense and defense in the 2024 regular season, 382 more than any other player in the country, and won the 2024 Heisman Trophy; the Jaguars selected him second overall in the 2025 NFL draft and he wears No. 12. Real (On3, reported): a four-year, 46.65 million dollar rookie contract with a 30.57 million dollar signing bonus. Everything after that is a made-up, hypothetical plan. Not financial advice.\n\n#shorts #travishunter #jaguars #howtheymakemoney",
@@ -43,7 +43,29 @@
  },
  "scenes": [
   {
-   "narration": "You're Travis Hunter: nearly 1,400 snaps, offense and defense. So you win the Heisman, and the Jaguars draft you second.",
+   "narration": "You play two positions but sign one contract.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
+   },
+   "toon": [
+    {
+     "place": "gridiron",
+     "mood": "scheme",
+     "things": [
+      "football"
+     ],
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "But in 2024 alone, you play nearly 1,400 snaps, offense and defense.",
    "visual": {
     "type": "lowpoly",
     "set": "gridiron",
@@ -65,8 +87,22 @@
       "kind": "screen",
       "sub": "OFFENSE + DEFENSE"
      },
-     "view": "ms"
-    },
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "So you win the Heisman, and the Jaguars draft you second. Now they pay you 46.65 million dollars over four years.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
+   },
+   "toon": [
     {
      "place": "stage",
      "mood": "happy",
@@ -80,21 +116,7 @@
      },
      "view": "wide",
      "crowd": 80
-    }
-   ]
-  },
-  {
-   "narration": "Now they pay you 46.65 million dollars over four years.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "gridiron",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "stat": "$46.65M",
-    "stat_sub": "four years"
-   },
-   "toon": [
+    },
     {
      "place": "boardroom",
      "mood": "shock",
@@ -119,8 +141,8 @@
     "action": "idle",
     "crowd": 0,
     "props": [],
-    "stat": "STEP 1",
-    "stat_sub": "every position"
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
    },
    "toon": [
     {
@@ -149,15 +171,15 @@
    ]
   },
   {
-   "narration": "Still not enough? You throw a touchdown pass, then catch it. Now the whole team is you, eleven Travis Hunters.",
+   "narration": "Still not enough? You throw a touchdown pass, then catch it.",
    "visual": {
     "type": "lowpoly",
     "set": "gridiron",
     "action": "idle",
     "crowd": 0,
     "props": [],
-    "stat": "STEP 2",
-    "stat_sub": "the whole team"
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
    },
    "toon": [
     {
@@ -180,7 +202,21 @@
       "football"
      ],
      "view": "wide"
-    },
+    }
+   ]
+  },
+  {
+   "narration": "Now the whole team is you, eleven Travis Hunters.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "gridiron",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
+   },
+   "toon": [
     {
      "place": "gridiron",
      "mood": "laugh",
@@ -189,24 +225,25 @@
       "football",
       "trophy"
      ],
-     "view": "ws"
+     "view": "face"
     }
-   ]
+   ],
+   "twist": true
   },
   {
-   "narration": "The final score: you against you, and you win.",
+   "narration": "The final score: you against you, and you win. And you still sign just one contract.",
    "visual": {
     "type": "lowpoly",
     "set": "gridiron",
     "action": "idle",
     "crowd": 0,
     "props": [],
-    "stat": "YOU VS YOU",
-    "stat_sub": "you win"
+    "stat": "1,400 SNAPS",
+    "stat_sub": "both ways"
    },
    "toon": [
     {
-     "place": "gridiron",
+     "place": "stage",
      "mood": "proud",
      "things": [
       "trophy",
@@ -219,6 +256,20 @@
      },
      "view": "face",
      "crowd": 120
+    },
+    {
+     "place": "boardroom",
+     "mood": "shock",
+     "beat": "money",
+     "things": [
+      "cashstack"
+     ],
+     "card": {
+      "text": "$46.65 MILLION",
+      "kind": "screen",
+      "sub": "JAGUARS, 4 YEARS"
+     },
+     "view": "ms"
     }
    ]
   }
@@ -239,5 +290,7 @@
  ],
  "length_test": "short",
  "look": "afterhour",
- "hook_rules": "nov23"
+ "hook_rules": "nov23",
+ "angle": "Starts from the oddity that one contract pays one man for two jobs, then pushes it into a made-up plan where he plays the whole team.",
+ "story_rules": "dec10"
 }

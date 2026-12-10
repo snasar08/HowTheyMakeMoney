@@ -4,12 +4,12 @@
   "company": "Paul Skenes",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
   "status": "ready",
   "score": 90,
-  "title": "17 Pitches at 100 MPH: A Cadet's $9.2 Million",
+  "title": "17 Fastballs Earned a Cadet $9.2 Million",
   "name_card": "Paul Skenes",
   "name_sub": "Cy Young winner",
   "description": "Paul Skenes started at the Air Force Academy, won the 2023 College World Series with LSU, and signed a record $9.2 million bonus as the first overall pick.\n\nSources:\n- Wikipedia: Paul Skenes: https://en.wikipedia.org/wiki/Paul_Skenes\n\nFrom the cited page: in his May 11, 2024 MLB debut he threw 17 fastballs at 100 miles per hour or higher; he attended the Air Force Academy, then transferred to LSU, which won the 2023 College World Series; the Pirates picked him first overall in 2023 and he signed July 18, 2023 for a $9.2 million bonus, the highest ever for a drafted player at the time; he won NL Rookie of the Year in 2024 and the NL Cy Young Award in 2025. Not financial advice.\n\n#shorts #paulskenes #baseball #howtheymakemoney",
@@ -21,7 +21,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So next time someone says you're on the wrong path, remember:",
+  "loop": "So next time someone says you're on the wrong path, ask:",
   "cta": "Skenes or Ohtani? Comment your pick.",
   "cta_question": "Skenes or Ohtani?",
   "first_comment": "Could you throw a baseball 100 miles an hour? Be honest 👇",
@@ -41,7 +41,7 @@
   },
   "scenes": [
     {
-      "narration": "Air Force cadet Paul Skenes got 9.2 million dollars. But that was only after he threw 17 fastballs at 100 miles an hour.",
+      "narration": "A cadet, not a pro, got baseball's record bonus. Now, his name is Paul Skenes, and he started at the Air Force Academy.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -79,22 +79,22 @@
           "view": "face"
         },
         {
-          "place": "diamond",
+          "place": "classroom",
           "mood": "shock",
           "things": [
-            "baseball"
+            "plane"
           ],
           "card": {
-            "text": "100 MPH",
-            "kind": "screen",
-            "sub": "17 FASTBALLS, MLB DEBUT"
+            "text": "AIR FORCE ACADEMY",
+            "kind": "sign",
+            "sub": "CADET"
           },
-          "view": "wide"
+          "view": "ms"
         }
       ]
     },
     {
-      "narration": "Then he won the 2023 College World Series at LSU.",
+      "narration": "He moved to LSU and won the 2023 College World Series. He just threw 17 fastballs at 100 miles an hour.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -130,11 +130,25 @@
             "sub": "YEAR"
           },
           "view": "wide"
+        },
+        {
+          "place": "diamond",
+          "mood": "shock",
+          "things": [
+            "baseball"
+          ],
+          "card": {
+            "text": "100 MPH",
+            "kind": "screen",
+            "sub": "17 FASTBALLS, MLB DEBUT"
+          },
+          "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
-      "narration": "Pittsburgh picked him first and paid a record 9.2 million dollars.",
+      "narration": "Then Pittsburgh picked him first and paid a record 9.2 million dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -171,7 +185,7 @@
       ]
     },
     {
-      "narration": "Then he won Rookie of the Year in his first season. Yet a year later, he won the Cy Young too.",
+      "narration": "He won Rookie of the Year in his first season. Yet a year later, he won the Cy Young too.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -223,7 +237,7 @@
       ]
     },
     {
-      "narration": "Not bad for an Air Force cadet.",
+      "narration": "That's one cadet, 17 fastballs, and baseball's record bonus.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -265,5 +279,8 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Treats the record bonus as a puzzle about an Air Force cadet and answers it with one number, 17 fastballs, not a rags-to-riches arc.",
+  "story_rules": "dec10",
+  "length_test": "long"
 }
