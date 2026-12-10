@@ -229,7 +229,7 @@ def story_problems(s: dict) -> list[str]:
     # hook = open loop: a question or a contradiction, and it must not hand over the title's answer number
     if "?" not in first and not LOOP_MARK.search(first):
         out.append(f"hook opens no loop (needs a question or a contradiction: but/yet/without/never/hid/secretly ...): {first[:60]}")
-    if re.match(r"\s*(what if|what makes|have you ever|imagine)", first, re.I):
+    if re.match(r"\s*(what if|what makes|have you ever|imagine)\b", first, re.I):
         out.append(f"hook starts with a quiz template (What if / What makes / Have you ever / Imagine): state the contradiction instead: {first[:60]}")
     head = headline_number(title)
     if head is not None:
