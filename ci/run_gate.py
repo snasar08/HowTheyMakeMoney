@@ -32,6 +32,7 @@ def main() -> int:
         job = json.loads(Path(job_file).read_text(encoding="utf-8"))
         props, prefix = job["props"], job["prefix"]
         assert Path(props).is_file(), f"props file not found: {props}"
+        props, prefix = str(Path(props).resolve()), str(Path(prefix).resolve()) + ("/" if prefix.endswith("/") else "")      # stills.mjs runs in toon/: relative paths would not resolve
         shots = json.loads(Path(props).read_text(encoding="utf-8"))["ah"]["shots"]
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
