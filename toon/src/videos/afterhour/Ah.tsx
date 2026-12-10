@@ -21,6 +21,7 @@ import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
 import { ACT_BRAND } from "./acts/build";
 import { isFood } from "./food";
 import { isProduct } from "./products";
+import { COMP_CAM, type InsertComp } from "./insertrig";
 import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
@@ -101,6 +102,12 @@ for (const s of SHOTS_) {
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = (s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4) * ((s.act as { pinsK?: number }).pinsK ?? 1);   // Dec 8: pinsK = the gate's camera-in factor (product >= 15% visible)
   const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.95, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
+  const comp = (s.act as { comp?: InsertComp }).comp;
+  if (comp && COMP_CAM[comp]) {   // Dec 10: the insert's COMPOSITION (insertrig.ts): azimuth / elevation / distance around the product; the push-in is kept (1.06 -> 0.94 of the distance)
+    const cc = COMP_CAM[comp], az = cc.az, dd = d * cc.dist, ce = Math.cos(cc.el), se = Math.sin(cc.el);
+    const pt = (f: number): V3 => [look[0] + Math.sin(az) * ce * dd * f, look[1] + se * dd * f, look[2] + Math.cos(az) * ce * dd * f];
+    s.cam = { from: pt(1.06), to: pt(0.94), look }; s.insert = true; delete s.alt; continue;
+  }
   const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
   s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
 }
@@ -431,7 +438,7 @@ const build = (k: number, s: AhShot): Built => {
     hide.forEach((n) => ev!.add(n));
     let ei = EVER_INST.get(set.root); if (!ei) EVER_INST.set(set.root, ei = new Set());
     instHide.forEach((h) => ei!.add(h.mesh));
-    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.pinsTop = (s.act as { pinsTop?: string } | undefined)?.pinsTop; ACT_BRAND.camYaw = s.alt?.yaw ?? 0;   /* Dec 8: the product acts hold the product on the side AWAY from the camera */ ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
+    ACT_BRAND.dark = s.build?.hq?.colors.dark; ACT_BRAND.accent = s.build?.hq?.colors.accent; ACT_BRAND.label = s.cards?.[0]?.sub; ACT_BRAND.name = s.build?.hq?.text; ACT_BRAND.value = s.cards?.[0]?.text; ACT_BRAND.kind = s.build?.hq?.kind; ACT_BRAND.town = !!s.build?.pieces?.some((q) => q.name === "mini_town"); ACT_BRAND.sign = [...(s.build?.pieces ?? [])].reverse().find((q) => q.name === "name_sign")?.text; ACT_BRAND.pins = !!s.act?.pins; ACT_BRAND.pinsTop = (s.act as { pinsTop?: string } | undefined)?.pinsTop; ACT_BRAND.pinsComp = (s.act as { comp?: InsertComp } | undefined)?.comp; ACT_BRAND.pinsFrom = s.act?.pins && s.cam ? s.cam.from : undefined; ACT_BRAND.pinsSg = (s.act as { comp?: string } | undefined)?.comp ? 1 : s.act?.pins === 2 ? -1 : 1; ACT_BRAND.camYaw = s.alt?.yaw ?? 0;   /* Dec 8: the product acts hold the product on the side AWAY from the camera */ ACT_BRAND.pinsH = s.cam ? 2 * Math.hypot(s.cam.from[0] - s.cam.look[0], s.cam.from[1] - s.cam.look[1], s.cam.from[2] - s.cam.look[2]) * Math.tan((fovOf(s) * Math.PI) / 360) : undefined; ACT_BRAND.body = s.chars[s.subject ?? 0]?.look?.body; ACT_BRAND.skin = s.chars[s.subject ?? 0]?.look?.skin; ACT_BRAND.shelf = (s.build?.pieces ?? []).map((q, i) => ({ name: q.name, isNew: (s.build?.add ?? -1) >= 0 && i >= (s.build?.add ?? 0) })).filter((q) => isProduct(q.name)); ACT_BRAND.product = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name; ACT_BRAND.food = [...(s.build?.pieces ?? [])].reverse().find((q) => isFood(q.name))?.name;
     run = def.build({ root, hero, heroAt: at, set: s.set, spots: set.spots as Record<string, V3>, seed: k + 1 });
     view = def.view;
     if (s.act?.pins) chars.forEach((ch) => { ch.root.visible = false; });   // Dec 7: a product insert shows hands + product only: no other person's face may sit at its edge
@@ -872,7 +879,7 @@ const Inner: React.FC = () => {
   if (s.noBystanders) { const cast = new Set<THREE.Object3D>(b.chars.map((c0) => c0.root)); scene.traverse((o) => { if (o.userData.char && !cast.has(o) && o.visible) { o.visible = false; INS_HID.push(o); } }); }   // decided per SHOT (never pops in and out): no bystanders in this whole shot
   };
   hideNow(); LATE_HIDE = hideNow;
-  hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
+  hideClippedWallText(scene, cam, !!s.act?.pins);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     probeFrame({ frame: f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
   }

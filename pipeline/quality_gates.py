@@ -456,6 +456,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
     heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
+    switched: set = set()      # inserts whose composition changed this round
     taken: set = set()      # shots whose camera a rule already moved this round (one move a round: the next rule works on the re-render)
 
     def slotted(i: int) -> bool:
@@ -555,7 +556,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             retake(i, None, "same framing as an earlier shot")
     for x in verdict["fails"]:      # Dec 8: an insert whose product is too small (VISIBLE pixels < 15%): the camera comes in by the square root of the missing area (area goes with 1 / distance^2); one that does not read: flip the table tone
         i = x["shot"]
-        if not (isinstance(i, int) and 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins")):
+        if not (isinstance(i, int) and 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins")) or i in switched:
             continue
         if x["rule"] == "product_unreadable":
             top = "dark" if shots[i]["act"].get("pinsTop") == "pale" else "pale"      # (the default table is dark)
@@ -570,6 +571,14 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
         else:
             continue
         lo, hi = float(act.get("pinsLo", 0.0)), float(act.get("pinsHi", 9.0))
+        if lo and hi < 9.0 and hi <= lo * 1.012:      # Dec 10: the window closed: this product does not fit this COMPOSITION (a wide product at a side angle, a hand over it): take another one (never within 5 shots of the same one), a fresh distance window
+            from . import toon
+            tried = [*(act.get("compTried") or []), act.get("comp")]
+            new = toon.next_insert_comp(shots, i, avoid=tried)
+            shots[i]["act"] = {**{k: v for k, v in act.items() if k not in ("pinsK", "pinsLo", "pinsHi")}, "comp": new, "compTried": tried}
+            switched.add(i)
+            done.append(f"shot {i}: insert composition {act.get('comp')} does not fit (window {lo:.2f}..{hi:.2f}), now {new}")
+            continue
         if lo and hi < 9.0:
             k1 = (lo * hi) ** 0.5      # bracketed: bisect (a wide product has a narrow window: 15% visible but not touching the edge)
         elif lo:

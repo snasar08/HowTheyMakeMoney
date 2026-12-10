@@ -11,7 +11,7 @@ import { nameSign, themeParkStand } from "../signs";
 import { foodStand, foodItem, isFood, type Food } from "../food";
 import { EVERYDAY } from "./everyday";
 import { isProduct, productItem, productStand, useProduct, type Product } from "../products";
-import { makeInsertRig, type InsertRig } from "../insertrig";
+import { makeInsertRig, type InsertRig, type InsertComp } from "../insertrig";
 
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
@@ -82,7 +82,7 @@ const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 
 /** Dec 3 round 3: every line of text on a prop is drawn through ftext, which shrinks the font until it fits the panel (a "$1.11B" ran off the screen edge) */
 /** the company colours of the HQ the shot is in (set by Ah.tsx before an act is built): act props use them instead of stock wood */
-export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string; body?: string; skin?: string; pins?: boolean; pinsTop?: string; camYaw?: number; pinsH?: number; shelf?: { name: string; isNew: boolean }[] } = {};
+export const ACT_BRAND: { dark?: string; accent?: string; label?: string; food?: string; sign?: string; name?: string; value?: string; town?: boolean; kind?: string; product?: string; body?: string; skin?: string; pins?: boolean; pinsTop?: string; camYaw?: number; pinsH?: number; pinsComp?: InsertComp; pinsFrom?: [number, number, number]; pinsSg?: number; shelf?: { name: string; isNew: boolean }[] } = {};
 export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: number, maxW: number, size: number, weight = 900) => {
   g.font = `${weight} ${size}px "Arial Black", Arial, sans-serif`; const w = g.measureText(txt).width;
   if (w > maxW) g.font = `${weight} ${Math.floor((size * maxW) / w)}px "Arial Black", Arial, sans-serif`;
@@ -497,8 +497,9 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const sd = ins ? 1 : (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1;   // Dec 8 (face_covered): the ACT shot holds the product chest-low and on the side AWAY from the camera (the camera swings to +x when yaw >= 0): a rule of the act, not of one shot
   const BASE = new Vec(-0.35, 0, 0.35), RY = 0.45 * sd, plate = new Vec(sd > 0 ? 0.75 : -1.45, 1.15, 0.1), GRAB = 0.3, UP = 1.0, HE: EL = [[0, "focus"], [UP, "grin"], [2.2, "laugh"]];
   // Dec 4 (Nintendo v7): a product INSERT is the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the product. The ACT shot keeps him: he uses the product, then reaches out and places it on the shelf.
-  const rig: InsertRig | undefined = ins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: ACT_BRAND.pinsTop === "pale" ? mixHex(A, "#ffffff", 0.7) : mixHex(A, "#000000", 0.55), look: world(c, new Vec(0.5, 1.2, 0.65)), tableY: c.heroAt[1] + (kind === "prod_console" ? -0.7 : 0.55), H: ACT_BRAND.pinsH }) : undefined;
+  const rig: InsertRig | undefined = ins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: ACT_BRAND.pinsTop === "pale" ? mixHex(A, "#ffffff", 0.7) : mixHex(A, "#000000", 0.55), look: world(c, new Vec(0.5, 1.2, 0.65)), tableY: c.heroAt[1] + (kind === "prod_console" ? -0.7 : 0.55), H: ACT_BRAND.pinsH, comp: ACT_BRAND.pinsComp, camFrom: ACT_BRAND.pinsFrom ? new THREE.Vector3(...ACT_BRAND.pinsFrom) : undefined, sg: ACT_BRAND.pinsSg }) : undefined;
   const G = grp(c); if (ins) G.userData.insertKeep = true;
+  const camRight = (): Vec | undefined => { if (!ACT_BRAND.pinsFrom) return undefined; const r = new Vec(0, 1, 0).cross(new Vec(...ACT_BRAND.pinsFrom).sub(world(c, new Vec(0.5, 1.2, 0.65)))); r.y = 0; return r.lengthSq() > 1e-6 ? r.normalize() : undefined; };   // Dec 10: the lens's right axis (an insert composition looks from the side: "centred sideways" is along it, not along world x)
   const TALL = ins && kind === "prod_tablet" ? 1.35 : 1;   // Dec 8: the wide tablet is drawn chunkier in the insert (a 3:1 product could not be 15% of the frame without touching its edges)
   actLight(G);
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(sd > 0 ? 0.75 : -1.45, 0, 0.05); stand.rotation.y = -0.25 * sd; G.add(stand); }
@@ -525,7 +526,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       p.add(cen); }
     it.scale.set(sc, sc * TALL, sc);
     it.position.copy(p); it.rotation.set(TILT, 0.25, !ins && kind === "prod_handheld" ? tz : 0); const off0 = useProduct(it, kind, t, s, ins ? 1 : -sd).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
-    if (ins) { G.updateMatrixWorld(true); const dx = world(c, new Vec(0.5, 0, 0)).x - new THREE.Box3().setFromObject(it).getCenter(new Vec()).x; p.x += dx; it.position.x += dx; }   // the live box stays centred sideways (parts slide in the use-move)
+    if (ins) { G.updateMatrixWorld(true); const rr = camRight(), gap = world(c, rr ? new Vec(0.5, 1.2, 0.65) : new Vec(0.5, 0, 0)).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())), sh = rr ? rr.multiplyScalar(gap.dot(rr)) : new Vec(gap.x, 0, 0); p.add(sh); it.position.add(sh); }   // the live box stays centred sideways (parts slide in the use-move)
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
     const wsd = ins ? 1 : -sd, wN: "l" | "r" = wsd > 0 ? "r" : "l", hN: "l" | "r" = wsd > 0 ? "l" : "r";   // the working hand is the one on the near (body) side, the holding hand grips the far side
     const wT = lerpV(rest(hero, wN, -0.35, 0.3), world(c, free), seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), up);
@@ -543,7 +544,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** play_game: a game line: a TV with a moving game (a scrolling course, a red jumper), a console on the table and a controller in his hands, thumbs working; he cheers when the jumper clears a gap */
 const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, A = ACT_BRAND.accent ?? "#e60012", D = ACT_BRAND.dark ?? "#2b2b30";
-  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: ACT_BRAND.pinsTop === "pale" ? mixHex(A, "#ffffff", 0.7) : mixHex(A, "#000000", 0.55), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] - 0.5, H: ACT_BRAND.pinsH }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
+  const rig: InsertRig | undefined = ACT_BRAND.pins ? makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#e60012", skin: ACT_BRAND.skin ?? "#c68642", mat: A, top: ACT_BRAND.pinsTop === "pale" ? mixHex(A, "#ffffff", 0.7) : mixHex(A, "#000000", 0.55), look: world(c, new Vec(0.95, 1.1, 0.4)), tableY: c.heroAt[1] - 0.5, H: ACT_BRAND.pinsH, comp: ACT_BRAND.pinsComp, camFrom: ACT_BRAND.pinsFrom ? new THREE.Vector3(...ACT_BRAND.pinsFrom) : undefined, sg: ACT_BRAND.pinsSg }) : undefined;   // the shared insert rig (insertrig.ts): the room and the person are hidden, two sleeved forearms hold the controller
   const sd = ACT_BRAND.pins ? 1 : (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1, mx = (x: number) => (sd > 0 ? x : -0.7 - x);   // Dec 8 (face_covered): TV, table and console sit on the side AWAY from the camera (mirrored about the hero)
   const G = grp(c), OX = ACT_BRAND.pins ? 0 : 0.95; if (ACT_BRAND.pins) G.userData.insertKeep = true;   // Dec 7 (face_covered): in the act shot the TV and table sit further right, never behind his face
   actLight(G);

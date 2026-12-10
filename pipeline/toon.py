@@ -1923,12 +1923,31 @@ def build_idle_errors(shots: list) -> list[str]:
             out.append(f"buildroom shot {i} (frame {s.get('a')}): act {k!r} is idle, give it a hands-on act ({', '.join(BUILD_USE_ACTS)})")
     return out
 
+INSERT_COMPS = ("two_hands", "side34", "shelf", "shoulder", "overhead")      # mirror of insertrig.ts INSERT_COMPS (tests/test_build_format.py keeps them equal)
+INSERT_COMP_GAP = 5      # no two inserts within this many shots share a composition (Nintendo tt53: all 5 inserts were one red arm rising to a product on a flat red background)
+
+
+COMP_ACTS = {"play_game": ("two_hands", "side34", "shoulder")}      # the TV scene: a shelf / dock or a high angle adds nothing a TV and a pad do not already show (tt54: they never fit)
+
+
+def next_insert_comp(shots: list, i: int, avoid=()) -> str:
+    """the composition of the insert at shots[i]: the one not used by any insert within INSERT_COMP_GAP shots before it (or after it, when the list is being re-planned), the longest unused first; `avoid` = the ones this insert already failed with"""
+    near = {(q.get("act") or {}).get("comp") for j, q in enumerate(shots) if j != i and abs(j - i) <= INSERT_COMP_GAP and (q.get("act") or {}).get("pins")}
+    last = {}
+    for j, q in enumerate(shots[:i]):
+        if (q.get("act") or {}).get("pins") and (q.get("act") or {}).get("comp"):
+            last[q["act"]["comp"]] = j
+    pool = COMP_ACTS.get((shots[i].get("act") or {}).get("kind"), INSERT_COMPS)
+    free = [c for c in pool if c not in near and c not in avoid] or [c for c in pool if c not in near]
+    return min(free or pool, key=lambda c: last.get(c, -1))
+
+
 def shot_signature(s: dict) -> tuple:
     """Dec 4 (Chipotle: near-identical consecutive frames): what a viewer SEES of a room shot = camera preset + framing + main act + main prop (all plan data, no pixels)."""
     alt, act, b = s.get("alt") or {}, s.get("act") if isinstance(s.get("act"), dict) else {"kind": s.get("act")}, s.get("build") or {}
     q = lambda v, st=0.25: round(float(v or 0) / st) * st
     prop = ((b.get("pieces") or [{}])[-1] or {}).get("name")
-    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), prop)
+    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), act.get("comp"), prop)
 
 
 def repeated_shot_errors(shots: list) -> list[str]:
@@ -2083,7 +2102,7 @@ def vary_room_mediums(shots: list) -> int:
         best = max(cands, key=score)
         used.append(best)
         s["alt"] = slot_alt(best)
-        s["slots"] = [dict(s["alt"])] + framing.ranked_slots(shots, i, None, before_only=True)[:7]
+        s["slots"] = [dict(s["alt"])] + [a for a in framing.ranked_slots(shots, i, None, before_only=True) if a != s["alt"]][:7]
         s["slot"] = 0
         n += 1
     return n

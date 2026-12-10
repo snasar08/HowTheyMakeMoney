@@ -29,12 +29,12 @@ const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 /** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
-export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
+export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera, insert = false) {   // Dec 10: an INSERT shows only its stage: a wall plate the side-on composition happens to see stays hidden (it was re-shown here)
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
   let n = 0, hid = 0; const vis: unknown[] = [];
   scene.traverse((o) => {
     if (!o.userData.wallText) return;
-    n++; o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
+    n++; if (insert) { o.visible = false; hid++; return; } o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
     const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) { o.visible = false; hid++; } else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
   });
   scene.userData.wallTextStat = { n, hidden: hid, vis: vis };
@@ -219,7 +219,7 @@ export function probeFrame(p: ProbeIn) {
   { const cut = faceCutChars(scene, cam, new Set(hero ? [hero.root] : []), (out.product as { box?: number[] } | undefined)?.box); out.faceCut = cut.length; if (cut.length) out.faceCutAt = cut.map((o) => [+o.getWorldPosition(new THREE.Vector3()).x.toFixed(2), +o.getWorldPosition(new THREE.Vector3()).z.toFixed(2)]); }
   // ---- Dec 7: an INSERT shows only its stage (rig + product + card): any other visible thing inside the frame is a leak (a desk, a bystander's face at the edge)
   if (p.pins) { const keep = new Set<THREE.Object3D>(p.cards); scene.traverse((o) => { if (o.userData.insertRig || o.userData.insertKeep) keep.add(o); }); const leak: string[] = [];
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); leak.push(path.join("<")); } });
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (keep.has(q)) return; const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1 && leak.length < 4) { const path: string[] = []; for (let q: THREE.Object3D | null = o; q && path.length < 6; q = q.parent) path.push(q.name || q.type); const wp = m.getWorldPosition(new THREE.Vector3()); leak.push(path.join("<") + ` [${(m.geometry as THREE.BufferGeometry | undefined)?.type ?? "?"} @ ${wp.x.toFixed(1)},${wp.y.toFixed(1)},${wp.z.toFixed(1)}]`); } });
     if (leak.length) out.insertLeak = leak;
   }
   // ---- Dec 9: what each visible card SAYS at this frame vs the script's value (a count-up caught mid-way showed 1876 for 1889)
