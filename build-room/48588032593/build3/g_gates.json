@@ -1,0 +1,277 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 328,
+   "detail": "motion 0.057 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 345,
+   "detail": "motion 0.065 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 377,
+   "detail": "motion 0.064 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 393,
+   "detail": "motion 0.057 m / 0.6 s"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 10,
+   "frame": 531,
+   "detail": "face 75 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 10,
+   "frame": 549,
+   "detail": "face 76 deg off the camera"
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 11,
+   "frame": 582,
+   "detail": {
+    "n": 2,
+    "off": 1,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       0.295,
+       0.228,
+       2.33,
+       0.833,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 600,
+   "detail": "motion 0.014 m / 0.6 s"
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 11,
+   "frame": 600,
+   "detail": {
+    "n": 2,
+    "off": 1,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       0.288,
+       0.226,
+       2.321,
+       0.832,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "back_only",
+   "shot": 10,
+   "frame": 531,
+   "detail": "his face points 76 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "back_only",
+   "shot": 18,
+   "frame": 863,
+   "detail": "his face points 93 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 715,
+   "detail": "his head sits where it did in shot 12 (centre -0.39,0.09 vs -0.40,0.10; size 0.18 vs 0.17): within 10% position and 10% size"
+  },
+  {
+   "rule": "faces_lens",
+   "shot": 9,
+   "frame": 478,
+   "detail": "he faces the lens (0 deg off the camera < 25) in 11 of 21 shots (> 50%): he faces his work: profile / three-quarter"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 752,
+   "detail": "same background zone, size class and facing as shot 11: background palette 0.78 > 0.7, head size 0.23 vs 0.24, facing 1.0 vs 6.5 deg"
+  },
+  {
+   "rule": "card_text",
+   "shot": 13,
+   "frame": 678,
+   "detail": "a card shows '785M' at frame 678, the script says '788M' (a count-up caught mid-way, or a stale card)"
+  },
+  {
+   "rule": "card_text",
+   "shot": 16,
+   "frame": 789,
+   "detail": "a card shows '305M' at frame 789, the script says '306M' (a count-up caught mid-way, or a stale card)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 377,
+   "detail": "looks like shot 6: SSIM 0.49 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 715,
+   "detail": "looks like shot 12: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 328,
+   "detail": "shot 6 frames 328 and 345 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 582,
+   "detail": "shot 11 frames 582 and 600 show the same picture twice, frozen (SSIM 0.99 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 35.4,
+  "hero_pct_median": 53.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 2,
+  "min_motion": 0.014,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.258,
+   -0.108,
+   0.126
+  ],
+  "2": [
+   -0.08,
+   0.087,
+   0.181
+  ],
+  "3": [
+   0.0,
+   0.34,
+   0.25
+  ],
+  "4": [
+   -0.416,
+   -0.025,
+   0.16
+  ],
+  "5": [
+   -0.166,
+   -0.102,
+   0.128
+  ],
+  "6": [
+   -0.095,
+   0.093,
+   0.183
+  ],
+  "7": [
+   -0.275,
+   0.271,
+   0.22
+  ],
+  "8": [
+   -0.448,
+   0.086,
+   0.176
+  ],
+  "9": [
+   -0.181,
+   -0.103,
+   0.128
+  ],
+  "10": [
+   -0.079,
+   0.086,
+   0.181
+  ],
+  "11": [
+   -0.316,
+   0.301,
+   0.243
+  ],
+  "12": [
+   -0.403,
+   0.096,
+   0.171
+  ],
+  "13": [
+   -0.382,
+   -0.104,
+   0.127
+  ],
+  "14": [
+   -0.39,
+   0.091,
+   0.176
+  ],
+  "15": [
+   -0.341,
+   0.278,
+   0.225
+  ],
+  "16": [
+   0.0,
+   0.053,
+   0.172
+  ],
+  "17": [
+   -0.391,
+   -0.111,
+   0.126
+  ],
+  "18": [
+   -0.379,
+   0.088,
+   0.176
+  ],
+  "19": [
+   -0.366,
+   0.311,
+   0.247
+  ],
+  "20": [
+   0.234,
+   0.161,
+   0.158
+  ]
+ }
+}
