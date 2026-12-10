@@ -1,0 +1,107 @@
+bundle 13.9s
+still 10 9.4s
+still 25 10.0s
+still 61 7.4s
+still 89 7.5s
+still 133 7.3s
+still 149 7.3s
+[warning] [.WebGL-0x1d24003bce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 180 8.2s
+[warning] [.WebGL-0x11fc003c3200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 8.3s
+still 225 8.0s
+still 240 8.1s
+still 269 8.3s
+still 285 8.2s
+[warning] [.WebGL-0x25c403b88200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 314 8.3s
+[warning] [.WebGL-0x14ec003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 8.2s
+still 358 8.1s
+still 373 7.9s
+[warning] [.WebGL-0x4e4039ba400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 402 8.4s
+[warning] [.WebGL-0x20b4003bfc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 8.5s
+still 447 8.0s
+still 462 8.1s
+still 491 8.2s
+still 507 8.3s
+[warning] [.WebGL-0x3fd403921e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 537 7.6s
+[warning] [.WebGL-0x308403b9a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 7.6s
+still 587 7.9s
+still 604 7.8s
+[warning] [.WebGL-0x39cc03970600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 635 7.9s
+[warning] [.WebGL-0x105c003c5600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 7.7s
+still 679 7.8s
+still 694 7.8s
+[warning] [.WebGL-0x3f8c03982a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 724 8.1s
+[warning] [.WebGL-0x181c03863e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 8.2s
+still 774 8.0s
+still 791 7.9s
+[warning] [.WebGL-0x1584039e2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 822 8.1s
+[warning] [.WebGL-0x634035e8600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 8.1s
+still 866 7.9s
+still 881 7.9s
+still 907 7.7s
+still 918 7.7s
+still 940 8.9s
+still 951 8.6s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.179 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 16 (centre -0.41,0.08 vs -0.47,0.08; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 225,
+   "detail": "looks like shot 2: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 491,
+   "detail": "looks like shot 9: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 447,
+   "detail": "shot 9 frames 447 and 462 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.6,
+  "hero_pct_median": 53.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.179,
+  "jersey_colour_fails": 0
+ }
+}

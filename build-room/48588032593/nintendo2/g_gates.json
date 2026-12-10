@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.179 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 16 (centre -0.41,0.08 vs -0.47,0.08; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 225,
+   "detail": "looks like shot 2: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 491,
+   "detail": "looks like shot 9: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 447,
+   "detail": "shot 9 frames 447 and 462 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.6,
+  "hero_pct_median": 53.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.179,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.274,
+   -0.105,
+   0.127
+  ],
+  "2": [
+   -0.212,
+   0.254,
+   0.201
+  ],
+  "4": [
+   -0.368,
+   0.31,
+   0.245
+  ],
+  "5": [
+   -0.381,
+   0.09,
+   0.177
+  ],
+  "7": [
+   -0.202,
+   -0.101,
+   0.128
+  ],
+  "9": [
+   -0.173,
+   0.256,
+   0.191
+  ],
+  "10": [
+   -0.135,
+   0.335,
+   0.254
+  ],
+  "12": [
+   -0.227,
+   0.194,
+   0.16
+  ],
+  "14": [
+   -0.406,
+   -0.105,
+   0.127
+  ],
+  "16": [
+   -0.465,
+   0.081,
+   0.179
+  ],
+  "18": [
+   -0.368,
+   0.308,
+   0.245
+  ],
+  "19": [
+   -0.408,
+   0.077,
+   0.173
+  ],
+  "20": [
+   0.234,
+   0.161,
+   0.158
+  ]
+ }
+}
