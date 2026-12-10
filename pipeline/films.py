@@ -8,6 +8,7 @@ A film is due when no film was delivered yet, or the last one was delivered >= 3
 A run that is late the same day still posts, at now + 15 min; a late film simply moves the next one 3 days after it.
 
   python -m pipeline.films due [--dry] [--file F] [--force]   print + write GITHUB_OUTPUT: go, file, id, publish_at
+  python -m pipeline.films check [film.json]                  script check (pipeline/film_check.py): angle, reveal, no template moves; exit 1 = blocked
   python -m pipeline.films thumb film.mp4 thumb.jpg           1280x720 JPEG from a frame of the film
   python -m pipeline.films notes film.json notes.md           release body (title + description)
   python -m pipeline.films upload film.json film.mp4 thumb.jpg PUBLISH_AT_ISO   FILM_UPLOAD=youtube only; never raises
@@ -105,9 +106,22 @@ def is_due(items, now: dt.datetime) -> bool:
     return last is None or (today - last).days >= FILM_EVERY_DAYS
 
 
+def script_problems(items, n: int, f: dict) -> list[str]:
+    """pipeline.film_check problems of film n against the other films (the template-script gate, Dec 10)."""
+    from pipeline import film_check
+    g = dict(f)
+    g.setdefault("id", f"{n}")
+    return film_check.problems(g, [{**o, "id": o.get("id") or str(m)} for m, _, o in items if m != n], g["id"])
+
+
 def next_ready(items):
+    """Lowest id with status ready whose script passes the check (angle, reveal, no template moves); a failing one is skipped loudly."""
     for n, p, f in items:
         if f.get("status") == "ready":
+            bad = script_problems(items, n, f)
+            if bad:
+                print(f"::warning title=film script check::{p.name} is ready but blocked: " + "; ".join(bad))
+                continue
             return n, p, f
     return None
 
@@ -304,6 +318,17 @@ def main(a: list[str]) -> int:
         print(json.dumps(d))
         _gh_out({**d, "go": "true" if d["go"] else "false"})
         return 0
+    if cmd == "check":   # blocking script check (films.yml, before rendering); no file = every film with status ready
+        items = queue()
+        pick = [(n, p, f) for n, p, f in items if (_rel(p) == a[1] or p.name == Path(a[1]).name)] if len(a) > 1 else [t for t in items if t[2].get("status") == "ready"]
+        bad = 0
+        for n, p, f in pick:
+            errs = script_problems(items, n, f)
+            print(f"{p.name}: {'ok' if not errs else 'BLOCKED'}")
+            for e in errs:
+                print("  -", e)
+            bad += bool(errs)
+        return 1 if bad else 0
     if cmd == "thumb":
         thumb(a[1], a[2])
         return 0

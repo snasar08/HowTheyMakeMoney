@@ -11,6 +11,7 @@ from pipeline import films as F  # noqa: E402
 
 UTC = dt.timezone.utc
 _unpause = None
+_noscript = None
 
 
 def setUpModule():  # the real repo may be paused (content/films2d/PAUSED); the logic tests run unpaused
@@ -18,10 +19,14 @@ def setUpModule():  # the real repo may be paused (content/films2d/PAUSED); the 
     from unittest import mock
     _unpause = mock.patch.object(F, "paused", return_value=False)
     _unpause.start()
+    global _noscript   # the script check (angle / reveal / template moves) has its own tests: tests/test_film_check.py
+    _noscript = mock.patch.object(F, "script_problems", return_value=[])
+    _noscript.start()
 
 
 def tearDownModule():
     _unpause.stop()
+    _noscript.stop()
 
 
 def T(s):

@@ -1,8 +1,38 @@
 # Film guide: lessons for our own Film2D films (structure, camera, text, sound)
 
+## 0. Our film signature: "the money you don't see" (Sam, Dec 10: "make my scripts not like everybody else's")
+Our first two films (101, 102) are the generic silent "discipline film" every channel makes: Day 1 -> Day 100 counter, red inner-critic words,
+a big white "ONE COIN." card, a long silent progress montage, a gentle win. Well made, interchangeable. From film 103 on every film has this signature
+(this section wins over sections 1-7 where they disagree; sections 2-12 stay for look, camera, sound and thumbnails):
+
+**Signature in three lines**
+1. Each film follows ONE concrete money mechanism kids can understand (where a coin really goes, why a busy stall can be empty, who pays when it is "free") through a specific character with a want AND a flaw.
+2. The twist lands in the last third as a PICTURE (the audience sees something the character did not): a coin comes back, an empty slot in a row of coins, a hand behind the screen. Not a card, not a speech.
+3. The last picture changes how the viewer sees something they do every day (paying, a busy shop, a free app). Silent stays: pictures, music, few words.
+
+**What a film must have** (written into the json, checked by `pipeline/film_check.py`, blocking before "ready" and again in films.yml):
+- `"angle"`: one or two sentences: what this film shows that the typical self-improvement / money film does not. Must differ from the last 6 films.
+- `"reveal"`: the twist in one sentence; `"reveal_beat"`: the beat index where it lands, in the last 45 % of the running time.
+- A hero with a WANT (a thing he wants this week) and a FLAW (the habit or blind spot that is the reason he does not get it). The flaw is not "weak willpower": it is something he cannot see (he never looks behind the counter, he counts sales not what is left).
+- A mechanism shown in pictures: rows of coins side by side, a coin handed from person to person across sets, a lamp that is on while the till is empty. One idea per shot.
+- A setup that the reveal re-reads: the first third plants a picture (a queue, a coin, a tap), the last third shows what it really was.
+- An ending beat that is a picture of the new way of seeing, then at most one short quiet line.
+- Numbers: none, unless a well-known sourced fact; then `"sources": [...]` in the json (the check blocks digits without it). Never invent statistics. Coins drawn in a row are not statistics.
+
+**Banned or limited template moves** (blocking in `pipeline/film_check.py`):
+- Day counter: at most ONE run of consecutive beats with `day` labels, on at most 25 % of the beats, and never the spine. No Day 1 -> Day 100 -> Day 365 ladder.
+- Inner critic: no red-word monster sequence as the main device. At most 3 red lines in the whole film and at most 1 in 5 of all lines. The antagonist is a real thing in the world (a price, a cost, a person with their own reason), not a voice in his head.
+- No "ONE X." / "TEN X." big white turning-point card or line (ONE COIN., TEN MINUTES.). Turn the story with a picture.
+- No motivational poster ending: no end card command with "today", "tomorrow", "believe", "never give up", "keep going", "start now". End on the picture.
+- Titles: no "X: He Never Y. He Just Z." pattern, no "Nobody is waiting for..." line, no day numbers; a subtitle must not start with the same two words as one of the last 6 films. Prefer a plain noun title or a title that names the mechanism ("Where The Bread Coin Went").
+- No long silent progress montage as the middle: if there is a montage it is short (under 20 s) and each picture shows a different part of the mechanism, not the same effort again.
+
+**Examples that fit** (ideas to start from, always check the last 6 films first): a coin's journey through a bakery; a lemonade stand that is busy and empty (margins); a "free" game and who really pays; the hidden person behind a delivery; a rental, a repair, a subscription: where does the monthly coin go; a market haggle where both sides win.
+Existing films 101 and 102 carry `"legacy_template": true` (the one waiver, only ids 101 and 102, hard-coded): they stay queued, nothing new may use it.
+
 All numbers measured on a 1280x720, 30 fps, 158 s test film. Use them as defaults, not laws.
 
-## 1. Story arc (shape)
+## 1. Story arc (shape; the OLD template, kept for pacing numbers: use section 0 for the story itself)
 - Cold open on one quiet, relatable moment (bed, alarm). First 4 s are nearly silent: that quiet is the hook.
 - Act 1, "the loop" (about 0-72 s, 45%): the same small failure repeated with a counter ticking up (alarm, snooze, skip, tomorrow). Each repeat is shorter than the last, so it feels like it speeds up.
 - Act 2, "the turn" (72-122 s, 30%): the character finally moves (crawl, stairs, punches, gym). Montage of short effort shots, one idea per shot, a day counter jumping in big steps.
