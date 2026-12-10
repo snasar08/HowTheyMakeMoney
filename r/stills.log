@@ -1,0 +1,30 @@
+=== line 1: Film2D 0,30,60 1 thumbs101.json swangle
+bundle 17.5s
+still 0 1.6s
+still 30 1.6s
+still 60 0.8s
+=== line 2: Film2D 0,30,60 1 thumbs101_face.json swangle
+bundle 4.2s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
+=== line 3: Film2D 0,30,60 1 thumbs101_heads.json swangle
+bundle 4.3s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
+=== line 4: Film2D 0,30,60 1 thumbs102.json swangle
+bundle 4.3s
+still 0 1.7s
+still 30 1.7s
+still 60 0.8s
+=== line 5: Film2D 0,30,60 1 thumbs102_face.json swangle
+bundle 4.8s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
+=== line 6: Film2D 0,30,60 1 thumbs102_heads.json swangle
+bundle 4.2s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
