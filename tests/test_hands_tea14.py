@@ -47,7 +47,7 @@ def test_autofix_hides_a_partial_sign():
 def test_pour_inserts_never_look_from_the_handle_side():
     views = hands._views_for("hand_pour", False)
     assert views and all(hands.pour_side_ok(v) for v in views)
-    assert not hands.pour_side_ok("acthIi")          # tea13 shot 11: the camera on the kettle's handle side
+    assert hands.pour_side_ok("acthIi")          # tea13 shot 11: the camera on the kettle handle side - since Dec 10 the vessel is MIRRORED for it (acts/hands.ts), so the spout faces the lens
 
 
 def test_mid_slot_never_repeats_a_repeat_key():

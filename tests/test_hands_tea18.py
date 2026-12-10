@@ -18,10 +18,12 @@ def test_recipe_vessel_is_the_served_mug_or_cup():
     assert act["arg"]["vessel"] == "mug"
 
 
-def test_a_pour_result_never_looks_from_the_handle_side():
-    ok = [v for v in hands.MID_VIEWS if hands.pour_side_ok(v)]
-    assert ok and len(ok) < len(hands.MID_VIEWS)
-    assert not hands.pour_side_ok("actmidOr") and not hands.pour_side_ok("actmidNr") and not hands.pour_side_ok("actmidPr")
+def test_a_pour_result_never_looks_from_behind_the_vessel(monkeypatch):
+    """Dec 10: a camera more than MIRROR_X on the +x side sees the vessel MIRRORED (acts/hands.ts), so those cameras are fine; one inside the narrow near-axis band is not"""
+    from pipeline import facemap
+    assert all(hands.pour_side_ok(v) for v in ("actmidOr", "actmidNr", "actmidPr", "actmidB"))
+    monkeypatch.setitem(facemap.VIEWS, "t_band", [(0.1, 1.5, 0.35), (0.1, 1.5, 0.35), (0.0, 1.0, 0.3)])
+    assert not hands.pour_side_ok("t_band")
 
 
 def test_look_table_goes_stale_when_the_insert_camera_code_changes(monkeypatch, tmp_path):

@@ -557,6 +557,12 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
+            if os.environ.get("QG_LEARN", "1") != "0":      # Dec 10: every render teaches the planner what it measured (insert object sizes, forearm ratios per camera, head-over-work per mid camera): pipeline/hands_obj.json
+                try:
+                    from . import hands_obj
+                    hands_obj.learn(probes, cur)
+                except Exception as e:  # noqa: BLE001
+                    print(f"[quality_gates] hands_obj.learn skipped: {e}", flush=True)
             hf = check_hands(probes, cur) + check_held(probes, cur) + check_props(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):

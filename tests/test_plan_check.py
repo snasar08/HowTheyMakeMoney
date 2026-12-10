@@ -3,10 +3,15 @@ import copy
 import json
 from pathlib import Path
 
+import pytest
+
 from pipeline import plan_check
 
 ROOT = Path(__file__).resolve().parent.parent
-NINTENDO = ROOT / "content" / "scripts" / "229-build-nintendo.json"
+BUILD = next(iter(sorted((ROOT / "content" / "scripts").glob("*-build-nintendo.json"))), None)      # the BUILD fixture lives on build-room only (Dec 10: this branch has none: those tests skip, they never fail on a missing file)
+HANDS = next(iter(sorted((ROOT / "content" / "scripts").glob("*-hands-lemonade.json"))), None)
+NINTENDO = BUILD or HANDS
+needs_build = pytest.mark.skipif(BUILD is None, reason="BUILD fixture (*-build-nintendo.json) is not on this branch")
 
 
 def _write(tmp_path, d):
@@ -19,12 +24,14 @@ def _base():
     return json.loads(NINTENDO.read_text(encoding="utf-8"))
 
 
+@needs_build
 def test_clean_script_exit_0(tmp_path, capsys):
     assert plan_check.main([str(NINTENDO), "--style", "build"]) == 0
     out = capsys.readouterr().out
     assert "RESULT: ok" in out and "act=" in out and "place=" in out
 
 
+@needs_build
 def test_unknown_object_place_act_exit_1(tmp_path, capsys):
     d = _base()
     e = d["scenes"][1]["toon"][0]
@@ -35,6 +42,7 @@ def test_unknown_object_place_act_exit_1(tmp_path, capsys):
         assert f"MISSING {k}" in out
 
 
+@needs_build
 def test_no_colours_flagged(tmp_path):
     d = _base()
     d["brand"] = {"name": "Nobody", "hq": "a shop"}
@@ -48,6 +56,7 @@ def test_strict_flags_lines_without_act():
     assert loose["notes"] and len(strict["missing"]) == len(loose["missing"]) + len(loose["notes"])
 
 
+@needs_build
 def test_planner_refusal_is_reported(tmp_path):
     d = _base()
     d["scenes"][3]["toon"][0]["act"] = "gaming"      # an idle act in a build room: toon.ah_shots raises

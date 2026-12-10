@@ -149,13 +149,21 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
     a = s["act"]
     mid = str(a["kind"]).endswith("_mid")
     pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v)]
+    kind = str(a["kind"])[len(hands.ACT_PREFIX):]
     if mid and not str(a["kind"]).startswith("hand_throw") and a.get("arg", {}).get("hs") is not None:      # Dec 9: a mid's camera stays on the side of the table he stands on, facing his work, with a head box unlike the other mids'
         hs_ = int(a["arg"]["hs"])
-        heads_ = [hands.head_box(sh["view"], int((sh["act"].get("arg") or {}).get("hs", -1))) for j, sh in enumerate(shots) if j != i and str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.MID_VIEWS]
-        pool = [v for v in hands.mid_cands(hs_, heads_) if hands.spot_ok(str(a['arg'].get('spot') or 'table'), v)] or hands.mid_cands(hs_, heads_)
+        mids_ = [j for j, sh in enumerate(shots) if j != i and str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.MID_VIEWS]
+        heads_ = [hands.head_box(shots[j]["view"], int((shots[j]["act"].get("arg") or {}).get("hs", -1))) for j in mids_]
+        # Dec 10 (hands2b shot 5 / 10, same_framing): the gate compares a mid with the 3 mids BEFORE it; a swap must also keep the 3 mids AFTER it clear (the old [-3:] took the last three mids of the reel, not the neighbours)
+        near_h = [hands.head_box(shots[j]["view"], int((shots[j]["act"].get("arg") or {}).get("hs", -1))) for j in [m for m in mids_ if m < i][-3:] + [m for m in mids_ if m > i][:3]]
+        used_m = tuple(shots[j]["view"] for j in mids_)
+        pool = [v for v in hands.mid_cands(hs_, heads_, used_m, kind, near_h) if hands.spot_ok(str(a['arg'].get('spot') or 'table'), v)] or hands.mid_cands(hs_, heads_, used_m, kind, near_h)
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
+    if mid and "person_cut_edge" in rules and not arg.get("noextra"):      # Dec 10 (hands3b shot 13: a bystander of the room cut by the frame edge in a mid): the hands format needs no bystanders; the room keeps its furniture, the people go from this shot
+        arg["noextra"] = 1
+        return "bystanders hidden (a person cut by the frame edge)"
     if "repeated_picture" in rules and mid and arg.get("surf") and arg.get("hs") is not None:      # Dec 10 (tea13 shots 15 / 18): a repeated mid first changes what is around him (the table layout, then the place) before it changes camera
         hs_ = arg.get("hs")
         used = {(sh["act"]["arg"].get("spot"), hands.LAY_CLASS.get(sh["act"]["arg"].get("lay")), sh["act"]["arg"].get("hs")) for j, sh in enumerate(shots) if j != i and (sh.get("act") or {}).get("arg", {}).get("surf")}

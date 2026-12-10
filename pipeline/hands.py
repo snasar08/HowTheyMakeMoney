@@ -29,8 +29,8 @@ _OBJ = [("pour", r"cup|glass|bottle|coffee|milk|water|juice|soda|tea|drink|jug|m
         ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket")]
 ITEM_RX = [("coin", r"coin|penny|pennies|cent|chip|token"), ("cash", r"cash|bill|money|dollar|note"), ("card", r"card|ticket|pass"),
            ("bread", r"bread|toast|bun"), ("cheese", r"cheese|slice"), ("paper", r"paper|sheet|page|plane"), ("book", r"book"), ("box", r"box|gift|package|crate|snack|popcorn")]
-LIQUID = [("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
-          ("lemon", "#f2e04a"), ("coffee", "#6b3f1d"), ("oil", "#e8c23a")]
+LIQUID = [("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("lemon", "#f2e04a"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
+          ("coffee", "#6b3f1d"), ("oil", "#e8c23a")]
 DECO = {"coffee": "mug", "mug": "mug", "cup": "cup", "plant": "plant", "coins": "jar", "coin": "jar", "jar": "jar", "cash": "jar", "book": "books", "books": "books", "popcorn": "bucket",
         "bucket": "bucket", "lamp": "lamp", "headphones": "headphones", "ticket": "ticket", "phone": "phone", "card": "phone", "snack": "bucket"}
 # hq place kind -> (3D set, table style); a kind that already is a set name is used as it is
@@ -150,11 +150,12 @@ def hands_theme(script: dict) -> dict:
     wall = [str(x) for x in (b.get("wall_text") or []) if str(x).strip()]
     text = (wall[0] if wall else name)[:22]
     vessel = _vessel_of(script)
+    jug = any(re.search(r"\b(jug|pitcher)\b", str(sc.get("text") or sc.get("line") or sc.get("narration") or "").lower()) for sc in script.get("scenes") or [] if isinstance(sc, dict))      # the recipe builds the drink in a jug: its pours fill the jug until a line pours it into the cup
     sk = SKINS[_h(slug + "skin") % len(SKINS)]
     hero = {"skin": sk, "hair": ("short", "buzz", "curly", "long", "quiff")[_h(slug + "hair") % 5], "hair_color": HAIRS[_h(slug + "hc") % len(HAIRS)], "beard": "none",
             "outfit": ("hoodie", "tee")[_h(slug + "fit") % 2], "shirt": prim.lstrip("#"), "pants": "2b2f3a", "shoes": "f4f4f4", "chest": "", "trim": acc.lstrip("#"), "height": 1.0}
     return {"name": name, "set": st, "style": style, "table": _mix(prim, "#000000", 0.45), "top": _mix(acc, "#d9c9a8", 0.55) if style != "bench" else _mix("#e8ecf2", prim, 0.15),
-            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "vessel": vessel, "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
+            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "vessel": vessel, "jug": jug, "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
 
 
 def item_of(obj: str, theme_item: str = "coin") -> str:
@@ -197,6 +198,26 @@ def object_named(obj: str | None, text: str | None) -> bool:
     return any(re.search(r"\b(?:" + rx + r")", t) for k, rx in OBJ_SYN.items() if k in o)
 
 
+# Dec 10 (hands2b / hands3b, repeated_shot "same object"): every ingredient is poured from ITS OWN package (acts/hands.ts pkgOf, same order): hot water kettle, milk carton, lemon juice squeeze bottle, water jug, honey bottle, syrup bottle, cocoa / sugar tin, lemonade glass pitcher
+PKG_RX = [("pitcher", r"lemonade|squash|punch|iced"), ("kettle", r"hot water|kettle|boil|\btea\b|coffee"), ("carton", r"milk|cream"), ("lemon", r"lemon|lime|orange juice|\bjuice\b"), ("syrup", r"syrup|sauce|chocolate|caramel|ketchup"), ("honey", r"honey|maple|sirup"),
+          ("tin", r"cocoa|sugar|flour|salt|powder|spice|cinnamon"), ("jug", r"water|jug|pour")]
+CAL_OBJ = {"kettle": "hot water", "jug": "water", "carton": "milk", "pitcher": "lemonade", "lemon": "lemon juice", "honey": "honey", "syrup": "chocolate syrup", "tin": "cocoa", "bottle": "oil"}
+
+
+def pkg_of(obj: str | None) -> str:
+    """the package an ingredient is poured from (the picture of the ingredient the line names)"""
+    o = (obj or "").lower()
+    return next((k for k, rx in PKG_RX if re.search(rx, o)), "bottle")
+
+
+def target_of(line: str | None, theme: dict) -> str:
+    """the vessel a pour fills: the jug / pitcher the recipe builds the drink in until a line pours it into the cup / mug; else the vessel the recipe serves (mug / cup)"""
+    ln = (line or "").lower()
+    if theme.get("jug") and not re.search(r"\b(cup|mug|glass)\b", ln):
+        return "pitcher"
+    return "mug" if (theme.get("vessel") or "mug") in ("mug", "cup") else "tumbler"
+
+
 def liquid_of(obj: str, fallback: str = "#6b3f1d") -> str:
     o = (obj or "").lower()
     return next((c for w, c in LIQUID if w in o), fallback)
@@ -215,6 +236,8 @@ def act_for(sc: dict, theme: dict) -> dict:
         arg["vessel"] = theme["vessel"]
     line = re.sub(r"\s+", " ", str(sc.get("text") or sc.get("line") or sc.get("narration") or "")).strip()[:140]
     arg.update(line=line, **({"reveal": "teabag"} if kind == "open" and re.search(r"tea ?bag", line, re.I) else {}))        # the sentence: the room keeps only props it names; a box that "takes out a tea bag" shows the bag coming out
+    if kind == "pour":
+        arg.update(pkg=pkg_of(obj), target=target_of(line, theme))
     arg.update(skin="#" + str((theme.get("hero") or {}).get("skin") or "c68642").lstrip("#"), kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
@@ -586,8 +609,8 @@ def ins_spread(v: str, hist: list) -> float:
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
-SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
-SUB_NEEDS = {("serve", "dunk"): r"tea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"timer|minutes?|steep|time"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
+SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+SUB_NEEDS = {("serve", "dunk"): r"\btea", ("serve", "sip"): r"sip|drink|enjoy|taste|warm|ready", ("serve", "stir"): r"stir|mix|swirl|spoon|even|sweeten", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 HEAD_FOV = 62.0
 SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
@@ -799,12 +822,18 @@ def head_fits(view: str, hs: int) -> bool:
     return abs(cx) + r / (1080 / 1920) <= HEAD_X_PLAN and abs(cy) + r <= 0.9 and hero_up(view, hs) >= HERO_UP_PLAN and r <= HEAD_R_PLAN
 
 
-def mid_cands(hs: int, heads: list) -> list:
-    """The mid cameras for a person standing on side hs: the camera on his side of the table (so the shot looks at his profile / three-quarter face, never the lens), whose head box is not the same as any of the last 3 mids'."""
+def mid_cands(hs: int, heads: list, used: tuple = (), kind: str | None = None, near: list | None = None) -> list:
+    """The mid cameras for a person standing on side hs: the camera on his side of the table (so the shot looks at his profile / three-quarter face, never the lens), whose head box is not the same as any of the last 3 mids'.
+    Dec 10 (hands2b / hands3b: a mid camera used twice = repeated_shot 0.53-0.68, work_hidden): never a camera another mid of the reel already uses while a fresh one is left, never one the renderer measured hiding this act's work behind his head
+    (hands_obj.head_bad). near = the head boxes the gate compares with (the 3 mids before + the 3 after in the playing order; the planner has only the earlier ones)."""
+    from . import hands_obj
     base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
+    if kind:
+        base = [v for v in base if not hands_obj.head_bad(v, hs, kind)] or base
     ok_all = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads)]      # Dec 10 (tea13 shot 18 vs 7, SSIM 0.50): the repeat gate compares a mid with EVERY earlier shot: first a head box unlike all earlier mids'
-    ok = ok_all or [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads[-3:])]
-    return ok or base or [v for v in MID_VIEWS if view_ok(v) and head_fits(v, hs)] or [v for v in MID_VIEWS if view_ok(v)]
+    ok = ok_all or [v for v in base if not any(same_framing(head_box(v, hs), h) for h in (heads[-3:] if near is None else near))]
+    pool = ok or base or [v for v in MID_VIEWS if view_ok(v) and head_fits(v, hs)] or [v for v in MID_VIEWS if view_ok(v)]
+    return [v for v in pool if v not in used] or pool
 
 
 def facemap_x(view: str) -> float:
@@ -833,6 +862,7 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     return ok[0]
 
 
+MIRROR_X = 0.2                                                               # acts/hands.ts pour: a camera whose x is more than this past the look point sees the vessel mirrored
 POUR_HANDLE_CONE = 1.7                                                       # Dec 10 (hands2 / hands3: spout_hidden from cameras 58-59 degrees off the pour axis, actmidNr / actmidPr / acthI*): the vessel body hides the spout up to ~60 degrees (was 50)
 
 
@@ -842,6 +872,8 @@ def pour_side_ok(view: str) -> bool:
     from . import facemap
     f, t, lk = facemap.VIEWS[view]
     vx, vz = (f[0] + t[0]) / 2 - lk[0], (f[2] + t[2]) / 2 - lk[2]
+    if vx > MIRROR_X:      # Dec 10: acts/hands.ts pour mirrors the vessel for a camera more than 0.2 m to the +x side (spout toward the lens), so those cameras see the spout: only the band the mirror does not cover is filtered
+        return True
     return not (vx > 0 and abs(vz) < POUR_HANDLE_CONE * vx)
 
 
@@ -872,6 +904,29 @@ def result_of(shots: list) -> list[list[int]]:
     return groups
 
 
+def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list):
+    """The hand step of an insert piece (Dec 10, hands2b / hands3b): the steps of the line not shown yet first, then those no other line showed; of those, the ones whose OBJECT (hands_obj.sig, measured: height + width) no earlier insert of this act showed
+    (the gate's repeated_objects: the same height within 5% and about the same width = the same object). Returns the step, None when nothing is measured (the old order applies) or False when every step would repeat an object: the piece then becomes a
+    result shot (the hero does the act at the counter), another kind of picture, never the same object again."""
+    from . import hands_obj
+    bk = base[len(ACT_PREFIX):]
+    subs = SUBS.get(bk) or [""]
+    txt = (str(arg.get("line") or "") + " " + str(arg.get("obj") or "")).lower()
+    subs = [x for x in subs if not SUB_NEEDS.get((bk, x)) or re.search(SUB_NEEDS[(bk, x)], txt)] or subs[:1]
+    if not subs[0]:
+        return None
+    mine = line_subs.get(str(arg.get("line") or ""), [])
+    order = [x for x in subs if x not in mine and (base, x) not in reel_subs] + [x for x in subs if x not in mine and (base, x) in reel_subs]
+    pk, tg = str(arg.get("pkg") or ""), str(arg.get("target") or "")
+    sg = {x: hands_obj.sig(bk, x, pk, tg) for x in subs}
+    if not any(sg.values()):
+        return None
+    free = [x for x in order if not any(hands_obj.clash(sg[x], q) for kk, q in ins_sigs if kk == bk)]
+    if free:
+        return free[0]
+    return False if order else None
+
+
 def ah_hands(shots: list, plan: dict) -> None:
     """Whatever the generic passes did: every shot is in the brand's own workspace with the one recurring person (brand-coloured shirt), shows hand acts only
     (never idle), carries the theme. EVERY STEP (sentence) ends with its RESULT shot: the act's `_mid` twin (the outcome holds: the plane has flown and landed by the tape
@@ -894,6 +949,8 @@ def ah_hands(shots: list, plan: dict) -> None:
     groups = result_of(shots)
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
+    from . import hands_obj
+    ins_sigs, mid_used = [], []                                                                     # Dec 10: (act, (height, width)) of every planned insert's object, the cameras of the mids so far
     ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
     from . import hands_look as _hl
     look = _hl.Look(th)
@@ -921,23 +978,31 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a.pop(q, None)                                                         # the views below ARE the variety
             base = k[:-4] if k.endswith("_mid") else k
             result = j == len(g) - 1 or (j > 0 and j % 3 == 0) or (base == "hand_throw" and j > 0)   # the sentence's last piece shows its result; a mid beat after 3 close-ups; a THROW has one close-up (the wind-up), the rest is the flight
+            sub_pre = None
+            if not result and base != "hand_throw":      # Dec 10 (hands2b / hands3b, repeated_shot "same object"): pick this insert's hand step NOW, against the objects the earlier inserts showed (hands_obj.sig: measured by the real renderer)
+                sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs)
+                if sub_pre is False:      # every hand step of this piece would show an object an earlier insert of this act already showed: the piece is the hero doing the act at the counter (a result shot), another kind of shot
+                    result, sub_pre = True, None
             a["kind"] = base + ("_mid" if result else "")
             if result:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
             hs = -1 if n_mid % 2 == 0 else 1
-            cands = mid_cands(hs, mid_heads) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
+            cands = mid_cands(hs, mid_heads, tuple(mid_used), base[len(ACT_PREFIX):]) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
             if result and base == "hand_pour":      # Dec 10 (hands2 / hands3 spout_hidden + spout_away on the pour mids): a pour result never looks from the vessel's handle side either
                 cands = [v for v in cands if pour_side_ok(v)] or cands
             adj = bool(not result and last_ins and last_ins[0] == idx - 1 and last_ins[1] == base)
             if adj:      # Dec 10 (tea16 shots 13 / 14: two pours in a row): the second insert of the same step is a clearly different composition: another angle band (side-on vs three-quarter) and the other side of the room when the cameras allow
                 c2 = [v for v in cands if angle_band(v) != last_ins[2] and cam_side(v) != last_ins[3]] or [v for v in cands if angle_band(v) != last_ins[2]] or [v for v in cands if cam_side(v) != last_ins[3]]
                 cands = c2 or cands
+            if not result and sub_pre:      # Dec 10: a camera that measured a forearm longer than the gate allows for this (act, step, package) is not planned again
+                cands = [v for v in cands if not hands_obj.fore_bad(v, base, sub_pre, str((a.get("arg") or {}).get("pkg") or ""))] or cands
             s["view"] = _pick(cands, lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
             subs = SUBS.get(base[len(ACT_PREFIX):]) or [""]
             _txt = (str((a.get("arg") or {}).get("line") or "") + " " + str((a.get("arg") or {}).get("obj") or "")).lower()
             subs = [x for x in subs if not SUB_NEEDS.get((base[len(ACT_PREFIX):], x)) or re.search(SUB_NEEDS[(base[len(ACT_PREFIX):], x)], _txt)] or subs[:1]
             if result and not a["kind"].startswith("hand_throw"):
                 mid_heads.append(head_box(s["view"], hs if facemap_x(s["view"]) * hs >= 0.9 else -hs))
+                mid_used.append(s["view"])
                 if facemap_x(s["view"]) * hs < 0.9:
                     hs = -hs                                                                 # (a fallback camera on the other side: he stands on that side)
                 n_mid += 1
@@ -953,10 +1018,13 @@ def ah_hands(shots: list, plan: dict) -> None:
                 if not result:      # a step shows each of its hand steps once, and prefers one no other line of the reel has shown (two pours into the same cup = the same picture)
                     mine = line_subs.setdefault(lk_, [])
                     pick = [x for x in subs if x not in mine and (base, x) not in reel_subs] or [x for x in subs if x not in mine] or subs
-                    sub_i = pick[0]
+                    sub_i = sub_pre or pick[0]
                     mine.append(sub_i)
                     reel_subs.add((base, sub_i))
                     last_sub[lk_] = sub_i
+                    sg_ = hands_obj.sig(base[len(ACT_PREFIX):], sub_i, str(a["arg"].get("pkg") or ""), str(a["arg"].get("target") or ""))
+                    if sg_:
+                        ins_sigs.append((base[len(ACT_PREFIX):], sg_))
                 else:
                     sub_i = last_sub.get(lk_, subs[0])
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
