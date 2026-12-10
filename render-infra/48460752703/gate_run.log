@@ -1,0 +1,155 @@
+bundle 17.6s
+still 10 15.7s
+still 25 14.4s
+still 52 11.3s
+still 66 11.6s
+still 91 11.3s
+still 105 11.3s
+still 133 11.4s
+still 149 11.4s
+still 180 12.3s
+still 196 12.1s
+still 225 11.5s
+still 240 11.4s
+still 269 11.9s
+still 285 12.2s
+still 314 12.2s
+still 329 12.1s
+still 358 11.4s
+still 373 11.5s
+still 402 12.0s
+still 418 12.1s
+still 447 12.4s
+still 462 12.2s
+still 491 11.7s
+still 507 11.6s
+still 537 11.7s
+still 555 11.5s
+still 587 12.0s
+still 604 12.0s
+still 635 11.7s
+still 650 11.8s
+still 679 11.5s
+still 694 11.4s
+still 724 12.1s
+still 742 12.1s
+still 774 12.4s
+still 791 12.2s
+still 822 12.1s
+still 837 12.1s
+still 866 11.5s
+still 881 11.7s
+still 907 11.0s
+still 918 11.3s
+still 940 13.5s
+still 951 13.4s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 52,
+   "detail": "1 face(s) cut by the frame edge at [[3.23, -3.56]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 66,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 91,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 105,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 133,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 149,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 447,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 462,
+   "detail": "1 face(s) cut by the frame edge at [[3.21, -3.52]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 12,
+   "frame": 537,
+   "detail": "product piece covers 0.133 of the frame (< 0.15)"
+  },
+  {
+   "rule": "product_small",
+   "shot": 14,
+   "frame": 635,
+   "detail": "product piece covers 0.118 of the frame (< 0.15)"
+  },
+  {
+   "rule": "product_small",
+   "shot": 16,
+   "frame": 724,
+   "detail": "product piece covers 0.134 of the frame (< 0.15)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 16,
+   "frame": 742,
+   "detail": "the product touches or leaves the frame edge [-0.982, -0.284, 0.808, 0.157]"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 7,
+   "frame": 329,
+   "detail": "one flat colour covers 56% of the product (> 50%): a blank face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 91,
+   "detail": "looks like shot 1: SSIM 0.82 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 133,
+   "detail": "looks like shot 1: SSIM 0.97 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 41.8,
+  "hero_pct_median": 55.6,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.192,
+  "jersey_colour_fails": 0
+ }
+}
