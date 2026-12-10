@@ -1,0 +1,265 @@
+bundle 13.8s
+still 10 9.3s
+still 25 9.5s
+still 52 7.6s
+still 66 7.6s
+still 91 7.4s
+still 105 7.6s
+still 133 7.7s
+still 149 7.6s
+still 180 8.2s
+still 196 8.3s
+still 225 7.7s
+still 240 7.7s
+still 269 8.1s
+still 285 8.1s
+still 314 8.3s
+still 329 8.3s
+still 358 7.8s
+still 373 8.0s
+still 402 8.3s
+still 418 8.4s
+still 447 8.1s
+still 462 8.0s
+still 491 8.0s
+still 507 8.1s
+still 537 8.2s
+still 555 8.2s
+still 587 8.3s
+still 604 8.2s
+still 635 8.2s
+still 650 8.1s
+still 679 7.8s
+still 694 7.9s
+still 724 8.3s
+still 742 8.2s
+still 774 8.1s
+still 791 8.3s
+still 822 8.3s
+still 837 8.3s
+still 866 8.1s
+still 881 8.2s
+still 907 7.8s
+still 918 7.8s
+still 940 8.6s
+still 951 8.6s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "text_off_screen",
+   "shot": 3,
+   "frame": 133,
+   "detail": {
+    "in_world_sign_cut": {
+     "name": "sign",
+     "box": [
+      0.54,
+      0.17,
+      1.35,
+      0.46
+     ]
+    }
+   }
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 3,
+   "frame": 149,
+   "detail": {
+    "in_world_sign_cut": {
+     "name": "sign",
+     "box": [
+      0.55,
+      0.17,
+      1.36,
+      0.46
+     ]
+    }
+   }
+  },
+  {
+   "rule": "face_covered",
+   "shot": 6,
+   "frame": 269,
+   "detail": "a card covers 6% of his face (card [-1.003, 0.462, 0.114, 0.942], face [-0.148, 0.114, 0.615, 0.543])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 6,
+   "frame": 285,
+   "detail": "a card covers 6% of his face (card [-1.003, 0.464, 0.115, 0.943], face [-0.154, 0.104, 0.61, 0.534])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 8,
+   "frame": 373,
+   "detail": "a card covers 10% of his face (card [-0.106, 0.458, 0.994, 0.943], face [-0.423, 0.11, 0.328, 0.532])"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 418,
+   "detail": "motion 0.039 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 507,
+   "detail": "a card covers 8% of his face (card [-0.11, 0.47, 0.997, 0.944], face [-0.426, 0.101, 0.34, 0.532])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 587,
+   "detail": "a card covers 6% of his face (card [-0.995, 0.464, 0.108, 0.944], face [-0.153, 0.11, 0.599, 0.533])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 604,
+   "detail": "a card covers 6% of his face (card [-0.997, 0.46, 0.109, 0.943], face [-0.135, 0.11, 0.619, 0.534])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 19,
+   "frame": 866,
+   "detail": "a card covers 9% of his face (card [-0.115, 0.467, 1.003, 0.943], face [-0.444, 0.104, 0.317, 0.532])"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 19,
+   "frame": 881,
+   "detail": "a card covers 9% of his face (card [-0.118, 0.463, 1.007, 0.942], face [-0.444, 0.104, 0.309, 0.528])"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 21,
+   "frame": 940,
+   "detail": "face 180 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 21,
+   "frame": 951,
+   "detail": "face 176 deg off the camera"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 52,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 66,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 91,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 133,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 149,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 180,
+   "detail": "product piece covers 0.000 of the frame (< 0.15)"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 196,
+   "detail": "product piece covers 0.000 of the frame (< 0.15)"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 5,
+   "frame": 225,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 5,
+   "frame": 240,
+   "detail": "4 colour(s), one plain face covers 79% of the product"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 5,
+   "frame": 240,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 6,
+   "frame": 269,
+   "detail": "4 colour(s), one plain face covers 59% of the product"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 6,
+   "frame": 285,
+   "detail": "4 colour(s), one plain face covers 67% of the product"
+  },
+  {
+   "rule": "product_small",
+   "shot": 7,
+   "frame": 314,
+   "detail": "product piece covers 0.000 of the frame (< 0.15)"
+  },
+  {
+   "rule": "product_small",
+   "shot": 7,
+   "frame": 329,
+   "detail": "product piece covers 0.000 of the frame (< 0.15)"
+  },
+  {
+   "rule": "card_hidden",
+   "shot": 8,
+   "frame": 358,
+   "detail": "1 card(s) planned, 0 on screen"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 8,
+   "frame": 373,
+   "detail": "the held product covers his face"
+  },
+  {
+   "rule": "product_small",
+   "shot": 9,
+   "frame": 402,
+   "detail": "product piece covers 0.000 of the frame (< 0.15)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 32.9,
+  "hero_pct_median": 54.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 2,
+  "min_motion": 0.039,
+  "jersey_colour_fails": 0
+ }
+}
