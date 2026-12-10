@@ -34,12 +34,28 @@ def head_at(s: dict, frac: float) -> tuple[float, float, float] | None:
     return c[0], c[1], abs(t[1] - c[1])
 
 
+def _measured(alt: dict, h: tuple) -> tuple:
+    """What the renderer was MEASURED to do where the camera model above is not exact (Nintendo tt52 / tt53, every sample of these configurations agreed): a camera on his RIGHT (yaw > 0) at the close size (fr .58) frames him
+    at (cx -0.18, cy 0.23, r 0.18) whatever its dx / yaw (5 of 5 renders; the model said r 0.25); at the medium size with no pan (dx 0) his head sits at cx -0.26 (model -0.42; 2 of 2); at the full size panned right (dx .5) at cx -0.33 (model -0.44; 3 of 3)."""
+    yaw, fr, dx = float(alt.get("yaw") or 0.0), alt.get("fr"), float(alt.get("dx") or 0.0)
+    if yaw <= 0 or fr is None:
+        return h
+    if fr > 0.5:
+        return (-0.18, 0.23, 0.18)
+    if abs(fr - 0.42) < 1e-6 and dx == 0.0 and not alt.get("camY"):
+        return (-0.26, h[1], h[2])
+    if abs(fr - 0.3) < 1e-6 and dx >= 0.5:
+        return (-0.33, h[1], h[2])
+    return h
+
+
 def head_box(s: dict) -> tuple[float, float, float] | None:
     """median over the gate's two frames, the way check_framing medians a shot's probed frames"""
     hs = [h for h in (head_at(s, f) for f in PROBE_AT) if h]
     if not hs:
         return None
-    return tuple(statistics.median(h[i] for h in hs) for i in range(3))
+    box = tuple(statistics.median(h[i] for h in hs) for i in range(3))
+    return _measured(s.get("alt") or {}, box) if (s.get("act") or {}).get("kind") in ("show_product", "play_game") else box
 
 
 CLASH_MARGIN = 1.5      # the planner wants every head box this many gate-thresholds away from the 3 before it (the gate's own limit is 1.0): room for the model's small error
