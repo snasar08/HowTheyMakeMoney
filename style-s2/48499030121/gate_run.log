@@ -1,0 +1,77 @@
+bundle 17.9s
+still 10 9.9s
+still 25 10.2s
+still 54 15.7s
+still 70 15.0s
+still 102 13.3s
+still 118 12.2s
+still 148 10.6s
+still 163 10.4s
+still 192 10.4s
+still 208 10.7s
+still 240 10.6s
+still 257 10.6s
+still 289 12.0s
+still 305 12.0s
+still 335 12.1s
+still 350 12.1s
+still 377 13.5s
+still 392 13.4s
+still 419 12.3s
+still 434 12.5s
+still 462 11.3s
+still 477 11.1s
+still 507 12.1s
+still 526 12.2s
+still 561 11.9s
+still 580 12.1s
+still 615 14.1s
+still 633 14.0s
+still 668 11.7s
+still 687 11.5s
+still 719 11.8s
+still 733 11.9s
+still 758 12.2s
+still 769 12.2s
+still 786 9.7s
+still 790 9.6s
+still 804 11.3s
+still 816 11.2s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 6: blurred-picture difference 33.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 6: blurred-picture difference 29.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 66.3,
+  "hero_pct_median": 72.35,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.599,
+  "jersey_colour_fails": 0
+ }
+}
