@@ -1,0 +1,165 @@
+bundle 17.7s
+still 5 15.0s
+still 13 14.4s
+still 27 15.7s
+still 34 15.8s
+still 48 12.6s
+still 57 12.6s
+still 73 14.8s
+still 81 14.8s
+still 96 12.5s
+still 105 12.8s
+still 121 14.6s
+still 129 14.6s
+still 145 14.5s
+still 156 14.8s
+still 181 14.4s
+still 197 14.4s
+still 229 14.4s
+still 245 14.2s
+still 277 13.9s
+still 293 13.8s
+still 325 14.5s
+still 341 14.5s
+still 372 12.8s
+still 387 12.8s
+still 416 14.1s
+still 431 14.2s
+still 458 15.6s
+still 471 15.6s
+still 495 13.9s
+still 508 14.0s
+still 532 14.6s
+still 545 14.5s
+still 569 13.1s
+still 582 13.2s
+still 606 13.3s
+still 619 13.4s
+still 643 14.4s
+still 656 14.4s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 2.4 x the hand's size on screen (17% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 9,
+   "frame": 277,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (15% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 10,
+   "frame": 325,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 10,
+   "frame": 341,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.406
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.406
+    }
+   ]
+  },
+  {
+   "rule": "product_generic",
+   "shot": 13,
+   "frame": 458,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 16,
+   "frame": 569,
+   "detail": "a forearm shows 2.1 x the hand's size on screen (11% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 5,
+   "frame": 121,
+   "detail": "'CylinderGeometry' hangs 1.09 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 121,
+   "detail": "his head sits where it did in shot 1 (centre -0.40,0.24 vs -0.40,0.22; size 0.27 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 325,
+   "detail": "his head sits where it did in shot 5 (centre -0.38,0.21 vs -0.40,0.24; size 0.25 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 416,
+   "detail": "looks like shot 3: SSIM 0.68 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 532,
+   "detail": "looks like shot 5: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 643,
+   "detail": "looks like shot 6: SSIM 0.46 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 229,
+   "detail": "insert looks like the earlier insert of shot 4: object-crop SSIM 0.46 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 606,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.48 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 277,
+   "detail": "insert shows the same object as the earlier insert of shot 7 (height 0.358 / 0.354 m, width 0.32 / 0.24 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 495,
+   "detail": "insert shows the same object as the earlier insert of shot 13 (height 0.385 / 0.385 m, width 0.24 / 0.24 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 16,
+  "jersey_colour_warnings": 0
+ }
+}
