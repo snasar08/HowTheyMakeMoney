@@ -2032,15 +2032,30 @@ SIZE_CLASSES = {"full": {"k": 1.4, "fr": 0.30, "dy": 0.0}, "medium": {"k": 1.0, 
 DOOR_ACTS = ("open_door", "door_wave")
 
 
+def framing_pool() -> list:
+    """every framing slot: (size class, camera side, background zone, hero position)"""
+    import itertools
+    return list(itertools.product(tuple(SIZE_CLASSES), PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS))
+
+
+def slot_alt(c: tuple) -> dict:
+    cls, side, zone, pos = c
+    alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}
+    alt.update(SIZE_CLASSES[cls]); alt["yaw"], alt["dx"] = side * zone, pos
+    return alt
+
+
 def vary_room_mediums(shots: list) -> int:
     """Dec 7/8 (Nintendo: every medium was the same hero-at-a-desk picture, grinning at the lens): each room ACT shot (not an insert, not a door shot) takes a (size class, camera side, background zone, hero position)
     combination NOT used yet in this reel (the pool resets when it is spent), and never one whose (size class, side, zone) matches any of the previous 4 mediums = the same size AND the same facing; the one least like the previous three wins
-    (the previous shot must also switch side: he faces his work, so the camera swings round to his profile / three-quarter, never to the lens). Returns how many shots changed."""
-    import itertools
-    pool = list(itertools.product(tuple(SIZE_CLASSES), PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS))
+    (the previous shot must also switch side: he faces his work, so the camera swings round to his profile / three-quarter, never to the lens).
+    Dec 9 (Nintendo tt52: same_framing on 5 shots, the autofix never converged): the slot's HEAD BOX is computed here (pipeline/framing.py: the camera + hero placement, the same function the gate compares with) and a slot whose box is within the
+    gate's thresholds of any of the 3 shots before it is never taken (CLASH_MARGIN keeps a margin); the shot keeps the ranked list of the other clear slots (`slots`, `slot` = the one in use) for the autofix. Returns how many shots changed."""
+    from . import framing
+    pool = framing_pool()
     used: list = []
     n = 0
-    for s in shots:
+    for i, s in enumerate(shots):
         a = s.get("act") or {}
         if not s.get("build") or s.get("cam") or a.get("pins") or not a.get("kind") or a.get("kind") in DOOR_ACTS:
             continue
@@ -2059,13 +2074,36 @@ def vary_room_mediums(shots: list) -> int:
             if used and c[1] == used[-1][1]:
                 sc -= 100      # the camera side flips every shot
             return sc
-        best = max(fresh, key=score)
+        memo: dict = {}
+        def clr(c):
+            if c not in memo:
+                memo[c] = framing.clearance(shots, i, slot_alt(c), None, before_only=True)
+            return memo[c]
+        cands = [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool, key=clr)]
+        best = max(cands, key=score)
         used.append(best)
-        cls, side, zone, pos = best
-        alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}
-        alt.update(SIZE_CLASSES[cls]); alt["yaw"], alt["dx"] = side * zone, pos
-        s["alt"] = alt
+        s["alt"] = slot_alt(best)
+        s["slots"] = [dict(s["alt"])] + framing.ranked_slots(shots, i, None, before_only=True)[:7]
+        s["slot"] = 0
         n += 1
+    return n
+
+
+def repair_framing(shots: list) -> int:
+    """Dec 9: after every later planner pass (vary_similar_shots may have nudged an alt): a shot whose head box still clashes with one of the 3 before it takes the next slot of its list. Returns how many changed."""
+    from . import framing
+    n = 0
+    for _ in range(4):
+        bad = sorted({i for i, _j in framing.clashes(shots)})
+        if not bad:
+            break
+        for i in bad:
+            if shots[i].get("cam") or not shots[i].get("build") or not shots[i].get("slots"):      # (only shots the planner gave a slot list: the warehouse's down-the-aisle camera and the door shots stay)
+                continue
+            pick = framing.next_slot(shots, i)
+            if pick and pick["alt"] != shots[i].get("alt"):
+                shots[i]["alt"], shots[i]["slots"], shots[i]["slot"], shots[i]["tried"] = pick["alt"], pick["slots"], pick["slot"], pick["tried"]
+                n += 1
     return n
 
 
@@ -2268,6 +2306,7 @@ def ah_build(shots: list) -> None:
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
     vary_room_mediums(shots)      # Dec 7/8: every room act shot takes a new (size class, side, zone, position); he faces his work, never the lens
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
+    repair_framing(shots)      # Dec 9: the head boxes the gate will measure (same_framing) are checked HERE, before any render
 
 
 def ah_shots(plan: dict) -> list:

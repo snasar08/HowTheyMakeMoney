@@ -424,3 +424,47 @@ def test_quick_mode_switch_and_frames(monkeypatch):
     shots = [{"a": 0, "n": 10}, {"a": 10, "n": 10}]
     assert qg.quick_frames([2, 6, 12, 16], shots) == [2, 6, 12, 16]      # the 2-frame gate set is kept whole
     assert qg.quick_frames([1, 3, 5, 7, 9, 12], shots) == [1, 5, 12]      # more than 2: the earliest + the frame the repeat check judges (ps[len // 2])
+
+
+def _nintendo_plan():
+    import json
+    from pipeline import toon
+    s = json.loads((ROOT / "content/scripts/229-build-nintendo.json").read_text(encoding="utf-8"))
+    return toon.ah_shots(toon.make_plan(s))
+
+
+def _planned_probes(shots):
+    from pipeline import framing
+    out = []
+    for i, s in enumerate(shots):
+        h = framing.shot_head(s)
+        if h is not None:
+            out.append({"shot": i, "f": s["a"], "hero": {"box": [0, 0, 1, 1]}, "head": {"cx": h[0], "cy": h[1], "r": h[2]}, "face": {"ang": 60}})
+    return out
+
+
+def test_planner_gives_the_nintendo_script_no_same_framing_pairs_before_any_render():
+    """Dec 9 (Nintendo tt52: same_framing on shots 4 / 5 / 9 / 12 / 14, the autofix never converged): the PLANNER computes every shot's head box from the camera + hero placement and the gate's own check_framing finds no pair"""
+    shots = _nintendo_plan()
+    probes = _planned_probes(shots)
+    assert len(probes) >= 12
+    assert not [x for x in qg.check_framing(probes) if x["rule"] == "same_framing"]
+    room = [s for s in shots if s.get("slots")]
+    assert room and all(s["slots"][0] == s["alt"] and s["slot"] == 0 and len(s["slots"]) >= 2 for s in room)      # every room shot keeps its ranked list of clear slots
+
+
+def test_autofix_same_framing_moves_to_the_next_planner_slot_not_a_guess():
+    shots = _nintendo_plan()
+    i = next(n for n, s in enumerate(shots) if s.get("slots") and n > 2)
+    first = shots[i]["slots"]
+    v = {"fails": [{"rule": "same_framing", "shot": i, "frame": shots[i]["a"], "detail": "x"}]}
+    done = qg.autofix(shots, v)
+    assert shots[i]["slots"][0] == first[0] and shots[i]["alt"] in first[1:] and shots[i]["slot"] >= 1 and any(f"shot {i}: same framing" in d for d in done)
+    from pipeline import framing
+    assert framing.clearance(shots, i, shots[i]["alt"]) >= framing.CLASH_MARGIN
+
+
+def test_cartridge_is_one_solid_block_so_its_insert_reaches_15_percent():
+    """Dec 9 (Nintendo tt52 insert 17): the cartridge + dock silhouette was a T (cartridge narrower than the dock) with 0.109 of the frame visible at its largest camera; the cartridge is as wide as the dock now"""
+    src = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
+    assert 'box(cart, 0.145, 0.13, 0.022' in src and 'box(g, 0.16, 0.09, 0.14, "#3a3f4a"' in src

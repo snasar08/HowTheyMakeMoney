@@ -157,6 +157,22 @@ def _shot_median(ps: list[dict], get):
     return statistics.median(v) if v else None
 
 
+def framing_distance(a, b) -> float:
+    """Dec 9: how far apart two head boxes (cx, cy, r) are, in units of the same_framing thresholds: <= 1.0 = the SAME picture (position within 10% of the frame AND size within 10%).
+    The one function the gate and the planner (pipeline/framing.py) both use."""
+    (cx, cy, r), (cx2, cy2, r2) = a, b
+    return max(abs(cx - cx2) / 2 / FRAME_POS, abs(cy - cy2) / 2 / FRAME_POS, abs(r - r2) / max(r, r2, 1e-6) / FRAME_SIZE)
+
+
+def shot_heads(probes: list[dict]) -> dict:
+    """{shot: (cx, cy, r)}: each hero shot's head box, the median over its probed frames (what check_framing compares)"""
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int) and p.get("hero") and not p.get("insert") and not p.get("pins") and p.get("head"):
+            by.setdefault(p["shot"], []).append(p["head"])
+    return {sh: (statistics.median(h["cx"] for h in hd), statistics.median(h["cy"] for h in hd), statistics.median(h["r"] for h in hd)) for sh, hd in by.items()}
+
+
 def check_framing(probes: list[dict]) -> list[dict]:
     """Dec 8 (Nintendo tt50: every medium was the same grin at the same size in the same red room).
     same_framing: a shot's head box (centre + size, median over its probed frames) within 10% of any of the previous 3 non-insert shots = fail.
@@ -189,7 +205,7 @@ def check_framing(probes: list[dict]) -> list[dict]:
             fails.append({"rule": "back_only", "shot": last, "frame": lp[-1].get("f"), "detail": f"the Short ENDS on his back (face {la:.0f} deg off the camera in the last frame): end with his face visible"})
     for n, (sh, cx, cy, r, _a, f) in enumerate(rows):
         for sj, cx2, cy2, r2, _a2, _f2 in rows[max(0, n - FRAME_LOOKBACK):n]:
-            if abs(cx - cx2) / 2 <= FRAME_POS and abs(cy - cy2) / 2 <= FRAME_POS and abs(r - r2) / max(r, r2, 1e-6) <= FRAME_SIZE:
+            if framing_distance((cx, cy, r), (cx2, cy2, r2)) <= 1.0:
                 fails.append({"rule": "same_framing", "shot": sh, "frame": f, "detail": f"his head sits where it did in shot {sj} (centre {cx:.2f},{cy:.2f} vs {cx2:.2f},{cy2:.2f}; size {r:.2f} vs {r2:.2f}): within {FRAME_POS:.0%} position and {FRAME_SIZE:.0%} size"})
                 break
     fr = [(a, sh, f) for sh, _x, _y, _r, a, f in rows if a is not None]
@@ -492,23 +508,14 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             a["yaw"] = round(max(-0.6, min(0.6, y * 1.8 if abs(y) < 0.55 else -y)), 3)
             shots[i]["alt"] = a
             done.append(f"shot {i}: faces the lens, camera yaw {a['yaw']}")
-    for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 8: the same head box as an earlier shot: another size class and another pan
-        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build"):
-            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
-            n = int(a.get("framingFix", 0))
-            classes = [{"fr": 0.42, "camY": 0.35, "k": 1.0}, {"fr": 0.30, "k": 1.4}, {"fr": 0.58, "k": 1.0}, {"fr": 0.42, "k": 1.0}]      # a low angle, full, close, medium
-            near = [shots[j].get("alt") or {} for j in range(max(0, i - 4), min(len(shots), i + 5)) if j != i and shots[j].get("build") and not (shots[j].get("act") or {}).get("pins")]
-            sig = lambda c: (c.get("fr"), bool(c.get("camY")))
-            used = [sig(x) for x in near]
-            cls = min(classes, key=lambda c: (used.count(sig(c)), (n + classes.index(c)) % 4))      # Dec 9: the class the neighbours (4 before / after) use LEAST: a blind cycle gave three shots the same one
-            zones = [0.25, 0.6]
-            zu = [round(abs(float(x.get("yaw") or 0)), 2) for x in near]
-            zone = min(zones, key=lambda z: zu.count(z))
-            a.pop("camY", None)
-            a.update(cls); a["framingFix"] = n + 1
-            a["yaw"] = round(zone * (-1 if float(a.get("yaw") or 0.3) > 0 else 1), 3)
-            shots[i]["alt"] = a
-            done.append(f"shot {i}: same framing as an earlier shot, size fr {a['fr']} low {a.get('camY')} yaw {a['yaw']}")
+    heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
+    for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 9: move to the NEXT unused slot of the planner's list (never a random / least-used pick): the first whose head box (the planner's model) clears the neighbours' MEASURED boxes
+        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and not ((shots[i].get("alt") or {}).get("dy") == -0.35 and abs((shots[i].get("alt") or {}).get("yaw", 0)) >= 0.5):      # (the warehouse's down-the-aisle camera stays)
+            from . import framing
+            pick = framing.next_slot(shots, i, heads)
+            if pick:
+                shots[i]["alt"] = pick["alt"]; shots[i]["slots"] = pick["slots"]; shots[i]["slot"] = pick["slot"]; shots[i]["tried"] = pick["tried"]
+                done.append(f"shot {i}: same framing as an earlier shot, planner slot {pick['slot']}: size fr {pick['alt'].get('fr')} low {pick['alt'].get('camY')} yaw {pick['alt']['yaw']} dx {pick['alt'].get('dx')}")
     for i in sorted(by.get("back_only", set())):      # Dec 8: only his back in a room shot (a walking act exempt from face_hidden): the camera swings to the other side, nearer the front
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and (shots[i].get("act") or {}).get("kind") not in ("door_wave", "open_door"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
@@ -591,6 +598,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
         verdict["quick"] = quick
+        verdict["heads"] = {str(k): [round(x, 3) for x in v] for k, v in shot_heads(probes).items()}      # measured head boxes: the autofix picks its next framing slot against these
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"]:
             break

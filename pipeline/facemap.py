@@ -254,8 +254,84 @@ def _camof(s: dict, u: float):
         runs = bool(act) and has_popup(act.get("kind", "")) and act.get("kind") not in _STILL_ACTS
         if not cam and not hud and not runs and s.get("view") != "top":
             pos = _min_size(pos, look, fov, sp, root_y, hy if not sit else 1.15, MIN_HERO_ARR if (s.get("arr") and int(s.get("n", 0)) >= 36) else MIN_HERO_RENDER)
-        pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15)
+        if s.get("set") == "buildroom" and not cam and not hud:      # Dec 9: the build room's own lens (Ah.tsx camOf -> buildroom.frameFix): the hero is dollied to alt.fr of the frame height at chest height, the floor pitched small
+            fr = float((al or {}).get("fr") or ACT_FR.get((act or {}).get("kind"), 0.42))
+            rx, rz = root_of(s, sp)
+            pos, look = frame_fix(pos, look, fov, (rx, root_y, rz), hy if not sit else 1.15, fr, (al or {}).get("camY"), 1.6 if fr > 0.5 else 2.1)
+        if act and s.get("set") == "buildroom" and not cam and not s.get("insert"):      # Ah.tsx: an act shot's head (mouth + 0.8 m, +-0.5 m) stays in frame: the lens backs off along its look ray 7 % at a time
+            my = root_y + (1.15 if sit else hy) - 0.1
+            rx, rz = root_of(s, sp)
+            mp = [(rx, my + 0.8, rz), (rx + 0.5, my + 0.2, rz), (rx - 0.5, my + 0.2, rz), (rx, my - 0.14, rz)]
+            for _ in range(14):
+                if not any((lambda q: abs(q[0]) > 0.9 or q[1] > 0.86 or q[1] < -0.9 or q[2] <= 0)(_ndc(pos, look, fov, p)) for p in mp):
+                    break
+                pos = tuple(look[i] + (pos[i] - look[i]) * 1.07 for i in range(3))
+        if not (s.get("set") == "buildroom" and act and not cam):      # (measured, Nintendo tt52: the build room's act shots are not panned: the model matches the probe's head box without it)
+            pos, look = _hero_pan(pos, look, fov, sp, root_y, hy if not sit else 1.15)
     return pos, look, fov
+
+
+ACT_FR = {"mocap_suit": 0.4, "type_code": 0.42, "point_map": 0.42, "carry_box": 0.42, "watch_counter": 0.42, "hand_disc": 0.45, "high_five": 0.4, "push_button": 0.42, "cut_ribbon": 0.4, "cash_cart": 0.4, "sand_wood": 0.42, "mould_bricks": 0.42,
+          "staff_in": 0.42, "eat_bite": 0.42, "hang_sign": 0.42, "place_model": 0.42, "show_product": 0.42, "play_game": 0.42}   # mirror of buildroom.ts ACT_FR
+# where each build-room act puts the hero's root relative to heroAt (x, y, z), from the first hero.root.position.set of each act in acts/build.ts (a walking act: where it ends)
+ACT_ROOT = {"type_code": (-0.55, -0.1, 0.0), "point_map": (-0.5, 0.0, 0.1), "watch_counter": (-0.6, 0.0, 0.2), "hand_disc": (-0.35, 0.0, 0.3), "high_five": (-0.55, 0.0, 0.0), "push_button": (-0.35, 0.0, 0.2), "sand_wood": (-0.35, 0.0, 0.35),
+            "mould_bricks": (-0.4, 0.0, 0.35), "show_product": (-0.35, 0.0, 0.35), "play_game": (-0.35, 0.0, 0.45)}
+
+
+def root_of(s: dict, sp) -> tuple[float, float]:
+    """(x, z) of the hero's root in the build room: heroAt + the act's own offset (the lens frames HIM, not the spot)"""
+    o = ACT_ROOT.get((s.get("act") or {}).get("kind"), (0.0, 0.0, 0.0)) if s.get("set") == "buildroom" else (0.0, 0.0, 0.0)
+    return sp[0] + o[0], sp[2] + o[2]
+
+
+FEET_NDC = -0.58      # buildroom.ts: the floor below the hero's feet is at most a quarter of the frame
+
+
+def _ndc(pos, look, fov, p):
+    """(x, y, depth) of world point p for a camera at pos looking at look (three.js PerspectiveCamera, aspect 1080 / 1920)"""
+    cam = Cam(pos, look, fov)
+    d = [p[i] - pos[i] for i in range(3)]
+    z = sum(d[i] * cam.fw[i] for i in range(3))
+    if z < 1e-6:
+        return 9.0, 9.0, z
+    return sum(d[i] * cam.rt[i] for i in range(3)) / z / (cam.tf * _ASP), sum(d[i] * cam.up[i] for i in range(3)) / z / cam.tf, z
+
+
+def _pitch_look(cam, look_xz, hero, fov):
+    """buildroom.ts pitchLook: pitch the lens (look y) so the hero's feet land at FEET_NDC"""
+    lo, hi = -1.0, 4.0
+    for _ in range(14):
+        m = (lo + hi) / 2
+        if _ndc(cam, (look_xz[0], m, look_xz[1]), fov, hero)[1] > FEET_NDC:
+            lo = m
+        else:
+            hi = m
+    return (look_xz[0], (lo + hi) / 2, look_xz[1])
+
+
+def frame_fix(pos, look, fov, hero, hy, fr, cam_y=None, min_d=2.1):
+    """Mirror of buildroom.ts frameFix: dolly along the lens -> hero ray until the hero (feet to head + 0.4) is `fr` of the frame height, lens at chest height (or a fixed cam_y), then pitch so the floor stays small"""
+    head = hero[1] + hy + 0.4
+    mid = hero[1] + (head - hero[1]) * 0.5
+    p = (pos[0], hero[1] + cam_y if cam_y is not None else min(pos[1], hero[1] + 1.55), pos[2])
+    for _ in range(14):
+        lk = _pitch_look(p, (look[0], look[2]), hero, fov)
+        top, bot = _ndc(p, lk, fov, (hero[0], head, hero[2])), _ndc(p, lk, fov, hero)
+        frac = abs(top[1] - bot[1]) / 2
+        if top[2] <= 0.1 or frac >= fr or frac < 0.01:
+            break
+        kk = max(0.8, frac / fr)
+        dx, dz = p[0] - hero[0], p[2] - hero[2]
+        if math.hypot(dx, dz) < min_d:
+            break
+        p = (hero[0] + dx * kk, hero[1] + cam_y if cam_y is not None else mid + (p[1] - mid) * kk, hero[2] + dz * kk)
+    lk = look
+    for bl in (0.5, 0.3, 0.0):      # keep the hero near the middle: props beside him come second
+        lx = (hero[0] + (look[0] - hero[0]) * bl, hero[2] + (look[2] - hero[2]) * bl)
+        lk = _pitch_look(p, lx, hero, fov)
+        if abs(_ndc(p, lk, fov, (hero[0], hero[1] + 1, hero[2]))[0]) <= 0.5:
+            break
+    return p, lk
 
 
 MIN_HERO_RENDER, MIN_HERO_ARR = 0.25, 0.2   # Ah.tsx MIN_HERO / MIN_HERO_ARR: the hero (feet to hair top) is never smaller than this fraction of the frame height (round 4); 0.2 on the arrival crane
