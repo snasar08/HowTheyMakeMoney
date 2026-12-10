@@ -102,6 +102,7 @@ export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1, 
   return { from, look: [hx + rx * sx * 0.42 * k * 3.0, hb + ly, hz + lz + rz * sx * 0.42 * k * 3.0] };
 };
 /** solves where a fan of height `topY` must stand so that his head top lands on NDC y = ty in this camera (fans differ in height: each is solved on its own); `row` = lateral positions across the frame */
+const FAN_MIN_DEPTH = 2.0;      // metres from the lens: nearer than this a fan fills the picture
 const fanSolver = (rig: { from: V3; look: V3 }, fov: number) => {
   const cam = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 100); cam.position.set(...rig.from); cam.lookAt(...rig.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   const fx = rig.look[0] - rig.from[0], fz = rig.look[2] - rig.from[2], fl = Math.hypot(fx, fz), f: [number, number] = [fx / fl, fz / fl], rt: [number, number] = [-f[1], f[0]], tf = Math.tan((fov * Math.PI) / 360);
@@ -392,7 +393,8 @@ const build = (k: number, s: AhShot): Built => {
     const hp0 = chars[s.subject ?? 0].root.position, rr = seeded(900 + k); crowdG = new THREE.Group(); crowdG.name = "stage_crowd"; root.add(crowdG);
     const rg = picRig(s.pic === "crowd" ? "crowd" : "wide", hp0.x, hp0.y, hp0.z, (s.pk ?? 0) % 2 ? -1 : 1, s.wr), sv = fanSolver(rg, 44), probe0 = addExtra(crowdG, { x: 0, z: 0, ry: Math.PI, role: "fan", r: seeded(1), pose: "stand" }); probe0.root.updateMatrixWorld(true);
     const top0 = new THREE.Box3().setFromObject(probe0.root).max.y - hp0.y; crowdG.remove(probe0.root); (crowdG.userData.extras as unknown[]).pop();
-    [-0.9, -0.8].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty), hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
+    [-0.9, -0.8].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty); if (d0 < FAN_MIN_DEPTH) return;      // Dec 9 (Taylor 6, shot 7): a low / close camera cannot put a head top that low at a sane distance: its fans would stand at the lens and rise to -0.44 / cover 20% of the frame, so that row is left out (a crowd POV keeps only LOW silhouettes)
+      const hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
       for (let i2 = 0; i2 < n; i2++) { const lat = -hw + ((i2 + 0.5) / n) * 2 * hw + (ri % 2) * 0.22 + (rr() - 0.5) * 0.14, fan = addExtra(crowdG!, { x: 0, z: 0, ry: Math.PI + (rr() - 0.5) * 0.3, role: "fan", r: rr, pose: "stand" });
         fan.root.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(fan.root).max.y, [x, z] = sv.at(sv.depth(top * 1.03, ty), lat); fan.root.position.set(x, hp0.y, z); } });
   }
