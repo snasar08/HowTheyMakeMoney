@@ -24,7 +24,9 @@
   "piggy bank / jar-on-shelf set"
  ],
  "cast": {
-  "hero": {},
+  "hero": {
+   "skin": "#8c5a3a"
+  },
   "nova": {
    "band": "#2fa8a0"
   },
@@ -2322,40 +2324,100 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
-    "arg": {
-     "x": 560
-    },
+    "set": "hill",
     "cam": {
      "from": [
-      560,
-      470,
-      2.1
+      606,
+      382,
+      3.2
      ]
     },
     "chars": [
      {
-      "look": "nova",
-      "x": 470,
-      "pose": "hug",
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
       "expr": "cry"
-     },
-     {
-      "look": "voice",
-      "x": 790,
-      "y": 600,
-      "pose": "loom",
-      "scale": 0.9,
-      "dir": -1
      }
     ],
     "things": [
      {
       "name": "jar",
-      "x": 560,
-      "y": 560,
-      "s": 1.2,
-      "v": 0.06
+      "x": 700,
+      "s": 1.5,
+      "v": 0.05
+     }
+    ],
+    "arg": {
+     "glow": 0.35,
+     "hx": 300
+    }
+   },
+   "bright": 1.6
+  },
+  {
+   "words": "ONE COIN",
+   "red": [
+    "COIN"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "street",
+    "cam": {
+     "from": [
+      606,
+      382,
+      3.2
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "determined"
+     }
+    ],
+    "things": [
+     {
+      "name": "coin",
+      "x": 720,
+      "y": 425,
+      "s": 3.4
+     }
+    ]
+   },
+   "bright": 1.5
+  },
+  {
+   "words": "365 DAYS",
+   "red": [
+    "365"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "hill",
+    "cam": {
+     "from": [
+      606,
+      382,
+      3.2
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "grin"
+     }
+    ],
+    "things": [
+     {
+      "name": "jar",
+      "x": 700,
+      "s": 1.5,
+      "v": 1
      }
     ]
    }

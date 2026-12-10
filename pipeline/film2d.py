@@ -119,7 +119,7 @@ def split(beats: list, shards: int = 20) -> list:
     return out
 
 
-THUMB_KEYS = ("red", "pos", "size", "bright")
+THUMB_KEYS = ("red", "pos", "size", "bright", "lift")
 
 
 def _thumb_over(th: dict, **extra) -> dict:
@@ -138,6 +138,8 @@ def plan_thumbs(film: dict) -> tuple[dict, list[int]]:
     A film lists 3 distinct candidates in "thumbs" (different moment / composition), see docs/FILM_GUIDE.md section 12."""
     ths = film["thumbs"]
     p = plan({**film, "beats": [{"s": 1.0, **th["beat"]} for th in ths]})
+    for i, sh in enumerate(p["d2"]["shots"]):   # S.prepare snaps beat lengths to the music grid: pin every shot to its own 30-frame slot
+        sh["a"], sh["n"] = 30 * i, 30
     p["d2"]["film"] = {"thumbs": [_thumb_over(th, a=30 * i, n=30) for i, th in enumerate(ths)]}
     return p, [30 * i for i in range(len(ths))]
 

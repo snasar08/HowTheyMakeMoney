@@ -22,7 +22,9 @@
   "a notebook with visible lettering"
  ],
  "cast": {
-  "hero": {},
+  "hero": {
+   "skin": "#a06a44"
+  },
   "nova": {
    "band": "#2fa8a0"
   },
@@ -1931,47 +1933,107 @@
  ],
  "thumbs": [
   {
-   "words": "EMPTY",
+   "words": "BLANK",
    "red": [
-    "EMPTY"
+    "BLANK"
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
-    "arg": {
-     "x": 560
-    },
+    "set": "desk",
     "cam": {
      "from": [
-      560,
-      470,
-      2.1
+      606,
+      382,
+      3.2
      ]
     },
     "chars": [
      {
-      "look": "nova",
-      "x": 470,
-      "pose": "hug",
-      "expr": "cry"
-     },
-     {
-      "look": "voice",
-      "x": 790,
-      "y": 600,
-      "pose": "loom",
-      "scale": 0.9,
-      "dir": -1
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "sad"
      }
     ],
     "things": [
      {
       "name": "book",
-      "x": 548,
-      "y": 535,
-      "s": 0.9
+      "x": 730,
+      "y": 420,
+      "s": 2.6
      }
     ]
+   }
+  },
+  {
+   "words": "10 MIN",
+   "red": [
+    "10"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "couch",
+    "cam": {
+     "from": [
+      606,
+      382,
+      3.2
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "determined"
+     }
+    ],
+    "things": [
+     {
+      "name": "alarm",
+      "x": 697,
+      "y": 447,
+      "s": 1.9,
+      "text": "10:00"
+     }
+    ]
+   },
+   "bright": 1.3,
+   "lift": 0.16
+  },
+  {
+   "words": "NOBODY",
+   "red": [],
+   "pos": "tr",
+   "beat": {
+    "set": "hill",
+    "cam": {
+     "from": [
+      606,
+      382,
+      3.2
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "stand",
+      "expr": "sad"
+     }
+    ],
+    "things": [
+     {
+      "name": "sign",
+      "x": 706,
+      "y": 440,
+      "s": 0.75,
+      "text": "FIRST SIGN"
+     }
+    ],
+    "arg": {
+     "hx": 300
+    }
    }
   }
  ]
