@@ -4,12 +4,12 @@
   "company": "Mark Cuban",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
   "score": 88,
-  "title": "Mark Cuban's $4.3 Billion Mavericks Payday",
+  "title": "Cuban Says $285M Team Earned Him $4.3 Billion",
   "name_card": "Mark Cuban",
   "name_sub": "entrepreneur",
   "description": "Mark Cuban says he earned an estimated $4.3 billion selling control of the Dallas Mavericks. He started by selling garbage bags at age 12.\n\nSources:\n- Wikipedia: Mark Cuban: https://en.wikipedia.org/wiki/Mark_Cuban\n\nFrom the cited page: at 12 he sold garbage bags to pay for expensive sneakers; in 1999 Broadcast.com was acquired by Yahoo! for $5.7 billion in Yahoo! stock; on January 4, 2000 he bought a majority stake in the Dallas Mavericks for $285 million; the Mavericks won the 2011 NBA championship; on December 27, 2023 the NBA approved the sale of a controlling 73% interest, and Cuban stated he earned an estimated $4.3 billion from the sale. Not financial advice.\n\n#shorts #markcuban #mavericks #howtheymakemoney",
@@ -20,7 +20,7 @@
     "shorts"
   ],
   "images": {},
-  "loop": "So remember:",
+  "loop": "So next time you doubt a cheap bet, remember:",
   "cta": "Cuban or Musk? Comment your pick.",
   "cta_question": "Cuban or Musk?",
   "hero": {
@@ -38,7 +38,7 @@
   },
   "scenes": [
     {
-      "narration": "Mark Cuban says he made about 4.3 billion dollars.",
+      "narration": "The Mavericks cost 285 million, yet paid billions.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -48,20 +48,22 @@
       },
       "toon": [
         {
-          "place": "mansion",
-          "mood": "proud",
-          "beat": "money",
+          "place": "court",
+          "mood": "excited",
+          "things": [
+            "cash"
+          ],
           "card": {
-            "text": "$4.3 BILLION",
+            "text": "$285 MILLION",
             "kind": "screen",
-            "sub": "FROM THE MAVERICKS SALE, 2023"
+            "sub": "DALLAS MAVERICKS, 2000"
           },
-          "view": "ms"
+          "view": "face"
         }
       ]
     },
     {
-      "narration": "But at age 12, he sold garbage bags for sneakers.",
+      "narration": "But at age 12, Mark Cuban sold garbage bags for sneakers.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -86,7 +88,7 @@
       ]
     },
     {
-      "narration": "Then Yahoo bought his website for 5.7 billion dollars.",
+      "narration": "Yet Yahoo bought his website for 5.7 billion dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -117,7 +119,7 @@
       ]
     },
     {
-      "narration": "Next he bought the Mavericks for 285 million dollars. Then they won the NBA title.",
+      "narration": "Next he spent 285 million dollars on the Dallas Mavericks.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -135,10 +137,22 @@
           "card": {
             "text": "$285 MILLION",
             "kind": "screen",
-            "sub": "DALLAS MAVERICKS, 2000"
+            "sub": "THE MAVERICKS"
           },
           "view": "wide"
-        },
+        }
+      ]
+    },
+    {
+      "narration": "Then they won the NBA title.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": []
+      },
+      "toon": [
         {
           "place": "court",
           "mood": "laugh",
@@ -151,7 +165,7 @@
       ]
     },
     {
-      "narration": "Not bad for a kid who sold garbage bags.",
+      "narration": "Selling control of the Mavericks paid him about 4.3 billion, he says.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -162,13 +176,17 @@
       "toon": [
         {
           "place": "mansion",
-          "mood": "laugh",
-          "things": [
-            "cashstack"
-          ],
+          "mood": "proud",
+          "beat": "money",
+          "card": {
+            "text": "$4.3 BILLION",
+            "kind": "screen",
+            "sub": "FROM THE MAVERICKS SALE, 2023"
+          },
           "view": "face"
         }
-      ]
+      ],
+      "twist": true
     }
   ],
   "sources": [
@@ -179,5 +197,7 @@
   ],
   "look": "afterhour",
   "first_comment": "Garbage bags set the bar. What did you sell as a kid? 😂",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Frames the Mavericks as the cheap bet (285 million) that out-earned the hype, putting the team before the garbage-bag childhood and the website sale.",
+  "story_rules": "dec10"
 }

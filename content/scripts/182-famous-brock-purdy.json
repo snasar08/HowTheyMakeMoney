@@ -4,12 +4,12 @@
   "company": "Brock Purdy",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "number",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
   "score": 90,
-  "title": "Pick 262, Last in the Draft: Now $265 Million",
+  "title": "Mr. Irrelevant Just Signed for $265 Million",
   "name_card": "Brock Purdy",
   "name_sub": "San Francisco 49ers quarterback",
   "description": "Brock Purdy was the very last pick (262nd) of the 2022 NFL draft, called Mr. Irrelevant. In 2025 he signed a five-year, 265 million dollar extension with the 49ers.\n\nSources:\n- Wikipedia: Brock Purdy: https://en.wikipedia.org/wiki/Brock_Purdy\n- NFL.com: Brock Purdy, 49ers agree to terms on five-year, $265 million extension: https://www.nfl.com/news/brock-purdy-49ers-agree-to-terms-on-five-year-265-million-extension\n- Sky Sports: Purdy agrees five-year, $265m extension: https://www.skysports.com/nfl/news/12040/13369271/brock-purdy-san-francisco-49ers-quarterback-agrees-to-five-year-265m-contract-extension\n\nFrom these pages: the 49ers selected Purdy with the final pick (262nd overall) of the 2022 NFL draft, making him that year's Mr. Irrelevant; he wears number 13; he signed a rookie contract worth 3.7 million dollars; on May 20, 2025 he signed a five-year, 265 million dollar extension, with 181 million dollars in total guarantees. Not financial advice.\n\n#shorts #brockpurdy #49ers #howtheymakemoney",
@@ -42,7 +42,7 @@
   },
   "scenes": [
     {
-      "narration": "Brock Purdy was pick 262, last in the draft. Now he has a 265 million dollar deal.",
+      "narration": "The NFL's last pick, Mister Irrelevant, wasn't irrelevant long.",
       "visual": {
         "type": "lowpoly",
         "set": "gridiron",
@@ -74,25 +74,47 @@
             "sub": "LAST IN THE DRAFT, 2022"
           },
           "view": "ms"
-        },
+        }
+      ]
+    },
+    {
+      "narration": "But Brock Purdy went 262nd, the very last pick.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
         {
-          "place": "mansion",
-          "mood": "shock",
-          "beat": "money",
+          "place": "stage",
+          "mood": "sad",
           "card": {
-            "text": "$265 MILLION",
-            "kind": "screen",
-            "sub": "49ERS DEAL, 2025"
+            "text": "PICK 262",
+            "kind": "sign",
+            "sub": "MR. IRRELEVANT"
           },
-          "things": [
-            "cashstack"
-          ],
           "view": "face"
         }
       ]
     },
     {
-      "narration": "But his rookie contract was worth only 3.7 million dollars.",
+      "narration": "His rookie contract was worth only 3.7 million dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "gridiron",
@@ -131,7 +153,7 @@
       ]
     },
     {
-      "narration": "Then he threw touchdowns and won game after game.",
+      "narration": "He threw touchdowns and won game after game. So the 49ers gave him a five year extension.",
       "visual": {
         "type": "lowpoly",
         "set": "gridiron",
@@ -161,33 +183,7 @@
             "football"
           ],
           "view": "low"
-        }
-      ]
-    },
-    {
-      "narration": "So the 49ers gave him a five year extension.",
-      "visual": {
-        "type": "lowpoly",
-        "set": "gridiron",
-        "action": "idle",
-        "crowd": 0,
-        "props": [],
-        "hero": {
-          "skin": "d9a77f",
-          "hair": "short",
-          "hair_color": "4a3320",
-          "beard": "none",
-          "outfit": "kit",
-          "shirt": "aa0000",
-          "pants": "b3995d",
-          "trim": "b3995d",
-          "socks": "aa0000",
-          "shoes": "111111",
-          "height": 0.98,
-          "number": 13
-        }
-      },
-      "toon": [
+        },
         {
           "place": "boardroom",
           "mood": "happy",
@@ -204,7 +200,7 @@
       ]
     },
     {
-      "narration": "Now 181 million dollars of it is locked in.",
+      "narration": "So he signed for 265 million dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "gridiron",
@@ -231,6 +227,46 @@
           "place": "mansion",
           "mood": "shock",
           "beat": "money",
+          "card": {
+            "text": "$265 MILLION",
+            "kind": "screen",
+            "sub": "49ERS DEAL, 2025"
+          },
+          "things": [
+            "cashstack"
+          ],
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "Now 181 million dollars is locked in for Mister Irrelevant.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gridiron",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a77f",
+          "hair": "short",
+          "hair_color": "4a3320",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "aa0000",
+          "pants": "b3995d",
+          "trim": "b3995d",
+          "socks": "aa0000",
+          "shoes": "111111",
+          "height": 0.98,
+          "number": 13
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
           "card": {
             "text": "$181 MILLION",
             "kind": "screen",
@@ -259,5 +295,7 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Leads with the NFL's own nickname for the last pick, Mr. Irrelevant, and the rookie-deal gap, instead of a draft-slot-to-fortune arc.",
+  "story_rules": "dec10"
 }

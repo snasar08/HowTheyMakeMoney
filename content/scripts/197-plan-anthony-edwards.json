@@ -6,12 +6,12 @@
   "story_mode": "plan",
   "length_test": "long",
   "visual_style": "lowpoly",
-  "hook_style": "number",
-  "title_style": "whatif",
+  "hook_style": "question",
+  "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
   "score": 88,
-  "title": "Anthony Edwards: 50 Million to Every Foot",
+  "title": "Edwards's $50M Shoe Plan: Every Foot on Earth",
   "name_card": "Anthony Edwards",
   "name_sub": "Timberwolves, a made-up plan",
   "description": "You're Anthony Edwards: Adidas released your first signature shoe, the AE 1, in December 2023 for 120 dollars, and it became a best seller. Then it gets silly. Every step after the real facts is a made-up plan for fun, not news and not anything Anthony Edwards or Adidas has said or planned.\n\nSources:\n- Wikipedia: Anthony Edwards (basketball): https://en.wikipedia.org/wiki/Anthony_Edwards_(basketball)\n- Hypebeast: Anthony Edwards' first signature sneaker, the adidas AE 1: https://hypebeast.com/2023/9/adidas-ae1-anthony-edwards-first-signature-sneaker-release-info\n- Highsnobiety: Anthony Edwards adidas AE 1 release: https://www.highsnobiety.com/p/anthony-edwards-adidas-ae-1-release\n\nReal (Wikipedia, citing Reuters): Adidas released the AE 1 in 2023, it quickly became a best seller, and Adidas signed him to a multiyear extension reported at around 50 million dollars; he was the first overall pick of the 2020 NBA draft and wears No. 5. Real (Hypebeast, Highsnobiety): the AE 1 \"With Love\" colorway released December 16, 2023 for 120 dollars. Everything after that (signing the whole league, shipping to every country, the rocket, the Moon) is a made-up, hypothetical plan. Not financial advice.\n\n#shorts #anthonyedwards #adidas #howtheymakemoney",
@@ -24,7 +24,7 @@
   ],
   "images": {},
   "hud_label": "THE PLAN",
-  "loop": "So next time you lace up your shoes, remember:",
+  "loop": "So next time you lace up your shoes, ask:",
   "cta": "Edwards or Wembanyama? Pick one.",
   "cta_question": "Edwards or Wembanyama?",
   "first_comment": "Even the Moon gets your shoe, then you still have to jump. Ant or Wemby? Wrong answers only 👇",
@@ -44,7 +44,7 @@
   },
   "scenes": [
     {
-      "narration": "You're Anthony Edwards: a shoe deal near 50 million. But it started with one shoe on one shelf.",
+      "narration": "Can one shoe ever cover every foot on Earth? Now you're Anthony Edwards, with a shoe deal near 50 million. But it started with one shoe on one shelf.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -67,6 +67,14 @@
         }
       },
       "toon": [
+        {
+          "place": "garage",
+          "mood": "scheme",
+          "things": [
+            "globe"
+          ],
+          "view": "ms"
+        },
         {
           "place": "showroom",
           "mood": "proud",
@@ -92,7 +100,7 @@
       ]
     },
     {
-      "narration": "In 2023, Adidas sold your AE 1 for 120 dollars. Then it became a best seller, so they paid you more.",
+      "narration": "In 2023, Adidas sold your AE 1 for 120 dollars. It became a best seller, so they paid you more.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -321,9 +329,10 @@
           "things": [
             "shoe"
           ],
-          "view": "ms"
+          "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
       "narration": "But everyone just stares at their shoes. So you grab a ball and dunk.",
@@ -418,5 +427,7 @@
     }
   ],
   "look": "afterhour",
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Asks whether one shoe can ever be enough and plays the made-up plan to the Moon, ending on the one thing a shoe can't do: jump.",
+  "story_rules": "dec10"
 }

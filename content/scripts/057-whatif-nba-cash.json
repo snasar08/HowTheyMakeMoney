@@ -4,13 +4,13 @@
   "company": "NBA",
   "format": "whatif",
   "visual_style": "lowpoly",
-  "hook_style": "number",
-  "title_style": "whatif",
+  "hook_style": "question",
+  "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
   "score": 88,
-  "title": "What If an NBA Team Paid Players in $1 Bills?",
-  "description": "One NBA team's salary cap: about 154.6 million dollars. Now pay it in ones.\n\nSources:\n- Wikipedia: NBA salary cap: https://en.wikipedia.org/wiki/NBA_salary_cap\n- Wikipedia: United States one-dollar bill: https://en.wikipedia.org/wiki/United_States_one-dollar_bill\n\n2025-26 NBA salary cap: $154.647 million (NBA.com, cited on Wikipedia). A $1 bill weighs about 1 gram and is 0.0043 inches thick. Our math: 154.647 million grams = about 155 tonnes; counting one bill a second = about 4.9 years; 30 teams x $154.647 million = about 4.64 billion bills, a stack about 507 km high. Not financial advice.\n\n#shorts #nba #whatif #howtheymakemoney",
+  "title": "A $1-Bill NBA Salary Cap Weighs 155 Tonnes",
+  "description": "One NBA team's salary cap: about 154.6 million dollars. Now pay it in ones. Rounded: about 500 km high (507 km).\n\nSources:\n- Wikipedia: NBA salary cap: https://en.wikipedia.org/wiki/NBA_salary_cap\n- Wikipedia: United States one-dollar bill: https://en.wikipedia.org/wiki/United_States_one-dollar_bill\n\n2025-26 NBA salary cap: $154.647 million (NBA.com, cited on Wikipedia). A $1 bill weighs about 1 gram and is 0.0043 inches thick. Our math: 154.647 million grams = about 155 tonnes; counting one bill a second = about 4.9 years; 30 teams x $154.647 million = about 4.64 billion bills, a stack about 507 km high. Not financial advice.\n\n#shorts #nba #whatif #howtheymakemoney",
   "tags": [
     "nba",
     "what if",
@@ -20,13 +20,13 @@
   ],
   "images": {},
   "hud_label": "DOLLAR BILLS",
-  "loop": "So next time you see a buzzer beater, remember:",
+  "loop": "So next time you see a stack of cash, ask:",
   "cta": "The cash or the trophy? Comment your pick.",
   "cta_question": "The cash or the trophy?",
   "first_comment": "Would you take your whole salary in $1 bills? Yes or no 👇",
   "scenes": [
     {
-      "narration": "One NBA team's salary cap: about 154.6 million dollars. Now pay it in ones.",
+      "narration": "What does one team's salary cap weigh in ones?",
       "visual": {
         "type": "lowpoly",
         "set": "court",
@@ -56,6 +56,42 @@
             "basketball",
             "cashstack"
           ],
+          "mood": "shock",
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "One team's salary cap is about 154.6 million dollars. Now pay every cent in one dollar bills.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [
+          "ball",
+          "cash"
+        ],
+        "stat": "$154.6 MILLION",
+        "stat_sub": "the whole payroll?",
+        "hero": {
+          "skin": "dark",
+          "hair": "bun",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4a261",
+          "pants": "3a3a3a",
+          "shoes": "f4f4f4"
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "things": [
+            "basketball",
+            "cashstack"
+          ],
           "card": {
             "text": "$154.6M",
             "kind": "screen",
@@ -75,18 +111,18 @@
       ]
     },
     {
-      "narration": "Every dollar bill weighs about one gram. So what would the whole salary cap weigh?",
+      "narration": "Each bill weighs just about one gram.",
       "visual": {
         "type": "lowpoly",
         "set": "court",
-        "action": "run",
+        "action": "idle",
         "crowd": 0,
         "props": [
-          "ball"
+          "ball",
+          "cash"
         ],
-        "stat": "$1 BILLS",
-        "stat_sub": "salary cap, 2025-26",
-        "hud": "154.6M BILLS",
+        "stat": "$154.6 MILLION",
+        "stat_sub": "the whole payroll?",
         "hero": {
           "skin": "dark",
           "hair": "bun",
@@ -110,30 +146,22 @@
             "sub": "EACH BILL"
           },
           "mood": "calm"
-        },
-        {
-          "place": "lab",
-          "things": [
-            "cashstack"
-          ],
-          "mood": "nervous",
-          "view": "face"
         }
       ]
     },
     {
-      "narration": "All of it weighs about 155 tonnes of cash.",
+      "narration": "But the whole cap weighs about 155 tonnes.",
       "visual": {
         "type": "lowpoly",
-        "set": "warehouse",
-        "action": "carry",
+        "set": "court",
+        "action": "idle",
         "crowd": 0,
         "props": [
-          "cash",
-          "truck"
+          "ball",
+          "cash"
         ],
-        "stat": "155 TONNES",
-        "stat_sub": "of $1 bills",
+        "stat": "$154.6 MILLION",
+        "stat_sub": "the whole payroll?",
         "hero": {
           "skin": "dark",
           "hair": "bun",
@@ -156,22 +184,25 @@
             "text": "155 TONNES",
             "kind": "sign"
           },
-          "mood": "shock"
+          "mood": "shock",
+          "view": "face"
         }
-      ]
+      ],
+      "twist": true
     },
     {
-      "narration": "Just counting it, one bill a second? Almost five years.",
+      "narration": "Count one bill a second and it still takes almost five years.",
       "visual": {
         "type": "lowpoly",
-        "set": "office",
-        "action": "work",
+        "set": "court",
+        "action": "idle",
         "crowd": 0,
         "props": [
+          "ball",
           "cash"
         ],
-        "stat": "~5 YEARS",
-        "stat_sub": "to count one team's cap",
+        "stat": "$154.6 MILLION",
+        "stat_sub": "the whole payroll?",
         "hero": {
           "skin": "dark",
           "hair": "bun",
@@ -184,13 +215,6 @@
         }
       },
       "toon": [
-        {
-          "place": "mansion",
-          "things": [
-            "cashstack"
-          ],
-          "mood": "nervous"
-        },
         {
           "place": "garage",
           "things": [
@@ -200,24 +224,24 @@
             "text": "5 YEARS",
             "kind": "flip"
           },
-          "mood": "dazed"
+          "mood": "dazed",
+          "view": "face"
         }
       ]
     },
     {
-      "narration": "Then stack all 30 teams. About 500 kilometers high.",
+      "narration": "Stack all 30 teams' salary caps, and the cash climbs 500 kilometers high.",
       "visual": {
         "type": "lowpoly",
-        "set": "city",
-        "action": "cheer",
-        "crowd": 400,
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
         "props": [
-          "cash",
-          "trophy"
+          "ball",
+          "cash"
         ],
-        "stat": "500 KM",
-        "stat_sub": "stack, all 30 teams",
-        "hud": "4.6B BILLS",
+        "stat": "$154.6 MILLION",
+        "stat_sub": "the whole payroll?",
         "hero": {
           "skin": "dark",
           "hair": "bun",
@@ -230,19 +254,6 @@
         }
       },
       "toon": [
-        {
-          "place": "field",
-          "things": [
-            "cashstack",
-            "crate"
-          ],
-          "card": {
-            "text": "30 TEAMS",
-            "kind": "sign"
-          },
-          "mood": "scheme",
-          "crowd": 30
-        },
         {
           "place": "street",
           "things": [
@@ -269,5 +280,7 @@
       "url": "https://en.wikipedia.org/wiki/United_States_one-dollar_bill"
     }
   ],
-  "hook_rules": "nov23"
+  "hook_rules": "nov23",
+  "angle": "Pays an NBA salary cap in one dollar bills and measures it in weight, counting time and height, an everyday-scale view instead of the dollar figure.",
+  "story_rules": "dec10"
 }

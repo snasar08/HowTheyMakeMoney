@@ -4,12 +4,12 @@
  "company": "Nikola Jokic",
  "format": "famous",
  "visual_style": "lowpoly",
- "hook_style": "number",
+ "hook_style": "surprise",
  "title_style": "number",
  "theme": "dark_neon",
  "status": "ready",
  "score": 90,
- "title": "Pick 41 During a Taco Ad. Now $264 Million",
+ "title": "Taco Bell Ad Hid Pick 41: Now $264M",
  "name_card": "Nikola Jokic",
  "name_sub": "Denver Nuggets center",
  "description": "Nikola Jokic was picked 41st overall by the Denver Nuggets on June 26, 2014, while a Taco Bell commercial aired on the ESPN telecast and his pick appeared on a news ticker. He won NBA MVP in 2021, 2022 and 2024 and Finals MVP in 2023, and he is the lowest-drafted player to win either award. On July 1, 2022 he agreed to a five-year, 264 million dollar supermax extension, the richest deal in NBA history at the time. Not financial advice.\n\nSources:\n- Wikipedia: Nikola Jokic: https://en.wikipedia.org/wiki/Nikola_Joki%C4%87\n- Wikipedia: 2014 NBA draft: https://en.wikipedia.org/wiki/2014_NBA_draft\n\n#shorts #nba #nuggets #howtheymakemoney",
@@ -42,7 +42,7 @@
  },
  "scenes": [
   {
-   "narration": "Nikola Jokic went 41st, during a Taco Bell ad.",
+   "narration": "A Taco Bell ad hid a future MVP.",
    "visual": {
     "type": "lowpoly",
     "set": "court",
@@ -81,47 +81,7 @@
    ]
   },
   {
-   "narration": "But now he has a 264 million dollar deal.",
-   "visual": {
-    "type": "lowpoly",
-    "set": "court",
-    "action": "idle",
-    "crowd": 0,
-    "props": [],
-    "hero": {
-     "skin": "d9a577",
-     "hair": "long",
-     "hair_color": "4a3320",
-     "beard": "full",
-     "outfit": "kit",
-     "shirt": "0e2240",
-     "pants": "0e2240",
-     "trim": "fec524",
-     "socks": "fec524",
-     "shoes": "f4f4f4",
-     "height": 1.1,
-     "number": 15
-    }
-   },
-   "toon": [
-    {
-     "place": "boardroom",
-     "mood": "proud",
-     "beat": "money",
-     "card": {
-      "text": "$264 MILLION",
-      "kind": "screen",
-      "sub": "HIS DEAL, 2022"
-     },
-     "things": [
-      "cashstack"
-     ],
-     "view": "face"
-    }
-   ]
-  },
-  {
-   "narration": "On June 26, 2014, the TV showed a burrito commercial. His name was just a tiny ticker.",
+   "narration": "But on draft night in 2014, the TV showed a burrito commercial. His name was just a tiny ticker, 41st overall.",
    "visual": {
     "type": "lowpoly",
     "set": "court",
@@ -156,7 +116,7 @@
       "kind": "flip",
       "sub": "DRAFT NIGHT"
      },
-     "view": "wide"
+     "view": "face"
     },
     {
      "place": "court",
@@ -171,7 +131,7 @@
    ]
   },
   {
-   "narration": "Then he shoots, and he wins MVP three times.",
+   "narration": "He won MVP three times, and Finals MVP too.",
    "visual": {
     "type": "lowpoly",
     "set": "court",
@@ -211,7 +171,48 @@
    ]
   },
   {
-   "narration": "So he signs the deal, and then he wins the title.",
+   "narration": "No player drafted lower has ever won MVP or Finals MVP.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "court",
+     "mood": "shock",
+     "card": {
+      "text": "LOWEST PICK TO WIN MVP",
+      "kind": "sign",
+      "sub": "NEVER BEFORE"
+     },
+     "things": [
+      "trophy",
+      "basketball"
+     ],
+     "view": "face"
+    }
+   ],
+   "twist": true
+  },
+  {
+   "narration": "So in 2022 he signed a 264 million dollar deal. It was the richest deal in NBA history then.",
    "visual": {
     "type": "lowpoly",
     "set": "court",
@@ -236,16 +237,66 @@
    "toon": [
     {
      "place": "boardroom",
+     "mood": "proud",
+     "beat": "money",
+     "card": {
+      "text": "$264 MILLION",
+      "kind": "screen",
+      "sub": "HIS DEAL, 2022"
+     },
+     "things": [
+      "cashstack"
+     ],
+     "view": "face"
+    },
+    {
+     "place": "boardroom",
+     "mood": "proud",
+     "things": [
+      "cashstack"
+     ],
+     "view": "ms"
+    }
+   ]
+  },
+  {
+   "narration": "The Taco Bell ad is forgotten. The MVP is not.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "court",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "d9a577",
+     "hair": "long",
+     "hair_color": "4a3320",
+     "beard": "full",
+     "outfit": "kit",
+     "shirt": "0e2240",
+     "pants": "0e2240",
+     "trim": "fec524",
+     "socks": "fec524",
+     "shoes": "f4f4f4",
+     "height": 1.1,
+     "number": 15
+    }
+   },
+   "toon": [
+    {
+     "place": "diner",
      "mood": "calm",
      "things": [
-      "ring",
+      "tv"
+     ],
+     "view": "face"
+    },
+    {
+     "place": "court",
+     "mood": "proud",
+     "things": [
       "trophy"
      ],
-     "card": {
-      "text": "2023 CHAMPION",
-      "kind": "flip",
-      "sub": "FINALS MVP"
-     },
      "view": "face"
     }
    ]
@@ -262,5 +313,7 @@
   }
  ],
  "look": "afterhour",
- "hook_rules": "nov23"
+ "hook_rules": "nov23",
+ "angle": "Tells the draft as a TV mistake, a burrito ad that covered the pick, instead of the usual underdog-contract story.",
+ "story_rules": "dec10"
 }
