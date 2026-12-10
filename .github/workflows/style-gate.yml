@@ -1,7 +1,8 @@
 name: Style gate (test render, never posts)
 
 # Dec 9: cloud test renders for the four style branches. Push to build-room / style-s2 / style-s3 / style-s4 (or run by hand):
-# renders the quality-gate stills for the props file named in ci/gate_job.json, uploads <prefix>gates.json + probe.json + the contact sheet + stills as ONE artifact.
+# renders the quality-gate stills for the reel(s) named in ci/gate_job.json (Dec 10: a "reels" list fans out as a matrix, ONE parallel job per reel; the single-reel format is one job),
+# uploads <prefix>gates.json + probe.json + the contact sheet + stills as one artifact per reel, and commits sheet + verdict to gate-results/<branch>/<run id>/<reel name>/.
 # It posts nothing, uploads nothing to YouTube / Buffer, touches no other branch, and uses NO secret (the workflow is contents: read, the one job gets write only to push the branch gate-results; stills need no voice).
 # Quick mode locally: QG_QUICK=1 (see C:/yt/render-howto.md). The cloud run is always the full-size gate.
 on:
@@ -21,7 +22,21 @@ env:
   EGL_PLATFORM: surfaceless
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(python3 ci/run_gate.py ci/gate_job.json --matrix)" >> "$GITHUB_OUTPUT"
   gate:
+    needs: plan
+    name: gate ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
@@ -52,22 +67,22 @@ jobs:
       - name: Render the gate
         run: |
           set -o pipefail
-          python ci/run_gate.py ci/gate_job.json 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
+          python ci/run_gate.py ci/gate_job.json ${{ matrix.idx }} 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
       - name: Collect
         if: always()
         run: |
           mkdir -p gate_out
-          P=$(python -c "import json;print(json.load(open('ci/gate_job.json'))['prefix'])" 2>/dev/null || echo gate_out/g_)
+          P=$(python ci/run_gate.py ci/gate_job.json --prefix ${{ matrix.idx }} 2>/dev/null || echo gate_out/g_)
           D=$(dirname "$P")
           [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
           cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
           # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
-          echo "::notice title=style-gate files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '\n' ';')"
-          echo "::notice title=style-gate log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '\n' ' ')"
+          echo "::notice title=style-gate ${{ matrix.name }} files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '\n' ';')"
+          echo "::notice title=style-gate ${{ matrix.name }} log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '\n' ' ')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: style-gate-${{ github.ref_name }}
+          name: style-gate-${{ github.ref_name }}-${{ matrix.name }}
           path: gate_out/
           retention-days: 3
       - name: Publish sheet + verdict to the branch gate-results
@@ -75,7 +90,7 @@ jobs:
         run: |
           set -e
           git config user.name "style-gate"; git config user.email "style-gate@users.noreply.github.com"
-          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}"
+          D="${GITHUB_REF_NAME}/${GITHUB_RUN_ID}/${{ matrix.name }}"
           if git ls-remote --exit-code --heads origin gate-results >/dev/null 2>&1; then
             git fetch -q origin gate-results; git worktree add -q /tmp/gr -B gate-results origin/gate-results
           else
@@ -85,5 +100,9 @@ jobs:
           cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
           cd /tmp/gr
           git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
-          for i in 1 2 3 4; do git push -q origin HEAD:refs/heads/gate-results && exit 0; git fetch -q origin gate-results; git rebase -q origin/gate-results; done
+          # parallel reel jobs push to the same branch: fetch + rebase + retry (never a force push); each job only adds its own folder, so a rebase never conflicts
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git push -q origin HEAD:refs/heads/gate-results && exit 0
+            sleep $((RANDOM % 5 + 1)); git fetch -q origin gate-results; git rebase -q origin/gate-results || { git rebase --abort; exit 1; }
+          done
           exit 1
