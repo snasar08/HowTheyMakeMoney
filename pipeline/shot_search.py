@@ -373,7 +373,9 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         rep = search(shots, plan, live_variants_fn(plan), LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "5")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3")), **kw)
         for _ in range(3):
-            bad = {f["shot"] for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails} & set(rep.get("changed") or [])
+            hit = {f["shot"] for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails}
+            changed = set(rep.get("changed") or [])
+            bad = (hit | {i - 1 for i in hit}) & changed      # (a plan rule compares a shot with its neighbour: the changed one of the pair goes back, not only the one the rule names)
             if not bad:
                 break
             for i in bad:
