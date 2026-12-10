@@ -1,0 +1,240 @@
+bundle 15.1s
+still 5 11.1s
+still 13 11.7s
+still 27 13.3s
+still 34 13.1s
+still 48 12.8s
+still 57 12.8s
+still 73 12.4s
+still 81 11.9s
+still 96 11.6s
+still 105 11.8s
+still 121 12.2s
+still 129 11.9s
+still 145 11.9s
+still 156 11.9s
+still 181 10.6s
+still 197 10.5s
+still 229 10.3s
+still 245 10.3s
+still 277 10.3s
+still 293 10.3s
+still 325 12.6s
+still 341 12.5s
+still 372 10.5s
+still 387 10.6s
+still 416 12.5s
+still 431 12.3s
+still 458 13.8s
+still 471 13.7s
+still 495 12.1s
+still 508 12.1s
+still 532 12.2s
+still 545 12.3s
+still 569 10.7s
+still 582 10.7s
+still 606 11.0s
+still 619 10.9s
+still 643 12.0s
+still 656 12.2s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "unsupported",
+   "shot": 2,
+   "frame": 48,
+   "detail": "floating in mid-air, neither held nor resting: spoon#2 base 0.07 m over the table, nearest hand 8 cm"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 7,
+   "frame": 181,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 9,
+   "frame": 277,
+   "detail": "step object covers 7.3% of the frame (< 15%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 9,
+   "frame": 277,
+   "detail": "the object shows only 1 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 12,
+   "frame": 416,
+   "detail": "his head (nearer the camera) covers 15% of the step object (> 10%)"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 13,
+   "frame": 458,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 16,
+   "frame": 569,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 17,
+   "frame": 606,
+   "detail": "the object shows only 2 colour(s) (< 3): a plain slab, not a recognisable object"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 7,
+   "frame": 181,
+   "detail": "the held vessel's up-axis is 111 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 8,
+   "frame": 229,
+   "detail": "the held vessel's up-axis is 111 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "spout_hidden",
+   "shot": 8,
+   "frame": 229,
+   "detail": "the spout tip is behind the vessel's own body (the camera looks from the handle side)"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 9,
+   "frame": 277,
+   "detail": "the held vessel's up-axis is 111 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 10,
+   "frame": 325,
+   "detail": "the held vessel's up-axis is 115 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "spout_away",
+   "shot": 12,
+   "frame": 416,
+   "detail": "the spout points away from the lens (30 degrees off straight away < 40): the camera looks from the kettle's handle side, the pour is behind its body"
+  },
+  {
+   "rule": "spout_hidden",
+   "shot": 12,
+   "frame": 416,
+   "detail": "the spout tip is behind the vessel's own body (the camera looks from the handle side)"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 13,
+   "frame": 458,
+   "detail": "the held vessel's up-axis is 101 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 14,
+   "frame": 495,
+   "detail": "the held vessel's up-axis is 101 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 15,
+   "frame": 532,
+   "detail": "the held vessel's up-axis is 115 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 16,
+   "frame": 569,
+   "detail": "the held vessel's up-axis is 101 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 17,
+   "frame": 606,
+   "detail": "the held vessel's up-axis is 101 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "held_tilt",
+   "shot": 18,
+   "frame": 643,
+   "detail": "the held vessel's up-axis is 115 degrees from vertical (> 100): it is upside down / sideways"
+  },
+  {
+   "rule": "spout_hidden",
+   "shot": 18,
+   "frame": 643,
+   "detail": "the spout tip is behind the vessel's own body (the camera looks from the handle side)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 3,
+   "frame": 73,
+   "detail": "'BoxGeometry' hangs 2.34 m above the floor with nothing under it (1.3% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 5,
+   "frame": 121,
+   "detail": "'CylinderGeometry' hangs 1.09 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 6,
+   "frame": 145,
+   "detail": "'CylinderGeometry' hangs 0.85 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 10,
+   "frame": 325,
+   "detail": "'BoxGeometry' hangs 2.34 m above the floor with nothing under it (2.1% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 14,
+   "frame": 495,
+   "detail": "'BoxGeometry' hangs 1.05 m above the floor with nothing under it (8.4% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 18,
+   "frame": 643,
+   "detail": "'CylinderGeometry' hangs 0.85 m above the floor with nothing under it (0.4% of the frame)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 121,
+   "detail": "his head sits where it did in shot 1 (centre -0.40,0.24 vs -0.40,0.22; size 0.27 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 325,
+   "detail": "his head sits where it did in shot 5 (centre -0.40,0.22 vs -0.40,0.24; size 0.27 vs 0.27): within 10% position and 10% size"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 38,
+  "jersey_colour_warnings": 0
+ }
+}
