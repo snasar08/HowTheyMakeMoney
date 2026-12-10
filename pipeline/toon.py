@@ -2254,14 +2254,16 @@ def live_travel_once(shots: list, field: str, sport: str | None) -> int:
     """Dec 10 (Messi shot 4 = the 2nd cut of a soccer_dribble line, t0 61: face 79 / 88 deg off the lens in every camera, face_hidden): a travelling act plays in ONE cut of its line;
     the later cuts play another act of his sport that no other shot plays (hero on the spot, face to the lens), restarting at t0 0. Returns how many cuts changed"""
     n = 0
+    kinds = [(x.get("act") or {}).get("kind") if isinstance(x.get("act"), dict) else None for x in shots]      # (the kinds BEFORE any change: a line of 3 cuts changes cuts 2 and 3)
     for i, s in enumerate(shots):
         a = s.get("act") if isinstance(s.get("act"), dict) else {}
-        k = a.get("kind")
-        if k in LIVE_TRAVEL_ACTS and i and (shots[i - 1].get("act") or {}).get("kind") == k and s.get("_k") == shots[i - 1].get("_k") and not a.get("pins"):
+        k = kinds[i]
+        if k in LIVE_TRAVEL_ACTS and i and kinds[i - 1] == k and s.get("_k") == shots[i - 1].get("_k") and not a.get("pins"):
             others = {(x.get("act") or {}).get("kind") for x in shots if isinstance(x.get("act"), dict)}
             near = {(x.get("act") or {}).get("kind") for x in shots[max(0, i - 3):i + 4] if isinstance(x.get("act"), dict)}
             pool = [c for c in live_sport_acts(sport) + live_alt_pool(field, sport) if c != k and c not in LIVE_TRAVEL_ACTS and c not in INDOOR_ACTS]      # a pitch has no desk; the hero stays on the spot
-            cand = [c for c in pool if c not in others] or [c for c in pool if c not in near]
+            near1 = {kinds[q] for q in (i - 1, i + 1) if 0 <= q < len(kinds)} | {(shots[i - 1].get('act') or {}).get('kind')}
+            cand = [c for c in pool if c not in others] or [c for c in pool if c not in near] or [c for c in pool if c not in near1]
             if cand:
                 s["act"] = {kk: v for kk, v in a.items() if kk not in ("kind", "obj", "sway")} | {"kind": cand[0]}
                 s["t0"] = 0; s.pop("hit", None); n += 1
@@ -2542,6 +2544,8 @@ def room_kits_mod():
 def live_zone_allows(act_kind: str | None, zone: dict | None) -> bool:
     """Dec 10 (Sam, Messi sheet: a desk and chair on the grass pitch): an indoor-only act (desk, board, screen, counter) never plays in an outdoor zone"""
     if act_kind in INDOOR_ACTS and str((zone or {}).get("kind") or "") in OUTDOOR_ZONE_KINDS:
+        return False
+    if act_kind in LIVE_PARTNER_ACTS and str((zone or {}).get("kind") or "") in ZONE_AUDIENCE:      # Dec 10 (Messi shot 5: a deal partner + the press crowd = 2 faces cut by the edge in every camera): a two-person act never plays in front of an audience zone
         return False
     return True
 
