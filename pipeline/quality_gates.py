@@ -646,6 +646,14 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 shots[i]["act"] = {**shots[i]["act"], "kind": "home_cheer"}; a["bsFix"] = 0; a["k"] = 1.0; a["dx"] = 0.0; shots[i]["alt"] = a
                 done.append(f"shot {i}: partner act swapped for a solo one (the partner stayed cut by the frame)")
                 continue
+            if n >= 3 and shots[i].get("zi") is not None and len(zones) >= 2 and str(zones[shots[i]["zi"]].get("kind") or "") in _toon.ZONE_AUDIENCE and not int(shots[i].get("_audtried", 0)):      # Dec 10: the faces cut by the edge are the zone's crowd: the shot moves to a zone without an audience
+                ok = [c for c in range(len(zones)) if c != shots[i]["zi"] and str(zones[c].get("kind") or "") not in _toon.ZONE_AUDIENCE and _toon.live_zone_allows((shots[i].get("act") or {}).get("kind"), zones[c])]
+                if ok:
+                    c = max(ok, key=lambda c: _toon.zone_distance(zones[c], zones[shots[i]["zi"]]))
+                    _toon.live_set_zone(shots[i], zones[c], dict(zones[0].get("theme") or {}), 0); shots[i]["zi"] = c; shots[i]["_audtried"] = 1
+                    a["bsFix"] = 0; a["k"] = min(1.0, float(a.get("k", 1.0))); shots[i]["alt"] = a
+                    done.append(f"shot {i}: the cut faces are the zone's crowd - moved to the zone {zones[c]['id']!r}")
+                    continue
             k0 = float(a.get("k", 1.0)); yaw0 = float(a.get("yaw") or 0.0)
             if n >= 2 and (shots[i].get("build") or {}).get("pieces"):      # a desk worker / seated person of the room stays cut by the edge: the room's people-pieces are left out of THIS shot (the line's act and the hero stay)
                 pcs = shots[i]["build"]["pieces"]; hid = [pc for pc in pcs if pc.get("name") in ("desk", "counter", "pcmonitor") and not pc.get("skip")]
@@ -734,20 +742,27 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             nxt = _toon.live_other_act(shots, i, field, sport, zones)
             if nxt:
                 done.append(f"shots {_toon.live_swap_act(shots, i, nxt)}: act draws an unnamed object - {nxt!r} instead")
-    for i in sorted(by.get("object_cut", set())):      # Dec 10: a hand insert whose object touches the frame edge takes the next insert camera
-        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins") and int(shots[i].get("_octried", 0)) < 2:
-            shots[i]["act"] = {**shots[i]["act"], "pins": int(shots[i]["act"]["pins"]) % 3 + 1}; shots[i]["_octried"] = int(shots[i].get("_octried", 0)) + 1
-            done.append(f"shot {i}: insert object cut by the frame - camera variant {shots[i]['act']['pins']}")
+    for i in sorted(by.get("object_cut", set())):      # Dec 10: a hand insert whose object touches the frame edge takes the next insert camera; after the 3 cameras it becomes an ordinary acted cut
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins"):
+            if int(shots[i].get("_octried", 0)) < 2:
+                shots[i]["act"] = {**shots[i]["act"], "pins": int(shots[i]["act"]["pins"]) % 3 + 1}; shots[i]["_octried"] = int(shots[i].get("_octried", 0)) + 1
+                done.append(f"shot {i}: insert object cut by the frame - camera variant {shots[i]['act']['pins']}")
+            else:
+                shots[i]["act"] = {k: v for k, v in shots[i]["act"].items() if k not in ("pins", "obj")}
+                for k in ("insert", "pic", "pk", "wr", "pw"):
+                    shots[i].pop(k, None)
+                shots[i]["alt"] = {"k": 0.85, "yaw": 0.2, "dy": 0.1, "dx": 0.0}
+                done.append(f"shot {i}: the insert object stays cut - an ordinary acted cut instead")
     for i in sorted(by.get("face_variant", set())):      # Dec 10: the hero's look is the one of shot 0 in every shot
         if 0 < i < len(shots) and shots[0].get("chars") and shots[i].get("chars"):
             shots[i]["chars"][0]["look"] = dict(shots[0]["chars"][0].get("look") or {})
             done.append(f"shot {i}: hero look reset to the look of shot 0")
     if len(zones) >= 2:      # Dec 9: a repeated shot of the LIVE place track moves to ANOTHER ZONE of his world (not the zone of the shot it repeats, and never a 3rd shot in a row in one zone)
-        for i in sorted(by.get("repeated_shot", set())):
+        for i in sorted(by.get("repeated_shot", set()) | by.get("act_zone_repeat", set())):
             s = shots[i] if 0 <= i < len(shots) else {}
             if not s.get("build") or s.get("zi") is None or _toon.zone_insert(s):
                 continue
-            like = {int(m) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i for m in re.findall(r"like shot (\d+)", str(x["detail"]))}
+            like = {int(m) for x in verdict["fails"] if x["rule"] in ("repeated_shot", "act_zone_repeat") and x["shot"] == i for m in re.findall(r"(?:like|by) shot (\d+)", str(x["detail"]))}
             avoid = {s["zi"]} | {shots[j].get("zi") for j in like if 0 <= j < len(shots)}
             tried = int(s.get("_ztried", 0)) | (1 << s["zi"])
             seq = [(k, x.get("zi")) for k, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
@@ -759,6 +774,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             nxt = max(cand, key=lambda c: min([_toon.zone_distance(zones[c], zones[a]) for a in avoid if a is not None] or [1.0]), default=None)      # Dec 9: the zone whose colour is FARTHEST from the zones of the shots it repeats (two dark zones look alike)
             if nxt is None:
                 nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c) and _toon.live_zone_allows(akind, zones[c])), None)
+            if nxt is None:      # Dec 10: every zone was tried once: start again with the zone farthest in colour from the shots it repeats (the ledger of tries restarts)
+                tried = 1 << s["zi"]
+                cand = [c for c in range(len(zones)) if c not in avoid and run_ok(c) and _toon.live_zone_allows(akind, zones[c])]
+                nxt = max(cand, key=lambda c: min([_toon.zone_distance(zones[c], zones[a]) for a in avoid if a is not None] or [1.0]), default=None)
             if nxt is not None:
                 s["_ztried"] = tried | (1 << nxt)
                 before = [(k, x) for k, x in enumerate(shots[:i]) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
@@ -774,7 +793,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                     s["alt"] = a2
                 s["zi"] = nxt
                 done.append(f"shot {i}: repeated picture - moved to the zone {zones[nxt]['id']!r} of his world")
-                by["repeated_shot"].discard(i)
+                by.get("repeated_shot", set()).discard(i); by.get("act_zone_repeat", set()).discard(i)
     for i in sorted(by.get("jersey_colour", set())):      # Dec 9 (Messi shot 5): the kit reads lavender / grey in a dark blue zone: the shot moves to the brightest zone of his world (its light does not tint the kit)
         zs = (plan or {}).get("live_zones") or []
         held = [t for t in (shots[i].get("things") or []) if isinstance(t.get("at"), (list, tuple)) and len(t["at"]) == 3 and 0.4 <= t["at"][1] <= 1.5 and abs(t["at"][0]) < 0.8] if 0 <= i < len(shots) else []
