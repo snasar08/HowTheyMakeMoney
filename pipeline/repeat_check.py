@@ -109,10 +109,11 @@ def _palette(path, mask=None):
     a = np.asarray(im.convert("HSV"), dtype=np.float64)
     k = ((a[..., 0] / 256 * 12).astype(int) % 12) * 9 + (a[..., 1] / 256 * 3).astype(int) * 3 + (a[..., 2] / 256 * 3).astype(int)
     ok = np.ones(k.shape, dtype=bool)
-    if mask:
+    masks = [] if not mask else (list(mask) if isinstance(mask[0], (list, tuple)) else [mask])      # one rect or a list of rects (NDC)
+    for mk in masks:
         W, H = k.shape[1], k.shape[0]
-        x0, x1 = int(max(0, (min(mask[0], mask[2]) + 1) / 2 * W)), int(min(W, (max(mask[0], mask[2]) + 1) / 2 * W + 1))
-        y0, y1 = int(max(0, (1 - max(mask[1], mask[3])) / 2 * H)), int(min(H, (1 - min(mask[1], mask[3])) / 2 * H + 1))
+        x0, x1 = int(max(0, (min(mk[0], mk[2]) + 1) / 2 * W)), int(min(W, (max(mk[0], mk[2]) + 1) / 2 * W + 1))
+        y0, y1 = int(max(0, (1 - max(mk[1], mk[3])) / 2 * H)), int(min(H, (1 - min(mk[1], mk[3])) / 2 * H + 1))
         ok[y0:y1, x0:x1] = False
     h = np.bincount(k[ok].ravel(), minlength=108).astype(np.float64)
     return h / max(1.0, h.sum())
@@ -130,5 +131,50 @@ def repeated_sets(items, thresh: float = PALETTE_MAX, lookback: int = PALETTE_LO
             s = float(np.minimum(a, b).sum())
             if s > thresh:
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"same outside set and prop as shot {pj}: palette intersection {s:.2f} > {thresh}"})
+                break
+    return fails
+
+
+SAMPLE_GAP = 12          # Dec 9 (Nintendo tt51 tiles 21 / 22: ONE ending shot sampled twice showed the same picture, the cross-shot gate never compared a shot with itself): two probed frames of ONE shot at least 12 frames (0.4 s) apart ...
+
+
+def repeated_samples(items, thresh: float = SSIM_MAX, gap: int = SAMPLE_GAP) -> list[dict]:
+    """items: [(shot, [(frame, image_path), ...], mask_rect_ndc | None), ...]. A shot probed at two frames >= `gap` apart whose pictures score SSIM > thresh (32x57 grayscale, card region blanked) shows the SAME picture twice
+    (a held camera on a held pose): the shot must move (camera push / pose change) or be cut in two shots that differ in size class and side."""
+    fails = []
+    for shot, fr, mask in items:
+        pics = [(f, *_gray(p, mask)) for f, p in sorted(fr) if p and Path(p).exists()]
+        hit = None
+        for i, (f1, a1, m1) in enumerate(pics):
+            for f2, a2, m2 in pics[i + 1:]:
+                sc = ssim(a1, a2, ~(m1 | m2)) if f2 - f1 >= gap else 0.0
+                if sc > thresh:
+                    hit = (f1, f2, sc)
+                    break
+            if hit:
+                break
+        if hit:
+            fails.append({"rule": "repeated_shot", "shot": shot, "frame": hit[0], "detail": f"shot {shot} frames {hit[0]} and {hit[1]} show the same picture twice: SSIM {hit[2]:.2f} > {thresh} (the shot does not move: push the camera or change the pose)"})
+    return fails
+
+
+ZONE_BG = 0.70           # Dec 9 (Nintendo tt51 tiles 5 / 6: the same card room, same size, the hero small at the left vs right; same_framing compares only head position): the BACKGROUND (frame minus the hero's box and the card) palette intersection (hue 12 x sat 3 x val 3) above this ...
+ZONE_SIZE = 0.10         # ... AND the head size within 10% ...
+ZONE_ANG = 15.0          # ... AND his facing within 15 degrees ...
+ZONE_LOOKBACK = 4        # ... within the previous 4 shots = the same zone + size class + facing. Calibrated on tt51: the card-room pair 0.73; every other pair of a similar size 0.50 or less except two close-ups against the red wall (0.94)
+
+
+def same_zone(items, thresh: float = ZONE_BG, lookback: int = ZONE_LOOKBACK) -> list[dict]:
+    """items: [(shot, image_path, masks_ndc (card + hero box) | None, head_r, face_angle_deg | None), ...] in playing order (hero shots only)."""
+    import numpy as np
+    pics = [(it[0], _palette(it[1], it[2]), float(it[3]), it[4]) for it in items if it[1] and Path(it[1]).exists() and it[3]]
+    fails = []
+    for n, (sh, a, r, ang) in enumerate(pics):
+        for pj, b, r2, ang2 in pics[max(0, n - lookback):n]:
+            if abs(r - r2) / max(r, r2, 1e-6) > ZONE_SIZE or (ang is not None and ang2 is not None and abs(ang - ang2) > ZONE_ANG):
+                continue
+            s = float(np.minimum(a, b).sum())
+            if s > thresh:
+                fails.append({"rule": "same_zone", "shot": sh, "frame": None, "detail": f"same background zone, size class and facing as shot {pj}: background palette {s:.2f} > {thresh}, head size {r:.2f} vs {r2:.2f}, facing {ang} vs {ang2} deg"})
                 break
     return fails

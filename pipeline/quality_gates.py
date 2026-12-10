@@ -175,6 +175,64 @@ def check_framing(probes: list[dict]) -> list[dict]:
     return fails
 
 
+def check_zone(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
+    """Dec 9 (Nintendo tt51 tiles 5 / 6): same background zone + size class + facing as any of the previous 4 hero shots = same_zone (the background is the frame minus the hero's box and the card region)."""
+    from .repeat_check import same_zone
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int) and p.get("hero") and p.get("head") and not p.get("insert") and not p.get("pins"):
+            by.setdefault(p["shot"], []).append(p)
+    items = []
+    for sh in sorted(by):
+        ps = sorted(by[sh], key=lambda q: q.get("f", 0))
+        mid = ps[len(ps) // 2]
+        masks = []
+        if 0 <= sh < len(shots) and shots[sh].get("cards"):
+            masks.append(CARD_MASK)
+        b = (mid.get("hero") or {}).get("box")
+        if b:
+            masks.append([b[0] - 0.05, b[1] - 0.05, b[2] + 0.05, b[3] + 0.05])
+        ang = [(q.get("face") or {}).get("ang") for q in ps]
+        ang = [a for a in ang if a is not None]
+        items.append((sh, f"{prefix}{mid.get('f')}.jpg", masks or None, statistics.median(q["head"]["r"] for q in ps), statistics.median(ang) if ang else None))
+    res = same_zone(items)
+    for x in res:
+        x["frame"] = by[x["shot"]][0].get("f")
+    return res
+
+
+def check_cards(probes: list[dict], shots: list[dict]) -> list[dict]:
+    """Dec 9 (Nintendo tt51: a "1889" card sampled as 1876, "870M+" as 869M+): at every probed frame each visible card shows exactly the script's value, and that value is one the shot's own cards carry."""
+    fails = []
+    for p in probes:
+        sh = p.get("shot")
+        want = {str(c.get("text")) for c in shots[sh].get("cards", [])} if isinstance(sh, int) and 0 <= sh < len(shots) else None
+        for c in p.get("cardText") or []:
+            if c.get("shown") != c.get("want") or (want is not None and c.get("want") is not None and str(c["want"]) not in want):
+                fails.append({"rule": "card_text", "shot": sh, "frame": p.get("f"), "detail": f"a card shows {c.get('shown')!r} at frame {p.get('f')}, the script says {c.get('want')!r} (a count-up caught mid-way, or a stale card)"})
+                break
+    return fails
+
+
+COUNT_S = {"buildroom": 0.3, "other": 1.0}      # seconds a number card counts up (Ah.tsx COUNT_S)
+WHIP_FRAMES, CARD_LEAD_S = 5, 0.08
+
+
+def gate_frames(shots: list[dict], share: float = 0.33, last_share: float = 0.9) -> list[int]:
+    """Dec 9: the frames the gate samples: `share` into every shot, but never before its number cards have SETTLED (card lead + whip + count-up + 2 frames), capped at 90% of the shot; plus a frame near the end of the last shot."""
+    out = []
+    for i, s in enumerate(shots):
+        a, n = int(s["a"]), int(s["n"])
+        f = a + int(n * share)
+        if s.get("cards"):
+            settle = int((CARD_LEAD_S + COUNT_S["buildroom" if s.get("set") == "buildroom" else "other"]) * 30) + (WHIP_FRAMES if i else 0) + 2
+            f = max(f, a + settle)
+        out.append(min(f, a + int(n * 0.9)))
+    if shots:
+        out.append(int(shots[-1]["a"] + shots[-1]["n"] * last_share))
+    return sorted(set(out))
+
+
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
 MIN_PINS = 0.15         # a product insert shows the piece at least this big (VISIBLE pixels)
 MIN_CONTRAST = 0.5      # Dec 8: and at least half of its pixels differ from the backdrop around them (a white cartridge on a white table does not read)
@@ -289,7 +347,9 @@ def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
         if mid.get("pins"):
             ins.append((sh, img, (mid.get("product") or {}).get("box")))
     outside = [(it[0], it[1], it[2]) for it in items if 0 <= it[0] < len(shots) and not shots[it[0]].get("build") and shots[it[0]].get("set") in ("street", "town") and not it[3]]      # Dec 8: the outside door shots (one street, one door) are compared by palette too
-    out = repeated_shots(items) + repeated_inserts(ins) + repeated_sets(outside)
+    from .repeat_check import repeated_samples
+    own = [(sh, [(q.get("f"), f"{prefix}{q.get('f')}.jpg") for q in by[sh]], CARD_MASK if (0 <= sh < len(shots) and shots[sh].get("cards")) else None) for sh in sorted(by) if len(by[sh]) > 1 and not any(q.get("pins") for q in by[sh])]
+    out = repeated_shots(items) + repeated_inserts(ins) + repeated_sets(outside) + repeated_samples(own)      # Dec 9: and a shot against ITSELF (the ending probed at 0.33 and 0.9 of its length)
     seen, res = set(), []
     for x in out:
         if x["shot"] in seen:
@@ -388,6 +448,12 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["noBystanders"] = True
             done.append(f"shot {i}: bystanders left out of the whole shot (a face was cut by the frame edge)")
     for i in sorted(by.get("repeated_shot", set())):      # Dec 7: the same picture twice: swing that shot's camera to the other side and change its size (a repeated INSERT is the planner's: another product / view)
+        if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door") and not shots[i].get("cam"):      # a door shot stays on the street side: a wider lens, the other side within +-0.3
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            a.update({"k": round(min(1.6, float(a.get("k", 1.0)) * 1.2), 3), "yaw": -0.3 if float(a.get("yaw") or 0) >= 0 else 0.3})
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: door shot repeated, camera yaw {a['yaw']} k {a['k']}")
+            continue
         if 0 <= i < len(shots) and not shots[i].get("cam") and not shots[i].get("insert"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             yaw = -0.6 if a.get("yaw", 0) >= 0 else 0.6
@@ -401,14 +467,21 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             a["yaw"] = round(max(-0.6, min(0.6, y * 1.8 if abs(y) < 0.55 else -y)), 3)
             shots[i]["alt"] = a
             done.append(f"shot {i}: faces the lens, camera yaw {a['yaw']}")
-    for i in sorted(by.get("same_framing", set())):      # Dec 8: the same head box as an earlier shot: another size class and another pan
+    for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 8: the same head box as an earlier shot: another size class and another pan
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
             n = int(a.get("framingFix", 0))
-            cls = [{"fr": 0.42, "camY": 0.35, "k": 1.0}, {"fr": 0.30, "k": 1.4}, {"fr": 0.58, "k": 1.0}, {"fr": 0.42, "k": 1.0}][n % 4]      # a low angle, then full, then close, then medium
+            classes = [{"fr": 0.42, "camY": 0.35, "k": 1.0}, {"fr": 0.30, "k": 1.4}, {"fr": 0.58, "k": 1.0}, {"fr": 0.42, "k": 1.0}]      # a low angle, full, close, medium
+            near = [shots[j].get("alt") or {} for j in range(max(0, i - 4), min(len(shots), i + 5)) if j != i and shots[j].get("build") and not (shots[j].get("act") or {}).get("pins")]
+            sig = lambda c: (c.get("fr"), bool(c.get("camY")))
+            used = [sig(x) for x in near]
+            cls = min(classes, key=lambda c: (used.count(sig(c)), (n + classes.index(c)) % 4))      # Dec 9: the class the neighbours (4 before / after) use LEAST: a blind cycle gave three shots the same one
+            zones = [0.25, 0.6]
+            zu = [round(abs(float(x.get("yaw") or 0)), 2) for x in near]
+            zone = min(zones, key=lambda z: zu.count(z))
             a.pop("camY", None)
             a.update(cls); a["framingFix"] = n + 1
-            a["yaw"] = -float(a.get("yaw") or 0.3)
+            a["yaw"] = round(zone * (-1 if float(a.get("yaw") or 0.3) > 0 else 1), 3)
             shots[i]["alt"] = a
             done.append(f"shot {i}: same framing as an earlier shot, size fr {a['fr']} low {a.get('camY')} yaw {a['yaw']}")
     for i in sorted(by.get("back_only", set())):      # Dec 8: only his back in a room shot (a walking act exempt from face_hidden): the camera swings to the other side, nearer the front
@@ -483,7 +556,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_framing(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
+            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

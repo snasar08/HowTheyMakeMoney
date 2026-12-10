@@ -341,3 +341,49 @@ def test_insert_product_gate_uses_visible_pixels_not_the_mesh_box_and_autofix_co
     verdict = {"fails": v}
     done = qg.autofix(shots, verdict)
     assert shots[0]["act"]["pinsK"] < 1.0 and shots[0]["act"]["pinsTop"] == "pale" and done
+
+
+TT51 = ROOT / "tests" / "fixtures" / "tt51"      # Nintendo tt51 frames (108x192) + their probe rows: 228 / 272 = tiles 5 / 6, 942 / 960 = tiles 21 / 22
+
+
+def _tt51():
+    return [p for p in json.loads((TT51 / "probes.json").read_text())]
+
+
+def test_tt51_ending_sampled_twice_is_the_same_picture():
+    """Dec 9: tiles 21 / 22 of tt51 are ONE ending shot at 0.33 and 0.9 of its length, the same picture; the cross-shot gate never compared a shot with itself."""
+    probes = [p for p in _tt51() if p["f"] in (942, 960)]
+    shots = [{} for _ in range(21)]
+    fails = qg.check_repeat(probes, str(TT51 / "n"), shots)
+    assert any(x["rule"] == "repeated_shot" and x["shot"] == 20 and "twice" in x["detail"] for x in fails)
+    assert qg.check_repeat(probes[:1], str(TT51 / "n"), shots) == []      # one sample = nothing to compare
+
+
+def test_tt51_same_card_room_medium_is_same_zone():
+    """Dec 9: tiles 5 / 6: the same card room behind him, the same size, the same facing (his head sits at the left vs the right, which same_framing alone calls different)."""
+    probes = [p for p in _tt51() if p["f"] in (228, 272)]
+    shots = [{} for _ in range(6)]
+    assert qg.check_framing(probes) == []                       # position differs: the old gate passed it
+    fails = qg.check_zone(probes, str(TT51 / "n"), shots)
+    assert [(x["rule"], x["shot"]) for x in fails] == [("same_zone", 5)]
+    far = [probes[0], {**probes[1], "head": {**probes[1]["head"], "r": probes[1]["head"]["r"] * 1.6}}]
+    assert qg.check_zone(far, str(TT51 / "n"), shots) == []     # another size class = another picture
+
+
+def test_card_text_must_equal_the_script_value_at_the_sample_frame():
+    shots = [{"cards": [{"text": "1889"}]}]
+    ok = [{"f": 5, "shot": 0, "cardText": [{"shown": "1889", "want": "1889"}]}]
+    bad = [{"f": 5, "shot": 0, "cardText": [{"shown": "1876", "want": "1889"}]}]
+    assert qg.check_cards(ok, shots) == [] and [x["rule"] for x in qg.check_cards(bad, shots)] == ["card_text"]
+
+
+def test_gate_frames_sample_after_the_count_up_settles():
+    shots = [{"a": 0, "n": 40, "set": "town"}, {"a": 40, "n": 30, "set": "buildroom", "cards": [{"text": "870M+"}]}, {"a": 70, "n": 60, "set": "street", "cards": [{"text": "$27B"}]}]
+    fr = qg.gate_frames(shots)
+    assert fr[0] == 13 and fr[1] >= 40 + int((0.08 + 0.3) * 30) and fr[2] >= 70 + int((0.08 + 1.0) * 30)      # past the count-up of each card
+    assert fr[1] < 40 + 30 and fr[-1] == int(70 + 60 * 0.9) and fr[2] < 70 + 60
+
+
+def test_unitless_values_never_count_up():
+    src = (ROOT / "toon" / "src" / "videos" / "afterhour" / "editfx.ts").read_text(encoding="utf-8")
+    assert 'm[1] === "" && m[4].trim() === "" && !m[3]) return null' in src
