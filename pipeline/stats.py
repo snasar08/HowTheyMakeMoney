@@ -73,6 +73,7 @@ def tags_for(s: dict) -> dict:
         "hook_style": s.get("hook_style") or hook_style(first), "title_style": s.get("title_style") or title_style(s["title"]),
         "length_s": secs, "length_bucket": None if not secs else ("<30" if secs < 30 else "30-38" if secs < 38 else "38+"),
         "post_at": post, "post_slot": post[11:16] if post else None, "score": s.get("score"),
+        "story_rules": s.get("story_rules") or "old",
     }
 
 

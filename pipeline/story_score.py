@@ -35,6 +35,10 @@ def score(s: dict) -> tuple[int, dict]:
     hook += 10 if len(first_q.split()) <= 12 else 5 if len(first_q.split()) <= 15 else 0
     hook += 8 if HOOK.search(first) or NUM.search(first_q) else 0   # personal, or the number comes first
     hook += 7 if NUM.search(first) or re.search(r"\b(still|already|free|only|just|even|but)\b", first, re.I) else 0
+    if s.get("story_rules") == "dec10":   # Dec 10: the hook opens a loop (question or contradiction) and keeps the title's number back, so no number credit
+        from .script_check import LOOP_MARK
+        loop_open = "?" in first_q or bool(LOOP_MARK.search(first_q))
+        hook = (10 if len(first_q.split()) <= 12 else 5 if len(first_q.split()) <= 15 else 0) + (8 if loop_open or HOOK.search(first_q) else 0) + (7 if loop_open else 0)
 
     turns = sum(bool(TURN.search(x)) for x in lines[1:])  # 20: flips after the hook
     turn = min(20, turns * 7)

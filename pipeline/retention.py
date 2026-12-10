@@ -86,6 +86,20 @@ def extra_metrics(tok: str, vid: str, start: str, end: str, views: int) -> dict:
 STAYED_GOAL = 70.0   # Dec 2 (1000-view jail): share of viewers who do not swipe away (engagedViews / views); ours sat at 53-65%
 
 
+STAYED_BASELINE = 58.0   # Dec 10: median stayed % of the Shorts before the story-first rules (analytics/retention.md)
+
+
+def story_compare_lines(rows: list) -> list:
+    """Dec 10: stayed % of `story_rules: dec10` Shorts against the 58% baseline (the old scripts' median)."""
+    new = sorted(r["stayed_pct"] for r in rows if r.get("stayed_pct") is not None and (r.get("tags") or {}).get("story_rules") == "dec10")
+    if not new:
+        return ["Story-first scripts (`story_rules: dec10`): no dec10 Short has a stayed % yet; baseline " f"{STAYED_BASELINE:.0f}%, goal {STAYED_GOAL:.0f}%+.", ""]
+    med = new[len(new) // 2] if len(new) % 2 else round((new[len(new) // 2 - 1] + new[len(new) // 2]) / 2, 1)
+    d = round(med - STAYED_BASELINE, 1)
+    return [f"**Story-first (`story_rules: dec10`) stayed: median {med}% over {len(new)} Shorts vs the {STAYED_BASELINE:.0f}% baseline "
+            f"({'+' if d >= 0 else ''}{d} pts), goal {STAYED_GOAL:.0f}%+.**", ""]
+
+
 def summary_lines(rows: list) -> list:
     """Dec 2: the three numbers that decide whether a Short leaves the ~1,000-view test: stayed (not swiped away), where the
     biggest drop sits (the end ask at 80-95% was the most common), and shares."""
@@ -98,7 +112,7 @@ def summary_lines(rows: list) -> list:
     shares = sum(int(r.get("shares") or 0) for r in rows)
     return [f"**Stayed (did not swipe away): median {med}% over {len(st)} Shorts, goal {STAYED_GOAL:.0f}%+** "
             f"(best {st[-1]}%, worst {st[0]}%). Biggest drop in the last 20% of the Short: {end_drops} of {len(late)}. "
-            f"Shares: {shares} in total.", ""]
+            f"Shares: {shares} in total.", ""] + story_compare_lines(rows)
 
 
 def main() -> int:

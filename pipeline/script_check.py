@@ -7,6 +7,8 @@
 Checks (what analytics/retention.md says costs viewers, see content/WRITER_GUIDE.md section 2):
   hook words (<= 9), banned openers, long lines (> 14 words), runs of tiny fragments, abstract lines with nothing
   to draw, a missing open loop / `loop` line, title <= 50 chars, numbers said but not in description / sources.
+Dec 10 story rules (story_problems, blocking for "story_rules": "dec10"; `--story` audits any script): angle field, no template
+hook/title, open-loop hook that keeps the title's number back, <= 1 'Then', exactly one `"twist": true` scene, loop-back ending.
 The weekly routine runs this and rewrites anything under SCORE_BAR.
 """
 from __future__ import annotations
@@ -147,6 +149,116 @@ def story_rules(s: dict) -> list[tuple[int, str]]:
     return out
 
 
+# ---- Dec 10 story-first rules (Sam: "my scripts are like everybody else's"; stayed median 58%, 1 share in 24 Shorts) ----
+# Blocking for every script tagged "story_rules": "dec10" (the nightly run moves a failing one to needs_fix before rendering).
+STORY_TAG = "dec10"
+ANGLE_MIN = 40        # chars: one real sentence saying what this video shows that a typical money channel would not
+FILLER_END = re.compile(
+    r"(not bad for|pretty good for|not a bad|and the rest|that'?s how|just like that|who knew|talk about|go figure|"
+    r"just getting started|all in a day|so yeah|makes you think|and that'?s|what a (ride|story|journey)|the end\b|"
+    r"proof that|goes to show|you never know|anything is possible)", re.I)
+# Generic money-channel templates, banned in hook AND title (Sam, Dec 10): "From X to $Y", "How X makes money" ...
+BANNED_TEMPLATES = [
+    (re.compile(r"^\s*from\b[^.:?!]{1,60}\bto\b", re.I), "'From X to Y'"),
+    (re.compile(r"\bhow\b[^.?!]{0,40}\b(makes?|made|earns?|earned)\b[^.?!]{0,20}\b(money|millions?|billions?|cash)\b", re.I), "'How X makes money'"),
+    (re.compile(r"\b(is|are)\s+worth\s+(\$|\d|about|over|around|more)", re.I), "'X is worth $Y'"),
+    (re.compile(r"\bnet\s+worth\b", re.I), "'X's net worth'"),
+    (re.compile(r"did you know|here'?s why|this is how|^\s*meet\b|you won'?t believe|the (untold )?story of\b", re.I), "'Did you know / Here's why / This is how / Meet X'"),
+    (re.compile(r"rags[- ]to[- ]riches|from (nothing|zero|rags|broke)|humble (start|beginnings?)|started (with )?(from )?nothing|from (a |an )?(poor|broke)", re.I), "rags-to-riches opening"),
+]
+LOOP_MARK = re.compile(
+    r"\b(but|yet|without|nobody|no one|never|didn'?t|wasn'?t|isn'?t|aren'?t|couldn'?t|can'?t|won'?t|hid|hidden|hide|secret|secretly|rival|"
+    r"only|still|instead|even|despite|not|less|nothing|except|until)\b", re.I)
+KEY_STOP = set("""that this with from have were they them what when where which will just then than about into over more your yours
+you'?re every each some their there here after before again while also only very been being would could should does done made make
+like back down away still even much most many such than because the and for are was not you his her but our its has had how why who can may now new one two""".split())
+MULT = {"thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "billion": 1e9, "b": 1e9, "trillion": 1e12}
+NUM_UNIT = re.compile(r"\$?(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion|trillion|[kmb]\b)?", re.I)
+
+
+def story_tagged(s: dict) -> bool:
+    return s.get("story_rules") == STORY_TAG
+
+
+def num_values(text: str) -> list[tuple[float, str]]:
+    """(value with million/billion applied, raw digits) for every number in text."""
+    out = []
+    for m in NUM_UNIT.finditer(text):
+        raw = m.group(1).replace(",", "")
+        try:
+            v = float(raw)
+        except ValueError:
+            continue
+        out.append((v * MULT.get((m.group(2) or "").lower(), 1), raw))
+    return out
+
+
+def headline_number(title: str) -> float | None:
+    """The title's answer number: the largest figure (years only count when there is nothing else)."""
+    vals = [(v, r) for v, r in num_values(title)]
+    nonyear = [v for v, r in vals if not (len(r) == 4 and 1900 <= float(r) <= 2100)]
+    pool = nonyear or [v for v, _ in vals]
+    return max(pool) if pool else None
+
+
+def _key_words(text: str) -> set[str]:
+    out = set()
+    for w in re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower()):
+        w = re.sub(r"'s$", "", w)
+        if len(w) >= 3 and w not in KEY_STOP:
+            out.add(w[:-1] if w.endswith("s") and len(w) > 4 else w)
+    return out
+
+
+def story_problems(s: dict) -> list[str]:
+    """Blocking story rules (WRITER_GUIDE section 2): angle, no template hook/title, open-loop hook that does not give away the title's
+    number, <= 1 'Then', exactly one twist scene, an ending that loops back to line 1 (or is the twist), sentences <= 14 words, no filler ending."""
+    out: list[str] = []
+    sents = all_sentences(s)
+    if not sents:
+        return ["no narration"]
+    first, last = sents[0][2], sents[-1][2]
+    title = s.get("title", "")
+    if len((s.get("angle") or "").strip()) < ANGLE_MIN:
+        out.append(f"`angle` missing: one sentence (40+ chars) on what this video shows that a typical money channel's video on the subject would not")
+    for rx, label in BANNED_TEMPLATES:
+        if rx.search(first):
+            out.append(f"hook uses the banned template {label}: {first[:60]}")
+        if rx.search(title):
+            out.append(f"title uses the banned template {label}: {title[:60]}")
+    # hook = open loop: a question or a contradiction, and it must not hand over the title's answer number
+    if "?" not in first and not LOOP_MARK.search(first):
+        out.append(f"hook opens no loop (needs a question or a contradiction: but/yet/without/never/hid/secretly ...): {first[:60]}")
+    head = headline_number(title)
+    if head is not None:
+        for v, raw in num_values(first):
+            if abs(v - head) < 1e-9 * max(1, head):
+                out.append(f"hook already says the title's number ({raw}): keep it for the payoff")
+                break
+    names = {w for w in re.findall(r"[a-z]+", " ".join([s.get("name_card", "") or "", s.get("company", "") or ""]).lower()) if len(w) > 2 and w not in ("you", "the", "are", "made", "plan")}
+    head8 = re.findall(r"[A-Za-z0-9$][\w'.,$%-]*", first)[:8]
+    first4 = {re.sub(r"'s$", "", w.lower().strip(".,")) for w in head8[:4]}
+    if names & first4 and any(re.search(r"\d", w) for w in head8):
+        out.append(f"hook opens with the subject's name + a number (the generic fact-list opening): {first[:60]}")
+    thens = [t for _, _, t, _ in sents if re.match(r"\s*then\b", t, re.I)]
+    if len(thens) > 1:
+        out.append(f"{len(thens)} sentences start with 'Then' (max 1): vary the connective")
+    tw = [i for i, sc in enumerate(s.get("scenes", [])) if sc.get("twist") is True]
+    if len(tw) != 1:
+        out.append(f"{len(tw)} scenes marked \"twist\": true (need exactly 1: the most surprising fact)")
+    elif tw[0] == 0 and len(s.get("scenes", [])) > 1:
+        out.append("the twist scene is the first scene: open the loop first, pay it off later")
+    twist_end = bool(tw) and tw[0] == len(s.get("scenes", [])) - 1
+    if not twist_end and not (_key_words(first) & _key_words(last)):
+        out.append(f"ending shares no key word with line 1 and is not the twist: loop back ('{first[:30]}' ... '{last[:40]}')")
+    longs = [t for _, _, t, _ in sents if wc(t) > LINE_MAX]
+    if longs:
+        out.append(f"{len(longs)} sentence(s) over {LINE_MAX} words, e.g. {longs[0][:60]}")
+    if FILLER_END.search(last):
+        out.append(f"filler ending: {last[:60]}")
+    return out
+
+
 def check(s: dict) -> tuple[int, list[str]]:
     issues: list[str] = []
     pen = 0
@@ -161,7 +273,7 @@ def check(s: dict) -> tuple[int, list[str]]:
     if BANNED_OPENERS.search(first):
         pen += 25
         issues.append(f"banned opener: {first[:60]}")
-    if "?" in first and not NUM.search(first):
+    if "?" in first and not NUM.search(first) and not story_tagged(s):   # dec10: a question is an open loop
         pen += 6
         issues.append("opening question has no number in it")
     # open loop: line 2 turns or asks (or the hook itself asks)
@@ -238,6 +350,11 @@ def check(s: dict) -> tuple[int, list[str]]:
             issues.append(msg)
         else:
             issues.append("note (old script, no penalty): " + msg)
+    if story_tagged(s):    # Dec 10: blocking story-first rules (any problem pushes the score under the 75 bar)
+        sp = story_problems(s)
+        if sp:
+            pen += 30
+            issues += [f"STORY RULE: {m}" for m in sp]
     said = numbers_of(" ".join(t for _, _, t, _ in sents) + " " + loop)
     src = " ".join(f"{x.get('title', '')} {x.get('url', '')}" for x in s.get("sources", []))
     known = numbers_of(" ".join([s.get("description", ""), title, src, json.dumps(s.get("notes", ""))]))
@@ -264,6 +381,18 @@ def main(argv: list[str]) -> int:
         s = json.loads(p.read_text(encoding="utf-8"))
         if args or "--all" in argv or s.get("status") in ("ready", "needs_fix"):
             rows.append((*check(s), p.stem))
+    if "--story" in argv:   # audit: which scripts break the Dec 10 story rules (tagged or not)
+        bad = 0
+        for p in paths:
+            s = json.loads(p.read_text(encoding="utf-8"))
+            if args or s.get("status") in ("ready", "needs_fix"):
+                probs = story_problems(s)
+                bad += bool(probs)
+                print(f"{'FAIL' if probs else 'ok  '} {p.stem}{' [dec10]' if story_tagged(s) else ''}")
+                for m in probs:
+                    print(f"        - {m}")
+        print(f"[story] {bad} script(s) break the story rules")
+        return 1 if any(story_tagged(json.loads(p.read_text(encoding='utf-8'))) and story_problems(json.loads(p.read_text(encoding='utf-8'))) for p in paths) else 0
     low = 0
     for sc, issues, name in sorted(rows, key=lambda r: r[0]):
         low += sc < bar
