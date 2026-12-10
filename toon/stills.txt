@@ -1,6 +1,8 @@
 Film2D 0,30,60 1 thumbs101.json swangle
 Film2D 0,30,60 1 thumbs101_face.json swangle
 Film2D 0,30,60 1 thumbs101_heads.json swangle
+Film2D 0,30,60 1 thumbs101_obj.json swangle
 Film2D 0,30,60 1 thumbs102.json swangle
 Film2D 0,30,60 1 thumbs102_face.json swangle
 Film2D 0,30,60 1 thumbs102_heads.json swangle
+Film2D 0,30,60 1 thumbs102_obj.json swangle

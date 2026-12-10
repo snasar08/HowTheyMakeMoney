@@ -55,8 +55,10 @@ export type Day2 = { a: number; n: number; t: string };
 export type Hud2 = { a: number; n: number; label: string; from: number; to: number; unit?: string };
 /** thumbnail overlay: pos = corner of the words (tl/tr/bl/br), size = font px (default 150, 120 for long words), bright = scene brightness (default 1.3; keep it <= 1.6, more washes the skin tone to cream), lift = grey level (0-0.3) screened over the picture to raise dark backgrounds without whitening the hero,
  *  a/n = frame range when several candidates sit in one props file (film.thumbs, one 30-frame shot each) */
-export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" | "bl" | "br"; size?: number; bright?: number; lift?: number; a?: number; n?: number };
-type Props = { shots: Shot2[]; film: { lines?: Line2[]; cards?: Card2[]; day?: Day2[]; hud?: Hud2[]; thumb?: Thumb2; thumbs?: Thumb2[]; mask?: "face" | "heads" } };
+export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" | "bl" | "br"; size?: number; bright?: number; lift?: number; a?: number; n?: number; back?: [string, string]; backO?: number; blur?: number; rim?: string; hl?: string };
+/** thumbnail figure / ground (Sam, Dec 10: the hero must not blend into the sky): back = [centre, edge] colours of a complementary backdrop drawn over the set (backO opacity, default 0.9; blur = px the set behind is blurred),
+ *  rim = colour of the light rim + halo around the hero (default warm white), hl = colour of the highlighted words (red[]; default yellow). bright / contrast apply to the SET only (the hero keeps his own skin tone). */
+type Props = { shots: Shot2[]; film: { lines?: Line2[]; cards?: Card2[]; day?: Day2[]; hud?: Hud2[]; thumb?: Thumb2; thumbs?: Thumb2[]; mask?: "face" | "heads" | "obj" } };
 
 const P = (): Props => ((getInputProps() as { d2?: Props }).d2 ?? { shots: [], film: {} });
 export const D2_FRAMES = Math.max(1, ...P().shots.map((s) => s.a + s.n));
@@ -137,27 +139,42 @@ const camOf = (s: Shot2, f: number, chars: CharState) => {
   return { cx, cy, z };
 };
 
-const Shot: React.FC<{ s: Shot2; f: number }> = ({ s, f }) => {
+const Shot: React.FC<{ s: Shot2; f: number; th?: Thumb2 }> = ({ s, f, th }) => {
   const tl = (f - s.a) / 30, u = clamp((f - s.a) / Math.max(1, s.n - 1));
   const chars = charsOf(s, tl, u);
   const { cx, cy, z } = camOf(s, f, chars);
   const scroll = s.scroll ? lerp(s.scroll[0], s.scroll[1], u) : undefined;
   const sat = s.sat ? lerp(s.sat[0], s.sat[1], u) : 1;
-  const things = (s.things ?? []).filter((th) => th.at === undefined || tl >= th.at);
+  const things = (s.things ?? []).filter((q) => q.at === undefined || tl >= q.at), thm = th;
+  const rimC = th?.rim ?? "#fff1c0", setFilter = th ? `${th.blur ? `blur(${th.blur}px) ` : ""}brightness(${th.bright ?? 1.0}) contrast(1.08) saturate(1.1)` : undefined;
   return (
     <g transform={`translate(640 360) scale(${z}) translate(${-cx} ${-cy})`} style={{ filter: sat < 0.999 ? `saturate(${sat})` : undefined }}>
+      {th && <defs>
+        {th.back && <radialGradient id="thBack" gradientUnits="userSpaceOnUse" cx={cx - 80 / z} cy={cy - 20 / z} r={900 / z}><stop offset="0" stopColor={th.back[0]} /><stop offset="1" stopColor={th.back[1]} /></radialGradient>}
+        <filter id="thRim" x="-40%" y="-30%" width="180%" height="160%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="d" /><feFlood floodColor={rimC} result="c1" /><feComposite in="c1" in2="d" operator="in" result="edge" />
+          <feGaussianBlur in="d" stdDeviation="9" result="b" /><feFlood floodColor={rimC} floodOpacity="0.62" result="c2" /><feComposite in="c2" in2="b" operator="in" result="halo" />
+          <feMerge><feMergeNode in="halo" /><feMergeNode in="edge" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="thRimO" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d" /><feFlood floodColor="#ffffff" result="c1" /><feComposite in="c1" in2="d" operator="in" result="edge" />
+          <feGaussianBlur in="d" stdDeviation="6" result="b" /><feFlood floodColor="#ffffff" floodOpacity="0.4" result="c2" /><feComposite in="c2" in2="b" operator="in" result="halo" />
+          <feMerge><feMergeNode in="halo" /><feMergeNode in="edge" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>}
       <g filter="url(#wob)">
-        <SetView name={s.set} t={tl} scroll={scroll} arg={s.arg} />
-        {chars.map(({ c, p, e, x, y, dir, sc, name }, i) => <g key={i}>
+        <g style={{ filter: setFilter }}><SetView name={s.set} t={tl} scroll={scroll} arg={s.arg} /></g>
+        {th?.back && <rect x={cx - 800 / z} y={cy - 500 / z} width={1600 / z} height={1000 / z} fill="url(#thBack)" opacity={th.backO ?? 0.9} />}
+        {chars.map(({ c, p, e, x, y, dir, sc, name }, i) => <g key={i} filter={th && !c.look?.monster ? "url(#thRim)" : undefined}>
           <Guy p={p} e={e} dir={dir} t={tl + i} look={c.look} scale={sc} x={x} y={c.bed ? y - 96 : y} dim={c.dim} />
           {c.bed && <Blanket x={420} heave={Math.sin(tl * 2) * 2} x0={Math.max(532, x + headOf(p, dir).x * sc + 46)} />}
           {name === "sleepdesk" || (c.bed && e === "sleep") ? <ThingView name="zzz" x={x + 40 * dir} y={y - (c.bed ? 150 : 170) * sc} t={tl} /> : null}
         </g>)}
-        {things.map((th, i) => {
+        {things.map((th, i) => {   // (th here = the thing; thm = the thumbnail settings)
           let x = th.x ?? 640, y = th.y ?? FLOOR;
           if (th.hand !== undefined && chars[th.hand]) { const ch = chars[th.hand], h = handOf(ch.p, ch.dir); x = ch.x + h.x * ch.sc + (th.dx ?? 0); y = (ch.c.bed ? ch.y - 96 : ch.y) + h.y * ch.sc + (th.dy ?? 0); }
           const v = Array.isArray(th.v) ? lerp(th.v[0], th.v[1], ease(u)) : th.v ?? 0;
-          return <ThingView key={i} name={th.name} x={x} y={y} s={th.s} text={th.text} t={tl} v={v} />;
+          return <g key={i} className="thg" filter={thm ? "url(#thRimO)" : undefined}><ThingView name={th.name} x={x} y={y} s={th.s} text={th.text} t={tl} v={v} /></g>;
         })}
       </g>
     </g>
@@ -249,7 +266,7 @@ const Thumb: React.FC<{ t: Thumb2; cls?: string }> = ({ t, cls }) => {
   const size = t.size ?? (words.join(" ").length > 9 ? 120 : 150);
   return <div className={cls} style={{ position: "absolute", left: right ? undefined : 34, right: right ? 34 : undefined, top: bottom ? undefined : 18, bottom: bottom ? 22 : undefined, textAlign: right ? "right" : "left" }}>
     <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: size, lineHeight: 1, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill", textShadow: "0 6px 0 #000" }}>
-      {words.map((x, k) => <span key={k} style={{ color: (t.red ?? []).includes(x) ? "#ff3a2a" : "#fff" }}>{x}{k < words.length - 1 ? " " : ""}</span>)}
+      {words.map((x, k) => <span key={k} style={{ color: (t.red ?? []).includes(x) ? t.hl ?? "#ffe21f" : "#fff" }}>{x}{k < words.length - 1 ? " " : ""}</span>)}
     </div>
   </div>;
 };
@@ -306,16 +323,18 @@ export const Film2D: React.FC = () => {
   const dark = thumb ? 0.3 : 0.6 + (s.dark ?? 0) * 0.3;
   const gAmt = s.arg?.gradeAmt ?? 1, tlS = (f - s.a) / 30;
   const gFilter = s.grade === "sunset" ? `sepia(${0.3 * gAmt}) saturate(${1 + 0.25 * gAmt}) hue-rotate(${-8 * gAmt}deg)` : s.grade === "rain" ? `brightness(${1 - 0.18 * gAmt}) saturate(${1 - 0.25 * gAmt}) hue-rotate(${8 * gAmt}deg)` : undefined;
-  const gFilter2 = thumb ? `${gFilter ?? ""} brightness(${thumb.bright ?? 1.3}) contrast(1.08) saturate(1.15)` : gFilter;
+  const gFilter2 = gFilter;   // thumbnails: brightness / contrast go to the set only (Shot), so the hero keeps his own skin tone
   const burstK = s.arg?.burst !== undefined ? f - s.a - Math.round(s.arg.burst * 30) : -1;
   if (film.mask) {   // thumbnail check passes (pipeline/thumb_check.py): face = heads green (hero) / blue (monster), everything else black, words red (additive, so words over a visible head turn yellow); heads = heads only (full head area)
     const keep = ":not(defs *):not(mask *):not(clipPath *):not(.hd):not(.hdm):not(.fc *):not(.fcm *)";   // the face features (.fc / .fcm) belong to the head: drawn in the head colour, so a mouth is not counted as a prop covering the face
     const feat = ".fc *{fill:#0f0!important;stroke:#0f0!important}.fcm *{fill:#00f!important;stroke:#00f!important}";
-    const css = film.mask === "face"
+    const css = film.mask === "obj"   // the story things only, white on black (the glow blobs left out): their area / contrast at 168x94 is measured
+      ? `svg *{fill:#000!important;stroke:#000!important;filter:none!important}svg g.thg,svg g.thg *{fill:#fff!important;stroke:#fff!important}svg g.thg .glw{display:none!important}`
+      : film.mask === "face"
       ? `${feat}.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:#000!important;stroke:#000!important;filter:none!important}.thw{mix-blend-mode:screen}.thw *{color:#f00!important;-webkit-text-stroke-color:#f00!important;text-shadow:0 6px 0 #f00!important}`
       : `${feat}.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:none!important;stroke:none!important;filter:none!important}`;
     return <AbsoluteFill style={{ background: "#000" }}><style>{css}</style>
-      <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute" }}><Defs /><Shot s={s} f={f} /></svg>
+      <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute" }}><Defs /><Shot s={s} f={f} th={thumb} /></svg>
       {film.mask === "face" && thumb && <Thumb t={thumb} cls="thw" />}
     </AbsoluteFill>;
   }
@@ -323,7 +342,7 @@ export const Film2D: React.FC = () => {
     <AbsoluteFill style={{ background: BG }}>
       <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute", filter: gFilter2 }}>
         <Defs />
-        <Shot s={s} f={f} />
+        <Shot s={s} f={f} th={thumb} />
       </svg>
       {thumb?.lift ? <AbsoluteFill style={{ background: `rgb(${Math.round(255 * thumb.lift)},${Math.round(255 * thumb.lift)},${Math.round(255 * thumb.lift) + 6})`, mixBlendMode: "screen" }} /> : null}
       {/* static vignette: flat centre, falls to ~40 % at the corners */}

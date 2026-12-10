@@ -11,7 +11,7 @@
 // Units: px at scale 1, origin = between the feet on the floor, y down (SVG).
 import React from "react";
 
-export type Expr = "neutral" | "smile" | "grin" | "sad" | "cry" | "angry" | "tired" | "shock" | "determined" | "scared" | "sleep";
+export type Expr = "neutral" | "smile" | "grin" | "sad" | "cry" | "angry" | "tired" | "shock" | "determined" | "scared" | "sleep" | "wow" | "despair" | "gasp";   // wow / despair / gasp = the BIG thumbnail faces (huge eyes, open mouth, strong brows; pipeline/thumb_check.py allows only these)
 /** band / headband: true or a colour = red headband with two tails; monster = black villain; ghost = tiny dim red outline only (defeated);
  *  size = monster height factor (default 1.4); grin:false = no red grin on the monster;
  *  blackHand = the pose "hand" (giant arm) stays a black glowing villain arm even for a monster look; otherwise the giant arm is always cream
@@ -191,6 +191,8 @@ export const headOf = (p: Pose, dir: number) => {
 };
 
 const WHITE = "#f4f2ea";
+/** hex colour times k (0..1 darker) */
+const shade = (hex: string, k: number) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 
 const Face: React.FC<{ e: Expr; f: number; t: number; band: boolean; mon?: boolean; grin?: boolean; front?: boolean }> = ({ e, f, t, band, mon, grin = true, front }) => {
   if (mon) {   // two red slit eyes (scowl) + a thin red grin
@@ -198,6 +200,34 @@ const Face: React.FC<{ e: Expr; f: number; t: number; band: boolean; mon?: boole
       <path d={`M ${f * 6} -9 L ${f * 19} -2`} strokeWidth={4} />
       <path d={`M ${f * 26} -2 L ${f * 38} -9`} strokeWidth={4} />
       {grin && e !== "sad" ? <path d={`M ${f * 8} 14 Q ${f * 24} 28 ${f * 38} 12`} strokeWidth={2.6} /> : null}
+    </g>;
+  }
+  if (e === "wow" || e === "despair" || e === "gasp") {   // BIG faces for thumbnails (Dec 10): eyes ~3x the normal size, wide open mouth, thick brows, tears
+    const bx = front ? [-14, 14] : [f * 8, f * 23], bmx = front ? 0 : f * 16, bmy = 15, R = 8.4;
+    const sw2 = { stroke: INK, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+    const eyeB = (x: number, i: number) => {
+      const pr = e === "gasp" ? 2.7 : e === "wow" ? 4.8 : 3.8, py = e === "despair" ? -2.6 : e === "wow" ? 0.4 : 0;
+      return <g key={i}><circle cx={x} cy={0} r={R} fill="#fff" stroke={INK} strokeWidth={2.4} /><circle cx={x + f * (e === "gasp" ? 0.3 : 1.4)} cy={py} r={pr} fill={INK} /><circle cx={x + f * (e === "gasp" ? -0.6 : 0.2)} cy={py - 1.8} r={1.5} fill="#fff" /></g>;
+    };
+    const browB = (x: number, i: number) => {
+      const w = 8;
+      if (e === "despair") { const a = i === 0 ? [-9.5, -21] : [-21, -9.5]; return <path key={"b" + i} d={`M ${x - w * f} ${a[0]} L ${x + w * f} ${a[1]}`} strokeWidth={4.2} {...sw2} />; }
+      const up = e === "gasp" ? -24 : -20;
+      return <path key={"b" + i} d={`M ${x - w * f} ${-13} Q ${x} ${up} ${x + w * f} ${-13}`} strokeWidth={4} {...sw2} />;
+    };
+    const mouthB = e === "wow"
+      ? <g><path d={`M ${bmx - 11.5} ${bmy - 5} Q ${bmx} ${bmy + 20} ${bmx + 11.5} ${bmy - 5} Z`} fill="#3a0e12" stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+          <path d={`M ${bmx - 10.3} ${bmy - 4.2} L ${bmx + 10.3} ${bmy - 4.2} Q ${bmx + 8} ${bmy + 1.8} ${bmx} ${bmy + 1.8} Q ${bmx - 8} ${bmy + 1.8} ${bmx - 10.3} ${bmy - 4.2} Z`} fill={WHITE} />
+          <ellipse cx={bmx} cy={bmy + 9} rx={5.5} ry={3.4} fill="#ff7a8a" /></g>
+      : e === "despair"
+        ? <g><path d={`M ${bmx - 10.5} ${bmy + 11} Q ${bmx} ${bmy - 10} ${bmx + 10.5} ${bmy + 11} Z`} fill="#3a0e12" stroke={INK} strokeWidth={2.4} strokeLinejoin="round" /><ellipse cx={bmx} cy={bmy + 8} rx={5} ry={2.6} fill="#ff7a8a" /></g>
+        : <ellipse cx={bmx} cy={bmy + 3} rx={6.6} ry={9.6} fill="#2a0c10" stroke={INK} strokeWidth={2.4} />;
+    return <g>
+      {bx.map((x, i) => eyeB(x, i))}
+      {bx.map((x, i) => browB(x, i))}
+      {mouthB}
+      {e === "despair" && bx.map((x, i) => <path key={"t" + i} d={`M ${x - 2} ${R} q -5 11 -1 19 q 5 -4 3 -19 M ${x + 4 * f} ${R - 1} q 3 9 0 14 q -3 -4 0 -14`} fill="#8fd0ff" stroke="#3a86c8" strokeWidth={1} opacity={0.95} />)}
+      {e === "gasp" && <path d={`M ${-f * 20} -18 q -4 8 0 12 q 4 -4 0 -12`} fill="#9fd4ff" opacity={0.9} />}
     </g>;
   }
   const blink = (t % 4.3) > 4.2 && e !== "angry" && e !== "determined";
@@ -279,7 +309,7 @@ export const Guy: React.FC<{ p: Pose; e: Expr; dir?: number; t: number; look?: L
   const mon = !!look.monster || !!look.ghost, ghost = !!look.ghost;
   const sc = scale * (mon ? look.size ?? 1.1 : 1);
   const skin = mon ? (ghost ? "#0b0b0b" : "#040404") : look.skin ?? SKIN;
-  const far = mon ? skin : SKIN_FAR;
+  const far = mon ? skin : look.skin ? shade(look.skin, 0.84) : SKIN_FAR;   // far arm / leg: a shade darker than the hero's OWN skin (the cream grey stays for the default look)
   const line = mon ? (ghost ? "#8a2a22" : "#040404") : INK;
   const lw = ghost ? 1.6 : LINE;
   const filt = mon && !ghost ? "url(#rigMonGlow)" : undefined;
