@@ -2050,7 +2050,7 @@ FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx"
 # Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
 MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.7, "h": 1.3, "sx": -1.0}, {"a": -0.5, "k": 0.7, "h": 1.3, "sx": 1.0}, {"a": 0.0, "k": 0.3, "h": 0.6, "sx": 0.8}]
 FACE_MAX = 2      # face pictures per reel
-LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
+LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"]}      # Dec 10 (Messi shot 15: the banknote fan filled the frame in all 3 insert cameras, object_cut): cash is never a hand insert, the line stays an acted cut. The objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
 
 
 def live_insert_obj(kind: str, text: str, used: set) -> str | None:
@@ -2225,6 +2225,22 @@ def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) ->
         dim = ZONE_DIM.get(str(z.get("kind") or ""))
         s["act"] = {k: v for k, v in a.items() if k not in ("dim", "zoned")} | ({"dim": dim} if dim else {}) | ({"zoned": True} if away else {})
     b["pieces"] = [({**pc, "skip": True} if away and str(pc.get("at", "")).startswith("wall") else {k: v for k, v in pc.items() if k != "skip"}) for pc in b.get("pieces") or []]
+
+
+LIVE_FACE_SIDE = {"soccer_dribble": 1}      # acts whose hero runs / faces to one side of the room (act rig heading): the camera sits on THAT side (alt yaw > 0 = camera towards +x), else the face turns 80+ deg off the lens (Messi shot 4: face_hidden 79 / 88 deg at yaw -0.45)
+
+
+def live_face_side(shots: list) -> int:
+    """Dec 10 (plan-time face_hidden): a shot of a heading act filmed from the wrong side flips its camera to the side the hero faces. Returns how many shots changed"""
+    n = 0
+    for s in shots:
+        side = LIVE_FACE_SIDE.get((s.get("act") or {}).get("kind")) if isinstance(s.get("act"), dict) else None
+        a = s.get("alt")
+        if side and not s.get("cam") and not s.get("pic") and isinstance(a, dict):
+            y = float(a.get("yaw") or 0.0)
+            if y * side <= 0.0 or abs(y) < 0.25:
+                s["alt"] = {**a, "yaw": side * max(0.35, abs(y))}; n += 1
+    return n
 
 
 def live_zone_hits(zones: list, text: str) -> list[int]:
@@ -2865,7 +2881,9 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
-    vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
+    vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
+    if live:
+        live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
 def ah_shots(plan: dict) -> list:

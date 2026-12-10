@@ -655,7 +655,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                     done.append(f"shot {i}: the cut faces are the zone's crowd - moved to the zone {zones[c]['id']!r}")
                     continue
             k0 = float(a.get("k", 1.0)); yaw0 = float(a.get("yaw") or 0.0)
-            if n >= 2 and (shots[i].get("build") or {}).get("pieces"):      # a desk worker / seated person of the room stays cut by the edge: the room's people-pieces are left out of THIS shot (the line's act and the hero stay)
+            if n >= 0 and (shots[i].get("build") or {}).get("pieces"):      # Dec 10 (Messi shots 5 / 11: 3 rounds were not enough to reach this step): first hit; a desk worker / seated person of the room stays cut by the edge: the room's people-pieces are left out of THIS shot (the line's act and the hero stay)
                 pcs = shots[i]["build"]["pieces"]; hid = [pc for pc in pcs if pc.get("name") in ("desk", "counter", "pcmonitor") and not pc.get("skip")]
                 if hid:
                     shots[i]["build"]["pieces"] = [({**pc, "skip": True} if pc in hid else pc) for pc in pcs]
@@ -670,8 +670,13 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
             n = int(a.get("faceFix", 0))
-            yaw = [0.0, -0.45, 0.45, -0.9, 0.9][n % 5]          # swing the camera round to the front of the face: straight on, then either side
-            shots[i]["alt"] = {**a, "yaw": yaw, "faceFix": n + 1}
+            ang = max([float(m) for x in verdict["fails"] if x["rule"] == "face_hidden" and x["shot"] == i for m in re.findall(r"face (\d+(?:\.\d+)?) deg", str(x["detail"]))] or [0.0])
+            y0, prev = float(a.get("yaw") or 0.0), a.get("faceAng")
+            sgn = float(a.get("faceSgn") or 1.0)
+            if prev is not None and ang >= float(prev) - 2.0:
+                sgn = -sgn          # Dec 10 (Messi shot 4): the last swing did not turn the face towards the lens: the other side (measured, not a fixed -0.45 / +0.45 cycle)
+            yaw = 0.0 if (n == 0 and y0) else round(max(-0.9, min(0.9, y0 + sgn * 0.45)), 2)      # straight on first
+            shots[i]["alt"] = {**a, "yaw": yaw, "faceFix": n + 1, "faceAng": ang, "faceSgn": sgn}
             done.append(f"shot {i}: face hidden, camera yaw {yaw}")
     for i in sorted(by.get("occlusion", set())):
         if 0 <= i < len(shots):
