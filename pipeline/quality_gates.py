@@ -89,6 +89,20 @@ def load(path) -> list[dict]:
     return d if isinstance(d, list) else d.get("probes", [])
 
 
+def parse_frames(frames: str) -> list[int]:
+    """comma or space separated frame numbers; anything else raises (ci/run_gate.py)"""
+    out = [int(x) for x in str(frames).replace(",", " ").split()]
+    if not out:
+        raise ValueError("empty frame list")
+    return out
+
+
+def node_cmd() -> list[str]:
+    """the JS runtime that runs toon/scripts/*.mjs: node, else deno (this PC has only deno)"""
+    import shutil
+    return ["node"] if shutil.which("node") else ["deno", "run", "-A"]
+
+
 QUICK_SCALE_FACTOR = 0.5       # quick stills are half the full-size scale
 
 
@@ -606,7 +620,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         frames = ",".join(str(x) for x in fl)
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     for r in range(rounds):
-        subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
+        subprocess.run([*node_cmd(), "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
