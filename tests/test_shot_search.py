@@ -44,13 +44,14 @@ class Fake:
             s = shot_of(f)
             a, arg = s["act"], s["act"]["arg"]
             kind = str(a["kind"])
-            seed = "|".join(str(arg.get(x)) for x in ("view", "hs", "spot", "lay", "surf", "bg")) + ("m" if kind.endswith("_mid") else "i")
+            seed = "|".join(str(arg.get(x)) for x in ("view", "hs", "spot", "lay", "surf", "bg", "dolly", "pan", "sub")) + ("m" if kind.endswith("_mid") else "i")
             Path(prefix).parent.mkdir(parents=True, exist_ok=True)
             _noise(seed).save(f"{prefix}{f}.jpg")
             h = int(hashlib.sha1(seed.encode()).hexdigest()[:4], 16) / 65535
             p = {"f": f, "shot": shots.index(s), "hands": True, "hero": {"box": [-.3, -.5, .3, .6], "hPct": 40}, "text": {}}
             if kind.endswith("_mid"):
-                p.update(head={"cx": h * 1.6 - .8, "cy": .3, "r": .08 + .05 * h}, obj={"share": .2, "full": True, "box": [-.2, -.2, .2, .2]})
+                sl = arg.get("slot")      # the real renderer draws his head where the allocator's slot says (framing_slots.check_predicted compares)
+                p.update(head={"cx": sl[0], "cy": sl[1], "r": sl[2]} if sl else {"cx": h * 1.6 - .8, "cy": .3, "r": .08 + .05 * h}, obj={"share": .2, "full": True, "box": [-.2, -.2, .2, .2]})
             else:
                 p.update(rig=True, obj={"share": .3, "full": True, "box": [-.4, -.4, .4, .4], "wsize": [.1 + h * .3, .1 + h * .3, .1 + h * .3], "handsIn": 2, "handPen": .004})
             if kind.startswith("hand_write"):
@@ -74,12 +75,13 @@ def test_a_repeated_mid_is_replaced_and_the_gates_own_rule_passes_the_result(tmp
     m = _mids(shots)
     assert len(m) >= 3
     for j in m[1:]:      # the same camera + side + look on every mid: the worst repeat the gate knows
-        shots[j]["act"]["arg"].update({x: shots[m[0]]["act"]["arg"].get(x) for x in ("view", "hs", "spot", "lay", "surf")})
+        shots[j]["act"]["arg"].update({x: shots[m[0]]["act"]["arg"].get(x) for x in ("view", "hs", "spot", "lay", "surf", "slot", "dolly", "pan", "cam")})
         shots[j]["view"] = shots[m[0]]["view"]
     rep = _run(shots, plan, tmp_path, Fake())
-    assert set(m[1:]) <= set(rep["changed"]) and not rep["unresolved"]
-    looks = {tuple(shots[j]["act"]["arg"].get(x) for x in ("view", "hs", "spot", "lay", "surf")) for j in m}
-    assert len(looks) == len(m)
+    assert len(rep["changed"]) >= 2 and not rep["unresolved"]      # (a later copy may pass as it is once the earlier ones moved)
+    from pipeline import framing_slots as fsl
+    boxes = [tuple(shots[j]["act"]["arg"]["slot"]) for j in m]
+    assert not [(a, b) for a in range(len(m)) for b in range(max(0, a - 3), a) if fsl.same(boxes[a], boxes[b])]      # no mid shares a head slot with the 3 mids the gate compares it with
 
 
 def test_rerun_is_free_because_renders_are_cached_by_candidate_hash(tmp_path):

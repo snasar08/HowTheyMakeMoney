@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -154,8 +155,22 @@ def _tight(qg, rc):
 class HandsGate:
     """What the HANDS-ON render gate would say about one candidate, from its probe + middle frame, against the shots already chosen. Every verdict comes from the gate's own functions."""
 
+    REPAIR = {"wall_text_partial": ("nosign", 1), "person_cut_edge": ("noextra", 1)}      # rule -> the arg flag the autofix would set (the sign / the bystanders of THIS shot go; the room keeps the rest)
+
     def __init__(self, ssim_target: float = SSIM_TARGET):
         self.target = ssim_target
+
+    def repaired(self, shot: dict, rules: list) -> dict | None:
+        """a copy of the shot with the flag of every rule it failed set, when ALL its fails are repairable that way (None otherwise or when the flags were set already)"""
+        if not rules or any(r not in self.REPAIR for r in rules):
+            return None
+        c = copy.deepcopy(shot)
+        arg = (c.get("act") or {}).get("arg")
+        if arg is None or all(arg.get(self.REPAIR[r][0]) for r in rules):
+            return None
+        for r in rules:
+            arg[self.REPAIR[r][0]] = self.REPAIR[r][1]
+        return c
 
     def kind(self, shot: dict, probes: list) -> str:
         return "insert" if any(p.get("rig") for p in probes) else "mid"
@@ -226,6 +241,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     unresolved: set = set()
     rep = {"changed": [], "unresolved": [], "rounds": 0}
     pick: dict = {}
+    info: dict = {"fails": {}, "pred": {}}
     for rnd in range(rounds):
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch = []
@@ -241,7 +257,23 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
         if rnd == 0 and not any(len(pool[i]) > 1 for i in range(n)):
             break      # nothing to search (no lever for any shot)
         render_missing(plan, batch, cache, render, scale, fracs, slots, stats)
-        pick, unresolved = _greedy(n, pool, keys, cache, gate, fracs)
+        pick, unresolved, info = _greedy(n, pool, keys, cache, gate, fracs)
+        if hasattr(gate, "repaired"):      # Dec 10: a pick that fails ONLY a rule the autofix answers with a flag of its own (wall sign half cut -> sign hidden, bystander cut -> bystanders hidden) gets the flag now, is re-rendered and judged again
+            fix = []
+            for i in sorted(unresolved):
+                c = pick.get(i)
+                rp = gate.repaired(pool[i][c], info["fails"].get(i, [])) if c is not None else None
+                if rp is not None:
+                    key = cand_key(rp, scale, fracs)
+                    if key not in keys[i]:
+                        pool[i].append(rp)
+                        keys[i].append(key)
+                        fix.append((key, rp))
+                        rep.setdefault("repaired", []).append(i)
+            if fix:
+                render_missing(plan, fix, cache, render, scale, fracs, slots, stats)
+                pick, unresolved, info = _greedy(n, pool, keys, cache, gate, fracs)
+        rep["pred"] = info["pred"]
         rep["rounds"] = rnd + 1
         log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed), unresolved {sorted(unresolved)}")
         if not unresolved:
@@ -257,9 +289,11 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
 
 
 def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
-    """walk the shots in order; every shot takes its best candidate judged against the shots already taken. -> ({shot: candidate index}, {shots left with no passing candidate})"""
+    """walk the shots in order; every shot takes its best candidate judged against the shots already taken. -> ({shot: candidate index}, {shots left with no passing candidate}, {"fails": {shot: [rules of its pick]}, "pred": {shot: the slot prediction check}})"""
+    from . import framing_slots
     earlier: list = []
     pick, bad = {}, set()
+    info: dict = {"fails": {}, "pred": {}}
     for i in range(n):
         evs = []
         for c, key in enumerate(keys[i]):
@@ -272,6 +306,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
             sf = gate.shot_fails(probes, sh, cache.prefix(key))
             rf, worst = gate.repeat(i, rec, earlier)
             fails = [x["rule"] for x in sf] + rf
+            rec["fails"] = fails
             evs.append((c, not fails, len(fails), round(worst, 3), rec))
             if c == 0 and not fails:
                 break      # the planner's own choice passes with the margin: keep it
@@ -281,9 +316,13 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[3], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[0]))
         pick[i] = best[0]
         earlier.append(best[4])
+        info["fails"][i] = best[4]["fails"]
+        pc = framing_slots.check_predicted(best[4]["shot"], best[4]["probes"])
+        if pc:
+            info["pred"][i] = pc
         if not best[1]:
             bad.add(i)
-    return pick, bad
+    return pick, bad, info
 
 
 # ---------------------------------------------------------------- HANDS-ON levers
@@ -303,9 +342,22 @@ def _pal(plan: dict) -> list:
 
 
 def hands_variants_fn(plan: dict):
-    """variants() for the HANDS-ON planner: a result (_mid) shot varies camera + his side + place + table layout + surface; an insert varies camera + place + layout + surface + backdrop colour (the hand step and the object stay)."""
+    """variants() for the HANDS-ON planner.
+    A result (_mid) shot: candidates SPAN DIFFERENT HEAD SLOTS (framing_slots.candidates: size tier x height x x, each reached by arg.dolly / arg.pan from a camera of his side, unlike the 3 mids the gate compares with); the place, table layout and surface vary too.
+    An insert: other cameras AND other hand steps (arg.sub: the next step whose object no earlier insert showed; the gate's repeated_objects cannot be cured by a camera); in round 2 a result shot instead (the hero doing the act at the counter, another kind of picture)."""
+    from . import framing_slots as fsl
     from . import hands, hands_obj
     pal = _pal(plan)
+    tried: dict = {}
+
+    def room(c: dict, rng, view: str, spots: list) -> None:
+        a = c["act"]
+        sp = rng.choice([x for x in spots if hands.spot_ok(x, view)] or spots)
+        a["arg"].update(spot=sp, lay=rng.choice(hands.LAYS[sp]), surf=rng.choice(hands.SURFS))
+        a["at"] = list(hands.SPOT_AT[sp])
+
+    def sub_off(base: str, sub: str) -> float:
+        return float(hands.INS_OFF_SUB.get((base, sub), hands.INS_OFF.get(base, 0)))
 
     def variants(shots: list, i: int, k: int, rnd: int) -> list:
         s = shots[i]
@@ -317,44 +369,89 @@ def hands_variants_fn(plan: dict):
         base = (kind[:-4] if mid else kind)[len(hands.ACT_PREFIX):]
         rng = random.Random(f"{i}:{rnd}:{kind}:{hashlib.sha1(json.dumps(a.get('arg', {}).get('line', '')).encode()).hexdigest()[:6]}")
         spots = list(hands.STEP_SPOTS.get(base) or hands.SPOT_AT)
+        mids = fsl.mids_of(shots)
+
+        def box(j):
+            ar = shots[j]["act"]["arg"]
+            return tuple(ar["slot"]) if ar.get("slot") else hands.head_box(ar["view"], int(ar["hs"]), ar.get("dolly") or 1.0, ar.get("pan"))
+
+        def slot_choices(hs: int, kk: int, avoid: set) -> list:
+            views = [v for v in hands.mid_cands(hs, [], (), base) if hands.pour_side_ok(v) or base != "pour"]
+            rng.shuffle(views)
+            return fsl.candidates(views, hs, [box(j) for j in mids if j < i], kk, [box(j) for j in mids if j > i][:fsl.LOOKBACK], avoid)
+
+        out = []
         if mid:
-            views = [(v, hs) for hs in (-1, 1) for v in hands.mid_cands(hs, [], (), base)]
-        else:
-            arg0 = a["arg"]
-            sub = str(arg0.get("sub") or "")
-            pkg = str(arg0.get("pkg") or "")
-            views = [(v, 0) for v in hands._views_for(kind, False) if hands.view_ok(v) and hands.insert_ok(v, base) and not (sub and hands_obj.fore_bad(v, base, sub, pkg))]
+            hs0 = int(a["arg"].get("hs", -1))
+            av = tried.setdefault(i, {(a["arg"].get("view"), tuple(a["arg"].get("slot") or ()))})
+            chs = [(hs0, ch) for ch in slot_choices(hs0, k, av)]
+            chs += [(-hs0, ch) for ch in slot_choices(-hs0, 1, av)][:max(0, k - len(chs)) or 1]
+            for hs, ch in chs[:k]:
+                av.add((ch["view"], tuple(ch["slot"])))
+                c = copy.deepcopy(s)
+                fsl.apply(c, ch)
+                c["act"]["arg"]["hs"] = hs
+                room(c, rng, ch["view"], spots)
+                out.append(c)
+            return out
+        arg0 = a["arg"]
+        sub0 = str(arg0.get("sub") or "")
+        pkg = str(arg0.get("pkg") or "")
+        txt = (str(arg0.get("line") or "") + " " + str(arg0.get("obj") or "")).lower()
+        subs = [x for x in (hands.SUBS.get(base) or []) if x and x != sub0 and (not hands.SUB_NEEDS.get((base, x)) or re.search(hands.SUB_NEEDS[(base, x)], txt))]
+        used_subs = {str((shots[j]["act"].get("arg") or {}).get("sub") or "") for j in range(len(shots)) if j != i and str(shots[j]["act"]["kind"]) == kind}
+        subs.sort(key=lambda x: (x in used_subs, rng.random()))      # the step no other insert of this act showed first
+        cur_v = (arg0.get("view"), 0)
+
+        def views_for(sub: str) -> list:
+            vs = [(v, 0) for v in hands._views_for(kind, False) if hands.view_ok(v) and hands.insert_ok(v, base) and not (sub and hands_obj.fore_bad(v, base, sub, pkg))]
             if base == "pour":
-                views = [(v, h) for v, h in views if hands.pour_side_ok(v)] or views
-        cur_v = (a["arg"].get("view"), a["arg"].get("hs") if mid else 0)
-        views = [x for x in views if x != cur_v]
-        rng.shuffle(views)
-        out, used_v = [], set()
+                vs = [(v, h) for v, h in vs if hands.pour_side_ok(v)] or vs
+            vs = [x for x in vs if x != cur_v]
+            rng.shuffle(vs)
+            return vs
+
+        views, used_v = views_for(sub0), set()
         for n in range(k):
-            if not views:
-                break
-            # a different camera each time while any is left; the place / layout / surface / backdrop vary at random
-            v, hs = next((x for x in views if x[0] not in used_v), views[n % len(views)])
+            sub = subs[(n // 2) % len(subs)] if (subs and n % 2 == 1) else sub0
+            vs = views_for(sub) if sub != sub0 else views
+            if not vs:
+                continue
+            v, hs = next((x for x in vs if x[0] not in used_v), vs[n % len(vs)])
             used_v.add(v)
-            sp = rng.choice(spots)
-            lay = rng.choice(hands.LAYS[sp])
-            sf = rng.choice(hands.SURFS)
             c = copy.deepcopy(s)
             ca = c["act"]
             arg = ca["arg"]
-            arg.update(view=v, cam=[list(p) for p in _facemap().VIEWS[v]], spot=sp, lay=lay, surf=sf)
-            ca["at"] = list(hands.SPOT_AT[sp])
+            arg.update(view=v, cam=[list(p) for p in _facemap().VIEWS[v]], ks=hands.insert_setup(v, base)[0])
+            arg.pop("pan", None)
+            arg.pop("dolly", None)
+            if sub != sub0:
+                arg["sub"] = sub
+                ca["off"] = sub_off(base, sub)
+                arg["t0"] = float(ca["off"])
             c["view"] = v
-            if mid:
-                arg["hs"] = hs
+            room(c, rng, v, spots)
+            bg = rng.choice(pal) if pal else None
+            if bg:
+                arg["bg"] = bg
             else:
-                arg["ks"] = hands.insert_setup(v, base)[0]
-                bg = rng.choice(pal) if pal else None
-                if bg:
-                    arg["bg"] = bg
-                else:
-                    arg.pop("bg", None)
+                arg.pop("bg", None)
             out.append(c)
+        if rnd >= 1 and base != "throw":      # every hand step of this piece shows an object an earlier insert showed: the piece is a result shot (the hero at the counter doing the act)
+            prev = [j for j in mids if j < i]
+            hs0 = -int(shots[prev[-1]]["act"]["arg"].get("hs", 1)) if prev else -1
+            for ch in slot_choices(hs0, 1, tried.setdefault(i, set()))[:1]:
+                c = copy.deepcopy(s)
+                ca = c["act"]
+                ca["kind"] = hands.ACT_PREFIX + base + "_mid"
+                ca["off"] = 0
+                for q in ("ks", "bg", "size", "pan", "dolly"):
+                    ca["arg"].pop(q, None)
+                ca["arg"]["sub"] = hands.MID_SUB.get(sub0, sub0)
+                ca["arg"]["hs"] = hs0
+                fsl.apply(c, ch)
+                room(c, rng, ch["view"], spots)
+                out.append(c)
         return out
 
     return variants

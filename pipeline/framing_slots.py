@@ -1,0 +1,214 @@
+"""Dec 10 framing slot allocator (HANDS-ON mids): every hero-visible shot gets its OWN head slot, computed analytically, and the camera is DRIVEN to it.
+
+WHY. same_framing = his head centre within 10% (of the 2-wide NDC frame, x and y) AND its size within 10% of any of the previous 3 mids'. Every mid camera of the library (MID_VIEWS) shows his head near the same
+place (|x| 0.40 after Ah.tsx's sideways pan, y 0.22, r 0.27), so choosing among the cameras (the planner, the autofix, shot_search's variants) only ever swapped one framing for its twin and most shots stayed unresolved (tea21: 5 left, hands2d: 8).
+HOW. The head slot is (cx, cy, r): his head circle in NDC (r = half the head's height). Distinct slots differ by more than WIN x margin on ANY axis (the gate's own windows, widened by MARGIN). A slot is reached from any camera by two moves that
+Ah.tsx zoomV already draws for hands shots: arg.dolly (the camera scales about its look point: head size) and arg.pan (the whole camera slides by a world vector: head x and y). head_frame (hands.py) predicts the head for a (view, side,
+dolly, pan) with the SAME maths as the gate's probe (tea13: planner = measured); `solve` inverts it. `allocate` walks the mids in order and gives each the slot farthest from the earlier ones (hard: > MARGIN against the 3 mids the gate
+compares). The slot is stored in arg.slot (predicted box) so a render can be checked against it (`check_predicted`: the probe's measured head vs the prediction).
+    framing_slots.assign_mid_slots(shots)      # ah_hands end: sets arg.dolly / arg.pan / arg.cam (+ view) of every mid
+    framing_slots.candidates(view_pool, hs, earlier_boxes, k)   # shot_search: k feasible (view, slot, dolly, pan) spanning different slots, best first
+"""
+from __future__ import annotations
+
+import math
+
+ASP = 1080 / 1920
+WIN = (0.20, 0.20, 0.10)       # the gate's windows: |dx| <= 0.20 and |dy| <= 0.20 (10% of the 2-wide frame) and |dr| <= 10% of the bigger r = the same picture of him
+MARGIN = 1.25                  # a slot must clear every window by this factor (shot_search's own framing margin: quality_gates.FRAME_* x 1.25)
+LOOKBACK = 3                   # the gate compares a mid with the 3 mids before it
+R_TIERS = (0.215, 0.245, 0.275)    # head radius tiers: >= 12.5% apart; 0.205 = the planner's hero_far floor (HERO_UP_PLAN 0.27 / 1.321), 0.28 = HEAD_R_PLAN
+X_MAG = (0.14, 0.40)           # |head x| on his own side (the work lies toward the middle: a head dragged to the far side would push it out of the frame)
+Y_TIERS = (0.08, 0.34)         # head centre height (0.34 + 0.275 stays under the 0.8 top margin)
+DOLLY = (0.65, 1.6)            # camera distance factor about its look point
+PAN_MAX = 0.9                  # Ah.tsx's own pan allowance (metres)
+X_LIM = 0.84                   # the far edge of the head box stays inside this: Ah.tsx's LIM (0.88) never has to pan it back
+Y_TOP = 0.80
+PRED_TOL = (0.06, 0.06, 0.04)  # check_predicted: how far the probe's measured head may sit from the prediction
+
+
+def slot_grid(hs: int) -> list:
+    return [(hs * x, y, r) for r in R_TIERS for x in X_MAG for y in Y_TIERS]
+
+
+def dist(a: tuple, b: tuple) -> float:
+    """how far apart two head boxes are in units of the gate's windows: > 1 = the gate calls them different pictures (it needs only ONE axis out of its window)"""
+    return max(abs(a[0] - b[0]) / WIN[0], abs(a[1] - b[1]) / WIN[1], abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) / WIN[2])
+
+
+def same(a: tuple, b: tuple, margin: float = 1.0) -> bool:
+    return dist(a, b) <= margin
+
+
+def solve(view: str, hs: int, slot: tuple) -> dict | None:
+    """The (dolly, pan) that put his head box at `slot` for this camera and side, or None when the slot is out of reach (dolly / pan out of range, head box past the frame margins)."""
+    from . import hands
+    cx_t, cy_t, r_t = slot
+    lo, hi = DOLLY
+    fr = lambda k: hands.head_frame(view, hs, k)[2]
+    if not (fr(hi) <= r_t <= fr(lo)) or fr(lo) <= 0:
+        return None
+    for _ in range(40):                       # r falls as the camera backs off: bisect the dolly
+        mid = (lo + hi) / 2
+        if fr(mid) > r_t:
+            lo = mid
+        else:
+            hi = mid
+    k = (lo + hi) / 2
+    pan = [0.0, 0.0, 0.0]
+    th = math.tan(math.radians(hands.HEAD_FOV / 2))
+    for _ in range(6):                        # slide the camera by a right / up vector until the head centre sits on the slot
+        cx, cy, r, z, rt, up = hands.head_frame(view, hs, k, pan)
+        if r <= 0:
+            return None
+        dr, du = (cx - cx_t) * z * th * ASP, (cy - cy_t) * z * th
+        if abs(dr) < 1e-4 and abs(du) < 1e-4:
+            break
+        pan = [pan[i] + dr * rt[i] + du * up[i] for i in range(3)]
+    cx, cy, r = hands.head_raw(view, hs, k, pan)
+    if abs(cx - cx_t) > 0.02 or abs(cy - cy_t) > 0.02 or abs(r - r_t) > 0.01:
+        return None
+    if math.sqrt(sum(p * p for p in pan)) > PAN_MAX or abs(cx) + r / ASP > X_LIM or cy + r > Y_TOP:
+        return None
+    return {"dolly": round(k, 4), "pan": [round(p, 4) for p in pan], "box": (round(cx, 3), round(cy, 3), round(r, 3))}
+
+
+_CACHE: dict = {}
+
+
+def reach(view: str, hs: int) -> list:
+    """every slot this camera + side can be driven to: [(slot, solution)]"""
+    key = (view, hs)
+    if key not in _CACHE:
+        _CACHE[key] = [(s, sol) for s in slot_grid(hs) for sol in [solve(view, hs, s)] if sol]
+    return _CACHE[key]
+
+
+def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=None, sol: dict | None = None) -> tuple:
+    """higher is better: (clears the 3 compared mids by the margin, distance to the nearest of them, distance to the nearest of ALL earlier mids (both capped: past 2 windows more distance buys nothing), fewer uses of this slot, the smaller camera move)"""
+    dn = min([dist(box, b) for b in near] or [9.0])
+    da = min([dist(box, b) for b in earlier] or [9.0])
+    mv = (abs(sol["dolly"] - 1.0) + math.sqrt(sum(p * p for p in sol["pan"]))) if sol else 0.0
+    return (dn > MARGIN, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), -(used or {}).get(slot, 0), -mv)
+
+
+def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None) -> dict | None:
+    """The best (view, slot) for a mid on side hs. views = cameras in the planner's order (the first that clears the margin on every compared neighbour wins); earlier = the head boxes of the mids before it (in order);
+    after = the boxes of the 3 mids that FOLLOW it (already planned: the gate compares those against this one too). -> {"view", "slot", "dolly", "pan", "box"}"""
+    near = list(earlier[-LOOKBACK:]) + list(after or [])
+    best, best_s = None, None
+    for v in views:
+        for slot, sol in reach(v, hs):
+            if avoid and (v, slot) in avoid:
+                continue
+            sc = score(sol["box"], near, earlier, used, slot, sol)
+            if best_s is None or sc > best_s:
+                best, best_s = {"view": v, "slot": slot, **sol}, sc
+        if best is not None and best_s[0] and best_s[2] >= 1.0:
+            break                                            # this camera already gives a slot unlike every earlier mid
+    return best
+
+
+def candidates(views: list, hs: int, earlier: list, k: int, after: list | None = None, avoid: set | None = None, used: dict | None = None) -> list:
+    """up to k feasible choices that span DIFFERENT slots (best first, each slot once, cameras varied)"""
+    near = list(earlier[-LOOKBACK:]) + list(after or [])
+    pool = []
+    for v in views:
+        for slot, sol in reach(v, hs):
+            if avoid and (v, slot) in avoid:
+                continue
+            pool.append((score(sol["box"], near, earlier, used, slot, sol), v, slot, sol))
+    pool.sort(key=lambda x: x[0], reverse=True)
+    out, seen_slots, seen_v = [], set(), {}
+    for sc, v, slot, sol in pool:
+        if slot in seen_slots or not sc[0]:
+            continue
+        if seen_v.get(v, 0) >= 2 and len(out) + 1 < k and len({x["view"] for x in out}) < len(views):
+            continue
+        seen_slots.add(slot)
+        seen_v[v] = seen_v.get(v, 0) + 1
+        out.append({"view": v, "slot": slot, **sol})
+        if len(out) >= k:
+            break
+    return out
+
+
+def apply(shot: dict, ch: dict) -> None:
+    """write a choice into a mid shot: camera (view + hero-relative arg.cam, the shot's own dolly / pan the way Ah.tsx zoomV draws them) and the predicted box"""
+    from . import facemap
+    a = shot["act"]
+    arg = a["arg"]
+    v = ch["view"]
+    f, t, lk = facemap.VIEWS[v]
+    k, pn = ch["dolly"], ch["pan"]
+    mv = lambda p: [lk[i] + (p[i] - lk[i]) * k + pn[i] for i in range(3)]
+    arg.update(view=v, cam=[mv(f), mv(t), [lk[i] + pn[i] for i in range(3)]], dolly=k, pan=list(pn), slot=[round(x, 3) for x in ch["box"]])
+    shot["view"] = v
+
+
+def mids_of(shots: list) -> list:
+    """the shots that show him as a mid (the gate's same_framing rows): hand_*_mid except a throw's wide result"""
+    out = []
+    for i, s in enumerate(shots):
+        a = s.get("act") or {}
+        k = str(a.get("kind") or "")
+        arg = a.get("arg") or {}
+        if k.startswith("hand_") and k.endswith("_mid") and not k.startswith("hand_throw") and arg.get("hs") is not None and arg.get("view"):
+            out.append(i)
+    return out
+
+
+def assign_mid_slots(shots: list) -> list:
+    """The allocator pass: walk the mids in order; each takes the slot farthest from the earlier mids (its own camera first, another camera of its side when none of its slots clears the margin). Returns [(shot, old view, new view)] for the cameras it changed."""
+    from . import hands
+    changed, boxes, used = [], [], {}
+    mids = mids_of(shots)
+    for n, i in enumerate(mids):
+        s = shots[i]
+        arg = s["act"]["arg"]
+        hs = int(arg["hs"])
+        kind = str(s["act"]["kind"])[len(hands.ACT_PREFIX):-4]
+        view0 = arg["view"]
+        pool = [view0] + [v for v in hands.mid_cands(hs, [], (), kind) if v != view0]
+        spot = str(arg.get("spot") or "table")
+        pool = [v for v in pool if v == view0 or hands.spot_ok(spot, v)]
+        if kind == "pour":
+            pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
+        ch = choose(pool, hs, boxes, used=used)
+        if ch is None:
+            boxes.append(hands.head_box(view0, hs, arg.get("dolly") or 1.0, arg.get("pan")))
+            continue
+        if ch["view"] != view0:
+            changed.append((i, view0, ch["view"]))
+        apply(s, ch)
+        boxes.append(ch["box"])
+        used[ch["slot"]] = used.get(ch["slot"], 0) + 1
+    return changed
+
+
+def check_predicted(shot: dict, probes: list) -> dict | None:
+    """the rendered still against the prediction: the probe's measured head (cx, cy, r) vs arg.slot. -> {"err": (dx, dy, dr), "ok": bool} or None when there is nothing to compare"""
+    arg = (shot.get("act") or {}).get("arg") or {}
+    sl = arg.get("slot")
+    hs = [p for p in probes if p.get("head") and not p.get("rig")]
+    if not sl or not hs:
+        return None
+    h = hs[-1]["head"]
+    err = (round(h["cx"] - sl[0], 3), round(h["cy"] - sl[1], 3), round(h["r"] - sl[2], 3))
+    return {"err": err, "ok": all(abs(e) <= t for e, t in zip(err, PRED_TOL))}
+
+
+def reslot(shots: list, i: int, views: list, avoid: set | None = None) -> dict | None:
+    """Give mid i a (new) slot against the mids around it (the 3 before it, the 3 after it), from the first of `views` that clears the margin; applies it. None = no slot reachable: the shot's dolly / pan / slot are dropped (a stale dolly / pan of ANOTHER camera must never ride along)"""
+    arg = shots[i]["act"]["arg"]
+    mids = mids_of(shots)
+    box = lambda j: tuple(shots[j]["act"]["arg"]["slot"]) if shots[j]["act"]["arg"].get("slot") else None
+    earlier = [b for j in mids if j < i for b in [box(j)] if b]
+    after = [b for j in mids if j > i for b in [box(j)] if b][:LOOKBACK]
+    ch = choose(views, int(arg["hs"]), earlier, after, avoid=avoid)
+    if ch is None:
+        for q in ("dolly", "pan", "slot"):
+            arg.pop(q, None)
+        return None
+    apply(shots[i], ch)
+    return ch

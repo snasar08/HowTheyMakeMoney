@@ -136,6 +136,9 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     """swap one failed shot (see _swap); an insert whose camera changed is then re-looked with the calibrated table (the look depends on the camera's band + side)"""
     v0 = shots[i]["view"]
     r = _swap(shots, i, tried, rules)
+    if shots[i]["view"] != v0 and str(shots[i]["act"]["kind"]).endswith("_mid") and shots[i]["act"].get("arg", {}).get("hs") is not None:      # Dec 10: a swapped camera gets its own head slot (the old camera's dolly / pan must not ride along)
+        from . import framing_slots
+        framing_slots.reslot(shots, i, [shots[i]["view"]])
     if shots[i]["view"] != v0 and not str(shots[i]["act"]["kind"]).endswith("_mid"):
         r2 = _relook(shots, i, tried, only_if_over=True)
         if r2:
@@ -161,7 +164,14 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
-    if mid and "person_cut_edge" in rules and not arg.get("noextra"):      # Dec 10 (hands3b shot 13: a bystander of the room cut by the frame edge in a mid): the hands format needs no bystanders; the room keeps its furniture, the people go from this shot
+    if mid and "same_framing" in rules and arg.get("slot") is not None and not kind.startswith("throw"):      # Dec 10: his head sits where it did in an earlier mid: another head SLOT (size tier x height x side), reached with dolly + pan from his own camera first; the camera swap below never cured it (every camera shows him at x 0.40, y 0.22, r 0.27)
+        from . import framing_slots
+        done_s = tried.setdefault(("slot", i), {(arg.get("view"), tuple(arg["slot"]))})
+        ch = framing_slots.reslot(shots, i, [s["view"]] + [v for v in pool if v != s["view"]], avoid=done_s)
+        if ch:
+            done_s.add((ch["view"], tuple(ch["slot"])))
+            return f"head slot -> {tuple(round(x, 2) for x in ch['slot'])} from {ch['view']} (dolly {ch['dolly']}, pan {[round(x, 2) for x in ch['pan']]})"
+    if "person_cut_edge" in rules and not arg.get("noextra"):      # Dec 10 (hands3b shot 13: a bystander of the room cut by the frame edge in a mid): the hands format needs no bystanders; the room keeps its furniture, the people go from this shot
         arg["noextra"] = 1
         return "bystanders hidden (a person cut by the frame edge)"
     if "repeated_picture" in rules and mid and arg.get("surf") and arg.get("hs") is not None:      # Dec 10 (tea13 shots 15 / 18): a repeated mid first changes what is around him (the table layout, then the place) before it changes camera

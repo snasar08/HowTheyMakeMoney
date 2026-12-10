@@ -765,20 +765,24 @@ def pick_mid_slot(step: str, view: str, hs: int, seen: set, spot_hist: list, lay
 HEAD_LIM = 0.88                                                              # acts/Ah.tsx (HANDS mids): the camera pans sideways until his head box lies inside +-0.88
 
 
-def head_box(view: str, hs: int) -> tuple[float, float, float]:
-    """(centre x, centre y, radius) of his head as the same_framing gate MEASURES it (Dec 10, tea13: planner x -0.88 / -0.67 vs measured -0.40 / -0.41): the raw box (head_raw) after Ah.tsx's sideways pan, which slides the head in until its far edge is at +-0.88."""
-    cx, cy, r = head_raw(view, hs)
+def head_box(view: str, hs: int, dolly: float = 1.0, pan=None) -> tuple[float, float, float]:
+    """(centre x, centre y, radius) of his head as the same_framing gate MEASURES it (Dec 10, tea13: planner x -0.88 / -0.67 vs measured -0.40 / -0.41): the raw box (head_raw) after Ah.tsx's sideways pan, which slides the head in until its far edge is at +-0.88.
+    dolly / pan = the shot's arg.dolly / arg.pan (framing_slots drives them: Ah.tsx zoomV scales the camera about its look point, then slides all of it by the pan vector)."""
+    cx, cy, r = head_raw(view, hs, dolly, pan)
     if r > 0 and abs(cx) + r / (1080 / 1920) > HEAD_LIM:
         cx = (1 if cx > 0 else -1) * max(0.0, HEAD_LIM - r / (1080 / 1920))
     return cx, cy, r
 
 
-def head_raw(view: str, hs: int) -> tuple[float, float, float]:
-    """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table), before the camera pans."""
+def head_frame(view: str, hs: int, dolly: float = 1.0, pan=None) -> tuple:
+    """(cx, cy, r, z, right axis, up axis) of his head in the NDC frame of this mid camera at the middle of its move, with the shot's dolly (about the look point) and pan (the whole camera slid by a world vector), before Ah.tsx's sideways pan."""
     import math
     from . import facemap
     f0, t0, lk = facemap.VIEWS[view]
+    pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
     f = [(f0[i] + t0[i]) / 2 for i in range(3)]                                  # Dec 9: the camera at the middle of its move (where the gate's probe measures)
+    f = [lk[i] + (f[i] - lk[i]) * dolly + pn[i] for i in range(3)]
+    lk = [lk[i] + pn[i] for i in range(3)]
     fw = [lk[i] - f[i] for i in range(3)]
     n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
     rt = [-fw[2], 0.0, fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
@@ -787,8 +791,13 @@ def head_raw(view: str, hs: int) -> tuple[float, float, float]:
     z = sum(v[i] * fw[i] for i in range(3))
     th, asp = math.tan(math.radians(HEAD_FOV / 2)), 1080 / 1920
     if z <= 0.05:
-        return 9.0, 9.0, 0.0
-    return sum(v[i] * rt[i] for i in range(3)) / (z * th * asp), sum(v[i] * up[i] for i in range(3)) / (z * th), 0.42 / (z * th)
+        return 9.0, 9.0, 0.0, z, rt, up
+    return sum(v[i] * rt[i] for i in range(3)) / (z * th * asp), sum(v[i] * up[i] for i in range(3)) / (z * th), 0.42 / (z * th), z, rt, up
+
+
+def head_raw(view: str, hs: int, dolly: float = 1.0, pan=None) -> tuple[float, float, float]:
+    """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (middle of its move), standing on side hs (-1 left / +1 right of the table), before the camera pans."""
+    return head_frame(view, hs, dolly, pan)[:3]
 
 
 def face_angle(view: str, hs: int) -> float:
@@ -1107,3 +1116,6 @@ def ah_hands(shots: list, plan: dict) -> None:
             used.add(("*", s["view"]))
             lastv.append(s["view"])
             s["act"] = a
+    # Dec 10: the framing slot allocator: every mid gets its own head slot (size tier x side x height), the camera is driven there with arg.dolly / arg.pan (pipeline/framing_slots.py)
+    from . import framing_slots
+    framing_slots.assign_mid_slots(shots)

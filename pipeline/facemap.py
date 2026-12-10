@@ -216,6 +216,13 @@ def has_popup(kind: str) -> bool:
 
 
 def _zoomv(V, act):
+    arg = (act or {}).get("arg") or {}
+    if act and str(act.get("kind", "")).startswith("hand_") and str(act.get("kind", "")).endswith("_mid") and (arg.get("dolly") or arg.get("pan")):      # Dec 10 (framing_slots): a mid's own dolly about the look point + pan of the whole camera, the way Ah.tsx zoomV draws them
+        f, t, lk = V
+        k = float(arg.get("dolly") or 1.0)
+        pn = list(arg.get("pan") or [0, 0, 0])
+        c = lambda p: tuple(lk[i] + (p[i] - lk[i]) * k + pn[i] for i in range(3))
+        return [c(f), c(t), tuple(lk[i] + pn[i] for i in range(3))]
     if not act or not (act.get("zoom") or act.get("side")):
         return V
     f, t, lk = V
