@@ -1,0 +1,72 @@
+bundle 14.8s
+still 5 10.4s
+still 13 10.9s
+still 27 11.1s
+still 34 11.3s
+still 48 10.3s
+still 57 10.4s
+still 73 10.8s
+still 81 10.9s
+still 97 10.4s
+still 108 10.2s
+still 126 10.3s
+still 135 10.3s
+still 153 10.3s
+still 165 10.3s
+still 185 10.8s
+still 195 10.8s
+still 214 9.8s
+still 226 9.7s
+still 246 11.2s
+still 256 11.4s
+still 278 10.9s
+still 294 11.1s
+still 323 11.3s
+still 338 11.5s
+still 367 10.8s
+still 383 10.9s
+still 414 10.6s
+still 432 10.6s
+still 466 11.2s
+still 484 11.1s
+still 519 10.2s
+still 537 10.2s
+still 569 11.4s
+still 585 11.0s
+still 614 10.8s
+still 629 10.9s
+still 658 10.4s
+still 674 10.3s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 367,
+   "detail": "looks like shot 3: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 658,
+   "detail": "looks like shot 7: SSIM 0.54 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
