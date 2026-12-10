@@ -450,13 +450,14 @@ def test_planner_gives_the_nintendo_script_no_same_framing_pairs_before_any_rend
     assert len(probes) >= 12
     assert not [x for x in qg.check_framing(probes) if x["rule"] == "same_framing"]
     room = [s for s in shots if s.get("slots")]
-    assert room and all(s["slots"][0] == s["alt"] and s["slot"] == 0 and len(s["slots"]) >= 2 for s in room)      # every room shot keeps its ranked list of clear slots
+    assert room and all(s["slots"][0] == s["alt"] and s["slot"] == 0 and len(s["slots"]) >= 1 for s in room)      # every room shot keeps its ranked list of clear slots (Dec 10: >= 1: with carry_in turning him 0.95 rad on the first two room shots a crowded reel can leave one acceptable slot for a play_game shot; the autofix then builds a fresh list)
+    assert sum(len(s["slots"]) >= 2 for s in room) >= len(room) - 2
 
 
 def test_autofix_same_framing_moves_to_the_next_planner_slot_not_a_guess():
     shots = _nintendo_plan()
     from pipeline import framing
-    i = next(n for n, s in enumerate(shots) if s.get("slots") and n > 2 and any(framing.clearance(shots, n, a) >= framing.CLASH_MARGIN and framing.acceptable(shots, n, a) for a in s["slots"][1:]))      # (a shot whose list still has a clear next slot)
+    i = next(n for n, s in enumerate(shots) if s.get("slots") and n > 2 and any(framing.clearance(shots, n, a) >= framing.CLASH_MARGIN and framing.acceptable(shots, n, a) and not framing.palette_clash(shots, n, a) for a in s["slots"][1:]))      # (a shot whose list still has a clear next slot)
     first = shots[i]["slots"]
     v = {"fails": [{"rule": "same_framing", "shot": i, "frame": shots[i]["a"], "detail": "x"}]}
     done = qg.autofix(shots, v)

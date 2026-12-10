@@ -14,7 +14,7 @@ import { nameSign, themeParkStand } from "./signs";
 type V3 = [number, number, number];
 export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
 export type AhBuild = { pieces: AhBuildPiece[]; add?: number; hq?: Hq };
-export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean };
+export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean; carried?: boolean };
 export type DeskWorker = { ch: Char; deskTop: number; kb: number; ph: number };
 export type BuildSol = { ang: number; d: number; h: number; look: V3 } | null;
 
@@ -182,6 +182,10 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
 /** pieces with idx >= add pop in (scale 0 -> 1.1 -> 1 in ~0.4 s, staggered, with a dust puff) unless `fresh` is false (a later shot of the same line: already there) */
 export const tickPieces = (pieces: BuildPiece[] | undefined, add: number, fresh: boolean, ts: number) => {
   for (const p of pieces ?? []) {
+    if (p.carried) {   // Dec 10 carry_in act: the hero carries this piece in and sets it down (acts/build.ts moves it); its desk worker only sits down once the desk stands
+      if (p.worker) { p.worker.ch.root.visible = !!p.g.userData.down; if (p.g.userData.down) tickWorker(p.g, p.worker, ts); }
+      continue;
+    }
     const isNew = fresh && add >= 0 && p.idx >= add, t = ts - 0.12 - (p.idx - add) * 0.16;
     if (p.veh && p.home) {   // a vehicle is wheeled in through the door, then settles (no pop)
       const w = isNew ? Math.max(0, Math.min(1, t / 1.0)) : 1, e = 1 - (1 - w) ** 2;
@@ -228,7 +232,7 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
   }
   return [lookXZ[0], (lo + hi) / 2, lookXZ[1]];
 };
-export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
+export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, carry_in: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number, camY?: number, minD = 2.1): { pos: V3; look: V3 } => {   // Dec 8: camY = a fixed camera height above the floor (a LOW ANGLE: the lens below his chin looking up)
   PROBE.fov = fov; PROBE.updateProjectionMatrix();

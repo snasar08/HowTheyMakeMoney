@@ -119,7 +119,7 @@ def lint_pov(s: dict) -> list[str]:
     return err
 
 
-BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game", "open_door")
+BUILD_HANDS_ON = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "carry_in", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game", "open_door")
 
 
 _NUMW = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "11": "eleven", "12": "twelve", "20": "twenty", "100": "hundred"}

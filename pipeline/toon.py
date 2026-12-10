@@ -1906,9 +1906,9 @@ def ah_currency(txt: str) -> str:
 
 
 # Dec 3 build format round 2: a build Short never has a shot without an action: the hero USES the newest piece of the room
-PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"box|box_|_box|crate", "carry_box"),
+PIECE_ACT = [(r"mini_town", "place_model"), (r"name_sign", "hang_sign"), (r"theme_park", "place_model"), (r"prod_", "show_product"), (r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl", "eat_bite"), (r"workbench|bench|carpent|sawhorse", "sand_wood"), (r"mould|molding|machine", "mould_bricks"), (r"camera", "mocap_suit"), (r"counter|register", "push_button"), (r"cart|trolley|cash|safe", "cash_cart"), (r"ribbon|gate|arch", "cut_ribbon"), (r"\bbox\b|box_|_box|crate", "carry_box"),
              (r"desk|pcmonitor|computer|laptop", "type_code"), (r"worker|team|crew|staff", "high_five"), (r"flatscreen|screen|map|board|poster", "point_map")]
-BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game")
+BUILD_USE_ACTS = ("type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "carry_in", "hand_disc", "open_door", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game")
 # an act that is only standing / feeling (emote, cheer, pose) is never a build act: every buildroom shot USES the piece with its hands
 BUILD_IDLE_ACTS = ("stand", "idle", "none", "cheer", "wave", "talk", "shrug", "think", "arms_wide_big", "fistpump", "dance", "laugh", "shock", "pose", "emote")
 
@@ -2093,6 +2093,7 @@ PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS = (1, -1), (0.25, 0.6), (-0.5, 0.0, 0.
 # Dec 8 size classes (Nintendo tt50: every medium was the same size): alt.k pulls the lens out first, alt.fr is the hero height share the room camera dollies to (buildroom.frameFix), alt.camY a fixed lens height (a LOW ANGLE)
 SIZE_CLASSES = {"full": {"k": 1.4, "fr": 0.30, "dy": 0.0}, "medium": {"k": 1.0, "fr": 0.42, "dy": 0.1}, "close": {"k": 1.0, "fr": 0.58, "dy": 0.2}, "low": {"k": 1.0, "fr": 0.42, "dy": 0.0, "camY": 0.35}}
 DOOR_ACTS = ("open_door", "door_wave")
+BUILD_PLAN_ACTS = tuple(dict.fromkeys(BUILD_USE_ACTS + DOOR_ACTS))      # Dec 10: every act a BUILD reel may plan: the room acts + the street door acts (door_wave ends the reel at the door; plan_check approves exactly these)
 
 
 def framing_pool() -> list:
@@ -2159,7 +2160,7 @@ def repair_framing(shots: list) -> int:
     from . import framing
     n = 0
     def bad_now() -> set:
-        return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and framing.palette_clash(shots, i, o["alt"])})      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
+        return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and (framing.palette_clash(shots, i, o["alt"]) or not framing.face_ok(o))})      # (Dec 10: + a face turned past FACE_LIMIT: a later pass (variety) may have swung the camera onto the side the act turns him away from)      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
     for _ in range(4):
         bad = sorted(bad_now(), reverse=True)      # (the later shot of a clashing pair moves; the earlier one is settled)
         if not bad:
@@ -2177,7 +2178,7 @@ def repair_framing(shots: list) -> int:
 
 
 BUILD_VIEW_CYCLE = ["ms", "wide", "msL", "wideL"]
-BUILD_NOUN_ACTS = ("sand_wood", "mould_bricks", "staff_in", "eat_bite", "show_product", "play_game", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
+BUILD_NOUN_ACTS = ("carry_in", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "show_product", "play_game", "hang_sign", "place_model", "open_door", "mocap_suit")        # chosen by what the line names: never swapped for variety
 BUILD_VARIETY = ["push_button", "cash_cart", "hand_disc", "cut_ribbon", "high_five", "watch_counter"]      # point_map is NOT a filler: only a line about places / expansion may use it (lint.PLACE_RX)
 
 
@@ -2192,6 +2193,37 @@ def piece_act(piece: dict | None) -> str:
                 return "watch_counter"
             return act
     return "hand_disc"          # Dec 4: a piece with no known use is never answered with a cardboard box (carry_box only when the line names boxes)
+
+
+# Dec 10 (Nintendo "First, carry in a desk.": the desk was simply there and the hero stood / typed beside it): a line whose VERB moves a piece into the room must SHOW him carrying that piece in and setting it down
+CARRY_VERB_RX = re.compile(r"\b(?:carr(?:y|ies|ied|ying)|bring(?:s|ing)?|brought|wheel(?:s|ed|ing)?|haul(?:s|ed|ing)?|lug(?:s|ged|ging)?|drag(?:s|ged|ging)?|deliver(?:s|ed|ing)?|unload(?:s|ed|ing)?|"
+                           r"set(?:s|ting)? (?:up|down|in)|put(?:s|ting)? (?:down|in|up)|mov(?:e|es|ed|ing) in|drop(?:s|ped|ping)? (?:off|in|down)|bring(?:s|ing)? in)\b", re.I)
+CARRY_NOT_RX = re.compile(r"^(?:prod_|name_sign|mini_town|theme_park|mould|machine|house|factory|stadium|car$|sportscar|bus$|truck|van$|taxi|rocket|plane|yacht|rollercoaster|eiffel|fountain|dome|horse|hoop|tv$|flatscreen|screen|map|board|poster|chart|"
+                          r"hot_dog|burger|pizza|ice_cream|coffee|donut|chicken|fries|soda|cake|sandwich|cookie|taco|burrito|bowl|worker|team|crew|staff|camera)")
+
+
+def carry_piece(text: str, pieces: list, add: int) -> dict | None:
+    """The NEW piece (pieces[add:]) of a line that carries / brings / sets it up AND names it ("First, carry in a desk."); None otherwise. Wall pieces, vehicles, products, food, signs and the big set pieces are never carried."""
+    if add is None or add < 0 or not CARRY_VERB_RX.search(text or ""):
+        return None
+    low = (text or "").lower()
+    for pc in pieces[add:]:
+        nm = str(pc.get("name") or "").lower()
+        if not nm or str(pc.get("at") or "").startswith("wall") or CARRY_NOT_RX.search(nm):
+            continue
+        words = [w for w in re.sub(r"^k_[a-z]+_", "", nm).split("_") if len(w) > 2 and w not in ("large", "wide", "big", "small", "standing", "shop", "end")]
+        if any(re.search(r"\b" + re.escape(w) + r"(?:e?s)?\b", low) for w in words):
+            return pc
+    return None
+
+
+def set_build_act(s: dict, kind: str, keep: bool = True) -> None:
+    """give a shot an act and the hero the pose that act starts in (the gate's idle check reads both)"""
+    s["act"] = {**(s.get("act") or {}), "kind": kind} if keep else {"kind": kind}
+    pose = ah_actions.ACT_POSE.get(kind)
+    for c in (s.get("chars") or [])[:1]:
+        if pose and c.get("pose") in ("sit", "stand", "walk") and pose != "sit":
+            c["pose"] = pose
 
 
 def limit_opening_door(shots: list, max_inner: int = 90) -> int:
@@ -2255,8 +2287,11 @@ def ah_build(shots: list) -> None:
             raise ValueError(f"build plan: buildroom shot at frame {s.get('a')} has the idle act {cur!r} (stand / emote / cheer is never allowed): use one of {BUILD_USE_ACTS}")
         if k not in line_act:
             line_act[k] = cur if cur in BUILD_USE_ACTS else piece_act((b.get("pieces") or [None])[-1])
+            first = next((x for x in shots if x.get("_k") == k and x.get("build")), s)
+            if carry_piece(str(first.get("_txt") or ""), (first.get("build") or {}).get("pieces") or [], int((first.get("build") or {}).get("add", -1))):
+                line_act[k] = "carry_in"      # the line's verb moves its piece into the room: he carries it in and sets it down (whatever act the script tagged)
         if cur != line_act[k]:
-            s["act"] = {"kind": line_act[k]}
+            set_build_act(s, line_act[k], keep=False)
         j = j + 1 if prev is not None and prev.get("_k") == k else 0
         if j and prev.get("view") == s.get("view") and "cam" not in s:
             first = next((x for x in shots if x.get("_k") == k and x.get("build")), s)
@@ -2279,7 +2314,7 @@ def ah_build(shots: list) -> None:
                 line_act[k] = a
                 for s in shots:
                     if s.get("_k") == k and s.get("build"):
-                        s["act"] = {**(s.get("act") or {}), "kind": a}
+                        set_build_act(s, a)
         used[a] = used.get(a, 0) + 1
         prev_act = a
     # the opening stays open_door (Dec 4: a cardboard box carried down the street read as nothing and is banned in street shots; lint_build refuses carry_box outside the room)

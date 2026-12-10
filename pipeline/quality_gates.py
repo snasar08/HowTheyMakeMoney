@@ -376,6 +376,36 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
 CARD_MASK = [-1.0, 0.40, 1.0, 1.0]      # the year / figure card at the top of a line stays identical across the line's shots: blanked in both pictures
 
 
+def scene_of(scenes: list[dict], shot: dict) -> dict:
+    """the plan scene (line) a shot belongs to"""
+    a = int(shot.get("a") or 0)
+    return next((c for c in scenes if int(c.get("a", 0)) <= a < int(c.get("a", 0)) + int(c.get("n", 0))), {})
+
+
+def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list[dict]:
+    """Dec 10 (Nintendo cloud run 48565912586 passed with 0 fails, the eye check failed it: "First, carry in a desk." showed the hero standing beside a desk that was already there). PLAN rules for a BUILD reel, BLOCKING:
+    (1) hero_idle_act: every hero shot (not a hand insert) plays a real ACTION act of the build format (toon.BUILD_PLAN_ACTS: room acts + the door acts): no act, a stand / idle / emote act, or an unknown act fails.
+    (2) hero_act_line: an act tied to the line: a line whose verb moves its new piece into the room (carry / bring / wheel / set up / put down ...) must play carry_in in EVERY cut of that line, so the room visibly grows by his hands."""
+    from . import toon
+    fails: list[dict] = []
+    ok_acts = set(toon.BUILD_PLAN_ACTS)
+    for i, s in enumerate(shots):
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        if a.get("pins") or s.get("pic") == "prop" or not s.get("chars"):      # a hand insert / an object picture / no person to judge
+            continue
+        kind = a.get("kind")
+        if kind not in ok_acts or kind in toon.BUILD_IDLE_ACTS:
+            fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is no action of the build format: nobody is ever idle, give him an act tied to the line ({', '.join(toon.BUILD_USE_ACTS)})"})
+            continue
+        if scenes and s.get("build"):
+            sc = scene_of(scenes, s)
+            b = sc.get("build") or {}
+            pc = toon.carry_piece(str(sc.get("text") or sc.get("line") or ""), b.get("pieces") or [], int(b.get("add", -1)))
+            if pc and kind != "carry_in":
+                fails.append({"rule": "hero_act_line", "shot": i, "frame": s.get("a"), "detail": f"the line {str(sc.get('line') or '')[:60]!r} carries / sets up the {pc.get('name')!r} but the hero plays {kind!r}: he must carry it in and set it down (carry_in)"})
+    return fails
+
+
 def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Dec 7 repeated_shot (pixel, ported from style-s3 98d77c1): each shot's middle probed frame, 32x57 grayscale, global SSIM against the previous 2 shots (card region blanked); AND every insert against EVERY earlier insert on its product crop."""
     from .repeat_check import repeated_inserts, repeated_sets, repeated_shots
@@ -453,7 +483,7 @@ SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
 
-def autofix(shots: list[dict], verdict: dict) -> list[str]:
+def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
     from . import framing
     done = []
@@ -626,6 +656,19 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             done.append(f"shot {i}: insert camera pinsK {k0} -> {k1} ({x['rule']}; window {lo or '-'}..{hi if hi < 9 else '-'})")
         else:
             shots[i]["act"] = act
+    from . import toon as _t
+    for i in sorted(by.get("hero_act_line", set())):      # Dec 10: the line carries its piece in: every cut of the line plays carry_in
+        sc = scene_of((plan or {}).get("scenes") or [], shots[i]) if 0 <= i < len(shots) else {}
+        for j, x in enumerate(shots):
+            if x.get("build") and sc and scene_of([sc], x) and not (x.get("act") or {}).get("pins") and (x.get("act") or {}).get("kind") != "carry_in":
+                _t.set_build_act(x, "carry_in", keep=False)
+                done.append(f"shot {j}: the line carries / sets up its piece - act carry_in")
+    for i in sorted(by.get("hero_idle_act", set())):      # Dec 10: nobody is ever idle: the act that USES the newest piece of the room
+        if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in _t.BUILD_PLAN_ACTS:
+            pcs = (shots[i].get("build") or {}).get("pieces") or [None]
+            nxt = _t.piece_act(pcs[-1]) if shots[i].get("build") else "open_door"
+            _t.set_build_act(shots[i], nxt, keep=False)
+            done.append(f"shot {i}: idle / unknown act replaced by {nxt!r}")
     for i in sorted(by.get("sit_no_seat", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
@@ -660,6 +703,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
             probes = []
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
+        verdict["fails"] += check_hero_acts(cur, (json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("scenes") or [])      # plan rule: needs no probe, always runs
         if probes:
             verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
@@ -671,7 +715,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
-        verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        verdict["autofix"] = autofix(props["ah"]["shots"], verdict, props.get("plan"))
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
 

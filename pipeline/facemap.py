@@ -276,7 +276,7 @@ def _camof(s: dict, u: float):
     return pos, look, fov
 
 
-ACT_FR = {"mocap_suit": 0.4, "type_code": 0.42, "point_map": 0.42, "carry_box": 0.42, "watch_counter": 0.42, "hand_disc": 0.45, "high_five": 0.4, "push_button": 0.42, "cut_ribbon": 0.4, "cash_cart": 0.4, "sand_wood": 0.42, "mould_bricks": 0.42,
+ACT_FR = {"mocap_suit": 0.4, "type_code": 0.42, "point_map": 0.42, "carry_box": 0.42, "carry_in": 0.42, "watch_counter": 0.42, "hand_disc": 0.45, "high_five": 0.4, "push_button": 0.42, "cut_ribbon": 0.4, "cash_cart": 0.4, "sand_wood": 0.42, "mould_bricks": 0.42,
           "staff_in": 0.42, "eat_bite": 0.42, "hang_sign": 0.42, "place_model": 0.42, "show_product": 0.42, "play_game": 0.42}   # mirror of buildroom.ts ACT_FR
 # where each build-room act puts the hero's root relative to heroAt (x, y, z), from the first hero.root.position.set of each act in acts/build.ts (a walking act: where it ends)
 ACT_ROOT = {"type_code": (-0.55, -0.1, 0.0), "point_map": (-0.5, 0.0, 0.1), "watch_counter": (-0.6, 0.0, 0.2), "hand_disc": (-0.35, 0.0, 0.3), "high_five": (-0.55, 0.0, 0.0), "push_button": (-0.35, 0.0, 0.2), "sand_wood": (-0.35, 0.0, 0.35),
@@ -299,6 +299,14 @@ def facing_of(s: dict) -> float:
     kind = (s.get("act") or {}).get("kind")
     if kind in ("show_product", "play_game"):      # (play_game: RY = 0.3 * sd in acts/build.ts, the same side rule; a constant +0.3 put him 0.6 rad off for a camera on his right)
         return (0.45 if kind == "show_product" else 0.3) * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
+    if kind == "carry_in":      # acts/build.ts carry_in: while he carries the piece in (first cut of its line) he shuffles sideways towards its side, turned 0.95 rad (CAP) to the lens; a later cut (the piece is already there) has him facing the lens
+        b = s.get("build") or {}
+        pcs, add = b.get("pieces") or [], int(b.get("add", -1))
+        if not (0 <= add < len(pcs)):
+            return 0.0
+        import re
+        m = re.match(r"p(\d+)$", str(pcs[add].get("at") or ""))
+        return 0.95 * (1 if not m or int(m.group(1)) % 2 == 1 else -1)
     return ACT_FACE.get(kind, 0.0)
 
 

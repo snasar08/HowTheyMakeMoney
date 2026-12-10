@@ -42,7 +42,8 @@ def _defined_acts() -> set:
     out: set = set()
     for f in (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts").glob("*.ts"):
         with contextlib.suppress(OSError):
-            out |= set(re.findall(r"const (\w+): ActDef", f.read_text(encoding="utf-8")))
+            txt = f.read_text(encoding="utf-8")
+            out |= set(re.findall(r"\bconst (\w+): ActDef", txt)) | set(re.findall(r"^(?:BUILD|EVERYDAY|DAILY)\.(\w+) = ", txt, re.M))      # (door_wave is `BUILD.door_wave = {...}`)
     return out
 
 
@@ -87,7 +88,7 @@ def check_script(script: dict, plan: dict, shots: list, style: str) -> dict:
     from . import toon
     sets, things, prods = set(toon.AH_ALL_SETS), set(toon.AH_ALL_THINGS), _products() | _pieces()
     defined = _defined_acts()
-    acts = _approved_acts() | set(getattr(toon, "BUILD_USE_ACTS", ()))      # usable: approved (acts/approved.json) or a build-format act
+    acts = _approved_acts() | set(getattr(toon, "BUILD_PLAN_ACTS", getattr(toon, "BUILD_USE_ACTS", ())))      # usable: approved (acts/approved.json) or a build-format act (room acts + the door acts)
     place_ok = sets | set(getattr(toon, "AH_SET", {}) or {}) | set(getattr(toon, "PLACE_NAMES", ()) or ())
     thing_ok = things | prods | set(getattr(toon, "AH_THING", {}) or {})
     miss, notes, lines = [], [], []

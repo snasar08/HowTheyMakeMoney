@@ -262,6 +262,63 @@ const carry_box: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
+/** carry_in (Dec 10, Nintendo "First, carry in a desk." showed him idle beside a desk that was already there): the line's NEW piece is carried in. The hero holds the real room piece
+ *  (shrunk to an armful, his face stays clear above it), walks it to a spot 1.15 m short of its place, sets it down (it grows to its true size with a dust burst, a desk worker only
+ *  sits down after), turns, walks back to his spot brushing off his hands and keeps brushing. A later cut of the same line (the piece is already there) starts at that last part. */
+type CarryPiece = { g: THREE.Group; home?: V3; x0: number; x1: number; z0: number; z1: number; y1: number; carried?: boolean };
+const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
+  const { hero } = c, G = grp(c);
+  const cp = (c.arg as { carry?: CarryPiece } | undefined)?.carry;
+  const F = new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]);
+  const home = cp?.home ? new Vec(cp.home[0], cp.home[1], cp.home[2]) : F.clone().add(new Vec(2.5, 0, -2.4));
+  // he crosses IN FRONT of the piece's spot in profile (the lens sees the piece in his arms and his face), stops 1.25 m short of it on the lens side, and sets it down behind that
+  const sgn = home.x - F.x >= 0 ? 1 : -1;
+  const D = home.clone().add(new Vec(0, 0, 1.25)); D.y = F.y;
+  const S = D.clone().add(new Vec(-sgn * 1.9, 0, 0.3));
+  const dW = S.distanceTo(D), dR = D.distanceTo(F);
+  const T_W = Math.max(0.9, Math.min(1.5, dW / 1.4)), T_S = T_W + 0.5, T_R0 = T_S + 0.15, T_R1 = T_R0 + (dR < 0.2 ? 0 : Math.max(0.6, Math.min(1.4, dR / 1.4)));
+  const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
+  const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
+  const homeRot = cp ? cp.g.rotation.y : 0;
+  const W = cp ? Math.max(0.2, cp.x1 - cp.x0, cp.z1 - cp.z0) : 1, H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.5 / W, 0.9 / H);
+  if (cp) cp.carried = true;
+  const dust = sparks(G, new Vec(home.x - F.x, 0.15, home.z - F.z), 10, c.seed + 3);
+  const HE: EL = [[0, "focus"], [T_S, "smile"], [T_R1, "grin"]];
+  const BASE_Y = 0.5;      // held at the belt: above the red floor band, below his chin
+  return { tick(t) {
+    const he = ex(t, HE), tt = cp ? t : T_R1 + 0.01 + t;      // no piece to carry (a later cut of the line): straight to the brushing
+    let pos: THREE.Vector3, yaw: number, pose: "walk" | "stand" = "stand";
+    if (tt < T_W) { pos = S.clone().lerp(D, seg(tt, 0, T_W) * 0.5 + (tt / T_W) * 0.5); yaw = yawW; pose = "walk"; }
+    else if (tt < T_R0) { pos = D.clone(); yaw = yawW; }
+    else if (tt < T_R1) { const k = (tt - T_R0) / (T_R1 - T_R0); pos = D.clone().lerp(F, seg(tt, T_R0, T_R1) * 0.5 + k * 0.5); yaw = yawR + (0 - yawR) * seg(k, 0.8, 1); pose = "walk"; }
+    else { pos = F.clone(); yaw = 0; }
+    hero.set(tt, pose, he);
+    hero.root.position.copy(pos); hero.root.rotation.y = yaw; hero.root.updateMatrixWorld(true);
+    const fw = new Vec(Math.sin(yaw), 0, Math.cos(yaw)), rt = new Vec(Math.cos(yaw), 0, -Math.sin(yaw));
+    const brush = tt >= T_S + 0.2 ? Math.sin((tt - T_S - 0.2) * 14) * 0.08 : 0;
+    const rl = (s: "l" | "r", dy: number, z: number) => rigOf(hero).localToWorld(new Vec(s === "r" ? 0.2 : -0.2, shY(hero) + dy, z));
+    if (cp && tt < T_S) {
+      const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, 0.55); hold.y += BASE_Y;
+      const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.3;
+      cp.g.position.copy(at); cp.g.rotation.y = yaw + (homeRot - yaw) * u; cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
+      cp.g.userData.down = false; cp.g.visible = true;
+      const half = Math.max(0.22, Math.min(0.6, W * sc / 2 + 0.05));
+      for (const s of ["l", "r"] as const) {
+        const side = rt.clone().multiplyScalar(s === "r" ? half : -half), pc = at.clone().add(side); pc.y += H * sc * 0.5 * (1 - u);
+        const tgt = u > 0.55 ? lerpV(pc, rl(s, -0.5, 0.15), seg(u, 0.55, 1)) : pc;
+        armW(hero, s, tgt, [s === "r" ? 1 : -1, -0.6, -0.1]);
+      }
+      dust(tt - T_W - 0.3);
+    } else {
+      if (cp) { cp.g.position.copy(home); cp.g.rotation.y = homeRot; cp.g.scale.setScalar(1); cp.g.userData.down = true; }
+      for (const s of ["l", "r"] as const) armW(hero, s, rl(s, -0.45 + (s === "r" ? brush : -brush), 0.3), [s === "r" ? 1 : -1, -0.6, -0.1]);
+      if (cp) dust(tt - T_W - 0.3);
+    }
+    void F; void rt;
+    return { pose, t: tt, expr: he };
+  } };
+} };
+
 /** hand_disc: a clerk behind a counter slides a game box across; the hero grabs it, holds it up and the clerk gives a thumbs-up cheer */
 const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
@@ -665,7 +722,7 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model, show_product, play_game };
+const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, carry_in, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model, show_product, play_game };
 /** Dec 4 (idle gate, no faking): an act that ends in a hold repeats its real action (he hands the next one over, claps again, places the next model) instead of freezing */
 const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0, eat_bite: 3.3 };
 const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });

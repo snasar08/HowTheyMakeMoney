@@ -1,0 +1,427 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "230",
+  "slug": "build-ikea",
+  "company": "IKEA",
+  "status": "draft",
+  "title": "You Build IKEA: 500+ Stores",
+  "name_card": "You are IKEA",
+  "name_sub": "build the biggest furniture store",
+  "description": "You're IKEA, and you build the biggest furniture store one piece at a time. Facts from Wikipedia: founded in 1943 in Sweden by Ingvar Kamprad as a mail-order business; first store opened 28 October 1958 in Almhult; much of the furniture is designed for customers to assemble; more than 500 stores in 60 countries and three territories; 44.6 billion euros in revenue (2025); the Billy, Poang and Klippan have sold by the tens of millions.",
+  "tags": [
+    "ikea",
+    "furniture",
+    "retail",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you build a bookshelf, remember:",
+  "cta": "IKEA or Target? Comment your pick.",
+  "cta_question": "IKEA or Target?",
+  "first_comment": "IKEA for me. IKEA or Target?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "0058a3",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "IKEA",
+    "trim": "ffda1a",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're IKEA: build the biggest furniture store ever. First, carry in a sofa.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "sofa",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_in",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1943, you start selling furniture by mail in Sweden.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms",
+          "card": {
+            "text": "1943",
+            "kind": "flip",
+            "sub": "MAIL ORDER"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1958, you open your first store in Älmhult.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "k_shop_shelf_end",
+              "at": "p3"
+            }
+          ],
+          "act": "cut_ribbon",
+          "view": "ms",
+          "card": {
+            "text": "1958",
+            "kind": "flip",
+            "sub": "FIRST STORE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Most of your furniture is made for customers to build themselves.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "workbench",
+              "at": "p4"
+            }
+          ],
+          "act": "sand_wood",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Today you run more than 500 stores.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p5"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "500+",
+            "kind": "screen",
+            "sub": "STORES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "They stand in 60 countries.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p6"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "60",
+            "kind": "screen",
+            "sub": "COUNTRIES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You earn about 44.6 billion euros a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p7"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "€44.6 BILLION",
+            "kind": "screen",
+            "sub": "A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Your bestsellers have sold by the tens of millions.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "bookshelf",
+              "at": "p8"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built IKEA.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "0058a3",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "IKEA",
+          "trim": "ffda1a",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "IKEA",
+    "colors": [
+      "#0058A3",
+      "#FFDA1A"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "IKEA",
+    "hq": "big warehouse showroom with long aisles",
+    "centerpiece": "none",
+    "badge": "flat box chair",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: IKEA",
+      "url": "https://en.wikipedia.org/wiki/IKEA"
+    }
+  ],
+  "length_test": "short"
+}

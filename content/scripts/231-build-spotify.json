@@ -1,0 +1,396 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "231",
+  "slug": "build-spotify",
+  "company": "Spotify",
+  "status": "draft",
+  "title": "You Build Spotify: 306 Million Payers",
+  "name_card": "You are Spotify",
+  "name_sub": "build the biggest music app",
+  "description": "You're Spotify, and you build the biggest music app one feature at a time. Facts from Wikipedia: founded in April 2006 in Stockholm by Daniel Ek and Martin Lorentzon; launched on 7 October 2008 in Sweden and other European countries; Discover Weekly launched in July 2015 and Wrapped in December 2015; over 100 million songs; over 788 million monthly users and 306 million paying subscribers (March 2026).",
+  "tags": [
+    "spotify",
+    "music",
+    "tech",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you press play, remember:",
+  "cta": "Spotify or Apple Music? Comment your pick.",
+  "cta_question": "Spotify or Apple Music?",
+  "first_comment": "Spotify for me. Spotify or Apple Music?",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "1db954",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "SPOTIFY",
+    "trim": "191414",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Spotify: build the biggest music app ever. First, carry in a speaker.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "speaker",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_in",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 2006, you start Spotify in Stockholm.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms",
+          "card": {
+            "text": "2006",
+            "kind": "flip",
+            "sub": "FOUNDED"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2008, you launch it in Sweden and other European countries.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "radio",
+              "at": "p3"
+            }
+          ],
+          "act": "cut_ribbon",
+          "view": "ms",
+          "card": {
+            "text": "2008",
+            "kind": "flip",
+            "sub": "LAUNCH"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2015, you launch Discover Weekly, a playlist made for each person.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "phone",
+              "at": "p4"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "2015",
+            "kind": "flip",
+            "sub": "DISCOVER WEEKLY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Your catalog holds over 100 million songs.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall1"
+            }
+          ],
+          "act": "watch_counter",
+          "view": "ms",
+          "card": {
+            "text": "100M+",
+            "kind": "screen",
+            "sub": "SONGS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "More than 788 million people listen every month.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p5"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "788M",
+            "kind": "screen",
+            "sub": "LISTENERS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 306 million of them pay for Premium.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p6"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "306M",
+            "kind": "screen",
+            "sub": "PAYING"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Spotify.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "c68642",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1db954",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SPOTIFY",
+          "trim": "191414",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Spotify",
+    "colors": [
+      "#191414",
+      "#1DB954"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "SPOTIFY",
+    "hq": "modern music studio with neon",
+    "centerpiece": "product",
+    "badge": "music note",
+    "hq_details": [
+      "neon"
+    ],
+    "product": "phone"
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Spotify",
+      "url": "https://en.wikipedia.org/wiki/Spotify"
+    }
+  ],
+  "length_test": "short"
+}
