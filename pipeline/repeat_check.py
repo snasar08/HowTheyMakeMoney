@@ -138,23 +138,41 @@ def repeated_sets(items, thresh: float = PALETTE_MAX, lookback: int = PALETTE_LO
 SAMPLE_GAP = 12          # Dec 9 (Nintendo tt51 tiles 21 / 22: ONE ending shot sampled twice showed the same picture, the cross-shot gate never compared a shot with itself): two probed frames of ONE shot at least 12 frames (0.4 s) apart ...
 
 
+FROZEN_BOX = 0.08       # Dec 10 in-shot frozen: his box edges (NDC) / head centre + size moved less than this between the two samples = his pose and place did not change (measured: tt51 endings 0.025 / 0.045 frozen, a working hero 0.37)
+FROZEN_HEAD = 0.03
+
+
+def hero_frozen(p1: dict | None, p2: dict | None) -> bool:
+    """did the hero stand exactly as before between two probes of ONE shot? His box (limbs included: an arm that works changes it) and head centre / size are all within FROZEN_BOX / FROZEN_HEAD. No box to judge by = frozen (the old, strict reading)."""
+    b1, b2 = ((p1 or {}).get("hero") or {}).get("box"), ((p2 or {}).get("hero") or {}).get("box")
+    if not b1 or not b2 or any(v is None for v in list(b1) + list(b2)):
+        return True
+    if max(abs(x - y) for x, y in zip(b1, b2)) > FROZEN_BOX:
+        return False
+    h1, h2 = (p1 or {}).get("head"), (p2 or {}).get("head")
+    if h1 and h2 and max(abs(h1[k] - h2[k]) for k in ("cx", "cy", "r")) > FROZEN_HEAD:
+        return False
+    return True
+
+
 def repeated_samples(items, thresh: float = SSIM_MAX, gap: int = SAMPLE_GAP) -> list[dict]:
-    """items: [(shot, [(frame, image_path), ...], mask_rect_ndc | None), ...]. A shot probed at two frames >= `gap` apart whose pictures score SSIM > thresh (32x57 grayscale, card region blanked) shows the SAME picture twice
-    (a held camera on a held pose): the shot must move (camera push / pose change) or be cut in two shots that differ in size class and side."""
+    """items: [(shot, [(frame, image_path, probe | None), ...], mask_rect_ndc | None), ...]. In-shot FROZEN (Dec 10, was "the same picture twice"): a shot probed at two frames >= `gap` apart whose pictures score SSIM > thresh
+    (32x57 grayscale, card region blanked) AND whose hero did not change (pose / place: hero_frozen) is a shot where nothing happens: the ending of Nintendo tt51 was one held shot, sampled twice, the hero frozen.
+    A hero who works in a held shot (his arms / body move) is a different picture of the same shot and passes. The threshold is unchanged."""
     fails = []
     for shot, fr, mask in items:
-        pics = [(f, *_gray(p, mask)) for f, p in sorted(fr) if p and Path(p).exists()]
+        pics = [(f, *_gray(p, mask), pr) for f, p, pr in sorted(fr, key=lambda x: x[0]) if p and Path(p).exists()]
         hit = None
-        for i, (f1, a1, m1) in enumerate(pics):
-            for f2, a2, m2 in pics[i + 1:]:
+        for i, (f1, a1, m1, p1) in enumerate(pics):
+            for f2, a2, m2, p2 in pics[i + 1:]:
                 sc = ssim(a1, a2, ~(m1 | m2)) if f2 - f1 >= gap else 0.0
-                if sc > thresh:
+                if sc > thresh and hero_frozen(p1, p2):
                     hit = (f1, f2, sc)
                     break
             if hit:
                 break
         if hit:
-            fails.append({"rule": "repeated_shot", "shot": shot, "frame": hit[0], "detail": f"shot {shot} frames {hit[0]} and {hit[1]} show the same picture twice: SSIM {hit[2]:.2f} > {thresh} (the shot does not move: push the camera or change the pose)"})
+            fails.append({"rule": "repeated_shot", "shot": shot, "frame": hit[0], "detail": f"shot {shot} frames {hit[0]} and {hit[1]} show the same picture twice, frozen (SSIM {hit[2]:.2f} > {thresh}) and the hero did not move (nothing happens: push the camera or give him an action)"})
     return fails
 
 

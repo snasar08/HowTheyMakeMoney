@@ -468,3 +468,18 @@ def test_cartridge_is_one_solid_block_so_its_insert_reaches_15_percent():
     """Dec 9 (Nintendo tt52 insert 17): the cartridge + dock silhouette was a T (cartridge narrower than the dock) with 0.109 of the frame visible at its largest camera; the cartridge is as wide as the dock now"""
     src = (ROOT / "toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
     assert 'box(cart, 0.145, 0.13, 0.022' in src and 'box(g, 0.16, 0.09, 0.14, "#3a3f4a"' in src
+
+
+def test_in_shot_frozen_fails_the_tt51_ending_but_a_working_hero_in_a_held_shot_passes():
+    """Dec 10: two samples >= 12 frames apart with SSIM above the threshold fail only when the HERO did not change either (box / head, from the probe). tt51's ending (real stills 942 / 960, probe boxes) = frozen = fail;
+    the same two held pictures with a hero whose arms / body moved between them (a working medium) = pass. Threshold unchanged."""
+    from pipeline.repeat_check import SSIM_MAX, repeated_samples
+    fx = ROOT / "tests" / "fixtures" / "tt51"
+    a, b = str(fx / "end942.jpg"), str(fx / "end960.jpg")
+    assert SSIM_MAX == 0.45
+    frozen = [{"hero": {"box": [-0.691, -0.56, 0.791, 0.511]}, "head": {"cx": 0.148, "cy": 0.216, "r": 0.198}}, {"hero": {"box": [-0.684, -0.542, 0.787, 0.536]}, "head": {"cx": 0.149, "cy": 0.219, "r": 0.197}}]
+    working = [frozen[0], {"hero": {"box": [-0.52, -0.54, 0.95, 0.60]}, "head": {"cx": 0.17, "cy": 0.25, "r": 0.2}}]      # the working arm widens the box, he leans
+    run = lambda pr: [x["shot"] for x in repeated_samples([(21, [(942, a, pr[0]), (960, b, pr[1])], None)])]
+    assert run(frozen) == [21]
+    assert run(working) == []
+    assert run([None, None]) == [21]      # nothing to judge the hero by = the strict reading

@@ -389,7 +389,7 @@ def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
             ins.append((sh, img, (mid.get("product") or {}).get("box")))
     outside = [(it[0], it[1], it[2]) for it in items if 0 <= it[0] < len(shots) and not shots[it[0]].get("build") and shots[it[0]].get("set") in ("street", "town") and not it[3]]      # Dec 8: the outside door shots (one street, one door) are compared by palette too
     from .repeat_check import repeated_samples
-    own = [(sh, [(q.get("f"), f"{prefix}{q.get('f')}.jpg") for q in by[sh]], CARD_MASK if (0 <= sh < len(shots) and shots[sh].get("cards")) else None) for sh in sorted(by) if len(by[sh]) > 1 and not any(q.get("pins") for q in by[sh])]
+    own = [(sh, [(q.get("f"), f"{prefix}{q.get('f')}.jpg", q) for q in by[sh]], CARD_MASK if (0 <= sh < len(shots) and shots[sh].get("cards")) else None) for sh in sorted(by) if len(by[sh]) > 1 and not any(q.get("pins") for q in by[sh])]
     out = repeated_shots(items) + repeated_inserts(ins) + repeated_sets(outside) + repeated_samples(own)      # Dec 9: and a shot against ITSELF (the ending probed at 0.33 and 0.9 of its length)
     seen, res = set(), []
     for x in out:
