@@ -949,12 +949,12 @@ function buildChar(look: Look, cheap: boolean): Char {
         rig.rotation.y = sw * 0.05; head.rotation.y += 0.1;
         break;
       }
-      case "pickup": {   // bending down to lift a thing off the ground: knees bent, back tilted, both hands low in front
-        const bend = 0.5 + 0.5 * Math.sin(t * 3.0);
+      case "pickup": {   // round 11: a real reach-and-lift: he bends to the thing, both hands go down to it and come up to his chest with it (a 1.5 s cycle; the hands travel ~0.6 hero units each way)
+        const lift = 0.5 - 0.5 * Math.cos(t * 4.2), bend = 1 - lift;
         const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
-        rig.position.y += -d; rig.rotation.x = 0.55 + 0.2 * bend;
-        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.06 - 0.2 * bend, 0.46 + 0.1 * bend, 1, -0.6, -0.4);      // round 10: the hands reach down to the thing and come up (real hand travel for the idle gate)
-        head.rotation.x += -0.25;
+        rig.position.y += -d; rig.rotation.x = 0.35 + 0.4 * bend;
+        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.4 + 0.62 * lift, 0.46 + 0.1 * bend, 1, -0.6, -0.4);
+        head.rotation.x += -0.2;
         break;
       }
       case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)

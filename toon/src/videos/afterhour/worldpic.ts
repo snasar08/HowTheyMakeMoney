@@ -344,10 +344,10 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       tick: (t) => rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }) };
   }
   if (base === "pile") {
-    const N = 120, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0, h * R * 0.9, Math.sin(a) * r0); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
-    const tk = truckIn(g, -7.5, 6); tk.o.position.x = tk.x1;
-    const A: V3 = [1.6, 0, 5.6], B: V3 = [-5.0, 0, 7.4];      // round 10: both on the ground (gate unsupported)
-    return { g, act: "load_truck", main: [heap, tk.o], wide: { c: [-2, 3.2, 5], hw: 9.5, hh: 5.5, el: 0.5, fit: true }, detail: { c: [-1, 3, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
+    const N = 120, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 1.35, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
+    const tk = truckIn(g, -9.5, 1.5); tk.o.position.x = tk.x1;
+    const A: V3 = [1.6, 0, 5.6], B: V3 = [-3.2, 0, 7.0];      // round 10: both on the ground (gate unsupported)
+    return { g, act: "load_truck", main: [heap], wide: { c: [-2, 3.2, 5], hw: 9.5, hh: 5.5, el: 0.5, fit: true }, detail: { c: [-1, 3, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
     const BL = 28, NI = 10, SP = BL / NI, items: THREE.Group[] = [], row = new THREE.Group(); g.add(row);
@@ -530,7 +530,7 @@ const makeCore = (w: WorldFull): Core => {
       let wel = W.el ?? 0.08, wsd = 0, wsx = 0, wsz = 0;
       if (wc) {      // round 8: the wide shots differ too: camera height, the named thing's place in the frame, and (when no reference object has to stand beside it) the background behind it
         wsd = hasRef ? 0 : ({ L: 0.09, C: 0, R: -0.09 }[wc.pos] ?? 0);      // the named thing's place in the frame (the fit below keeps it inside the margin)
-        wel = Math.max(0.03, (W.el ?? 0.08) * (hasRef && !(ln as any).orbit ? 1 : ({ low: 0.4, eye: 1, high: hasRef ? 3 : 1.6 }[wc.h] ?? 1)));      // the horizon moves with the camera height (a piece whose heights must stay in true proportion keeps its elevation)
+        wel = Math.max(0.03, (W.el ?? 0.08) * (hasRef && !(ln as any).orbit ? ({ low: 0.75, eye: 1, high: 2.0 }[wc.h] ?? 1) : ({ low: 0.4, eye: 1, high: hasRef ? 3 : 1.6 }[wc.h] ?? 1)));      // the horizon moves with the camera height (a piece whose heights must stay in true proportion keeps its elevation)
         if (!hasRef && !W.fit && !(ln as any).orbit) {
           stn.grp.updateMatrixWorld(true); const bw = new THREE.Box3(); stn.piece.main.forEach((o) => bw.expandByObject(o)); const pc = bw.getCenter(new THREE.Vector3());
           const T2 = wc.bg === "factory" ? [c.x - 15, c.z - 10] : wc.bg === "tower" ? null : wc.bg === "mountain" ? [c.x + 20, c.z - 400] : wc.bg === "field" ? [pc.x + 100, pc.z + 30] : null;
@@ -550,7 +550,8 @@ const makeCore = (w: WorldFull): Core => {
         P = [ce.x, ce.y, ce.z]; D = Math.max(hh / (0.78 * TAN_V), hw / (0.82 * TAN_H)) * (ln.wk ?? 1); lowY = P[1];
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), cs: THREE.Vector3[] = [];
         for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(X, Y, Z));
-        const lim = hasRef ? 0.9 : 0.96, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
+        if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) cs.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2])); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
+        const lim = hasRef ? 0.9 : 0.84, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
         for (let it = 0; it < 8; it++) {
           cam.position.set(P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D); cam.lookAt(P[0] + rx * wsd * D, P[1] + D * 0.03, P[2] + rz * wsd * D); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
           let m = 0; for (const q of cs) { pt.copy(q).project(cam); m = Math.max(m, Math.abs(pt.x), Math.abs(pt.y)); }
@@ -566,6 +567,39 @@ const makeCore = (w: WorldFull): Core => {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), dy = cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], cs = Math.sqrt(1 - dy * dy);
       const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0) + clookUp * d, H[2] + sz];
+      // round 11 (hero_off_frame / face_cut): a bent / reaching hero's head leans ~3 units out of his root and the thing he works on stands beside him: fit the camera to the UNION of the hero's whole path over this act window, his lean and the objects within his reach (10% margin),
+      // from the same side and height; the framing is kept as is when it already holds all of that (and then keeps following him)
+      let fitted = false;
+      { const pts: THREE.Vector3[] = [], tl0 = (part.a - ln.a) / 30; stn.grp.updateMatrixWorld(true);
+        for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3, tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
+          pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.0, Z));
+          if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
+        const hbb = new THREE.Box3().setFromPoints(pts);
+        for (const o of stn.piece.tools ?? []) { const ob = new THREE.Box3().setFromObject(o); if (!ob.isEmpty() && ob.distanceToPoint(hbb.getCenter(new THREE.Vector3())) < 9 + hbb.getSize(new THREE.Vector3()).length() * 0.4) { for (const X of [ob.min.x, ob.max.x]) for (const Y of [ob.min.y, ob.max.y]) for (const Z of [ob.min.z, ob.max.z]) pts.push(new THREE.Vector3(X, Y, Z)); } }
+        const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };
+        if (worst(from, look) > 1) {
+          const ub = new THREE.Box3().setFromPoints(pts), uc = ub.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(from[0] - H[0], from[1] - H[1], from[2] - H[2]).normalize(), d0 = d;
+          let dd = d0, fr: V3 = from, lk: V3 = look;
+          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.8, dd * clamp(m, 0.8, 1.6)); }
+          from = fr; look = lk; fitted = true;
+        } }
+      // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
+      // The occluders are everything on the pad (the truck, the stacks, the walls); the hero himself, the brick in his hands and labels never count.
+      { const occ: THREE.Object3D[] = [stn.grp], tmd = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hmd = stn.piece.heroAt(tmd + 0.8 + best * 0.3, tmd, ln.phiL ?? 0.8, ln.ho ?? 6),
+          hp0 = new THREE.Vector3(c.x + hmd.pos[0], c.y + hmd.pos[1] + 4.3, c.z + hmd.pos[2]), rc = new THREE.Raycaster(), sh: V3 = fitted ? [0, 0, 0] : [hmd.pos[0] - h.pos[0], hmd.pos[1] - h.pos[1], hmd.pos[2] - h.pos[2]],
+          isIn = (o: THREE.Object3D, r: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === r) return true; return false; },
+          hitsOf = (fr: V3): number => {      // decided at the MIDDLE of the shot (the same swing for every frame of it, never a flicker): the camera as it stands there
+          let blocked = 0; const o = new THREE.Vector3(fr[0] + sh[0], fr[1] + sh[1], fr[2] + sh[2]), r = new THREE.Vector3(Math.cos(ph), 0, -Math.sin(ph));
+          for (const [dx, dy] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const tgt = hp0.clone().addScaledVector(r, dx).setY(hp0.y + dy), dv = tgt.clone().sub(o), dl = dv.length(); rc.set(o, dv.normalize()); rc.far = dl - 0.3;
+            if (rc.intersectObjects(occ, true).some((x) => !x.object.userData.noOcc && !x.object.userData.bill && (x.object as THREE.Mesh).isMesh && !isIn(x.object, stn.hero.root) && !isIn(x.object, stn.carry))) blocked++; }
+          return blocked; };
+        if (occ.length && hitsOf(from) >= 2) {
+          const px = look[0], pz = look[2]; let best2: V3 | null = null;
+          swing: for (const sc of [1, 0.75, 0.55]) for (const dl of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) {
+            const ca = Math.cos(dl), sa = Math.sin(dl), vx = (from[0] - px) * sc, vz = (from[2] - pz) * sc, cand: V3 = [px + vx * ca + vz * sa, from[1], pz - vx * sa + vz * ca];
+            if (hitsOf(cand) === 0) { best2 = cand; break swing; } }
+          if (best2) from = best2; }
+      }
     }
     return { from, look, part, ph };
   };
