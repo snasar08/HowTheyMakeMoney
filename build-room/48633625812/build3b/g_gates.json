@@ -1,0 +1,231 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 638,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.095,
+    "dist": 7.57
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 638,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.095,
+    "dist": 7.57
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 649,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.095,
+    "dist": 7.56
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 649,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.095,
+    "dist": 7.56
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 18,
+   "frame": 872,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.19
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 18,
+   "frame": 872,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.19
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 18,
+   "frame": 876,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 18,
+   "frame": 876,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2
+   }
+  },
+  {
+   "rule": "back_only",
+   "shot": 17,
+   "frame": 835,
+   "detail": "his face points 84 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 12,
+   "frame": 638,
+   "detail": "his head sits where it did in shot 9 (centre -0.28,-0.08 vs -0.41,-0.11; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 14,
+   "frame": 724,
+   "detail": "same background zone, size class and facing as shot 10: background palette 0.83 > 0.7, head size 0.24 vs 0.22, facing 1.5 vs 2.0 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 724,
+   "detail": "looks like shot 13: SSIM 0.54 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 35.4,
+  "hero_pct_median": 54.150000000000006,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.225,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.064,
+   0.214,
+   0.192
+  ],
+  "2": [
+   -0.241,
+   0.085,
+   0.18
+  ],
+  "3": [
+   -0.316,
+   0.203,
+   0.221
+  ],
+  "4": [
+   0.0,
+   0.336,
+   0.245
+  ],
+  "5": [
+   -0.322,
+   -0.105,
+   0.127
+  ],
+  "6": [
+   -0.315,
+   0.097,
+   0.179
+  ],
+  "7": [
+   -0.024,
+   0.087,
+   0.181
+  ],
+  "8": [
+   -0.092,
+   -0.102,
+   0.128
+  ],
+  "9": [
+   -0.407,
+   -0.108,
+   0.126
+  ],
+  "10": [
+   -0.338,
+   0.269,
+   0.224
+  ],
+  "11": [
+   -0.35,
+   0.118,
+   0.173
+  ],
+  "12": [
+   -0.276,
+   -0.083,
+   0.127
+  ],
+  "13": [
+   -0.032,
+   0.291,
+   0.238
+  ],
+  "14": [
+   -0.34,
+   0.316,
+   0.244
+  ],
+  "15": [
+   -0.227,
+   0.103,
+   0.178
+  ],
+  "16": [
+   -0.315,
+   -0.114,
+   0.124
+  ],
+  "17": [
+   -0.13,
+   0.268,
+   0.234
+  ],
+  "18": [
+   -0.459,
+   0.272,
+   0.234
+  ],
+  "19": [
+   -0.425,
+   0.073,
+   0.177
+  ],
+  "20": [
+   0.234,
+   0.161,
+   0.158
+  ]
+ }
+}
