@@ -2196,6 +2196,7 @@ def live_picture_cycle(shots: list) -> int:
 
 ZONE_DIM = {"mirror": 0.7, "studio": 0.25, "bus": 0.4, "gym": 0.8, "press": 0.5, "board": 0.8, "lab": 0.8, "edit": 0.25}      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
 ZONE_AUDIENCE = ("field", "press")      # zones where a crowd of fans can stand behind the picture (the home room keeps its own)
+LIVE_PARTNER_ACTS = ("handshake_deal", "hire", "staff_in", "ring_bell")      # = quality_gates.PARTNER_ACTS
 LIVE_ZONE_RUN = 2        # never more than this many non-insert shots in a row in one zone
 LIVE_SIDES, LIVE_SIZES, LIVE_BG, LIVE_POS = (1, -1), (0.6, 0.72, 0.85), (0.25, 0.6), (-0.4, 0.0, 0.4)      # camera side (yaw sign), size class (dolly k), background zone (|yaw|: front wall / side wall), hero position in the frame (camera pan dx)
 LIVE_DY = {0.6: 0.3, 0.72: 0.2, 0.85: 0.1}
@@ -2240,6 +2241,27 @@ def live_face_side(shots: list) -> int:
             y = float(a.get("yaw") or 0.0)
             if y * side <= 0.0 or abs(y) < 0.25:
                 s["alt"] = {**a, "yaw": side * max(0.35, abs(y))}; n += 1
+    return n
+
+
+LIVE_TRAVEL_ACTS = ("soccer_dribble",)      # the hero RUNS along the act's heading: a later cut of the same act films him further along / side-on to the camera
+
+
+def live_travel_once(shots: list, field: str, sport: str | None) -> int:
+    """Dec 10 (Messi shot 4 = the 2nd cut of a soccer_dribble line, t0 61: face 79 / 88 deg off the lens in every camera, face_hidden): a travelling act plays in ONE cut of its line;
+    the later cuts play another act of his sport that no other shot plays (hero on the spot, face to the lens), restarting at t0 0. Returns how many cuts changed"""
+    n = 0
+    for i, s in enumerate(shots):
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        k = a.get("kind")
+        if k in LIVE_TRAVEL_ACTS and i and (shots[i - 1].get("act") or {}).get("kind") == k and s.get("_k") == shots[i - 1].get("_k") and not a.get("pins"):
+            others = {(x.get("act") or {}).get("kind") for x in shots if isinstance(x.get("act"), dict)}
+            near = {(x.get("act") or {}).get("kind") for x in shots[max(0, i - 3):i + 4] if isinstance(x.get("act"), dict)}
+            pool = [c for c in live_sport_acts(sport) + live_alt_pool(field, sport) if c != k and c not in LIVE_TRAVEL_ACTS and c not in INDOOR_ACTS]      # a pitch has no desk; the hero stays on the spot
+            cand = [c for c in pool if c not in others] or [c for c in pool if c not in near]
+            if cand:
+                s["act"] = {kk: v for kk, v in a.items() if kk not in ("kind", "obj", "sway")} | {"kind": cand[0]}
+                s["t0"] = 0; s.pop("hit", None); n += 1
     return n
 
 
@@ -2304,6 +2326,8 @@ def live_place_track(shots: list, zones: list) -> int:
             continue
         used = cams.setdefault(zi, [])
         fresh = [c for c in pool if c not in used] or [c for c in pool if c != used[-1]]
+        if a.get("kind") in LIVE_PARTNER_ACTS:      # Dec 10 (Messi shot 5: the deal partner cut by the frame edge, 3 camera backs-off did not help): a second person stands beside him, so he stays centred (pan 0) and the camera is not the closest size
+            fresh = [c for c in fresh if c[3] == 0.0 and c[1] >= 0.72] or [c for c in pool if c[3] == 0.0 and c[1] >= 0.72 and c != used[-1]] or fresh
         desk = a.get("kind") in ("sign_at_desk", "slap_card", "type_code")      # the camera stays on the side where the desk / board is visible
 
         def score(c):
@@ -2880,6 +2904,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
+        live_travel_once(shots, field, sport)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
     if live:
