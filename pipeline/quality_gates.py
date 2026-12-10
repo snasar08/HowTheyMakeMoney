@@ -546,7 +546,17 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c)), None)
             if nxt is not None:
                 s["_ztried"] = tried | (1 << nxt)
-                _toon.live_set_zone(s, zones[nxt], dict(zones[0].get("theme") or {}))
+                before = [(k, x) for k, x in enumerate(shots[:i]) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
+                visit, last = 0, None
+                for k, x in before:      # a RE-ENTRY of a zone (it already had shots before, and not directly before this one) is another layout variant AND the camera on the other side
+                    if x["zi"] == nxt and (last is None or last != nxt):
+                        visit += 1
+                    last = x["zi"]
+                _toon.live_set_zone(s, zones[nxt], dict(zones[0].get("theme") or {}), visit)
+                prior = [x for _, x in before if x["zi"] == nxt and (x.get("alt") or {}).get("yaw")]
+                if prior and not s.get("cam") and not s.get("pic"):
+                    a2 = dict(s.get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0}); a2["yaw"] = -abs(a2.get("yaw") or 0.35) * (1 if prior[-1]["alt"]["yaw"] > 0 else -1)
+                    s["alt"] = a2
                 s["zi"] = nxt
                 done.append(f"shot {i}: repeated picture - moved to the zone {zones[nxt]['id']!r} of his world")
                 by["repeated_shot"].discard(i)
