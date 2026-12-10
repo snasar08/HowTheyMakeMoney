@@ -81,3 +81,25 @@ All numbers measured on a 1280x720, 30 fps, 158 s test film. Use them as default
 - Keep stills quick (about 2-3 min) for picture changes, the full render (6-8 min) only once per round.
 - Before blaming "wrong content" at a cut, check for a one-frame lag.
 - Freeze any derived curve in a JSON file; do not rebuild it from a moving measurement.
+
+## 12. Thumbnails (Sam, Dec 10: "maybe the most important thing")
+A film is clicked or skipped on its thumbnail at 168x94 in the suggested list. Every film gets THREE designed candidates, a blocking check
+(`pipeline/thumb_check.py`) and the best passing one becomes `content/films2d/NNN-slug-thumb.jpg` (the others `-thumb-b.jpg`, `-thumb-c.jpg`).
+Our own look only: our characters, no copied logos / brands / characters, kid-safe, a face that does not look white (use the film's own cast look), nothing covers a face.
+
+**The three candidates** (film json `"thumbs": [ {...}, {...}, {...} ]`, same shape as before: `words`, `red`, `pos`, `beat`):
+- 3 DIFFERENT pictures: a different moment of the story, a different set / colour, a different story object and different words. Never three crops of one scene (the check drops a copy: distance < 0.06).
+- Moments that work: A the loss / the problem (sad or cry, the empty object), B the promise / the key object (determined, the one coin, the clock), C the payoff or the twist (grin or shock, the full jar, the sign). Do not repeat the picture of a Short cover or another film's thumbnail.
+- Rules learned: hero face BIG (head >= 150 px, aim 220-260) on ONE side, left preferred; ONE strong emotion (cry, sad, angry, shock, scared, determined, grin; never sleep / neutral / tired); at most 3 BIG words (1-2 is best), red on the key word, `size` 120-170, on the side away from the face (`pos` tl / tr / bl / br); ONE clear story object (1, at most 2) next to the face, big (`s` 1.5-4); high contrast; the scene is brightened automatically (`bright` 1.3, vignette lighter): pick sets that are not black, a coloured spot / hill / store reads better than a black void; nothing (words, object, monster) on the face.
+- Camera `cam.from [cx, cy, zoom]` frames it: screen = 640 + (x - cx) * zoom. A standing hero at x = 500 with `[630, 270, 2.4]` puts the head on the left third. Words are drawn in the corner by `pos`; keep the monster out unless it is the point (then small, far side).
+- Words: a verb or a feeling or a number the film earns ("GONE", "ONE COIN", "10 MIN", "365 DAYS"), never the film title, never a question the film does not answer.
+
+**Make them** (the Saturday routine does this for every film before it is "ready"):
+1. `python -m pipeline.film2d thumbs content/films2d/NNN-slug.json toon/thumbsNNN.json` writes `toon/thumbsNNN.json`, `thumbsNNN_face.json`, `thumbsNNN_heads.json` and prints the three `toon/stills.txt` lines (normal, face, heads: the face / heads passes are masks of the same picture that the check measures).
+2. Put those three lines in `toon/stills.txt`, push branch `toon-stills` (never force), take the stills from `toon-stills-results-<run>` (files `r/v1_0.jpg`, `v1_30.jpg`, `v1_60.jpg`, then `v2_*` face, `v3_*` heads).
+3. `python -m pipeline.thumb_check pick content/films2d/NNN-slug.json --normal R/v1_ --face R/v2_ --heads R/v3_ --sheet /tmp/thumbs.jpg` scores each candidate, writes the thumbnails and `content/films2d/thumbs/NNN-slug.json`, exit 1 when none passes. Look at the sheet: the check cannot judge taste (is the face readable, is it a good story picture, is the emotion right?). If none passes or the picks look weak, fix the candidates (the fails are named) and run again. Commit the three jpgs + the report with the film.
+
+**The blocking check** (fails block a candidate, details in the docstring of `pipeline/thumb_check.py`): 1-3 words; capital height >= 80 px (= 10.5 px at 168x94) and contrast >= 3 at 168x94; hero head >= 150 px, on one side, not cut by the frame, >= 85 % visible; 0 px of words on the face and a 10 px gap; strong emotion; 1-2 story objects; mean luma >= 0.25 and range >= 0.45 (bright, high contrast); not a near-duplicate of another film's thumbnail or of a Short cover (`analytics/covers`); not the same words as another film; JPEG < 1.9 MB.
+`films.yml` runs `thumb_check verify` before rendering: no passing report, or a thumbnail changed after the check, stops the run (the film stays queued). Editing the jpg by hand needs a new `pick`.
+
+**Upload**: with FILM_UPLOAD=youtube the thumbnail is set by `thumbnails.set` right after the video. If YouTube refuses, the film json gets `"thumb_set": false` and `python -m pipeline.films thumbfix` (stats.yml, daily) retries until it works.

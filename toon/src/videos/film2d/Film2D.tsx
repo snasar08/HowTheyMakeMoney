@@ -53,8 +53,10 @@ export type Line2 = { a: number; n: number; t: string; red?: boolean; white?: bo
 export type Card2 = { a: number; n: number; big: string; line?: string; cmd?: string; tagAt?: number; cmdAt?: number; fs?: number; outAt?: number; outLen?: number; sy?: number };
 export type Day2 = { a: number; n: number; t: string };
 export type Hud2 = { a: number; n: number; label: string; from: number; to: number; unit?: string };
-export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" };
-type Props = { shots: Shot2[]; film: { lines?: Line2[]; cards?: Card2[]; day?: Day2[]; hud?: Hud2[]; thumb?: Thumb2 } };
+/** thumbnail overlay: pos = corner of the words (tl/tr/bl/br), size = font px (default 150, 120 for long words), bright = scene brightness (default 1.3),
+ *  a/n = frame range when several candidates sit in one props file (film.thumbs, one 30-frame shot each) */
+export type Thumb2 = { words: string; red?: string[]; pos?: "tl" | "tr" | "bl" | "br"; size?: number; bright?: number; a?: number; n?: number };
+type Props = { shots: Shot2[]; film: { lines?: Line2[]; cards?: Card2[]; day?: Day2[]; hud?: Hud2[]; thumb?: Thumb2; thumbs?: Thumb2[]; mask?: "face" | "heads" } };
 
 const P = (): Props => ((getInputProps() as { d2?: Props }).d2 ?? { shots: [], film: {} });
 export const D2_FRAMES = Math.max(1, ...P().shots.map((s) => s.a + s.n));
@@ -241,12 +243,14 @@ const Card: React.FC<{ c: Card2; f: number }> = ({ c, f }) => {
   </AbsoluteFill>;
 };
 
-const Thumb: React.FC<{ t: Thumb2 }> = ({ t }) => {
+const Thumb: React.FC<{ t: Thumb2; cls?: string }> = ({ t, cls }) => {
   const words = t.words.toUpperCase().split(/\s+/);
-  return <div style={{ position: "absolute", left: t.pos === "tr" ? undefined : 34, right: t.pos === "tr" ? 34 : undefined, top: 18, textAlign: t.pos === "tr" ? "right" : "left" }}>
-    {[words.join(" ")].map((w, i) => <div key={i} style={{ fontFamily: HAND, fontWeight: 700, fontSize: words.join(" ").length > 9 ? 120 : 150, lineHeight: 1, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill", textShadow: "0 6px 0 #000" }}>
+  const right = t.pos === "tr" || t.pos === "br", bottom = t.pos === "bl" || t.pos === "br";
+  const size = t.size ?? (words.join(" ").length > 9 ? 120 : 150);
+  return <div className={cls} style={{ position: "absolute", left: right ? undefined : 34, right: right ? 34 : undefined, top: bottom ? undefined : 18, bottom: bottom ? 22 : undefined, textAlign: right ? "right" : "left" }}>
+    <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: size, lineHeight: 1, color: "#fff", WebkitTextStroke: "10px #000", paintOrder: "stroke fill", textShadow: "0 6px 0 #000" }}>
       {words.map((x, k) => <span key={k} style={{ color: (t.red ?? []).includes(x) ? "#ff3a2a" : "#fff" }}>{x}{k < words.length - 1 ? " " : ""}</span>)}
-    </div>)}
+    </div>
   </div>;
 };
 
@@ -298,13 +302,25 @@ export const Film2D: React.FC = () => {
   const bloom = bk >= 0 && bk < 48 ? 0.72 * (bk < 20 ? bk / 20 : 1 - (bk - 20) / 28) : 0;
   const day = (film.day ?? []).find((d) => f >= d.a && f < d.a + d.n);
   const hud = (film.hud ?? []).find((d) => f >= d.a && f < d.a + d.n);
-  const dark = 0.6 + (s.dark ?? 0) * 0.3;
+  const thumb = film.thumb ?? (film.thumbs ?? []).find((t) => f >= (t.a ?? 0) && f < (t.a ?? 0) + (t.n ?? 1e9));
+  const dark = thumb ? 0.3 : 0.6 + (s.dark ?? 0) * 0.3;
   const gAmt = s.arg?.gradeAmt ?? 1, tlS = (f - s.a) / 30;
   const gFilter = s.grade === "sunset" ? `sepia(${0.3 * gAmt}) saturate(${1 + 0.25 * gAmt}) hue-rotate(${-8 * gAmt}deg)` : s.grade === "rain" ? `brightness(${1 - 0.18 * gAmt}) saturate(${1 - 0.25 * gAmt}) hue-rotate(${8 * gAmt}deg)` : undefined;
+  const gFilter2 = thumb ? `${gFilter ?? ""} brightness(${thumb.bright ?? 1.3}) contrast(1.08) saturate(1.15)` : gFilter;
   const burstK = s.arg?.burst !== undefined ? f - s.a - Math.round(s.arg.burst * 30) : -1;
+  if (film.mask) {   // thumbnail check passes (pipeline/thumb_check.py): face = heads green (hero) / blue (monster), everything else black, words red (additive, so words over a visible head turn yellow); heads = heads only (full head area)
+    const keep = ":not(defs *):not(mask *):not(clipPath *):not(.hd):not(.hdm)";
+    const css = film.mask === "face"
+      ? `.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:#000!important;stroke:#000!important;filter:none!important}.thw{mix-blend-mode:screen}.thw *{color:#f00!important;-webkit-text-stroke-color:#f00!important;text-shadow:0 6px 0 #f00!important}`
+      : `.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:none!important;stroke:none!important;filter:none!important}`;
+    return <AbsoluteFill style={{ background: "#000" }}><style>{css}</style>
+      <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute" }}><Defs /><Shot s={s} f={f} /></svg>
+      {film.mask === "face" && thumb && <Thumb t={thumb} cls="thw" />}
+    </AbsoluteFill>;
+  }
   return (
     <AbsoluteFill style={{ background: BG }}>
-      <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute", filter: gFilter }}>
+      <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute", filter: gFilter2 }}>
         <Defs />
         <Shot s={s} f={f} />
       </svg>
@@ -328,9 +344,9 @@ export const Film2D: React.FC = () => {
       })()}
       {(film.lines ?? []).filter((l) => f >= l.a && f < l.a + l.n).map((l, i) => <Line key={i} l={l} f={f} pos={placeOf(l, shots)} />)}
       {(film.cards ?? []).filter((c) => f >= c.a && f < c.a + c.n).map((c, i) => <Card key={i} c={c} f={f} />)}
-      {!film.thumb && <><div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 64, background: "#000" }} /><div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 64, background: "#000" }} /></>}
+      {!thumb && <><div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 64, background: "#000" }} /><div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 64, background: "#000" }} /></>}
       {(fin > 0 || fout > 0) && <AbsoluteFill style={{ background: "#000", opacity: Math.max(fin, fout) }} />}
-      {film.thumb && <Thumb t={film.thumb} />}
+      {thumb && <Thumb t={thumb} />}
     </AbsoluteFill>
   );
 };

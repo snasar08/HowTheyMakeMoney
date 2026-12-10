@@ -325,7 +325,7 @@ export const Guy: React.FC<{ p: Pose; e: Expr; dir?: number; t: number; look?: L
     {circles.map((c, i) => <circle key={"o" + i} cx={c.x} cy={c.y} r={c.r + lw} fill={line} />)}
     <ellipse cx={g.hc.x} cy={g.hc.y} rx={hrx + lw} ry={hry + lw} fill={line} transform={`rotate(${hangDeg} ${g.hc.x} ${g.hc.y})`} />
     {circles.map((c, i) => <circle key={"f" + i} cx={c.x} cy={c.y} r={c.r} fill={skin} />)}
-    <ellipse cx={g.hc.x} cy={g.hc.y} rx={hrx} ry={hry} fill={skin} transform={`rotate(${hangDeg} ${g.hc.x} ${g.hc.y})`} />
+    <ellipse className={mon ? "hdm" : "hd"} cx={g.hc.x} cy={g.hc.y} rx={hrx} ry={hry} fill={skin} transform={`rotate(${hangDeg} ${g.hc.x} ${g.hc.y})`} />
   </g>;
   const lying = Math.abs(p.rot ?? 0) > 45 ? p.rot ?? 0 : 0;
   const faceRot = p.front ? -lying : (g.hang - lying + (p.face ?? 0)) * dir;
