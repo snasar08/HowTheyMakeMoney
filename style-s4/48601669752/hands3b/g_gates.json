@@ -1,0 +1,94 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 2,
+   "frame": 48,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (12% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 12,
+   "frame": 326,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (26% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 15,
+   "frame": 464,
+   "detail": "a forearm shows 2.4 x the hand's size on screen (15% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 16,
+   "frame": 504,
+   "detail": "his head sits where it did in shot 7 (centre 0.47,0.23 vs 0.47,0.23; size 0.23 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 19,
+   "frame": 626,
+   "detail": "his head sits where it did in shot 9 (centre -0.40,0.22 vs -0.40,0.24; size 0.27 vs 0.27): within 10% position and 10% size"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 376,
+   "detail": "a bystander shows only partly at the frame edge (box 0.54,-0.07 .. 1.70,0.65): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 393,
+   "detail": "a bystander shows only partly at the frame edge (box 0.55,-0.07 .. 1.72,0.65): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 295,
+   "detail": "looks like shot 3: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 586,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.56 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 326,
+   "detail": "insert shows the same object as the earlier insert of shot 10 (height 0.472 / 0.490 m, width 0.24 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 464,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.192 / 0.190 m, width 0.40 / 0.41 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 545,
+   "detail": "insert shows the same object as the earlier insert of shot 4 (height 0.289 / 0.289 m, width 0.40 / 0.40 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 12,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false
+}
