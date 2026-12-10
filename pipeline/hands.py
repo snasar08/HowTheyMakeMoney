@@ -494,6 +494,7 @@ def hands_problems(shots: list) -> list[str]:
     last_mid = None
     spots_run: list = []
     ins_keys: list = []
+    mid_keys: dict = {}
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -515,6 +516,11 @@ def hands_problems(shots: list) -> list[str]:
             spots_run = (spots_run + [sp])[-(SPOT_RUN_MAX + 1):]
             if len(spots_run) > SPOT_RUN_MAX and len(set(spots_run)) == 1:
                 out.append(f"shot {i}: the work spot {sp} repeats for more than {SPOT_RUN_MAX} mids in a row")
+        if v in MID_VIEWS and not k.startswith("hand_throw") and (s["act"].get("arg") or {}).get("hs") is not None:
+            mk = mid_key(s["act"].get("arg") or {})
+            if mk in mid_keys:
+                out.append(f"shot {i}: the same place + table look + side of the table {mk} as the mid of shot {mid_keys[mk]} (a repeated picture of him)")
+            mid_keys.setdefault(mk, i)
         if v in MID_VIEWS:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
@@ -619,6 +625,35 @@ def pick_spot(step: str, hist: list, view: str | None = None) -> str:
     return min(ok, key=lambda x: (hist.count(x), ok.index(x)))
 
 
+def mid_key(arg: dict) -> tuple:
+    """The repeat key of a mid (Dec 10, tea13 shots 15 / 18 vs 5 / 7, SSIM 0.58 / 0.47 with different cameras): the same place + table look + side of the table is the same picture of him."""
+    return (arg.get("spot"), LAY_CLASS.get(arg.get("lay")), arg.get("hs"))
+
+
+def mid_slots(step: str, view: str, spot_hist: list) -> list:
+    """Dec 10 (tea14): the slot list of a mid = every (place, table layout) it may stand in, best first: the places of the step (never one that would make a run of SPOT_RUN_MAX + 1 in a row, never one this camera
+    cannot stand in), the least used place first; inside a place its own layouts first, then the others."""
+    pool = STEP_SPOTS.get(step) or list(SPOT_AT)
+    run = spot_hist[-SPOT_RUN_MAX:] if len(spot_hist) >= SPOT_RUN_MAX and len(set(spot_hist[-SPOT_RUN_MAX:])) == 1 else []
+    spots = [x for x in SPOT_AT if spot_ok(x, view) and not (run and x == run[0])] or [x for x in SPOT_AT if spot_ok(x, view)] or ["table"]
+    spots.sort(key=lambda x: (spot_hist.count(x), pool.index(x) if x in pool else 9))
+    return [(sp, lay) for sp in spots for lay in LAYS.get(sp, [1]) + [x for x in (1, 0, 2, 3) if x not in LAYS.get(sp, [1])]]
+
+
+def pick_mid_slot(step: str, view: str, hs: int, seen: set, spot_hist: list, lay_hist: list) -> tuple:
+    """The (place, layout) of a mid: the first slot whose repeat key (mid_key) no earlier mid has, planned, not repaired after the gate. A place's own layouts rotate by its use count (pick_lay); when every key is taken the first slot."""
+    slots = mid_slots(step, view, spot_hist)
+    for sp, lay in slots:
+        pool = LAYS.get(sp) or [1]
+        mine = pool[sum(1 for x in lay_hist if x == sp) % len(pool)]
+        if lay == mine and (sp, LAY_CLASS[lay], hs) not in seen:
+            return sp, lay
+    for sp, lay in slots:
+        if (sp, LAY_CLASS[lay], hs) not in seen:
+            return sp, lay
+    return slots[0]
+
+
 def head_box(view: str, hs: int) -> tuple[float, float, float]:
     """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table): the numbers the same_framing gate measures."""
     import math
@@ -701,12 +736,24 @@ def _pick(cands: list, last: list, used: set, kind: str, count: dict, prev_mid: 
     return ok[0]
 
 
+def pour_side_ok(view: str) -> bool:
+    """Dec 10 (tea13 shot 11: the kettle's body between the lens and the cup, the spout hidden): a pour insert never looks from the kettle's HANDLE side (acts/hands.ts pour: spout on the left (-x), handle on the right (+x), the cup under the spout):
+    a camera whose line of sight runs within ~50 degrees of the pour axis from +x has the kettle in front of the cup and the spout behind its body."""
+    from . import facemap
+    f, t, lk = facemap.VIEWS[view]
+    vx, vz = (f[0] + t[0]) / 2 - lk[0], (f[2] + t[2]) / 2 - lk[2]
+    return not (vx > 0 and abs(vz) < 1.2 * vx)
+
+
 def _views_for(kind: str, mid: bool) -> list:
     """The cameras an act twin may use: a close-up from the close list (25-45 deg above the object; the steeper fallback list only when none of those can frame this object), a result from the mid list (a THROW result is the whole room: wide)."""
     if not mid:
         base = kind[len(ACT_PREFIX):] if kind.startswith(ACT_PREFIX) else kind
         low = [v for v in CLOSE_LOW if view_ok(v) and insert_ok(v, base)]
-        return CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
+        views = CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
+        if base == "pour":
+            views = [v for v in views if pour_side_ok(v)] or views                  # Dec 10: a pour is shot from the side / the spout side, never from behind the kettle
+        return views
     return WIDE_VIEWS if kind.startswith("hand_throw") else MID_VIEWS
 
 
@@ -803,14 +850,13 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
-                sp_ = pick_spot(base[len(ACT_PREFIX):], mid_spots, s["view"])
+                seen_ = {mid_key(q) for q in (x["act"].get("arg") or {} for x in shots[:idx]) if q.get("surf") and q.get("hs") is not None}      # Dec 10 (tea14): the repeat key is checked AT PLAN TIME against every earlier mid
+                sp_, lay_ = pick_mid_slot(base[len(ACT_PREFIX):], s["view"], hs, seen_, mid_spots, lay_hist)
                 mid_spots.append(sp_)
                 a["arg"]["spot"] = sp_
                 a["at"] = list(SPOT_AT[sp_])
-                a["arg"]["lay"] = pick_lay(sp_, lay_hist)
+                a["arg"]["lay"] = lay_
                 lay_hist.append(sp_)
-                seen_ = {(q.get("spot"), LAY_CLASS.get(q.get("lay")), q.get("hs")) for q in (x["act"].get("arg") or {} for x in shots[:idx]) if q.get("surf") and q.get("hs") is not None}      # Dec 10 (tea13 shots 15 / 18 vs 5 / 7, SSIM 0.58 / 0.47): the same place + table look + side of the table twice is the same picture of him
-                a["arg"]["lay"] = next((x for x in [a["arg"]["lay"], 1, 0, 2, 3] if (sp_, LAY_CLASS[x], hs) not in seen_), a["arg"]["lay"])
                 sf_ = pick_surf(surf_hist, "mid", idx)
                 a["arg"]["surf"] = sf_
                 surf_hist.append((idx, a["arg"]["surf"], "mid"))
