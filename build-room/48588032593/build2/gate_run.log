@@ -1,0 +1,281 @@
+bundle 14.3s
+still 10 14.8s
+still 25 13.5s
+still 59 8.7s
+still 84 8.7s
+still 127 9.1s
+still 146 9.2s
+still 180 9.8s
+still 196 10.1s
+still 225 10.9s
+still 240 9.9s
+still 269 9.4s
+still 285 9.4s
+still 313 10.7s
+still 327 10.9s
+still 354 10.3s
+still 368 10.1s
+still 394 9.9s
+still 408 9.8s
+still 437 11.6s
+still 453 11.5s
+still 485 11.7s
+still 502 11.5s
+still 534 11.8s
+still 550 12.1s
+still 582 10.1s
+still 600 10.0s
+still 632 10.1s
+still 649 10.1s
+still 678 9.1s
+still 691 9.1s
+still 716 9.8s
+still 729 9.9s
+still 754 9.7s
+still 767 9.4s
+still 791 9.4s
+still 804 9.2s
+still 828 9.3s
+still 841 9.5s
+still 866 9.4s
+still 880 9.6s
+still 907 9.5s
+still 921 9.4s
+still 947 9.4s
+still 961 9.4s
+still 986 9.7s
+still 997 9.5s
+still 1019 13.4s
+still 1030 13.1s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 180,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 180,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 196,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 196,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 354,
+   "detail": "motion 0.065 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 368,
+   "detail": "motion 0.06 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 394,
+   "detail": "motion 0.063 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 408,
+   "detail": "motion 0.06 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 534,
+   "detail": "motion 0.104 m / 0.6 s"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 632,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.123,
+    "dist": 3.24
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 632,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.123,
+    "dist": 3.24
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 632,
+   "detail": "motion 0.179 m / 0.6 s"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 649,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.128,
+    "dist": 3.22
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 649,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.128,
+    "dist": 3.22
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 921,
+   "detail": "motion 0.145 m / 0.6 s"
+  },
+  {
+   "rule": "back_only",
+   "shot": 17,
+   "frame": 791,
+   "detail": "his face points 94 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 6,
+   "frame": 313,
+   "detail": "his head sits where it did in shot 5 (centre -0.24,0.09 vs -0.40,-0.03; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 354,
+   "detail": "his head sits where it did in shot 5 (centre -0.32,0.05 vs -0.40,-0.03; size 0.17 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 534,
+   "detail": "his head sits where it did in shot 9 (centre -0.11,0.04 vs -0.04,0.03; size 0.15 vs 0.15): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 716,
+   "detail": "his head sits where it did in shot 14 (centre -0.41,0.08 vs -0.37,0.07; size 0.18 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 18,
+   "frame": 828,
+   "detail": "his head sits where it did in shot 17 (centre -0.23,0.29 vs -0.36,0.30; size 0.23 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 21,
+   "frame": 947,
+   "detail": "his head sits where it did in shot 18 (centre -0.29,0.31 vs -0.23,0.29; size 0.25 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 22,
+   "frame": 986,
+   "detail": "his head sits where it did in shot 19 (centre -0.41,0.08 vs -0.39,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 716,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.75 > 0.7, head size 0.18 vs 0.18, facing 18.0 vs 33.0 deg"
+  },
+  {
+   "rule": "card_text",
+   "shot": 16,
+   "frame": 754,
+   "detail": "a card shows '\u20ac44.4 BILLION' at frame 754, the script says '\u20ac44.6 BILLION' (a count-up caught mid-way, or a stale card)"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 437,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 453,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 485,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 502,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 11,
+   "frame": 534,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 35.1,
+  "hero_pct_median": 53.45,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 7,
+  "text_off": 0,
+  "min_motion": 0.06,
+  "jersey_colour_fails": 0
+ }
+}

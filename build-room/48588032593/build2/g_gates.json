@@ -1,0 +1,420 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 180,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 180,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 196,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 196,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.094,
+    "dist": 4.21
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 354,
+   "detail": "motion 0.065 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 368,
+   "detail": "motion 0.06 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 394,
+   "detail": "motion 0.063 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 408,
+   "detail": "motion 0.06 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 534,
+   "detail": "motion 0.104 m / 0.6 s"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 632,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.123,
+    "dist": 3.24
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 632,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.123,
+    "dist": 3.24
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 632,
+   "detail": "motion 0.179 m / 0.6 s"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 649,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.128,
+    "dist": 3.22
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 13,
+   "frame": 649,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.128,
+    "dist": 3.22
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 921,
+   "detail": "motion 0.145 m / 0.6 s"
+  },
+  {
+   "rule": "back_only",
+   "shot": 17,
+   "frame": 791,
+   "detail": "his face points 94 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 6,
+   "frame": 313,
+   "detail": "his head sits where it did in shot 5 (centre -0.24,0.09 vs -0.40,-0.03; size 0.18 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 354,
+   "detail": "his head sits where it did in shot 5 (centre -0.32,0.05 vs -0.40,-0.03; size 0.17 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 11,
+   "frame": 534,
+   "detail": "his head sits where it did in shot 9 (centre -0.11,0.04 vs -0.04,0.03; size 0.15 vs 0.15): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 716,
+   "detail": "his head sits where it did in shot 14 (centre -0.41,0.08 vs -0.37,0.07; size 0.18 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 18,
+   "frame": 828,
+   "detail": "his head sits where it did in shot 17 (centre -0.23,0.29 vs -0.36,0.30; size 0.23 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 21,
+   "frame": 947,
+   "detail": "his head sits where it did in shot 18 (centre -0.29,0.31 vs -0.23,0.29; size 0.25 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 22,
+   "frame": 986,
+   "detail": "his head sits where it did in shot 19 (centre -0.41,0.08 vs -0.39,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 716,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.75 > 0.7, head size 0.18 vs 0.18, facing 18.0 vs 33.0 deg"
+  },
+  {
+   "rule": "card_text",
+   "shot": 16,
+   "frame": 754,
+   "detail": "a card shows '\u20ac44.4 BILLION' at frame 754, the script says '\u20ac44.6 BILLION' (a count-up caught mid-way, or a stale card)"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 437,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 453,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 485,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 502,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 11,
+   "frame": 534,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 11,
+   "frame": 550,
+   "detail": "1 face(s) cut by the frame edge at [[1, -0.25]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 354,
+   "detail": "looks like shot 6: SSIM 0.49 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 9: SSIM 0.59 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 534,
+   "detail": "looks like shot 9: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 828,
+   "detail": "looks like shot 17: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 22,
+   "frame": 986,
+   "detail": "looks like shot 20: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 1019,
+   "detail": "looks like shot 22: SSIM 0.51 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 394,
+   "detail": "shot 8 frames 394 and 408 show the same picture twice, frozen (SSIM 1.00 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 632,
+   "detail": "shot 13 frames 632 and 649 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 791,
+   "detail": "shot 17 frames 791 and 804 show the same picture twice, frozen (SSIM 0.95 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 907,
+   "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.92 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 35.1,
+  "hero_pct_median": 53.45,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 7,
+  "text_off": 0,
+  "min_motion": 0.06,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.258,
+   -0.108,
+   0.126
+  ],
+  "2": [
+   -0.08,
+   0.087,
+   0.181
+  ],
+  "3": [
+   -0.303,
+   0.185,
+   0.22
+  ],
+  "4": [
+   0.0,
+   0.336,
+   0.249
+  ],
+  "5": [
+   -0.403,
+   -0.025,
+   0.16
+  ],
+  "6": [
+   -0.242,
+   0.092,
+   0.177
+  ],
+  "7": [
+   -0.317,
+   0.053,
+   0.169
+  ],
+  "8": [
+   -0.37,
+   0.325,
+   0.251
+  ],
+  "9": [
+   -0.038,
+   0.025,
+   0.15
+  ],
+  "10": [
+   -0.092,
+   0.036,
+   0.174
+  ],
+  "11": [
+   -0.112,
+   0.036,
+   0.154
+  ],
+  "12": [
+   -0.314,
+   -0.105,
+   0.127
+  ],
+  "13": [
+   -0.287,
+   0.326,
+   0.251
+  ],
+  "14": [
+   -0.372,
+   0.07,
+   0.176
+  ],
+  "15": [
+   -0.409,
+   0.082,
+   0.177
+  ],
+  "16": [
+   -0.359,
+   -0.112,
+   0.126
+  ],
+  "17": [
+   -0.359,
+   0.301,
+   0.243
+  ],
+  "18": [
+   -0.235,
+   0.286,
+   0.233
+  ],
+  "19": [
+   -0.391,
+   0.128,
+   0.19
+  ],
+  "20": [
+   -0.4,
+   -0.09,
+   0.132
+  ],
+  "21": [
+   -0.295,
+   0.31,
+   0.246
+  ],
+  "22": [
+   -0.408,
+   0.077,
+   0.173
+  ],
+  "23": [
+   0.234,
+   0.161,
+   0.158
+  ]
+ }
+}
