@@ -2214,6 +2214,10 @@ def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) ->
         th["variant"] = (int(th.get("variant") or 0) + 2 * visit) % 5
     b["theme"] = th
     away = bool(z.get("kind"))
+    a = s.get("act")
+    if isinstance(a, dict) and a.get("kind") and not a.get("pins"):      # the act's light + rig follow the zone it is in NOW (also when the gate autofix moves a shot to another zone)
+        dim = ZONE_DIM.get(str(z.get("kind") or ""))
+        s["act"] = {k: v for k, v in a.items() if k not in ("dim", "zoned")} | ({"dim": dim} if dim else {}) | ({"zoned": True} if away else {})
     b["pieces"] = [({**pc, "skip": True} if away and str(pc.get("at", "")).startswith("wall") else {k: v for k, v in pc.items() if k != "skip"}) for pc in b.get("pieces") or []]
 
 
