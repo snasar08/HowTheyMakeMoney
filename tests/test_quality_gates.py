@@ -437,3 +437,29 @@ def test_dec8_ledger_every_wide_new_and_each_insert_object_once():
     assert toon.live_insert_obj("sing_stage", "she sings", used) is None
     cards = [{"cards": [{"text": "149", "sub": "SHOWS"}]}, {"cards": [{"text": "149", "sub": "SHOWS"}]}]
     assert toon.live_cards_once(cards) == 1 and not cards[1]["cards"]
+
+
+def test_dec9_blob_frame_from_athlete1_sheet():
+    """Dec 9 (Messi, athlete1 sheet): five frames were one giant gold sphere (a prop picture with the camera inside the arena trophy) and no gate flagged them; the real frames of the sheet pass"""
+    fx = Path(__file__).parent / "fixtures" / "athlete1"
+    probes = [{"f": i, "shot": i} for i in (0, 2, 6, 7, 12, 13, 14, 15, 16, 17)]
+    fails = qg.check_blob_frame(probes, str(fx / "t"))
+    assert sorted(x["shot"] for x in fails) == [6, 12, 13, 15, 16]
+    assert all(x["rule"] == "blob_frame" for x in fails)
+
+
+def test_dec9_close_ups_spread_over_different_zone_colours():
+    """Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots on similar background colours move to a zone of another colour, else another size class"""
+    def zone(i, kind, wall, floor):
+        return {"id": kind or "home", "kind": kind, "theme": {"main": "#7a4ab0", "wall": wall, "floorA": floor, "floorB": floor, "rug": floor}}
+    zones = [zone(0, "", "#7a4ab0", "#c8b0e0"), zone(1, "mirror", "#7a4ab4", "#c0a8e0"), zone(2, "studio", "#1b1c22", "#16161b")]
+
+    def shot(zi, **kw):
+        return {"build": {"theme": {}, "pieces": []}, "zi": zi, "act": {"kind": "sign_at_desk"}, **kw}
+    shots = [shot(0, pic="face", fr={"an": 0.3, "dk": 1.0, "sx": 0.0}), shot(1, alt={"k": 0.6, "yaw": 0.3, "dy": 0.3, "dx": 0.0})]
+    assert toon.zone_distance(zones[0], zones[1]) < toon.ZONE_SIMILAR < toon.zone_distance(zones[0], zones[2])
+    assert toon.live_spread_closeups(shots, zones) == 1
+    assert toon.zone_distance(zones[shots[0]["zi"]], zones[shots[1]["zi"]]) >= toon.ZONE_SIMILAR
+    two = zones[:2]      # no other zone to go to: the size class changes
+    shots = [shot(0, pic="face", fr={"an": 0.3, "dk": 1.0, "sx": 0.0}), shot(1, alt={"k": 0.6, "yaw": 0.3, "dy": 0.3, "dx": 0.0})]
+    assert toon.live_spread_closeups(shots, two) >= 1 and shots[1]["alt"]["k"] == 0.85

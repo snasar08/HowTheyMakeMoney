@@ -220,6 +220,65 @@ MIN_PINS = 0.15         # a product insert shows the piece at least this big
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
+BLOB_AREA = 0.60          # Dec 9 (Messi: a giant gold sphere filled 5 of 18 frames, no gate flagged it): one flat-shaded object (its rim included) over 60% of the frame ...
+BLOB_COLOURS = 3          # ... with fewer than 3 colours (each >= 5% of the object, 4 levels per channel) is no picture of anything
+BLOB_FLAT = 16            # a pixel is "flat" when no neighbour differs by more than this (0-255) in any channel
+BLOB_SIZE = (85, 151)
+
+
+def blob_stats(img) -> tuple[float, int]:
+    """(share of the frame covered by the biggest flat-shaded region + its 3 px rim, colours of that region). A toon sphere / wall / one big prop filling the frame is ~0.6+ with 1-2 colours; a real picture (person, room, props) stays under ~0.45."""
+    import numpy as np
+    from collections import deque
+    a = np.asarray(img.convert("RGB").resize(BLOB_SIZE)).astype(float)       # (h, w, 3)
+    g = np.zeros(a.shape[:2])
+    dy, dx = np.abs(np.diff(a, axis=0)).max(2), np.abs(np.diff(a, axis=1)).max(2)
+    g[:-1] = np.maximum(g[:-1], dy); g[1:] = np.maximum(g[1:], dy); g[:, :-1] = np.maximum(g[:, :-1], dx); g[:, 1:] = np.maximum(g[:, 1:], dx)
+    flat = g < BLOB_FLAT
+    h, w = flat.shape
+    seen = np.zeros_like(flat); best: list = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if not flat[y0, x0] or seen[y0, x0]:
+                continue
+            comp, q = [], deque([(y0, x0)]); seen[y0, x0] = True
+            while q:
+                y, x = q.popleft(); comp.append((y, x))
+                for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                    if 0 <= ny < h and 0 <= nx < w and flat[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True; q.append((ny, nx))
+            if len(comp) > len(best):
+                best = comp
+    if not best:
+        return 0.0, 9
+    m = np.zeros_like(flat)
+    ys, xs = zip(*best); m[list(ys), list(xs)] = True
+    d = m.copy()
+    for _ in range(3):      # the dark outline round a toon object belongs to it
+        e = d.copy(); e[1:] |= d[:-1]; e[:-1] |= d[1:]; e[:, 1:] |= d[:, :-1]; e[:, :-1] |= d[:, 1:]; d = e
+    qn = (a[m] // 64).astype(int); key = qn[:, 0] * 16 + qn[:, 1] * 4 + qn[:, 2]
+    cols = int((np.bincount(key, minlength=64) / max(1, m.sum()) >= 0.05).sum())
+    return float(d.mean()), cols
+
+
+def check_blob_frame(probes: list[dict], prefix: str) -> list[dict]:
+    """Dec 9: blob_frame = one flat-shaded object over 60% of the still with fewer than 3 colours (a camera inside / right on a prop); every probed frame, insert shots included"""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        img = Path(f"{prefix}{p.get('f')}.jpg")
+        if not img.exists():
+            continue
+        share, cols = blob_stats(Image.open(img))
+        if share > BLOB_AREA and cols < BLOB_COLOURS:
+            fails.append({"rule": "blob_frame", "shot": p.get("shot"), "frame": p.get("f"), "detail": f"one flat object covers {share * 100:.0f}% of the frame with {cols} colour(s): no readable picture"})
+    return fails
+
+
+
 def check_product_pixels(probes: list[dict], prefix: str) -> list[dict]:
     """Dec 7 (product_generic, blank face): in the still, the product's box must not be one flat colour: the dominant colour (8 levels per channel) covers <= 50% of its pixels"""
     try:
@@ -588,6 +647,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("card_repeat", set())):      # Dec 8: a card plays once per reel: the repeat is dropped
         if 0 <= i < len(shots):
             shots[i]["cards"] = []; done.append(f"shot {i}: card already played, dropped")
+    for i in sorted(set().union(*(by.get(r, set()) for r in ("text_off_screen", "wall_text_partial", "bystander_big", "blob_frame", "repeated_shot", "subject_occluded")))):      # Dec 9: a prop picture steps to the next clean viewpoint round the piece (the renderer lists the viewpoints with a clear line of sight and no person over 10% of the frame)
+        if 0 <= i < len(shots) and shots[i].get("pic") == "prop" and int(shots[i].get("_pvtried", 0)) < 8:
+            shots[i]["pv"] = int(shots[i].get("pv", 0)) + 1; shots[i]["_pvtried"] = int(shots[i].get("_pvtried", 0)) + 1
+            done.append(f"shot {i}: prop picture - the next clean viewpoint")
     for i in sorted(by.get("no_person", set())):      # Dec 8: a prop picture with nobody in it becomes a face picture of the singer
         if 0 <= i < len(shots) and shots[i].get("pic") == "prop":
             used_f = {tuple(sorted((x.get("fr") or {}).items())) for x in shots if x.get("fr")}
@@ -663,7 +726,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         plan_live = bool((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live"))
         verdict["fails"] += check_plan(cur, plan_live, len(((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live_zones")) or []))
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix) + check_blob_frame(probes, prefix)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
