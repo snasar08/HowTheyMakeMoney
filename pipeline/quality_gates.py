@@ -293,6 +293,9 @@ def auto_frames(shots: list[dict]) -> list[int]:
     return out
 
 
+HANDS_ON_MAX = 0.12      # Dec 10: show_product: the nearest hand is within 12 cm of the product's box (a held thing touches the hand)
+SHOW_RISE_MIN = 0.45      # ... its centre at least 0.45 of his height (a chest, not a hip)
+SHOW_FWD_MIN = 0.15      # ... and 15 cm nearer the lens than he is
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
 MIN_PINS = 0.15         # a product insert shows the piece at least this big (VISIBLE pixels)
 MIN_CONTRAST = 0.5      # Dec 8: and at least half of its pixels differ from the backdrop around them (a white cartridge on a white table does not read)
@@ -379,6 +382,11 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
             ov = max(0.0, min(hx1, pb[2]) - max(hx0, pb[0])) * max(0.0, min(hy1, pb[3]) - max(hy0, pb[1]))
             if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
+        if kind == "show_product" and not pins and pq2.get("handD") is not None:      # Dec 10 (nintendo4 eye check: "the hero stands with his hands down beside the box"): the product is IN his hands, at chest height, held out toward the lens (probe.ts out.product handD / rise / fwd), at BOTH gate frames
+            if float(pq2["handD"]) > HANDS_ON_MAX:
+                fails.append({"rule": "hands_on_product", "shot": sh, "frame": f, "detail": f"the nearest hand is {float(pq2['handD']) * 100:.0f} cm from the product (> {HANDS_ON_MAX * 100:.0f}): it stands beside him, not in his hands"})
+            elif float(pq2.get("rise") or 0) < SHOW_RISE_MIN or float(pq2.get("fwd") or 0) < SHOW_FWD_MIN:
+                fails.append({"rule": "product_not_presented", "shot": sh, "frame": f, "detail": f"the product sits at {float(pq2.get('rise') or 0):.2f} of his height (< {SHOW_RISE_MIN}) and {float(pq2.get('fwd') or 0) * 100:.0f} cm toward the lens (< {SHOW_FWD_MIN * 100:.0f}): held at his hip, not shown"})
         if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
             pq3 = p.get("product") or {}
             a, need = (pq3["vis"] if pq3.get("vis") is not None else pq3.get("area", 0)), (MIN_PINS if pins else MIN_PRODUCT)      # Dec 8: VISIBLE product pixels (hands in front and white-on-white parts do not count), not the AABB of its meshes
