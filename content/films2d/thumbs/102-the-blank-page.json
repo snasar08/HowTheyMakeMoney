@@ -1,126 +1,249 @@
 {
  "film": "102-the-blank-page",
  "passed": true,
- "picked": 2,
- "picked_words": "NOBODY",
+ "picked": 1,
+ "picked_words": "10 MIN",
  "candidates": [
-  {
-   "words": "NOBODY",
-   "metrics": {
-    "words": 1,
-    "text_cap_px": 99,
-    "text_cap_px_small": 13.0,
-    "text_contrast": 4.39,
-    "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
-     "visible": 0.97,
-     "text_px": 0,
-     "cut": false,
-     "text_gap_px": 265
-    },
-    "expr": "sad",
-    "objects": 1,
-    "luma_mean": 0.482,
-    "luma_range": 0.544,
-    "jpeg_bytes": 99966,
-    "nearest_film": {
-     "name": "101-the-quiet-jar-thumb.jpg",
-     "dist": 0.096
-    },
-    "nearest_cover": {
-     "name": "055-famous-eras-tour.jpg",
-     "dist": 0.15
-    },
-    "sibling_min": 0.149
-   },
-   "fails": [],
-   "index": 2,
-   "frame": 60,
-   "score": 89.4,
-   "passed": true,
-   "saved_as": "102-the-blank-page-thumb.jpg",
-   "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
-  },
   {
    "words": "10 MIN",
    "metrics": {
     "words": 2,
     "text_cap_px": 97,
     "text_cap_px_small": 12.7,
-    "text_contrast": 7.81,
+    "text_contrast": 5.42,
     "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
+     "diam_px": 248,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
      "visible": 0.97,
      "text_px": 0,
      "cut": false,
-     "text_gap_px": 346
+     "text_gap_px": 367
     },
-    "expr": "determined",
+    "expr": "wow",
     "objects": 1,
-    "luma_mean": 0.267,
-    "luma_range": 0.505,
-    "jpeg_bytes": 82962,
+    "obj": {
+     "long_px": 523,
+     "long_px_small": 68.6,
+     "area_px": 194732,
+     "box": [
+      161,
+      188,
+      637,
+      711
+     ],
+     "de": 59.0
+    },
+    "ground": {
+     "skin": [
+      160,
+      106,
+      68
+     ],
+     "near": [
+      120,
+      164,
+      151
+     ],
+     "far": [
+      28,
+      104,
+      85
+     ],
+     "de_near": 47.0,
+     "de_far": 53.2,
+     "hue_dist": 140.2
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 99.4,
+     "ground": [
+      20,
+      96,
+      77
+     ]
+    },
+    "luma_mean": 0.443,
+    "luma_range": 0.793,
+    "jpeg_bytes": 116397,
     "nearest_film": {
      "name": "101-the-quiet-jar-thumb-c.jpg",
-     "dist": 0.088
+     "dist": 0.126
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.152
+     "dist": 0.149
     },
-    "sibling_min": 0.161
+    "sibling_min": 0.154
    },
    "fails": [],
    "index": 1,
    "frame": 30,
-   "score": 88.2,
+   "score": 111.5,
    "passed": true,
-   "saved_as": "102-the-blank-page-thumb-b.jpg",
-   "sha1": "87b948b31424782440296abafa1be2cf719b11b8"
+   "saved_as": "102-the-blank-page-thumb.jpg",
+   "sha1": "41e18e27b7d7562faa90f5477caae9a923bfa6f1"
   },
   {
-   "words": "BLANK",
+   "words": "NOW WHAT?",
    "metrics": {
-    "words": 1,
-    "text_cap_px": 98,
-    "text_cap_px_small": 12.9,
-    "text_contrast": 3.61,
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 6.67,
     "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
+     "diam_px": 249,
+     "diam_px_small": 32.6,
+     "cx": 0.218,
      "visible": 0.97,
      "text_px": 0,
      "cut": false,
-     "text_gap_px": 392
+     "text_gap_px": 32
     },
-    "expr": "sad",
+    "expr": "despair",
     "objects": 1,
-    "luma_mean": 0.325,
-    "luma_range": 0.965,
-    "jpeg_bytes": 75484,
+    "obj": {
+     "long_px": 390,
+     "long_px_small": 51.2,
+     "area_px": 105671,
+     "box": [
+      784,
+      240,
+      1162,
+      630
+     ],
+     "de": 85.6
+    },
+    "ground": {
+     "skin": [
+      160,
+      106,
+      68
+     ],
+     "near": [
+      143,
+      150,
+      178
+     ],
+     "far": [
+      40,
+      79,
+      143
+     ],
+     "de_near": 49.1,
+     "de_far": 71.7,
+     "hue_dist": 167.5
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 146.0,
+     "ground": [
+      26,
+      64,
+      138
+     ]
+    },
+    "luma_mean": 0.377,
+    "luma_range": 0.857,
+    "jpeg_bytes": 117877,
     "nearest_film": {
-     "name": "101-the-quiet-jar-thumb-c.jpg",
-     "dist": 0.142
+     "name": "101-the-quiet-jar-thumb.jpg",
+     "dist": 0.114
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.157
+     "dist": 0.148
     },
-    "sibling_min": 0.149
+    "sibling_min": 0.1
    },
    "fails": [],
    "index": 0,
    "frame": 0,
-   "score": 86.4,
+   "score": 111.2,
+   "passed": true,
+   "saved_as": "102-the-blank-page-thumb-b.jpg",
+   "sha1": "0bac60e6c2e594c798f9a2abc616dadfb98da099"
+  },
+  {
+   "words": "NOT GOOD",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 7.99,
+    "face": {
+     "diam_px": 227,
+     "diam_px_small": 29.8,
+     "cx": 0.33,
+     "visible": 0.95,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 50
+    },
+    "expr": "gasp",
+    "objects": 1,
+    "obj": {
+     "long_px": 418,
+     "long_px_small": 54.9,
+     "area_px": 71504,
+     "box": [
+      699,
+      258,
+      1117,
+      516
+     ],
+     "de": 87.9
+    },
+    "ground": {
+     "skin": [
+      160,
+      106,
+      68
+     ],
+     "near": [
+      148,
+      115,
+      185
+     ],
+     "far": [
+      96,
+      60,
+      147
+     ],
+     "de_near": 63.0,
+     "de_far": 76.1,
+     "hue_dist": 120.0
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 145.4,
+     "ground": [
+      70,
+      41,
+      116
+     ]
+    },
+    "luma_mean": 0.319,
+    "luma_range": 0.85,
+    "jpeg_bytes": 115256,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb.jpg",
+     "dist": 0.097
+    },
+    "nearest_cover": {
+     "name": "141-plan-cade-perfect.jpg",
+     "dist": 0.15
+    },
+    "sibling_min": 0.1
+   },
+   "fails": [],
+   "index": 2,
+   "frame": 60,
+   "score": 110.9,
    "passed": true,
    "saved_as": "102-the-blank-page-thumb-c.jpg",
-   "sha1": "d543981f53e87ee752e121d0d596def25f9a351d"
+   "sha1": "bab8e67be1c3cbd26de3ddd78c61bf41631bdfd8"
   }
  ],
- "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
+ "sha1": "41e18e27b7d7562faa90f5477caae9a923bfa6f1"
 }

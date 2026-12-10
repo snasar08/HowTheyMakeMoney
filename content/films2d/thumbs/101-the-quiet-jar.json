@@ -2,125 +2,248 @@
  "film": "101-the-quiet-jar",
  "passed": true,
  "picked": 2,
- "picked_words": "365 DAYS",
+ "picked_words": "ALL GONE",
  "candidates": [
   {
-   "words": "365 DAYS",
+   "words": "ALL GONE",
    "metrics": {
     "words": 2,
-    "text_cap_px": 99,
-    "text_cap_px_small": 13.0,
-    "text_contrast": 5.96,
+    "text_cap_px": 98,
+    "text_cap_px_small": 12.9,
+    "text_contrast": 7.42,
     "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
-     "visible": 0.97,
+     "diam_px": 228,
+     "diam_px_small": 29.9,
+     "cx": 0.33,
+     "visible": 0.94,
      "text_px": 0,
      "cut": false,
-     "text_gap_px": 198
+     "text_gap_px": 51
     },
-    "expr": "grin",
+    "expr": "despair",
     "objects": 1,
-    "luma_mean": 0.446,
-    "luma_range": 0.769,
-    "jpeg_bytes": 90497,
+    "obj": {
+     "long_px": 405,
+     "long_px_small": 53.2,
+     "area_px": 34210,
+     "box": [
+      851,
+      251,
+      1149,
+      656
+     ],
+     "de": 110.8
+    },
+    "ground": {
+     "skin": [
+      140,
+      89,
+      58
+     ],
+     "near": [
+      161,
+      115,
+      193
+     ],
+     "far": [
+      113,
+      59,
+      156
+     ],
+     "de_near": 63.7,
+     "de_far": 74.7,
+     "hue_dist": 109.3
+    },
+    "skin_de": 0.7,
+    "hl": {
+     "de": 147.3,
+     "ground": [
+      85,
+      41,
+      125
+     ]
+    },
+    "luma_mean": 0.317,
+    "luma_range": 0.8,
+    "jpeg_bytes": 105928,
     "nearest_film": {
      "name": "102-the-blank-page-thumb.jpg",
-     "dist": 0.097
+     "dist": 0.164
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.138
+     "dist": 0.151
     },
-    "sibling_min": 0.114
+    "sibling_min": 0.148
    },
    "fails": [],
    "index": 2,
    "frame": 60,
-   "score": 90.1,
+   "score": 113.3,
    "passed": true,
    "saved_as": "101-the-quiet-jar-thumb.jpg",
-   "sha1": "d56dc57dd79890d287bc50aae0ee85d70cd3ecd4"
+   "sha1": "d9ce231eb41aa66b65daab713ecdebc8d4703dfa"
   },
   {
-   "words": "ONE COIN",
+   "words": "JUST ONE",
    "metrics": {
     "words": 2,
     "text_cap_px": 98,
     "text_cap_px_small": 12.9,
-    "text_contrast": 12.31,
+    "text_contrast": 6.0,
     "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
+     "diam_px": 248,
+     "diam_px_small": 32.5,
+     "cx": 0.218,
      "visible": 0.97,
      "text_px": 0,
      "cut": false,
-     "text_gap_px": 144
+     "text_gap_px": 169
     },
-    "expr": "determined",
+    "expr": "wow",
     "objects": 1,
-    "luma_mean": 0.253,
-    "luma_range": 0.905,
-    "jpeg_bytes": 84214,
+    "obj": {
+     "long_px": 234,
+     "long_px_small": 30.7,
+     "area_px": 39110,
+     "box": [
+      642,
+      331,
+      848,
+      565
+     ],
+     "de": 84.2
+    },
+    "ground": {
+     "skin": [
+      140,
+      89,
+      58
+     ],
+     "near": [
+      138,
+      150,
+      185
+     ],
+     "far": [
+      42,
+      90,
+      163
+     ],
+     "de_near": 52.0,
+     "de_far": 71.2,
+     "hue_dist": 166.5
+    },
+    "skin_de": 0.7,
+    "hl": {
+     "de": 148.9,
+     "ground": [
+      28,
+      74,
+      158
+     ]
+    },
+    "luma_mean": 0.327,
+    "luma_range": 0.707,
+    "jpeg_bytes": 107953,
     "nearest_film": {
-     "name": "102-the-blank-page-thumb-c.jpg",
-     "dist": 0.131
+     "name": "102-the-blank-page-thumb-b.jpg",
+     "dist": 0.192
     },
     "nearest_cover": {
      "name": "055-famous-eras-tour.jpg",
-     "dist": 0.147
+     "dist": 0.151
     },
-    "sibling_min": 0.112
-   },
-   "fails": [],
-   "index": 1,
-   "frame": 30,
-   "score": 87.0,
-   "passed": true,
-   "saved_as": "101-the-quiet-jar-thumb-b.jpg",
-   "sha1": "05c6ec967b1b64cc7745dd7ea4ed83e84b7b5626"
-  },
-  {
-   "words": "GONE",
-   "metrics": {
-    "words": 1,
-    "text_cap_px": 98,
-    "text_cap_px_small": 12.9,
-    "text_contrast": 3.06,
-    "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
-     "visible": 0.97,
-     "text_px": 0,
-     "cut": false,
-     "text_gap_px": 433
-    },
-    "expr": "cry",
-    "objects": 1,
-    "luma_mean": 0.295,
-    "luma_range": 0.472,
-    "jpeg_bytes": 80267,
-    "nearest_film": {
-     "name": "102-the-blank-page-thumb-c.jpg",
-     "dist": 0.097
-    },
-    "nearest_cover": {
-     "name": "055-famous-eras-tour.jpg",
-     "dist": 0.15
-    },
-    "sibling_min": 0.112
+    "sibling_min": 0.148
    },
    "fails": [],
    "index": 0,
    "frame": 0,
-   "score": 82.6,
+   "score": 112.2,
+   "passed": true,
+   "saved_as": "101-the-quiet-jar-thumb-b.jpg",
+   "sha1": "2abc61fbe3bbb7b1fd2d72cb80cd1b0b819ecb0b"
+  },
+  {
+   "words": "WHERE?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 4.35,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 268
+    },
+    "expr": "gasp",
+    "objects": 1,
+    "obj": {
+     "long_px": 283,
+     "long_px_small": 37.1,
+     "area_px": 40014,
+     "box": [
+      350,
+      341,
+      633,
+      513
+     ],
+     "de": 32.1
+    },
+    "ground": {
+     "skin": [
+      140,
+      89,
+      58
+     ],
+     "near": [
+      107,
+      161,
+      150
+     ],
+     "far": [
+      27,
+      109,
+      102
+     ],
+     "de_near": 50.2,
+     "de_far": 52.3,
+     "hue_dist": 152.2
+    },
+    "skin_de": 0.7,
+    "hl": {
+     "de": 102.3,
+     "ground": [
+      21,
+      108,
+      99
+     ]
+    },
+    "luma_mean": 0.374,
+    "luma_range": 0.657,
+    "jpeg_bytes": 104564,
+    "nearest_film": {
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.197
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.144
+    },
+    "sibling_min": 0.148
+   },
+   "fails": [],
+   "index": 1,
+   "frame": 30,
+   "score": 106.4,
    "passed": true,
    "saved_as": "101-the-quiet-jar-thumb-c.jpg",
-   "sha1": "90bf51153e1c41c7a07480a7145206c74a5e4f2a"
+   "sha1": "259ab2477a5a6b6a273786cfb5b2941630fc8440"
   }
  ],
- "sha1": "d56dc57dd79890d287bc50aae0ee85d70cd3ecd4"
+ "sha1": "d9ce231eb41aa66b65daab713ecdebc8d4703dfa"
 }
