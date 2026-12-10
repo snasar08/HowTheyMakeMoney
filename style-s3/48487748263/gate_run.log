@@ -1,0 +1,86 @@
+bundle 12.4s
+still 12 4.8s
+still 28 4.8s
+still 60 6.3s
+still 77 6.7s
+still 109 4.9s
+still 125 5.1s
+still 157 5.1s
+still 173 5.3s
+still 205 7.3s
+still 222 7.0s
+still 254 5.5s
+still 270 5.6s
+still 301 5.9s
+still 317 6.0s
+still 346 5.1s
+still 361 5.2s
+still 390 4.9s
+still 406 4.8s
+still 436 4.7s
+still 452 4.9s
+still 484 6.2s
+still 501 6.5s
+still 533 5.2s
+still 549 5.3s
+still 581 4.7s
+still 597 4.7s
+still 629 5.0s
+still 646 5.1s
+still 678 7.1s
+still 694 7.1s
+still 727 5.2s
+still 745 4.9s
+still 779 6.7s
+still 797 6.9s
+still 832 6.2s
+still 850 6.1s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 533,
+   "detail": "looks like shot 2: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 6.9,
+  "hero_pct_median": 36.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "min_motion": 1.349,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
