@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table" };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1 };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -109,7 +109,7 @@ function makeRig(c: ActCtx, parent: THREE.Object3D, sleeve: string, skin: string
 }
 
 function stage(c: ActCtx, th: Required<HTheme>) {
-  const G = grp(c), rnd = seeded(th.seed * 7 + 3), v = th.seed % 4, st = th.style;
+  const G = grp(c), rnd = seeded(th.seed * 7 + 3), v = th.lay >= 0 ? th.lay % 4 : th.seed % 4, st = th.style;   // Dec 10: arg.lay = the table layout of THIS shot (round pedestal / rect with legs / L-desk / solid counter front): the planner varies it so no two shots share one table
   const tw = 1.9 + (th.seed % 5) * 0.12;
   // --- the table: four shapes
   if (v === 1) { cy(G, 0.85, 0.08, th.top, 0, TY - 0.04, 0.6, 0.02); cy(G, 0.14, 0.82, th.table, 0, 0.41, 0.6, 0.012); cy(G, 0.5, 0.05, th.table, 0, 0.03, 0.6, 0); }
@@ -120,10 +120,18 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     else for (const sx of [-1, 1]) for (const sz of [0.2, 1.0]) bx(G, 0.07, 0.82, 0.07, th.table, sx * (tw / 2 - 0.1), 0.41, sz, 0.012);
   }
   if (st === "stone") bx(G, tw, 0.06, 1.0, th.table, 0, TY - 0.11, 0.62, 0.012);
-  const nKeep = G.children.length + 2;   // the table + mat stay whatever the camera does (cull below)
-  // --- the mat: a patterned top in the brand colours (checks / stripes / dots / diagonals)
-  const mm = mesh(v === 1 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(1.0, 0.62), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.006, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; G.add(mm);
-  if (v !== 1) bx(G, 1.25, 0.014, 0.05, th.accent, 0, TY + 0.009, 0.28, 0);
+  // --- the work surface (Dec 10, Sam: every insert was the same green checker top): arg.surf = a patterned mat in the brand colours / a striped cloth / the bare wood top / a cutting board / a tray with a rim
+  const sf = th.surf, SY = TY + 0.006, s0 = G.children.length;
+  const flat = (w: number, d: number, m: THREE.Material, x = 0, z = 0.6, y = SY) => { const q = mesh(v === 1 && w > 0.9 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(w, d), m, x, y, z); q.rotation.x = -PI / 2; q.castShadow = false; G.add(q); return q; };
+  if (sf === "cloth") { flat(v === 1 ? 1.1 : 1.3, 0.8, pmat(0, th.accent, mixc(th.accent, "#ffffff", 0.45), 1)); bx(G, 1.34, 0.012, 0.03, th.mat, 0, SY + 0.003, 0.2, 0); }
+  else if (sf === "wood") { flat(1.5, 0.95, pmat(0, th.top, mixc(th.top, "#000000", 0.14), 1)); bx(G, 1.3, 0.012, 0.02, mixc(th.top, "#000000", 0.3), 0, SY + 0.003, 0.14, 0); }
+  else if (sf === "board") { bx(G, 0.86, 0.018, 0.56, "#c8955a", 0, TY + 0.009, 0.6, 0.008); bx(G, 0.78, 0.019, 0.48, "#dcae78", 0, TY + 0.0095, 0.6, 0.004); bx(G, 0.16, 0.018, 0.06, "#c8955a", 0.5, TY + 0.009, 0.6, 0.004); cy(G, 0.025, 0.02, "#6b4a2a", 0.5, TY + 0.009, 0.6, 0); }
+  else if (sf === "tray") { bx(G, 0.92, 0.02, 0.6, th.accent, 0, TY + 0.01, 0.6, 0.01); bx(G, 0.84, 0.021, 0.52, mixc(th.accent, "#ffffff", 0.55), 0, TY + 0.0105, 0.6, 0.004);
+    for (const [w, d, x, z] of [[0.92, 0.03, 0, 0.6 - 0.285], [0.92, 0.03, 0, 0.6 + 0.285], [0.03, 0.6, -0.445, 0.6], [0.03, 0.6, 0.445, 0.6]] as number[][]) bx(G, w, 0.05, d, th.accent, x, TY + 0.025, z, 0.006); }
+  else { const mm = mesh(v === 1 ? new THREE.CircleGeometry(0.55, 28) : new THREE.PlaneGeometry(1.0, 0.62), pmat((th.seed >> 2) % 4, th.mat, mixc(th.mat, "#ffffff", 0.2), 1), 0, TY + 0.006, 0.6); mm.rotation.x = -PI / 2; mm.castShadow = false; G.add(mm);
+    if (v !== 1) bx(G, 1.25, 0.014, 0.05, th.accent, 0, TY + 0.009, 0.28, 0); }
+  for (let i = s0; i < G.children.length; i++) G.children[i].traverse((q) => { q.userData.noOcc = true; });   // the surface (board / tray rim) is what the object stands on, never an occluder of it
+  const nKeep = G.children.length;   // the table + the surface stay whatever the camera does (cull below)
   // --- the brand's wall behind the hero: its colour, a pattern, the name in plain text, the hq details
   const spot = th.spot, W0 = th.kit === "range" ? 12 : spot === "shelf" ? 4.4 : 5.2, wy = 1.7, wz = -1.4, wx = th.kit === "range" ? 2.4 : 0;
   if (spot !== "counter") { const wall = mesh(new THREE.PlaneGeometry(W0, 3.6), spot === "shelf" ? pmat((th.seed >> 4) % 4, mixc(th.table, "#ffffff", 0.12), mixc(th.table, "#ffffff", 0.24), 3) : pmat((th.seed >> 4) % 4, mixc(th.mat, "#ffffff", 0.25), mixc(th.mat, "#ffffff", 0.4), 3), wx, wy, wz); wall.castShadow = false; G.add(wall);
@@ -140,6 +148,14 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     const CZ = -2.6; const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
     for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, -1.0 + i * 0.13, 1.1 + 0.055, CZ + 0.1, 0.008, 0.035);
     for (let i = 0; i < 3; i++) cy(G, 0.09, 0.22, [th.mat, th.accent2, th.accent][i], 0.2 + i * 0.3, 1.1 + 0.11, CZ - 0.05, 0.01);
+  }
+  if (spot === "window") {   // Dec 10 (tea12: the same table 5 times): the WINDOW SEAT, a big sunny window and a booth bench behind him, the sill with a plant
+    const wx0 = -sgn * 1.0;
+    bx(G, 1.5, 1.2, 0.04, "#cfeaff", wx0, 1.75, wz + 0.035, 0.014); bx(G, 0.05, 1.2, 0.06, th.table, wx0, 1.75, wz + 0.06, 0); bx(G, 1.5, 0.05, 0.06, th.table, wx0, 1.75, wz + 0.06, 0);
+    for (const dy of [-0.62, 0.62]) bx(G, 1.58, 0.05, 0.07, th.table, wx0, 1.75 + dy, wz + 0.06, 0.006);
+    for (const dx of [-0.77, 0.77]) bx(G, 0.05, 1.24, 0.07, th.table, wx0 + dx, 1.75, wz + 0.06, 0.006);
+    bx(G, 1.7, 0.05, 0.28, th.table, wx0, 1.08, wz + 0.16, 0.008); deco(G, "plant", wx0 + 0.4, 1.105, wz + 0.16, th);
+    bx(G, 2.0, 0.42, 0.55, th.accent, 0, 0.21, wz + 0.55, 0.014); bx(G, 2.0, 0.6, 0.12, mixc(th.accent, "#000000", 0.18), 0, 0.72, wz + 0.3, 0.014);
   }
   if (spot === "table") det.slice(0, 3).forEach((d, i) => {
     const x0 = -sgn * (1.0 + i * 0.1);
@@ -727,7 +743,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       for (const pass of [0, 1]) {
         if (pass === 1 && best.lo >= 0.17) break;
         const hiCap = pass ? 0.6 : SZ.hi, wCap = pass ? 0.8 : 0.72;
-      for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2]) {
+      for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76]) {
         const ps = dollied(d); let found = false;
         for (let kk = 14.0; kk >= 0.4; kk = Math.round(kk * 0.95 * 1000) / 1000) {
           setKs(kk); const bbs: THREE.Box3[] = [];

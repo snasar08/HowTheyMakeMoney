@@ -115,3 +115,44 @@ def repeated_objects(items, h_tol: float = OBJ_HEIGHT_TOL, w_tol: float = OBJ_WI
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert shows the same object as the earlier insert of shot {pj} (height {ha:.3f} / {hb:.3f} m, width {wa:.2f} / {wb:.2f} m): show another object or another hand step"})
                 break
     return fails
+
+
+# Dec 10 (tea12: ten inserts on the same green-checker table with the same red booth behind, and repeated_inserts / repeated_objects passed): those two compare the OBJECT, not the picture around it. The look of an insert is its
+# surface + backdrop, which a coarse colour histogram of the whole frame captures (what does not change when the object / hands move): 8x8x8 RGB bins of a 34x60 picture, histogram intersection (4 bins per channel was too coarse: the cream surfaces all fell in one bin). tea12's ten consecutive insert
+# pairs score 0.60-0.72 (checker mat + red booth every time); the Dec 10 inserts (own surface + place each) score 0.44-0.65. Two inserts less than SETUP_WINDOW shots apart above SETUP_MAX are the same picture.
+SETUP_MAX = 0.62
+SETUP_WINDOW = 4
+
+
+def _hist(path):
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(path).convert("RGB").resize((34, 60), Image.BILINEAR)).reshape(-1, 3) // 32
+    h = np.bincount(a[:, 0] * 64 + a[:, 1] * 8 + a[:, 2], minlength=512).astype(float)
+    return h / h.sum()
+
+
+def setup_similarity(a, b) -> float:
+    """Histogram intersection of two _hist() vectors (1.0 = the same colours in the same amounts)."""
+    import numpy as np
+    return float(np.minimum(a, b).sum())
+
+
+def repeated_insert_setups(items, thresh: float = SETUP_MAX, window: int = SETUP_WINDOW) -> list[dict]:
+    """items: [(shot, image_path or a _hist vector), ...] of the INSERT shots in playing order. An insert whose whole picture (surface + backdrop colours) matches an earlier insert fewer than `window` shots before it is a repeated picture."""
+    pics = []
+    for shot, src in items:
+        if hasattr(src, "shape"):
+            pics.append((shot, src))
+        elif src and Path(src).exists():
+            pics.append((shot, _hist(src)))
+    fails = []
+    for n, (sh, a) in enumerate(pics):
+        for pj, b in pics[:n]:
+            if sh - pj >= window:
+                continue
+            s = setup_similarity(a, b)
+            if s > thresh:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert has the same surface + backdrop as the insert of shot {pj} {sh - pj} shots earlier: colour-histogram intersection {s:.2f} > {thresh}"})
+                break
+    return fails

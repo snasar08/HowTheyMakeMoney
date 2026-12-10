@@ -353,7 +353,7 @@ def check_object_pixels(probes: list[dict], prefix: str) -> list[dict]:
 
 def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Dec 8 repeated_shot (pixel, s3 repeat_check.py, threshold 0.45): every shot's probed frame (32x57 grayscale, global SSIM) against EVERY earlier non-insert shot, and every INSERT against EVERY earlier insert on the object's own crop (BUILD rule, ported)."""
-    from .repeat_check import repeated_inserts, repeated_objects, repeated_shots
+    from .repeat_check import repeated_insert_setups, repeated_inserts, repeated_objects, repeated_shots
     by: dict = {}
     for p in probes:
         if isinstance(p.get("shot"), int) and p.get("hands"):
@@ -368,7 +368,7 @@ def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> li
             ins_sz.append((sh, str((shots[sh].get("act") or {}).get("kind") or "") if 0 <= sh < len(shots) else "", (mid.get("obj") or {}).get("wsize")))
         else:
             items.append((sh, img))
-    out = repeated_shots(items) + repeated_inserts(ins) + repeated_objects(ins_sz)
+    out = repeated_shots(items) + repeated_inserts(ins) + repeated_objects(ins_sz) + repeated_insert_setups([(sh, img) for sh, img, _b in ins])
     seen, res = set(), []
     for x in out:
         if x["shot"] in seen:

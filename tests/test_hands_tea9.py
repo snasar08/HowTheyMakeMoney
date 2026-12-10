@@ -54,7 +54,7 @@ def test_work_spots_follow_the_step_and_never_run_three_in_a_row():
     h: list = []
     for st in ["serve", "serve", "serve", "open", "pour", "pour", "pour", "write", "write", "write"]:
         h.append(hands.pick_spot(st, h))
-    assert all(not (h[i] == h[i + 1] == h[i + 2]) for i in range(len(h) - 2)) and len(set(h)) == 3
+    assert all(not (h[i] == h[i + 1] == h[i + 2]) for i in range(len(h) - 2)) and len(set(h)) >= 3
     assert hands.pick_spot("open", []) == "shelf" and hands.pick_spot("pour", []) == "counter"       # the box of tea bags is on the shelf, the kettle on the counter
 
 

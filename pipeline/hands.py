@@ -489,6 +489,7 @@ def hands_problems(shots: list) -> list[str]:
     last: list = []
     last_mid = None
     spots_run: list = []
+    ins_keys: list = []
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -524,6 +525,11 @@ def hands_problems(shots: list) -> list[str]:
                 if ar_.get("size") and ar_.get("size") == prev_in[2]:
                     out.append(f"shot {i}: insert size class {ar_.get('size')} repeats the previous insert's")
             prev_in = (v, ar_.get("bg"), ar_.get("size"))
+            key_ = (ar_.get("surf"), angle_band(v))
+            for j_, k2_ in ins_keys:
+                if i - j_ < INS_WINDOW and k2_ == key_:
+                    out.append(f"shot {i}: insert on {key_[0] or 'the same top'} from a {key_[1]} angle, the same surface + angle as the insert of shot {j_} (within {INS_WINDOW} shots)")
+            ins_keys.append((i, key_))
         last.append(v)
         close_run = 0 if k.endswith("_mid") else close_run + 1
         if close_run > 3:
@@ -552,18 +558,58 @@ def ins_spread(v: str, hist: list) -> float:
 SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 HEAD_FOV = 62.0
-SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes (acts/hands.ts dresses each)
-STEP_SPOTS = {"serve": ["table", "counter"], "pour": ["counter", "table"], "open": ["shelf", "counter"], "write": ["table", "shelf"], "cook": ["counter", "table"], "stack": ["shelf", "table"], "hide": ["shelf", "table"]}   # what the step uses decides: cups -> table / counter, kettle -> counter, a box of tea bags -> shelf
+SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
+STEP_SPOTS = {"serve": ["table", "window", "counter"], "pour": ["counter", "table", "window"], "open": ["shelf", "counter", "window"], "write": ["window", "table", "shelf"], "cook": ["counter", "table", "window"], "stack": ["shelf", "table", "window"], "hide": ["shelf", "window", "table"]}   # what the step uses decides: cups -> table / window / counter, kettle -> counter, a box of tea bags -> shelf
+LAYS = {"table": [1, 2], "window": [0, 1], "counter": [3, 0], "shelf": [0, 2]}                      # Dec 10 (tea12: every mid on the same round pedestal): the table layout of a shot (acts/hands.ts stage: 0 = rectangle on legs, 1 = round pedestal, 2 = L-desk, 3 = solid counter front), taken from the place's own list in turn
+SURFS = ["mat", "cloth", "wood", "board", "tray"]                                                  # Dec 10 (tea12: ten inserts on the same green checker top): the work surface (acts/hands.ts stage arg.surf): patterned mat / striped cloth / bare wood top / cutting board / tray
+INS_WINDOW = 4                                                                                       # two inserts closer than this many shots never share surface + camera angle band
+
+
+def angle_band(view: str) -> str:
+    """The camera angle class of an insert: low (side-on, under 22 degrees above the table), three-quarter (22-45), top-down (over 45)."""
+    e = cam_elev(view)
+    return "low" if e < 22 else ("three-quarter" if e <= 45 else "top-down")
+
+
+def pick_surf(hist: list, band: str, idx: int) -> str:
+    """The surface of a shot at index idx: not the surface+band of any shot within INS_WINDOW shots, then the least recently used surface. hist = [(shot, surf, band), ...]."""
+    near = {(sf, b) for i, sf, b in hist if idx - i < INS_WINDOW}
+    ok = [x for x in SURFS if (x, band) not in near] or SURFS
+    age = {x: max((i for i, sf, _b in hist if sf == x), default=-99) for x in SURFS}
+    return min(ok, key=lambda x: (age[x], SURFS.index(x)))
+
+
+def pick_ins_spot(step: str, hist: list) -> str:
+    """The place an insert is shot in: never the previous insert's place, then the least used in the last 3 inserts, the step's own places first."""
+    pool = STEP_SPOTS.get(step) or list(SPOT_AT)
+    ok = [x for x in SPOT_AT if not hist or x != hist[-1]]
+    return min(ok, key=lambda x: (hist[-3:].count(x), 0 if x in pool else 1, pool.index(x) if x in pool else 9))
+
+
+def pick_lay(spot: str, hist: list) -> int:
+    pool = LAYS.get(spot) or [1]
+    n = sum(1 for x in hist if x == spot)
+    return pool[n % len(pool)]
+
+
 SPOT_RUN_MAX = 2                                                                                  # never the same spot for more than 2 mids in a row
 
 
-def pick_spot(step: str, hist: list) -> str:
-    """The work spot of a mid: the first of the step's spots that would not make 3 mids in a row (then the least used so far), else any spot that breaks the run."""
+def spot_ok(spot: str, view: str) -> bool:
+    """Dec 10 (tea13 shot 12: a purple void): at the counter spot (4.6 m back in the diner) a mid camera on the far right (x > 1.7) that is not high (< 2.0 m) stands outside the room."""
+    from . import facemap
+    f = facemap.VIEWS[view][0]
+    return not (spot == "counter" and f[0] > 1.7 and f[1] < 2.0)
+
+
+def pick_spot(step: str, hist: list, view: str | None = None) -> str:
+    """The work spot of a mid: the first of the step's spots that would not make 3 mids in a row (then the least used so far), else any spot that breaks the run; never a spot this camera cannot stand in (spot_ok)."""
     pool = STEP_SPOTS.get(step) or list(SPOT_AT)
     run = hist[-SPOT_RUN_MAX:] if len(hist) >= SPOT_RUN_MAX and len(set(hist[-SPOT_RUN_MAX:])) == 1 else []
-    ok = [x for x in pool if not (run and x == run[0])]
+    okv = lambda x: view is None or spot_ok(x, view)
+    ok = [x for x in pool if not (run and x == run[0]) and okv(x)]
     if not ok:
-        ok = [x for x in SPOT_AT if not (run and x == run[0]) and x != hist[-1]] or [x for x in SPOT_AT if x != run[0]]
+        ok = [x for x in SPOT_AT if not (run and x == run[0]) and x != hist[-1] and okv(x)] or [x for x in SPOT_AT if x != run[0] and okv(x)] or ["table"]
     return min(ok, key=lambda x: (hist.count(x), ok.index(x)))
 
 
@@ -692,7 +738,7 @@ def ah_hands(shots: list, plan: dict) -> None:
     shots[:] = out
     groups = result_of(shots)
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
-    mid_spots = []
+    mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
@@ -749,10 +795,14 @@ def ah_hands(shots: list, plan: dict) -> None:
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
-                sp_ = pick_spot(base[len(ACT_PREFIX):], mid_spots)
+                sp_ = pick_spot(base[len(ACT_PREFIX):], mid_spots, s["view"])
                 mid_spots.append(sp_)
                 a["arg"]["spot"] = sp_
                 a["at"] = list(SPOT_AT[sp_])
+                a["arg"]["lay"] = pick_lay(sp_, lay_hist)
+                lay_hist.append(sp_)
+                a["arg"]["surf"] = pick_surf(surf_hist, "mid", idx)
+                surf_hist.append((idx, a["arg"]["surf"], "mid"))
             if not result:
                 line_ig[lk_] = ig + 1
             nth = sum(1 for u in seen_n if u == (a["kind"], s["view"]))
@@ -770,6 +820,14 @@ def ah_hands(shots: list, plan: dict) -> None:
                 n_ins += 1
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
+                sp_ = pick_ins_spot(base[len(ACT_PREFIX):], ins_spots)               # Dec 10 (tea12: ten inserts on the same table with the same booth behind): each insert is shot in its own place, with its own table layout and its own surface (no two within 4 shots share surface + angle band)
+                ins_spots.append(sp_)
+                a["arg"]["spot"] = sp_
+                a["at"] = list(SPOT_AT[sp_])
+                a["arg"]["lay"] = pick_lay(sp_, lay_hist)
+                lay_hist.append(sp_)
+                a["arg"]["surf"] = pick_surf(surf_hist, angle_band(s["view"]), idx)
+                surf_hist.append((idx, a["arg"]["surf"], angle_band(s["view"])))
                 # the act fits ITSELF to this camera at build time (acts/hands.ts self-framing: biggest scale whose box stays inside the frame, never cut); ks is only a starting hint             # the object fills ~30% of the insert, whatever the act's real size
             if result:      # Dec 8: a result shot is fitted over the seconds it really shows too (the face-clear fit judged act seconds 1.2-2.8, a shot that shows 0-0.6 s had the cup flying across his face)
                 a["arg"]["dur"] = round(s["n"] / 30, 3)

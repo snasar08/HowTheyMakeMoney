@@ -98,7 +98,7 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
     if mid and not str(a["kind"]).startswith("hand_throw") and a.get("arg", {}).get("hs") is not None:      # Dec 9: a mid's camera stays on the side of the table he stands on, facing his work, with a head box unlike the other mids'
         hs_ = int(a["arg"]["hs"])
         heads_ = [hands.head_box(sh["view"], int((sh["act"].get("arg") or {}).get("hs", -1))) for j, sh in enumerate(shots) if j != i and str(sh["act"]["kind"]).endswith("_mid") and sh["view"] in hands.MID_VIEWS]
-        pool = hands.mid_cands(hs_, heads_)
+        pool = [v for v in hands.mid_cands(hs_, heads_) if hands.spot_ok(str(a['arg'].get('spot') or 'table'), v)] or hands.mid_cands(hs_, heads_)
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
