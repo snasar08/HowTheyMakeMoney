@@ -216,6 +216,27 @@ def check_framing(probes: list[dict]) -> list[dict]:
     return fails
 
 
+FACE_EDGE, FRAME_ASPECT, HERO_UP_MIN = 0.97, 1080 / 1920, 0.25      # Dec 9 face_cut: his head box (probe: centre + y radius, x radius = r / aspect) lies inside +-0.97 of the frame; hero_far: head top down to the table top >= 25% of the frame height
+
+
+def check_face_cut(probes: list[dict]) -> list[dict]:
+    """Dec 9 (tea9: faces half out of the frame in the mids; BUILD's face_cut only judges bystanders, never the hero, and runs only in check_build): in EVERY shot that is not an insert rig
+    the hero's whole head box stays inside the frame with a margin; and in a mid he is big enough (head top to table top >= 25% of the frame height)."""
+    fails = []
+    for p in probes:
+        sh, hd = p.get("shot"), p.get("head")
+        if not isinstance(sh, int) or not hd or not p.get("hands") or p.get("rig") or p.get("insert"):
+            continue
+        if (p.get("hero") or {}).get("box", [None])[0] is None:      # he is not drawn in this shot
+            continue
+        rx = hd["r"] / FRAME_ASPECT
+        if abs(hd["cx"]) + rx > FACE_EDGE or abs(hd["cy"]) + hd["r"] > FACE_EDGE:
+            fails.append({"rule": "face_cut", "shot": sh, "frame": p.get("f"), "detail": f"his head box (centre {hd['cx']:.2f},{hd['cy']:.2f}, radius {rx:.2f} x / {hd['r']:.2f} y) reaches the frame edge (> {FACE_EDGE}): a face cut by the frame"})
+        if p.get("heroUp") is not None and float(p["heroUp"]) < HERO_UP_MIN:
+            fails.append({"rule": "hero_far", "shot": sh, "frame": p.get("f"), "detail": f"he covers {float(p['heroUp']) * 100:.0f}% of the frame height (head top to table top, < {HERO_UP_MIN * 100:.0f}%): too far away"})
+    return fails
+
+
 def thumb_repeats(prefix: str, shots: list[dict], frames: list[int]) -> list[dict]:
     """Repeated-picture rule on the real renders: two shots whose 24x42 grey thumbnails differ by < THUMB_SAME are the same picture (frames[i] is shot i's still)."""
     from PIL import Image
@@ -303,7 +324,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty")
+    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -362,7 +383,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_framing(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)

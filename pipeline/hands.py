@@ -209,7 +209,7 @@ def act_for(sc: dict, theme: dict) -> dict:
 KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
@@ -552,7 +552,8 @@ def head_box(view: str, hs: int) -> tuple[float, float, float]:
     """(centre x, centre y, radius) of his head in the NDC frame of this mid camera (start pose), standing on side hs (-1 left / +1 right of the table): the numbers the same_framing gate measures."""
     import math
     from . import facemap
-    f, _t, lk = facemap.VIEWS[view]
+    f0, t0, lk = facemap.VIEWS[view]
+    f = [(f0[i] + t0[i]) / 2 for i in range(3)]                                  # Dec 9: the camera at the middle of its move (where the gate's probe measures)
     fw = [lk[i] - f[i] for i in range(3)]
     n = math.sqrt(sum(x * x for x in fw)); fw = [x / n for x in fw]
     rt = [-fw[2], 0.0, fw[0]]; rn = math.hypot(rt[0], rt[2]); rt = [x / rn for x in rt]
@@ -580,11 +581,26 @@ def same_framing(a: tuple, b: tuple) -> bool:
     return abs(a[0] - b[0]) / 2 <= 0.10 and abs(a[1] - b[1]) / 2 <= 0.10 and abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) <= 0.10
 
 
+HERO_UP_PLAN = 0.27                                                          # the planner keeps a margin over the gate's 25% (hero_far: head top to table top / frame height)
+HEAD_X_PLAN = 1.4                                                            # a head box may start this far out: acts/Ah.tsx pans the camera sideways (<= 0.9 m) to bring it inside +-0.88 (face_cut gate)
+
+
+def hero_up(view: str, hs: int = -1) -> float:
+    """Share of the frame height from the top of his head box down to the table top, for this mid camera (the gate's hero_far measure; 1.11 m of him over the table = 1.321 x the head radius)."""
+    return 1.321 * head_box(view, hs)[2]
+
+
+def head_fits(view: str, hs: int) -> bool:
+    """Dec 9 (tea9, face_cut + hero_far): at the camera's middle his head box is not further out than the pan can bring in, and he is at least 25% of the frame tall."""
+    cx, cy, r = head_box(view, hs)
+    return abs(cx) + r / (1080 / 1920) <= HEAD_X_PLAN and abs(cy) + r <= 0.9 and hero_up(view, hs) >= HERO_UP_PLAN
+
+
 def mid_cands(hs: int, heads: list) -> list:
     """The mid cameras for a person standing on side hs: the camera on his side of the table (so the shot looks at his profile / three-quarter face, never the lens), whose head box is not the same as any of the last 3 mids'."""
-    base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0]
+    base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
     ok = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads[-3:])]
-    return ok or base or [v for v in MID_VIEWS if view_ok(v)]
+    return ok or base or [v for v in MID_VIEWS if view_ok(v) and head_fits(v, hs)] or [v for v in MID_VIEWS if view_ok(v)]
 
 
 def facemap_x(view: str) -> float:

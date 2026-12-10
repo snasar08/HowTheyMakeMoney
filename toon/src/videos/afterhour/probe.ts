@@ -42,6 +42,7 @@ export function probeFrame(p: ProbeIn) {
   { const rs = hero.root.getWorldScale(new THREE.Vector3()).y, hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), pc = hc.clone().project(cam);
     const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(0.42 * rs), pt = hc.clone().add(up).project(cam), mid = heroBox.getCenter(new THREE.Vector3());
     out.head = { cx: +pc.x.toFixed(3), cy: +pc.y.toFixed(3), r: +Math.abs(pt.y - pc.y).toFixed(3) };
+    { const tb = hero.root.getWorldPosition(new THREE.Vector3()); tb.y += 0.86; tb.project(cam); out.heroUp = +((pt.y - tb.y) / 2).toFixed(3); }   // Dec 9 (hero_small): the head box's top down to the table top (the part of him a mid shows), as a fraction of the frame height
     // Dec 8 (face_covered, Nintendo ending: the door leaf hung in front of his face): 5 rays from the camera to points just under the front of his head; a visible mesh (not him, not a card, not a glow / sky) hit first covers his face
     { const hs0 = new Set<THREE.Object3D>(); hero.root.traverse((o) => hs0.add(o)); const cs0 = new Set<THREE.Object3D>(p.cards);
       const cand: THREE.Object3D[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || hs0.has(o) || !visibleChain(o) || cs0.has(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand.push(o); });

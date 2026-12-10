@@ -173,6 +173,8 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actmidF: { from: [1.6, 2.2, 3.0], to: [1.5, 2.1, 2.85], look: [-0.5, 1.0, 0.3], blur: 1 },
   actmidG: { from: [-2.0, 1.2, 2.4], to: [-1.9, 1.2, 2.3], look: [-0.3, 1.3, 0.3], blur: 1 },
   actmidI: { from: [2.0, 1.2, 2.4], to: [1.9, 1.2, 2.3], look: [0.3, 1.3, 0.3], blur: 1 },
+  actmidM: { from: [-1.9, 2.3, 1.9], to: [-1.8, 2.25, 1.8], look: [0.1, 1.2, 0.3], blur: 1 },
+  actmidQ: { from: [1.9, 2.3, 1.9], to: [1.8, 2.25, 1.8], look: [-0.1, 1.2, 0.3], blur: 1 },
   // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };
@@ -720,7 +722,25 @@ const Inner: React.FC = () => {
     if (ball) { const v = new THREE.Vector3(); for (let it = 0; it < 10; it++) { cam.updateMatrixWorld(true); v.copy((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3())).project(cam); if (Math.abs(v.x) < 0.9 && v.y > -0.9 && v.y < 0.88) break; if (hh() < tgt * 0.93) { cen.lerp((ball as THREE.Object3D).getWorldPosition(new THREE.Vector3()), 0.25); } d *= 1.05; place(); } }
     look = [cen.x, cen.y, cen.z]; pos[0] = cam.position.x; pos[1] = cam.position.y; pos[2] = cam.position.z;
   }
-  if (b.run && hero && !s.insert && hero.root.visible) {   // (a hidden hero - an insert rig - must not push the camera back to find a head that is not drawn)
+  if (HANDS && b.run && hero && !s.insert && hero.root.visible) {   // Dec 9 (tea9: faces cut by the frame edge in the mids; gate face_cut): his WHOLE head box (the probe's head circle: 0.42 m, x radius from the frame aspect) stays inside +-0.88; PAN the camera sideways first (the hero keeps his size: hero_small), pull back only when the pan limit (0.9 m) is used up
+    const rs = hero.root.getWorldScale(new THREE.Vector3()).y, R = 0.42 * rs, hc = hero.root.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(), LIM = 0.88; hc.y += hero.headY * rs;
+    let panned = 0;
+    for (let it = 0; it < 24; it++) {
+      cam.updateMatrixWorld(true);
+      const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+      let x0 = 9, x1 = -9, y1 = -9, behind = false;
+      for (const p of [hc.clone().addScaledVector(rt, R), hc.clone().addScaledVector(rt, -R), hc.clone().addScaledVector(upv, R), hc.clone().addScaledVector(upv, -R)]) { v.copy(p).project(cam); if (v.z > 1) behind = true; x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y); }
+      const over = x1 > LIM ? x1 - LIM : x0 < -LIM ? x0 + LIM : 0;
+      if (!behind && !over && y1 <= LIM) break;
+      const dd = Math.max(0.5, hc.clone().sub(cam.position).dot(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld)));
+      if (over && panned < 0.9) {   // content must move by -over (NDC): the camera slides by +over of the frame half width at the head's depth
+        const d = Math.max(-0.2, Math.min(0.2, over * dd * Math.tan((cam.fov * Math.PI) / 360) * (1080 / 1920))); panned += Math.abs(d);
+        pos = [pos[0] + rt.x * d, pos[1] + rt.y * d, pos[2] + rt.z * d]; look = [look[0] + rt.x * d, look[1] + rt.y * d, look[2] + rt.z * d];
+      } else pos = [look[0] + (pos[0] - look[0]) * 1.06, look[1] + (pos[1] - look[1]) * 1.06, look[2] + (pos[2] - look[2]) * 1.06];
+      cam.position.set(...pos); cam.lookAt(...look);
+    }
+  }
+  if (b.run && hero && !s.insert && !HANDS && hero.root.visible) {   // (a hidden hero - an insert rig - must not push the camera back to find a head that is not drawn)
     const mp = hero.mouth(), pts = [[0, 0.8, 0], [0.5, 0.2, 0], [-0.5, 0.2, 0], [0, -0.14, 0]].map(([x, y, z]) => new THREE.Vector3(mp.x + x, mp.y + y, mp.z + z)), v = new THREE.Vector3();
     for (let it = 0; it < 14; it++) {
       cam.updateMatrixWorld(true);
