@@ -23,7 +23,7 @@
  ],
  "cast": {
   "hero": {
-   "skin": "#c68e66"
+   "skin": "#b27a52"
   },
   "nova": {
    "band": "#2fa8a0"
@@ -2006,7 +2006,7 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "store",
+    "set": "hill",
     "cam": {
      "from": [
       606,
@@ -2030,7 +2030,10 @@
       "s": 0.75,
       "text": "FIRST SIGN"
      }
-    ]
+    ],
+    "arg": {
+     "hx": 300
+    }
    }
   }
  ]
