@@ -161,11 +161,19 @@ const mouthOf = (c: Char, ry = c.root.rotation.y) => {
 };
 /** a handheld mic: grip along local +y, ball head at the top */
 const handMic = (headK = 1, shortGrip = false) => {
+  // Dec 9 (product_generic, Taylor 6): a real hand mic: a GRILLE head in two metal halves (cross-hatch mesh) split by a gold collar, a dark handle with a white grip band and a gold band, a bottom cap and a small switch;
+  // no single mesh covers half of the object and it shows 5+ colours. (A mic head is never one grey ball.)
   const g = new THREE.Group(), grid = canvasTex(64, 64, (x) => { x.fillStyle = "#8793b4"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#1e2433"; for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) x.fillRect(i * 8 + 1, k * 8 + 1, 5, 5); });
-  cy(g, 0.03, shortGrip ? 0.12 : 0.2, "#23252f", 0, shortGrip ? 0.04 : 0, 0, 0.014, 0.022);      // (shortGrip: the insert mic handle ends just under the hand, it never pokes out of the frame)
-  cy(g, 0.034, 0.02, "#ffcf2b", 0, 0.105, 0, 0.01);
-  const head = sp(g, 0.062 * headK, toonMat("#98a0ae", { map: grid }), 0, 0.1 + 0.065 * headK, 0, 1, 1.05, 1, 0.016);
-  void head; return g;
+  const hl = shortGrip ? 0.12 : 0.2, hr = 0.062 * headK, hy = 0.1 + 0.065 * headK;
+  cy(g, 0.03, hl, "#23252f", 0, shortGrip ? 0.04 : 0, 0, 0.014, 0.022);                                  // handle (shortGrip: ends just under the hand, never pokes out of the frame)
+  cy(g, 0.034, 0.02, "#ffcf2b", 0, 0.105, 0, 0.01);                                                      // gold band under the head
+  cy(g, 0.0335, 0.018, "#f2f2fa", 0, (shortGrip ? 0.04 : 0) - hl / 2 + 0.03, 0, 0.008);               // white grip band
+  cy(g, 0.026, 0.02, "#c0392b", 0, (shortGrip ? 0.04 : 0) - hl / 2 - 0.004, 0, 0.008);                  // red bottom cap
+  const half = (upper: boolean, col: string) => { const m = new THREE.Mesh(new THREE.SphereGeometry(hr, 20, 10, 0, PI * 2, upper ? 0 : PI / 2, PI / 2), toonMat(col, { map: grid })); m.position.set(0, hy, 0); m.scale.y = 1.05; outline(m, 0.016); g.add(m); return m; };
+  half(true, "#d9dfee"); half(false, "#7886a8");                                                           // grille halves: a light dome over a darker lower half
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(hr * 1.04, hr * 1.04, 0.022, 20), toonMat("#ffcf2b")); col.position.set(0, hy, 0); g.add(col);   // the gold collar between the halves
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.03, 0.01), toonMat("#2ecc71")); sw.position.set(0, hl * 0.15 + (shortGrip ? 0.04 : 0), 0.03); g.add(sw);      // a green switch on the handle
+  return g;
 };
 
 // ================================================================ 1. gaming
@@ -299,7 +307,13 @@ const streaming: ActDef = { pose: "talk", view: "actm", build(c: ActCtx): ActRun
 /** the acoustic guitar model (shared by the stage act and the hand insert): body + sound hole + neck with frets + strings + strap, built in `gt` (origin at the lower bout, neck along +x) */
 const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
   const sun = "#e8622a", edge = "#8a2f12";
-  const bodyL = sp(gt, 0.27, sun, -0.06, -0.06, 0, 1.0, 1.0, 0.36, 0.016), bodyU = sp(gt, 0.2, neckK < 1 ? "#8f2f10" : sun, 0.17, 0.0, 0, 1.0, 1.0, 0.36, 0.016);      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
+  // Dec 9 (product_generic, Taylor 6): the body is built from SHELLS (upper / lower halves of each bout in two tones, a cream binding ring, a rosette round the sound hole, gold bridge pins), so no single mesh covers half of the guitar
+  const shell = (r: number, col: string, x: number, y: number, upper: boolean) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 10, 0, PI * 2, upper ? 0 : PI / 2, PI / 2), toonMat(col)); m.position.set(x, y, 0); m.scale.set(1, 1, 0.36); outline(m, 0.016); gt.add(m); return m; };
+  const light = "#f6955a", dkU = neckK < 1 ? "#8f2f10" : sun;
+  shell(0.27, light, -0.06, -0.06, true); shell(0.27, sun, -0.06, -0.06, false); shell(0.2, neckK < 1 ? "#b8431a" : light, 0.17, 0.0, true); shell(0.2, dkU, 0.17, 0.0, false);
+  for (let q = 0; q < 4; q++) { const bind = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.012, 6, 12, PI / 2), toonMat("#f6e8c6")); bind.position.set(-0.06, -0.06, 0.0); bind.rotation.z = q * PI / 2; gt.add(bind); }      // (four quarter arcs: no one mesh spans the whole body)
+  { const ros = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.011, 6, 28), toonMat("#f6e8c6")); ros.position.set(0.05, 0.0, 0.077); gt.add(ros); }
+  for (let i = 0; i < 4; i++) cy(gt, 0.012, 0.03, "#ffd23a", -0.17 + i * 0.03, -0.14, 0.085, 0.003).rotation.x = PI / 2;      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
   sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
   cy(gt, neckK < 1 ? 0.11 : 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
   if (neckK < 1) { bx(gt, 0.34, 0.07, 0.02, "#5a2a12", -0.12, -0.14, 0.075, 0.004); sp(gt, 0.1, "#f6e8c6", -0.1, 0.1, 0.07, 1, 1, 0.1, 0); }
@@ -312,7 +326,7 @@ const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
   for (let i = 0; i < 4; i++) cy(neck, 0.011, 0.012, "#ffd23a", 0.66 + i * 0.045, i % 2 ? 0.034 : -0.034, 0.0, 0).rotation.x = PI / 2;
   const hd = bx(neck, 0.2, 0.09, 0.034, "#2a1a10", 0.68, 0, 0, 0.012); hd.rotation.z = 0.08;
   const strings: THREE.Mesh[] = [];
-  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#f2f2fa" })); m.position.set(0.28 * (neckK < 1 ? 0.8 : 1), -0.022 + i * 0.015 + 0.0, 0.082); if (neckK < 1) m.scale.x = 0.62; gt.add(m); strings.push(m); }
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#ffe29a" })); m.position.set(0.28 * (neckK < 1 ? 0.8 : 1), -0.022 + i * 0.015 + 0.0, 0.082); if (neckK < 1) m.scale.x = 0.62; gt.add(m); strings.push(m); }
   // strap
   const strap = neckK < 1 ? new THREE.Group() : new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.26, -0.0); strap.rotation.z = -0.4; if (neckK >= 1) gt.add(strap);      // (the insert guitar has no strap: it would stick out of the frame)
   return { strings };
@@ -365,6 +379,7 @@ export function cashInsert(c: ActCtx): ActRun {
   const NB = 9, W = 0.55 * Hh, notes: THREE.Group[] = [];
   for (let i = 0; i < NB; i++) { const pv = new THREE.Group(), b = fatBill(W); b.position.x = W * 0.42; b.rotation.x = PI / 2; pv.add(b); pv.position.z = i * 0.006; P.add(pv); notes.push(pv); }
   const piv = new Vec(0, -0.27 * Hh, 0);
+  bx(P, 0.15 * Hh, 0.07 * Hh, 0.05, "#f0c36a", 0, piv.y + 0.07 * Hh, 0.05, 0.008); bx(P, 0.15 * Hh, 0.012 * Hh, 0.052, "#7a4ab0", 0, piv.y + 0.07 * Hh, 0.052, 0.002);      // Dec 9: a paper band round the notes (a second colour, a real banknote fan)
   return { tick(t) {
     const open = 0.5 + 0.5 * Math.sin(t * PI * 2 / 1.0), spread = 0.2 + 0.3 * open, wob = 0.08 * Math.sin(t * 3.1);
     notes.forEach((pv, i) => { const f = i / (NB - 1) - 0.5; pv.position.x = piv.x; pv.position.y = piv.y; pv.rotation.z = PI / 2 - f * 2 * spread + wob; });
@@ -388,8 +403,9 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     m.position.set(x * 0.5, 4.8, -2.0); m.rotation.z = Math.atan2(x, 9.2) * -1; m.renderOrder = 3; G.add(m); return m;
   };
   const cones = [cone("#fff2c0", 0, 0.1), cone("#ff5ad8", -3.2, 0.07), cone("#4ad8ff", 3.2, 0.07)];
-  const spot = new THREE.SpotLight("#fff2d8", 90, 18, 0.5, 0.5, 1.2); spot.position.set(0.5, 8, 4); spot.target.position.set(0, 1.2, 0); G.add(spot); G.add(spot.target);
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: "#ffe9a8", transparent: true, opacity: 0.35, depthWrite: false })); pool.rotation.x = -PI / 2; pool.position.y = 0.02; pool.renderOrder = 2; G.add(pool);
+  const dim = Number((c.arg as { dim?: number } | undefined)?.dim ?? 1);      // Dec 9: the zone's light (LIVE place track): a studio / bus is dimmer than the stage, so the floor under him is not the same blown-out cream
+  const spot = new THREE.SpotLight("#fff2d8", 90 * dim, 18, 0.5, 0.5, 1.2); spot.position.set(0.5, 8, 4); spot.target.position.set(0, 1.2, 0); G.add(spot); G.add(spot.target);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: "#ffe9a8", transparent: true, opacity: 0.35 * dim, depthWrite: false })); pool.rotation.x = -PI / 2; pool.position.y = 0.02; pool.renderOrder = 2; G.add(pool);
   // the mic in the right hand, the left arm sweeping to the crowd
   const mic = handMic(); root.add(mic);
   // crowd silhouettes at both edges with waving arms

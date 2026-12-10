@@ -118,19 +118,27 @@ const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole: [number, number,
 // ---------------------------------------------------------------- cash helpers (count_cash / sign_contract / throw_cash)
 let BILLTEX: THREE.Texture | null = null;
 const billTex = () => BILLTEX ?? (BILLTEX = canvasTex(256, 128, (g) => {
+  // Dec 9 (product_generic, Taylor 6): a PRINTED note: a guilloche border, a portrait oval with a bust, fine wave lines behind it, corner numerals, a seal and a serial strip, in 4 greens + cream (no real bill's design)
   g.fillStyle = "#35a456"; g.fillRect(0, 0, 256, 128); g.fillStyle = "#c4f3cc"; g.fillRect(9, 9, 238, 110);
-  g.strokeStyle = "#2a8a48"; g.lineWidth = 6; g.strokeRect(15, 15, 226, 98);
-  g.fillStyle = "#35a456"; g.beginPath(); g.arc(128, 64, 40, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "#f4ffe8"; g.font = "bold 66px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 128, 70);
+  g.strokeStyle = "#8fd3a0"; g.lineWidth = 1.2; for (let y = 14; y < 116; y += 5) { g.beginPath(); for (let x = 12; x <= 244; x += 6) g.lineTo(x, y + Math.sin(x * 0.12 + y) * 2); g.stroke(); }
+  g.strokeStyle = "#2a8a48"; g.lineWidth = 6; g.strokeRect(15, 15, 226, 98); g.lineWidth = 1.5; g.strokeRect(21, 21, 214, 86);
+  g.fillStyle = "#35a456"; g.beginPath(); g.ellipse(128, 64, 40, 46, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#1f6f38"; g.lineWidth = 3; g.stroke();
+  g.fillStyle = "#c4f3cc"; g.beginPath(); g.arc(128, 54, 13, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(128, 96, 26, 20, 0, Math.PI, 0); g.fill();
+  g.fillStyle = "#f4ffe8"; g.font = "bold 22px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 128, 108);
   g.fillStyle = "#2a8a48"; g.font = "bold 28px Arial"; g.fillText("100", 44, 34); g.fillText("100", 212, 96);
+  g.fillStyle = "#b8791a"; g.beginPath(); g.arc(204, 36, 13, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#f0c36a"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#1f6f38"; g.fillRect(34, 98, 52, 7); g.fillRect(172, 24, 22, 4);
 }));
-/** a big readable bill: green slab + $ face on both sides, lying flat (face up +y), w wide */
+/** a big readable bill: green slab + printed face on both sides, lying flat (face up +y), w wide. Dec 9: built in THREE panels (left / centre / right) so no single mesh covers half of a fan of notes */
 export const fatBill = (w = 0.44) => {
-  const g = new THREE.Group(), h = w / 2;
-  g.add(bx(w, 0.014, h, "#35a456", 0, 0, 0, 0.012));
-  for (const s of [1, -1]) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.92), toonMat("#ffffff", { map: billTex() }));
-    p.rotation.x = -s * Math.PI / 2; p.position.y = s * 0.0075; g.add(p);
+  const g = new THREE.Group(), h = w / 2, tint = ["#ffffff", "#e6ffe6", "#fff4d6"];
+  for (let i = -1; i <= 1; i++) {
+    g.add(bx(w / 3, 0.014, h, i === 0 ? "#2c8f4a" : "#35a456", i * w / 3, 0, 0, 0.012));
+    for (const s of [1, -1]) {
+      const geo = new THREE.PlaneGeometry(w * 0.96 / 3, h * 0.92), uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, ((i + 1) + uv.getX(k)) / 3);
+      const p = new THREE.Mesh(geo, toonMat(tint[i + 1], { map: billTex() }));
+      p.rotation.x = -s * Math.PI / 2; p.position.set(i * w / 3, s * 0.0075, 0); g.add(p);
+    }
   }
   return g;
 };
