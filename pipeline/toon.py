@@ -1956,7 +1956,12 @@ def shot_look(s: dict) -> tuple[float, int]:
     acted = bool(s.get("act")) and not s.get("cam")      # an act shot is filmed from its OWN act view (the plan's `view` is ignored): only alt moves its camera
     cls = 1 if acted else _VIEW_CLASS.get(s.get("view") or "ms", 1)
     k = float(alt.get("k", 1.0) or 1.0)
-    cls = max(0, min(2, cls + (1 if k >= 1.15 else -1 if k <= 0.8 else 0)))
+    if alt.get("fr") is not None:      # Dec 8: an act shot's size class is its hero height share (close .58 / medium .42 / full .30), a low angle is its own class
+        cls = 0 if float(alt["fr"]) >= 0.5 else 2 if float(alt["fr"]) <= 0.34 else 1
+        if alt.get("camY") is not None:
+            cls = 3
+    else:
+        cls = max(0, min(2, cls + (1 if k >= 1.15 else -1 if k <= 0.8 else 0)))
     return float(alt.get("yaw") or 0.0) + (0.0 if acted else _VIEW_YAW.get(s.get("view") or "", 0.0)), cls
 
 
@@ -1989,7 +1994,7 @@ def vary_similar_shots(shots: list) -> int:
         if not any(_similar(s, q) for q in prevs):
             continue
         alt0 = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-        kmin, door = (0.6 if i == len(shots) - 1 else 0.7), (s.get("act") or {}).get("kind") == "open_door"      # a door shot keeps its camera on the street side: size changes only
+        kmin, door = (0.6 if i == len(shots) - 1 else 0.7), (s.get("act") or {}).get("kind") in ("open_door", "door_wave")      # a door shot keeps its camera on the street side: size changes only
         for k, yaw in ([(kmin, None), (1.2, None)] if i == len(shots) - 1 else [(1.2, None), (kmin, None)]) + ([] if door else [(None, 0.5), (None, -0.5), (1.2, 0.5), (1.2, -0.5), (kmin, 0.5), (kmin, -0.5)]):
             alt = {**alt0, "k": k if k is not None else alt0.get("k", 1.0), "yaw": yaw if yaw is not None else alt0.get("yaw", 0.0)}
             trial = {**s, "alt": alt}
@@ -2021,36 +2026,44 @@ def vary_repeated_shots(shots: list) -> int:
         prev = shot_signature(s)
     return n
 
-PRODUCT_SIDES, PRODUCT_SIZES, PRODUCT_ZONES, PRODUCT_POS = (1, -1), (0.85, 1.05, 1.2), (0.25, 0.6), (-0.5, 0.0, 0.5)      # camera side (yaw sign), size class (dolly k), background zone (|yaw|: front wall / side wall), hero position in the frame (camera pan dx)
-PRODUCT_DY = {0.85: 0.3, 1.05: 0.1, 1.2: 0.0}
+PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS = (1, -1), (0.25, 0.6), (-0.5, 0.0, 0.5)      # camera side (yaw sign), background zone / how far the camera swings round (|yaw|: three-quarter / profile), hero position in the frame (camera pan dx)
+# Dec 8 size classes (Nintendo tt50: every medium was the same size): alt.k pulls the lens out first, alt.fr is the hero height share the room camera dollies to (buildroom.frameFix), alt.camY a fixed lens height (a LOW ANGLE)
+SIZE_CLASSES = {"full": {"k": 1.4, "fr": 0.30, "dy": 0.0}, "medium": {"k": 1.0, "fr": 0.42, "dy": 0.1}, "close": {"k": 1.0, "fr": 0.58, "dy": 0.2}, "low": {"k": 1.0, "fr": 0.42, "dy": 0.0, "camY": 0.35}}
+DOOR_ACTS = ("open_door", "door_wave")
 
 
-def vary_product_mediums(shots: list) -> int:
-    """Dec 7/8 (Nintendo: every medium was the same hero-at-a-desk picture; consecutive mediums still looked alike): each product ACT shot (show_product / play_game, not the insert) takes a (camera side, size class, background zone, hero position) combination NOT used yet in this reel (the pool resets when it is spent): the one least like the previous three (the previous shot must also switch side), so two mediums never share their picture; returns how many changed"""
+def vary_room_mediums(shots: list) -> int:
+    """Dec 7/8 (Nintendo: every medium was the same hero-at-a-desk picture, grinning at the lens): each room ACT shot (not an insert, not a door shot) takes a (size class, camera side, background zone, hero position)
+    combination NOT used yet in this reel (the pool resets when it is spent), and never one whose (size class, side, zone) matches any of the previous 4 mediums = the same size AND the same facing; the one least like the previous three wins
+    (the previous shot must also switch side: he faces his work, so the camera swings round to his profile / three-quarter, never to the lens). Returns how many shots changed."""
     import itertools
-    pool = list(itertools.product(PRODUCT_SIDES, PRODUCT_SIZES, PRODUCT_ZONES, PRODUCT_POS))
+    pool = list(itertools.product(tuple(SIZE_CLASSES), PRODUCT_SIDES, PRODUCT_ZONES, PRODUCT_POS))
     used: list = []
     n = 0
     for s in shots:
         a = s.get("act") or {}
-        if not s.get("build") or s.get("cam") or a.get("pins") or a.get("kind") not in ("show_product", "play_game"):
+        if not s.get("build") or s.get("cam") or a.get("pins") or not a.get("kind") or a.get("kind") in DOOR_ACTS:
             continue
-        fresh = [c for c in pool if c not in used]
+        if (s.get("alt") or {}).get("dy") == -0.35 and abs((s.get("alt") or {}).get("yaw", 0)) >= 0.5:      # the warehouse's down-the-aisle camera stays
+            continue
+        fresh = [c for c in pool if c not in used and not any(c[:3] == q[:3] for q in used[-4:])]
         if not fresh:
             used = used[-1:]
-            fresh = [c for c in pool if c not in used]
+            fresh = [c for c in pool if c not in used and not any(c[:3] == q[:3] for q in used[-4:])]
         def score(c):
             sc = 0
             for w, q in zip((6, 3, 1), reversed(used[-3:])):
                 sc += w * sum(1 for x, y in zip(c, q) if x != y)
-            if used and c[0] == used[-1][0]:
-                sc -= 100      # the product side flips every shot
+                if c[0] != q[0]:
+                    sc += 4 * w      # the SIZE class differs from the last three above all
+            if used and c[1] == used[-1][1]:
+                sc -= 100      # the camera side flips every shot
             return sc
         best = max(fresh, key=score)
         used.append(best)
-        side, k, zone, pos = best
-        alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-        alt["yaw"], alt["k"], alt["dy"], alt["dx"] = side * zone, k, PRODUCT_DY[k], pos
+        cls, side, zone, pos = best
+        alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}
+        alt.update(SIZE_CLASSES[cls]); alt["yaw"], alt["dx"] = side * zone, pos
         s["alt"] = alt
         n += 1
     return n
@@ -2074,7 +2087,7 @@ def piece_act(piece: dict | None) -> str:
     return "hand_disc"          # Dec 4: a piece with no known use is never answered with a cardboard box (carry_box only when the line names boxes)
 
 
-def limit_opening_door(shots: list, max_inner: int = 45) -> int:
+def limit_opening_door(shots: list, max_inner: int = 90) -> int:
     """Dec 8 (Nintendo tt50: shots 1-3 were the same street door three times): the opening line may have ONE outside door shot; the rest of its frames CUT INSIDE (copies of the first room line's shot, the room's pieces pop there). Returns how many shots were turned inside."""
     n = 0
     while n < len(shots) and not shots[n].get("build") and (shots[n].get("act") or {}).get("kind") == "open_door":
@@ -2234,26 +2247,26 @@ def ah_build(shots: list) -> None:
     vary_repeated_shots(shots)      # Dec 4: no two consecutive room shots share camera preset + framing + act + prop
     if shots and shots[-1].get("build") and not shots[-1].get("cam"):      # Dec 4 (Nintendo: the last room shot was a dark wide with him small in the corner): the last room picture is a centred, close-ish medium
         shots[-1]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}
-    # bookend: the Short ends OUTSIDE where it began (street / town, wide, open_door), the last picture of the room pulling back to the door
+    # bookend: the Short ends OUTSIDE where it began (street / town), the last picture of the room pulling back to the door. Dec 8: he stands in the doorway turned to the camera, face visible, and WAVES (door_wave), never his back behind the door leaf
     if shots and shots[-1].get("build"):
         last = shots[-1]
         out_set = shots[0]["set"] if shots[0].get("set") in ("street", "town") else "town"
         if last["n"] >= 24:
             h = max(12, min(last["n"] // 2, 40))
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
-                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": {"kind": "open_door"},
-                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 70,
+                    "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": {"kind": "door_wave"},
+                    "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 0,
                     "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25}}      # Dec 5: from just behind him, medium: the back-walk fills >= 30% of the frame, the door closes after
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "ms", "act": {"kind": "open_door"}, "cards": [], "things": [], "t0": 70, "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
+            last.update({"set": out_set, "view": "ms", "act": {"kind": "door_wave"}, "cards": [], "things": [], "t0": 0, "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
-        if (s_.get("act") or {}).get("kind") == "open_door" and isinstance(s_.get("alt"), dict):
+        if (s_.get("act") or {}).get("kind") in ("open_door", "door_wave") and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
-    vary_product_mediums(shots)      # Dec 7: consecutive product act shots alternate camera side and size
+    vary_room_mediums(shots)      # Dec 7/8: every room act shot takes a new (size class, side, zone, position); he faces his work, never the lens
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
 
 

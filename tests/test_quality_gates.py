@@ -269,15 +269,22 @@ def test_face_cut_probe_flags_a_synthetic_head_half_outside_the_frame():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_product_mediums_take_unused_combinations():
-    """Dec 8: every product act shot gets a (side, size, zone, position) combination not used before in the reel, the side flips every shot, and consecutive picks differ in >= 3 of the 4 fields"""
+def test_room_mediums_take_unused_size_facing_combinations():
+    """Dec 8: every room act shot gets a (size class, side, zone, position) combination not used before, the side flips every shot, the size class changes, and no two mediums within 4 shots share size class AND facing (side + zone); doors / inserts are left alone"""
     from pipeline import toon
-    shots = [{"build": {"pieces": []}, "act": {"kind": "show_product" if i % 3 else "play_game"}} for i in range(14)]
-    assert toon.vary_product_mediums(shots) == 14
-    combos = [(1 if s["alt"]["yaw"] > 0 else -1, s["alt"]["k"], abs(s["alt"]["yaw"]), s["alt"]["dx"]) for s in shots]
+    shots = [{"build": {"pieces": []}, "act": {"kind": ("show_product", "play_game", "type_code")[i % 3]}} for i in range(14)]
+    shots.insert(5, {"build": {"pieces": []}, "act": {"kind": "show_product", "pins": 1}})
+    shots.append({"set": "town", "act": {"kind": "door_wave"}})
+    assert toon.vary_room_mediums(shots) == 14 and "alt" not in shots[5] and "alt" not in shots[-1]
+    ms = [s for s in shots if s.get("alt")]
+    combos = [(next(k for k, v in toon.SIZE_CLASSES.items() if v["fr"] == s["alt"]["fr"] and v.get("camY") == s["alt"].get("camY")), 1 if s["alt"]["yaw"] > 0 else -1, abs(s["alt"]["yaw"]), s["alt"]["dx"]) for s in ms]
     assert len(set(combos)) == 14
-    for a, b in zip(combos, combos[1:]):
-        assert a[0] != b[0] and sum(x != y for x, y in zip(a, b)) >= 3
+    for i, c in enumerate(combos):
+        assert c[1] != combos[i - 1][1] or i == 0                      # the side flips every shot
+        assert not any(c[:3] == q[:3] for q in combos[max(0, i - 4):i])        # same size class AND facing never within 4 shots
+    assert len({c[0] for c in combos[:4]}) >= 3                         # the size class varies (full / medium / close / low angle)
+    assert toon.shot_look(ms[0])[1] != toon.shot_look(ms[1])[1] or toon.shot_look(ms[0])[0] != toon.shot_look(ms[1])[0]
+
 
 
 def test_same_street_door_three_times_is_caught_and_the_opening_cuts_inside():
@@ -295,3 +302,42 @@ def test_same_street_door_three_times_is_caught_and_the_opening_cuts_inside():
     assert toon.limit_opening_door(shots) == 2
     assert [s.get("set") for s in shots[:2]] == ["town", "buildroom"] and sum(1 for s in shots if (s.get("act") or {}).get("kind") == "open_door") == 1
     assert shots[1]["a"] == 42 and sum(s["n"] for s in shots[1:-1]) == 79 and all(s["a"] + s["n"] == t["a"] for s, t in zip(shots, shots[1:]))
+
+
+def _hp(f, shot, cx=0.0, cy=0.4, r=0.1, ang=45, hidden=0.0, by=None, insert=False):
+    p = {"f": f, "shot": shot, "hero": {"hPct": 55, "inFrame": True, "box": [-0.5, -0.5, 0.5, 0.5]}, "face": {"ang": ang}, "head": {"cx": cx, "cy": cy, "r": r}, "headHidden": hidden}
+    if by:
+        p["headBy"] = by
+    if insert:
+        p["insert"] = True
+    return p
+
+
+def test_same_framing_faces_lens_back_only_and_covered_face_gates():
+    """Dec 8: head box within 10% (position AND size) of any of the previous 3 non-insert shots = same_framing; more than half facing the lens = faces_lens; a shot / the ending seen only from behind = back_only; a head behind a door / prop = face_covered"""
+    base = [_hp(10 * i, i, cx=0.5 * (-1) ** i, cy=0.3 + 0.1 * i, r=0.08 + 0.03 * i) for i in range(5)]
+    assert qg.check_framing(base) == []
+    twin = base[:3] + [_hp(30, 3, cx=base[1]["head"]["cx"] + 0.1, cy=base[1]["head"]["cy"] - 0.1, r=base[1]["head"]["r"] * 1.05)]
+    assert [x["rule"] for x in qg.check_framing(twin)] == ["same_framing"]       # 0.1 NDC = 5% of the frame: the same picture as shot 1
+    far = base[:3] + [_hp(30, 3, cx=base[1]["head"]["cx"] + 0.1, cy=base[1]["head"]["cy"] - 0.1, r=base[1]["head"]["r"] * 1.5)]
+    assert qg.check_framing(far) == []                                         # another size = another picture
+    assert "same_framing" not in {x["rule"] for x in qg.check_framing([base[0], _hp(5, 1, insert=True, cx=base[0]["head"]["cx"], cy=base[0]["head"]["cy"], r=base[0]["head"]["r"]), base[2]])}
+    lens = [_hp(10 * i, i, cx=0.4 * (-1) ** i, cy=0.2 + 0.15 * i, r=0.07 + 0.02 * i, ang=10 if i < 3 else 45) for i in range(4)]
+    assert [x["shot"] for x in qg.check_framing(lens) if x["rule"] == "faces_lens"] == [0]      # 3 of 4 face the lens: the excess one (> half) fails
+    assert "back_only" in {x["rule"] for x in qg.check_framing([_hp(0, 0, ang=120), _hp(40, 1, cx=0.5, ang=45)])}
+    assert "back_only" in {x["rule"] for x in qg.check_framing([_hp(0, 0, ang=40), _hp(40, 1, cx=0.5, ang=45), _hp(80, 2, cx=-0.5, cy=0.7, r=0.2, ang=40), _hp(100, 2, cx=-0.5, cy=0.7, r=0.2, ang=170)])}      # the ENDING ends on his back
+    cov = qg.check_framing([_hp(0, 0, hidden=0.6, by="door_leaf")])
+    assert [x["rule"] for x in cov] == ["face_covered"] and "door_leaf" in cov[0]["detail"]
+
+
+def test_insert_product_gate_uses_visible_pixels_not_the_mesh_box_and_autofix_comes_in():
+    """Dec 8 (Nintendo tt50 inserts: the probe said 0.29 of the frame for a small cartridge): the size rule reads the mask-pass VISIBLE product area (hands in front do not count, nor the AABB of hidden / white-on-white parts); a low-contrast product is unreadable"""
+    shots = [{"build": {"pieces": []}, "act": {"kind": "show_product", "pins": 1}}]
+    pr_ = {"f": 5, "shot": 0, "pins": True, "insert": False, "hero": {"hPct": 0, "box": [None] * 4}, "text": {"n": 0, "off": 0}, "product": {"colours": 4, "area": 0.29, "box": [-0.4, -0.5, 0.7, 0.4], "vis": 0.04, "vbox": [-0.2, 0.1, 0.25, 0.5], "contrast": 0.3, "hands": 0.1}}
+    v = qg.check_build([pr_], shots)
+    assert {"product_small", "product_unreadable"} <= {x["rule"] for x in v}
+    ok = dict(pr_, product=dict(pr_["product"], vis=0.2, contrast=0.9))
+    assert not [x for x in qg.check_build([ok], shots) if x["rule"] in ("product_small", "product_unreadable")]
+    verdict = {"fails": v}
+    done = qg.autofix(shots, verdict)
+    assert shots[0]["act"]["pinsK"] < 1.0 and shots[0]["act"]["pinsTop"] == "pale" and done

@@ -58,7 +58,7 @@ def test_shots_stay_in_buildroom_and_pop_once():
     adds = [s["build"]["add"] for s in room if s["build"]["add"] >= 0]
     assert adds == [0, 1]
     # no random emote / sport act in a build Short: only the script's acts
-    assert {s["act"]["kind"] for s in shots if s.get("act")} <= {"type_code", "point_map", "watch_counter", "open_door"}
+    assert {s["act"]["kind"] for s in shots if s.get("act")} <= {"type_code", "point_map", "watch_counter", "open_door", "door_wave"}
 
 
 def test_trip_out_comes_back_with_pending_pieces():
@@ -112,7 +112,7 @@ def test_piece_act_map():
 def test_build_short_ends_outside_like_it_began():
     shots = toon.ah_shots(_plan())
     first, last = shots[0], shots[-1]
-    assert last["set"] in ("street", "town") and last["view"] == "ms" and last["act"]["kind"] == "open_door" and not last.get("build")
+    assert last["set"] in ("street", "town") and last["view"] == "ms" and last["act"]["kind"] == "door_wave" and not last.get("build")
     assert last["set"] == first["set"] and shots[-2]["set"] == "buildroom"
     assert last["a"] == shots[-2]["a"] + shots[-2]["n"]
 

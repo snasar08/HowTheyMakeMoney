@@ -341,7 +341,7 @@ ACT_SET.update({"hand_over": (_EVERYDAY_ANY, "office"), "pay_counter": (("store"
 # counter ticking up + cheer; carry_box: walk in through a door with a box; hand_disc: game box handed over a counter.
 BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game"]
 ACTS = ACTS + BUILD_ACTS
-ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "high_five": "walk", "push_button": "stand", "cut_ribbon": "stand", "cash_cart": "walk", "sand_wood": "stand", "mould_bricks": "stand", "staff_in": "stand", "eat_bite": "stand", "hang_sign": "stand", "place_model": "stand", "show_product": "stand", "play_game": "stand"})
+ACT_POSE.update({"type_code": "sit", "point_map": "stand", "mocap_suit": "stand", "watch_counter": "stand", "carry_box": "walk", "hand_disc": "stand", "high_five": "walk", "push_button": "stand", "cut_ribbon": "stand", "cash_cart": "walk", "sand_wood": "stand", "mould_bricks": "stand", "staff_in": "stand", "eat_bite": "stand", "hang_sign": "stand", "place_model": "stand", "show_product": "stand", "play_game": "stand", "door_wave": "stand"})
 ACT_OWN_PROPS.update({a: set() for a in BUILD_ACTS})
 ACT_SET.update({a: (("buildroom",), "buildroom") for a in BUILD_ACTS})
 ACT_SET["carry_box"] = (("buildroom", "street", "town"), "buildroom")   # the opening: he carries the first piece in through the street door
