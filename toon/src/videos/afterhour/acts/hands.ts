@@ -57,7 +57,7 @@ const cy = (p: THREE.Object3D, r: number, h: number, col: string | THREE.Materia
 const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 const KS = 2.2, KS_MID = 2.0;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
 const P0 = new Vec(0, 0.86, 0.6);
-const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1, dx = (c as unknown as { dx?: number }).dx ?? 0; return new Vec(c.heroAt[0] + P0.x + dx + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + k * (z - P0.z)); };
+const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1, dx = (c as unknown as { dx?: number }).dx ?? 0, dz = (c as unknown as { dz?: number }).dz ?? 0; return new Vec(c.heroAt[0] + P0.x + dx + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + dz + k * (z - P0.z)); };
 const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
@@ -641,7 +641,8 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
   const arg = (c.arg ?? {}) as { ks?: number; skin?: string; bg?: string; size?: string; dur?: number; t0?: number };
   const KSM = /^(serve|pour|open|write)$/.test(name) ? 1.45 : KS_MID;   // Dec 9: a tea-step mid keeps the work within HIS reach (the hands must hold what they work on: 2x objects floated out of his arms)
-  const ks = insert ? (arg.ks ?? 1.5) : KSM;
+  const ks = insert ? (arg.ks ?? 1.5) : KSM, DZ = insert || !/^(serve|pour|open|write)$/.test(name) ? 0 : -0.2;   // a tea-step mid works 20 cm nearer him: his arms reach what they hold
+  (c as unknown as { dz: number }).dz = DZ;
   (c as unknown as { ks: number }).ks = ks;
   // Dec 9: a mid shows him at the table facing his WORK in profile / three-quarter (planner arg.hs = the side of the table he stands on, -1 left / +1 right; the camera is on that side too): he turns toward the work point, never to the lens
   const hs = ((c.arg as { hs?: number } | undefined)?.hs ?? -1) < 0 ? -1 : 1, HX0 = insert ? HERO_X0 : hs * 0.4;
@@ -664,7 +665,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     RIGS.set(hero, ir);
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
-  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
+  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.position.z += DZ; G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
   if (!insert || (c.arg as { room?: boolean } | undefined)?.room !== false) cull(c, G, entry);
@@ -699,7 +700,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       return { x0, x1, y0, y1, front };
     };
     const objBox = (k: THREE.Vector3) => { const bb = worldBox(true); return bb ? projBox(bb, k) : null; };
-    const setKs = (k: number, dx = 0) => { (c as unknown as { ks: number; dx: number }).ks = k; (c as unknown as { dx: number }).dx = dx; G2.scale.setScalar(k); base = new Vec(P0.x * (1 - k) + dx, P0.y * (1 - k), P0.z * (1 - k)); };
+    const setKs = (k: number, dx = 0) => { (c as unknown as { ks: number; dx: number }).ks = k; (c as unknown as { dx: number }).dx = dx; G2.scale.setScalar(k); base = new Vec(P0.x * (1 - k) + dx, P0.y * (1 - k), P0.z * (1 - k) + DZ); };
     FITTING = true;
     if (insert) {
       // the object is framed from its MEASURED box (world bounds of its visible meshes, every pose and every moment of the shot): for each camera distance (the dolly: 1x = the planned view, then back along
