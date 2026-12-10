@@ -1,0 +1,104 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 491,
+   "detail": "same background zone, size class and facing as shot 4: background palette 0.74 > 0.7, head size 0.18 vs 0.17, facing 48.5 vs 50.0 deg"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 3,
+   "frame": 180,
+   "detail": "one flat colour covers 52% of the product (> 50%): a blank face"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.5,
+  "hero_pct_median": 47.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.19,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   -0.421,
+   -0.026,
+   0.159
+  ],
+  "2": [
+   -0.323,
+   0.2,
+   0.228
+  ],
+  "4": [
+   -0.169,
+   0.225,
+   0.175
+  ],
+  "5": [
+   -0.322,
+   -0.104,
+   0.127
+  ],
+  "7": [
+   -0.243,
+   0.077,
+   0.154
+  ],
+  "9": [
+   -0.126,
+   0.318,
+   0.235
+  ],
+  "10": [
+   -0.099,
+   0.087,
+   0.181
+  ],
+  "12": [
+   -0.406,
+   -0.105,
+   0.127
+  ],
+  "14": [
+   -0.267,
+   0.066,
+   0.146
+  ],
+  "16": [
+   -0.325,
+   0.321,
+   0.248
+  ],
+  "18": [
+   -0.197,
+   0.088,
+   0.181
+  ],
+  "19": [
+   -0.355,
+   -0.106,
+   0.127
+  ],
+  "20": [
+   0.234,
+   0.161,
+   0.158
+  ]
+ }
+}
