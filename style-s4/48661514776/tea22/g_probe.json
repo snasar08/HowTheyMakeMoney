@@ -1,0 +1,5162 @@
+[
+ {
+  "f": 5,
+  "shot": 0,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -0.845,
+    0.683,
+    1
+   ],
+   [
+    -0.131,
+    0.631,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.658,
+   "cy": 1.484,
+   "r": 0.7
+  },
+  "heroUp": 0.882,
+  "headHidden": 0,
+  "camEl": 51,
+  "face": {
+   "ang": 29,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.26,
+   1.52,
+   1.18
+  ],
+  "camq": [
+   -0.26,
+   -0.65,
+   -0.72
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.231,
+   "full": true,
+   "box": [
+    -0.687,
+    -0.32,
+    0.678,
+    0.357
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.357,
+    0.174,
+    0.357
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 4,
+   "blank": 0.65,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.818,
+     -0.297,
+     -0.248,
+     0.023
+    ],
+    [
+     0.558,
+     -0.198,
+     1.184,
+     0.154
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.76,
+   "foreLen": 0.123,
+   "foreHand": 0.16
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 13,
+  "shot": 0,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -0.871,
+    0.679,
+    1
+   ],
+   [
+    -0.15,
+    0.63,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.684,
+   "cy": 1.478,
+   "r": 0.7
+  },
+  "heroUp": 0.883,
+  "headHidden": 0,
+  "camEl": 51,
+  "face": {
+   "ang": 27,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.25,
+   1.5,
+   1.19
+  ],
+  "camq": [
+   -0.25,
+   -0.64,
+   -0.73
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.211,
+   "full": true,
+   "box": [
+    -0.738,
+    -0.388,
+    0.465,
+    0.313
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.319,
+    0.261,
+    0.319
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 4,
+   "blank": 0.52,
+   "handPen": 0.006,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.084,
+     -0.259,
+     -0.522,
+     0.057
+    ],
+    [
+     0.318,
+     -0.133,
+     0.97,
+     0.234
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.51,
+   "foreLen": 0.094,
+   "foreHand": 0.183
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 27,
+  "shot": 1,
+  "hero": {
+   "hPct": 73,
+   "fullH": 73,
+   "inFrame": true,
+   "box": [
+    -1.408,
+    -0.987,
+    0.911,
+    0.473
+   ]
+  },
+  "torso": [
+   [
+    -0.45,
+    -0.174,
+    1
+   ],
+   [
+    -0.297,
+    -0.097,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.393,
+   "cy": 0.079,
+   "r": 0.212
+  },
+  "heroUp": 0.253,
+  "headHidden": 0,
+  "camEl": 29,
+  "face": {
+   "ang": 60,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.65,
+   2.82,
+   2.82
+  ],
+  "camq": [
+   0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.043,
+   "full": true,
+   "box": [
+    0.005,
+    -0.292,
+    0.437,
+    0.109
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.294,
+    0.289,
+    0.292
+   ],
+   "face": 0,
+   "headShare": 0.106,
+   "headOver": 0.076,
+   "headClip": 1,
+   "colours": 4,
+   "blank": 0.29,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.089,
+     -0.271,
+     0.084,
+     -0.174
+    ],
+    [
+     0.109,
+     -0.133,
+     0.276,
+     -0.039
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   1,
+   1
+  ],
+  "people": [
+   [
+    -0.063,
+    -0.014,
+    0.582,
+    0.539
+   ],
+   [
+    -1.249,
+    0.518,
+    -0.978,
+    0.711
+   ],
+   [
+    -0.901,
+    0.411,
+    -0.611,
+    0.68
+   ]
+  ]
+ },
+ {
+  "f": 34,
+  "shot": 1,
+  "hero": {
+   "hPct": 74,
+   "fullH": 74.6,
+   "inFrame": true,
+   "box": [
+    -1.438,
+    -1.012,
+    0.934,
+    0.48
+   ]
+  },
+  "torso": [
+   [
+    -0.46,
+    -0.179,
+    1
+   ],
+   [
+    -0.303,
+    -0.1,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.403,
+   "cy": 0.081,
+   "r": 0.217
+  },
+  "heroUp": 0.259,
+  "headHidden": 0,
+  "camEl": 30,
+  "face": {
+   "ang": 60,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.6,
+   2.8,
+   2.76
+  ],
+  "camq": [
+   0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.043,
+   "full": true,
+   "box": [
+    0.005,
+    -0.299,
+    0.444,
+    0.092
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.294,
+    0.289,
+    0.292
+   ],
+   "face": 0,
+   "headShare": 0.111,
+   "headOver": 0.069,
+   "headClip": 1,
+   "colours": 4,
+   "blank": 0.31,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.091,
+     -0.277,
+     0.086,
+     -0.178
+    ],
+    [
+     0.111,
+     -0.136,
+     0.283,
+     -0.04
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   1,
+   1
+  ],
+  "people": [
+   [
+    -0.049,
+    -0.002,
+    0.584,
+    0.543
+   ],
+   [
+    -1.248,
+    0.527,
+    -0.972,
+    0.717
+   ],
+   [
+    -0.903,
+    0.419,
+    -0.603,
+    0.692
+   ]
+  ]
+ },
+ {
+  "f": 48,
+  "shot": 2,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -0.555,
+    0.191,
+    1
+   ],
+   [
+    0.043,
+    0.172,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.291,
+   "cy": 0.754,
+   "r": 0.494
+  },
+  "heroUp": 0.64,
+  "headHidden": 0,
+  "camEl": 20,
+  "face": {
+   "ang": 29,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.77,
+   1.24,
+   -3.28
+  ],
+  "camq": [
+   -0.41,
+   -0.22,
+   -0.88
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.197,
+   "full": true,
+   "box": [
+    -0.59,
+    -0.367,
+    0.611,
+    0.289
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.413,
+    0.429,
+    0.413
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 5,
+   "blank": 0.35,
+   "handPen": 0.004,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.021,
+     -0.429,
+     -0.441,
+     -0.102
+    ],
+    [
+     0.105,
+     -0.066,
+     0.748,
+     0.296
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.85,
+   "foreLen": 0.154,
+   "foreHand": 0.181
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 57,
+  "shot": 2,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -0.555,
+    0.19,
+    1
+   ],
+   [
+    0.043,
+    0.172,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.29,
+   "cy": 0.747,
+   "r": 0.493
+  },
+  "heroUp": 0.639,
+  "headHidden": 0,
+  "camEl": 20,
+  "face": {
+   "ang": 29,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.77,
+   1.23,
+   -3.28
+  ],
+  "camq": [
+   -0.41,
+   -0.22,
+   -0.89
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.199,
+   "full": true,
+   "box": [
+    -0.681,
+    -0.508,
+    0.474,
+    0.182
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.405,
+    0.452,
+    0.405
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 5,
+   "blank": 0.37,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.013,
+     -0.416,
+     -0.441,
+     -0.094
+    ],
+    [
+     -0.002,
+     -0.073,
+     0.629,
+     0.282
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.03,
+   "foreLen": 0.183,
+   "foreHand": 0.177
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 73,
+  "shot": 3,
+  "hero": {
+   "hPct": 75.6,
+   "fullH": 84.9,
+   "inFrame": true,
+   "box": [
+    -0.813,
+    -1.187,
+    1.441,
+    0.512
+   ]
+  },
+  "torso": [
+   [
+    0.3,
+    -0.15,
+    1
+   ],
+   [
+    0.482,
+    -0.176,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.391,
+   "cy": 0.078,
+   "r": 0.21
+  },
+  "heroUp": 0.275,
+  "headHidden": 0,
+  "camEl": 10,
+  "face": {
+   "ang": 52,
+   "fl": 0.411
+  },
+  "occluders": [
+   {
+    "name": "SphereGeometry",
+    "area": 0.283,
+    "dist": 1.07
+   },
+   {
+    "name": "SphereGeometry",
+    "area": 0.283,
+    "dist": 1.07
+   },
+   {
+    "name": "SphereGeometry",
+    "area": 0.165,
+    "dist": 1.06
+   },
+   {
+    "name": "SphereGeometry",
+    "area": 0.165,
+    "dist": 1.06
+   }
+  ],
+  "cam": [
+   1.99,
+   1.63,
+   -1.46
+  ],
+  "camq": [
+   -0.47,
+   -0.07,
+   -0.88
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.032,
+   "full": true,
+   "box": [
+    -0.432,
+    -0.303,
+    -0.002,
+    -0.005
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.294,
+    0.35,
+    0.292
+   ],
+   "face": 0,
+   "headShare": 0.104,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 5,
+   "blank": 0.25,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.255,
+     -0.139,
+     -0.073,
+     -0.036
+    ],
+    [
+     -0.109,
+     -0.225,
+     0.072,
+     -0.123
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -0.717,
+    -0.28,
+    0.004,
+    0.251
+   ],
+   [
+    0.248,
+    -16.274,
+    86.925,
+    14.403
+   ],
+   [
+    -0.052,
+    -0.139,
+    0.332,
+    0.194
+   ],
+   [
+    0.504,
+    -0.048,
+    0.74,
+    0.171
+   ],
+   [
+    0.546,
+    -0.09,
+    0.863,
+    0.169
+   ],
+   [
+    0.8,
+    -0.005,
+    0.997,
+    0.15
+   ],
+   [
+    0.615,
+    -0.023,
+    0.856,
+    0.166
+   ],
+   [
+    0.991,
+    -0.003,
+    1.187,
+    0.148
+   ],
+   [
+    0.944,
+    -0.018,
+    1.137,
+    0.142
+   ]
+  ]
+ },
+ {
+  "f": 81,
+  "shot": 3,
+  "hero": {
+   "hPct": 76.8,
+   "fullH": 89.4,
+   "inFrame": true,
+   "box": [
+    -0.844,
+    -1.253,
+    1.485,
+    0.536
+   ]
+  },
+  "torso": [
+   [
+    0.31,
+    -0.157,
+    1
+   ],
+   [
+    0.5,
+    -0.185,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.404,
+   "cy": 0.081,
+   "r": 0.217
+  },
+  "heroUp": 0.285,
+  "headHidden": 0,
+  "camEl": 11,
+  "face": {
+   "ang": 51,
+   "fl": 0.411
+  },
+  "occluders": [
+   {
+    "name": "SphereGeometry",
+    "area": 0.187,
+    "dist": 1
+   },
+   {
+    "name": "SphereGeometry",
+    "area": 0.187,
+    "dist": 1
+   }
+  ],
+  "cam": [
+   1.93,
+   1.62,
+   -1.56
+  ],
+  "camq": [
+   -0.47,
+   -0.07,
+   -0.88
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.036,
+   "full": true,
+   "box": [
+    -0.447,
+    -0.314,
+    -0.002,
+    0.009
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.294,
+    0.32,
+    0.292
+   ],
+   "face": 0,
+   "headShare": 0.111,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 5,
+   "blank": 0.24,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.264,
+     -0.161,
+     -0.076,
+     -0.055
+    ],
+    [
+     -0.113,
+     -0.234,
+     0.075,
+     -0.128
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -0.732,
+    -0.289,
+    -0.002,
+    0.25
+   ],
+   [
+    -0.059,
+    -0.143,
+    0.328,
+    0.194
+   ],
+   [
+    0.499,
+    -0.052,
+    0.737,
+    0.167
+   ],
+   [
+    0.544,
+    -0.091,
+    0.862,
+    0.168
+   ],
+   [
+    0.796,
+    -0.009,
+    0.993,
+    0.146
+   ],
+   [
+    0.611,
+    -0.028,
+    0.851,
+    0.162
+   ],
+   [
+    0.987,
+    -0.007,
+    1.183,
+    0.144
+   ],
+   [
+    0.938,
+    -0.022,
+    1.137,
+    0.14
+   ]
+  ]
+ },
+ {
+  "f": 97,
+  "shot": 4,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    0.839,
+    0.178,
+    1
+   ],
+   [
+    1.167,
+    0.114,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.071,
+   "cy": 0.701,
+   "r": 0.482
+  },
+  "heroUp": 0.62,
+  "headHidden": 0,
+  "camEl": 18,
+  "face": {
+   "ang": 61,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.44,
+   1.33,
+   -3.81
+  ],
+  "camq": [
+   -0.95,
+   -0.26,
+   -0.17
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.171,
+   "full": true,
+   "box": [
+    -0.573,
+    -0.299,
+    0.744,
+    0.221
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.235,
+    0.15,
+    0.263
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.9,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.039,
+     -0.149,
+     -0.544,
+     0.13
+    ],
+    [
+     0.404,
+     -0.121,
+     0.841,
+     0.125
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.85,
+   "foreLen": 0.104,
+   "foreHand": 0.123
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 108,
+  "shot": 4,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    0.834,
+    0.177,
+    1
+   ],
+   [
+    1.165,
+    0.116,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.063,
+   "cy": 0.696,
+   "r": 0.48
+  },
+  "heroUp": 0.618,
+  "headHidden": 0,
+  "camEl": 18,
+  "face": {
+   "ang": 60,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.44,
+   1.33,
+   -3.81
+  ],
+  "camq": [
+   -0.95,
+   -0.25,
+   -0.17
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.15,
+   "full": true,
+   "box": [
+    -0.519,
+    -0.397,
+    0.665,
+    0.11
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.256,
+    0.15,
+    0.264
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.97,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.939,
+     -0.163,
+     -0.502,
+     0.082
+    ],
+    [
+     0.363,
+     -0.153,
+     0.764,
+     0.073
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.03,
+   "foreLen": 0.116,
+   "foreHand": 0.113
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 126,
+  "shot": 5,
+  "hero": {
+   "hPct": 68.6,
+   "fullH": 68.6,
+   "inFrame": true,
+   "box": [
+    -1.409,
+    -0.701,
+    0.911,
+    0.671
+   ]
+  },
+  "torso": [
+   [
+    -0.45,
+    0.077,
+    1
+   ],
+   [
+    -0.298,
+    0.134,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.394,
+   "cy": 0.335,
+   "r": 0.212
+  },
+  "heroUp": 0.264,
+  "headHidden": 0,
+  "camEl": 21,
+  "face": {
+   "ang": 61,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.37,
+   2.36,
+   -1.6
+  ],
+  "camq": [
+   0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.032,
+   "full": true,
+   "box": [
+    0.041,
+    -0.024,
+    0.441,
+    0.3
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.243,
+    0.15,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.106,
+   "headOver": 0.021,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.42,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.064,
+     0.003,
+     0.111,
+     0.101
+    ],
+    [
+     0.098,
+     0.072,
+     0.263,
+     0.165
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -1.148,
+    0.507,
+    -0.815,
+    0.746
+   ],
+   [
+    -0.614,
+    0.358,
+    -0.239,
+    0.725
+   ]
+  ]
+ },
+ {
+  "f": 135,
+  "shot": 5,
+  "hero": {
+   "hPct": 70,
+   "fullH": 70,
+   "inFrame": true,
+   "box": [
+    -1.438,
+    -0.721,
+    0.935,
+    0.68
+   ]
+  },
+  "torso": [
+   [
+    -0.46,
+    0.077,
+    1
+   ],
+   [
+    -0.303,
+    0.135,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.403,
+   "cy": 0.343,
+   "r": 0.217
+  },
+  "heroUp": 0.27,
+  "headHidden": 0,
+  "camEl": 22,
+  "face": {
+   "ang": 61,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.32,
+   2.34,
+   -1.65
+  ],
+  "camq": [
+   0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.037,
+   "full": true,
+   "box": [
+    0.043,
+    -0.025,
+    0.456,
+    0.336
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.243,
+    0.15,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.111,
+   "headOver": 0.028,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.38,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.064,
+     0.002,
+     0.115,
+     0.103
+    ],
+    [
+     0.102,
+     0.073,
+     0.27,
+     0.168
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -1.147,
+    0.519,
+    -0.811,
+    0.754
+   ],
+   [
+    -0.617,
+    0.366,
+    -0.228,
+    0.736
+   ]
+  ]
+ },
+ {
+  "f": 153,
+  "shot": 6,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    1.107,
+    0.447,
+    1
+   ],
+   [
+    1.613,
+    0.271,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.713,
+   "cy": 1.238,
+   "r": 0.779
+  },
+  "heroUp": 0.953,
+  "headHidden": 0,
+  "camEl": 58,
+  "face": {
+   "ang": 54,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.6,
+   1.47,
+   0.71
+  ],
+  "camq": [
+   -0.83,
+   -0.54,
+   -0.15
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.256,
+   "full": true,
+   "box": [
+    -0.447,
+    -0.542,
+    0.593,
+    0.445
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.418,
+    0.593,
+    0.313
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.48,
+   "handPen": 0.007,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.841,
+     -0.256,
+     -0.302,
+     0.047
+    ],
+    [
+     -0.054,
+     -0.106,
+     0.709,
+     0.323
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.84,
+   "foreLen": 0.179,
+   "foreHand": 0.214
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 165,
+  "shot": 6,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    1.076,
+    0.445,
+    1
+   ],
+   [
+    1.592,
+    0.279,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.661,
+   "cy": 1.226,
+   "r": 0.767
+  },
+  "heroUp": 0.943,
+  "headHidden": 0,
+  "camEl": 57,
+  "face": {
+   "ang": 52,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.6,
+   1.45,
+   0.72
+  ],
+  "camq": [
+   -0.84,
+   -0.52,
+   -0.17
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.271,
+   "full": true,
+   "box": [
+    -0.448,
+    -0.595,
+    0.61,
+    0.432
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.418,
+    0.632,
+    0.313
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.46,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.852,
+     -0.265,
+     -0.308,
+     0.042
+    ],
+    [
+     -0.015,
+     -0.053,
+     0.765,
+     0.386
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.77,
+   "foreLen": 0.169,
+   "foreHand": 0.219
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.016,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 185,
+  "shot": 7,
+  "hero": {
+   "hPct": 73.9,
+   "fullH": 73.9,
+   "inFrame": true,
+   "box": [
+    -0.846,
+    -0.842,
+    1.613,
+    0.637
+   ]
+  },
+  "torso": [
+   [
+    0.312,
+    0.115,
+    1
+   ],
+   [
+    0.441,
+    0.071,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.392,
+   "cy": 0.332,
+   "r": 0.211
+  },
+  "heroUp": 0.269,
+  "headHidden": 0,
+  "camEl": 17,
+  "face": {
+   "ang": 61,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.91,
+   2.02,
+   -0.08
+  ],
+  "camq": [
+   -0.58,
+   -0.33,
+   -0.74
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.036,
+   "full": true,
+   "box": [
+    -0.515,
+    -0.017,
+    0.003,
+    0.261
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.105,
+   "headOver": 0.028,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.43,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.133,
+     0.182,
+     0.032,
+     0.275
+    ],
+    [
+     -0.051,
+     0.154,
+     0.116,
+     0.248
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   0
+  ],
+  "people": [
+   [
+    0.128,
+    0.136,
+    0.794,
+    0.615
+   ],
+   [
+    -1.009,
+    -0.107,
+    -0.108,
+    0.549
+   ],
+   [
+    0.63,
+    0.265,
+    1.052,
+    0.594
+   ]
+  ]
+ },
+ {
+  "f": 195,
+  "shot": 7,
+  "hero": {
+   "hPct": 77.6,
+   "fullH": 77.6,
+   "inFrame": true,
+   "box": [
+    -0.875,
+    -0.878,
+    1.665,
+    0.674
+   ]
+  },
+  "torso": [
+   [
+    0.321,
+    0.117,
+    1
+   ],
+   [
+    0.454,
+    0.072,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.404,
+   "cy": 0.344,
+   "r": 0.217
+  },
+  "heroUp": 0.277,
+  "headHidden": 0,
+  "camEl": 17,
+  "face": {
+   "ang": 61,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.86,
+   1.97,
+   -0.16
+  ],
+  "camq": [
+   -0.58,
+   -0.32,
+   -0.75
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.038,
+   "full": true,
+   "box": [
+    -0.53,
+    -0.017,
+    0.003,
+    0.268
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.111,
+   "headOver": 0.028,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.42,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.137,
+     0.188,
+     0.033,
+     0.283
+    ],
+    [
+     -0.053,
+     0.158,
+     0.119,
+     0.255
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   0
+  ],
+  "people": [
+   [
+    0.134,
+    0.132,
+    0.806,
+    0.615
+   ],
+   [
+    -1.022,
+    -0.112,
+    -0.109,
+    0.551
+   ],
+   [
+    0.64,
+    0.263,
+    1.065,
+    0.596
+   ]
+  ]
+ },
+ {
+  "f": 214,
+  "shot": 8,
+  "hero": {
+   "hPct": 89.8,
+   "fullH": 125.7,
+   "inFrame": false,
+   "box": [
+    -1.434,
+    -1.719,
+    1.432,
+    0.795
+   ]
+  },
+  "torso": [
+   [
+    -0.214,
+    -0.254,
+    1
+   ],
+   [
+    -0.074,
+    -0.23,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.138,
+   "cy": 0.079,
+   "r": 0.271
+  },
+  "heroUp": 0.359,
+  "headHidden": 0,
+  "camEl": 7,
+  "face": {
+   "ang": 73,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -2.12,
+   1.33,
+   -0.92
+  ],
+  "camq": [
+   0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.053,
+   "full": false,
+   "box": [
+    0.326,
+    -0.387,
+    1.018,
+    -0.07
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.173,
+   "headOver": 0.028,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.4,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.195,
+     -0.154,
+     0.413,
+     -0.032
+    ],
+    [
+     0.412,
+     -0.148,
+     0.612,
+     -0.036
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   1
+  ],
+  "people": [
+   [
+    -0.822,
+    -0.269,
+    -0.499,
+    0.043
+   ]
+  ]
+ },
+ {
+  "f": 226,
+  "shot": 8,
+  "hero": {
+   "hPct": 91,
+   "fullH": 131,
+   "inFrame": false,
+   "box": [
+    -1.463,
+    -1.8,
+    1.469,
+    0.819
+   ]
+  },
+  "torso": [
+   [
+    -0.219,
+    -0.263,
+    1
+   ],
+   [
+    -0.074,
+    -0.238,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.141,
+   "cy": 0.08,
+   "r": 0.277
+  },
+  "heroUp": 0.368,
+  "headHidden": 0,
+  "camEl": 7,
+  "face": {
+   "ang": 73,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -2.08,
+   1.33,
+   -0.96
+  ],
+  "camq": [
+   0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.054,
+   "full": false,
+   "box": [
+    0.334,
+    -0.397,
+    1.043,
+    -0.072
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.181,
+   "headOver": 0.028,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.38,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.2,
+     -0.158,
+     0.423,
+     -0.033
+    ],
+    [
+     0.422,
+     -0.152,
+     0.625,
+     -0.037
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.011,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "signs": [
+   1
+  ],
+  "people": [
+   [
+    -0.82,
+    -0.271,
+    -0.494,
+    0.039
+   ]
+  ]
+ },
+ {
+  "f": 246,
+  "shot": 9,
+  "hero": {
+   "hPct": 89.4,
+   "fullH": 95.7,
+   "inFrame": true,
+   "box": [
+    -1.658,
+    -1.126,
+    1.689,
+    0.788
+   ]
+  },
+  "torso": [
+   [
+    0.047,
+    0.102,
+    1
+   ],
+   [
+    0.211,
+    0.01,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.137,
+   "cy": 0.334,
+   "r": 0.269
+  },
+  "heroUp": 0.321,
+  "headHidden": 0,
+  "camEl": 31,
+  "face": {
+   "ang": 59,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   2,
+   2.46,
+   -2.42
+  ],
+  "camq": [
+   -0.45,
+   -0.52,
+   -0.73
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.068,
+   "full": false,
+   "box": [
+    -1.019,
+    -0.108,
+    -0.321,
+    0.29
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.171,
+   "headOver": 0.069,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.44,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.519,
+     0.166,
+     -0.311,
+     0.282
+    ],
+    [
+     -0.411,
+     0.127,
+     -0.202,
+     0.245
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -0.939,
+    0.263,
+    -0.017,
+    0.931
+   ],
+   [
+    -0.022,
+    0.512,
+    0.46,
+    0.946
+   ],
+   [
+    0.666,
+    0.679,
+    1.01,
+    0.972
+   ],
+   [
+    0.683,
+    0.597,
+    1.142,
+    0.941
+   ],
+   [
+    0.813,
+    0.727,
+    1.165,
+    0.982
+   ]
+  ]
+ },
+ {
+  "f": 256,
+  "shot": 9,
+  "hero": {
+   "hPct": 90.3,
+   "fullH": 98.3,
+   "inFrame": false,
+   "box": [
+    -1.723,
+    -1.16,
+    1.74,
+    0.806
+   ]
+  },
+  "torso": [
+   [
+    0.047,
+    0.103,
+    1
+   ],
+   [
+    0.218,
+    0.008,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.141,
+   "cy": 0.343,
+   "r": 0.278
+  },
+  "heroUp": 0.33,
+  "headHidden": 0,
+  "camEl": 32,
+  "face": {
+   "ang": 59,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.95,
+   2.44,
+   -2.48
+  ],
+  "camq": [
+   -0.44,
+   -0.53,
+   -0.72
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.069,
+   "full": false,
+   "box": [
+    -1.05,
+    -0.112,
+    -0.33,
+    0.298
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.439,
+    0.488,
+    0.5
+   ],
+   "face": 0,
+   "headShare": 0.182,
+   "headOver": 0.069,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.44,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.534,
+     0.17,
+     -0.321,
+     0.29
+    ],
+    [
+     -0.423,
+     0.129,
+     -0.208,
+     0.25
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    -0.964,
+    0.273,
+    -0.027,
+    0.95
+   ],
+   [
+    -0.033,
+    0.528,
+    0.453,
+    0.97
+   ],
+   [
+    0.657,
+    0.696,
+    1.006,
+    0.991
+   ],
+   [
+    0.682,
+    0.613,
+    1.137,
+    0.965
+   ],
+   [
+    0.807,
+    0.744,
+    1.159,
+    1.001
+   ]
+  ]
+ },
+ {
+  "f": 278,
+  "shot": 10,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    4.089,
+    -0.101,
+    1
+   ],
+   [
+    3.865,
+    -0.791,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 12.022,
+   "cy": 2.799,
+   "r": 4.495
+  },
+  "heroUp": 4.014,
+  "headHidden": 0,
+  "camEl": 77,
+  "face": {
+   "ang": 72,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "cam": [
+   0.27,
+   1.45,
+   0.19
+  ],
+  "camq": [
+   -0.49,
+   -0.65,
+   0.58
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.223,
+   "full": true,
+   "box": [
+    -0.693,
+    -0.443,
+    0.417,
+    0.36
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.541,
+    0.642,
+    0.228
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 7,
+   "blank": 0.34,
+   "handPen": 0.007,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.146,
+     -0.478,
+     -0.438,
+     -0.08
+    ],
+    [
+     0.392,
+     0.047,
+     1.117,
+     0.455
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.32,
+   "foreLen": 0.064,
+   "foreHand": 0.204
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.012,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 46,
+   "away": 133,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 294,
+  "shot": 10,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    4.04,
+    -0.087,
+    1
+   ],
+   [
+    3.885,
+    -0.771,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 11.758,
+   "cy": 2.857,
+   "r": 4.366
+  },
+  "heroUp": 3.968,
+  "headHidden": 0,
+  "camEl": 77,
+  "face": {
+   "ang": 71,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "cam": [
+   0.28,
+   1.44,
+   0.2
+  ],
+  "camq": [
+   -0.51,
+   -0.64,
+   0.58
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.214,
+   "full": true,
+   "box": [
+    -0.693,
+    -0.451,
+    0.389,
+    0.341
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.52,
+    0.624,
+    0.228
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 7,
+   "blank": 0.36,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -1.159,
+     -0.491,
+     -0.44,
+     -0.087
+    ],
+    [
+     0.4,
+     0.027,
+     1.129,
+     0.437
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.31,
+   "foreLen": 0.064,
+   "foreHand": 0.205
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.015,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 49,
+   "away": 134,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 323,
+  "shot": 11,
+  "insert": true,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -2.921,
+    -0.164,
+    1
+   ],
+   [
+    -1.705,
+    0.105,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -3.034,
+   "cy": 0.951,
+   "r": 0.988
+  },
+  "heroUp": 1.112,
+  "headHidden": 0,
+  "camEl": 52,
+  "face": {
+   "ang": 16,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "cam": [
+   -0.65,
+   1.58,
+   1.06
+  ],
+  "camq": [
+   0.7,
+   -0.52,
+   -0.49
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.317,
+   "full": true,
+   "box": [
+    -0.68,
+    -0.544,
+    0.591,
+    0.454
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.281,
+    0.379,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.38,
+   "handPen": 0.007,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.934,
+     -0.447,
+     -0.373,
+     -0.132
+    ],
+    [
+     -0.062,
+     0.279,
+     0.523,
+     0.608
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.3,
+   "foreLen": 0.214,
+   "foreHand": 0.165
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.012,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 46,
+   "away": 155,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 338,
+  "shot": 11,
+  "insert": true,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -2.955,
+    -0.177,
+    1
+   ],
+   [
+    -1.719,
+    0.095,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -3.076,
+   "cy": 0.97,
+   "r": 1.001
+  },
+  "heroUp": 1.131,
+  "headHidden": 0,
+  "camEl": 52,
+  "face": {
+   "ang": 16,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "cam": [
+   -0.65,
+   1.56,
+   1.06
+  ],
+  "camq": [
+   0.7,
+   -0.52,
+   -0.49
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.294,
+   "full": true,
+   "box": [
+    -0.67,
+    -0.55,
+    0.583,
+    0.389
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.281,
+    0.341,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 7,
+   "blank": 0.42,
+   "handPen": 0.007,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.947,
+     -0.452,
+     -0.378,
+     -0.131
+    ],
+    [
+     -0.065,
+     0.214,
+     0.515,
+     0.541
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.32,
+   "foreLen": 0.216,
+   "foreHand": 0.163
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.014,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 49,
+   "away": 154,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   0,
+   0
+  ]
+ },
+ {
+  "f": 367,
+  "shot": 12,
+  "hero": {
+   "hPct": 68.1,
+   "fullH": 68.1,
+   "inFrame": true,
+   "box": [
+    -1.189,
+    -0.732,
+    1.129,
+    0.631
+   ]
+  },
+  "torso": [
+   [
+    -0.187,
+    0.071,
+    1
+   ],
+   [
+    -0.08,
+    0.115,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.138,
+   "cy": 0.333,
+   "r": 0.211
+  },
+  "heroUp": 0.269,
+  "headHidden": 0,
+  "camEl": 16,
+  "face": {
+   "ang": 72,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -2.34,
+   2.02,
+   2.74
+  ],
+  "camq": [
+   0.58,
+   -0.33,
+   -0.74
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.048,
+   "full": true,
+   "box": [
+    0.267,
+    -0.026,
+    0.799,
+    0.333
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.505,
+    0.554,
+    0.228
+   ],
+   "face": 0,
+   "headShare": 0.105,
+   "headOver": 0.042,
+   "headClip": 1,
+   "colours": 8,
+   "blank": 0.38,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.197,
+     0.011,
+     0.371,
+     0.109
+    ],
+    [
+     0.332,
+     0.19,
+     0.498,
+     0.283
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 49,
+   "away": 140,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   1
+  ],
+  "people": [
+   [
+    -0.089,
+    0.045,
+    0.517,
+    0.545
+   ],
+   [
+    -1.087,
+    0.322,
+    -0.783,
+    0.581
+   ]
+  ]
+ },
+ {
+  "f": 383,
+  "shot": 12,
+  "hero": {
+   "hPct": 71.1,
+   "fullH": 71.1,
+   "inFrame": true,
+   "box": [
+    -1.223,
+    -0.76,
+    1.162,
+    0.661
+   ]
+  },
+  "torso": [
+   [
+    -0.192,
+    0.072,
+    1
+   ],
+   [
+    -0.082,
+    0.117,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.141,
+   "cy": 0.344,
+   "r": 0.217
+  },
+  "heroUp": 0.277,
+  "headHidden": 0,
+  "camEl": 16,
+  "face": {
+   "ang": 72,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -2.29,
+   1.97,
+   2.66
+  ],
+  "camq": [
+   0.58,
+   -0.32,
+   -0.75
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.043,
+   "full": true,
+   "box": [
+    0.275,
+    -0.025,
+    0.833,
+    0.28
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.541,
+    0.399,
+    0.228
+   ],
+   "face": 0,
+   "headShare": 0.111,
+   "headOver": 0.021,
+   "headClip": 1,
+   "colours": 8,
+   "blank": 0.39,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.205,
+     0.012,
+     0.384,
+     0.113
+    ],
+    [
+     0.346,
+     0.143,
+     0.513,
+     0.237
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.121,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 22,
+   "away": 140,
+   "pouring": false,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "signs": [
+   1
+  ],
+  "people": [
+   [
+    -0.121,
+    0.043,
+    0.551,
+    0.555
+   ],
+   [
+    -1.098,
+    0.319,
+    -0.792,
+    0.581
+   ]
+  ]
+ },
+ {
+  "f": 414,
+  "shot": 13,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -2.716,
+    -2.624,
+    1
+   ],
+   [
+    -2.52,
+    -0.964,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -8.43,
+   "cy": -0.66,
+   "r": 5.064
+  },
+  "heroUp": 3.038,
+  "headHidden": 0,
+  "camEl": 67,
+  "face": {
+   "ang": 43,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "cam": [
+   -0.66,
+   1.68,
+   0.3
+  ],
+  "camq": [
+   0.66,
+   -0.64,
+   0.38
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.27,
+   "full": true,
+   "box": [
+    -0.82,
+    -0.514,
+    0.351,
+    0.408
+   ],
+   "occ": [],
+   "sleeve": 0.015,
+   "wsize": [
+    0.281,
+    0.331,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.44,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.544,
+     0.194,
+     0.012,
+     0.507
+    ],
+    [
+     0.133,
+     -0.408,
+     0.674,
+     -0.104
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.33,
+   "foreLen": 0.207,
+   "foreHand": 0.156
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.012,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 59,
+   "away": 163,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  }
+ },
+ {
+  "f": 432,
+  "shot": 13,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -2.73,
+    -2.707,
+    1
+   ],
+   [
+    -2.534,
+    -0.994,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -9.052,
+   "cy": -0.646,
+   "r": 5.506
+  },
+  "heroUp": 3.285,
+  "headHidden": 0,
+  "camEl": 67,
+  "face": {
+   "ang": 43,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "cam": [
+   -0.65,
+   1.67,
+   0.3
+  ],
+  "camq": [
+   0.66,
+   -0.64,
+   0.39
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.313,
+   "full": true,
+   "box": [
+    -0.859,
+    -0.52,
+    0.375,
+    0.494
+   ],
+   "occ": [],
+   "sleeve": 0.014,
+   "wsize": [
+    0.281,
+    0.376,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 5,
+   "blank": 0.38,
+   "handPen": 0.005,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.568,
+     0.282,
+     0.015,
+     0.61
+    ],
+    [
+     0.138,
+     -0.41,
+     0.684,
+     -0.103
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 1.24,
+   "foreLen": 0.204,
+   "foreHand": 0.164
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.015,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 60,
+   "away": 163,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  }
+ },
+ {
+  "f": 466,
+  "shot": 14,
+  "hero": {
+   "hPct": 72.4,
+   "fullH": 78.5,
+   "inFrame": true,
+   "box": [
+    -0.869,
+    -1.12,
+    1.586,
+    0.449
+   ]
+  },
+  "torso": [
+   [
+    0.297,
+    -0.101,
+    1
+   ],
+   [
+    0.45,
+    -0.178,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.394,
+   "cy": 0.079,
+   "r": 0.212
+  },
+  "heroUp": 0.254,
+  "headHidden": 0,
+  "camEl": 31,
+  "face": {
+   "ang": 55,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.65,
+   2.82,
+   2.82
+  ],
+  "camq": [
+   -0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.059,
+   "full": true,
+   "box": [
+    -0.598,
+    -0.294,
+    0.014,
+    0.092
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.456,
+    0.414,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.106,
+   "headOver": 0.063,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.29,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.282,
+     -0.077,
+     -0.113,
+     0.018
+    ],
+    [
+     -0.119,
+     -0.239,
+     0.056,
+     -0.14
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 60,
+   "away": 132,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "people": [
+   [
+    0.34,
+    0.287,
+    0.867,
+    0.676
+   ],
+   [
+    -0.227,
+    0.095,
+    0.378,
+    0.578
+   ],
+   [
+    0.639,
+    0.409,
+    0.989,
+    0.695
+   ]
+  ]
+ },
+ {
+  "f": 484,
+  "shot": 14,
+  "hero": {
+   "hPct": 72.8,
+   "fullH": 80.2,
+   "inFrame": true,
+   "box": [
+    -0.89,
+    -1.147,
+    1.619,
+    0.456
+   ]
+  },
+  "torso": [
+   [
+    0.302,
+    -0.104,
+    1
+   ],
+   [
+    0.459,
+    -0.182,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.403,
+   "cy": 0.08,
+   "r": 0.216
+  },
+  "heroUp": 0.258,
+  "headHidden": 0,
+  "camEl": 32,
+  "face": {
+   "ang": 55,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.61,
+   2.8,
+   2.76
+  ],
+  "camq": [
+   -0.48,
+   -0.43,
+   -0.77
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.04,
+   "full": true,
+   "box": [
+    -0.507,
+    -0.301,
+    0.015,
+    0.008
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.361,
+    0.299,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.11,
+   "headOver": 0.035,
+   "headClip": 1,
+   "colours": 8,
+   "blank": 0.39,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.278,
+     -0.15,
+     -0.108,
+     -0.055
+    ],
+    [
+     -0.121,
+     -0.244,
+     0.057,
+     -0.143
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.163,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 12,
+   "away": 130,
+   "pouring": false,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "people": [
+   [
+    0.337,
+    0.293,
+    0.864,
+    0.684
+   ],
+   [
+    -0.232,
+    0.099,
+    0.374,
+    0.585
+   ],
+   [
+    0.637,
+    0.417,
+    0.986,
+    0.706
+   ],
+   [
+    0.996,
+    0.515,
+    1.26,
+    0.726
+   ]
+  ]
+ },
+ {
+  "f": 519,
+  "shot": 15,
+  "hero": {
+   "hPct": 100,
+   "fullH": 124.5,
+   "inFrame": false,
+   "box": [
+    -1.435,
+    -1.238,
+    1.433,
+    1.252
+   ]
+  },
+  "torso": [
+   [
+    -0.214,
+    0.022,
+    1
+   ],
+   [
+    -0.074,
+    0.011,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.138,
+   "cy": 0.335,
+   "r": 0.271
+  },
+  "heroUp": 0.358,
+  "headHidden": 0,
+  "camEl": -2,
+  "face": {
+   "ang": 73,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.51,
+   0.93,
+   -2.53
+  ],
+  "camq": [
+   0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.066,
+   "full": false,
+   "box": [
+    0.368,
+    -0.12,
+    1.062,
+    0.3
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.44,
+    0.414,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.173,
+   "headOver": 0.042,
+   "headClip": 1,
+   "colours": 6,
+   "blank": 0.27,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.326,
+     -0.066,
+     0.567,
+     0.07
+    ],
+    [
+     0.474,
+     0.081,
+     0.69,
+     0.203
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 60,
+   "away": 146,
+   "pouring": true,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "people": [
+   [
+    -0.798,
+    -0.233,
+    -0.418,
+    0.131
+   ]
+  ]
+ },
+ {
+  "f": 537,
+  "shot": 15,
+  "hero": {
+   "hPct": 100,
+   "fullH": 129.5,
+   "inFrame": false,
+   "box": [
+    -1.463,
+    -1.294,
+    1.469,
+    1.297
+   ]
+  },
+  "torso": [
+   [
+    -0.219,
+    0.02,
+    1
+   ],
+   [
+    -0.074,
+    0.01,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -0.141,
+   "cy": 0.342,
+   "r": 0.277
+  },
+  "heroUp": 0.366,
+  "headHidden": 0,
+  "camEl": -2,
+  "face": {
+   "ang": 72,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   -1.47,
+   0.93,
+   -2.57
+  ],
+  "camq": [
+   0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.049,
+   "full": false,
+   "box": [
+    0.378,
+    -0.123,
+    1.001,
+    0.189
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.346,
+    0.299,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0.181,
+   "headOver": 0.007,
+   "headClip": 1,
+   "colours": 7,
+   "blank": 0.37,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     0.335,
+     -0.068,
+     0.582,
+     0.071
+    ],
+    [
+     0.485,
+     -0.016,
+     0.709,
+     0.109
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.163,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "held": {
+   "up": 12,
+   "away": 144,
+   "pouring": false,
+   "over": true,
+   "spoutHidden": false,
+   "cupHidden": false,
+   "tipIn": true,
+   "cupIn": true
+  },
+  "people": [
+   [
+    -0.804,
+    -0.236,
+    -0.406,
+    0.133
+   ]
+  ]
+ },
+ {
+  "f": 569,
+  "shot": 16,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    0.938,
+    0.468,
+    1
+   ],
+   [
+    1.317,
+    0.327,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.367,
+   "cy": 1.116,
+   "r": 0.632
+  },
+  "heroUp": 0.785,
+  "headHidden": 0,
+  "camEl": 54,
+  "face": {
+   "ang": 58,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   0.82,
+   1.52,
+   0.74
+  ],
+  "camq": [
+   -0.83,
+   -0.54,
+   -0.15
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.251,
+   "full": true,
+   "box": [
+    -0.488,
+    -0.539,
+    0.715,
+    0.296
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.463,
+    0.21,
+    0.266
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 8,
+   "blank": 0.37,
+   "handPen": 0.006,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.781,
+     -0.041,
+     -0.361,
+     0.195
+    ],
+    [
+     0.12,
+     -0.34,
+     0.711,
+     -0.007
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.96,
+   "foreLen": 0.113,
+   "foreHand": 0.118
+  },
+  "pen": {
+   "share": 0.0494,
+   "onPaper": true,
+   "gap": 0.0082,
+   "inFrame": true,
+   "covered": false,
+   "tip": [
+    0.031,
+    0.887,
+    0.6
+   ]
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 585,
+  "shot": 16,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    0.91,
+    0.464,
+    1
+   ],
+   [
+    1.298,
+    0.331,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 1.327,
+   "cy": 1.108,
+   "r": 0.625
+  },
+  "heroUp": 0.778,
+  "headHidden": 0,
+  "camEl": 53,
+  "face": {
+   "ang": 56,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "cam": [
+   0.82,
+   1.5,
+   0.76
+  ],
+  "camq": [
+   -0.84,
+   -0.52,
+   -0.17
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.33,
+   "full": true,
+   "box": [
+    -0.495,
+    -0.68,
+    0.872,
+    0.286
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.535,
+    0.208,
+    0.266
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 9,
+   "blank": 0.29,
+   "handPen": 0.004,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.795,
+     -0.048,
+     -0.372,
+     0.19
+    ],
+    [
+     0.085,
+     -0.454,
+     0.73,
+     -0.091
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.96,
+   "foreLen": 0.114,
+   "foreHand": 0.119
+  },
+  "pen": {
+   "share": 0.0613,
+   "onPaper": true,
+   "gap": 0.0059,
+   "inFrame": true,
+   "covered": false,
+   "tip": [
+    0.105,
+    0.88,
+    0.631
+   ]
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.012,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 614,
+  "shot": 17,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -3.066,
+    -0.08,
+    1
+   ],
+   [
+    -1.85,
+    0.115,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -2.814,
+   "cy": 1.255,
+   "r": 1.064
+  },
+  "heroUp": 1.324,
+  "headHidden": 0,
+  "camEl": 44,
+  "face": {
+   "ang": 46,
+   "fl": 0.414
+  },
+  "occluders": [],
+  "cam": [
+   -1.08,
+   1.25,
+   0.72
+  ],
+  "camq": [
+   0.95,
+   -0.28,
+   -0.13
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.178,
+   "full": true,
+   "box": [
+    -0.479,
+    -0.304,
+    0.889,
+    0.216
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.189,
+    0.101,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.8,
+   "handPen": 0.004,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.98,
+     -0.125,
+     -0.432,
+     0.184
+    ],
+    [
+     0.26,
+     0.125,
+     0.763,
+     0.408
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.93,
+   "foreLen": 0.132,
+   "foreHand": 0.141
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.013,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 629,
+  "shot": 17,
+  "hero": {
+   "hPct": null,
+   "fullH": null,
+   "inFrame": false,
+   "box": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "torso": [
+   [
+    -3.063,
+    -0.072,
+    1
+   ],
+   [
+    -1.849,
+    0.116,
+    1
+   ]
+  ],
+  "head": {
+   "cx": -2.796,
+   "cy": 1.258,
+   "r": 1.06
+  },
+  "heroUp": 1.323,
+  "headHidden": 0,
+  "camEl": 44,
+  "face": {
+   "ang": 46,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "cam": [
+   -1.08,
+   1.25,
+   0.72
+  ],
+  "camq": [
+   0.96,
+   -0.27,
+   -0.13
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": true,
+  "obj": {
+   "share": 0.175,
+   "full": true,
+   "box": [
+    -0.475,
+    -0.299,
+    0.891,
+    0.214
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.189,
+    0.101,
+    0.189
+   ],
+   "face": 0,
+   "headShare": 0,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 3,
+   "blank": 0.8,
+   "handPen": 0.004,
+   "handsIn": 2,
+   "handBoxes": [
+    [
+     -0.976,
+     -0.122,
+     -0.428,
+     0.187
+    ],
+    [
+     0.261,
+     0.127,
+     0.762,
+     0.409
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0.93,
+   "foreLen": 0.131,
+   "foreHand": 0.141
+  },
+  "arms": [
+   {
+    "shoulder": false,
+    "hand": false
+   },
+   {
+    "shoulder": false,
+    "hand": false
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.007,
+  "idle": true,
+  "text": {
+   "n": 0,
+   "off": 0
+  }
+ },
+ {
+  "f": 658,
+  "shot": 18,
+  "hero": {
+   "hPct": 98.3,
+   "fullH": 150.8,
+   "inFrame": false,
+   "box": [
+    -1.483,
+    -2.049,
+    1.653,
+    0.967
+   ]
+  },
+  "torso": [
+   [
+    0.074,
+    -0.228,
+    1
+   ],
+   [
+    0.214,
+    -0.251,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.138,
+   "cy": 0.079,
+   "r": 0.271
+  },
+  "heroUp": 0.36,
+  "headHidden": 0,
+  "camEl": 7,
+  "face": {
+   "ang": 67,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.72,
+   1.33,
+   -0.92
+  ],
+  "camq": [
+   -0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.029,
+   "full": true,
+   "box": [
+    -0.942,
+    -0.391,
+    -0.357,
+    -0.191
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.359,
+    0.211,
+    0.266
+   ],
+   "face": 0,
+   "headShare": 0.173,
+   "headOver": 0,
+   "headClip": 1,
+   "colours": 9,
+   "blank": 0.32,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.66,
+     -0.317,
+     -0.425,
+     -0.185
+    ],
+    [
+     -0.535,
+     -0.311,
+     -0.301,
+     -0.18
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "pen": {
+   "share": 0.0117,
+   "onPaper": true,
+   "gap": 0.0089,
+   "inFrame": true,
+   "covered": false,
+   "tip": [
+    -0.435,
+    0.887,
+    -2.494
+   ]
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    0.059,
+    -0.385,
+    0.745,
+    0.132
+   ],
+   [
+    -1.297,
+    -0.624,
+    -0.299,
+    0.171
+   ],
+   [
+    0.631,
+    -0.277,
+    1.028,
+    0.061
+   ]
+  ]
+ },
+ {
+  "f": 674,
+  "shot": 18,
+  "hero": {
+   "hPct": 99.8,
+   "fullH": 158.3,
+   "inFrame": false,
+   "box": [
+    -1.524,
+    -2.17,
+    1.691,
+    0.995
+   ]
+  },
+  "torso": [
+   [
+    0.074,
+    -0.238,
+    1
+   ],
+   [
+    0.219,
+    -0.263,
+    1
+   ]
+  ],
+  "head": {
+   "cx": 0.141,
+   "cy": 0.081,
+   "r": 0.277
+  },
+  "heroUp": 0.368,
+  "headHidden": 0,
+  "camEl": 7,
+  "face": {
+   "ang": 67,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "cam": [
+   1.68,
+   1.33,
+   -0.96
+  ],
+  "camq": [
+   -0.63,
+   0.04,
+   -0.78
+  ],
+  "fov": 62,
+  "hands": true,
+  "rig": false,
+  "obj": {
+   "share": 0.044,
+   "full": true,
+   "box": [
+    -0.965,
+    -0.423,
+    -0.179,
+    -0.197
+   ],
+   "occ": [],
+   "sleeve": 0,
+   "wsize": [
+    0.545,
+    0.208,
+    0.266
+   ],
+   "face": 0,
+   "headShare": 0.181,
+   "headOver": 0.007,
+   "headClip": 1,
+   "colours": 9,
+   "blank": 0.27,
+   "handPen": 0,
+   "handsIn": 0,
+   "handBoxes": [
+    [
+     -0.686,
+     -0.321,
+     -0.464,
+     -0.195
+    ],
+    [
+     -0.627,
+     -0.369,
+     -0.365,
+     -0.222
+    ]
+   ],
+   "handGap": 0,
+   "unsup": [],
+   "fore": 0,
+   "foreLen": 0,
+   "foreHand": 0
+  },
+  "pen": {
+   "share": 0.0144,
+   "onPaper": true,
+   "gap": 0.0059,
+   "inFrame": true,
+   "covered": false,
+   "tip": [
+    -0.219,
+    0.883,
+    -2.498
+   ]
+  },
+  "arms": [
+   {
+    "shoulder": true,
+    "hand": true
+   },
+   {
+    "shoulder": true,
+    "hand": true
+   }
+  ],
+  "floating": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.331,
+  "idle": false,
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "people": [
+   [
+    0.056,
+    -0.39,
+    0.742,
+    0.128
+   ],
+   [
+    -1.314,
+    -0.635,
+    -0.31,
+    0.168
+   ],
+   [
+    0.63,
+    -0.278,
+    1.024,
+    0.062
+   ]
+  ]
+ }
+]
