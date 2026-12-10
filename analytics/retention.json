@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T22:21:17.026901+00:00",
+ "at": "2026-12-10T01:27:58.627039+00:00",
  "shorts": [
   {
    "video": "3rUxCn4xHJs",
@@ -46,7 +46,7 @@
   {
    "video": "tyQJcNfwAeI",
    "title": "From Zero Scholarship Offers to $330 Million",
-   "views": 1180,
+   "views": 1181,
    "avg_pct": 122.9,
    "avg_seconds": 34,
    "tags": {
@@ -64,10 +64,10 @@
     "post_slot": "19:45",
     "score": 92
    },
-   "engagedViews": 686,
+   "engagedViews": 687,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 58.1,
+   "stayed_pct": 58.2,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "SUBSCRIBER": 1,
@@ -75,7 +75,7 @@
     "YT_SEARCH": 27,
     "YT_OTHER_PAGE": 11,
     "EXT_URL": 1,
-    "SHORTS": 1139
+    "SHORTS": 1140
    },
    "start": 191,
    "q25": 145,
@@ -89,8 +89,8 @@
   {
    "video": "az04tgyHaks",
    "title": "A $70 Game Hands $21 to the Store",
-   "views": 1166,
-   "avg_pct": 67.9,
+   "views": 1167,
+   "avg_pct": 68.0,
    "avg_seconds": 27,
    "tags": {
     "script": "191",
@@ -107,7 +107,7 @@
     "post_slot": "12:00",
     "score": 88
    },
-   "engagedViews": 681,
+   "engagedViews": 682,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 58.4,
@@ -116,7 +116,7 @@
     "YT_SEARCH": 21,
     "YT_OTHER_PAGE": 13,
     "EXT_URL": 2,
-    "SHORTS": 1130
+    "SHORTS": 1131
    },
    "start": 122,
    "q25": 82,
@@ -124,13 +124,13 @@
    "q75": 58,
    "end": 26,
    "drop_at_pct": 91,
-   "drop_at_s": 36.2,
+   "drop_at_s": 36.1,
    "drop_size": 22
   },
   {
    "video": "N4eIKmdC9To",
    "title": "A Penny Costs 3.69 Cents to Make",
-   "views": 1157,
+   "views": 1158,
    "avg_pct": 73.6,
    "avg_seconds": 36,
    "tags": {
@@ -148,17 +148,17 @@
     "post_slot": "12:15",
     "score": 90
    },
-   "engagedViews": 713,
+   "engagedViews": 714,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 61.6,
+   "stayed_pct": 61.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
     "YT_SEARCH": 21,
     "YT_OTHER_PAGE": 20,
     "EXT_URL": 1,
-    "SHORTS": 1113
+    "SHORTS": 1114
    },
    "start": 129,
    "q25": 90,
@@ -168,89 +168,6 @@
    "drop_at_pct": 90,
    "drop_at_s": 44.0,
    "drop_size": 21
-  },
-  {
-   "video": "zVCmrWszsqY",
-   "title": "Ryan Reynolds Got $300 Million for a Phone Company",
-   "views": 1153,
-   "avg_pct": 115.8,
-   "avg_seconds": 30,
-   "tags": {
-    "script": "139",
-    "slug": "famous-ryan-reynolds",
-    "topic": "Ryan Reynolds",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 25.77,
-    "length_bucket": "<30",
-    "post_at": "2026-11-23T19:15:00-05:00",
-    "post_slot": "19:15",
-    "score": 92
-   },
-   "engagedViews": 667,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 57.8,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 35,
-    "YT_OTHER_PAGE": 23,
-    "EXT_URL": 1,
-    "SHORTS": 1093
-   },
-   "start": 167,
-   "q25": 135,
-   "q50": 115,
-   "q75": 102,
-   "end": 68,
-   "drop_at_pct": 88,
-   "drop_at_s": 22.8,
-   "drop_size": 22
-  },
-  {
-   "video": "xShDg4gFaKM",
-   "title": "LEGO Makes 36 Billion Bricks. You Get 4.5",
-   "views": 1132,
-   "avg_pct": 83.6,
-   "avg_seconds": 20,
-   "tags": {
-    "script": "166",
-    "slug": "whatif-lego-bricks",
-    "topic": "LEGO",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 23.26,
-    "length_bucket": "<30",
-    "post_at": "2026-12-05T19:45:00-05:00",
-    "post_slot": "19:45",
-    "score": 88
-   },
-   "engagedViews": 553,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 48.9,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 27,
-    "YT_OTHER_PAGE": 6,
-    "SHORTS": 1098
-   },
-   "start": 150,
-   "q25": 107,
-   "q50": 80,
-   "q75": 67,
-   "end": 49,
-   "drop_at_pct": 19,
-   "drop_at_s": 4.5,
-   "drop_size": 14
   },
   {
    "video": "h-fO-Cuc0dY",
@@ -295,10 +212,91 @@
    "drop_size": 28
   },
   {
+   "video": "xShDg4gFaKM",
+   "title": "LEGO Makes 36 Billion Bricks. You Get 4.5",
+   "views": 1117,
+   "avg_pct": 83.5,
+   "avg_seconds": 20,
+   "tags": {
+    "script": "166",
+    "slug": "whatif-lego-bricks",
+    "topic": "LEGO",
+    "format": "whatif",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 23.26,
+    "length_bucket": "<30",
+    "post_at": "2026-12-05T19:45:00-05:00",
+    "post_slot": "19:45",
+    "score": 88
+   },
+   "engagedViews": 547,
+   "shares": 0,
+   "subscribersGained": 1,
+   "stayed_pct": 49.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 1,
+    "YT_SEARCH": 28,
+    "YT_OTHER_PAGE": 4,
+    "SHORTS": 1084
+   },
+   "start": 150,
+   "q25": 107,
+   "q50": 80,
+   "q75": 67,
+   "end": 49,
+   "drop_at_pct": 19,
+   "drop_at_s": 4.6,
+   "drop_size": 14
+  },
+  {
+   "video": "PLGFv6MAndY",
+   "title": "Spotify Hands Almost 70% of Your Bill Away",
+   "views": 1116,
+   "avg_pct": 69.2,
+   "avg_seconds": 26,
+   "tags": {
+    "script": "181",
+    "slug": "pov-spotify-bill",
+    "topic": "Spotify",
+    "format": "pov",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "number",
+    "title_style": "statement",
+    "length_s": 38.39,
+    "length_bucket": "38+",
+    "post_at": "2026-12-07T20:15:00-05:00",
+    "post_slot": "20:15",
+    "score": 87
+   },
+   "engagedViews": 627,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 56.2,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 18,
+    "YT_OTHER_PAGE": 7,
+    "SHORTS": 1091
+   },
+   "start": 138,
+   "q25": 87,
+   "q50": 67,
+   "q75": 56,
+   "end": 42,
+   "drop_at_pct": 15,
+   "drop_at_s": 5.6,
+   "drop_size": 16
+  },
+  {
    "video": "oEPXxOUL2D4",
    "title": "What If One Driver Did Every Uber Trip?",
-   "views": 1109,
-   "avg_pct": 63.8,
+   "views": 1110,
+   "avg_pct": 63.7,
    "avg_seconds": 17,
    "tags": {
     "script": "060",
@@ -315,17 +313,17 @@
     "post_slot": "20:15",
     "score": 89
    },
-   "engagedViews": 587,
+   "engagedViews": 588,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 52.9,
+   "stayed_pct": 53.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "SUBSCRIBER": 0,
     "YT_CHANNEL": 3,
     "YT_SEARCH": 19,
     "YT_OTHER_PAGE": 8,
-    "SHORTS": 1079
+    "SHORTS": 1080
    },
    "start": 119,
    "q25": 92,
@@ -335,6 +333,49 @@
    "drop_at_pct": 16,
    "drop_at_s": 4.3,
    "drop_size": 13
+  },
+  {
+   "video": "X8-XC8EMtEQ",
+   "title": "One Minute of YouTube Takes 3 Weeks to Watch",
+   "views": 1102,
+   "avg_pct": 60.0,
+   "avg_seconds": 17,
+   "tags": {
+    "script": "049",
+    "slug": "whatif-youtube",
+    "topic": "YouTube",
+    "format": "whatif",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 28.49,
+    "length_bucket": "<30",
+    "post_at": "2026-11-26T20:00:00-05:00",
+    "post_slot": "20:00",
+    "score": 89
+   },
+   "engagedViews": 670,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 60.8,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 3,
+    "YT_SEARCH": 27,
+    "RELATED_VIDEO": 1,
+    "YT_OTHER_PAGE": 6,
+    "EXT_URL": 1,
+    "SHORTS": 1064
+   },
+   "start": 118,
+   "q25": 84,
+   "q50": 56,
+   "q75": 40,
+   "end": 18,
+   "drop_at_pct": 15,
+   "drop_at_s": 4.2,
+   "drop_size": 16
   },
   {
    "video": "OUUNCf_DG1Y",
@@ -379,53 +420,10 @@
    "drop_size": 17
   },
   {
-   "video": "X8-XC8EMtEQ",
-   "title": "One Minute of YouTube Takes 3 Weeks to Watch",
-   "views": 1100,
-   "avg_pct": 60.0,
-   "avg_seconds": 17,
-   "tags": {
-    "script": "049",
-    "slug": "whatif-youtube",
-    "topic": "YouTube",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 28.49,
-    "length_bucket": "<30",
-    "post_at": "2026-11-26T20:00:00-05:00",
-    "post_slot": "20:00",
-    "score": 89
-   },
-   "engagedViews": 668,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 60.7,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 3,
-    "YT_SEARCH": 26,
-    "RELATED_VIDEO": 1,
-    "YT_OTHER_PAGE": 6,
-    "EXT_URL": 1,
-    "SHORTS": 1063
-   },
-   "start": 118,
-   "q25": 84,
-   "q50": 56,
-   "q75": 40,
-   "end": 18,
-   "drop_at_pct": 15,
-   "drop_at_s": 4.2,
-   "drop_size": 16
-  },
-  {
    "video": "8-TucYdBfJY",
    "title": "Wemby's Plan: 10 Rings, Then the Moon",
-   "views": 1077,
-   "avg_pct": 59.8,
+   "views": 1078,
+   "avg_pct": 59.7,
    "avg_seconds": 26,
    "tags": {
     "script": "124",
@@ -442,14 +440,14 @@
     "post_slot": "13:30",
     "score": 94
    },
-   "engagedViews": 625,
+   "engagedViews": 626,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 58.0,
+   "stayed_pct": 58.1,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 2,
-    "YT_SEARCH": 21,
+    "YT_SEARCH": 22,
     "YT_OTHER_PAGE": 7,
     "SHORTS": 1047
    },
@@ -459,15 +457,15 @@
    "q75": 46,
    "end": 15,
    "drop_at_pct": 90,
-   "drop_at_s": 39.1,
+   "drop_at_s": 39.2,
    "drop_size": 19
   },
   {
    "video": "wl47_hqplxk",
    "title": "27 Billion Dollars Sit in Unused Gift Cards",
-   "views": 1068,
-   "avg_pct": 60.2,
-   "avg_seconds": 28,
+   "views": 1073,
+   "avg_pct": 61.0,
+   "avg_seconds": 29,
    "tags": {
     "script": "179",
     "slug": "pov-gift-card",
@@ -483,31 +481,31 @@
     "post_slot": "20:30",
     "score": 89
    },
-   "engagedViews": 700,
+   "engagedViews": 701,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 65.5,
+   "stayed_pct": 65.3,
    "traffic": {
     "NO_LINK_OTHER": 1,
     "SUBSCRIBER": 1,
     "YT_CHANNEL": 3,
     "YT_SEARCH": 10,
     "YT_OTHER_PAGE": 4,
-    "SHORTS": 1049
+    "SHORTS": 1054
    },
-   "start": 112,
-   "q25": 82,
-   "q50": 64,
-   "q75": 42,
-   "end": 13,
+   "start": 113,
+   "q25": 83,
+   "q50": 65,
+   "q75": 43,
+   "end": 14,
    "drop_at_pct": 91,
-   "drop_at_s": 42.3,
+   "drop_at_s": 43.3,
    "drop_size": 13
   },
   {
    "video": "EygvOOC545w",
    "title": "You're Ronaldo. You Need 1,000 Goals.",
-   "views": 1033,
+   "views": 1034,
    "avg_pct": 119.2,
    "avg_seconds": 39,
    "tags": {
@@ -525,13 +523,13 @@
     "post_slot": "19:15",
     "score": 93
    },
-   "engagedViews": 608,
+   "engagedViews": 609,
    "shares": 0,
    "subscribersGained": 4,
    "stayed_pct": 58.9,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 38,
+    "YT_SEARCH": 39,
     "YT_OTHER_PAGE": 2,
     "EXT_URL": 2,
     "SHORTS": 991
@@ -548,7 +546,7 @@
   {
    "video": "4V-BHYEON7A",
    "title": "You're SGA. 1 Ring Isn't Enough.",
-   "views": 1017,
+   "views": 1018,
    "avg_pct": 59.9,
    "avg_seconds": 25,
    "tags": {
@@ -566,17 +564,17 @@
     "post_slot": "21:00",
     "score": 94
    },
-   "engagedViews": 647,
+   "engagedViews": 648,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 63.6,
+   "stayed_pct": 63.7,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 1,
     "YT_SEARCH": 44,
     "YT_OTHER_PAGE": 2,
     "EXT_URL": 1,
-    "SHORTS": 969
+    "SHORTS": 970
    },
    "start": 114,
    "q25": 79,
@@ -590,8 +588,8 @@
   {
    "video": "r8kDnRe0vSo",
    "title": "One Day of Reels Would Take 4,400 Years",
-   "views": 1016,
-   "avg_pct": 74.7,
+   "views": 1017,
+   "avg_pct": 74.6,
    "avg_seconds": 22,
    "tags": {
     "script": "067",
@@ -608,7 +606,7 @@
     "post_slot": "13:45",
     "score": 88
    },
-   "engagedViews": 595,
+   "engagedViews": 596,
    "shares": 0,
    "subscribersGained": 1,
    "stayed_pct": 58.6,
@@ -618,7 +616,7 @@
     "YT_SEARCH": 21,
     "YT_OTHER_PAGE": 3,
     "EXT_URL": 1,
-    "SHORTS": 988
+    "SHORTS": 989
    },
    "start": 128,
    "q25": 102,
@@ -628,6 +626,46 @@
    "drop_at_pct": 23,
    "drop_at_s": 6.8,
    "drop_size": 12
+  },
+  {
+   "video": "8ZKVOqW-UC4",
+   "title": "Selena Gomez's $1.3 Billion Makeup Brand",
+   "views": 1012,
+   "avg_pct": 68.1,
+   "avg_seconds": 19,
+   "tags": {
+    "script": "151",
+    "slug": "famous-selena-gomez",
+    "topic": "Selena Gomez",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.34,
+    "length_bucket": "<30",
+    "post_at": "2026-12-02T19:00:00-05:00",
+    "post_slot": "19:00",
+    "score": 90
+   },
+   "engagedViews": 455,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 45.0,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 19,
+    "YT_OTHER_PAGE": 0,
+    "SHORTS": 993
+   },
+   "start": 130,
+   "q25": 89,
+   "q50": 60,
+   "q75": 50,
+   "end": 28,
+   "drop_at_pct": 21,
+   "drop_at_s": 5.9,
+   "drop_size": 19
   },
   {
    "video": "IpqxqYZN6v0",
@@ -671,49 +709,9 @@
    "drop_size": 25
   },
   {
-   "video": "8ZKVOqW-UC4",
-   "title": "Selena Gomez's $1.3 Billion Makeup Brand",
-   "views": 1011,
-   "avg_pct": 68.2,
-   "avg_seconds": 19,
-   "tags": {
-    "script": "151",
-    "slug": "famous-selena-gomez",
-    "topic": "Selena Gomez",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.34,
-    "length_bucket": "<30",
-    "post_at": "2026-12-02T19:00:00-05:00",
-    "post_slot": "19:00",
-    "score": 90
-   },
-   "engagedViews": 454,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 44.9,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 19,
-    "YT_OTHER_PAGE": 0,
-    "SHORTS": 992
-   },
-   "start": 130,
-   "q25": 89,
-   "q50": 60,
-   "q75": 50,
-   "end": 28,
-   "drop_at_pct": 21,
-   "drop_at_s": 5.8,
-   "drop_size": 19
-  },
-  {
    "video": "bL7Em6J0Bck",
    "title": "From Selling Ice Pops to a $365 Million Deal",
-   "views": 1009,
+   "views": 1005,
    "avg_pct": 71.8,
    "avg_seconds": 19,
    "tags": {
@@ -734,13 +732,14 @@
    "engagedViews": 436,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 43.2,
+   "stayed_pct": 43.4,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 5,
-    "YT_OTHER_PAGE": 6,
+    "YT_CHANNEL": 1,
+    "YT_SEARCH": 7,
+    "YT_OTHER_PAGE": 5,
     "EXT_URL": 1,
-    "SHORTS": 997
+    "SHORTS": 991
    },
    "start": 136,
    "q25": 95,
@@ -754,8 +753,8 @@
   {
    "video": "qwiW-JeCegE",
    "title": "You're McDavid. 40 Assists in 22 Games.",
-   "views": 996,
-   "avg_pct": 94.0,
+   "views": 1003,
+   "avg_pct": 95.0,
    "avg_seconds": 26,
    "tags": {
     "script": "169",
@@ -772,21 +771,21 @@
     "post_slot": "19:30",
     "score": 90
    },
-   "engagedViews": 516,
+   "engagedViews": 518,
    "shares": 0,
    "subscribersGained": 1,
-   "stayed_pct": 51.8,
+   "stayed_pct": 51.6,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 63,
+    "YT_CHANNEL": 8,
+    "YT_SEARCH": 64,
     "YT_OTHER_PAGE": 6,
     "SHORTS": 925
    },
-   "start": 161,
-   "q25": 110,
-   "q50": 85,
-   "q75": 76,
+   "start": 162,
+   "q25": 111,
+   "q50": 86,
+   "q75": 77,
    "end": 66,
    "drop_at_pct": 17,
    "drop_at_s": 4.7,
@@ -795,7 +794,7 @@
   {
    "video": "oomdTSrQNh0",
    "title": "$11 Million With Zero Prize Money",
-   "views": 992,
+   "views": 993,
    "avg_pct": 66.0,
    "avg_seconds": 15,
    "tags": {
@@ -813,17 +812,17 @@
     "post_slot": "12:30",
     "score": 90
    },
-   "engagedViews": 452,
+   "engagedViews": 453,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 45.6,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
-    "YT_SEARCH": 44,
+    "YT_SEARCH": 48,
     "RELATED_VIDEO": 1,
     "YT_OTHER_PAGE": 6,
-    "SHORTS": 938
+    "SHORTS": 935
    },
    "start": 131,
    "q25": 94,
@@ -837,8 +836,8 @@
   {
    "video": "Q0SBy-sf7nk",
    "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
-   "views": 897,
-   "avg_pct": 66.8,
+   "views": 958,
+   "avg_pct": 66.1,
    "avg_seconds": 24,
    "tags": {
     "script": "146",
@@ -855,31 +854,71 @@
     "post_slot": "20:00",
     "score": 92
    },
-   "engagedViews": 425,
+   "engagedViews": 459,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 47.4,
+   "stayed_pct": 47.9,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 6,
-    "YT_OTHER_PAGE": 10,
-    "SHORTS": 881
+    "YT_SEARCH": 11,
+    "YT_OTHER_PAGE": 11,
+    "SHORTS": 936
    },
-   "start": 130,
-   "q25": 92,
-   "q50": 67,
-   "q75": 48,
-   "end": 21,
+   "start": 131,
+   "q25": 91,
+   "q50": 66,
+   "q75": 47,
+   "end": 20,
    "drop_at_pct": 94,
-   "drop_at_s": 33.8,
+   "drop_at_s": 34.1,
    "drop_size": 17
+  },
+  {
+   "video": "rjyJU6hYO5g",
+   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
+   "views": 843,
+   "avg_pct": 81.8,
+   "avg_seconds": 22,
+   "tags": {
+    "script": "135",
+    "slug": "famous-tiger-woods",
+    "topic": "Tiger Woods",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.12,
+    "length_bucket": "<30",
+    "post_at": "2026-12-07T12:00:00-05:00",
+    "post_slot": "12:00",
+    "score": 90
+   },
+   "engagedViews": 389,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 46.1,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 14,
+    "YT_OTHER_PAGE": 0,
+    "SHORTS": 829
+   },
+   "start": 150,
+   "q25": 108,
+   "q50": 78,
+   "q75": 64,
+   "end": 54,
+   "drop_at_pct": 3,
+   "drop_at_s": 0.8,
+   "drop_size": 13
   },
   {
    "video": "hKxYGMFqDT0",
    "title": "Quit After 33 Years. Now He Wants to Beat Nvidia.",
-   "views": 495,
-   "avg_pct": 60.3,
-   "avg_seconds": 22,
+   "views": 499,
+   "avg_pct": 61.3,
+   "avg_seconds": 23,
    "tags": {
     "script": "123",
     "slug": "plan-jensen-vs-nvidia",
@@ -895,7 +934,7 @@
     "post_slot": "12:45",
     "score": 95
    },
-   "engagedViews": 247,
+   "engagedViews": 249,
    "shares": 0,
    "subscribersGained": 0,
    "stayed_pct": 49.9,
@@ -904,22 +943,22 @@
     "YT_CHANNEL": 3,
     "YT_SEARCH": 7,
     "YT_OTHER_PAGE": 4,
-    "SHORTS": 481
+    "SHORTS": 485
    },
-   "start": 118,
-   "q25": 81,
-   "q50": 55,
-   "q75": 45,
-   "end": 19,
+   "start": 119,
+   "q25": 82,
+   "q50": 57,
+   "q75": 46,
+   "end": 20,
    "drop_at_pct": 11,
-   "drop_at_s": 4.0,
-   "drop_size": 19
+   "drop_at_s": 4.1,
+   "drop_size": 18
   },
   {
    "video": "-KHmVpLc9pw",
    "title": "From Selling Japan's Shoes to $46.3 Billion",
-   "views": 261,
-   "avg_pct": 57.8,
+   "views": 262,
+   "avg_pct": 57.4,
    "avg_seconds": 24,
    "tags": {
     "script": "119",
@@ -936,17 +975,17 @@
     "post_slot": "12:30",
     "score": 94
    },
-   "engagedViews": 126,
+   "engagedViews": 127,
    "shares": 0,
    "subscribersGained": 2,
-   "stayed_pct": 48.3,
+   "stayed_pct": 48.5,
    "traffic": {
     "NO_LINK_OTHER": 0,
     "YT_CHANNEL": 3,
     "YT_SEARCH": 3,
     "YT_OTHER_PAGE": 2,
     "EXT_URL": 1,
-    "SHORTS": 252
+    "SHORTS": 253
    },
    "start": 113,
    "q25": 79,
@@ -954,67 +993,8 @@
    "q75": 40,
    "end": 13,
    "drop_at_pct": 91,
-   "drop_at_s": 37.8,
-   "drop_size": 21
-  },
-  {
-   "video": "lRlFE3P3qjc",
-   "title": "Nike's Plan: Own Every Dunk, Even on the Moon",
-   "views": 8,
-   "avg_pct": 92.7,
-   "avg_seconds": 42,
-   "tags": {
-    "script": "120",
-    "slug": "plan-nike-every-step",
-    "topic": "Nike",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "surprise",
-    "title_style": "statement",
-    "length_s": null,
-    "length_bucket": null,
-    "post_at": null,
-    "post_slot": null,
-    "score": 95
-   },
-   "engagedViews": 1,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 12.5,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 3,
-    "EXT_URL": 1,
-    "NOTIFICATION": 0,
-    "SHORTS": 2
-   }
-  },
-  {
-   "video": "rjyJU6hYO5g",
-   "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
-   "tags": {
-    "script": "135",
-    "slug": "famous-tiger-woods",
-    "topic": "Tiger Woods",
-    "format": "famous",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.12,
-    "length_bucket": "<30",
-    "post_at": "2026-12-07T12:00:00-05:00",
-    "post_slot": "12:00",
-    "score": 90
-   },
-   "engagedViews": 0,
-   "shares": 0,
-   "subscribersGained": 0
+   "drop_at_s": 38.0,
+   "drop_size": 20
   },
   {
    "video": "69AHj72t_q8",
@@ -1042,25 +1022,50 @@
    "subscribersGained": 0
   },
   {
-   "video": "PLGFv6MAndY",
-   "title": "Spotify Hands Almost 70% of Your Bill Away",
+   "video": "KwRnTSwv74A",
+   "title": "The $264 Million Pick Hidden by a Taco Bell Ad",
    "views": 0,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
-    "script": "181",
-    "slug": "pov-spotify-bill",
-    "topic": "Spotify",
-    "format": "pov",
+    "script": "147",
+    "slug": "famous-nikola-jokic",
+    "topic": "Nikola Joki\u0107",
+    "format": "famous",
     "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 38.39,
+    "theme": "clean_navy",
+    "hook_style": "surprise",
+    "title_style": "number",
+    "length_s": 29.0,
+    "length_bucket": "<30",
+    "post_at": "2026-12-09T12:30:00-05:00",
+    "post_slot": "12:30",
+    "score": 90
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "rlILU76lLEY",
+   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "141",
+    "slug": "plan-cade-perfect",
+    "topic": "Detroit Pistons",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "challenge",
+    "title_style": "number",
+    "length_s": 46.44,
     "length_bucket": "38+",
-    "post_at": "2026-12-07T20:15:00-05:00",
-    "post_slot": "20:15",
-    "score": 87
+    "post_at": "2026-12-08T20:30:00-05:00",
+    "post_slot": "20:30",
+    "score": 90
    },
    "engagedViews": 0,
    "shares": 0,
