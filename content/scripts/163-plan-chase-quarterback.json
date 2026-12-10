@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "plan",
   "visual_style": "lowpoly",
-  "hook_style": "whatif",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
   "score": 88,
-  "title": "231 Yards, Then a Made-Up Plan for Chase",
+  "title": "231 Yards for Chase, Then Our Wild Plan",
   "name_card": "You're Ja'Marr Chase",
   "name_sub": "a made-up plan",
   "description": "You're Ja'Marr Chase, and you just caught 231 yards. This is a made-up plan for fun, not news about Ja'Marr Chase or the Bengals. Only step one is real.\n\nSources:\n- Tixel news, Nov 17, 2026: https://tixel.com/us/news/2026/11/17/jamarr-chases-stellar-performance-propels-bengals-to\n- Yardbarker, Nov 19, 2026: https://www.yardbarker.com/nfl/articles/jamarr_chase_debuts_perfect_joe_burrow_impression/s1_127_44588458\n- ClutchPoints, Nov 19, 2026: https://clutchpoints.com/nfl/washington-commanders/bengals-news-jamarr-chase-joe-burrows-illness-with-jersey-swap\n- Wikipedia: Ja'Marr Chase: https://en.wikipedia.org/wiki/Ja%27Marr_Chase\n\nFrom the cited pages: on Sunday, Nov 15, 2026, Chase caught 11 of 14 targets for 231 yards in Cincinnati's 38 to 18 win over Pittsburgh. On Nov 19, 2026, Chase did a Joe Burrow impression with a jersey swap. Every later step in the Short (throwing to yourself, calling every play, the empty stadium, the final catch) is imagined. Not financial advice.\n\n#shorts #jamarrchase #nfl #madeupplan #howtheymakemoney",
@@ -43,7 +43,7 @@
   },
   "scenes": [
     {
-      "narration": "What if a receiver never had to wait?",
+      "narration": "A receiver only ever waits for the ball.",
       "visual": {
         "type": "lowpoly",
         "set": "city",

@@ -6,7 +6,7 @@
   "story_mode": "plan",
   "length_test": "long",
   "visual_style": "lowpoly",
-  "hook_style": "question",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "bold_bright",
   "status": "ready",
@@ -44,7 +44,7 @@
   },
   "scenes": [
     {
-      "narration": "Can one shoe ever cover every foot on Earth? Now you're Anthony Edwards, with a shoe deal near 50 million. But it started with one shoe on one shelf.",
+      "narration": "Your shoe won't stop at one shelf. Now you're Anthony Edwards, with a shoe deal near 50 million. But it started with one shoe on one shelf.",
       "visual": {
         "type": "lowpoly",
         "set": "court",

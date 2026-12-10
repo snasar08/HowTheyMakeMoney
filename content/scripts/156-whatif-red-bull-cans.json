@@ -4,7 +4,7 @@
   "company": "Red Bull",
   "format": "whatif",
   "visual_style": "lowpoly",
-  "hook_style": "whatif",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
   "status": "ready",
@@ -40,7 +40,7 @@
   },
   "scenes": [
     {
-      "narration": "Where does a year of Red Bull cans end?",
+      "narration": "Earth isn't big enough for Red Bull's yearly cans.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "narration": "But first, Red Bull sold almost 14 billion cans in one year.",
+      "narration": "Now, Red Bull sold almost 14 billion cans in one year.",
       "visual": {
         "type": "lowpoly",
         "set": "space",
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "narration": "Line them up side by side, and they stretch about 922,000 kilometers.",
+      "narration": "Line them up side by side, and they just keep going, about 922,000 kilometers.",
       "visual": {
         "type": "lowpoly",
         "set": "space",

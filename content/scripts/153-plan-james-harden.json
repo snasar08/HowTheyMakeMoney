@@ -5,12 +5,12 @@
   "format": "story",
   "story_mode": "plan",
   "visual_style": "lowpoly",
-  "hook_style": "question",
+  "hook_style": "surprise",
   "title_style": "statement",
   "theme": "dark_neon",
   "status": "ready",
   "score": 88,
-  "title": "Harden Passed Kobe: A Made-Up Plan",
+  "title": "Harden Passed Kobe, So We Gave Him a Plan",
   "name_card": "You're James Harden",
   "name_sub": "a made-up plan",
   "description": "You're James Harden, and you just scored 51 points. This is a made-up plan for fun, not news about James Harden or the Cavaliers. Only step one is real.\n\nSources:\n- FSD Morning Brief, Saturday, November 21, 2026: https://fsdstaff.substack.com/p/fsd-morning-brief-saturday-november-5ab\n- Wikipedia: James Harden: https://en.wikipedia.org/wiki/James_Harden\n\nFrom the cited pages: on Friday, November 20, 2026, James Harden scored 51 points in Cleveland's 128 to 119 NBA Cup win over Indiana; it was his 26th career 50-point game, passing Kobe Bryant for third place all time. He wears number 1 for the Cleveland Cavaliers (2026 to present). Every later step in the Short (the half-court shot, the dunk, the blocks, the teammate) is imagined. Not financial advice.\n\n#shorts #jamesharden #nba #madeupplan #howtheymakemoney",
@@ -41,7 +41,7 @@
   },
   "scenes": [
     {
-      "narration": "What's still missing after you pass Kobe?",
+      "narration": "You passed Kobe, yet something is still missing.",
       "visual": {
         "type": "lowpoly",
         "set": "court",

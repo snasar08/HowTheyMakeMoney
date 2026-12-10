@@ -4,7 +4,7 @@
   "company": "Paul Skenes",
   "format": "famous",
   "visual_style": "lowpoly",
-  "hook_style": "question",
+  "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
   "status": "ready",
@@ -41,7 +41,7 @@
   },
   "scenes": [
     {
-      "narration": "What makes a cadet worth baseball's record bonus? But he started at the Air Force Academy, not a baseball school.",
+      "narration": "A cadet, not a pro, got baseball's record bonus. Now, his name is Paul Skenes, and he started at the Air Force Academy.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",
@@ -237,7 +237,7 @@
       ]
     },
     {
-      "narration": "The record bonus went to a cadet, and 17 fastballs explain why.",
+      "narration": "That's one cadet, 17 fastballs, and baseball's record bonus.",
       "visual": {
         "type": "lowpoly",
         "set": "diamond",

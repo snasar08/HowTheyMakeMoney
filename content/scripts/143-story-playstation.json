@@ -42,7 +42,7 @@
   },
   "scenes": [
     {
-      "narration": "You secretly built Nintendo's sound chip.",
+      "narration": "You built Nintendo's chip, then built its rival.",
       "visual": {
         "type": "lowpoly",
         "set": "office",

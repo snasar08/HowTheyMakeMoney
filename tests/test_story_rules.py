@@ -42,6 +42,10 @@ class StoryRules(unittest.TestCase):
         s = story(["Did the Taco Bell ad air during the draft?"] + GOOD[1:])
         self.assertFalse(any("opens no loop" in p for p in story_problems(s)))
 
+    def test_quiz_template_hooks_banned(self):
+        for hook in ("What if a Taco Bell ad hid a future MVP?", "What makes a cadet worth a record?", "Have you ever seen a pick hidden?", "Imagine a Taco Bell ad that hid an MVP, but why?"):
+            self.assertTrue(any("quiz template" in p for p in story_problems(story([hook] + GOOD[1:]))), hook)
+
     def test_banned_templates_in_hook_and_title(self):
         for hook in ("From a grocery bagger to a star, but why?", "Did you know he was a cadet?", "Meet the man who hid it, but how?",
                      "Here's why he hid it, but nobody asks.", "This is how he hid it, yet nobody saw.", "He is worth $5 million, but why?"):
