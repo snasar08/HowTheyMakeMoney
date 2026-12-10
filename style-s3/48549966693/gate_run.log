@@ -1,0 +1,126 @@
+bundle 17.3s
+still 12 7.5s
+still 28 7.5s
+still 60 8.9s
+still 77 9.0s
+still 109 7.9s
+still 125 8.1s
+still 157 8.4s
+still 173 8.4s
+still 205 10.9s
+still 222 10.9s
+still 254 8.9s
+still 270 9.0s
+still 301 9.4s
+still 317 9.4s
+still 346 8.1s
+still 361 8.2s
+still 390 7.7s
+still 406 7.7s
+still 436 7.5s
+still 452 7.9s
+still 484 9.8s
+still 501 9.8s
+still 533 8.4s
+still 549 8.4s
+still 581 7.4s
+still 597 7.4s
+still 629 8.5s
+still 646 8.4s
+still 678 11.0s
+still 694 11.1s
+still 727 7.5s
+still 745 7.7s
+still 779 10.5s
+still 797 10.8s
+still 832 8.4s
+still 850 8.4s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 173,
+   "detail": "head circle at 0.76,-0.47 radius 0.20 x / 0.11 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 7,
+   "frame": 361,
+   "detail": "head circle at -0.64,0.18 radius 0.28 x / 0.15 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 10,
+   "frame": 501,
+   "detail": "head circle at -0.58,0.06 radius 0.36 x / 0.20 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 10,
+   "frame": 501,
+   "detail": "17% of his body is hidden behind TorusGeometry (> 15%)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 17,
+   "frame": 850,
+   "detail": "head circle at 0.63,0.19 radius 0.31 x / 0.17 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 533,
+   "detail": "looks like shot 2: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 779,
+   "detail": "looks like shot 0: SSIM 0.45 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 8,
+  "hero_pct_median": 36.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 4,
+  "body_covered": 1,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.922,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}
