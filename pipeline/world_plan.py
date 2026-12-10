@@ -84,6 +84,18 @@ def _fails(probes: list, shot: int | None = None) -> list:
     return [f for f in out if shot is None or f["shot"] == shot]
 
 
+def verify(props: dict, measure=None) -> list:
+    """ONE measuring run of the plan as it stands (every wide / act part at its own composition and act phase): the gate functions' fails, [] when the plan passes at plan time"""
+    measure = measure or measure_node
+    full = share(props)
+    shot_of = {s["a"]: i for i, s in enumerate(props["ah"]["shots"])}
+    cs = []
+    for pi, q in enumerate(full["parts"]):
+        if q.get("comp") and q["a"] in shot_of:
+            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(FRACS), "ph": full["lines"][q["line"]].get("ph", 0.0)})
+    return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
+
+
 def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print) -> dict:
     """choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
     measure = measure or measure_node

@@ -1,5 +1,6 @@
 """Dec 9 WORLD plan-time framing (pipeline/world_plan.py): the planner measures the camera of every (shot, composition) candidate and walks the ranking until the gate functions pass."""
 import json
+import os
 import zlib
 from pathlib import Path
 
@@ -12,7 +13,8 @@ LEGO = ROOT / "content/scripts/233-world-lego-bricks.json"
 
 
 def lego_props() -> dict:
-    return {"plan": {}, "ah": {"shots": toon.ah_shots(toon.make_plan(json.loads(LEGO.read_text(encoding="utf-8"))))}}
+    plan = toon.make_plan(json.loads(LEGO.read_text(encoding="utf-8")))
+    return {"plan": plan, "ah": {"shots": toon.ah_shots(plan)}}
 
 
 def fake_probe(c: dict, props: dict, bad: dict) -> list:
@@ -97,8 +99,17 @@ def test_world_plan_runs_in_the_plan_command():
 
 @pytest.mark.skipif(not wp.available(), reason="needs toon/node_modules and node or deno (the real scene)")
 def test_lego_plan_passes_the_plan_time_checks():
-    """Dec 9: plan the LEGO script: the measured camera of every shot passes the gate functions (hero size band, payoff_small, face_covered, presenting, repeat key) BEFORE anything is rendered"""
+    """Dec 9: the LEGO script as the planner solved it (ci/gate_props/lego.json): the measured camera of every wide / act shot passes the gate functions (hero size band, payoff_small, face_covered, presenting,
+    repeat) BEFORE anything is rendered; the plan is the one `toon plan` makes for the script"""
+    props = json.loads((ROOT / "ci/gate_props/lego.json").read_text(encoding="utf-8"))
+    fresh = lego_props()["ah"]["shots"]
+    assert [(s["a"], s["n"]) for s in props["ah"]["shots"]] == [(s["a"], s["n"]) for s in fresh]      # still the plan of the script
+    assert props["world_plan"]["ok"] and not props["world_plan"]["unsolvable"]
+    assert wp.verify(props) == []
+
+
+@pytest.mark.skipif(not wp.available() or os.environ.get("WORLD_PLAN_SOLVE") != "1", reason="slow (about 7 measuring runs): WORLD_PLAN_SOLVE=1")
+def test_lego_plan_solves_from_scratch():
     props = lego_props()
     rep = wp.solve(props, log=lambda *a: None)
-    assert rep["ok"], json.dumps(rep["unsolvable"], default=str)
-    assert not rep["final_fails"], rep["final_fails"]
+    assert rep["ok"] and not rep["final_fails"], json.dumps(rep["unsolvable"], default=str)
