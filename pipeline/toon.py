@@ -2129,6 +2129,8 @@ def vary_room_mediums(shots: list) -> int:
         if not fresh:
             used = used[-1:]
             fresh = [c for c in pool if c not in used and not any(c[:3] == q[:3] for q in used[-4:])]
+        seen_ok = lambda c: framing.act_text_ok(dict(s, alt=slot_alt(c))) and framing.carry_framed(dict(s, alt=slot_alt(c)))      # Dec 10: an act's text fully in frame / a carried piece big enough are HARD (variety is not): every candidate list is cut to them first, whatever is left of it
+        fresh, pool_s = [c for c in fresh if seen_ok(c)] or fresh, [c for c in pool if seen_ok(c)] or pool
         def score(c):
             sc = 0
             for w, q in zip((6, 3, 1), reversed(used[-3:])):
@@ -2143,15 +2145,37 @@ def vary_room_mediums(shots: list) -> int:
             if c not in memo:
                 memo[c] = framing.clearance(shots, i, slot_alt(c), None, before_only=True)
             return memo[c]
-        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.palette_clash(shots, i, slot_alt(c))      # + Dec 10 (cloud same_zone, palette 0.74): a slot whose measured background palette repeats a similar-sized, same-facing shot within 4 is not taken either      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
-        cands = ([c for c in fresh if clr(c) >= framing.CLASH_MARGIN and face(c)] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN and face(c)]
-                 or [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool, key=clr)])
+        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.palette_clash(shots, i, slot_alt(c)) and not any(_similar(dict(s, alt=slot_alt(c)), shots[j]) for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots))      # + Dec 10: never the look of a shot 2 either side (a door shot's fixed camera included): with the walking acts' face model half the slots are gone      # + Dec 10 (cloud same_zone, palette 0.74): a slot whose measured background palette repeats a similar-sized, same-facing shot within 4 is not taken either      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
+        cands = ([c for c in fresh if clr(c) >= framing.CLASH_MARGIN and face(c)] or [c for c in pool_s if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN and face(c)]
+                 or [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool_s if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool_s, key=clr)])
         best = max(cands, key=score)
         used.append(best)
         s["alt"] = slot_alt(best)
         s["slots"] = [dict(s["alt"])] + [a for a in framing.ranked_slots(shots, i, None, before_only=True) if a != s["alt"]][:7]
         s["slot"] = 0
         n += 1
+    return n
+
+
+def repair_door_similar(shots: list) -> int:
+    """Dec 10 (the walking acts' face model leaves half the slots: a room shot took the closing door's size class + angle, similar_shot 229 / 226): a door shot's lens is fixed (DOOR_SLOTS), so the ROOM shot within 2 before it takes the next
+    slot of its list that does not look like it. Returns how many changed."""
+    from . import framing
+    n = 0
+    for i, d in enumerate(shots):
+        if (d.get("act") or {}).get("kind") not in DOOR_ACTS:
+            continue
+        for j in (i - 1, i - 2):
+            o = shots[j] if j >= 0 else None
+            if not o or not o.get("build") or o.get("cam") or not o.get("slots") or (o.get("act") or {}).get("pins") or not _similar(o, d):
+                continue
+            cands = [(framing.clearance(shots, j, a, None), a) for a in (slot_alt(c) for c in framing_pool())
+                     if framing.face_ok(dict(o, alt=a)) and not _similar(dict(o, alt=a), d)]      # (the walking acts leave one camera side: the slot list's own facing rule would leave nothing: the best head-box clearance wins)
+            cands = [x for x in cands if x[0] > framing.THIN_MARGIN]
+            if cands:
+                a = max(cands, key=lambda x: x[0])[1]
+                o["alt"], o["slots"], o["slot"], o["tried"] = a, [a] + [x for x in o["slots"] if x != a], 0, []
+                n += 1
     return n
 
 
@@ -2387,6 +2411,8 @@ def ah_build(shots: list) -> None:
         if prev_room is not None and k_ is not None and prev_room.get("_k") == k_ and (prev_room.get("act") or {}).get("kind") == kind and kind not in ("open_door", "carry_box"):
             s["t0"] = int(prev_room.get("t0", 0) or 0) + int(prev_room["n"])
         prev_room = s
+    from . import act_motion
+    act_motion.plan(shots)      # Dec 10 (cloud 48588032593: idle shots = the quiet tail of an act a later cut continued): every cut of a hero act starts where the act MEASURABLY moves at its two gate frames
     vary_repeated_shots(shots)      # Dec 4: no two consecutive room shots share camera preset + framing + act + prop
     if shots and shots[-1].get("build") and not shots[-1].get("cam"):      # Dec 4 (Nintendo: the last room shot was a dark wide with him small in the corner): the last room picture is a centred, close-ish medium
         shots[-1]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}
@@ -2413,6 +2439,10 @@ def ah_build(shots: list) -> None:
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
     assign_insert_comps(shots)      # Dec 10: every insert's composition + camera distance from its product's measured window (pipeline/insert_fit.py)
     repair_framing(shots)      # Dec 9: the head boxes the gate will measure (same_framing) are checked HERE, before any render
+    repair_door_similar(shots)
+    for s in shots:      # Dec 10: a later pass (vary_similar_shots) may have nudged an alt: the shot's slot list always starts with the slot IN USE (the autofix walks the list from it)
+        if s.get("slots") and isinstance(s.get("alt"), dict) and s["slots"][0] != s["alt"]:
+            s["slots"], s["slot"], s["tried"] = [dict(s["alt"])] + [a for a in s["slots"] if a != s["alt"]], 0, []
     for s in shots:      # Dec 10 (tt54: face_cut on shots 2 and 19, the same set person at the edge of the new right-side cameras; only the post-render autofix hid him, and the cloud gate runs one round): the build room is HIS place, the
         if s.get("build") and s.get("set") == "buildroom":      # set's other people are left out of every room shot from the start (a street / town shot keeps its people): a cut face cannot happen
             s["noBystanders"] = True
@@ -2540,7 +2570,7 @@ def ah_shots(plan: dict) -> list:
         prev_pose = pose
         chars = [{"look": ah_look(who), "at": [0, 0, 0], "pose": pose, "expr": AH_EXPR.get(sc.get("mood", "happy"), "smile")}]
         # every person the sentence names (Drake, LeBron, "his mom", a coach) stands in the shot next to him
-        people = [] if (sc.get("who") or sc.get("hide") or outro) else ah_people(line_txt, ctx)
+        people = [] if (sc.get("who") or sc.get("hide") or outro or aset == "buildroom") else ah_people(line_txt, ctx)      # Dec 10 (cloud 48588032593, IKEA "customers": a second person + a FIXED pull-back camera on all 3 cuts of the line = repeated_shot, same_framing, face_cut on shots 9-11): in the BUILD room he builds alone, the room camera comes from the framing slots
         crowd_n = min(6, int(sc.get("crowd") or 0) // 5) if not people else min(2, int(sc.get("crowd") or 0) // 15)
         if outro:
             crowd_n = max(crowd_n, 3)

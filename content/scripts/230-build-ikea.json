@@ -411,11 +411,12 @@
     ],
     "wall_text": "IKEA",
     "hq": "big warehouse showroom with long aisles",
-    "centerpiece": "none",
+    "centerpiece": "product",
     "badge": "flat box chair",
     "hq_details": [
       "banners"
-    ]
+    ],
+    "product": "furniture"
   },
   "sources": [
     {

@@ -81,6 +81,14 @@ PRODUCT_NOUNS2 = [
     (r"\b(the switch|switch 2|nintendo switch|tablets?)\b", "prod_tablet"), (r"\b(games|cartridges?)\b", "prod_cartridge"),
     (r"\b(phones?|smartphones?|iphones?)\b", "prod_phone"), (r"\b(shoes?|sneakers?)\b", "prod_shoe"), (r"\b(cars?|vehicles?)\b", "prod_car"),
 ]
+# Dec 10 (cloud 48588032593, IKEA: centerpiece "none" in a FURNITURE company's room; Spotify: centerpiece "product" = "phone" drew an EMPTY plinth, no prod_phone exists): library MODELS a brand's core product can be shown as on the centerpiece plinth (hq.ts: makeThing).
+# A brand whose product maps to none of PRODUCT_PARTS / FOOD_PARTS / LIBRARY_PARTS has no centerpiece (lint says so). FURNITURE_RX = the words of a furniture / home-goods brand: its centerpiece must be a furniture model.
+LIBRARY_NOUNS = [
+    (r"\b(sofas?|couch(es)?)\b", "modernsofa"), (r"\b(bookcases?|bookshel(f|ves))\b", "bookshelf"), (r"\b(armchairs?|recliners?)\b", "armchair"),
+    (r"\b(furniture|chairs?|home ?furnishings?)\b", "designchair"), (r"\b(beds?|mattress(es)?)\b", "doublebed"), (r"\b(dining tables?|tables?)\b", "diningtable"),
+]
+LIBRARY_PARTS = ["modernsofa", "bookshelf", "armchair", "designchair", "doublebed", "diningtable"]      # toon/src/videos/afterhour/hq.ts LIB_CENTER (a test keeps them equal)
+FURNITURE_RX = re.compile(r"furniture|\bsofas?\b|\bcouch|bookshel|bookcase|mattress|home ?furnishing", re.I)
 FOOD_PARTS = ["hot_dog", "burger", "pizza", "ice_cream", "coffee", "donut", "chicken", "fries", "soda", "cake", "sandwich", "cookie", "taco", "burrito", "bowl"]
 PRODUCT_NOUNS = [
     (r"\b(hot ?dogs?|frankfurters?)\b", "hot_dog"), (r"\b(burgers?|cheeseburgers?|hamburgers?)\b", "burger"), (r"\b(pizzas?)\b", "pizza"),

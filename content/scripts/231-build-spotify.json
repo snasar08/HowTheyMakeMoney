@@ -379,12 +379,11 @@
     ],
     "wall_text": "SPOTIFY",
     "hq": "modern music studio with neon",
-    "centerpiece": "product",
+    "centerpiece": "none",
     "badge": "music note",
     "hq_details": [
       "neon"
-    ],
-    "product": "phone"
+    ]
   },
   "sources": [
     {

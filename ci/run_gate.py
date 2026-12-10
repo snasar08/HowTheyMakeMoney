@@ -72,8 +72,8 @@ def main() -> int:
         print(f"bad job file {job_file}: {e}")
         return 2
     frames = job.get("frames", "auto")
-    if frames == "auto":      # two frames per shot (25% and 60%), the same set the local gate runs use
-        frames = ",".join(str(s["a"] + int(s["n"] * k)) for s in shots for k in (0.25, 0.6))
+    if frames == "auto":      # two frames per shot (25% and 60%; the first of a card shot after its count-up settles: quality_gates.auto_frames), the same set the local gate runs use
+        frames = ",".join(str(f) for f in qg.auto_frames(shots))
     if job.get("quick"):
         os.environ["QG_QUICK"] = "1"
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)

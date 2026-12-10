@@ -275,6 +275,20 @@ def gate_frames(shots: list[dict], share: float = 0.33, last_share: float = 0.9)
     return sorted(set(out))
 
 
+def auto_frames(shots: list[dict]) -> list[int]:
+    """Dec 10 (cloud 48588032593: card_text on the 37-frame IKEA / Spotify cards, "44.4" sampled for "44.6": 25% of a short shot is still inside the count-up): the two gate frames of every shot, 25% and 60% of it, the FIRST of a card shot moved
+    past its card's settle time (gate_frames' rule). Still two frames a shot, never fewer; every runner (ci/run_gate.py, local loops) calls this one function."""
+    out = []
+    for i, s in enumerate(shots):
+        a, n = int(s["a"]), int(s["n"])
+        f1, f2 = a + int(n * 0.25), a + int(n * 0.6)
+        if s.get("cards"):
+            settle = int((CARD_LEAD_S + COUNT_S["buildroom" if s.get("set") == "buildroom" else "other"]) * 30) + (WHIP_FRAMES if i else 0) + 2
+            f1 = min(max(f1, a + settle), f2 - 1)
+        out += [f1, f2]
+    return out
+
+
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
 MIN_PINS = 0.15         # a product insert shows the piece at least this big (VISIBLE pixels)
 MIN_CONTRAST = 0.5      # Dec 8: and at least half of its pixels differ from the backdrop around them (a white cartridge on a white table does not read)
@@ -397,6 +411,10 @@ def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list
         if kind not in ok_acts or kind in toon.BUILD_IDLE_ACTS:
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is no action of the build format: nobody is ever idle, give him an act tied to the line ({', '.join(toon.BUILD_USE_ACTS)})"})
             continue
+        if kind == "carry_in":
+            from . import framing
+            if not framing.carry_framed(s):
+                fails.append({"rule": "carry_far", "shot": i, "frame": s.get("a"), "detail": f"carry_in framed too far / low (alt fr {(s.get('alt') or {}).get('fr')}, camY {(s.get('alt') or {}).get('camY')}): the piece he carries must read (hero >= {framing.CARRY_MIN_FR:.0%} of the frame)"})
         if scenes and s.get("build"):
             sc = scene_of(scenes, s)
             b = sc.get("build") or {}
@@ -404,6 +422,13 @@ def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list
             if pc and kind != "carry_in":
                 fails.append({"rule": "hero_act_line", "shot": i, "frame": s.get("a"), "detail": f"the line {str(sc.get('line') or '')[:60]!r} carries / sets up the {pc.get('name')!r} but the hero plays {kind!r}: he must carry it in and set it down (carry_in)"})
     return fails
+
+
+def check_calibration(shots: list[dict]) -> list[dict]:
+    """Dec 10 (cloud 48588032593: IKEA 41 + Spotify 20 fails, two brands planned without a measured room palette / insert table): a BUILD reel whose room or insert products were never measured (pipeline/room_fit.py, pipeline/insert_fit.py)
+    fails here, BLOCKING and not auto-fixable: run the calibration for the brand first (plan_check --strict says the same before any render)."""
+    from . import insert_fit, room_fit
+    return [{"rule": "uncalibrated", "shot": -1, "frame": -1, "detail": m} for m in room_fit.missing(shots) + insert_fit.missing(shots)]
 
 
 def check_repeat(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
@@ -510,6 +535,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: {why}, planner slot {pick['slot']}: size fr {a.get('fr')} low {a.get('camY')} yaw {a.get('yaw')} dx {a.get('dx')}")
         return bool(pick)
 
+    for i in sorted(by.get("carry_far", set())):      # Dec 10: the carried piece must read: the next planner slot (the ranked list only offers medium / close for carry_in)
+        if slotted(i):
+            retake(i, framing.want_closer, "carried piece too small")
     for i in sorted(by.get("hero_small", set()) | by.get("hero_off_frame", set())):
         if slotted(i):
             retake(i, framing.want_closer, "hero small / off frame")
@@ -673,7 +701,14 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
-    for i in sorted(by.get("idle", set())):      # Dec 4: an idle shot is NOT papered over with another act (that repeated carry_box under a warehouse line): the act itself must have a real action; reported only
+    from . import act_motion
+    for i in sorted(by.get("idle", set())):      # Dec 4: an idle shot is NOT papered over with another act (that repeated carry_box under a warehouse line). Dec 10 (cloud 48588032593: "reported only" = nothing ever changed): the SAME act plays from the next
+        if 0 <= i < len(shots) and act_motion.applies(shots[i]):      # start time where the measured act motion (pipeline/act_motion.json) clears the gate at both frames; an act with no measurement is only reported
+            old = act_motion.start_of(shots[i])
+            c = act_motion.next_start(shots[i])
+            if c is not None:
+                done.append(f"shot {i}: IDLE at act time {old:.1f} s, the act now starts at {c:.1f} s (measured motion)")
+                continue
         done.append(f"shot {i}: IDLE (needs a real continuous action in its act, not a swap)")
     return done
 
@@ -703,6 +738,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
             probes = []
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
+        verdict["fails"] += check_calibration(cur)
         verdict["fails"] += check_hero_acts(cur, (json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("scenes") or [])      # plan rule: needs no probe, always runs
         if probes:
             verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)

@@ -280,7 +280,8 @@ ACT_FR = {"mocap_suit": 0.4, "type_code": 0.42, "point_map": 0.42, "carry_box": 
           "staff_in": 0.42, "eat_bite": 0.42, "hang_sign": 0.42, "place_model": 0.42, "show_product": 0.42, "play_game": 0.42}   # mirror of buildroom.ts ACT_FR
 # where each build-room act puts the hero's root relative to heroAt (x, y, z), from the first hero.root.position.set of each act in acts/build.ts (a walking act: where it ends)
 ACT_ROOT = {"type_code": (-0.55, -0.1, 0.0), "point_map": (-0.5, 0.0, 0.1), "watch_counter": (-0.6, 0.0, 0.2), "hand_disc": (-0.35, 0.0, 0.3), "high_five": (-0.55, 0.0, 0.0), "push_button": (-0.35, 0.0, 0.2), "sand_wood": (-0.35, 0.0, 0.35),
-            "mould_bricks": (-0.4, 0.0, 0.35), "show_product": (-0.35, 0.0, 0.35), "play_game": (-0.35, 0.0, 0.45)}
+            "mould_bricks": (-0.4, 0.0, 0.35), "show_product": (-0.35, 0.0, 0.35), "play_game": (-0.35, 0.0, 0.45),
+            "hang_sign": (-0.45, 0.0, 0.15), "place_model": (-0.45, 0.0, 0.35), "cut_ribbon": (0.0, 0.0, 0.5), "staff_in": (-0.7, 0.0, 0.5), "cash_cart": (-0.5, 0.0, 0.0)}      # Dec 10 (IKEA cloud: same_framing on 4 pairs of place_model / cash_cart / sand_wood shots, the planner placed them at heroAt): acts/build.ts hero.root.position of the rest
 
 
 def root_of(s: dict, sp) -> tuple[float, float]:
@@ -290,7 +291,7 @@ def root_of(s: dict, sp) -> tuple[float, float]:
 
 
 # the hero's facing (root.rotation.y, rad) in each build-room act (acts/build.ts); show_product turns him 0.45 rad TOWARD the product's side = away from the camera: -0.45 for a camera on his right (alt.yaw >= 0), +0.45 on his left
-ACT_FACE = {"type_code": 0.5, "point_map": 0.55, "watch_counter": 0.5, "hand_disc": 0.5, "push_button": 0.55, "sand_wood": 0.5, "mould_bricks": 0.5, "eat_bite": 0.6, "hang_sign": 0.5, "place_model": 0.55, "staff_in": 0.6, "cut_ribbon": 0.35, "play_game": 0.3}
+ACT_FACE = {"type_code": 0.5, "point_map": 0.55, "watch_counter": 0.5, "hand_disc": 0.5, "push_button": 0.55, "sand_wood": 0.5, "mould_bricks": 0.5, "eat_bite": 0.6, "hang_sign": 0.5, "place_model": 0.55, "staff_in": 0.6, "cut_ribbon": 0.35, "play_game": 0.3, "cash_cart": 1.15, "high_five": 0.95}      # Dec 10 (cloud 48588032593: back_only on cash_cart / high_five shots, the planner had no model for them): cash_cart faces PI / 2 - 0.6 .. -0.2 rad (rolling the cart sideways), high_five PI / 2 - 0.2 -> 0.7 rad; the probed frames sit at its middle
 MOUTH_FWD = 0.4      # how far in front of his root (along his facing) hero.mouth() sits: fitted on the Nintendo tt52 / tt53 probes (tests/test_framing.py)
 
 

@@ -92,7 +92,7 @@ def clearance(shots: list, i: int, alt: dict, heads: dict | None = None, before_
 
 
 FACE_LIMIT = 62.0      # the gate fails a face more than MAX_FACE_ANGLE (70) off the camera; the model below is within ~4 deg of the probe (cloud tt54, 18 of 18 standing frames), so 8 deg of air
-FACE_ACTS = ("show_product", "play_game", *facemap.ACT_FACE)      # acts where he stands: his facing is fixed by the act (a walking / door act turns during the shot, the gate exempts a walker)
+FACE_ACTS = ("show_product", "play_game", "carry_in", *facemap.ACT_FACE)      # acts where he stands: his facing is fixed by the act (a walking / door act turns during the shot, the gate exempts a walker)
 
 
 def face_angle(s: dict, frac: float) -> float | None:
@@ -117,8 +117,44 @@ def face_angle(s: dict, frac: float) -> float | None:
     return math.degrees(math.acos(max(-1.0, min(1.0, (f[0] * c[0] + f[1] * c[1]) / (lf * lc)))))
 
 
+CARRY_MIN_FR = 0.42      # a carry_in shot is framed at least a medium (hero >= 42% of the frame): the carried piece is the subject and must read
+
+
+def carry_framed(s: dict) -> bool:
+    """Dec 10 (Nintendo cloud 48588032593, eye check: "the desk he carries is tiny and dark, far away in a dim corner"): a carry_in shot never takes the full-size (far) class or a low angle: the piece in his arms must be big enough to read"""
+    if (s.get("act") or {}).get("kind") != "carry_in":
+        return True
+    a = s.get("alt") or {}
+    return a.get("fr") is None or (float(a["fr"]) >= CARRY_MIN_FR and a.get("camY") is None)
+
+
+# text an act draws in the room that must be fully in frame (gate text_off_screen), as 4 corners relative to heroAt: watch_counter's big screen (acts/build.ts: face 1.88 x 0.94 at (0.8, 1.9, -0.33))
+ACT_TEXT = {"watch_counter": [(-0.14, 1.43, -0.33), (1.74, 1.43, -0.33), (-0.14, 2.37, -0.33), (1.74, 2.37, -0.33)]}
+TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of air
+
+
+def act_text_ok(s: dict) -> bool:
+    """Dec 10 (Spotify cloud 48588032593 shot 11, text_off_screen: the counter screen half out of a CLOSE frame): the text an act draws stays inside the frame over the gate's frames"""
+    pts = ACT_TEXT.get((s.get("act") or {}).get("kind"))
+    chars = s.get("chars") or []
+    if not pts or not chars or s.get("cam") or not s.get("build"):
+        return True
+    at = (s.get("act") or {}).get("at") or chars[min(s.get("subject") or 0, len(chars) - 1)].get("at")
+    if not isinstance(at, (list, tuple)):
+        return True
+    for f in PROBE_AT:
+        pos, look, fov = facemap._camof(s, facemap._ease(f))
+        for p in pts:
+            x, y, z = facemap._ndc(pos, look, fov, (at[0] + p[0], at[1] + p[1], at[2] + p[2]))
+            if z <= 0 or abs(x) > TEXT_EDGE or abs(y) > TEXT_EDGE:
+                return False
+    return True
+
+
 def face_ok(s: dict) -> bool:
-    """his face stays within FACE_LIMIT of the camera over the gate's frames (planner-side face_hidden)"""
+    """his face stays within FACE_LIMIT of the camera over the gate's frames (planner-side face_hidden); + a carry_in shot stays framed big enough to show what he carries"""
+    if not carry_framed(s) or not act_text_ok(s):
+        return False
     return all((a := face_angle(s, f)) is None or a <= FACE_LIMIT for f in PROBE_AT)
 
 

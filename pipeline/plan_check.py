@@ -10,7 +10,7 @@ Per line it prints the chosen act, place and objects. It FLAGS (exit 1):
   planner_error                                  the planner itself refused the script (its message says why)
   hands: no_hand_act / no_hand_model             hands.hands_missing(step, object) says the verb or object has no act / model   (style-s4 branch only)
   world: missing_picture                         world_format.missing_parts: a picture word or brand prop with no part          (style-s3 branch only)
---strict also fails a line that got no act at all ("no_act"); without it that is only a note (many build / live lines are pose-only on purpose).
+--strict also fails a BRAND THAT WAS NEVER CALIBRATED (uncalibrated: no measured room palette in room_fit.json / no insert window + flat share for a product it shows: `python -m pipeline.room_fit calibrate <stem>`, `python -m pipeline.insert_fit calibrate`) and a line that got no act at all ("no_act"); without it that is only a note (many build / live lines are pose-only on purpose).
 A style whose planner is not on this branch (world_format / hands) is SKIPPED with a message, exit 0 for that part: the module is imported dynamically.
 Exit code: 0 nothing missing, 1 something missing, 2 bad input.  Free, ~2 s, no GPU, no voice, no network.
 """
@@ -135,6 +135,10 @@ def check_script(script: dict, plan: dict, shots: list, style: str) -> dict:
                 miss.append(dict(kind="unknown_act" if k not in defined else "act_not_approved", name=k, where=row["line"][:40], why="not approved"))
         if not ks:
             notes.append(dict(kind="no_act", where=row["line"][:60]))
+    if style == "build":      # Dec 10: the plan-time tables (measured room palette, insert windows + flat share) exist for this brand: an uncalibrated brand plans blind (no same_zone / product_generic / object_cut knowledge)
+        from . import insert_fit, room_fit
+        for m in room_fit.missing(shots) + insert_fit.missing(shots):
+            miss.append(dict(kind="uncalibrated", name=m.split(":")[0], why=m, calib=True))
     return dict(lines=lines, missing=miss, notes=notes)
 
 
@@ -181,6 +185,9 @@ def run(path: str, style: str, strict: bool = False) -> dict:
     res["missing"] += extra
     if why:
         skipped.append(why)
+    if not strict:      # Dec 10: calibration is REQUIRED in --strict (the Saturday routine runs it strict); a quick run only says so
+        res["notes"] += [dict(kind=m["kind"], where=m.get("why", "")) for m in res["missing"] if m.get("calib")]
+        res["missing"] = [m for m in res["missing"] if not m.get("calib")]
     if strict:
         res["missing"] += res["notes"]
     res["skipped"], res["style"], res["script"] = skipped, style, str(path)

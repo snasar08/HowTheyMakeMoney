@@ -105,6 +105,22 @@ def k_for(key: str, comp: str, table: dict | None = None) -> float | None:
     return round(max(K_MIN, min(K_MAX, (lo * hi) ** 0.5)), 3)
 
 
+def missing(shots: list) -> list[str]:
+    """Dec 10: every product an INSERT shot of this reel shows must have a measured window (and a measured flat share) in insert_fit.json, and the table must be measured on the current insertrig.ts / products.ts. plan_check --strict and the gate rule `uncalibrated` fail otherwise"""
+    t = load()
+    out = []
+    keys = dict.fromkeys(product_key(s) for s in shots if (s.get("act") or {}).get("pins") and s.get("build"))
+    if keys and t.get("src") != source_hash():
+        out.append("insert_fit.json was measured on another insertrig.ts / products.ts: run `python -m pipeline.insert_fit calibrate` and `python -m pipeline.insert_fit flat`")
+    for k in keys:
+        fr = [c for c in COMPS if (t.get("combos") or {}).get(f"{k}|{c}", {}).get("frames")]
+        if not fr:
+            out.append(f"product {k}: no measured insert compositions in insert_fit.json: add it to insert_fit.KINDS and run `python -m pipeline.insert_fit calibrate` + `flat`")
+        elif any(not all("flat" in f for f in t["combos"][f"{k}|{c}"]["frames"][:GATE_FRAMES]) for c in fr):
+            out.append(f"product {k}: insert_fit.json has no flat-colour share for it: run `python -m pipeline.insert_fit flat`")
+    return out
+
+
 def apply(shot: dict, comp: str) -> dict:
     """the act of an insert shot with composition `comp` and the planned distance k (no stale gate bounds); the unmeasured case keeps the old default distance"""
     act = {x: v for x, v in (shot.get("act") or {}).items() if x not in ("pinsK", "pinsLo", "pinsHi")}

@@ -223,15 +223,18 @@ def centerpiece_errors(s: dict) -> list[str]:
     """Dec 4 (Nintendo: a giant red star filled a third of every shot and meant nothing): in new scripts the centerpiece is the brand's PRODUCT (a big model of it on a plinth) or "none"."""
     if not (str(s.get("id", "")).isdigit() and int(s["id"]) > 225) or s.get("lint_v1"):
         return []
-    from . import brand_hq
+    from . import brand_hq, room_kits
     b = s.get("brand") or {}
     cp = str(b.get("centerpiece") or "").strip().lower()
     if cp == "none":
+        txt = " ".join(str(b.get(k) or "") for k in ("name", "hq", "props", "badge", "product"))
+        if room_kits.FURNITURE_RX.search(txt) or brand_hq.renderable(brand_hq.piece_for_product(b.get("product"))):      # Dec 10 (cloud 48588032593, IKEA): a furniture company's room must show furniture; a brand with a product the library can draw shows it
+            return [f"build: brand.centerpiece is \"none\" but this brand makes {b.get('product') or 'furniture'}: set brand.product (e.g. \"furniture\", \"sofa\", \"console\", \"coffee\") and brand.centerpiece \"product\" so a big model of it stands in the room"]
         return []
     if cp != "product":
         return [f"build: brand.centerpiece {cp!r} means nothing on screen: use \"product\" (a big model of what the brand makes, set brand.product) or \"none\""]
-    if not brand_hq.piece_for_product(b.get("product")):
-        return [f"build: brand.centerpiece is \"product\" but brand.product {b.get('product')!r} has no library piece: build it (food.ts / products.ts) and add its noun to room_kits"]
+    if not brand_hq.renderable(brand_hq.piece_for_product(b.get("product"))):      # Dec 10 (Spotify "phone": no prod_phone, an EMPTY plinth): the part must be one the plinth can draw
+        return [f"build: brand.centerpiece is \"product\" but brand.product {b.get('product')!r} has no drawable piece ({brand_hq.piece_for_product(b.get('product')) or 'no noun matches'}): build it (food.ts / products.ts) and add its noun to room_kits, use a furniture word (sofa, bookshelf, chair ...), or set the centerpiece to \"none\" for a brand with nothing physical"]
     return []
 
 

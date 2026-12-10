@@ -95,10 +95,19 @@ def errors(block) -> list[str]:
 def piece_for_product(word: str) -> str | None:
     """the library piece (room_kits PRODUCT_NOUNS / PRODUCT_NOUNS2) a brand's core product word maps to, or None"""
     from . import room_kits
-    for rx, part in room_kits.PRODUCT_NOUNS + room_kits.PRODUCT_NOUNS2:
+    first = None
+    for rx, part in room_kits.PRODUCT_NOUNS + room_kits.PRODUCT_NOUNS2 + room_kits.LIBRARY_NOUNS:
         if re.search(rx, str(word or ""), re.I):
-            return part
-    return None
+            if renderable(part):      # Dec 10: a noun with no drawable part ("phone" -> prod_phone) falls through to the next list (the plinth was empty)
+                return part
+            first = first or part
+    return first
+
+
+def renderable(part: str | None) -> bool:
+    """the centerpiece plinth can draw this part (products.ts, food.ts or a library furniture model)"""
+    from . import room_kits
+    return bool(part) and part in (*room_kits.PRODUCT_PARTS, *room_kits.FOOD_PARTS, *room_kits.LIBRARY_PARTS)
 
 
 def hq_for(script: dict) -> dict | None:

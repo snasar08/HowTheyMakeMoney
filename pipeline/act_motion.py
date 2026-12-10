@@ -1,0 +1,175 @@
+"""Dec 10 plan-time ACT MOTION (Nintendo cloud 48588032593: idle on shots 9 / 20, build2 7 idle shots, build3 5; the autofix only REPORTED `idle`, and hero_idle_act judges act NAMES, not motion).
+
+Why a shot is idle: a later cut of one line continues the act (`t0` = frames already played), so it samples the act's QUIET tail (cut_ribbon is dead after ~1.6 s, place_model hovers at the gate limit, hand_disc dips). The act's motion over its own time is a fact of
+acts/build.ts, so it is MEASURED once by the real renderer (`python -m pipeline.act_motion calibrate`: one still per (act, act time), the probe's motion = hands + root + head travel over the last 0.6 s, the gate's own measure) and stored in act_motion.json.
+The planner then gives every cut of a hero act the START TIME in the act whose two gate frames (25% and 60% of the cut) both sit where the act measurably moves (`pick_start`); the cuts of a line replay the action from other angles instead of
+sampling its tail. The autofix answers an `idle` fail with the next untried start (`next_start`), then re-renders: a real feedback loop, never a swap of the act."""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TABLE = Path(__file__).with_name("act_motion.json")
+FPS = 30
+IDLE_MIN = 0.18      # the gate's limit (toon/src/videos/afterhour/idle.ts IDLE_MIN)
+MOTION_OK = 0.30      # a start whose two gate frames both measure above this (the table is coarse: 0.7 s steps, the lower neighbour counts) clears the gate with air
+GRID = (1.0, 1.7, 2.4, 3.1, 3.8, 4.5, 5.2, 6.0)
+PROBE_AT = (0.25, 0.6)      # the gate's two frames of a shot (framing.PROBE_AT)
+_cache: dict = {}
+
+
+def load() -> dict:
+    if not _cache:
+        try:
+            _cache.update(json.loads(TABLE.read_text(encoding="utf-8")))
+        except Exception:
+            _cache.update({})
+    return _cache
+
+
+def est(kind: str, t: float) -> float | None:
+    """the motion (m / 0.6 s) the act shows at act time t: the LOWER of the two measured neighbours (the measure oscillates between grid points), None when the act was never measured. The first 0.65 s of a shot are not judged by the gate."""
+    m = load().get(kind)
+    if not m:
+        return None
+    pts = [(float(k), v) for k, v in sorted(m.items(), key=lambda kv: float(kv[0])) if v is not None]
+    if not pts:
+        return None
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for (t0, v0), (t1, v1) in zip(pts, pts[1:]):
+        if t0 <= t <= t1:
+            return min(v0, v1)
+    return pts[-1][1]      # past the last sample: the act's tail value
+
+
+def span(kind: str, shot: dict, start: float) -> float:
+    """the lowest estimated motion at the shot's two gate frames when its act starts at act time `start` (seconds)"""
+    n = int(shot["n"])
+    vals = [est(kind, start + f * n / FPS) for f in PROBE_AT]
+    return min((v for v in vals if v is not None), default=9.0)
+
+
+def start_of(shot: dict) -> float:
+    return float((shot.get("act") or {}).get("off") or 0.0) + int(shot.get("t0") or 0) / FPS
+
+
+def applies(shot: dict) -> bool:
+    a = shot.get("act") or {}
+    return bool(shot.get("build")) and not shot.get("cam") and not a.get("pins") and bool(shot.get("chars")) and a.get("kind") in load()
+
+
+def apply(shot: dict, start: float) -> None:
+    """play the act from `start` seconds: t0 carries it (the act's own `off` goes into it: the cuts of one line are cuts of ONE take, replayed)"""
+    a = dict(shot.get("act") or {})
+    a.pop("off", None)
+    shot["act"] = a
+    shot["t0"] = max(0, int(round(start * FPS)))
+
+
+def candidates(kind: str, shot: dict, around: float, avoid: tuple = ()) -> list[float]:
+    """starts to try, nearest to `around` first (0 = the act's own beginning is always a candidate), the shot's whole cut inside the measured range"""
+    top = max((float(k) for k in (load().get(kind) or {})), default=0.0)
+    out = sorted({round(x * 0.1, 1) for x in range(0, int(top * 10) + 1)} | {0.0}, key=lambda x: (abs(x - around), x))
+    return [x for x in out if all(abs(x - v) > 0.45 for v in avoid)]      # (a retry means a different part of the act, not 0.1 s along)
+
+
+def pick_start(shot: dict, around: float | None = None, avoid: tuple = ()) -> float | None:
+    """the first start (nearest to `around`, else to the act's continuation) whose gate frames both move; else the best one measured"""
+    kind = (shot.get("act") or {}).get("kind")
+    if not applies(shot):
+        return None
+    around = start_of(shot) if around is None else around
+    best = None
+    for c in candidates(kind, shot, around, avoid):
+        v = span(kind, shot, c)
+        if v >= MOTION_OK:
+            return c
+        if best is None or v > best[0] + 1e-9:
+            best = (v, c)
+    return best[1] if best else None
+
+
+def plan(shots: list) -> int:
+    """give every hero act cut its start (planner pass after the continuation t0 is set): a cut that already moves keeps its start. Returns how many changed."""
+    n = 0
+    for s in shots:
+        if not applies(s):
+            continue
+        kind = s["act"]["kind"]
+        cur = start_of(s)
+        if span(kind, s, cur) >= MOTION_OK:
+            continue
+        c = pick_start(s, cur)
+        if c is not None and abs(c - cur) > 0.05:
+            apply(s, c)
+            n += 1
+    return n
+
+
+def next_start(shot: dict) -> float | None:
+    """the autofix's answer to `idle`: the best start not tried on this shot yet (the tried starts are kept in act.startTried)"""
+    a = shot.get("act") or {}
+    tried = tuple([*(a.get("startTried") or []), round(start_of(shot), 1)])
+    c = pick_start(shot, start_of(shot), tried)
+    if c is None:
+        return None
+    apply(shot, c)
+    shot["act"]["startTried"] = [*tried]
+    return c
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------- calibration (renders)
+
+def calibrate(only: str | None = None, props_dir: str = "act_motion_out") -> dict:
+    """one still per (act, act time) of every BUILD hero act found in the repo's build scripts; the probe's motion at that frame (the gate's own idle measure) goes to act_motion.json"""
+    import glob
+    from . import quality_gates as qg, toon
+    table = json.loads(TABLE.read_text(encoding="utf-8")) if TABLE.exists() else {}
+    out = Path(props_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    seen: set = set(table) if not only else set()
+    for f in sorted(glob.glob(str(ROOT / "content" / "scripts" / "2*-build-*.json"))):
+        d = json.loads(Path(f).read_text(encoding="utf-8"))
+        plan_ = toon.make_plan(d)
+        base = toon.ah_shots(plan_)
+        pick = {}
+        for s in base:
+            a = s.get("act") or {}
+            k = a.get("kind")
+            if s.get("build") and not s.get("cam") and not a.get("pins") and s.get("chars") and k and k not in seen and k not in pick and k not in ("open_door", "door_wave", "carry_in") and (not only or k == only):
+                pick[k] = s
+        if not pick:
+            continue
+        shots, meta = [], []
+        for k, s in pick.items():
+            for t in GRID:
+                q = copy.deepcopy(s)
+                i = len(shots)
+                q["a"], q["n"], q["act"], q["t0"] = i * 10, 10, {"kind": k}, int(round(t * FPS)) - 5
+                for x in ("slots", "slot", "tried", "cards"):
+                    q.pop(x, None)
+                shots.append(q)
+                meta.append((k, t, i * 10 + 5))
+        pj = out / f"{Path(f).stem}.json"
+        pj.write_text(json.dumps({"plan": plan_, "ah": {"shots": shots}}), encoding="utf-8")
+        prefix = str(out.resolve()) + f"/{Path(f).stem}_"
+        qg.run_loop(str(pj.resolve()), prefix, ",".join(str(m[2]) for m in meta), rounds=1)
+        pr = {p.get("f"): p for p in qg.load(f"{prefix}probe.json")}
+        for k, t, fr in meta:
+            table.setdefault(k, {})[str(t)] = (pr.get(fr) or {}).get("motion")
+        seen |= set(pick)
+        TABLE.write_text(json.dumps(table, indent=1), encoding="utf-8")
+        print(f"[act_motion] {Path(f).stem}: {sorted(pick)}", flush=True)
+    return table
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "calibrate":
+        calibrate(*(sys.argv[2:3]))
+    else:
+        for k, v in sorted(load().items()):
+            print(k, {t: m for t, m in v.items()})

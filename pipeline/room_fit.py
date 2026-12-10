@@ -62,6 +62,13 @@ def clash(shot_a: dict, alt_a: dict, shot_b: dict, alt_b: dict) -> bool:
     return s is not None and s > ZONE_BG - MARGIN
 
 
+def missing(shots: list) -> list[str]:
+    """Dec 10 (cloud 48588032593: IKEA + Spotify had no measured room palette, so the planner never saw their repeated backgrounds: 41 + 20 fails): the rooms of these shots (hq key) that were never measured. plan_check --strict and the gate rule `uncalibrated` fail on them"""
+    t = (load().get("rooms") or {})
+    keys = dict.fromkeys(room_key(s) for s in shots if s.get("build") and not s.get("cam") and room_key(s))
+    return [f"room {k}: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script" for k in keys if not t.get(k)]
+
+
 def calibrate(stem: str = "229-build-nintendo", props_dir: str = "room_fit_out") -> dict:
     """one still per framing slot of the room, measured by the real renderer; merged into room_fit.json"""
     import copy
@@ -70,7 +77,12 @@ def calibrate(stem: str = "229-build-nintendo", props_dir: str = "room_fit_out")
     d = json.loads((ROOT / "content" / "scripts" / f"{stem}.json").read_text(encoding="utf-8"))
     plan = toon.make_plan(d)
     base = toon.ah_shots(plan)
-    rooms = [s for s in base if s.get("build") and not s.get("cam") and not (s.get("act") or {}).get("pins") and (s.get("act") or {}).get("kind") in ("show_product", "play_game") and s.get("chars")]
+    from . import ah_actions
+    rooms = [s for s in base if s.get("build") and not s.get("cam") and not (s.get("act") or {}).get("pins") and s.get("chars") and (s.get("act") or {}).get("kind") in ("show_product", "play_game")]
+    if not rooms:      # Dec 10 (IKEA / Spotify have no product lines): any act where he STANDS (not sit / walk / door) is the template
+        rooms = [s for s in base if s.get("build") and not s.get("cam") and not (s.get("act") or {}).get("pins") and s.get("chars") and ah_actions.ACT_POSE.get((s.get("act") or {}).get("kind")) == "stand" and (s.get("act") or {}).get("kind") not in ("door_wave", "open_door")]
+    if not rooms:
+        raise SystemExit(f"[room_fit] {stem}: no standing room shot to measure the room with")
     rooms.sort(key=lambda s: len(s["build"]["pieces"]))
     tpl = rooms[len(rooms) // 2]      # a standing act in the half-built room
     key = room_key(tpl)

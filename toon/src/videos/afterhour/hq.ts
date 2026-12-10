@@ -6,6 +6,7 @@ import * as THREE from "three";
 import SLOTS from "./wallslots.json";
 import { productItem, isProduct } from "./products";
 import { foodItem, isFood } from "./food";
+import { makeThing } from "./things3d";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
 
 export type Hq = { name: string; text: string; colors: { dark: string; accent: string; mid: string; light: string }; shape: "hall" | "chamfer" | "alcove" | "arches"; family: "slab" | "round" | "bench" | "pod";
@@ -109,6 +110,8 @@ const shape = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
   }
 };
 
+/** library furniture models a centerpiece may show (pipeline/room_kits.py LIBRARY_PARTS: a test keeps them equal) */
+const LIB_CENTER = new Set(["modernsofa", "bookshelf", "armchair", "designchair", "doublebed", "diningtable"]);
 /** a unique centerpiece, always behind the hero's spot and clear of the door lane sides */
 const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) => {
   const c = new THREE.Group(); c.name = "centerpiece"; c.position.set(0, 0, -4.9); g.add(c);
@@ -119,7 +122,9 @@ const centerpiece = (g: THREE.Group, hq: Hq, P: ReturnType<typeof hqPalette>) =>
     plinth(1.0); const pn = hq.product ?? "";
     let it: THREE.Object3D | undefined;
     if (isProduct(pn)) it = productItem(pn, P.accent, P.dark); else if (isFood(pn)) it = foodItem(pn).root;
-    if (it) { it.name = "centerpiece_" + pn; it.scale.setScalar(isProduct(pn) ? 4.4 : 5.5); it.position.set(0, 1.35, 0); it.rotation.y = -0.35; c.add(it); }
+    else if (LIB_CENTER.has(pn)) { const th = makeThing(pn); th.root.scale.setScalar(2.4 / Math.max(0.1, th.size)); it = th.root; }      // Dec 10 (IKEA): a furniture brand's centerpiece is a big furniture model on the plinth
+    if (it && LIB_CENTER.has(pn)) { it.name = "centerpiece_" + pn; it.position.set(0, 0.36, 0); it.rotation.y = -0.35; c.add(it); }
+    else if (it) { it.name = "centerpiece_" + pn; it.scale.setScalar(isProduct(pn) ? 4.4 : 5.5); it.position.set(0, 1.35, 0); it.rotation.y = -0.35; c.add(it); }
   } else if (hq.center === "star") {   // a giant faceted star on a plinth
     plinth(1.1);
     const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.55 : 1.2, a = (i / 10) * PI * 2 + PI / 2; i ? st.lineTo(Math.cos(a) * r, Math.sin(a) * r) : st.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
