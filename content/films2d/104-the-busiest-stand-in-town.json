@@ -1,0 +1,1349 @@
+{
+ "id": "104-the-busiest-stand-in-town",
+ "status": "draft",
+ "title": "The Busiest Stand In Town",
+ "description": "Mira has the longest line on the street and an almost empty jar. Her quiet neighbour shows her what each cup really costs.",
+ "tags": [
+  "animated short film",
+  "how money works",
+  "money for kids",
+  "2d animation",
+  "silent film",
+  "how they make money",
+  "profit",
+  "prices",
+  "lemonade stand"
+ ],
+ "angle": "A busy stall is not a rich one: shows cost against price as rows of supplies and coins side by side, so a child sees that selling below cost makes every extra customer a loss.",
+ "reveal": "Side by side, Ben's row of coins covers his supplies with one coin left over, while Mira's row has an empty place: she has been paying to be busy.",
+ "reveal_beat": 16,
+ "cast": {
+  "mira": {
+   "skin": "#b97a52",
+   "band": "#e0507a"
+  },
+  "ben": {
+   "skin": "#6e4328",
+   "cap": "#2a6a9a"
+  },
+  "c1": {
+   "skin": "#f0c9a0"
+  },
+  "c2": {
+   "skin": "#8c5a3a",
+   "band": "#d9822b"
+  },
+  "c3": {
+   "skin": "#c98b5e",
+   "cap": "#5a8a3a"
+  },
+  "c4": {
+   "skin": "#4a2e1e",
+   "band": "#7a4aa8"
+  }
+ },
+ "grid": 0.555556,
+ "bpm": 108,
+ "pedal": 36,
+ "prog_dark": [
+  [
+   48,
+   51,
+   55
+  ],
+  [
+   44,
+   48,
+   51
+  ],
+  [
+   46,
+   50,
+   53
+  ],
+  [
+   43,
+   46,
+   50
+  ]
+ ],
+ "prog_hope": [
+  [
+   48,
+   52,
+   55
+  ],
+  [
+   53,
+   57,
+   60
+  ],
+  [
+   43,
+   47,
+   50
+  ],
+  [
+   45,
+   48,
+   52
+  ]
+ ],
+ "arp_dark": [
+  [
+   60,
+   63,
+   67,
+   72
+  ],
+  [
+   56,
+   60,
+   63,
+   68
+  ],
+  [
+   58,
+   62,
+   65,
+   70
+  ],
+  [
+   55,
+   58,
+   62,
+   67
+  ]
+ ],
+ "arp_hope": [
+  [
+   67,
+   72,
+   76,
+   79
+  ],
+  [
+   65,
+   69,
+   72,
+   77
+  ],
+  [
+   62,
+   67,
+   71,
+   74
+  ],
+  [
+   64,
+   69,
+   72,
+   76
+  ]
+ ],
+ "arp_pattern": [
+  0,
+  2,
+  1,
+  3,
+  0,
+  2,
+  3,
+  1
+ ],
+ "wishlist": [
+  "a lemonade pitcher + cups prop (bag and coin stand in for supplies and price)",
+  "a market stall variant of the store set",
+  "an outlined empty coin slot prop (the missing coin)",
+  "a queue-of-customers helper"
+ ],
+ "spoilers": {
+  "things": [
+   {
+    "name": "jar",
+    "v_min": 0.8
+   }
+  ],
+  "words": [
+   "PROFIT",
+   "RICH"
+  ]
+ },
+ "beats": [
+  {
+   "s": 3.3,
+   "set": "black",
+   "say": [
+    {
+     "t": "Mira had the longest line in town.",
+     "delay": 0.4,
+     "until": 2.9,
+     "at": "mid",
+     "bold": true,
+     "size": 46
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 5.5,
+   "set": "store",
+   "music": "drone",
+   "fade": 20,
+   "cam": {
+    "from": [
+     600,
+     440,
+     1.05
+    ],
+    "to": [
+     600,
+     440,
+     1.1
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "grin",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 430,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c2",
+     "x": 330,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c3",
+     "x": 230,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c4",
+     "x": 130,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "LEMONADE"
+    }
+   ],
+   "say": [
+    {
+     "t": "Everyone wanted a cup.",
+     "delay": 1.2,
+     "until": 5.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 2.8,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.8
+    }
+   ]
+  },
+  {
+   "s": 2.2,
+   "set": "store",
+   "music": "tick",
+   "day": "NOON",
+   "sfx": [
+    [
+     "coin",
+     0.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     450,
+     1.6
+    ]
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "grin",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 560,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "hand": 1,
+     "s": 0.8
+    }
+   ]
+  },
+  {
+   "s": 2.2,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "day": "NOON",
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.7
+    }
+   ]
+  },
+  {
+   "s": 2.8,
+   "set": "street",
+   "day": "NOON",
+   "sfx": [
+    [
+     "steps",
+     0.1
+    ]
+   ],
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 640,
+     "pose": "walk",
+     "expr": "tired",
+     "y": 538
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "hand": 0,
+     "s": 0.8
+    }
+   ]
+  },
+  {
+   "s": 2.2,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "day": "EVENING",
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ]
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.5
+    }
+   ]
+  },
+  {
+   "s": 4.4,
+   "set": "store",
+   "cam": {
+    "from": [
+     600,
+     440,
+     1.05
+    ],
+    "to": [
+     600,
+     440,
+     1.1
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "tired",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 430,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c2",
+     "x": 330,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c3",
+     "x": 230,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "LEMONADE"
+    }
+   ],
+   "say": [
+    {
+     "t": "The line never got shorter.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "cam": {
+    "from": [
+     760,
+     450,
+     1.3
+    ],
+    "to": [
+     760,
+     450,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.3
+    }
+   ],
+   "say": [
+    {
+     "t": "Longest line ever, she thought.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 2.8,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ],
+    "to": [
+     600,
+     520,
+     2.0
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.3
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "street",
+   "cam": {
+    "from": [
+     800,
+     440,
+     1.1
+    ],
+    "to": [
+     800,
+     440,
+     1.18
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 520,
+     "pose": "walk",
+     "expr": "neutral",
+     "y": 538
+    },
+    {
+     "look": "ben",
+     "x": 960,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "say": [
+    {
+     "t": "Ben's stand was quiet.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "store",
+   "sfx": [
+    [
+     "coin",
+     2.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "ben",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 560,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "LEMONADE"
+    },
+    {
+     "name": "coin",
+     "hand": 1,
+     "s": 0.8
+    }
+   ]
+  },
+  {
+   "s": 3.3,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "sfx": [
+    [
+     "ping",
+     0.3
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ],
+    "to": [
+     600,
+     520,
+     2.0
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.9
+    }
+   ]
+  },
+  {
+   "s": 4.4,
+   "set": "store",
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.3
+    ],
+    "to": [
+     740,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 620,
+     "pose": "stand",
+     "expr": "shock"
+    },
+    {
+     "look": "ben",
+     "x": 930,
+     "pose": "stand",
+     "expr": "neutral",
+     "dir": -1
+    }
+   ],
+   "say": [
+    {
+     "t": "How, with no line?",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "spot",
+   "arg": {
+    "x": 760
+   },
+   "cam": {
+    "from": [
+     760,
+     440,
+     1.5
+    ],
+    "to": [
+     760,
+     440,
+     1.58
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "ben",
+     "x": 560,
+     "pose": "point",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 700,
+     "y": 440,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 800,
+     "y": 440,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 900,
+     "y": 440,
+     "s": 1.4
+    }
+   ],
+   "say": [
+    {
+     "t": "Ben showed her one cup.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "spot",
+   "arg": {
+    "x": 850
+   },
+   "sfx": [
+    [
+     "coin",
+     0.4
+    ],
+    [
+     "coin",
+     0.9
+    ],
+    [
+     "coin",
+     1.4
+    ],
+    [
+     "ping",
+     2.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     850,
+     480,
+     1.5
+    ],
+    "to": [
+     850,
+     480,
+     1.58
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "bag",
+     "x": 700,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 800,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 900,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "coin",
+     "x": 700,
+     "y": 540,
+     "s": 1.5
+    },
+    {
+     "name": "coin",
+     "x": 800,
+     "y": 540,
+     "s": 1.5
+    },
+    {
+     "name": "coin",
+     "x": 900,
+     "y": 540,
+     "s": 1.5
+    },
+    {
+     "name": "coin",
+     "x": 1000,
+     "y": 540,
+     "s": 1.9
+    }
+   ],
+   "say": [
+    {
+     "t": "Ben's coins covered it, with one left for him.",
+     "delay": 1.4,
+     "until": 4.0,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 5.5,
+   "set": "spot",
+   "arg": {
+    "x": 800
+   },
+   "sfx": [
+    [
+     "coin",
+     0.4
+    ],
+    [
+     "coin",
+     0.9
+    ],
+    [
+     "buzz",
+     2.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     480,
+     1.7
+    ],
+    "to": [
+     800,
+     480,
+     1.85
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "bag",
+     "x": 700,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 800,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "bag",
+     "x": 900,
+     "y": 420,
+     "s": 1.4
+    },
+    {
+     "name": "coin",
+     "x": 700,
+     "y": 540,
+     "s": 1.5
+    },
+    {
+     "name": "coin",
+     "x": 800,
+     "y": 540,
+     "s": 1.5
+    }
+   ],
+   "say": [
+    {
+     "t": "Mira's cup. Something was missing.",
+     "delay": 1.6,
+     "until": 5.0,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.4,
+   "set": "store",
+   "cam": {
+    "from": [
+     600,
+     440,
+     1.1
+    ],
+    "to": [
+     600,
+     440,
+     1.2
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "shock",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 430,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c2",
+     "x": 330,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "LEMONADE"
+    }
+   ],
+   "say": [
+    {
+     "t": "Each cup sold made her poorer.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.4,
+   "set": "store",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "determined",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 560,
+     "pose": "stand",
+     "expr": "neutral"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "A BIT MORE"
+    }
+   ],
+   "say": [
+    {
+     "t": "She asked for a little more.",
+     "delay": 1.0,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 3.3,
+   "set": "store",
+   "sfx": [
+    [
+     "steps",
+     0.3
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     440,
+     1.1
+    ],
+    "to": [
+     600,
+     440,
+     1.15
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "neutral",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 560,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "c2",
+     "x": 330,
+     "pose": "walk",
+     "expr": "neutral",
+     "dir": -1,
+     "y": 538,
+     "to": [
+      -40,
+      538
+     ]
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "A BIT MORE"
+    }
+   ]
+  },
+  {
+   "s": 3.3,
+   "set": "store",
+   "sfx": [
+    [
+     "coin",
+     1.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.35
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 930,
+     "pose": "stand",
+     "expr": "neutral",
+     "dir": -1
+    },
+    {
+     "look": "c1",
+     "x": 560,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "A BIT MORE"
+    }
+   ]
+  },
+  {
+   "s": 4.4,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ],
+    [
+     "coin",
+     1.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     1.9
+    ],
+    "to": [
+     600,
+     520,
+     2.0
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.5
+    }
+   ],
+   "say": [
+    {
+     "t": "Fewer cups. A fuller jar.",
+     "delay": 1.2,
+     "until": 4.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.4,
+   "set": "spot",
+   "arg": {
+    "x": 600
+   },
+   "sfx": [
+    [
+     "ping",
+     0.4
+    ]
+   ],
+   "cam": {
+    "from": [
+     600,
+     520,
+     2.0
+    ],
+    "to": [
+     600,
+     520,
+     2.1
+    ],
+    "ease": "lin"
+   },
+   "things": [
+    {
+     "name": "jar",
+     "x": 600,
+     "y": 560,
+     "s": 1.7,
+     "v": 0.9
+    }
+   ]
+  },
+  {
+   "s": 5.5,
+   "set": "street",
+   "fadeOut": 16,
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.1
+    ],
+    "to": [
+     686,
+     429,
+     1.18
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mira",
+     "x": 380,
+     "pose": "walk",
+     "expr": "smile",
+     "y": 538,
+     "to": [
+      900,
+      538
+     ]
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 860,
+     "y": 330,
+     "s": 1.0,
+     "text": "SALE"
+    }
+   ],
+   "say": [
+    {
+     "t": "A long line is not a full jar.",
+     "delay": 1.5,
+     "until": 5.0,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 6.7,
+   "set": "black",
+   "music": "title",
+   "card": {
+    "big": "THE BUSIEST STAND IN TOWN",
+    "line": "Count the jar, not the line.",
+    "fs": 96,
+    "sy": 1.15,
+    "tagAt": 2.2,
+    "outAt": 5.1,
+    "outLen": 1.0
+   },
+   "sfx": [
+    [
+     "boom",
+     0.0,
+     {
+      "dur": 5
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1256 @@
+{
+ "id": "103-where-the-bread-coin-went",
+ "status": "draft",
+ "title": "Where The Bread Coin Went",
+ "description": "Nova thinks the baker keeps every coin she pays. Then she follows one note through the bakery and finds out whose day it pays for.",
+ "tags": [
+  "animated short film",
+  "how money works",
+  "money for kids",
+  "2d animation",
+  "silent film",
+  "how they make money",
+  "where does money go",
+  "prices"
+ ],
+ "angle": "Follows ONE note through a bakery, handed from person to person, to show that a price is a pile of other people's wages (flour, delivery, rent, the baker), not one greedy hand.",
+ "reveal": "The flour seller who is paid from the baker's coins is Nova's own mum, who handed her the note in the first scene, so the note comes back to the kitchen couch.",
+ "reveal_beat": 17,
+ "cast": {
+  "nova": {
+   "skin": "#a8714a",
+   "band": "#2fa8a0"
+  },
+  "mum": {
+   "skin": "#a8714a",
+   "band": "#3d7a4a"
+  },
+  "baker": {
+   "skin": "#7a4a2e",
+   "cap": "#f2efe8"
+  },
+  "driver": {
+   "skin": "#d6a273",
+   "cap": "#3a5a9a"
+  },
+  "land": {
+   "skin": "#f0c9a0",
+   "tie": "#8a2a3a"
+  }
+ },
+ "grid": 0.6,
+ "bpm": 100,
+ "pedal": 31,
+ "prog_dark": [
+  [
+   43,
+   46,
+   50
+  ],
+  [
+   41,
+   45,
+   48
+  ],
+  [
+   39,
+   43,
+   46
+  ],
+  [
+   38,
+   41,
+   45
+  ]
+ ],
+ "prog_hope": [
+  [
+   43,
+   47,
+   50
+  ],
+  [
+   48,
+   52,
+   55
+  ],
+  [
+   40,
+   43,
+   47
+  ],
+  [
+   45,
+   48,
+   52
+  ]
+ ],
+ "arp_dark": [
+  [
+   55,
+   58,
+   62,
+   67
+  ],
+  [
+   53,
+   57,
+   60,
+   65
+  ],
+  [
+   51,
+   55,
+   58,
+   63
+  ],
+  [
+   50,
+   53,
+   57,
+   62
+  ]
+ ],
+ "arp_hope": [
+  [
+   62,
+   67,
+   71,
+   74
+  ],
+  [
+   64,
+   67,
+   72,
+   76
+  ],
+  [
+   59,
+   64,
+   67,
+   71
+  ],
+  [
+   60,
+   64,
+   69,
+   72
+  ]
+ ],
+ "arp_pattern": [
+  0,
+  1,
+  2,
+  3,
+  2,
+  1,
+  3,
+  2
+ ],
+ "wishlist": [
+  "a loaf / basket of bread prop (a paper bag stands in)",
+  "a bakery counter variant of the store set",
+  "a mill / flour-sack stack set (sacks via bag)",
+  "a delivery van prop (car stands in)"
+ ],
+ "spoilers": {
+  "things": [],
+  "words": [
+   "MUM",
+   "HOME"
+  ]
+ },
+ "beats": [
+  {
+   "s": 3.0,
+   "set": "black",
+   "say": [
+    {
+     "t": "Nova thought the baker kept every coin.",
+     "delay": 0.4,
+     "until": 2.6,
+     "at": "mid",
+     "bold": true,
+     "size": 46
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 6.0,
+   "set": "street",
+   "music": "drone",
+   "fade": 20,
+   "sfx": [
+    [
+     "steps",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     500,
+     430,
+     1.3
+    ],
+    "to": [
+     500,
+     430,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 420,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "nova",
+     "x": 560,
+     "pose": "stand",
+     "expr": "neutral"
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 330,
+     "y": 566,
+     "s": 1.3
+    },
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ],
+   "say": [
+    {
+     "t": "Mum gave her a note for the bakery.",
+     "delay": 1.0,
+     "until": 5.4,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 3.0,
+   "set": "street",
+   "sfx": [
+    [
+     "steps",
+     0.1
+    ]
+   ],
+   "cam": {
+    "from": [
+     560,
+     430,
+     1.25
+    ],
+    "to": [
+     560,
+     430,
+     1.3
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 640,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "mum",
+     "x": 380,
+     "pose": "walk",
+     "expr": "neutral",
+     "dir": -1,
+     "y": 538,
+     "to": [
+      40,
+      538
+     ]
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ]
+  },
+  {
+   "s": 3.6,
+   "set": "street",
+   "sfx": [
+    [
+     "steps",
+     0.1
+    ]
+   ],
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 640,
+     "pose": "walk",
+     "expr": "neutral",
+     "y": 538
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "store",
+   "music": "pulse96",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 520,
+     "pose": "stand",
+     "expr": "neutral"
+    },
+    {
+     "look": "baker",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 760,
+     "y": 470,
+     "s": 1.0
+    },
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ],
+   "say": [
+    {
+     "t": "A loaf. A note. Done.",
+     "delay": 1.0,
+     "until": 4.4,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 2.4,
+   "set": "store",
+   "sfx": [
+    [
+     "register",
+     0.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     470,
+     2.2
+    ]
+   },
+   "chars": [
+    {
+     "look": "baker",
+     "x": 760,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ]
+  },
+  {
+   "s": 4.2,
+   "set": "store",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.35
+    ],
+    "to": [
+     700,
+     440,
+     1.45
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 520,
+     "pose": "stand",
+     "expr": "angry"
+    },
+    {
+     "look": "baker",
+     "x": 930,
+     "pose": "stand",
+     "expr": "neutral",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "hand": 0,
+     "s": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "So much, for bread.",
+     "delay": 0.8,
+     "until": 3.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 3.0,
+   "set": "street",
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 620,
+     "pose": "walk",
+     "expr": "angry",
+     "y": 538
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "hand": 0,
+     "s": 0.8
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 3.0,
+   "set": "black",
+   "say": [
+    {
+     "t": "But the note did not stay at the counter.",
+     "delay": 0.4,
+     "until": 2.6,
+     "at": "mid",
+     "bold": true,
+     "size": 46
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.8,
+   "set": "store",
+   "sfx": [
+    [
+     "register",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     440,
+     1.5
+    ],
+    "to": [
+     760,
+     440,
+     1.6
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "baker",
+     "x": 900,
+     "pose": "count",
+     "expr": "neutral",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "x": 700,
+     "y": 470,
+     "s": 1.4
+    }
+   ],
+   "say": [
+    {
+     "t": "At night the baker shared it out.",
+     "delay": 0.8,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.2,
+   "set": "store",
+   "sfx": [
+    [
+     "coin",
+     0.3
+    ],
+    [
+     "coin",
+     0.9
+    ],
+    [
+     "coin",
+     1.5
+    ],
+    [
+     "coin",
+     2.1
+    ]
+   ],
+   "cam": {
+    "from": [
+     710,
+     440,
+     1.5
+    ],
+    "to": [
+     710,
+     440,
+     1.6
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "baker",
+     "x": 900,
+     "pose": "count",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "x": 560,
+     "y": 470,
+     "s": 1.6
+    },
+    {
+     "name": "coin",
+     "x": 660,
+     "y": 470,
+     "s": 1.6
+    },
+    {
+     "name": "coin",
+     "x": 760,
+     "y": 470,
+     "s": 1.6
+    },
+    {
+     "name": "coin",
+     "x": 860,
+     "y": 470,
+     "s": 1.6
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "store",
+   "sfx": [
+    [
+     "coin",
+     3.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     740,
+     450,
+     1.3
+    ],
+    "to": [
+     740,
+     450,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 1010,
+     "pose": "stand",
+     "expr": "tired",
+     "dir": -1,
+     "scale": 0.75
+    },
+    {
+     "look": "baker",
+     "x": 560,
+     "pose": "stand",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 760,
+     "y": 566,
+     "s": 1.7
+    },
+    {
+     "name": "bag",
+     "x": 860,
+     "y": 566,
+     "s": 1.7
+    },
+    {
+     "name": "coin",
+     "hand": 1
+    }
+   ],
+   "say": [
+    {
+     "t": "One coin bought the flour.",
+     "delay": 1.0,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "street",
+   "sfx": [
+    [
+     "coin",
+     3.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.2
+    ],
+    "to": [
+     700,
+     440,
+     1.28
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "driver",
+     "x": 380,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "baker",
+     "x": 600,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "car",
+     "x": 1000,
+     "y": 560,
+     "s": 1.2
+    },
+    {
+     "name": "coin",
+     "hand": 1
+    }
+   ],
+   "say": [
+    {
+     "t": "One coin brought it to the door.",
+     "delay": 1.0,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "office",
+   "sfx": [
+    [
+     "coin",
+     3.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "land",
+     "x": 560,
+     "pose": "stand",
+     "expr": "neutral"
+    },
+    {
+     "look": "baker",
+     "x": 800,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "hand": 1
+    }
+   ],
+   "say": [
+    {
+     "t": "One coin paid for the oven's room.",
+     "delay": 1.0,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.2,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "sfx": [
+    [
+     "coin",
+     2.6
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     450,
+     1.3
+    ],
+    "to": [
+     760,
+     450,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "baker",
+     "x": 680,
+     "pose": "sit",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "hand": 0
+    },
+    {
+     "name": "jar",
+     "x": 980,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.45
+    }
+   ],
+   "say": [
+    {
+     "t": "One coin was the baker's own.",
+     "delay": 1.0,
+     "until": 3.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 3.0,
+   "set": "street",
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.2
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 520,
+     "pose": "walk",
+     "expr": "neutral",
+     "y": 538
+    }
+   ],
+   "say": [
+    {
+     "t": "Nova saw none of this.",
+     "delay": 0.6,
+     "until": 2.6,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.8,
+   "set": "store",
+   "sfx": [
+    [
+     "register",
+     0.8
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     450,
+     1.7
+    ],
+    "to": [
+     800,
+     450,
+     1.8
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 800,
+     "pose": "stand",
+     "expr": "neutral",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 1000,
+     "y": 566,
+     "s": 1.6
+    },
+    {
+     "name": "bag",
+     "x": 1090,
+     "y": 566,
+     "s": 1.6
+    },
+    {
+     "name": "cash",
+     "hand": 0,
+     "s": 1.2
+    }
+   ],
+   "say": [
+    {
+     "t": "The flour coin became a wage.",
+     "delay": 1.0,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 3.6,
+   "set": "store",
+   "sfx": [
+    [
+     "ping",
+     0.6
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     430,
+     2.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 800,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": 1
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0,
+     "s": 1.2
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "street",
+   "sfx": [
+    [
+     "steps",
+     0.1
+    ]
+   ],
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.15
+    ],
+    "to": [
+     686,
+     429,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 600,
+     "pose": "walk",
+     "expr": "smile",
+     "y": 538
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0,
+     "s": 1.0
+    }
+   ],
+   "say": [
+    {
+     "t": "Mum walked home.",
+     "delay": 0.8,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "sfx": [
+    [
+     "ping",
+     3.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     740,
+     450,
+     1.3
+    ],
+    "to": [
+     740,
+     450,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "mum",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    },
+    {
+     "look": "nova",
+     "x": 860,
+     "pose": "sit",
+     "expr": "shock",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ],
+   "say": [
+    {
+     "t": "Nova's note came home.",
+     "delay": 1.0,
+     "until": 4.3,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.8,
+   "set": "street",
+   "music": "finale",
+   "cam": {
+    "from": [
+     720,
+     440,
+     1.0
+    ],
+    "to": [
+     720,
+     440,
+     1.08
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 420,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "baker",
+     "x": 640,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    },
+    {
+     "look": "mum",
+     "x": 860,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    },
+    {
+     "look": "driver",
+     "x": 1080,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "hand": 0,
+     "s": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "Someone is on the other side of every coin.",
+     "delay": 1.2,
+     "until": 4.4,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 5.4,
+   "set": "store",
+   "fadeOut": 16,
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "nova",
+     "x": 520,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "baker",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "bag",
+     "x": 760,
+     "y": 470,
+     "s": 1.0
+    },
+    {
+     "name": "cash",
+     "hand": 0
+    }
+   ],
+   "say": [
+    {
+     "t": "Next time Nova waved.",
+     "delay": 1.0,
+     "until": 4.8,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 7.2,
+   "set": "black",
+   "music": "title",
+   "card": {
+    "big": "WHERE THE BREAD COIN WENT",
+    "line": "A price is a lot of people's day.",
+    "fs": 96,
+    "sy": 1.15,
+    "tagAt": 2.2,
+    "outAt": 5.6,
+    "outLen": 1.0
+   },
+   "sfx": [
+    [
+     "boom",
+     0.0,
+     {
+      "dur": 5
+     }
+    ]
+   ]
+  }
+ ]
+}

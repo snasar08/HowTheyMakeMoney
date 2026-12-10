@@ -1,0 +1,1019 @@
+{
+ "id": "105-the-free-game",
+ "status": "draft",
+ "title": "The Free Game",
+ "description": "Jo plays a game that costs nothing, and his jar of coins never gets lighter. Then he sees where the money for it comes from.",
+ "tags": [
+  "animated short film",
+  "how money works",
+  "money for kids",
+  "2d animation",
+  "silent film",
+  "how they make money",
+  "free apps",
+  "advertising",
+  "who pays"
+ ],
+ "angle": "Answers 'if it is free, who pays?' with pictures: the game-maker is paid by a shoe seller for every ad Jo sees, so what Jo spends is his evening, not his coins.",
+ "reveal": "Cut against his evening on the couch, a coin drops into the game-maker's jar each time an ad appears on Jo's phone: his minutes were the price.",
+ "reveal_beat": 15,
+ "cast": {
+  "jo": {
+   "skin": "#8c5a3a"
+  },
+  "maker": {
+   "skin": "#d6a273",
+   "band": "#3a5a9a"
+  },
+  "adv": {
+   "skin": "#f0c9a0",
+   "tie": "#8a2a3a"
+  },
+  "pal": {
+   "skin": "#4a2e1e",
+   "band": "#d9822b"
+  }
+ },
+ "grid": 0.769231,
+ "bpm": 78,
+ "pedal": 29,
+ "prog_dark": [
+  [
+   41,
+   44,
+   48
+  ],
+  [
+   37,
+   41,
+   44
+  ],
+  [
+   39,
+   42,
+   46
+  ],
+  [
+   36,
+   40,
+   43
+  ]
+ ],
+ "prog_hope": [
+  [
+   41,
+   45,
+   48
+  ],
+  [
+   46,
+   50,
+   53
+  ],
+  [
+   36,
+   40,
+   43
+  ],
+  [
+   43,
+   47,
+   50
+  ]
+ ],
+ "arp_dark": [
+  [
+   53,
+   56,
+   60,
+   65
+  ],
+  [
+   49,
+   53,
+   56,
+   61
+  ],
+  [
+   51,
+   54,
+   58,
+   63
+  ],
+  [
+   48,
+   52,
+   55,
+   60
+  ]
+ ],
+ "arp_hope": [
+  [
+   60,
+   65,
+   69,
+   72
+  ],
+  [
+   58,
+   62,
+   65,
+   70
+  ],
+  [
+   55,
+   60,
+   64,
+   67
+  ],
+  [
+   57,
+   60,
+   65,
+   69
+  ]
+ ],
+ "arp_pattern": [
+  0,
+  1,
+  3,
+  2,
+  1,
+  2,
+  3,
+  1
+ ],
+ "wishlist": [
+  "a phone close-up showing an ad overlay (phonepink with text stands in)",
+  "a game-screen prop for the maker's desk",
+  "a billboard / shop-window FREE sign set piece (sign stands in)",
+  "wall clock arg to set the time per beat"
+ ],
+ "spoilers": {
+  "things": [],
+  "words": [
+   "ADS",
+   "ADVERTISER"
+  ]
+ },
+ "beats": [
+  {
+   "s": 3.1,
+   "set": "black",
+   "say": [
+    {
+     "t": "The game was free. Jo checked.",
+     "delay": 0.4,
+     "until": 2.7,
+     "at": "mid",
+     "bold": true,
+     "size": 46
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 6.2,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "music": "drone",
+   "fade": 20,
+   "sfx": [
+    [
+     "ping",
+     1.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     450,
+     1.3
+    ],
+    "to": [
+     760,
+     450,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonegreen",
+     "hand": 0
+    },
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "Not one coin left his jar.",
+     "delay": 1.2,
+     "until": 5.6,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 3.1,
+   "set": "desk",
+   "music": "tick",
+   "cam": {
+    "from": [
+     730,
+     200,
+     2.4
+    ]
+   },
+   "say": [
+    {
+     "t": "Time went by.",
+     "delay": 0.5,
+     "until": 2.7,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.6,
+   "set": "couch",
+   "arg": {
+    "nolamp": 1,
+    "lamp": 0
+   },
+   "sfx": [
+    [
+     "ping",
+     0.8
+    ],
+    [
+     "ping",
+     2.3
+    ]
+   ],
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.5
+    ],
+    "to": [
+     740,
+     440,
+     1.6
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonegreen",
+     "hand": 0
+    },
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.8
+    }
+   ]
+  },
+  {
+   "s": 3.1,
+   "set": "desk",
+   "sfx": [
+    [
+     "tick",
+     0.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     730,
+     200,
+     2.4
+    ]
+   }
+  },
+  {
+   "s": 4.6,
+   "set": "couch",
+   "arg": {
+    "nolamp": 0,
+    "lamp": 1
+   },
+   "sfx": [
+    [
+     "ping",
+     0.8
+    ]
+   ],
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.5
+    ],
+    "to": [
+     740,
+     440,
+     1.6
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "tired"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonegreen",
+     "hand": 0
+    },
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "The jar stayed full.",
+     "delay": 1.0,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.6,
+   "set": "street",
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.15
+    ],
+    "to": [
+     740,
+     440,
+     1.22
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 560,
+     "pose": "walk",
+     "expr": "grin",
+     "y": 538
+    },
+    {
+     "look": "pal",
+     "x": 900,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "say": [
+    {
+     "t": "Free is a good deal.",
+     "delay": 0.8,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.6,
+   "set": "office",
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "maker",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "chart",
+     "x": 800,
+     "y": 340,
+     "s": 1.2,
+     "v": 0.5,
+     "text": "THE GAME"
+    }
+   ],
+   "say": [
+    {
+     "t": "Someone made the game. Someone got paid.",
+     "delay": 1.0,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.6,
+   "set": "office",
+   "sfx": [
+    [
+     "register",
+     3.0
+    ]
+   ],
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.3
+    ],
+    "to": [
+     740,
+     440,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "maker",
+     "x": 600,
+     "pose": "stand",
+     "expr": "determined"
+    },
+    {
+     "look": "adv",
+     "x": 900,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "cash",
+     "hand": 1,
+     "s": 1.2
+    }
+   ],
+   "say": [
+    {
+     "t": "A shoe seller paid to be on the screen.",
+     "delay": 1.0,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 3.1,
+   "set": "couch",
+   "sfx": [
+    [
+     "ping",
+     0.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     440,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonepink",
+     "hand": 0,
+     "text": "SHOES"
+    }
+   ]
+  },
+  {
+   "s": 2.3,
+   "set": "office",
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     470,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "maker",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "x": 800,
+     "y": 500,
+     "s": 1.6
+    },
+    {
+     "name": "jar",
+     "x": 980,
+     "y": 560,
+     "s": 1.3,
+     "v": 0.2
+    }
+   ]
+  },
+  {
+   "s": 3.1,
+   "set": "couch",
+   "sfx": [
+    [
+     "ping",
+     0.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     440,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonepink",
+     "hand": 0,
+     "text": "SHOES"
+    }
+   ]
+  },
+  {
+   "s": 2.3,
+   "set": "office",
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     470,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "maker",
+     "x": 600,
+     "pose": "sit",
+     "expr": "smile"
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "x": 800,
+     "y": 500,
+     "s": 1.6
+    },
+    {
+     "name": "jar",
+     "x": 980,
+     "y": 560,
+     "s": 1.3,
+     "v": 0.35
+    }
+   ]
+  },
+  {
+   "s": 3.1,
+   "set": "couch",
+   "sfx": [
+    [
+     "ping",
+     0.5
+    ]
+   ],
+   "cam": {
+    "from": [
+     760,
+     440,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "tired"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonepink",
+     "hand": 0,
+     "text": "SHOES"
+    }
+   ]
+  },
+  {
+   "s": 2.3,
+   "set": "office",
+   "sfx": [
+    [
+     "coin",
+     0.2
+    ]
+   ],
+   "cam": {
+    "from": [
+     800,
+     470,
+     1.8
+    ]
+   },
+   "chars": [
+    {
+     "look": "maker",
+     "x": 600,
+     "pose": "sit",
+     "expr": "grin"
+    }
+   ],
+   "things": [
+    {
+     "name": "coin",
+     "x": 800,
+     "y": 500,
+     "s": 1.6
+    },
+    {
+     "name": "jar",
+     "x": 980,
+     "y": 560,
+     "s": 1.3,
+     "v": 0.55
+    }
+   ]
+  },
+  {
+   "s": 6.2,
+   "set": "desk",
+   "sfx": [
+    [
+     "coin",
+     2.0
+    ],
+    [
+     "coin",
+     3.4
+    ]
+   ],
+   "cam": {
+    "from": [
+     730,
+     200,
+     2.0
+    ],
+    "to": [
+     730,
+     200,
+     2.3
+    ],
+    "ease": "lin"
+   },
+   "say": [
+    {
+     "t": "Every minute he watched was paid for.",
+     "delay": 1.8,
+     "until": 5.6,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ]
+  },
+  {
+   "s": 4.6,
+   "set": "couch",
+   "arg": {
+    "nolamp": 0,
+    "lamp": 1
+   },
+   "cam": {
+    "from": [
+     740,
+     440,
+     1.5
+    ],
+    "to": [
+     740,
+     440,
+     1.6
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sofaphone",
+     "expr": "shock"
+    }
+   ],
+   "things": [
+    {
+     "name": "phonegreen",
+     "hand": 0
+    },
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "His jar was full. His evening was gone.",
+     "delay": 1.0,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.6,
+   "set": "couch",
+   "arg": {
+    "nolamp": 0,
+    "lamp": 1
+   },
+   "cam": {
+    "from": [
+     760,
+     450,
+     1.3
+    ],
+    "to": [
+     760,
+     450,
+     1.38
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 680,
+     "pose": "sit",
+     "expr": "neutral"
+    }
+   ],
+   "things": [
+    {
+     "name": "phone",
+     "x": 900,
+     "y": 560,
+     "s": 1.0
+    },
+    {
+     "name": "jar",
+     "x": 1000,
+     "y": 548,
+     "s": 1.3,
+     "v": 0.8
+    }
+   ],
+   "say": [
+    {
+     "t": "He put the phone down.",
+     "delay": 1.0,
+     "until": 4.2,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 4.6,
+   "set": "street",
+   "music": "finale",
+   "cam": {
+    "from": [
+     686,
+     429,
+     1.1
+    ],
+    "to": [
+     686,
+     429,
+     1.18
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 380,
+     "pose": "walk",
+     "expr": "smile",
+     "y": 538,
+     "to": [
+      900,
+      538
+     ]
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 860,
+     "y": 330,
+     "s": 1.0,
+     "text": "FREE"
+    }
+   ],
+   "say": [
+    {
+     "t": "Now he asked who pays.",
+     "delay": 1.2,
+     "until": 4.2,
+     "at": "low",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 6.2,
+   "set": "store",
+   "fadeOut": 16,
+   "cam": {
+    "from": [
+     700,
+     440,
+     1.3
+    ],
+    "to": [
+     700,
+     440,
+     1.4
+    ],
+    "ease": "lin"
+   },
+   "chars": [
+    {
+     "look": "jo",
+     "x": 520,
+     "pose": "stand",
+     "expr": "smile"
+    },
+    {
+     "look": "pal",
+     "x": 930,
+     "pose": "stand",
+     "expr": "smile",
+     "dir": -1
+    }
+   ],
+   "things": [
+    {
+     "name": "sign",
+     "x": 760,
+     "y": 300,
+     "s": 1.0,
+     "text": "FREE"
+    }
+   ],
+   "say": [
+    {
+     "t": "Somewhere, someone always does.",
+     "delay": 1.4,
+     "until": 5.6,
+     "at": "top",
+     "bold": true,
+     "size": 40
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "s": 7.7,
+   "set": "black",
+   "music": "title",
+   "card": {
+    "big": "THE FREE GAME",
+    "line": "Ask who pays.",
+    "fs": 96,
+    "sy": 1.15,
+    "tagAt": 2.2,
+    "outAt": 6.1,
+    "outLen": 1.0
+   },
+   "sfx": [
+    [
+     "boom",
+     0.0,
+     {
+      "dur": 5
+     }
+    ]
+   ]
+  }
+ ]
+}
