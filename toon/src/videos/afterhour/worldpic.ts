@@ -211,6 +211,16 @@ const arcWalk = (phi: number, ho: number, A: number, t: number, w = 0.6): Hero =
   const a = phi + A * Math.sin(w * t), dk = Math.max(-1, Math.min(1, Math.cos(w * t) * 3));
   return { pos: at(a, ho), face: a + dk * (PI / 2 - 0.45), pose: "walk_up" };
 };
+/** round 11 (Sam's eye check of lego12, the ending): measuring is WORK, never a stroll facing the lens with a reel: he unrolls the tape along the arc (walking, face along the path), drives the peg at the end of the run (place), walks back, drives it again (T = 5.4 s) */
+const measureWalk = (phi: number, ho: number, A: number, t: number, T = 5.4): Hero => {
+  const u = t - Math.floor(t / T) * T, k1 = sm(u / 1.8), k2 = sm((u - 2.7) / 1.8);
+  let a: number, dir: number, pose: string;
+  if (u < 1.8) { a = phi - A + 2 * A * k1; dir = 1; pose = "carry"; }
+  else if (u < 2.7) { a = phi + A; dir = 1; pose = "place"; }
+  else if (u < 4.5) { a = phi + A - 2 * A * k2; dir = -1; pose = "carry"; }
+  else { a = phi - A; dir = -1; pose = "place"; }
+  return { pos: at(a, ho), face: a + dir * (PI / 2 - 0.45), pose };
+};
 const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
   const pose = ACT_POSE[act];
   if (pose === "jump") { const a = phi + Math.sin(t * 0.5) * 0.35; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose }; }
@@ -333,7 +343,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       const reel = new THREE.Group(); bx(reel, 0.7, 0.7, 0.45, T("#ffd23f"), 0, 0, 0); cy(reel, 0.26, 0.26, 0.5, T("#2b2f37"), 0, 0, 0, 10).rotation.x = PI / 2; reel.userData.tool = true; g.add(reel);
       const peg = cy(g, 0.12, 0.3, 0.5, T("#ff7a1a"), 0, 0.25, 0, 6); peg.name = "peg";
       const hv = new THREE.Vector3(), pv = new THREE.Vector3(), dv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-      return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: [reel], heroAt: (t, tl, ph, ho) => ({ ...arcWalk(phi, ho, 0.7, t), pose: "carry" }),
+      return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: [reel], heroAt: (t, tl, ph, ho) => measureWalk(phi, ho, 0.6, t),
         post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); hv.y -= 0.1; grp.worldToLocal(hv); reel.position.copy(hv); reel.rotation.y = hero.root.rotation.y;
           const a = Math.atan2(hv.x, hv.z); peg.position.set(Math.sin(a) * 2.4, 0.25, Math.cos(a) * 2.4); pv.copy(peg.position); pv.y = 0.3; dv.copy(hv).sub(pv); const L = Math.max(0.01, dv.length());
           line.position.copy(pv).addScaledVector(dv, 0.5); line.scale.y = L; line.quaternion.setFromUnitVectors(up, dv.normalize()); } };
@@ -358,7 +368,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const grip = new THREE.Group(), gi = unit(pr, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; g.add(grip);      // round 7 hands_empty: the insert shows ONE item of the row held in both hands (a hand close-up), the only forearm insert of the line
     { const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3); }      // the forearm rig's hands reach up to 0.4 half-frame-heights below the detail point: the held object hangs 0.25 below it, between them
     const gw = 3.4, ws = workStack(g, th, phi, -6, 1.5, 4.8);
-    return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 19, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
+    return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 15.5, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
       heroAt: (t) => ws.heroAt(t), tools: ws.tools,
       tick: (t) => { ws.tick(); items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }); } };      // round 10: he takes a brick off the heap and stacks it at the end of the row
   }
