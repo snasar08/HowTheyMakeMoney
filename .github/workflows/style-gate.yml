@@ -48,7 +48,9 @@ jobs:
           [ -d node_modules/remotion ] || npm install --no-audit --no-fund 2>&1 | tail -3
           npx remotion browser ensure 2>&1 | tail -1
       - name: Render the gate
-        run: python ci/run_gate.py ci/gate_job.json 2>&1 | tee gate_run.log
+        run: |
+          set -o pipefail
+          python ci/run_gate.py ci/gate_job.json 2>&1 | grep -v "THREE.Clock" | tee gate_run.log
       - name: Collect
         if: always()
         run: |
@@ -57,6 +59,11 @@ jobs:
           D=$(dirname "$P")
           [ "$D" = "gate_out" ] || cp -r "$D"/. gate_out/ 2>/dev/null || true
           cp gate_run.log ci/gate_job.json gate_out/ 2>/dev/null || true
+          # the job log needs a login to read; annotations do not: one short line per run so a run can be read without downloading
+          echo "::notice title=style-gate files::$(ls -l gate_out | awk 'NR>1{print $5" "$9}' | grep -E 'sheet|gates' | tr '
+' ';')"
+          echo "::notice title=style-gate log::$(grep -E 'ok|fails|rule|bad job|Error|Traceback|FAILED' gate_run.log | head -c 1500 | tr '
+' ' ')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
