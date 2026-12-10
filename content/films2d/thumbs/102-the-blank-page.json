@@ -44,6 +44,45 @@
    "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
   },
   {
+   "words": "10 MIN",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 97,
+    "text_cap_px_small": 12.7,
+    "text_contrast": 7.81,
+    "face": {
+     "diam_px": 220,
+     "diam_px_small": 28.9,
+     "cx": 0.243,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 346
+    },
+    "expr": "determined",
+    "objects": 1,
+    "luma_mean": 0.267,
+    "luma_range": 0.505,
+    "jpeg_bytes": 82962,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb-c.jpg",
+     "dist": 0.088
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.152
+    },
+    "sibling_min": 0.161
+   },
+   "fails": [],
+   "index": 1,
+   "frame": 30,
+   "score": 88.2,
+   "passed": true,
+   "saved_as": "102-the-blank-page-thumb-b.jpg",
+   "sha1": "87b948b31424782440296abafa1be2cf719b11b8"
+  },
+  {
    "words": "BLANK",
    "metrics": {
     "words": 1,
@@ -79,49 +118,8 @@
    "frame": 0,
    "score": 86.4,
    "passed": true,
-   "saved_as": "102-the-blank-page-thumb-b.jpg",
-   "sha1": "d543981f53e87ee752e121d0d596def25f9a351d"
-  },
-  {
-   "words": "10 MIN",
-   "metrics": {
-    "words": 2,
-    "text_cap_px": 97,
-    "text_cap_px_small": 12.7,
-    "text_contrast": 14.48,
-    "face": {
-     "diam_px": 220,
-     "diam_px_small": 28.9,
-     "cx": 0.243,
-     "visible": 0.97,
-     "text_px": 0,
-     "cut": false,
-     "text_gap_px": 346
-    },
-    "expr": "determined",
-    "objects": 1,
-    "luma_mean": 0.154,
-    "luma_range": 0.649,
-    "jpeg_bytes": 88708,
-    "nearest_film": {
-     "name": "101-the-quiet-jar-thumb-c.jpg",
-     "dist": 0.096
-    },
-    "nearest_cover": {
-     "name": "055-famous-eras-tour.jpg",
-     "dist": 0.158
-    },
-    "sibling_min": 0.166
-   },
-   "fails": [
-    "bright"
-   ],
-   "index": 1,
-   "frame": 30,
-   "score": 85.7,
-   "passed": false,
    "saved_as": "102-the-blank-page-thumb-c.jpg",
-   "sha1": "a78ae2b8e8bc02e2e17b647125504435f78a78f4"
+   "sha1": "d543981f53e87ee752e121d0d596def25f9a351d"
   }
  ],
  "sha1": "c1f4693f263473730a4e8986ac292c93837d3940"
