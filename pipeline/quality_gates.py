@@ -10,6 +10,10 @@ frame (stills.mjs -> <prefix>probe.json, frames.mjs with AH_PROBE=1 -> <shard>/p
   - a text panel (card / act popup) not fully on screen
 `autofix()` changes the PLAN shots for what it can (dolly in, swing the camera, swap the act) and `run_loop()` re-renders the stills and re-checks.
 
+QUICK MODE (QG_QUICK=1, Dec 9): for fix loops only. Stills at HALF the full resolution (full default 0.4 = 432x768 -> quick 0.2 = 216x384; every pixel gate resamples to a fixed size or works in
+relative coordinates, so the thresholds are untouched) and ONE frame per shot (the frame the repeat check would pick anyway). The idle probe still samples at 10 Hz inside the frame (it is not a render).
+A quick verdict is NEVER the confirmation of a clean reel: gates.json carries "quick": true; run the same command without QG_QUICK for the full-size confirmation.
+
 CLI: python -m pipeline.quality_gates <props.json> <probe.json>            (print the verdict + summary)
      python -m pipeline.quality_gates <props.json> <outPrefix> <frames,..>   (loop: render stills, check, autofix, re-render, up to 3 rounds)
 """
@@ -81,6 +85,25 @@ def payoff_fill(box, signs=None, raw: bool = False) -> float:
 def load(path) -> list[dict]:
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     return d if isinstance(d, list) else d.get("probes", [])
+
+
+QUICK_SCALE_FACTOR = 0.5       # quick stills are half the full-size scale
+
+
+def quick_on() -> bool:
+    return os.environ.get("QG_QUICK", "") not in ("", "0", "false")
+
+
+def quick_frames(frames: list[int], shots: list[dict]) -> list[int]:
+    """one frame per shot: the one check_repeat judges (ps[len // 2] of the shot's sorted frames); frames outside every shot are kept"""
+    by: dict = {}
+    for f in sorted(set(frames)):
+        sh = next((i for i, s in enumerate(shots) if s["a"] <= f < s["a"] + s["n"]), None)
+        by.setdefault(sh, []).append(f)
+    out = []
+    for sh, fs in by.items():
+        out += fs if sh is None else [fs[len(fs) // 2]]
+    return sorted(out)
 
 
 def check(probes: list[dict]) -> dict:
@@ -574,6 +597,12 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
     tooldir = Path(__file__).resolve().parent.parent / "toon"
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
     verdict: dict = {}
+    quick = quick_on()
+    if quick:
+        scale = f"{float(scale) * QUICK_SCALE_FACTOR:g}"
+        fl = quick_frames([int(x) for x in str(frames).replace(",", " ").split()], json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"])
+        frames = ",".join(str(x) for x in fl)
+        print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     for r in range(rounds):
         subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
         probes = load(f"{prefix}probe.json")
@@ -591,6 +620,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_warnings"] = len(col)
         verdict["round"] = r
+        verdict["quick"] = quick
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"]:
             break
