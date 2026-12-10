@@ -37,37 +37,28 @@ def item(n, status, posted=None):
 
 # Dec 2026 calendar (New York): Mon 7, Tue 8, Wed 9, Thu 10, Fri 11, Sat 12, Sun 13, Mon 14, Wed 16
 class Due(unittest.TestCase):
-    """Sam, Dec 10: 3 films a week, Monday / Wednesday / Friday at 17:00 New York."""
+    """Sam, Dec 10: one film every 3 days at 17:00 New York."""
 
-    def test_film_weekdays(self):
-        self.assertEqual(F.FILM_WEEKDAYS, (0, 2, 4))
-        for d, want in [(7, True), (8, False), (9, True), (10, False), (11, True), (12, False), (13, False), (14, True)]:
-            self.assertEqual(F.is_film_weekday(dt.date(2026, 12, d)), want, d)
+    def test_every_3_days(self):
+        self.assertEqual(F.FILM_EVERY_DAYS, 3)
+        it = [item(1, "delivered", "2026-12-07T22:00:00Z"), item(2, "ready")]    # Mon 17:00 ET
+        self.assertFalse(F.is_due(it, T("2026-12-08T18:00")))    # Tue: 1 day
+        self.assertFalse(F.is_due(it, T("2026-12-09T18:00")))    # Wed: 2 days
+        self.assertTrue(F.is_due(it, T("2026-12-10T18:00")))     # Thu: 3 days
+        self.assertTrue(F.is_due(it, T("2026-12-11T18:00")))     # a missed day still posts the next day
 
-    def test_due_on_film_days_only(self):
-        it = [item(1, "ready")]
-        self.assertTrue(F.is_due(it, T("2026-12-07T18:00")))     # Mon 13:00 ET
-        self.assertFalse(F.is_due(it, T("2026-12-08T18:00")))    # Tue
-        self.assertTrue(F.is_due(it, T("2026-12-09T18:00")))     # Wed
-        self.assertFalse(F.is_due(it, T("2026-12-10T18:00")))    # Thu
-        self.assertTrue(F.is_due(it, T("2026-12-11T18:00")))     # Fri
-        self.assertFalse(F.is_due(it, T("2026-12-12T18:00")))    # Sat
-        self.assertFalse(F.is_due(it, T("2026-12-13T18:00")))    # Sun
+    def test_first_film_is_due_at_once(self):
+        self.assertTrue(F.is_due([item(1, "ready")], T("2026-12-08T18:00")))
 
     def test_not_due_twice_on_the_same_day(self):
-        it = [item(1, "delivered", "2026-12-07T22:00:00Z"), item(2, "ready")]    # 17:00 ET Mon
+        it = [item(1, "delivered", "2026-12-07T22:00:00Z"), item(2, "ready")]
         self.assertFalse(F.is_due(it, T("2026-12-08T00:30")))    # Mon 19:30 ET, a late backup run
         self.assertFalse(F.is_due(it, T("2026-12-07T21:00")))
-        self.assertTrue(F.is_due(it, T("2026-12-09T18:00")))     # Wednesday, two days later
 
     def test_day_is_new_york_not_utc(self):
-        it = [item(2, "ready")]
-        self.assertTrue(F.is_due(it, T("2026-12-08T03:00")))     # Mon 22:00 ET = Tue 03:00 UTC
-        self.assertFalse(F.is_due(it, T("2026-12-08T13:00")))    # Tue 08:00 ET
-
-    def test_missed_day_is_not_made_up(self):
-        it = [item(1, "delivered", "2026-12-02T22:00:00Z"), item(2, "ready")]
-        self.assertFalse(F.is_due(it, T("2026-12-10T13:00")))    # Thursday: next film day is Friday
+        it = [item(1, "delivered", "2026-12-07T22:00:00Z"), item(2, "ready")]
+        self.assertFalse(F.is_due(it, T("2026-12-10T03:00")))    # Wed 22:00 ET = Thu 03:00 UTC: still 2 days
+        self.assertTrue(F.is_due(it, T("2026-12-10T13:00")))     # Thu 08:00 ET
 
     def test_draft_and_posted_at_ignored_unless_delivered(self):
         it = [item(1, "draft", "2026-12-07T22:00:00Z")]
@@ -94,16 +85,15 @@ class Pick(unittest.TestCase):
             self.assertEqual(F.next_ready(q)[0], 2)
 
     def test_decide_flow(self):
-        now = T("2026-12-09T13:00")                                          # Wednesday
+        now = T("2026-12-10T13:00")                                          # Thursday, 3 days after Monday
         q = [item(1, "delivered", "2026-12-07T22:00:00Z"), item(2, "ready")]
         self.assertTrue(F.decide(q, now)["go"])
         self.assertEqual(F.decide(q, now)["id"], "002-x")
-        self.assertEqual(F.decide(q, now)["publish_at"], "2026-12-09T22:00:00Z")
-        self.assertFalse(F.decide(q, T("2026-12-10T13:00"))["go"])           # Thursday: not a film day
-        self.assertIn("not a film day", F.decide(q, T("2026-12-10T13:00"))["why"])
-        self.assertTrue(F.decide(q, T("2026-12-10T13:00"), force=True)["go"])
+        self.assertEqual(F.decide(q, now)["publish_at"], "2026-12-10T22:00:00Z")
+        self.assertFalse(F.decide(q, T("2026-12-09T13:00"))["go"])           # Wednesday: only 2 days
+        self.assertTrue(F.decide(q, T("2026-12-09T13:00"), force=True)["go"])
         self.assertFalse(F.decide([item(1, "delivered", "2026-12-07T22:00:00Z")], now)["go"])   # due, nothing ready
-        d = F.decide(q, T("2026-12-10T13:00"), dry=True)                     # dry ignores cadence
+        d = F.decide(q, T("2026-12-09T13:00"), dry=True)                     # dry ignores cadence
         self.assertTrue(d["go"])
         self.assertFalse(F.decide([], now, file="content/films2d/900-x.json")["go"])         # internal never
         self.assertFalse(F.decide([], now, dry=True, file="content/films2d/900-x.json")["go"])
@@ -199,26 +189,19 @@ class FilmDayShorts(unittest.TestCase):
     """Film days are Mon / Wed / Fri; since Dec 10 (Sam) they keep 2 Shorts plus the film."""
     D = dt.date
 
-    def test_days_follow_mon_wed_fri(self):
+    def test_days_every_3_after_last(self):
         items = [item(101, "delivered", "2026-12-07T22:00:00Z"), item(102, "ready"), item(103, "ready"), item(104, "ready")]
         self.assertEqual(F.film_days(T("2026-12-08T12:00:00"), items),
-                         {self.D(2026, 12, 7), self.D(2026, 12, 9), self.D(2026, 12, 11), self.D(2026, 12, 14)})
+                         {self.D(2026, 12, 7), self.D(2026, 12, 10), self.D(2026, 12, 13), self.D(2026, 12, 16)})
 
-    def test_first_film_is_today_when_today_is_a_film_day(self):
+    def test_first_film_is_the_next_run(self):
         self.assertEqual(F.film_days(T("2026-12-09T09:00:00"), [item(101, "ready")]), {self.D(2026, 12, 9)})
-
-    def test_first_film_skips_to_next_film_day(self):
-        self.assertEqual(F.film_days(T("2026-12-10T09:00:00"), [item(101, "ready")]), {self.D(2026, 12, 11)})
-        self.assertEqual(F.film_days(T("2026-12-12T09:00:00"), [item(101, "ready")]), {self.D(2026, 12, 14)})
-
-    def test_after_todays_run_first_film_is_the_next_film_day(self):
-        # Dec 8 21:00 New York = Dec 9 02:00 UTC: the next films.yml run is Wed Dec 9 13:00 UTC
-        self.assertEqual(F.film_days(T("2026-12-09T02:00:00"), [item(101, "ready")]), {self.D(2026, 12, 9)})
-        self.assertEqual(F.film_days(T("2026-12-09T17:00:00"), [item(101, "ready")]), {self.D(2026, 12, 11)})
+        # after today's run window (16:00 UTC) the first film goes tomorrow
+        self.assertEqual(F.film_days(T("2026-12-09T17:00:00"), [item(101, "ready")]), {self.D(2026, 12, 10)})
 
     def test_a_delivered_day_is_not_counted_twice(self):
         items = [item(101, "delivered", "2026-12-09T22:00:00Z"), item(102, "ready")]
-        self.assertEqual(F.film_days(T("2026-12-09T20:00:00"), items), {self.D(2026, 12, 9), self.D(2026, 12, 11)})
+        self.assertEqual(F.film_days(T("2026-12-09T20:00:00"), items), {self.D(2026, 12, 9), self.D(2026, 12, 12)})
 
     def test_no_ready_film_no_film_day(self):
         self.assertEqual(F.film_days(T("2026-12-09T09:00:00"), [item(101, "draft")]), set())

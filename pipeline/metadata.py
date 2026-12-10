@@ -35,7 +35,7 @@ DESC_MAX = 4900                              # YouTube: 5000 bytes
 TAG_BUDGET = 480                             # YouTube: 500 characters for all tags together
 MIN_CHAPTER = 10                             # seconds (YouTube)
 SUBSCRIBE = f"Subscribe for more short money stories every day: {CHANNEL}"
-FILM_SUBSCRIBE = (f"A new silent story every Monday, Wednesday and Friday. Subscribe so you don't miss the next one.\n"
+FILM_SUBSCRIBE = (f"A new silent story every 3 days. Subscribe so you don't miss the next one.\n"
                   f"Short money stories every day: {CHANNEL}")
 
 

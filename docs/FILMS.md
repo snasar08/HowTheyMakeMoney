@@ -1,6 +1,6 @@
 # Long-form films
 
-Our own flat 2D animated films (16:9, ~2-4 min, silent, synthesized score), 3 a week: Monday, Wednesday, Friday at 17:00 New York.
+Our own flat 2D animated films (16:9, ~2-4 min, silent, synthesized score), one every 3 days at 17:00 New York (Sam, Dec 10).
 Rendered by the `Film2D` composition (`toon/src/videos/film2d/`) via `pipeline/film2d.py` + `pipeline/score2d.py`.
 
 Guide for writing films: [FILM_GUIDE.md](FILM_GUIDE.md).
@@ -17,14 +17,14 @@ While `content/films2d/PAUSED` exists nothing posts, no day is a film day (Short
 The YouTube API audit is approved (Dec 10: 100 uploads a day, thumbnails.set works). Films restart when PAUSED is deleted on main (the coordinator does that after Sam's OK) and FILM_UPLOAD=youtube is set (film + thumbnail upload by themselves).
 
 ## Cadence (Sam, Dec 10: 3 films a week)
-Fixed days: **Monday, Wednesday, Friday at 17:00 America/New_York** (`pipeline.films.FILM_WEEKDAYS`). `.github/workflows/films.yml` runs at 13:00 UTC on those days
-(plus two backups at 16:17 and 19:37 UTC, same day). Step "due?" (`python -m pipeline.films due`): due when today (New York date) is Mon/Wed/Fri and no film was delivered today.
+Cadence: **one film every 3 days at 17:00 America/New_York** (`pipeline.films.FILM_EVERY_DAYS`). `.github/workflows/films.yml` runs daily at 13:00 UTC
+(plus two backups at 16:17 and 19:37 UTC, same day). Step "due?" (`python -m pipeline.films due`): due when no film was delivered yet or the last one is at least 3 New York days old.
 A run that is late the same day still posts, at now + 15 min (YouTube needs a future time); a missed day is not made up, the next film day takes the next film.
 Then it checks the thumbnail (`pipeline.thumb_check verify`, blocking), renders the next ready film on 20 machines, stitches the MP4, uses the designed thumbnail
 `content/films2d/NNN-slug-thumb.jpg` (a frame of the film only when none exists, i.e. test films), runs `pipeline.scenesheet` (warn only; artifact `film-scenesheet`),
 creates GitHub release `film-NNN` (MP4 + thumbnail, title/description/tags in the body), optionally uploads to YouTube, and commits `status: delivered` + `posted_at` to main.
 Shorts on a film day (Sam, Nov 19): 2 Shorts every day, but on a day a film posts only 1 Short (12:00) + the film (17:00).
-`pipeline.films.film_days` predicts those days from the queue (the next Mon/Wed/Fri for each ready film, up to 3); `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 2 since Dec 10: Sam wants 2 Shorts every day plus the film).
+`pipeline.films.film_days` predicts those days from the queue (every 3 days after the last film, one per ready film, up to 3); `pipeline.publish` (scheduling) and `pipeline.slot_audit` use it (`FILM_DAY_SHORTS`, default 2 since Dec 10: Sam wants 2 Shorts every day plus the film).
 The Saturday routine writes 3 films a week (parts 2, 3 and 4, one each; ROUTINE.md step 9), so the queue never runs dry.
 
 ## Thumbnails
@@ -41,6 +41,6 @@ Rules and how to make them: [FILM_GUIDE.md](FILM_GUIDE.md) section 12.
 
 ## Dry run / testing
 - Actions -> Films -> Run workflow with `dry` = true (optionally `file` = `content/films2d/test/tiny.json`), or push branch `films-dry`.
-  Renders into prerelease `films-dry`; no upload, nothing marked delivered. `force` ignores the Mon/Wed/Fri cadence.
+  Renders into prerelease `films-dry`; no upload, nothing marked delivered. `force` ignores the 3-day cadence.
 - Thumbnail round 2 (Dec 10): films 101 and 102 each have 3 of 3 candidates passing the new rules (emotion, skin tone, figure/ground, object size, spoiler); full pytest 447 passed (the known test_guard_cards script check excluded).
-- `python -m unittest tests.test_films tests.test_thumb_check` checks the Mon/Wed/Fri due logic, the 900+ guard, publish time, the upload body, thumbnail retry and the thumbnail rules.
+- `python -m unittest tests.test_films tests.test_thumb_check` checks the 3-day due logic, the 900+ guard, publish time, the upload body, thumbnail retry and the thumbnail rules.

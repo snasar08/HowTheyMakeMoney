@@ -3,9 +3,9 @@
 Queue = content/films2d/NNN-slug.json (top level only; subfolders such as content/films2d/test/ are never queued).
 Film json keys used here: "status" (draft | ready | delivered), "title", "description", "tags", "posted_at" (set on delivery).
 Ids >= 900 are internal test / reference films and are skipped FOREVER (INTERNAL_MIN, hard-coded on purpose).
-Cadence (Sam, Dec 10): 3 films a week, fixed days Monday / Wednesday / Friday (FILM_WEEKDAYS) at 17:00 America/New_York.
-A film is due when today (New York date) is one of those days and no film was delivered yet today. A run that is late the same
-day still posts, at now + 15 min; a missed day is not made up (the next film day takes the next film).
+Cadence (Sam, Dec 10): one film every 3 days (FILM_EVERY_DAYS) at 17:00 America/New_York.
+A film is due when no film was delivered yet, or the last one was delivered >= 3 New York days ago (and none today).
+A run that is late the same day still posts, at now + 15 min; a late film simply moves the next one 3 days after it.
 
   python -m pipeline.films due [--dry] [--file F] [--force]   print + write GITHUB_OUTPUT: go, file, id, publish_at
   python -m pipeline.films thumb film.mp4 thumb.jpg           1280x720 JPEG from a frame of the film
@@ -33,7 +33,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 FILMS = ROOT / "content" / "films2d"
 TZ = ZoneInfo(os.environ.get("CHANNEL_TZ", "America/New_York"))
-FILM_WEEKDAYS = (0, 2, 4)  # Monday, Wednesday, Friday (date.weekday())
+FILM_EVERY_DAYS = int(os.environ.get("FILM_EVERY_DAYS", "3"))  # Sam, Dec 10: a film every 3 days
 PUBLISH_HOUR = 17          # 17:00 New York time
 RUN_LATE_UTC = 16          # films.yml runs 13:00 UTC; after 16:00 UTC the next run is tomorrow
 INTERNAL_MIN = 900         # ids 900+ never post (internal / reference films)
@@ -93,14 +93,16 @@ def delivered_days(items) -> set[dt.date]:
     return out
 
 
-def is_film_weekday(d: dt.date) -> bool:
-    return d.weekday() in FILM_WEEKDAYS
+def last_day(items) -> dt.date | None:
+    days = delivered_days(items)
+    return max(days) if days else None
 
 
 def is_due(items, now: dt.datetime) -> bool:
-    """True when today (New York) is a film day (Mon/Wed/Fri) and no film was delivered today yet."""
+    """True when no film was delivered yet, or the last one is >= FILM_EVERY_DAYS New York days old (none today)."""
     today = now.astimezone(TZ).date()
-    return is_film_weekday(today) and today not in delivered_days(items)
+    last = last_day(items)
+    return last is None or (today - last).days >= FILM_EVERY_DAYS
 
 
 def next_ready(items):
@@ -112,8 +114,8 @@ def next_ready(items):
 
 def film_days(now: dt.datetime, items=None, ahead: int = 3) -> set[dt.date]:
     """New York dates that have (or will have) a long-form film: days a film was delivered, plus the next film days
-    (Mon/Wed/Fri) for the ready films, one per ready film (at most `ahead`), starting with the next films.yml run.
-    Shorts use this (Sam, Nov 19): 2 Shorts a day, but only 1 Short on a film day."""
+    (every FILM_EVERY_DAYS days after the last one) for the ready films, at most `ahead`, from the next films.yml run.
+    Shorts use this (publish.day_cap; since Dec 10 film days keep 2 Shorts too)."""
     if items is None:
         if paused():
             return set()
@@ -124,10 +126,12 @@ def film_days(now: dt.datetime, items=None, ahead: int = 3) -> set[dt.date]:
         # date of the next films.yml run (13:00 UTC; counted as missed 3 h later): that's when a due film goes out
         u = now.astimezone(dt.timezone.utc)
         d = u.date() + dt.timedelta(days=1 if u.hour >= RUN_LATE_UTC else 0)
+        last = last_day(items)
+        if last is not None:
+            d = max(d, last + dt.timedelta(days=FILM_EVERY_DAYS))
         for _ in ready:
-            while not is_film_weekday(d) or d in out:
-                d += dt.timedelta(days=1)
             out.add(d)
+            d += dt.timedelta(days=FILM_EVERY_DAYS)
     return out
 
 
@@ -168,7 +172,7 @@ def decide(items, now: dt.datetime, dry: bool = False, file: str = "", force: bo
         return _go(ROOT / TEST_FILM, now, "dry run, no ready film: test film")
     if not force and not is_due(items, now):
         today = now.astimezone(TZ).date()
-        why = "a film already went out today" if today in delivered_days(items) else f"{today:%A} is not a film day (Mon/Wed/Fri)"
+        why = "a film already went out today" if today in delivered_days(items) else f"last film was {(today - last_day(items)).days} day(s) ago; one every {FILM_EVERY_DAYS} days"
         return {"go": False, "why": why}
     pick = next_ready(items)
     if not pick:
