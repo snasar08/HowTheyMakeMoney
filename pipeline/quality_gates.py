@@ -191,6 +191,7 @@ OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
 HAND_OVERLAP_MIN = 0.002   # Dec 9 hand_contact: a hand / thumb sphere sits at least 2 mm INSIDE one of the object's part boxes at the shot's midpoint (not merely near it)
+FACE_VIS_MAX, BACK_HEAD_MAX, BACK_OVER_MAX = 65.0, 0.15, 0.05     # Dec 10 (tea22: 3 of 19 shots from behind, the back of his bald head over 17% of the frame and in front of the work): a mid whose lens is more than 65 deg off his facing shows no face = a back view; it is allowed only as a small shoulder shot: head outline <= 15% of the frame and no overlap with the work box
 HEAD_SHARE_MAX, HEAD_OVER_MAX, HEAD_CLIP_MIN = 0.20, 0.10, 0.93   # Dec 10 (tea12 shots 9 + 12): a mid shows his head (outline incl. hair) at most 20% of the frame, and never in front of more than 10% of the work object; and it is never cut by the frame edge (>= 93% of its outline inside)
 FOREARM_MAX = 1.6          # Dec 9 forearm_long: the visible forearm (hand centre to the frame edge / its end) is at most 1.6 x the hand's diameter on screen
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
@@ -246,6 +247,23 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("head_big", f"his head covers {float(o.get('headShare')) * 100:.0f}% of the frame (> {HEAD_SHARE_MAX * 100:.0f}%): a shoulder shot keeps the head small and the work in view")
         if not close and o.get("headClip") is not None and float(o["headClip"]) < HEAD_CLIP_MIN:
             add("head_cut", f"his head is cut by the frame edge ({float(o['headClip']) * 100:.0f}% of its outline inside the picture)")
+        ang = (p.get("face") or {}).get("ang")
+        if not close and ang is not None and float(ang) > FACE_VIS_MAX and p.get("head"):      # back_view: no face in the picture, so the head must be small and clear of the work
+            hd = p["head"]
+            ry = float(hd["r"]) * 1.3
+            rx = ry / FRAME_ASPECT
+            ov = 0.0
+            if len(bx_) == 4 and o.get("box"):
+                n_in = n_all = 0
+                for i_ in range(12):
+                    for j_ in range(12):
+                        x_, y_ = bx_[0] + (bx_[2] - bx_[0]) * (i_ + 0.5) / 12, bx_[1] + (bx_[3] - bx_[1]) * (j_ + 0.5) / 12
+                        n_all += 1
+                        n_in += ((x_ - hd["cx"]) / rx) ** 2 + ((y_ - hd["cy"]) / ry) ** 2 <= 1
+                ov = n_in / max(1, n_all)
+            hsh = float(o.get("headShare") or 0)
+            if hsh > BACK_HEAD_MAX or max(ov, float(o.get("headOver") or 0)) > BACK_OVER_MAX:
+                add("back_view", f"filmed from behind ({float(ang):.0f} deg off his face, no face visible): his head covers {hsh * 100:.0f}% of the frame (> {BACK_HEAD_MAX * 100:.0f}%) and {max(ov, float(o.get('headOver') or 0)) * 100:.0f}% of the work box (> {BACK_OVER_MAX * 100:.0f}%): a mid shows his face, or a small head clear of the work")
         if not close and float(o.get("headOver") or 0) > HEAD_OVER_MAX:
             add("work_hidden", f"his head (nearer the camera) covers {float(o.get('headOver')) * 100:.0f}% of the step object (> {HEAD_OVER_MAX * 100:.0f}%)")
         if not close and o.get("share", 0) < 0.003:
@@ -489,7 +507,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

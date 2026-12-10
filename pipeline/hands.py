@@ -542,9 +542,10 @@ def hands_problems(shots: list) -> list[str]:
             out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
         if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
-        if v in last[-2:]:
+        slot_ = tuple((s["act"].get("arg") or {}).get("slot") or ())
+        if any(x == (v, slot_) or (x[0] == v and not (x[1] and slot_)) for x in last[-2:]):      # Dec 10: the same camera driven to another head slot (dolly + pan) is another picture
             out.append(f"shot {i}: view {v} repeats one of the last two shots")
-        pic = (k, v, int((s["act"].get("arg") or {}).get("var", 0)) % 2, int(float(s["act"].get("off") or 0) > 1.0))             # the 2nd time a camera / act pair comes back the room is mirrored (a different picture)
+        pic = (k, v, int((s["act"].get("arg") or {}).get("var", 0)) % 2, int(float(s["act"].get("off") or 0) > 1.0), tuple((s["act"].get("arg") or {}).get("slot") or ()))             # Dec 10: a mid driven to its own head slot (framing_slots: dolly + pan) is another picture; the 2nd time a camera / act pair comes back the room is mirrored (a different picture)
         if pic in seen_pairs:
             out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[pic]}")
         seen_pairs[pic] = i
@@ -582,7 +583,7 @@ def hands_problems(shots: list) -> list[str]:
                 if ik in ins_full:
                     out.append(f"shot {i}: the same place + table look + camera side {ik} as the insert of shot {ins_full[ik]} (a repeated picture of the room)")
                 ins_full.setdefault(ik, i)
-        last.append(v)
+        last.append((v, slot_))
         close_run = 0 if k.endswith("_mid") else close_run + 1
         if close_run > 3:
             out.append(f"shot {i}: more than 3 close-ups without a mid-shot result")
@@ -810,6 +811,21 @@ def face_angle(view: str, hs: int) -> float:
     return abs((a + 180) % 360 - 180)
 
 
+FACE_PLAN_MAX = 64.0                                                         # Dec 10 (tea22 shots 8 / 15 / 18: filmed from behind, the back of a bald head over 17% of the frame): a mid shows his face (3/4 or profile): the angle between his facing and the lens at the camera's middle, dolly + pan included, stays under this (the gate's back_view limit is 65 measured; the maths is within 3 deg of it)
+
+
+def face_angle_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
+    """Degrees between the way he faces and the direction to the camera AS RENDERED: the middle of the camera's move, scaled by the shot's dolly and slid by its pan (face_angle() uses the start camera only, so a pan of 0.4 m could turn a 55 degree view into a 70 degree one)."""
+    import math
+    from . import facemap
+    f0, t0, lk = facemap.VIEWS[view]
+    pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
+    f = [lk[i] + ((f0[i] + t0[i]) / 2 - lk[i]) * dolly + pn[i] for i in range(3)]
+    yaw = math.atan2(-hs * 0.4, 0.6)
+    a = math.degrees(math.atan2(f[0] - hs * 0.4, f[2]) - yaw)
+    return abs((a + 180) % 360 - 180)
+
+
 def same_framing(a: tuple, b: tuple) -> bool:
     """BUILD's same_framing (quality_gates.check_framing): head centre within 10% of the frame (x and y, of the 2-wide NDC) AND head size within 10%."""
     return abs(a[0] - b[0]) / 2 <= 0.10 and abs(a[1] - b[1]) / 2 <= 0.10 and abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) <= 0.10
@@ -837,6 +853,7 @@ def mid_cands(hs: int, heads: list, used: tuple = (), kind: str | None = None, n
     (hands_obj.head_bad). near = the head boxes the gate compares with (the 3 mids before + the 3 after in the playing order; the planner has only the earlier ones)."""
     from . import hands_obj
     base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
+    base = [v for v in base if face_angle_at(v, hs) <= FACE_PLAN_MAX] or base      # Dec 10 (tea22): a camera that films him from behind is never a mid while one that shows his face is left
     if kind:
         base = [v for v in base if not hands_obj.head_bad(v, hs, kind)] or base
     ok_all = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads)]      # Dec 10 (tea13 shot 18 vs 7, SSIM 0.50): the repeat gate compares a mid with EVERY earlier shot: first a head box unlike all earlier mids'

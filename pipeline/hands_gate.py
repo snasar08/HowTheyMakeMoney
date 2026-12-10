@@ -167,7 +167,7 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
     near = {shots[j]["view"] for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)}
     arg = a["arg"]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
-    if mid and "same_framing" in rules and arg.get("slot") is not None and not kind.startswith("throw"):      # Dec 10: his head sits where it did in an earlier mid: another head SLOT (size tier x height x side), reached with dolly + pan from his own camera first; the camera swap below never cured it (every camera shows him at x 0.40, y 0.22, r 0.27)
+    if mid and ("same_framing" in rules or "back_view" in rules) and arg.get("slot") is not None and not kind.startswith("throw"):      # Dec 10: his head sits where it did in an earlier mid: another head SLOT (size tier x height x side), reached with dolly + pan from his own camera first; the camera swap below never cured it (every camera shows him at x 0.40, y 0.22, r 0.27)
         from . import framing_slots
         done_s = tried.setdefault(("slot", i), {(arg.get("view"), tuple(arg["slot"]))})
         ch = framing_slots.reslot(shots, i, [s["view"]] + [v for v in pool if v != s["view"]], avoid=done_s)

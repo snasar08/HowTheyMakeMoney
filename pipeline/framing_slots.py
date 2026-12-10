@@ -76,11 +76,17 @@ def solve(view: str, hs: int, slot: tuple) -> dict | None:
 _CACHE: dict = {}
 
 
+def _face_ok(view: str, hs: int, sol: dict) -> bool:
+    """Dec 10 (tea22): the dolly + pan that reach a slot also turn the camera round him: a slot whose camera sees the back of his head (angle > hands.FACE_PLAN_MAX) is not reachable"""
+    from . import hands
+    return hands.face_angle_at(view, hs, sol["dolly"], sol["pan"]) <= hands.FACE_PLAN_MAX
+
+
 def reach(view: str, hs: int) -> list:
     """every slot this camera + side can be driven to: [(slot, solution)]"""
     key = (view, hs)
     if key not in _CACHE:
-        _CACHE[key] = [(s, sol) for s in slot_grid(hs) for sol in [solve(view, hs, s)] if sol]
+        _CACHE[key] = [(s, sol) for s in slot_grid(hs) for sol in [solve(view, hs, s)] if sol and _face_ok(view, hs, sol)]
     return _CACHE[key]
 
 

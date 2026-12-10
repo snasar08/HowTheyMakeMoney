@@ -30,10 +30,10 @@ def test_dolly_changes_the_size_and_pan_slides_the_head():
     assert moved[0] < r0[0] and abs(moved[1] - r0[1]) < 0.01      # the camera slid right: the head moves left in the frame
 
 
-@pytest.mark.parametrize("view,hs", [("actmidB", 1), ("actmidA", -1), ("actmidG", -1), ("actmidOr", 1), ("actmidP", -1)])
+@pytest.mark.parametrize("view,hs", [("actmidB", 1), ("actmidA", -1), ("actmidN", -1), ("actmidNr", 1), ("actmidP", -1)])
 def test_solve_puts_the_head_on_the_slot(view, hs):
     reach = fsl.reach(view, hs)
-    assert len(reach) >= 6      # most of the 12 slots of his side are reachable from any camera
+    assert len(reach) >= 2      # Dec 10: only slots whose dolly + pan keep his face in view (hands.FACE_PLAN_MAX) are reachable
     for slot, sol in reach:
         cx, cy, r = hands.head_raw(view, hs, sol["dolly"], sol["pan"])
         assert abs(cx - slot[0]) < 0.02 and abs(cy - slot[1]) < 0.02 and abs(r - slot[2]) < 0.01
@@ -128,3 +128,30 @@ def test_the_allocator_never_hands_out_the_gate_windows_twice():
             best = max(g, key=lambda s: (min([fsl.dist(s, p) for p in pick[-3:]] or [9]), -pick.count(s)))
             assert all(not fsl.same(best, p, fsl.MARGIN) for p in pick[-3:])
             pick.append(best)
+
+
+def _back_probe(ang, share, over_box=None, hs=0.18):
+    return {"shot": 0, "hands": True, "f": 1, "face": {"ang": ang}, "head": {"cx": -0.14, "cy": 0.08, "r": 0.27},
+            "obj": {"share": 0.05, "full": True, "box": over_box or [0.33, -0.39, 1.0, -0.07], "headShare": share, "headOver": 0.0, "headClip": 1.0}}
+
+
+def _mid_shots():
+    return [{"act": {"kind": "hand_pour_mid", "arg": {}}, "view": "actmidG"}]
+
+
+def test_back_view_gate_blocks_a_big_head_without_a_face():
+    rules = lambda p: {f["rule"] for f in qg.check_hands([p], _mid_shots())}
+    assert "back_view" in rules(_back_probe(73, 0.18))                    # tea22 shot 8: no face, 18% head
+    assert "back_view" not in rules(_back_probe(61, 0.18))                # a face is visible: the head size is head_big's business
+    assert "back_view" not in rules(_back_probe(72, 0.105, over_box=[0.6, -0.4, 1.0, -0.1]))    # small head clear of the work = a shoulder shot
+    assert "back_view" in rules(_back_probe(72, 0.105, over_box=[-0.5, -0.2, 0.2, 0.3]))        # small head over the work
+
+
+def test_no_slot_or_mid_camera_films_him_from_behind():
+    for hs in (-1, 1):
+        assert all(hands.face_angle_at(v, hs) <= hands.FACE_PLAN_MAX for v in hands.mid_cands(hs, [], ()))
+        for v in hands.MID_VIEWS:
+            if not hands.view_ok(v) or hands.facemap_x(v) * hs < 0.9:
+                continue
+            for slot, sol in fsl.reach(v, hs):
+                assert hands.face_angle_at(v, hs, sol["dolly"], sol["pan"]) <= hands.FACE_PLAN_MAX
