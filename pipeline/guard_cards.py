@@ -26,7 +26,7 @@ def plan_for_script(script: dict) -> dict:
             frames[f"{i}_{f}"] = 1
         a += n
     plan = toon.make_plan(script, {"frames": frames})
-    return {"plan": plan, "ah": {"shots": toon.ah_shots(plan)}}
+    return {"plan": plan, "ah": {"shots": toon.ah_shots(plan, search=False)}}
 
 
 _MONEY_RX = re.compile(r"\$|\b(?:dollars?|paid|pays?|earn\w*|worth|cash|salary|bucks|million|billion)\b", re.I)

@@ -2432,6 +2432,7 @@ def ah_build(shots: list) -> None:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
             last.update({"set": out_set, "view": "ms", "act": {"kind": "door_wave"}, "cards": [], "things": [], "t0": 0, "alt": {"k": 1.2, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
+    act_motion.plan(shots)      # Dec 10: the ending door shot + any short shot whose two gate frames fall inside the act's first 0.65 s (the probe judges no motion there): replay the take from later
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") in ("open_door", "door_wave") and isinstance(s_.get("alt"), dict):
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
@@ -2448,7 +2449,7 @@ def ah_build(shots: list) -> None:
             s["noBystanders"] = True
 
 
-def ah_shots(plan: dict) -> list:
+def ah_shots(plan: dict, search: bool | None = None) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
     prev_acts: list = []
@@ -2783,6 +2784,10 @@ def ah_shots(plan: dict) -> list:
             c.pop("who", None)
     from pipeline.quality_gates import assert_shot_frames
     assert_shot_frames(shots)
+    if search is not False and (plan.get("build") or plan.get("hands")):      # Dec 10: the plan-time render search on the gate's own measures (pipeline/shot_search.py); SHOT_SEARCH=0 or search=False (plan_check) skips it
+        from . import shot_search as _ss
+        if _ss.enabled():
+            (_ss.run_build if plan.get("build") else _ss.run_hands)(shots, plan)
     return shots
 
 
