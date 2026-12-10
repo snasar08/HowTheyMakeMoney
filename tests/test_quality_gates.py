@@ -101,3 +101,13 @@ def test_round7_hands_empty_and_reference_visible():
     wide = lambda r, lab: {"f": 5, "shot": 3, "line": 1, "world": True, "kind": "wide", "hero": None, "payoff": [-0.5, -0.5, 0.5, 0.5], "q": {"m": 0.5, "r": r, "rin": True, "ratio": 1e6, "rlab": lab}}
     assert "reference_visible" in rules(qg.check([wide(0.005, False)]))      # 3.8 px, no label
     assert "reference_visible" not in rules(qg.check([wide(0.005, True)])) and "reference_visible" not in rules(qg.check([wide(0.03, False)]))
+
+
+def test_quick_mode_switch_and_frames(monkeypatch):
+    monkeypatch.delenv("QG_QUICK", raising=False)
+    assert not qg.quick_on()
+    monkeypatch.setenv("QG_QUICK", "1")
+    assert qg.quick_on()
+    shots = [{"a": 0, "n": 10}, {"a": 10, "n": 10}]
+    assert qg.quick_frames([2, 6, 12, 16], shots) == [2, 6, 12, 16]      # the 2-frame gate set is kept whole
+    assert qg.quick_frames([1, 2, 6, 9, 15], shots) == [1, 6, 15]        # a shot with more than 2 frames is thinned to 2

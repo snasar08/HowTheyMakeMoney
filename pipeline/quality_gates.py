@@ -11,7 +11,7 @@ frame (stills.mjs -> <prefix>probe.json, frames.mjs with AH_PROBE=1 -> <shard>/p
 `autofix()` changes the PLAN shots for what it can (dolly in, swing the camera, swap the act) and `run_loop()` re-renders the stills and re-checks.
 
 QUICK MODE (QG_QUICK=1, Dec 9): for fix loops only. Stills at HALF the full resolution (full default 0.4 = 432x768 -> quick 0.2 = 216x384; every pixel gate resamples to a fixed size or works in
-relative coordinates, so the thresholds are untouched) and ONE frame per shot (the frame the repeat check would pick anyway). The idle probe still samples at 10 Hz inside the frame (it is not a render).
+relative coordinates, so the thresholds are untouched) and at most TWO frames per shot (the 2-frame gate set is kept whole: Dec 9 test, an insert grows into the frame, so product_small / object_cut fire on ONE of its two frames; a one-frame quick mode missed 3 product_small fails). The idle probe still samples at 10 Hz inside the frame (it is not a render).
 A quick verdict is NEVER the confirmation of a clean reel: gates.json carries "quick": true; run the same command without QG_QUICK for the full-size confirmation.
 
 CLI: python -m pipeline.quality_gates <props.json> <probe.json>            (print the verdict + summary)
@@ -95,14 +95,14 @@ def quick_on() -> bool:
 
 
 def quick_frames(frames: list[int], shots: list[dict]) -> list[int]:
-    """one frame per shot: the one check_repeat judges (ps[len // 2] of the shot's sorted frames); frames outside every shot are kept"""
+    """at most 2 frames per shot (never fewer than the 2-frame gate set): the earliest and the one check_repeat judges (ps[len // 2]); frames outside every shot are kept"""
     by: dict = {}
     for f in sorted(set(frames)):
         sh = next((i for i, s in enumerate(shots) if s["a"] <= f < s["a"] + s["n"]), None)
         by.setdefault(sh, []).append(f)
     out = []
     for sh, fs in by.items():
-        out += fs if sh is None else [fs[len(fs) // 2]]
+        out += fs if sh is None or len(fs) <= 2 else sorted({fs[0], fs[len(fs) // 2]})
     return sorted(out)
 
 
