@@ -646,6 +646,7 @@ def same_framing(a: tuple, b: tuple) -> bool:
     return abs(a[0] - b[0]) / 2 <= 0.10 and abs(a[1] - b[1]) / 2 <= 0.10 and abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) <= 0.10
 
 
+HEAD_R_PLAN = 0.28                                                           # Dec 10 (tea12 shots 9 + 12: the back of a huge head): his head box is at most this big (NDC half height; the outline x 1.3 then stays under the gate's 20% of the frame)
 HERO_UP_PLAN = 0.27                                                          # the planner keeps a margin over the gate's 25% (hero_far: head top to table top / frame height)
 HEAD_X_PLAN = 1.4                                                            # a head box may start this far out: acts/Ah.tsx pans the camera sideways (<= 0.9 m) to bring it inside +-0.88 (face_cut gate)
 
@@ -658,7 +659,7 @@ def hero_up(view: str, hs: int = -1) -> float:
 def head_fits(view: str, hs: int) -> bool:
     """Dec 9 (tea9, face_cut + hero_far): at the camera's middle his head box is not further out than the pan can bring in, and he is at least 25% of the frame tall."""
     cx, cy, r = head_box(view, hs)
-    return abs(cx) + r / (1080 / 1920) <= HEAD_X_PLAN and abs(cy) + r <= 0.9 and hero_up(view, hs) >= HERO_UP_PLAN
+    return abs(cx) + r / (1080 / 1920) <= HEAD_X_PLAN and abs(cy) + r <= 0.9 and hero_up(view, hs) >= HERO_UP_PLAN and r <= HEAD_R_PLAN
 
 
 def mid_cands(hs: int, heads: list) -> list:

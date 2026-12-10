@@ -1,0 +1,45 @@
+"""Dec 10 (tea12 review): insert variety (surface, place, layout, angle band), head size / cut / in-front-of-the-work gates, the head cap in the planner."""
+from pipeline import hands, quality_gates as qg
+
+
+def test_insert_surface_and_angle_never_repeat_within_four_shots():
+    hist = []
+    for idx in range(0, 24, 2):                              # twelve inserts, one every second shot, all from the same angle band
+        sf = hands.pick_surf(hist, "three-quarter", idx)
+        for j, sf2, b2 in hist:
+            assert not (idx - j < hands.INS_WINDOW and sf2 == sf and b2 == "three-quarter")
+        hist.append((idx, sf, "three-quarter"))
+    assert len({h[1] for h in hist}) == len(hands.SURFS)    # every surface comes up
+
+
+def test_planned_reel_has_distinct_insert_looks():
+    from pipeline import toon
+    import json
+    from pathlib import Path
+    sc = json.loads((Path(__file__).resolve().parent.parent / "content" / "scripts" / "228-hands-perfect-tea.json").read_text(encoding="utf-8"))
+    sh = toon.ah_shots(toon.make_plan(sc))
+    assert hands.hands_problems(sh) == []
+    ins = [s for s in sh if not s["act"]["kind"].endswith("_mid")]
+    assert len({(s["act"]["arg"]["spot"], s["act"]["arg"]["surf"]) for s in ins}) >= len(ins) - 2     # tea12: ten of eleven inserts were the same table + mat
+    assert len({s["act"]["arg"]["spot"] for s in ins}) >= 3 and len({s["act"]["arg"]["surf"] for s in ins}) >= 4
+    for a, b in zip(ins, ins[1:]):
+        assert a["act"]["arg"]["spot"] != b["act"]["arg"]["spot"]
+    mids = [s for s in sh if s["act"]["kind"].endswith("_mid")]
+    assert len({s["act"]["arg"]["spot"] for s in mids}) >= 3 and len({s["act"]["arg"]["lay"] for s in mids}) >= 3
+    for s in mids:
+        assert hands.head_box(s["view"], s["act"]["arg"]["hs"])[2] <= hands.HEAD_R_PLAN + 1e-6
+
+
+def test_problem_when_two_close_inserts_share_surface_and_angle():
+    def ins(surf, v):
+        return {"view": v, "act": {"kind": "hand_pour", "arg": {"surf": surf, "bg": None, "size": None, "step": "pour", "obj": "milk"}}}
+    sh = [ins("mat", "acthIf"), {"view": "actmidA", "act": {"kind": "hand_pour_mid", "arg": {"hs": -1, "spot": "table"}}}, ins("mat", "acthIk")]
+    assert any("same surface + angle" in p for p in hands.hands_problems(sh))
+
+
+def test_head_gates():
+    mid = {"shot": 0, "f": 1, "hands": True, "obj": {"share": 0.1, "full": True, "box": [0, 0, 0.5, 0.5], "occ": [], "headShare": 0.12, "headOver": 0.0, "headClip": 1.0}, "arms": []}
+    shots = [{"act": {"kind": "hand_pour_mid"}, "view": "actmidA"}]
+    assert qg.check_hands([mid], shots) == []
+    r = lambda **k: {f["rule"] for f in qg.check_hands([dict(mid, obj=dict(mid["obj"], **k))], shots)}
+    assert r(headShare=0.34) == {"head_big"} and r(headOver=0.3) == {"work_hidden"} and r(headClip=0.8) == {"head_cut"}
