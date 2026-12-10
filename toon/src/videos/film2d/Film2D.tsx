@@ -309,10 +309,11 @@ export const Film2D: React.FC = () => {
   const gFilter2 = thumb ? `${gFilter ?? ""} brightness(${thumb.bright ?? 1.3}) contrast(1.08) saturate(1.15)` : gFilter;
   const burstK = s.arg?.burst !== undefined ? f - s.a - Math.round(s.arg.burst * 30) : -1;
   if (film.mask) {   // thumbnail check passes (pipeline/thumb_check.py): face = heads green (hero) / blue (monster), everything else black, words red (additive, so words over a visible head turn yellow); heads = heads only (full head area)
-    const keep = ":not(defs *):not(mask *):not(clipPath *):not(.hd):not(.hdm)";
+    const keep = ":not(defs *):not(mask *):not(clipPath *):not(.hd):not(.hdm):not(.fc *):not(.fcm *)";   // the face features (.fc / .fcm) belong to the head: drawn in the head colour, so a mouth is not counted as a prop covering the face
+    const feat = ".fc *{fill:#0f0!important;stroke:#0f0!important}.fcm *{fill:#00f!important;stroke:#00f!important}";
     const css = film.mask === "face"
-      ? `.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:#000!important;stroke:#000!important;filter:none!important}.thw{mix-blend-mode:screen}.thw *{color:#f00!important;-webkit-text-stroke-color:#f00!important;text-shadow:0 6px 0 #f00!important}`
-      : `.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:none!important;stroke:none!important;filter:none!important}`;
+      ? `${feat}.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:#000!important;stroke:#000!important;filter:none!important}.thw{mix-blend-mode:screen}.thw *{color:#f00!important;-webkit-text-stroke-color:#f00!important;text-shadow:0 6px 0 #f00!important}`
+      : `${feat}.hd{fill:#0f0!important}.hdm{fill:#00f!important}svg *${keep}{fill:none!important;stroke:none!important;filter:none!important}`;
     return <AbsoluteFill style={{ background: "#000" }}><style>{css}</style>
       <svg width={1280} height={720} viewBox="0 0 1280 720" style={{ position: "absolute" }}><Defs /><Shot s={s} f={f} /></svg>
       {film.mask === "face" && thumb && <Thumb t={thumb} cls="thw" />}

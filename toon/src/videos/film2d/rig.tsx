@@ -339,7 +339,7 @@ export const Guy: React.FC<{ p: Pose; e: Expr; dir?: number; t: number; look?: L
       <path d={`M ${-dir * 34} -13 Q 0 -25 ${dir * 33} -13`} stroke={bandCol} strokeWidth={10.5} fill="none" />
     </g>}
     {look.cap && !mon && <path d={`M ${-32} -12 A 33 28 0 0 1 32 -12 Z M ${dir * 10} -12 l ${dir * 30} 2`} fill={look.cap} stroke={look.cap} strokeWidth={6} strokeLinecap="round" />}
-    {!ghost && <Face e={e} f={p.front ? 1 : dir} t={t} band={band} mon={mon} grin={look.grin !== false} front={p.front} />}
+    {!ghost && <g className={mon ? "fcm" : "fc"}><Face e={e} f={p.front ? 1 : dir} t={t} band={band} mon={mon} grin={look.grin !== false} front={p.front} /></g>}
   </g>;
   const farLeg = tube(hose(g.hx, g.hy, lB[0], lB[1], LEG, dir), lw2, far, "lb");
   const farArm = tube(hose(g.sh.x, g.sh.y + 2, aB[0], aB[1], ARM, dir), aw, far, "ab");
