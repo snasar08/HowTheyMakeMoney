@@ -93,3 +93,25 @@ def repeated_inserts(items, thresh: float = INSERT_SSIM_MAX) -> list[dict]:
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert looks like the earlier insert of shot {pj}: object-crop SSIM {s:.2f} > {thresh}"})
                 break
     return fails
+
+
+# Dec 9 (tea8 inserts 1/3/5: the same cup on its saucer three times, and repeated_inserts said 0.43 / 0.25 / 0.27 < 0.45). WHY it missed: the crop was compared as 32x32 GRAYSCALE with a global SSIM, so the
+# backdrop tone behind the object (dark green / olive / beige) and the cup's turned handle moved the score, not the object (a palette histogram was tried too: 0.31-0.60 for the same cup, the brand colours also
+# sit in the backdrops). What does not change with the backdrop, the camera or the turn is the object's REAL size: the probe measures its world box (wsize x, y, z, metres). Two inserts whose object has the same
+# height (within OBJ_HEIGHT_TOL) and the same larger horizontal extent (within OBJ_WIDTH_TOL) show the same object again (cup 0.159 m x3, tea box 0.257 m x2, note 0.21 m x2 in tea8).
+OBJ_HEIGHT_TOL = 0.05
+OBJ_WIDTH_TOL = 0.25
+
+
+def repeated_objects(items, h_tol: float = OBJ_HEIGHT_TOL, w_tol: float = OBJ_WIDTH_TOL) -> list[dict]:
+    """items: [(shot, object_world_size_xyz) or (shot, act_kind, object_world_size_xyz), ...] of the INSERT shots in playing order. An insert of the same act kind (when given) whose object has the same height and about the same width as an earlier insert's shows the same object again (two DIFFERENT objects can share a height by chance)."""
+    sizes = [(it[0], float(it[-1][1]), max(float(it[-1][0]), float(it[-1][2])), it[1] if len(it) == 3 else None) for it in items if it[-1] and len(it[-1]) == 3 and it[-1][1]]
+    fails = []
+    for n, (sh, ha, wa, ka) in enumerate(sizes):
+        for pj, hb, wb, kb in sizes[:n]:
+            if ka != kb:
+                continue
+            if abs(ha - hb) / max(ha, hb) <= h_tol and abs(wa - wb) / max(wa, wb, 1e-6) <= w_tol:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert shows the same object as the earlier insert of shot {pj} (height {ha:.3f} / {hb:.3f} m, width {wa:.2f} / {wb:.2f} m): show another object or another hand step"})
+                break
+    return fails

@@ -38,6 +38,25 @@ export function probeFrame(p: ProbeIn) {
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
+  // ---- Dec 8 (same_framing): his HEAD in the frame (centre + radius in NDC; r = the head's half height as a fraction of the frame half height) and the camera's elevation over his middle (< 0 = a low angle)
+  { const rs = hero.root.getWorldScale(new THREE.Vector3()).y, hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), pc = hc.clone().project(cam);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(0.42 * rs), pt = hc.clone().add(up).project(cam), mid = heroBox.getCenter(new THREE.Vector3());
+    out.head = { cx: +pc.x.toFixed(3), cy: +pc.y.toFixed(3), r: +Math.abs(pt.y - pc.y).toFixed(3) };
+    // Dec 8 (face_covered, Nintendo ending: the door leaf hung in front of his face): 5 rays from the camera to points just under the front of his head; a visible mesh (not him, not a card, not a glow / sky) hit first covers his face
+    { const hs0 = new Set<THREE.Object3D>(); hero.root.traverse((o) => hs0.add(o)); const cs0 = new Set<THREE.Object3D>(p.cards);
+      const cand: THREE.Object3D[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || hs0.has(o) || !visibleChain(o) || cs0.has(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand.push(o); });
+      const toC = cam.position.clone().sub(hc).normalize(), R = 0.42 * rs, rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), rc = new THREE.Raycaster(); let blocked = 0; const by2: Record<string, number> = {};
+      for (const [ax, ay] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const pt = hc.clone().addScaledVector(toC, R * 0.8).addScaledVector(rt, ax * R * 0.6).addScaledVector(upv, ay * R * 0.6), d = pt.clone().sub(cam.position), L = d.length();
+        rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(cand, false)[0];
+        if (hit) { blocked++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by2[nm] = (by2[nm] ?? 0) + 1; } }
+      out.headHidden = +(blocked / 5).toFixed(2); if (blocked) out.headBy = Object.entries(by2).sort((a, b) => b[1] - a[1])[0][0]; }
+    out.camEl = +(Math.atan2(cam.position.y - mid.y, Math.hypot(cam.position.x - mid.x, cam.position.z - mid.z)) * 180 / Math.PI).toFixed(0); }
+  // ---- face visible: the direction his face points (root -> mouth, horizontal) against the direction to the camera; > 70 degrees off-axis = the back of his head
+  { const rp = hero.root.getWorldPosition(new THREE.Vector3()), mp = hero.mouth().clone(), f = new THREE.Vector3(mp.x - rp.x, 0, mp.z - rp.z), c2 = new THREE.Vector3(cam.position.x - rp.x, 0, cam.position.z - rp.z);
+    const fl = f.length();
+    if (fl < 0.03) f.set(0, 0, 1).applyQuaternion(hero.root.getWorldQuaternion(new THREE.Quaternion())).setY(0);
+    f.normalize(); c2.normalize();
+    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3) }; }
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
   const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
@@ -63,7 +82,8 @@ export function probeFrame(p: ProbeIn) {
     if (objs.length) {
       let rigOn = false; scene.traverse((o) => { if (o.userData.insertRig) rigOn = true; });
       const ob = new THREE.Box3(), tb = new THREE.Box3(); const objSet = new Set<THREE.Object3D>();
-      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; tb.setFromObject(m); if (!tb.isEmpty()) ob.union(tb); });
+      const pbs: THREE.Box3[] = [];   // the object's MESH boxes: a hand touches / sinks into a part, not only the union box
+      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; tb.setFromObject(m); if (!tb.isEmpty()) { ob.union(tb); pbs.push(tb.clone()); } });
       const nb = ndcBox(ob, cam), w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0));
       const objDist = cam.position.distanceTo(ob.getCenter(new THREE.Vector3())), oc: { name: string; area: number }[] = [];
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || objSet.has(o) || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
@@ -102,14 +122,34 @@ export function probeFrame(p: ProbeIn) {
       let handPen = 0;
       if (rig && !ob.isEmpty()) scene.traverse((o) => { if ((o.name !== "forearm_hand" && o.name !== "forearm_thumb") || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
         const ctr = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), rad = ((o as THREE.Mesh).geometry as THREE.SphereGeometry).parameters.radius * new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x;
-        const q = ctr.clone().clamp(ob.min, ob.max), d = ctr.distanceTo(q);
-        const pen = d > 1e-6 ? Math.max(0, rad - d) : rad + Math.min(ctr.x - ob.min.x, ob.max.x - ctr.x, ctr.y - ob.min.y, ob.max.y - ctr.y, ctr.z - ob.min.z, ob.max.z - ctr.z);
-        handPen = Math.max(handPen, pen); });
+        for (const bq of pbs) { const q = ctr.clone().clamp(bq.min, bq.max), d = ctr.distanceTo(q);
+          const pen = d > 1e-6 ? Math.max(0, rad - d) : rad + Math.min(ctr.x - bq.min.x, bq.max.x - ctr.x, ctr.y - bq.min.y, bq.max.y - ctr.y, ctr.z - bq.min.z, bq.max.z - ctr.z);
+          handPen = Math.max(handPen, pen); } });
       // Dec 8 (Sam: hands missing from the inserts): how many rig hands have their centre inside the frame (hands_empty gate: 0 = no hand in the picture)
       let handsIn = 0;
       if (rig) scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const q = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).project(cam); if (q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1) handsIn++; });
+      // Dec 9 (Sam, tea8: the hands never touched the cup, the jug floated): (1) hand_contact: the screen boxes of the rig hands + the gap (metres) from the nearest hand / thumb sphere to the object's world box;
+      // (2) unsupported: every top-level part of the step object must rest on the table (its base at the table top) or on another supported part, or be held (a hand / thumb sphere within 4 cm), else it floats
+      const hp: { c: THREE.Vector3; r: number; hand: boolean }[] = [];
+      if (rig) scene.traverse((o) => { if ((o.name !== "forearm_hand" && o.name !== "forearm_thumb") || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
+        hp.push({ c: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), r: ((o as THREE.Mesh).geometry as THREE.SphereGeometry).parameters.radius * new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x, hand: o.name === "forearm_hand" }); });
+      else (["l", "r"] as const).forEach((hn) => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); hp.push({ c: v, r: 0.1, hand: true }); });   // the character's stick hand (IK, wrist point): a 10 cm reach counts as holding
+      const gapTo = (b: THREE.Box3) => hp.reduce((m, h) => Math.min(m, Math.max(0, h.c.distanceTo(h.c.clone().clamp(b.min, b.max)) - h.r)), 9);
+      const hbx = hp.filter((h) => h.hand).map((h) => { const q = h.c.clone().project(cam), qx = h.c.clone().add(new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(h.r)).project(cam), qy = h.c.clone().add(new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(h.r)).project(cam), rx = Math.abs(qx.x - q.x), ry = Math.abs(qy.y - q.y);
+        return [q.x - rx, q.y - ry, q.x + rx, q.y + ry].map((v) => +v.toFixed(3)); });
+      const handGap = pbs.length ? pbs.reduce((m, b) => Math.min(m, gapTo(b)), 9) : 9;
+      const tY = objs.map((g) => g.userData.tableY as number | undefined).find((v) => v !== undefined), unsup: string[] = [];
+      if (tY !== undefined) {
+        const kids: { n: string; b: THREE.Box3 }[] = [];
+        for (const g of objs) for (const ch of g.children) { if (!visibleChain(ch) || ch.userData.noBox || ch.userData.noSupport) continue; const bq = new THREE.Box3(); let any = false;
+          ch.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || o.userData.noBox || o.userData.noSupport) return; const mt = m.material as THREE.MeshBasicMaterial; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return; tb.setFromObject(m); if (!tb.isEmpty()) { bq.union(tb); any = true; } });
+          if (any) kids.push({ n: (ch.name || "part") + "#" + g.children.indexOf(ch), b: bq }); }
+        const okv = kids.map((k) => k.b.min.y <= tY + 0.03 || gapTo(k.b) <= 0.04);
+        for (let it = 0; it < 4; it++) kids.forEach((k, i) => { if (okv[i]) return; kids.forEach((q, j) => { if (okv[j] && Math.abs(k.b.min.y - q.b.max.y) <= 0.03 && k.b.min.x < q.b.max.x && k.b.max.x > q.b.min.x && k.b.min.z < q.b.max.z && k.b.max.z > q.b.min.z) okv[i] = true; }); });
+        kids.forEach((k, i) => { if (!okv[i]) unsup.push(k.n + " base " + (k.b.min.y - tY).toFixed(2) + " m over the table, nearest hand " + (gapTo(k.b) * 100).toFixed(0) + " cm"); });
+      }
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn };
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup };
       out.arms = arms;
     } }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

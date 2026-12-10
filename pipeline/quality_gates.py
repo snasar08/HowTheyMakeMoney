@@ -133,6 +133,7 @@ _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap n
 OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
+HAND_GAP_MAX = 0.04        # Dec 9 hand_contact: the nearest hand / thumb sphere surface is within 4 cm of the object's box at the shot's midpoint
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
 
 
@@ -164,6 +165,12 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("hands_empty", "no hand is in the frame of this insert (both forearms left the picture)")
         if close and p.get("rig") and float(o.get("handPen") or 0) > HAND_PEN_MAX:      # Dec 8 (Sam, tea6: hands drawn through the box): a hand never sits inside the object box deeper than 1 cm
             add("hand_intersects", f"a hand is {float(o['handPen']) * 100:.1f} cm inside the object box (> 1 cm)")
+        if close and p.get("rig") and o.get("handBoxes") is not None and bx_ and len(bx_) == 4:      # Dec 9 (Sam, tea8: the cup floated between two arms that never touched it): at the shot's midpoint a hand box overlaps the object's box AND a hand sphere touches it
+            ov = any(min(h[2], bx_[2]) > max(h[0], bx_[0]) and min(h[3], bx_[3]) > max(h[1], bx_[1]) for h in o["handBoxes"])
+            if not ov or float(o.get("handGap", 9)) > HAND_GAP_MAX:
+                add("hand_contact", f"no hand touches the object: hand boxes {'overlap' if ov else 'do not overlap'} its box, nearest hand {float(o.get('handGap', 9)) * 100:.0f} cm away (> {HAND_GAP_MAX * 100:.0f} cm)")
+        if o.get("unsup"):      # Dec 9 (tea8 shot 15: a jug stacked over a cup in mid-air): every part of the step object rests on the table / on another part, or is held by a hand
+            add("unsupported", "floating in mid-air, neither held nor resting: " + "; ".join(o["unsup"][:3]))
         if o.get("occ"):
             add("obj_occluded", o["occ"])
         for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
@@ -178,6 +185,34 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             ar = max(0.0, min(1.0, hb[2]) - max(-1.0, hb[0])) * max(0.0, min(1.0, hb[3]) - max(-1.0, hb[1])) / 4
             if ar < HERO_WIDE_MIN:
                 add("wide_hero_small", f"the hero covers {ar * 100:.1f}% of the wide frame (< 15%)")
+    return fails
+
+
+FRAME_POS, FRAME_SIZE, FRAME_LOOKBACK = 0.10, 0.10, 3      # Dec 9 same_framing (ported from BUILD quality_gates.check_framing, Dec 8): his head centre within 10% of the frame AND its size within 10% of any of the previous 3 mids = the same picture of him
+FRONT_ANG, MAX_FRONT_SHARE = 25.0, 0.5                    # his face within 25 deg of the lens = "faces the camera, not his work"; at most half of the mids may
+
+
+def check_framing(probes: list[dict]) -> list[dict]:
+    """HANDS mids (hero in the picture, not an insert rig): same_framing = a mid's head box (centre + size) within 10% of any of the previous 3 mids'; faces_lens = more than half of the mids have his face within 25 degrees of the camera."""
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int) and p.get("hands") and not p.get("rig") and not p.get("insert") and p.get("head") and (p.get("hero") or {}).get("box", [None])[0] is not None:
+            by.setdefault(p["shot"], []).append(p)
+    rows = []
+    for sh in sorted(by):
+        ps = by[sh]
+        fa = [(p.get("face") or {}).get("ang") for p in ps if (p.get("face") or {}).get("ang") is not None]
+        rows.append((sh, statistics.median(p["head"]["cx"] for p in ps), statistics.median(p["head"]["cy"] for p in ps), statistics.median(p["head"]["r"] for p in ps), statistics.median(fa) if fa else None, ps[0].get("f")))
+    fails = []
+    for n, (sh, cx, cy, r, _a, f) in enumerate(rows):
+        for sj, cx2, cy2, r2, _a2, _f2 in rows[max(0, n - FRAME_LOOKBACK):n]:
+            if abs(cx - cx2) / 2 <= FRAME_POS and abs(cy - cy2) / 2 <= FRAME_POS and abs(r - r2) / max(r, r2, 1e-6) <= FRAME_SIZE:
+                fails.append({"rule": "same_framing", "shot": sh, "frame": f, "detail": f"his head sits where it did in shot {sj} (centre {cx:.2f},{cy:.2f} vs {cx2:.2f},{cy2:.2f}; size {r:.2f} vs {r2:.2f}): within {FRAME_POS:.0%} position and {FRAME_SIZE:.0%} size"})
+                break
+    fr = [(a, sh, f) for sh, _x, _y, _r, a, f in rows if a is not None]
+    front = sorted([x for x in fr if x[0] < FRONT_ANG])
+    for a, sh, f in front[:max(0, len(front) - int(MAX_FRONT_SHARE * len(fr)))]:
+        fails.append({"rule": "faces_lens", "shot": sh, "frame": f, "detail": f"he faces the lens ({a:.0f} deg off the camera < {FRONT_ANG:.0f}) in {len(front)} of {len(fr)} mids (> {MAX_FRONT_SHARE:.0%}): he faces his work, in profile / three-quarter"})
     return fails
 
 
@@ -238,21 +273,22 @@ def check_object_pixels(probes: list[dict], prefix: str) -> list[dict]:
 
 def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Dec 8 repeated_shot (pixel, s3 repeat_check.py, threshold 0.45): every shot's probed frame (32x57 grayscale, global SSIM) against EVERY earlier non-insert shot, and every INSERT against EVERY earlier insert on the object's own crop (BUILD rule, ported)."""
-    from .repeat_check import repeated_inserts, repeated_shots
+    from .repeat_check import repeated_inserts, repeated_objects, repeated_shots
     by: dict = {}
     for p in probes:
         if isinstance(p.get("shot"), int) and p.get("hands"):
             by.setdefault(p["shot"], []).append(p)
-    items, ins = [], []
+    items, ins, ins_sz = [], [], []
     for sh in sorted(by):
         ps = sorted(by[sh], key=lambda q: q.get("f", 0))
         mid = ps[len(ps) // 2]
         img = f"{prefix}{mid.get('f')}.jpg"
         if mid.get("rig"):
             ins.append((sh, img, (mid.get("obj") or {}).get("box")))
+            ins_sz.append((sh, str((shots[sh].get("act") or {}).get("kind") or "") if 0 <= sh < len(shots) else "", (mid.get("obj") or {}).get("wsize")))
         else:
             items.append((sh, img))
-    out = repeated_shots(items) + repeated_inserts(ins)
+    out = repeated_shots(items) + repeated_inserts(ins) + repeated_objects(ins_sz)
     seen, res = set(), []
     for x in out:
         if x["shot"] in seen:
@@ -267,7 +303,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     by = {}
     for x in verdict["fails"]:
         by.setdefault(x["rule"], set()).add(x["shot"])
-    hand_rules = ("obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty")
+    hand_rules = ("same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -326,7 +362,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_framing(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)
@@ -358,6 +394,6 @@ if __name__ == "__main__":
         for x in v["fails"][:40]:
             print(x)
         sys.exit(0 if v["ok"] else 1)
-    v = run_loop(sys.argv[1], sys.argv[2], sys.argv[3])
+    v = run_loop(sys.argv[1], sys.argv[2], sys.argv[3], rounds=int(os.environ.get("QG_ROUNDS", "4")))
     print(json.dumps({"ok": v["ok"], "summary": v["summary"], "autofix": v.get("autofix")}, indent=1))
     sys.exit(0 if v["ok"] else 1)
