@@ -125,6 +125,8 @@ def repeated_sets(items, thresh: float = PALETTE_MAX, lookback: int = PALETTE_LO
     fails = []
     for n, (sh, a) in enumerate(pics):
         for pj, b in pics[max(0, n - lookback):n]:
+            if isinstance(sh, int) and isinstance(pj, int) and sh - pj > lookback:      # only shots that are close together in the reel (the opening door and the ending door are one street, far apart)
+                continue
             s = float(np.minimum(a, b).sum())
             if s > thresh:
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"same outside set and prop as shot {pj}: palette intersection {s:.2f} > {thresh}"})

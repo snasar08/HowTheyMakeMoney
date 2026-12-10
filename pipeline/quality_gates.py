@@ -118,8 +118,66 @@ def check(probes: list[dict]) -> dict:
     return {"ok": not fails, "fails": fails, "summary": summary}
 
 
+FRAME_POS = 0.10          # Dec 8 same_framing: his head centre within 10% of the frame (width and height) of an earlier shot's ...
+FRAME_SIZE = 0.10         # ... AND his head size within 10% of it
+FRAME_LOOKBACK = 3        # ... for any of the previous 3 non-insert shots = the same picture of him
+FRONT_ANG = 25.0          # his face within 25 degrees of the lens = "he faces the camera, not his work"
+MAX_FRONT_SHARE = 0.5     # at most half of the shots may face the lens
+HEAD_HIDDEN = 0.4         # share of the head's sample rays blocked by something in front of him (a door leaf, a product, a prop) = face_covered
+
+
+def _shot_median(ps: list[dict], get):
+    v = [get(p) for p in ps]
+    v = [x for x in v if x is not None]
+    return statistics.median(v) if v else None
+
+
+def check_framing(probes: list[dict]) -> list[dict]:
+    """Dec 8 (Nintendo tt50: every medium was the same grin at the same size in the same red room).
+    same_framing: a shot's head box (centre + size, median over its probed frames) within 10% of any of the previous 3 non-insert shots = fail.
+    faces_lens: more than half of the hero shots face the lens (face within 25 deg of the camera); the most frontal shots beyond the half fail (the autofix swings their camera round).
+    back_only / face_covered: a shot whose every probed frame shows only his back (no walk exemption, the ending included), a head with >= 40% of its rays blocked, a Short that ENDS on his back."""
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int):
+            by.setdefault(p["shot"], []).append(p)
+    fails, rows = [], []
+    for sh in sorted(by):
+        ps = [p for p in by[sh] if p.get("hero") and not p.get("insert") and not p.get("pins")]
+        if not ps:
+            continue
+        fa = [(p.get("face") or {}).get("ang") for p in ps]
+        fa = [a for a in fa if a is not None]
+        hd = [p["head"] for p in ps if p.get("head")]
+        if fa and all(a > MAX_FACE_ANGLE for a in fa):
+            fails.append({"rule": "back_only", "shot": sh, "frame": ps[0].get("f"), "detail": f"his face points {statistics.median(fa):.0f} deg away from the camera in every probed frame (only his back is seen)"})
+        hid = [p for p in ps if float(p.get("headHidden") or 0) >= HEAD_HIDDEN]
+        if hid:
+            fails.append({"rule": "face_covered", "shot": sh, "frame": hid[0].get("f"), "detail": f"{float(hid[0]['headHidden']) * 100:.0f}% of his head is hidden behind {hid[0].get('headBy')}"})
+        if hd:
+            rows.append((sh, statistics.median(h["cx"] for h in hd), statistics.median(h["cy"] for h in hd), statistics.median(h["r"] for h in hd), statistics.median(fa) if fa else None, ps[0].get("f")))
+    last = max(by) if by else None
+    if last is not None:
+        lp = sorted([p for p in by[last] if p.get("hero") and not p.get("insert") and not p.get("pins")], key=lambda p: p.get("f", 0))
+        la = (lp[-1].get("face") or {}).get("ang") if lp else None
+        if la is not None and la > MAX_FACE_ANGLE and not any(x["rule"] == "back_only" and x["shot"] == last for x in fails):
+            fails.append({"rule": "back_only", "shot": last, "frame": lp[-1].get("f"), "detail": f"the Short ENDS on his back (face {la:.0f} deg off the camera in the last frame): end with his face visible"})
+    for n, (sh, cx, cy, r, _a, f) in enumerate(rows):
+        for sj, cx2, cy2, r2, _a2, _f2 in rows[max(0, n - FRAME_LOOKBACK):n]:
+            if abs(cx - cx2) / 2 <= FRAME_POS and abs(cy - cy2) / 2 <= FRAME_POS and abs(r - r2) / max(r, r2, 1e-6) <= FRAME_SIZE:
+                fails.append({"rule": "same_framing", "shot": sh, "frame": f, "detail": f"his head sits where it did in shot {sj} (centre {cx:.2f},{cy:.2f} vs {cx2:.2f},{cy2:.2f}; size {r:.2f} vs {r2:.2f}): within {FRAME_POS:.0%} position and {FRAME_SIZE:.0%} size"})
+                break
+    fr = [(a, sh, f) for sh, _x, _y, _r, a, f in rows if a is not None]
+    front = sorted([x for x in fr if x[0] < FRONT_ANG])
+    excess = len(front) - int(MAX_FRONT_SHARE * len(fr))
+    for a, sh, f in front[:max(0, excess)]:
+        fails.append({"rule": "faces_lens", "shot": sh, "frame": f, "detail": f"he faces the lens ({a:.0f} deg off the camera < {FRONT_ANG:.0f}) in {len(front)} of {len(fr)} shots (> {MAX_FRONT_SHARE:.0%}): he faces his work: profile / three-quarter"})
+    return fails
+
+
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
-MIN_PINS = 0.15         # a product insert shows the piece at least this big
+MIN_PINS = 0.15         # a product insert shows the piece at least this big (VISIBLE pixels)
+MIN_CONTRAST = 0.5      # Dec 8: and at least half of its pixels differ from the backdrop around them (a white cartridge on a white table does not read)
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
 
 
@@ -183,7 +241,8 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
         nc = len(s.get("cards") or [])
         if nc and (p.get("text") or {}).get("n", 0) < nc:      # Dec 4 (Nintendo: 1889 / 2017 / 870M / 6.2B never on screen): every spoken figure's card is on screen in its line
             fails.append({"rule": "card_hidden", "shot": sh, "frame": f, "detail": f"{nc} card(s) planned, {(p.get('text') or {}).get('n', 0)} on screen"})
-        pb = (p.get("product") or {}).get("box")
+        pq2 = p.get("product") or {}
+        pb = pq2.get("vbox") or pq2.get("box")      # Dec 8: the TIGHT box of the product's visible pixels (mask pass) when the probe has it, the AABB union of its meshes otherwise
         pins = bool((s.get("act") or {}).get("pins"))
         if pins and pb:      # Dec 4 (ported from style-s4 c8d922d): the insert rig's two framing rules
             if max(abs(v) for v in pb) > 0.97:
@@ -199,9 +258,12 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
             if ov / max(1e-6, (hx1 - hx0) * (hy1 - hy0)) > 0.15:
                 fails.append({"rule": "face_covered", "shot": sh, "frame": f, "detail": "the held product covers his face"})
         if s.get("build") and (kind == "eat_bite" or (kind in ("show_product", "play_game") and pins)):      # Dec 4: the size rule belongs to the product INSERT (act shots show his face, not a big piece)
-            a, need = (p.get("product") or {}).get("area", 0), (MIN_PINS if pins else MIN_PRODUCT)
+            pq3 = p.get("product") or {}
+            a, need = (pq3["vis"] if pq3.get("vis") is not None else pq3.get("area", 0)), (MIN_PINS if pins else MIN_PRODUCT)      # Dec 8: VISIBLE product pixels (hands in front and white-on-white parts do not count), not the AABB of its meshes
             if a < need:
-                fails.append({"rule": "product_small", "shot": sh, "frame": f, "detail": f"product piece covers {a:.3f} of the frame (< {need})"})
+                fails.append({"rule": "product_small", "shot": sh, "frame": f, "vis": a, "detail": f"product piece covers {a:.3f} of the frame (< {need}); the hands in front of it cover {pq3.get('hands', '?')}"})
+            if pins and pq3.get("contrast") is not None and pq3["contrast"] < MIN_CONTRAST:
+                fails.append({"rule": "product_unreadable", "shot": sh, "frame": f, "detail": f"only {pq3['contrast'] * 100:.0f}% of the product's pixels differ from the backdrop around it (< {MIN_CONTRAST * 100:.0f}%): it does not read"})
         if kind == "place_model" and any(q.get("name") == "mini_town" for q in (s.get("build") or {}).get("pieces", [])) and not (p.get("town") or {}).get("n"):
             fails.append({"rule": "town_missing", "shot": sh, "frame": f, "detail": "a counted-places shot shows no brand mini buildings"})
     return fails
@@ -332,6 +394,65 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             k = round(min(1.6, max(0.55, a.get("k", 1.0) * (0.8 if a.get("k", 1.0) >= 1.0 else 1.3))), 3)
             shots[i]["alt"] = {**a, "yaw": yaw, "k": k}
             done.append(f"shot {i}: repeated picture, camera yaw {yaw} k {k}")
+    for i in sorted(by.get("faces_lens", set())):      # Dec 8: he faces the lens: swing the camera further round to his profile (same side, up to ~35 deg)
+        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            y = float(a.get("yaw") or 0.3)
+            a["yaw"] = round(max(-0.6, min(0.6, y * 1.8 if abs(y) < 0.55 else -y)), 3)
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: faces the lens, camera yaw {a['yaw']}")
+    for i in sorted(by.get("same_framing", set())):      # Dec 8: the same head box as an earlier shot: another size class and another pan
+        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            n = int(a.get("framingFix", 0))
+            cls = [{"fr": 0.42, "camY": 0.35, "k": 1.0}, {"fr": 0.30, "k": 1.4}, {"fr": 0.58, "k": 1.0}, {"fr": 0.42, "k": 1.0}][n % 4]      # a low angle, then full, then close, then medium
+            a.pop("camY", None)
+            a.update(cls); a["framingFix"] = n + 1
+            a["yaw"] = -float(a.get("yaw") or 0.3)
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: same framing as an earlier shot, size fr {a['fr']} low {a.get('camY')} yaw {a['yaw']}")
+    for i in sorted(by.get("back_only", set())):      # Dec 8: only his back in a room shot (a walking act exempt from face_hidden): the camera swings to the other side, nearer the front
+        if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and (shots[i].get("act") or {}).get("kind") not in ("door_wave", "open_door"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            a["yaw"] = round(-0.25 if float(a.get("yaw") or 0) > 0 else 0.25, 3)
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: only his back is seen, camera yaw {a['yaw']}")
+    for i in sorted(by.get("face_covered", set()) | by.get("back_only", set())):      # Dec 8: something in front of his face / only his back: the camera moves to the other side of the door / prop
+        if 0 <= i < len(shots) and not shots[i].get("cam") and (shots[i].get("act") or {}).get("kind") in ("door_wave", "open_door"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
+            n = int(a.get("faceFix", 0))
+            a.update({"yaw": [0.3, -0.3, 0.0][n % 3], "faceFix": n + 1})
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: door shot, face hidden: camera yaw {a['yaw']}")
+    for x in verdict["fails"]:      # Dec 8: an insert whose product is too small (VISIBLE pixels < 15%): the camera comes in by the square root of the missing area (area goes with 1 / distance^2); one that does not read: flip the table tone
+        i = x["shot"]
+        if not (isinstance(i, int) and 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins")):
+            continue
+        if x["rule"] == "product_unreadable":
+            top = "dark" if shots[i]["act"].get("pinsTop") == "pale" else "pale"      # (the default table is dark)
+            shots[i]["act"] = {**shots[i]["act"], "pinsTop": top}
+            done.append(f"shot {i}: insert table tone {top} (the product did not read)")
+            continue
+        act = shots[i]["act"]; k0 = float(act.get("pinsK", 1.0))
+        if x["rule"] == "object_cut":      # too close: the camera must be FARTHER than k0 (lower bound)
+            act = {**act, "pinsLo": max(float(act.get("pinsLo", 0.0)), k0)}
+        elif x["rule"] == "product_small" and not any(y["rule"] == "object_cut" and y["shot"] == i for y in verdict["fails"]):      # too small: the camera must be NEARER than k0 (upper bound)
+            act = {**act, "pinsHi": min(float(act.get("pinsHi", 9.0)), k0)}
+        else:
+            continue
+        lo, hi = float(act.get("pinsLo", 0.0)), float(act.get("pinsHi", 9.0))
+        if lo and hi < 9.0:
+            k1 = (lo * hi) ** 0.5      # bracketed: bisect (a wide product has a narrow window: 15% visible but not touching the edge)
+        elif lo:
+            k1 = lo * 1.12
+        else:
+            k1 = k0 * (max(float(x.get("vis") or 0.01), 0.01) / (MIN_PINS * 1.25)) ** 0.5
+        k1 = round(max(0.25, min(1.0, k1)), 3)
+        if k1 != k0:
+            shots[i]["act"] = {**act, "pinsK": k1}
+            done.append(f"shot {i}: insert camera pinsK {k0} -> {k1} ({x['rule']}; window {lo or '-'}..{hi if hi < 9 else '-'})")
+        else:
+            shots[i]["act"] = act
     for i in sorted(by.get("sit_no_seat", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
@@ -362,7 +483,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
+            verdict["fails"] += check_framing(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
