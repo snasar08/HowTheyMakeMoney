@@ -640,6 +640,7 @@ const Inner: React.FC = () => {
       const q = Math.max(0, 1 - uu / ARR_FRAC) ** 2, dist = Math.hypot(look[0] - pos[0], look[2] - pos[2]), k = Math.min(1 + ARR_K * q, Math.max(1, ARR_MAXD / dist));
       pos = [look[0] - (look[0] - pos[0]) * k, look[1] - (look[1] - pos[1]) * k + ARR_LIFT * q, look[2] - (look[2] - pos[2]) * k];
     }
+    if (ss.act?.kind === "door_wave" && !ss.cam) { const kd = 1 - 0.4 * (0.5 * uu + 0.5 * (1 - (1 - uu) ** 2)); pos = [look[0] + (pos[0] - look[0]) * kd, look[1] + (pos[1] - look[1]) * kd, look[2] + (pos[2] - look[2]) * kd]; }   // Dec 9 (Nintendo tt51: the ending showed the same picture twice): the ONE ending shot slowly pushes in, so its start and its end are different pictures
     if (ss.alt) { const al = ss.alt, dx = pos[0] - look[0], dz = pos[2] - look[2], c = Math.cos(al.yaw), sn = Math.sin(al.yaw);
       pos = [look[0] + (dx * c + dz * sn) * al.k + (al.dx ?? 0), pos[1] + (pos[1] - look[1]) * (al.k - 1) + al.dy, look[2] + (-dx * sn + dz * c) * al.k];
       look = [look[0] + (al.dx ?? 0), look[1], look[2]]; }   // Dec 1: swing round the hero / move in or up

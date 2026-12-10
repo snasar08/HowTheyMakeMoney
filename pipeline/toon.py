@@ -2256,12 +2256,12 @@ def ah_build(shots: list) -> None:
             door = {**{q: v for q, v in last.items() if q not in ("build", "pops", "fx", "hit", "cam", "t0", "arr", "alt", "cards", "things", "outro")},
                     "a": last["a"] + last["n"] - h, "n": h, "set": out_set, "view": "ms", "act": {"kind": "door_wave"},
                     "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1], "cards": [], "things": [], "t0": 0,
-                    "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25}}      # Dec 5: from just behind him, medium: the back-walk fills >= 30% of the frame, the door closes after
+                    "alt": {"k": 1.2, "yaw": 0.0, "dy": -0.05, "dx": 0.25}}      # Dec 9: ONE ending shot: the renderer pushes the camera in across it (Ah.tsx door_wave), so its start and its end are different pictures
             last["n"] -= h
             shots.append(door)
         else:
             last.pop("build", None); last.pop("pops", None); last.pop("cam", None)
-            last.update({"set": out_set, "view": "ms", "act": {"kind": "door_wave"}, "cards": [], "things": [], "t0": 0, "alt": {"k": 0.55, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
+            last.update({"set": out_set, "view": "ms", "act": {"kind": "door_wave"}, "cards": [], "things": [], "t0": 0, "alt": {"k": 1.2, "yaw": 0.0, "dy": -0.05, "dx": 0.25},
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
     for s_ in shots:        # Dec 4 (Nintendo: the door shot filmed from inside the doorway, a door plane over his face): a door shot's camera stays on the street side, never closer than k 0.9 nor swung more than 0.3 rad
         if (s_.get("act") or {}).get("kind") in ("open_door", "door_wave") and isinstance(s_.get("alt"), dict):
