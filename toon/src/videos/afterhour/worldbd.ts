@@ -33,36 +33,36 @@ const room = (g: THREE.Group, rnd: () => number) => {
 };
 
 const street = (g: THREE.Group, rnd: () => number) => {
-  dome(g, "#8fb0d2", "#dbe5ee");
-  disc(g, 560, "#3f434c", -0.5);
-  box(g, 400, 0.06, 40, "#2f3239", 0, -0.46, 0);
+  dome(g, "#6f8cb0", "#b8c9db");
+  disc(g, 560, "#5d616c", -0.5);
+  box(g, 400, 0.06, 40, "#464a53", 0, -0.46, 0);
   for (let k = -20; k <= 20; k++) box(g, 6, 0.08, 0.7, "#ffd23f", k * 12, -0.44, 0);      // lane dashes
   for (let k = 0; k < 10; k++) box(g, 1.6, 0.08, 18, "#f3f3f3", -60 + k * 3.2, -0.43, 0);      // crosswalk
   const cols = ["#8c8f99", "#a77b5a", "#6d7a8c", "#b5a48b", "#7b6a63", "#5f7fa0"];
-  for (let k = 0; k < 34; k++) { const a = (k / 34) * PI * 2 + rnd() * 0.1, r = 80 + rnd() * 60, w = 16 + rnd() * 14, h = 35 + rnd() * 80, d = 14 + rnd() * 10, c = cols[Math.floor(rnd() * cols.length)], x = Math.cos(a) * r, z = Math.sin(a) * r;
+  for (let k = 0; k < 34; k++) { const a = (k / 34) * PI * 2 + rnd() * 0.1, r = 200 + rnd() * 90, w = 26 + rnd() * 24, h = 45 + rnd() * 110, d = 24 + rnd() * 14, c = cols[Math.floor(rnd() * cols.length)], x = Math.cos(a) * r, z = Math.sin(a) * r;
     const b = box(g, w, h, d, c, x, 0, z); b.rotation.y = -a;
-    for (let j = 0; j < Math.floor(h / 14); j++) { const wn = box(g, w * 0.8, 4, d + 0.4, "#ffe9a8", x, 6 + j * 12, z); wn.rotation.y = -a; } }
-  for (let k = 0; k < 8; k++) { const a = rnd() * PI * 2, r = 45 + rnd() * 20; box(g, 0.8, 9, 0.8, "#4b3b2a", Math.cos(a) * r, 0, Math.sin(a) * r); add(g, new THREE.SphereGeometry(4.5, 12, 8), basic("#4f9a45"), Math.cos(a) * r, 11, Math.sin(a) * r); }      // street trees
+    for (let j = 0; j < Math.floor(h / 16); j++) { const wn = box(g, w * 0.8, 5, d + 0.4, "#ffe9a8", x, 8 + j * 16, z); wn.rotation.y = -a; } }
+  for (let k = 0; k < 8; k++) { const a = rnd() * PI * 2, r = 130 + rnd() * 50; box(g, 1.2, 12, 1.2, "#4b3b2a", Math.cos(a) * r, 0, Math.sin(a) * r); add(g, new THREE.SphereGeometry(7, 12, 8), basic("#4f9a45"), Math.cos(a) * r, 15, Math.sin(a) * r); }      // street trees
 };
 
 const skyline = (g: THREE.Group, rnd: () => number) => {
-  dome(g, "#3a2a72", "#ff9244");
-  disc(g, 560, "#2b2540", -0.5);
+  dome(g, "#b0589a", "#ffb35c");
+  disc(g, 560, "#a98a9c", -0.5);
   add(g, new THREE.SphereGeometry(55, 24, 16), basic("#ffd08a"), -140, 60, -420);      // the low sun
   add(g, new THREE.SphereGeometry(85, 24, 16), basic("#ffb066", { transparent: true, opacity: 0.35, depthWrite: false }), -140, 60, -420);
-  const cols = ["#1d1832", "#241d3c", "#171229", "#2c2346"], win: number[] = [];
+  const cols = ["#5a4a80", "#66548f", "#4c3d72", "#74629e"], win: number[] = [];
   for (let k = 0; k < 46; k++) { const a = (k / 46) * PI * 2 + rnd() * 0.08, r = 210 + rnd() * 120, w = 26 + rnd() * 34, h = 70 + rnd() * 190, x = Math.cos(a) * r, z = Math.sin(a) * r;
     const b = box(g, w, h, w * 0.8, cols[k % 4], x, 0, z); b.rotation.y = -a;
     for (let j = 0; j < 14; j++) win.push(x + (rnd() - 0.5) * w * 0.9 * Math.sin(a), 6 + rnd() * (h - 10), z - (rnd() - 0.5) * w * 0.9 * Math.cos(a)); }
   const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(win, 3)); g.add(new THREE.Points(wg, new THREE.PointsMaterial({ color: "#ffd77a", size: 3, sizeAttenuation: false, fog: false })));
-  for (let k = -8; k <= 8; k++) box(g, 3, 0.1, 400, "#463a66", k * 40, -0.45, 0);      // avenue grid in the dusk
+  for (let k = -8; k <= 8; k++) box(g, 3, 0.1, 400, "#9a7fa8", k * 40, -0.45, 0);      // avenue grid in the dusk
 };
 
 const coast = (g: THREE.Group, rnd: () => number) => {
-  dome(g, "#3d9be0", "#d4efff");
-  disc(g, 560, "#1b78c6", -0.55);
-  disc(g, 150, "#2d8fdc", -0.5, 0, -60, 90);      // shallows
-  disc(g, 78, "#e9d197", -0.48);
+  dome(g, "#18479a", "#6fb4ea");
+  disc(g, 560, "#3cc0de", -0.55);
+  disc(g, 150, "#7fe0ee", -0.5, 0, -60, 90);      // shallows
+  disc(g, 78, "#fff0c0", -0.48);
   disc(g, 86, "#cdb27a", -0.47, 0, 0, 78); disc(g, 92, "#ffffff", -0.46, 0, 0, 86);      // wet sand + foam
   for (let k = 0; k < 14; k++) { const a = rnd() * PI * 2, r = 100 + rnd() * 300, w = disc(g, 3 + rnd() * 3, "#ffffff", -0.5, Math.cos(a) * r, Math.sin(a) * r, 1.8); void w; }
   cyl(g, 4, 7, 50, "#ffffff", -95, 0, -140); cyl(g, 4.2, 4.2, 8, "#d62d2d", -95, 34, -140); cyl(g, 1, 5, 6, "#ffd23f", -95, 51, -140);      // lighthouse
@@ -72,9 +72,9 @@ const coast = (g: THREE.Group, rnd: () => number) => {
 const cyl = (g: THREE.Object3D, rt: number, rb: number, h: number, c: string, x: number, y: number, z: number) => add(g, new THREE.CylinderGeometry(rt, rb, h, 14), basic(c), x, y + h / 2, z);
 
 const fields = (g: THREE.Group, rnd: () => number) => {
-  dome(g, "#6db4ee", "#eef6ff");
-  disc(g, 560, "#7cbf4a", -0.56);
-  const cols = ["#7cbf4a", "#a4cf5c", "#e3d36a", "#c9a14a", "#5fa83e", "#d9b96b", "#8fc9a0", "#b7a24e", "#4f9b45"], N = 30, S = 42, pos: number[] = [], col: number[] = [];
+  dome(g, "#4f86d4", "#a9cdf2");
+  disc(g, 560, "#a8d868", -0.56);
+  const cols = ["#f6f19a", "#5aa840", "#e4ef86", "#7ec24e", "#f3dc8e", "#4a9a3a", "#d0e890", "#9ad05a", "#d9b24a"], N = 30, S = 42, pos: number[] = [], col: number[] = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {      // the patchwork: one coloured quad per field, a stripe direction per field
     const x0 = (i - N / 2) * S, z0 = (j - N / 2) * S, c = new THREE.Color(cols[Math.floor(rnd() * cols.length)]), sh = 0.92 + rnd() * 0.12, y = -0.5;
     c.multiplyScalar(sh); const qd = [[x0, z0], [x0 + S - 1.6, z0], [x0 + S - 1.6, z0 + S - 1.6], [x0, z0 + S - 1.6]];
@@ -87,15 +87,15 @@ const fields = (g: THREE.Group, rnd: () => number) => {
 };
 
 const orbit = (g: THREE.Group, rnd: () => number) => {
-  dome(g, "#000104", "#040a1e");
+  dome(g, "#1c3f94", "#4a7fd6");
   const n = 600, pa = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const a = rnd() * PI * 2, y = 0.05 + rnd() * 0.95, r = 520; pa[k * 3] = Math.cos(a) * Math.sqrt(1 - y * y) * r; pa[k * 3 + 1] = y * r; pa[k * 3 + 2] = Math.sin(a) * Math.sqrt(1 - y * y) * r; }
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: "#ffffff", size: 3, sizeAttenuation: false, fog: false })));
-  const R = 1500, pg = new THREE.SphereGeometry(R, 48, 32), pp = pg.attributes.position, cs: number[] = [], ocean = new THREE.Color("#1856c4"), land = new THREE.Color("#3f9e4a"), cloud = new THREE.Color("#f4f8ff");
+  const R = 1500, pg = new THREE.SphereGeometry(R, 48, 32), pp = pg.attributes.position, cs: number[] = [], ocean = new THREE.Color("#2a72d8"), land = new THREE.Color("#3f9e4a"), cloud = new THREE.Color("#f4f8ff");
   for (let k = 0; k < pp.count; k++) { const x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k), n1 = Math.sin(x * 0.011) * Math.sin(z * 0.013 + 1) + Math.sin(y * 0.009 + x * 0.004), n2 = Math.sin(x * 0.03 + 2) * Math.sin(z * 0.027) * Math.sin(y * 0.02 + 1);
-    const c = n1 > 0.55 ? land.clone() : ocean.clone(); if (n2 > 0.35) c.lerp(cloud, 0.8); cs.push(c.r, c.g, c.b); }
+    const near = Math.hypot(x, z) < 600, c = !near && n1 > 0.55 ? land.clone() : ocean.clone(); if (n2 > (near ? 0.5 : 0.35)) c.lerp(cloud, 0.8); cs.push(c.r, c.g, c.b); }
   pg.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
-  add(g, pg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), 0, -R - 0.7, 0);      // the planet the pad floats over: its curve is the horizon
-  add(g, new THREE.SphereGeometry(R * 1.012, 40, 24), basic("#7cc4ff", { transparent: true, opacity: 0.28, side: THREE.BackSide, depthWrite: false }), 0, -R - 0.7, 0);
+  add(g, pg, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), 0, -R - 0.45, 0);      // the planet the pad floats over (its top above the global ground): its curve is the horizon
+  add(g, new THREE.SphereGeometry(R * 1.012, 40, 24), basic("#7cc4ff", { transparent: true, opacity: 0.28, side: THREE.BackSide, depthWrite: false }), 0, -R - 0.45, 0);
 };
 
 export const BACKDROPS: Record<string, (g: THREE.Group, rnd: () => number) => void> = { room, street, skyline, coast, fields, orbit };

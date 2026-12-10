@@ -425,7 +425,7 @@ const makeCore = (w: WorldFull): Core => {
   const night = th.tod === "night";
   // ---- a real lit world: a ground plane to the horizon, hazy hills in the distance (the sky dome, sun and clouds above), pads are plazas ON the ground
   { const gcol = th.tod === "night" ? "#3b4a78" : th.tod === "dusk" ? "#b99a72" : "#86c466", gm = new THREE.MeshToonMaterial({ color: gcol });
-    const gr = ms(root, new THREE.CircleGeometry(1400, 48), gm, 0, -0.62, -SPACING * 2); gr.rotation.x = -PI / 2; gr.userData.noOcc = true;
+    const gr = ms(root, new THREE.CircleGeometry(1400, 48), gm, 0, -0.62, -SPACING * 2); gr.rotation.x = -PI / 2; gr.userData.noOcc = true; gr.userData.gsky = true;
     const hz = new THREE.Color(hor), gc = new THREE.Color(gcol), hr = seeded(th.seed + 77);
     for (let k = 0; k < 26; k++) { const a = (k / 26) * PI * 2 + hr() * 0.2, r = 520 + hr() * 220, h = 40 + hr() * 90, col = "#" + gc.clone().lerp(hz, 0.45 + hr() * 0.2).multiplyScalar(0.9).getHexString();
       const m = ms(root, new THREE.ConeGeometry(70 + hr() * 90, h, 7), new THREE.MeshBasicMaterial({ color: col }), Math.cos(a) * r, h / 2 - 1, -SPACING * 2 + Math.sin(a) * r); m.userData.noOcc = true; m.userData.gsky = true; } }
@@ -558,6 +558,19 @@ const makeCore = (w: WorldFull): Core => {
     const s = shotAt(f, best);
     return { from: [lerp(p.from[0], s.from[0], w2), lerp(p.from[1], s.from[1], w2), lerp(p.from[2], s.from[2], w2)], look: [lerp(p.look[0], s.look[0], w2), lerp(p.look[1], s.look[1], w2), lerp(p.look[2], s.look[2], w2)], blur: 1 };
   };
+  // round 9 scale_order: the gate measures the on-screen height of the named object's boxes against the reference object's boxes. A wide mountain box has depth (cones behind each other), a thin tower has none, so a perspective
+  // bias of ~10% made 8.8 km beside 14.4 km read x0.68 instead of x0.61. Once per line (deterministic, before any frame is drawn) the reference's height is trimmed until the picture shows the real ratio.
+  const scrH = (o: THREE.Object3D, cam: THREE.Camera): number => { let y0 = 9, y1 = -9; const V = new THREE.Vector3(); o.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return; const bb = new THREE.Box3().setFromObject(me); if (bb.isEmpty()) return;
+    for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { V.set(X, Y, Z).project(cam); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); } }); return (y1 - y0) / 2; };
+  L.forEach((ln, i) => {
+    const q = stations[i].piece.q, w = PARTS.find((x) => x.line === i && x.kind === "wide");
+    if (!ln.qratio || !q?.ref || !q.obj || (ln as any).orbit || !w) return;
+    for (let it = 0; it < 4; it++) {
+      const sh = shotAt(w.a + w.n / 2, i, true), cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6); cam.position.set(...sh.from); cam.lookAt(...sh.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); stations[i].grp.updateMatrixWorld(true);
+      const m = scrH(q.obj, cam), r = scrH(q.ref, cam); if (!m || !r) break;
+      const k = clamp(m / ln.qratio / r, 0.8, 1.25); if (Math.abs(k - 1) < 0.01) break; q.ref.scale.y *= k;
+    }
+  });
   const pos = new THREE.Vector3(), lastCam = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   let fitF = 0;
   const tickAt = (f: number, cam: THREE.Vector3) => {
