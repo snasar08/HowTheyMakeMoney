@@ -1,0 +1,73 @@
+bundle 15.6s
+still 5 10.3s
+still 13 11.2s
+still 27 11.5s
+still 34 11.4s
+still 48 9.9s
+still 57 10.1s
+still 73 10.9s
+still 81 10.9s
+still 97 11.2s
+still 108 10.9s
+still 126 10.2s
+still 135 10.5s
+still 153 10.3s
+still 165 10.5s
+still 185 10.8s
+still 195 11.1s
+still 214 11.3s
+still 226 11.5s
+still 246 11.5s
+still 256 11.4s
+still 278 9.6s
+still 294 9.6s
+still 323 12.2s
+still 338 11.5s
+still 367 11.1s
+still 383 11.1s
+still 414 12.0s
+still 432 11.9s
+still 466 11.0s
+still 484 10.8s
+still 519 10.5s
+still 537 10.5s
+still 569 9.7s
+still 585 9.9s
+still 614 10.2s
+still 629 10.5s
+still 658 10.3s
+still 674 10.7s
+[gates] round 0: fails [('repeated_shot', 15), ('repeated_shot', 18)] -> autofix ['shot 15: picture -> actmidG mirror 0 (no other shot shows it)', 'shot 18: picture -> actmidI mirror 0 (no other shot shows it)']
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 519,
+   "detail": "looks like shot 5: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 658,
+   "detail": "looks like shot 7: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
