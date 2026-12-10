@@ -297,8 +297,8 @@ MOUTH_FWD = 0.4      # how far in front of his root (along his facing) hero.mout
 def facing_of(s: dict) -> float:
     """root.rotation.y of the hero in this shot's act"""
     kind = (s.get("act") or {}).get("kind")
-    if kind == "show_product":
-        return 0.45 * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
+    if kind in ("show_product", "play_game"):      # (play_game: RY = 0.3 * sd in acts/build.ts, the same side rule; a constant +0.3 put him 0.6 rad off for a camera on his right)
+        return (0.45 if kind == "show_product" else 0.3) * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
     return ACT_FACE.get(kind, 0.0)
 
 

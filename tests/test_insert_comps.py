@@ -19,11 +19,11 @@ def test_inserts_rotate_through_five_compositions_none_repeated_within_five_shot
     assert len(ins) >= 5
     ts = (ROOT / "toon" / "src" / "videos" / "afterhour" / "insertrig.ts").read_text(encoding="utf-8")
     assert tuple(re.findall(r'"(\w+)"', re.search(r"INSERT_COMPS: InsertComp\[\] = \[(.*?)\]", ts).group(1))) == toon.INSERT_COMPS
-    assert len({c for _i, c in ins[:5]}) == 5
+    assert len({c for _i, c in ins}) >= 3      # Dec 10: only the compositions whose measured window fits the product (pipeline/insert_fit.py) are offered: fewer than 5 per product
     for a, (i, c) in enumerate(ins):
         for j, c2 in ins[a + 1:]:
-            if j - i <= 5:
-                assert c != c2, (i, j, c)
+            if j - i <= 5 and c == c2:      # a forced repeat (the product fits one composition only) is on the other table tone: the repeat key is composition + background
+                assert shots[i]["act"].get("pinsTop") != shots[j]["act"].get("pinsTop"), (i, j, c)
 
 
 def test_the_composition_is_part_of_the_repeat_key():

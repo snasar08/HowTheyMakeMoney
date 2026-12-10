@@ -27,6 +27,7 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+from . import insert_fit
 
 MIN_HERO = 30.0            # % of the frame height
 MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
@@ -554,14 +555,28 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 9: move to the NEXT unused slot of the planner's list (never a random / least-used pick): the first whose head box (the planner's model) clears the neighbours' MEASURED boxes
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and not ((shots[i].get("alt") or {}).get("dy") == -0.35 and abs((shots[i].get("alt") or {}).get("yaw", 0)) >= 0.5):      # (the warehouse's down-the-aisle camera stays)
             retake(i, None, "same framing as an earlier shot")
+    looked: set = set()
     for x in verdict["fails"]:      # Dec 8: an insert whose product is too small (VISIBLE pixels < 15%): the camera comes in by the square root of the missing area (area goes with 1 / distance^2); one that does not read: flip the table tone
         i = x["shot"]
         if not (isinstance(i, int) and 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins")) or i in switched:
             continue
-        if x["rule"] == "product_unreadable":
-            top = "dark" if shots[i]["act"].get("pinsTop") == "pale" else "pale"      # (the default table is dark)
-            shots[i]["act"] = {**shots[i]["act"], "pinsTop": top}
-            done.append(f"shot {i}: insert table tone {top} (the product did not read)")
+        if x["rule"] in ("product_unreadable", "product_generic"):      # Dec 10: ONCE per shot and call (the rule fires on each of the 2 gate frames: two flips in one call were no flip: tt55 shot 6 never changed)
+            if i in looked:
+                continue
+            looked.add(i)
+            act = shots[i]["act"]
+            if x["rule"] == "product_unreadable" and not act.get("toneTried"):      # first the other table tone; if it still does not read (or the product's face is blank from this angle) another composition
+                top = "dark" if act.get("pinsTop") == "pale" else "pale"      # (the default table is dark)
+                shots[i]["act"] = {**act, "pinsTop": top, "toneTried": True}
+                done.append(f"shot {i}: insert table tone {top} (the product did not read)")
+                continue
+            from . import toon
+            tried = [*(act.get("compTried") or []), act.get("comp")]
+            new = toon.next_insert_comp(shots, i, avoid=tried)
+            if new != act.get("comp"):
+                shots[i]["act"] = {**insert_fit.apply(dict(shots[i], act=act), new), "compTried": tried, "toneTried": True}
+                switched.add(i)
+                done.append(f"shot {i}: insert composition {act.get('comp')} {'does not read' if x['rule'] == 'product_unreadable' else 'shows a blank face'}, now {new}")
             continue
         act = shots[i]["act"]; k0 = float(act.get("pinsK", 1.0))
         if x["rule"] == "object_cut":      # too close: the camera must be FARTHER than k0 (lower bound)
@@ -575,7 +590,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             from . import toon
             tried = [*(act.get("compTried") or []), act.get("comp")]
             new = toon.next_insert_comp(shots, i, avoid=tried)
-            shots[i]["act"] = {**{k: v for k, v in act.items() if k not in ("pinsK", "pinsLo", "pinsHi")}, "comp": new, "compTried": tried}
+            shots[i]["act"] = {**insert_fit.apply(dict(shots[i], act=act), new), "compTried": tried}      # (the new composition's own planned distance: the middle of ITS measured window)
             switched.add(i)
             done.append(f"shot {i}: insert composition {act.get('comp')} does not fit (window {lo:.2f}..{hi:.2f}), now {new}")
             continue
@@ -585,7 +600,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             k1 = lo * 1.12
         else:
             k1 = k0 * (max(float(x.get("vis") or 0.01), 0.01) / (MIN_PINS * 1.25)) ** 0.5
-        k1 = round(max(0.25, min(1.0, k1)), 3)
+        k1 = round(max(insert_fit.K_MIN, min(insert_fit.K_MAX, k1)), 3)
         if k1 != k0:
             shots[i]["act"] = {**act, "pinsK": k1}
             done.append(f"shot {i}: insert camera pinsK {k0} -> {k1} ({x['rule']}; window {lo or '-'}..{hi if hi < 9 else '-'})")

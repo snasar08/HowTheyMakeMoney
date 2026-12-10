@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from . import ah_actions
 from . import brand_hq
+from . import insert_fit
 import json
 import copy
 import math
@@ -1938,8 +1939,49 @@ def next_insert_comp(shots: list, i: int, avoid=()) -> str:
         if (q.get("act") or {}).get("pins") and (q.get("act") or {}).get("comp"):
             last[q["act"]["comp"]] = j
     pool = COMP_ACTS.get((shots[i].get("act") or {}).get("kind"), INSERT_COMPS)
+    key = insert_fit.product_key(shots[i])
+    fits = insert_fit.fitting(key) or insert_fit.best_effort(key)      # Dec 10 (tt54: 6 of 6 inserts cut or too small): only the compositions whose measured window (cut .. 15%) is wide enough for THIS product, widest first
+    if fits:
+        pool = tuple(c for c in pool if c in fits) or tuple(fits[:1])
     free = [c for c in pool if c not in near and c not in avoid] or [c for c in pool if c not in near]
     return min(free or pool, key=lambda c: last.get(c, -1))
+
+
+def assign_insert_comps(shots: list) -> list[str]:
+    """Dec 10: the composition of EVERY insert, chosen together once all inserts exist: each takes one of the compositions that fit its product (insert_fit: measured window cut .. 15%, widest first), no two within INSERT_COMP_GAP shots share one;
+    where a product has a single fitting composition and two such inserts are close, the later one keeps it on the other table tone (the repeat key is composition + background) instead of a composition that cuts or shrinks its product.
+    Each insert also gets the camera distance of its window's middle. Returns what it did."""
+    import itertools
+    ins = [i for i, s in enumerate(shots) if (s.get("act") or {}).get("pins")]
+    if not ins:
+        return []
+    opts = []
+    for i in ins:
+        key = insert_fit.product_key(shots[i])
+        pool = COMP_ACTS.get((shots[i].get("act") or {}).get("kind"), INSERT_COMPS)
+        o = [c for c in (insert_fit.fitting(key) or insert_fit.best_effort(key)) if c in pool] or list(pool)
+        opts.append(o)
+    best, best_score = None, None
+    for combo in itertools.product(*opts):
+        clash = sum(1 for a, b in itertools.combinations(range(len(ins)), 2) if combo[a] == combo[b] and ins[b] - ins[a] <= INSERT_COMP_GAP)
+        rank = sum(opts[n].index(c) for n, c in enumerate(combo))
+        score = (clash, rank)
+        if best_score is None or score < best_score:
+            best, best_score = combo, score
+    done = []
+    for n, i in enumerate(ins):
+        old = (shots[i].get("act") or {}).get("pinsTop")
+        act = insert_fit.apply(shots[i], best[n])
+        near = [m for m in range(n) if best[m] == best[n] and ins[n] - ins[m] <= INSERT_COMP_GAP]
+        if near:
+            prev = (shots[ins[near[-1]]].get("act") or {}).get("pinsTop") or "dark"
+            act["pinsTop"] = "dark" if prev == "pale" else "pale"      # (the default table is dark)
+            done.append(f"insert {i}: {best[n]} repeats the one of shot {ins[near[-1]]} (its product has no other composition that fits): other table tone {act['pinsTop']}")
+        elif old:
+            act["pinsTop"] = old
+        shots[i]["act"] = act
+        done.append(f"insert {i}: {insert_fit.product_key(shots[i])} / {best[n]} k {act.get('pinsK')}")
+    return done
 
 
 def shot_signature(s: dict) -> tuple:
@@ -1947,7 +1989,7 @@ def shot_signature(s: dict) -> tuple:
     alt, act, b = s.get("alt") or {}, s.get("act") if isinstance(s.get("act"), dict) else {"kind": s.get("act")}, s.get("build") or {}
     q = lambda v, st=0.25: round(float(v or 0) / st) * st
     prop = ((b.get("pieces") or [{}])[-1] or {}).get("name")
-    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), act.get("comp"), prop)
+    return (s.get("view"), q(alt.get("k", 1.0)), q(alt.get("yaw")), q(alt.get("dy")), act.get("kind"), q(act.get("zoom", 1.0)), q(act.get("side"), 0.5), act.get("pins"), act.get("comp"), act.get("pinsTop"), prop)
 
 
 def repeated_shot_errors(shots: list) -> list[str]:
@@ -2098,7 +2140,9 @@ def vary_room_mediums(shots: list) -> int:
             if c not in memo:
                 memo[c] = framing.clearance(shots, i, slot_alt(c), None, before_only=True)
             return memo[c]
-        cands = [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool, key=clr)]
+        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c)))      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
+        cands = ([c for c in fresh if clr(c) >= framing.CLASH_MARGIN and face(c)] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN and face(c)]
+                 or [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool, key=clr)])
         best = max(cands, key=score)
         used.append(best)
         s["alt"] = slot_alt(best)
@@ -2272,6 +2316,7 @@ def ah_build(shots: list) -> None:
             s["n"] = n1; shots.insert(i + 1, t); j = i + 1
         nth = sum(1 for q in shots[:i] if (q.get("act") or {}).get("pins")) % 3 + 1      # camera variant 1..3 (a different angle each insert)
         s["act"] = {**{q: v for q, v in a.items() if q not in ("zoom", "side")}, "pins": nth, "comp": next_insert_comp(shots, i)}
+        s["act"] = insert_fit.apply(s, s["act"]["comp"])      # Dec 10: the camera distance of the insert, from the product's measured box in this composition (the middle of its cut .. 15% window)
         s.pop("alt", None)
         for q in shots[i + 1:j + 1]:
             q["act"] = {x: v for x, v in (q.get("act") or {}).items() if x not in ("zoom", "side", "pins")}      # (the figure card is a 2D overlay: it stays on every cut of its line)
@@ -2325,7 +2370,11 @@ def ah_build(shots: list) -> None:
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
     vary_room_mediums(shots)      # Dec 7/8: every room act shot takes a new (size class, side, zone, position); he faces his work, never the lens
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
+    assign_insert_comps(shots)      # Dec 10: every insert's composition + camera distance from its product's measured window (pipeline/insert_fit.py)
     repair_framing(shots)      # Dec 9: the head boxes the gate will measure (same_framing) are checked HERE, before any render
+    for s in shots:      # Dec 10 (tt54: face_cut on shots 2 and 19, the same set person at the edge of the new right-side cameras; only the post-render autofix hid him, and the cloud gate runs one round): the build room is HIS place, the
+        if s.get("build") and s.get("set") == "buildroom":      # set's other people are left out of every room shot from the start (a street / town shot keeps its people): a cut face cannot happen
+            s["noBystanders"] = True
 
 
 def ah_shots(plan: dict) -> list:

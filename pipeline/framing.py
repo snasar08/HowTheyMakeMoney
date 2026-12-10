@@ -91,6 +91,37 @@ def clearance(shots: list, i: int, alt: dict, heads: dict | None = None, before_
     return min(ds) if ds else 9.0
 
 
+FACE_LIMIT = 62.0      # the gate fails a face more than MAX_FACE_ANGLE (70) off the camera; the model below is within ~4 deg of the probe (cloud tt54, 18 of 18 standing frames), so 8 deg of air
+FACE_ACTS = ("show_product", "play_game", *facemap.ACT_FACE)      # acts where he stands: his facing is fixed by the act (a walking / door act turns during the shot, the gate exempts a walker)
+
+
+def face_angle(s: dict, frac: float) -> float | None:
+    """degrees between where his face points (root -> mouth) and the camera: the probe's face.ang, from the plan (facemap._camof + the act's facing). None for shots the model does not cover"""
+    import math
+    act = s.get("act") or {}
+    if s.get("cam") or s.get("insert") or act.get("pins") or not s.get("build") or act.get("kind") not in FACE_ACTS:
+        return None
+    chars = s.get("chars") or []
+    if not chars:
+        return None
+    at = act.get("at") or chars[min(s.get("subject") or 0, len(chars) - 1)].get("at")
+    if not isinstance(at, (list, tuple)):
+        return None
+    pos, _look, _fov = facemap._camof(s, facemap._ease(frac))
+    rx, rz = facemap.root_of(s, at)
+    mx, mz = facemap.mouth_of(s, at)
+    f, c = (mx - rx, mz - rz), (pos[0] - rx, pos[2] - rz)
+    lf, lc = math.hypot(*f), math.hypot(*c)
+    if lf < 1e-6 or lc < 1e-6:
+        return None
+    return math.degrees(math.acos(max(-1.0, min(1.0, (f[0] * c[0] + f[1] * c[1]) / (lf * lc)))))
+
+
+def face_ok(s: dict) -> bool:
+    """his face stays within FACE_LIMIT of the camera over the gate's frames (planner-side face_hidden)"""
+    return all((a := face_angle(s, f)) is None or a <= FACE_LIMIT for f in PROBE_AT)
+
+
 def facing_key(alt: dict | None) -> tuple:
     """(size class, camera side, background zone) of an alt: the gate's same_zone fails two shots within 4 that share all three"""
     a = alt or {}
@@ -102,6 +133,8 @@ def acceptable(shots: list, i: int, alt: dict) -> bool:
     """a slot shot i may take: not the look of its 2 neighbours either side (similar_shot) and not the size class + side + zone of any room shot within 4 either side (same_zone)"""
     from . import toon
     s = shots[i]
+    if not face_ok(dict(s, alt=alt)):      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg): a slot that would hide his face is never offered
+        return False
     hero = [j for j, o in enumerate(shots) if j == i or (o.get("build") and not o.get("cam") and not (o.get("act") or {}).get("pins"))]      # the gate counts HERO shots (inserts are not): 4 before / 4 after in that list
     k = hero.index(i)
     for j in hero[max(0, k - 4):k] + hero[k + 1:k + 5]:
