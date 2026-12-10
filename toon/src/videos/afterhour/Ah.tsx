@@ -217,6 +217,7 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   lab: { t: COOL_M, beam: 0.8 }, bathroom: { t: COOL_M, beam: 0.9 }, garage: { t: COOL_M, beam: 0.9 }, boardroom: { t: WARM_M, beam: 0.9 }, factory: { t: COOL_M, beam: 0.8 }, showroom: { t: COOL_M, beam: 0.8 },
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
+const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [0.62, 0.74, 1.1], bus: [1.12, 0.84, 0.6], gym: [0.9, 1.0, 1.1], press: [0.8, 0.85, 1.15], field: [0.95, 1.1, 0.9], board: [1, 1, 1], lab: [0.92, 1.0, 1.1], edit: [0.7, 0.7, 1.15] };
 const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
 function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
@@ -948,7 +949,7 @@ const Inner: React.FC = () => {
   fx.grade.phase = SHOTS_.length > 1 ? k / (SHOTS_.length - 1) : 0;
   scene.background = new THREE.Color(b.bg);
   scene.fog = b.fog ? new THREE.Fog(b.fog.color, b.fog.near * 0.6, b.fog.far * 0.78) : null;   // round 4: cheap haze, the far hall / walls fade toward the fog colour sooner
-  { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = md.t; fx.grade.beam = md.beam; }
+  { const md = MOOD[s.set] ?? MOOD_NONE; fx.grade.mood = (s.build?.theme?.zone && ZONE_MOOD[s.build.theme.zone]) || md.t; fx.grade.beam = md.beam; }      // Dec 9: a LIVE zone has its own colour mood (studio = dim blue, bus = amber, backstage = bright rose ...), so two zones never share the same overall picture
   const hideNow = () => {
     INS_HID.forEach((o) => { o.visible = true; }); INS_HID.length = 0;   // whatever an earlier insert hid comes back for this frame
     if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });   // Dec 7: a close picture never shows half of an act popup (also re-applied right before the draw, the act re-shows it per frame)

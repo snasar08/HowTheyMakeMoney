@@ -12,7 +12,7 @@ import { isProduct, productStand, productItem } from "./products";
 import { nameSign, themeParkStand } from "./signs";
 
 type V3 = [number, number, number];
-export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string };
+export type AhBuildPiece = { name: string; at: string; scale?: number; rot?: number; text?: string; /** Dec 9 LIVE place track: kept in the list (so the pop-in indexes stay) but not drawn in this zone (a wall banner in the studio) */ skip?: boolean };
 export type AhBuild = { pieces: AhBuildPiece[]; add?: number; hq?: Hq; theme?: import("./sets").RoomTheme };
 export type BuildPiece = { g: THREE.Group; puff: THREE.Mesh[]; idx: number; name: string; at: string; x0: number; x1: number; z0: number; z1: number; y1: number; cx: number; cz: number; r: number; hidden?: boolean; worker?: DeskWorker; home?: V3; veh?: boolean };
 export type DeskWorker = { ch: Char; deskTop: number; kb: number; ph: number };
@@ -173,8 +173,9 @@ export const buildPieces = (root: THREE.Group, spots: Record<string, V3>, build:
       top.position.y = 0.7; leg.position.y = 0.33; top.castShadow = leg.castShadow = true; g.add(top, leg); th.root.position.y = 0.75;
     }
     g.add(th.root); root.add(g);
+    if (pc.skip) g.visible = false;      // Dec 9: not drawn in this LIVE zone
     // a monitor standing on a desk of the same spot is replaced by our own small one (below): the worker behind it must stay visible
-    const hiddenMon = (pc.name === "pcmonitor" || pc.name === "monitor") && build.pieces.some((o) => o.at === pc.at && (o.name === "desk" || o.name === "workbench"));
+    const hiddenMon = !!pc.skip || (pc.name === "pcmonitor" || pc.name === "monitor") && build.pieces.some((o) => o.at === pc.at && (o.name === "desk" || o.name === "workbench"));
     let worker: DeskWorker | undefined;
     if (hiddenMon) th.root.visible = false;
     if (!wall && pc.name === "desk") worker = deskWorker(g, th.root, k, idx, build.hq);

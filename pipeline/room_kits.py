@@ -324,6 +324,76 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
     return {"field": field, "theme": theme, "base": base, "org": row[0] if row else None, "variant": variant, "rep": rep}
 
 
+# ---- Dec 9 LIVE PLACE TRACK: a person's world has 3-4 ZONES (each a real place of HIS story, in his real colours); the planner moves a line to the zone it talks about ----
+# kind = the decor the renderer draws (sets.ts zoneDecor): "" = his home room (the field's kit: stage / locker room / company floor, with every piece he has collected so far);
+# mirror (backstage dressing room), studio (recording studio), bus (tour bus), gym, press (press room / premiere backdrop), field (a pitch), board (boardroom), lab (workshop), edit (edit bay / streaming room).
+# rx = what a line says when it is about that zone (counted on the line text; the best match wins, ties go to the zone used least so far).
+LIVE_ZONES = {
+    "music": [("stage", "", r"\b(stage|concerts?|perform\w*|crowds?|fans?|audience|arena|stadiums?|sing\w*|sang|sold out|tickets?|finale|ends?|ended|live)\b"),
+              ("backstage", "mirror", r"\b(begin\w*|began|start\w*|open\w*|first|ready|dress\w*|outfits?|costumes?|make-?up|prepar\w*|rehears\w*|backstage|eras?|sparkl\w*|glitter\w*)\b"),
+              ("studio", "studio", r"\b(records?|recorded|recording|albums?|songs?|writ\w+|wrote|studio|tracks?|charts?|billions?|millions?|dollars?|earn\w*|sales|streams?|streaming|releas\w*|hits?|number ones?|grammys?)\b"),
+              ("bus", "bus", r"\b(cit(?:y|ies)|countr(?:y|ies)|continents?|travel\w*|roads?|bus|fl(?:y|ew|ies)|planes?|jets?|miles|across|world\w*|tour|shows?|nights?)\b")],
+    "locker": [("locker", "", r"\b(team|locker|jersey|number|sign\w*|contract|draft\w*|club|trade\w*|join\w*)\b"),
+               ("field", "field", r"\b(goals?|match\w*|games?|score\w*|scored|points?|win\w*|won|final|season|play\w*|shots?|record)\b"),
+               ("gym", "gym", r"\b(train\w*|workouts?|practi[cs]\w*|lift\w*|fit\w*|strong\w*|injur\w*|recover\w*|hours|every day|daily)\b"),
+               ("press", "press", r"\b(press|interviews?|media|said|says|questions?|trophy|trophies|awards?|mvp|champions?|titles?|million|billion|dollars?|paid|earn\w*)\b")],
+    "tech": [("floor", "", r"\b(company|founded?|build\w*|chips?|products?|launch\w*|ships?|shipped|users?|customers?|factory|employees?)\b"),
+             ("lab", "lab", r"\b(invent\w*|design\w*|test\w*|prototype\w*|engineer\w*|code|coding|software|research\w*|garage|idea)\b"),
+             ("boardroom", "board", r"\b(billions?|millions?|dollars?|worth|value\w*|invest\w*|stocks?|shares?|deals?|profit\w*|revenue|sales|market)\b")],
+    "film": [("set", "", r"\b(films?|movies?|set|scenes?|shoot\w*|role|act\w*|cast|director|camera)\b"),
+             ("edit", "edit", r"\b(edit\w*|script\w*|writ\w+|wrote|cut|effects?|studio|produc\w*)\b"),
+             ("premiere", "press", r"\b(premiere|box office|billions?|millions?|dollars?|awards?|oscars?|won|wins?|fans?|release\w*|earn\w*)\b")],
+    "creator": [("room", "", r"\b(video|videos|channel|subscribers?|views?|upload\w*|stream\w*|gam\w+|post\w*)\b"),
+                ("edit", "edit", r"\b(edit\w*|film\w*|record\w*|thumbnails?|cut|shoot\w*|hours)\b"),
+                ("studio", "studio", r"\b(podcasts?|talk\w*|interviews?|voice|mic|sing\w*|music)\b"),
+                ("boardroom", "board", r"\b(billions?|millions?|dollars?|brand\w*|deals?|earn\w*|business|sold|sales)\b")],
+    "default": [("home", "", r"\b(home|family|house|life|story|began|born)\b"),
+                ("boardroom", "board", r"\b(billions?|millions?|dollars?|deals?|business|company|worth|earn\w*)\b"),
+                ("press", "press", r"\b(award\w*|famous|fans?|media|interviews?|won|record\w*)\b")],
+}
+ZONE_KINDS = ("mirror", "studio", "bus", "gym", "press", "field", "board", "lab", "edit")
+
+
+def zone_palette(kind: str, main: str, acc: str) -> dict:
+    """the theme overrides of a zone: its walls / floor / ceiling in HIS colours (main / accent) but a clearly different light + hue family from the home room, so two zones never share a background"""
+    if kind == "mirror":     # warm peach walls (a touch of his colour) over a rich brown wood floor with a rose rug, gold trim: nothing like the purple stage and its pale floor
+        return {"wall": mix("#ffd9c9", main, 0.16), "trim": mix(acc, "#000000", 0.3), "wood": mix(acc, "#000000", 0.55), "stripe": acc, "floorA": mix("#7b5236", acc, 0.15), "floorB": mix("#68422b", acc, 0.15), "planks": 9,
+                "rug": mix("#e8a0b8", main, 0.25), "rug2": mix("#f4c6d4", acc, 0.2), "ceil": "#fff4ec", "plant2": acc}
+    if kind == "studio":     # near-black charcoal with his accent as the only colour (gold strips, gold knobs)
+        return {"wall": mix("#1b1c22", main, 0.1), "trim": "#0e0e12", "wood": "#17171d", "stripe": mix(acc, "#000000", 0.35), "floorA": "#16161b", "floorB": "#101015", "planks": 4,
+                "rug": "#23232b", "rug2": mix(acc, "#000000", 0.6), "ceil": "#0f0f13", "plant2": acc}
+    if kind == "bus":        # warm wood interior in his accent colour, dark runner
+        return {"wall": mix("#7a5a3a", acc, 0.25), "trim": mix(acc, "#000000", 0.55), "wood": mix(acc, "#000000", 0.6), "stripe": mix(main, "#000000", 0.2), "floorA": mix("#3a3a44", main, 0.2), "floorB": mix("#2f2f38", main, 0.2), "planks": 3,
+                "rug": mix(main, "#000000", 0.3), "rug2": acc, "ceil": mix("#e8e0d0", acc, 0.1), "plant2": acc}
+    if kind == "gym":
+        return {"wall": mix("#cfd3da", main, 0.12), "trim": "#2b2f38", "wood": "#2b2f38", "stripe": main, "floorA": "#202228", "floorB": "#181a1f", "planks": 12, "rug": main, "rug2": acc, "ceil": "#e8ebef", "plant2": acc}
+    if kind == "press":
+        return {"wall": mix("#1c2748", main, 0.3), "trim": mix(acc, "#000000", 0.4), "wood": "#14182a", "stripe": acc, "floorA": mix("#2a2f3a", main, 0.12), "floorB": mix("#22262f", main, 0.12), "planks": 6, "rug": main, "rug2": acc, "ceil": "#1a1d2a", "plant2": acc}
+    if kind == "field":
+        return {"wall": "#2d3a5c", "trim": main, "wood": mix(main, "#000000", 0.5), "stripe": acc, "floorA": "#3fa24f", "floorB": "#3a9a4a", "planks": 2, "rug": "#3fa24f", "rug2": "#46ab57", "ceil": "#9fb4cc", "plant2": acc}
+    if kind == "board":
+        return {"wall": mix("#e6eaf0", main, 0.18), "trim": mix(main, "#000000", 0.4), "wood": mix(main, "#000000", 0.5), "stripe": acc, "floorA": "#b08a62", "floorB": "#a07c56", "planks": 7, "rug": mix(main, "#ffffff", 0.2), "rug2": acc, "ceil": "#f4f6f8", "plant2": acc}
+    if kind == "lab":
+        return {"wall": mix("#eef2f6", acc, 0.12), "trim": "#7a8494", "wood": "#5a6270", "stripe": acc, "floorA": "#c9ced6", "floorB": "#b8bec8", "planks": 10, "rug": mix(main, "#ffffff", 0.5), "rug2": acc, "ceil": "#ffffff", "plant2": acc}
+    if kind == "edit":
+        return {"wall": mix(main, "#000000", 0.65), "trim": "#0e0f14", "wood": "#14151a", "stripe": acc, "floorA": "#1d1f27", "floorB": "#16181f", "planks": 6, "rug": mix(main, "#000000", 0.4), "rug2": mix(acc, "#000000", 0.4), "ceil": "#101116", "plant2": acc}
+    return {}
+
+
+def live_zones(script: dict, field: str, theme: dict) -> list[dict]:
+    """the person's place track: [{"id", "kind", "rx", "theme"}] (the first is his home room). The script's own brand.zones [{"kind", "id", "words"}] win (written by the script writer from his story);
+    else the table above for his field. theme = the home theme (carries main / accent / variant): a zone's theme = the home theme + the zone's palette + zone = kind."""
+    rows = LIVE_ZONES.get(field) or LIVE_ZONES["default"]
+    own = [z for z in ((script.get("brand") or {}).get("zones") or []) if isinstance(z, dict) and z.get("kind") in ZONE_KINDS]
+    if len(own) >= 2:
+        rows = [(rows[0][0], "", rows[0][2])] + [(str(z.get("id") or z["kind"]), z["kind"], str(z.get("words") or next((r[2] for r in rows if r[1] == z["kind"]), r"\b$^"))) for z in own[:3]]
+    main, acc, v0 = str(theme.get("main") or "#7a4ab0"), str(theme.get("accent") or "#f0c36a"), int(theme.get("variant") or 0)
+    out = []
+    for i, (zid, kind, rx) in enumerate(rows[:4]):
+        out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(theme)})
+    return out
+
+
 # Dec 3 LIVE round 2: acts that really MOVE the hero with his room's piece; anything else (stand / emotes) fails lint and is replaced by the planner
 # Dec 4: parts the LIBRARY has for things a line names. A line that names one of these WITHOUT its part is a lint FAIL that lists the missing part (never a generic box):
 # the routine then adds the part as a procedural piece + act (content/ROUTINE.md "missing parts"). part -> the act that uses it

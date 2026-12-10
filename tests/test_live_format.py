@@ -190,3 +190,48 @@ def test_messi_micro_routine_script_plans_without_hand_tuning():
     th = next(x for x in shots if x.get("build"))["build"]["theme"]
     assert th["main"] == "#f7b5cd" and th["accent"] == "#111111" and th["num"] == "10" and th["team"] == "INTER MIAMI"
     assert th["variant"] != room_kits.live_home(SCRIPT)["theme"]["variant"]
+
+
+def test_place_track_moves_lines_through_zones_and_never_three_in_a_row():
+    """Dec 9 (Sam, Taylor 6: the whole reel on one purple stage): his world has zones; each line goes to the zone it talks about; <= 2 non-insert shots in a row per zone; no (side, size, bg, pos) combination twice in a zone"""
+    from pipeline import quality_gates as qg
+    s = json.loads((ROOT / "content/scripts/226-live-taylor.json").read_text(encoding="utf-8"))
+    plan = toon.make_plan(s)
+    assert [z["kind"] for z in plan["live_zones"]] == ["", "mirror", "studio", "bus"]      # a singer: stage, backstage mirror room, recording studio, tour bus
+    shots = toon.ah_shots(plan)
+    room = [x for x in shots if x.get("build")]
+    zones = [toon.shot_zone(x) for x in room if not toon.zone_insert(x)]
+    assert len(set(zones)) >= 3
+    assert all(not (a == b == c) for a, b, c in zip(zones, zones[1:], zones[2:]))
+    assert not [f for f in qg.check_plan(shots, True, len(plan["live_zones"])) if f["rule"] in ("zone_run", "zone_track")]
+    away = [x for x in room if toon.shot_zone(x)]
+    assert away and all(pc.get("skip") for x in away for pc in x["build"]["pieces"] if str(pc["at"]).startswith("wall"))      # his wall banners are not drawn in another zone
+    assert all(not x.get("crowd") for x in away)      # no stage audience in a dressing room / studio / bus
+    combos = {}
+    for x in room:
+        a = x.get("alt") or {}
+        if x.get("pic") or x.get("cam") or (x.get("act") or {}).get("pins") or "yaw" not in a:
+            continue
+        key = (toon.shot_zone(x), 1 if a["yaw"] >= 0 else -1, a["k"], round(abs(a["yaw"]), 2), a.get("dx"))
+        assert key not in combos, f"zone combination used twice: {key}"
+        combos[key] = 1
+
+
+def test_zone_run_gate_fails_a_third_shot_in_one_zone_and_a_reel_that_never_leaves_home():
+    from pipeline import quality_gates as qg
+    mk = lambda z: {"a": 0, "build": {"theme": {"zone": z}}, "act": {"kind": "sing_stage"}}
+    assert any(f["rule"] == "zone_run" for f in qg.check_plan([mk("studio")] * 3, True, 4))
+    assert not any(f["rule"] == "zone_run" for f in qg.check_plan([mk("studio"), mk("studio"), mk("bus"), mk("studio"), mk("studio")], True, 4))
+    ins = {"a": 0, "build": {"theme": {"zone": "studio"}}, "act": {"kind": "guitar", "pins": 1}}
+    assert not any(f["rule"] == "zone_run" for f in qg.check_plan([mk("studio"), ins, mk("studio"), mk("bus")], True, 4))      # an insert has no room behind it
+    assert any(f["rule"] == "zone_track" for f in qg.check_plan([mk("")] * 6, True, 4))
+    assert qg.check_plan([mk("")] * 6, True, 0) == []      # (a reel without zones in its plan is not judged)
+
+
+def test_other_fields_get_their_own_zones_and_the_script_can_name_them():
+    ath = room_kits.live_zones({"name_sub": "soccer player"}, "locker", {"main": "#f7b5cd", "accent": "#111111", "variant": 1})
+    assert [z["kind"] for z in ath] == ["", "field", "gym", "press"]
+    mine = room_kits.live_zones({"brand": {"zones": [{"kind": "lab", "id": "garage"}, {"kind": "board", "id": "office"}]}}, "tech", {"main": "#111111", "accent": "#76b900", "variant": 0})
+    assert [z["id"] for z in mine] == ["floor", "garage", "office"]
+    walls = {z["kind"]: z["theme"].get("wall") for z in ath if z["kind"]}
+    assert len(set(walls.values())) == len(walls) and all(z["theme"]["zone"] == z["kind"] and z["theme"]["main"] == "#f7b5cd" for z in ath if z["kind"])

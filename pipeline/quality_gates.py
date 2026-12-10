@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -345,12 +346,28 @@ def wide_combo(s: dict) -> tuple | None:
     return (s["pic"], 1 if a >= 0 else -1, round(k / 0.15) * 0.15, round(a / 0.35), (sx > 0.2) - (sx < -0.2))
 
 
-def check_plan(shots: list[dict], live: bool) -> list[dict]:
+def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
     """Dec 8 (Sam, Taylor 5: the "149 SHOWS" card twice, five wides of one stage): plan rules for a LIVE reel. (1) each figure card plays ONCE per reel; (2) every wide / crowd picture is a combination of
     (camera side, size, background zone, hero position) not used yet in the reel"""
     fails, seen_c, seen_w = [], {}, {}
     if not live:
         return fails
+    if zones >= 2:      # Dec 9 (Sam, Taylor 6: the whole reel on one purple stage): the PLACE TRACK. A zone never has more than 2 non-insert shots in a row, and a reel with 3+ room lines visits at least 2 zones
+        run, last, seen_z = 0, None, set()
+        for i, s in enumerate(shots):
+            if not s.get("build"):
+                run, last = 0, None
+                continue
+            seen_z.add(str(((s.get("build") or {}).get("theme") or {}).get("zone") or ""))
+            if (s.get("act") or {}).get("pins"):
+                continue
+            z = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
+            run = run + 1 if z == last else 1
+            last = z
+            if run > 2:
+                fails.append({"rule": "zone_run", "shot": i, "frame": s.get("a"), "detail": f"{run} non-insert shots in a row in zone {z or 'home'!r}: move the line to another zone of his world"})
+        if len(seen_z) < 2 and sum(1 for s in shots if s.get("build")) >= 6:
+            fails.append({"rule": "zone_track", "shot": 0, "frame": 0, "detail": "the whole reel stays in one place: the lines must move through the zones of his world"})
     for i, s in enumerate(shots):
         for c in s.get("cards") or []:
             k = card_key(c)
@@ -451,7 +468,7 @@ SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
 
-def autofix(shots: list[dict], verdict: dict) -> list[str]:
+def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
     done = []
     by = {}
@@ -511,6 +528,28 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
     from . import toon as _toon
+    zones = (plan or {}).get("live_zones") or []
+    if len(zones) >= 2:      # Dec 9: a repeated shot of the LIVE place track moves to ANOTHER ZONE of his world (not the zone of the shot it repeats, and never a 3rd shot in a row in one zone)
+        for i in sorted(by.get("repeated_shot", set())):
+            s = shots[i] if 0 <= i < len(shots) else {}
+            if not s.get("build") or s.get("zi") is None or _toon.zone_insert(s):
+                continue
+            like = {int(m) for x in verdict["fails"] if x["rule"] == "repeated_shot" and x["shot"] == i for m in re.findall(r"like shot (\d+)", str(x["detail"]))}
+            avoid = {s["zi"]} | {shots[j].get("zi") for j in like if 0 <= j < len(shots)}
+            tried = int(s.get("_ztried", 0)) | (1 << s["zi"])
+            seq = [(k, x.get("zi")) for k, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
+            def run_ok(c):
+                zs = [c if k == i else z for k, z in seq]
+                return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
+            nxt = next((c for c in range(len(zones)) if c not in avoid and not tried & (1 << c) and run_ok(c)), None)
+            if nxt is None:
+                nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c)), None)
+            if nxt is not None:
+                s["_ztried"] = tried | (1 << nxt)
+                _toon.live_set_zone(s, zones[nxt], dict(zones[0].get("theme") or {}))
+                s["zi"] = nxt
+                done.append(f"shot {i}: repeated picture - moved to the zone {zones[nxt]['id']!r} of his world")
+                by["repeated_shot"].discard(i)
     for i in sorted(by.get("card_repeat", set())):      # Dec 8: a card plays once per reel: the repeat is dropped
         if 0 <= i < len(shots):
             shots[i]["cards"] = []; done.append(f"shot {i}: card already played, dropped")
@@ -582,7 +621,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         verdict["fails"] += integrity_fails(probes, cur, fl, rc)
         plan_live = bool((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live"))
-        verdict["fails"] += check_plan(cur, plan_live)
+        verdict["fails"] += check_plan(cur, plan_live, len(((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live_zones")) or []))
         if probes:
             verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix)
         verdict["ok"] = not verdict["fails"]
@@ -592,7 +631,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
-        verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        verdict["autofix"] = autofix(props["ah"]["shots"], verdict, props.get("plan"))
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
 

@@ -370,6 +370,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     if live:
         plan["live"] = True
         plan["live_field"] = home["field"]
+        plan["live_zones"] = room_kits.live_zones(script, home["field"], home["theme"])      # Dec 9: his place track (3-4 zones of his world); ah_build / live_place_track moves each line to the zone it talks about
         if live_rep:
             plan["live_rep"] = live_rep       # the same brand's room again right after itself: ah_build swaps the camera side
     if script.get("format") == "pov":
@@ -1966,6 +1967,11 @@ _VIEW_YAW = {"msL": -0.4, "msR": 0.4, "wideL": -0.45, "wideR": 0.45}
 YAW_APART = 0.436      # 25 degrees
 
 
+def shot_zone(s: dict) -> str:
+    """the LIVE place-track zone a room shot is filmed in ("" = his home room / no zone)"""
+    return str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
+
+
 def shot_look(s: dict) -> tuple[float, int]:
     """(camera angle in rad, size class 0 close / 1 medium / 2 wide) of a shot: what the viewer sees, from plan data (view preset + alt swing / distance)"""
     alt = s.get("alt") or {}
@@ -1981,6 +1987,8 @@ def _similar(a: dict, b: dict) -> bool:
     if (a.get("act") or {}).get("pins") or (b.get("act") or {}).get("pins") or a.get("cam") or b.get("cam") or a.get("pic") or b.get("pic"):
         return False
     if a.get("set") != b.get("set"):      # a different place is a different picture (the street door shot after the room shots)
+        return False
+    if shot_zone(a) != shot_zone(b):      # Dec 9: another zone of his world (backstage / studio / bus ...) is another place
         return False
     ya, ca = shot_look(a)
     yb, cb = shot_look(b)
@@ -2182,6 +2190,106 @@ def live_picture_cycle(shots: list) -> int:
     return n
 
 
+ZONE_DIM = {"mirror": 0.7, "studio": 0.25, "bus": 0.4, "gym": 0.8, "press": 0.5, "board": 0.8, "lab": 0.8, "edit": 0.25}      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
+ZONE_AUDIENCE = ("field", "press")      # zones where a crowd of fans can stand behind the picture (the home room keeps its own)
+LIVE_ZONE_RUN = 2        # never more than this many non-insert shots in a row in one zone
+LIVE_SIDES, LIVE_SIZES, LIVE_BG, LIVE_POS = (1, -1), (0.6, 0.72, 0.85), (0.25, 0.6), (-0.4, 0.0, 0.4)      # camera side (yaw sign), size class (dolly k), background zone (|yaw|: front wall / side wall), hero position in the frame (camera pan dx)
+LIVE_DY = {0.6: 0.3, 0.72: 0.2, 0.85: 0.1}
+
+
+def zone_insert(s: dict) -> bool:
+    """a shot whose picture has no room behind it (the hand insert rig draws forearms + the object only): it does not count in a zone run"""
+    return bool((s.get("act") or {}).get("pins"))
+
+
+def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) -> None:
+    """put a room shot into zone `z` (a room_kits.live_zones row): the zone's theme (decor + palette in his colours), and in a zone away from home the wall-mounted pieces are not drawn (the zone has its own walls)"""
+    b = s.get("build")
+    if not b:
+        return
+    th = dict(z.get("theme") or {})
+    if home and not z.get("kind"):
+        th = dict(home)
+    if visit:      # the zone is entered AGAIN later in the reel: another real layout variant of the same place (other back wall / floor pattern / ceiling / decor side), never the same background twice
+        th["variant"] = (int(th.get("variant") or 0) + 2 * visit) % 5
+    b["theme"] = th
+    away = bool(z.get("kind"))
+    b["pieces"] = [({**pc, "skip": True} if away and str(pc.get("at", "")).startswith("wall") else {k: v for k, v in pc.items() if k != "skip"}) for pc in b.get("pieces") or []]
+
+
+def live_zone_hits(zones: list, text: str) -> list[int]:
+    """how many words of each zone the line says"""
+    return [len(re.findall(z.get("rx") or r"$^", text or "", re.I)) for z in zones]
+
+
+def live_zone_pick(hits: list, used: dict, run: list, n: int) -> int:
+    """the zone for one cut: the one the line talks about most, but a zone that already has many shots of the reel loses 1 point per shot (the reel visits ALL its zones), and a zone is never the 3rd shot in a row"""
+    ok = [i for i in range(len(hits)) if not (len(run) >= LIVE_ZONE_RUN and all(r == i for r in run[-LIVE_ZONE_RUN:]))]
+    return max(ok, key=lambda i: (4 * hits[i] - used.get(i, 0), -i))
+
+
+def live_place_track(shots: list, zones: list) -> int:
+    """Dec 9 (Sam, Taylor 6: the whole reel stayed on ONE purple stage, so every medium / mid / face had the same background): the PLACE TRACK. His world has 3-4 zones in his real colours
+    (room_kits.LIVE_ZONES: a singer = stage, backstage mirror room, recording studio, tour bus; an athlete = locker room, field, gym, press room; generic: any field / script brand.zones).
+    Each room line moves to the zone its words are about (live_zone_hits / live_zone_pick: words x4 minus the shots the zone already has); a zone is never used for more than LIVE_ZONE_RUN non-insert shots in a row, so a long line hops to its next-best zone on its 3rd cut.
+    INSIDE a zone, every acted cut takes a (camera side, size class, background zone, hero position) combination not used yet in that zone (BUILD's product-medium ledger), picture cuts (wide / crowd / face / mid)
+    keep their own variant tables. Returns how many shots changed zone."""
+    if len(zones) < 2:
+        return 0
+    import itertools
+    home = dict(zones[0].get("theme") or {})
+    used_z: dict = {}                # zone index -> shots in it (so far)
+    pool = list(itertools.product(LIVE_SIDES, LIVE_SIZES, LIVE_BG, LIVE_POS))
+    cams: dict = {}                  # zone index -> combinations used
+    run: list = []                   # zone indexes of the last non-insert room shots
+    cur_k, hits, n, prev_zi = None, [], 0, None
+    visits: dict = {}                # zone index -> how many separate visits so far
+    for s in shots:
+        if not s.get("build"):
+            run, prev_zi = [], None      # an outside shot / trip breaks the run
+            continue
+        if s.get("_k") != cur_k:
+            cur_k = s.get("_k")
+            hits = live_zone_hits(zones, str(s.get("_txt") or s.get("text") or ""))
+        if zone_insert(s):
+            zi = prev_zi if prev_zi is not None else live_zone_pick(hits, used_z, run, n)      # (an insert has no room behind it: it keeps the zone of the shot before)
+        else:
+            zi = live_zone_pick(hits, used_z, run, n)
+            run.append(zi)
+            used_z[zi] = used_z.get(zi, 0) + 1
+        if zi != prev_zi and not zone_insert(s):
+            visits[zi] = visits.get(zi, 0) + 1
+        prev_zi = zi
+        if shot_zone(s) != str(zones[zi].get("kind") or ""):
+            n += 1
+        live_set_zone(s, zones[zi], home, visits.get(zi, 1) - 1)
+        s["zi"] = zi
+        if zones[zi].get("kind") and zones[zi]["kind"] not in ZONE_AUDIENCE:
+            s.pop("crowd", None)      # no stage audience in a dressing room / studio / bus
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        dim = ZONE_DIM.get(str(zones[zi].get("kind") or ""))
+        if a.get("kind") and not a.get("pins"):
+            s["act"] = a = {k: v for k, v in a.items() if k != "dim"} | ({"dim": dim} if dim else {})
+        if s.get("cam") or s.get("pic") or a.get("pins") or not a.get("kind") or a.get("kind") == "open_door":
+            continue
+        used = cams.setdefault(zi, [])
+        fresh = [c for c in pool if c not in used] or [c for c in pool if c != used[-1]]
+        desk = a.get("kind") in ("sign_at_desk", "slap_card", "type_code")      # the camera stays on the side where the desk / board is visible
+
+        def score(c):
+            sc = sum(w * sum(1 for x, y in zip(c, q) if x != y) for w, q in zip((6, 3, 1), reversed(used[-3:])))
+            if used and c[0] == used[-1][0]:
+                sc -= 100      # the side flips every shot of the zone
+            return sc
+        best = max(fresh, key=score)
+        used.append(best)
+        side, k, bg, pos = best
+        alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+        alt["yaw"], alt["k"], alt["dy"], alt["dx"] = (max(-0.28, min(0.28, side * bg)) if desk else side * bg), k, LIVE_DY[k], pos
+        s["alt"] = alt
+    return n
+
+
 def vary_repeated_shots(shots: list) -> int:
     """planner fix for repeated_shot: swing the camera the other way, change its distance, slide the act camera; returns how many shots were changed"""
     n, prev = 0, None
@@ -2277,7 +2385,7 @@ LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bu
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
 
-def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "") -> None:
+def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = "", zones: list | None = None) -> None:
     """Dec 3 build format: whatever the generic passes did, a shot that carries `build` stays in the buildroom, never plays the stage
     outro, and the pieces pop in only on the FIRST shot of the line that adds them (later cuts of the same line: add = -1)."""
     seen: set = set()
@@ -2526,6 +2634,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
     if live:
         live_picture_cycle(shots)      # Dec 7 (Sam, Taylor): a long line cycles wide + crowd / face / hand / crowd POV / prop, never the same picture nudged
         live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
+        live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
 
 
@@ -2851,7 +2960,7 @@ def ah_shots(plan: dict) -> list:
     ah_distinct(shots)                                              # round 5: no picture twice: every view change in one place looks clearly different
     ah_cutaway(shots)                                               # round 6: an occasional close insert on the named object (max 1 view in 6)
     if plan.get("build"):
-        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0), str(plan.get("live_field") or ""))
+        ah_build(shots, bool(plan.get("live")), int(plan.get("live_rep") or 0), str(plan.get("live_field") or ""), plan.get("live_zones"))
     # Dec 2 (Sam, r14 201 Trevi: "1.5 million euros" showed $ coins): money things wear the Short's own currency sign
     cur = ah_currency(" ".join(str(e.get("text") or e.get("line") or "") for e in plan.get("scenes", [])))
     for sh in shots:

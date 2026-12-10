@@ -412,10 +412,83 @@ function office(): SetObj {
 // One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
 // Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
 // Dec 3 LIVE format: every person gets his own room colours (pipeline/room_kits.py live_theme); no theme = the warm studio
-export type RoomTheme = { wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string };
+export type RoomTheme = { zone?: string; wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string };
 let ROOM_THEME: RoomTheme = {};
+// ---------- Dec 9 LIVE PLACE TRACK: the zones of a person's world (RoomTheme.zone). The planner (pipeline/toon.py live_place_track) moves a line to the zone it talks about; each zone has its own DECOR and palette (the person's real colours, set by pipeline/room_kits.py ZONE_LOOK).
+// Everything sits on the walls / far sides (|x| >= 6.3 or the back wall at |x| >= 2.4): the floor spots p1..p12, the hero rug and the door lane stay free. Plain shapes and colours only, no logos.
+const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+const ZONE_LIGHT: Record<string, [string, number, number]> = { mirror: ["#ff9fb8", 0.55, 1.0], studio: ["#4f6cff", 0.75, 0.3], bus: ["#ff9a3c", 0.7, 0.5], gym: ["#d8f0ff", 0.4, 0.9], press: ["#7f90ff", 0.55, 0.6], field: ["#fff2c0", 0.3, 1.1], board: ["#ffffff", 0, 0.9], lab: ["#e8f4ff", 0.3, 0.95], edit: ["#5a5aff", 0.7, 0.3] };      // [tint, how far toward it, strength]
+function zoneDecor(g: THREE.Group, th: RoomTheme, H: number) {
+  const z = th.zone ?? "", main = th.main ?? "#7a4ab0", acc = th.accent ?? "#f0c36a", V = th.variant ?? 0, sd = V % 2 ? 1 : -1, dk = mixc("#16161c", main, 0.2), md = mixc(main, "#000000", 0.35), lt = mixc(main, "#ffffff", 0.75), pink = "#f4a6c0";
+  { const root = g; g = new THREE.Group(); if (V % 2) g.scale.x = -1; root.add(g); }      // a later visit of the same zone (planner: odd variant) is the mirror image: the decor sits on the other side
+  const ns = <M extends THREE.Mesh>(m: M) => { m.castShadow = false; return m; };
+  const glass = (a: string, b: string) => basic(gradTex([[0, a], [1, b]], 8, 128), 1.1, false);
+  const tex = (w: number, h: number, f: (c: CanvasRenderingContext2D) => void) => basic(canvasTex(w, h, f), 1.05, false);
+  const rr = seeded(7 + V);
+  if (z === "mirror") {        // backstage dressing room: bulb-framed mirrors, a make-up counter, a rack of gowns, a velvet sofa and flowers
+    for (const sx of [-1, 1]) { const x = sx * 4.9;
+      ns(bx(g, 5.0, 2.7, 0.12, T(mixc(acc, "#000000", 0.35)), x, 2.55, -6.93)); vplane(g, 4.7, 2.4, glass("#eaf7ff", "#b9d4ee"), x, 2.55, -6.85);
+      for (let i = 0; i < 9; i++) { glowSp(g, 0.1, "#fff3c4", x - 2.2 + i * 0.55, 3.95, -6.8, 2.2); glowSp(g, 0.1, "#fff3c4", x - 2.2 + i * 0.55, 1.15, -6.8, 2.2); }
+      for (let j = 0; j < 4; j++) { glowSp(g, 0.1, "#fff3c4", x - 2.5, 1.5 + j * 0.8, -6.8, 2.2); glowSp(g, 0.1, "#fff3c4", x + 2.5, 1.5 + j * 0.8, -6.8, 2.2); }
+      ns(bx(g, 4.8, 0.12, 0.9, T("#f6f0e8"), x, 0.95, -6.45)); ns(bx(g, 4.6, 0.9, 0.7, T(md), x, 0.45, -6.5));
+      [main, acc, pink, "#ffffff", "#7fd0ff"].forEach((c, i) => ns(bx(g, 0.2, 0.28 + (i % 3) * 0.08, 0.2, T(c), x - 1.8 + i * 0.9, 1.15, -6.4)));
+    }
+    ns(bx(g, 0.06, 0.06, 3.2, T("#cfcfd6"), sd * 7.0, 2.0, -1.5)); for (const dz of [-1.6, 1.6]) ns(bx(g, 0.06, 2.0, 0.06, T("#cfcfd6"), sd * 7.0, 1.0, -1.5 + dz));      // the rail of gowns
+    [main, acc, "#ffffff", mixc(main, "#ffffff", 0.5), pink, mixc(acc, "#000000", 0.2), "#7fd0ff"].forEach((c, i) => ns(cone(g, 0.34, 1.3, T(c), sd * 7.0, 1.3, -2.8 + i * 0.45, 0.01)));
+    { const x = -sd * 7.1; ns(bx(g, 1.0, 0.5, 2.4, T(md), x, 0.3, 1.0)); ns(bx(g, 0.3, 0.9, 2.4, T(md), -sd * 7.55, 0.7, 1.0)); for (const dz of [-1.2, 1.2]) ns(bx(g, 1.0, 0.7, 0.25, T(mixc(main, "#000000", 0.5)), x, 0.45, 1.0 + dz));
+      for (let i = 0; i < 6; i++) sp(g, 0.17, T([pink, "#ffffff", acc, "#ff7a9a"][i % 4]), -sd * 7.3 + (i % 3) * 0.12, 1.35 + (i % 2) * 0.2, -4.4 + (i % 3) * 0.1).castShadow = false; ns(cy(g, 0.16, 0.12, 0.6, T("#bfe4ff"), -sd * 7.3, 0.9, -4.4)); }
+  } else if (z === "studio") {        // recording studio: acoustic foam, a mixing desk with faders, monitor speakers, a vocal stand with a pop filter, the ON AIR light
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const x = sx * (2.5 + i * 0.75), y = 1.2 + j * 0.8;
+      ns(bx(g, 0.72, 0.72, 0.1, T((i + j) % 2 ? dk : mixc(main, "#000000", 0.55)), x, y, -6.9)); const c = cone(g, 0.33, 0.24, T((i + j) % 2 ? mixc(acc, "#000000", 0.7) : dk), x, y, -6.78, 0, 4); c.rotation.set(PI / 2, 0, PI / 4); c.castShadow = false; }
+    ns(bx(g, 1.0, 0.8, 3.4, T("#1c1d24"), -7.2, 0.4, -1.2)); const top = ns(bx(g, 0.9, 0.12, 3.4, T("#2a2c36"), -7.15, 0.9, -1.2)); top.rotation.z = -0.25;
+    for (let i = 0; i < 14; i++) { ns(bx(g, 0.04, 0.05, 0.12, T(i % 3 ? "#e8e8f0" : acc), -7.0, 1.0 + 0.0, -2.7 + i * 0.22)); if (i % 2) glow(g, 0.04, 0.03, 0.1, i % 4 === 1 ? "#4cff8a" : "#ff4a4a", -7.0, 1.05, -2.7 + i * 0.22, 2.0); }
+    for (const dz of [-0.2, 2.2]) { ns(bx(g, 0.5, 0.35, 0.7, T("#15161c"), -7.0, 1.4, dz)); glow(g, 0.04, 0.28, 0.6, "#5aa8ff", -6.74, 1.4, dz, 1.9); }
+    for (const sx of [-1, 1]) { ns(bx(g, 0.9, 1.5, 0.7, T("#17181f"), sx * 6.6, 1.6, -5.4)); ns(cy(g, 0.26, 0.26, 0.08, T(acc), sx * 6.6, 1.95, -5.04).rotation.set(PI / 2, 0, 0) as unknown as THREE.Mesh); ns(cy(g, 0.14, 0.14, 0.08, T("#2b2d38"), sx * 6.6, 1.2, -5.04).rotation.set(PI / 2, 0, 0) as unknown as THREE.Mesh); ns(bx(g, 0.12, 0.8, 0.12, T("#2b2d38"), sx * 6.6, 0.4, -5.4)); }
+    { const x = 7.0; ns(cy(g, 0.03, 0.03, 1.7, T("#2b2d38"), x, 0.85, 0.5)); sp(g, 0.1, T("#98a0ae"), x, 1.78, 0.5).castShadow = false; ns(cy(g, 0.2, 0.2, 0.03, T("#14151a"), x - 0.22, 1.7, 0.5).rotation.set(0, 0, PI / 2) as unknown as THREE.Mesh); ns(cy(g, 0.25, 0.25, 0.05, T(acc), x, 0.03, 0.5)); }
+    ns(bx(g, 1.8, 0.5, 0.1, T("#1a1214"), 0, 4.4, -6.88)); glow(g, 1.5, 0.34, 0.06, "#ff2a2a", 0, 4.4, -6.82, 2.4);
+  } else if (z === "bus") {        // tour bus: night windows with passing lights, curtained bunks, a table with benches, an aisle runner, luggage and instrument cases
+    for (const sx of [-1, 1]) { vplane(g, 11, 1.2, glass("#101a35", "#26335c"), sx * 7.9, 3.0, 1.0, -sx * PI / 2); ns(bx(g, 0.1, 0.12, 11.2, T(mixc(acc, "#000000", 0.4)), sx * 7.88, 3.65, 1.0)); ns(bx(g, 0.1, 0.12, 11.2, T(mixc(acc, "#000000", 0.4)), sx * 7.88, 2.35, 1.0));
+      for (let i = 0; i < 14; i++) glow(g, 0.04, 0.05, 0.4 + rr() * 0.8, i % 3 ? "#ffd98a" : "#ff8a7a", sx * 7.85, 2.7 + rr() * 0.7, -4.0 + i * 0.75, 1.9);
+      for (let i = -3; i <= 3; i += 2) ns(bx(g, 0.1, 1.5, 0.12, T(mixc(acc, "#000000", 0.4)), sx * 7.88, 3.0, 1.0 + i * 1.5)); }
+    for (let t = 0; t < 3; t++) { const y = 0.7 + t * 1.1; ns(bx(g, 1.1, 0.1, 3.6, T(mixc(acc, "#000000", 0.5)), -7.2, y, -1.2)); ns(bx(g, 0.06, 0.95, 3.5, T(t % 2 ? acc : main), -6.66, y + 0.52, -1.2)); ns(bx(g, 0.5, 0.1, 0.4, T("#f2eee6"), -7.5, y + 0.12, -2.6)); }
+    ns(bx(g, 1.2, 0.08, 2.2, T("#caa77a"), 7.1, 0.95, 0)); for (const dz of [-0.9, 0.9]) ns(bx(g, 0.1, 0.9, 0.1, T("#6e5a46"), 7.1, 0.45, dz)); for (const dx of [-0.95, 0.95]) { ns(bx(g, 0.5, 0.45, 2.2, T(md), 7.1 + dx * 0.9, 0.3, 0)); ns(bx(g, 0.15, 0.6, 2.2, T(md), 7.1 + dx * 1.15, 0.7, 0)); }
+    [acc, "#ffffff", main].forEach((c, i) => ns(cy(g, 0.07, 0.07, 0.12, T(c), 6.9 + i * 0.16, 1.05, -0.5 + i * 0.5)));
+    plane(g, 1.6, 20, T(mixc(main, "#000000", 0.2)), 0, 0.02, 3.0); for (const sx of [-1, 1]) ns(bx(g, 0.06, 0.02, 20, T(acc), sx * 0.85, 0.03, 3.0));
+    for (let i = 0; i < 3; i++) { ns(bx(g, 0.55, 1.2, 0.22, T("#14151a"), 6.9, 0.6, -4.5 + i * 0.5)); ns(bx(g, 0.58, 0.05, 0.24, T(acc), 6.9, 0.9, -4.5 + i * 0.5)); }
+    ns(bx(g, 0.75, 0.55, 0.55, T("#2b2f3a"), -6.9, 0.28, 4.0)); ns(bx(g, 0.75, 0.55, 0.55, T(mixc(main, "#000000", 0.3)), -6.9, 0.83, 4.0));
+  } else if (z === "gym") {        // gym: mirror wall, squat rack with plates, dumbbell rack, kettlebells, a treadmill
+    for (const sx of [-1, 1]) { ns(bx(g, 4.8, 2.7, 0.1, T("#2b2f38"), sx * 4.9, 2.4, -6.93)); vplane(g, 4.6, 2.5, glass("#d8e6f2", "#9db4cc"), sx * 4.9, 2.4, -6.85); }
+    for (const dz of [-1.2, 1.2]) ns(bx(g, 0.12, 2.4, 0.12, T("#2b2f38"), -7.0, 1.2, -1.5 + dz)); ns(bx(g, 0.1, 0.1, 3.0, T("#cfd3da"), -6.8, 1.5, -1.5)); for (const dz of [-1.45, 1.45]) for (const k of [0, 1]) ns(cy(g, 0.36 - k * 0.06, 0.36 - k * 0.06, 0.07, T(k ? acc : main), -6.8, 1.5, -1.5 + dz * (1 + k * 0.05))).rotation.z = PI / 2;
+    ns(bx(g, 0.6, 0.12, 2.6, T("#2b2f38"), 7.2, 0.9, 0.5)); ns(bx(g, 0.5, 0.9, 2.5, T("#1d1f24"), 7.2, 0.45, 0.5)); for (let i = 0; i < 8; i++) { const zz = -0.5 + i * 0.3; ns(cy(g, 0.07, 0.07, 0.26, T("#15161c"), 7.2, 1.07, zz).rotation.set(0, 0, PI / 2) as unknown as THREE.Mesh); ns(cy(g, 0.09, 0.09, 0.06, T(i % 2 ? main : acc), 7.1, 1.07, zz).rotation.set(0, 0, PI / 2) as unknown as THREE.Mesh); }
+    for (let i = 0; i < 4; i++) { ns(sp(g, 0.18, T(i % 2 ? main : acc), 6.9, 0.2, -4.6 + i * 0.5)); }
+    ns(bx(g, 0.9, 0.2, 2.2, T("#23262d"), -7.0, 0.3, 3.2)); ns(bx(g, 0.1, 1.3, 0.1, T("#9aa0aa"), -7.5, 1.0, 2.3)); ns(bx(g, 0.5, 0.35, 0.1, T("#0e1014"), -7.5, 1.7, 2.3)); glow(g, 0.4, 0.25, 0.04, acc, -7.44, 1.7, 2.3, 1.8);
+  } else if (z === "press") {        // press room: a tiled sponsor-colour backdrop (plain squares), a podium with a mic cluster, rows of seats and a camera on a tripod
+    vplane(g, 12.6, 4.6, tex(512, 190, (c) => { c.fillStyle = main; c.fillRect(0, 0, 512, 190); for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { c.fillStyle = (i + j) % 3 === 0 ? acc : (i + j) % 3 === 1 ? "#ffffff" : mixc(main, "#000000", 0.35); c.fillRect(i * 42 + 5, j * 38 + 3, 30, 30); } }), 0, 2.55, -6.93);
+    ns(bx(g, 0.95, 1.15, 0.65, T(mixc(main, "#000000", 0.5)), -6.6, 0.58, 1.5)); ns(bx(g, 1.0, 0.08, 0.7, T(acc), -6.6, 1.17, 1.5)); for (let i = 0; i < 3; i++) ns(cy(g, 0.03, 0.03, 0.3, T("#15161c"), -6.8 + i * 0.15, 1.35, 1.5)); for (let i = 0; i < 3; i++) sp(g, 0.06, T("#98a0ae"), -6.8 + i * 0.15, 1.54, 1.5).castShadow = false;
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { ns(bx(g, 0.55, 0.12, 0.5, T("#1f3a6e"), 6.9 - r * 0.8, 0.5, -3.6 + i * 1.6)); ns(bx(g, 0.55, 0.6, 0.1, T("#1f3a6e"), 7.15 - r * 0.8, 0.85, -3.6 + i * 1.6)); }
+    for (const dx of [-0.25, 0, 0.25]) ns(bx(g, 0.04, 1.4, 0.04, T("#15161c"), 6.2 + dx, 0.7, 3.6)); ns(bx(g, 0.5, 0.35, 0.4, T("#23262d"), 6.2, 1.55, 3.6)); glow(g, 0.06, 0.06, 0.04, "#ff3a3a", 6.0, 1.7, 3.8, 2.4);
+  } else if (z === "field") {        // a pitch: grass with white lines, goal frames, stands with fans in the team colours on both sides
+    plane(g, 15.8, 21.8, new THREE.MeshBasicMaterial({ map: canvasTex(256, 360, (c) => { c.fillStyle = "#3fa24f"; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? "#3a9a4a" : "#46ab57"; c.fillRect(0, i * 40, 256, 40); } c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(10, 10, 236, 340); c.beginPath(); c.moveTo(10, 180); c.lineTo(246, 180); c.stroke(); c.beginPath(); c.arc(128, 180, 40, 0, PI * 2); c.stroke(); c.strokeRect(70, 10, 116, 50); }), toneMapped: false }), 0, 0.03, 3.0);
+    for (const sx of [-1, 1]) ns(bx(g, 0.12, 1.9, 0.12, T("#f4f4f4"), sx * 1.7, 0.95, -6.5)); ns(bx(g, 3.5, 0.12, 0.12, T("#f4f4f4"), 0, 1.9, -6.5)); ns(bx(g, 3.5, 1.9, 0.04, T("#e8eef2"), 0, 0.95, -6.95)).castShadow = false;
+    for (const sx of [-1, 1]) for (let t = 0; t < 4; t++) { ns(bx(g, 1.2, 0.5 + t * 0.5, 11, T(t % 2 ? main : mixc(main, "#ffffff", 0.2)), sx * (7.4 - t * 0.35), (0.5 + t * 0.5) / 2, 1.5)); for (let i = 0; i < 9; i++) sp(g, 0.16, T([main, acc, "#ffffff", "#2a2a3a", "#c68642"][(i + t) % 5]), sx * (7.2 - t * 0.35), 0.75 + t * 0.5, -3.2 + i * 1.2).castShadow = false; }
+  } else if (z === "board") {        // boardroom: two wall screens with charts in his colours, a long credenza, chairs
+    for (const sx of [-1, 1]) { ns(bx(g, 4.8, 2.7, 0.1, T("#14161c"), sx * 4.9, 2.5, -6.93)); vplane(g, 4.6, 2.5, tex(256, 128, (c) => { c.fillStyle = "#0e1424"; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? acc : main; const h = 20 + ((i * 37 + V * 13) % 80); c.fillRect(14 + i * 29, 118 - h, 22, h); } c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.beginPath(); c.moveTo(10, 100); c.lineTo(246, 30); c.stroke(); }), sx * 4.9, 2.5, -6.85); }
+    ns(bx(g, 0.7, 0.9, 6.0, T(mixc(main, "#000000", 0.5)), 7.3, 0.45, -1.5)); ns(bx(g, 0.8, 0.06, 6.1, T(acc), 7.3, 0.93, -1.5));
+    for (let i = 0; i < 4; i++) { ns(bx(g, 0.6, 0.12, 0.6, T(md), -6.6, 0.55, -3.5 + i * 1.7)); ns(bx(g, 0.1, 0.7, 0.6, T(md), -6.9, 0.9, -3.5 + i * 1.7)); }
+    ns(bx(g, 0.1, 3.2, 8.0, T("#bfe4ff"), -7.9, 2.0, 0.5)).castShadow = false;
+  } else if (z === "lab") {        // workshop / lab: whiteboards with scribbles, a bench with monitors, racks of parts
+    for (const sx of [-1, 1]) { ns(bx(g, 4.6, 2.5, 0.1, T("#d8dce2"), sx * 4.9, 2.6, -6.93)); vplane(g, 4.4, 2.3, tex(256, 128, (c) => { c.fillStyle = "#f8f8fa"; c.fillRect(0, 0, 256, 128); c.lineWidth = 3; for (let i = 0; i < 5; i++) { c.strokeStyle = [main, acc, "#2a6fd6", "#d23a3a", "#2b2b30"][(i + V) % 5]; c.beginPath(); c.moveTo(14, 20 + i * 22); for (let k = 1; k < 7; k++) c.lineTo(14 + k * 36, 20 + i * 22 + ((k * 17 + i * 11) % 14) - 7); c.stroke(); } }), sx * 4.9, 2.6, -6.85); }
+    ns(bx(g, 0.9, 0.1, 5.0, T("#9a7a56"), -7.2, 0.95, -0.5)); ns(bx(g, 0.8, 0.9, 4.8, T("#5a4a3a"), -7.2, 0.45, -0.5)); for (let i = 0; i < 3; i++) { ns(bx(g, 0.1, 0.5, 0.7, T("#15161c"), -7.5, 1.35, -2.2 + i * 1.5)); glow(g, 0.04, 0.4, 0.6, i % 2 ? acc : "#5aa8ff", -7.44, 1.35, -2.2 + i * 1.5, 1.8); }
+    for (let i = 0; i < 4; i++) for (let t = 0; t < 3; t++) { ns(bx(g, 0.5, 0.06, 1.0, T("#6e7480"), 7.3, 0.6 + t * 0.9, -4.0 + i * 1.4)); ns(bx(g, 0.35, 0.3, 0.5, T([main, acc, "#ffffff"][(i + t) % 3]), 7.3, 0.78 + t * 0.9, -4.0 + i * 1.4)); }
+  } else if (z === "edit") {        // edit bay / streaming room: a wall of monitors, a ring light, a desk, dark acoustic panels
+    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = sx * (3.1 + i * 1.5), y = 1.9 + j * 1.2; ns(bx(g, 1.35, 1.0, 0.1, T("#14151a"), x, y, -6.92)); glow(g, 1.2, 0.85, 0.04, [main, acc, "#5aa8ff", "#ffffff", "#ff6bd6", "#4cff8a"][(i * 2 + j + (sx > 0 ? 3 : 0)) % 6], x, y, -6.86, 1.5); }
+    ns(bx(g, 1.0, 0.1, 3.4, T("#23262d"), -7.1, 0.9, 0)); ns(bx(g, 0.9, 0.8, 3.2, T("#15161c"), -7.1, 0.4, 0)); for (let i = 0; i < 3; i++) { ns(bx(g, 0.1, 0.55, 0.8, T("#14151a"), -7.5, 1.3, -1.0 + i * 1.0)); glow(g, 0.04, 0.45, 0.7, [acc, "#5aa8ff", main][i], -7.44, 1.3, -1.0 + i * 1.0, 1.7); }
+    ns(cy(g, 0.03, 0.03, 1.9, T("#15161c"), 7.0, 0.95, -1.0)); const rg = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.07, 10, 28), glowMat("#fff3e0", 2.6)); rg.position.set(6.95, 2.0, -1.0); rg.rotation.y = -PI / 2; g.add(rg);
+    for (let i = 0; i < 4; i++) ns(bx(g, 0.12, 1.2, 1.2, T(i % 2 ? dk : mixc(main, "#000000", 0.5)), 7.9, 2.4, -3.8 + i * 1.3));
+  }
+}
 function buildroom(hq?: Hq): SetObj {
-  const g = new THREE.Group(), th: RoomTheme = hq ? {} : ROOM_THEME;
+  const g = new THREE.Group(), th: RoomTheme = hq ? {} : ROOM_THEME, ZONED = !!th.zone;      // Dec 9: a LIVE zone (backstage mirror room, studio, bus ...) has its own decor instead of the home kit + the lived-in clutter
   const HP = hq ? hqPalette(hq) : null;   // Dec 3 round 3: the company's own HQ (hq.ts) instead of the plain beige studio
   const STRIPE = HP ? HP.dark : th.stripe ?? "#e8b48a", WALL = HP ? HP.wall : th.wall ?? "#f6e7d0", TRIM = HP ? HP.trim : th.trim ?? "#8c5a3a", WOOD = HP ? HP.accent : th.wood ?? "#7a4a2a", BIGHALL = !!hq && (hq.kind === "warehouse" || hq.kind === "factory"), H = BIGHALL ? 9 : 6.5;   // Dec 3: the hq KIND drives the geometry (a warehouse / factory hall has a high ceiling, racks, no office clutter: hq.ts kindDecor)
   if (HP) plane(g, 16, 22, T(HP.carpet), 0, 0, 3.0); else {
@@ -435,7 +508,7 @@ function buildroom(hq?: Hq): SetObj {
   for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
   // ---- Dec 3 LIVE: the person's OWN kit (not a recolour): "locker" = his team's locker room, "tech" = a company floor with racks and light bars.
   // th.variant (0..4, chosen by pipeline/room_kits.py from the kit ledger) changes the REAL layout: locker arrangement, bench / stools, floor pattern, ceiling, centrepiece side.
-  if (th.kit === "locker" || th.kit === "tech" || th.kit === "music") {
+  if (!ZONED && (th.kit === "locker" || th.kit === "tech" || th.kit === "music")) {
     const main = th.main ?? "#1f5fae", acc = th.accent ?? "#f58426", V = th.variant ?? 0, txt = (str: string, w: number, h: number, bg: string | null, fg: string, size: number) => basic(canvasTex(w, h, (c) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); } c.fillStyle = fg; c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(str, w / 2, h / 2 + 4); }), 1.05, false);
     if (th.team) { { const q = LIVE_SLOT, nm = th.team.toUpperCase().split(" "), two = th.team.length > 9 && nm.length > 1, mid = two ? Math.ceil(nm.length / 2) : nm.length, lines = two ? [nm.slice(0, mid).join(" "), nm.slice(mid).join(" ")] : [th.team];
       const wt = vplane(g, q.w, q.h, basic(canvasTex(1024, Math.round(1024 * q.h / q.w), (c) => { c.fillStyle = acc; c.textAlign = "center"; c.textBaseline = "middle"; const H = Math.round(1024 * q.h / q.w); let size = Math.floor(H / lines.length * 0.86); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; const tw = Math.max(...lines.map((l) => c.measureText(l).width)); if (tw > 1024 * 0.94) { size = Math.floor(size * 1024 * 0.94 / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; } lines.forEach((l, i) => c.fillText(l, 512, H * (i + 0.5) / lines.length + 3)); }), 1.05, false), q.u, q.v, -6.95); wt.userData.walltext = true; } vplane(g, 5.6, 0.7, txt(th.kit === "locker" ? (th.name ?? "") : "", 1024, 130, null, "#ffffff", 110), V % 2 ? -4.8 : 4.8, 3.0, -6.95); }   // Dec 4: name text at 3.9 / 3.0 m: fully inside the hero cameras (it was at 5.1 and cut off at the top)
@@ -505,6 +578,7 @@ function buildroom(hq?: Hq): SetObj {
       figure(-1 * (sides[0] ?? -1) * 5.4, -3.6, "#1a1d22", "#15181c", SKIN[V % 5], false, 0.6); figure((sides[0] ?? -1) * 5.6, 1.0, "#22262c", acc, SKIN[(V + 1) % 5], false, -0.6);   // workers in his colours
     }
   }
+  if (ZONED) zoneDecor(g, th, H);
   // skirting + a warm wainscot stripe
   bx(g, 16, 0.22, 0.12, T(TRIM), 0, 0.11, -6.94).castShadow = false;
   for (const sx of [-1, 1]) bx(g, 0.12, 0.22, 22, T(TRIM), sx * 7.94, 0.11, 3.0).castShadow = false;
@@ -520,10 +594,10 @@ function buildroom(hq?: Hq): SetObj {
     bx(wg, 0.08, h, 0.08, T(WOOD), 0, 0, 0.05); bx(wg, w, 0.08, 0.08, T(WOOD), 0, 0, 0.05);
     bx(wg, w + 0.5, 0.1, 0.3, T("#f3e3c8"), 0, -h / 2 - 0.16, 0.12);
   };
-  if (!BIGHALL) for (const z of [1.8, 6.4]) { win(-7.93, 3.1, z, PI / 2, 2.6, 2.4); win(7.93, 3.1, z, -PI / 2, 2.6, 2.4); }   // wall slots (wallslots.json): windows only on the side walls, none on the back wall
+  if (!BIGHALL && !ZONED) for (const z of [1.8, 6.4]) { win(-7.93, 3.1, z, PI / 2, 2.6, 2.4); win(7.93, 3.1, z, -PI / 2, 2.6, 2.4); }   // wall slots (wallslots.json): windows only on the side walls, none on the back wall
   // a sunny light shaft through each side window and a pair of potted plants by the door (always there: a studio, not a stage)
-  if (!BIGHALL) for (const sx of [-1, 1]) beam(g, "#fff1c8", [sx * 7.6, 4.0, 4.0], [sx * 3.2, 0, 2.2], 1.7, 0.06);
-  if (!BIGHALL) { plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, th.plant2 ?? "#7a5cff"); }
+  if (!BIGHALL && !ZONED) for (const sx of [-1, 1]) beam(g, "#fff1c8", [sx * 7.6, 4.0, 4.0], [sx * 3.2, 0, 2.2], 1.7, 0.06);
+  if (!BIGHALL && !ZONED) { plant(g, -2.5, -6.3, 1.2); plant(g, 2.5, -6.3, 1.2, th.plant2 ?? "#7a5cff"); }
   // Dec 3 round 2: a lived-in room (Montra: the place is full): shelves with books, posters, a clock, a water cooler, a sofa corner, more plants. All off the piece spots and the door lane.
   const shelf = (x: number, z: number, ry: number) => {
     const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry; g.add(sg);
@@ -531,13 +605,15 @@ function buildroom(hq?: Hq): SetObj {
     const bc = ["#e5233b", "#2a9df4", "#ffc21f", "#3fbf6a", "#c77dff", "#ff8a1a", "#f2f2f2"], rr = seeded(Math.round(x * 10 + z));
     for (const y of [0.42, 0.9, 1.4]) { bx(sg, 1.22, 0.05, 0.4, T("#5a3a22"), 0, y - 0.22, 0.02); let bxp = -0.54; while (bxp < 0.52) { const w = 0.07 + rr() * 0.08, h = 0.28 + rr() * 0.2; bx(sg, w, h, 0.28, T(bc[Math.floor(rr() * bc.length)]), bxp + w / 2, y - 0.195 + h / 2, 0.08); bxp += w + 0.015; } }
   };
-  if (!BIGHALL) { shelf(-7.62, 4.1, PI / 2); shelf(7.62, 4.1, -PI / 2); }
+  if (!BIGHALL && !ZONED) { shelf(-7.62, 4.1, PI / 2); shelf(7.62, 4.1, -PI / 2); }
   const poster = (x: number, y: number, z: number, ry: number, c1: string, c2: string, w = 0.9, h = 1.25) => { const pg = new THREE.Group(); pg.position.set(x, y, z); pg.rotation.y = ry; g.add(pg); bx(pg, w + 0.1, h + 0.1, 0.04, T("#3a2a20"), 0, 0, 0); bx(pg, w, h, 0.05, T(c1), 0, 0, 0.01); bx(pg, w * 0.7, h * 0.35, 0.06, T(c2), 0, h * 0.18, 0.015); bx(pg, w * 0.7, h * 0.1, 0.06, T("#fff4e0"), 0, -h * 0.25, 0.015); };
   { const ck = new THREE.Group(); ck.position.set(0, 5.8, -6.9); g.add(ck); cy(ck, 0.45, 0.45, 0.08, T("#fff7ea"), 0, 0, 0.03, 0.02).rotation.x = PI / 2; bx(ck, 0.05, 0.3, 0.03, T("#222"), 0, 0.12, 0.09); bx(ck, 0.22, 0.04, 0.03, T("#222"), 0.1, 0, 0.09); }
-  if (!BIGHALL) { const wc = new THREE.Group(); wc.position.set(-7.1, 0, -5.9); g.add(wc); bx(wc, 0.5, 1.0, 0.5, T("#e8eef2"), 0, 0.5, 0, 0.02); cy(wc, 0.17, 0.17, 0.5, T("#7fd0ff"), 0, 1.25, 0, 0.02); bx(wc, 0.1, 0.1, 0.1, T("#e5233b"), 0.12, 0.9, 0.27); }
-  if (!BIGHALL) { const sf = new THREE.Group(); sf.position.set(7.0, 0, 6.0); sf.rotation.y = -PI / 2; g.add(sf); bx(sf, 2.2, 0.45, 0.9, T("#c44b3a"), 0, 0.28, 0, 0.02); bx(sf, 2.2, 0.8, 0.25, T("#c44b3a"), 0, 0.65, -0.35, 0.02); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), -1.05, 0.5, 0); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), 1.05, 0.5, 0); }
-  if (!BIGHALL) { plant(g, -7.2, -3.0, 1.1); plant(g, 7.2, -3.0, 1.1, "#2a9df4"); plant(g, -7.1, 1.0, 1.0, "#ffc21f"); plant(g, 7.1, 1.0, 1.0, "#e5233b"); }
+  if (!BIGHALL && !ZONED) { const wc = new THREE.Group(); wc.position.set(-7.1, 0, -5.9); g.add(wc); bx(wc, 0.5, 1.0, 0.5, T("#e8eef2"), 0, 0.5, 0, 0.02); cy(wc, 0.17, 0.17, 0.5, T("#7fd0ff"), 0, 1.25, 0, 0.02); bx(wc, 0.1, 0.1, 0.1, T("#e5233b"), 0.12, 0.9, 0.27); }
+  if (!BIGHALL && !ZONED) { const sf = new THREE.Group(); sf.position.set(7.0, 0, 6.0); sf.rotation.y = -PI / 2; g.add(sf); bx(sf, 2.2, 0.45, 0.9, T("#c44b3a"), 0, 0.28, 0, 0.02); bx(sf, 2.2, 0.8, 0.25, T("#c44b3a"), 0, 0.65, -0.35, 0.02); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), -1.05, 0.5, 0); bx(sf, 0.25, 0.65, 0.9, T("#a83a2c"), 1.05, 0.5, 0); }
+  if (!BIGHALL && !ZONED) { plant(g, -7.2, -3.0, 1.1); plant(g, 7.2, -3.0, 1.1, "#2a9df4"); plant(g, -7.1, 1.0, 1.0, "#ffc21f"); plant(g, 7.1, 1.0, 1.0, "#e5233b"); }
   const lights = mkLights(["#fff3e0", "#d9b58e", 1.55], ["#fff0d6", 2.3, [5, 11, 9]], [["#fff0d0", 30, [0, 5.8, -1], 14], ["#fff0d0", 26, [0, 5.8, -5], 14], ["#ffe2b0", 26, [-5, 5.0, 2], 12], ["#ffe2b0", 26, [5, 5.0, 2], 12]], 13);
+  // Dec 9 LIVE zones: each zone has its own LIGHT (colour + strength) so the big areas of the picture (floor, walls, the person) read differently from zone to zone, not only the decor
+  if (ZONED) { const zl = ZONE_LIGHT[th.zone ?? ""]; if (zl) lights.forEach((l) => { l.color.lerp(new THREE.Color(zl[0]), zl[1]); l.intensity *= zl[2]; }); }
   const spots: Record<string, V3> = {
     hero: [0, 0, 0], spot: [0, 0, 0], door: [0, 0, -6.2], workL: [-1.7, 0, -1.6], workR: [1.7, 0, -1.6], outside: [0, 0, -9.4],
     p1: [2.5, 0, -2.4], p2: [-2.5, 0, -2.4], p3: [4.7, 0, -2.0], p4: [-4.7, 0, -2.0],
