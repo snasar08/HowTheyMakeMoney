@@ -171,7 +171,7 @@ def run(path: str, style: str, strict: bool = False) -> dict:
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             plan = toon.make_plan(script, None)
-            shots = toon.ah_shots(plan)
+            shots = toon.ah_shots(plan, search=False)
     except (ValueError, KeyError, AssertionError) as e:      # the planner refuses a plan it cannot draw (e.g. an idle act in a build room): that is a missing piece too
         return dict(lines=[], missing=[dict(kind="planner_error", name=type(e).__name__, why=str(e)[:300])], notes=[], skipped=[], style=style, script=str(path), ok=False)
     res = check_script(script, plan, shots, style)

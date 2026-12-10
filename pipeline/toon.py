@@ -2059,7 +2059,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0) -> None:
                          "chars": [dict(shots[0]["chars"][0])] if shots[0].get("chars") else last["chars"][:1]})
 
 
-def ah_shots(plan: dict) -> list:
+def ah_shots(plan: dict, search: bool | None = None) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None
     prev_acts: list = []
@@ -2399,6 +2399,10 @@ def ah_shots(plan: dict) -> list:
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)
+    if plan.get("hands") and search is not False:      # Dec 10: the plan-time render search on the gate's own measures (pipeline/shot_search.py); SHOT_SEARCH=0 or search=False (plan_check) skips it
+        from . import shot_search as _ss
+        if _ss.enabled():
+            _ss.run_hands(shots, plan)
     return shots
 
 
