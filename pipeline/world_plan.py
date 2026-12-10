@@ -54,6 +54,12 @@ def repeat_key(c: dict, part: dict) -> tuple:
     return (c["bg"], c["h"], c["size"], part.get("side", 0), part.get("kind"))
 
 
+def same_pic_keys(c: dict, part: dict, pic: str) -> list:
+    """the same picture (a tower line after a tower line) must not come back from the same side at the same camera height and hero place, nor at the same height and size from any side:
+    both look like the same frame to the SSIM repeat gate (lego12 shots 2 and 11: stack, high, near / from the other side)"""
+    return [(pic, part.get("kind"), part.get("side", 0), c["h"], c["pos"]), (pic, part.get("kind"), c["h"], c["size"])]
+
+
 def measure_node(props: dict, cands: list) -> list:
     """run planprobe.mjs on `props` + the candidates; returns the probe dicts (each carries "cand")"""
     p = copy.copy(props)
@@ -145,12 +151,12 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     def walk() -> tuple[dict, list, list]:
         """reel order: the best-ranked composition whose measured camera passes the gate functions next to the shots chosen before it"""
         chosen: dict = {}
-        used, meta, keys = [], [], set()
+        used, meta, keys, pkeys = [], [], set(), set()
         need, unsolv = [], []
         done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
         for pi, q, si in comp_ps:
             pic = str(lines[q["line"]].get("pic", ""))
-            ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"]) if repeat_key(c, q) not in keys and (pi, key(c)) not in bad][:limit]
+            ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"]) if repeat_key(c, q) not in keys and not any(k in pkeys for k in same_pic_keys(c, q, pic)) and (pi, key(c)) not in bad][:limit]
             pj, pcomp = prev_act(pi, q, chosen)
             near = [x for sj in sorted(done) if si - 3 <= sj < si for x in done[sj]]
             pick, unmeasured, best = None, [], None
@@ -178,6 +184,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             used.append(v[0])
             meta.append((pic, q["kind"]))
             keys.add(repeat_key(v[0], q))
+            pkeys.update(same_pic_keys(v[0], q, pic))
             done[si] = M.get(mk, [])
         return chosen, need, unsolv
 

@@ -60,6 +60,8 @@ def test_planner_walks_the_ranking_until_the_gate_functions_pass():
         assert full["parts"][pi]["comp"]["bg"] != comp["bg"], (pi, "kept the failing composition")
     keys = [wp.repeat_key(q["comp"], q) for q in full["parts"] if q.get("comp")]
     assert len(keys) == len(set(keys))      # the repeat key (background + height + size + side) never repeats
+    pk = [k for q in full["parts"] if q.get("comp") for k in wp.same_pic_keys(q["comp"], q, str(full["lines"][q["line"]]["pic"]))]
+    assert len(pk) == len(set(pk))      # ... nor the same picture from the same side at the same height and place
 
 
 def test_planner_reports_a_part_no_composition_can_solve():
