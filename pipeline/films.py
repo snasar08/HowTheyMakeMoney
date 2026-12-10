@@ -3,14 +3,21 @@
 Queue = content/films2d/NNN-slug.json (top level only; subfolders such as content/films2d/test/ are never queued).
 Film json keys used here: "status" (draft | ready | delivered), "title", "description", "tags", "posted_at" (set on delivery).
 Ids >= 900 are internal test / reference films and are skipped FOREVER (INTERNAL_MIN, hard-coded on purpose).
-Cadence: one film every 3 days (CADENCE_DAYS), counted in New York calendar days from the last delivered film's posted_at
-(date based, so a daily 13:00 UTC cron never misses by a few minutes). Publish time = 17:00 America/New_York on the due day.
+Cadence (Sam, Dec 10): 3 films a week, fixed days Monday / Wednesday / Friday (FILM_WEEKDAYS) at 17:00 America/New_York.
+A film is due when today (New York date) is one of those days and no film was delivered yet today. A run that is late the same
+day still posts, at now + 15 min; a missed day is not made up (the next film day takes the next film).
 
   python -m pipeline.films due [--dry] [--file F] [--force]   print + write GITHUB_OUTPUT: go, file, id, publish_at
   python -m pipeline.films thumb film.mp4 thumb.jpg           1280x720 JPEG from a frame of the film
   python -m pipeline.films notes film.json notes.md           release body (title + description)
   python -m pipeline.films upload film.json film.mp4 thumb.jpg PUBLISH_AT_ISO   FILM_UPLOAD=youtube only; never raises
-  python -m pipeline.films mark film.json PUBLISH_AT_ISO [release_url] [youtube_url]
+  python -m pipeline.films mark film.json PUBLISH_AT_ISO [release_url] [youtube_url] [thumb_set true|false]
+  python -m pipeline.films thumbfix [--dry]                   retry thumbnails.set for delivered films whose "thumb_set" is false (stats.yml)
+
+Thumbnails (Sam, Dec 10: "maybe the most important thing"): the designed thumbnail content/films2d/NNN-slug-thumb.jpg is made and
+checked by pipeline.thumb_check before a film is "ready", and films.yml verifies it again (blocking). With FILM_UPLOAD=youtube the
+upload sets it right after the video; if thumbnails.set fails the film json gets "thumb_set": false and `thumbfix` (stats.yml,
+daily) retries until it works, so a film never keeps the wrong frame silently.
 """
 from __future__ import annotations
 
@@ -26,7 +33,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 FILMS = ROOT / "content" / "films2d"
 TZ = ZoneInfo(os.environ.get("CHANNEL_TZ", "America/New_York"))
-CADENCE_DAYS = 3
+FILM_WEEKDAYS = (0, 2, 4)  # Monday, Wednesday, Friday (date.weekday())
 PUBLISH_HOUR = 17          # 17:00 New York time
 RUN_LATE_UTC = 16          # films.yml runs 13:00 UTC; after 16:00 UTC the next run is tomorrow
 INTERNAL_MIN = 900         # ids 900+ never post (internal / reference films)
@@ -75,12 +82,25 @@ def last_posted(items) -> dt.datetime | None:
     return max(stamps) if stamps else None
 
 
+def delivered_days(items) -> set[dt.date]:
+    out = set()
+    for n, p, f in items:
+        if f.get("status") == "delivered" and f.get("posted_at"):
+            try:
+                out.add(_parse(f["posted_at"]).astimezone(TZ).date())
+            except ValueError:
+                pass
+    return out
+
+
+def is_film_weekday(d: dt.date) -> bool:
+    return d.weekday() in FILM_WEEKDAYS
+
+
 def is_due(items, now: dt.datetime) -> bool:
-    """True when no film was ever delivered, or the last delivery is >= 3 New York calendar days before today."""
-    last = last_posted(items)
-    if last is None:
-        return True
-    return (now.astimezone(TZ).date() - last.astimezone(TZ).date()).days >= CADENCE_DAYS
+    """True when today (New York) is a film day (Mon/Wed/Fri) and no film was delivered today yet."""
+    today = now.astimezone(TZ).date()
+    return is_film_weekday(today) and today not in delivered_days(items)
 
 
 def next_ready(items):
@@ -91,30 +111,23 @@ def next_ready(items):
 
 
 def film_days(now: dt.datetime, items=None, ahead: int = 3) -> set[dt.date]:
-    """New York dates that have (or will have) a long-form film: days a film was delivered, plus the next
-    due dates for the ready films (first one today or 3 days after the last, then every 3 days).
+    """New York dates that have (or will have) a long-form film: days a film was delivered, plus the next film days
+    (Mon/Wed/Fri) for the ready films, one per ready film (at most `ahead`), starting with the next films.yml run.
     Shorts use this (Sam, Nov 19): 2 Shorts a day, but only 1 Short on a film day."""
     if items is None:
         if paused():
             return set()
         items = queue()
-    out = set()
-    for n, p, f in items:
-        if f.get("status") == "delivered" and f.get("posted_at"):
-            try:
-                out.add(_parse(f["posted_at"]).astimezone(TZ).date())
-            except ValueError:
-                pass
+    out = delivered_days(items)
     ready = [x for x in items if x[2].get("status") == "ready"][:ahead]
     if ready:
         # date of the next films.yml run (13:00 UTC; counted as missed 3 h later): that's when a due film goes out
         u = now.astimezone(dt.timezone.utc)
-        today = u.date() + dt.timedelta(days=1 if u.hour >= RUN_LATE_UTC else 0)
-        last = last_posted(items)
-        d = today if last is None else max(today, last.astimezone(TZ).date() + dt.timedelta(days=CADENCE_DAYS))
+        d = u.date() + dt.timedelta(days=1 if u.hour >= RUN_LATE_UTC else 0)
         for _ in ready:
+            while not is_film_weekday(d) or d in out:
+                d += dt.timedelta(days=1)
             out.add(d)
-            d += dt.timedelta(days=CADENCE_DAYS)
     return out
 
 
@@ -154,7 +167,9 @@ def decide(items, now: dt.datetime, dry: bool = False, file: str = "", force: bo
             return _go(pick[1], now, "dry run of the next ready film")
         return _go(ROOT / TEST_FILM, now, "dry run, no ready film: test film")
     if not force and not is_due(items, now):
-        return {"go": False, "why": f"last film posted {last_posted(items):%Y-%m-%d}, next one {CADENCE_DAYS} days after"}
+        today = now.astimezone(TZ).date()
+        why = "a film already went out today" if today in delivered_days(items) else f"{today:%A} is not a film day (Mon/Wed/Fri)"
+        return {"go": False, "why": why}
     pick = next_ready(items)
     if not pick:
         return {"go": False, "why": "due, but no film with status ready"}
@@ -176,7 +191,7 @@ def thumb(mp4: str, out: str, at: float | None = None) -> None:
 
 # Same easy shape for every film (Sam, Nov 19: "a description which is easy to all of them"): the film's own
 # "description" is just its story in 1-2 plain sentences; these lines are added the same way every time.
-DESC_END = ("A new silent story every 3 days. Subscribe so you don't miss the next one.\n"
+DESC_END = ("A new silent story every Monday, Wednesday and Friday. Subscribe so you don't miss the next one.\n"
             "Short money stories every day: @HowTheyMakeMoneyDaily\n\n"
             "#animation #shortfilm #money")
 
@@ -190,7 +205,7 @@ def notes(film: dict) -> str:
     return f"# {film.get('title', '')}\n\n{description(film)}\n\nTags: {', '.join(film.get('tags', []))}\n"
 
 
-def mark(path: Path, posted: str, release_url: str = "", youtube_url: str = "") -> None:
+def mark(path: Path, posted: str, release_url: str = "", youtube_url: str = "", thumb_set: bool | None = None) -> None:
     f = json.loads(path.read_text(encoding="utf-8"))
     f["status"] = "delivered"
     f["posted_at"] = posted
@@ -198,7 +213,54 @@ def mark(path: Path, posted: str, release_url: str = "", youtube_url: str = "") 
         f["release"] = release_url
     if youtube_url:
         f["youtube"] = youtube_url
+        if thumb_set is not None:
+            f["thumb_set"] = bool(thumb_set)   # false = thumbfix retries it
     path.write_text(json.dumps(f, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def video_id(url: str) -> str:
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/shorts/)([\w-]{6,})", url or "")
+    return m.group(1) if m else ""
+
+
+def thumb_todo(items) -> list[tuple[int, Path, dict]]:
+    """delivered films that are on YouTube but whose thumbnail was not set (thumb_set false)"""
+    return [(n, p, f) for n, p, f in items
+            if f.get("status") == "delivered" and video_id(f.get("youtube", "")) and f.get("thumb_set") is False]
+
+
+def thumbfix(dry: bool = False) -> int:
+    """retry thumbnails.set for films whose upload could not set it. Never raises; failures stay thumb_set false (retried next run)."""
+    jobs = thumb_todo(queue())
+    print(f"[films] {len(jobs)} film thumbnails to retry")
+    if not jobs or dry:
+        for n, p, f in jobs:
+            print(f"  {p.name} {video_id(f['youtube'])}")
+        return 0
+    try:
+        from . import yt_upload
+        from .comment_replies import token
+        access = token()
+    except Exception as exc:
+        print(f"::warning title=film thumbnails::login failed ({exc!r}); will retry")
+        return 0
+    if not access:
+        print("::notice title=film thumbnails::YTC_* secrets not set; nothing retried")
+        return 0
+    for n, p, f in jobs:
+        img = p.with_name(p.stem + "-thumb.jpg")
+        if not img.exists():
+            print(f"::warning title=film thumbnails::{img.name} missing: a film must not go without its designed thumbnail")
+            continue
+        try:
+            yt_upload.set_thumb(video_id(f["youtube"]), img, access)
+        except Exception as exc:
+            print(f"::warning title=film thumbnails::{p.name}: {exc!r}; will retry")
+            continue
+        f["thumb_set"] = True
+        p.write_text(json.dumps(f, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[films] thumbnail set for {p.name}")
+    return 0
 
 
 def upload(film_path: Path, mp4: Path, thumb_img: Path, posted: str) -> dict | None:
@@ -212,7 +274,7 @@ def upload(film_path: Path, mp4: Path, thumb_img: Path, posted: str) -> dict | N
         film = json.loads(film_path.read_text(encoding="utf-8"))
         film.setdefault("id", film_path.stem)
         film["description"] = description(film)
-        res =yt_upload.upload_film(mp4, film, _parse(posted), thumb_img)
+        res = yt_upload.upload_film(mp4, film, _parse(posted), thumb_img)
         if res is None:
             print(f"::warning title=film upload::YouTube upload failed: Sam must upload {mp4.name} from the release by hand")
         return res
@@ -253,11 +315,15 @@ def main(a: list[str]) -> int:
     if cmd == "upload":
         res = upload(Path(a[1]), Path(a[2]), Path(a[3]), a[4])
         print("RESULT", json.dumps(res))
-        _gh_out({"yt_url": (res or {}).get("url", "")})
+        # thumb_set: true only when thumbnails.set worked; false (or no thumbnail passed) makes `thumbfix` retry it
+        _gh_out({"yt_url": (res or {}).get("url", ""), "thumb_set": "true" if (res or {}).get("thumbnail") else "false"})
         return 0
     if cmd == "mark":
-        mark(Path(a[1]), a[2], a[3] if len(a) > 3 else "", a[4] if len(a) > 4 else "")
+        ts = a[5].lower() if len(a) > 5 and a[5] else ""
+        mark(Path(a[1]), a[2], a[3] if len(a) > 3 else "", a[4] if len(a) > 4 else "", None if ts == "" else ts == "true")
         return 0
+    if cmd == "thumbfix":
+        return thumbfix("--dry" in a)
     print(__doc__)
     return 1
 
