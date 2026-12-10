@@ -1,0 +1,191 @@
+bundle 15.9s
+still 10 11.1s
+still 25 10.9s
+still 54 12.7s
+still 70 12.5s
+still 103 11.0s
+still 123 10.9s
+still 160 11.3s
+still 181 11.8s
+still 221 11.7s
+still 242 11.7s
+still 278 11.2s
+still 294 11.3s
+still 323 12.8s
+still 338 12.7s
+still 367 11.7s
+still 383 11.7s
+still 413 9.4s
+still 429 9.2s
+still 461 12.1s
+still 478 12.0s
+still 510 11.2s
+still 526 11.0s
+still 558 9.3s
+still 574 9.2s
+still 606 11.1s
+still 623 11.0s
+still 655 13.8s
+still 671 13.5s
+still 703 10.5s
+still 719 10.3s
+still 751 12.0s
+still 768 12.2s
+still 791 12.4s
+still 795 12.5s
+still 809 10.9s
+still 821 10.8s
+bundle 3.5s
+still 11 9.3s
+still 27 9.4s
+still 56 10.3s
+still 72 10.5s
+still 101 11.4s
+still 117 11.6s
+still 146 9.2s
+still 162 9.5s
+still 191 11.4s
+still 207 11.6s
+still 237 10.2s
+still 253 9.9s
+still 285 8.7s
+still 301 8.6s
+still 333 8.7s
+still 349 8.6s
+still 381 8.6s
+still 397 8.5s
+still 429 10.6s
+still 445 10.5s
+still 477 8.9s
+still 493 9.0s
+still 525 10.2s
+still 541 10.3s
+still 573 10.6s
+still 589 10.5s
+still 621 9.6s
+still 637 9.7s
+still 669 10.8s
+still 685 10.9s
+bundle 3.5s
+still 11 9.9s
+still 27 10.0s
+still 56 10.6s
+still 72 10.6s
+still 101 8.9s
+still 117 9.0s
+still 146 10.4s
+still 162 10.4s
+still 191 9.0s
+still 207 9.1s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 11, 12, 13, 14, 15]
+[shot_search]   why: {"1": ["repeated_shot"], "4": ["repeated_shot"], "5": ["bystander_big", "face_hidden", "bystander_big", "face_hidden", "face_cut", "face_cut"], "6": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["face_cut", "face_cut", "jersey_colour", "jersey_colour"], "15": ["object_cut", "object_cut"]}
+[shot_search] round 1: 15 candidates (33 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 12, 13, 15]
+[shot_search]   why: {"1": ["repeated_shot"], "4": ["repeated_shot"], "5": ["bystander_big", "face_hidden", "bystander_big", "face_hidden", "face_cut", "face_cut"], "6": ["repeated_shot"], "10": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "15": ["object_cut", "object_cut"]}
+[shot_search] round 2: 5 candidates (38 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 6, 10, 12, 13, 15]
+[shot_search]   why: {"1": ["repeated_shot"], "4": ["repeated_shot"], "5": ["face_cut", "face_cut"], "6": ["repeated_shot"], "10": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "15": ["object_cut", "object_cut"]}
+[shot_search] {"changed": [5, 11, 14], "unresolved": [1, 4, 5, 6, 10, 12, 13, 15], "rounds": 3, "failing": [4, 5, 10, 12, 13, 15], "renders": 38, "cached": 0, "failed": 0, "seconds": 839.7}
+bundle 3.6s
+still 10 11.2s
+still 25 10.9s
+still 54 12.6s
+still 70 12.5s
+still 103 11.0s
+still 123 11.2s
+still 160 11.4s
+still 181 11.8s
+still 221 11.8s
+still 242 11.6s
+still 278 10.7s
+still 294 10.6s
+still 323 12.6s
+still 338 12.6s
+still 367 11.7s
+still 383 11.6s
+still 413 9.3s
+still 429 9.1s
+still 461 12.1s
+still 478 11.9s
+still 510 10.9s
+still 526 10.9s
+still 558 9.3s
+still 574 9.3s
+still 606 11.2s
+still 623 10.9s
+still 655 13.5s
+still 671 13.3s
+still 703 9.5s
+still 719 9.7s
+still 751 12.0s
+still 768 12.2s
+still 791 12.4s
+still 795 12.4s
+still 809 10.8s
+still 821 10.7s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 278,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 294,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 15,
+   "frame": 751,
+   "detail": "the product touches or leaves the frame edge [-1.183, -0.802, 1.188, 0.571]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 15,
+   "frame": 768,
+   "detail": "the product touches or leaves the frame edge [-1.272, -0.839, 0.981, 0.595]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 7: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 8: blurred-picture difference 33.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 0: blurred-picture difference 33.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 65.80000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.051,
+  "jersey_colour_fails": 0
+ }
+}
