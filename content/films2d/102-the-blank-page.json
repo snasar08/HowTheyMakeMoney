@@ -23,7 +23,7 @@
  ],
  "cast": {
   "hero": {
-   "skin": "#b27a52"
+   "skin": "#a06a44"
   },
   "nova": {
    "band": "#2fa8a0"
@@ -1997,13 +1997,12 @@
       "text": "10:00"
      }
     ]
-   }
+   },
+   "bright": 2.2
   },
   {
    "words": "NOBODY",
-   "red": [
-    "NOBODY"
-   ],
+   "red": [],
    "pos": "tr",
    "beat": {
     "set": "hill",
