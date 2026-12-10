@@ -52,7 +52,7 @@ export function placeHands(cm: THREE.PerspectiveCamera, a: THREE.Vector3, b: THR
   const rh = new THREE.Vector3(r.x, 0, r.z).normalize(), bh = new THREE.Vector3(bk.x, 0, bk.z).normalize(), p3 = new THREE.Vector3();
   const visLen = (h: THREE.Vector3, dir: THREE.Vector3) => { let ln = 0, prev = h.clone().project(cm); for (let i = 1; i <= 40; i++) { p3.copy(h).addScaledVector(dir, LF * i / 40).project(cm); if (p3.z > 1 || Math.abs(p3.x) > 1 || Math.abs(p3.y) > 1) return ln; ln += Math.hypot((p3.x - prev.x) * 9 / 32, (p3.y - prev.y) / 2); prev.copy(p3); } return ln; };
   const dirs2 = hs.map((h, i) => { const sg = i === 0 ? -1 : 1; let best = dirs[i], bl = 9;
-    for (const th of [90, 70, 50, 30, 10]) { const a = (th * Math.PI) / 180, dd = bh.clone().multiplyScalar(Math.cos(a)).addScaledVector(rh, sg * Math.sin(a)).normalize(), l = visLen(h, dd); if (l < bl - 1e-6) { bl = l; best = dd; } }
+    for (const th of [90, 70, 50, 30, 10, 110, 130]) { const a = (th * Math.PI) / 180, dd = bh.clone().multiplyScalar(Math.cos(a)).addScaledVector(rh, sg * Math.sin(a)).normalize(), l = visLen(h, dd); if (l < bl - 1e-6) { bl = l; best = dd; } }
     return best; });
   return { hands: hs, dirs: dirs2, lens: hs.map(() => LF) };
 }
