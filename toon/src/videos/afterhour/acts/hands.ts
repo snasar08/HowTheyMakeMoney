@@ -340,7 +340,8 @@ const pour: Body = (c, th, G, hero) => {
   const stm = hot ? steam(glass, new Vec(0, vTop + 0.02, 0), c.seed) : null;
   const c0 = new THREE.Color(milk ? "#a8671f" : hot && bag ? th.liquid : th.liquid), c1 = new THREE.Color(milk ? "#d6a56a" : hot && bag ? "#a8671f" : th.liquid);
   return (t) => {
-    const tip = seg(t, 0.15, 1.1), back = seg(t, 1.9, 2.4), th2 = tip * MAXTILT * (1 - back * 0.85), fill = seg(t, 0.9, 2.0);
+    const tip = seg(t, 0.15, 1.1), back = RIGS.has(hero) ? seg(t, 2.7, 3.2) : seg(t, 1.9, 2.4),   // Dec 10: an insert rig holds the tilt until 2.7 s: every pour insert (starts at 0.6 s, <= 1.8 s long) shows the steady pour, never the kettle lifting away
+           th2 = tip * MAXTILT * (1 - back * 0.85), fill = seg(t, 0.9, 2.0);
     const r = new THREE.Matrix4().makeRotationZ(th2), local = TIP.clone().applyMatrix4(r);          // the spout / neck tip
     const rise = 0.05 * Math.sin(t * 16) * tip * (1 - fill);
     const mouth = mouth0.clone().add(new Vec(0, 0.05 * (1 - tip) + rise, 0));

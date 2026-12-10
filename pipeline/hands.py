@@ -871,7 +871,7 @@ def ah_hands(shots: list, plan: dict) -> None:
                 ins_objs.append(a["arg"].get("obj"))
                 if pal:
                     a["arg"]["bg"] = pal[n_ins % len(pal)]                            # the backdrop colour rotates through the brand palette
-                if base[len(ACT_PREFIX):] in INS_OFF and not float(a.get("off") or 0):       # Dec 10 (tea12 shot 13, obj_small 12.3%): an insert starts where the step is STEADY (the jug already tipped, the stream falling), not at the arrival: the object's extent stays put, so it is framed bigger
+                if base[len(ACT_PREFIX):] in INS_OFF:       # Dec 10 (tea12 shot 13, obj_small 12.3%): an insert starts where the step is STEADY (the jug already tipped, the stream falling), not at the arrival: the object's extent stays put, so it is framed bigger. Dec 10 (tea13 shot 11, off 1.5: the kettle already lifting away over no stream): EVERY pour insert starts there, a continuation piece too
                     a["off"] = INS_OFF[base[len(ACT_PREFIX):]]
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
                 a["arg"]["t0"] = float(a.get("off") or 0)

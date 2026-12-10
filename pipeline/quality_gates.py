@@ -257,10 +257,10 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
 HELD_UP_MAX, SIGN_PARTIAL, SPOUT_AWAY_MIN = 100.0, (0.03, 0.97), 40.0      # Dec 10 (tea13 shot 11 / shot 1): a held vessel's up-axis stays within 100 degrees of vertical; wall text is fully visible (>= 97% of its surface in the frame and not behind him) or fully hidden (< 3%)
 
 
-def check_held(probes: list[dict]) -> list[dict]:
+def check_held(probes: list[dict], shots: list[dict] | None = None) -> list[dict]:
     """Dec 10 (tea13 shot 11: a kettle upside down / sideways over no cup; shot 1: his head over half of the LEAF & CO sign). Probe-based, one fail per rule and shot:
     held_tilt = a held vessel's up-axis past 100 degrees from vertical; spout_off_target = while it pours its spout tip is not over the cup's rim circle and above its rim;
-    spout_away = while it pours its spout points within 40 degrees of straight away from the lens; spout_hidden / cup_hidden = while it pours the spout tip / the cup's rim is behind the vessel's own body; wall_text_partial = a wall sign that is neither fully visible nor fully hidden."""
+    pour_not_shown = a pour insert frame with no stream; spout_away = while it pours its spout points within 40 degrees of straight away from the lens; spout_hidden / cup_hidden = while it pours the spout tip / the cup's rim is behind the vessel's own body; wall_text_partial = a wall sign that is neither fully visible nor fully hidden."""
     fails, seen = [], set()
     for p in probes:
         sh, f = p.get("shot"), p.get("f")
@@ -274,6 +274,8 @@ def check_held(probes: list[dict]) -> list[dict]:
         if h:
             if float(h.get("up", 0)) > HELD_UP_MAX:
                 add("held_tilt", f"the held vessel's up-axis is {h.get('up')} degrees from vertical (> {HELD_UP_MAX:.0f}): it is upside down / sideways")
+            if not h.get("pouring") and p.get("rig") and shots is not None and 0 <= sh < len(shots) and (shots[sh].get("act") or {}).get("kind") == "hand_pour":
+                add("pour_not_shown", "a pour insert whose vessel is not pouring in this frame (no stream: it is lifting away / not yet tipped)")      # tea13 shot 11: the kettle already lifting away over no stream
             if h.get("pouring"):
                 if not h.get("over"):
                     add("spout_off_target", "the pouring spout is not above the cup (its rim circle)")
@@ -430,7 +432,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -496,7 +498,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_held(probes) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_held(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)

@@ -70,3 +70,18 @@ def test_planned_tea_reel_has_no_repeated_mid_key():
     for s in sh:
         if s["act"]["kind"] == "hand_pour":
             assert hands.pour_side_ok(s["view"])
+
+
+def test_pour_insert_must_show_the_pour():
+    shots = [{"act": {"kind": "hand_pour"}}] * 12
+    p = _p({**GOOD, "pouring": False, "up": 7}, shot=11)
+    p["rig"] = True
+    assert [x["rule"] for x in qg.check_held([p], shots)] == ["pour_not_shown"]
+    assert qg.check_held([{**p, "held": GOOD}], shots) == []
+
+
+def test_every_pour_insert_starts_in_the_steady_pour():
+    from pipeline import toon
+    sc = json.loads(TEA.read_text(encoding="utf-8"))
+    ins = [s["act"] for s in toon.ah_shots(toon.make_plan(sc)) if s["act"]["kind"] == "hand_pour"]
+    assert ins and all(float(a.get("off") or 0) == hands.INS_OFF["pour"] for a in ins)
