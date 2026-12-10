@@ -368,7 +368,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const grip = new THREE.Group(), gi = unit(pr, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; g.add(grip);      // round 7 hands_empty: the insert shows ONE item of the row held in both hands (a hand close-up), the only forearm insert of the line
     { const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3); }      // the forearm rig's hands reach up to 0.4 half-frame-heights below the detail point: the held object hangs 0.25 below it, between them
     const gw = 3.4, ws = workStack(g, th, phi, -6, 1.5, 4.8);
-    return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 15.5, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
+    return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 16.5, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
       heroAt: (t) => ws.heroAt(t), tools: ws.tools,
       tick: (t) => { ws.tick(); items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }); } };      // round 10: he takes a brick off the heap and stacks it at the end of the row
   }
