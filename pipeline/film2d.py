@@ -119,7 +119,7 @@ def split(beats: list, shards: int = 20) -> list:
     return out
 
 
-THUMB_KEYS = ("red", "pos", "size", "bright", "lift")
+THUMB_KEYS = ("red", "pos", "size", "bright", "lift", "back", "backO", "blur", "rim", "hl")
 
 
 def _thumb_over(th: dict, **extra) -> dict:
@@ -177,13 +177,13 @@ if __name__ == "__main__":
         props, frames = plan_thumbs(f)
         out = Path(sys.argv[3])
         out.write_text(json.dumps(props), encoding="utf-8")
-        for kind in ("face", "heads"):   # the two mask passes of pipeline/thumb_check.py
+        for kind in ("face", "heads", "obj"):   # the three mask passes of pipeline/thumb_check.py
             mp = json.loads(json.dumps(props))
             mp["d2"]["film"]["mask"] = kind
             out.with_name(out.stem + f"_{kind}" + out.suffix).write_text(json.dumps(mp), encoding="utf-8")
         fr = ",".join(map(str, frames))
-        print("toon/stills.txt lines (full size, in this order: normal, face, heads):")
-        for suffix in ("", "_face", "_heads"):
+        print("toon/stills.txt lines (full size, in this order: normal, face, heads, obj):")
+        for suffix in ("", "_face", "_heads", "_obj"):
             print(f"Film2D {fr} 1 {out.stem}{suffix}{out.suffix}")
     elif cmd == "table":
         print(table(f))
