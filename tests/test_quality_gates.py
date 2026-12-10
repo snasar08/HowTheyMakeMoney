@@ -332,7 +332,7 @@ def test_quick_mode_gives_the_same_verdict_on_the_tt50_repeat(tmp_path, monkeypa
         if quick:
             keep = set(qg.quick_frames([p["f"] for p in probes], shots))
             probes = [p for p in probes if p["f"] in keep]
-            assert len(probes) == 3 and {p["shot"] for p in probes} == {0, 1, 2}
+            assert len(probes) == 6 and {p["shot"] for p in probes} == {0, 1, 2}      # a 2-frame set is kept whole
         v = qg.check_repeat(probes, str(prefix_dir / "g_"), shots)
         return sorted((x["rule"], x["shot"]) for x in v)
 
@@ -348,5 +348,5 @@ def test_quick_mode_switch_and_frames(monkeypatch):
     monkeypatch.setenv("QG_QUICK", "1")
     assert qg.quick_on()
     shots = [{"a": 0, "n": 10}, {"a": 10, "n": 10}]
-    assert qg.quick_frames([2, 6, 12, 16], shots) == [6, 16]      # the frame the repeat check judges: ps[len // 2]
-    assert qg.quick_frames([5, 15], shots) == [5, 15]
+    assert qg.quick_frames([2, 6, 12, 16], shots) == [2, 6, 12, 16]      # the 2-frame gate set is kept whole
+    assert qg.quick_frames([1, 3, 5, 7, 9, 12], shots) == [1, 5, 12]      # more than 2: the earliest + the frame the repeat check judges (ps[len // 2])
