@@ -1972,7 +1972,7 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "desk",
+    "set": "couch",
     "cam": {
      "from": [
       606,
@@ -1998,7 +1998,7 @@
      }
     ]
    },
-   "bright": 2.8
+   "bright": 1.5
   },
   {
    "words": "NOBODY",

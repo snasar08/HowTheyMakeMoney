@@ -2362,7 +2362,7 @@
    ],
    "pos": "tr",
    "beat": {
-    "set": "spot",
+    "set": "street",
     "cam": {
      "from": [
       606,
@@ -2385,12 +2385,9 @@
       "y": 425,
       "s": 3.4
      }
-    ],
-    "arg": {
-     "x": 520
-    }
+    ]
    },
-   "bright": 2.4
+   "bright": 1.5
   },
   {
    "words": "365 DAYS",
