@@ -1,1 +1,1 @@
-{"props": "ci/gate_props/messi.json", "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
+{"props": "ci/gate_props/taylor.json", "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}

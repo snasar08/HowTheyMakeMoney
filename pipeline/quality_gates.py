@@ -654,7 +654,8 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             def run_ok(c):
                 zs = [c if k == i else z for k, z in seq]
                 return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
-            nxt = next((c for c in range(len(zones)) if c not in avoid and not tried & (1 << c) and run_ok(c)), None)
+            cand = [c for c in range(len(zones)) if c not in avoid and not tried & (1 << c) and run_ok(c)]
+            nxt = max(cand, key=lambda c: min([_toon.zone_distance(zones[c], zones[a]) for a in avoid if a is not None] or [1.0]), default=None)      # Dec 9: the zone whose colour is FARTHEST from the zones of the shots it repeats (two dark zones look alike)
             if nxt is None:
                 nxt = next((c for c in range(len(zones)) if c != s["zi"] and not tried & (1 << c) and run_ok(c)), None)
             if nxt is not None:
@@ -709,7 +710,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             nxt = next((k for k, v in enumerate(tab) if v not in usedv and not tried & (1 << k) and (shots[i]["pic"] == "mid" or wide_combo({"pic": shots[i]["pic"], "wr": v})[1:] not in {wide_combo(x)[1:] for j, x in enumerate(shots) if j != i and wide_combo(x)})), None)
             if nxt is not None:
                 shots[i]["_wtried"] = tried | (1 << nxt); shots[i]["wr"] = dict(tab[nxt]); done.append(f"shot {i}: picture variant hides something - the next unused camera variant")
-    for i in sorted(by.get("wide_repeat", set()) | by.get("repeated_shot", set()) | by.get("repeated_picture", set())):      # Dec 8: a wide / crowd / face picture takes the next UNUSED camera variant of the ledger tables
+    for i in sorted(by.get("wide_repeat", set()) | by.get("repeated_shot", set()) | by.get("repeated_picture", set()) | {k for k in by.get("subject_occluded", set()) if 0 <= k < len(shots) and shots[k].get("pic") == "face"}):      # Dec 8: a wide / crowd / face picture takes the next UNUSED camera variant of the ledger tables
         if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd") and shots[i].get("wr"):
             tab = _toon.WIDE_VARIANTS if shots[i]["pic"] == "wide" else _toon.CROWD_VARIANTS
             used = {wide_combo(x)[1:] for j, x in enumerate(shots) if j != i and wide_combo(x)}
@@ -717,7 +718,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             if nxt:
                 shots[i]["_wtried"] = int(shots[i].get("_wtried", 0)) | (1 << tab.index(nxt)); shots[i]["wr"] = nxt
                 done.append(f"shot {i}: repeated wide - the next unused camera variant {nxt}"); by.get("repeated_shot", set()).discard(i); by.get("repeated_picture", set()).discard(i)
-        elif 0 <= i < len(shots) and shots[i].get("pic") == "face" and shots[i].get("fr") and i in by.get("repeated_shot", set()):
+        elif 0 <= i < len(shots) and shots[i].get("pic") == "face" and shots[i].get("fr") and (i in by.get("repeated_shot", set()) or i in by.get("subject_occluded", set())):
             tried = int(shots[i].get("_ftried", 0)); cur = shots[i]["fr"]
             nxt = next((dict(v) for k, v in enumerate(_toon.FACE_VARIANTS) if v != cur and not tried & (1 << k) and all(x.get("fr") != v for x in shots)), None)
             if nxt:
