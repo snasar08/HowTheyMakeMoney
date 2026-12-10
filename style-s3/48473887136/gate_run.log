@@ -1,0 +1,53 @@
+bundle 17.3s
+still 10 16.6s
+still 25 14.0s
+still 52 11.5s
+still 66 11.2s
+still 91 11.3s
+still 105 11.5s
+still 133 11.0s
+still 149 11.1s
+still 180 15.7s
+still 196 16.2s
+still 225 15.8s
+still 240 16.0s
+still 269 16.4s
+still 285 16.3s
+still 314 15.6s
+still 329 15.5s
+still 358 15.6s
+still 373 16.0s
+still 402 15.7s
+still 418 15.9s
+still 447 16.5s
+still 462 16.1s
+still 491 16.0s
+still 507 15.7s
+still 537 15.9s
+still 555 15.6s
+still 587 16.0s
+still 604 16.2s
+still 635 15.9s
+still 650 15.7s
+still 679 15.9s
+still 694 16.1s
+still 724 16.0s
+still 742 15.6s
+still 774 16.1s
+still 791 16.3s
+still 822 15.9s
+still 837 15.5s
+still 866 16.0s
+still 881 16.0s
+still 907 15.9s
+still 918 15.9s
+still 940 13.7s
+still 951 13.9s
+Traceback (most recent call last):
+  File "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/ci/run_gate.py", line 54, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/ci/run_gate.py", line 47, in main
+    fl = qg.quick_frames(qg.parse_frames(frames), shots) if v.get("quick") else qg.parse_frames(frames)
+                                                                                ^^^^^^^^^^^^^^^
+AttributeError: module 'pipeline.quality_gates' has no attribute 'parse_frames'
