@@ -2358,10 +2358,12 @@ def live_spread_closeups(shots: list, zones: list) -> int:
             s["zi"] = c
             n += 1
             continue
+        def size_of(x):      # the size class a close-up is filmed at (smaller = closer)
+            return float((x.get("fr") or {}).get("dk", 1.0)) if x.get("pic") == "face" else float((x.get("wr") or {}).get("k", 1.0)) if x.get("pic") == "mid" else float((x.get("alt") or {}).get("k", 1.0))
         if s.get("pic") == "face":
-            fr = dict(s.get("fr") or {}); fr["dk"] = 1.5 if float(fr.get("dk", 1.0)) < 1.4 else 1.0; s["fr"] = fr
+            fr = dict(s.get("fr") or {}); fr["dk"] = next((d for d in (1.5, 1.0, 1.25) if all(abs(d - size_of(x)) > 0.2 for x in near)), 1.5); s["fr"] = fr
         elif s.get("pic") == "mid":
-            wr = dict(s.get("wr") or {}); wr["k"] = 0.9; wr["h"] = 1.0; s["wr"] = wr
+            wr = dict(s.get("wr") or {}); wr["k"] = next((d for d in (0.9, 0.5, 1.2) if all(abs(d - size_of(x)) > 0.2 for x in near)), 0.9); wr["h"] = 1.0 if wr["k"] >= 0.9 else wr.get("h", 0.5); s["wr"] = wr
         else:
             alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}); alt["k"] = 0.85; alt["dy"] = LIVE_DY[0.85]; s["alt"] = alt
         n += 1

@@ -215,6 +215,7 @@ def check(probes: list[dict]) -> dict:
     return {"ok": not fails, "fails": fails, "summary": summary}
 
 
+PARTNER_ACTS = ("handshake_deal", "hire", "staff_in", "ring_bell")      # acts with a second person in the room
 MIN_PRODUCT = 0.08       # Dec 4 (Chipotle: burritos were tiny table props): on an eat_bite shot the food piece in his hand covers >= 8% of the frame
 MIN_PINS = 0.15         # a product insert shows the piece at least this big
 UNNAMED_AREA = 0.05      # an unnamed primitive (sphere / cylinder ...) over 5% of the frame is "nothing" (the red ball): name the model or remove it
@@ -401,9 +402,13 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
         W, H = im.size
         tp = [t for t in (p.get("torso") or []) if len(t) == 3 and t[2] and abs(t[0]) < 0.95 and abs(t[1]) < 0.95]     # the probe's projected shoulder-joint points (no bbox guess)
         px = []
+        if len(tp) >= 2 and ch.get("outfit") == "jersey":      # Dec 9 (Messi: torso hue 23-43 = his SKIN): a sleeveless jersey has bare shoulders, so the shoulder joints sample the arm; the chest (shoulder midpoint, a little lower) is the shirt
+            mx_, my_ = sum(t[0] for t in tp[:2]) / 2, sum(t[1] for t in tp[:2]) / 2
+            sp_, dy_ = abs(tp[0][0] - tp[1][0]), max(0.02, 0.3 * abs(tp[0][0] - tp[1][0]) * W / H)
+            tp = [[mx_ + sg * 0.38 * sp_, my_ - dy_, 1] for sg in (-1, 1)]      # two chest points inside the arm holes (a held cup / trophy covers the middle)
         for tx, ty, _ in tp:
             cx_, cy_ = (tx + 1) / 2 * W, (1 - ty) / 2 * H
-            rr = max(2, int(0.012 * W))
+            rr = max(2, int(0.02 * W))
             px += [c for c in im.crop((int(cx_ - rr), int(cy_ - rr), int(cx_ + rr), int(cy_ + rr))).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70]
         if len(px) < 8:
             continue
@@ -578,6 +583,19 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             k = min(2.2, round(a.get("k", 1.0) * 1.3, 3))
             shots[i]["alt"] = {**a, "k": k}
             done.append(f"shot {i}: hero fills the frame, dolly out (k {k})")
+    for i in sorted(by.get("face_cut", set()) | by.get("bystander_big", set())):      # Dec 9 (Messi: the deal partner / a bystander cut by the edge or filling 22% of an act cut): the camera backs off, recentres, then swings to the other side
+        if 0 <= i < len(shots) and not shots[i].get("cam") and not shots[i].get("pic") and not (shots[i].get("act") or {}).get("pins"):
+            a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0, "dx": 0.0})
+            n = int(a.get("bsFix", 0))
+            if n >= 3 and (shots[i].get("act") or {}).get("kind") in PARTNER_ACTS:      # three camera tries and the partner is still cut / huge: a solo act of the room instead
+                shots[i]["act"] = {**shots[i]["act"], "kind": "home_cheer"}; a["bsFix"] = 0; a["k"] = 1.0; a["dx"] = 0.0; shots[i]["alt"] = a
+                done.append(f"shot {i}: partner act swapped for a solo one (the partner stayed cut by the frame)")
+                continue
+            k0 = float(a.get("k", 1.0)); yaw0 = float(a.get("yaw") or 0.0)
+            step = [(0.0, yaw0, min(1.5, k0 * 1.2)), (0.0, -(yaw0 or 0.3), min(1.5, k0 * 1.3)), (0.0, 0.0, min(1.6, k0 * 1.45)), (-float(a.get("dx") or 0.2), 0.2, 1.5)][min(n, 3)]
+            a.update({"dx": step[0], "yaw": step[1], "k": round(step[2], 3), "bsFix": n + 1})
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: a person is cut / too big - camera recentred and backed off (k {a['k']}, yaw {a['yaw']})")
     for i in sorted(by.get("face_hidden", set())):
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
@@ -605,8 +623,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("text_off_screen", set())):
         if 0 <= i < len(shots):
             a = shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0}
-            shots[i]["alt"] = {**a, "k": max(1.15, a.get("k", 1.0))}
-            done.append(f"shot {i}: pull back for the text panel")
+            n = int(a.get("tpFix", 0))      # Dec 9 (Messi shot 0): a repeat of the SAME pull-back changed nothing, each round now backs off further and recentres
+            shots[i]["alt"] = {**a, "k": round(min(1.8, max(1.15, a.get("k", 1.0)) * (1.0 + 0.15 * n)), 3), "dx": 0.0 if n else a.get("dx", 0.0), "tpFix": n + 1}
+            done.append(f"shot {i}: pull back for the text panel (k {shots[i]['alt']['k']})")
     for i in sorted(by.get("sit_no_seat", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
@@ -644,6 +663,22 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 s["zi"] = nxt
                 done.append(f"shot {i}: repeated picture - moved to the zone {zones[nxt]['id']!r} of his world")
                 by["repeated_shot"].discard(i)
+    for i in sorted(by.get("jersey_colour", set())):      # Dec 9 (Messi shot 5): the kit reads lavender / grey in a dark blue zone: the shot moves to the brightest zone of his world (its light does not tint the kit)
+        zs = (plan or {}).get("live_zones") or []
+        held = [t for t in (shots[i].get("things") or []) if isinstance(t.get("at"), (list, tuple)) and len(t["at"]) == 3 and 0.4 <= t["at"][1] <= 1.5 and abs(t["at"][0]) < 0.8] if 0 <= i < len(shots) else []
+        if held and not shots[i].get("_jthing"):      # a held cup / box in front of his chest hides the shirt: it moves out of the picture (the room's own trophy stays)
+            shots[i]["things"] = [t for t in shots[i]["things"] if t not in held]; shots[i]["_jthing"] = 1
+            done.append(f"shot {i}: held {[t.get('name') for t in held]} covers the kit - dropped from this shot")
+            continue
+        if 0 <= i < len(shots) and int(shots[i].get("_jtried", 0)) and (shots[i].get("act") or {}).get("kind") in PARTNER_ACTS:      # moved already and the act still holds a cup / paper over his chest: a solo act shows the kit
+            shots[i]["act"] = {**shots[i]["act"], "kind": "home_cheer"}; shots[i]["_jtried"] = 2
+            done.append(f"shot {i}: kit hidden behind the act's held object - solo act instead")
+            continue
+        if 0 <= i < len(shots) and len(zs) >= 2 and shots[i].get("build") and shots[i].get("zi") is not None and not int(shots[i].get("_jtried", 0)):
+            lum = lambda z: sum(_toon.zone_colour(z))      # noqa: E731
+            best = max((c for c in range(len(zs)) if c != shots[i]["zi"]), key=lambda c: lum(zs[c]))
+            _toon.live_set_zone(shots[i], zs[best], dict(zs[0].get("theme") or {}), 0); shots[i]["zi"] = best; shots[i]["_jtried"] = 1
+            done.append(f"shot {i}: kit colour lost in the zone light - moved to the zone {zs[best]['id']!r}")
     for i in sorted(by.get("card_repeat", set())):      # Dec 8: a card plays once per reel: the repeat is dropped
         if 0 <= i < len(shots):
             shots[i]["cards"] = []; done.append(f"shot {i}: card already played, dropped")
