@@ -953,7 +953,7 @@ function buildChar(look: Look, cheap: boolean): Char {
         const bend = 0.5 + 0.5 * Math.sin(t * 3.0);
         const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
         rig.position.y += -d; rig.rotation.x = 0.55 + 0.2 * bend;
-        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.12 - 0.05 * bend, 0.5, 1, -0.6, -0.4);
+        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.06 - 0.2 * bend, 0.46 + 0.1 * bend, 1, -0.6, -0.4);      // round 10: the hands reach down to the thing and come up (real hand travel for the idle gate)
         head.rotation.x += -0.25;
         break;
       }
