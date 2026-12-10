@@ -589,30 +589,30 @@ const open: Body = (c, th, G, hero) => {
 
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
 const write: Body = (c, th, G, hero) => {
-  const P = new Vec(-0.02, TY, 0.6), sub = subOf(c, "write");
-  bx(G, 0.5, 0.008, 0.38, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
+  const M = 0.68, P = new Vec(-0.02, TY, 0.6), sub  /* Dec 9: a real note pad, not a poster: a smaller sheet lets the camera sit nearer, so the hands are big in the frame (forearm_long) */ = subOf(c, "write");
+  bx(G, 0.5 * M, 0.008, 0.38 * M, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006);
   // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
-  bx(G, 0.5, 0.004, 0.17, th.mat, P.x, TY + 0.0145, P.z - 0.105, 0); bx(G, 0.5, 0.004, 0.04, th.accent, P.x, TY + 0.0145, P.z + 0.17, 0); bx(G, 0.012, 0.004, 0.15, th.accent, P.x - 0.205, TY + 0.0145, P.z + 0.085, 0);
-  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3, 0.06, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05, TY + 0.0175, P.z - 0.105); G.add(hn);
-  const hb = badge(th, 0.11, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17, TY + 0.0178, P.z - 0.105); G.add(hb);
-  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + 0.0 + i * 0.045, 0); m.scale.x = 0.001; lines.push(m); }
-  const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25, TY + 0.016, P.z + 0.1, 0); tickM.rotation.y = -0.6; tickM.visible = false;
+  bx(G, 0.5 * M, 0.004, 0.17 * M, th.mat, P.x, TY + 0.0145, P.z - 0.105 * M, 0); bx(G, 0.5 * M, 0.004, 0.04 * M, th.accent, P.x, TY + 0.0145, P.z + 0.17 * M, 0); bx(G, 0.012, 0.004, 0.15 * M, th.accent, P.x - 0.205 * M, TY + 0.0145, P.z + 0.085 * M, 0);
+  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3 * M, 0.06 * M, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05 * M, TY + 0.0175, P.z - 0.105 * M); G.add(hn);
+  const hb = badge(th, 0.11 * M, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17 * M, TY + 0.0178, P.z - 0.105 * M); G.add(hb);
+  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36 * M, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + i * 0.045 * M, 0); m.scale.x = 0.001; lines.push(m); }
+  const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25 * M, TY + 0.016, P.z + 0.1 * M, 0); tickM.rotation.y = -0.6; tickM.visible = false;
   const pen = new THREE.Group(); G.add(pen); cy(pen, 0.011, 0.2, th.accent, 0, 0.1, 0, 0.004, 0.011); cy(pen, 0.003, 0.03, "#22252e", 0, -0.012, 0, 0); pen.rotation.set(0.0, 0, -0.5);
   // Dec 9 (arg.sub "time"): the second write insert shows the kitchen TIMER being set beside the note (a different object and action): one hand holds the note, the other turns the timer's knob
-  const timer = new THREE.Group(); timer.position.set(P.x + 0.34, TY, P.z + 0.02); timer.name = "timer"; G.add(timer); timer.visible = sub === "time";
+  const timer = new THREE.Group(); timer.position.set(P.x + 0.34 * M, TY, P.z + 0.02); timer.name = "timer"; G.add(timer); timer.visible = sub === "time";
   cy(timer, 0.085, 0.06, th.mat, 0, 0.03, 0, 0.01, 0.07); cy(timer, 0.062, 0.006, "#fbf9f1", 0, 0.063, 0, 0.003); for (let k = 0; k < 8; k++) { const a = (k / 8) * PI * 2; bx(timer, 0.008, 0.004, 0.018, k % 2 ? th.accent : th.accent2, Math.sin(a) * 0.048, 0.068, Math.cos(a) * 0.048, 0).rotation.y = a; }
   const dial = bx(timer, 0.008, 0.004, 0.05, "#22252e", 0, 0.07, 0.02, 0); cy(timer, 0.022, 0.03, th.accent, 0, 0.08, 0, 0.004, 0.02);
   if (sub === "time") { pen.visible = false; lines.forEach((m, i) => { if (i < 2) { m.scale.x = 1; m.position.x = P.x; } }); tickM.visible = true; }
   return (t) => {
     if (sub === "time") { const a = -1.2 * seg(t, 0.2, 1.8); dial.rotation.y = a; dial.position.set(Math.sin(a) * 0.02, 0.07, Math.cos(a) * 0.02);
       const k = new Vec(timer.position.x + Math.sin(a) * 0.03, TY + 0.13, timer.position.z + Math.cos(a) * 0.03);
-      twoHands(hero, W(c, P.x - 0.3, TY + 0.06, P.z + 0.12), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
-    const per = 0.42; let tip = new Vec(P.x - 0.18, TY + 0.03, P.z - 0.02);
-    for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 + (0.36 * u) / 2;
-      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 + 0.36 * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z + 0.0 + i * 0.045); if (u >= 1) tip = new Vec(P.x - 0.18 + 0.36, TY + 0.03, P.z + 0.0 + i * 0.045); }
-    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28, TY + 0.03, P.z + 0.1), fin);
+      twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
+    const per = 0.42; let tip = new Vec(P.x - 0.18 * M, TY + 0.03, P.z - 0.02 * M);
+    for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 * M + (0.36 * M * u) / 2;
+      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M * u, TY + 0.03 + Math.sin(u * 28) * 0.006, P.z + i * 0.045 * M); if (u >= 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M, TY + 0.03, P.z + i * 0.045 * M); }
+    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28 * M, TY + 0.03, P.z + 0.1 * M), fin);
     pen.position.copy(tip);
-    twoHands(hero, W(c, P.x - 0.3, TY + 0.06, P.z + 0.12), W(c, tip.x + 0.1, tip.y + 0.17, tip.z + 0.05));
+    twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, tip.x + 0.1, tip.y + 0.17, tip.z + 0.05));
   };
 };
 
@@ -743,7 +743,32 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       }
       }
       (arg as { dolly?: number; pan?: number[] }).dolly = best.d; (arg as { pan?: number[] }).pan = best.pan.toArray(); if (dr) { dr.v = best.d; dr.pan.copy(best.pan); } k = best.k; fitted = best.lo >= 0;
-      setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
+      setKs(Math.max(0.4, best.k));
+      // Dec 9 (tea10 shot 16, forearm_long: the write insert centres the sheet, so the hand sits mid-frame and its fixed-length arm shows 2.1 x the hand): for EVERY insert, slide the camera sideways / up a little (the pan) so the work moves toward the
+      // side its arm comes in from; the hand then sits within the short forearm's reach. The score is the gate's own measure (rig.fore, over the seconds the shot shows); the object must still fit (<= 0.85 of the frame at every moment of the shot).
+      const rg = RIGS.get(hero) as { fore?: () => number } | undefined;
+      if (dr && rg?.fore) {
+        const ps = dollied(best.d), dirv = LK.clone().sub(ps[0]).normalize(), rgt = new THREE.Vector3().crossVectors(dirv, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, dirv).normalize();
+        const evalPan = (pn: THREE.Vector3) => { dr.pan.copy(pn); FITTING = false; let fo = 0, worst = 0, hi = 0;
+          for (const t of times) { tickAt(t); fo = Math.max(fo, rg.fore!()); const w = worldBox(); if (w) for (const p of ps) { const b = projBox(w, p, pn); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
+            hi = Math.max(hi, Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4); } }
+          FITTING = true; return { fo, worst, hi }; };
+        const base0 = evalPan(best.pan.clone());
+        if (base0.fo > 1.4) {
+          // slide first (a hand flanking the object sits nearer its edge when the object is off-centre), then make the object a little bigger too (its hands flank it further out: both stay inside the +-0.9 frame (the gate cuts at 0.97) and a 60% share)
+          let pick = { fo: base0.fo, pn: best.pan.clone(), k: best.k, cost: 0 }, done = false;
+          for (const mult of [1, 1.12, 1.25, 1.4, 1.6, 1.8]) { if (done) break; setKs(Math.max(0.4, best.k * mult));
+            for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24, -0.32, 0.32]) {
+              const pn = best.pan.clone().addScaledVector(rgt, dx), r = evalPan(pn), cost = Math.hypot(dx, mult - 1);
+              if (r.worst > 0.9 || r.hi > 0.6) continue;
+              if (r.fo < pick.fo - 0.05 || (Math.abs(r.fo - pick.fo) <= 0.05 && cost < pick.cost)) pick = { fo: r.fo, pn, k: best.k * mult, cost };
+              if (r.fo <= 1.4) { done = true; break; } } }
+          best.pan.copy(pick.pn); best.k = pick.k; (arg as { pan?: number[] }).pan = best.pan.toArray();
+        }
+        setKs(Math.max(0.4, best.k));
+        dr.pan.copy(best.pan);
+      }
+      k = best.k; setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
       const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.22;
       const covered = () => { let worst = 0;
