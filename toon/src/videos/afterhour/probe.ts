@@ -147,6 +147,7 @@ export function probeFrame(p: ProbeIn) {
   let off = 0, n = 0; const offBox: unknown[] = [];
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }
   scene.traverse((o) => { if (!o.userData.popup || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; n++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ popup: o.name || o.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } });
+  hideClippedWallText(scene, cam);      // Dec 9: the idle probe re-ticked the act (its paper / sign shows again): the same clip pass that runs right before the draw runs here, so the probe judges what is drawn
   // wall text (userData.walltext): fully in frame OR fully out of it; a partly visible name ("BEAST INDUSTR") is a failure
   { let wn = 0, wi = 0, wo = 0, wp = 0;
     scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam);

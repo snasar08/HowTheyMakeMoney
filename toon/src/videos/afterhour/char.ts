@@ -389,8 +389,8 @@ function buildChar(look: Look, cheap: boolean): Char {
     const k = new THREE.Color(c), h = { h: 0, s: 0, l: 0 }; k.getHSL(h); if (h.l < 0.14) k.setHSL(h.h, Math.max(h.s, 0.3), 0.14 + (h.l - 0.14) * 0.3); return "#" + k.getHexString(); })();
   const faceHalo = lum(skin) < 0.5 ? "#" + new THREE.Color(skin).lerp(new THREE.Color("#ffffff"), 0.55).getHexString() : "";
   const dark = lum(look.body) < 0.14;
-  // Nov 17: saturated dark kit colours (Lakers purple #552583) went black under the 3-step ramp: lift HSL lightness to ~0.42 for jerseys (light kits untouched)
-  const liftKit = (c: string) => { const k = new THREE.Color(c), hsl = { h: 0, s: 0, l: 0 }; k.getHSL(hsl); if (hsl.s > 0.25 && hsl.l < 0.42) k.setHSL(hsl.h, hsl.s, 0.42); return "#" + k.getHexString(); };
+  // Nov 17: saturated dark kit colours (Lakers purple #552583) went black under the 3-step ramp: lift HSL lightness to ~0.42 for jerseys (light kits untouched). Dec 9 (Messi: pale Inter Miami pink #f7b5cd lit to near white, jersey_colour x4): a PALE saturated kit (HSL l > 0.7) drops to l 0.5 so its hue survives the key light
+  const liftKit = (c: string) => { const k = new THREE.Color(c), hsl = { h: 0, s: 0, l: 0 }; k.getHSL(hsl); if (hsl.s > 0.25 && hsl.l < 0.42) k.setHSL(hsl.h, hsl.s, 0.42); else { const hs = { h: 0, s: 0, l: 0 }; k.getHSL(hs, THREE.SRGBColorSpace); if (hs.s > 0.4 && hs.l > 0.7) k.setHSL(hs.h, hs.s, 0.5, THREE.SRGBColorSpace); } return "#" + k.getHexString(); };
   const sat = (c: string) => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(c).getHSL(h); return h.s > 0.25; };   // coloured, not just dark grey
   // Nov 26: flat saturated clothes: a grey / near-black / washed-out outfit colour becomes a saturated one (picked from the colour itself, so a look keeps its colour every shot)
   const POP = ["#e0443c", "#2f7de1", "#2aa76b", "#f2a21a", "#8a56d8", "#e8548a", "#18aeb0", "#ef7a2a"];

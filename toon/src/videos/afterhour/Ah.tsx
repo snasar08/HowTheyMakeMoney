@@ -988,11 +988,11 @@ const Inner: React.FC = () => {
       scene.traverse((o) => { const m = o as THREE.Mesh & THREE.Sprite & THREE.Line & THREE.Points; if ((m.isMesh || m.isSprite || m.isLine || m.isPoints) && o.visible && !kept(o)) { o.visible = false; INS_HID.push(o); } });
     }
   };
-  hideNow(); LATE_HIDE = hideNow;      // (applied again right before the draw: the room's own per-frame updates re-show pieces)
+  hideNow(); LATE_HIDE = () => { hideNow(); hideClippedWallText(scene, cam); };      // (applied again right before the draw: the room's own per-frame updates re-show pieces; Dec 9: the clipped-text pass too, an act's flying paper / sign came back after it and was drawn half cut)
+  if (s.noWallText) b.root.traverse((o) => { if (o.userData.walltext) o.visible = false; });      // the gate autofix hides a wall name a close shot can only show half of (Dec 9: BEFORE the clip pass: the old line ran after it and re-showed the half-hidden names, so Messi's cut signs reached the still and the probe)
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });      // Dec 7: a close picture never shows half of an act popup
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    b.root.traverse((o) => { if (o.userData.walltext) o.visible = !s.noWallText; });      // the gate autofix hides a wall name a close shot can only show half of
     probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;

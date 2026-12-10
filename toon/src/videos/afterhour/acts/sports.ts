@@ -73,7 +73,7 @@ const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
 
 export type Ball = { g: THREE.Group; spin: THREE.Group; r: number };
 const basketball = (r: number): Ball => {
-  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
+  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin); g.name = "basketball";
   const m = mesh(new THREE.SphereGeometry(r, 28, 18), toonMat("#f5802a")); outline(m, 0.024); spin.add(m);
   const line = new THREE.MeshBasicMaterial({ color: "#1b1b24" }), tube = r * 0.05;
   const t1 = new THREE.Mesh(new THREE.TorusGeometry(r * 1.004, tube, 6, 40), line); spin.add(t1);
@@ -85,7 +85,7 @@ const basketball = (r: number): Ball => {
   return { g, spin, r };
 };
 export const soccerball = (r: number): Ball => {
-  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
+  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin); g.name = "soccer_ball";
   const m = mesh(new THREE.SphereGeometry(r, 24, 16), toonMat("#fafafa")); outline(m, 0.024); spin.add(m);
   const ph = (1 + Math.sqrt(5)) / 2, dk = new THREE.MeshBasicMaterial({ color: "#1b1b24", side: THREE.DoubleSide });
   for (const [a, b, c] of [[0, 1, ph], [0, 1, -ph], [0, -1, ph], [0, -1, -ph], [1, ph, 0], [1, -ph, 0], [-1, ph, 0], [-1, -ph, 0], [ph, 0, 1], [ph, 0, -1], [-ph, 0, 1], [-ph, 0, -1]]) {
