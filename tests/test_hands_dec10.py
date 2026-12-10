@@ -43,3 +43,15 @@ def test_head_gates():
     assert qg.check_hands([mid], shots) == []
     r = lambda **k: {f["rule"] for f in qg.check_hands([dict(mid, obj=dict(mid["obj"], **k))], shots)}
     assert r(headShare=0.34) == {"head_big"} and r(headOver=0.3) == {"work_hidden"} and r(headClip=0.8) == {"head_cut"}
+
+
+def test_person_cut_edge_in_an_insert():
+    ins = {"shot": 11, "f": 5, "hands": True, "rig": True}
+    assert qg.check_person_cut([dict(ins, people=[[-0.3, 0.2, 0.1, 0.8]])]) == []                      # a whole bystander far back is not cut
+    f = qg.check_person_cut([dict(ins, people=[[-0.3, 0.5, 0.1, 1.4]])])                                  # legs hanging from the top edge (tea14 shot 11)
+    assert [x["rule"] for x in f] == ["person_cut_edge"] and f[0]["shot"] == 11
+    assert qg.check_person_cut([{"shot": 3, "f": 5, "hands": True, "people": [[-0.3, 0.5, 0.1, 1.4]]}]) == []      # a mid / wide shows the room's people
+
+
+def test_lid_insert_starts_with_the_lid_up():
+    assert hands.INS_OFF_SUB[("open", "lid")] >= 0.9

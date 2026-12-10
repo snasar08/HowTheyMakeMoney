@@ -340,6 +340,24 @@ def check_face_cut(probes: list[dict]) -> list[dict]:
     return fails
 
 
+PERSON_EDGE = 0.97
+
+
+def check_person_cut(probes: list[dict]) -> list[dict]:
+    """Dec 10 (tea14 shot 11: a bystander's purple legs hung cut off at the top edge of a pour insert): in an INSERT (rig / insert shot) no person other than the hero shows only partly at the frame edge
+    (probe.people: the screen boxes of the visible background people that overlap the frame; one that reaches past +-0.97 is cut by the frame). The insert rig hides the room's people; this is the net under it."""
+    fails = []
+    for p in probes:
+        sh = p.get("shot")
+        if not isinstance(sh, int) or not p.get("hands") or not (p.get("rig") or p.get("insert")):
+            continue
+        for b in p.get("people") or []:
+            if b[0] < -PERSON_EDGE or b[2] > PERSON_EDGE or b[1] < -PERSON_EDGE or b[3] > PERSON_EDGE:
+                fails.append({"rule": "person_cut_edge", "shot": sh, "frame": p.get("f"), "detail": f"a bystander shows only partly at the frame edge (box {b[0]:.2f},{b[1]:.2f} .. {b[2]:.2f},{b[3]:.2f}): a person cut by the frame in an insert"})
+                break
+    return fails
+
+
 def thumb_repeats(prefix: str, shots: list[dict], frames: list[int]) -> list[dict]:
     """Repeated-picture rule on the real renders: two shots whose 24x42 grey thumbnails differ by < THUMB_SAME are the same picture (frames[i] is shot i's still)."""
     from PIL import Image
@@ -432,7 +450,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "work_hidden", "head_cut")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -492,13 +510,13 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         fl = quick_frames(fl, json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"])
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     frames = ",".join(str(x) for x in fl)
-    for r in range(rounds):
+    for r in range(rounds + 1):      # Dec 10: `rounds` autofix rounds PLUS a last render + check of the autofixed plan (a camera changed by the last autofix was never re-rendered: the verdict judged the old picture)
         subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
         if any(p.get("hands") for p in probes):
-            hf = check_hands(probes, cur) + check_held(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_held(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)
@@ -515,7 +533,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["round"] = r
         verdict["quick"] = quick
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
-        if verdict["ok"]:
+        if verdict["ok"] or r >= rounds:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict)

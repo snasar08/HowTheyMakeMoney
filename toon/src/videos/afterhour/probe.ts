@@ -228,5 +228,12 @@ export function probeFrame(p: ProbeIn) {
         if (hrc.intersectObjects(hm, false).length) continue; ok++; }
       signs.push(+(ok / (N * M)).toFixed(2)); });
     if (signs.length) out.signs = signs; }
+  // ---- Dec 10 (tea14 shot 11, person_cut_edge): every visible background PERSON (userData.extra roots: crowd.ts / makeExtra) that overlaps the frame: its screen box [x0, y0, x1, y1] (shadow blob left out); quality_gates fails a person
+  // who shows only partly at the frame edge in an insert
+  { const ppl: number[][] = [];
+    scene.traverse((o) => { if (!o.userData.extra || !visibleChain(o)) return; const pb = new THREE.Box3(), tb2 = new THREE.Box3();
+      o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.geometry.type === "CircleGeometry" && mt && mt.transparent) return; tb2.setFromObject(m); if (!tb2.isEmpty()) pb.union(tb2); });
+      if (pb.isEmpty()) return; const nb = ndcBox(pb, cam); if (!nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1) return; ppl.push([nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3))); });
+    if (ppl.length) out.people = ppl; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

@@ -138,7 +138,7 @@ def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset())
                 a.pop("zoom", None)
             return f"picture -> {v} mirror {m} (no other shot shows it)"
     # (no "scale the object up" step: the act fits its own scale + dolly + aim at build time, arg.ks is only a hint, so a scale bump never changed a frame: obj_small goes straight to a new camera)
-    if not mid and rules & {"object_cut", "sleeve_over_object", "obj_small"}:
+    if not mid and rules & {"object_cut", "sleeve_over_object", "obj_small", "person_cut_edge"}:
         # the camera moves, never the minimum: orbit 20-40 degrees (the nearest insert camera to 30 degrees away that frames this object cleanly), toward the side the sleeves do not cover
         done = tried.setdefault(i, {s["view"]})
         az0 = hands.cam_az(s["view"])

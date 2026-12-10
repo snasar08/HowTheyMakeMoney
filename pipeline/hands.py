@@ -565,6 +565,7 @@ def ins_spread(v: str, hist: list) -> float:
     return min(abs(((cam_az(v) - cam_az(h) + 180) % 360) - 180) + 2 * abs(cam_elev(v) - cam_elev(h)) for h in hist)
 
 
+INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
 SUBS = {"serve": ["lift", "dunk", "stir"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
@@ -885,6 +886,8 @@ def ah_hands(shots: list, plan: dict) -> None:
                     a["arg"]["bg"] = pal[n_ins % len(pal)]                            # the backdrop colour rotates through the brand palette
                 if base[len(ACT_PREFIX):] in INS_OFF:       # Dec 10 (tea12 shot 13, obj_small 12.3%): an insert starts where the step is STEADY (the jug already tipped, the stream falling), not at the arrival: the object's extent stays put, so it is framed bigger. Dec 10 (tea13 shot 11, off 1.5: the kettle already lifting away over no stream): EVERY pour insert starts there, a continuation piece too
                     a["off"] = INS_OFF[base[len(ACT_PREFIX):]]
+                if (base[len(ACT_PREFIX):], a["arg"].get("sub")) in INS_OFF_SUB:
+                    a["off"] = INS_OFF_SUB[(base[len(ACT_PREFIX):], a["arg"].get("sub"))]
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
                 a["arg"]["t0"] = float(a.get("off") or 0)
                 a["arg"]["size"] = "tight" if n_ins % 2 == 0 else "wide"             # size class alternates: tight (28-45% of the frame) / wide (20-42%)

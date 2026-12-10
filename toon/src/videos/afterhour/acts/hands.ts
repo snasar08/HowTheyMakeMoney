@@ -175,7 +175,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     for (let r = 0; r < 3; r++) bx(G, 1.9, 0.04, 0.3, th.table, sgn * 0.2, 0.95 + r * 0.55, wz + 0.2, 0.01);                                        // a shelf wall of goods
     for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) pack(G, th, sgn * 0.2 - 0.8 + k * 0.32, 0.97 + r * 0.55, wz + 0.2, 0.24, 0.2 + ((k + r) % 2) * 0.08, 0.18, k + r);
     const mk = (i: number) => { const e = makeExtra({ body: [th.accent2, th.mat, th.accent][i % 3], legs: "#2a2f45", skin: ["#8d5524", "#e0ac69", "#c68642"][(th.seed + i) % 3], hat: "hair", hair: ["#1a1410", "#5a3a1a"][i % 2] } as Look);
-      e.root.position.set(c.heroAt[0] + (-sgn) * (1.0 + i * 0.5), c.heroAt[1], c.heroAt[2] - 0.5 - i * 0.15); e.root.rotation.y = (-sgn) * -0.3; c.root.add(e.root); extras.push(e); };
+      e.root.position.set(c.heroAt[0] + (-sgn) * (1.0 + i * 0.5), c.heroAt[1], c.heroAt[2] - 0.5 - i * 0.15); e.root.rotation.y = (-sgn) * -0.3; e.root.userData.extra = true; c.root.add(e.root); extras.push(e); };
     if (th.view.startsWith("actmid")) { mk(0); mk(1); mk(2); }                                                                                                                                // the queue
   } else if (th.kit === "bar") {
     if (said(/machine|coffee|espresso/)) { bx(G, 0.5, 0.42, 0.32, th.mat, -sgn * 0.78, TY + 0.21, 0.2, 0.012); bx(G, 0.4, 0.1, 0.34, th.accent, -sgn * 0.78, TY + 0.47, 0.2, 0.012); cy(G, 0.025, 0.1, "#2b2b33", -sgn * 0.78, TY + 0.3, 0.38, 0.006); }
@@ -349,7 +349,7 @@ const pour: Body = (c, th, G, hero) => {
     const lh = pre + (cupFull - pre) * fill; liq.scale.y = Math.max(0.001, lh); liq.position.y = 0.012 + lh / 2;
     if (lm) lm.color.copy(c0).lerp(c1, mugV ? fill : 0);
     const on = tip > 0.65 && back < 0.2; stream.visible = on; bot.userData.pouring = on;
-    if (on) { const top = mouth.y - TY, hh = Math.max(0.01, top - (0.012 + lh)); stream.scale.y = hh; stream.position.set(mouth.x - c.heroAt[0], TY + 0.012 + lh + hh / 2, 0.6); }
+    if (on) { const top = mouth.y - TY, hh = Math.max(0.01, top - (0.012 + lh)); stream.scale.y = hh; stream.position.set(mouth.x, TY + 0.012 + lh + hh / 2, 0.6); }   // Dec 10 (tea14 shot 11): G-local, like the cup and the kettle: the old `- heroAt[0]` slid the stream 0.4 m sideways at the counter spot, a blue tube hanging beside the cup
     if (stm) stm(t, hot ? 1 : 0);
     // right hand grips the handle / body, left hand holds the cup
     const gb = new Vec(bot.position.x, bot.position.y, bot.position.z).add(GRIP.clone().applyMatrix4(r));
@@ -597,7 +597,7 @@ const open: Body = (c, th, G, hero) => {
     const up = seg(t, 0.45, 1.25), reach = seg(t, 0, 0.45), ang = -2.05 * up; lid.rotation.x = ang;
     const rs = seg(t, 1.0, 1.9);
     gem.visible = !rev && up > 0.5; gem.position.y = 0.2 + 0.2 * rs; gem.rotation.y = t * 3; gem.scale.setScalar(Math.max(0.01, rs));
-    if (bagG) { bagG.visible = up > 0.5 && rs < 0.02; bagG.position.set(0, 0.2, 0.02); }
+    if (bagG) { bagG.visible = up > 0.5; bagG.position.set(0, 0.2, 0.02); }   // Dec 10: the tea bag stays in the opened box (the lid insert starts with the lid up, ins_off): it was hidden again at 1.0 s, an empty box
     const lidFront = new Vec(B.x, B.y + 0.2 + Math.sin(-ang) * 0.3, B.z - 0.15 + Math.cos(ang) * 0.3);
     const hl = lerpV(new Vec(-0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(-0.19, 0.0, 0.02)), reach);
     const hr = lerpV(new Vec(0.42, TY + 0.2, 0.7), lidFront.clone().add(new Vec(0.19, 0.0, 0.02)), reach);
