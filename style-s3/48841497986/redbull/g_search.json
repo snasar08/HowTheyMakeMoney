@@ -1,0 +1,159 @@
+{
+ "baseline": {
+  "repeated_shot": 5,
+  "payoff_small": 2,
+  "back_view": 2,
+  "head_edge": 2,
+  "presenting": 1,
+  "hero_off_frame": 1,
+  "face_cut": 1,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 4,
+   "part": 4,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.12
+   },
+   "fails": "15->13",
+   "was": [
+    "payoff_small",
+    "back_view",
+    "payoff_small",
+    "back_view"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "13->12",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "12->11",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails": "11->10",
+   "was": [
+    "head_edge",
+    "similar_shot",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "10->9",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails": "9->6",
+   "was": [
+    "hero_off_frame",
+    "face_cut",
+    "head_edge",
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  4,
+  5,
+  10,
+  15
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "stopped": "deadline in round 1",
+ "final": {
+  "back_view": 2,
+  "similar_shot": 2,
+  "presenting": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "4": [
+   "back_view"
+  ],
+  "5": [
+   "presenting"
+  ],
+  "10": [
+   "similar_shot"
+  ],
+  "15": [
+   "repeated_shot",
+   "similar_shot"
+  ]
+ },
+ "renders": 16,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 691.4,
+ "per_still": 18.1
+}
