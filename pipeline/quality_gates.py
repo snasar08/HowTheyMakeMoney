@@ -656,6 +656,23 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     return done
 
 
+def full_verdict(probes: list[dict], prefix: str, cur: list[dict]) -> dict:
+    """the whole gate on one set of probes + stills: the probe rules, the colour / lighting / caption / environment pixel gates and the SSIM repeat. run_loop and the WORLD shot search (pipeline/shot_search.py) both call this one function."""
+    verdict = check(probes)
+    col = check_colour(probes, prefix, cur)
+    # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
+    if os.environ.get("QG_STRICT_COLOUR") == "1":
+        verdict["fails"] += col
+    else:
+        verdict["warnings"] = col
+    skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
+    verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix) + check_repeat(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
+    verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
+    verdict["ok"] = not verdict["fails"]
+    verdict["summary"]["jersey_colour_warnings"] = len(col)
+    return verdict
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
@@ -667,29 +684,19 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         fl = quick_frames([int(x) for x in str(frames).replace(",", " ").split()], json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"])
         frames = ",".join(str(x) for x in fl)
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
-    for r in range(rounds):
+    for r in range(rounds + 1):      # Dec 10 (style-s4): `rounds` autofix rounds PLUS a last render + check of the autofixed plan (the camera the last autofix changed was never re-rendered: the verdict judged the old picture). rounds=0 = one render, no autofix
         subprocess.run([*node_cmd(), "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
         probes = load(f"{prefix}probe.json")
-        verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
-        col = check_colour(probes, prefix, cur)
-        # jersey_colour stays ADVISORY (verdict["warnings"]) until it shows no false positives: on Messi / Brunson the shoulder-joint samples of a tank top still land on bare skin (8 of 15 Brunson frames). QG_STRICT_COLOUR=1 makes it a hard fail.
-        if os.environ.get("QG_STRICT_COLOUR") == "1":
-            verdict["fails"] += col
-        else:
-            verdict["warnings"] = col
-        skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
-        verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix) + check_repeat(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
-        verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
-        verdict["ok"] = not verdict["fails"]
-        verdict["summary"]["jersey_colour_warnings"] = len(col)
+        verdict = full_verdict(probes, prefix, cur)
         verdict["round"] = r
         verdict["quick"] = quick
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
-        if verdict["ok"]:
+        if verdict["ok"] or r >= rounds:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict)
+        print(f"[gates] round {r}: fails {[(x['rule'], x['shot']) for x in verdict['fails']]} -> autofix {verdict['autofix']}", flush=True)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
 
@@ -701,6 +708,6 @@ if __name__ == "__main__":
         for x in v["fails"][:40]:
             print(x)
         sys.exit(0 if v["ok"] else 1)
-    v = run_loop(sys.argv[1], sys.argv[2], sys.argv[3])
+    v = run_loop(sys.argv[1], sys.argv[2], sys.argv[3], rounds=int(os.environ.get("QG_ROUNDS", "4")))
     print(json.dumps({"ok": v["ok"], "summary": v["summary"], "autofix": v.get("autofix")}, indent=1))
     sys.exit(0 if v["ok"] else 1)

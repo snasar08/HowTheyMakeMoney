@@ -2669,6 +2669,10 @@ if __name__ == "__main__":
                     for u in rep["unsolvable"]:
                         print(f"[toon] WORLD PLAN UNSOLVABLE shot {u['shot']} ({u['kind']} of '{u['pic']}', line {u['line']}): {u['rules']}: the act / picture choice must change", flush=True)
                     print(f"[toon] world plan: {'ok' if rep['ok'] else 'UNSOLVED'} in {rep['runs']} measuring runs", flush=True)
+                    from . import shot_search      # Dec 10: then the render search on the gate's own measures (pixel repeat, lighting, cross-shot rules); SHOT_SEARCH=0 off
+                    if shot_search.enabled():
+                        srep = shot_search.run_world(props)
+                        print(f"[toon] world shot search: {srep.get('baseline')} -> {srep.get('final')} ({srep.get('skipped') or str(len(srep.get('accepted', []))) + ' shots changed'})", flush=True)
                 else:
                     print("[toon] WARNING: world framing NOT planned (no toon/node_modules or node / deno): the render gate is the only check", flush=True)
         Path(sys.argv[3]).write_text(json.dumps(props), encoding="utf-8")

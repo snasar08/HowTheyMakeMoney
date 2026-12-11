@@ -1,0 +1,362 @@
+"""Dec 10 shot_search for WORLD (ported in spirit from style-s4 e9debfe / build-room f757e5f / style-s2 51da08e): a PLAN-TIME render search that judges every shot on the gate's OWN measures.
+
+WHY. WORLD's plan-time framing (world_plan.py) measures the real camera with the probe rules, but the PIXEL gates (SSIM repeat against every earlier shot, face luma, caption ink, environment luma) and the cross-shot
+probe rules only run after a whole reel was rendered; the autofix then guesses (move / R / swing) one round per cloud trip. Here the real renderer judges candidates before the gate does.
+HOW. The WORLD is one shared object (one camera track, parts with a composition + a side), so a candidate is not a shot laid out in a mini reel: it is the same props with ONE part changed (composition / camera side), rendered at THAT shot's two gate
+frames (qg.auto_frames). Round 0 renders the planner's own plan at every gate frame (what the cloud gate renders) and runs quality_gates.full_verdict on it (the gate's own function: probe rules + pixel gates + SSIM repeat). Each shot that fails
+gets K fresh candidates (the planner's composition ranking: the next compositions whose repeat key no other part uses, the other side of the pad, camera-side offsets for inserts); candidates of shots on DIFFERENT lines are rendered together
+(one stills.mjs call = one bundle: parts of one line depend on each other's composition, parts of other lines do not); every candidate is substituted into the reel's probes + stills and the WHOLE gate is run again, so a candidate that cures
+shot i but breaks shot i+1 (the SSIM repeat compares every shot with the earlier ones) is seen. A candidate is taken only when the reel's fail count drops (or stays and shot i has fewer). Renders are cached by a hash of the props + every afterhour source file.
+
+    from pipeline import shot_search
+    rep = shot_search.run_world(props)          # edits props in place (the parts of ah.shots[*].world.full), returns the report
+    python -m pipeline.shot_search props.json [out.json]
+Env: SHOT_SEARCH=0 turns it off (toon plan, ci/run_gate.py; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot and round, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_SCALE (the gate's 0.4; QG_QUICK halves it), RENDER_SLOTS (batches rendered at once).
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from pathlib import Path
+
+from . import quality_gates as qg
+from . import world_format as wf
+from . import world_plan as wp
+
+ROOT = Path(__file__).resolve().parent.parent
+TOON = ROOT / "toon"
+SRC_GLOB = "toon/src/videos/afterhour"      # every source file of the afterhour renderer (world, acts, probe ...) is part of the render cache key
+SKIP_RULES = {"label_over_sign", "text_off_screen", "caption_small", "caption_occluded", "hero_missing"}      # fails no composition / camera side of a part can fix (caption height is the line's, the label is the line's)
+OFFS = (0.8, -0.8, 0.4, -0.4, 1.2, -1.2)      # camera-side offsets tried for a part with no composition (an insert) besides the flipped current one
+
+
+def enabled() -> bool:
+    return os.environ.get("SHOT_SEARCH", "1") not in ("0", "false", "")
+
+
+def _src() -> list:
+    return sorted(str(f.relative_to(ROOT)).replace(chr(92), "/") for ext in ("*.ts", "*.tsx") for f in (ROOT / SRC_GLOB).rglob(ext))
+
+
+def src_hash(files=None) -> str:
+    h = hashlib.sha1()
+    for f in (files if files is not None else _src()):
+        try:
+            h.update((ROOT / f).read_bytes().replace(bytes([13, 10]), bytes([10])))
+        except OSError:
+            pass
+    return h.hexdigest()[:12]
+
+
+def props_key(props: dict, frames: list, scale: str, src: str) -> str:
+    """cache key of one render: the world once (the shots share it), every shot without its copy of the world, the frames, the scale, the renderer sources"""
+    shots = props["ah"]["shots"]
+    full = next((s["world"]["full"] for s in shots if s.get("world")), None)
+    slim = [{k: v for k, v in s.items() if k != "world"} | {"wl": (s.get("world") or {}).get("line"), "wk": (s.get("world") or {}).get("kind")} for s in shots]
+    blob = json.dumps({"full": full, "shots": slim, "plan": props.get("plan"), "frames": frames, "scale": scale, "src": src}, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- rendering
+
+def stills_render(props: dict, frames: list, outdir: Path, scale: str) -> list:
+    """the real renderer (the same stills.mjs run_loop uses, probe on): writes outdir/r_<frame>.jpg, returns the probe list ([] when it did not run)"""
+    outdir.mkdir(parents=True, exist_ok=True)
+    pf = (outdir / "props.json").resolve()
+    pf.write_text(json.dumps(props), encoding="utf-8")
+    prefix = str(outdir.resolve()) + "/r_"
+    env = {**os.environ, "GL": os.environ.get("GL", "angle")}
+    try:
+        subprocess.run([*qg.node_cmd(), "scripts/stills.mjs", "AhShort", prefix, ",".join(str(f) for f in frames), scale, str(pf)], cwd=TOON, env=env, check=False)
+        return json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+class Cache:
+    """<root>/<key>/ holds r_<frame>.jpg + probes.json of one render; has() = every frame image and the probes are there"""
+
+    def __init__(self, root: Path):
+        self.root = root
+        root.mkdir(parents=True, exist_ok=True)
+
+    def dir(self, key: str) -> Path:
+        return self.root / key
+
+    def has(self, key: str, frames: list) -> bool:
+        d = self.dir(key)
+        return (d / "probes.json").exists() and all((d / f"r_{f}.jpg").exists() for f in frames)
+
+    def probes(self, key: str) -> list:
+        return json.loads((self.dir(key) / "probes.json").read_text(encoding="utf-8"))
+
+
+def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, src: str, stats: dict) -> tuple:
+    """-> (cache dir, probes of the frames) ; a missing frame (render failed) is simply absent from the probes"""
+    key = props_key(props, frames, scale, src)
+    d = cache.dir(key)
+    if cache.has(key, frames):
+        stats["cached"] += 1
+        return d, cache.probes(key)
+    tmp = cache.root / f"tmp_{os.getpid()}_{key}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    probes = render(props, frames, tmp, scale)
+    got = {p.get("f") for p in probes}
+    ok = [f for f in frames if (tmp / f"r_{f}.jpg").exists() and f in got]
+    if len(ok) < len(frames):
+        stats["failed"] += 1
+    else:
+        stats["renders"] += 1
+    shutil.rmtree(d, ignore_errors=True)
+    tmp.rename(d) if tmp.exists() else d.mkdir(parents=True, exist_ok=True)
+    (d / "probes.json").write_text(json.dumps([p for p in probes if p.get("f") in ok]), encoding="utf-8")
+    return d, [p for p in probes if p.get("f") in ok]
+
+
+# ---------------------------------------------------------------- the reel under search
+
+class Reel:
+    """the current best plan + the probes and stills of its gate frames (view/<frame>.jpg: quality_gates reads <prefix><frame>.jpg)"""
+
+    def __init__(self, props: dict, work: Path):
+        self.props = props
+        self.full = wp.share(props)
+        self.shots = props["ah"]["shots"]
+        self.frames = qg.auto_frames(self.shots)
+        self.of = [self.frames[2 * i:2 * i + 2] for i in range(len(self.shots))]      # the two gate frames of shot i
+        self.view = work / "view"
+        shutil.rmtree(self.view, ignore_errors=True)
+        self.view.mkdir(parents=True, exist_ok=True)
+        self.by: dict = {}
+        self.part_of = {q["a"]: pi for pi, q in enumerate(self.full["parts"])}
+
+    @property
+    def prefix(self) -> str:
+        return str(self.view) + "/"
+
+    def part(self, i: int) -> int | None:
+        return self.part_of.get(self.shots[i]["a"])
+
+    def put(self, d: Path, probes: list, frames: list) -> None:
+        for f in frames:
+            shutil.copyfile(d / f"r_{f}.jpg", self.view / f"{f}.jpg")
+        for p in probes:
+            if p.get("f") in frames:
+                self.by[p["f"]] = p
+
+    def probes(self) -> list:
+        return [self.by[f] for f in sorted(self.by)]
+
+    def verdict(self) -> dict:
+        return qg.full_verdict(self.probes(), self.prefix, self.shots)
+
+    @contextmanager
+    def trial(self, i: int, d: Path, probes: list):
+        """substitute the candidate's stills + probes of shot i, restore afterwards"""
+        fs = self.of[i]
+        keep = Path(tempfile.mkdtemp(prefix="ss_keep_"))
+        old = {f: self.by.get(f) for f in fs}
+        try:
+            for f in fs:
+                if (self.view / f"{f}.jpg").exists():
+                    shutil.copyfile(self.view / f"{f}.jpg", keep / f"{f}.jpg")
+            self.put(d, probes, fs)
+            yield
+        finally:
+            for f in fs:
+                if (keep / f"{f}.jpg").exists():
+                    shutil.copyfile(keep / f"{f}.jpg", self.view / f"{f}.jpg")
+                if old[f] is None:
+                    self.by.pop(f, None)
+                else:
+                    self.by[f] = old[f]
+            shutil.rmtree(keep, ignore_errors=True)
+
+
+def fails_of(v: dict) -> dict:
+    out: dict = {}
+    for x in v["fails"]:
+        out.setdefault(x["shot"], []).append(x["rule"])
+    return out
+
+
+# ---------------------------------------------------------------- levers
+
+def apply(props: dict, assign: dict) -> dict:
+    """a copy of props with the candidates written into the shared world: {part index: {"comp"?, "off"?}}"""
+    p = copy.deepcopy(props)
+    full = wp.share(p)
+    for pi, c in assign.items():
+        q = full["parts"][pi]
+        if c.get("comp"):
+            q["comp"] = dict(c["comp"])
+        if "off" in c:
+            if q["kind"] == "act" and (c["off"] < 0) != (q.get("off", 0.0) < 0):
+                q["side"] = -(q.get("side", 1) or 1)
+            q["off"] = c["off"]
+    return p
+
+
+def variants(reel: Reel, pi: int, k: int, tried: set) -> list:
+    """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
+    composition (an insert) steps its camera-side offset"""
+    full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
+    q = parts[pi]
+    off = q.get("off", 0.0)
+    out: list = []
+
+    def add(c: dict) -> None:
+        key = json.dumps(c, sort_keys=True)
+        if key not in tried and len(out) < k:
+            tried.add(key)
+            out.append(c)
+
+    if q.get("comp"):
+        pic = str(lines[q["line"]].get("pic", ""))
+        before = [x for x in parts[:pi] if x.get("comp")]
+        used = [x["comp"] for x in before]
+        meta = [(str(lines[x["line"]].get("pic", "")), x["kind"]) for x in before]
+        others = [x for j, x in enumerate(parts) if j != pi and x.get("comp")]
+        keys = {wp.repeat_key(x["comp"], x) for x in others}
+        pkeys = {kk for x in before for kk in wp.same_pic_keys(x["comp"], x, str(lines[x["line"]].get("pic", "")))}
+        nxt = next((x["comp"] for x in parts[pi + 1:] if x.get("comp")), None)
+        ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"])
+                  if wp.repeat_key(c, q) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, q, pic))
+                  and not (nxt and c["bg"] == nxt["bg"] and c["h"] == nxt["h"] and c["pos"] == nxt["pos"]) and wp.key(c) != wp.key(q["comp"])][:60]
+        for c in ranked:
+            add({"comp": c, "off": off})
+        if q["kind"] == "wide" and off:
+            for c in [q["comp"]] + ranked[:24]:
+                add({"comp": c, "off": -off})
+    else:
+        for o in [-off] + [x for x in OFFS if abs(x - off) > 1e-6]:
+            if o:
+                add({"off": o})
+    return out
+
+
+# ---------------------------------------------------------------- the search
+
+def _lines_groups(todo: list, reel: Reel) -> list:
+    """shots grouped so no two of a group lie on one line (parts of one line depend on each other's composition; other lines do not)"""
+    groups: list = []
+    for i in todo:
+        ln = reel.shots[i]["world"]["line"]
+        for g in groups:
+            if all(reel.shots[j]["world"]["line"] != ln for j in g):
+                g.append(i)
+                break
+        else:
+            groups.append([i])
+    return groups
+
+
+def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, log=print) -> dict:
+    """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report."""
+    t0 = time.time()
+    try:
+        k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
+        rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3"))
+        scale = scale or os.environ.get("SHOT_SEARCH_SCALE") or (f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4")
+        render = render or stills_render
+        slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
+        src = src_hash()
+        work = Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search_world" / src
+        cache = Cache(work / "cache")
+        stats = {"renders": 0, "cached": 0, "failed": 0}
+        reel = Reel(props, work)
+        d0, p0 = render_cached(props, reel.frames, cache, render, scale, src, stats)
+        got = {p.get("f") for p in p0}
+        if not all(f in got for f in reel.frames):
+            return {"skipped": f"the baseline render is missing {len(set(reel.frames) - got)} of {len(reel.frames)} frames"}
+        reel.put(d0, p0, reel.frames)
+        v = reel.verdict()
+        base = fails_of(v)
+        rep: dict = {"baseline": _count(v), "accepted": [], "unresolved": [], "rounds": 0, "scale": scale}
+        log(f"[shot_search] baseline: {len(v['fails'])} fails {rep['baseline']}")
+        tried: dict = {}
+        for rnd in range(rounds):
+            by = fails_of(v)
+            todo = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and reel.part(i) is not None and not set(by[i]) <= SKIP_RULES]
+            if not todo:
+                break
+            rep["rounds"] = rnd + 1
+            cands = {i: variants(reel, reel.part(i), k, tried.setdefault(i, set())) for i in todo}
+            todo = [i for i in todo if cands[i]]
+            if not todo:
+                break
+            for g in _lines_groups(todo, reel):
+                nb = max(len(cands[i]) for i in g)
+                batches = [{reel.part(i): cands[i][j] for i in g if j < len(cands[i])} for j in range(nb)]
+                owners = [[i for i in g if j < len(cands[i])] for j in range(nb)]
+                cur = reel.props
+
+                def one(j, cur=cur, batches=batches, owners=owners):
+                    fr = sorted({f for i in owners[j] for f in reel.of[i]})
+                    return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
+
+                with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
+                    res = list(ex.map(one, range(nb)))
+                for i in g:
+                    cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
+                    best = None
+                    for j, (d, probes) in enumerate(res):
+                        if i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
+                            continue
+                        with reel.trial(i, d, probes):
+                            vj = reel.verdict()
+                        tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
+                        score = (tot, mine)
+                        if best is None or score < best[0]:
+                            best = (score, j, d, probes, cands[i][j])
+                    if best and (best[0][0] < cur_total or (best[0][0] == cur_total and best[0][1] < cur_i)):
+                        _, j, d, probes, c = best
+                        reel.props = apply(reel.props, {reel.part(i): c})
+                        reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
+                        reel.put(d, probes, reel.of[i])
+                        v = reel.verdict()
+                        rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
+                        log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
+        final = fails_of(v)
+        rep["unresolved"] = sorted(i for i in final if i is not None)
+        rep["final"] = _count(v)
+        rep["why"] = {str(i): sorted(set(r)) for i, r in final.items()}
+        if reel.props is not props:
+            props.clear()
+            props.update(reel.props)
+        rep.update(stats, seconds=round(time.time() - t0, 1))
+        log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s)")
+        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 != "why"}
+        return rep
+    except Exception as e:  # noqa: BLE001
+        print(f"[shot_search] world search skipped: {type(e).__name__}: {e}", flush=True)
+        return {"skipped": f"{type(e).__name__}: {e}"}
+
+
+def _count(v: dict) -> dict:
+    out: dict = {}
+    for x in v["fails"]:
+        out[x["rule"]] = out.get(x["rule"], 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
+
+
+def main(argv: list) -> int:
+    props = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    rep = run_world(props)
+    out = Path(argv[1] if len(argv) > 1 else argv[0])
+    out.write_text(json.dumps(props), encoding="utf-8")
+    print(json.dumps({k: v for k, v in rep.items() if k != "why"}, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
