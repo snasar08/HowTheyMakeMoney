@@ -69,7 +69,7 @@ def test_pair_act_has_no_face_picture():
 
 
 def test_count_cash_cut_backs_off_instead_of_dropping_below_the_table():
-    s = copy.deepcopy(_props("messi")["ah"]["shots"][14])
+    s = copy.deepcopy(next(x for r in ("taylor", "jokic", "oprah") for x in _props(r)["ah"]["shots"] if (x.get("act") or {}).get("kind") == "count_cash" and not x.get("pic") and not (x.get("act") or {}).get("pins")))      # (a planned count_cash cut of the replanned reels: messi no longer has one, its money line is not in the script)
     s["alt"] = {"k": 0.6, "yaw": -0.6, "dy": -0.15, "dx": -0.4}      # the camera of messi 14 in cloud 48770963313 (measured 13 deg + 28 = 41)
     assert framing_rules.act_top_down_bad(s)
     framing_rules.fix_shot(s)
