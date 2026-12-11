@@ -1,0 +1,266 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 6 s of 2640 s
+planpix 10 frames: bundle 25.7s, page+frames 84.4s
+planpix 14 frames: bundle 27.0s, page+frames 102.7s
+planpix 14 frames: bundle 26.9s, page+frames 103.6s
+[plan_pix] 19 of 19 shots drawn in 131.0 s: plan-time fails [(2, 'forearm_long'), (2, 'idle_hands'), (2, 'obj_occluded'), (2, 'obj_small'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (3, 'result_invisible'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'work_hidden'), (6, 'idle_hands'), (8, 'hands_unlevel'), (8, 'near_intrusion'), (8, 'repeated_shot'), (8, 'spout_away'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'face_covered'), (10, 'idle_hands'), (11, 'idle_hands'), (11, 'obj_small'), (11, 'object_cut'), (11, 'product_generic'), (11, 'repeated_shot'), (12, 'hands_unlevel'), (12, 'repeated_shot'), (13, 'idle_hands'), (13, 'result_invisible'), (13, 'unsupported'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'same_framing'), (15, 'work_hidden'), (16, 'idle_hands'), (16, 'near_intrusion'), (16, 'obj_occluded'), (16, 'object_cut'), (16, 'repeated_shot'), (17, 'forearm_long'), (17, 'obj_occluded'), (17, 'obj_small'), (17, 'repeated_shot'), (18, 'hands_unlevel'), (18, 'repeated_shot'), (18, 'result_invisible')]
+planpix 36 frames: bundle 0.8s, page+frames 256.3s
+planpix 36 frames: bundle 0.7s, page+frames 258.3s
+planpix 36 frames: bundle 0.8s, page+frames 258.7s
+planpix 36 frames: bundle 1.4s, page+frames 257.9s
+planpix 36 frames: bundle 0.9s, page+frames 264.8s
+planpix 36 frames: bundle 0.9s, page+frames 265.9s
+planpix 18 frames: bundle 1.1s, page+frames 56.5s
+[plan_pix] repair pass 0: targets [2, 5, 8, 9, 11, 12, 15, 16, 17, 18, 1, 0, 4, 7, 3, 6] (10 failing), 117 candidates asked, 117 drawn, plan fails 15 (8 a shot, est 1071 s of 1178 s)
+[plan_pix] pass 0: repaired [2]; plan fails now [(5, 'work_hidden'), (8, 'near_intrusion'), (8, 'repeated_shot'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot'), (15, 'repeated_shot'), (15, 'same_framing'), (15, 'work_hidden'), (16, 'near_intrusion'), (16, 'repeated_shot'), (17, 'forearm_long'), (17, 'repeated_shot'), (18, 'repeated_shot')]
+planpix 32 frames: bundle 0.8s, page+frames 234.8s
+planpix 34 frames: bundle 0.9s, page+frames 245.6s
+planpix 34 frames: bundle 0.7s, page+frames 246.6s
+[plan_pix] repair pass 1: targets [5, 8, 9, 11, 12, 15, 16, 17, 18, 4, 7, 3, 6, 2, 1] (9 failing), 50 candidates asked, 50 drawn, plan fails 14 (3 a shot, est 348 s of 597 s)
+[plan_pix] pass 1: repaired [2, 5]; plan fails now [(8, 'near_intrusion'), (8, 'repeated_shot'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot'), (15, 'repeated_shot'), (15, 'same_framing'), (15, 'work_hidden'), (16, 'near_intrusion'), (16, 'repeated_shot'), (17, 'forearm_long'), (17, 'repeated_shot'), (18, 'repeated_shot')]
+[budget] plan_pix done: 968 s of 2640 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.6s
+bundle 26.9s
+bundle 26.9s
+still 11 20.4s
+still 15 21.2s
+still 13 21.5s
+still 30 19.9s
+still 36 19.6s
+still 41 20.4s
+still 49 19.2s
+still 59 19.2s
+still 67 19.6s
+still 82 18.9s
+still 68 21.8s
+still 91 21.1s
+still 105 18.2s
+still 91 20.8s
+still 113 23.2s
+still 126 22.4s
+still 117 20.2s
+still 135 21.4s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.0s
+bundle 28.1s
+bundle 23.3s
+still 15 21.2s
+still 13 21.3s
+still 18 21.7s
+still 39 21.0s
+still 35 21.0s
+still 49 20.3s
+still 61 21.4s
+still 59 21.7s
+still 80 22.7s
+still 83 23.0s
+still 85 23.2s
+still 111 22.5s
+still 105 21.9s
+still 111 22.8s
+still 142 22.4s
+still 127 21.0s
+still 183 19.5s
+still 137 22.1s
+bundle 5.1s
+bundle 5.0s
+bundle 4.9s
+still 28 20.6s
+still 28 20.7s
+still 28 21.9s
+still 76 18.4s
+still 76 19.9s
+still 76 20.3s
+still 124 20.6s
+still 124 20.6s
+still 124 22.4s
+still 172 17.7s
+still 172 19.8s
+still 172 20.7s
+still 220 24.0s
+still 220 20.1s
+still 220 21.4s
+still 268 21.1s
+still 268 21.9s
+still 268 18.9s
+bundle 6.0s
+bundle 4.8s
+bundle 4.4s
+still 28 18.1s
+still 26 20.6s
+still 22 20.4s
+still 74 19.1s
+still 59 21.0s
+still 70 23.0s
+still 118 18.4s
+still 96 19.2s
+still 114 20.6s
+still 162 17.2s
+still 133 19.0s
+still 158 21.8s
+still 206 18.2s
+still 170 19.9s
+still 202 19.7s
+still 250 19.9s
+bundle 6.9s
+still 207 19.5s
+still 242 18.4s
+bundle 6.0s
+bundle 5.7s
+still 22 16.9s
+still 22 19.4s
+still 22 17.4s
+still 59 19.9s
+still 59 18.3s
+still 59 21.7s
+still 96 19.7s
+still 96 19.3s
+still 96 21.4s
+still 133 20.9s
+still 133 21.0s
+still 133 20.0s
+still 170 20.3s
+still 170 20.0s
+still 170 20.8s
+still 207 19.2s
+bundle 7.1s
+still 207 18.8s
+still 207 18.9s
+still 22 11.5s
+still 59 8.3s
+still 96 8.3s
+still 133 8.5s
+still 170 8.1s
+bundle 4.6s
+bundle 5.1s
+bundle 5.1s
+still 22 22.1s
+still 22 21.5s
+still 22 21.5s
+still 59 20.7s
+still 59 21.2s
+still 59 21.3s
+still 96 14.8s
+still 96 15.8s
+still 133 15.6s
+still 133 15.5s
+[shot_search] round 0: 95 candidates (95 rendered, 0 cached, 0 failed), unresolved [15, 18]
+[shot_search] round 1: 10 candidates (105 rendered, 0 cached, 0 failed), unresolved [15, 18]
+[shot_search] {"changed": [12], "unresolved": [15, 18], "rounds": 2, "renders": 105, "cached": 0, "failed": 0, "seconds": 814.2, "per_still": 22.2}
+[budget] search done: 1783 s of 2640 s
+bundle 2.9s
+still 5 8.8s
+still 13 9.1s
+still 27 9.0s
+still 34 8.8s
+still 48 8.9s
+still 57 8.7s
+still 73 7.9s
+still 81 7.9s
+still 96 7.8s
+still 105 8.1s
+still 121 7.9s
+still 129 8.1s
+still 145 8.7s
+still 156 8.6s
+still 181 7.4s
+still 197 7.3s
+still 229 9.4s
+still 245 9.2s
+still 277 8.7s
+still 293 8.5s
+still 325 9.0s
+still 341 8.8s
+still 372 8.5s
+still 387 8.7s
+still 416 8.3s
+still 431 8.5s
+still 458 8.1s
+still 471 8.1s
+still 495 8.4s
+still 508 8.3s
+still 532 8.6s
+still 545 8.5s
+still 569 8.4s
+still 582 8.6s
+still 606 7.6s
+still 619 8.0s
+still 643 8.3s
+still 656 8.5s
+[gates] round 0: fails [('work_hidden', 15), ('same_framing', 15), ('near_intrusion', 8), ('repeated_shot', 15), ('repeated_shot', 18)] -> autofix ['shot 8: camera -> actmidZr', 'shot 15: head slot -> (0.4, 0.34, 0.24) from actmidKr (dolly 0.8696, pan [0.3, -0.24, -0.2])', 'shot 18: table layout -> L (same place + table look + side as another mid)']
+bundle 2.8s
+still 5 8.3s
+still 13 8.3s
+still 27 8.4s
+still 34 8.5s
+still 48 8.4s
+still 57 8.4s
+still 73 7.7s
+still 81 7.9s
+still 96 7.7s
+still 105 7.8s
+still 121 7.8s
+still 129 7.9s
+still 145 8.8s
+still 156 8.4s
+still 181 7.3s
+still 197 7.3s
+still 229 9.0s
+still 245 8.7s
+still 277 8.2s
+still 293 8.4s
+still 325 8.8s
+still 341 8.6s
+still 372 8.4s
+still 387 8.6s
+still 416 8.3s
+still 431 8.3s
+still 458 8.1s
+still 471 8.1s
+still 495 8.3s
+still 508 8.5s
+still 532 8.5s
+still 545 8.4s
+still 569 8.2s
+still 582 8.5s
+still 606 7.8s
+still 619 8.6s
+still 643 8.1s
+still 656 8.5s
+[budget] gate done: 2424 s of 2640 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 532,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 643,
+   "detail": "looks like shot 9: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
