@@ -1,0 +1,321 @@
+[recut] /home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/ci/gate_props/switch.json: cuts re-derived by the current planner (16 shots)
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://local
+FAILED ReferenceError: detail is not defined
+[world_plan] run 1: measuring 112 candidate(s)
+[world_plan] act phase per line {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: 0.0} (work-rule fails {line, phase}: {(0, 0.0): 297, (1, 0.0): 198, (2, 0.0): 297, (3, 0.0): 198, (4, 0.0): 99, (5, 0.0): 198, (6, 0.0): 99, (7, 0.0): 198})
+[world_plan] run 2: measuring 128 candidate(s)
+[world_plan] run 3: measuring 256 candidate(s)
+[world_plan] run 4: measuring 512 candidate(s)
+[world_plan] run 5: measuring 923 candidate(s)
+[world_plan] run 6: measuring 357 candidate(s)
+[world_plan] run 7: measuring 290 candidate(s)
+[world_plan] run 8: measuring 177 candidate(s)
+[world_plan] run 9: measuring 119 candidate(s)
+[world_plan] run 10: measuring 11 candidate(s)
+[world_plan] run 11: measuring 4 candidate(s)
+[world_plan] run 12: measuring 6 candidate(s)
+[world_plan] run 13: measuring 1 candidate(s)
+[world_plan] run 14: measuring 16 candidate(s)
+[world_plan] {"ok": false, "runs": 14, "unsolvable": [{"part": 0, "shot": 0, "kind": "wide", "line": 0, "pic": "stack", "rules": ["no_probe"], "tried": 117}, {"part": 1, "shot": 1, "kind": "act", "line": 0, "pic": "stack", "rules": ["no_probe"], "tried": 116}, {"part": 2, "shot": 2, "kind": "act", "line": 0, "pic": "stack", "rules": ["no_probe"], "tried": 95}, {"part": 3, "shot": 3, "kind": "wide", "line": 1, "pic": "pile", "rules": ["no_probe"], "tried": 112}, {"part": 4, "shot": 4, "kind": "act", "line": 1, "pic": "pile", "rules": ["no_probe"], "tried": 111}, {"part": 5, "shot": 5, "kind": "wide", "line": 2, "pic": "thing:satellite", "rules": ["no_probe"], "tried": 108}, {"part": 6, "shot": 6, "kind": "act", "line": 2, "pic": "thing:satellite", "rules": ["no_probe"], "tried": 107}, {"part": 7, "shot": 7, "kind": "act", "line": 2, "pic": "thing:satellite", "rules": ["no_probe"], "tried": 87}, {"part": 8, "shot": 8, "kind": "wide", "line": 3, "pic": "thing:handheld", "rules": ["no_probe"], "tried": 103}, {"part": 9, "shot": 9, "kind": "act", "line": 3, "pic": "thing:handheld", "rules": ["no_probe"], "tried": 102}, {"part": 10, "shot": 10, "kind": "act", "line": 4, "pic": "line", "rules": ["no_probe"], "tried": 99}, {"part": 11, "shot": 11, "kind": "wide", "line": 5, "pic": "earth", "rules": ["no_probe"], "tried": 98}, {"part": 12, "shot": 12, "kind": "act", "line": 5, "pic": "earth", "rules": ["no_probe"], "tried": 95}, {"part": 13, "shot": 13, "kind": "act", "line": 6, "pic": "thing:trophy", "rules": ["no_probe"], "tried": 92}, {"part": 14, "shot": 14, "kind": "wide", "line": 7, "pic": "pile", "rules": ["no_probe"], "tried": 71}, {"part": 15, "shot": 15, "kind": "act", "line": 7, "pic": "pile", "rules": ["no_probe"], "tried": 64}], "phase": {"0": 0.0, "1": 0.0, "2": 0.0, "3": 0.0, "4": 0.0, "5": 0.0, "6": 0.0, "7": 0.0}}
+[budget] plan done: 118 s of 1920 s
+bundle 7.4s
+bundle 7.5s
+bundle 7.4s
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://localhost:3000/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:3000/bundle.js:161178:13)
+    at cl
+FAILED 32 ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:41010/bundle.js:158673:9)
+    at makePiece (http://localhost:41010/bundle.js:158610:13)
+    at http://localhost:41010/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41010/bundle.js:159005:5)
+    at buildWorld (http://localhost:41010/bundle.js:159607:12)
+    at build (http://localhost:41010/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:41010/bundle.js:161178:13)
+  
+FAILED 67 ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:41020/bundle.js:158673:9)
+    at makePiece (http://localhost:41020/bundle.js:158610:13)
+    at http://localhost:41020/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:41020/bundle.js:159005:5)
+    at buildWorld (http://localhost:41020/bundle.js:159607:12)
+    at build (http://localhost:41020/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:41020/bundle.js:161178:13)
+  
+FAILED 13 ReferenceError: detail is not defined
+FAILED 85 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 138 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 166 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 209 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 195 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 276 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 250 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 331 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 317 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 417 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 381 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 468 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 479 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 518 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 539 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 585 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 606 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 663 Error: You specified port 41010 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+FAILED 698 Error: You specified port 41020 to be used for the HTTP server, but it is not available. Choose a different port or remove the setting to let Remotion automatically select a free port.
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3001/bundle.js:158673:9)
+    at makePiece (http://localhost:3001/bundle.js:158610:13)
+    at http://localhost:3001/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3001/bundle.js:159005:5)
+    at buildWorld (http://localhost:3001/bundle.js:159607:12)
+    at build (http://localhost:3001/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:3001/bundle.js:161178:13)
+    at cl
+FAILED 120 ReferenceError: detail is not defined
+FAILED 182 ReferenceError: detail is not defined
+FAILED 236 ReferenceError: detail is not defined
+FAILED 290 ReferenceError: detail is not defined
+FAILED 361 ReferenceError: detail is not defined
+FAILED 436 ReferenceError: detail is not defined
+FAILED 504 ReferenceError: detail is not defined
+FAILED 553 ReferenceError: detail is not defined
+FAILED 644 ReferenceError: detail is not defined
+FAILED 717 ReferenceError: detail is not defined
+[shot_search] {"skipped": "the baseline render is missing 32 of 32 frames"}
+[budget] search done: 147 s of 1920 s
+bundle 4.3s
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3000/bundle.js:158673:9)
+    at makePiece (http://localhost:3000/bundle.js:158610:13)
+    at http://localhost:3000/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3000/bundle.js:159005:5)
+    at buildWorld (http://localhost:3000/bundle.js:159607:12)
+    at build (http://localhost:3000/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:3000/bundle.js:161178:13)
+    at cl
+FAILED 13 ReferenceError: detail is not defined
+[error] Uncaught ReferenceError: detail is not defined
+    at makePiece0 (http://localhost:3001/bundle.js:158673:9)
+    at makePiece (http://localhost:3001/bundle.js:158610:13)
+    at http://localhost:3001/bundle.js:159019:19
+    at Array.forEach (<anonymous>)
+    at makeCore (http://localhost:3001/bundle.js:159005:5)
+    at buildWorld (http://localhost:3001/bundle.js:159607:12)
+    at build (http://localhost:3001/bundle.js:160917:16)
+    at Ah_Inner (http://localhost:3001/bundle.js:161178:13)
+    at cl
+FAILED 32 ReferenceError: detail is not defined
+FAILED 67 ReferenceError: detail is not defined
+FAILED 85 ReferenceError: detail is not defined
+FAILED 120 ReferenceError: detail is not defined
+FAILED 138 ReferenceError: detail is not defined
+FAILED 166 ReferenceError: detail is not defined
+FAILED 182 ReferenceError: detail is not defined
+FAILED 195 ReferenceError: detail is not defined
+FAILED 209 ReferenceError: detail is not defined
+FAILED 236 ReferenceError: detail is not defined
+FAILED 250 ReferenceError: detail is not defined
+FAILED 276 ReferenceError: detail is not defined
+FAILED 290 ReferenceError: detail is not defined
+FAILED 317 ReferenceError: detail is not defined
+FAILED 331 ReferenceError: detail is not defined
+FAILED 361 ReferenceError: detail is not defined
+FAILED 381 ReferenceError: detail is not defined
+FAILED 417 ReferenceError: detail is not defined
+FAILED 436 ReferenceError: detail is not defined
+FAILED 468 ReferenceError: detail is not defined
+FAILED 479 ReferenceError: detail is not defined
+FAILED 504 ReferenceError: detail is not defined
+FAILED 518 ReferenceError: detail is not defined
+FAILED 539 ReferenceError: detail is not defined
+FAILED 553 ReferenceError: detail is not defined
+FAILED 585 ReferenceError: detail is not defined
+FAILED 606 ReferenceError: detail is not defined
+FAILED 644 ReferenceError: detail is not defined
+FAILED 663 ReferenceError: detail is not defined
+FAILED 698 ReferenceError: detail is not defined
+FAILED 717 ReferenceError: detail is not defined
+[budget] gate done: 204 s of 1920 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 0,
+ "fails": [],
+ "summary": {
+  "frames": 0,
+  "shots": 0,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": null,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}

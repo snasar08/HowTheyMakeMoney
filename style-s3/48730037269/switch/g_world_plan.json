@@ -1,0 +1,194 @@
+{
+ "unsolvable": [
+  {
+   "part": 0,
+   "shot": 0,
+   "kind": "wide",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 117
+  },
+  {
+   "part": 1,
+   "shot": 1,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 116
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "wide",
+   "line": 1,
+   "pic": "pile",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "pile",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 111
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "wide",
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 108
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "kind": "act",
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 107
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "kind": "act",
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 87
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "wide",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 103
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 102
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 4,
+   "pic": "line",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 99
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "wide",
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 98
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "act",
+   "line": 6,
+   "pic": "thing:trophy",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 92
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 71
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "no_probe"
+   ],
+   "tried": 64
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0,
+  "6": 0.0,
+  "7": 0.0
+ },
+ "final_fails": [],
+ "inserts": "left to the render gate",
+ "runs": 14,
+ "ok": false
+}
