@@ -29,12 +29,13 @@ TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
 MAX_RUNS = 40
-PHASE_TRIES = 7          # act phases a line may try (best first) before its parts are declared unsolvable
+PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
 LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1.03, 1.06, 1.1, 1.14, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
-LADDER_COMPS = 12        # best compositions (distinct height / place / side) of a part measured at every ladder distance
+LADDER_AFTER = 24        # Dec 11 (w7, cloud 48752237604: redbull / switch / mms plans ended out_of_time at 580 s: a wide was declared unsolvable only after ALL 117 compositions were measured, the distance ladder came after 11 waves of 100-450 candidates): a wide whose best 24 measured compositions fail ONLY by distance (small / cropped / head at the edge) goes to the ladder at once
+LADDER_COMPS = 8        # best compositions (distinct height / place / side) of a part measured at every ladder distance
 PX_MAX = 0.40            # Dec 11 (w5): plan-time repeated_shot: the SSIM (the gate's own function, repeat_check) of the candidate's raw 32x57 picture against every earlier chosen shot; the gate's bar is 0.45, the raw scene has no grade, so a 0.05 margin
 SOFT_AFTER = 24          # a part whose measured compositions ALL look like an earlier shot takes the least similar one after this many were measured (a repeat never makes a part unsolvable: the render search / gate judge it)
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
@@ -187,6 +188,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     M: dict = {}      # (part, comp key, previous-act comp key) -> probes
     bad: set = set()      # (part, comp key) the real final run rejected
     report: dict = {"unsolvable": [], "phase": phase}
+    early_geo: set = set()      # lines whose wide fails by distance at every composition measured so far (the ladder need not wait for the whole ranking)
+    pxs: dict = {}      # Dec 11 (w7): shot -> (plan-time raw SSIM, that shot) of EVERY picked shot (the gate's graded SSIM is logged next to it: PX_MAX is calibrated from the pairs)
     risk: dict = {}      # shot -> (ssim, like shot) of the shots the planner could only give a picture that looks like an earlier one
     fixed_probes: dict = {}      # the forearm inserts have no composition to choose: the render gate judges them (their rig is placed by the real frame loop)
     off0 = {pi: q.get("off", 0.0) for pi, q, _ in comp_ps}
@@ -213,7 +216,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         chosen: dict = {}
         used, meta, keys, pkeys = [], [], set(), set()
         need, unsolv = [], []
-        risk.clear()
+        risk.clear(); pxs.clear(); early_geo.clear()
         done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
         for pi, q, si in comp_ps:
             pic = str(lines[q["line"]].get("pic", ""))
@@ -224,7 +227,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             for v in variants(pi, q, ranked):
                 mk = mkey(pi, v, pj, pcomp)
                 if mk not in M:
-                    if len(unmeasured) < batch * 2 ** tries.get(pi, 0):
+                    if len(unmeasured) < batch * 2 ** min(tries.get(pi, 0), 2):
                         unmeasured.append(v)
                     continue
                 measured += 1
@@ -234,14 +237,16 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                     if sv > PX_MAX:
                         softs.append((sv, v, mk, like))
                         continue
-                    pick = (v, mk)
+                    pick = (v, mk); pxs[si] = (round(sv, 2), like)
                     break
                 if best is None or len(fl) < best[0]:
                     best = (len(fl), v, mk, sorted({f["rule"] for f in fl}))
             if pick is None and softs and (not unmeasured or measured >= SOFT_AFTER):
                 sv, v, mk, like = min(softs, key=lambda t: t[0])
                 pick = (v, mk)
-                risk[si] = (round(sv, 2), like)
+                risk[si] = (round(sv, 2), like); pxs[si] = risk[si]
+            if pick is None and unmeasured and q["kind"] == "wide" and measured >= LADDER_AFTER and best and set(best[3]) <= (GEOM | EDGE):
+                early_geo.add(q["line"])
             if pick is None and unmeasured:
                 tries[pi] = tries.get(pi, 0) + 1
                 need += [(pi, q, si, v, pj, pcomp) for v in unmeasured]
@@ -279,8 +284,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             timed_out = True
             break
         chosen, need, unsolv = walk()
-        if not need and unsolv:      # Dec 11 (w5, cloud 48732954845: redbull ringearth cropped at 0.84 / small at 0.89, the bisect stopped inside an 8% window; every step was a 5-run wave): ONE wave measures the best compositions of every geometry-failing wide at a whole ladder of distances
-            lad = sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & (GEOM | EDGE) and not zoom.get(u["line"], {}).get("ladder")})
+        if (not need and unsolv) or early_geo:      # Dec 11 (w5, cloud 48732954845: redbull ringearth cropped at 0.84 / small at 0.89, the bisect stopped inside an 8% window; every step was a 5-run wave): ONE wave measures the best compositions of every geometry-failing wide at a whole ladder of distances
+            lad = sorted(({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & (GEOM | EDGE)} | early_geo) - {k for k, z in zoom.items() if z.get("ladder")})
             if lad:
                 cs = []
                 for ln_i in lad:
@@ -425,6 +430,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
         for pi, q, si in comp_ps if si in {f["shot"] for f in final} and si not in {u["shot"] for u in unsolv}]
     report["final_fails"] = [{"rule": f["rule"], "shot": f["shot"], "frame": f["frame"]} for f in final]
+    report["px_scores"] = {str(k): list(v) for k, v in sorted(pxs.items())}
     report["repeat_risk"] = {str(k): list(v) for k, v in risk.items()}      # shots whose picture looks like an earlier one at every composition measured (SSIM, that shot)
     report["inserts"] = "left to the render gate"
     report["runs"] = runs[0]

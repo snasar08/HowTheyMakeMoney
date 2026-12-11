@@ -577,7 +577,14 @@ const makeCore = (w: WorldFull): Core => {
         const ax = pb.x - pa.x, az = pb.z - pa.z;
         if (Math.hypot(ax, az) > 0.5) { const n0 = Math.atan2(-az, ax), cands = [n0, n0 + PI].map(wrapA).filter((q) => Math.abs(wrapA(q - hm.face)) <= 1.2); if (cands.length) ph = cands.reduce((u, v) => (Math.abs(wrapA(u - ph)) <= Math.abs(wrapA(v - ph)) ? u : v)); }
       }
-      if (!hasRef && !(ln as any).orbit) ph = followFace(ph, h.face, part.off, 0.8);      // Dec 11 back_view (w8: 1.0 = 57 degrees + a bowed / turned head = 66-73 at the lens, switch shot 14): the same for a wide that has no reference object to stand square to (the hero is the scale there)
+      if (!hasRef && !(ln as any).orbit) {      // Dec 11 back_view: the same for a wide that has no reference object to stand square to (the hero is the scale there)
+        // Dec 11 (w7, cloud 48752237604: mms clock wide 15% at the 25% frame / 21% at the 60% frame, factory 15% / 18%: the follow moved the camera 9-16 m during the shot): ONE azimuth for the whole shot when one exists that keeps his face
+        // inside the same +-1.0 rad window at EVERY sampled frame of the part (so every frame shows the thing as big as the fit made it); only a hero who turns further than that makes the camera follow his turn frame by frame, as before
+        const c0 = 0.4 * (part.off >= 0 ? 1 : -1), ph0 = ph, tw = (part.a - ln.a) / 30; let dlo = -9, dhi = 9;
+        for (let k = 0; k <= 8; k++) { const tk = tw + (part.n / 30) * k / 8, hk = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); let d = ph0 - hk.face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); dlo = Math.max(dlo, -0.78 - d); dhi = Math.min(dhi, 0.78 - d); /* w8: 0.8 rad limit (a bowed head added 9-16 degrees at 1.0) */ }
+        if (dlo <= dhi) ph = ph0 + clamp(0, dlo, dhi);
+        else ph = followFace(ph, h.face, part.off, 0.8);
+      }
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
         const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
@@ -704,12 +711,17 @@ const makeCore = (w: WorldFull): Core => {
   // They are drawn on top of the world (depthTest off): the ground / pad used to swallow the lower half of the sleeve and left two detached stubs.
   const faParts = [0, 1].map(() => {
     const g = new THREE.Group(), flat = (c: string) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, depthTest: false });
-    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.075, 1, 20), flat(w.look.body ?? "#2f6fdd")), cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.07, 20), flat("#f4f1ea"));
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), flat(w.look.skin ?? "#c68642")), thumb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), flat(w.look.skin ?? "#c68642"));
-    sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; [sl, cuff, hand, thumb].forEach((m) => { m.renderOrder = 999; m.userData.noOcc = true; });
+    // Dec 11 (w7, the LIVE IT look: insertrig.ts / the Taylor cash insert): a THICK sleeve in his outfit colour, toon-shaded in three bands (lit / mid / shade, so it never reads as a flat light beam), a wide white cuff with a dark band of the outfit colour, a big skin-tone fist
+    const base = new THREE.Color(w.look.body ?? "#2f6fdd"), sg0 = new THREE.CylinderGeometry(0.2, 0.135, 1, 24), nm = sg0.attributes.normal, cl: number[] = [];
+    for (let k = 0; k < nm.count; k++) { const nx = nm.getX(k), m = nx < -0.2 ? 1.0 : nx < 0.35 ? 0.82 : 0.62; cl.push(base.r * m, base.g * m, base.b * m); }
+    sg0.setAttribute("color", new THREE.Float32BufferAttribute(cl, 3));
+    const sl = new THREE.Mesh(sg0, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, depthTest: false })), cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 24), flat("#f4f1ea"));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.168, 0.035, 24), flat("#" + base.clone().multiplyScalar(0.55).getHexString()));
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), flat(w.look.skin ?? "#c68642")), thumb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), flat(w.look.skin ?? "#c68642"));
+    sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; band.name = "forearm_band"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; [sl, cuff, band, hand, thumb].forEach((m) => { m.renderOrder = 999; m.userData.noOcc = true; });
     // Dec 11 insert_arms (mms conveyor insert: a flat yellow sleeve on the yellow pad read as two light beams, the tan hands as cut blobs): every part carries a dark ink outline (a back-face shell drawn just below it, depth test off like the rig), as the character's own limbs do
-    [[sl, 0.07], [cuff, 0.05], [hand, 0.035], [thumb, 0.025]].forEach(([m, w]) => { const mm = m as THREE.Mesh; mm.geometry.computeBoundingSphere(); const r = mm.geometry.boundingSphere?.radius || 1, o = new THREE.Mesh(mm.geometry, new THREE.MeshBasicMaterial({ color: "#14101a", side: THREE.BackSide, toneMapped: false, depthTest: false })); o.scale.setScalar(1 + (w as number) / r); o.renderOrder = 998; o.userData.noOcc = true; o.name = "forearm_ink"; mm.add(o); });
-    g.add(sl, cuff, hand, thumb); FA.add(g); return { sl, cuff, hand, thumb };
+    [[sl, 0.05], [cuff, 0.04], [band, 0.02], [hand, 0.03], [thumb, 0.02]].forEach(([m, w]) => { const mm = m as THREE.Mesh; mm.geometry.computeBoundingSphere(); const r = mm.geometry.boundingSphere?.radius || 1, o = new THREE.Mesh(mm.geometry, new THREE.MeshBasicMaterial({ color: "#14101a", side: THREE.BackSide, toneMapped: false, depthTest: false })); o.scale.setScalar(1 + (w as number) / r); o.renderOrder = 998; o.userData.noOcc = true; o.name = "forearm_ink"; mm.add(o); });
+    g.add(sl, cuff, band, hand, thumb); FA.add(g); return { sl, cuff, band, hand, thumb };
   });
   const faUp = new THREE.Vector3(0, 1, 0), faM = new THREE.Matrix4(), faB = new THREE.Box3(), faC = new THREE.Vector3(), faR = new THREE.Vector3();
   /** half width (in half-frame-height units at the detail point) of the object the hands grip: the named detail objects that lie inside the middle of the frame, projected on the camera's right axis */
@@ -721,12 +733,13 @@ const makeCore = (w: WorldFull): Core => {
   };
   const placeForearms = (cam: THREE.Vector3, P: THREE.Vector3, d: number, t: number, objs: THREE.Object3D[]) => {
     FA.position.copy(P); faM.lookAt(cam, P, faUp); FA.quaternion.setFromRotationMatrix(faM); FA.scale.setScalar(Math.tan(22 * PI / 180) * d);   // unit frame height 2 -> the real frame height 2 d tan(fov/2)
-    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 0.7, gh = gripHalf(cam, P, d, objs), gx = clamp(gh > 0 ? gh + 0.06 : 0.3, 0.16, 0.3);   // <= 0.3: the slanted forearm still leaves through the BOTTOM edge, not the side
+    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 0.8, gh = gripHalf(cam, P, d, objs), gx = clamp(gh > 0 ? gh - 0.04 : 0.3, 0.2, 0.4);   // the hands sit just inside the item's sides (they wrap its lower corners); the forearms enter from the bottom corners, slanted in toward the object
     faParts.forEach((A, i) => {
-      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.12, -1, 0.3).normalize(), h = new THREE.Vector3(sg * (gx - 0.03 * lift), -0.4 + 0.06 * lift, 0.1);   // the hand is as high as the fixed forearm reaches from just below the bottom edge
-      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(-sg * 0.07, 0.015, 0.05));
-      A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.02); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(faUp, n);
-      A.cuff.position.copy(h).addScaledVector(n, 0.1); A.cuff.quaternion.copy(A.sl.quaternion);
+      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.55, -1, 0.3).normalize(), h = new THREE.Vector3(sg * (gx - 0.03 * lift), -0.4 + 0.05 * lift, 0.1);   // the hand is as high as the (long enough to leave the frame) forearm needs
+      A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(-sg * 0.1, 0.05, 0.06));
+      A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.08); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(faUp, n);
+      A.cuff.position.copy(h).addScaledVector(n, 0.12); A.cuff.quaternion.copy(A.sl.quaternion);
+      A.band.position.copy(h).addScaledVector(n, 0.2); A.band.quaternion.copy(A.sl.quaternion);
     });
   };
   /** Dec 11 insert_arms (mms conveyor insert: the item hung 0.3 frame heights ABOVE the hands, they held nothing): the held item is moved (in the camera's plane, so the picture only changes where it should) until it is centred between the two hands
@@ -734,8 +747,12 @@ const makeCore = (w: WorldFull): Core => {
   const holdGrip = (gr: THREE.Object3D) => {
     if (!gr.userData.onTop) { gr.userData.onTop = true;      // the held item is drawn OVER the belt / pad like the arms (mms: the belt hid its lower half, so the hands seemed to hold nothing): its own copies of the materials, depth test off
       gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const mt = m.material as THREE.Material | THREE.Material[]; m.material = Array.isArray(mt) ? mt.map((x) => { const c = x.clone(); c.depthTest = false; return c; }) : (() => { const c = mt.clone(); c.depthTest = false; return c; })(); m.renderOrder = 990 + (m.material && (m.material as THREE.Material).side === THREE.BackSide ? -1 : 0); }); }
-    FA.updateMatrixWorld(true); gr.updateWorldMatrix(true, true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3(); gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData.noOcc) return; for (let q: THREE.Object3D | null = o; q && q !== gr.parent; q = q.parent) if (!q.visible) return; const ps = m.geometry.attributes.position; if (!ps) return; m.updateWorldMatrix(true, false);
-      for (let k = 0; k < ps.count; k++) { FA.worldToLocal(v.fromBufferAttribute(ps, k).applyMatrix4(m.matrixWorld)); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }); if (x0 > x1 || !gr.parent) return;      // the drawn vertices in the rig's frame (an axis-aligned world box of a turned ball is ~1.4x too big)      // the drawn meshes only (a hidden helper must not stretch the box)
+    if (gr.userData.s0 === undefined) gr.userData.s0 = gr.scale.x; gr.scale.setScalar(gr.userData.s0);      // Dec 11 (w7): the held item is fitted ABSOLUTELY every frame (reset, measure, scale, measure): a pure function of the frame
+    FA.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
+    const meas = () => { x0 = 9; x1 = -9; y0 = 9; y1 = -9; gr.updateWorldMatrix(true, true); gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData.noOcc) return; for (let q: THREE.Object3D | null = o; q && q !== gr.parent; q = q.parent) if (!q.visible) return; const ps = m.geometry.attributes.position; if (!ps) return; m.updateWorldMatrix(true, false);
+      for (let k = 0; k < ps.count; k++) { FA.worldToLocal(v.fromBufferAttribute(ps, k).applyMatrix4(m.matrixWorld)); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }); };
+    meas(); if (x0 <= x1) { gr.scale.multiplyScalar(clamp(0.76 / Math.max(0.05, x1 - x0), 0.3, 4)); meas(); }      // Dec 11 (w7): the item the hands hold is as wide as the gap between them (LIVE IT: the object fills the frame, the fists wrap its lower corners)
+    if (x0 > x1 || !gr.parent) return;      // the drawn vertices in the rig's frame (an axis-aligned world box of a turned ball is ~1.4x too big)      // the drawn meshes only (a hidden helper must not stretch the box)
     const yh = (y1 - y0) / 2, wantY = -0.37 + 0.5 * Math.min(yh, 0.3), dx = -(x0 + x1) / 2, dy = wantY - (y0 + y1) / 2, sc = FA.scale.x;
     const rt = new THREE.Vector3(1, 0, 0).applyQuaternion(FA.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(FA.quaternion), wp = gr.getWorldPosition(new THREE.Vector3());
     wp.addScaledVector(rt, dx * sc).addScaledVector(up, dy * sc); gr.position.copy(gr.parent.worldToLocal(wp));
