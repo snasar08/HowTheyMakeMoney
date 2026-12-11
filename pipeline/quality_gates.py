@@ -43,6 +43,13 @@ CROWD_FAN_TOP = -0.5        # Dec 7: in a crowd POV / wide the fans in front of 
 CROWD_HERO_MIN = 15.0       # ... and the singer stands in the upper middle, at least 15% of the frame height
 CARD_ON_FACE = 0.04        # Dec 7 (Taylor: "149 SHOWS" over the singer's face): a 2D card / popup may cover at most 4% of the projected face rectangle
 
+FACE_DARK_MIN = 42.0        # Dec 10 (Oprah: dark skin in navy zones, no gate flagged it): the median luma (0-255) of the face core in the still. Calibrated on the cloud run 48673008693 stills: every Oprah shot the eye called dark = 17-38,
+                            # her lit shots 62-90, Jokic >= 69, Messi >= 74, Taylor >= 50 (a small wide on the tour bus): 42 sits between the worst good face (50) and the best bad one (38)
+FACE_DARK_BG = 45.0         # ... and a face under FACE_DARK_LOSS on a background ring under this is dark-on-dark (the face is lost in the picture)
+FACE_DARK_LOSS = 60.0
+FACE_BOX_MIN = 0.035        # faces smaller than this share of the frame width are not judged (a speck in a wide)
+FACE_ZONE_MIN = 48.0        # the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
+
 
 def load(path) -> list[dict]:
     d = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -387,6 +394,46 @@ def _hue(r, g, b):
     return h * 360, s, v
 
 
+def _hue_gap(h1: float, h2: float) -> float:
+    return min(abs(h1 - h2), 360 - abs(h1 - h2))
+
+
+KIT_SHARE = 0.30      # Dec 10: at least this share of the chest pixels in the kit's hue (+-45 deg, sat >= 0.12) passes even when the mean is pulled off by the number / outline pixels
+CASH_ACTS = ("count_cash", "throw_cash")      # acts whose hands hold a green banknote fan in front of the chest
+
+
+def _chest_exclusions(im, p: dict, ch: dict, shot: dict, kit_rgb: tuple):
+    """Dec 10 (Jokic jersey_colour x5: the chest points sat on a green banknote fan over a green court, and on the gold number): returns skip(pixel) -> True for a pixel that is not the shirt:
+    (1) FLOOR: within 45 (RGB) of the floor colour measured in the still (median of the bottom 12% outside the hero's box), unless the kit itself is that colour; (2) the NUMBER / TRIM: hue within 25 deg of look.trim at saturation > 0.3
+    unless the kit is that hue; (3) bare SKIN (look.skin hue +-18 deg); (4) held CASH: green (hue 70-175, sat > 0.2) while the act is a cash act and the kit is not green"""
+    W, H = im.size
+    hb = (p.get("hero") or {}).get("box") or [-1, -1, 1, 1]
+    x0, x1 = int((hb[0] + 1) / 2 * W), int((hb[2] + 1) / 2 * W)
+    strip = [c for xx in range(0, W, 3) if not (x0 <= xx <= x1) for c in [im.getpixel((xx, yy)) for yy in range(int(H * 0.88), H, 6)]]
+    floor = tuple(sorted(c[i] for c in strip)[len(strip) // 2] for i in range(3)) if len(strip) >= 12 else None
+    dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5      # noqa: E731
+    kh, ks, _ = _hue(*kit_rgb)
+    use_floor = floor is not None and dist(floor, kit_rgb) > 60
+    def hex_rgb(v):
+        v = str(v or "")
+        return tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) if v.startswith("#") and len(v) == 7 else None
+    trim, skin = hex_rgb(ch.get("trim")), hex_rgb(ch.get("skin"))
+    th_ = _hue(*trim)[0] if trim else None
+    sh_ = _hue(*skin)[0] if skin else None
+    cash = (shot.get("act") or {}).get("kind") in CASH_ACTS and not (70 <= kh <= 175 and ks > 0.2)
+
+    def skip(c) -> bool:
+        if use_floor and dist(c, floor) < 45:
+            return True
+        h, sa, _ = _hue(*c)
+        if th_ is not None and sa > 0.3 and _hue_gap(h, th_) < 25 and _hue_gap(kh, th_) > 40:
+            return True
+        if sh_ is not None and sa > 0.2 and _hue_gap(h, sh_) < 18 and _hue_gap(kh, sh_) > 40:
+            return True
+        return cash and 70 <= h <= 175 and sa > 0.2
+    return skip
+
+
 def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Sample the hero's torso pixels in the still and compare to the kit colour the plan asked for (look.body of a jersey): white / grey or a far hue = fail."""
     try:
@@ -413,19 +460,83 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
             mx_, my_ = sum(t[0] for t in tp[:2]) / 2, sum(t[1] for t in tp[:2]) / 2
             sp_, dy_ = abs(tp[0][0] - tp[1][0]), max(0.02, 0.3 * abs(tp[0][0] - tp[1][0]) * W / H)
             tp = [[mx_ + sg * 0.38 * sp_, my_ - dy_, 1] for sg in (-1, 1)]      # two chest points inside the arm holes (a held cup / trophy covers the middle)
+        kit_rgb = tuple(int(want[i:i + 2], 16) for i in (1, 3, 5))
+        wh, ws, _ = _hue(*kit_rgb)
+        skip = _chest_exclusions(im, p, ch, shots[sh], kit_rgb)      # Dec 10 (Jokic: 5 false fails): what is NOT the shirt but sits at the chest points: the floor showing through, the number / trim, bare skin, held cash
         for tx, ty, _ in tp:
             cx_, cy_ = (tx + 1) / 2 * W, (1 - ty) / 2 * H
             rr = max(2, int(0.02 * W))
-            px += [c for c in im.crop((int(cx_ - rr), int(cy_ - rr), int(cx_ + rr), int(cy_ + rr))).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70]
+            px += [c for c in im.crop((int(cx_ - rr), int(cy_ - rr), int(cx_ + rr), int(cy_ + rr))).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70 and not skip(c)]
         if len(px) < 8:
             continue
         r, g, b = (sum(c[i] for c in px) / len(px) for i in range(3))
         hh, ss, _ = _hue(r, g, b)
-        wr, wg, wb = (int(want[i:i + 2], 16) for i in (1, 3, 5))
-        wh, ws, _ = _hue(wr, wg, wb)
         dh = min(abs(hh - wh), 360 - abs(hh - wh))
-        if ws > 0.15 and (ss < 0.12 or dh > 45):
+        like = sum(1 for c in px if (lambda h_, s_: s_ >= 0.12 and _hue_gap(h_, wh) <= 45)(*_hue(*c)[:2])) / len(px)      # share of the chest pixels in the kit's hue (the number, outline and shading pixels do not fail a shirt that is mostly the right colour)
+        if ws > 0.15 and (ss < 0.12 or dh > 45) and like < KIT_SHARE:
             fails.append({"rule": "jersey_colour", "shot": sh, "frame": f, "detail": f"torso hue {hh:.0f} sat {ss:.2f} vs kit {want} hue {wh:.0f}"})
+    return fails
+
+
+def face_luma_stats(im, fb, ring: float = 0.5):
+    """(median luma of the face core, median luma of a ring round the face, share of the face box inside the frame) from a still and the probe's projected face rectangle fb = [x0, y0, x1, y1] (NDC); None when the box is too small"""
+    W, H = im.size
+    x0, y0, x1, y1 = fb
+    X0, X1, Y0, Y1 = (x0 + 1) / 2 * W, (x1 + 1) / 2 * W, (1 - y1) / 2 * H, (1 - y0) / 2 * H
+    w, h = X1 - X0, Y1 - Y0
+    if w <= 0 or h <= 0 or w < FACE_BOX_MIN * W:
+        return None
+    inside = max(0.0, min(X1, W) - max(X0, 0)) * max(0.0, min(Y1, H) - max(Y0, 0)) / (w * h)
+    if inside < 0.6:
+        return None
+    gray = im.convert("L")
+    cx0, cx1, cy0, cy1 = int(max(0, X0 + 0.15 * w)), int(min(W, X1 - 0.15 * w)), int(max(0, Y0 + 0.15 * h)), int(min(H, Y1 - 0.15 * h))
+    if cx1 - cx0 < 2 or cy1 - cy0 < 2:
+        return None
+    core = sorted(gray.crop((cx0, cy0, cx1, cy1)).getdata())
+    ox0, ox1, oy0, oy1 = int(max(0, X0 - ring * w)), int(min(W, X1 + ring * w)), int(max(0, Y0 - ring * h)), int(min(H, Y1 + ring * h))
+    inner = (int(max(0, X0)), int(max(0, Y0)), int(min(W, X1)), int(min(H, Y1)))
+    ringpx = []
+    big = list(gray.crop((ox0, oy0, ox1, oy1)).getdata())
+    bw = ox1 - ox0
+    for idx, v in enumerate(big):
+        x, y = ox0 + idx % bw, oy0 + idx // bw
+        if not (inner[0] <= x < inner[2] and inner[1] <= y < inner[3]):
+            ringpx.append(v)
+    ringpx.sort()
+    return core[len(core) // 2], (ringpx[len(ringpx) // 2] if ringpx else core[len(core) // 2]), inside
+
+
+def check_face_dark(probes: list[dict], prefix: str, shots: list[dict] | None = None) -> list[dict]:
+    """Dec 10 (Oprah: her face hard to read in the dark red / navy zones, shots looked alike, no gate flagged a dark face): BLOCKING. In every room shot where the hero's face points at the lens, the median luma of the face core must be >= FACE_DARK_MIN,
+    and a face under FACE_DARK_LOSS may not sit on a background ring under FACE_DARK_BG (dark on dark). Thresholds calibrated on the good frames of Messi / Taylor / Jokic and the bad ones of Oprah (see the constants)."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        sh, f, fb, h = p.get("shot"), p.get("f"), p.get("faceBox"), p.get("hero")
+        if not fb or not h or not h.get("inFrame") or (p.get("pins") or (p.get("insert") and not p.get("pic"))):
+            continue
+        if float((p.get("face") or {}).get("ang", 0) or 0) > 65:      # the back of his head has no face to read (the back_only / face_hidden rules own that)
+            continue
+        if shots is not None and isinstance(sh, int) and 0 <= sh < len(shots) and not shots[sh].get("build"):
+            continue
+        img = Path(f"{prefix}{f}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        if im.size[0] > 360:      # (the thresholds were calibrated on 170 px tiles; a 360 px copy keeps the ring loop fast on the 1080 px stills)
+            im = im.resize((360, round(im.size[1] * 360 / im.size[0])), Image.BILINEAR)
+        st = face_luma_stats(im, fb)
+        if st is None:
+            continue
+        fl, bl, _ = st
+        if fl < FACE_DARK_MIN:
+            fails.append({"rule": "face_dark", "shot": sh, "frame": f, "detail": f"his face reads luma {fl:.0f} (< {FACE_DARK_MIN:.0f}) on a background of {bl:.0f}: too dark to read in this zone's light"})
+        elif fl < FACE_DARK_LOSS and bl < FACE_DARK_BG:
+            fails.append({"rule": "face_dark", "shot": sh, "frame": f, "detail": f"his face (luma {fl:.0f}) is lost on a dark background ({bl:.0f} < {FACE_DARK_BG:.0f})"})
     return fails
 
 
@@ -465,6 +576,12 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         if len(seen_z) < 2 and sum(1 for s in shots if s.get("build")) >= 6:
             fails.append({"rule": "zone_track", "shot": 0, "frame": 0, "detail": "the whole reel stays in one place: the lines must move through the zones of his world"})
     fails += check_hero_acts(shots)
+    from . import room_kits as _rk
+    for i, s in enumerate(shots):      # Dec 10 (Oprah: dark skin in navy zones, face luma 17-38): a zone whose predicted face luma (skin luma x 0.8 x the zone's light strength) is under FACE_ZONE_MIN is never chosen
+        zk = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
+        skin = (((s.get("chars") or [{}])[0] or {}).get("look") or {}).get("skin")
+        if s.get("build") and zk and skin and not (s.get("act") or {}).get("pins") and _rk.zone_face_luma(skin, zk) < FACE_ZONE_MIN:
+            fails.append({"rule": "zone_face_dark", "shot": i, "frame": s.get("a"), "detail": f"zone {zk!r} lights his face to about {_rk.zone_face_luma(skin, zk):.0f} (< {FACE_ZONE_MIN:.0f}): a lighter zone of his world"})
     from . import toon as _toon
     for i in range(1, len(shots) if zones >= 2 else 0):      # (5) act_run_look: consecutive cuts of one act differ in zone colour or camera (planner: toon.live_run_look)
         s, p = shots[i], shots[i - 1]
@@ -719,6 +836,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             shots[i]["act"] = {**shots[i]["act"], "kind": "point_map"}
             done.append(f"shot {i}: sit act swapped for point_map (no seat)")
     from . import toon as _toon
+    from . import room_kits as _rk
     zones = (plan or {}).get("live_zones") or []
     field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
     if by.get("act_run_look"):      # Dec 10: consecutive cuts of one act in the same colour + camera: the planner's own fix (other zone colour, else opposite side + another size)
@@ -825,6 +943,23 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 s["zi"] = nxt
                 done.append(f"shot {i}: repeated picture - moved to the zone {zones[nxt]['id']!r} of his world")
                 by.get("repeated_shot", set()).discard(i); by.get("act_zone_repeat", set()).discard(i)
+    for i in sorted(by.get("face_dark", set()) | by.get("zone_face_dark", set())):      # Dec 10 (Oprah): his face is too dark in this zone's light: the shot moves to the zone that lights his skin best (never a 3rd shot in a row in one zone, the act's indoor rule kept)
+        s = shots[i] if 0 <= i < len(shots) else {}
+        if len(zones) < 2 or not s.get("build") or s.get("zi") is None:
+            continue
+        skin = (((s.get("chars") or [{}])[0] or {}).get("look") or {}).get("skin")
+        seq = [(k, x.get("zi")) for k, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not _toon.zone_insert(x)]
+
+        def run_ok_f(c, i=i, seq=seq):
+            zs = [c if k == i else z for k, z in seq]
+            return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
+        akind = (s.get("act") or {}).get("kind")
+        cand = [c for c in range(len(zones)) if c != s["zi"] and run_ok_f(c) and _toon.live_zone_allows(akind, zones[c]) and _rk.zone_face_luma(skin, zones[c].get("kind")) >= _toon.zone_face_luma(skin, zones[s["zi"]].get("kind"))]
+        if cand:
+            nb = [shots[q].get("zi") for q in (i - 1, i + 1) if 0 <= q < len(shots) and shots[q].get("zi") is not None]
+            nxt = max(cand, key=lambda c: (round(_rk.zone_face_luma(skin, zones[c].get("kind")) / 8), min([_toon.zone_distance(zones[c], zones[z]) for z in nb] or [1.0])))
+            _toon.live_set_zone(s, zones[nxt], dict(zones[0].get("theme") or {}), 0); s["zi"] = nxt
+            done.append(f"shot {i}: face too dark in the zone light - moved to the zone {zones[nxt]['id']!r}")
     for i in sorted(by.get("jersey_colour", set())):      # Dec 9 (Messi shot 5): the kit reads lavender / grey in a dark blue zone: the shot moves to the brightest zone of his world (its light does not tint the kit)
         zs = (plan or {}).get("live_zones") or []
         held = [t for t in (shots[i].get("things") or []) if isinstance(t.get("at"), (list, tuple)) and len(t["at"]) == 3 and 0.4 <= t["at"][1] <= 1.5 and abs(t["at"][0]) < 0.8] if 0 <= i < len(shots) else []
@@ -923,7 +1058,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         plan_live = bool((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live"))
         verdict["fails"] += check_plan(cur, plan_live, len(((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live_zones")) or []))
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix) + check_blob_frame(probes, prefix)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_face_dark(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix) + check_blob_frame(probes, prefix)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
