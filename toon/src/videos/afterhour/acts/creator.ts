@@ -343,7 +343,8 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
-    const S = 0.8 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar"; gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.07 * Hh, -0.2 * Hh, 0);
+    const S = 0.52 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
+    gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.028 * Hh, -0.14 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
@@ -376,7 +377,7 @@ export function cashInsert(c: ActCtx): ActRun {
   const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
   const L = new THREE.PointLight("#fff1d6", 20, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
   const P = group(G, 0, 0, 0); P.userData.product = true; P.name = "cash_fan";
-  const NB = 12, W = 0.66 * Hh, notes: THREE.Group[] = [];      // Dec 10 round 2 (taylor 12 / jokic 16 product_small: only 8-9% of the frame): LONGER (0.66 of the frame height) and NARROWER notes (depth x 0.5) in a tighter, fuller fan (12 notes, spread 0.16-0.26): the fan stays ~0.47 of the frame height wide (no object_cut) but its union area grows ~1.7x. // Dec 10 (messi 15, object_cut: the fan was 1.2 x the frame width in all insert cameras): shorter notes (0.55 -> 0.42 of the frame height) and a narrower fan
+  const NB = 12, W = 0.53 * Hh, notes: THREE.Group[] = [];      // Dec 11 (cloud 48717244822 taylor 12 / jokic 16 product_small 12-13%: the act zoom 0.85 / side 1.3 of a later piece pulled the camera back 1.3 x in zoomV; the insert camera is fixed now, so the note length W = 0.53 of the frame height was MEASURED: ~22% visible, fan box <= 0.86). Dec 10 round 2 (taylor 12 / jokic 16 product_small: only 8-9% of the frame): LONGER (0.66 of the frame height) and NARROWER notes (depth x 0.5) in a tighter, fuller fan (12 notes, spread 0.16-0.26): the fan stays ~0.47 of the frame height wide (no object_cut) but its union area grows ~1.7x. // Dec 10 (messi 15, object_cut: the fan was 1.2 x the frame width in all insert cameras): shorter notes (0.55 -> 0.42 of the frame height) and a narrower fan
   for (let i = 0; i < NB; i++) { const pv = new THREE.Group(), b = fatBill(W); b.scale.z = 0.5; b.position.x = W * 0.42; b.rotation.x = PI / 2; pv.add(b); pv.position.z = i * 0.006; P.add(pv); notes.push(pv); }
   const piv = new Vec(0, -0.3 * Hh, 0);
   bx(P, 0.15 * Hh, 0.07 * Hh, 0.05, "#f0c36a", 0, piv.y + 0.07 * Hh, 0.05, 0.008); bx(P, 0.15 * Hh, 0.012 * Hh, 0.052, "#7a4ab0", 0, piv.y + 0.07 * Hh, 0.052, 0.002);      // Dec 9: a paper band round the notes (a second colour, a real banknote fan)

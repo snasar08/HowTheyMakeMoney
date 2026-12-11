@@ -306,8 +306,9 @@ const EVER_INST = new Map<THREE.Object3D, Set<THREE.InstancedMesh>>();
 /** Cards and things must sit fully inside the 9:16 frame (and clear of the top subtitle) at every moment of the shot's camera move:
  *  nudge them along the camera's right/up axes, and shrink them when they are simply too big for the view. */
 /** Dec 1 (best-shorts #2): the 2nd, 3rd ... piece of a long act shot is a new angle of the same moment: closer and / or slid sideways */
-const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number }): T => {
+const zoomV = <T extends { from: V3; to: V3; look: V3 }>(V: T, a?: { zoom?: number; side?: number; pins?: number }): T => {
   if (!a || (!a.zoom && !a.side)) return V;
+  if (a.pins) return V;      // Dec 11 (cloud 48717244822, taylor 12 / jokic 16 product_small 12-13%): a hand INSERT films from its own fitted camera (the insert block below sets s.cam at the distance that makes the object >= 15% of the frame). A later piece of a long act carried zoom 0.85 / side 1.3 here, and a zoom < 1 on a close view PULLS BACK to 1.3 x, so the cash fan was drawn at 1/1.7 of the fitted size, seen from 39 degrees off axis
   const d0 = Math.hypot(V.from[0] - V.look[0], V.from[2] - V.look[2]);
   let k = a.zoom ?? 1; if (k < 1 && d0 * k < 3.8) k = d0 < 3.8 ? 1.3 : 3.8 / d0;   // already a close view: pull back instead (a closer piece would crop the face / cards)
   const sd = a.side ?? 0, c = (p: V3): V3 => [V.look[0] + (p[0] - V.look[0]) * k + sd, V.look[1] + (p[1] - V.look[1]) * k, V.look[2] + (p[2] - V.look[2]) * k];
