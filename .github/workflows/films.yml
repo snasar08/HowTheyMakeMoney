@@ -81,7 +81,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -q numpy pillow scipy
-      - name: Script check (blocking: angle, reveal, no template moves; docs/FILM_GUIDE.md section 0)
+      - name: "Script check (blocking; angle, reveal, no template moves; docs/FILM_GUIDE.md section 0)"
         run: python -m pipeline.films check "${{ needs.due.outputs.file }}"
       - name: Thumbnail check (blocking)
         run: python -m pipeline.thumb_check verify "${{ needs.due.outputs.file }}"
