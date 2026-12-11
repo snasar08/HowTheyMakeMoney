@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hero_off_frame",
+   "shot": 3,
+   "frame": 166,
+   "detail": "face at -0.93,-0.21"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 166,
+   "detail": "face circle at -0.93,-0.21 radius 0.09 x / 0.05 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 166,
+   "detail": "head circle at -0.93,-0.23 radius 0.14 x / 0.08 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 3,
+   "frame": 182,
+   "detail": "face at -1.00,-0.23"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 3,
+   "frame": 182,
+   "detail": "face circle at -1.00,-0.23 radius 0.09 x / 0.05 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 3,
+   "frame": 182,
+   "detail": "head circle at -1.01,-0.25 radius 0.14 x / 0.08 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 8,
+   "frame": 381,
+   "detail": "limb 0.123 / travel 0.539: no action"
+  },
+  {
+   "rule": "presenting",
+   "shot": 8,
+   "frame": 381,
+   "detail": "faces the lens with his hands on nothing for 75% of the last 1.4 s (> 40%): he presents instead of working (act play, pose play_pad)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 14,
+   "frame": 644,
+   "detail": "the named thing fills 14% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 14,
+   "frame": 663,
+   "detail": "the named thing fills 14% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 468,
+   "detail": "looks like shot 4: SSIM 0.63 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 585,
+   "detail": "looks like shot 2: SSIM 0.70 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 9.5,
+  "hero_pct_median": 34.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 2,
+  "face_cut": 2,
+  "back_only": 0,
+  "pose_idle": 1,
+  "presenting": 1,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 2,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.539,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "reused": 20,
+ "rendered": 12
+}

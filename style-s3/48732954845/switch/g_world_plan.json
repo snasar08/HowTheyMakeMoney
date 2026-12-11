@@ -1,0 +1,51 @@
+{
+ "unsolvable": [
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "wide",
+   "line": 1,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "wide",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.6,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 0.6,
+  "5": 0.0,
+  "6": 0.0,
+  "7": 1.8
+ },
+ "final_fails": [],
+ "inserts": "left to the render gate",
+ "runs": 24,
+ "ok": false
+}
