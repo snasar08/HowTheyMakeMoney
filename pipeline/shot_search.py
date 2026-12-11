@@ -10,7 +10,11 @@ Renders are cached by a candidate hash (shot + plan + scale + every afterhour so
     from pipeline import shot_search
     rep = shot_search.run_live(shots, plan)       # edits `shots` in place, returns the report (renders, cache hits, seconds, unresolved shots)
     python -m pipeline.shot_search props.json [out.json]      # the same on a props file
-Env: SHOT_SEARCH=0 turns it off (toon.ah_shots; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_MAD (36), RENDER_SLOTS (parallel stills processes).
+TIME (Dec 11, a cloud job must end <= 40 min; cloud 48717244822: messi hit the 60 min limit, taylor's search alone took 37 min = 113 candidate renders x 2 stills at 8-9 s on the software GL, one slot): the search is bounded by a DEADLINE (search(deadline=) / run_live(deadline=),
+SHOT_SEARCH_BUDGET seconds from now when not given). Before every round and every chunk of candidates it checks that the render PLUS the final confirm render (reserve = confirm_frames x measured seconds a still / slots) still fit; when they do not, the candidates that
+cannot be afforded are dropped and the best plan so far stays. The money goes to the WORST shots first (shots that fail the gate's own thresholds, then the ones failing most rules; the best-ranked candidate of every shot before a second of any). Later rounds try fewer candidates
+(SHOT_SEARCH_K_LATE) and the search stops after a round that resolved nothing. The chunks are sized so RENDER_SLOTS processes all have work (a 19-candidate round used to be ONE process).
+Env: SHOT_SEARCH=0 turns it off (toon.ah_shots; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_MAD (36), SHOT_SEARCH_BUDGET (seconds the search may run, none = unlimited), SHOT_SEARCH_K_LATE (round 2 on, 4), RENDER_SLOTS (parallel stills processes).
 """
 from __future__ import annotations
 
@@ -97,8 +101,14 @@ class Cache:
         return str(self.root / f"{key}_")
 
 
-def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, frames_of, slots: int, stats: dict) -> None:
-    """cands: [(key, shot)] not in the cache yet. Chunks of CHUNK candidates, up to `slots` stills processes at once. frames_of(shot) -> the probed frames as offsets from the shot's start."""
+def per_frame(stats: dict) -> float:
+    """seconds one still costs on ONE slot (measured over the renders so far; 12 s before the first: the cloud's software GL does 8-14 s). Each stills.mjs call also pays a ~4 s bundle, spread over its frames."""
+    return stats["sec"] / stats["frames"] if stats.get("frames") else 12.0
+
+
+def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, frames_of, slots: int, stats: dict, deadline: float | None = None, reserve: float = 0.0) -> None:
+    """cands: [(key, shot)] not in the cache yet, IN PRIORITY ORDER. Chunks of at most CHUNK candidates (6 under a deadline: the clock is checked before every chunk), sized so up to `slots` stills processes all have work.
+    frames_of(shot) -> the probed frames as offsets from the shot's start. A chunk that would end after deadline - reserve is not rendered (stats["skipped"])."""
     todo = []
     seen = set()
     for key, sh in cands:
@@ -109,10 +119,15 @@ def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fr
             stats["cached"] += 1
         else:
             todo.append((key, sh))
-    chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
+    size = max(3, min(CHUNK if deadline is None else 6, -(-len(todo) // max(1, slots)))) if todo else CHUNK      # (a round of 19 candidates on 3 slots = 3 chunks of 7, not one chunk of 19 on one process)
+    chunks = [todo[i:i + size] for i in range(0, len(todo), size)]
 
     def one(ci_chunk):
         ci, chunk = ci_chunk
+        nfr = sum(len(frames_of(sh)) for _k, sh in chunk)
+        if deadline is not None and time.time() + 4.0 + per_frame(stats) * nfr + reserve > deadline:      # this chunk and the confirm render would end after the deadline: leave it (the best plan so far stays)
+            return 0, len(chunk), True
+        t0 = time.time()
         a, laid, fr, offs = 0, [], [], []
         for key, sh in chunk:
             s = copy.deepcopy(sh)
@@ -132,31 +147,41 @@ def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fr
                     i.replace(cache.img(key, j))
                 (cache.root / f"{key}.json").write_text(json.dumps([dict(by[f], f=j, off=o) for j, (f, o) in enumerate(zip(frames, off))]), encoding="utf-8")
                 n_ok += 1
-        return n_ok, len(chunk)
+        stats["sec"] = stats.get("sec", 0.0) + (time.time() - t0)
+        stats["frames"] = stats.get("frames", 0) + nfr
+        return n_ok, len(chunk), False
 
     if chunks:
         with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
-            for n_ok, n in ex.map(one, list(enumerate(chunks))):
+            for n_ok, n, skipped in ex.map(one, list(enumerate(chunks))):
                 stats["renders"] += n_ok
-                stats["failed"] += n - n_ok
+                if skipped:
+                    stats["skipped"] = stats.get("skipped", 0) + n
+                else:
+                    stats["failed"] += n - n_ok
 
 
 # ---------------------------------------------------------------- the search
 
 def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str = SCALE,
-           slots: int | None = None, src_files=None, lazy: bool = False, log=print) -> dict:
+           slots: int | None = None, src_files=None, lazy: bool = False, deadline: float | None = None, confirm_frames: int = 0, log=print) -> dict:
     """Edit `shots` in place: each searchable shot becomes its best passing candidate. variants(shots, i, k, rnd) -> up to k NEW shot dicts (copies with other levers) for shot i; [] = this shot is not searched.
     lazy: round 0 renders only the planner's own picks, later rounds only the shots that still fail (a reel costs one still set + the failing shots' candidates).
-    Returns {"renders", "cached", "failed", "seconds", "shots": n searched, "changed": [...], "unresolved": [...]}"""
+    deadline = time.time() by which the search AND the final confirm render (confirm_frames stills at the gate's scale) must be done (SHOT_SEARCH_BUDGET seconds from now when not given; None = no limit): what cannot be afforded is not rendered,
+    the worst shots are served first, the best plan so far stays.
+    Returns {"renders", "cached", "failed", "seconds", "shots": n searched, "changed": [...], "unresolved": [...], "stopped": why the clock ended the search (absent = ran to the end)}"""
     t0 = time.time()
     gate = gate or LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
     k = k or int(os.environ.get("SHOT_SEARCH_K", "8"))
     k_repeat = int(os.environ.get("SHOT_SEARCH_K_REPEAT", "12"))
+    k_late = int(os.environ.get("SHOT_SEARCH_K_LATE", "4"))
     rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "2"))
     render = render or stills_renderer
     slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
+    if deadline is None and os.environ.get("SHOT_SEARCH_BUDGET"):
+        deadline = t0 + float(os.environ["SHOT_SEARCH_BUDGET"])
     cache = Cache(Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search" / plan_hash(plan, src_files))
-    stats = {"renders": 0, "cached": 0, "failed": 0}
+    stats = {"renders": 0, "cached": 0, "failed": 0, "sec": 0.0, "frames": 0}
     n = len(shots)
     pool: dict = {i: [] for i in range(n)}      # shot index -> [candidate shot dicts], the planner's own first
     keys: dict = {i: [] for i in range(n)}
@@ -165,32 +190,69 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     pick: dict = {}
     hard: set = set()
     frames_of = gate.frames_of
+
+    def reserve() -> float:
+        """seconds the confirm render needs (the gate's scale costs ~25% more a still than the search's quick scale; one bundle; the stills split over the slots)"""
+        return 0.0 if not confirm_frames else 6.0 + 1.25 * per_frame(stats) * confirm_frames / max(1, min(slots, confirm_frames // 3 or 1))
+
+    def afford() -> int:
+        """how many stills the clock still allows the search to render (all `slots` busy); 10**9 without a deadline"""
+        if deadline is None:
+            return 10 ** 9
+        return max(0, int((deadline - time.time() - reserve() - 6.0) * max(1, slots) / per_frame(stats)))
+
+    def priority(i: int) -> tuple:
+        """the worst shots first: fails the gate's OWN thresholds, then the most rules failing, then the earlier shot"""
+        return (0 if i in hard else 1, -len(getattr(gate, "why", {}).get(i) or []), i)
+
+    prev = None
     for rnd in range(rounds):
-        want = range(n) if rnd == 0 else sorted(unresolved)
+        want = range(n) if rnd == 0 else sorted(unresolved, key=priority)
         batch, added = [], set()
+        by_rank: dict = {}
         for i in want:
-            kk = k if rnd == 0 or "repeated_shot" not in (getattr(gate, "why", {}).get(i) or []) else max(k, k_repeat)      # (Dec 10 round 3: a shot that still looks like an earlier one gets MORE candidates, the repeat is the hardest verdict to clear)
+            kk = k if rnd == 0 else (k_late if rnd >= 2 else k)
+            if rnd > 0 and "repeated_shot" in (getattr(gate, "why", {}).get(i) or []):
+                kk = max(k, k_repeat) if rnd == 1 else max(k_late, k_repeat // 2)      # (Dec 10 round 3: a shot that still looks like an earlier one gets MORE candidates, the repeat is the hardest verdict to clear; Dec 11: fewer in round 3)
             vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(shots, i, kk - 1 if rnd == 0 else kk, rnd)) if not (lazy and rnd == 0) else [])
-            for v in vs[:kk + 1]:
+            for rank, v in enumerate(vs[:kk + 1]):
                 key = cand_key(v, scale, tuple(frames_of(v)))
                 if key in keys[i]:
                     continue
                 pool[i].append(v)
                 keys[i].append(key)
-                batch.append((key, v))
+                by_rank.setdefault(rank, []).append((i, key, v))
                 if rnd > 0 or len(pool[i]) > 1:
                     added.add(i)
+        for rank in sorted(by_rank):      # the best-ranked candidate of every shot before a second one of any; inside a rank the worst shot first (round 0 renders everything: the order only decides what the clock cuts)
+            batch += [(key, v) for i, key, v in sorted(by_rank[rank], key=lambda x: priority(x[0]) if rnd else (x[0],))]
         if rnd == 0 and not lazy and not any(len(pool[i]) > 1 for i in range(n)):
             break      # nothing to search (no lever for any shot)
         if rnd > 0 and not added:
             break      # the shots left have no fresh candidate: nothing more to render
-        render_missing(plan, batch, cache, render, scale, frames_of, slots, stats)
+        if rnd > 0 and deadline is not None:
+            nf = max(1, len(frames_of(batch[0][1])))
+            room = afford() // nf
+            if room < 2:
+                rep["stopped"] = f"deadline before round {rnd} ({max(0, deadline - time.time()):.0f} s left, confirm needs {reserve():.0f} s)"
+                break
+            if len(batch) > room:
+                rep["stopped"] = f"deadline in round {rnd}: {room} of {len(batch)} candidates affordable (worst shots first)"
+                batch = batch[:room]      # (a dropped candidate stays in the pool: the greedy pass only reads rendered ones)
+        render_missing(plan, batch, cache, render, scale, frames_of, slots, stats, deadline, reserve())
         pick, unresolved, hard = _greedy(n, pool, keys, cache, gate, frames_of)
         rep["rounds"] = rnd + 1
-        log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed), unresolved {sorted(unresolved)}")
+        log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {stats.get('skipped', 0)} skipped by the clock; {time.time() - t0:.0f} s, {per_frame(stats):.1f} s a still), unresolved {sorted(unresolved)}")
         log("[shot_search]   why: " + json.dumps({i: getattr(gate, "why", {}).get(i) for i in sorted(unresolved)}))
-        if not unresolved:
+        if not unresolved or rep.get("stopped") or stats.get("skipped"):
+            if stats.get("skipped") and not rep.get("stopped"):
+                rep["stopped"] = f"deadline in round {rnd}"
             break
+        now = (len(hard), len(unresolved))
+        if prev is not None and now >= prev:      # Dec 11: a round that resolved nothing (no fewer shots failing the gate, no fewer unresolved): another round of next-ranked candidates rarely pays for its renders
+            rep["stopped"] = f"round {rnd} resolved nothing"
+            break
+        prev = now
     for i, c in pick.items():
         if c != 0:
             rep["changed"].append(i)
@@ -198,7 +260,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
             shots[i].update(copy.deepcopy(pool[i][c]))
     rep["unresolved"] = sorted(unresolved)
     rep["failing"] = sorted(hard)
-    rep.update(stats, seconds=round(time.time() - t0, 1), shots=sum(1 for i in range(n) if len(pool[i]) > 1))
+    rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed", "skipped")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1), shots=sum(1 for i in range(n) if len(pool[i]) > 1))
     return rep
 
 

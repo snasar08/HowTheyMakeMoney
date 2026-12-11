@@ -192,3 +192,95 @@ def test_a_shot_that_still_repeats_gets_more_candidates_than_k(tmp_path):
     fake = Fake(same_look=True)      # every picture the same: every shot keeps repeating
     ss.search(shots, plan, spy, ss.LiveGate(), render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=2, k=4)
     assert any(r > 0 and k >= 12 for r, k in seen), seen
+
+
+# ---------------------------------------------------------------- Dec 11 job time (cloud 48717244822: messi hit the 60 min limit, taylor's search alone took 37 min)
+
+def test_round_zero_chunks_keep_every_slot_busy(tmp_path):
+    plan, shots = _plan()
+    fake = Fake()
+    sizes = []
+
+    def spy(p, laid, frames, prefix, scale):
+        sizes.append(len(laid))
+        return fake(p, laid, frames, prefix, scale)
+
+    ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=spy, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=1, slots=3)
+    assert len(sizes) >= 3 and sum(sizes) == len(shots), sizes      # (one chunk of every shot would leave 2 of 3 slots idle)
+    assert max(sizes) - min(sizes) <= 2
+
+
+def test_the_clock_drops_what_it_cannot_afford_and_keeps_the_best_plan(tmp_path, monkeypatch):
+    import time as _t
+    plan, shots = _plan()
+    monkeypatch.setattr(ss, "per_frame", lambda stats: 1.0)      # one still costs 1 s on one slot
+    free, f_free = copy.deepcopy(shots), Fake(same_look=True)
+    rep_free = ss.search(free, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=f_free, cache_dir=tmp_path / "free", log=lambda *_: None, lazy=True, rounds=3)
+    base = 2 * len(shots)
+    fake = Fake(same_look=True)
+    # room for the baseline + about 8 candidates (2 stills each) of round 1, then the confirm (20 stills)
+    rep = ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3,
+                    deadline=_t.time() + 6.0 + 1.25 * 20 + 6.0 + 16 + 2, confirm_frames=20, slots=1)
+    assert "deadline" in rep.get("stopped", ""), rep
+    assert base <= fake.stills <= base + 20, (fake.stills, base)      # the baseline + at most what the clock allows
+    assert fake.stills < f_free.stills and rep["renders"] < rep_free["renders"]
+
+
+def test_a_deadline_already_passed_renders_nothing_and_leaves_the_plan(tmp_path):
+    import time as _t
+    plan, shots = _plan()
+    before = copy.deepcopy(shots)
+    fake = Fake()
+    rep = ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3, deadline=_t.time() - 5)
+    assert fake.calls == 0 and shots == before and not rep["changed"]
+
+
+def test_the_worst_shots_are_served_first_when_the_clock_cuts_the_batch(tmp_path, monkeypatch):
+    import time as _t
+    plan, shots = _plan()
+    rooms = _rooms(shots, plan)
+    bad = shots[rooms[2]]["zi"]
+    monkeypatch.setattr(ss, "per_frame", lambda stats: 1.0)
+    rendered = []
+    fake = Fake(bad_zone=bad)
+
+    def spy(p, laid, frames, prefix, scale):
+        rendered.append([s.get("zi") for s in laid])
+        return fake(p, laid, frames, prefix, scale)
+
+    rep = ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=spy, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3,
+                    deadline=_t.time() + 6.0 + 2 * 2 + 40 + 2 * len(shots) , confirm_frames=0, slots=1)      # round 1: only ~20 stills = ~10 candidates
+    assert rep["stopped"].startswith("deadline"), rep
+    assert set(rep["failing"]) | set(rep["unresolved"])      # the occluded shots are the ones the clock still has to serve
+
+
+def test_a_round_that_resolved_nothing_ends_the_search(tmp_path):
+    plan, shots = _plan()
+    fake = Fake(same_look=True)      # no candidate can ever look different
+    rep = ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3)
+    assert rep["rounds"] <= 2 and "resolved nothing" in rep.get("stopped", ""), rep
+
+
+def test_stills_par_splits_the_frames_and_merges_stills_and_probes(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(cmd, cwd=None, env=None, check=False):
+        pre, frames = cmd[3], [int(x) for x in cmd[4].split(",")]
+        calls.append(frames)
+        for f in frames:
+            Path(f"{pre}{f}.jpg").write_bytes(b"x")
+        Path(f"{pre}probe.json").write_text(json.dumps([{"f": f} for f in frames]), encoding="utf-8")
+
+        class R:
+            returncode = 0
+        return R()
+
+    monkeypatch.setattr(qg.subprocess, "run", fake_run)
+    prefix = str(tmp_path / "g_")
+    rc = qg.stills_par(tmp_path, {}, prefix, ",".join(str(f) for f in range(10, 100, 10)), "0.4", "p.json", slots=3)
+    assert rc == 0 and len(calls) == 3 and sorted(f for c in calls for f in c) == list(range(10, 100, 10))
+    assert all(Path(f"{prefix}{f}.jpg").exists() for f in range(10, 100, 10)) and not list(tmp_path.glob("g_part*"))
+    assert [p["f"] for p in json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))] == list(range(10, 100, 10))
+    calls.clear()
+    qg.stills_par(tmp_path, {}, prefix, "10,20,30", "0.4", "p.json", slots=3)      # fewer than 6 frames: one process
+    assert len(calls) == 1
