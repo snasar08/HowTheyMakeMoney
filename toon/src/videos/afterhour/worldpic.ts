@@ -241,8 +241,10 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
 };
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
+// Dec 11 (w12, cloud 48785900362: face_covered 7 of 17 fails, SphereGeometry / CylinderGeometry = the heap's or the stack's cans / candies): the heap and the stack stood in his lane (1.6 / 1.8 m to the side, 0.4 m toward the lens) and he FACES them (pickup faces the heap, place faces the stack), so a lens in the front half of his face looked through them (a heap of 5 cans is ~3 m wide). They stand WS_BACK metres upstage of his lane: a lens on the camera side never sees them in front of his head, and he still reaches them (diagonal, same distance)
+const WS_BACK = 2.0;
 const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: number, v: number) => {
-  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.6, v + 0.4), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K;
+  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.5, v - WS_BACK), K = F(phi, uB + 1.5, v - WS_BACK - 0.1), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K;
   heap.position.set(S[0], 0, S[2]); g.add(heap);
   for (let k = 0; k < 5; k++) { const p = unit(th.prop, th.cols, k + 2, 1.2); p.scale.setScalar(1.5); p.position.set(Math.sin(k * 2.1) * 0.9, (k % 2) * 0.55 * (PROP_H[th.prop] ?? 1) * 1.5, Math.cos(k * 2.1) * 0.7); p.rotation.y = k; heap.add(p); }
   for (let k = 0; k < 6; k++) { const p = unit(th.prop, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); minis.push(p); }
@@ -397,9 +399,9 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       wideS = { c: [cc[0], cc[1], cc[2]] as V3, hw: 4 + eh * 0.9 + 6, hh: tw.top / 2 + 4 };
     }
     const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
-    const S = F(phi, -8.2, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
+    const S = F(phi, -8.2, 4.8 - WS_BACK), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     for (let k = 0; k < 7; k++) { const p = unit(pr, th.cols, k + 2, 1.2); p.scale.setScalar(1.6); p.position.set(Math.sin(k * 2.1) * 1.3, (k % 3) * 0.6 * (PROP_H[pr] ?? 1) * 1.6, Math.cos(k * 2.1) * 0.9); p.rotation.y = k; heap.add(p); }
-    const K = F(phi, 3.7, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K;
+    const K = F(phi, 3.7, 4.8 - WS_BACK), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K;
     for (let k = 0; k < 6; k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
     const A = F(phi, -5.8, 4.8), B = F(phi, 1.9, 4.8); let last = carryCycle(0, A, B, phi);
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
@@ -714,6 +716,8 @@ const makeCore = (w: WorldFull): Core => {
       if (h.held && h.held > 0.01 && !(isIns && i === cur)) {   // the story's prop in both hands: it follows them
         s.hero.root.updateMatrixWorld(true); s.hero.hand("l").getWorldPosition(tmpA); s.hero.hand("r").getWorldPosition(tmpB); tmpA.add(tmpB).multiplyScalar(0.5); s.grp.worldToLocal(tmpA);
         s.carry.position.set(tmpA.x, tmpA.y + 0.1, tmpA.z); s.carry.rotation.y = h.face; s.carry.scale.setScalar(HELD_K * h.held); s.carry.visible = true;
+        // Dec 11 (w12, cloud 48785900362: face_covered 60-80% behind the held can / candy / console in switch 0 + 2, mms 8): the story's prop is up to 2.3 m tall (HELD_K) and hung centred on his hands at chest height, so its top rose past his chin and the lens saw it where his mouth is. Its top stays under his chin line (the hands then hold it high on its side), at most 40% of its height lower
+        { s.grp.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(s.carry), rs = s.hero.root.scale.y, lim = s.hero.mouth().y - 0.16 * rs, ex = bb.max.y - lim; if (ex > 0) s.carry.position.y -= Math.min(ex, 0.4 * (bb.max.y - bb.min.y)) / Math.max(0.01, s.grp.scale.y); }
       } else s.carry.visible = false;
     });
   };
