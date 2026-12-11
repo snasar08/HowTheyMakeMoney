@@ -135,7 +135,10 @@ def carry_framed(s: dict) -> bool:
 
 
 # text an act draws in the room that must be fully in frame (gate text_off_screen), as 4 corners relative to heroAt: watch_counter's big screen (acts/build.ts: face 1.88 x 0.94 at (0.8, 1.9, -0.33))
-ACT_TEXT = {"watch_counter": [(-0.28, 1.36, -1.23), (1.88, 1.36, -1.23), (-0.28, 2.44, -1.23), (1.88, 2.44, -1.23)]}      # (the counter face of acts/build.ts watch_counter: 2.16 x 1.08 at x 0.8, y 1.9, 1.5 m behind him)
+ACT_TEXT = {"watch_counter": [(-0.28, 1.36, -1.23), (1.88, 1.36, -1.23), (-0.28, 2.44, -1.23), (1.88, 2.44, -1.23)],
+            "push_button": [(-0.05, 1.65, -0.3), (1.15, 1.65, -0.3), (-0.05, 2.25, -0.3), (1.15, 2.25, -0.3)],      # (acts/build.ts push_button: the 1.4 x 0.7 board at (0.55, 1.95, -0.3), scaled 0.85)
+            "hand_disc": [(-0.6, 1.75, 0.3), (1.45, 1.75, -0.55)],      # (Dec 11, B11: the clerk behind the counter (acts/build.ts hand_disc, head at x 1.3) was hidden by noBystanders and is drawn now: he and the hero both stay in frame)
+            "high_five": [(-0.7, 1.75, 0.0), (1.05, 1.75, -0.45), (0.2, 2.25, 0.1)]}      # Dec 11 (B11, nintendo229 last room shot: he high-fives NOBODY, the coworker stood outside a far / panned frame): both people (head height) and the hands' meeting point stay in frame; he walks in from x -1.6 and his mate from x 1.8 (acts/build.ts high_five), so the box is a little wider than their final spots      # (the counter face of acts/build.ts watch_counter: 2.16 x 1.08 at x 0.8, y 1.9, 1.5 m behind him)
 TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of air
 
 
@@ -148,13 +151,32 @@ def act_text_ok(s: dict) -> bool:
     at = (s.get("act") or {}).get("at") or chars[min(s.get("subject") or 0, len(chars) - 1)].get("at")
     if not isinstance(at, (list, tuple)):
         return True
+    cards = bool(s.get("cards"))
     for f in PROBE_AT:
         pos, look, fov = facemap._camof(s, facemap._ease(f))
+        nd = []
         for p in pts:
             x, y, z = facemap._ndc(pos, look, fov, (at[0] + p[0], at[1] + p[1], at[2] + p[2]))
             if z <= 0 or abs(x) > TEXT_EDGE or abs(y) > TEXT_EDGE:
                 return False
+            nd.append((x, y))
+        if cards and (s.get("act") or {}).get("kind") in TEXT_SIGN and _card_share(nd) > CARD_SIGN_AIR:
+            return False
     return True
+
+
+# Dec 11 (B11, spotify231 shot 11, card_over_sign: the '100M+' card [-0.36, 0.642, 0.36, 0.9] over 7% of the in-room counter board [-0.66, 0.21, 0.67, 0.71]): an act board (a SIGN the gate reads) never sits under the figure card at the top of the frame. The planner keeps the board's projected
+# rectangle (the same 4 corners as above, the model matches the probe to 0.01) off the card's strip (CARD_BOX, NDC: the widest card the renderer draws, 0.45 each side of the centre, from y 0.62 up), with the gate's 3% as the limit.
+TEXT_SIGN = ("watch_counter", "push_button")
+CARD_BOX = (-0.45, 0.62, 0.45, 0.95)
+CARD_SIGN_AIR = 0.02
+
+
+def _card_share(nd: list) -> float:
+    xs, ys = [q[0] for q in nd], [q[1] for q in nd]
+    w, h = min(max(xs), CARD_BOX[2]) - max(min(xs), CARD_BOX[0]), min(max(ys), CARD_BOX[3]) - max(min(ys), CARD_BOX[1])
+    area = max(1e-9, (max(xs) - min(xs)) * (max(ys) - min(ys)))
+    return w * h / area if w > 0 and h > 0 else 0.0
 
 
 def face_ok(s: dict) -> bool:
@@ -372,6 +394,24 @@ def next_slot(shots: list, i: int, heads: dict | None = None, want=None) -> dict
                 return {"alt": fresh[0], "slots": [fresh[0]] + fresh[1:], "slot": 0, "tried": []}
             continue
         return {"alt": slots[best[1]], "slots": slots, "slot": best[1], "tried": sorted(tried | {best[1]})}
+    return None
+
+
+def joint_slot(shots: list, i: int, reach: int = 3, per: int = 4) -> tuple | None:
+    """Dec 11 (B11, ikea230: a carry_in cut had NO slot: its only face-safe lenses sat on the size class of the first cut of the same line / next to a close-up, and moving only shot 2 could never clear them; B10 relaxed the test to 'one clash'):
+    when shot i has no slot of its own, a NEIGHBOUR within `reach` (that the planner may move: it has a slot list, no explicit camera / door / aisle lens) takes one of its own `per` best other slots and shot i is asked again. First pair that gives shot i a slot wins.
+    -> (j, partner alt, i's pick) or None. Nothing is applied."""
+    for j in sorted((j for j in range(max(0, i - reach), min(len(shots), i + reach + 1)) if j != i), key=lambda j: (abs(j - i), j)):
+        o = shots[j]
+        if o.get("cam") or not o.get("build") or not o.get("slots") or fixed_shot(o) or (o.get("act") or {}).get("pins") or (o.get("act") or {}).get("kind") in DOOR_HEAD:
+            continue
+        for alt in ranked_slots(shots, j, limit=per + 1, thin_max=per + 1) or ranked_slots(shots, j, limit=per + 1, thin_max=per + 1, fine=True):
+            if alt == o.get("alt"):
+                continue
+            sh2 = with_alt(shots, j, alt)
+            pick = next_slot(sh2, i)
+            if pick and pick["alt"] != shots[i].get("alt"):
+                return j, alt, pick
     return None
 
 

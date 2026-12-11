@@ -54,6 +54,48 @@ def test_the_aisle_lens_has_its_own_size_classes_and_moves_like_any_slot():
     aisle = [i for i, s in enumerate(shots) if s.get("aisle")]
     assert len(aisle) >= 4 and all(shots[i].get("slots") for i in aisle)
     assert len({shots[i]["alt"].get("fr") for i in aisle}) >= 3      # (never one head box every 4th shot)
-    assert len(framing.clashes(shots)) <= 1      # Dec 11 (B10): the far tier floors at fr 0.34 (buildroom.FR_FLOOR), one size tier fewer: the planner may leave one pair, shot_search / autofix move it
+    assert not framing.clashes(shots)      # Dec 11 (B11): back to NO clashes with the 0.34 hero floor (B10 had relaxed it to one pair)
     for i in aisle:
         assert all(a["dy"] == -0.35 for a in framing.ranked_slots(shots, i, limit=12, thin_max=12))      # (the ranked list of an aisle shot stays in the aisle)
+
+
+def test_a_figure_card_never_sits_on_the_counter_board():
+    """Dec 11 (B11, spotify231 shot 11, card_over_sign: the '100M+' card over 7% of the in-room counter board): the planner keeps the board's projected rectangle off the card's strip at the top of the frame"""
+    card = [{"text": "100M+", "kind": "screen", "sub": "SONGS"}]
+    near = dict(shot("watch_counter", yaw=-0.6, dy=0.2, dx=-0.5, fr=0.58), cards=card)      # (the cloud's lens: board top at NDC y 0.71, card from 0.64)
+    far = dict(shot("watch_counter", yaw=-0.4, dy=0.0, dx=-0.5, fr=0.3, k=1.4), cards=card)
+    assert not framing.act_text_ok(near)
+    assert framing.act_text_ok(far)
+    assert framing.act_text_ok(dict(near, cards=[]))      # (no card, no overlap: the board alone may sit anywhere inside the frame)
+
+
+def test_the_act_partner_stays_in_frame():
+    """Dec 11 (B11, nintendo229 last room shot: he high-fived nobody): both people of a high_five / hand_disc stay in frame; the planner offers only lenses that show them"""
+    assert framing.act_text_ok(shot("high_five", yaw=0.25, dy=0.0, dx=0.0, fr=0.3, k=1.4))
+    assert not framing.act_text_ok(shot("high_five", yaw=0.25, dy=0.2, dx=0.5, fr=0.58))
+    assert not framing.act_text_ok(shot("hand_disc", yaw=0.25, dy=0.2, dx=-0.5, fr=0.58))
+
+
+def test_the_act_partner_is_in_the_scene_and_not_hidden_as_a_bystander():
+    """the coworker's add call once sat inside a comment (never in the scene); noBystanders hides only the room's own people (actCast marks the act's)"""
+    ts = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
+    assert "mate.root.rotation.y = -1.2; c.root.add(mate.root);" in ts
+    ah = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "o.userData.actCast = true" in ah and "!o.userData.actCast && !cast.has(o)" in ah
+
+
+def test_figure_lines_do_something_with_sales_before_they_watch_a_chart():
+    """Dec 11 (B11, nintendo229 shots 16 / 18: "870 million units" / "6.2 billion games" stood him at a chart): a FIGURE line (a 'screen' card) swapped off the show_product cap takes cash_cart / push_button before watch_counter"""
+    from pipeline import toon
+
+    def room(k, kind, card):
+        return {"build": {"pieces": []}, "chars": [{"pose": "stand"}], "act": {"kind": kind}, "_k": k, "cards": [{"kind": card}]}
+
+    def ins(k):
+        return {"build": {"pieces": []}, "chars": [{"pose": "stand"}], "act": {"kind": "show_product", "pins": 1}, "_k": k, "cards": [{"kind": "screen"}]}
+    shots = [room(0, "hand_disc", "flip"), room(1, "hand_disc", "flip")]
+    for k in range(2, 7):
+        shots += [ins(k), room(k, "show_product", "flip" if k < 5 else "screen")]
+    assert toon.cap_act_uses(shots) >= 2
+    figure = [s["act"]["kind"] for s in shots[-4:] if not s["act"].get("pins")]
+    assert figure[-2:] == ["cash_cart", "push_button"] and "watch_counter" not in figure
