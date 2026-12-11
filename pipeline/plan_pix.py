@@ -43,6 +43,20 @@ def gate_frames(shot: dict, slot: int) -> list:
     return list(qg.auto_frames(dummy)[-2:])
 
 
+PAGE_S = float(os.environ.get("PLAN_PIX_PAGE_S", "17"))      # a browser page before its first picture (cloud run 48785860190: 12 frames in 32.8 s = 17 s + ~1.3 s a frame)
+FRAME_S = float(os.environ.get("PLAN_PIX_FRAME_S", "1.5"))
+
+
+def est_seconds(n_cands: int, slots: int = 1) -> float:
+    """wall seconds to draw n_cands candidates (2 frames each) the way render() chunks them: pages of >= 6 over `slots` parallel pages. (per_frame() is page seconds / frames, the start-up included: x frames x candidates overstated a repair 4x and the clock refused every one.)"""
+    if n_cands <= 0:
+        return 0.0
+    slots = max(1, slots)
+    size = max(6, min(CHUNK, -(-n_cands // slots)))
+    pages = -(-n_cands // size)
+    return -(-pages // slots) * (PAGE_S + FRAME_S * 2 * min(size, n_cands))
+
+
 def per_frame() -> float:
     """seconds one preview frame costs (measured over this process; 3 s before the first one)"""
     return STATS["sec"] / STATS["frames"] if STATS["frames"] else 3.0
@@ -129,7 +143,7 @@ def render(plan: dict, shots: list, items: list, scale: str = SCALE, slots: int 
     chunks = [todo[i:i + size] for i in range(0, len(todo), size)]
 
     def one(ch):
-        if deadline is not None and time.time() + 12.0 + per_frame() * 2 * len(ch) + reserve > deadline:
+        if deadline is not None and time.time() + PAGE_S + FRAME_S * 2 * len(ch) + reserve > deadline:
             return [None] * len(ch)
         work, got = _run_page(plan, shots, [(k, s, sh) for _j, k, s, sh in ch], scale)
         res = []

@@ -113,7 +113,8 @@ def main() -> int:
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(sh0)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-        rep = ss.run_build(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        px_reserve = float(job.get("px_reserve_s", 420)) if job.get("plan_pix", True) and job.get("plan_pix_repair", True) else 0.0      # Dec 11 (B7): the search used the whole clock (cloud 48785860190: 1394 s of 1920) and the plan repair found ~300 s left: the repair has its own seconds
+        rep = ss.run_build(sh0, pj["plan"], deadline=T0 + budget - 60 - px_reserve, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
@@ -135,7 +136,7 @@ def main() -> int:
                 base = json.loads(pp_path.read_text(encoding="utf-8")) if pp_path.exists() else {}
             except ValueError:
                 base = {}
-            base.update({"px_pairs": px.get("px_pairs", []), "px_fails": px.get("fails", []), "px_repaired": px.get("repaired", []), "px_stats": {k: px.get(k) for k in ("enabled", "before", "after", "seconds", "stats", "error", "reverted")}})
+            base.update({"px_pairs": px.get("px_pairs", []), "px_fails": px.get("fails", []), "px_repaired": px.get("repaired", []), "px_repair_log": px.get("repair_log", []), "px_stats": {k: px.get(k) for k in ("enabled", "before", "after", "seconds", "stats", "error", "reverted")}})
             pp_path.write_text(json.dumps(base, indent=1, default=str), encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             print(f"[plan_pix] skipped: {type(e).__name__}: {e}", flush=True)

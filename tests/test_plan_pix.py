@@ -167,3 +167,61 @@ def test_the_search_draws_the_planners_picks_once_and_judges_on_the_previews(mon
     rend = Fake()
     ss.search(shots, plan, ss.build_variants_fn(plan), ss.BuildGate(), render=rend, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=1)
     assert page.frames == 2 * len(shots) and rend.stills == 2 * len(shots)      # round 0: both gate frames of every pick drawn tiny in its slot, and rendered once as before
+
+
+def test_the_repair_clock_prices_a_page_from_its_start_up_plus_its_frames_not_from_the_measured_seconds_a_frame():
+    """Dec 11 (B7): cloud 48785860190 priced 8 failing shots x 12 candidates at the measured 5.9 s a frame (start-up included) = 1200 s and the repair never drew a candidate; 96 candidates over 3 slots are ~180 s"""
+    assert pp.est_seconds(0, 3) == 0.0
+    assert pp.est_seconds(96, 3) < 200
+    assert pp.est_seconds(24, 3) < 80 and pp.est_seconds(96, 3) > pp.est_seconds(24, 3)
+
+
+def test_the_repair_candidates_differ_in_size_side_and_swing(monkeypatch):
+    plan, shots = _plan()
+    rooms = _rooms(shots)
+    i = rooms[2]
+    v = ss.build_variants_fn(plan)
+    plain = v(shots, i, 12, 1)
+    v2 = ss.build_variants_fn(plan)
+    v2.spread = True
+    spread = v2(shots, i, 12, 1)
+    if len(plain) < 6:
+        return
+    look = lambda c: (c["alt"].get("fr") or c["alt"].get("k"), (c["alt"].get("yaw") or 0) > 0, abs(c["alt"].get("yaw") or 0), c["alt"].get("dx"))
+    assert len({look(c) for c in spread}) >= len({look(c) for c in plain})
+    assert len({(look(c)[0], look(c)[1]) for c in spread}) >= len({(look(c)[0], look(c)[1]) for c in plain})      # (size x side: never fewer kinds than the clearance ranking gave)
+    assert {ss.json.dumps(c["alt"], sort_keys=True) for c in spread} and len(spread) >= len(plain)
+
+
+def test_a_pair_that_fails_together_is_repaired_by_changing_either_shot(monkeypatch, tmp_path):
+    """joint repair: shot b repeats shot a and b has NO lever (an insert-like shot: no candidates), so the cure has to come from a, the shot before it"""
+    plan, shots = _plan()
+    _distinct(shots)
+    rooms = [i for i in _rooms(shots) if i + 1 in _rooms(shots)]
+    a = rooms[1]
+    b = a + 1
+    shots[b]["alt"] = dict(shots[a]["alt"])
+    shots[b]["act"] = dict(shots[a]["act"])
+    shots[b]["cam"] = {"x": 0}      # (a shot with its own camera: build_variants_fn offers it no candidates)
+    _on(monkeypatch, FakePage(), tmp_path)
+    assert any(f["shot"] == b for f in pp.check(plan, shots, slots=1)["fails"])
+    rep = ss.px_check(shots, plan, slots=1, log=lambda *_: None)
+    assert any(r["shot"] == a for r in rep["repaired"]) and not any(r["shot"] == b for r in rep["repaired"])
+    assert not any(f["shot"] == b and f["rule"] == "repeated_shot" for f in rep["fails"])
+    assert any(r["shot"] == a and r["role"] == "partner" for r in rep["repair_log"])      # (and the log says what every shot tried)
+
+
+def test_no_time_is_logged_not_silent(monkeypatch, tmp_path):
+    import time as _t
+    plan, shots = _plan()
+    _distinct(shots)
+    rooms = [i for i in _rooms(shots) if i + 1 in _rooms(shots)]
+    a = rooms[1]
+    shots[a + 1]["alt"] = dict(shots[a]["alt"])
+    shots[a + 1]["act"] = dict(shots[a]["act"])
+    _on(monkeypatch, FakePage(), tmp_path)
+    rep = pp.check(plan, shots, slots=1)
+    msgs = []
+    before = copy.deepcopy(shots)
+    _rep, repaired, rlog = ss._px_repair(shots, plan, rep, copy.deepcopy(shots), 1, _t.time() + 20, 2, msgs.append)      # (20 s: no page of candidates fits)
+    assert not repaired and shots == before and rlog and "no time" in rlog[0]["status"] and any("no time" in m for m in msgs)
