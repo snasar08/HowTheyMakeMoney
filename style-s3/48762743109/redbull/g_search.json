@@ -1,0 +1,56 @@
+{
+ "baseline": {
+  "forearm_short": 4,
+  "payoff_small": 3,
+  "face_covered": 3,
+  "face_cut": 1,
+  "head_edge": 1,
+  "similar_shot": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  2,
+  4,
+  9,
+  10,
+  13,
+  15
+ ],
+ "rounds": 1,
+ "scale": "0.4",
+ "final": {
+  "forearm_short": 4,
+  "payoff_small": 3,
+  "face_covered": 3,
+  "face_cut": 1,
+  "head_edge": 1,
+  "similar_shot": 1
+ },
+ "why": {
+  "2": [
+   "face_cut",
+   "head_edge"
+  ],
+  "4": [
+   "payoff_small"
+  ],
+  "9": [
+   "forearm_short"
+  ],
+  "13": [
+   "face_covered",
+   "payoff_small"
+  ],
+  "15": [
+   "face_covered"
+  ],
+  "10": [
+   "similar_shot"
+  ]
+ },
+ "renders": 11,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 802.8,
+ "per_still": 23.5
+}
