@@ -187,6 +187,14 @@ def run(path: str, style: str, strict: bool = False) -> dict:
         if h is not None and hasattr(h, "free_slots"):
             n, free = h.free_slots(shots)
             res["notes"].append(dict(kind="mid_slots", name=f"{n} mids / {free} free slots", where="plan", why="hero mids vs distinct composition slots")) if n == free else res["missing"].append(dict(kind="mids_over_slots", name=f"{n} mids / {free} free slots", where="plan", why="more hero mids than distinct composition slots: the excess must be inserts / wides"))
+    if style == "hands" and not why:      # Dec 11 (cocoa230 / lemonade229: inserts that show the same object, which no camera cures): inserts against distinct insert objects (hands.insert_slots, the table's height + width cells); an insert over the slots is a planner fault
+        h = _optional("hands")
+        if h is not None and hasattr(h, "insert_slots"):
+            n, free = h.insert_slots(shots)
+            if n != free:
+                res["missing"].append(dict(kind="ins_over_slots", name=f"{n} inserts / {free} with an object of their own", where="plan", why="inserts that show the same object (the gate's repeated_object): " + ", ".join(f"shot {i} = shot {j}" for i, j in h.object_clashes(shots))))
+            else:
+                res["notes"].append(dict(kind="ins_slots", name=f"{n} inserts / {free} object slots", where="plan", why="inserts vs distinct insert objects"))
     if why:
         skipped.append(why)
     if strict:

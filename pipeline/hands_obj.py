@@ -67,9 +67,15 @@ def reload() -> None:
     _CACHE.clear()
 
 
+SAME_AS_HOLD = ("lift", "sip", "wrap", "hold")      # Dec 11 (cocoa230: serve lift / hold / wrap on a mug all measured 0.150 m, the planner knew only hold): a serve step with no extra part (spoon, straw, tea bag) shows the vessel alone, so an unmeasured one is the vessel's hold cell
+
+
 def sig(kind: str, sub: str = "", pkg: str = "", target: str = "") -> tuple | None:
     """(height, width) in metres of the object this insert shows, or None when never measured."""
-    e = (_tab().get("obj") or {}).get(cell_key(kind, sub, pkg, target))
+    tab = _tab().get("obj") or {}
+    e = tab.get(cell_key(kind, sub, pkg, target))
+    if not e and kind.replace("hand_", "").replace("_mid", "") == "serve" and sub in SAME_AS_HOLD:
+        e = tab.get(cell_key(kind, "hold", pkg, target))
     return (float(e["h"]), float(e["w"])) if e else None
 
 
@@ -103,10 +109,23 @@ def head_bad(view: str, hs: int, kind: str) -> bool:
     return bool(e) and float(e["max"]) > HEAD_LIMIT
 
 
+OBJ_PULL = 1                         # Dec 11 (cocoa230: serve|lift|mug read 0.18 m from the calibration, the gate measured 0.150 = the hold / wrap cells, so three serve inserts clashed and the planner predicted none): what the GATE measured pulls the running median with the weight of at most this many old samples (1) (calibration data fills a cell, a real gate run corrects it)
+
+
+def occ_key(view: str, spot: str) -> str:
+    return f"{view}|{spot}"
+
+
+def occ_bad(view: str, spot: str) -> bool:
+    """Dec 11 (cocoa230 shot 12: three scenery boxes between the lens and the work, obj_occluded): a mid camera + work place the renderer measured with something in front of the step object is never planned again"""
+    e = (_tab().get("occ") or {}).get(occ_key(view, spot))
+    return bool(e) and int(e.get("n") or 0) > 0
+
+
 def learn(probes: list, shots: list) -> int:
     """add the facts of one render (probe.json + the plan's shots) to the table; returns the number of samples"""
     tab = load()
-    obj, fore, head = tab.setdefault("obj", {}), tab.setdefault("fore", {}), tab.setdefault("head", {})
+    obj, fore, head, occ = tab.setdefault("obj", {}), tab.setdefault("fore", {}), tab.setdefault("head", {}), tab.setdefault("occ", {})
     n = 0
     samples: dict = {}
     for p in probes:
@@ -117,6 +136,8 @@ def learn(probes: list, shots: list) -> int:
         kind, arg = str(a.get("kind") or ""), a.get("arg") or {}
         if kind.startswith("hand_") and kind.endswith("_mid") and not p.get("rig") and arg.get("hs") is not None and (p.get("obj") or {}).get("headOver") is not None:
             samples.setdefault(("h", head_key(str(shots[sh].get("view") or ""), int(arg["hs"]), kind)), []).append(float((p.get("obj") or {})["headOver"]))
+            if arg.get("spot") and arg.get("view"):      # the occluders of the step object (probe.obj.occ): the camera + place that showed scenery in front of the work
+                samples.setdefault(("c", occ_key(str(arg["view"]), str(arg["spot"]))), []).append(1.0 if (p.get("obj") or {}).get("occ") else 0.0)
             continue
         if not p.get("rig") or kind.endswith("_mid") or not kind.startswith("hand_"):
             continue
@@ -135,9 +156,12 @@ def learn(probes: list, shots: list) -> int:
             h, w = statistics.median(v[0] for v in vals), statistics.median(v[1] for v in vals)
             old = obj.get(key)
             if old:                                       # keep a running median: new data pulls, never replaces
-                k = min(old["n"], 6)
+                k = min(old["n"], OBJ_PULL)
                 h, w = (old["h"] * k + h * len(vals)) / (k + len(vals)), (old["w"] * k + w * len(vals)) / (k + len(vals))
             obj[key] = {"h": round(h, 4), "w": round(w, 4), "n": (old["n"] if old else 0) + len(vals)}
+        elif what == "c":
+            old = occ.get(key)
+            occ[key] = {"n": (int(old["n"]) if old else 0) + int(sum(vals)), "seen": (int(old["seen"]) if old else 0) + len(vals)}
         elif what == "h":
             old = head.get(key)
             head[key] = {"max": round(max(([float(old["max"])] if old else []) + vals), 3), "n": (old["n"] if old else 0) + len(vals)}

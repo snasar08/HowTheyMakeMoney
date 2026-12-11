@@ -173,8 +173,22 @@ class HandsGate:
 
     REPAIR = {"wall_text_partial": ("nosign", 1), "person_cut_edge": ("noextra", 1)}      # rule -> the arg flag the autofix would set (the sign / the bystanders of THIS shot go; the room keeps the rest)
 
+    COMP_MARGIN = 1.1      # repeat_check.comp_dist units: the gate fails at <= 1.0 (his head box + camera height + table class, mirror-folded, against EVERY earlier mid)
+
     def __init__(self, ssim_target: float = SSIM_TARGET):
         self.target = ssim_target
+        self.joint_ok = None      # (cur shots, i, candidate) -> False when the candidate breaks a PLAN rule together with the picks already taken (set by run_hands)
+
+    @staticmethod
+    def composition(shot: dict, probes: list):
+        """(cx, cy, r, camera elevation, table class, camera) of a rendered mid: the median of its probed head, the gate's own row (quality_gates.hero_compositions); None without a head"""
+        import statistics
+        from . import quality_gates as qg
+        ps = [p for p in probes if p.get("head") and not p.get("rig") and p.get("camEl") is not None]
+        if not ps:
+            return None
+        arg = (shot.get("act") or {}).get("arg") or {}
+        return (*(statistics.median(p["head"][k] for p in ps) for k in ("cx", "cy", "r")), statistics.median(p["camEl"] for p in ps), qg.TABLE_CLASS.get(arg.get("lay"), "rect"), shot.get("view"))
 
     def repaired(self, shot: dict, rules: list) -> dict | None:
         """a copy of the shot with the flag of every rule it failed set, when ALL its fails are repairable that way (None otherwise or when the flags were set already)"""
@@ -216,6 +230,15 @@ class HandsGate:
                 fr = [f for f in qg.check_framing(prev + [dict(p, shot=i) for p in rec["probes"]]) if f["rule"] == "same_framing" and f["shot"] == i]
             if fr:
                 fails.append("same_framing")
+            from .repeat_check import comp_dist      # Dec 11: the gate's composition rule against EVERY earlier mid (the search judged only SSIM + the 3 neighbours, so its picks made repeated_composition fails: cocoa230 12 / 15 / 16), the same camera ignoring the table class (lemonade229 18 vs 13)
+            rec["comp"] = self.composition(rec["shot"], rec["probes"])
+            for e in es:
+                a_, b_ = rec["comp"], e.get("comp")
+                if a_ and b_:
+                    b5 = (*b_[:4], a_[4]) if a_[5] == b_[5] else tuple(b_[:5])
+                    if comp_dist(tuple(a_[:5]), b5) <= self.COMP_MARGIN:
+                        fails.append("repeated_composition")
+                        break
         else:
             es = [e for e in earlier if e["kind"] == "insert"]
             box = (mine.get("obj") or {}).get("box")
@@ -334,10 +357,14 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
     earlier: list = []
     pick, bad = {}, set()
     info: dict = {"fails": {}, "pred": {}}
+    cur = [copy.deepcopy(pool[x][0]) if pool.get(x) else {} for x in range(n)]      # Dec 11 (ported from LIVE f0f121fe): the plan as the walk has it so far = the picks taken + the planner's own pick of every shot still to come
+    joint_ok = getattr(gate, "joint_ok", None)
     for i in range(n):
         evs = []
         for c, key in enumerate(keys[i]):
             if not cache.has(key, fracs):
+                continue
+            if c and joint_ok is not None and not joint_ok(cur, i, pool[i][c]):      # a candidate that is fine ALONE can break a PLAN rule together with the other picks (cocoa230: mids 12 / 15 / 16 repeated compositions of mids 5 / 1, inserts repeated objects): refused here, never picked and reverted later
                 continue
             probes = cache.probes(key)
             sh = pool[i][c]
@@ -355,6 +382,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
         good = [e for e in evs if e[1]]
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[3], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[0]))
         pick[i] = best[0]
+        cur[i] = pool[i][best[0]]
         earlier.append(best[4])
         info["fails"][i] = best[4]["fails"]
         pc = framing_slots.check_predicted(best[4]["shot"], best[4]["probes"])
@@ -398,6 +426,41 @@ def hands_variants_fn(plan: dict):
 
     def sub_off(base: str, sub: str) -> float:
         return float(hands.INS_OFF_SUB.get((base, sub), hands.INS_OFF.get(base, 0)))
+
+    from . import hands_look
+    look = hands_look.Look(plan.get("hands") or {})
+    ins_tried: dict = {}
+
+    def ins_room(c: dict, shots: list, i: int, view: str, base: str, rng, spots: list) -> None:
+        """Dec 11 (cocoa230 9 vs 6 / 11 vs 9, histogram intersection 0.66 > 0.62): an insert's place + table layout + surface + backdrop come from the CALIBRATED look (hands.pick_ins_look: the gate's own histogram metric against every insert inside the repeat window), never a random draw;
+        every candidate of one shot excludes the looks the earlier candidates took. No calibrated look for this brand = the random draw."""
+        near, seen, hist = [], [], []
+        for j, sj in enumerate(shots):
+            kj = str((sj.get("act") or {}).get("kind") or "")
+            aj = (sj.get("act") or {}).get("arg") or {}
+            if j == i or not kj.startswith(hands.ACT_PREFIX) or kj.endswith("_mid") or not aj.get("spot"):
+                continue
+            seen.append(hands.ins_key(aj, sj["view"]))
+            if j < i:
+                hist.append(aj["spot"])
+            if abs(j - i) < hands.INS_WINDOW:
+                h = look.look(sj["view"], aj["spot"], aj.get("surf"), aj.get("bg"))
+                if h is not None:
+                    near.append(h)
+        ex = ins_tried.setdefault(i, set())
+        pl = hands.pick_ins_look(look, view, near, seen, hist, list(hands.STEP_SPOTS.get(base) or hands.SPOT_AT), {}, {}, pal, False, tuple(ex))
+        if pl is None:
+            room(c, rng, view, spots)
+            return
+        sp, lay, sf, bg, _ms = pl
+        ex.add((sp, sf, bg))
+        a = c["act"]
+        a["arg"].update(spot=sp, lay=lay, surf=sf)
+        a["at"] = list(hands.SPOT_AT[sp])
+        if bg:
+            a["arg"]["bg"] = bg
+        else:
+            a["arg"].pop("bg", None)
 
     def variants(shots: list, i: int, k: int, rnd: int) -> list:
         s = shots[i]
@@ -470,12 +533,15 @@ def hands_variants_fn(plan: dict):
                 ca["off"] = sub_off(base, sub)
                 arg["t0"] = float(ca["off"])
             c["view"] = v
-            room(c, rng, v, spots)
-            bg = rng.choice(pal) if pal else None
-            if bg:
-                arg["bg"] = bg
+            if look.ok:
+                ins_room(c, shots, i, v, base, rng, spots)
             else:
-                arg.pop("bg", None)
+                room(c, rng, v, spots)
+                bg = rng.choice(pal) if pal else None
+                if bg:
+                    arg["bg"] = bg
+                else:
+                    arg.pop("bg", None)
             out.append(c)
         if rnd >= 1 and base != "throw":      # every hand step of this piece shows an object an earlier insert showed: the piece is a result shot (the hero at the counter doing the act)
             prev = [j for j in mids if j < i]
@@ -500,7 +566,23 @@ def hands_variants_fn(plan: dict):
 def run_hands(shots: list, plan: dict, **kw) -> dict:
     """the HANDS-ON shot search on a planned shot list (edits `shots`); never raises: a failure leaves the plan as it was"""
     try:
-        return search(shots, plan, hands_variants_fn(plan), HandsGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET))), **kw)
+        from . import hands
+        gate = HandsGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET)))
+        base = hands.plan_rule_fails(shots)      # what the planner's own plan breaks already (not the search's fault)
+
+        def joint_ok(cur: list, i: int, cand: dict) -> bool:
+            """Dec 11 (ported from LIVE f0f121fe): the candidate in the running plan (picks taken + the planner's later picks) breaks no plan rule the planner's own plan did not break: object clashes between inserts, composition repeats of mids, hands_problems"""
+            old = cur[i]
+            cur[i] = cand
+            try:
+                return not (hands.plan_rule_fails(cur) - base)
+            except Exception:  # noqa: BLE001
+                return True
+            finally:
+                cur[i] = old
+
+        gate.joint_ok = joint_ok
+        return search(shots, plan, hands_variants_fn(plan), gate, **kw)
     except Exception as e:  # noqa: BLE001
         print(f"[shot_search] skipped: {type(e).__name__}: {e}", flush=True)
         return {"skipped": str(e)}

@@ -825,9 +825,9 @@ SPOT_RUN_MAX = 2                                                                
 
 def spot_ok(spot: str, view: str) -> bool:
     """Dec 10 (tea13 shot 12: a purple void): at the counter spot (4.6 m back in the diner) a mid camera on the far right (x > 1.7) that is not high (< 2.0 m) stands outside the room."""
-    from . import facemap
+    from . import facemap, hands_obj
     f = facemap.VIEWS[view][0]
-    return not (spot == "counter" and f[0] > 1.7 and f[1] < 2.0)
+    return not (spot == "counter" and f[0] > 1.7 and f[1] < 2.0) and not hands_obj.occ_bad(view, spot)      # Dec 11 (cocoa230 shot 12, obj_occluded: three scenery boxes between the lens and the work): never a camera + place the renderer measured with something in front of the work
 
 
 def pick_spot(step: str, hist: list, view: str | None = None) -> str:
@@ -1082,7 +1082,7 @@ def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_s
     free = [x for x in order if not any(hands_obj.clash(sg[x], q) for kk, q in ins_sigs if kk == bk)]
     if free:
         return free[0]
-    return False if order else None
+    return False      # Dec 11 (cocoa230: 4 pour pieces of one line, 3 hand steps, the 4th + 5th "tilt carton" repeated the object because an EMPTY step list returned None = no opinion): nothing measured is free, so the piece is another kind of shot, never the same object again
 
 
 def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
@@ -1115,6 +1115,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     ins_looks, surf_uses, bg_uses, last_ins = [], {}, {}, None                                     # Dec 10: the calibrated look of every planned insert (idx, histogram), how often each surface / backdrop was used, the previous insert (idx, step, band, side)
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     drops = []
+    lasts = [g[-1] for g in groups if str((shots[g[-1]].get("act") or {}).get("kind") or "").startswith(ACT_PREFIX) and not str(shots[g[-1]]["act"]["kind"]).startswith("hand_throw")]      # Dec 11 (cocoa230 cadence notes): the sentence-last pieces, which MUST end on a result: the mid cap serves them before any mid beat or converted insert
     pal = []                                                                      # the brand palette an insert backdrop may take (consecutive inserts never share one)
     for q in (th.get("mat"), th.get("accent"), th.get("accent2"), th.get("table"), th.get("top")):
         if q and q not in pal:
@@ -1137,13 +1138,18 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 a.pop(q, None)                                                         # the views below ARE the variety
             base = k[:-4] if k.endswith("_mid") else k
             result = j == len(g) - 1 or (j > 0 and j % 3 == 0) or (base == "hand_throw" and j > 0)   # the sentence's last piece shows its result; a mid beat after 3 close-ups; a THROW has one close-up (the wind-up), the rest is the flight
-            capped = bool(result and cap is not None and n_mid >= cap and base != "hand_throw")      # Dec 11: more hero mids than distinct composition slots: the excess shows the line as an insert of the hands on the work instead
+            later_lasts = sum(1 for x in lasts if x > idx)
+            is_last = j == len(g) - 1
+            capped = bool(result and cap is not None and base != "hand_throw" and (cap - n_mid <= (0 if is_last else later_lasts)))      # Dec 11: more hero mids than distinct composition slots: the excess shows the line as an insert of the hands on the work instead. The slots go to the sentence-last pieces first (a sentence ends on its result), then to mid beats / converted inserts
             if capped:
                 result = False
             sub_pre = None
             if not result and base != "hand_throw":      # Dec 10 (hands2b / hands3b, repeated_shot "same object"): pick this insert's hand step NOW, against the objects the earlier inserts showed (hands_obj.sig: measured by the real renderer)
                 sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs)
                 if sub_pre is False and capped:      # no mid slot left and no new hand step to show: the piece joins the shot before it (that shot runs on), never a repeated picture
+                    drops.append(idx)
+                    continue
+                elif sub_pre is False and cap is not None and base != "hand_throw" and cap - n_mid <= later_lasts:      # no composition slot to spare for a converted piece (the later sentences' results come first)
                     drops.append(idx)
                     continue
                 elif sub_pre is False:      # every hand step of this piece would show an object an earlier insert of this act already showed: the piece is the hero doing the act at the counter (a result shot), another kind of shot
@@ -1280,18 +1286,66 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     # Dec 10: the framing slot allocator: every mid gets its own head slot (size tier x side x height), the camera is driven there with arg.dolly / arg.pan (pipeline/framing_slots.py)
     from . import framing_slots
     framing_slots.assign_mid_slots(shots)
+    if composition_repeats(shots):      # Dec 11: what the greedy walk could not place, the backtracking pass over all mids at once may
+        framing_slots.assign_global(shots)
 
 
 def composition_repeats(shots: list) -> list:
     """the mids whose planned composition (head slot, camera height, table class) repeats an earlier mid's (repeat_check.comp_dist, the gate's rule)"""
     from . import framing_slots
-    from .repeat_check import repeated_compositions
-    rows = []
+    from .repeat_check import comp_dist, repeated_compositions
+    rows, views = [], []
     for i in framing_slots.mids_of(shots):
         a = shots[i]["act"]["arg"]
         sl = a.get("slot") or head_box(a["view"], a["hs"], a.get("dolly") or 1.0, a.get("pan"))
         rows.append((i, (*sl[:3], cam_elev(a["view"]), LAY_CLASS.get(a.get("lay"), "rect"))))
-    return [x["shot"] for x in repeated_compositions(rows)]
+        views.append(a["view"])
+    bad = {x["shot"] for x in repeated_compositions(rows)}
+    boxes = [r[1][:3] for r in rows]
+    for n, (i, _c) in enumerate(rows):      # same_framing: his head box against the 3 mids before it, with the planner's margin (the greedy walk only preferred it)
+        if any(framing_slots.same(boxes[n], boxes[m], framing_slots.MARGIN) for m in range(max(0, n - framing_slots.LOOKBACK), n)):
+            bad.add(i)
+    for n, (i, c) in enumerate(rows):      # Dec 11 (lemonade229 shot 18 vs 13, SSIM 0.52): the same camera + head slot on another table class is still the same picture
+        if i not in bad and any(views[m] == views[n] and comp_dist(c, (*c2[:4], c[4])) <= 1.0 for m, (_j, c2) in enumerate(rows[:n])):
+            bad.add(i)
+    return sorted(bad)
+
+
+def object_clashes(shots: list) -> list:
+    """Dec 11 (cocoa230 / lemonade229: 3 + 2 repeated_shot "same object"): [(insert, earlier insert)] pairs whose step object the table predicts as the SAME object (hands_obj.clash: the gate's height + width rule with a margin) in two inserts of one act kind.
+    A camera, a table or a backdrop cannot cure these (the gate measures the object's own world box): the piece needs another hand step / package / vessel, or another kind of shot."""
+    from . import hands_obj
+    seen, out = [], []
+    for i, s in enumerate(shots):
+        a = s.get("act") or {}
+        k = str(a.get("kind") or "")
+        if not k.startswith(ACT_PREFIX) or k.endswith("_mid") or k.startswith("hand_throw"):
+            continue
+        arg = a.get("arg") or {}
+        bk = k[len(ACT_PREFIX):]
+        sg = hands_obj.sig(bk, str(arg.get("sub") or ""), str(arg.get("pkg") or ""), sig_target(bk, arg))
+        if not sg:
+            continue
+        for j, kk, q in seen:
+            if kk == bk and hands_obj.clash(sg, q):
+                out.append((i, j))
+                break
+        seen.append((i, bk, sg))
+    return out
+
+
+def insert_slots(shots: list) -> tuple:
+    """(inserts planned, inserts with an object of their own): the plan check's count of inserts against distinct insert objects (the insert twin of free_slots)"""
+    n = sum(1 for s in shots if str((s.get("act") or {}).get("kind") or "").startswith(ACT_PREFIX) and not str(s["act"]["kind"]).endswith("_mid") and not str(s["act"]["kind"]).startswith("hand_throw"))
+    return n, n - len(object_clashes(shots))
+
+
+def plan_rule_fails(shots: list) -> set:
+    """{(rule, shot)} of every plan-time rule a shot list breaks: hands_problems' lines (numbers folded), the predicted object clashes between inserts, the mids that repeat a composition. The shot search compares this set before / after a candidate (shot_search.HandsGate.joint_ok)."""
+    out = {(re.sub(r"[0-9]+(?:[.][0-9]+)?", "#", m.split(": ", 1)[-1])[:70], int(re.match(r"shot ([0-9]+)", m).group(1))) for m in hands_problems(shots) if re.match(r"shot ([0-9]+)", m)}
+    out |= {("repeated_object", i) for i, _j in object_clashes(shots)}
+    out |= {("repeated_composition", i) for i in composition_repeats(shots)}
+    return out
 
 
 def free_slots(shots: list) -> tuple:
@@ -1306,11 +1360,11 @@ def ah_hands(shots: list, plan: dict) -> None:
     snap = copy.deepcopy(shots)
     _ah_hands(shots, plan)
     cap = None
-    for _ in range(6):
+    for _ in range(14):
         rep = composition_repeats(shots)
         if not rep:
             break
         from . import framing_slots
-        cap = (cap if cap is not None else len(framing_slots.mids_of(shots))) - len(rep)
+        cap = (cap if cap is not None else len(framing_slots.mids_of(shots))) - 1      # Dec 11: one mid less at a time (the old step of len(rep) overshot: cocoa230 planned 8 of the 13 slots it had)
         shots[:] = copy.deepcopy(snap)
         _ah_hands(shots, plan, cap)

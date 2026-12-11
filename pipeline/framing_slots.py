@@ -90,10 +90,17 @@ def reach(view: str, hs: int) -> list:
     return _CACHE[key]
 
 
-def comp_min(box: tuple, el: float, cls: str, earlier_c: list | None) -> float:
-    """Dec 11 (tea24): how far (repeat_check.comp_dist units, capped at 2) this head box + camera height + table class is from EVERY earlier mid's (the gate's mirror-folded composition rule)"""
+def comp_min(box: tuple, el: float, cls: str, earlier_c: list | None, view: str | None = None) -> float:
+    """Dec 11 (tea24): how far (repeat_check.comp_dist units, capped at 2) this head box + camera height + table class is from EVERY earlier mid's (the gate's mirror-folded composition rule).
+    earlier_c rows may carry the camera as a 6th element: against an earlier mid of the SAME camera the table class does not tell two pictures apart (cloud 48765821223 lemonade229 shot 18 vs 13: the same high camera + head slot on a round vs a rect table, grayscale SSIM 0.52)"""
     from .repeat_check import comp_dist
-    return min([min(comp_dist((box[0], box[1], box[2], el, cls), c), 2.0) for c in (earlier_c or [])] or [2.0])
+    out = 2.0
+    for c in (earlier_c or []):
+        c5 = tuple(c[:5])
+        if view is not None and len(c) > 5 and c[5] == view:
+            c5 = (*c5[:4], cls)
+        out = min(out, min(comp_dist((box[0], box[1], box[2], el, cls), c5), 2.0))
+    return out
 
 
 def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=None, sol: dict | None = None, comp: float = 2.0) -> tuple:
@@ -115,7 +122,7 @@ def choose(views: list, hs: int, earlier: list, after: list | None = None, used:
         for slot, sol in reach(v, hs):
             if avoid and (v, slot) in avoid:
                 continue
-            sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c) if cls else 2.0)
+            sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c, v) if cls else 2.0)
             if best_s is None or sc > best_s:
                 best, best_s = {"view": v, "slot": slot, **sol}, sc
         if best is not None and best_s[0] and best_s[1] and best_s[3] >= 1.0:
@@ -196,28 +203,112 @@ def assign_mid_slots(shots: list) -> list:
         if kind == "pour":
             pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
         ch, cls = choose(pool, hs, boxes, used=used, cls=_table_class(arg), earlier_c=comps), _table_class(arg)
-        if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps) <= MARGIN:
+        if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps, ch["view"]) <= MARGIN:
             keys = {hands.mid_key(x["act"]["arg"]) for x in (shots[j] for j in mids[:n])}
             for lay, strict in [(x, True) for x in (1, 2, 0)] + [(x, False) for x in (1, 2, 0)]:      # another table class: first one whose (place, class, side) key no earlier mid has, then any
                 c2 = hands.LAY_CLASS[lay]
                 if c2 == cls or (strict and (arg.get("spot"), c2, hs) in keys):
                     continue
                 alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
-                if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps) > MARGIN:
+                if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps, alt["view"]) > MARGIN:
                     ch, cls = alt, c2
                     arg["lay"] = lay
                     break
         if ch is None:
             boxes.append(hands.head_box(view0, hs, arg.get("dolly") or 1.0, arg.get("pan")))
-            comps.append((*boxes[-1], hands.cam_elev(view0), _table_class(arg)))
+            comps.append((*boxes[-1], hands.cam_elev(view0), _table_class(arg), view0))
             continue
         if ch["view"] != view0:
             changed.append((i, view0, ch["view"]))
         apply(s, ch)
         boxes.append(ch["box"])
-        comps.append((*ch["box"], hands.cam_elev(ch["view"]), cls))
+        comps.append((*ch["box"], hands.cam_elev(ch["view"]), cls, ch["view"]))
         used[ch["slot"]] = used.get(ch["slot"], 0) + 1
     return changed
+
+
+NODE_LIMIT = 4000              # assign_global: search nodes (each filters every later mid's options: forward checking + smallest-domain-first) before it gives up (the greedy pass stays)
+
+
+def _options(shots: list, i: int) -> list:
+    """every (camera, head slot, table class) a mid may take: [(cost, view, slot, solution, lay, class, elevation)], the least change first (its own camera + table layout, then another layout, then another camera of its side)"""
+    from . import hands
+    s = shots[i]
+    arg = s["act"]["arg"]
+    hs = int(arg["hs"])
+    kind = str(s["act"]["kind"])[len(hands.ACT_PREFIX):-4]
+    view0 = arg.get("view")
+    spot = str(arg.get("spot") or "table")
+    pool = [view0] + [v for v in hands.mid_cands(hs, [], (), kind) if v != view0]
+    pool = [v for v in pool if v == view0 or hands.spot_ok(spot, v)]
+    if kind == "pour":
+        pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
+    lay0 = arg.get("lay")
+    lays = [lay0] + [x for x in (1, 2, 0) if x != lay0 and hands.LAY_CLASS[x] != hands.LAY_CLASS.get(lay0)]
+    out = []
+    for vi, v in enumerate(pool):
+        el = hands.cam_elev(v)
+        for slot, sol in reach(v, hs):
+            for li, lay in enumerate(lays):
+                out.append(((vi, li, abs(sol["dolly"] - 1.0) + math.sqrt(sum(p * p for p in sol["pan"]))), v, slot, sol, lay, hands.LAY_CLASS[lay], el))
+    out.sort(key=lambda o: o[0])
+    return out
+
+
+def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
+    """Dec 11 (cocoa230: the greedy allocator found 8 mids with no repeated composition, the library has ~10 for that reel): a constraint search over ALL mids at once (forward checking, smallest options first). Every mid takes a (camera, head slot, table class) such that
+    against EVERY other mid the gate's composition rule holds (comp_dist + the margin; the same camera ignores the table class), against the 3 around it the same_framing windows hold, and no two mids share (place, table class, side). Returns True when every mid was placed
+    (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed)."""
+    from .repeat_check import comp_dist
+    mids = mids_of(shots)
+    if len(mids) < 2:
+        return True
+    dom = [_options(shots, i) for i in mids]
+    if any(not o for o in dom):
+        return False
+    n_ = len(mids)
+    spots = [str(shots[i]["act"]["arg"].get("spot") or "table") for i in mids]
+    hss = [int(shots[i]["act"]["arg"]["hs"]) for i in mids]
+
+    def compat(na: int, oa: tuple, nb: int, ob: tuple) -> bool:
+        ca = (oa[3]["box"][0], oa[3]["box"][1], oa[3]["box"][2], oa[6], oa[5])
+        cb = (ob[3]["box"][0], ob[3]["box"][1], ob[3]["box"][2], ob[6], ob[5])
+        if oa[1] == ob[1]:
+            cb = (*cb[:4], oa[5])
+        if comp_dist(ca, cb) <= MARGIN:
+            return False
+        if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
+            return False
+        return (spots[na], oa[5], hss[na]) != (spots[nb], ob[5], hss[nb])
+
+    nodes = [0]
+    assigned: dict = {}
+
+    def rec(doms: dict) -> bool:
+        if not doms:
+            return True
+        n = min(doms, key=lambda k: (len(doms[k]), k))
+        for o in doms[n]:
+            nodes[0] += 1
+            if nodes[0] > limit:
+                return False
+            rest = {m: [p for p in d if compat(n, o, m, p)] for m, d in doms.items() if m != n}
+            if any(not d for d in rest.values()):
+                continue
+            assigned[n] = o
+            if rec(rest):
+                return True
+            del assigned[n]
+        return False
+
+    if not rec({n: d for n, d in enumerate(dom)}):
+        return False
+    for n, i in enumerate(mids):
+        _c, v, slot, sol, lay, cls, el = assigned[n]
+        arg = shots[i]["act"]["arg"]
+        arg["lay"] = lay
+        apply(shots[i], {"view": v, "slot": slot, **sol})
+    return True
 
 
 def check_predicted(shot: dict, probes: list) -> dict | None:
