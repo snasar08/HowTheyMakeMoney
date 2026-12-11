@@ -1,0 +1,49 @@
+{
+ "baseline": {
+  "face_covered": 4,
+  "face_cut": 1,
+  "head_edge": 1,
+  "similar_shot": 1,
+  "repeated_shot": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  2,
+  6,
+  10,
+  13,
+  15
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "face_covered": 4,
+  "face_cut": 1,
+  "head_edge": 1,
+  "similar_shot": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "2": [
+   "face_cut",
+   "head_edge"
+  ],
+  "13": [
+   "face_covered"
+  ],
+  "15": [
+   "face_covered"
+  ],
+  "6": [
+   "similar_shot"
+  ],
+  "10": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 23,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1024.0,
+ "per_still": 20.2
+}

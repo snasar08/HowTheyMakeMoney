@@ -1,0 +1,191 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "face_cut",
+    "head_edge"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 6,
+   "shot": 6,
+   "kind": "act",
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 61
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 64
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "face_covered"
+   ],
+   "tried": 71
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "face_covered"
+   ],
+   "tried": 44
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.0,
+  "2": 1.2,
+  "3": 0.0,
+  "4": 1.2,
+  "5": 3.6
+ },
+ "demoted": [
+  {
+   "part": 4,
+   "shot": 4,
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 91
+  },
+  {
+   "rule": "head_edge",
+   "shot": 2,
+   "frame": 91
+  },
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 91
+  },
+  {
+   "rule": "head_edge",
+   "shot": 2,
+   "frame": 91
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 569
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 585
+  },
+  {
+   "rule": "face_covered",
+   "shot": 15,
+   "frame": 658
+  },
+  {
+   "rule": "face_covered",
+   "shot": 15,
+   "frame": 674
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 243
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 10,
+   "frame": 425
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.15,
+   0
+  ],
+  "3": [
+   0.13,
+   1
+  ],
+  "4": [
+   0.27,
+   2
+  ],
+  "5": [
+   0.31,
+   4
+  ],
+  "7": [
+   0.16,
+   1
+  ],
+  "8": [
+   0.28,
+   0
+  ],
+  "11": [
+   0.16,
+   5
+  ],
+  "12": [
+   0.25,
+   3
+  ],
+  "14": [
+   0.24,
+   1
+  ]
+ },
+ "repeat_risk": {
+  "5": [
+   0.31,
+   4
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 21,
+ "ok": false
+}
