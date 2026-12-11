@@ -1,0 +1,407 @@
+{
+ "fails": [],
+ "px_pairs": [
+  {
+   "i": 2,
+   "j": 0,
+   "ssim": -0.017,
+   "frame": 1.607,
+   "zone": 0.079,
+   "dr": 0.161,
+   "dang": 42.0
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "ssim": 0.394,
+   "frame": 1.525,
+   "zone": 0.602,
+   "dr": 0.06,
+   "dang": 23.0
+  },
+  {
+   "i": 3,
+   "j": 1,
+   "ssim": 0.104,
+   "frame": 1.9,
+   "zone": 0.167,
+   "dr": 0.119,
+   "dang": 3.0
+  },
+  {
+   "i": 3,
+   "j": 2,
+   "ssim": -0.047,
+   "frame": 1.72,
+   "zone": 0.297,
+   "dr": 0.172,
+   "dang": 26.0
+  },
+  {
+   "i": 4,
+   "j": 2,
+   "ssim": 0.382,
+   "frame": 2.557,
+   "zone": 0.366,
+   "dr": 0.256,
+   "dang": 9.5
+  },
+  {
+   "i": 4,
+   "j": 3,
+   "ssim": 0.02,
+   "frame": 1.01,
+   "zone": 0.125,
+   "dr": 0.101,
+   "dang": 16.5
+  },
+  {
+   "i": 6,
+   "j": 2,
+   "frame": 0.995,
+   "zone": 0.143,
+   "dr": 0.006,
+   "dang": 14.0
+  },
+  {
+   "i": 6,
+   "j": 3,
+   "frame": 1.674,
+   "zone": 0.16,
+   "dr": 0.167,
+   "dang": 12.0
+  },
+  {
+   "i": 7,
+   "j": 3,
+   "frame": 1.417,
+   "zone": 0.0,
+   "dr": 0.142,
+   "dang": 7.5
+  },
+  {
+   "i": 7,
+   "j": 4,
+   "frame": 1.54,
+   "zone": 0.64,
+   "dr": 0.045,
+   "dang": 9.0
+  },
+  {
+   "i": 8,
+   "j": 6,
+   "ssim": 0.285,
+   "frame": 1.535,
+   "zone": 0.769,
+   "dr": 0.05,
+   "dang": 39.0
+  },
+  {
+   "i": 9,
+   "j": 5,
+   "frame": 1.262,
+   "zone": 0.764,
+   "dr": 0.012,
+   "dang": 49.0
+  },
+  {
+   "i": 9,
+   "j": 8,
+   "ssim": 0.379,
+   "frame": 2.551,
+   "zone": 0.372,
+   "dr": 0.255,
+   "dang": 45.5
+  },
+  {
+   "i": 10,
+   "j": 8,
+   "ssim": 0.52,
+   "frame": 2.696,
+   "zone": 0.396,
+   "dr": 0.27,
+   "dang": 15.5
+  },
+  {
+   "i": 10,
+   "j": 9,
+   "ssim": 0.314,
+   "frame": 1.547,
+   "zone": 0.813,
+   "dr": 0.019,
+   "dang": 30.0
+  },
+  {
+   "i": 11,
+   "j": 7,
+   "frame": 2.165,
+   "zone": 0.774,
+   "dr": 0.217,
+   "dang": 11.0
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "frame": 1.332,
+   "zone": 0.088,
+   "dr": 0.133,
+   "dang": 54.5
+  },
+  {
+   "i": 12,
+   "j": 8,
+   "frame": 0.345,
+   "zone": 0.72,
+   "dr": 0.034,
+   "dang": 40.5
+  },
+  {
+   "i": 12,
+   "j": 10,
+   "ssim": 0.263,
+   "frame": 2.941,
+   "zone": 0.287,
+   "dr": 0.294,
+   "dang": 25.0
+  },
+  {
+   "i": 12,
+   "j": 11,
+   "ssim": -0.27,
+   "frame": 1.03,
+   "zone": 0.061,
+   "dr": 0.103,
+   "dang": 14.0
+  },
+  {
+   "i": 13,
+   "j": 11,
+   "ssim": 0.524,
+   "frame": 1.927,
+   "zone": 0.683,
+   "dr": 0.193,
+   "dang": 45.5
+  },
+  {
+   "i": 14,
+   "j": 10,
+   "frame": 1.052,
+   "zone": 0.707,
+   "dr": 0.031,
+   "dang": 22.5
+  },
+  {
+   "i": 14,
+   "j": 12,
+   "ssim": 0.359,
+   "frame": 2.717,
+   "zone": 0.355,
+   "dr": 0.272,
+   "dang": 2.5
+  },
+  {
+   "i": 15,
+   "j": 11,
+   "frame": 1.357,
+   "zone": 0.056,
+   "dr": 0.136,
+   "dang": 58.5
+  },
+  {
+   "i": 15,
+   "j": 12,
+   "frame": 0.625,
+   "zone": 0.663,
+   "dr": 0.036,
+   "dang": 44.5
+  },
+  {
+   "i": 15,
+   "j": 14,
+   "ssim": 0.455,
+   "frame": 2.442,
+   "zone": 0.456,
+   "dr": 0.244,
+   "dang": 42.0
+  },
+  {
+   "i": 16,
+   "j": 12,
+   "frame": 1.402,
+   "zone": 0.726,
+   "dr": 0.076,
+   "dang": 14.5
+  },
+  {
+   "i": 16,
+   "j": 14,
+   "ssim": 0.271,
+   "frame": 2.121,
+   "zone": 0.423,
+   "dr": 0.212,
+   "dang": 12.0
+  },
+  {
+   "i": 16,
+   "j": 15,
+   "ssim": 0.294,
+   "frame": 2.027,
+   "zone": 0.801,
+   "dr": 0.041,
+   "dang": 30.0
+  },
+  {
+   "i": 17,
+   "j": 13,
+   "frame": 0.11,
+   "zone": 0.889,
+   "dr": 0.006,
+   "dang": 36.0
+  },
+  {
+   "i": 18,
+   "j": 14,
+   "frame": 0.154,
+   "zone": 0.668,
+   "dr": 0.015,
+   "dang": 35.0
+  },
+  {
+   "i": 18,
+   "j": 16,
+   "ssim": 0.225,
+   "frame": 2.242,
+   "zone": 0.305,
+   "dr": 0.224,
+   "dang": 23.0
+  },
+  {
+   "i": 19,
+   "j": 15,
+   "frame": 1.291,
+   "zone": 0.164,
+   "dr": 0.129,
+   "dang": 23.5
+  },
+  {
+   "i": 19,
+   "j": 16,
+   "frame": 1.708,
+   "zone": 0.184,
+   "dr": 0.165,
+   "dang": 6.5
+  },
+  {
+   "i": 19,
+   "j": 17,
+   "ssim": 0.298,
+   "frame": 2.036,
+   "zone": 0.379,
+   "dr": 0.204,
+   "dang": 25.5
+  },
+  {
+   "i": 19,
+   "j": 18,
+   "ssim": 0.009,
+   "frame": 3.519,
+   "zone": 0.569,
+   "dr": 0.352,
+   "dang": 16.5
+  },
+  {
+   "i": 20,
+   "j": 16,
+   "frame": 1.167,
+   "zone": 0.214,
+   "dr": 0.042,
+   "dang": 24.5
+  }
+ ],
+ "px_fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 536,
+   "detail": "looks like shot 8: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 687,
+   "detail": "looks like shot 11: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 761,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 798,
+   "detail": "same background zone, size class and facing as shot 12: background palette 0.73 > 0.7, head size 0.17 vs 0.18, facing 30.0 vs 44.5 deg"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 761,
+   "detail": "his head sits where it did in shot 12 (centre -0.41,0.08 vs -0.28,0.13; size 0.17 vs 0.18): within 10% position and 10% size"
+  }
+ ],
+ "px_repaired": [],
+ "px_stats": {
+  "enabled": true,
+  "before": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 10,
+     "frame": 536,
+     "detail": "looks like shot 8: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 13,
+     "frame": 687,
+     "detail": "looks like shot 11: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 15,
+     "frame": 761,
+     "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 16,
+     "frame": 798,
+     "detail": "same background zone, size class and facing as shot 12: background palette 0.73 > 0.7, head size 0.17 vs 0.18, facing 30.0 vs 44.5 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 15,
+     "frame": 761,
+     "detail": "his head sits where it did in shot 12 (centre -0.41,0.08 vs -0.28,0.13; size 0.17 vs 0.18): within 10% position and 10% size"
+    }
+   ],
+   "frames": 21,
+   "of": 21,
+   "seconds": 123.0,
+   "per_frame": 6.43,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "after": null,
+  "seconds": 123.2,
+  "stats": {
+   "frames": 42,
+   "sec": 270.2,
+   "pages": 3,
+   "cached": 0
+  },
+  "error": null,
+  "reverted": null
+ }
+}
