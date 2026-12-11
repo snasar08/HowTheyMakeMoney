@@ -8,7 +8,7 @@ import type { Char } from "./char";
 import { idleMotion, IDLE_DT, IDLE_WINDOW, IDLE_MIN, type IdleSample, type P3 } from "./idle";
 
 export type ProbeIn = {
-  frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
+  frame: number; shot: number; /** the shot's length in frames (idle_unjudged: a cut under 0.73 s cannot show his work) */ n?: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
   /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
   cards: THREE.Object3D[]; /** plan-time framing: the candidate this measurement belongs to (pipeline/world_plan.py) */ cand?: number; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean;
   /** WORLD format (style 3): the on-screen label + every sign / badge of the world, so the probe can tell a label sitting on top of a sign */ world?: { /** the 2D caption overlay (worldcap.tsx): its rect in NDC + cap height / frame height */ cap?: { rect: number[]; capH: number }; signs: THREE.Object3D[]; line?: number; kind?: string; act?: string; yaw?: number; /** the objects that ARE the named thing */ payoff?: THREE.Object3D[]; /** round 6 scale_order: the object that IS the line's distance + the earlier quantity drawn beside it, and the real ratio between them */ q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number; /** round 7 reference_visible: the small text label standing next to the earlier quantity */ label?: THREE.Object3D }; /** round 10: the objects the hands work with (the held prop, the reel, the piece's named things) for presenting / hand contact */ tools?: THREE.Object3D[]; /** the pad's ground height (unsupported) */ ground?: number };
@@ -25,7 +25,7 @@ const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null 
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.cand !== undefined ? { cand: p.cand } : {}), ...(p.insert ? { insert: true } : {}), ...(p.world ? { world: true, line: p.world.line } : {}) };
+  const out: Record<string, unknown> = { f: p.frame, shot: p.shot, ...(p.n !== undefined ? { sn: p.n } : {}), ...(p.cand !== undefined ? { cand: p.cand } : {}), ...(p.insert ? { insert: true } : {}), ...(p.world ? { world: true, line: p.world.line } : {}) };
   // ---- WORLD (Dec 7): kind of shot, camera yaw round the pad, the 2D caption (overlay layer: nothing in 3D can cover it; every visible 3D mesh behind its rect is counted), the payoff box
   if (p.world) {
     out.kind = p.world.kind; out.act = p.world.act; out.yaw = +(p.world.yaw ?? 0).toFixed(3); out.pose = p.heroPose;

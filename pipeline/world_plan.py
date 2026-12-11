@@ -21,7 +21,7 @@ from pathlib import Path
 from . import quality_gates as qg
 from . import world_format as wf
 
-FRACS = (0.25, 0.6)      # the two frames of a shot the gate stills use (ci/run_gate.py "auto")
+FRACS = (0.25, 0.6)      # the default two frames of a shot; the real set per shot is qg.gate_fracs(n) (the later frame is moved past the 0.65 s the probe needs to judge his work)
 PHASES = (0.0, 0.6, 1.2, 1.8, 2.4, 3.0, 3.6)      # seconds added to a line's act clock (the carry cycle is 3.8 s)
 ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle"}      # fails of the hero's WORK, not of the camera
 TOON = Path(__file__).resolve().parent.parent / "toon"
@@ -94,7 +94,7 @@ def verify(props: dict, measure=None) -> list:
     cs = []
     for pi, q in enumerate(full["parts"]):
         if q.get("comp") and q["a"] in shot_of:
-            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(FRACS), "ph": full["lines"][q["line"]].get("ph", 0.0)})
+            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(qg.gate_fracs(props["ah"]["shots"][shot_of[q["a"]]]["n"])), "ph": full["lines"][q["line"]].get("ph", 0.0)})
     return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
 
 
@@ -111,7 +111,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
 
     def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None) -> dict:
         cid[0] += 1
-        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(FRACS), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
+        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(qg.gate_fracs(shots[si]["n"])), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
 
     def run(cs: list) -> dict:
         runs[0] += 1

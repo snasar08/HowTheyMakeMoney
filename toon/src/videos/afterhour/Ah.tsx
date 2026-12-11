@@ -812,7 +812,7 @@ const Inner: React.FC = () => {
   if (b.pov3?.fit && s.world) b.pov3.fit(cam);   // WORLD: a sign cut by the frame edge is hidden (never COC / OCA-COLA)
   if (PROPS().probe && b.pov3?.probe && s.world) {   // WORLD (round 3): the active hero lives in the shared world scene, not in b.chars
     const w = b.pov3.probe(ul), fr = f;
-    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff, q: w.q, tools: w.tools, ground: w.ground } }); }
+    { const cl = w.label ? capLayout(w.label) : undefined; probeFrame({ frame: f, shot: k, n: s.n, scene, cam: cam as THREE.PerspectiveCamera, hero: w.hero, heroPose: w.pose, poseAt: (tt) => w.poseAt(fr + (tt - tl) * 30), tl, cards: [], insert: w.kind === "insert", world: { cap: cl ? { rect: cl.rect, capH: cl.capH } : undefined, signs: w.signs, line: w.line, kind: w.kind, act: w.act, yaw: w.yaw, payoff: w.payoff, q: w.q, tools: w.tools, ground: w.ground } }); }
     // WORLD plan-time framing: the world core is shared by every shot, so ONE render measures any number of (shot, composition) candidates: swap the part's comp, place the camera at the gate frames of that shot, probe
     const pp = PROPS().planProbe;
     if (pp && b.pov3.setComp) for (const c of pp) {
@@ -825,7 +825,7 @@ const Inner: React.FC = () => {
         b.pov3.tick(u2, cam.position); if (b.pov3.fit) b.pov3.fit(cam);
         const w2 = b.pov3.probe(u2); 
         const cl2 = w2.label ? capLayout(w2.label) : undefined;
-        probeFrame({ frame: f2, shot: c.shot, cand: c.id, scene, cam: cam as THREE.PerspectiveCamera, hero: w2.hero, heroPose: w2.pose, poseAt: (tt) => w2.poseAt(f2 + (tt - tl2) * 30), tl: tl2, cards: [], insert: w2.kind === "insert", world: { cap: cl2 ? { rect: cl2.rect, capH: cl2.capH } : undefined, signs: w2.signs, line: w2.line, kind: w2.kind, act: w2.act, yaw: w2.yaw, payoff: w2.payoff, q: w2.q, tools: w2.tools, ground: w2.ground } });
+        probeFrame({ frame: f2, shot: c.shot, n: sc.n, cand: c.id, scene, cam: cam as THREE.PerspectiveCamera, hero: w2.hero, heroPose: w2.pose, poseAt: (tt) => w2.poseAt(f2 + (tt - tl2) * 30), tl: tl2, cards: [], insert: w2.kind === "insert", world: { cap: cl2 ? { rect: cl2.rect, capH: cl2.capH } : undefined, signs: w2.signs, line: w2.line, kind: w2.kind, act: w2.act, yaw: w2.yaw, payoff: w2.payoff, q: w2.q, tools: w2.tools, ground: w2.ground } });
       }
     }
   }

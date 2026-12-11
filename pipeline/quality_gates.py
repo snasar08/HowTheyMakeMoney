@@ -22,6 +22,7 @@ CLI: python -m pipeline.quality_gates <props.json> <probe.json>            (prin
 from __future__ import annotations
 
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -106,6 +107,32 @@ def node_cmd() -> list[str]:
     """the JS runtime that runs toon/scripts/*.mjs: node, else deno (this PC has only deno)"""
     import shutil
     return ["node"] if shutil.which("node") else ["deno", "run", "-A"]
+
+
+JUDGE_TL = 0.65            # probe.ts judges a frame for idle / presenting / pose only when it is more than 0.65 s into its shot (motion 9 before that)
+JUDGE_AIR = 0.08           # Dec 10 idle_unjudged: the LATER gate frame of a short WORLD shot sits this far past it, so the work rules judge it
+FPS = 30
+
+
+def gate_fracs(n: int) -> tuple:
+    """the two gate frames of a shot of n frames as fractions of it: 25% and 60%, the LATER one moved past the 0.65 s the probe needs to judge the hero's work (a 30-frame WORLD cut sampled at 18 frames = 0.6 s was never judged:
+    a hero standing still passed). Shots too short for any judged frame keep 25% / 60% and fail idle_unjudged. ci/run_gate.py, the local loops, the WORLD planner and the shot search all take their frames from here."""
+    n = max(1, int(n))
+    f2 = max(int(n * 0.6), int(math.ceil((JUDGE_TL + JUDGE_AIR) * FPS)))
+    if f2 > n - 1:
+        f2 = int(n * 0.6)
+    f1 = min(int(n * 0.25), max(0, f2 - 1))
+    return f1 / n + 1e-9, f2 / n + 1e-9
+
+
+def auto_frames(shots: list[dict]) -> list[int]:
+    """Dec 10 (ported from build-room): the two gate frames of every shot, shared by every runner (ci/run_gate.py, local loops, shot_search). WORLD shots: gate_fracs (the later frame is a judged frame)."""
+    out = []
+    for s in shots:
+        a, n = int(s["a"]), int(s["n"])
+        k1, k2 = gate_fracs(n) if s.get("world") else (0.25, 0.6)
+        out += [a + int(n * k1), a + int(n * k2)]
+    return out
 
 
 QUICK_SCALE_FACTOR = 0.5       # quick stills are half the full-size scale
@@ -303,6 +330,12 @@ def check(probes: list[dict]) -> dict:
         fs = [p["facing"] for p in by_shot[sh] if p.get("world") and p.get("hero") and not p.get("insert") and p.get("facing") is not None]
         if fs and all(v <= BACK_DOT for v in fs) and by_shot[sh][0].get("line") != last_line:
             fails.append({"rule": "back_only", "shot": sh, "frame": by_shot[sh][0].get("f"), "detail": f"hero seen only from behind (facing {statistics.median(fs):.2f})"})
+    # Dec 10 idle_unjudged (ported from build-room e1821db): a WORLD hero shot none of whose probed frames is more than 0.65 s into the shot is never judged for idle / presenting / pose (probe motion 9): a man standing still passes
+    for sh in sorted(k for k in by_shot if k is not None):
+        hp = [p for p in by_shot[sh] if p.get("world") and p.get("hero") and not p.get("insert") and p.get("tl") is not None]
+        sn = [p["sn"] for p in hp if p.get("sn") is not None]
+        if hp and sn and min(sn) >= math.ceil((JUDGE_TL + JUDGE_AIR) * FPS) and all(float(p["tl"]) <= JUDGE_TL for p in hp):      # (a cut under 0.73 s cannot be judged whatever the frames: no fix exists, the planner gives short lines ONE cut)
+            fails.append({"rule": "idle_unjudged", "shot": sh, "frame": hp[-1].get("f"), "detail": f"every probed frame is within the first {JUDGE_TL} s of the shot (latest {max(float(p['tl']) for p in hp):.2f} s): his work is never judged; the cut must be longer than {JUDGE_TL + JUDGE_AIR:.2f} s"})
     small = []
     for sh, ps in by_shot.items():
         hs = [p["hero"]["hPct"] for p in ps if p.get("hero") and not p.get("insert")]
