@@ -1,0 +1,186 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_covered",
+   "shot": 0,
+   "frame": 32,
+   "detail": "60% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 2,
+   "frame": 138,
+   "detail": "80% of his head is hidden behind ExtrudeGeometry"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 5,
+   "frame": 236,
+   "detail": "hero 5.8% of the frame height (< 12.0%) and the named thing fills 5% of the frame (< 20%): a speck on an empty floor"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 5,
+   "frame": 250,
+   "detail": "hero 5.7% of the frame height (< 12.0%) and the named thing fills 5% of the frame (< 20%): a speck on an empty floor"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 10,
+   "frame": 468,
+   "detail": "head circle at 0.71,0.21 radius 0.22 x / 0.12 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 14,
+   "frame": 644,
+   "detail": "the named thing fills 17% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 14,
+   "frame": 663,
+   "detail": "the named thing fills 17% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 15,
+   "frame": 717,
+   "detail": "ending: faces the lens (facing 0.741) with his hands still on the object (limb 0.107, pose carry): present, not work (place the last piece, plant, measure)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 120,
+   "detail": "same framing as shot 1 (line 0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 317,
+   "detail": "looks like shot 5: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 539,
+   "detail": "looks like shot 4: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 5.7,
+  "hero_pct_median": 35.900000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 2,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 2,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 2,
+  "ending_presenting": 1,
+  "min_motion": 0.957,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.12,
+   0
+  ],
+  "2": [
+   0.22,
+   0
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.23,
+   1
+  ],
+  "5": [
+   0.36,
+   1
+  ],
+  "6": [
+   0.61,
+   4
+  ],
+  "7": [
+   0.49,
+   5
+  ],
+  "8": [
+   0.25,
+   4
+  ],
+  "9": [
+   0.2,
+   5
+  ],
+  "10": [
+   0.25,
+   0
+  ],
+  "11": [
+   0.2,
+   8
+  ],
+  "12": [
+   0.52,
+   4
+  ],
+  "13": [
+   0.34,
+   10
+  ],
+  "14": [
+   0.3,
+   2
+  ],
+  "15": [
+   0.29,
+   3
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 26,
+ "rendered": 6
+}
