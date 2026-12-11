@@ -199,6 +199,34 @@ def gate_fails(shots: list, pvs: dict, rules: tuple = ("repeated_shot", "same_fr
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def probe_fails(shots: list, pvs: dict) -> list:
+    """Dec 11 (B9) every OTHER probe-based rule of the gate on the previews {slot: preview} (the previews carry the full render probe): quality_gates.check (occlusion, idle, hero size / frame, face_hidden, text_off_screen ...), check_overlays, check_card_sign, check_slab, check_near, check_build (product_generic, face_cut, camera_inside ...),
+    check_cards, check_product_pixels, check_colour: the same functions, run on the previews' probes (shot = the slot) and the pictures copied under their real frame numbers. Cloud run 48817928180 (B7): the repair judged only the repeat rules and the swapped-in shots brought occlusion 12, card_over_sign 2, edge_on_slab 1, product_generic 2.
+    Per-shot rules only: the repeat rules stay in gate_fails. -> [{rule, shot, frame, detail}]"""
+    from . import quality_gates as qg
+    tmp = Path(tempfile.mkdtemp(prefix="pxprobe_"))
+    try:
+        probes = []
+        for i in sorted(pvs):
+            pv = pvs[i]
+            if not pv:
+                continue
+            for img, p in zip(pv["imgs"], pv["probes"]):
+                shutil.copyfile(img, tmp / f"{p['f']}.jpg")
+                probes.append(dict(p, shot=i))
+        prefix = str(tmp) + os.sep
+        out: list = []
+        for fn in (lambda: qg.check(probes)["fails"], lambda: qg.check_overlays(probes), lambda: qg.check_card_sign(probes), lambda: qg.check_slab(probes), lambda: qg.check_near(probes),
+                   lambda: qg.check_build(probes, shots), lambda: qg.check_cards(probes, shots), lambda: qg.check_product_pixels(probes, prefix), lambda: qg.check_colour(probes, prefix, shots)):
+            try:
+                out += list(fn())
+            except Exception:  # noqa: BLE001  (a rule that cannot read a preview judges nothing: never a reason to drop the repair)
+                continue
+        return out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def pair_table(shots: list, pvs: dict, upto_ssim: float = 0.2) -> list:
     """every pair the gate compares, with its measures: [{"i", "j", "ssim" (previous 2 shots), "frame" (head-box distance in the gate's units, <= 1.0 fails; previous 3 hero shots), "zone" (background palette, previous 4 hero shots of one size / facing)}]
     (only pairs with some measure near its limit are kept: ssim > upto_ssim, frame < 2.0, zone > 0.5)"""
@@ -264,4 +292,4 @@ def heads_of(pvs: dict) -> dict:
     return out
 
 
-__all__ = ["enabled", "render", "record", "gate_fails", "pair_table", "check", "heads_of", "gate_frames"]
+__all__ = ["enabled", "render", "record", "gate_fails", "probe_fails", "pair_table", "check", "heads_of", "gate_frames"]

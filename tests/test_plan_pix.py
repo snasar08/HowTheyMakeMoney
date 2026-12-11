@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 class FakePage:
     """stands in for planpix.mjs: one call = one page; a candidate = 2 pictures + 2 probes (a look seeded by its camera alt + act kind: the same alt = the same picture, another alt = unrelated noise; `same` = every slot in this set draws ONE picture)"""
 
-    def __init__(self, same=(), broken=False):
-        self.pages, self.frames, self.same, self.broken = 0, 0, set(same), broken
+    def __init__(self, same=(), broken=False, occ=None):
+        self.pages, self.frames, self.same, self.broken, self.occ = 0, 0, set(same), broken, occ      # occ(shot) -> True: that candidate's probe carries a big occluder
 
     def __call__(self, plan, shots, chunk, scale):
         self.pages += 1
@@ -36,7 +36,7 @@ class FakePage:
                 self.frames += 1
                 _noise(seed).save(work / f"{key}_{q}.jpg")
                 imgs.append(work / f"{key}_{q}.jpg")
-                probes.append({"f": f, "off": f - int(sh["a"]), "shot": slot, "hero": {"box": [-.3, -.5, .3, .6], "hPct": 40, "inFrame": True, "fullH": 40}, "head": {"cx": h * 1.6 - .8, "cy": .3 - .6 * h, "r": .05 + .3 * h}, "text": {}, "motion": 0.5, "face": {"ang": 30}, "occluders": []})
+                probes.append({"f": f, "off": f - int(sh["a"]), "shot": slot, "hero": {"box": [-.3, -.5, .3, .6], "hPct": 40, "inFrame": True, "fullH": 40}, "head": {"cx": h * 1.6 - .8, "cy": .3 - .6 * h, "r": .05 + .3 * h}, "text": {}, "motion": 0.5, "face": {"ang": 30}, "occluders": [{"name": "BoxGeometry", "area": 0.5, "dist": 3.0}] if self.occ and self.occ(sh) else []})
             out.append((imgs, probes))
         return work, out
 
@@ -225,3 +225,29 @@ def test_no_time_is_logged_not_silent(monkeypatch, tmp_path):
     before = copy.deepcopy(shots)
     _rep, repaired, rlog = ss._px_repair(shots, plan, rep, copy.deepcopy(shots), 1, _t.time() + 20, 2, msgs.append)      # (20 s: no page of candidates fits)
     assert not repaired and shots == before and rlog and "no time" in rlog[0]["status"] and any("no time" in m for m in msgs)
+
+
+def test_a_repair_candidate_that_adds_a_probe_rule_fail_is_rejected(monkeypatch, tmp_path):
+    """Dec 11 (B9): cloud 48817928180: swapped-in shots brought occlusion / card_over_sign / edge_on_slab / product_generic fails the repair never judged (it only knew the repeat rules). Every candidate here carries a big occluder the shot it replaces does not: none may be taken."""
+    plan, shots = _plan()
+    _distinct(shots)
+    rooms = [i for i in _rooms(shots) if i + 1 in _rooms(shots)]
+    a = rooms[1]
+    b = a + 1
+    shots[b]["alt"] = dict(shots[a]["alt"])
+    shots[b]["act"] = dict(shots[a]["act"])
+    shots[a]["cam"] = {"x": 0}
+    mine = {json.dumps(x["alt"], sort_keys=True) for x in shots if x.get("alt")}
+    page = FakePage(occ=lambda sh: json.dumps(sh.get("alt") or {}, sort_keys=True) not in mine)
+    _on(monkeypatch, page, tmp_path)
+    before = copy.deepcopy(shots)
+    rep = ss.px_check(shots, plan, slots=1, log=lambda *_: None)
+    assert not rep["repaired"] and shots == before
+    assert any(r.get("probe_rejected") for r in rep["repair_log"] if r.get("shot") == b)
+
+
+def test_the_probe_rules_of_a_preview_are_the_gates_own(monkeypatch, tmp_path):
+    plan, shots = _plan()
+    _on(monkeypatch, FakePage(occ=lambda sh: True), tmp_path)
+    got = pp.check(plan, shots, slots=1)
+    assert {f["rule"] for f in pp.probe_fails(shots, got["pv"])} >= {"occlusion"}

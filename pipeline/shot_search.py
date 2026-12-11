@@ -863,6 +863,28 @@ def _px_fail_set(shots: list, pvs: dict, i: int | None = None) -> set:
     return {(f["rule"], f["shot"]) for f in pp.gate_fails(shots, pvs, PX_RULES) if abs(f["shot"] - i) <= PX_WINDOW}
 
 
+def _px_probe_rules(shots: list, pv: dict | None, i: int, cache: dict | None = None) -> set:
+    """Dec 11 (B9) {rule} the gate's per-shot probe rules (occlusion, card_over_sign, edge_on_slab, product_generic, idle, ...) flag on ONE shot's preview, the shot at slot i being shots[i]. A candidate that adds any rule here its current shot does not fail is out."""
+    from . import plan_pix as pp
+    if not pv:
+        return set()
+    key = (id(shots[i]), id(pv))
+    if cache is not None and key in cache:
+        return cache[key]
+    try:
+        got = {f["rule"] for f in pp.probe_fails(shots, {i: pv}) if f.get("shot") == i}
+    except Exception:  # noqa: BLE001
+        got = set()
+    if cache is not None:
+        cache[key] = got
+    return got
+
+
+def _px_probe_count(shots: list, rep: dict) -> int:
+    """how many (probe rule, shot) pairs the previews of the plan fail"""
+    return sum(len(_px_probe_rules(shots, pv, j)) for j, pv in (rep.get("pv") or {}).items() if 0 <= j < len(shots))
+
+
 def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, passes: int, log) -> tuple:
     """Dec 11 (B7) the plan repair. Cloud run 48785860190 (B5): the previews predicted every repeated_shot / same_framing / same_zone fail and the repair took NOTHING (px_repaired [] in all reels). WHY: (1) the clock: it priced a page at the page's measured seconds a frame
     (6 s: the page start-up is in it) x 12 candidates x 2 frames x every failing shot = 1200 s against the ~300 s left after the search, so the loop broke before the first candidate was drawn (no [planpix] page ran after the check); (2) it only ever changed the FAILING
@@ -880,7 +902,12 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
     repaired, rlog = [], []
     for ps in range(passes):
         fails = rep.get("fails") or []
-        bad = sorted({f["shot"] for f in fails if isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)})
+        prules: dict = {}      # (the per-shot probe rules of a preview do not depend on the neighbours: judged once)
+        for j, pv in rep["pv"].items():
+            if 0 <= j < len(shots):
+                gate.pix[id(shots[j])] = pv
+        cur_probe = {j: _px_probe_rules(shots, pv, j, prules) for j, pv in rep["pv"].items() if 0 <= j < len(shots)}      # (B9: a shot the previews show failing a probe rule is a target too: its candidates are judged by the same rules)
+        bad = sorted({f["shot"] for f in fails if isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)} | {j for j, r in cur_probe.items() if r})
         if not bad:
             break
         partners = []
@@ -905,7 +932,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
             gate.pix[id(shots[j])] = pv
         variants.heads = pp.heads_of(rep["pv"])
         cands = {i: list(variants(shots, i, k, 1 + ps)) for i in targets}
-        rows = {i: {"pass": ps, "shot": i, "role": "fails" if i in bad else "partner", "fails": sorted({f["rule"] for f in fails if f["shot"] == i}), "asked": k, "made": len(cands[i]), "drawn": 0, "cures": 0, "no_gain": 0, "worse": 0, "taken": None} for i in targets}
+        rows = {i: {"pass": ps, "shot": i, "role": "fails" if i in bad else "partner", "fails": sorted({f["rule"] for f in fails if f["shot"] == i} | cur_probe.get(i, set())), "asked": k, "made": len(cands[i]), "drawn": 0, "cures": 0, "no_gain": 0, "worse": 0, "taken": None} for i in targets}
         gate.preview([(i, c) for i in targets for c in cands[i]])
         for i in targets:
             rows[i]["drawn"] = sum(1 for c in cands[i] if gate.pix.get(id(c)) is not None)
@@ -915,7 +942,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
             pvs = {j: gate.pix.get(id(shots[j])) for j in range(len(shots))}
             pvs = {j: p for j, p in pvs.items() if p}
             cur = _px_fail_set(shots, pvs)
-            if not cur:
+            if not cur and not any(_px_probe_rules(shots, pvs.get(j), j, prules) for j in pvs):
                 break
             best = None
             for i in targets:
@@ -925,14 +952,24 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
                         continue
                     if (i, id(c)) not in judged:      # (a candidate is judged again only when a pick changed a shot near it: the window of the rules)
                         sh2 = shots[:i] + [c] + shots[i + 1:]
+                        own, mine = _px_probe_rules(sh2, pv, i, prules), _px_probe_rules(shots, pvs.get(i), i, prules)
+                        added = own - mine      # (B9: a rule the swapped-in shot fails and the shot it replaces did not = rejected, whatever it cures)
+                        if added:
+                            judged[(i, id(c))] = (9, set(), True, 9.0, sorted(added))
+                            continue
                         new = _px_fail_set(sh2, {**pvs, i: pv}, i)
                         old = {x for x in cur if abs(x[1] - i) <= PX_WINDOW}
                         rt, worst = (False, 9.0)
                         if len(new) < len(old):
                             early = [pp.record(j, shots[j], pvs[j]) for j in range(max(0, i - 4), i) if pvs.get(j)]
                             rt, worst = gate.repeat(i, pp.record(i, c, pv), early, True) if early else ([], 0.0)
-                        judged[(i, id(c))] = (len(new) - len(old), new, bool(rt), worst)
-                    d, new, rt, worst = judged[(i, id(c))]
+                        judged[(i, id(c))] = (len(new) - len(old) + len(own) - len(mine), new, bool(rt), worst, [])
+                    d, new, rt, worst, added = judged[(i, id(c))]
+                    if added:
+                        if first:
+                            rows[i]["probe_rejected"] = rows[i].get("probe_rejected", 0) + 1
+                            rows[i]["probe_rules"] = sorted(set(rows[i].get("probe_rules", [])) | set(added))
+                        continue
                     if d >= 0:
                         if first:
                             rows[i]["no_gain" if d == 0 else "worse"] += 1
@@ -961,7 +998,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
             rows[i]["taken"] = {"alt": c.get("alt"), "t0": c.get("t0")}
             cands[i] = []
         for i in targets:
-            log(f"[plan_pix] repair pass {ps} shot {i} ({rows[i]['role']} {rows[i]['fails']}): {rows[i]['made']} candidates, {rows[i]['drawn']} drawn, {rows[i]['cures']} cut the window's fails, {rows[i]['no_gain']} no gain, {rows[i]['worse']} worse; taken {rows[i]['taken']}")
+            log(f"[plan_pix] repair pass {ps} shot {i} ({rows[i]['role']} {rows[i]['fails']}): {rows[i]['made']} candidates, {rows[i]['drawn']} drawn, {rows[i]['cures']} cut the window's fails, {rows[i]['no_gain']} no gain, {rows[i]['worse']} worse, {rows[i].get('probe_rejected', 0)} rejected for new probe rules {rows[i].get('probe_rules', [])}; taken {rows[i]['taken']}")
         rlog += list(rows.values())
         rep = pp.check(plan, shots, slots=slots, deadline=dl)      # (only the changed slots are drawn again: the rest is cached)
         if rep.get("skipped"):
@@ -991,13 +1028,13 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
         out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
         log(f"[plan_pix] {rep.get('frames')} previews of {rep.get('of')} shots in {rep.get('seconds')} s ({rep.get('per_frame')} s a frame): gate rules at plan time {[(f['rule'], f['shot']) for f in rep.get('fails', [])]}")
         out["repaired"] = []
-        if repair and rep.get("fails") and not rep.get("skipped"):
+        if repair and not rep.get("skipped"):
+            n0 = len({(f["rule"], f["shot"]) for f in out["fails"]}) + _px_probe_count(shots, rep)
             rep, out["repaired"], out["repair_log"] = _px_repair(shots, plan, rep, orig, slots, dl, passes, log)
-            n0 = len({(f["rule"], f["shot"]) for f in out["fails"]})
             reverted = _revert_plan_breaks(shots, orig, plan)      # (a PLAN rule the planner's own shot kept and a repair broke: that shot goes back)
             if reverted:
                 rep = pp.check(plan, shots, slots=slots, deadline=dl)
-            n1 = len({(f["rule"], f["shot"]) for f in rep.get("fails", [])})
+            n1 = len({(f["rule"], f["shot"]) for f in rep.get("fails", [])}) + (_px_probe_count(shots, rep) if rep.get("pv") else 0)
             if n1 > n0 or rep.get("skipped"):      # never worse than the plan we were given
                 shots[:] = copy.deepcopy(orig)
                 out["repaired"], rep = [], {"fails": out["fails"], "px_pairs": out["px_pairs"]}
