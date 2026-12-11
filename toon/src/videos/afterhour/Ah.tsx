@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame, hideClippedWallText } from "./probe";
+import { probeFrame, hideClippedWallText, ndcPlate } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, Sequence, useCurrentFrame } from "remotion";
@@ -837,6 +837,8 @@ const Inner: React.FC = () => {
     const DD = hero ? Math.min(9, Math.max(1.5, hero.mouth().clone().sub(cam.position).dot(fw))) : 4;   // at his depth: the lens / focus passes treat the card like him
     let hx = 9, hy = 9, hrx = 0, hry = 0;
     if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
+    const signRects: number[][] = []; scene.updateMatrixWorld(true);      // the in-room signs (act boards, counter panels) as NDC rectangles
+    scene.traverse((o) => { const sm = o as THREE.Mesh; if (!sm.isMesh || !(o.userData.sign || (o.userData.popup && o.userData.txt))) return; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (!q.visible) return; const nb = ndcPlate(sm, cam); if (nb.front && nb.x1 > -1 && nb.x0 < 1 && nb.y1 > -1 && nb.y0 < 1) signRects.push([nb.x0, nb.y0, nb.x1, nb.y1]); });
     let top = 0.9;
     // Dec 11 (nintendo5 shots 7 / 14: the FAMICOM 1983 / SWITCH 2017 card sat over his face / head): his REAL head (top edge + horizontal reach, not the mouth estimate above) in the frame; a card that would touch it is made smaller (never lower, never over him)
     let hdTop = -9, hdX = 9, hdRx = 0;
@@ -845,16 +847,29 @@ const Inner: React.FC = () => {
       const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf0 = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, kk = m.scale.x / ((m.userData.base as number) || 1);
       let wf = wf0;
       if (hdTop > -9 && Math.abs(hdX) < wf0 + hdRx) wf = Math.max(Math.min(0.36, wf0), Math.min(wf0, (top - hdTop - 0.04) / (2 * 1.15 * ratio * asp)));   // 1.15 = the pop-in overshoot: the whole pop stays clear of his head; never below a readable 36% half-width
-      const hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
+      let hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
       let yc = Math.min(0.66, top - hc);
       if (wf === wf0 && Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.9 - hc);   // his head is in the way: the very top
       else if (wf < wf0) yc = top - hc;      // shrunk to clear his head: pinned to the top
+      // Dec 11 (nintendo229 shot 14: the in-room "SWITCH" board half hidden behind the year card): a card never covers an in-room sign. The card slides sideways (clear of his head too) to a spot that misses every sign rectangle, then shrinks (never below 36%); gate card_over_sign judges the result
+      let xo = 0;
+      if (signRects.length) {
+        const wk = 1.15, hit = (xc: number, w: number, yy: number, hh: number) => signRects.some((r) => xc + w * wk > r[0] - 0.02 && xc - w * wk < r[2] + 0.02 && yy + hh * wk / kk > r[1] - 0.02 && yy - hh * wk / kk < r[3] + 0.02);
+        const headOk = (xc: number, w: number, yy: number, hh: number) => hdTop <= -9 || yy - hh * wk / kk >= hdTop - 0.01 || Math.abs(hdX - xc) > hdRx + w * wk;
+        const fits = (xc: number, w: number, yy: number, hh: number) => Math.abs(xc) + w * wk <= 0.97 && !hit(xc, w, yy, hh) && headOk(xc, w, yy, hh);
+        if (!fits(0, wf, yc, hc)) {
+          let done = false;
+          for (let w2 = wf; w2 >= Math.min(wf, 0.36) - 1e-6 && !done; w2 -= 0.04) {
+            const hc2 = w2 * kk * ratio * asp, yc2 = Math.min(yc + hc - hc2, top - hc2), cands = [0.06, -0.06, 0.12, -0.12, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5, 0.6, -0.6];
+            for (const c of cands) if (fits(c, w2, yc2, hc2)) { xo = c; wf = w2; hc = hc2; yc = yc2; done = true; break; }
+          }
+        }
+      }
       top = yc - hc - 0.03;
       const gw = (m.geometry as THREE.PlaneGeometry).parameters.width;
       m.userData.hide = false; m.visible = true;
-      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2); m.quaternion.copy(cam.quaternion);
+      m.position.copy(cam.position).addScaledVector(fw, DD).addScaledVector(up, yc * DD * tf2).addScaledVector(rt, xo * DD * tf2 * asp); m.quaternion.copy(cam.quaternion);
       m.scale.setScalar(((2 * wf * DD * tf2 * asp) / gw) * kk);
-      void rt;
     });
   }
   for (const m of b.cardMs ?? []) if (m.userData.stand) tickStand(m.userData.stand as Stand, m, (m.userData.base as number) ?? m.scale.x);   // Dec 1 world look: posts follow the plate after every safety net moved it
@@ -892,9 +907,10 @@ const Inner: React.FC = () => {
   if (s.noBystanders) { const cast = new Set<THREE.Object3D>(b.chars.map((c0) => c0.root)); scene.traverse((o) => { if (o.userData.char && !cast.has(o) && o.visible) { o.visible = false; INS_HID.push(o); } }); }   // decided per SHOT (never pops in and out): no bystanders in this whole shot
   };
   hideNow(); LATE_HIDE = hideNow;
-  hideClippedWallText(scene, cam, !!s.act?.pins);   // wall text / badge plates are whole or absent
+  const cardRects: number[][] = []; for (const cm of b.cardMs ?? []) { if (!cm.visible || cm.userData.hide) continue; cm.updateMatrixWorld(true); const nb = ndcPlate(cm, cam); if (nb.front) cardRects.push([nb.x0, nb.y0, nb.x1, nb.y1]); }
+  hideClippedWallText(scene, cam, !!s.act?.pins, cardRects);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: PIX_.length ? PIX_J.j : f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
+    probeFrame({ frame: PIX_.length ? PIX_J.j : f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, tEnd: tl + Math.max(0, s.a + s.n - 1 - f) / 30, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

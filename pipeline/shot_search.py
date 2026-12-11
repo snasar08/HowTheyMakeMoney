@@ -604,7 +604,7 @@ class BuildGate:
         from . import repeat_check as rc
         pr = [dict(p, shot=0) for p in probes]
         sh = [shot]
-        out = qg.check(pr)["fails"] + qg.check_build(pr, sh) + qg.check_cards(pr, sh)
+        out = qg.check(pr)["fails"] + qg.check_build(pr, sh) + qg.check_cards(pr, sh) + qg.check_card_sign(pr) + qg.check_near(pr) + qg.check_slab(pr)      # Dec 11: a card over an in-room sign, a thing beside the lens
         out += [f for f in qg.check_framing(pr) if f["rule"] == "face_covered" or (f["rule"] == "back_only" and "every probed frame" in str(f["detail"]))]      # (the "Short ends on his back" rule belongs to the real last shot)
         if imgs and len(pr) > 1 and not any(p.get("pins") for p in pr):
             own = [(0, [(p.get("off", p.get("f")), imgs[j], p) for j, p in enumerate(pr)], qg.CARD_MASK if shot.get("cards") else None)]

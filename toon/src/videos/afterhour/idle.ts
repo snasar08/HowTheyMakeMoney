@@ -1,16 +1,21 @@
 // Dec 7: the idle measure, shared by the render probe (probe.ts) and its check (idle.check.ts).
-// Sampled at 10 Hz over the last 0.6 s (the old 4 coarse samples ALIASED real thumb presses). Each hand is measured RELATIVE TO THE PAIR'S MIDPOINT, so both hands carrying an object up and down together is
-// not an action, while a hand working on the object (a press, a grip sliding, cards dealt) is. motion = max(sum of the two hands' relative path lengths, mouth path, root path), in metres per 0.6 s; idle below 0.18.
+// Dec 11 (nintendo229: he stood with his arms hanging and the probe said 1.3 m "moving"; ported from LIVE IT L8): what Sam sees is HIS ARMS working. Sampled at 10 Hz over the last 0.6 s:
+//   arms = the summed path of the two HANDS (as before) measured in HIS BODY FRAME (probe.ts reports l / r root-local: a walk, a bounce or a body sway moves the whole rig and the hands with it, that is not an action),
+//   body = his real ground travel (x / z of the root; a vertical bounce of the rig is not travel; the head / mouth no longer counts: a nod is not an action).
+// Dec 11 (B8, nintendo229 shots 2 / 14 / 18: standing, arms hanging, and still 0.7-1.4): a hand only counts while it is INSIDE the picture (it works off-screen = he stands), and the probe judges the cut's LAST 0.6 s too (min of the two windows), not only the 25 % frame.
+// motion = max(arms, body), metres per 0.6 s; idle below 0.18 (unchanged).
 export type P3 = [number, number, number];
-export type IdleSample = { l: P3; r: P3; m: P3; root: P3 };
+export type IdleSample = { l: P3; r: P3; m: P3; root: P3; /** Dec 11: the hand is inside the picture (probe.ts); a hand off-screen is not an action Sam can see */ lv?: boolean; rv?: boolean };
 export const IDLE_DT = 0.1, IDLE_WINDOW = 0.6, IDLE_MIN = 0.18;
 const dist = (a: P3, b: P3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const rel = (h: P3, o: P3): P3 => [(h[0] - o[0]) / 2, (h[1] - o[1]) / 2, (h[2] - o[2]) / 2];   // hand minus the midpoint of the pair
-export function idleMotion(s: IdleSample[]): number {
-  let hands = 0, mouth = 0, root = 0;
-  for (let i = 1; i < s.length; i++) {
-    hands += dist(rel(s[i].l, s[i].r), rel(s[i - 1].l, s[i - 1].r)) + dist(rel(s[i].r, s[i].l), rel(s[i - 1].r, s[i - 1].l));
-    mouth += dist(s[i].m, s[i - 1].m); root += dist(s[i].root, s[i - 1].root);
-  }
-  return Math.max(hands, mouth, root);
+export function armMotion(s: IdleSample[]): number {
+  let l = 0, r = 0;
+  for (let i = 1; i < s.length; i++) { if (s[i].lv !== false && s[i - 1].lv !== false) l += dist(s[i].l, s[i - 1].l); if (s[i].rv !== false && s[i - 1].rv !== false) r += dist(s[i].r, s[i - 1].r); }
+  return l + r;
 }
+export function bodyMotion(s: IdleSample[]): number {
+  let b = 0;
+  for (let i = 1; i < s.length; i++) b += Math.hypot(s[i].root[0] - s[i - 1].root[0], s[i].root[2] - s[i - 1].root[2]);
+  return b;
+}
+export function idleMotion(s: IdleSample[]): number { return Math.max(armMotion(s), bodyMotion(s)); }

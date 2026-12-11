@@ -211,7 +211,7 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 2.3, 1.27, 0.12, "#14141c", 0.8, 1.9, -1.3, 0.02);      // Dec 10 (cloud occlusion 9.5%: the counter beside him was NEARER the lens than he was from a camera on its side): it hangs 1.5 m behind him, 15% bigger, a backdrop from every camera slot
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; G.add(face);   // (userData.txt: the probe's text_covered / duplicate_text read it)
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; face.userData.sign = "counter"; G.add(face);   // (userData.txt: the probe's text_covered / duplicate_text read it)
   let last = "";
   // Dec 4 (Costco: the counter said "DAY ONE SALES $3.79B"): it counts up to the figure on the line's own card (ACT_BRAND.value, e.g. "$303 BILLION") with the card's label
   const m = /^(\D*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(ACT_BRAND.value ?? "100"), pre = m ? m[1] : "", target = m ? parseFloat(m[2].replace(/,/g, "")) : 100, suf = m ? m[3] : "", dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0, comma = !!m && m[2].includes(",");
@@ -230,8 +230,11 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     draw(target, t >= TD);   // ALWAYS the line's own figure (a count-up showed "$61 BILLION" next to the $303B card): it pops in, never counts through other numbers
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.9, 2.4, 0.3)), up), [-1, -0.6, -0.3]);
+    // Dec 11 (idle measure on his hands in his body frame: this act measured 0.01-0.08 m / 0.6 s for 5 s of its 6, arms hanging / held up still): while he watches the board his right hand JABS at the climbing figure and his left fist pumps with every tick (about 0.15 m a stroke); once it lands both fists pump overhead
+    const wp = t < TD ? 0 : 1, ph = t * 8;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10) : 1.75 + 0.16 * Math.sin(ph), 0.3)), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(wp ? -0.9 : -0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10 + 3.14) : 1.35 + 0.16 * Math.sin(ph + 3.14), wp ? 0.3 : 0.35)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.3]);
+    void up;
     conf(t - TD); coin(t - TD - 0.2);
     return { pose: "stand", t, expr: he };
   } };
@@ -284,13 +287,13 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
   const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
   const homeRot = cp ? cp.g.rotation.y : 0;
-  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.6 / W, 0.95 / H);
+  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.05 / W, 0.55 / H);      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about a metre wide and half a metre high
   // Dec 10 (eye check: the carried desk / board read as a thin sliver): the piece is turned so its LONG side faces the lens while he walks past in profile (its long axis runs along his heading), and held far enough ahead that his body does not hide it
-  const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.5 + 0.22 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
+  const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.62 + 0.3 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
   if (cp) cp.carried = true;
   const dust = sparks(G, new Vec(home.x - F.x, 0.15, home.z - F.z), 10, c.seed + 3);
   const HE: EL = [[0, "focus"], [T_S, "smile"], [T_R1, "grin"]];
-  const BASE_Y = 0.5;      // held at the belt: above the red floor band, below his chin
+  const BASE_Y = 0.34;      // held at the belt: above the red floor band, below his chin
   // Dec 10 (Nintendo cloud, eye check: the desk he carries is tiny and dark in a dim corner): a warm key light travels WITH the piece (above it, on the lens side), so what he carries is always lit
   const key = new THREE.PointLight("#fff4dc", 95, 8, 2); G.add(key);      // (Dec 10: 38 -> 95, a second warm fill from the lens side: the piece is the brightest thing in the shot)
   const fill = new THREE.PointLight("#ffe2b0", 45, 6, 2); G.add(fill);      // (G is the act's own group at heroAt: removed with the shot)
@@ -310,7 +313,8 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     if (cp && tt < T_S) {
       const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, ahead); hold.y += BASE_Y;
       const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.3;
-      cp.g.position.copy(at); cp.g.rotation.y = (yaw + turn) + (homeRot - yaw - turn) * u; cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
+      cp.g.position.copy(at); cp.g.rotation.order = "YXZ"; { const ry = (yaw + turn) + (homeRot - yaw - turn) * u, tl = 0.55 * (1 - u), nz = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tl, ry, 0, "YXZ")).z; cp.g.rotation.set(nz >= 0 ? tl : -tl, ry, 0); }   // Dec 11 (nintendo229 shot 1: the carried desk top seen EDGE-ON at lens height = one flat bar across the frame): the piece is rolled about its long axis (0.55 rad) so its top face turns toward the lens, and settles flat as it is set down
+      cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
       cp.g.userData.down = false; cp.g.visible = true;
       const half = Math.max(0.24, Math.min(0.6, SIDE * sc / 2 + 0.08));
       for (const s of ["l", "r"] as const) {
@@ -320,7 +324,7 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
       }
       dust(tt - T_W - 0.3);
     } else {
-      if (cp) { cp.g.position.copy(home); cp.g.rotation.y = homeRot; cp.g.scale.setScalar(1); cp.g.userData.down = true; }
+      if (cp) { cp.g.position.copy(home); cp.g.rotation.set(0, homeRot, 0); cp.g.scale.setScalar(1); cp.g.userData.down = true; }
       for (const s of ["l", "r"] as const) armW(hero, s, tt >= T_S + 0.2 ? rl(s, -0.1, 0.42, clapDx) : rl(s, -0.45, 0.3), [s === "r" ? 1 : -1, -0.6, -0.1]);
       if (cp) dust(tt - T_W - 0.3);
     }
@@ -373,7 +377,10 @@ const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
     mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
     const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0, 0))), up), [1, -0.6, -0.2]);
+    // Dec 11 (hand measure in his body frame: 0.13 m / 0.6 s at the dips of this act): after the slap the raised hand keeps waving with the cheer (about 0.12 m a stroke) and his free fist pumps at the chest, never a held pose
+    const cheer = t > TH + 0.4 ? Math.sin((t - TH) * 9) : 0;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0.12 * cheer, 0.1 * cheer))), up), [1, -0.6, -0.2]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.3, 1.35 + 0.22 * Math.sin((t - TH) * 9 + 1.6), 0.4)), seg(t, TH, TH + 0.4)), [-1, -0.6, -0.1]);
     armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
     armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
     mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
@@ -391,7 +398,7 @@ const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 20), toonMat("#e5233b")); cap.position.y = 0.06; outline(cap, 0.015); btn.add(cap);
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.55, 1.95, -0.3); face.scale.setScalar(0.85); face.userData.popup = true; G.add(face);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.55, 1.95, -0.3); face.scale.setScalar(0.85); face.userData.popup = true; face.userData.sign = "board"; G.add(face);
   bx(G, 1.28, 0.68, 0.08, "#14141c", 0.55, 1.95, -0.36, 0.02);
   let last = -1;
   const draw = (fill: number, lit: boolean) => { const q = Math.round(fill * 40) + (lit ? 100 : 0); if (q === last) return; last = q;
@@ -435,12 +442,12 @@ const sand_wood: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] - 0.05 + sway * 0.05, c.heroAt[1] + Math.abs(sway) * 0.02, c.heroAt[2] + 0.4);
     const sanding = t >= SANDT && t < UP, up = seg(t, UP, UP + 0.4);
     const sx = 0.62 + (sanding ? Math.sin((t - SANDT) * 11) * 0.18 : 0);
-    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 6) * 0.06, 1.8 + Math.sin(t * 5) * 0.06, 0.3), up);
+    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 7) * 0.2, 1.8 + Math.sin(t * 6) * 0.16, 0.3), up);   // Dec 11 (hands in his body frame: 0.12-0.26 m / 0.6 s once the duck is up): he waves the finished duck about (about 0.2 m a stroke)
     block.position.copy(hand).add(new Vec(0, -0.1, 0)); block.rotation.set(0, 0.3, 0);
     block.visible = t < UP + 0.3;
-    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 5) * 0.1 : 0), mix(0.0, 0.35, up)); duck.rotation.y = up * 0.7;
+    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 6) * 0.16 : 0), mix(0.0, 0.35, up)); duck.position.x += up > 0.99 ? Math.sin(t * 7) * 0.2 : 0; duck.rotation.y = up * 0.7;
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, hand), seg(t, 0, SANDT)), [1, -0.6, -0.1]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, up > 0.99 ? new Vec(0.0, 1.55 + 0.2 * Math.sin(t * 7 + 2), 0.35) : new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
     dust(t - 0.9); dust2(t - 1.8);
     return { pose: "stand", t, expr: he };
   } };
@@ -529,19 +536,21 @@ const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in) */
 const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(0.75, 0, 0.0);
+  // Dec 11 (ikea230 shot 13: the table stood on the lens side, nearer the lens than he was, and its top read as one flat edge-on bar across the frame): like show_product the table stands on the side AWAY from the camera (sd), he turns to it, his hands mirror
+  const sd = (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1, mx = (x: number) => (sd > 0 ? x : -0.9 - x), hs = (s: "l" | "r"): "l" | "r" => (sd > 0 ? s : s === "r" ? "l" : "r"), ax1 = (s: "l" | "r") => (s === "r" ? 1 : -1);
+  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(mx(0.75), 0, 0.0);
   const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone()), bsc = models.map((m) => m.scale.x);
   const T = [0.35, 0.85, 1.35], HE: EL = [[0, "focus"], [T[2], "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
-    hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55;
+    hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55 * sd;
     const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
-    const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 4.2) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 8.4)) * 0.2;   // then he ARRANGES them: the hand moves along the table, nudging each model
-    const tgt = world(c, arr ? new Vec(ax, ay, 0.15) : new Vec(0.75 - 0.55 + k * 0.55 + 0.1, 1.15 + put * 0.18, 0.15));
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [1, -0.6, -0.1]);
+    const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 6.5) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 13)) * 0.2;   // Dec 11 (hands in his body frame: 0.12-0.2 m / 0.6 s at the turn of each sweep): a quicker sweep (6.5 rad/s) with a nudge on every pass   // then he ARRANGES them: the hand moves along the table, nudging each model
+    const tgt = world(c, arr ? new Vec(mx(ax), ay, 0.15) : new Vec(mx(0.75 - 0.55 + k * 0.55 + 0.1 + 0.1 * Math.sin(t * 11)), 1.15 + put * 0.18 + 0.08 * Math.sin(t * 9), 0.15));   // Dec 11: while he sets the models out his hand keeps working along the table (0.1 m strokes)
+    armW(hero, hs("r"), lerpV(rest(hero, hs("r"), -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [ax1(hs("r")), -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: place_model hovered at 0.07-0.25 m / 0.6 s): arranging uses BOTH hands, the left one sweeps the other way along the table
-    armW(hero, "l", arr ? lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(1.2 - (ax - 0.3) * 0.7, ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : rest(hero, "l", -0.4, 0.2), [-1, -0.6, -0.1]);
+    armW(hero, hs("l"), arr ? lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(1.2 - (ax - 0.3) * 0.7), ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(0.25), 1.25 + 0.14 * Math.sin(t * 9 + 1.5), 0.3)), seg(t, 0.2, 0.6)), [ax1(hs("l")), -0.6, -0.1]);   // (before the arranging his free hand steadies the table, patting each model as it lands)
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -599,6 +608,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);
     if (ins && kind === "prod_handheld") { const th = Math.sin(t * 9); free.x += 0.06 * sc * th; free.y += 0.012 * sc * Math.abs(Math.cos(t * 9)); }   // Dec 11 (nintendo5 shot 11: handheld insert 0.065 m / 0.6 s = idle): the working thumb travels between the two buttons in rhythm with the presses (a hand-only move, the product's box is untouched: insert_fit.json stays valid)
     if (ins && kind === "prod_tablet") { const sw = t * 9.5; free.x -= 0.07 * sc * (0.5 + 0.5 * Math.sin(sw)); free.y += 0.06 * sc * Math.sin(sw + 1.0); }   // Dec 11 (shot 13: tablet insert 0.037 m): the thumb swipes across the screen   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
+    if (ins && kind === "prod_cartridge") { const th = Math.sin(t * 9.5); free.x += 0.07 * sc * th; free.z += 0.03 * sc * Math.cos(t * 9.5); }   // Dec 11 (hand measure in his body frame: cartridge insert 0.13-0.2 m / 0.6 s, under the gate): the working hand seats the cartridge with a rocking push (a hand-only move: the product's box is untouched, insert_fit.json stays valid)
+    if (ins && kind === "prod_fleet") { const th = Math.sin(t * 8.5); free.x += 0.08 * sc * th; free.y += 0.05 * sc * Math.abs(Math.cos(t * 8.5)); }   // Dec 11 (fleet insert 0.05-0.29 m): the hand slides the newest unit along the row, to and fro
     const wsd = ins ? 1 : -sd, wN: "l" | "r" = wsd > 0 ? "r" : "l", hN: "l" | "r" = wsd > 0 ? "l" : "r";   // the working hand is the one on the near (body) side, the holding hand grips the far side
     const hTar = world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), wTar = world(c, free);
     const wT = lerpV(rest(hero, wN, -0.35, 0.3), wTar, seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), hTar, seg(t, 0, GRAB));   // (the hands ARRIVE over the first second, the idle gate's relative hand motion; the INSERT's product does not move with them: it is placed from the hands' final targets, below)
@@ -638,12 +649,12 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] + (ACT_BRAND.pins ? 0.75 : -0.35), c.heroAt[1] + Math.abs(bob), c.heroAt[2] + (ACT_BRAND.pins ? 0.4 : 0.45)); hero.root.rotation.y = ACT_BRAND.pins ? 0 : 0.3 * sd;   // (insert: the hidden hero stands at the pad so his arms can really reach it: the probe measures his real hands)
     const lift = 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4), PS = ACT_BRAND.pins ? 2.0 : 1;
     // Dec 7 (SMB insert: pad and hands not visible): the INSERT is a player-POV shot: the TV with the level in the upper half, the pad (2x) held in both hands in the lower half; the room, table and console are not drawn
-    const hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.62 + 0.02 * lift + bob, 1.5) : new Vec(mx(0.3 * lift), 0.8 + 0.4 * lift + bob, 0.85);
+    const hp = ACT_BRAND.pins ? new Vec(0.95 + 0.09 * Math.sin(t * 3), 0.62 + 0.02 * lift + bob, 1.5) : new Vec(mx(0.3 * lift), 0.8 + 0.4 * lift + bob, 0.85);
     pad.scale.setScalar(PS); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2 + (ACT_BRAND.pins ? 0.9 : 0), 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);   // (insert: tilted back toward the player's face so the buttons read)
     // PLAYING: the right thumb hits A / B in rhythm (the button goes down with it), the left thumb works the D-pad on the off-beat: thumb presses of ~7 cm at ~1.4 Hz
-    const pr = Math.max(0, Math.sin(t * 9)), pl = Math.max(0, -Math.sin(t * 9)), lean = Math.sin(t * 4);   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
+    const PW = ACT_BRAND.pins ? 14 : 9, pr = Math.max(0, Math.sin(t * PW)), pl = Math.max(0, -Math.sin(t * PW)), lean = Math.sin(t * (ACT_BRAND.pins ? 5 : 4));   // Dec 11 (hands measured in his body frame: the play_game insert 0.18-0.30 m / 0.6 s, at the gate): the insert's player mashes the buttons faster (12.5 rad/s) and leans the pad more   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
     btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
-    const LEAN = ACT_BRAND.pins ? 0.06 : 0.13;      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
+    const LEAN = ACT_BRAND.pins ? 0.19 : 0.13;      // Dec 11 (test_act_motion: ins:play_game measured 0.24 m / 0.6 s at 1.2 s, below the 0.25 bar): the insert's player leans the pad further (0.12 -> 0.19 m) and mashes harder      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
     const rT = world(c, new Vec(hp.x + 0.1 * PS, hp.y + (0.05 - 0.07 * pr) * PS + LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0))), lT = world(c, new Vec(hp.x - 0.1 * PS, hp.y + (0.05 - 0.07 * pl) * PS - LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0)));
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };
@@ -702,7 +713,9 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.x = c.heroAt[0] + sx;
     const snip = t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.2), tip = world(c, new Vec(0.55, 1.2, -0.05));
     scis.position.copy(tip).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); bl1.rotation.z = 0.15 + snip * 0.35; bl2.rotation.z = -0.15 - snip * 0.35;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tip, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]);
+    // Dec 11: the scissors hand works the whole time: it snips (about 0.05 m a stroke at the blades) until the cut and swings the scissors overhead in triumph after it, never rests on the ribbon
+    const tipW = tip.clone(); if (t >= 0.9 && t < TC + 0.2) tipW.y += Math.sin((t - 0.9) * 14) * 0.05; else if (t >= TC + 0.2) { tipW.y += 0.25 + Math.sin((t - TC) * 9) * 0.22; tipW.x += Math.sin((t - TC) * 4.5) * 0.12; }
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tipW, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: idle after ~1.6 s, every later cut of the line): once the ribbon is cut his free fist PUMPS (about 0.2 m a stroke, 1.6 Hz) with the cheering crowd, he never stands
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.45, 1.95 + Math.sin((t - TC) * 10) * 0.22, 0.25)), seg(t, TC + 0.2, TC + 0.5)), [-1, -0.6, -0.1]);
     const cut = seg(t, TC, TC + 0.9);

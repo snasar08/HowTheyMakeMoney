@@ -9,7 +9,7 @@ import type { Char } from "./char";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
-  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
+  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number; /** Dec 11: report the idle measure at every 0.1 s of the act (pipeline/act_motion.py calibrate) */ scan?: boolean; /** Dec 11: the act time at the LAST frame of this cut: the idle window of the cut's end is judged too */ tEnd?: number;
   /** Dec 8: the renderer, for the product mask pass (visible product pixels) */ gl?: THREE.WebGLRenderer; cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
@@ -20,7 +20,7 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
   return { x0, x1, y0, y1, front };
 };
 /** a flat plate (a card) projected by its own corners: a world-axis box of a plate turned to a yawed camera over-states its size */
-const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
+export const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
   m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!;
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
   for (const c of corners(g)) { V.copy(c).applyMatrix4(m.matrixWorld).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
@@ -29,13 +29,13 @@ const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 /** Dec 4 (Chipotle: "CHIPOTL" / "TLE" on the walls): wall text and badge plates (userData.wallText) are WHOLE or ABSENT. Every frame, one that is not fully inside the frame is hidden. */
-export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera, insert = false) {   // Dec 10: an INSERT shows only its stage: a wall plate the side-on composition happens to see stays hidden (it was re-shown here)
+export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera, insert = false, cardRects: number[][] = []) {   // Dec 10: an INSERT shows only its stage: a wall plate the side-on composition happens to see stays hidden (it was re-shown here)
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
   let n = 0, hid = 0; const vis: unknown[] = [];
   scene.traverse((o) => {
     if (!o.userData.wallText) return;
     n++; if (insert) { o.visible = false; hid++; return; } o.visible = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return;
-    const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96) { o.visible = false; hid++; } else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
+    const nb = ndcBox(bb, cam); if (!nb.front || nb.x0 < -0.96 || nb.x1 > 0.96 || nb.y0 < -0.96 || nb.y1 > 0.96 || cardRects.some((r) => nb.x1 > r[0] - 0.01 && nb.x0 < r[2] + 0.01 && nb.y1 > r[1] - 0.01 && nb.y0 < r[3] + 0.01)) { o.visible = false; hid++; }   // Dec 11: ... or under a figure card else vis.push([nb.x0, nb.x1, nb.y0, nb.y1].map((v) => +v.toFixed(2)));
   });
   scene.userData.wallTextStat = { n, hidden: hid, vis: vis };
 }
@@ -154,16 +154,32 @@ export function probeFrame(p: ProbeIn) {
   }
   out.sit = { sitting, seat, ...(sitting && !seat ? { low, pose: p.heroPose, tl: +p.tl.toFixed(2), root: hero.root.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), y0: +heroBox.min.y.toFixed(2) } : {}) };
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
-  const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const m = hero.mouth(), q = hero.root.position; return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3 }; };
+  // Dec 11 (nintendo229 shots 2 / 12 / 18: he stood with his arms hanging and the probe said 0.9-1.4 m "moving"; ported from LIVE IT L8): the hands are measured in HIS BODY FRAME (root-local, scaled back to metres): a walk, a bounce or a sway of the whole rig is not an action; the head / mouth no longer counts
+  // (an insert draws two sleeved forearms for the hidden hero's hands: always counted)
+  const inPic = (v: THREE.Vector3) => { const q = v.clone().project(cam); return q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; };
+  const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const lv = p.pins || p.insert ? true : inPic(l), rv = p.pins || p.insert ? true : inPic(r); const ks = hero.root.scale.y || 1; hero.root.worldToLocal(l).multiplyScalar(ks); hero.root.worldToLocal(r).multiplyScalar(ks); const m = hero.mouth(), q = hero.root.position; return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3, lv, rv }; };
   let motion = 9;
   if (p.tl > 0.65) {   // sampled at 10 Hz over the last 0.6 s (idle.ts): 4 coarse samples aliased real thumb presses
     const smp: IdleSample[] = [];
     for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tl - dt); smp.push(trk()); }
     p.poseAt(p.tl); smp.push(trk());
     motion = idleMotion(smp);
+    if (p.tEnd !== undefined && p.tEnd - p.tl > 0.25) {   // Dec 11: the window that ENDS the cut (the 25 % / 60 % frames alone missed a cut that moves early and stands for its last second)
+      const se: IdleSample[] = [];
+      for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tEnd - dt); se.push(trk()); }
+      p.poseAt(p.tEnd); se.push(trk());
+      const me = idleMotion(se); (out as Record<string, unknown>).motionEnd = +me.toFixed(3); motion = Math.min(motion, me);
+      p.poseAt(p.tl);
+    }
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3);
   out.idle = motion < IDLE_MIN;
+  if (p.scan) {      // act time scan (pipeline/act_motion.py calibrate): the gate's own idle measure at every 0.1 s of act time, from ONE still
+    const sc: { t: number; m: number }[] = [];
+    const all = () => ({ ...trk(), lv: true, rv: true });      // (the table is what the ACT can do: every hand counts, the camera is not its business)
+    for (let tt = 0.7; tt <= 6.5; tt += 0.1) { const smp: IdleSample[] = []; for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(tt - dt); smp.push(all()); } p.poseAt(tt); smp.push(all()); sc.push({ t: +tt.toFixed(1), m: +idleMotion(smp).toFixed(3) }); }
+    p.poseAt(p.tl); hero.root.updateMatrixWorld(true); (out as Record<string, unknown>).scan = sc;
+  }
   // ---- text panels fully on screen
   let off = 0, n = 0; const offBox: unknown[] = [];
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }
@@ -239,5 +255,42 @@ export function probeFrame(p: ProbeIn) {
       panels.push({ txt: String(o.userData.txt), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), covered: tot ? +(blocked / tot).toFixed(2) : 0 }); });
     out.panels = panels; }
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
+  // ---- Dec 11 (tea24 shot 9: a big black curved shape across the top right, a lamp shade hung beside the lens): NEAR-PLANE INTRUSION. A 12 x 20 grid of rays from the lens: a cell whose FIRST visible hit lies within NEAR_M and is not the hero, a card, a hand rig, the step object,
+  // a hand-held thing or a surface seen from above (a floor / table top: normal up) is "foreign near". out.near = {share (of the cells), corner (the worst 2 x 2 corner block's share), dist, name} for the gate (quality_gates.check_near).
+  { const NEAR_M = 1.3, GX = 12, GY = 20, rc = new THREE.Raycaster(), cand: THREE.Object3D[] = [];
+    const heroS = new Set<THREE.Object3D>(); if (hero) hero.root.traverse((o) => heroS.add(o));
+    const cardS = new Set<THREE.Object3D>(p.cards);
+    const okChain = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) { if (q.userData.noOcc || q.userData.stepObj || q.userData.insertRig || q.userData.insertKeep || q.userData.product || q.userData.sleeve || q.userData.noBox || heroS.has(q) || cardS.has(q)) return true; } return false; };
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return; cand.push(o); });
+    const hit = new Map<string, number>(); let n = 0, corner = [0, 0, 0, 0], cornerN = [0, 0, 0, 0], dMin = 99, who = "";
+    for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) {
+      const nx = -1 + (2 * (i + 0.5)) / GX, ny = -1 + (2 * (j + 0.5)) / GY, d = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
+      rc.set(cam.position, d); rc.near = 0; rc.far = NEAR_M; const hs = rc.intersectObjects(cand, false);
+      const ci = (i < 2 ? 0 : i >= GX - 2 ? 1 : -1), cj = (j < 3 ? 0 : j >= GY - 3 ? 1 : -1), cq = ci < 0 || cj < 0 ? -1 : ci + 2 * cj; if (cq >= 0) cornerN[cq]++;
+      const h = hs[0]; if (!h) continue; if (okChain(h.object)) continue;
+      const nrm = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null; if (nrm && nrm.y > 0.7 && (h.object as THREE.Mesh).geometry.type !== "SphereGeometry") continue;   // a floor / table top seen from above
+      n++; if (cq >= 0) corner[cq]++; if (h.distance < dMin) { dMin = h.distance; who = (() => { const nm: string[] = []; for (let q: THREE.Object3D | null = h.object; q && nm.length < 5; q = q.parent) nm.push((q.name || (q as THREE.Mesh).geometry?.type || q.type) + (q.userData.extra ? "[extra]" : "")); return nm.join("<"); })(); } hit.set(who, (hit.get(who) ?? 0) + 1); }
+    out.near = { share: +(n / (GX * GY)).toFixed(3), corner: +Math.max(...corner.map((c, k) => (cornerN[k] ? c / cornerN[k] : 0))).toFixed(2), dist: +dMin.toFixed(2), name: who }; }
+  // ---- Dec 11 (nintendo229 shot 14: the in-room 'SWITCH' board half hidden behind the year card): where every in-room SIGN really is on screen (NDC rect): act boards (userData.sign), counter panels (popup + txt) and the visible wall names;
+  // the gate (quality_gates.check_card_sign) tests them against the cards' real rectangles
+  { const sg: unknown[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || !(o.userData.sign || (o.userData.popup && o.userData.txt))) return; const nb = ndcPlate(m, cam); if (!nb.front) return; sg.push({ kind: "board", txt: String(o.userData.sign ?? o.userData.txt), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); });
+    const wt = (scene.userData.wallTextStat as { vis?: number[][] } | undefined)?.vis ?? []; for (const w of wt) sg.push({ kind: "wall", txt: "wall name", box: [w[0], w[2], w[1], w[3]] });      // vis is [x0, x1, y0, y1]
+    out.signBoxes = sg; }
+  // ---- Dec 11 (nintendo229 shot 1: the carried desk top seen EDGE-ON at his chest, one flat grey-red bar across the whole frame): a thin planar slab (smallest local extent < 25% of the next) whose plane the lens sees within 10 degrees of edge-on and that spans > 35% of the frame width while staying under 10% of its height
+  { let best = 0, who = "", bh = 0; const cs = new Set<THREE.Object3D>(p.cards), hs = new Set<THREE.Object3D>(); if (hero) hero.root.traverse((o) => hs.add(o));
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || hs.has(o) || cs.has(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; const gt = m.geometry?.type ?? ""; if (gt !== "BoxGeometry") return;
+      const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return;
+      const gp = (m.geometry as THREE.BoxGeometry).parameters, ax = [gp.width, gp.height, gp.depth], sc = new THREE.Vector3(); m.getWorldScale(sc); const dim = [ax[0] * sc.x, ax[1] * sc.y, ax[2] * sc.z], idx = [0, 1, 2].sort((a, b) => dim[a] - dim[b]);
+      if (dim[idx[0]] > 0.25 * dim[idx[1]] || Math.max(...dim) > BIG || Math.max(...dim) < 0.5) return;
+      const nrm = new THREE.Vector3(idx[0] === 0 ? 1 : 0, idx[0] === 1 ? 1 : 0, idx[0] === 2 ? 1 : 0).transformDirection(m.matrixWorld), c0 = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), vd = c0.clone().sub(cam.position).normalize();
+      if (Math.abs(nrm.dot(vd)) > Math.sin(Math.PI / 18)) return;
+      // Dec 11 scope (cloud 48785467089: 32 false fires on ordinary desk tops / display boards / shelves in the background): only a piece that is CARRIED (an ancestor group with userData.down === false: carry_in) or that stands IN FRONT of the hero
+      // (nearer the lens by > 0.3 m and overlapping his screen box) can be the glitch; furniture behind or beside him seen at eye level is a normal room
+      const bx = new THREE.Box3().setFromObject(m); let carried = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.down === false || q.userData.carried) { carried = true; break; }
+      const nb = ndcBox(bx, cam); if (!nb.front) return;
+      const inFront = cam.position.distanceTo(bx.getCenter(new THREE.Vector3())) < heroDist - 0.3 && nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0; if (!carried && !inFront) return;
+      const w = (Math.min(1, nb.x1) - Math.max(-1, nb.x0)) / 2, h = (Math.min(1, nb.y1) - Math.max(-1, nb.y0)) / 2;
+      if (w > best && h < 0.1) { best = w; bh = h; who = (m.name || m.parent?.name || "slab").toString().slice(0, 24); } });
+    out.slab = { w: +best.toFixed(2), h: +bh.toFixed(2), name: who }; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

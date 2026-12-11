@@ -105,7 +105,7 @@ def test_build_gates_product_town_and_unnamed():
 
 def test_wall_text_whole_or_absent_and_chest_not_cut():
     src = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
-    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam, !!s.act?.pins)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "hideClippedWallText" in src and "hideClippedWallText(scene, cam, !!s.act?.pins, cardRects)" in (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
     assert toon.chest_text("Chipotle") == "CHIPOTLE" and toon.chest_text("A very long company name") == ""
 
 
@@ -520,3 +520,41 @@ def test_autofix_moves_the_camera_for_a_card_on_his_head():
          "slots": [{"k": 1.0, "yaw": 0.25, "dy": 0.2, "dx": 0.0, "fr": 0.58}, {"k": 1.0, "yaw": 0.25, "dy": 0.1, "dx": 0.0, "fr": 0.42}]}
     done = qg.autofix([s], {"fails": [{"rule": "card_over_face", "shot": 0, "frame": 10}], "heads": {}})
     assert any("card touches his head" in d for d in done) and s["alt"]["fr"] == 0.42
+
+
+def test_a_card_over_an_in_room_sign_is_a_fail():
+    """Dec 11 (nintendo229 shot 14: the in-room 'SWITCH' board half hidden behind the year card; no gate saw it): signBoxes (act boards, counter panels, wall names) vs the cards' real rectangles"""
+    card = {"text": "2017", "box": [-0.373, 0.633, 0.373, 0.9]}
+    over = {"f": 686, "shot": 14, "hero": {}, "cardBoxes": [card], "signBoxes": [{"kind": "board", "txt": "SWITCH", "box": [-0.3, 0.45, 0.4, 0.75]}]}
+    clear = {"f": 694, "shot": 14, "hero": {}, "cardBoxes": [card], "signBoxes": [{"kind": "board", "txt": "SWITCH", "box": [0.4, 0.2, 0.9, 0.5]}]}
+    wall = {"f": 700, "shot": 15, "hero": {}, "cardBoxes": [card], "signBoxes": [{"kind": "wall", "txt": "wall name", "box": [-0.1, 0.7, 0.3, 0.8]}]}
+    ins = {**over, "shot": 16, "pins": True}
+    fails = qg.check_card_sign([over, clear, wall, ins])
+    assert [(f["rule"], f["shot"]) for f in fails] == [("card_over_sign", 14), ("card_over_sign", 15)]
+    assert qg.check_card_sign([{"f": 1, "shot": 0, "hero": {}, "cardBoxes": [], "signBoxes": [{"kind": "board", "txt": "X", "box": [0, 0, 1, 1]}]}]) == []
+
+
+def test_near_intrusion_flags_a_thing_beside_the_lens():
+    """Dec 11 (ported from HANDS-ON 9c6341e; nintendo229 shot 1: a huge grey bar across the frame at lens level)"""
+    bar = {"f": 89, "shot": 1, "near": {"share": 0.12, "corner": 0.4, "dist": 0.6, "name": "slab"}}
+    corner = {"f": 90, "shot": 2, "near": {"share": 0.015, "corner": 1.0, "dist": 0.5, "name": "lamp"}}
+    ok = {"f": 91, "shot": 3, "near": {"share": 0.0, "corner": 0.0, "dist": 99, "name": ""}}
+    assert [(f["rule"], f["shot"]) for f in qg.check_near([bar, corner, ok])] == [("near_intrusion", 1), ("near_intrusion", 2)]
+
+
+def test_idle_is_judged_on_the_hands_in_his_body_frame():
+    """Dec 11 (nintendo229 shots 2 / 12 / 18: standing with arms hanging, probe motion 0.9-1.4): the sampled hands are root-local, the head and a vertical bounce no longer count (idle.check.ts: still / bobbing / clap / press / one-hand / walk)"""
+    import shutil, subprocess, pathlib
+    node = shutil.which("node")
+    if not node:
+        import pytest; pytest.skip("no node")
+    src = (pathlib.Path(__file__).resolve().parent.parent / "toon" / "src" / "videos" / "afterhour" / "probe.ts").read_text(encoding="utf-8")
+    assert "worldToLocal(l)" in src and "swayAdd" not in src and "m: [m.x, m.y, m.z]" in src
+
+
+def test_edge_on_slab_is_a_fail():
+    """Dec 11 (nintendo229 shot 1: the carried desk top seen edge-on = one flat bar across the frame): probe.slab = the widest thin planar box seen within 10 deg of edge-on"""
+    bar = {"f": 89, "shot": 1, "slab": {"w": 0.9, "h": 0.04, "name": "desk"}}
+    small = {"f": 90, "shot": 2, "slab": {"w": 0.2, "h": 0.03, "name": "shelf"}}
+    none = {"f": 91, "shot": 3, "slab": {"w": 0.0, "h": 0.0, "name": ""}}
+    assert [(f["rule"], f["shot"]) for f in qg.check_slab([bar, small, none])] == [("edge_on_slab", 1)]
