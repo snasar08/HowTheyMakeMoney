@@ -74,7 +74,7 @@ def test_the_camera_the_act_gets_is_the_driven_one():
     lk = hands.facemap.VIEWS[arg["view"]][2] if hasattr(hands, "facemap") else None
     from pipeline import facemap
     lk = facemap.VIEWS[arg["view"]][2]
-    assert [round(arg["cam"][2][j] - lk[j], 3) for j in range(3)] == [round(x, 3) for x in arg["pan"]]      # arg.cam (hero-relative) = Ah.tsx zoomV(dolly, pan)
+    assert all(abs((arg["cam"][2][j] - lk[j]) - arg["pan"][j]) < 0.002 for j in range(3))      # (rounding of the stored pan to 4 places, not 3) arg.cam (hero-relative) = Ah.tsx zoomV(dolly, pan)
 
 
 def test_check_predicted_compares_the_probe_with_the_slot():
@@ -119,10 +119,10 @@ def test_a_fail_the_autofix_answers_with_a_flag_is_repaired_in_the_search():
 
 
 def test_the_allocator_never_hands_out_the_gate_windows_twice():
-    # 12 slots a side: any 4 in a row can all differ (the gate's lookback is 3)
+    # 8 slots a side (H11: two head-size tiers, none over 0.24): any 4 in a row can all differ (the gate's lookback is 3)
     for hs in (-1, 1):
         g = fsl.slot_grid(hs)
-        assert len(g) == 12
+        assert len(g) == 8
         pick = []
         for _ in range(8):
             best = max(g, key=lambda s: (min([fsl.dist(s, p) for p in pick[-3:]] or [9]), -pick.count(s)))

@@ -426,7 +426,7 @@ const pour: Body = (c, th, G, hero) => {
   const stream = cy(G, SPEC[pkg].r, 1, th.liquid, 0, 0, 0, 0); stream.visible = false; stream.userData.noSupport = true;
   bot.userData.heldVessel = true; glass.userData.pourTarget = true; glass.userData.rimTop = vTop; glass.userData.rimR = vR + 0.03;   // (probe held_tilt / spout_off_target / spout_hidden): the held vessel, the spout tip marker and the cup it pours into
   const tipM = new THREE.Object3D(); tipM.position.copy(TIP); tipM.userData.pourTip = true; bot.add(tipM);
-  if (subOf(c, "tilt") === "jug" && RIGS.has(hero)) { glass.traverse((q) => { q.userData.noBox = true; }); if (SQ) bot.traverse((q) => { q.userData.noBox = false; }); }   // the "jug" insert is framed on the package in the hand and its stream; the cup is only seen below it
+  if (subOf(c, "tilt") === "jug" && RIGS.has(hero)) { glass.traverse((q) => { q.userData.noBox = true; q.userData.fitBox = true; }); if (SQ) bot.traverse((q) => { q.userData.noBox = false; }); }   // the "jug" insert is framed on the package in the hand and its stream; the cup is only seen below it
   if (subOf(c, "tilt") === "cup" && RIGS.has(hero)) bot.traverse((q) => { q.userData.noBox = true; });   // the "cup" insert is framed on the vessel receiving the stream (its steam, the level rising); the package is only seen at the frame edge, in the hand
   const mouth0 = new Vec(0.0, TY + vTop + (RIGS.has(hero) ? 0.22 : 0.12), 0.6);
   const stm = hot ? steam(glass, new Vec(0, vTop + 0.02, 0), c.seed) : null;
@@ -876,9 +876,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
     const win = arg;   // the fit judges the object over the seconds this shot really shows (planner: dur = shot length, t0 = where it starts in the act), not the whole act
     const times = win.dur ? [0, 1, 2, 3, 4, 5].map((i) => (win.t0 ?? 0) + 0.04 + (win.dur as number) * i / 5) : insert ? [0.05, 0.25, 0.5, 0.9, 1.3, 1.7, 2.1, 2.6] : [1.2, 2.0, 2.8];   // result shots too (Dec 8): the seconds the shot really shows
-    const worldBox = (all = false) => {   // all: a result shot's gate box counts the effects too (steam, trail: probe.ts only skips noBox parts of an insert rig)
+    const worldBox = (all = false, fit = false) => {      // fit (Dec 11, H11, cocoa230 shot 10: the jug insert framed on the carton, the mug cut at the corner and a window wall filling the frame): the parts the gate's box skips for a "jug" / "cup" insert (userData.fitBox) still count for the FRAMING, so the pair is centred and whole   // all: a result shot's gate box counts the effects too (steam, trail: probe.ts only skips noBox parts of an insert rig)
       const bb = new THREE.Box3(), tb = new THREE.Box3(); G2.updateWorldMatrix(true, true);
-      G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (o.userData.noBox && !all)) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
+      G2.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (o.userData.noBox && !all && !(fit && o.userData.fitBox))) return; let vis = true; for (let q: THREE.Object3D | null = o; q && q !== c.root; q = q.parent) if (!q.visible) vis = false; if (!vis) return; tb.setFromObject(m); if (!tb.isEmpty()) bb.union(tb); });
       return bb.isEmpty() ? null : bb;
     };
     const projBox = (bb: THREE.Box3, k: THREE.Vector3, pan?: THREE.Vector3) => {
@@ -910,12 +910,14 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       for (const d of [1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76]) {
         const ps = dollied(d); let found = false;
         for (let kk = 14.0; kk >= 0.4; kk = Math.round(kk * 0.95 * 1000) / 1000) {
-          setKs(kk); const bbs: THREE.Box3[] = [];
-          for (const t of times) { tickAt(t); const w = worldBox(); if (w) bbs.push(w); }
+          setKs(kk); const bbs: THREE.Box3[] = [], bbf: THREE.Box3[] = [];
+          for (const t of times) { tickAt(t); const w = worldBox(), wf = worldBox(false, true); if (w) bbs.push(w); if (wf) bbf.push(wf); }
           if (!bbs.length) continue;
-          const pan = panFor(ps, bbs); let worst = 0, hi = 0, lo = 9;
-          for (const p of ps) for (const w of bbs) { const b = projBox(w, p, pan); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
+          const pan = panFor(ps, bbf); let worst = 0, hi = 0, lo = 9, worstF = 0;
+          for (const p of ps) for (const w of bbf) { const b = projBox(w, p, pan); worstF = Math.max(worstF, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); }      // the framing box (fitBox parts too) stays whole inside the frame (0.92) ...
+          for (const p of ps) for (const w of bbs) { const b = projBox(w, p, pan); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);      // ... the gate's own box keeps its room for the hands (wCap) and its share rules
             const sh = Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4; hi = Math.max(hi, sh); lo = Math.min(lo, sh); }
+          if (worstF > 0.92) continue;
           if (worst <= wCap && hi <= hiCap) { found = true; if (lo > best.lo) best = { d, k: kk, lo, pan }; break; }
           if (worst <= wCap && hi > hiCap) continue;
         }
@@ -930,7 +932,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       if (dr && rg?.fore) {
         const ps = dollied(best.d), dirv = LK.clone().sub(ps[0]).normalize(), rgt = new THREE.Vector3().crossVectors(dirv, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, dirv).normalize();
         const evalPan = (pn: THREE.Vector3) => { dr.pan.copy(pn); FITTING = false; let fo = 0, worst = 0, hi = 0;
-          for (const t of times) { tickAt(t); fo = Math.max(fo, rg.fore!()); const w = worldBox(); if (w) for (const p of ps) { const b = projBox(w, p, pn); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9);
+          for (const t of times) { tickAt(t); fo = Math.max(fo, rg.fore!()); const w = worldBox(), wf = worldBox(false, true); if (wf) for (const p of ps) { const b = projBox(wf, p, pn); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); } if (w) for (const p of ps) { const b = projBox(w, p, pn);
             hi = Math.max(hi, Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4); } }
           FITTING = true; return { fo, worst, hi }; };
         const base0 = evalPan(best.pan.clone());

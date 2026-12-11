@@ -17,7 +17,7 @@ ASP = 1080 / 1920
 WIN = (0.20, 0.20, 0.10)       # the gate's windows: |dx| <= 0.20 and |dy| <= 0.20 (10% of the 2-wide frame) and |dr| <= 10% of the bigger r = the same picture of him
 MARGIN = 1.25                  # a slot must clear every window by this factor (shot_search's own framing margin: quality_gates.FRAME_* x 1.25)
 LOOKBACK = 3                   # the gate compares a mid with the 3 mids before it
-R_TIERS = (0.215, 0.245, 0.275)    # head radius tiers: >= 12.5% apart; 0.205 = the planner's hero_far floor (HERO_UP_PLAN 0.27 / 1.321), 0.28 = HEAD_R_PLAN
+R_TIERS = (0.21, 0.24)    # Dec 11 (H11, the owner's eye on cocoa230: a giant head over the work): two head radius tiers, none above 0.24 (was 0.275 too); >= 12.5% apart; 0.205 = the planner's hero_far floor (HERO_UP_PLAN 0.27 / 1.321), 0.28 = HEAD_R_PLAN
 X_MAG = (0.14, 0.40)           # |head x| on his own side (the work lies toward the middle: a head dragged to the far side would push it out of the frame)
 Y_TIERS = (0.08, 0.34)         # head centre height (0.34 + 0.275 stays under the 0.8 top margin)
 DOLLY = (0.65, 1.6)            # camera distance factor about its look point

@@ -632,6 +632,7 @@ def hands_problems(shots: list) -> list[str]:
     mid_keys: dict = {}
     last_type: tuple | None = None
     ins_full: dict = {}
+    mid_poses: dict = {}
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -669,6 +670,15 @@ def hands_problems(shots: list) -> list[str]:
             if ty and last_type and not types_apart(last_type, ty):      # Dec 11 (H6): consecutive mids of the same kind of picture (height + size + angle) read as one repeated shot
                 out.append(f"shot {i}: mid_type_repeat: the mid is the same type {ty} as the mid before it {last_type} (needs a different height or size, and 2 of height / size / angle different)")
             last_type = ty or last_type
+            bk_ = k[len(ACT_PREFIX):-4]
+            if bk_ in MID_POSE_KINDS:      # Dec 11 (H11, cocoa230: 6 mids of him holding the same mug): a mid shows another step of the act than the last 2 mids did (when the act has 3+ steps for this line; 2 steps: not the last one's)
+                ar_m = s["act"].get("arg") or {}
+                n_sub = len(subs_for(bk_, (str(ar_m.get("line") or "") + " " + str(ar_m.get("obj") or "")).lower(), str(ar_m.get("vessel") or "")))
+                sb_ = str(ar_m.get("sub") or "")
+                hist_ = mid_poses.setdefault(bk_, [])
+                if n_sub >= 2 and sb_ in hist_[-max(1, min(2, n_sub - 1)):]:
+                    out.append(f"shot {i}: mid_pose_repeat: the mid shows the same step ({sb_}) of {bk_} as one of the mids just before it")
+                hist_.append(sb_)
         if v in MID_VIEWS:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
@@ -725,6 +735,22 @@ SUB_NEEDS = {("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write"
 ONCE_PER_REEL = ("serve",)
 SUB_VESSEL = {("serve", "straw"): ("glass",), ("serve", "wrap"): ("mug", "cup")}   # Dec 11 (hands2j / hands3j: three serve inserts on a glass / mug showed lift / lift / hold, the same object): a serve line always serves a drink, so stir + sip need no word of their own any more (the picture of the step is what varies); two new hand steps: a straw sip close-up (a glass: a straw has no place in a mug) and both hands wrapped round a steaming mug / cup (a glass has no steam)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
+MID_VERB = [("stir", r"stir|swirl|whisk|mix|blend"), ("sip", r"sip|drink|taste|gulp|enjoy|slurp"), ("dunk", r"dunk|dip|steep|brew"), ("straw", r"straw"), ("wrap", r"warm up your|cosy|cozy|cuddle|hug|wrap"), ("lift", r"lift|raise|pick up|carry|serve|hand over|present"), ("hold", r"hold|keep|rest")]      # Dec 11 (H11, cocoa230: six serve mids all "lift", him holding the same mug): the hand step a line's verb names
+MID_NEUTRAL = ("lift", "hold", "wrap")                                      # steps that fit any line (the verb-specific ones, stir / sip / dunk / straw, only where the line names them)
+LINE_MID_MAX = {"serve": 3, "open": 2}                                      # Dec 11 (H11): a line gets at most this many hero mids of an act whose mid pose changes with the step (a mid shows ONE step of the line; cocoa230: 4 + 6 serve mids of two lines, him holding the same mug); the other acts have one pose per mid, their variety is the camera
+MID_POSE_KINDS = ("serve", "open")                                          # the acts whose mid pose changes with arg.sub (a pour mid has one pose: its variety is the camera)
+
+
+def mid_sub(subs: list, line: str, hist: list) -> str:
+    """Dec 11 (H11, cocoa230: him behind the counter holding the same mug in 8 mids): the hand step of a serve / open mid. The steps the line's verb names come first (stir, sip, ...), then the neutral ones (lift / hold / wrap); a line naming no step takes any.
+    Of those, the step NOT shown by the last 2 mids first (hist = the steps of the earlier mids of this act), then the least used."""
+    txt = line.lower()
+    pref = [s for s, rx in MID_VERB if s in subs and re.search(rx, txt)]
+    pool = pref + [s for s in subs if s in MID_NEUTRAL and s not in pref] if pref else list(subs)
+    n = max(1, min(2, len(pool) - 1))
+    return min(pool, key=lambda s: (s in hist[-n:], s not in pref, hist.count(s), pool.index(s)))
+
+
 HEAD_FOV = 62.0
 SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
 STEP_SPOTS = {"serve": ["table", "window", "counter"], "pour": ["counter", "table", "window"], "open": ["shelf", "counter", "window"], "write": ["window", "table", "shelf"], "cook": ["counter", "table", "window"], "stack": ["shelf", "table", "window"], "hide": ["shelf", "window", "table"]}   # what the step uses decides: cups -> table / window / counter, kettle -> counter, a box of tea bags -> shelf
@@ -835,7 +861,7 @@ def spot_ok(spot: str, view: str) -> bool:
     """Dec 10 (tea13 shot 12: a purple void): at the counter spot (4.6 m back in the diner) a mid camera on the far right (x > 1.7) that is not high (< 2.0 m) stands outside the room."""
     from . import facemap, hands_obj
     f = facemap.VIEWS[view][0]
-    return not (spot == "counter" and f[0] > 1.7 and f[1] < 2.0) and not hands_obj.occ_bad(view, spot)      # Dec 11 (cocoa230 shot 12, obj_occluded: three scenery boxes between the lens and the work): never a camera + place the renderer measured with something in front of the work
+    return not (spot == "counter" and f[0] > 1.7 and f[1] < 2.0) and not hands_obj.occ_bad(view, spot) and not hands_obj.near_bad(view, spot)      # Dec 11 (H11: + near_bad, a mid camera + place with a foreign thing near the lens); Dec 11 (cocoa230 shot 12, obj_occluded: three scenery boxes between the lens and the work): never a camera + place the renderer measured with something in front of the work
 
 
 def pick_spot(step: str, hist: list, view: str | None = None) -> str:
@@ -1011,7 +1037,7 @@ def same_framing(a: tuple, b: tuple) -> bool:
     return abs(a[0] - b[0]) / 2 <= 0.10 and abs(a[1] - b[1]) / 2 <= 0.10 and abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) <= 0.10
 
 
-HEAD_R_PLAN = 0.28                                                           # Dec 10 (tea12 shots 9 + 12: the back of a huge head): his head box is at most this big (NDC half height; the outline x 1.3 then stays under the gate's 20% of the frame)
+HEAD_R_PLAN = 0.245                                                           # Dec 10 (tea12 shots 9 + 12: the back of a huge head): his head box is at most this big (NDC half height; the outline x 1.3 then stays under the gate's 20% of the frame)
 HERO_UP_PLAN = 0.27                                                          # the planner keeps a margin over the gate's 25% (hero_far: head top to table top / frame height)
 HEAD_X_PLAN = 1.4                                                            # a head box may start this far out: acts/Ah.tsx pans the camera sideways (<= 0.9 m) to bring it inside +-0.88 (face_cut gate)
 
@@ -1116,7 +1142,7 @@ def result_of(shots: list) -> list[list[int]]:
             groups[-1].append(i)
         else:
             groups.append([i])
-    return groups
+    return [g for g in groups if g]      # (a sentence whose every piece was dropped leaves an empty group)
 
 
 
@@ -1187,6 +1213,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     look = _hl.Look(th)
     ins_bgs = []      # Dec 11 (H9, tea228 shot 14: two pours in a row on the same backdrop colour: plan problem "insert backdrop repeats the previous insert's"): the backdrop of the previous insert, the picker never repeats it
     ins_looks, surf_uses, bg_uses, last_ins = [], {}, {}, None                                     # Dec 10: the calibrated look of every planned insert (idx, histogram), how often each surface / backdrop was used, the previous insert (idx, step, band, side)
+    line_mids, mid_subs = {}, {}      # Dec 11 (H11): the hero mids of each line (LINE_MID_MAX), the hand steps of the mids so far per act (mid_sub)
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     drops = []
     lasts = [g[-1] for g in groups if str((shots[g[-1]].get("act") or {}).get("kind") or "").startswith(ACT_PREFIX) and not str(shots[g[-1]]["act"]["kind"]).startswith("hand_throw")]      # Dec 11 (cocoa230 cadence notes): the sentence-last pieces, which MUST end on a result: the mid cap serves them before any mid beat or converted insert
@@ -1215,6 +1242,13 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
             later_lasts = sum(1 for x in lasts if x > idx)
             is_last = j == len(g) - 1
             capped = bool(result and cap is not None and base != "hand_throw" and (cap - n_mid <= (0 if is_last else later_lasts)))      # Dec 11: more hero mids than distinct composition slots: the excess shows the line as an insert of the hands on the work instead. The slots go to the sentence-last pieces first (a sentence ends on its result), then to mid beats / converted inserts
+            lk0 = str((a.get("arg") or {}).get("line") or "")
+            line_full = base != "hand_throw" and line_mids.get(lk0, 0) >= LINE_MID_MAX.get(base[len(ACT_PREFIX):], 99)
+            if result and line_full and idx > 0 and is_last and all(x in drops for x in g[:-1]):      # Dec 11 (H11): the only piece of its sentence left and the line shows its mid poses already: its frames go to the shot before it (no sentence is left without a result)
+                drops.append(idx)
+                continue
+            if result and not capped and not is_last and line_full:      # Dec 11 (H11, cocoa230: 6 serve mids "lift"): a mid beat past the line's poses is an insert of the hands instead (the last piece of a sentence always ends on its result)
+                capped = True
             if capped:
                 result = False
             sub_pre = None
@@ -1224,6 +1258,9 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                     drops.append(idx)
                     continue
                 elif sub_pre is False and cap is not None and base != "hand_throw" and cap - n_mid <= later_lasts:      # no composition slot to spare for a converted piece (the later sentences' results come first)
+                    drops.append(idx)
+                    continue
+                elif sub_pre is False and line_full and idx > 0 and not is_last:      # Dec 11 (H11): nothing new to show as an insert and the line has all its mid poses: the piece joins the shot before it
                     drops.append(idx)
                     continue
                 elif sub_pre is False:      # every hand step of this piece would show an object an earlier insert of this act already showed: the piece is the hero doing the act at the counter (a result shot), another kind of shot
@@ -1245,6 +1282,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
             _txt = (str((a.get("arg") or {}).get("line") or "") + " " + str((a.get("arg") or {}).get("obj") or "")).lower()
             subs = subs_for(base[len(ACT_PREFIX):], _txt, str((a.get("arg") or {}).get("vessel") or ""))
             if result and not a["kind"].startswith("hand_throw"):
+                line_mids[lk0] = line_mids.get(lk0, 0) + 1
                 mid_heads.append(head_box(s["view"], hs if facemap_x(s["view"]) * hs >= 0.9 else -hs))
                 mid_used.append(s["view"])
                 if facemap_x(s["view"]) * hs < 0.9:
@@ -1271,6 +1309,9 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                         ins_sigs.append((base[len(ACT_PREFIX):], sg_))
                 else:
                     sub_i = last_sub.get(lk_, subs[0])
+                    if base[len(ACT_PREFIX):] in MID_POSE_KINDS:      # Dec 11 (H11): a mid shows the step the line names, another one than the mids before it
+                        sub_i = mid_sub(subs, lk_, mid_subs.setdefault(base, []))
+                        mid_subs[base].append(sub_i)
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs

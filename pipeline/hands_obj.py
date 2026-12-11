@@ -148,6 +148,8 @@ def learn(probes: list, shots: list) -> int:
             samples.setdefault(("h", head_key(str(shots[sh].get("view") or ""), int(arg["hs"]), kind)), []).append(float((p.get("obj") or {})["headOver"]))
             if arg.get("spot") and arg.get("view"):      # the occluders of the step object (probe.obj.occ): the camera + place that showed scenery in front of the work
                 samples.setdefault(("c", occ_key(str(arg["view"]), str(arg["spot"]))), []).append(1.0 if (p.get("obj") or {}).get("occ") else 0.0)
+                if (p.get("near") or {}).get("share") is not None:      # Dec 11 (H11, lemonade229 shot 8: a store box 0.89 m from a mid lens, 12%): a mid camera + place that showed a foreign thing near the lens (near_intrusion) is never planned again (spot_ok), like an insert's
+                    samples.setdefault(("n", occ_key(str(arg["view"]), str(arg["spot"]))), []).append(float(p["near"]["share"]))
             continue
         if not p.get("rig") or kind.endswith("_mid") or not kind.startswith("hand_"):
             continue
