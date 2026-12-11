@@ -371,7 +371,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2;   // a step behind the hero line: his back never fills the lens c.root.add(mate.root);
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2; c.root.add(mate.root);   // a step behind the hero line: his back never fills the lens   // Dec 11 (B11, nintendo229 last room shot: he high-fived NOBODY): the add call sat INSIDE this comment, so the coworker was never in the scene
   bx(G, 1.2, 0.17, 0.6, "#c79a62", 1.45, 0.725, -0.3, 0.02);      // Dec 11 (B10, ikea230 shot 22: this desk top seen edge-on = a flat bar across 37% of the frame, edge_on_slab): a thick top (the smallest extent is no longer under a quarter of the next) bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
   const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
   const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
