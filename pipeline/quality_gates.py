@@ -155,6 +155,23 @@ def auto_frames(shots: list[dict]) -> list[int]:
     return out
 
 
+def unjudged_world_shots(shots: list[dict]) -> list[int]:
+    """Dec 11 (cloud 48721335520: idle_unjudged on switch 2 / mms 1 although world_parts had been fixed): indexes of WORLD hero shots whose LATER gate frame is not past the 0.65 s the probe needs to judge his work, although the cut is long
+    enough to have one. A props file cut by an older planner (ci/gate_props written before the world_parts TAIL change) has them; the job re-cuts such a file (world_format.recut) instead of gating stale cuts."""
+    out = []
+    for i, s in enumerate(shots):
+        w = s.get("world") if isinstance(s, dict) else None
+        if not w or w.get("kind") == "insert":
+            continue
+        n = int(s["n"])
+        if n < math.ceil((JUDGE_TL + JUDGE_AIR) * FPS):
+            continue
+        k2 = gate_fracs(n, shot_tail(s))[1]
+        if int(n * k2) / FPS <= JUDGE_TL:
+            out.append(i)
+    return out
+
+
 QUICK_SCALE_FACTOR = 0.5       # quick stills are half the full-size scale
 
 

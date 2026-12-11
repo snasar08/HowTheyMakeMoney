@@ -72,7 +72,16 @@ def main() -> int:
         props, prefix = job["props"], job["prefix"]
         assert Path(props).is_file(), f"props file not found: {props}"
         props, prefix = str(Path(props).resolve()), str(Path(prefix).resolve()) + ("/" if prefix.endswith("/") else "")      # stills.mjs runs in toon/: relative paths would not resolve
-        shots = json.loads(Path(props).read_text(encoding="utf-8"))["ah"]["shots"]
+        pj0 = json.loads(Path(props).read_text(encoding="utf-8"))
+        shots = pj0["ah"]["shots"]
+        try:      # Dec 11: props cut by an older WORLD planner (a judged gate frame out of reach) are re-cut with the current one before anything is gated
+            from pipeline import world_format as _wf
+            if _wf.recut(pj0):
+                Path(props).write_text(json.dumps(pj0), encoding="utf-8")
+                shots = pj0["ah"]["shots"]
+                print(f"[recut] {props}: cuts re-derived by the current planner ({len(shots)} shots)", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"[recut] skipped: {type(e).__name__}: {e}", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2

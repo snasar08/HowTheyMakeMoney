@@ -13,9 +13,9 @@ export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | 
   /** jersey trim colour at the neck, arm holes, hem, shorts stripe, socks and number (default white) */ trim?: string;
   /** facial hair on the round head: "goatee" (chin patch + thin moustache), "full" (band along the jaw and chin) or "stubble" (faint shadow on the chin) */ beard?: "goatee" | "full" | "stubble"; /** beard colour (default near-black brown) */ beardCol?: string };
 export type Pose = "stand" | "sit" | "cheer" | "wave" | "point" | "walk" | "dig" | "shrug"
-  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "walk_up" | "pickup" | "place";
+  | "jump" | "dunk" | "run" | "dribble" | "shoot" | "throw" | "type" | "play_pad" | "eat" | "talk" | "phone" | "count" | "dance" | "fistpump" | "fall" | "facepalm" | "think" | "sleep" | "carry" | "walk_point" | "walk_pointl" | "walk_up" | "pickup" | "place";
 export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", "dig", "shrug",
-  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "walk_up", "pickup", "place"];
+  "jump", "dunk", "run", "dribble", "shoot", "throw", "type", "play_pad", "eat", "talk", "phone", "count", "dance", "fistpump", "fall", "facepalm", "think", "sleep", "carry", "walk_point", "walk_pointl", "walk_up", "pickup", "place"];
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
@@ -1004,6 +1004,13 @@ function buildChar(look: Look, cheap: boolean): Char {
         legR.hip.rotation.x = 0.25 * seg(u, 0.3, 0.5); legL.hip.rotation.x = -0.3 * seg(u, 0.3, 0.5);
         legL.knee.rotation.x = 0.2 * seg(u, 0.3, 0.5);
         head.rotation.y += -0.2;
+        break;
+      }
+      case "play_pad": {      // Dec 11: playing a handheld console: both hands hold its sides and steer it (it tilts left / right: the hands rise and fall in opposite directions, the body leans into the tilt), thumbs press; every ~4 s a win beat: he leans back
+        const SY = SHOULDER_Y, tilt = Math.sin(t * 2.4), u = (((t / 4) % 1) + 1) % 1, win = u > 0.78 && u < 0.97 ? Math.sin(Math.PI * (u - 0.78) / 0.19) : 0, thumb = (o: number) => 0.03 * Math.max(0, Math.sin(t * 20 + o));
+        hand(armR, 0.3, SY - 0.55 - 0.2 * tilt + thumb(0) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        hand(armL, 0.3, SY - 0.55 + 0.2 * tilt + thumb(2.2) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        rig.rotation.z = -tilt * 0.1; rig.rotation.x = 0.08 - 0.2 * win; head.rotation.x += 0.2 - 0.25 * win; head.rotation.z += tilt * 0.06;
         break;
       }
       case "type": {

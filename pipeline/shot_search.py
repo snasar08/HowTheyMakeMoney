@@ -229,6 +229,17 @@ class Reel:
             shutil.rmtree(keep, ignore_errors=True)
 
 
+def looks_like(v: dict) -> dict:
+    """shot -> the earlier shots the gate says it looks like (repeated_shot / similar_shot details: "looks like shot N")"""
+    import re
+    out: dict = {}
+    for x in v["fails"]:
+        m = re.search(r"looks like shot (\d+)", str(x.get("detail", "")))
+        if m and x.get("shot") is not None:
+            out.setdefault(x["shot"], []).append(int(m.group(1)))
+    return out
+
+
 def fails_of(v: dict) -> dict:
     out: dict = {}
     for x in v["fails"]:
@@ -253,7 +264,22 @@ def apply(props: dict, assign: dict) -> dict:
     return p
 
 
-def variants(reel: Reel, pi: int, k: int, tried: set) -> list:
+def spread(ranked: list, avoid: list, k: int) -> list:
+    """Dec 11 (cloud 48721335520: the first 5 ranked candidates of a repeated shot looked alike, no round took one): candidates for a shot the SSIM gate calls a repeat of `avoid` (the compositions of the shots it looks like):
+    never the same camera height + hero place as one of them, and the first k cover k DIFFERENT (height, place, size) cells (the planner's ranking is by background first, which the 32x57 grayscale frame hardly sees)"""
+    bad = {(a["h"], a["pos"]) for a in avoid}
+    pool = [c for c in ranked if (c["h"], c["pos"]) not in bad] or list(ranked)
+    out, seen = [], set()
+    for c in pool:
+        cell = (c["h"], c["pos"])
+        if cell not in seen:
+            seen.add(cell)
+            out.append(c)
+    rest = [c for c in pool if c not in out]
+    return (out + rest) if avoid else list(ranked)
+
+
+def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
     full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
@@ -279,7 +305,7 @@ def variants(reel: Reel, pi: int, k: int, tried: set) -> list:
         ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"])
                   if wp.repeat_key(c, q) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, q, pic))
                   and not (nxt and c["bg"] == nxt["bg"] and c["h"] == nxt["h"] and c["pos"] == nxt["pos"]) and wp.key(c) != wp.key(q["comp"])][:60]
-        for c in ranked:
+        for c in spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k):
             add({"comp": c, "off": off})
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
@@ -355,7 +381,8 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                 break
             rep["rounds"] = rnd + 1
             kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set())) for i in todo}
+            like = looks_like(v)
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None]) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
@@ -398,7 +425,9 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
                 if rep.get("stopped"):
                     break
-            if rep.get("stopped") or not took:      # out of time, or a whole round took nothing: another round of the next-ranked candidates rarely pays for its renders
+            if rep.get("stopped"):
+                break
+            if not took and not any(by[i] and "repeated_shot" in by[i] for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
                 break
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
