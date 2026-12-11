@@ -1,0 +1,359 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 283,
+   "detail": "wide cut: arms 0.142 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 357,
+   "detail": "mid cut: arms 0.121 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 373,
+   "detail": "mid cut: arms 0.142 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 418,
+   "detail": "motion 0.142 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "motion 0.05 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 13,
+   "frame": 626,
+   "detail": {
+    "n": 1,
+    "off": 1,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       -0.142,
+       1.959,
+       1.745,
+       2.537,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 641,
+   "detail": "motion 0.05 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 686,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 17,
+   "frame": 813,
+   "detail": "his head box [-1.302, -0.441, 0.499, 0.664] is only 83% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 818,
+   "detail": "face cut: arms 0.113 m / 0.6 s (body-relative), body 0.94 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 18,
+   "frame": 834,
+   "detail": "face 134 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 18,
+   "frame": 846,
+   "detail": "face 149 deg off the camera"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 15,
+   "frame": 717,
+   "detail": "his head reads grey / white (saturation 0.17 < 0.2, value 0.56): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 15,
+   "frame": 735,
+   "detail": "his head reads grey / white (saturation 0.17 < 0.2, value 0.56): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "back_view",
+   "shot": 5,
+   "frame": 267,
+   "detail": "top-down: the lens is 25 deg above his head and his head is bent 27 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 5,
+   "frame": 283,
+   "detail": "top-down: the lens is 24 deg above his head and his head is bent 22 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 357,
+   "detail": "top-down: the lens is 16 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 373,
+   "detail": "top-down: the lens is 16 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 8,
+   "frame": 402,
+   "detail": "top-down: the lens is 9 deg above his head and his head is bent 27 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 818,
+   "detail": "top-down: the lens is 6 deg above his head and his head is bent 29 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 18,
+   "frame": 834,
+   "detail": "face 134 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 18,
+   "frame": 846,
+   "detail": "face 149 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 18,
+   "frame": 834,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.061,
+    "at": [
+     3.8,
+     2.2,
+     -1.8
+    ],
+    "size": [
+     0.2,
+     4.43,
+     0.2
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@3.75,2.2,-1.8x1#2a2a36",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 18,
+   "frame": 834,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.061,
+    "at": [
+     3.8,
+     2.2,
+     -1.8
+    ],
+    "size": [
+     0.2,
+     4.43,
+     0.2
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.01#151018",
+     "Mesh:CylinderGeometry@3.75,2.2,-1.8x1#2a2a36",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 18,
+   "frame": 846,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.065,
+    "at": [
+     3.8,
+     2.2,
+     -1.8
+    ],
+    "size": [
+     0.2,
+     4.43,
+     0.2
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@3.75,2.2,-1.8x1#2a2a36",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 18,
+   "frame": 846,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.065,
+    "at": [
+     3.8,
+     2.2,
+     -1.8
+    ],
+    "size": [
+     0.2,
+     4.43,
+     0.2
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1.01#151018",
+     "Mesh:CylinderGeometry@3.75,2.2,-1.8x1#2a2a36",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 373,
+   "detail": "shot 7 looks like shot 0: blurred-picture difference 32.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 41.8,
+  "hero_pct_median": 61.400000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 8,
+  "text_off": 1,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     17,
+     18
+    ],
+    "face_cut": [
+     17
+    ],
+    "face_hidden": [
+     18
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     7,
+     9,
+     10,
+     14,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 18: face hidden, camera yaw 0.45",
+    "shot 17: face picture nearer (dk 0.85)",
+    "shot 18: back view, camera yaw -0.45",
+    "shot 15: his head read grey / violet in this zone - moved to the zone 'locker'",
+    "shot 7: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 10: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 14: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 17: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 7: the fix is undone - it would break plan rule 'act_idle_plan' at shot 7",
+    "shot 10: the fix is undone - it would break plan rule 'act_idle_plan' at shot 10",
+    "shot 14: the fix is undone - it would break plan rule 'act_type_repeat' at shot 14",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 7: IDLE - the act changes to 'dribble' (the camera / the start could not cure it without breaking a plan rule)",
+    "shot 9: IDLE - the act is filmed from another side (act_motion table)",
+    "shot 10: IDLE - the act changes to 'layup' (the camera / the start could not cure it without breaking a plan rule)",
+    "shot 14: IDLE - the act changes to 'shoot' (the camera / the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     5,
+     7,
+     8,
+     17,
+     18
+    ],
+    "face_cut": [
+     17
+    ],
+    "face_hidden": [
+     18
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     5,
+     7,
+     8,
+     13,
+     14,
+     17
+    ],
+    "repeated_shot": [
+     7
+    ],
+    "text_off_screen": [
+     13
+    ],
+    "unnamed_big_object": [
+     18
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
