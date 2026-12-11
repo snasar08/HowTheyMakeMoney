@@ -1,0 +1,307 @@
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 35.4s
+bundle 35.6s
+bundle 35.5s
+still 12 22.6s
+still 10 23.3s
+still 13 27.8s
+still 25 21.8s
+still 29 23.5s
+still 31 27.0s
+still 61 26.9s
+still 56 33.3s
+still 66 32.3s
+still 77 27.9s
+still 76 34.0s
+still 84 32.4s
+still 108 25.8s
+still 112 19.9s
+still 118 28.3s
+still 124 25.8s
+still 130 24.3s
+still 153 26.6s
+still 136 31.7s
+still 164 29.7s
+still 168 29.1s
+still 170 30.5s
+still 182 31.8s
+still 197 22.3s
+still 188 31.6s
+still 217 29.9s
+still 213 21.5s
+still 214 23.5s
+still 235 27.8s
+still 244 28.6s
+still 219 26.3s
+still 268 26.1s
+still 262 29.4s
+still 235 25.4s
+still 284 21.0s
+still 247 14.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.1s
+bundle 30.4s
+bundle 30.5s
+still 13 29.9s
+still 13 30.4s
+still 13 30.5s
+still 31 29.4s
+still 31 29.9s
+still 31 30.4s
+still 64 21.8s
+still 56 23.5s
+still 65 27.8s
+still 81 21.8s
+still 61 22.4s
+still 83 26.5s
+still 111 23.3s
+still 80 27.9s
+still 116 21.4s
+still 126 22.8s
+still 133 22.2s
+still 96 25.8s
+still 154 24.7s
+still 163 27.8s
+still 127 27.1s
+still 170 24.7s
+still 143 27.1s
+still 178 29.9s
+still 201 29.8s
+still 206 23.6s
+still 172 25.3s
+still 219 30.2s
+still 222 22.6s
+still 187 27.0s
+still 253 28.7s
+still 253 26.8s
+still 218 27.9s
+still 271 27.0s
+still 271 31.5s
+still 236 27.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 35.3s
+bundle 28.4s
+bundle 29.4s
+still 12 22.6s
+still 4 23.7s
+still 12 26.2s
+still 29 22.6s
+still 9 23.4s
+still 28 27.7s
+still 59 20.6s
+still 28 27.0s
+still 59 27.2s
+still 74 24.0s
+still 44 26.4s
+still 75 27.3s
+still 102 21.7s
+still 75 28.3s
+still 104 26.1s
+still 118 23.2s
+still 91 25.9s
+still 149 28.3s
+still 119 29.4s
+still 120 26.4s
+still 150 29.2s
+still 167 31.8s
+still 135 26.9s
+still 168 28.5s
+still 201 31.3s
+still 166 30.5s
+still 201 22.7s
+still 219 28.0s
+still 218 23.1s
+still 184 30.7s
+still 244 22.6s
+still 248 22.6s
+still 218 27.7s
+still 249 23.8s
+still 263 22.3s
+still 236 22.5s
+bundle 28.0s
+still 12 11.7s
+still 28 11.7s
+still 61 11.9s
+still 79 11.9s
+still 113 11.5s
+still 131 11.5s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 371 s, 29.9 s a still), unresolved [0, 4, 5, 6, 8, 9, 10, 11, 13, 14, 16]
+[shot_search]   why: {"0": ["back_view"], "4": ["subject_occluded", "subject_occluded", "subject_occluded", "face_dark", "head_grey"], "5": ["repeated_shot"], "6": ["idle", "face_hidden", "idle", "back_view", "repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "13": ["subject_occluded", "subject_occluded", "bystander_big", "subject_occluded", "subject_occluded", "bystander_big"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 1: 51 candidates (57 rendered, 0 cached, 0 failed, 12 skipped by the clock; 1160 s, 28.6 s a still), unresolved [1, 6, 8, 10, 11, 13, 14, 16]
+[shot_search]   why: {"1": ["repeated_shot"], "6": ["idle", "face_hidden", "idle", "back_view"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "13": ["subject_occluded", "subject_occluded", "bystander_big", "subject_occluded", "subject_occluded", "bystander_big"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] {"changed": [0, 6, 13, 16], "unresolved": [1, 6, 8, 10, 11, 13, 14, 16], "rounds": 2, "stopped": "deadline in round 1: 51 of 85 candidates affordable (worst shots first)", "failing": [6, 10, 13, 16], "renders": 57, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1160.4, "per_still": 28.6, "reverted": [4, 5, 11]}
+[budget] search done: 1161 s of 1920 s
+bundle 6.2s
+bundle 6.5s
+bundle 6.6s
+still 25 23.4s
+still 10 24.3s
+still 56 33.1s
+still 112 23.4s
+still 130 25.6s
+still 76 34.4s
+still 182 32.6s
+still 217 32.3s
+still 164 33.4s
+still 268 26.7s
+still 284 29.6s
+still 235 30.8s
+still 333 25.3s
+still 316 25.2s
+still 365 29.1s
+still 412 26.5s
+still 428 27.9s
+still 381 30.0s
+still 472 29.5s
+still 501 22.6s
+still 457 28.2s
+still 548 30.0s
+still 517 23.2s
+still 566 30.5s
+still 618 25.7s
+still 600 25.5s
+still 653 28.0s
+still 705 28.4s
+still 671 29.7s
+still 723 30.7s
+still 775 30.8s
+still 757 29.2s
+still 801 27.4s
+still 822 28.3s
+still 806 21.9s
+still 834 22.4s
+[budget] gate done: 1510 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 217,
+   "detail": "only 63% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 217,
+   "detail": "only 57% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 235,
+   "detail": "only 77% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 316,
+   "detail": "motion 0.201 m / 0.6 s, body 0.2 m, hands 0.66 m from any prop"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 6,
+   "frame": 333,
+   "detail": "face 82 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 333,
+   "detail": "motion 0.569 m / 0.6 s, body 0.16 m, hands 0.5 m from any prop"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 653,
+   "detail": "only 71% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 653,
+   "detail": "only 68% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 653,
+   "detail": "a bystander covers 48% of the frame (> 20%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 671,
+   "detail": "only 72% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 671,
+   "detail": "only 67% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 671,
+   "detail": "a bystander covers 49% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 4,
+   "frame": 217,
+   "detail": "his face (luma 53) is lost on a dark background (42 < 45)"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 4,
+   "frame": 217,
+   "detail": "his head reads violet (hue 320 deg, saturation 0.66): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 6,
+   "frame": 333,
+   "detail": "face 82 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 6: blurred-picture difference 30.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 566,
+   "detail": "shot 11 looks like shot 3: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 25.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 60.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.016,
+  "jersey_colour_fails": 0
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 217,
+   "detail": "only 63% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 217,
+   "detail": "only 57% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 4,
+   "frame": 235,
+   "detail": "only 77% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 316,
+   "detail": "motion 0.201 m / 0.6 s, body 0.2 m, hands 0.66 m from any prop"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 6,
+   "frame": 333,
+   "detail": "face 82 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 333,
+   "detail": "motion 0.569 m / 0.6 s, body 0.16 m, hands 0.5 m from any prop"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 653,
+   "detail": "only 71% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 653,
+   "detail": "only 68% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 653,
+   "detail": "a bystander covers 48% of the frame (> 20%)"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 671,
+   "detail": "only 72% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 13,
+   "frame": 671,
+   "detail": "only 67% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 13,
+   "frame": 671,
+   "detail": "a bystander covers 49% of the frame (> 20%)"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 4,
+   "frame": 217,
+   "detail": "his face (luma 53) is lost on a dark background (42 < 45)"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 4,
+   "frame": 217,
+   "detail": "his head reads violet (hue 320 deg, saturation 0.66): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 6,
+   "frame": 333,
+   "detail": "face 82 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 6: blurred-picture difference 30.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 566,
+   "detail": "shot 11 looks like shot 3: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 25.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 60.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.016,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
