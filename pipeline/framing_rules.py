@@ -14,7 +14,9 @@ PAIR_YAW_MIN = 0.0            # Dec 10 round 2 (cloud 48707446678, oprah 13 face
 PAIR_ACTS = {"handshake_deal": 0.0}      # act -> alt.dx. Round 2: the renderer frames the pair itself (buildroom.pairFix: midpoint, both whole bodies inside +-0.86, hero >= 30%), alt.k / dx no longer matter, so dx stays 0
 DX_TOL = 0.25
 PIC_NO_FACE = ("raise_trophy",)          # acts whose prop passes in front of his face: a face picture is never planned (jokic 6: 37% of the head hidden by the lifted trophy)
-FACE_AN_MIN = {"guitar": 0.0}      # Dec 10 round 2 (taylor 6, cloud 48707446678: 23% of his face behind the guitar neck, face picture an -0.6): the face picture camera of a guitar act stays on the side where the neck is not in front of his face (an >= 0)
+FACE_AN_MIN = {"guitar": 0.0, "post_video": 0.0, "handshake_deal": 0.0}      # Dec 10 round 2 (taylor 6, cloud 48707446678: 23% of his face behind the guitar neck, face picture an -0.6): the face picture camera of a guitar act stays on the side where the neck is not in front of his face (an >= 0)
+# Dec 11 (L9, cloud 48757456625: oprah 4 subject_occluded 63% / face_dark / head_grey, oprah 13 subject_occluded 71% + bystander_big 48%): both acts turn him 0.8 rad toward +x (rotation.y 0.8) and put the big thing on THAT side: post_video's 0.95 x 1.85 m phone stands 1.25 m from him at azimuth 94 deg (it covers 67-130 deg
+# as seen from him), handshake_deal's dealer stands 0.7 m away at azimuth 90 deg. The face picture camera sits at azimuth (his face direction - an): an < 0 swings the lens round to the phone / dealer side (an -0.6 = azimuth 80 deg, an -1.0 = 103 deg, straight behind the thing), an >= 0 swings it away. FACE_VARIANTS 0 (an 0.3) and 2 (an 0.9) stay.
 FACE_SAFE = {"an": 0.3, "dk": 1.0, "sx": 0.0}
 # Dec 11 (LIVE round 4, taylor 1 / 8 / 10 on cloud 48730028237): a wide / mid picture camera (renderer picRig: from = hero + (8.06 sin a, 4.2 h, 8.06 cos a) x k) must not be FAR (k > 1.0: wide k 1.3 left him 28% of the frame) or STEEP (elevation atan(4.2 h / (8.06 k)) over
 # 33 deg: h 1.3 / k 0.7 = 44 deg looks at the top of his head). The renderer also measures the azimuth from where his face points (Ah.tsx camOf), so a turned hero is not filmed from behind.
@@ -34,7 +36,7 @@ def pic_elevation(wr: dict) -> float:
 PIC_HK = 320.0
 FACE_HK = 80.0
 PIC_PRED_MIN = {"wide": 40.0, "mid": 58.0, "face": 60.0}      # (gate TINY_MIN: wide 38, mid / face 55)
-SQ_ACT_PITCH = {"count_cash": 22.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean = 17-22 deg measured on messi 16; the gate's top_down adds it to the lens elevation)
+SQ_ACT_PITCH = {"count_cash": 28.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean = 17-22 deg measured on messi 16; the gate's top_down adds it to the lens elevation)
 TOP_DOWN_EFF = 34.0      # = quality_gates.TOP_DOWN_EFF: lens elevation above his mouth + his head pitch
 
 
@@ -44,12 +46,20 @@ def pic_distance(wr: dict) -> float:
     return k * math.hypot(PIC_BY * h, PIC_BZ)
 
 
+SIT_PIC_K = 0.9      # Dec 11 (L9, cloud 48757456625: messi 1 hero_tiny 37.8 < 38, predicted 41.4): a SEATED hero reads 6 - 9% shorter than PIC_HK / d (measured 0.91 / 0.94 of the prediction on both gate frames)
+
+
+def _sit_k(s: dict) -> float:
+    ch = (s.get("chars") or [{}])[min(int(s.get("subject") or 0), max(0, len(s.get("chars") or [{}]) - 1))] or {}
+    return SIT_PIC_K if ch.get("pose") == "sit" else 1.0
+
+
 def pic_hero_pct(s: dict) -> float | None:
     """predicted hero height (% of the frame) of a wide / mid / face picture; None when the shot has no such picture"""
     if s.get("crowd"):
         return None
     if s.get("pic") in ("wide", "mid") and s.get("wr"):
-        return PIC_HK / max(pic_distance(s["wr"]), 1e-6)
+        return PIC_HK * _sit_k(s) / max(pic_distance(s["wr"]), 1e-6)
     if s.get("pic") == "face" and s.get("fr"):
         return FACE_HK / max(float((s["fr"] or {}).get("dk", 1.0) or 1.0), 1e-6)
     return None
@@ -71,6 +81,45 @@ def pic_pitch_el(s: dict) -> float:
     return el + SQ_ACT_PITCH.get(_act(s).get("kind"), 0.0)
 
 
+def act_el_pitch(s: dict) -> float | None:
+    """Dec 11 (L9, messi 14: count_cash act cut, lens 13 deg above his mouth + head bent 28 deg = 41 > 34 = top of his head): the predicted lens elevation above his mouth (facemap._camof at both gate frames, the act's alt swing included) + the head pitch of his act; None when the cut is not an ordinary act cut of a bending act.
+    The head pitch is measured 25 - 28 deg at the first gate frame of count_cash (messi 14 28, taylor 11 26, jokic 15 26), 17 - 22 at the second: the first counts. facemap over-states the elevation by 0 - 7 deg (it ignores the act dolly-back guard), so the rule is conservative."""
+    import math
+    kind = _act(s).get("kind")
+    if kind not in SQ_ACT_PITCH or not hero_cut(s):
+        return None
+    try:
+        from . import facemap
+        n = max(1, int(s.get("n") or 1))
+        els = []
+        for k in (0.25, 0.6):
+            u = facemap._ease(int(n * k) / max(1, n - 1))
+            pos, look, _fov = facemap._camof(s, u)
+            at = _act(s).get("at") or (s.get("chars") or [{}])[0].get("at") or [0, 0, 0]
+            els.append(math.degrees(math.atan2(pos[1] - 1.3, math.hypot(pos[0] - at[0], pos[2] - at[2]))))
+        return max(els) + SQ_ACT_PITCH[kind]
+    except Exception:
+        return None
+
+
+def act_top_down_bad(s: dict) -> bool:
+    v = act_el_pitch(s)
+    return v is not None and v > TOP_DOWN_EFF - 0.5 and _alt(s).get("dy", 0.0) > -0.9 + 1e-6
+
+
+def fix_act_top_down(s: dict) -> bool:
+    """lower the act cut's camera (alt.dy -0.15 a step, never under -0.9) until elevation + head pitch is inside the gate's top_down bound"""
+    changed = False
+    for _ in range(8):
+        if not act_top_down_bad(s):
+            break
+        a = _alt(s)
+        a["dy"] = round(max(-0.9, float(a.get("dy", 0.0) or 0.0) - 0.15), 3)
+        s["alt"] = a
+        changed = True
+    return changed
+
+
 def fit_pic(s: dict) -> dict:
     """the nearest wide / mid camera (k, h) inside every picture rule: not far (k <= PIC_K_MAX unless it is a pair wide), lens elevation <= PIC_EL_MAX, elevation + the act's head pitch <= TOP_DOWN_EFF, predicted hero height >= PIC_PRED_MIN"""
     import math
@@ -83,7 +132,7 @@ def fit_pic(s: dict) -> dict:
     for _ in range(4):
         h = min(h, math.tan(math.radians(PIC_EL_MAX - 1.0)) * PIC_BZ * k / PIC_BY, (1.3 + math.tan(math.radians(max(5.0, TOP_DOWN_EFF - 1.0 - pitch))) * PIC_BZ * k) / PIC_BY)
         if not pair:
-            k = min(k, PIC_HK / (floor + 0.4) / math.hypot(PIC_BY * h, PIC_BZ))
+            k = min(k, PIC_HK * _sit_k(s) / (floor + 0.4) / math.hypot(PIC_BY * h, PIC_BZ))
     wr["k"], wr["h"] = round(k, 3), round(max(0.2, h), 3)
     return wr
 
@@ -139,6 +188,8 @@ def errors(shots: list) -> list[dict]:
     for i, s in enumerate(shots):
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
+        if act_top_down_bad(s):
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"acted cut of {_act(s).get('kind')!r}: lens about {act_el_pitch(s) - SQ_ACT_PITCH[_act(s)['kind']]:.0f} deg above his mouth + head bent {SQ_ACT_PITCH[_act(s)['kind']]:.0f} deg = {act_el_pitch(s):.0f} (> {TOP_DOWN_EFF:.0f}): the top of his head (back_view); lower the camera (alt.dy)"})
         if pic_cam_bad(s) and s.get("pic") == "face" and not face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture dk {(s.get('fr') or {}).get('dk')}: he is about {pic_hero_pct(s):.0f}% of the frame (< {PIC_PRED_MIN['face']:.0f}, the gate's hero_tiny floor {55}); keep dk <= {FACE_HK / PIC_PRED_MIN['face']:.2f}"})
         elif pic_cam_bad(s) and s.get("pic") != "face":
@@ -167,6 +218,8 @@ def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
     if face_pic_bad(s):
         s["fr"] = dict(FACE_SAFE)
         changed = True
+    if act_top_down_bad(s):
+        changed = fix_act_top_down(s) or changed
     if pic_cam_bad(s):      # (the pair wide keeps k >= 1.0 = PIC_K_MAX, so both rules meet at 1.0)
         if s.get("pic") == "face":
             fr = dict(s["fr"])

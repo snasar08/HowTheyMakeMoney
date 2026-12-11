@@ -48,6 +48,9 @@ def plan(shots: list) -> int:
         if sit_unseen(s):      # Dec 11 (L7): a seated act is sampled while he signs or after he stood up
             fix_sit(s)
             n += 1
+        if turn_bad(s):      # Dec 11 (L9): a spinning act is never sampled with his back to the lens
+            fix_turn(s)
+            n += 1
     return n
 
 
@@ -90,3 +93,46 @@ def fix_sit(shot: dict) -> float:
 def sit_errors(shots: list) -> list:
     return [{"rule": "sit_window", "shot": i, "frame": s.get("a"), "detail": f"seated act {s['act']['kind']!r} sampled at act time {[round(start_of(s) + o / FPS, 2) for o in offsets(s)]} s: he sits with no work seen (the paper is gone or not yet on it); start the take where both gate frames sign or stand (act_judge.fix_sit)"}
             for i, s in enumerate(shots) if sit_unseen(s)]
+
+
+# ---- Dec 11 (L9, cloud 48757456625: back_view + face_hidden oprah 6, face 82 deg off the lens): mocap_suit spins the hero a full turn at 2.3 - 3.2 s (acts/build.ts: hero.root.rotation.y = 0.2 + seg(t, 2.3, 3.2) * 2 pi). A cut that samples that window films his back for the part
+# of the turn between ~65 and ~295 degrees. ACT_TURN[act] = (from, to) in act seconds where his face leaves the lens (spin 0.12 - 0.88 of the turn + the 17 deg alt-yaw margin); both gate frames of every ordinary cut of that act must sit outside it.
+# Other acts that turn him: add the window here (planner pass, plan rule act_turn, autofix back_view all use it).
+ACT_TURN = {"mocap_suit": (2.4, 3.1)}
+TURN_AIR = 0.1
+
+
+def turn_at(kind: str, t: float) -> bool:
+    lo, hi = ACT_TURN[kind]
+    return lo - TURN_AIR <= t <= hi + TURN_AIR
+
+
+def turn_bad(shot: dict, start: float | None = None) -> bool:
+    """True when a gate frame of this ordinary act cut falls inside the act's turn window (his back to the lens). Picture cuts are solved from where his face points every frame, so they are exempt."""
+    a = shot.get("act") or {}
+    if not shot.get("chars") or a.get("kind") not in ACT_TURN or a.get("pins") or shot.get("cam") or shot.get("pic") or shot.get("insert"):
+        return False
+    st = start_of(shot) if start is None else start
+    return any(turn_at(a["kind"], st + o / FPS) for o in offsets(shot))
+
+
+def fix_turn(shot: dict) -> float:
+    """replay the cut from the nearest act time where both gate frames are outside the turn window (and move: act_motion's table, when it has the act); returns the start (s)"""
+    if not turn_bad(shot):
+        return start_of(shot)
+    from . import act_motion as _am
+    a = dict(shot["act"])
+    cur = start_of(shot)
+    offs = [o / FPS for o in offsets(shot)]
+    for c in sorted((round(x * 0.05, 2) for x in range(0, 101)), key=lambda x: (abs(x - cur), x)):
+        if not turn_bad(shot, c) and c + offs[-1] > JUDGE_AFTER and not (_am.applies(shot) and _am.bad(shot, c)):
+            a.pop("off", None)
+            shot["act"] = a
+            shot["t0"] = max(0, int(round(c * FPS)))
+            break
+    return start_of(shot)
+
+
+def turn_errors(shots: list) -> list:
+    return [{"rule": "act_turn", "shot": i, "frame": s.get("a"), "detail": f"act {s['act']['kind']!r} sampled at act time {[round(start_of(s) + o / FPS, 2) for o in offsets(s)]} s: he spins with his back to the lens ({ACT_TURN[s['act']['kind']][0]}-{ACT_TURN[s['act']['kind']][1]} s); start the take where both gate frames face the lens (act_judge.fix_turn)"}
+            for i, s in enumerate(shots) if turn_bad(s)]

@@ -2050,6 +2050,12 @@ PROP_NAMED = [(re.compile(r"\b(guitars?|acoustic)\b", re.I), "guitar"), (re.comp
 WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.0, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.0, "sx": 0.5}, {"a": 0.15, "k": 0.8, "h": 0.9, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]      # Dec 11 (L7: the two k 1.0 entries stay so the variety ledger sees the same wide combos; framing_rules.fix at the end of the plan brings them to k 0.88 = hero >= 40% predicted, see tests) (LIVE round 4): no variant is far (k <= 1.0: the old 1.3 left him 28% tall) or steep (lens elevation <= 33 deg: framing_rules.PIC_EL_MAX)
 CROWD_VARIANTS = [{"a": 0.05, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.45, "k": 0.9, "h": 0.95, "sx": -0.5}, {"a": -0.45, "k": 1.1, "h": 1.05, "sx": 0.5}, {"a": -0.8, "k": 1.0, "h": 1.0, "sx": 0.0}]
 FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.3, "sx": 0.6}, {"an": 0.9, "dk": 1.25, "sx": -0.6}, {"an": -1.0, "dk": 1.0, "sx": 0.0}]
+
+
+def face_next(start: int, kind) -> int | None:
+    """Dec 11 (L9, oprah 4 / 13): the next ledger face variant (index >= start, below FACE_MAX) whose camera side is clear of the act's big prop / partner (framing_rules.FACE_AN_MIN); None = no face picture left for this act"""
+    return next((k for k in range(start, min(FACE_MAX, len(FACE_VARIANTS))) if framing_rules.face_ok(kind, FACE_VARIANTS[k])), None)
+
 # Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
 MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.58, "h": 0.7, "sx": -1.0}, {"a": -0.5, "k": 0.58, "h": 0.7, "sx": 1.0}, {"a": 0.0, "k": 0.45, "h": 0.45, "sx": 0.8}]      # Dec 11 (taylor 8 / 10, messi 10: h 1.3 and k 0.3 / 0.7 put the lens 44-46 deg above him = the top of his head): every mid keeps the lens under 33 deg
 FACE_MAX = 2      # face pictures per reel
@@ -2179,7 +2185,7 @@ def live_picture_cycle(shots: list) -> int:
                         if wide_ok(t):
                             ptype = t
                     elif t == "face":
-                        if led["face"] < min(FACE_MAX, len(FACE_VARIANTS)) and kind not in framing_rules.PIC_NO_FACE:      # Dec 10 (jokic 6): never for an act whose prop passes in front of his face
+                        if face_next(led["face"], kind) is not None and kind not in framing_rules.PIC_NO_FACE:      # Dec 10 (jokic 6): never for an act whose prop passes in front of his face
                             ptype = t
                     elif t == "hand":
                         obj = live_insert_obj(kind, txt, led["objs"])
@@ -2209,7 +2215,7 @@ def live_picture_cycle(shots: list) -> int:
                     if crowd:
                         x["crowd"] = True
                 elif ptype == "face":
-                    x["fr"] = dict(FACE_VARIANTS[led["face"]]); led["face"] += 1
+                    fi = face_next(led["face"], kind); x["fr"] = dict(FACE_VARIANTS[fi]); led["face"] = fi + 1
                 elif ptype == "hand":      # Dec 7 (Sam, Taylor: a giant guitar body filled the frame): a hand cut is the shared INSERT RIG (act.pins): forearms from the bottom doing the act, the object >= 15% of the frame
                     x.pop("pic", None)      # Dec 8: the object (mic / guitar / cash fan) is a NEW one for this reel
                     led["objs"].add(obj)
@@ -2795,7 +2801,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
-LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 

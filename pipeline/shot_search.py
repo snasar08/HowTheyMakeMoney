@@ -362,7 +362,7 @@ class LiveGate:
 
 # ---------------------------------------------------------------- LIVE levers
 
-PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "card_text", "look_repeat", "act_type_repeat")
+PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "card_text", "look_repeat", "act_type_repeat")
 LIKE_NEED = 55.0      # a candidate should be predicted this far (toon.look_pred) from the shots its predecessor still looked like
 
 

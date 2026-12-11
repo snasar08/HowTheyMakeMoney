@@ -677,6 +677,7 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
     from . import act_motion
     from . import act_judge as _aj
     fails += _aj.sit_errors(shots)      # Dec 11 (L7): sit_window - a gate frame of a seated act cut where the paper is not on the desk
+    fails += _aj.turn_errors(shots)      # Dec 11 (L9): act_turn - a gate frame of a spinning act cut (mocap_suit) with his back to the lens
     fails += act_motion.errors(shots)      # Dec 10 round 2: act_idle_plan - both gate frames of a hero act cut sit where the act's measured motion is not idle
     fails += framing_rules.errors(shots)      # Dec 10: card_framing / pair_framing (the gate's card_hidden / face_cut / bystander_big, predicted from the plan)
     from . import toon as _toon
@@ -897,6 +898,13 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a.update({"dx": step[0], "yaw": step[1], "k": round(step[2], 3), "bsFix": n + 1})
             shots[i]["alt"] = a
             done.append(f"shot {i}: a person is cut / too big - camera recentred and backed off (k {a['k']}, yaw {a['yaw']})")
+    from . import act_judge as _aj3
+    for i in sorted(by.get("back_view", set()) | by.get("face_hidden", set()) | by.get("act_turn", set())):      # Dec 11 (L9, oprah 6 mocap_suit spin): the act itself turns his back at that act time - the take replays from a time he faces the lens (a camera swing cannot follow a full turn)
+        if 0 <= i < len(shots) and _aj3.turn_bad(shots[i]):
+            _aj3.fix_turn(shots[i])
+            done.append(f"shot {i}: the act turns his back to the lens at that act time - the take starts at {_aj3.start_of(shots[i]):.2f} s")
+            for r in ("back_view", "face_hidden", "act_turn"):
+                by.get(r, set()).discard(i)      # (the take moved: no camera swing on top)
     for i in sorted(by.get("face_hidden", set())):
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
@@ -1148,6 +1156,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             nxt = next((k for k, v in enumerate(tab) if v not in usedv and not tried & (1 << k) and (shots[i]["pic"] == "mid" or wide_combo({"pic": shots[i]["pic"], "wr": v})[1:] not in {wide_combo(x)[1:] for j, x in enumerate(shots) if j != i and wide_combo(x)})), None)
             if nxt is not None:
                 shots[i]["_wtried"] = tried | (1 << nxt); shots[i]["wr"] = dict(tab[nxt]); done.append(f"shot {i}: picture variant hides something - the next unused camera variant")
+    from . import framing_rules as _fr9
     for i in sorted(by.get("wide_repeat", set()) | by.get("repeated_shot", set()) | by.get("repeated_picture", set()) | {k for k in by.get("subject_occluded", set()) if 0 <= k < len(shots) and shots[k].get("pic") == "face"}):      # Dec 8: a wide / crowd / face picture takes the next UNUSED camera variant of the ledger tables
         if 0 <= i < len(shots) and shots[i].get("pic") in ("wide", "crowd") and shots[i].get("wr"):
             tab = _toon.WIDE_VARIANTS if shots[i]["pic"] == "wide" else _toon.CROWD_VARIANTS
@@ -1158,7 +1167,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 done.append(f"shot {i}: repeated wide - the next unused camera variant {nxt}"); by.get("repeated_shot", set()).discard(i); by.get("repeated_picture", set()).discard(i)
         elif 0 <= i < len(shots) and shots[i].get("pic") == "face" and shots[i].get("fr") and (i in by.get("repeated_shot", set()) or i in by.get("subject_occluded", set())):
             tried = int(shots[i].get("_ftried", 0)); cur = shots[i]["fr"]
-            nxt = next((dict(v) for k, v in enumerate(_toon.FACE_VARIANTS) if v != cur and not tried & (1 << k) and all(x.get("fr") != v for x in shots)), None)
+            nxt = next((dict(v) for k, v in enumerate(_toon.FACE_VARIANTS) if v != cur and not tried & (1 << k) and all(x.get("fr") != v for x in shots) and _fr9.face_ok((shots[i].get("act") or {}).get("kind"), v)), None)      # (L9: never a camera on the side of the act's phone / partner)
             if nxt:
                 shots[i]["_ftried"] = tried | (1 << _toon.FACE_VARIANTS.index(nxt)); shots[i]["fr"] = nxt
                 done.append(f"shot {i}: repeated face - the next unused face camera {nxt}"); by["repeated_shot"].discard(i); by.get("repeated_picture", set()).discard(i)

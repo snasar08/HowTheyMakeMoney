@@ -63,7 +63,8 @@ def bad(shot: dict, start: float | None = None) -> bool:
     if not applies(shot):
         return False
     st = start_of(shot) if start is None else start
-    return any(idle_at(shot["act"]["kind"], t) for t in frames_at(shot, st))
+    from . import act_judge as _aj
+    return any(idle_at(shot["act"]["kind"], t) for t in frames_at(shot, st)) or _aj.turn_bad(shot, st)      # (Dec 11 L9: a start where he spins with his back to the lens is no better than an idle one)
 
 
 def fix(shot: dict, avoid: tuple = ()) -> bool:
