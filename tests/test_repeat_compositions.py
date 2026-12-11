@@ -16,7 +16,7 @@ def test_mirrored_counter_shots_are_the_same_composition():
     assert comp_dist(a, (0.137, 0.2, 0.24, 3.0, "rect")) <= 1.0      # a size tier apart + one degree: still the same picture
     assert comp_dist(a, (0.137, 0.2, 0.269, 19.0, "rect")) > 1.0      # another camera height
     assert comp_dist(a, (0.137, 0.2, 0.269, 4.0, "round")) > 1.0      # another table
-    assert comp_dist(a, (0.40, 0.2, 0.269, 4.0, "rect")) > 1.0      # head far to the side
+    assert comp_dist(a, (0.40, 0.2, 0.269, 4.0, "rect")) <= 1.0 and comp_dist(a, (0.50, 0.2, 0.269, 4.0, "rect")) > 1.0      # 0.26 apart is still the same picture (dx window 0.30); a head far to the side is not
 
 
 def test_gate_compares_with_every_earlier_shot_not_three():
@@ -31,7 +31,7 @@ def test_tea24_repeats_are_caught_by_the_gate():
         pytest.skip("tea24 probe not on this machine")
     shots = json.loads(pj.read_text(encoding="utf-8"))["ah"]["shots"]
     f = repeated_compositions(qg.hero_compositions(json.loads(pf.read_text(encoding="utf-8")), shots))
-    assert {9, 15} <= {x["shot"] for x in f}      # the counter shots 9 and 15 repeat shot 3 (same side or mirrored, same height + size)
+    assert {5, 9, 15} <= {x["shot"] for x in f}      # counter shots 5, 9, 15 repeat shot 3 (same height + size, mirrored or not; dx window 0.30)
 
 
 def test_planner_gives_every_mid_its_own_composition():

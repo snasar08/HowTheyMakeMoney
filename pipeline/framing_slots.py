@@ -198,9 +198,9 @@ def assign_mid_slots(shots: list) -> list:
         ch, cls = choose(pool, hs, boxes, used=used, cls=_table_class(arg), earlier_c=comps), _table_class(arg)
         if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps) <= MARGIN:
             keys = {hands.mid_key(x["act"]["arg"]) for x in (shots[j] for j in mids[:n])}
-            for lay in (1, 2, 0):      # another table class: first one whose (place, class, side) key no earlier mid has
+            for lay, strict in [(x, True) for x in (1, 2, 0)] + [(x, False) for x in (1, 2, 0)]:      # another table class: first one whose (place, class, side) key no earlier mid has, then any
                 c2 = hands.LAY_CLASS[lay]
-                if c2 == cls or (arg.get("spot"), c2, hs) in keys:
+                if c2 == cls or (strict and (arg.get("spot"), c2, hs) in keys):
                     continue
                 alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
                 if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps) > MARGIN:
