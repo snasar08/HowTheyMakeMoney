@@ -108,19 +108,22 @@ export const cone = (g: THREE.Object3D, x: number, y: number, z: number, color: 
   m.position.set(x, y - h / 2, z); m.userData.noFly = true; m.userData.pool = true; g.add(m); return m;
 };
 
-export const lamp = (g: THREE.Object3D, x: number, z: number, night: boolean, col = "#ffcf6b", h = 4.4) => {
+/** Dec 11 (L20, unnamed_big_object on every LIVE ending: the lamp pole and tree balls of the street were bare primitives in view of a swung camera): street furniture is a NAMED group, so the gate knows what it is */
+const named = (g: THREE.Object3D, name: string) => { const n = new THREE.Group(); n.name = name; g.add(n); return n; };
+export const lamp = (g0: THREE.Object3D, x: number, z: number, night: boolean, col = "#ffcf6b", h = 4.4) => {
+  const g = named(g0, "street_lamp");
   const pole = toonMat("#2a2a36");
   cyl(g, 0.07, 0.1, h, pole, x, h / 2, z, 0.015, 8);
   const arm = Math.sign(-x) * 0.9; bxm(g, 0.9, 0.08, 0.08, pole, x + arm / 2, h, z, 0.01);
   const lx = x + arm;
   bxm(g, 0.5, 0.12, 0.3, toonMat("#1c1c26"), lx, h - 0.04, z, 0.01);
   glowBox(g, 0.36, 0.05, 0.2, night ? col : "#fff6d0", lx, h - 0.12, z, night ? 3 : 1.2);
-  if (night) { cone(g, lx, h - 0.15, z, col, h, 1.35, 0.09); streak(g, lx, z + 1.5, col, 5.5, 1.1, 0.4); }
+  if (night) { cone(g0, lx, h - 0.15, z, col, h, 1.35, 0.09); streak(g0, lx, z + 1.5, col, 5.5, 1.1, 0.4); }
 };
-export const hydrant = (g: THREE.Object3D, x: number, z: number) => { cyl(g, 0.14, 0.17, 0.6, toonMat("#e5233b"), x, 0.32, z, 0.02); ball(g, 0.15, toonMat("#e5233b"), x, 0.66, z, 0.02); };
-export const bin = (g: THREE.Object3D, x: number, z: number, c = "#4a8a6a") => { cyl(g, 0.28, 0.24, 0.85, toonMat(c), x, 0.46, z, 0.02); cyl(g, 0.3, 0.3, 0.06, toonMat("#2c4a3a"), x, 0.9, z); };
-export const tree = (g: THREE.Object3D, x: number, z: number, s: number, night: boolean, seed: number) => {
-  const r = seeded(seed); cyl(g, 0.1 * s, 0.14 * s, 1.5 * s, toonMat("#6a4a30"), x, 0.75 * s, z, 0.02, 7);
+export const hydrant = (g0: THREE.Object3D, x: number, z: number) => { const g = named(g0, "fire_hydrant"); cyl(g, 0.14, 0.17, 0.6, toonMat("#e5233b"), x, 0.32, z, 0.02); ball(g, 0.15, toonMat("#e5233b"), x, 0.66, z, 0.02); };
+export const bin = (g0: THREE.Object3D, x: number, z: number, c = "#4a8a6a") => { const g = named(g0, "street_bin"); cyl(g, 0.28, 0.24, 0.85, toonMat(c), x, 0.46, z, 0.02); cyl(g, 0.3, 0.3, 0.06, toonMat("#2c4a3a"), x, 0.9, z); };
+export const tree = (g0: THREE.Object3D, x: number, z: number, s: number, night: boolean, seed: number) => {
+  const g = named(g0, "tree"); const r = seeded(seed); cyl(g, 0.1 * s, 0.14 * s, 1.5 * s, toonMat("#6a4a30"), x, 0.75 * s, z, 0.02, 7);
   const cols = night ? ["#2a6a5a", "#2a8a6a", "#3a5aa0"] : ["#3fae4a", "#58c552", "#2f9a42"];
   for (let i = 0; i < 4; i++) ball(g, (0.62 - i * 0.07) * s, toonMat(cols[i % 3]), x + (r() - 0.5) * 0.5 * s, (1.8 + i * 0.4) * s, z + (r() - 0.5) * 0.4 * s, 0.025, 10);
 };

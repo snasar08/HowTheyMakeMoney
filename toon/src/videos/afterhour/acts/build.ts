@@ -690,7 +690,7 @@ BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4
     if (lookBack) {
       const kx = seg(tt, 0.55, 1.45), kz = seg(tt, 1.45, 1.7), tn = seg(tt, 1.7, 2.0), x0 = 0.55;
       hero.root.position.set(c.heroAt[0] + x0 + (1.17 - x0) * kx, c.heroAt[1], c.heroAt[2] + 0.28 - 0.4 * kz);
-      hero.root.rotation.y = tt < 1.7 ? 1.2 + (Math.PI - 1.2) * seg(tt, 0.9, 1.45) : Math.PI + (0.12 - Math.PI) * tn;      // away into the doorway, then round to face the lens (through the side: a real turn)
+      hero.root.rotation.y = tt < 1.7 ? 1.2 + (0.6 - 1.2) * seg(tt, 0.55, 0.9) : 0.6 + (0.12 - 0.6) * tn;      // Dec 11 (L20, oprah / messi / jokic / taylor last cut: back_view + face_hidden at the gate frames, the old walk-away showed only his back until 1.7 s and the wave after it is idle): he walks to the door three-quarters towards the lens (34 deg), steps into the doorway and faces the lens for the wave: his face is in the picture while he moves
       const pose = tn >= 1 ? ("wave" as const) : ("walk" as const), ex2 = tn >= 1 ? ("laugh" as const) : ("smile" as const);
       hero.set(tt, pose, ex2); return { pose, t: tt, expr: ex2 };
     }

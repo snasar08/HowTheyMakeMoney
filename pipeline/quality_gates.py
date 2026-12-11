@@ -939,8 +939,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: the act turns his back to the lens at that act time - the take starts at {_aj3.start_of(shots[i]):.2f} s")
             for r in ("back_view", "face_hidden", "act_turn"):
                 by.get(r, set()).discard(i)      # (the take moved: no camera swing on top)
+    fh_done: set = set()      # Dec 11 (L20): the face_hidden swing and the back_view swing both turned the SAME cut in one round (+0.45 then -0.45 = back where it began): one swing per cut per round
     for i in sorted(by.get("face_hidden", set())):
         if 0 <= i < len(shots) and not shots[i].get("cam"):
+            fh_done.add(i)
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
             n = int(a.get("faceFix", 0))
             ang = max([float(m) for x in verdict["fails"] if x["rule"] == "face_hidden" and x["shot"] == i for m in re.findall(r"face (\d+(?:\.\d+)?) deg", str(x["detail"]))] or [0.0])
@@ -983,7 +985,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     zones = (plan or {}).get("live_zones") or []
     field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
     for i in sorted(by.get("back_view", set()) | by.get("hero_tiny", set())):      # Dec 11 (LIVE round 4): a wide / mid picture camera moves nearer, lower and straighter on his face (each round 15% closer, azimuth x 0.6, never steeper than 0.9 x); a face picture backs its distance factor in
-        if not (0 <= i < len(shots)) or shots[i].get("cam") or (shots[i].get("act") or {}).get("pins"):
+        if not (0 <= i < len(shots)) or shots[i].get("cam") or (shots[i].get("act") or {}).get("pins") or (i in fh_done and not shots[i].get("pic")):
             continue
         sx = shots[i]
         if sx.get("pic") in ("wide", "mid") and sx.get("wr"):
@@ -1228,7 +1230,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             continue
         if 0 <= i < len(shots) and not shots[i].get("cam"):
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0})
-            a["yaw"] = -0.5 if a.get("yaw", 0) >= 0 else 0.5; a["dy"] = a.get("dy", 0.0) + 0.3
+            a["yaw"] = -0.3 if a.get("yaw", 0) >= 0 else 0.3; a["dy"] = a.get("dy", 0.0) + 0.3      # (Dec 11 L20: +-0.5 turned messi 4 to 66 deg off the lens = back_view; the swing stays inside the 17 deg margin)
             shots[i]["alt"] = a
             done.append(f"shot {i}: repeated picture - swing camera to the other side")
     from . import framing_rules
@@ -1304,28 +1306,6 @@ def _restore(shots: list[dict], before: list[dict], q: int) -> None:
     shots[q].update(copy.deepcopy(before[q]))
 
 
-def idle_cure_by_camera(shots: list[dict], i: int, plan: dict | None, base: set) -> bool:
-    """Dec 11 (L19): an act that is idle only from ONE camera side (raise_trophy at yaw 0: the lifted hands hide behind his own head) is filmed from another side (the act_motion table has rows for yaw -0.45 .. 0.45), the take restarted where it moves;
-    judged on the whole plan (no plan-rule fail added). True when the shot changed"""
-    import copy
-    from . import act_motion
-    sh = shots[i]
-    if not act_motion.applies(sh) or sh.get("pic") or sh.get("cam"):
-        return False
-    a0 = dict(sh.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-    y0 = float(a0.get("yaw") or 0.0)
-    for yaw in sorted((-0.45, -0.25, 0.0, 0.25, 0.45), key=lambda y: (abs(y - y0), y)):
-        if abs(yaw - y0) < 0.1:
-            continue
-        before = copy.deepcopy(sh)
-        sh["alt"] = {**a0, "yaw": yaw}
-        act_motion.fix(sh)
-        if not act_motion.bad(sh) and not (plan_keys(shots, plan) - base):
-            return True
-        shots[i].clear(); shots[i].update(before)
-    return False
-
-
 def idle_cure_by_act(shots: list[dict], i: int, plan: dict | None, base: set) -> str | None:
     """Dec 11 (L19): the camera / the start could not cure an idle cut without breaking another rule, so the ACT changes: another action act that answers the line, moves at the cut's windows
     (act_motion table, this cut's picture kind) and adds no plan-rule fail (judged on the whole plan). Returns the act kind, None = left as it was"""
@@ -1335,16 +1315,30 @@ def idle_cure_by_act(shots: list[dict], i: int, plan: dict | None, base: set) ->
     p = plan or {}
     zones = p.get("live_zones") or []
     tried: tuple = tuple(_t.LIVE_PARTNER_ACTS) + SIT_ACTS
-    for _ in range(4):
+    own = [k for k in dict.fromkeys((shots[q].get("act") or {}).get("kind") for q in (i - 1, i + 1) if 0 <= q < len(shots) and _t.line_id(shots[q]) == _t.line_id(shots[i]) and shots[q].get("build") and not (shots[q].get("act") or {}).get("pins"))
+           if k and k != (shots[i].get("act") or {}).get("kind") and k not in tried]      # Dec 11 (L20, messi 9): the line's OWN other act (its neighbour cut plays it) is a candidate for this one cut when no act of the pool is left
+    for _ in range(4 + len(own)):
         kind = _t.live_other_act(shots, i, str(p.get("live_field") or ""), p.get("live_sport"), zones, tried, loose=True, line_only=True)
+        single = False
+        if not kind:
+            kind = next((k for k in own if k not in tried), None)
+            single = True
         if not kind:
             return None
         tried += (kind,)
         before = copy.deepcopy(shots)
-        ch = _t.live_swap_act(shots, i, kind, line_only=True)
+        ch = _t.live_swap_act(shots, i, kind, single=single, line_only=True)
         for q in ch:
             act_motion.fix(shots[q])
-        if not ch or any(act_motion.bad(shots[q]) for q in ch) or (plan_keys(shots, plan) - base):
+        new = plan_keys(shots, plan) - base
+        if ch and not any(act_motion.bad(shots[q]) for q in ch) and new and {r for r, _ in new} <= {"act_type_repeat"}:      # Dec 11 (L20, messi 9): the new act sits beside the same act of the next cut: the shot-type pass (live_type_vary) re-types one of them - kept only when that leaves no plan fail and no idle cut
+            bad0 = {q for q in range(len(shots)) if act_motion.bad(shots[q])}
+            _t.live_type_vary(shots, zones)
+            if not (plan_keys(shots, plan) - base) and not ({q for q in range(len(shots)) if act_motion.bad(shots[q])} - bad0):
+                return kind
+            shots[:] = [copy.deepcopy(x) for x in before]
+            continue
+        if not ch or any(act_motion.bad(shots[q]) for q in ch) or new:
             for q in ch:
                 _restore(shots, before, q)
             continue
@@ -1354,7 +1348,7 @@ def idle_cure_by_act(shots: list[dict], i: int, plan: dict | None, base: set) ->
 
 def autofix_guarded(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[str]:
     """Dec 11 (L19, cloud 48837707892: the round-1 autofix CREATED act_type_repeat / look_repeat / back_view / act_zone_repeat while it cured idle, 76 fails): the whole shot is judged like BUILD B9's plan repair.
-    A fix that adds a plan-rule fail anywhere (shot_search.PLAN_RULES) is undone (the shot and the cuts of its act run go back); an idle cut left uncured then changes its ACT (idle_cure_by_act)."""
+    A fix that adds a plan-rule fail anywhere (shot_search.PLAN_RULES) is undone (the shot and the cuts of its act run go back); an idle cut left uncured then changes its ACT (idle_cure_by_act). Dec 11 (L20): never its camera side (a yaw swing made back_view / face_hidden / unnamed scenery in 8 cuts of the L19 run)."""
     import copy
     from . import toon as _t
     if not (plan or {}).get("live"):
@@ -1376,13 +1370,35 @@ def autofix_guarded(shots: list[dict], verdict: dict, plan: dict | None = None) 
         done.append(f"shot {q}: the fix is undone - it would break plan rule {rule!r} at shot {j}")
     for i in sorted({x["shot"] for x in verdict["fails"] if x["rule"] == "idle"}):
         if 0 <= i < len(shots) and shots[i] == before[i] and shots[i].get("act") and not (shots[i]["act"] or {}).get("pins"):      # nothing cured it (or the cure was undone)
-            if idle_cure_by_camera(shots, i, plan, plan_keys(shots, plan) | base):
-                done.append(f"shot {i}: IDLE - the act is filmed from another side (act_motion table)")
-                continue
             kind = idle_cure_by_act(shots, i, plan, plan_keys(shots, plan) | base)
             if kind:
-                done.append(f"shot {i}: IDLE - the act changes to {kind!r} (the camera / the start could not cure it without breaking a plan rule)")
+                done.append(f"shot {i}: IDLE - the act changes to {kind!r} (the start could not cure it without breaking a plan rule)")
     return done
+
+
+def fail_score(verdict: dict) -> tuple:
+    """Dec 11 (L20): how bad a round is = (distinct (rule, shot) fails, raw fail entries); lower is better"""
+    f = verdict.get("fails") or []
+    return (len({(x["rule"], x["shot"]) for x in f}), len(f))
+
+
+def _stash_round(prefix: str, r: int) -> Path:
+    """keep round r's stills + probe in <prefix>round<r>/ so a worse later round can be rolled back to a verified picture set"""
+    import shutil
+    d = Path(f"{prefix}round{r}")
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True, exist_ok=True)
+    pre = Path(prefix)
+    for f in pre.parent.glob(pre.name + "*"):
+        if f.is_file() and (f.suffix == ".jpg" or f.name == pre.name + "probe.json") and not f.name.startswith(pre.name + "sheet"):
+            shutil.copy2(f, d / f.name)
+    return d
+
+
+def _unstash_round(prefix: str, d: Path) -> None:
+    import shutil
+    for f in d.iterdir():
+        shutil.copy2(f, Path(prefix).parent / f.name)
 
 
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
@@ -1398,8 +1414,10 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         fl = quick_frames(fl, json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"])
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     frames = ",".join(str(x) for x in fl)
+    best: dict | None = None      # Dec 11 (L20, L19 cloud: round 1 was WORSE than round 0 on 3 of 4 reels): the result is never worse than the best round - its props, verdict and stills come back
     for r in range(rounds):
-        cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        props_text = Path(props_path).read_text(encoding="utf-8")
+        cur = json.loads(props_text)["ah"]["shots"]
 
         assert_shot_frames(cur)
         Path(f"{prefix}gates.json").unlink(missing_ok=True)
@@ -1420,6 +1438,8 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["history"] = hist + [{"round": r, "fails": {k: sorted({x["shot"] for x in verdict["fails"] if x["rule"] == k}) for k in sorted({x["rule"] for x in verdict["fails"]})}}]
         verdict["quick"] = quick
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
+        if rounds > 1 and (best is None or fail_score(verdict) < best["score"]):
+            best = {"score": fail_score(verdict), "round": r, "props": props_text, "verdict": json.loads(json.dumps(verdict, default=str)), "dir": _stash_round(prefix, r)}
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
@@ -1427,6 +1447,16 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["autofix"] = autofix_guarded(props["ah"]["shots"], verdict, props.get("plan"))
         hist.append({"round": r, "fails": {k: sorted({x["shot"] for x in verdict["fails"] if x["rule"] == k}) for k in sorted({x["rule"] for x in verdict["fails"]})}, "autofix": verdict["autofix"]})      # Dec 11 (L19): what each round found and what the autofix did (the final verdict used to hide the round-0 fails the autofix then changed)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
+    if best is not None and best["round"] != verdict.get("round") and best["score"] < fail_score(verdict):      # the last round is worse than an earlier one: keep the earlier one (props, verdict, stills)
+        worse = fail_score(verdict)
+        Path(props_path).write_text(best["props"], encoding="utf-8")
+        _unstash_round(prefix, best["dir"])
+        verdict = {**best["verdict"], "history": verdict.get("history", []), "kept_round": best["round"], "guard": f"round {verdict.get('round')} was worse ({worse[0]} fails) than round {best['round']} ({best['score'][0]}): the props, verdict and stills of round {best['round']} are kept"}
+        Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
+    if best is not None:
+        import shutil
+        for d in Path(prefix).parent.glob(Path(prefix).name + "round*"):
+            shutil.rmtree(d, ignore_errors=True)
     return verdict
 
 
