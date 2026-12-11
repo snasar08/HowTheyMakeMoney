@@ -1,0 +1,303 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 103,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.36 m, hands 0.02 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 123,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.57 m, hands 0.29 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 461,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.06 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 478,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.22 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 574,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.55 m, hands 0.22 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 1.17 m, hands 0.22 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.99 m, hands 0.06 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 17,
+   "frame": 809,
+   "detail": "face 75 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 17,
+   "frame": 821,
+   "detail": "face 153 deg off the camera"
+  },
+  {
+   "rule": "back_view",
+   "shot": 4,
+   "frame": 242,
+   "detail": "face 66 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 809,
+   "detail": "face 75 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 821,
+   "detail": "face 153 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 809,
+   "detail": {
+    "geo": "SphereGeometry",
+    "area": 0.057,
+    "at": [
+     -3.6,
+     2.1,
+     -6.3
+    ],
+    "size": [
+     1.48,
+     1.48,
+     1.4
+    ],
+    "chain": [
+     "Mesh:SphereGeometry@-3.63,2.07,-6.3x1#3fae4a",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 809,
+   "detail": {
+    "geo": "SphereGeometry",
+    "area": 0.057,
+    "at": [
+     -3.6,
+     2.1,
+     -6.3
+    ],
+    "size": [
+     1.48,
+     1.48,
+     1.4
+    ],
+    "chain": [
+     "Mesh:SphereGeometry@0,0,0x1.04#151018",
+     "Mesh:SphereGeometry@-3.63,2.07,-6.3x1#3fae4a",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 821,
+   "detail": {
+    "geo": "SphereGeometry",
+    "area": 0.067,
+    "at": [
+     -3.6,
+     2.1,
+     -6.3
+    ],
+    "size": [
+     1.48,
+     1.48,
+     1.4
+    ],
+    "chain": [
+     "Mesh:SphereGeometry@-3.63,2.07,-6.3x1#3fae4a",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 821,
+   "detail": {
+    "geo": "SphereGeometry",
+    "area": 0.067,
+    "at": [
+     -3.6,
+     2.1,
+     -6.3
+    ],
+    "size": [
+     1.48,
+     1.48,
+     1.4
+    ],
+    "chain": [
+     "Mesh:SphereGeometry@0,0,0x1.04#151018",
+     "Mesh:SphereGeometry@-3.63,2.07,-6.3x1#3fae4a",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 17,
+   "frame": 821,
+   "detail": {
+    "geo": "SphereGeometry",
+    "area": 0.059,
+    "at": [
+     -3.5,
+     2.5,
+     -6
+    ],
+    "size": [
+     1.31,
+     1.31,
+     1.25
+    ],
+    "chain": [
+     "Mesh:SphereGeometry@-3.46,2.53,-6.01x1#58c552",
+     "Group@0,0,0x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 1: blurred-picture difference 25.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 719,
+   "detail": "shot 14 looks like shot 7: blurred-picture difference 27.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 14: blurred-picture difference 33.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.349999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 7,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     17
+    ],
+    "face_hidden": [
+     17
+    ],
+    "idle": [
+     2,
+     9,
+     11,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     11,
+     14,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 17: face hidden, camera yaw 0.45",
+    "shot 17: back view, camera yaw -0.45",
+    "shot 11: repeated picture - moved to the zone 'field' of his world",
+    "shot 14: repeated picture - moved to the zone 'gym' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 17: repeated picture - swing camera to the other side",
+    "shot 2: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 0.5 s",
+    "shot 11: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 16: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 2: the fix is undone - it would break plan rule 'act_type_repeat' at shot 2",
+    "shot 11: the fix is undone - it would break plan rule 'act_idle_plan' at shot 11",
+    "shot 14: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     4,
+     17
+    ],
+    "face_hidden": [
+     17
+    ],
+    "idle": [
+     2,
+     9,
+     11,
+     16
+    ],
+    "repeated_shot": [
+     11,
+     14,
+     17
+    ],
+    "unnamed_big_object": [
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
