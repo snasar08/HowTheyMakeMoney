@@ -1,0 +1,44 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 600,
+   "detail": "a bystander covers 38% of the frame (> 20%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 618,
+   "detail": "a bystander covers 36% of the frame (> 20%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 26.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 54.150000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
