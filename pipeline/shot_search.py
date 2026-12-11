@@ -569,13 +569,15 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
             from . import toon
             from . import quality_gates as qg
             far_ids, zones, nz, far_seen = set(), plan.get("live_zones") or [], len(plan.get("live_zones") or []), {}
-            base_b = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
+            def broken_now(cur: list) -> set:
+                return {(f["rule"], f["shot"]) for f in qg.check_plan(cur, True, nz) if f["rule"] in PLAN_RULES}
+            base_b = broken_now(shots)      # (re-read at the start of every pass and before every pick: the picks of this repair move the baseline, two picks must not break look_repeat / act_type_repeat TOGETHER)
 
             def plan_ok(cur: list, i: int, c: dict) -> bool:      # a repair candidate may not newly break a PLAN rule (zone run, look_repeat, face too dark, framing ...)
                 old = cur[i]
                 cur[i] = c
                 try:
-                    return not ({(f["rule"], f["shot"]) for f in qg.check_plan(cur, True, nz) if f["rule"] in PLAN_RULES} - base_b)
+                    return not (broken_now(cur) - base_b)
                 finally:
                     cur[i] = old
 
@@ -588,11 +590,12 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                 bad = sorted({f["shot"] for f in rep["fails"]})
                 if not bad or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
                     break
+                base_b = broken_now(shots)
                 n_far = far_budget(len(bad), ps)
                 cands = {}
                 for i in bad:      # (every failing shot's candidates in ONE preview call: a page costs ~17 s before its first picture)
                     near_c = list(variants(shots, i, 6, 1 + ps))      # the search's one-lever candidates ...
-                    far_c = [c for c in toon.live_far_levers(shots, i, zones, n_far * 3, ps, far_seen) if plan_ok(shots, i, c)][:n_far]      # ... and the FAR ones (L14): zone x tone x framing together
+                    far_c = toon.live_far_levers(shots, i, zones, n_far, ps, far_seen, accept=lambda c, i=i: plan_ok(shots, i, c))      # ... and the FAR ones (L14): zone x tone x framing together
                     cands[i] = near_c + far_c
                     far_ids.update(id(c) for c in far_c)
                 gate.preview([(j, shots[j]) for j in range(len(shots))] + [(i, c) for i in bad for c in cands[i]])
@@ -606,7 +609,7 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                             continue
                         d = min(pp.dist(pc, o) for o in others)
                         ds.append(d)
-                        if d >= PX_REPAIR_MIN and (best is None or d > best[0]):
+                        if d >= PX_REPAIR_MIN and (best is None or d > best[0]) and plan_ok(shots, i, c):      # (judged against the picks already taken in THIS pass)
                             best = (d, c)
                     out["cand_stats"].append({"pass": ps, "shot": i, "tried": len(cands[i]), "drawn": len(ds), "far": sum(1 for c in cands[i] if id(c) in far_ids), "best": round(max(ds), 1) if ds else None, "over_min": sum(1 for d in ds if d >= PX_REPAIR_MIN)})
                     if best is not None:

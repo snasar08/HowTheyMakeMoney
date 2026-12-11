@@ -2281,10 +2281,13 @@ def hue_shift(hex_colour: str, d: float) -> str:
 def EXTRA_TONE_MIX(main: str, n: int) -> tuple:
     """Dec 11 (L14) the FAR tones, only for the plan check's repair (live_far_levers): 4 / 5 = the zone in a hue a quarter turn either side of his colour, 6 = dusk (walls toward dark navy), 7 = pastel (walls well toward white).
     Far from tones 0-3 in the blurred picture (colour AND brightness), so a repair finds a background no other shot of the reel has."""
-    return (hue_shift(main, 0.25), 0.5) if n == 4 else (hue_shift(main, -0.25), 0.5) if n == 5 else ("#1d2540", 0.45) if n == 6 else ("#fff6e4", 0.62)
+    if n >= 8:      # (L14 pass 2) a SATURATED wall: the blurred picture is mostly wall + floor colour, 19 shots of one reel crowd the pastel / muted part of the colour cube, a strong red / teal / amber ... is the one place still free
+        return FAR_PALETTE[(n - 8) % len(FAR_PALETTE)], 0.66
+    return (hue_shift(main, 0.25), 0.5) if n == 4 else (hue_shift(main, -0.25), 0.5) if n == 5 else ("#1d2540", 0.6) if n == 6 else ("#fff6e4", 0.75)
 
 
-FAR_TONES = (4, 5, 6, 7)
+FAR_PALETTE = ("#d8362c", "#12a58c", "#f0aa14", "#2a5bd0", "#8a3fb0", "#2e8a3a", "#e8579a", "#e8e0d0")
+FAR_TONES = tuple(range(4, 8 + len(FAR_PALETTE)))
 LIVE_TONES = 4      # tone 0 = the zone's own colours, 1 = daylight, 2 = his colour, 3 = the opposite hue
 
 
@@ -3182,11 +3185,11 @@ def _far_framings(s: dict, kind: str | None, crowd: bool, txt: str) -> list:
     return out
 
 
-def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None) -> list:
+def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None, accept=None) -> list:
     """Dec 11 (L14, cloud 48778111010: the plan check's repair found NO candidate >= 35 from every other shot for jokic 6 / messi 3 / taylor 4 / oprah 2: the alternatives were one lever each - another zone OR a tone OR a camera - so
     they still looked like the same picture). The FAR levers pull ZONE x TONE x FRAMING together and add what no table had: the far tones (4-7: quarter-turn hues, dusk, pastel), every camera combination (reverse angle, other wall, size jump),
     every picture type and variant (close-up <-> wide <-> prop). Candidates are ranked by the calibrated prediction (look_pred) against EVERY other shot of the reel, earlier AND later, the best of each zone first
-    (a zone is the lever that moves pixels), `rnd` shifts the sample so a second pass sees other ones. Plan rules are the caller's filter (shot_search.px_check). Returns up to k copies of shot i."""
+    (a zone is the lever that moves pixels), `accept(candidate)` = the caller's plan-rule filter, `rnd` shifts the sample so a second pass sees other ones. Plan rules are the caller's filter (shot_search.px_check). Returns up to k copies of shot i."""
     import random
     s = shots[i]
     a = s.get("act") if isinstance(s.get("act"), dict) else {}
@@ -3228,15 +3231,16 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
     scored.sort(key=lambda x: -x[0])
     groups: dict = {}      # (zone, framing family) -> candidates, best first: the pick takes one of each group in turn, so a pass never is 24 close-ups of one colour
     for pred, key, c in scored:
-        groups.setdefault((c["zi"], re.split(r"[/\d-]", key[2])[0] or "cam"), []).append((key, c))
-    order = sorted(groups, key=lambda g: -next(p for p, _k, c in scored if (c["zi"], re.split(r"[/\d-]", _k[2])[0] or "cam") == g))
+        groups.setdefault((c["zi"], re.split(r"[/\d-]", key[2])[0] or "cam", key[1]), []).append((key, c))
+    order = sorted(groups, key=lambda g: -next(p for p, _k, c in scored if (c["zi"], re.split(r"[/\d-]", _k[2])[0] or "cam", _k[1]) == g))
     out: list = []
     while len(out) < k and any(groups.values()):
         for g in order:
             if groups[g] and len(out) < k:
                 key, c = groups[g].pop(0)
-                done.add(key)
-                out.append(c)
+                if accept is None or accept(c):      # (the caller's plan-rule filter runs lazily, on the candidates the pick reaches: ~2/3 of a raw sample break act_type_repeat / pic_framing; a REJECTED one is not marked done: after a neighbour changed it may pass)
+                    done.add(key)
+                    out.append(c)
     return out
 
 
