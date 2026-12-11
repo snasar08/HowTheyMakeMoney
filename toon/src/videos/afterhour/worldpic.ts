@@ -395,9 +395,9 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       heap.position.set(0, 0, 0.8); }
     // Dec 11 (w15, cloud 48806308318: switch pile wide "unsolvable: presenting" at all 112 compositions, mms shot 1 body_covered 17% by the truck bed + head_edge): the w14 block stood INSIDE the truck's footprint (x -3.1..3.1 against the truck's x -14.5..2.2, z -0.7..3.7) and his stands at z 3.8 / 4.2 lay ~1.5 m from its front face, so his hands were on nothing
     // for the whole carry (every probed frame faces the lens >= 0.69: only hands on a tool are work), and the truck bed hid his legs from a camera behind it. Now the truck parks clear of the block (1.2 m left of it), and BOTH stands are at the block's front face (hands on the copies), 0.6 of the half-width either side of the middle
-    const hb = new THREE.Box3().setFromObject(heap), hw = (hb.max.x - hb.min.x) / 2, zf = hb.max.z + 0.5;
+    const hb = new THREE.Box3().setFromObject(heap), hw = (hb.max.x - hb.min.x) / 2, zf = hb.max.z + 0.3;      // Dec 11 w21 (cloud 48866694459 redbull shots 5 / 6 + mms: hands 0.27-0.30 hero units from the block at pickup / place, presenting): he turns 60% toward his path, so the arms reach ~54 deg off the block face and 0.5 m stood 0.2 m too far; 0.3 m puts the hands on the copies
     const tk = truckIn(g, -(hw + 10.4), 1.5); tk.o.position.x = tk.x1;
-    const A: V3 = [hw * 0.3, 0, zf], B: V3 = [-hw * 0.3, 0, zf + 0.2];      // round 10: both on the ground (gate unsupported)
+    const A: V3 = [hw * 0.3, 0, zf], B: V3 = [-hw * 0.3, 0, zf + 0.05];      // round 10: both on the ground (gate unsupported)
     return { g, act: "load_truck", main: [heap], tools: [heap], wide: { c: [-1, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [0, 4, zf], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row

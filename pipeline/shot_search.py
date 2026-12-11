@@ -310,8 +310,14 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None) 
         ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"])
                   if wp.repeat_key(c, q) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, q, pic))
                   and not (nxt and c["bg"] == nxt["bg"] and c["h"] == nxt["h"] and c["pos"] == nxt["pos"]) and wp.key(c) != wp.key(q["comp"])][:60]
-        for c in spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k):
-            add({"comp": c, "off": off})
+        far = bool(like) and q["kind"] == "act" and bool(off)
+        # Dec 11 (w21, from LIVE's live_far_levers; w19 / w20: switch 2 vs 0 and 7 vs 6, mms 12 vs 1 stayed repeats after 3 rounds: every candidate was ONE lever, another backdrop, with the same tower, the same camera side and the same yaw): a repeated ACT shot takes FAR candidates, the composition
+        # together with the other side of the ring (the side flips with the sign of off: the hero comes from the other side) or a doubled camera yaw (the camera follows his face, so +-1.1 swings it ~30 degrees off the first view): 4 views of the composition in turn
+        views = [off, -off, max(-1.2, min(1.2, 2 * off)), max(-1.2, min(1.2, -2 * off))] if far else [off]
+        sp = spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k)
+        for r in range(len(views)):
+            for n, c in enumerate(sp[:60]):
+                add({"comp": c, "off": views[(n + r) % len(views)]})
         if q["kind"] == "wide" and off:
             for c in [q["comp"]] + ranked[:24]:
                 add({"comp": c, "off": -off})
@@ -345,7 +351,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
     try:
         k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
         k_late = int(os.environ.get("SHOT_SEARCH_K_LATE", "3"))
-        rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3"))
+        rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS") or (10 if (deadline is not None or os.environ.get("SHOT_SEARCH_BUDGET")) else 3))      # Dec 11 (w21: switch w20 ended its 3 rounds at 1343 s of 2640 with 2 repeats open): under a deadline the TIME ends the search, not a round count
         scale = scale or os.environ.get("SHOT_SEARCH_SCALE") or (f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4")
         render = render or stills_render
         slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)

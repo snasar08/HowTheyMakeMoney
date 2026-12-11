@@ -35,6 +35,7 @@ GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 COVER = {"body_covered", "face_covered", "face_dark"}      # Dec 11 (w17, cloud 48821670145: redbull / switch shot 11, the earth wide: body_covered + face_covered + wide_unreadable at all ~100 compositions, never demoted because the demotion needed EVERY rule to be GEOM / EDGE): a scenery mesh between the lens and him, or the lit side turned away, is a fault of the wide's camera too: it demotes like a distance fail
 DEMOTE = GEOM | COVER | {"head_edge", "face_cut", "back_view"}      # Dec 11 (w20, cloud 48843209857 redbull shot 4: the load_truck pile wide failed back_view at all 111 compositions (head 47-52 deg off the lens, 3D 51-56, carry / place at the truck): a wide whose face cannot reach the lens at any composition is an act shot (its own camera frames his face) instead of a wide that cannot pass)
+DEMOTE_WIDE = DEMOTE | {"presenting"}      # Dec 11 (w21, cloud 48866694459 mms shot 7: the walk_row wide failed wide_unreadable AND presenting at all 104 compositions, never demoted because presenting is not a camera rule, so it reached the gate as a 9% speck): once the act phases are spent, a wide that fails a demotable rule at every composition becomes an act shot whatever else it fails; the act's own camera judges the work
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
 LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1.03, 1.06, 1.1, 1.14, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
 LADDER_AFTER = 24        # Dec 11 (w7, cloud 48752237604: redbull / switch / mms plans ended out_of_time at 580 s: a wide was declared unsolvable only after ALL 117 compositions were measured, the distance ladder came after 11 waves of 100-450 candidates): a wide whose best 24 measured compositions fail ONLY by distance (small / cropped / head at the edge) goes to the ladder at once
@@ -406,7 +407,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.clear()
                 continue
         if demote and unsolv and (not need or tight()):      # Dec 11 (w11: also while other parts still need measuring once the plan is tight) (w10, "the line gets a closer shot type"): a wide that no composition, no distance and no act phase can frame (the named thing stays under 20% of the frame whatever the camera) becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it)
-            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done")]
+            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE and zoom.get(u["line"], {}).get("done")]
             for u in dem:
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
@@ -453,7 +454,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.add((pi, key(q["comp"])))
     if not settled and demote:      # Dec 11 (w11, cloud 48773975685 mms: shot 7 wide_unreadable at all 104 compositions, the plan ended before the demotion ran): a wide the plan could not frame by geometry is an act shot for the gate / the shot search, never left as a wide that cannot pass
         for u in list(unsolv):
-            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and parts[u["part"]]["kind"] == "wide":
+            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE and zoom.get(u["line"], {}).get("done") and parts[u["part"]]["kind"] == "wide":
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
                 side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]

@@ -12,7 +12,7 @@ def test_carry_cycle_has_the_short_empty_walk_and_turns_at_the_end_of_the_place(
 
 
 def test_pile_stands_on_the_block_and_the_truck_parks_clear():
-    assert "truckIn(g, -(hw + 10.4), 1.5)" in SRC and "zf = hb.max.z + 0.5" in SRC
+    assert "truckIn(g, -(hw + 10.4), 1.5)" in SRC and "zf = hb.max.z + 0.3" in SRC
 
 
 def test_console_copies_carry_no_loose_pad():
