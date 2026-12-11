@@ -703,6 +703,7 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
             fails.append({"rule": "act_run_look", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {s['act']['kind']!r} right after shot {i - 1} in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"})
     if zones >= 2:      # Dec 11 (L18): act_adjacent - no act twice in a row across a line boundary, a two-person act at most 2 cuts in a row
         fails += _toon.act_adjacent_errors(shots)
+        fails += _toon.act_cap_errors(shots)      # Dec 11 (L22): one act plays at most ACT_CAP cuts per reel
     if zones >= 2:      # Dec 11 (L6): act_type_repeat - consecutive cuts of one act differ in shot type AND camera side
         fails += _toon.act_type_errors(shots)
     if zones >= 2:      # Dec 11 (L3): look_repeat - a zone is never entered twice in the same colour tone / layout variant (the same place is what the gate's repeated_shot cannot tell apart)

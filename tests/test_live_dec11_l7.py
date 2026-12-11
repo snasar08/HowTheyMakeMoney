@@ -26,7 +26,7 @@ def test_fix_shot_brings_every_picture_inside_the_size_rule():
         fr.fix_shot(s)
         assert not fr.pic_cam_bad(s), (pic, k, h, s["wr"])
         assert fr.pic_hero_pct(s) >= fr.PIC_PRED_MIN[pic]
-    f = {"chars": [{}], "act": {"kind": "post_video"}, "pic": "face", "fr": {"an": -0.6, "dk": 1.5, "sx": 0.6}}
+    f = {"chars": [{}], "act": {"kind": "guitar"}, "pic": "face", "fr": {"an": -0.6, "dk": 1.5, "sx": 0.6}}
     fr.fix_shot(f)
     assert f["fr"]["dk"] <= 1.34 and not fr.pic_cam_bad(f)
 

@@ -444,7 +444,7 @@ class LiveGate:
 
 # ---------------------------------------------------------------- LIVE levers
 
-PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "card_text", "look_repeat", "act_type_repeat", "act_adjacent")
+PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "card_text", "look_repeat", "act_type_repeat", "act_adjacent", "act_cap")
 PX_REPAIR_MIN = 35.0      # the plan check swaps a repeated shot for a candidate whose preview is at least this far (gate 34 + 1: the preview reads the gate's distance within ~1, mean error 0.85, max 5.6 on 648 pairs) from EVERY other shot of the reel
 LIKE_NEED = 55.0      # a candidate should be predicted this far (toon.look_pred) from the shots its predecessor still looked like
 

@@ -2845,7 +2845,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
-LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat", "act_adjacent")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat", "act_adjacent", "act_cap")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
@@ -3553,6 +3553,93 @@ def act_adjacent_errors(shots: list) -> list[dict]:
     return fails
 
 
+ACT_CAP = 2      # Dec 11 (L22, oprah: post_video in 6 of 21 shots, messi raise_trophy 8, taylor sing_stage 7): one act plays at most this many hero cuts per reel
+LIVE_CAP_FREE = ("open_door", "home_cheer")
+LIVE_WIDE_ACTS = {"music": ("sing_stage", "guitar"), "creator": ("post_video", "gaming"), "film": ("post_video", "mocap_suit"), "tech": ("type_code",)}      # + the generic work acts below, each still gated by live_act_fits_line (a line is never answered by an act it does not belong to)
+LIVE_WIDE_GENERIC = ("sign_at_desk", "count_cash", "raise_trophy", "slap_card", "point_map", "handshake_deal")
+
+
+def act_cap_errors(shots: list) -> list[dict]:
+    """plan rule act_cap: a hero act (not an insert, not the door / home shot) plays at most ACT_CAP cuts per reel. The cuts after the cap fail, unless the planner stamped them `_capok` = this act
+    (live_cap_acts found no other act that answers that line: the pool is out, never an act the line does not fit)"""
+    seen: dict = {}
+    fails = []
+    for i, s in enumerate(shots):
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        k = a.get("kind")
+        if not s.get("build") or not k or k in LIVE_CAP_FREE or a.get("pins"):
+            continue
+        seen[k] = seen.get(k, 0) + 1
+        if seen[k] > ACT_CAP and s.get("_capok") != k:
+            fails.append({"rule": "act_cap", "shot": i, "frame": s.get("a"), "detail": f"shot {i} is cut {seen[k]} of act {k!r} in this reel (max {ACT_CAP}): another act that answers the line"})
+    return fails
+
+
+def live_cap_pool(shots: list, i: int, field: str, sport: str | None, zones: list | None, counts: dict) -> list[str]:
+    """acts shot i may take under the cap: what its line asks for, his own work, the sport acts, then the generic work acts - all measured (act_motion table), fitting the line, in a zone that allows them,
+    under the cap, and not the act of the cut before / after (a line alternates)"""
+    from . import act_motion
+    s = shots[i]
+    kind = (s.get("act") or {}).get("kind")
+    line = str(s.get("_txt") or s.get("text") or s.get("line") or "")
+    meas = set(act_motion.load())
+    asked = [a for rx, a in LIVE_LINE_ACTS if re.search(rx, line, re.I)]
+    asked = [live_sport_acts(sport)[0] if a == "SPORT" and live_sport_acts(sport) else live_alt_pool(field, sport)[0] if a == "OWN" and live_alt_pool(field, sport) else a for a in asked]
+    pool: list = []
+    for a in asked + list(LIVE_WIDE_ACTS.get(field, ())) + live_sport_acts(sport) + list(live_alt_pool(field, sport)) + list(LIVE_WIDE_GENERIC):
+        if a not in pool and a not in ("SPORT", "OWN"):
+            pool.append(a)
+    near = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j].get("build") and not (shots[j].get("act") or {}).get("pins")}
+    zi = s.get("zi")
+    zs = zones or []
+    return [a for a in pool if a != kind and a in LIVE_ACTION_ACTS and a in meas and counts.get(a, 0) < ACT_CAP and live_act_fits_line(a, line) and a not in LIVE_PARTNER_ACTS and a not in near
+            and (not zs or zi is None or live_zone_allows(a, zs[zi]))]
+
+
+def live_cap_acts(shots: list, zones: list, plan: dict | None = None) -> int:
+    """planner pass for act_cap: every cut past an act's cap takes another act that answers its LINE (single cut: a line alternates two acts), never one a plan rule objects to; a cut with no such act is stamped
+    (`_capok`) and stays. Returns the cuts changed"""
+    from . import quality_gates as qg
+    from . import act_motion
+    p = plan or {}
+    nz = len(zones)
+    rules = LIVE_PLAN_RULES
+    n = 0
+    for s in shots:
+        s.pop("_capok", None)
+    for _ in range(len(shots) * 2):
+        errs = act_cap_errors(shots)
+        if not errs:
+            break
+        done = False
+        for e in reversed(errs):
+            i = e["shot"]
+            counts: dict = {}
+            for q, sq in enumerate(shots):
+                kq = (sq.get("act") or {}).get("kind") if isinstance(sq.get("act"), dict) else None
+                if sq.get("build") and kq and not (sq.get("act") or {}).get("pins"):
+                    counts[kq] = counts.get(kq, 0) + 1
+            base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+            for kind in live_cap_pool(shots, i, str(p.get("live_field") or ""), p.get("live_sport"), zones, counts):
+                old = [dict(x) for x in shots]
+                ch = live_swap_act(shots, i, kind, single=True)
+                for q in ch:
+                    act_motion.fix(shots[q])
+                now = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+                if now - base or any(act_motion.bad(shots[q]) for q in ch):
+                    shots[:] = old
+                    continue
+                n += len(ch)
+                done = True
+                break
+            if done:
+                break
+            shots[i]["_capok"] = (shots[i].get("act") or {}).get("kind")
+        if not done:
+            break
+    return n
+
+
 def live_idle_acts(shots: list, zones: list, plan: dict) -> int:
     """Dec 11 (L19, cloud 48837707892: 22 idle frames over the 4 reels): planner pass for act_idle_plan. act_motion.plan() moved every cut to a window where its act moves at the strict measure; a cut whose act has NO such window
     (open_door after 1.5 s, a face picture of a hand act ...) plays another action act that answers its line and moves at its windows, judged on the whole plan (no plan-rule fail added). Returns the cuts changed"""
@@ -3927,6 +4014,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         act_motion.plan(shots)      # Dec 10 round 2: every hero act cut starts where the measured act motion is not idle (pipeline/act_motion.json)
         live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): a cut with no window where its act moves (at its picture kind) plays another action act of the line instead
         live_adjacent_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 11 (L18): plan rule act_adjacent - no act twice in a row across a line boundary, a two-person act at most 2 cuts in a row
+        live_cap_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 11 (L22): plan rule act_cap - one act plays at most 2 cuts per reel (a line alternates acts that answer it)
         # (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)

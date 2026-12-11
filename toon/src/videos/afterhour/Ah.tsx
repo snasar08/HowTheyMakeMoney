@@ -1014,6 +1014,19 @@ const Inner: React.FC = () => {
         const shift = (dxn: number, dyn: number) => { const w0 = g.getWorldPosition(new THREE.Vector3()), w1 = w0.clone().addScaledVector(rt4, dxn * d4 * tf4 * asp4).addScaledVector(up4, dyn * d4 * tf4); if (g.parent) { g.parent.updateMatrixWorld(true); g.position.copy(g.parent.worldToLocal(w1)); } else g.position.copy(w1); };
         if (y1 + up4d <= 0.9) shift(0, up4d); else if (x0 + sd4 >= -0.9 && x1 + sd4 <= 0.9) shift(sd4, 0); else g.visible = false;
       }
+      // Dec 11 (L22, cloud 48884202825 messi 15 / taylor 7: a model pop box ran x 0.05 .. 1.43 NDC, half of it off the right edge = text_off_screen): AFTER the face dodge every mention pop is inside the frame - slid in when it fits, else not drawn in this picture (the line's other cuts carry it)
+      for (const pp of b.pops) {
+        const g = pp.g; if (!g.visible) continue;
+        g.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(g); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+        for (const sx of [0, 1]) for (const sy of [0, 1]) for (const sz of [0, 1]) { v4.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, sz ? bb.max.z : bb.min.z).project(cam); if (v4.z > 1) ok = false; x0 = Math.min(x0, v4.x); x1 = Math.max(x1, v4.x); y0 = Math.min(y0, v4.y); y1 = Math.max(y1, v4.y); }
+        if (!ok) { g.visible = false; continue; }
+        if (x0 >= -0.97 && x1 <= 0.97 && y0 >= -0.97 && y1 <= 0.97) continue;
+        const d5 = v4.copy(g.getWorldPosition(new THREE.Vector3())).sub(cam.position).dot(fw4), dx5 = x0 < -0.97 ? -0.97 - x0 : x1 > 0.97 ? 0.97 - x1 : 0, dy5 = y0 < -0.97 ? -0.97 - y0 : y1 > 0.97 ? 0.97 - y1 : 0;
+        if (x1 - x0 > 1.94 || y1 - y0 > 1.94) { g.visible = false; continue; }
+        const w0 = g.getWorldPosition(new THREE.Vector3()), w1 = w0.clone().addScaledVector(rt4, dx5 * d5 * tf4 * asp4).addScaledVector(up4, dy5 * d5 * tf4);
+        if (g.parent) { g.parent.updateMatrixWorld(true); g.position.copy(g.parent.worldToLocal(w1)); } else g.position.copy(w1);
+      }
     }
   }
   if (s.build && b.cardMs?.length && !s.hud) {   // Dec 4 (Nintendo v6: 7 of 8 figure cards never on screen): BUILD figure cards are a 2D OVERLAY, never a placard in the room: pinned in the upper third of the frame, popping on their own timing, never occluded, never fighting the camera; they only dodge his head
