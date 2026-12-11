@@ -1,0 +1,270 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/228-hands-perfect-tea.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 9 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.8s
+bundle 30.0s
+bundle 30.0s
+still 15 24.6s
+still 13 26.4s
+still 11 29.3s
+still 41 24.4s
+still 36 25.3s
+still 30 26.8s
+still 67 24.4s
+still 59 24.2s
+still 49 26.1s
+still 82 24.7s
+still 91 28.4s
+still 68 25.4s
+still 105 24.6s
+still 113 26.2s
+still 91 23.0s
+still 126 26.0s
+still 117 23.9s
+still 135 27.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.7s
+bundle 26.1s
+bundle 25.5s
+still 20 25.1s
+still 13 27.0s
+still 18 27.0s
+still 54 25.5s
+still 35 26.6s
+still 45 26.4s
+still 88 25.1s
+still 62 27.9s
+still 70 27.8s
+still 122 26.3s
+still 92 28.3s
+still 95 28.9s
+still 156 26.6s
+still 122 26.4s
+still 120 27.7s
+still 186 26.6s
+still 152 25.0s
+still 145 25.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 32.0s
+bundle 24.2s
+bundle 27.6s
+still 16 27.3s
+still 16 27.7s
+still 20 29.0s
+still 43 28.5s
+still 43 28.2s
+still 54 27.3s
+still 70 27.2s
+still 81 26.8s
+still 88 27.6s
+still 126 25.0s
+still 118 25.3s
+still 97 27.5s
+still 171 25.1s
+still 145 26.2s
+still 128 30.0s
+still 216 22.3s
+still 172 26.8s
+still 162 25.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 34.4s
+bundle 27.7s
+bundle 24.2s
+still 31 25.2s
+still 27 26.1s
+still 27 26.8s
+still 83 24.6s
+still 71 26.1s
+still 72 27.5s
+still 135 24.0s
+still 115 24.9s
+still 117 27.6s
+still 187 26.3s
+still 159 25.1s
+still 162 26.4s
+still 203 25.0s
+still 239 27.7s
+still 207 27.8s
+still 247 26.6s
+still 292 25.7s
+still 256 23.5s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.4s
+bundle 30.4s
+bundle 27.3s
+still 31 27.5s
+still 31 27.6s
+still 27 24.9s
+still 84 25.3s
+still 71 26.8s
+still 83 27.6s
+still 137 26.0s
+still 131 24.6s
+still 115 26.8s
+still 176 24.4s
+still 190 27.0s
+still 159 24.5s
+still 221 25.7s
+still 203 26.6s
+still 242 28.0s
+still 266 23.1s
+still 247 24.1s
+still 294 24.9s
+bundle 6.1s
+still 27 10.9s
+still 72 11.0s
+still 117 11.5s
+still 162 10.7s
+still 207 10.7s
+bundle 4.7s
+bundle 4.7s
+still 11 19.0s
+still 27 19.2s
+still 32 11.1s
+still 61 11.8s
+bundle 5.5s
+bundle 5.7s
+bundle 5.6s
+still 15 24.9s
+still 18 27.0s
+still 27 28.3s
+still 41 24.5s
+still 48 26.7s
+still 72 27.7s
+still 67 25.5s
+still 78 26.8s
+still 117 25.3s
+still 93 25.0s
+still 108 23.1s
+still 162 23.8s
+still 119 25.9s
+still 138 25.2s
+still 207 27.0s
+still 145 23.9s
+still 168 26.3s
+still 252 24.8s
+bundle 7.3s
+still 26 9.6s
+still 70 10.9s
+[shot_search] round 0: 95 candidates (99 rendered, 0 cached, 0 failed), unresolved [2, 4, 10, 15, 16, 17, 18]
+[shot_search] round 1: 32 candidates (119 rendered, 0 cached, 0 failed), unresolved [10, 11, 13, 14, 15, 16, 17, 18]
+[shot_search] {"changed": [1, 2, 3, 4, 6, 8, 12, 13], "unresolved": [10, 11, 13, 14, 15, 16, 17, 18], "rounds": 2, "stopped": "deadline in round 1: 32 of 40 candidates affordable", "renders": 119, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1231.2, "per_still": 29.0}
+[budget] search done: 1240 s of 1920 s
+bundle 3.5s
+still 5 9.9s
+still 13 10.1s
+still 27 10.9s
+still 34 11.0s
+still 48 9.4s
+still 57 9.3s
+still 73 10.7s
+still 81 10.8s
+still 97 11.4s
+still 108 11.3s
+still 126 10.2s
+still 135 10.3s
+still 153 9.9s
+still 165 9.9s
+still 185 10.6s
+still 195 10.7s
+still 214 11.4s
+still 226 11.6s
+still 246 10.1s
+still 256 10.1s
+still 278 10.6s
+still 294 10.6s
+still 323 10.7s
+still 338 10.6s
+still 367 10.7s
+still 383 10.6s
+still 414 10.3s
+still 432 10.3s
+still 466 10.8s
+still 484 10.9s
+still 519 10.9s
+still 537 11.0s
+still 569 9.6s
+still 585 9.5s
+still 614 10.2s
+still 629 10.2s
+still 658 10.9s
+still 674 10.9s
+[gates] deadline before autofix round 1 (216 s left, a round takes 404 s)
+[budget] gate done: 1644 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 10,
+   "frame": 278,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (18% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 16,
+   "frame": 569,
+   "detail": "a forearm shows 3.0 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 15,
+   "frame": 519,
+   "detail": "wall text 0 is only 62% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 18,
+   "frame": 658,
+   "detail": "wall text 0 is only 40% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 153,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.98 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 16,
+   "frame": 569,
+   "detail": "'CylinderGeometry<Group<Group<Scene' sits 1.16 m from the lens and covers 5% of the frame (corner block 33%): something between the camera and the scene"
+  },
+  {
+   "rule": "hands_unlevel",
+   "shot": 16,
+   "frame": 569,
+   "detail": "one hand sits 2.4 hand diameters above the other in a table-height insert (camera pitch -16 deg; > 0.8): the sleeve runs across the picture, not two hands at work"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 519,
+   "detail": "looks like shot 3: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 614,
+   "detail": "insert looks like the earlier insert of shot 6: object-crop SSIM 0.61 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 9,
+  "jersey_colour_warnings": 0
+ }
+}
