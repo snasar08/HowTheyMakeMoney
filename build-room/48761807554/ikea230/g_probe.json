@@ -1,0 +1,3189 @@
+[
+ {
+  "f": 10,
+  "shot": 0,
+  "pose": "walk",
+  "hero": {
+   "hPct": 41.8,
+   "fullH": 41.8,
+   "inFrame": true,
+   "box": [
+    -0.568,
+    -0.452,
+    0.509,
+    0.384
+   ]
+  },
+  "head": {
+   "cx": -0.08,
+   "cy": 0.148,
+   "r": 0.148
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 66,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 2.149,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 0,
+   "hidden": 0,
+   "vis": []
+  }
+ },
+ {
+  "f": 25,
+  "shot": 0,
+  "pose": "walk",
+  "hero": {
+   "hPct": 43.6,
+   "fullH": 43.6,
+   "inFrame": true,
+   "box": [
+    -0.354,
+    -0.475,
+    0.775,
+    0.397
+   ]
+  },
+  "head": {
+   "cx": 0.128,
+   "cy": 0.154,
+   "r": 0.155
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 76,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.489,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 0,
+   "hidden": 0,
+   "vis": []
+  }
+ },
+ {
+  "f": 59,
+  "shot": 1,
+  "pose": "walk",
+  "hero": {
+   "hPct": 40.1,
+   "fullH": 40.1,
+   "inFrame": true,
+   "box": [
+    -0.294,
+    -0.517,
+    0.89,
+    0.286
+   ]
+  },
+  "head": {
+   "cx": 0.282,
+   "cy": 0.059,
+   "r": 0.137
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 44,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 18,
+   "hidden": 16,
+   "vis": [
+    [
+     -0.35,
+     0.78,
+     0.46,
+     0.61
+    ],
+    [
+     -0.83,
+     -0.51,
+     0.42,
+     0.67
+    ]
+   ]
+  }
+ },
+ {
+  "f": 84,
+  "shot": 1,
+  "pose": "stand",
+  "hero": {
+   "hPct": 36.2,
+   "fullH": 36.2,
+   "inFrame": true,
+   "box": [
+    -0.175,
+    -0.511,
+    0.897,
+    0.213
+   ]
+  },
+  "head": {
+   "cx": 0.282,
+   "cy": 0.03,
+   "r": 0.129
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 58,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.797,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 18,
+   "hidden": 17,
+   "vis": [
+    [
+     0.21,
+     0.57,
+     0.43,
+     0.68
+    ]
+   ]
+  }
+ },
+ {
+  "f": 127,
+  "shot": 2,
+  "pose": "stand",
+  "hero": {
+   "hPct": 53,
+   "fullH": 53,
+   "inFrame": true,
+   "box": [
+    -1.023,
+    -0.674,
+    0.409,
+    0.386
+   ]
+  },
+  "head": {
+   "cx": -0.399,
+   "cy": 0.089,
+   "r": 0.179
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 26,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.327,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 18,
+   "hidden": 16,
+   "vis": [
+    [
+     -0.37,
+     0.42,
+     0.47,
+     0.63
+    ],
+    [
+     -0.78,
+     -0.44,
+     0.46,
+     0.75
+    ]
+   ]
+  }
+ },
+ {
+  "f": 146,
+  "shot": 2,
+  "pose": "stand",
+  "hero": {
+   "hPct": 52.5,
+   "fullH": 52.5,
+   "inFrame": true,
+   "box": [
+    -1.028,
+    -0.658,
+    0.403,
+    0.391
+   ]
+  },
+  "head": {
+   "cx": -0.411,
+   "cy": 0.108,
+   "r": 0.18
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 25,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.231,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 18,
+   "hidden": 16,
+   "vis": [
+    [
+     -0.26,
+     0.54,
+     0.51,
+     0.66
+    ],
+    [
+     -0.68,
+     -0.33,
+     0.49,
+     0.78
+    ]
+   ]
+  }
+ },
+ {
+  "f": 187,
+  "shot": 3,
+  "pose": "sit",
+  "hero": {
+   "hPct": 55.8,
+   "fullH": 55.8,
+   "inFrame": true,
+   "box": [
+    -1.048,
+    -0.537,
+    0.624,
+    0.579
+   ]
+  },
+  "head": {
+   "cx": -0.333,
+   "cy": 0.189,
+   "r": 0.221
+  },
+  "headHidden": 0,
+  "camEl": -2,
+  "face": {
+   "ang": 50,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.547,
+     0.509,
+     0.547,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.21,
+     0.15,
+     0.51,
+     0.81
+    ]
+   ]
+  }
+ },
+ {
+  "f": 196,
+  "shot": 3,
+  "pose": "sit",
+  "hero": {
+   "hPct": 55.8,
+   "fullH": 55.8,
+   "inFrame": true,
+   "box": [
+    -1.047,
+    -0.538,
+    0.629,
+    0.577
+   ]
+  },
+  "head": {
+   "cx": -0.334,
+   "cy": 0.188,
+   "r": 0.221
+  },
+  "headHidden": 0,
+  "camEl": -1,
+  "face": {
+   "ang": 51,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 0.491,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.547,
+     0.509,
+     0.547,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.2,
+     0.16,
+     0.51,
+     0.81
+    ]
+   ]
+  }
+ },
+ {
+  "f": 232,
+  "shot": 4,
+  "pose": "sit",
+  "hero": {
+   "hPct": 60.5,
+   "fullH": 60.5,
+   "inFrame": true,
+   "box": [
+    -0.849,
+    -0.467,
+    0.833,
+    0.743
+   ]
+  },
+  "head": {
+   "cx": 0,
+   "cy": 0.326,
+   "r": 0.237
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 14,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 0.491,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.36,
+     0.642,
+     0.36,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 19,
+   "vis": []
+  }
+ },
+ {
+  "f": 240,
+  "shot": 4,
+  "pose": "sit",
+  "hero": {
+   "hPct": 60.3,
+   "fullH": 60.3,
+   "inFrame": true,
+   "box": [
+    -0.845,
+    -0.471,
+    0.846,
+    0.735
+   ]
+  },
+  "head": {
+   "cx": 0,
+   "cy": 0.323,
+   "r": 0.237
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 13,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 0.53,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.365,
+     0.639,
+     0.365,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 19,
+   "vis": []
+  }
+ },
+ {
+  "f": 276,
+  "shot": 5,
+  "pose": "sit",
+  "hero": {
+   "hPct": 38.9,
+   "fullH": 38.9,
+   "inFrame": true,
+   "box": [
+    -0.774,
+    -0.545,
+    0.425,
+    0.234
+   ]
+  },
+  "head": {
+   "cx": -0.248,
+   "cy": -0.021,
+   "r": 0.161
+  },
+  "headHidden": 0,
+  "camEl": 1,
+  "face": {
+   "ang": 49,
+   "fl": 0.414
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 0.462,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.18,
+     0.95,
+     0.39,
+     0.52
+    ],
+    [
+     -0.19,
+     0.12,
+     0.36,
+     0.62
+    ]
+   ]
+  }
+ },
+ {
+  "f": 285,
+  "shot": 5,
+  "pose": "sit",
+  "hero": {
+   "hPct": 38.7,
+   "fullH": 38.7,
+   "inFrame": true,
+   "box": [
+    -0.775,
+    -0.547,
+    0.429,
+    0.228
+   ]
+  },
+  "head": {
+   "cx": -0.247,
+   "cy": -0.021,
+   "r": 0.161
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 50,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": true,
+   "seat": true
+  },
+  "motion": 0.53,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1943",
+    "want": "1943"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1943",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.17,
+     0.94,
+     0.39,
+     0.52
+    ],
+    [
+     -0.2,
+     0.11,
+     0.37,
+     0.63
+    ]
+   ]
+  }
+ },
+ {
+  "f": 321,
+  "shot": 6,
+  "pose": "stand",
+  "hero": {
+   "hPct": 36.4,
+   "fullH": 36.4,
+   "inFrame": true,
+   "box": [
+    -0.987,
+    -0.65,
+    0.256,
+    0.078
+   ]
+  },
+  "head": {
+   "cx": -0.393,
+   "cy": -0.107,
+   "r": 0.127
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 1,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.42,
+     -0.14,
+     0.23,
+     0.45
+    ]
+   ]
+  }
+ },
+ {
+  "f": 327,
+  "shot": 6,
+  "pose": "stand",
+  "hero": {
+   "hPct": 36.4,
+   "fullH": 36.4,
+   "inFrame": true,
+   "box": [
+    -0.957,
+    -0.65,
+    0.284,
+    0.079
+   ]
+  },
+  "head": {
+   "cx": -0.365,
+   "cy": -0.107,
+   "r": 0.127
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 0,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.899,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.44,
+     -0.16,
+     0.23,
+     0.45
+    ],
+    [
+     -0.81,
+     0.94,
+     -0.53,
+     -0.4
+    ]
+   ]
+  }
+ },
+ {
+  "f": 362,
+  "shot": 7,
+  "pose": "stand",
+  "hero": {
+   "hPct": 53.6,
+   "fullH": 53.6,
+   "inFrame": true,
+   "box": [
+    -1.113,
+    -0.7,
+    0.617,
+    0.373
+   ]
+  },
+  "head": {
+   "cx": -0.321,
+   "cy": 0.053,
+   "r": 0.169
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 27,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.899,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.01,
+     0.69,
+     0.34,
+     0.51
+    ],
+    [
+     -0.25,
+     -0.21,
+     -0.2,
+     -0.18
+    ]
+   ]
+  }
+ },
+ {
+  "f": 368,
+  "shot": 7,
+  "pose": "stand",
+  "hero": {
+   "hPct": 53.6,
+   "fullH": 53.6,
+   "inFrame": true,
+   "box": [
+    -1.107,
+    -0.701,
+    0.622,
+    0.371
+   ]
+  },
+  "head": {
+   "cx": -0.317,
+   "cy": 0.053,
+   "r": 0.169
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 27,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.661,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.02,
+     0.7,
+     0.34,
+     0.51
+    ],
+    [
+     -0.25,
+     -0.21,
+     -0.2,
+     -0.18
+    ]
+   ]
+  }
+ },
+ {
+  "f": 402,
+  "shot": 8,
+  "pose": "stand",
+  "hero": {
+   "hPct": 61.3,
+   "fullH": 61.3,
+   "inFrame": true,
+   "box": [
+    -0.851,
+    -0.75,
+    1.096,
+    0.475
+   ]
+  },
+  "head": {
+   "cx": -0.025,
+   "cy": 0.149,
+   "r": 0.199
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 48,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.833,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.02,
+     0.84,
+     0.57,
+     0.72
+    ],
+    [
+     -0.4,
+     -0.05,
+     0.55,
+     0.84
+    ]
+   ]
+  }
+ },
+ {
+  "f": 408,
+  "shot": 8,
+  "pose": "stand",
+  "hero": {
+   "hPct": 61.2,
+   "fullH": 61.2,
+   "inFrame": true,
+   "box": [
+    -0.83,
+    -0.751,
+    1.123,
+    0.474
+   ]
+  },
+  "head": {
+   "cx": 0,
+   "cy": 0.149,
+   "r": 0.199
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 49,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.84,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "1958",
+    "want": "1958"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "1958",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.01,
+     0.81,
+     0.57,
+     0.72
+    ],
+    [
+     -0.43,
+     -0.08,
+     0.55,
+     0.84
+    ]
+   ]
+  }
+ },
+ {
+  "f": 437,
+  "shot": 9,
+  "pose": "stand",
+  "hero": {
+   "hPct": 75,
+   "fullH": 75,
+   "inFrame": true,
+   "box": [
+    -1.53,
+    -0.773,
+    0.811,
+    0.727
+   ]
+  },
+  "head": {
+   "cx": -0.341,
+   "cy": 0.302,
+   "r": 0.233
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 10,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 19,
+   "vis": []
+  }
+ },
+ {
+  "f": 453,
+  "shot": 9,
+  "pose": "stand",
+  "hero": {
+   "hPct": 75,
+   "fullH": 75,
+   "inFrame": true,
+   "box": [
+    -1.54,
+    -0.769,
+    0.806,
+    0.73
+   ]
+  },
+  "head": {
+   "cx": -0.35,
+   "cy": 0.305,
+   "r": 0.233
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 11,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.512,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 19,
+   "vis": []
+  }
+ },
+ {
+  "f": 485,
+  "shot": 10,
+  "pose": "stand",
+  "hero": {
+   "hPct": 35.8,
+   "fullH": 35.8,
+   "inFrame": true,
+   "box": [
+    -0.824,
+    -0.638,
+    0.307,
+    0.079
+   ]
+  },
+  "head": {
+   "cx": -0.343,
+   "cy": -0.102,
+   "r": 0.127
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 31,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.51,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.91,
+     0.11,
+     0.28,
+     0.39
+    ],
+    [
+     0.25,
+     0.56,
+     0.25,
+     0.47
+    ]
+   ]
+  }
+ },
+ {
+  "f": 502,
+  "shot": 10,
+  "pose": "stand",
+  "hero": {
+   "hPct": 37.3,
+   "fullH": 37.3,
+   "inFrame": true,
+   "box": [
+    -0.842,
+    -0.644,
+    0.318,
+    0.102
+   ]
+  },
+  "head": {
+   "cx": -0.344,
+   "cy": -0.095,
+   "r": 0.13
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 29,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.845,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.91,
+     0.12,
+     0.3,
+     0.4
+    ],
+    [
+     0.27,
+     0.58,
+     0.26,
+     0.48
+    ]
+   ]
+  }
+ },
+ {
+  "f": 534,
+  "shot": 11,
+  "pose": "stand",
+  "hero": {
+   "hPct": 55.2,
+   "fullH": 55.2,
+   "inFrame": true,
+   "box": [
+    -1.245,
+    -0.691,
+    0.591,
+    0.413
+   ]
+  },
+  "head": {
+   "cx": -0.345,
+   "cy": 0.089,
+   "r": 0.178
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 5,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.51,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.36,
+     -0.03,
+     0.37,
+     0.64
+    ]
+   ]
+  }
+ },
+ {
+  "f": 550,
+  "shot": 11,
+  "pose": "stand",
+  "hero": {
+   "hPct": 56.1,
+   "fullH": 56.1,
+   "inFrame": true,
+   "box": [
+    -1.237,
+    -0.695,
+    0.597,
+    0.428
+   ]
+  },
+  "head": {
+   "cx": -0.338,
+   "cy": 0.086,
+   "r": 0.178
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 4,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.879,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.38,
+     -0.05,
+     0.38,
+     0.64
+    ]
+   ]
+  }
+ },
+ {
+  "f": 588,
+  "shot": 12,
+  "pose": "stand",
+  "hero": {
+   "hPct": 54.4,
+   "fullH": 54.4,
+   "inFrame": true,
+   "box": [
+    -0.877,
+    -0.721,
+    0.775,
+    0.367
+   ]
+  },
+  "head": {
+   "cx": -0.234,
+   "cy": 0.085,
+   "r": 0.181
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 43,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.782,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "500+",
+    "want": "500+"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "500+",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     0.3,
+     0.65,
+     0.48,
+     0.75
+    ]
+   ]
+  }
+ },
+ {
+  "f": 600,
+  "shot": 12,
+  "pose": "stand",
+  "hero": {
+   "hPct": 54.5,
+   "fullH": 54.5,
+   "inFrame": true,
+   "box": [
+    -0.876,
+    -0.72,
+    0.775,
+    0.369
+   ]
+  },
+  "head": {
+   "cx": -0.235,
+   "cy": 0.084,
+   "r": 0.181
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 42,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.261,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "500+",
+    "want": "500+"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "500+",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     0.31,
+     0.66,
+     0.49,
+     0.75
+    ]
+   ]
+  }
+ },
+ {
+  "f": 638,
+  "shot": 13,
+  "pose": "stand",
+  "hero": {
+   "hPct": 55,
+   "fullH": 55,
+   "inFrame": true,
+   "box": [
+    -0.959,
+    -0.634,
+    0.866,
+    0.467
+   ]
+  },
+  "head": {
+   "cx": -0.205,
+   "cy": 0.096,
+   "r": 0.179
+  },
+  "headHidden": 0,
+  "camEl": -7,
+  "face": {
+   "ang": 51,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.782,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "500+",
+    "want": "500+"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "500+",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.02,
+     0.3,
+     0.2,
+     0.46
+    ]
+   ]
+  }
+ },
+ {
+  "f": 649,
+  "shot": 13,
+  "pose": "stand",
+  "hero": {
+   "hPct": 56.8,
+   "fullH": 56.8,
+   "inFrame": true,
+   "box": [
+    -0.979,
+    -0.634,
+    0.888,
+    0.501
+   ]
+  },
+  "head": {
+   "cx": -0.212,
+   "cy": 0.114,
+   "r": 0.183
+  },
+  "headHidden": 0,
+  "camEl": -7,
+  "face": {
+   "ang": 50,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.255,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "500+",
+    "want": "500+"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "500+",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.01,
+     0.32,
+     0.21,
+     0.47
+    ]
+   ]
+  }
+ },
+ {
+  "f": 687,
+  "shot": 14,
+  "pose": "stand",
+  "hero": {
+   "hPct": 38,
+   "fullH": 38,
+   "inFrame": true,
+   "box": [
+    -1.059,
+    -0.673,
+    0.322,
+    0.087
+   ]
+  },
+  "head": {
+   "cx": -0.415,
+   "cy": -0.108,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 9,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.746,
+  "idle": false,
+  "town": {
+   "n": 18,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "60",
+    "want": "60"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "60",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 15,
+   "vis": [
+    [
+     -0.31,
+     0.32,
+     0.25,
+     0.38
+    ],
+    [
+     0.37,
+     0.65,
+     0.24,
+     0.48
+    ],
+    [
+     -0.96,
+     -0.3,
+     0.45,
+     0.77
+    ],
+    [
+     -0.43,
+     -0.39,
+     -0.27,
+     -0.25
+    ]
+   ]
+  }
+ },
+ {
+  "f": 691,
+  "shot": 14,
+  "pose": "stand",
+  "hero": {
+   "hPct": 38,
+   "fullH": 38,
+   "inFrame": true,
+   "box": [
+    -1.059,
+    -0.673,
+    0.323,
+    0.087
+   ]
+  },
+  "head": {
+   "cx": -0.415,
+   "cy": -0.108,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 10,
+   "fl": 0.413
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.302,
+  "idle": false,
+  "town": {
+   "n": 18,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "60",
+    "want": "60"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "60",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 15,
+   "vis": [
+    [
+     -0.3,
+     0.33,
+     0.25,
+     0.38
+    ],
+    [
+     0.38,
+     0.65,
+     0.24,
+     0.48
+    ],
+    [
+     -0.95,
+     -0.3,
+     0.45,
+     0.77
+    ],
+    [
+     -0.43,
+     -0.39,
+     -0.27,
+     -0.25
+    ]
+   ]
+  }
+ },
+ {
+  "f": 725,
+  "shot": 15,
+  "pose": "stand",
+  "hero": {
+   "hPct": 55.6,
+   "fullH": 55.6,
+   "inFrame": true,
+   "box": [
+    -1.173,
+    -0.663,
+    0.585,
+    0.449
+   ]
+  },
+  "head": {
+   "cx": -0.433,
+   "cy": 0.109,
+   "r": 0.177
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 49,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.352,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "60",
+    "want": "60"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "60",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 2,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.13,
+     0.93,
+     0.39,
+     0.53
+    ],
+    [
+     -0.26,
+     0.07,
+     0.37,
+     0.64
+    ]
+   ]
+  }
+ },
+ {
+  "f": 729,
+  "shot": 15,
+  "pose": "stand",
+  "hero": {
+   "hPct": 55.5,
+   "fullH": 55.5,
+   "inFrame": true,
+   "box": [
+    -1.173,
+    -0.676,
+    0.584,
+    0.435
+   ]
+  },
+  "head": {
+   "cx": -0.433,
+   "cy": 0.098,
+   "r": 0.177
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 48,
+   "fl": 0.416
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.221,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "60",
+    "want": "60"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "60",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 2,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.14,
+     0.93,
+     0.39,
+     0.53
+    ],
+    [
+     -0.25,
+     0.08,
+     0.37,
+     0.64
+    ]
+   ]
+  }
+ },
+ {
+  "f": 763,
+  "shot": 16,
+  "pose": "walk",
+  "hero": {
+   "hPct": 72.3,
+   "fullH": 72.3,
+   "inFrame": true,
+   "box": [
+    -1.073,
+    -0.761,
+    1.218,
+    0.685
+   ]
+  },
+  "head": {
+   "cx": -0.016,
+   "cy": 0.264,
+   "r": 0.233
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 34,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.441,
+     0.584,
+     0.441,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.78,
+     -0.72,
+     -0.03,
+     0.01
+    ]
+   ]
+  }
+ },
+ {
+  "f": 767,
+  "shot": 16,
+  "pose": "walk",
+  "hero": {
+   "hPct": 71.5,
+   "fullH": 71.5,
+   "inFrame": true,
+   "box": [
+    -1.085,
+    -0.745,
+    1.262,
+    0.685
+   ]
+  },
+  "head": {
+   "cx": -0.026,
+   "cy": 0.277,
+   "r": 0.236
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 33,
+   "fl": 0.403
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.934,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.421,
+     0.599,
+     0.421,
+     0.9
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 19,
+   "vis": []
+  }
+ },
+ {
+  "f": 800,
+  "shot": 17,
+  "pose": "walk",
+  "hero": {
+   "hPct": 60.4,
+   "fullH": 60.4,
+   "inFrame": true,
+   "box": [
+    -1.19,
+    -0.751,
+    0.762,
+    0.456
+   ]
+  },
+  "head": {
+   "cx": -0.305,
+   "cy": 0.082,
+   "r": 0.179
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 16,
+   "fl": 0.418
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.199,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.13,
+     0.91,
+     0.49,
+     0.68
+    ],
+    [
+     -0.12,
+     -0.07,
+     -0.14,
+     -0.11
+    ]
+   ]
+  }
+ },
+ {
+  "f": 804,
+  "shot": 17,
+  "pose": "walk",
+  "hero": {
+   "hPct": 59.7,
+   "fullH": 59.7,
+   "inFrame": true,
+   "box": [
+    -1.171,
+    -0.745,
+    0.784,
+    0.449
+   ]
+  },
+  "head": {
+   "cx": -0.285,
+   "cy": 0.083,
+   "r": 0.18
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 18,
+   "fl": 0.418
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.186,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.13,
+     0.9,
+     0.49,
+     0.68
+    ],
+    [
+     -0.13,
+     -0.08,
+     -0.14,
+     -0.11
+    ]
+   ]
+  }
+ },
+ {
+  "f": 837,
+  "shot": 18,
+  "pose": "walk",
+  "hero": {
+   "hPct": 36.7,
+   "fullH": 36.7,
+   "inFrame": true,
+   "box": [
+    -0.972,
+    -0.644,
+    0.265,
+    0.089
+   ]
+  },
+  "head": {
+   "cx": -0.446,
+   "cy": -0.108,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 50,
+   "fl": 0.416
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.323,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.15,
+     0.87,
+     0.27,
+     0.38
+    ],
+    [
+     -0.19,
+     0.09,
+     0.24,
+     0.46
+    ]
+   ]
+  }
+ },
+ {
+  "f": 841,
+  "shot": 18,
+  "pose": "walk",
+  "hero": {
+   "hPct": 36.1,
+   "fullH": 36.1,
+   "inFrame": true,
+   "box": [
+    -0.998,
+    -0.633,
+    0.232,
+    0.089
+   ]
+  },
+  "head": {
+   "cx": -0.475,
+   "cy": -0.108,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 3,
+  "face": {
+   "ang": 50,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.396,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [
+   {
+    "shown": "€44.6 BILLION",
+    "want": "€44.6 BILLION"
+   }
+  ],
+  "cardBoxes": [
+   {
+    "text": "€44.6 BILLION",
+    "box": [
+     -0.62,
+     0.438,
+     0.62,
+     0.882
+    ]
+   }
+  ],
+  "panels": [],
+  "text": {
+   "n": 1,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.17,
+     0.89,
+     0.27,
+     0.38
+    ],
+    [
+     -0.17,
+     0.12,
+     0.24,
+     0.46
+    ]
+   ]
+  }
+ },
+ {
+  "f": 866,
+  "shot": 19,
+  "pose": "stand",
+  "hero": {
+   "hPct": 60.4,
+   "fullH": 60.4,
+   "inFrame": true,
+   "box": [
+    -1.159,
+    -0.712,
+    0.758,
+    0.497
+   ]
+  },
+  "head": {
+   "cx": -0.349,
+   "cy": 0.132,
+   "r": 0.191
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 51,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.03,
+     0.84,
+     0.44,
+     0.58
+    ],
+    [
+     -0.38,
+     -0.04,
+     0.42,
+     0.7
+    ]
+   ]
+  }
+ },
+ {
+  "f": 880,
+  "shot": 19,
+  "pose": "stand",
+  "hero": {
+   "hPct": 60.5,
+   "fullH": 60.5,
+   "inFrame": true,
+   "box": [
+    -1.158,
+    -0.71,
+    0.756,
+    0.5
+   ]
+  },
+  "head": {
+   "cx": -0.351,
+   "cy": 0.132,
+   "r": 0.191
+  },
+  "headHidden": 0,
+  "camEl": 0,
+  "face": {
+   "ang": 51,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.648,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     0.04,
+     0.85,
+     0.44,
+     0.59
+    ],
+    [
+     -0.36,
+     -0.02,
+     0.42,
+     0.7
+    ]
+   ]
+  }
+ },
+ {
+  "f": 907,
+  "shot": 20,
+  "pose": "stand",
+  "hero": {
+   "hPct": 88.9,
+   "fullH": 88.9,
+   "inFrame": true,
+   "box": [
+    -1.6,
+    -0.91,
+    1.087,
+    0.868
+   ]
+  },
+  "head": {
+   "cx": -0.287,
+   "cy": 0.328,
+   "r": 0.252
+  },
+  "headHidden": 0,
+  "camEl": 4,
+  "face": {
+   "ang": 0,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.755,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.85,
+     0.07,
+     0.76,
+     0.94
+    ],
+    [
+     -0.79,
+     -0.73,
+     0.04,
+     0.08
+    ]
+   ]
+  }
+ },
+ {
+  "f": 921,
+  "shot": 20,
+  "pose": "stand",
+  "hero": {
+   "hPct": 88.1,
+   "fullH": 88.1,
+   "inFrame": true,
+   "box": [
+    -1.579,
+    -0.914,
+    1.113,
+    0.847
+   ]
+  },
+  "head": {
+   "cx": -0.269,
+   "cy": 0.328,
+   "r": 0.252
+  },
+  "headHidden": 0,
+  "camEl": 5,
+  "face": {
+   "ang": 3,
+   "fl": 0.411
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.145,
+  "idle": true,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.81,
+     0.11,
+     0.76,
+     0.95
+    ],
+    [
+     -0.75,
+     -0.69,
+     0.05,
+     0.08
+    ]
+   ]
+  }
+ },
+ {
+  "f": 947,
+  "shot": 21,
+  "pose": "stand",
+  "hero": {
+   "hPct": 54.1,
+   "fullH": 54.1,
+   "inFrame": true,
+   "box": [
+    -1.033,
+    -0.622,
+    0.703,
+    0.459
+   ]
+  },
+  "head": {
+   "cx": -0.316,
+   "cy": 0.081,
+   "r": 0.175
+  },
+  "headHidden": 0,
+  "camEl": -7,
+  "face": {
+   "ang": 45,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.129,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.05,
+     0.28,
+     0.2,
+     0.45
+    ]
+   ]
+  }
+ },
+ {
+  "f": 961,
+  "shot": 21,
+  "pose": "stand",
+  "hero": {
+   "hPct": 53.8,
+   "fullH": 53.8,
+   "inFrame": true,
+   "box": [
+    -1.033,
+    -0.626,
+    0.703,
+    0.451
+   ]
+  },
+  "head": {
+   "cx": -0.316,
+   "cy": 0.081,
+   "r": 0.175
+  },
+  "headHidden": 0,
+  "camEl": -7,
+  "face": {
+   "ang": 46,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 0.764,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 18,
+   "vis": [
+    [
+     -0.05,
+     0.28,
+     0.2,
+     0.45
+    ]
+   ]
+  }
+ },
+ {
+  "f": 986,
+  "shot": 22,
+  "pose": "walk",
+  "hero": {
+   "hPct": 37.1,
+   "fullH": 37.1,
+   "inFrame": true,
+   "box": [
+    -1.123,
+    -0.642,
+    0.194,
+    0.1
+   ]
+  },
+  "head": {
+   "cx": -0.483,
+   "cy": -0.109,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 22,
+   "fl": 0.412
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.38,
+     -0.09,
+     0.24,
+     0.47
+    ],
+    [
+     -0.94,
+     -0.89,
+     -0.28,
+     -0.25
+    ]
+   ]
+  }
+ },
+ {
+  "f": 997,
+  "shot": 22,
+  "pose": "stand",
+  "hero": {
+   "hPct": 37.9,
+   "fullH": 37.9,
+   "inFrame": true,
+   "box": [
+    -1.096,
+    -0.64,
+    0.224,
+    0.119
+   ]
+  },
+  "head": {
+   "cx": -0.456,
+   "cy": -0.095,
+   "r": 0.126
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 18,
+   "fl": 0.419
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.12,
+  "idle": false,
+  "town": {
+   "n": 12,
+   "untinted": 0
+  },
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 19,
+   "hidden": 17,
+   "vis": [
+    [
+     -0.39,
+     -0.1,
+     0.24,
+     0.47
+    ],
+    [
+     -0.95,
+     -0.91,
+     -0.28,
+     -0.25
+    ]
+   ]
+  }
+ },
+ {
+  "f": 1019,
+  "shot": 23,
+  "pose": "stand",
+  "hero": {
+   "hPct": 58.8,
+   "fullH": 58.8,
+   "inFrame": true,
+   "box": [
+    -0.408,
+    -0.632,
+    1.18,
+    0.543
+   ]
+  },
+  "head": {
+   "cx": 0.239,
+   "cy": 0.222,
+   "r": 0.208
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 6,
+   "fl": 0.416
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 9,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 0,
+   "hidden": 0,
+   "vis": []
+  }
+ },
+ {
+  "f": 1030,
+  "shot": 23,
+  "pose": "stand",
+  "hero": {
+   "hPct": 59.8,
+   "fullH": 59.8,
+   "inFrame": true,
+   "box": [
+    -0.423,
+    -0.627,
+    1.189,
+    0.57
+   ]
+  },
+  "head": {
+   "cx": 0.235,
+   "cy": 0.239,
+   "r": 0.211
+  },
+  "headHidden": 0,
+  "camEl": 2,
+  "face": {
+   "ang": 5,
+   "fl": 0.417
+  },
+  "occluders": [],
+  "sit": {
+   "sitting": false,
+   "seat": true
+  },
+  "motion": 1.518,
+  "idle": false,
+  "faceCut": 0,
+  "cardText": [],
+  "cardBoxes": [],
+  "panels": [],
+  "text": {
+   "n": 0,
+   "off": 0
+  },
+  "wallText": {
+   "n": 0,
+   "hidden": 0,
+   "vis": []
+  }
+ }
+]
