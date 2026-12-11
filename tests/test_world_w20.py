@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_job_budget_and_plan_deadline():
     job = json.loads((ROOT / "ci/gate_job.json").read_text(encoding="utf-8"))
-    assert job["budget_min"] == 44
-    assert "min(budget * 0.50, 1400.0)" in (ROOT / "ci/run_gate.py").read_text(encoding="utf-8")
+    assert job["budget_min"] == 50
+    assert "min(budget * 0.50, 1560.0)" in (ROOT / "ci/run_gate.py").read_text(encoding="utf-8")
 
 
 def test_candidate_adding_any_fail_is_rejected():

@@ -29,13 +29,14 @@ TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
 MAX_RUNS = 64            # Dec 11 (w11, cloud 48773975685: redbull stopped at 38 runs with parts 8 / 10 / 13 out_of_runs, mms at 39 with its wide never demoted): the plan's DEADLINE is the real limit (every run ~25 s); 40 runs ended a plan that still had time
-TIGHT_FRAC = 0.4         # Dec 11 (w11): once this share of the plan window (or half of the runs) is used, no further act phase is tried for a wide that fails only by geometry: it is demoted to an act at once (cloud 48773975685: those phase tries re-measured every part of the line, redbull 8 / 10 / 13 never got a measuring run, switch 5 / 14 ended out_of_time)
+TIGHT_FRAC = 0.3         # Dec 11 (w11): once this share of the plan window (or half of the runs) is used, no further act phase is tried for a wide that fails only by geometry: it is demoted to an act at once (cloud 48773975685: those phase tries re-measured every part of the line, redbull 8 / 10 / 13 never got a measuring run, switch 5 / 14 ended out_of_time)
 PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 COVER = {"body_covered", "face_covered", "face_dark"}      # Dec 11 (w17, cloud 48821670145: redbull / switch shot 11, the earth wide: body_covered + face_covered + wide_unreadable at all ~100 compositions, never demoted because the demotion needed EVERY rule to be GEOM / EDGE): a scenery mesh between the lens and him, or the lit side turned away, is a fault of the wide's camera too: it demotes like a distance fail
 DEMOTE = GEOM | COVER | {"head_edge", "face_cut", "back_view"}      # Dec 11 (w20, cloud 48843209857 redbull shot 4: the load_truck pile wide failed back_view at all 111 compositions (head 47-52 deg off the lens, 3D 51-56, carry / place at the truck): a wide whose face cannot reach the lens at any composition is an act shot (its own camera frames his face) instead of a wide that cannot pass)
-DEMOTE_WIDE = DEMOTE | {"presenting"}      # Dec 11 (w21, cloud 48866694459 mms shot 7: the walk_row wide failed wide_unreadable AND presenting at all 104 compositions, never demoted because presenting is not a camera rule, so it reached the gate as a 9% speck): once the act phases are spent, a wide that fails a demotable rule at every composition becomes an act shot whatever else it fails; the act's own camera judges the work
+DEMOTE_WIDE = DEMOTE | ACT_RULES      # Dec 11 (w23, cloud 48883753786 mms shots 7 / 10, switch shot 0: wide_unreadable + hero_idle / presenting at all ~105 compositions, never demoted because hero_idle was not in the set; mms 13: presenting alone at all 97): ANY work-rule fail may ride along with a distance fail, and a wide that only presents / idles at every composition is an act as well. Before: DEMOTE | {"presenting"}      # Dec 11 (w21, cloud 48866694459 mms shot 7: the walk_row wide failed wide_unreadable AND presenting at all 104 compositions, never demoted because presenting is not a camera rule, so it reached the gate as a 9% speck): once the act phases are spent, a wide that fails a demotable rule at every composition becomes an act shot whatever else it fails; the act's own camera judges the work
+DEMOTE_TRIGGER = DEMOTE | {"presenting", "hero_idle"}      # Dec 11 (w23): the rules of which at least one must be among a wide's fails for it to become an act
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
 LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1.03, 1.06, 1.1, 1.14, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
 LADDER_AFTER = 24        # Dec 11 (w7, cloud 48752237604: redbull / switch / mms plans ended out_of_time at 580 s: a wide was declared unsolvable only after ALL 117 compositions were measured, the distance ladder came after 11 waves of 100-450 candidates): a wide whose best 24 measured compositions fail ONLY by distance (small / cropped / head at the edge) goes to the ladder at once
@@ -90,6 +91,22 @@ def measure_node(props: dict, cands: list) -> list:
         return json.loads(Path(out).read_text(encoding="utf-8")) if Path(out).exists() else []
 
 
+PAR_MIN = 160      # Dec 11 (w23, cloud 48883753786: redbull's plan ended out_of_time at 41 runs, 1350 s, with 5 parts never measured; a run costs ~13 s of start-up + ~15 ms a measurement, so the big waves of 200-1700 candidates were most of it): a run of at least this many candidates is split over RENDER_SLOTS node processes (the candidates are independent: each carries its own context)
+
+
+def measure_par(props: dict, cands: list, slots: int | None = None) -> list:
+    """measure_node, the candidates dealt round-robin to `slots` (RENDER_SLOTS) parallel processes when there are at least PAR_MIN of them; same probes, same order within a candidate"""
+    n = int(slots if slots is not None else (os.environ.get("RENDER_SLOTS", "1") or 1))
+    n = max(1, min(n, len(cands) // 40))
+    if n <= 1 or len(cands) < PAR_MIN:
+        return measure_node(props, cands)
+    from concurrent.futures import ThreadPoolExecutor
+    chunks = [cands[i::n] for i in range(n)]
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        parts = list(ex.map(lambda ch: measure_node(props, ch), chunks))
+    return [p for ps in parts for p in ps]
+
+
 def _by_cand(probes: list) -> dict:
     d: dict = {}
     for p in probes:
@@ -134,7 +151,7 @@ def repeat_ssim(shot: int, probes: list, done: dict) -> tuple[float, int | None]
 
 def verify(props: dict, measure=None) -> list:
     """ONE measuring run of the plan as it stands (every wide / act part at its own composition and act phase): the gate functions' fails, [] when the plan passes at plan time"""
-    measure = measure or measure_node
+    measure = measure or measure_par
     full = share(props)
     shot_of = {s["a"]: i for i, s in enumerate(props["ah"]["shots"])}
     cs = []
@@ -146,7 +163,7 @@ def verify(props: dict, measure=None) -> list:
 
 def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print, deadline: float | None = None, demote: bool = True) -> dict:
     """(deadline = time.time() after which no further measuring run starts: the plan so far is kept, the unmeasured parts are reported as out_of_time) choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
-    measure = measure or measure_node
+    measure = measure or measure_par
     full = share(props)
     parts, lines, shots = full["parts"], full["lines"], [s for s in props["ah"]["shots"]]
     shot_of = {s["a"]: i for i, s in enumerate(shots)}
@@ -407,7 +424,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.clear()
                 continue
         if demote and unsolv and (not need or tight()):      # Dec 11 (w11: also while other parts still need measuring once the plan is tight) (w10, "the line gets a closer shot type"): a wide that no composition, no distance and no act phase can frame (the named thing stays under 20% of the frame whatever the camera) becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it)
-            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE and zoom.get(u["line"], {}).get("done")]
+            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE_TRIGGER and (zoom.get(u["line"], {}).get("done") or not set(u["rules"]) & (GEOM | EDGE))]      # a wide with no distance fail has no ladder to wait for
             for u in dem:
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
@@ -454,7 +471,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.add((pi, key(q["comp"])))
     if not settled and demote:      # Dec 11 (w11, cloud 48773975685 mms: shot 7 wide_unreadable at all 104 compositions, the plan ended before the demotion ran): a wide the plan could not frame by geometry is an act shot for the gate / the shot search, never left as a wide that cannot pass
         for u in list(unsolv):
-            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE and zoom.get(u["line"], {}).get("done") and parts[u["part"]]["kind"] == "wide":
+            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE_TRIGGER and (zoom.get(u["line"], {}).get("done") or not set(u["rules"]) & (GEOM | EDGE)) and parts[u["part"]]["kind"] == "wide":
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
                 side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
