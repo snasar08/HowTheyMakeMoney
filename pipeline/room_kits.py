@@ -351,36 +351,69 @@ LIVE_ZONES = {
                 ("boardroom", "board", r"\b(billions?|millions?|dollars?|deals?|business|company|worth|earn\w*)\b"),
                 ("press", "press", r"\b(award\w*|famous|fans?|media|interviews?|won|record\w*)\b")],
 }
+# Dec 10 (Oprah: navy / dark-red zones at 0.25-0.5 light, her face luma 17-38 in the stills): ONE table, the renderer's own zone light strength (sets.ts ZONE_LIGHT[kind][2]; tests/test_live_places.py keeps them equal).
+# Every zone keeps >= 0.9 so a face stays readable: a zone differs by its decor, palette and a light TINT, not by how dark it is. Home room / pitch = 1.0
+ZONE_LIGHT = {"mirror": 1.0, "studio": 0.9, "bus": 0.9, "gym": 1.0, "press": 0.95, "board": 0.9, "lab": 0.95, "edit": 0.9, "field": 1.0}
+FACE_LIGHT_K = 0.8        # calibrated on cloud run 48673008693 (home zone, strength 1.0): the median face luma = 0.8 x the skin colour's luma (Oprah #8a5a3c: 65-90 of 101; strength 0.3 -> 17-34, 0.5 -> 25-50)
+ZONE_COLOUR_MIN_LUMA = 70.0      # a zone's main / accent colour is lifted until its luma reaches this (dark brand colours keep their hue, not their darkness)
+FACE_ZONE_MIN = 48.0      # = quality_gates.FACE_ZONE_MIN (gate minimum 42 + margin; a test keeps them equal): a zone predicted under this is never chosen
+
+
+def skin_luma(skin) -> float:
+    c = str(skin or "").lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        return 160.0
+    r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.3 * r + 0.59 * g + 0.11 * b
+
+
+def zone_face_luma(skin, kind: str | None) -> float:
+    """predicted median luma of the hero's face in a zone: skin luma x FACE_LIGHT_K x the zone's light strength (the plan rule zone_face_dark and toon.live_zone_allows use it; the gate's face_dark is the truth)"""
+    return skin_luma(skin) * FACE_LIGHT_K * ZONE_LIGHT.get(str(kind or ""), 1.0)
+
+
+# sport -> the real floor material of the field zone: (kind of floor, colour A, colour B). Never a football-green pitch for a basketball player
+SPORT_FLOOR = {"basketball": ("wood", "#c99a5b", "#bc8d4f"), "tennis": ("hard", "#3a6fb5", "#3366a8"), "hockey": ("ice", "#e6f1f8", "#d9e8f2"), "track": ("tartan", "#c4502f", "#b84628"),
+               "boxing": ("canvas", "#d8d4c8", "#cbc7ba"), "gymnastics": ("canvas", "#3a63b8", "#335aa8"), "swim": ("tile", "#9ad4ee", "#8bc8e6")}
+GRASS = ("grass", "#3fa24f", "#3a9a4a")      # soccer / nfl / baseball / golf / anything else
+
+
+def sport_floor(sport: str | None) -> tuple:
+    return SPORT_FLOOR.get(str(sport or ""), GRASS)
+
+
 ZONE_KINDS = ("mirror", "studio", "bus", "gym", "press", "field", "board", "lab", "edit")
 
 
-def zone_palette(kind: str, main: str, acc: str) -> dict:
-    """the theme overrides of a zone: its walls / floor / ceiling in HIS colours (main / accent) but a clearly different light + hue family from the home room, so two zones never share a background"""
+def zone_palette(kind: str, main: str, acc: str, sport: str | None = None) -> dict:
+    """the theme overrides of a zone: its walls / floor / ceiling in HIS colours (main / accent) but a clearly different light + hue family from the home room, so two zones never share a background.
+    Dec 10 (Oprah): no zone is near-black any more (walls >= ~85 luma, floors >= ~70): a dark face on a dark wall was lost; the mood comes from hue + the light tint, not from darkness. The field floor is the REAL material of the hero's sport (sport_floor)."""
     if kind == "mirror":     # warm peach walls (a touch of his colour) over a rich brown wood floor with a rose rug, gold trim: nothing like the purple stage and its pale floor
         return {"wall": mix("#ffd9c9", main, 0.16), "trim": mix(acc, "#000000", 0.3), "wood": mix(acc, "#000000", 0.55), "stripe": acc, "floorA": mix("#7b5236", acc, 0.15), "floorB": mix("#68422b", acc, 0.15), "planks": 9,
                 "rug": mix("#a8456a", main, 0.25), "rug2": mix("#c9708f", acc, 0.2), "ceil": "#fff4ec", "plant2": acc}
-    if kind == "studio":     # near-black charcoal with his accent as the only colour (gold strips, gold knobs)
-        return {"wall": mix("#1b1c22", main, 0.1), "trim": "#0e0e12", "wood": "#17171d", "stripe": mix(acc, "#000000", 0.35), "floorA": "#16161b", "floorB": "#101015", "planks": 4,
-                "rug": "#23232b", "rug2": mix(acc, "#000000", 0.6), "ceil": "#0f0f13", "plant2": acc}
-    if kind == "bus":        # warm wood interior in his accent colour, dark runner
-        return {"wall": mix("#7a5a3a", acc, 0.25), "trim": mix(acc, "#000000", 0.55), "wood": mix(acc, "#000000", 0.6), "stripe": mix(main, "#000000", 0.2), "floorA": mix("#3a3a44", main, 0.2), "floorB": mix("#2f2f38", main, 0.2), "planks": 3,
-                "rug": mix(main, "#000000", 0.3), "rug2": acc, "ceil": mix("#e8e0d0", acc, 0.1), "plant2": acc}
+    if kind == "studio":     # ochre / mustard walls and a tobacco carpet with his accent as the colour (gold strips, gold knobs); the foam panels are the dark part, the room is not
+        return {"wall": mix("#b08a3c", main, 0.08), "trim": "#3a2e24", "wood": "#4a3a2c", "stripe": mix(acc, "#000000", 0.2), "floorA": "#8a6a44", "floorB": "#7a5c3a", "planks": 4,
+                "rug": "#c9a45a", "rug2": mix(acc, "#000000", 0.3), "ceil": "#6e5a34", "plant2": acc}
+    if kind == "bus":        # deep teal-green interior, a pale runner
+        return {"wall": mix("#2f9080", acc, 0.1), "trim": mix(acc, "#000000", 0.55), "wood": mix(acc, "#000000", 0.6), "stripe": mix(main, "#000000", 0.2), "floorA": "#5d7a74", "floorB": "#516c66", "planks": 3,
+                "rug": mix(main, "#000000", 0.2), "rug2": acc, "ceil": mix("#e8e0d0", acc, 0.1), "plant2": acc}
     if kind == "gym":
-        return {"wall": mix("#cfd3da", main, 0.12), "trim": "#2b2f38", "wood": "#2b2f38", "stripe": main, "floorA": "#202228", "floorB": "#181a1f", "planks": 12, "rug": main, "rug2": acc, "ceil": "#e8ebef", "plant2": acc}
-    if kind == "press":
-        return {"wall": mix("#1c2748", main, 0.3), "trim": mix(acc, "#000000", 0.4), "wood": "#14182a", "stripe": acc, "floorA": mix("#2a2f3a", main, 0.12), "floorB": mix("#22262f", main, 0.12), "planks": 6, "rug": main, "rug2": acc, "ceil": "#1a1d2a", "plant2": acc}
-    if kind == "field":
-        return {"wall": "#2d3a5c", "trim": main, "wood": mix(main, "#000000", 0.5), "stripe": acc, "floorA": "#3fa24f", "floorB": "#3a9a4a", "planks": 2, "rug": "#3fa24f", "rug2": "#46ab57", "ceil": "#9fb4cc", "plant2": acc}
+        return {"wall": mix("#e6edf7", main, 0.06), "trim": "#2b2f38", "wood": "#2b2f38", "stripe": main, "floorA": "#a9b6c9", "floorB": "#9dabbf", "planks": 12, "rug": main, "rug2": acc, "ceil": "#e8ebef", "plant2": acc}
+    if kind == "press":      # press room / premiere: a magenta-purple backdrop with a touch of his colour, a mauve carpet
+        return {"wall": mix("#a050b8", main, 0.2), "trim": mix(acc, "#000000", 0.4), "wood": "#3a2e58", "stripe": acc, "floorA": mix("#9a7aae", main, 0.1), "floorB": mix("#8d6ea2", main, 0.1), "planks": 6, "rug": main, "rug2": acc, "ceil": "#6a4a8a", "plant2": acc}
+    if kind == "field":      # the real floor of his sport (wood for basketball, hard court / ice / tartan / grass ...), a lighter wall behind it
+        _, fa, fb = sport_floor(sport)
+        return {"wall": mix("#5a74b0", main, 0.2), "trim": main, "wood": mix(main, "#000000", 0.5), "stripe": acc, "floorA": fa, "floorB": fb, "planks": 2, "rug": fa, "rug2": fb, "ceil": "#9fb4cc", "plant2": acc, "sport": str(sport or "")}
     if kind == "board":
         return {"wall": mix("#e6eaf0", main, 0.18), "trim": mix(main, "#000000", 0.4), "wood": mix(main, "#000000", 0.5), "stripe": acc, "floorA": "#b08a62", "floorB": "#a07c56", "planks": 7, "rug": mix(main, "#ffffff", 0.2), "rug2": acc, "ceil": "#f4f6f8", "plant2": acc}
     if kind == "lab":
         return {"wall": mix("#eef2f6", acc, 0.12), "trim": "#7a8494", "wood": "#5a6270", "stripe": acc, "floorA": "#c9ced6", "floorB": "#b8bec8", "planks": 10, "rug": mix(main, "#ffffff", 0.5), "rug2": acc, "ceil": "#ffffff", "plant2": acc}
-    if kind == "edit":
-        return {"wall": mix(main, "#000000", 0.65), "trim": "#0e0f14", "wood": "#14151a", "stripe": acc, "floorA": "#1d1f27", "floorB": "#16181f", "planks": 6, "rug": mix(main, "#000000", 0.4), "rug2": mix(acc, "#000000", 0.4), "ceil": "#101116", "plant2": acc}
+    if kind == "edit":       # edit bay / streaming room: indigo-blue walls and a blue-grey floor, the monitors glow on it
+        return {"wall": mix("#4a60c4", main, 0.08), "trim": "#26304a", "wood": "#34405a", "stripe": acc, "floorA": "#5a6a98", "floorB": "#505f8c", "planks": 6, "rug": mix(main, "#ffffff", 0.1), "rug2": mix(acc, "#ffffff", 0.2), "ceil": "#3c4878", "plant2": acc}
     return {}
 
 
-def live_zones(script: dict, field: str, theme: dict) -> list[dict]:
+def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, sport: str | None = None) -> list[dict]:
     """the person's place track: [{"id", "kind", "rx", "theme"}] (the first is his home room). The script's own brand.zones [{"kind", "id", "words"}] win (written by the script writer from his story);
     else the table above for his field. theme = the home theme (carries main / accent / variant): a zone's theme = the home theme + the zone's palette + zone = kind."""
     rows = LIVE_ZONES.get(field) or LIVE_ZONES["default"]
@@ -388,9 +421,17 @@ def live_zones(script: dict, field: str, theme: dict) -> list[dict]:
     if len(own) >= 2:
         rows = [(rows[0][0], "", rows[0][2])] + [(str(z.get("id") or z["kind"]), z["kind"], str(z.get("words") or next((r[2] for r in rows if r[1] == z["kind"]), r"\b$^"))) for z in own[:3]]
     main, acc, v0 = str(theme.get("main") or "#7a4ab0"), str(theme.get("accent") or "#f0c36a"), int(theme.get("variant") or 0)
+    brand = [str(c) for c in (((script.get("brand") or {}).get("colors")) or []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))]
+    if skin_luma(acc) < ZONE_COLOUR_MIN_LUMA:      # Dec 10 (Oprah: navy #1f2a44 accent on the stripes / banners / stands of every zone): a zone uses the brightest colour of HIS brand palette (her gold), else a lightened accent
+        acc = next((c for c in sorted(brand, key=skin_luma, reverse=True) if skin_luma(c) >= ZONE_COLOUR_MIN_LUMA), mix(acc, "#ffffff", 0.55))
+    if skin_luma(main) < ZONE_COLOUR_MIN_LUMA:      # a near-black main colour (Jokic navy, NVIDIA black) is lifted for the zones' walls / stands / rugs so the person is not on a black background
+        main = mix(main, "#ffffff", 0.3)
+    home_theme, theme = theme, {**theme, "main": main, "accent": acc}      # (the home room keeps its own theme)
     out = []
     for i, (zid, kind, rx) in enumerate(rows[:4]):
-        out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(theme)})
+        out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(home_theme)})
+        if kind and skin:
+            out[-1]["face"] = round(zone_face_luma(skin, kind), 1)      # Dec 10: the predicted face luma in this zone (toon.live_zone_allows refuses a zone under FACE_ZONE_MIN)
     return out
 
 
