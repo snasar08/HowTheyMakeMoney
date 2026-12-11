@@ -84,3 +84,14 @@ def test_phase_choice_counts_the_wide_geometry_after_the_work_rules():
     ln = full["parts"][pi]["line"]
     rep = wp.solve(props, measure=_small(si, ok=lambda c: c["ph"] == 1.2), limit=6, log=lambda *a: None)
     assert rep["ok"] and full["lines"][ln]["ph"] == 1.2 and rep["phase"][ln] == 1.2
+
+
+def test_wide_hero_must_read_and_such_a_wide_is_demoted():
+    """Dec 11: a 9-10% hero beside a long thin thing (passes the long-thin allowance) is wide_unreadable; the planner turns a wide no camera can fix into an act"""
+    from pipeline import quality_gates as qg
+    assert qg.WIDE_READ_HERO == 12.0 and "wide_unreadable" in wp.GEOM
+    p = {"f": 10, "shot": 0, "world": True, "line": 0, "kind": "wide", "pose": "walk", "act": "walk_row", "tl": 1.0, "facing": 0.6, "limb": 1.0, "motion": 1.0, "payoff": [-0.77, -0.03, 0.77, 0.03],
+         "hero": {"box": [-0.1, -0.2, 0.1, -0.1], "hPct": 9.0, "fullH": 9.0, "inFrame": True}, "face": [0, -0.1, 0.02, 1], "pres": 0.0, "headHidden": 0.0}
+    assert any(f["rule"] == "wide_unreadable" for f in qg.check([p])["fails"])
+    p["hero"]["hPct"] = 13.0
+    assert not any(f["rule"] == "wide_unreadable" for f in qg.check([p])["fails"])

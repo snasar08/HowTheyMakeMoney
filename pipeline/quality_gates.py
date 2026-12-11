@@ -67,7 +67,7 @@ HEAD_HIDDEN = 0.4          # round 10 face_covered (ported from BUILD): share of
 PRESENT_MAX = 0.40         # round 10 presenting: share of the last 1.4 s of a shot (8 samples) in which he faces the lens (> 0.6) with neither hand within 0.25 hero units of a tool / the named thing: he presents, he does not work
 HEAD_MARGIN = 0.90         # round 11 head_edge: NDC; the WHOLE head circle (centre + radius, probe "head") stays inside +-0.90 = a 5% safe margin of the frame on every side
 BODY_COVER_MAX = 0.15      # round 11 body_covered: share of the hero's body sample rays (head, hands, 5 heights x 3 widths) blocked by scenery in front of him
-WIDE_READ_HERO = 8.0       # round 11 wide_unreadable: a wide shows the hero at >= 8% of the frame height ...
+WIDE_READ_HERO = 12.0      # round 11 wide_unreadable (Dec 11 w10: 8 -> 12, Sam: a 9-10% hero beside a long belt / tall tower does not read; the long-thin allowance no longer saves such a wide, the planner demotes it to an act): a wide shows the hero at >= 12% of the frame height ...
 WIDE_READ_PAYOFF = 0.20    # ... or the named thing's box fills >= 20% of the frame AREA (no long-thin allowance, no sign: a tiny pad on an empty floor is not a readable wide)
 END_POSES = {"place", "pickup"}      # round 11 ending_presenting: poses that are work; in the ending a hero facing the lens (> 0.6) with the hands still on an object in any other pose presents it
 BACK_ANG_MAX = 63.0        # Dec 11 back_view (ported from HANDS-ON / LIVE IT, same number: faces show at 55-61 deg, hide at 65-67): his HEAD points more than this far from the lens (horizontal, or in 3D with a bowed head) = no face in the picture; every hero frame, no walk-away / ending exemption (Sam: nobody shown from behind)
