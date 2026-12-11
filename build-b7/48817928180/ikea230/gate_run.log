@@ -1,0 +1,207 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/230-build-ikea.json: planned with the current planner (24 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 77 s of 1920 s
+planpix 16 frames: bundle 42.3s, page+frames 190.7s
+planpix 16 frames: bundle 33.1s, page+frames 204.7s
+planpix 16 frames: bundle 42.6s, page+frames 201.1s
+bundle 32.4s
+bundle 40.2s
+bundle 42.2s
+still 18 25.9s
+still 18 30.8s
+still 10 43.3s
+still 30 31.4s
+still 24 31.1s
+still 68 30.2s
+still 25 43.6s
+still 59 31.6s
+still 79 27.5s
+still 59 28.4s
+still 65 29.6s
+still 117 27.5s
+still 84 29.0s
+still 99 29.9s
+still 121 27.3s
+still 127 28.9s
+still 105 29.1s
+still 155 27.4s
+still 146 29.7s
+still 134 25.6s
+still 159 28.4s
+still 187 29.7s
+still 150 26.4s
+still 193 29.0s
+still 196 30.4s
+still 182 29.8s
+still 197 30.6s
+still 232 30.1s
+still 199 29.1s
+still 230 27.9s
+still 231 25.4s
+still 240 31.4s
+still 234 27.5s
+still 247 24.3s
+bundle 12.5s
+still 276 24.8s
+still 18 20.3s
+still 285 19.2s
+still 22 12.1s
+still 47 12.2s
+still 61 12.2s
+still 88 12.2s
+still 102 12.3s
+still 128 12.0s
+still 142 12.2s
+still 167 12.2s
+still 178 12.3s
+still 200 16.8s
+still 211 16.9s
+[shot_search] round 0: 24 candidates (24 rendered, 0 cached, 0 failed), unresolved [1, 4, 7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19, 20, 21]
+[shot_search] {"changed": [], "unresolved": [1, 4, 7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19, 20, 21], "rounds": 1, "stopped": "deadline before round 1 (547 s left, confirm needs 569 s)", "failing": [1, 4, 7, 8, 9, 10, 12, 14, 16, 17, 18, 20, 21], "renders": 24, "cached": 0, "failed": 0, "seconds": 816.3, "per_still": 28.2, "alts_changed": 0}
+[budget] search done: 893 s of 1920 s
+[plan_pix] 24 previews of 24 shots in 0.0 s (12.43 s a frame): gate rules at plan time [('repeated_shot', 7), ('repeated_shot', 8), ('repeated_shot', 9), ('repeated_shot', 10), ('repeated_shot', 14), ('repeated_shot', 16), ('repeated_shot', 17), ('same_zone', 10), ('same_zone', 17), ('same_framing', 4), ('same_framing', 10), ('same_framing', 14), ('same_framing', 18), ('same_framing', 20), ('same_framing', 21)]
+planpix 48 frames: bundle 1.1s, page+frames 478.5s
+planpix 48 frames: bundle 1.2s, page+frames 491.8s
+planpix 48 frames: bundle 1.1s, page+frames 505.5s
+planpix 48 frames: bundle 1.6s, page+frames 498.2s
+planpix 48 frames: bundle 2.1s, page+frames 514.0s
+planpix 48 frames: bundle 1.4s, page+frames 496.9s
+[plan_pix] repair pass 0 shot 4 (fails ['same_framing']): 15 candidates, 15 drawn, 1 cut the window's fails, 8 no gain, 6 worse; taken {'alt': {'k': 1.0, 'yaw': -0.6, 'dy': 0.18, 'dx': 0.0, 'fr': 0.54}, 't0': 45}
+[plan_pix] repair pass 0 shot 7 (fails ['repeated_shot']): 9 candidates, 9 drawn, 7 cut the window's fails, 2 no gain, 0 worse; taken {'alt': {'k': 1.0, 'yaw': 0.5, 'dy': -0.35, 'dx': 0.0, 'fr': 0.58}, 't0': 41}
+[plan_pix] repair pass 0 shot 8 (fails ['repeated_shot']): 15 candidates, 15 drawn, 13 cut the window's fails, 2 no gain, 0 worse; taken {'alt': {'k': 1.0, 'yaw': -0.25, 'dy': 0.2, 'dx': 0.5, 'fr': 0.58}, 't0': 81}
+[plan_pix] repair pass 0 shot 9 (fails ['repeated_shot']): 15 candidates, 15 drawn, 11 cut the window's fails, 4 no gain, 0 worse; taken {'alt': {'k': 1.0, 'yaw': -0.6, 'dy': 0.12, 'dx': -0.5, 'fr': 0.46}, 't0': None}
+[plan_pix] repair pass 0 shot 10 (fails ['repeated_shot', 'same_framing', 'same_zone']): 15 candidates, 15 drawn, 9 cut the window's fails, 4 no gain, 2 worse; taken None
+[plan_pix] repair pass 0 shot 14 (fails ['repeated_shot', 'same_framing']): 15 candidates, 15 drawn, 11 cut the window's fails, 4 no gain, 0 worse; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.2, 'dx': 0.5, 'fr': 0.58}, 't0': None}
+[plan_pix] repair pass 0 shot 16 (fails ['repeated_shot']): 14 candidates, 14 drawn, 3 cut the window's fails, 6 no gain, 5 worse; taken None
+[plan_pix] repair pass 0 shot 17 (fails ['repeated_shot', 'same_zone']): 14 candidates, 14 drawn, 7 cut the window's fails, 6 no gain, 1 worse; taken {'alt': {'k': 1.4, 'yaw': 0.6, 'dy': 0.0, 'dx': 0.5, 'fr': 0.3}, 't0': 21}
+[plan_pix] repair pass 0 shot 18 (fails ['same_framing']): 14 candidates, 14 drawn, 13 cut the window's fails, 0 no gain, 1 worse; taken {'alt': {'k': 1.0, 'yaw': 0.4, 'dy': 0.15, 'dx': 0.0, 'fr': 0.5}, 't0': 180}
+[plan_pix] repair pass 0 shot 20 (fails ['same_framing']): 15 candidates, 15 drawn, 0 cut the window's fails, 15 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 21 (fails ['same_framing']): 15 candidates, 3 drawn, 0 cut the window's fails, 1 no gain, 2 worse; taken None
+[plan_pix] repair pass 0 shot 3 (partner []): 9 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 2 (partner []): 15 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 6 (partner []): 15 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 5 (partner []): 15 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 13 (partner []): 15 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 12 (partner []): 15 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 15 (partner []): 6 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 0 shot 19 (partner []): 6 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse; taken None
+[plan_pix] repair pass 1: no time: -171 s left, a preview page of 1 shots x 3 candidates needs 31 s
+[plan_pix] repaired [14, 9, 18, 8, 7, 17, 4]; gate rules at plan time now [('same_framing', 20)]
+[budget] plan check done: 1957 s of 1920 s
+bundle 4.3s
+still 10 17.1s
+still 25 17.1s
+still 59 11.7s
+still 84 11.5s
+still 127 11.9s
+still 146 11.8s
+still 187 11.8s
+still 196 12.0s
+still 232 12.0s
+still 240 11.8s
+still 276 12.1s
+still 285 12.0s
+still 321 12.9s
+still 327 13.1s
+still 362 12.7s
+still 368 12.9s
+still 402 12.3s
+still 408 12.6s
+still 437 11.9s
+still 453 11.9s
+still 485 12.3s
+still 502 12.1s
+still 534 11.7s
+still 550 11.5s
+still 588 13.0s
+still 600 13.1s
+still 638 12.2s
+still 649 12.4s
+still 687 12.1s
+still 691 12.2s
+still 725 11.7s
+still 729 11.7s
+still 763 13.4s
+still 767 13.1s
+still 800 12.4s
+still 804 12.5s
+still 837 11.8s
+still 841 11.8s
+still 866 11.9s
+still 880 12.1s
+still 907 12.4s
+still 921 12.4s
+still 947 12.4s
+still 961 12.1s
+still 986 12.1s
+still 997 12.3s
+still 1019 17.1s
+still 1030 16.7s
+[budget] gate done: 2570 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 84,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.3
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 84,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.3
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 84,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.3
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 84,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.3
+   }
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.8,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ }
+}
