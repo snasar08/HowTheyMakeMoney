@@ -458,22 +458,26 @@ const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRu
   if (c.arg?.pins) return singInsert(c, (c.arg as { obj?: string }).obj === "mic" ? "sing_stage" : "guitar");      // Dec 7: the hand insert
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.3;
-  // the guitar lives in the rig so it follows the body: body at the hip, neck to the player's right (a left-handed player)
-  const gt = new THREE.Group(); rig.add(gt); gt.position.set(0.02, 0.78, 0.3); gt.rotation.z = 0.42;
+  // the guitar follows the body (it is mounted on the rig at the hip, neck to the player's right: a left-handed player) but it is a PROP of the room, not a part of him: Dec 11 (L8 recalibration: the gate's "hands work a prop" test skips everything parented to his rig, so a strummed guitar always measured idle). `gt` hangs on the scene root and takes the mount's world matrix at every matrix update (also after the shot's body sway)
+  const mount = new THREE.Group(); rig.add(mount); mount.position.set(0.02, 0.78, 0.3); mount.rotation.z = 0.42;
+  const gt = new THREE.Group(); root.add(gt); gt.matrixAutoUpdate = false;
+  (gt as unknown as { updateMatrixWorld: (f?: boolean) => void }).updateMatrixWorld = () => { mount.updateWorldMatrix(true, false); gt.matrixWorld.copy(mount.matrixWorld); for (const ch of gt.children) ch.updateMatrixWorld(true); };
   const { strings } = buildGuitar(gt);
+  gt.traverse((o) => { o.userData.noOcc = true; });      // (a held instrument is judged by the hands, not as a blocker)
   const notes = [noteTex("#ffffff", false), noteTex("#ffd23a", true), noteTex("#ff6fd8", false), noteTex("#5affc8", true), noteTex("#6fa8ff", false)];
   const fn = floaters(root, notes, 9, 0.34, { x: H[0] + 0.7, y: H[1] + 1.4, z: H[2] + 0.5, spread: 0.6, rise: 1.9, life: 1.5, drift: 0.2, wob: 0.15 });
   const fh = floaters(root, [heartTex("#ff4d6d")], 3, 0.22, { x: H[0] + 1.3, y: H[1] + 1.2, z: H[2] + 0.5, spread: 0.4, rise: 1.5, life: 1.3, start: 0.3 });
   return { tick(t) {
     fn(t); fh(t);
-    const SY = shY(hero), st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
-    gt.rotation.z = 0.42 + 0.02 * Math.sin(t * 15);
+    const SY = shY(hero), st = Math.sin(t * 15), sw = Math.sin(t * 3.1);
+    // Dec 11 (Sam: nobody idle): head and shoulders bob with the beat (a nod every 0.42 s, the sway at half that rate), the strumming hand sweeps the whole width of the sound hole, the fretting hand slides up and down the neck
+    rig.rotation.z = 0.04 * Math.sin(t * 7.5); rig.rotation.x = 0.05 + 0.05 * Math.sin(t * 15 + 0.6);
+    mount.rotation.z = 0.42 + 0.03 * st;
     strings.forEach((s, i) => { s.position.z = 0.082 + 0.006 * Math.sin(t * 60 + i) * (0.5 + 0.5 * st); });
-    // strumming hand sweeps across the strings; fretting hand slides on the neck
-    const body = gt.localToWorld(new Vec(0.06, -0.05 + 0.13 * st, 0.12)), neckP = gt.localToWorld(new Vec(0.55 + 0.08 * sw, 0.14, 0.1));
+    hero.root.updateMatrixWorld(true);
+    const body = mount.localToWorld(new Vec(0.06, -0.05 + 0.18 * st, 0.12)), neckP = mount.localToWorld(new Vec(0.52 + 0.14 * sw, 0.14, 0.1));
     armW(hero, "l", body, [-1.2, -0.5, -0.4]);
     armW(hero, "r", neckP, [1.0, -0.2, -0.6]);
-    rig.rotation.z = 0.03 * sw; rig.rotation.x = 0.04 + 0.03 * Math.sin(t * 4);
     void SY;
     return { pose: "stand", t, expr: (t < 1.0 ? "focus" : t < 1.5 ? "shout" : "laugh") as Expr };
   } };
