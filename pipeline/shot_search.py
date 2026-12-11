@@ -568,6 +568,7 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
             variants = live_variants_fn(plan, gate)
             from . import toon
             from . import quality_gates as qg
+            palette0 = list(toon.FAR_PALETTE)
             far_ids, zones, nz, far_seen = set(), plan.get("live_zones") or [], len(plan.get("live_zones") or []), {}
             def broken_now(cur: list) -> set:
                 return {(f["rule"], f["shot"]) for f in qg.check_plan(cur, True, nz) if f["rule"] in PLAN_RULES}
@@ -586,11 +587,37 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                     return 24
                 left = dl - time.time() - 40
                 return max(6, min(40, int(left / max(1.0, pp.per_frame()) / max(1, nbad) / (passes - ps) / 1.3)))
+            def free_colours(exclude: set) -> list:
+                """Dec 11 (L14 round 3): the wall colours NO other shot of the reel has - from the previews themselves (the top 5 of the 14 thumbnail rows = wall + ceiling, mean colour per shot): the grid of 125 colours, the ones farthest
+                from every other shot's wall first, spaced >= 90 apart. They replace the fixed far palette (tones 8-15) in this repair, so the far candidates aim at the hole the reel left, not at a guess."""
+                walls = []
+                for j in range(len(shots)):
+                    if j in exclude:
+                        continue
+                    pj = gate.pix.get(id(shots[j]))
+                    if pj is not None:
+                        th = pp.thumb(pj)[:40]
+                        walls.append(tuple(sum(px[c] for px in th) / len(th) for c in range(3)))
+                if not walls:
+                    return []
+                grid = [(r, g, b) for r in (20, 70, 128, 190, 235) for g in (20, 70, 128, 190, 235) for b in (20, 70, 128, 190, 235)]
+                score = lambda col: min(sum(abs(col[c] - w[c]) for c in range(3)) / 3 for w in walls)      # noqa: E731  (the gate's own measure, on one cell)
+                pick: list = []
+                for col in sorted(grid, key=lambda c: -score(c)):
+                    if all(sum(abs(col[c] - q[c]) for c in range(3)) / 3 >= 30 for q in pick):
+                        pick.append(col)
+                    if len(pick) == len(toon.FAR_PALETTE):
+                        break
+                return ["#%02x%02x%02x" % tuple(int(v) for v in c) for c in pick]
             for ps in range(passes):
                 bad = sorted({f["shot"] for f in rep["fails"]})
                 if not bad or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
                     break
                 base_b = broken_now(shots)
+                holes = free_colours(set(bad))
+                if holes and holes != toon.FAR_PALETTE:
+                    toon.FAR_PALETTE[:] = holes
+                    far_seen.clear()      # (the tones 8-15 are other colours now: nothing of the old pick is "done")
                 n_far = far_budget(len(bad), ps)
                 cands = {}
                 for i in bad:      # (every failing shot's candidates in ONE preview call: a page costs ~17 s before its first picture)
@@ -619,6 +646,7 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                         gate.pix[id(shots[i])] = gate.pix.get(id(best[1]))
                 log(f"[plan_pix] pass {ps}: candidates {[(x['shot'], x['tried'], x['far'], x['best'], x['over_min']) for x in out['cand_stats'] if x['pass'] == ps]} (shot, tried, far, best distance, >= {PX_REPAIR_MIN:.0f})")
                 rep = pp.check(plan, shots, slots=slots, deadline=dl)
+            toon.FAR_PALETTE[:] = palette0
             out["after"] = {k: rep.get(k) for k in ("fails", "near", "frames", "of", "seconds", "per_frame", "scale", "skipped")}
             out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
             log(f"[plan_pix] repaired {[r['shot'] for r in out['repaired']]}; repeated_shot at plan time now {[(f['shot']) for f in rep.get('fails', [])]}")

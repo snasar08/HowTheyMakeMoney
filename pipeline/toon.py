@@ -2288,7 +2288,7 @@ def EXTRA_TONE_MIX(main: str, n: int) -> tuple:
     return (hue_shift(main, 0.25), 0.5) if n == 4 else (hue_shift(main, -0.25), 0.5) if n == 5 else ("#1d2540", 0.6) if n == 6 else ("#fff6e4", 0.75)
 
 
-FAR_PALETTE = ("#d8362c", "#12a58c", "#f0aa14", "#2a5bd0", "#8a3fb0", "#2e8a3a", "#e8579a", "#e8e0d0")
+FAR_PALETTE = ["#d8362c", "#12a58c", "#f0aa14", "#2a5bd0", "#8a3fb0", "#2e8a3a", "#e8579a", "#e8e0d0"]      # (a list: the plan check's repair replaces it with the colours the reel does not have yet, shot_search.px_check free_colours)
 FAR_TONES = tuple(range(4, 8 + len(FAR_PALETTE)))
 LIVE_TONES = 4      # tone 0 = the zone's own colours, 1 = daylight, 2 = his colour, 3 = the opposite hue
 

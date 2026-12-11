@@ -289,7 +289,9 @@ def test_px_check_logs_candidate_stats_and_offers_far_candidates(monkeypatch, tm
         return work, out
 
     monkeypatch.setattr(pp, "_run_page", page)
+    pal0 = list(toon.FAR_PALETTE)
     rep = ss.px_check(shots, plan, slots=1, log=lambda *_a: None)
+    assert toon.FAR_PALETTE == pal0, "the repair aims the far tones at the free colours of the reel, then puts the table back"
     assert rep["cand_stats"] and rep["cand_stats"][0]["far"] > 0 and rep["cand_stats"][0]["tried"] >= rep["cand_stats"][0]["far"]
     assert rep["repaired"] and rep["repaired"][0]["shot"] == 4
 
