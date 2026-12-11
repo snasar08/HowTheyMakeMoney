@@ -2711,6 +2711,19 @@ def live_run_look(shots: list, zones: list) -> int:
                 s["zi"] = c
                 n += 1
                 continue
+        if len(zones) >= 2 and s.get("zi") is not None and i in idx:      # Dec 10 (Oprah 12/13: a pair act cannot take the opposite camera side, every other zone is taken or too alike): the SAME zone in another TONE (live_set_zone visit) is a colour lever that adds no zone repeat
+            old = copy.deepcopy(s)
+            for v in range(3):
+                live_set_zone(s, zones[s["zi"]], home, v)
+                if not run_cut_alike(p, s):
+                    break
+            else:
+                s.clear()
+                s.update(old)
+            if not run_cut_alike(p, s):
+                n += 1
+                continue
+
         pa = p.get("alt") or {}
         side = -1.0 if float(pa.get("yaw") or 0.0) > 0 else 1.0
         k0 = float(pa.get("k", 1.0))
