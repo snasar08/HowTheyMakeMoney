@@ -1,0 +1,222 @@
+"""Dec 11 (L12) plan-time pixel preview (pipeline/plan_pix.py): the gate's repeated_shot on tiny in-slot previews. The browser page is faked (pictures seeded by the candidate's look); the real renderer is exercised by the cloud / local runs."""
+import copy
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from pipeline import plan_pix as pp, quality_gates as qg, shot_search as ss
+from tests.test_shot_search import _plan
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _pic(seed: str, w=108, h=192):
+    r = np.random.RandomState(int(hashlib.sha1(seed.encode()).hexdigest()[:8], 16))
+    cols = r.randint(0, 8, (3, 3)) * 32
+    blocks = r.randint(0, 3, (12, 7))
+    a = np.zeros((12, 7, 3), dtype=np.uint8)
+    for k in range(3):
+        a[blocks == k] = cols[k]
+    return Image.fromarray(np.kron(a, np.ones((16, 16, 1), dtype=np.uint8))[:h, :w].astype(np.uint8))
+
+
+def _look(s: dict) -> str:
+    return json.dumps([s.get("zi"), s.get("alt"), s.get("fr"), s.get("wr"), (s.get("act") or {}).get("kind"), s.get("pic")], sort_keys=True, default=str)
+
+
+class FakePage:
+    """stands in for planpix.mjs: one call = one page, a picture a (key, slot, shot); `same` = looks seen under these seeds are all one picture"""
+
+    def __init__(self, same=()):
+        self.pages, self.frames, self.same = 0, 0, set(same)
+
+    def __call__(self, plan, shots, chunk, scale):
+        import tempfile
+        self.pages += 1
+        work = Path(tempfile.mkdtemp(prefix="fakepix_"))
+        out = []
+        for j, (_key, slot, sh) in enumerate(chunk):
+            self.frames += 1
+            seed = "same" if slot in self.same else _look(sh)
+            _pic(seed).save(work / f"p_{j}.jpg")
+            out.append(work / f"p_{j}.jpg")
+        return work, out
+
+
+def _on(monkeypatch, fake, tmp_path):
+    monkeypatch.setenv("PLAN_PIX", "1")
+    monkeypatch.setattr(pp, "_run_page", fake)
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(pp, "_cache_dir", lambda plan: tmp_path)
+    for k in pp.STATS:
+        pp.STATS[k] = 0 if k != "sec" else 0.0
+
+
+def test_ah_tsx_has_the_plan_pixel_mode_and_the_script_exists():
+    ts = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    assert "planPix" in ts and "<Sequence from={j - pe.f}" in ts and "prepInsert" in ts and "ALL_SHOTS_" in ts
+    mjs = (ROOT / "toon/scripts/planpix.mjs").read_text(encoding="utf-8")
+    assert "renderFrames" in mjs and "planPix" in mjs and "planpix_bundle" in mjs
+
+
+def test_mid_frame_is_the_gates_60_percent_frame():
+    s = {"a": 100, "n": 50}
+    assert pp.mid_frame(s) == 130 and pp.mid_frame(s) == s["a"] + int(s["n"] * ss.FRACS[-1])
+
+
+def test_distance_is_the_gates_own_function(tmp_path):
+    a, b = tmp_path / "a.jpg", tmp_path / "b.jpg"
+    _pic("x").save(a)
+    _pic("x").save(b)
+    assert pp.dist(a, b) < 0.5
+    _pic("y").save(tmp_path / "c.jpg")
+    assert pp.dist(a, tmp_path / "c.jpg") == qg.repeat_score(qg._repeat_thumb(a), qg._repeat_thumb(tmp_path / "c.jpg"))
+
+
+def test_pairs_compare_every_earlier_shot_not_only_the_last_two(tmp_path):
+    pics = {}
+    for i, seed in enumerate(["p", "q", "r", "s", "p"]):      # shot 4 = shot 0 (4 shots back)
+        pics[i] = tmp_path / f"{i}.jpg"
+        _pic(seed).save(pics[i])
+    tab = pp.pairs(pics)
+    assert (tab[0]["i"], tab[0]["j"]) == (4, 0) and tab[0]["d"] < qg.REPEAT_MAD
+    f = pp.fails_of(tab)
+    assert [x["shot"] for x in f] == [4] and f[0]["rule"] == "repeated_shot" and "shot 0" in f[0]["detail"]
+
+
+def test_render_is_one_page_cached_and_obeys_the_clock(monkeypatch, tmp_path):
+    fake = FakePage()
+    _on(monkeypatch, fake, tmp_path)
+    plan, shots = _plan()
+    items = [(i, sh) for i, sh in enumerate(shots[:6])]
+    got = pp.render(plan, shots, items, slots=1)
+    assert fake.pages == 1 and fake.frames == 6 and all(got[j] and got[j].exists() for j in range(6))
+    again = pp.render(plan, shots, items, slots=1)      # cached: no page at all
+    assert fake.pages == 1 and again == got
+    import time
+    none = pp.render(plan, shots, [(7, shots[7])], slots=1, deadline=time.time() + 1.0)      # a page that cannot end before the deadline is not run
+    assert none == {0: None} and fake.pages == 1
+
+
+def test_render_off_returns_no_pictures(monkeypatch, tmp_path):
+    monkeypatch.setenv("PLAN_PIX", "0")
+    assert pp.render({}, [], [(0, {"a": 0, "n": 30})]) == {0: None}
+
+
+def test_check_logs_the_pair_table_and_finds_the_repeat(monkeypatch, tmp_path):
+    fake = FakePage(same=(2, 5))      # slots 2 and 5 draw one picture
+    _on(monkeypatch, fake, tmp_path)
+    plan, shots = _plan()
+    rep = pp.check(plan, shots[:8], slots=1)
+    assert rep["frames"] == 8 and rep["px_pairs"] and rep["px_pairs"][0]["d"] < 1.0
+    assert [(f["shot"]) for f in rep["fails"]] == [5] and "shot 2" in rep["fails"][0]["detail"]
+    assert all({"i", "j", "d"} <= set(p) and p["j"] < p["i"] for p in rep["px_pairs"])
+
+
+def _gate(plan, shots):
+    g = ss.LiveGate()
+    g.bind(plan, shots, 1, lambda: (None, 0.0))
+    return g
+
+
+def test_prescreen_drops_candidates_that_repeat_any_earlier_pick_and_orders_the_rest(monkeypatch, tmp_path):
+    fake = FakePage()
+    _on(monkeypatch, fake, tmp_path)
+    plan, shots = _plan()
+    shots = shots[:8]
+    g = _gate(plan, shots)
+    pick = lambda j: shots[j]      # noqa: E731
+    g.preview([(j, shots[j]) for j in range(8)])
+    twin = copy.deepcopy(shots[1])      # the picture of shot 1 again, offered for slot 5 (4 shots back, not one of the last two)
+    other = copy.deepcopy(shots[5])
+    other["zi"] = 99
+    other["alt"] = "zzz"
+    out = g.prescreen({5: [twin, other]}, pick, {5: 4})
+    assert twin not in out[5] and other in out[5] and g.dropped == 1
+
+
+def test_prescreen_is_a_noop_when_the_preview_is_off(monkeypatch):
+    monkeypatch.setenv("PLAN_PIX", "0")
+    plan, shots = _plan()
+    g = _gate(plan, shots)
+    c = {3: [shots[3]]}
+    assert g.prescreen(c, lambda j: shots[j], {3: 2}) is c
+
+
+def test_repeat_verdict_reads_the_previews_when_there_are_some(tmp_path):
+    g = ss.LiveGate()
+    a, b = tmp_path / "a.jpg", tmp_path / "b.jpg"
+    _pic("k").save(a)
+    _pic("k").save(b)
+    far = tmp_path / "far.jpg"
+    _pic("m").save(far)
+    me = {"i": 1, "img": str(far), "pix": str(a), "kind": "mid", "probes": [{}]}
+    old = {"i": 0, "img": str(far), "pix": str(b), "kind": "mid", "probes": [{}]}      # the search renders differ, the in-slot previews are the same picture
+    fails, worst = g.repeat(1, me, [old], False)
+    assert fails == ["repeated_shot"] and worst > 0.9
+
+
+def test_px_check_repairs_a_repeated_shot_by_the_previews(monkeypatch, tmp_path):
+    fake = FakePage(same=(0, 4))
+    _on(monkeypatch, fake, tmp_path)
+    plan, shots = _plan()
+    shots = shots[:8]
+    monkeypatch.setattr(ss, "live_variants_fn", lambda plan_, gate=None: (lambda sh, i, k, rnd: [dict(copy.deepcopy(sh[i]), zi=50 + n, alt=f"v{n}") for n in range(3)]))      # fresh looks for the failing slot
+    # the fake page draws slot 4 the same as slot 0 for the shot as planned; a candidate (another look) is drawn on its own
+    seen = {}
+
+    def page(plan_, shots_, chunk, scale):
+        work, out = FakePage()(plan_, shots_, chunk, scale)
+        for j, (_k, slot, sh) in enumerate(chunk):
+            if slot == 4 and sh.get("zi") is not None and not str(sh.get("alt", "")).startswith("v"):
+                _pic(_look(shots_[0])).save(work / f"p_{j}.jpg")      # slot 4 as planned = the picture of slot 0
+        return work, out
+
+    monkeypatch.setattr(pp, "_run_page", page)
+    rep = ss.px_check(shots, plan, slots=1, log=lambda *_a: None)
+    assert [f["shot"] for f in rep["before"]["fails"]] == [4]
+    assert rep["repaired"] and rep["repaired"][0]["shot"] == 4 and rep["fails"] == [] and shots[4]["alt"].startswith("v")
+    assert rep["px_pairs"] is not None and "stats" in rep
+
+
+def test_px_check_off_or_failing_never_raises(monkeypatch):
+    monkeypatch.setenv("PLAN_PIX", "0")
+    assert ss.px_check([], {}) == {"enabled": False}
+    monkeypatch.setenv("PLAN_PIX", "1")
+    monkeypatch.setattr(pp, "check", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    r = ss.px_check([{"a": 0, "n": 30}], {}, log=lambda *_a: None)
+    assert "boom" in r["error"]
+
+
+def test_run_gate_wires_the_plan_check():
+    src = (ROOT / "ci/run_gate.py").read_text(encoding="utf-8")
+    assert "px_check" in src and "plan.json" in src and "plan_pix" in src
+    wf = (ROOT / ".github/workflows/style-gate.yml").read_text(encoding="utf-8")
+    assert re.search(r"gate_out/\*plan\.json", wf)
+
+
+def test_the_search_judges_repeats_on_the_in_slot_previews_and_prescreens_candidates(monkeypatch, tmp_path):
+    from tests.test_shot_search import Fake, _rooms
+    fake_page = FakePage()
+    _on(monkeypatch, fake_page, tmp_path / "pix")
+    plan, shots = _plan()
+    rooms = _rooms(shots, plan)
+    a, b = rooms[1], rooms[2]
+    for k in ("zi", "alt", "fr", "wr", "act"):      # the same zone + camera + act on two room shots: the preview draws one picture twice
+        if k in shots[a]:
+            shots[b][k] = copy.deepcopy(shots[a][k])
+    shots[b]["build"] = copy.deepcopy(shots[a]["build"])
+    fake = Fake()
+    gate = ss.LiveGate()
+    gate.joint_ok = None
+    rep = ss.search(shots, plan, ss.live_variants_fn(plan, gate), gate, render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3)
+    assert rep["changed"], rep      # one of the pair moved
+    assert fake_page.pages >= 2 and fake_page.frames > len(shots)      # round 0 drew every pick, a later round drew the candidates
+    pics = pp.render(plan, shots, [(i, s) for i, s in enumerate(shots)], slots=1)
+    got = {i: p for i, p in pics.items() if p}
+    assert not [x for x in pp.pairs(got) if x["i"] in (a, b) and x["j"] in (a, b) and x["d"] < qg.REPEAT_MAD]      # the pair is no longer one picture on the previews
+    assert gate.dropped >= 0 and gate.pix
