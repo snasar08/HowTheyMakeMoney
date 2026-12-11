@@ -23,6 +23,7 @@ KINDS = ("prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cart
 CUT_LIM = 0.955      # the gate fails at 0.97 (quality_gates object_cut): 4 points of air for the model's error (perspective: the product's near face grows a little faster than 1 / k) and the cloud's software-GL difference
 SMALL_LIM = 0.155    # the gate fails under 0.15 (MIN_PINS): 10% margin in area
 LATE_LIM = 1.0       # the late frame (90%) is not a gate frame: the product must still be inside the frame there (not cut off), not 4 points inside it
+LEARNED_RATIO = 1.03      # (see window(): the narrowest window a cloud-corrected combo may keep)
 MIN_RATIO = 1.05     # a window narrower than hi / lo = this is not "the middle with margin": the composition is left out
 SLEEVE_MAX = 0.08    # gate 0.10
 FLAT_MAX = 0.42      # the gate (product_generic) fails above 0.50 of one flat colour in the product's box: a composition whose measured share in a gate frame is above this reads as a blank face and is left out
@@ -68,7 +69,7 @@ def window(key: str, comp: str, table: dict | None = None, strict: bool = True) 
     if strict and max((float(f.get("flat") or 0) for f in g), default=0.0) > FLAT_MAX:      # Dec 10 (Nintendo cloud: the deck in side34 = 52% one flat colour): measured per product x composition (python -m pipeline.insert_fit flat)
         return None
     lo, hi = estimate(c)
-    if strict and (hi / lo < MIN_RATIO or lo > K_MAX or hi < K_MIN):
+    if strict and (hi / lo < (LEARNED_RATIO if c.get("learned") else MIN_RATIO) or lo > K_MAX or hi < K_MIN):      # Dec 11: a combo whose window was corrected by a CLOUD measurement at its real gate frames ("learned") needs less air: the numbers are the truth, not a model
         return None
     return max(lo, K_MIN), min(hi, K_MAX) if hi >= lo else max(lo, K_MIN)
 
