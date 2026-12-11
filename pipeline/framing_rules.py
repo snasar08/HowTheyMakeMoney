@@ -34,7 +34,7 @@ def pic_elevation(wr: dict) -> float:
 PIC_HK = 320.0
 FACE_HK = 80.0
 PIC_PRED_MIN = {"wide": 40.0, "mid": 58.0, "face": 60.0}      # (gate TINY_MIN: wide 38, mid / face 55)
-SQ_ACT_PITCH = {"count_cash": 14.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean; the gate's top_down adds it to the lens elevation)
+SQ_ACT_PITCH = {"count_cash": 22.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean = 17-22 deg measured on messi 16; the gate's top_down adds it to the lens elevation)
 TOP_DOWN_EFF = 34.0      # = quality_gates.TOP_DOWN_EFF: lens elevation above his mouth + his head pitch
 
 

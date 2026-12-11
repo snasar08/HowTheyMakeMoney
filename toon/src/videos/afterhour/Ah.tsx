@@ -250,6 +250,15 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
     const sc = score(f2, l1);
     if (sc > bs + 1e-6) { bs = sc; best = { from: f2, look: l1 }; if (sc >= 1) return best; }
   }
+  if (bs < 1 && dollies.length > 1) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
+    const vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, px = vz / vl, pz = -vx / vl;
+    for (const sh of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) for (const d of [0, 0.3, -0.3]) for (const k of [1, 0.85, 1.12]) {
+      const f1 = rot(from, d), l1 = rot(look, d), f2: V3 = [l1[0] + (f1[0] - l1[0]) * k + px * sh, f1[1] + (f1[1] - l1[1]) * (k - 1), l1[2] + (f1[2] - l1[2]) * k + pz * sh], l2: V3 = [l1[0] + px * sh, l1[1], l1[2] + pz * sh];
+      if (fl > 0.03) { const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) > CLEAR_ANG) continue; }
+      const sc = score(f2, l2);
+      if (sc > bs + 1e-6) { bs = sc; best = { from: f2, look: l2 }; if (sc >= 1) return best; }
+    }
+  }
   return best;
 };
 const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
