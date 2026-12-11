@@ -1,0 +1,97 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 615,
+   "detail": "mid cut: arms 0.06 m / 0.6 s (body-relative), body 0.82 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 633,
+   "detail": "mid cut: arms 0.077 m / 0.6 s (body-relative), body 0.56 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 13.6% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.723, -0.973, 0.6, 0.744]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 633,
+   "detail": "shot 13 looks like shot 6: blurred-picture difference 32.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 60.3,
+  "hero_pct_median": 72.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.06,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     13
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 13: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 13: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     13
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_generic": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (5 fails) than round 0 (4): the props, verdict and stills of round 0 are kept"
+}
