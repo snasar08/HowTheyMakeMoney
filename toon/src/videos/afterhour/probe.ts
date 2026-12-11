@@ -195,6 +195,13 @@ export function probeFrame(p: ProbeIn) {
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
+  // ---- Dec 11 (L13, messi 14 jersey_colour: torso hue 56 sat 0.28 on a pale pink kit - the chest points sat on the lit cash fan the hands hold): the SHIRT mesh probed itself. A 7 x 6 grid across the chest (between the shoulder joints, 5 - 40 cm below them) is ray-cast; a point counts only when the NEAREST surface under it is the body mesh (userData.shirt), so a held fan / cup / arm / number never gets sampled by the colour gate
+  { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
+    const rc3 = new THREE.Raycaster(), all3: THREE.Mesh[] = [], nd3 = new THREE.Vector2(), ys = Math.max(0.6, hero.root.scale.y), pts3: number[][] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && !Array.isArray(mt) && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return; all3.push(m); });
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) { const v = sl.clone().lerp(sr, 0.2 + 0.6 * (i / 6)); v.y -= (0.05 + 0.07 * j) * ys; v.project(cam); if (v.z >= 1 || Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.97) continue;
+      nd3.set(v.x, v.y); rc3.setFromCamera(nd3, cam); const h3 = rc3.intersectObjects(all3, false)[0]; if (h3 && h3.object.userData.shirt) pts3.push([+v.x.toFixed(3), +v.y.toFixed(3)]); }
+    out.shirt = pts3; }
   // ---- face visible: the direction his face points (root -> mouth, horizontal) against the direction to the camera; > 70 degrees off-axis = the back of his head
   { const rp = hero.root.getWorldPosition(new THREE.Vector3()), mp = hero.mouth().clone(), f = new THREE.Vector3(mp.x - rp.x, 0, mp.z - rp.z), c2 = new THREE.Vector3(cam.position.x - rp.x, 0, cam.position.z - rp.z);
     const fl = f.length();
@@ -273,7 +280,7 @@ export function probeFrame(p: ProbeIn) {
   hideClippedWallText(scene, cam);      // Dec 9: the idle probe re-ticked the act (its paper / sign shows again): the same clip pass that runs right before the draw runs here, so the probe judges what is drawn
   // wall text (userData.walltext): fully in frame OR fully out of it; a partly visible name ("BEAST INDUSTR") is a failure
   { let wn = 0, wi = 0, wo = 0, wp = 0;
-    scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam);
+    scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = textNdc(o, cam) ?? ndcBox(new THREE.Box3().setFromObject(o), cam);      // Dec 11 (L13, taylor 7 wall_text_partial: the plate's box poked out of the frame, its letters were whole): the LETTERS' rectangle, as hideClippedWallText judges them (a plate whose letters are cut still fails)
       const inside = nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, outside = !nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1;
       if (inside) wi++; else if (outside) wo++; else wp++; });
     out.wall = { n: wn, in: wi, out: wo, partial: wp }; }

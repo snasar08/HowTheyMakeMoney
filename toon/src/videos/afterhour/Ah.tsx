@@ -94,6 +94,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 /** Dec 7 (Sam, Taylor: walls of giant fan heads): the crowd POV and the wide are HIGH angles from the back of the hall; the fans are LOW silhouettes (their head tops solved onto the bottom quarter of the frame) and the singer stands in the upper middle, face clear */
+const PIC_A_MAX = 0.7;      // rad: the widest picture-camera azimuth off his face (40 deg; with the act's sway the gate measured 33 - 57 deg at 0.8)
 export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1, wr?: { a?: number; k?: number; h?: number; sx?: number }, lift = 0): { from: V3; look: V3 } => {   // Dec 10: `lift` = metres the look target rises, so the hero stands LOWER in the frame (a carded wide: the figure card needs a free top band, 3 cards sat on his face at 41% hero height)
   const bx = wr ? 0 : pic === "crowd" ? 0.3 : 3.2 * sd, by = pic === "crowd" ? 5.4 : 4.2, bz = wr ? (pic === "crowd" ? 8.8 : 8.06) : pic === "crowd" ? 8.8 : 7.4, ly = pic === "crowd" ? 0.55 : 0.7, lz = pic === "crowd" ? 0 : -0.3;
   if (!wr) return { from: [hx + bx, hb + by, hz + bz], look: [hx, hb + ly + lift, hz + lz] };
@@ -246,6 +247,7 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
   { tc.position.set(...from); tc.lookAt(...look); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); const info0 = { hout: 0 }; camScore(root, heroRoot, tc, 0.9, 0.17, cards, info0); ho0 = info0.hout; }
   const s0 = score(from, look);
   if (s0 >= 1) return { from, look };
+  const hasWork = !!workStats(root, tc)?.vis;      // Dec 11 (L13, cloud 48770963313 messi 1: a seated wide with the signing paper 0.0% in the frame, the desk off its edge): a shot whose act has a WORK piece may also truck sideways (picture cameras included) until the paper is in the frame
   const fl = Math.hypot(fx, fz), rot = (p: V3, d: number): V3 => { const dx = p[0] - hx, dz = p[2] - hz, c = Math.cos(d), sn = Math.sin(d); return [hx + dx * c + dz * sn, p[1], hz - dx * sn + dz * c]; };
   const angOk = (f2: V3): boolean => { if (fl <= 0.03) return true; const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; return Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) <= CLEAR_ANG; };
   const orbit = (d: number, k: number): { f: V3; l: V3 } => { const f1 = rot(from, d), l1 = rot(look, d); return { f: k === 1 ? f1 : [l1[0] + (f1[0] - l1[0]) * k, l1[1] + (f1[1] - l1[1]) * k, l1[2] + (f1[2] - l1[2]) * k], l: l1 }; };
@@ -259,7 +261,7 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
     const sc = score(c.f, c.l);
     if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (memoKey) SWEEP_MEMO.set(memoKey, [0, d, k, 0]); if (sc >= 1) return best; }
   }
-  if (bs < 1 && dollies.length > 1) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
+  if (bs < 1 && (dollies.length > 1 || hasWork)) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
     for (const sh of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) for (const d of [0, 0.3, -0.3]) for (const k of [1, 0.85, 1.12]) {
       const c = truck(sh, d, k); if (!angOk(c.f)) continue;
       const sc = score(c.f, c.l);
@@ -704,7 +706,7 @@ const Inner: React.FC = () => {
       let from: V3, look: V3;
       if (ss.pic === "wide" || ss.pic === "crowd" || ss.pic === "mid") {
         // Dec 11 (LIVE round 4, taylor 7 / 8 / 10, messi 4 / 7, jokic 8 / 12: the wide / mid camera orbited the WORLD z axis, so a hero turned by his act (a cheer, a turn, a walk) was filmed from behind, ang 69-100): the azimuth is measured from where his FACE points, the lens sits on the face side (wr.a stays a 3/4 offset). The crowd POV keeps its own rule (he sings to the crowd).
-        const fxw = mo.x - rp.x, fzw = mo.z - rp.z, fyaw = ss.pic === "crowd" || !ss.wr ? 0 : Math.max(-1.0, Math.min(1.0, Math.hypot(fxw, fzw) > 0.03 ? Math.atan2(fxw, fzw) : ch0.root.rotation.y)), wrF = ss.wr ? { ...ss.wr, a: Math.max(-1.25, Math.min(1.25, (ss.wr.a ?? 0) + fyaw)) } : ss.wr;
+        const fxw = mo.x - rp.x, fzw = mo.z - rp.z, fyaw = ss.pic === "crowd" || !ss.wr ? 0 : Math.max(-1.0, Math.min(1.0, Math.hypot(fxw, fzw) > 0.03 ? Math.atan2(fxw, fzw) : ch0.root.rotation.y)), wrF = ss.wr ? { ...ss.wr, a: Math.max(-1.25, Math.min(1.25, Math.max(-PIC_A_MAX, Math.min(PIC_A_MAX, ss.wr.a ?? 0)) + fyaw)) } : ss.wr;      // Dec 11 (L13, taylor 6: a mid at a = 0.8 rad off his face, his body swaying: 33 - 57 deg off the lens, the frame shows hair and the back of her head): the picture camera never goes more than PIC_A_MAX round from where his face points
         const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look; }
       else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
         ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
@@ -966,6 +968,16 @@ const Inner: React.FC = () => {
             const up2 = e1 + 0.03 - y0;
             if (y1 + up2 <= 0.9) { m.position.addScaledVector(up, up2 * d * tf2); y0 += up2; y1 += up2; } else m.visible = false;
           }
+        }
+        if (m.visible && hero && hero.root.visible) {      // Dec 11 (L13, cloud 48770963313 taylor 4: the ERAS TOUR popup covered 10% of her face after the slide-back-into-the-frame above): the popup never sits on the face the gate measures (probe.faceNdc): it hops above the face, else beside it, else is not drawn on this frame
+          const fb3 = faceNdc(hero, cam as THREE.PerspectiveCamera);
+          if (fb3) { const fa3 = Math.max(1e-6, (fb3[2] - fb3[0]) * (fb3[3] - fb3[1])), ov3 = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, fb3[2]) - Math.max(a0, fb3[0])) * Math.max(0, Math.min(b1, fb3[3]) - Math.max(b0, fb3[1])) / fa3;
+            if (ov3(x0, x1, y0, y1) > 0.015) {
+              const up3 = fb3[3] + 0.03 - y0, sd3 = (x0 + x1) / 2 >= (fb3[0] + fb3[2]) / 2 ? fb3[2] + 0.03 - x0 : fb3[0] - 0.03 - x1;
+              if (y1 + up3 <= 0.9) m.position.addScaledVector(up, up3 * d * tf2);
+              else if (x0 + sd3 >= -0.9 && x1 + sd3 <= 0.9) m.position.addScaledVector(rt, sd3 * d * tf2 * asp);
+              else m.visible = false;
+            } }
         }
       }
     }

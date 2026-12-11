@@ -25,7 +25,10 @@ def test_face_camera_stays_off_the_phone_and_partner_side():
 def test_planned_face_pictures_of_oprah_4_and_13_are_fixed_by_the_plan_rules():
     for kind, fr in (("post_video", {"an": -0.6, "dk": 1.3, "sx": 0.6}), ("handshake_deal", {"an": -1.0, "dk": 1.0, "sx": 0.0})):      # the planned face pictures of oprah 4 / 13 in cloud 48757456625
         s = {"a": 0, "n": 50, "pic": "face", "insert": True, "fr": fr, "act": {"kind": kind}, "chars": [{"pose": "stand"}]}
-        assert [e["rule"] for e in framing_rules.errors([s])] == ["pic_framing"]
+        assert {e["rule"] for e in framing_rules.errors([s])} == {"pic_framing"}
+        if kind in framing_rules.PIC_NO_FACE:      # Dec 11 (L13): a pair act has no face picture at all (the partner fills the frame): the act's own camera
+            assert framing_rules.fix_shot(s) and not s.get("pic") and not framing_rules.errors([s])
+            continue
         assert framing_rules.fix_shot(s) and framing_rules.face_ok(kind, s["fr"]) and not framing_rules.errors([s])
     # (the re-planned props keep no face picture on the phone / partner side)
     for reel in ("oprah", "messi", "taylor", "jokic"):

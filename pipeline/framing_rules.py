@@ -13,7 +13,7 @@ PAIR_YAW_MAX = 0.3
 PAIR_YAW_MIN = 0.0            # Dec 10 round 2 (cloud 48707446678, oprah 13 face 71 deg, messi 5 58 deg): the hero stands turned 0.8 rad toward +x (his partner), so a camera swung to -x (negative yaw) sees his ear. Yaw is in [0, 0.3].
 PAIR_ACTS = {"handshake_deal": 0.0}      # act -> alt.dx. Round 2: the renderer frames the pair itself (buildroom.pairFix: midpoint, both whole bodies inside +-0.86, hero >= 30%), alt.k / dx no longer matter, so dx stays 0
 DX_TOL = 0.25
-PIC_NO_FACE = ("raise_trophy",)          # acts whose prop passes in front of his face: a face picture is never planned (jokic 6: 37% of the head hidden by the lifted trophy)
+PIC_NO_FACE = ("raise_trophy", "handshake_deal")          # acts whose prop passes in front of his face: a face picture is never planned (jokic 6: 37% of the head hidden by the lifted trophy; Dec 11 L13, oprah 12 bystander_big 36-38%: a face picture of a PAIR act has the partner's body beside the lens, a pair act is framed on the pair)
 FACE_AN_MIN = {"guitar": 0.0, "post_video": 0.0, "handshake_deal": 0.0}      # Dec 10 round 2 (taylor 6, cloud 48707446678: 23% of his face behind the guitar neck, face picture an -0.6): the face picture camera of a guitar act stays on the side where the neck is not in front of his face (an >= 0)
 # Dec 11 (L9, cloud 48757456625: oprah 4 subject_occluded 63% / face_dark / head_grey, oprah 13 subject_occluded 71% + bystander_big 48%): both acts turn him 0.8 rad toward +x (rotation.y 0.8) and put the big thing on THAT side: post_video's 0.95 x 1.85 m phone stands 1.25 m from him at azimuth 94 deg (it covers 67-130 deg
 # as seen from him), handshake_deal's dealer stands 0.7 m away at azimuth 90 deg. The face picture camera sits at azimuth (his face direction - an): an < 0 swings the lens round to the phone / dealer side (an -0.6 = azimuth 80 deg, an -1.0 = 103 deg, straight behind the thing), an >= 0 swings it away. FACE_VARIANTS 0 (an 0.3) and 2 (an 0.9) stay.
@@ -37,6 +37,8 @@ PIC_HK = 320.0
 FACE_HK = 80.0
 PIC_PRED_MIN = {"wide": 40.0, "mid": 58.0, "face": 60.0}      # (gate TINY_MIN: wide 38, mid / face 55)
 SQ_ACT_PITCH = {"count_cash": 28.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean = 17-22 deg measured on messi 16; the gate's top_down adds it to the lens elevation)
+SQ_ACT_DROP = {"count_cash": 0.45}      # Dec 11 (L13, cloud 48770963313 messi 14: predicted lens 4 deg above his mouth, measured 13 deg = 41 with the head bent 28 > 34): a hero bent over his cash has his mouth well under the 1.3 m the predictor assumed (0.5 m measured at the first gate frame); the predictor puts it this far lower
+DY_FLOOR, K_CEIL = -0.5, 1.25      # fix_act_top_down: the lowest lens offset (m) before the camera backs off, the farthest act camera factor
 TOP_DOWN_EFF = 34.0      # = quality_gates.TOP_DOWN_EFF: lens elevation above his mouth + his head pitch
 
 
@@ -96,7 +98,7 @@ def act_el_pitch(s: dict) -> float | None:
             u = facemap._ease(int(n * k) / max(1, n - 1))
             pos, look, _fov = facemap._camof(s, u)
             at = _act(s).get("at") or (s.get("chars") or [{}])[0].get("at") or [0, 0, 0]
-            els.append(math.degrees(math.atan2(pos[1] - 1.3, math.hypot(pos[0] - at[0], pos[2] - at[2]))))
+            els.append(math.degrees(math.atan2(pos[1] - 1.3 + SQ_ACT_DROP.get(kind, 0.0), math.hypot(pos[0] - at[0], pos[2] - at[2]))))
         return max(els) + SQ_ACT_PITCH[kind]
     except Exception:
         return None
@@ -104,7 +106,7 @@ def act_el_pitch(s: dict) -> float | None:
 
 def act_top_down_bad(s: dict) -> bool:
     v = act_el_pitch(s)
-    return v is not None and v > TOP_DOWN_EFF - 0.5 and _alt(s).get("dy", 0.0) > -0.9 + 1e-6
+    return v is not None and v > TOP_DOWN_EFF - 0.5 and (_alt(s).get("dy", 0.0) > DY_FLOOR + 1e-6 or float(_alt(s).get("k", 1.0) or 1.0) < K_CEIL - 1e-6)
 
 
 def fix_act_top_down(s: dict) -> bool:
@@ -114,7 +116,12 @@ def fix_act_top_down(s: dict) -> bool:
         if not act_top_down_bad(s):
             break
         a = _alt(s)
-        a["dy"] = round(max(-0.9, float(a.get("dy", 0.0) or 0.0) - 0.15), 3)
+        if float(a.get("dy", 0.0) or 0.0) > DY_FLOOR + 1e-6:
+            a["dy"] = round(max(DY_FLOOR, float(a.get("dy", 0.0) or 0.0) - 0.15), 3)
+        elif float(a.get("k", 1.0) or 1.0) < K_CEIL - 1e-6:      # Dec 11 (L13): a lens lower than 1.1 m looks along the table top (the cash / paper is edge-on): from there the camera backs off instead (a longer lens ray = a smaller elevation)
+            a["k"] = round(min(K_CEIL, float(a.get("k", 1.0) or 1.0) + 0.15), 3)
+        else:
+            break
         s["alt"] = a
         changed = True
     return changed
@@ -186,6 +193,8 @@ def _alt(s: dict) -> dict:
 def errors(shots: list) -> list[dict]:
     out = []
     for i, s in enumerate(shots):
+        if s.get("pic") == "face" and _act(s).get("kind") in PIC_NO_FACE and not _act(s).get("pins"):
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r}: the prop / the partner is in front of his face (subject_occluded / bystander_big); the act's own camera frames it"})
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
         if act_top_down_bad(s):
@@ -215,6 +224,13 @@ def errors(shots: list) -> list[dict]:
 def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
     """bring one shot inside the rules (k up, yaw down, dx on the pair); extra_k pulls the camera back further (the gate autofix). True when the shot changed."""
     changed = False
+    if s.get("pic") == "face" and _act(s).get("kind") in PIC_NO_FACE and not _act(s).get("pins"):      # a face picture of an act that must not have one: the act's own camera
+        for q in ("pic", "fr", "wr", "pk"):
+            s.pop(q, None)
+        s["insert"] = False
+        s["alt"] = {"k": PAIR_K_MIN if _act(s).get("kind") in PAIR_ACTS else 1.0, "yaw": 0.15 if _act(s).get("kind") in PAIR_ACTS else 0.0, "dy": 0.1, "dx": 0.0}
+        s.pop("insert", None)
+        return True
     if face_pic_bad(s):
         s["fr"] = dict(FACE_SAFE)
         changed = True

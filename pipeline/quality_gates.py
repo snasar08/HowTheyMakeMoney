@@ -561,10 +561,17 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
             tp = [[mx_ + sg * 0.38 * sp_, my_ - dy_, 1] for sg in (-1, 1)]      # two chest points inside the arm holes (a held cup / trophy covers the middle)
         kit_rgb = tuple(int(want[i:i + 2], 16) for i in (1, 3, 5))
         wh, ws, _ = _hue(*kit_rgb)
-        skip = _chest_exclusions(im, p, ch, shots[sh], kit_rgb)      # Dec 10 (Jokic: 5 false fails): what is NOT the shirt but sits at the chest points: the floor showing through, the number / trim, bare skin, held cash
+        shirt = p.get("shirt")      # Dec 11 (L13, messi 14: torso hue 56 on a pale pink kit, the points sat on the lit cash fan): the probe ray-casts the SHIRT mesh itself; only points whose nearest surface is the body mesh are sampled (a held prop, an arm or the number is never in them). No visible shirt point = the shirt is not in the picture, nothing to judge
+        if isinstance(shirt, list):
+            tp = [[t[0], t[1], 1] for t in shirt if len(t) >= 2]
+            if not tp:
+                continue
+            skip = lambda c: False      # noqa: E731
+        else:
+            skip = _chest_exclusions(im, p, ch, shots[sh], kit_rgb)      # Dec 10 (Jokic: 5 false fails): what is NOT the shirt but sits at the chest points: the floor showing through, the number / trim, bare skin, held cash
         for tx, ty, _ in tp:
             cx_, cy_ = (tx + 1) / 2 * W, (1 - ty) / 2 * H
-            rr = max(2, int(0.02 * W))
+            rr = 1 if isinstance(shirt, list) else max(2, int(0.02 * W))
             px += [c for c in im.crop((int(cx_ - rr), int(cy_ - rr), int(cx_ + rr), int(cy_ + rr))).getdata() if 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 70 and not skip(c)]
         if len(px) < 8:
             continue
@@ -983,7 +990,16 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             _aj2.fix_sit(shots[i])
             done.append(f"shot {i}: seated act replayed from act time {_aj2.start_of(shots[i]):.2f} s (gate frames sign or stand)")
     for i in sorted(by.get("sit_idle", set())):      # Dec 11 (taylor 16 / 17): a seated act whose work is not seen: the camera comes in and faces the paper; still unseen -> a standing act of the line
-        if not (0 <= i < len(shots)) or shots[i].get("cam") or shots[i].get("pic"):
+        if not (0 <= i < len(shots)) or shots[i].get("cam"):
+            continue
+        if shots[i].get("pic"):      # Dec 11 (L13, messi 1: a seated WIDE with the paper out of the frame): the picture camera (which trucks to the paper in the renderer) still fails = the shot becomes the act's own cut, which frames the paper
+            if int(shots[i].get("sitPic", 0)) >= 1 or shots[i].get("pic") not in ("wide", "mid", "face"):
+                for _k in ("pic", "wr", "fr"):
+                    shots[i].pop(_k, None)
+                shots[i]["alt"] = {"yaw": 0.0, "k": 0.85, "dy": 0.25}
+                done.append(f"shot {i}: seated picture cut without the paper in the frame -> the act's own camera")
+            else:
+                shots[i]["sitPic"] = int(shots[i].get("sitPic", 0)) + 1
             continue
         a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
         n = int(a.get("sitFix", 0))

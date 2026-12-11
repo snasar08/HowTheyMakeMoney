@@ -414,6 +414,7 @@ function buildChar(look: Look, cheap: boolean): Char {
 
   // body (jacket)
   const body = outline(mesh(new THREE.CapsuleGeometry(B_R, 0.33 + tg, cheap ? 4 : 8, cheap ? 12 : 22), bodyMat, 0, B_CY, 0), 0.022);
+  body.userData.shirt = true;      // Dec 11 (L13): the probe ray-casts the chest and samples only points whose nearest surface is THIS mesh
   rig.add(body);
   if (jersey) {
     const tm = toonMat(trimCol, { emissive: trimCol, emissiveIntensity: 0.35 });

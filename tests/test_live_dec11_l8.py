@@ -60,4 +60,4 @@ def test_name_plate_is_as_wide_as_its_letters_and_text_boxes_are_judged():
     cm = (SRC / "common.ts").read_text(encoding="utf-8")
     assert "userData.textUV" in cm
     pr = (SRC / "probe.ts").read_text(encoding="utf-8")
-    assert pr.count("textNdc(o, cam) ??") == 2      # the hide pass and the probe's signs.cut read the letters' own rectangle
+    assert pr.count("textNdc(o, cam) ??") == 3      # the hide pass, the probe's signs.cut and (Dec 11 L13) the probe's wall-text count read the letters' own rectangle

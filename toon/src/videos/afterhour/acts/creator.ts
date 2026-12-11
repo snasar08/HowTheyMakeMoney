@@ -344,12 +344,13 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
     const S = 0.52 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
-    gt.scale.set(S, S * 1.3, S); gt.rotation.z = PI / 2 - 0.16; gt.position.set(-0.028 * Hh, -0.14 * Hh, 0);
+    const GTILT = PI / 2 - 0.5, GYAW = 0.95;      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
+    gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, -0.14 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
       strings.forEach((s, i) => { s.position.z = 0.082 + 0.006 * Math.sin(t * 60 + i) * (0.5 + 0.5 * st); });
-      P.position.copy(base); gt.rotation.z = PI / 2 - 0.16 + 0.03 * sw; G.updateMatrixWorld(true);
+      P.position.copy(base); gt.rotation.z = GTILT + 0.03 * sw; G.updateMatrixWorld(true);
       const fret = gt.localToWorld(new Vec(0.02, 0.27 + 0.01 * sw, 0.1)), strum = gt.localToWorld(new Vec(0.12 + 0.03 * st, -0.29 - 0.05 * st, 0.12));
       const sh = rig.set(fret, strum); P.position.add(sh);
       armW(hero, "l", fret, [-1.2, -0.5, -0.4]); armW(hero, "r", strum, [1.0, -0.2, -0.6]);
