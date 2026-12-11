@@ -114,12 +114,12 @@ def test_planner_stops_dollying_a_line_that_does_not_change_and_keeps_its_phase(
                 out.append(p)
         return out
 
-    rep = wp.solve(props, measure=measure, log=lambda *a: None)
+    rep = wp.solve(props, measure=measure, log=lambda *a: None, demote=False)      # Dec 11 (w10): without the closer-shot fallback the wide stays unsolvable (it then tries GEO_PHASES act phases, each with its own ladder)
     ln = full["lines"][wide["line"]]
     assert any(u["shot"] == si and "payoff_small" in u["rules"] for u in rep["unsolvable"]), rep["unsolvable"]
     assert not any("out_of_runs" in u["rules"] for u in rep["unsolvable"])      # settled well inside the run limit
     assert float(ln.get("wk", 1.0)) >= 0.64, ln.get("wk")      # at most one useless dolly step (old planner: 0.51)
-    assert len(runs) < 28, len(runs)
+    assert len(runs) < 40, len(runs)
 
 
 def test_planner_deadline_stops_measuring_and_keeps_what_was_measured():

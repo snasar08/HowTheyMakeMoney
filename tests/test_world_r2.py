@@ -72,5 +72,5 @@ def test_a_line_that_fails_no_work_rule_does_not_move_its_act_phase():
                     p["payoff"] = [-0.1, -0.1, 0.1, 0.1] if c["shot"] == si else [-0.5, -0.6, 0.5, 0.6]
                 out.append(p)
         return out
-    rep = wp.solve(props, measure=measure, limit=6, log=log.append)
-    assert not rep["ok"] and not any("trying" in x for x in log), log
+    rep = wp.solve(props, measure=measure, limit=6, log=log.append, demote=False)
+    assert not rep["ok"] and sum("trying" in x for x in log) <= wp.GEO_PHASES - 1, log      # Dec 11 (w10): a distance-only wide may try GEO_PHASES act phases in all (the hero's path is part of its frame), never the 6 of the old walk
