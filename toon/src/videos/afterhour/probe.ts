@@ -261,5 +261,21 @@ export function probeFrame(p: ProbeIn) {
       o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.geometry.type === "CircleGeometry" && mt && mt.transparent) return; tb2.setFromObject(m); if (!tb2.isEmpty()) pb.union(tb2); });
       if (pb.isEmpty()) return; const nb = ndcBox(pb, cam); if (!nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1) return; ppl.push([nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3))); });
     if (ppl.length) out.people = ppl; }
+  // ---- Dec 11 (tea24 shot 9: a big black curved shape across the top right, a lamp shade hung beside the lens): NEAR-PLANE INTRUSION. A 12 x 20 grid of rays from the lens: a cell whose FIRST visible hit lies within NEAR_M and is not the hero, a card, a hand rig, the step object,
+  // a hand-held thing or a surface seen from above (a floor / table top: normal up) is "foreign near". out.near = {share (of the cells), corner (the worst 2 x 2 corner block's share), dist, name} for the gate (quality_gates.check_near).
+  { const NEAR_M = 1.3, GX = 12, GY = 20, rc = new THREE.Raycaster(), cand: THREE.Object3D[] = [];
+    const heroS = new Set<THREE.Object3D>(); if (hero) hero.root.traverse((o) => heroS.add(o));
+    const cardS = new Set<THREE.Object3D>(p.cards);
+    const okChain = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) { if (q.userData.noOcc || q.userData.stepObj || q.userData.insertRig || q.userData.noBox || heroS.has(q) || cardS.has(q)) return true; } return false; };
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return; cand.push(o); });
+    const hit = new Map<string, number>(); let n = 0, corner = [0, 0, 0, 0], cornerN = [0, 0, 0, 0], dMin = 99, who = "";
+    for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) {
+      const nx = -1 + (2 * (i + 0.5)) / GX, ny = -1 + (2 * (j + 0.5)) / GY, d = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
+      rc.set(cam.position, d); rc.near = 0; rc.far = NEAR_M; const hs = rc.intersectObjects(cand, false);
+      const ci = (i < 2 ? 0 : i >= GX - 2 ? 1 : -1), cj = (j < 3 ? 0 : j >= GY - 3 ? 1 : -1), cq = ci < 0 || cj < 0 ? -1 : ci + 2 * cj; if (cq >= 0) cornerN[cq]++;
+      const h = hs[0]; if (!h) continue; if (okChain(h.object)) continue;
+      const nrm = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null; if (nrm && nrm.y > 0.7 && (h.object as THREE.Mesh).geometry.type !== "SphereGeometry") continue;   // a floor / table top seen from above
+      n++; if (cq >= 0) corner[cq]++; if (h.distance < dMin) { dMin = h.distance; who = (() => { const nm: string[] = []; for (let q: THREE.Object3D | null = h.object; q && nm.length < 5; q = q.parent) nm.push((q.name || (q as THREE.Mesh).geometry?.type || q.type) + (q.userData.extra ? "[extra]" : "")); return nm.join("<"); })(); } hit.set(who, (hit.get(who) ?? 0) + 1); }
+    out.near = { share: +(n / (GX * GY)).toFixed(3), corner: +Math.max(...corner.map((c, k) => (cornerN[k] ? c / cornerN[k] : 0))).toFixed(2), dist: +dMin.toFixed(2), name: who }; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

@@ -154,7 +154,7 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
     s = shots[i]
     a = s["act"]
     mid = str(a["kind"]).endswith("_mid")
-    pool = [v for v in hands._views_for(str(a["kind"]), mid) if hands.view_ok(v)]
+    pool = [v for v in hands._views_for(str(a["kind"]), mid, str((a.get("arg") or {}).get("sub") or "")) if hands.view_ok(v)]
     kind = str(a["kind"])[len(hands.ACT_PREFIX):]
     if mid and not str(a["kind"]).startswith("hand_throw") and a.get("arg", {}).get("hs") is not None:      # Dec 9: a mid's camera stays on the side of the table he stands on, facing his work, with a head box unlike the other mids'
         hs_ = int(a["arg"]["hs"])
