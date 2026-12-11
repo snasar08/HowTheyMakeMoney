@@ -368,7 +368,7 @@ def skin_luma(skin) -> float:
 
 
 # Dec 10 (Oprah, run 48707446678): the renderer lerps the key / fill lights toward the zone tint (sets.ts ZONE_LIGHT [tint, weight, strength]); a blue tint takes red out of a brown face. Same tints here (a test keeps them equal).
-ZONE_TINT = {"mirror": ("#ff9fb8", 0.4), "studio": ("#ffd08a", 0.3), "bus": ("#9fe8d8", 0.3), "gym": ("#d8f0ff", 0.3), "press": ("#d6a8ff", 0.3), "field": ("#fff2c0", 0.3), "board": ("#ffffff", 0.0), "lab": ("#e8f4ff", 0.3), "edit": ("#9fb0ff", 0.3)}
+ZONE_TINT = {"mirror": ("#ff9fb8", 0.4), "studio": ("#ffd08a", 0.3), "bus": ("#9fe8d8", 0.3), "gym": ("#f0f6ff", 0.3), "press": ("#ffb0d8", 0.3), "field": ("#fff2c0", 0.3), "board": ("#ffffff", 0.0), "lab": ("#f4f8ff", 0.3), "edit": ("#a8e8d0", 0.3)}
 
 
 def tint_factor(skin, kind) -> float:
@@ -383,6 +383,28 @@ def tint_factor(skin, kind) -> float:
     r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
     base = 0.3 * r + 0.59 * g + 0.11 * b
     return (0.3 * r * m[0] + 0.59 * g * m[1] + 0.11 * b * m[2]) / base if base else 1.0
+
+
+# Dec 11 (LIVE round 4, taylor 1 / 4 / 10: grey-violet heads): the renderer's grade multiplies the WHOLE picture by a zone mood (Ah.tsx ZONE_MOOD) and its key light has a zone colour (Ah.tsx ZONE_KEY); the old studio / press / edit moods and keys were blue and
+# turned skin grey (a light skin x [0.62, 0.74, 1.1] = hue 230, saturation 0.17). Same tables as Ah.tsx (a test keeps them equal); skin_under_zone predicts the head colour the gate's head_grey reads.
+ZONE_MOOD = {"mirror": (1.18, 0.98, 1.04), "studio": (0.92, 0.82, 0.74), "bus": (1.12, 0.84, 0.6), "gym": (0.98, 1.0, 0.96), "press": (1.12, 0.84, 0.96), "field": (0.98, 1.06, 0.9), "board": (1.0, 1.0, 1.0), "lab": (0.98, 1.0, 1.0), "edit": (0.95, 0.98, 0.94)}
+ZONE_KEY = {"mirror": ("#ffb4c4", 0.62), "studio": ("#ffc070", 0.45), "bus": ("#ff9c40", 0.38), "gym": ("#f4f8ff", 0.7), "press": ("#ff9ac8", 0.5), "field": ("#fff4d0", 0.85), "board": ("#ffffff", 0.7), "lab": ("#eef6ff", 0.7), "edit": ("#a0e8d8", 0.4)}
+HEAD_SAT_MIN = 0.22       # = quality_gates.GREY_SAT_MIN + margin: a zone whose predicted skin saturation is under this is not skin-safe
+
+
+def skin_under_zone(skin, kind) -> tuple[float, float]:
+    """(saturation 0-1, hue in degrees) of a skin colour under the zone's mood (grade multiply) and key light (weight 0.3): what the head reads as in a still of that zone (the gate's head_grey is the truth)"""
+    c = str(skin or "").lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        return 0.4, 30.0
+    rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    mood = ZONE_MOOD.get(str(kind or ""), (1.0, 1.0, 1.0))
+    key = ZONE_KEY.get(str(kind or ""))
+    kc = [int(key[0].lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)] if key else [1.0, 1.0, 1.0]
+    out = [min(1.0, rgb[i] * mood[i] * (0.7 + 0.3 * kc[i])) for i in range(3)]
+    import colorsys
+    h, s_, _ = colorsys.rgb_to_hsv(*out)
+    return s_, h * 360
 
 
 def zone_face_luma(skin, kind: str | None) -> float:
@@ -449,6 +471,7 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
     for i, (zid, kind, rx) in enumerate(rows[:4]):
         out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(home_theme)})
         if kind and skin:
+            out[-1]["head"] = [round(v, 2) for v in skin_under_zone(skin, kind)]      # Dec 11: the predicted head saturation + hue (toon.live_zone_allows refuses a zone that turns skin grey / violet)
             out[-1]["face"] = round(zone_face_luma(skin, kind), 1)      # Dec 10: the predicted face luma in this zone (toon.live_zone_allows refuses a zone under FACE_ZONE_MIN)
     return out
 

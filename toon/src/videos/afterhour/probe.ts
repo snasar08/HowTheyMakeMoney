@@ -102,7 +102,7 @@ export function probeFrame(p: ProbeIn) {
     const fl = f.length();
     if (fl < 0.03) f.set(0, 0, 1).applyQuaternion(hero.root.getWorldQuaternion(new THREE.Quaternion())).setY(0);
     f.normalize(); c2.normalize();
-    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3) }; }
+    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3), el: +(Math.atan2(cam.position.y - mp.y, Math.hypot(cam.position.x - mp.x, cam.position.z - mp.z)) * 180 / Math.PI).toFixed(0) }; }      // Dec 11 (taylor 8 / 10: a top-down lens saw the top of his head): el = how many degrees the lens is above his mouth (the gate's top_down)
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
   const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
@@ -123,6 +123,17 @@ export function probeFrame(p: ProbeIn) {
     if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2) });
   });
   out.occluders = occ.sort((a, b) => b.area - a.area).slice(0, 4);
+  // ---- Dec 11 (taylor 16 / 17: a seated hero behind a desk, the paper out of sight = "sitting idle"): a piece of WORK the act draws (userData.work: the signing paper) must be seen while he sits: share of the frame + how squarely it faces the lens
+  if (p.heroPose === "sit") {
+    const wk: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.work) wk.push(o); });
+    if (wk.length) {
+      let share = 0, face = 0;
+      for (const o of wk) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; const nb = ndcBox(bb, cam); if (!nb.front) continue;
+        const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), c0 = bb.getCenter(new THREE.Vector3()), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())), fc = Math.abs(nrm.dot(cam.position.clone().sub(c0).normalize()));
+        if ((w * h) / 4 > share) { share = (w * h) / 4; face = fc; } }
+      out.work = { n: wk.length, share: +share.toFixed(4), face: +face.toFixed(2) };
+    }
+  }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
   const sitting = p.heroPose === "sit";
   let seat = true;

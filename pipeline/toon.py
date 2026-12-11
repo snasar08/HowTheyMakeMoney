@@ -2047,11 +2047,11 @@ PROP_NAMED = [(re.compile(r"\b(guitars?|acoustic)\b", re.I), "guitar"), (re.comp
 
 # Dec 8 (Sam, Taylor 5: five wides of one stage, the same mic close-up twice): the reel keeps a LEDGER. Every wide / crowd picture takes the next UNUSED variant of these tables
 # (camera azimuth a round him, distance k, height h, where he stands in the frame sx), so no two wides share (side, size, background zone, hero position); the gate (quality_gates.wide_combo) checks the same key
-WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.1, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.1, "sx": 0.5}, {"a": 0.1, "k": 1.3, "h": 1.2, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]
+WIDE_VARIANTS = [{"a": 0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": -0.42, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.9, "k": 0.85, "h": 1.0, "sx": -0.5}, {"a": -0.9, "k": 0.85, "h": 1.0, "sx": 0.5}, {"a": 0.15, "k": 0.8, "h": 0.9, "sx": 0.5}, {"a": -0.1, "k": 0.7, "h": 0.8, "sx": -0.5}]      # Dec 11 (LIVE round 4): no variant is far (k <= 1.0: the old 1.3 left him 28% tall) or steep (lens elevation <= 33 deg: framing_rules.PIC_EL_MAX)
 CROWD_VARIANTS = [{"a": 0.05, "k": 1.0, "h": 1.0, "sx": 0.0}, {"a": 0.45, "k": 0.9, "h": 0.95, "sx": -0.5}, {"a": -0.45, "k": 1.1, "h": 1.05, "sx": 0.5}, {"a": -0.8, "k": 1.0, "h": 1.0, "sx": 0.0}]
 FACE_VARIANTS = [{"an": 0.3, "dk": 1.0, "sx": 0.0}, {"an": -0.6, "dk": 1.5, "sx": 0.6}, {"an": 0.9, "dk": 1.25, "sx": -0.6}, {"an": -1.0, "dk": 1.0, "sx": 0.0}]
 # Dec 8: "mid" pictures = the act's cut filmed from a really different place (side-on, low, high, close side) when a line has no wide / face / insert left in stock; they are not capped like wides (key: azimuth / height / size)
-MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.7, "h": 1.3, "sx": -1.0}, {"a": -0.5, "k": 0.7, "h": 1.3, "sx": 1.0}, {"a": 0.0, "k": 0.3, "h": 0.6, "sx": 0.8}]
+MID_VARIANTS = [{"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, {"a": -0.8, "k": 0.5, "h": 0.4, "sx": -1.0}, {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, {"a": 0.5, "k": 0.7, "h": 0.75, "sx": -1.0}, {"a": -0.5, "k": 0.7, "h": 0.75, "sx": 1.0}, {"a": 0.0, "k": 0.45, "h": 0.45, "sx": 0.8}]      # Dec 11 (taylor 8 / 10, messi 10: h 1.3 and k 0.3 / 0.7 put the lens 44-46 deg above him = the top of his head): every mid keeps the lens under 33 deg
 FACE_MAX = 2      # face pictures per reel
 LIVE_INSERT_OBJS = {"sing_stage": ["mic", "guitar"], "guitar": ["guitar", "mic"], "count_cash": ["cash"]}      # the objects a hand insert of that act can show (renderer: act.obj); each object is filmed ONCE per reel
 
@@ -2556,6 +2556,7 @@ def live_figure(line: str) -> str:
 # (subscribers, views ...), raise_trophy for an award line; any other line is answered with HIS OWN work (a singer sings on the stage with the crowd, a coder codes ...)
 LIVE_SCREEN_RX = re.compile(r"\b(subscri\w+|followers?|views?|viewers?|likes?|downloads?|users?|streams?|listeners?|members?|ratings?|sales)\b", re.I)
 LIVE_TROPHY_RX = re.compile(r"\b(trophy|trophies|award|awards|medal|medals|cup|cups|champion\w*|titles?|won|wins?|winning|records?|grammys?|oscars?|mvp|crown\w*)\b", re.I)
+LIVE_DESK_RX = re.compile(r"\b(sign\w*|contracts?|deals?|agree\w*|join\w*|offers?|offered|draft\w*|writ\w+|wrote|notes?|lyrics?|letters?|desk|papers?|paperwork|ink\w*|hire\w*|hiring|approv\w*|buy|buys|bought|sell|sells|sold|invest\w*|negotiat\w*|found\w*|company|business|launch\w*|plans?|announce\w*|releas\w*|album|schedule\w*)\b", re.I)      # Dec 11 (taylor 15-17: "It ends in Vancouver" played sign_at_desk = she sat at a desk doing nothing the line says): a desk act is for a line about signing / writing / a deal
 LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("mocap_suit",)}
 
 
@@ -2565,6 +2566,8 @@ def live_act_fits_line(act: str, line: str) -> bool:
         return bool(LIVE_SCREEN_RX.search(line or ""))
     if act == "raise_trophy":
         return bool(LIVE_TROPHY_RX.search(line or ""))
+    if act == "sign_at_desk":
+        return bool(LIVE_DESK_RX.search(line or ""))
     return True
 
 
@@ -2617,6 +2620,9 @@ def live_zone_allows(act_kind: str | None, zone: dict | None) -> bool:
     """Dec 10 (Sam, Messi sheet: a desk and chair on the grass pitch): an indoor-only act (desk, board, screen, counter) never plays in an outdoor zone.
     Dec 10 (Oprah): a zone whose predicted face luma (room_kits.live_zones puts it in zone["face"]) is under the gate's minimum + margin is never chosen"""
     if zone and zone.get("kind") and float(zone.get("face", 255)) < FACE_ZONE_MIN:
+        return False
+    hd = (zone or {}).get("head")
+    if zone and zone.get("kind") and hd and (float(hd[0]) < room_kits_mod().HEAD_SAT_MIN or 65.0 < float(hd[1]) < 335.0):      # Dec 11 (taylor 1 / 4 / 10: grey-violet heads): a zone whose mood + key turn his skin grey / violet is never chosen
         return False
     if act_kind in INDOOR_ACTS and str((zone or {}).get("kind") or "") in OUTDOOR_ZONE_KINDS:
         return False

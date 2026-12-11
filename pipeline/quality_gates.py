@@ -48,6 +48,13 @@ FACE_DARK_MIN = 42.0        # Dec 10 (Oprah: dark skin in navy zones, no gate fl
 FACE_DARK_BG = 45.0         # ... and a face under FACE_DARK_LOSS on a background ring under this is dark-on-dark (the face is lost in the picture)
 FACE_DARK_LOSS = 60.0
 FACE_BOX_MIN = 0.035        # faces smaller than this share of the frame width are not judged (a speck in a wide)
+# Dec 11 (LIVE round 4, cloud 48730028237, the coordinator's eye on the taylor sheet: the gate said 1 fail, Sam would reject 12 shots). The picture cuts (wide / mid / face, insert=True) skipped face_hidden, hero_small and every head rule:
+BACK_ANG_MAX = 63.0         # back_view: the hero's facing is more than this far from the lens = no face in the picture (measured on HANDS tea23: faces show at 55-61 deg, hide at 65-67; jokic 54-57 reads fine). Every picture cut + act cut, a walk-away is exempt except the last shot (as face_hidden)
+TINY_MIN = {"wide": 38.0, "mid": 55.0, "face": 55.0}      # hero_tiny: the hero's height in % of the frame per picture type, no frame under it. Measured on cloud 48730028237: good wides 40-50, tiny ones 27.5-31.6 (taylor 1, messi 1 / 9, jokic 5, oprah 14), good mids / faces 56-91, top-down ones 49-53 (taylor 8 / 10)
+WORK_SHARE_MIN, WORK_FACE_MIN = 0.012, 0.3      # sit_idle: the act's work piece (the signing paper, probe.work) covers >= 1.2% of the frame and faces the lens (|normal . view| >= 0.3) while he sits
+TOP_DOWN_EL = 40.0          # top_down: the lens is this many degrees above his head (probe face.el); a 30 deg wide / mid looks at him, 45 deg looks at the top of his head
+GREY_SAT_MIN = 0.20         # head_grey: the median saturation of the head core (HSV 0-1): a white / grey ball has < 0.2, skin under the zone light 0.3-0.8
+SKIN_HUE = (0.0, 65.0)      # ... and its median hue (deg) is warm skin: 0-65 (or 335-360 for a red-lit dark face). Measured: taylor / messi / jokic / oprah violet-grey heads 221-320, every normal head 15-52
 FACE_ZONE_MIN = 48.0        # the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
 
 
@@ -224,6 +231,84 @@ def check(probes: list[dict]) -> dict:
                "idle_frames": sum(1 for x in fails if x["rule"] == "idle"), "text_off": sum(1 for x in fails if x["rule"] == "text_off_screen"),
                "min_motion": min([p.get("motion", 9) for p in probes if p.get("hero") and p.get("motion", 9) < 9] or [None])}
     return {"ok": not fails, "fails": fails, "summary": summary}
+
+
+def _head_core_hsv(im, hd: dict):
+    """(median saturation, median hue in degrees, median value) of the head's face core in a still from the probe's head box [x0, y0, x1, y1] (NDC); None when the head is too small / out of frame"""
+    import colorsys
+    W, H = im.size
+    x0, y0, x1, y1 = hd["box"]
+    X0, X1, Y0, Y1 = (x0 + 1) / 2 * W, (x1 + 1) / 2 * W, (1 - y1) / 2 * H, (1 - y0) / 2 * H
+    w, h = X1 - X0, Y1 - Y0
+    if w <= 0 or h <= 0 or w < FACE_BOX_MIN * W or float(hd.get("inFrac", 1)) < 0.8:
+        return None
+    cx0, cx1, cy0, cy1 = int(max(0, X0 + 0.2 * w)), int(min(W, X1 - 0.2 * w)), int(max(0, Y0 + 0.3 * h)), int(min(H, Y1 - 0.12 * h))      # (the hair sits in the top 30%, the chin outline at the bottom)
+    if cx1 - cx0 < 2 or cy1 - cy0 < 2:
+        return None
+    S, Hh, V = [], [], []
+    for r, g, b in im.crop((cx0, cy0, cx1, cy1)).getdata():
+        h_, s_, v_ = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        S.append(s_); Hh.append(h_ * 360); V.append(v_)
+    S.sort(); V.sort()
+    hs = sorted((x if x < 180 else x - 360) for x in Hh)      # (hue on a circle cut at the blue side: red-lit skin 345-360 reads -15..0)
+    m = len(S) // 2
+    return S[m], hs[m] % 360, V[m]
+
+
+def check_head_grey(probes: list[dict], prefix: str, shots: list[dict] | None = None) -> list[dict]:
+    """Dec 11 (taylor 1 / 4 / 10 on cloud 48730028237: the whole head read as a grey-lilac ball in the studio zone's light, messi 1 / 12 / 14, jokic 7 / 15, oprah press / edit zones): BLOCKING. The head core of the hero must read as SKIN:
+    median saturation >= GREY_SAT_MIN and a warm hue (SKIN_HUE, or the red end). Every picture cut counts; a hand insert / prop picture has no head in frame."""
+    try:
+        from PIL import Image
+    except Exception:
+        return []
+    fails = []
+    for p in probes:
+        sh, f, hd, h = p.get("shot"), p.get("f"), p.get("head"), p.get("hero")
+        if not hd or not h or not hd.get("front", True) or p.get("pins") or p.get("pic") in ("prop", "crowd"):
+            continue
+        img = Path(f"{prefix}{f}.jpg")
+        if not img.exists():
+            continue
+        im = Image.open(img).convert("RGB")
+        if im.size[0] > 360:
+            im = im.resize((360, round(im.size[1] * 360 / im.size[0])), Image.BILINEAR)
+        st = _head_core_hsv(im, hd)
+        if st is None:
+            continue
+        sat, hue, val = st
+        warm = SKIN_HUE[0] <= hue <= SKIN_HUE[1] or hue >= 335
+        if sat < GREY_SAT_MIN:
+            fails.append({"rule": "head_grey", "shot": sh, "frame": f, "detail": f"his head reads grey / white (saturation {sat:.2f} < {GREY_SAT_MIN}, value {val:.2f}): skin colour is lost in this zone's light"})
+        elif not warm:
+            fails.append({"rule": "head_grey", "shot": sh, "frame": f, "detail": f"his head reads {'violet' if hue >= 250 else 'blue-grey'} (hue {hue:.0f} deg, saturation {sat:.2f}): skin is warm (hue {SKIN_HUE[0]:.0f}-{SKIN_HUE[1]:.0f}), the zone's light turned it"})
+    return fails
+
+
+def check_framing(probes: list[dict], shots: list[dict] | None = None) -> list[dict]:
+    """Dec 11 (taylor sheet, cloud 48730028237): BLOCKING, every hero cut incl. the picture cuts (the gate skipped them):
+    back_view = his facing is more than BACK_ANG_MAX deg off the lens (a walk-away is exempt except in the last shot) or the lens is TOP_DOWN_EL+ deg above his head (top_down);
+    hero_tiny = a wide / mid / face picture shows him under TINY_MIN % of the frame height."""
+    fails = []
+    last = max((q.get("shot") for q in probes if isinstance(q.get("shot"), int)), default=-1)
+    for p in probes:
+        sh, f, h, hd = p.get("shot"), p.get("f"), p.get("hero"), p.get("head")
+        if not h or p.get("pins") or p.get("pic") in ("prop", "crowd"):
+            continue
+        pic, fc = p.get("pic"), p.get("face") or {}
+        if hd and hd.get("front", True) and float(hd.get("inFrac", 1)) >= 0.5 and h.get("inFrame", True):
+            ang = fc.get("ang")
+            if ang is not None and float(ang) > BACK_ANG_MAX and (p.get("pose") != "walk" or sh == last):
+                fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"face {float(ang):.0f} deg off the camera (> {BACK_ANG_MAX:.0f}): filmed from behind, no face in the picture; the camera goes to the face side"})
+            elif fc.get("el") is not None and float(fc["el"]) > TOP_DOWN_EL:
+                fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"top-down: the lens is {float(fc['el']):.0f} deg above his head (> {TOP_DOWN_EL:.0f}): we see the top of his head, not his face"})
+        wk = p.get("work")
+        if wk and p.get("pose") == "sit" and (float(wk.get("share") or 0) < WORK_SHARE_MIN or float(wk.get("face") or 0) < WORK_FACE_MIN):      # sit_idle: he sits, the paper he signs is not readable
+            fails.append({"rule": "sit_idle", "shot": sh, "frame": f, "detail": f"he sits at the desk but the work of the act is not visible: the paper covers {float(wk.get('share') or 0) * 100:.1f}% of the frame (< {WORK_SHARE_MIN * 100:.1f}%) and faces the lens at {float(wk.get('face') or 0):.2f} (< {WORK_FACE_MIN}): a seated hero with nothing seen being done is idle"})
+        floor = TINY_MIN.get(str(pic))
+        if floor and float(h.get("hPct") or 0) < floor:
+            fails.append({"rule": "hero_tiny", "shot": sh, "frame": f, "detail": f"in this {pic} picture he is {float(h.get('hPct') or 0):.0f}% of the frame height (< {floor:.0f}%)"})
+    return fails
 
 
 PARTNER_ACTS = ("handshake_deal", "hire", "staff_in", "ring_bell")      # acts with a second person in the room
@@ -846,6 +931,45 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     from . import room_kits as _rk
     zones = (plan or {}).get("live_zones") or []
     field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
+    for i in sorted(by.get("back_view", set()) | by.get("hero_tiny", set())):      # Dec 11 (LIVE round 4): a wide / mid picture camera moves nearer, lower and straighter on his face (each round 15% closer, azimuth x 0.6, never steeper than 0.9 x); a face picture backs its distance factor in
+        if not (0 <= i < len(shots)) or shots[i].get("cam") or (shots[i].get("act") or {}).get("pins"):
+            continue
+        sx = shots[i]
+        if sx.get("pic") in ("wide", "mid") and sx.get("wr"):
+            wr = dict(sx["wr"])
+            wr.update({"k": round(max(0.4, float(wr.get("k", 1.0) or 1.0) * 0.85), 3), "a": round(float(wr.get("a", 0.0) or 0.0) * 0.6, 3), "h": round(min(float(wr.get("h", 1.0) or 1.0), 0.9), 3), "picFix": int(wr.get("picFix", 0)) + 1})
+            sx["wr"] = wr
+            done.append(f"shot {i}: {sx['pic']} picture camera nearer / straighter (k {wr['k']}, a {wr['a']}) - tiny hero or filmed from behind")
+        elif sx.get("pic") == "face" and sx.get("fr"):
+            fr = dict(sx["fr"]); fr["dk"] = round(max(0.7, float(fr.get("dk", 1.0) or 1.0) * 0.85), 3); fr["an"] = round(float(fr.get("an", 0.0) or 0.0) * 0.6, 3); sx["fr"] = fr
+            done.append(f"shot {i}: face picture nearer (dk {fr['dk']})")
+        elif not sx.get("pic") and "back_view" in {x["rule"] for x in verdict["fails"] if x["shot"] == i}:
+            a = dict(sx.get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
+            n = int(a.get("faceFix", 0))
+            a.update({"yaw": round(max(-0.9, min(0.9, (-0.45 if float(a.get("yaw") or 0) > 0 else 0.45) if n else 0.0)), 2), "faceFix": n + 1})
+            sx["alt"] = a
+            done.append(f"shot {i}: back view, camera yaw {a['yaw']}")
+    for i in sorted(by.get("sit_idle", set())):      # Dec 11 (taylor 16 / 17): a seated act whose work is not seen: the camera comes in and faces the paper; still unseen -> a standing act of the line
+        if not (0 <= i < len(shots)) or shots[i].get("cam") or shots[i].get("pic"):
+            continue
+        a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
+        n = int(a.get("sitFix", 0))
+        if n < 2:
+            a.update({"k": round(max(0.5, float(a.get("k", 1.0) or 1.0) * 0.8), 3), "yaw": 0.0, "dy": 0.25, "sitFix": n + 1})
+            shots[i]["alt"] = a
+            done.append(f"shot {i}: seated act, camera nearer and square on the paper (k {a['k']})")
+        elif (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
+            from . import toon as _t2
+            for q in _t2.live_swap_act(shots, i, "home_cheer"):
+                done.append(f"shot {q}: seated act with nothing seen swapped for a standing act")
+    for i in sorted(by.get("head_grey", set())):      # Dec 11: the zone's mood / light turned his skin grey or violet: the shot moves to the nearest zone that keeps skin warm (the home room has no mood)
+        if not (0 <= i < len(shots)) or shots[i].get("zi") is None or len(zones) < 2 or (shots[i].get("act") or {}).get("pins"):
+            continue
+        ok = [c for c in range(len(zones)) if c != shots[i]["zi"] and _toon.live_zone_allows((shots[i].get("act") or {}).get("kind"), zones[c])]
+        if ok:
+            c = ok[0]
+            _toon.live_set_zone(shots[i], zones[c], dict(zones[0].get("theme") or {}), 0); shots[i]["zi"] = c
+            done.append(f"shot {i}: his head read grey / violet in this zone - moved to the zone {zones[c]['id']!r}")
     if by.get("act_run_look"):      # Dec 10: consecutive cuts of one act in the same colour + camera: the planner's own fix (other zone colour, else opposite side + another size)
         moved = _toon.live_run_look(shots, zones)
         if moved:
@@ -1110,7 +1234,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         plan_live = bool((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live"))
         verdict["fails"] += check_plan(cur, plan_live, len(((json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("live_zones")) or []))
         if probes:
-            verdict["fails"] += check_colour(probes, prefix, cur) + check_face_dark(probes, prefix, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix) + check_blob_frame(probes, prefix)
+            verdict["fails"] += check_colour(probes, prefix, cur) + check_face_dark(probes, prefix, cur) + check_head_grey(probes, prefix, cur) + check_framing(probes, cur) + check_build(probes, cur) + check_repeated_shots(probes, prefix, cur) + check_product_pixels(probes, prefix) + check_blob_frame(probes, prefix)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

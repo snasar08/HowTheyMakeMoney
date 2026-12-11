@@ -90,14 +90,15 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
   bx(G, 0.62, 0.1, 0.6, CH, -0.55, 0.48, 0, 0.02); bx(G, 0.6, 0.78, 0.1, CH, -0.9, 0.95, -0.02, 0.02); for (const z of [-0.3, 0.3]) bx(G, 0.5, 0.07, 0.07, "#1b1c24", -0.6, 0.72, z, 0.01);
   bx(G, 0.09, 0.3, 0.09, "#1b1c24", -0.55, 0.28, 0, 0.01); for (let i = 0; i < 5; i++) { const a = i * 1.2566, b2 = bx(G, 0.5, 0.05, 0.07, "#1b1c24", -0.55 + Math.cos(a) * 0.22, 0.06, Math.sin(a) * 0.22, 0.01); b2.rotation.y = -a; }   // chair (always spawned with the sign act, light so it reads, a leg to the floor)
   bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.3, 0.39, 0, 0.02);          // desk
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshBasicMaterial({ toneMapped: false })); G.add(sheet);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide })); G.add(sheet); sheet.userData.work = true;      // (the probe: a seated hero must show it)
+  const pen = bx(G, 0.035, 0.035, 0.26, "#141f8f", 0.25, 0.95, 0.0, 0.01); pen.visible = false;      // Dec 11 (taylor 16 / 17: a seated hero behind the desk, the paper lying flat out of sight = "sitting idle"): the pen is drawn and moves with the hand
   const wall = c.spots.wall2 ?? c.spots.wall1 ?? [c.heroAt[0] + 3, 1.6, c.heroAt[2] - 3], WL = new Vec(wall[0] - c.heroAt[0], wall[1] - c.heroAt[1] + 0.3, wall[2] - c.heroAt[2] + 0.2);
   let lastP = -1; const star = sparks(G, WL.clone(), 14, c.seed);
   const T1 = 1.0, T2 = 3.0, T3 = 4.0;
   return { tick(t) {
     const cheerT = Math.max(0, t - T3);
     const w = seg(t, 0, T1), sitting = t >= T1 && t < T3;
-    const he: Expr = t < T2 ? "focus" : "grin";
+    const he: Expr = t < T2 ? "smile" : "grin";
     // walk in from the left, then turn and sit
     const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w), fz = sitting ? 0 : 0;
     hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : t < T3 ? -0.55 : -0.55 + (t - T3) * 0.0), c.heroAt[1] - (t >= T1 && t < T3 ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0) + fz);
@@ -108,19 +109,22 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
     const p = cl((t - T1 - 0.2) / (T2 - T1 - 0.6)), fly = seg(t, T2, T2 + 0.9);
     const k = Math.round(p * 30); if (k !== lastP) { lastP = k; (sheet.material as THREE.MeshBasicMaterial).map = paperTex(title, amount, p); (sheet.material as THREE.MeshBasicMaterial).needsUpdate = true; }
-    const on = new Vec(0.25, 0.83, 0.0), off = WL;
-    sheet.position.copy(lerpV(on, off, fly)); sheet.position.y += Math.sin(fly * PI) * 0.9; sheet.rotation.set(-PI / 2 * (1 - fly), 0, fly * 0.2 * Math.sin(t * 9)); sheet.scale.setScalar(mix(1, 1.6, fly));
+    const on = new Vec(0.25, 0.93, 0.12), off = WL;
+    sheet.position.copy(lerpV(on, off, fly)); sheet.position.y += Math.sin(fly * PI) * 0.9; sheet.rotation.set(-PI / 2 * 0.42 * (1 - fly), 0, fly * 0.2 * Math.sin(t * 9)); sheet.scale.setScalar(mix(1.5, 1.6, fly));      // Dec 11: the paper lies on a SLANTED pad facing the lens (42% of flat) and is 1.5x, so the signature growing on it reads from the front camera
     sheet.visible = t >= T1 - 0.2 && fly < 1;
     // pen hand circles over the paper, the other hand rests
     if (sitting && t < T2) {
       const wob = Math.sin(t * 12) * 0.14; hero.root.position.x += 0.05 * Math.sin(t * 5);      // Dec 10 round 2 (taylor 17: motion 0.179 < 0.18 while signing): wider pen strokes + he leans into the writing
-      armW(hero, "r", world(c, new Vec(0.2 + wob + p * 0.12, 0.88, 0.0 + Math.cos(t * 9) * 0.05)), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
+      const hp = new Vec(0.2 + wob + p * 0.12, 0.98 + 0.03 * Math.sin(t * 12), 0.1 + Math.cos(t * 9) * 0.05);
+      armW(hero, "r", world(c, hp), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
+      pen.visible = true; pen.position.set(hp.x + 0.03, hp.y + 0.1, hp.z + 0.02); pen.rotation.set(0.5, 0, -0.35);
     } else if (t >= T2) {      // Dec 10 (jokic 13, taylor 17: idle at 3.9 s, one arm held up and nothing else moved): both arms cheer and wave until the act ends
       const up = seg(t, T2, T2 + 0.4), cw = Math.sin((t - T2) * 9);
       armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5 + 0.2 * cw, 2.1 + 0.15 * Math.cos((t - T2) * 7), 0.3)), up), [1, -0.6, -0.3]);
       armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.2 - 0.2 * cw, 1.95 + 0.15 * Math.sin((t - T2) * 7), 0.3)), seg(t, T2 + 0.15, T2 + 0.5)), [-1, -0.6, -0.3]);
       if (t < T3) hero.root.position.y += 0.05 * Math.abs(Math.sin((t - T2) * 6));
     }
+    if (t >= T2) pen.visible = false;
     star(t - (T2 + 0.8));
     return { pose, t, expr: he };
   } };

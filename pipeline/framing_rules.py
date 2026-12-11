@@ -16,6 +16,24 @@ DX_TOL = 0.25
 PIC_NO_FACE = ("raise_trophy",)          # acts whose prop passes in front of his face: a face picture is never planned (jokic 6: 37% of the head hidden by the lifted trophy)
 FACE_AN_MIN = {"guitar": 0.0}      # Dec 10 round 2 (taylor 6, cloud 48707446678: 23% of his face behind the guitar neck, face picture an -0.6): the face picture camera of a guitar act stays on the side where the neck is not in front of his face (an >= 0)
 FACE_SAFE = {"an": 0.3, "dk": 1.0, "sx": 0.0}
+# Dec 11 (LIVE round 4, taylor 1 / 8 / 10 on cloud 48730028237): a wide / mid picture camera (renderer picRig: from = hero + (8.06 sin a, 4.2 h, 8.06 cos a) x k) must not be FAR (k > 1.0: wide k 1.3 left him 28% of the frame) or STEEP (elevation atan(4.2 h / (8.06 k)) over
+# 33 deg: h 1.3 / k 0.7 = 44 deg looks at the top of his head). The renderer also measures the azimuth from where his face points (Ah.tsx camOf), so a turned hero is not filmed from behind.
+PIC_K_MAX = 1.0
+PIC_EL_MAX = 33.0
+PIC_BY, PIC_BZ = 4.2, 8.06      # = Ah.tsx picRig by / bz of a wide picture
+
+
+def pic_elevation(wr: dict) -> float:
+    import math
+    k, h = float((wr or {}).get("k", 1.0) or 1.0), float((wr or {}).get("h", 1.0) or 1.0)
+    return math.degrees(math.atan2(PIC_BY * h, PIC_BZ * max(k, 1e-6)))
+
+
+def pic_cam_bad(s: dict) -> bool:
+    if s.get("pic") not in ("wide", "mid") or s.get("crowd") or not s.get("wr"):
+        return False
+    far = float(s["wr"].get("k", 1.0) or 1.0) > PIC_K_MAX + 1e-6 and not pair_wide(s)      # (a two-person act's wide is pulled BACK by the pair rules: far is its remedy)
+    return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5
 
 
 def face_pic_bad(s: dict) -> bool:
@@ -58,6 +76,9 @@ def errors(shots: list) -> list[dict]:
     for i, s in enumerate(shots):
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
+        if pic_cam_bad(s):
+            wr = s["wr"]
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"{s.get('pic')} picture camera k {wr.get('k')} h {wr.get('h')}: {'far (k > ' + str(PIC_K_MAX) + '), ' if float(wr.get('k', 1.0) or 1.0) > PIC_K_MAX + 1e-6 else ''}lens {pic_elevation(wr):.0f} deg above him (> {PIC_EL_MAX:.0f}): tiny hero / top of his head; keep k <= {PIC_K_MAX} and elevation <= {PIC_EL_MAX:.0f}"})
         for c in (s.get("cards") or [])[:1]:      # Dec 11 (oprah 8 card_small): a long plain sign text cannot reach 6% of the frame height
             for e in card_text_errors(c):
                 out.append({"rule": "card_text", "shot": i, "frame": s.get("a"), "detail": e})
@@ -80,6 +101,15 @@ def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
     changed = False
     if face_pic_bad(s):
         s["fr"] = dict(FACE_SAFE)
+        changed = True
+    if pic_cam_bad(s):      # (the pair wide keeps k >= 1.0 = PIC_K_MAX, so both rules meet at 1.0)
+        import math
+        wr = dict(s["wr"])
+        k = float(wr.get("k", 1.0) or 1.0)
+        k = k if pair_wide(s) else min(k, PIC_K_MAX)
+        wr["k"] = round(k, 3)
+        wr["h"] = round(min(float(wr.get("h", 1.0) or 1.0), math.tan(math.radians(PIC_EL_MAX - 1.0)) * PIC_BZ * k / PIC_BY), 3)
+        s["wr"] = wr
         changed = True
     if card_room_needed(s) or pair_cut(s):
         a = _alt(s)

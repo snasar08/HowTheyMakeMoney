@@ -338,7 +338,7 @@ class LiveGate:
         pr = [dict(p, shot=0) for p in probes]
         sh = [shot]
         pr_last = pr + [{"shot": 1, "f": -1}]      # (a later shot exists: the "last shot shows his face" rule belongs to the real last shot of the reel)
-        out = qg.check(pr_last)["fails"] + qg.check_build(pr, sh) + qg.check_colour(pr, prefix, sh) + qg.check_face_dark(pr, prefix, sh) + qg.check_product_pixels(pr, prefix) + qg.check_blob_frame(pr, prefix)
+        out = qg.check(pr_last)["fails"] + qg.check_build(pr, sh) + qg.check_colour(pr, prefix, sh) + qg.check_face_dark(pr, prefix, sh) + qg.check_head_grey(pr, prefix, sh) + qg.check_framing(pr_last, sh) + qg.check_product_pixels(pr, prefix) + qg.check_blob_frame(pr, prefix)
         return [x for x in out if x.get("shot") == 0]
 
     def repeat(self, i: int, rec: dict, earlier: list, tight: bool = True) -> tuple:
