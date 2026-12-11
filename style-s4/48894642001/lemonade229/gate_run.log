@@ -1,0 +1,196 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 12 s of 2640 s
+planpix 10 frames: bundle 32.3s, page+frames 170.0s
+planpix 12 frames: bundle 42.9s, page+frames 190.6s
+planpix 12 frames: bundle 41.6s, page+frames 192.6s
+[plan_pix] 17 of 17 shots drawn in 234.9 s: plan-time fails [(1, 'object_buried'), (2, 'forearm_long'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (8, 'face_covered'), (8, 'idle_hands'), (8, 'near_intrusion'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (11, 'hands_unlevel'), (11, 'repeated_shot'), (11, 'result_invisible'), (12, 'repeated_shot'), (14, 'idle_hands'), (14, 'obj_small'), (14, 'object_cut'), (14, 'product_generic'), (15, 'forearm_long'), (15, 'obj_small'), (15, 'object_cut'), (15, 'repeated_setup'), (16, 'hands_unlevel')]
+planpix 36 frames: bundle 1.2s, page+frames 533.3s
+planpix 36 frames: bundle 1.3s, page+frames 533.9s
+planpix 36 frames: bundle 1.2s, page+frames 542.9s
+planpix 22 frames: bundle 1.4s, page+frames 222.3s
+planpix 36 frames: bundle 1.9s, page+frames 287.3s
+[plan_pix] repair pass 0: targets [1, 2, 5, 8, 9, 10, 11, 12, 15, 0, 4, 3, 7, 6, 14] (9 failing), 83 candidates asked, 83 drawn, plan fails 9 (7 a shot, est 714 s of 1068 s)
+[plan_pix] pass 0: repaired [10, 15]; plan fails now [(1, 'object_buried'), (2, 'forearm_long'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot')]
+[plan_pix] repair pass 1: no time (232 s left, 7 shots x 3 candidates need 258 s)
+[budget] plan_pix done: 1083 s of 2640 s
+bundle 7.1s
+bundle 7.2s
+bundle 7.6s
+still 13 29.4s
+still 11 39.3s
+still 15 41.6s
+still 36 33.1s
+still 41 33.5s
+still 30 36.2s
+still 59 41.7s
+still 67 32.7s
+still 49 36.4s
+still 82 35.7s
+still 91 38.2s
+still 68 38.4s
+still 105 39.8s
+still 113 40.0s
+still 91 37.7s
+still 126 39.1s
+still 135 36.4s
+still 117 37.1s
+bundle 9.1s
+bundle 7.9s
+bundle 7.3s
+still 13 35.4s
+still 15 36.3s
+still 28 34.8s
+still 35 38.0s
+still 76 34.3s
+still 57 39.1s
+still 124 33.8s
+still 59 37.0s
+still 110 37.6s
+still 172 31.3s
+still 85 37.4s
+still 163 38.8s
+still 220 38.7s
+still 111 36.6s
+still 216 38.2s
+still 268 39.3s
+still 137 37.3s
+still 266 35.7s
+bundle 11.2s
+bundle 9.4s
+bundle 8.7s
+still 28 33.0s
+still 28 38.6s
+still 26 39.1s
+still 76 36.7s
+still 76 37.3s
+still 70 35.3s
+still 124 37.3s
+still 124 37.1s
+still 114 37.2s
+still 172 40.5s
+still 172 37.6s
+still 158 34.6s
+still 220 39.7s
+still 220 36.5s
+still 202 37.6s
+still 266 34.5s
+still 268 38.2s
+still 246 37.0s
+bundle 8.4s
+bundle 7.8s
+bundle 7.9s
+still 44 37.1s
+still 26 37.9s
+still 22 37.3s
+still 96 36.9s
+still 70 39.1s
+still 59 40.6s
+still 133 39.5s
+still 114 37.3s
+still 96 35.3s
+still 133 34.6s
+still 170 40.0s
+still 176 41.0s
+still 170 33.9s
+still 250 38.5s
+still 207 39.7s
+still 207 32.0s
+still 244 36.3s
+still 324 37.2s
+bundle 12.9s
+bundle 7.6s
+still 22 21.2s
+still 22 25.9s
+still 59 22.4s
+still 59 26.9s
+still 96 20.0s
+still 133 14.9s
+still 170 15.0s
+still 207 14.1s
+[shot_search] round 0: 80 candidates (80 rendered, 0 cached, 0 failed), unresolved [2, 11, 12]
+[shot_search] {"changed": [2], "unresolved": [2, 11, 12], "rounds": 1, "stopped": "deadline before round 1 (452 s left, confirm needs 533 s)", "renders": 80, "cached": 0, "failed": 0, "seconds": 1045.4, "per_still": 37.2}
+[budget] search done: 2128 s of 2640 s
+bundle 4.3s
+still 5 12.2s
+still 13 12.4s
+still 27 15.0s
+still 34 15.0s
+still 48 12.9s
+still 57 13.0s
+still 73 14.4s
+still 81 14.4s
+still 96 13.4s
+still 105 13.7s
+still 129 14.9s
+still 147 14.9s
+still 181 14.7s
+still 197 15.1s
+still 229 14.4s
+still 245 14.4s
+still 277 14.8s
+still 293 14.8s
+still 325 14.6s
+still 341 14.7s
+still 372 13.2s
+still 387 13.2s
+still 416 14.2s
+still 431 14.2s
+still 467 15.3s
+still 493 15.1s
+still 532 15.0s
+still 545 15.0s
+still 569 14.7s
+still 582 14.7s
+still 606 13.2s
+still 619 13.2s
+still 643 15.2s
+still 656 15.1s
+[gates] deadline before autofix round 1 (0 s left, a round takes 490 s)
+[budget] gate done: 2619 s of 2640 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 2,
+   "frame": 57,
+   "detail": "a forearm shows 1.6 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 1,
+   "frame": 27,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.00 m from the lens and covers 100% of the frame (corner block 100%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 416,
+   "detail": "looks like shot 3: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 467,
+   "detail": "looks like shot 1: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 4,
+  "jersey_colour_warnings": 0
+ }
+}
