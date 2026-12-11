@@ -1,0 +1,184 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 534,
+   "detail": "motion 0 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 550,
+   "detail": "motion 0 m / 0.6 s"
+  },
+  {
+   "rule": "back_only",
+   "shot": 2,
+   "frame": 127,
+   "detail": "his face points 86 deg away from the camera in every probed frame (only his back is seen)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 9,
+   "frame": 437,
+   "detail": "his head sits where it did in shot 7 (centre -0.38,0.02 vs -0.31,0.03; size 0.16 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 534,
+   "detail": "looks like shot 9: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 638,
+   "detail": "looks like shot 11: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 1019,
+   "detail": "looks like shot 22: SSIM 0.49 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.328,
+   0.071,
+   0.171
+  ],
+  "2": [
+   -0.038,
+   0.086,
+   0.18
+  ],
+  "3": [
+   -0.338,
+   0.189,
+   0.222
+  ],
+  "4": [
+   -0.359,
+   0.334,
+   0.25
+  ],
+  "5": [
+   0.0,
+   0.217,
+   0.234
+  ],
+  "6": [
+   -0.328,
+   0.132,
+   0.194
+  ],
+  "7": [
+   -0.306,
+   0.033,
+   0.164
+  ],
+  "8": [
+   -0.282,
+   0.33,
+   0.253
+  ],
+  "9": [
+   -0.377,
+   0.02,
+   0.162
+  ],
+  "10": [
+   -0.264,
+   0.112,
+   0.187
+  ],
+  "11": [
+   -0.167,
+   0.219,
+   0.214
+  ],
+  "12": [
+   -0.29,
+   0.015,
+   0.141
+  ],
+  "13": [
+   -0.342,
+   0.009,
+   0.159
+  ],
+  "14": [
+   -0.32,
+   0.091,
+   0.177
+  ],
+  "15": [
+   -0.352,
+   0.323,
+   0.245
+  ],
+  "16": [
+   -0.37,
+   -0.048,
+   0.142
+  ],
+  "17": [
+   -0.388,
+   0.01,
+   0.159
+  ],
+  "18": [
+   0.0,
+   0.282,
+   0.237
+  ],
+  "19": [
+   -0.35,
+   0.132,
+   0.191
+  ],
+  "20": [
+   -0.184,
+   -0.04,
+   0.145
+  ],
+  "21": [
+   -0.366,
+   0.326,
+   0.251
+  ],
+  "22": [
+   -0.371,
+   0.077,
+   0.171
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
