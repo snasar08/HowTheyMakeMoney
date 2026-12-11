@@ -1,0 +1,233 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/228-hands-perfect-tea.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 11 s of 1920 s
+planpix 10 frames: bundle 38.1s, page+frames 158.4s
+planpix 14 frames: bundle 31.1s, page+frames 185.5s
+planpix 14 frames: bundle 40.5s, page+frames 184.1s
+[plan_pix] 19 of 19 shots drawn in 225.3 s: plan-time fails [(1, 'hands_unlevel'), (2, 'forearm_long'), (2, 'idle_hands'), (2, 'near_intrusion'), (2, 'obj_occluded'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (3, 'repeated_setup'), (3, 'repeated_shot'), (4, 'hand_intersects'), (4, 'idle_hands'), (4, 'obj_small'), (4, 'object_cut'), (4, 'product_generic'), (4, 'repeated_setup'), (4, 'repeated_shot'), (4, 'unsupported'), (5, 'repeated_setup'), (5, 'repeated_shot'), (6, 'hand_intersects'), (6, 'idle_hands'), (6, 'obj_small'), (6, 'object_cut'), (6, 'product_generic'), (6, 'repeated_setup'), (6, 'repeated_shot'), (6, 'unsupported'), (9, 'idle_hands'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'repeated_setup'), (10, 'repeated_shot'), (11, 'near_intrusion'), (11, 'repeated_setup'), (11, 'repeated_shot'), (11, 'spout_away'), (11, 'spout_hidden'), (12, 'hands_unlevel'), (12, 'repeated_setup'), (12, 'repeated_shot'), (13, 'forearm_long'), (13, 'idle_hands'), (13, 'obj_occluded'), (13, 'obj_small'), (13, 'object_cut'), (13, 'product_generic'), (13, 'repeated_setup'), (13, 'repeated_shot'), (13, 'unsupported'), (14, 'repeated_setup'), (14, 'repeated_shot'), (15, 'hands_unlevel'), (15, 'repeated_setup'), (15, 'repeated_shot'), (16, 'forearm_long'), (16, 'idle_hands'), (16, 'no_pen'), (16, 'obj_small'), (16, 'repeated_setup'), (16, 'repeated_shot'), (17, 'hands_empty'), (17, 'object_cut'), (17, 'product_generic'), (17, 'repeated_setup'), (17, 'repeated_shot'), (17, 'text_upside_down'), (18, 'no_pen'), (18, 'repeated_setup'), (18, 'repeated_shot')]
+[budget] plan_pix done: 236 s of 1920 s
+bundle 6.8s
+bundle 6.9s
+bundle 7.3s
+still 15 30.2s
+still 13 31.5s
+still 11 35.6s
+still 41 31.9s
+still 36 32.1s
+still 30 35.6s
+still 59 30.1s
+still 67 33.3s
+still 49 33.8s
+still 82 31.5s
+still 91 34.8s
+still 68 31.8s
+still 105 31.2s
+still 113 31.4s
+still 91 29.3s
+still 126 33.9s
+still 135 34.0s
+still 117 30.6s
+bundle 8.8s
+bundle 7.1s
+bundle 7.3s
+still 13 29.6s
+still 20 30.8s
+still 18 33.5s
+still 35 34.0s
+still 54 31.9s
+still 45 31.5s
+still 62 33.2s
+still 88 33.5s
+still 70 34.7s
+still 92 36.9s
+still 122 34.4s
+still 95 33.6s
+still 122 31.9s
+still 156 36.2s
+still 120 37.1s
+still 152 29.9s
+still 186 31.0s
+still 145 33.1s
+bundle 11.1s
+bundle 8.4s
+bundle 8.7s
+still 16 29.5s
+still 20 31.5s
+still 16 35.0s
+still 43 33.3s
+still 54 30.8s
+still 43 34.5s
+still 70 32.1s
+still 88 33.4s
+still 81 32.3s
+still 97 35.9s
+still 118 32.0s
+still 126 29.4s
+still 145 34.4s
+still 128 38.4s
+still 171 32.5s
+still 172 33.1s
+still 216 29.9s
+still 162 35.7s
+bundle 8.3s
+bundle 7.6s
+bundle 7.2s
+still 27 30.1s
+still 31 30.8s
+still 27 33.4s
+still 71 30.3s
+still 83 32.3s
+still 72 35.6s
+still 115 30.7s
+still 135 32.3s
+still 117 34.6s
+still 159 32.2s
+still 187 33.4s
+still 162 33.0s
+still 203 32.6s
+still 239 32.3s
+still 207 34.4s
+still 247 31.8s
+still 292 31.9s
+bundle 11.8s
+still 256 28.2s
+bundle 9.3s
+bundle 9.2s
+still 31 28.3s
+still 31 35.8s
+still 27 33.7s
+still 84 32.2s
+still 71 32.8s
+still 83 34.8s
+still 137 33.4s
+still 115 30.2s
+still 131 31.4s
+still 190 36.4s
+still 159 30.6s
+still 176 35.1s
+still 242 37.3s
+still 203 30.6s
+still 221 33.0s
+still 247 32.0s
+still 294 33.8s
+still 266 27.9s
+bundle 5.6s
+still 27 13.9s
+still 72 14.2s
+still 117 14.8s
+still 162 13.5s
+still 207 13.8s
+[shot_search] round 0: 95 candidates (95 rendered, 0 cached, 0 failed), unresolved [2, 4, 11, 13, 14, 15, 16, 17]
+[shot_search] {"changed": [6, 13, 15], "unresolved": [2, 4, 11, 13, 14, 15, 16, 17], "rounds": 1, "stopped": "deadline before round 1 (513 s left, confirm needs 535 s)", "renders": 95, "cached": 0, "failed": 0, "seconds": 1110.4, "per_still": 33.4}
+[budget] search done: 1347 s of 1920 s
+bundle 4.1s
+still 5 12.7s
+still 13 12.9s
+still 27 13.8s
+still 34 13.9s
+still 48 11.8s
+still 57 11.9s
+still 73 13.9s
+still 81 14.0s
+still 97 13.9s
+still 108 13.8s
+still 126 13.1s
+still 135 12.9s
+still 153 12.3s
+still 165 12.2s
+still 185 12.9s
+still 195 13.0s
+still 214 14.3s
+still 226 14.6s
+still 246 12.9s
+still 256 13.0s
+still 278 12.9s
+still 294 12.9s
+still 323 13.3s
+still 338 13.3s
+still 367 13.9s
+still 383 14.0s
+still 414 14.1s
+still 432 14.3s
+still 466 13.9s
+still 484 14.0s
+still 519 13.6s
+still 537 13.5s
+still 569 12.2s
+still 585 12.3s
+still 614 13.3s
+still 629 13.2s
+still 658 14.0s
+still 674 13.9s
+[gates] deadline before autofix round 1 (1 s left, a round takes 512 s)
+[budget] gate done: 1859 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 2,
+   "frame": 48,
+   "detail": "a forearm shows 2.0 x the hand's size on screen (16% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "hand_intersects",
+   "shot": 4,
+   "frame": 108,
+   "detail": "a hand is 9.7 cm inside the object box (> 1 cm)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 15,
+   "frame": 519,
+   "detail": "a bystander's head shows over the furniture (head 100% seen, body 0% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 16,
+   "frame": 569,
+   "detail": "a forearm shows 3.5 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 153,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.98 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 11,
+   "frame": 323,
+   "detail": "'BoxGeometry<Group<Group<Group<Scene' sits 1.09 m from the lens and covers 4% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 323,
+   "detail": "insert looks like the earlier insert of shot 2: object-crop SSIM 0.54 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 614,
+   "detail": "insert looks like the earlier insert of shot 6: object-crop SSIM 0.59 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 8,
+  "jersey_colour_warnings": 0
+ }
+}
