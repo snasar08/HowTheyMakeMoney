@@ -160,3 +160,35 @@ def test_off_switch_and_plan_only_callers(monkeypatch):
     assert not calls
     toon.ah_shots(plan)
     assert calls == [1]
+
+
+def test_variants_cover_several_zones_before_a_second_camera_of_one_zone_and_never_break_a_plan_rule():
+    plan, shots = _plan()
+    base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, len(plan["live_zones"])) if f["rule"] in ss.PLAN_RULES}
+    v = ss.live_variants_fn(plan, ss.LiveGate())
+    for i in _rooms(shots, plan)[2:5]:
+        out = v(shots, i, 6, 1)
+        assert len(out) >= 2
+        zs = [c.get("zi") for c in out]
+        assert len(set(zs[:min(len(zs), len(plan["live_zones"]) - 1)])) >= min(2, len(set(zs)))      # round robin: the first candidates sit in different zones
+        for c in out:
+            old = shots[i]
+            shots[i] = c
+            try:
+                assert {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, len(plan["live_zones"])) if f["rule"] in ss.PLAN_RULES} <= base
+            finally:
+                shots[i] = old
+
+
+def test_a_shot_that_still_repeats_gets_more_candidates_than_k(tmp_path):
+    plan, shots = _plan()
+    seen = []
+    real = ss.live_variants_fn(plan)
+
+    def spy(sh, i, k, rnd):
+        seen.append((rnd, k))
+        return real(sh, i, k, rnd)
+
+    fake = Fake(same_look=True)      # every picture the same: every shot keeps repeating
+    ss.search(shots, plan, spy, ss.LiveGate(), render=fake, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=2, k=4)
+    assert any(r > 0 and k >= 12 for r, k in seen), seen
