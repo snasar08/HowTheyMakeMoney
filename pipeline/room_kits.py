@@ -555,7 +555,7 @@ LIVE_NEEDS = [(r"\b(ocean|oceans|sea|seas|trash|plastic|beach)\b", "ocean_cleanu
               (r"\b(rocket|spaceship|satellite)\b", "rocket_launch"), (r"\b(school|classroom|teacher)\b", "school_room"), (r"\b(hospital|doctor|surgery)\b", "hospital_room"),
               (r"\b(food bank|meal|meals|feed|feeding)\b", "food_bank"), (r"\b(house|houses|home)\b", "house_build")]
 LIVE_BOXY = r"\b(box|boxes|crate|crates|package|packages|parcel|deliver|delivers|delivered|ship|ships|shipping|warehouse)\b"
-LIVE_MOVING_ACTS = ("home_cheer", "clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
+LIVE_MOVING_ACTS = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
                     "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "dribble", "shoot", "layup", "dunk",
                     "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
                     "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")
@@ -565,6 +565,9 @@ LIVE_MOVING_ACTS = ("home_cheer", "clean_ocean", "pump_well", "plant_tree", "bum
 # LIVE_PASSIVE_ACTS look like standing in the picture (a wind-up behind a wall screen, a stare at a counter): never planned for the hero.
 # LIVE_ACTION_ACTS = the acts a hero shot may play (his body does something the whole time). INDOOR_ACTS need a room (desk / board / screen / counter), never a field zone.
 LIVE_PASSIVE_ACTS = ("bump_screen", "watch_counter")
+# Dec 11 (L16, Sam, taylor 8 / oprah 8-10 / messi 4: a big head with both arms up = a random emote): an EMOTE is never a hero act for a line. home_cheer is only the closing shot back home after a trip
+# (toon.ah_build puts it there; quality_gates.check_hero_acts lets it stand only after a trip shot)
+LIVE_EMOTE_ACTS = ("home_cheer",)
 LIVE_ACTION_ACTS = tuple(a for a in LIVE_MOVING_ACTS if a not in LIVE_PASSIVE_ACTS) + (
     "trophy_lift", "goal_celebrate", "tennis_serve", "golf_swing", "sprint_finish", "punch", "swim", "gym_flip", "hockey_skate", "touchdown", "bat_swing", "pitch", "throw_cash")
 INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map")
@@ -572,16 +575,19 @@ OUTDOOR_ZONE_KINDS = ("field",)
 LIVE_REPEAT_WINDOW = 12      # two non-insert hero shots within this many shots never share (act, zone) unless they are cuts of ONE line (a run of the same act)
 OUTDOOR_SETS = ("pitch", "court", "gridiron", "diamond", "tennis", "golf", "rink", "track", "pool", "quay", "farm", "beach", "town", "street", "oldtown")
 # the acts that can stand in for another one on a different line / in a different room: his own work first (performance), then behind-the-scenes acts
-LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "home_cheer", "count_cash", "raise_trophy", "sign_at_desk"),
-                 "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer", "gaming"),
-                 "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer", "code_screens"),
-                 "film": ("mocap_suit", "sign_at_desk", "count_cash", "raise_trophy", "home_cheer"),
-                 "default": ("sign_at_desk", "count_cash", "raise_trophy", "carry_box", "home_cheer", "slap_card")}
+LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "count_cash", "raise_trophy", "sign_at_desk"),
+                 "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "gaming"),
+                 "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "code_screens"),
+                 "film": ("post_video", "sign_at_desk", "count_cash", "raise_trophy"),
+                 "default": ("sign_at_desk", "count_cash", "raise_trophy", "carry_box", "slap_card")}
 # what a line says -> the act (first match wins); "SPORT" = the hero's own sport act, "OWN" = his field's own work act
 LIVE_LINE_ACTS = [(r"\b(sign\w*|contract|deal|agree\w*|join\w*|offer\w*|draft\w*)\b", "sign_at_desk"),
                   (r"\b(trophy|trophies|won|wins?|winning|champion\w*|titles?|cups?|awards?|medals?|mvp|crown\w*|grammys?|oscars?|records?)\b", "raise_trophy"),
                   (r"\b(paid|pays?|earn\w*|made|million|billion|dollars?|cash|money|salary|worth|sales?)\b", "count_cash"),
                   (r"\b(goals?|scor\w*|shoot\w*|shots?|kick\w*|points?|penalt\w*|dribbl\w*|jugg\w*|passes|train\w*|practi[cs]\w*|match\w*|games?|play\w*)\b", "SPORT"),
+                  (r"\b(cit(?:y|ies)|countr(?:y|ies)|continents?|states|nations?|worldwide|across the (?:world|globe)|around the (?:world|globe)|stadiums?|venues?|towns?|capitals?|map|route)\b", "point_map"),      # Dec 11 (L16): a place line pins the places on a map (taylor 8-10: "149 shows in 51 cities" was a cheer)
+                  (r"\b(rated|ranked?|rankings?|#1|number one|last[- ]place|top[- ]ranked)\b", "slap_card"),      # a ranking line: his name card slapped on the ranking board
+                  (r"\b(movies?|films?|roles?|act(?:or|ress|ing)|motion|animat\w*|scenes?|stunts?|cast|director)\b", "mocap_suit"),      # Dec 11 (L16): the mocap suit answers a line about acting / animation, not a talk show
                   (r"\b(sing\w*|sang|songs?|concerts?|perform\w*|stage|tours?|shows?|crowds?|fans?|dance\w*|album\w*|records?)\b", "OWN"),
                   (r"\b(writ\w+|wrote|notes?|lyrics?|letters?|desk)\b", "sign_at_desk")]
 

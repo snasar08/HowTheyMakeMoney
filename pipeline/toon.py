@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 from . import lp_hero
-from .room_kits import mix, LIVE_REPEAT_WINDOW, LIVE_ACTION_ACTS, LIVE_PASSIVE_ACTS, LIVE_LINE_ACTS, INDOOR_ACTS, OUTDOOR_ZONE_KINDS, OUTDOOR_SETS
+from .room_kits import mix, LIVE_REPEAT_WINDOW, LIVE_ACTION_ACTS, LIVE_PASSIVE_ACTS, LIVE_EMOTE_ACTS, LIVE_LINE_ACTS, INDOOR_ACTS, OUTDOOR_ZONE_KINDS, OUTDOOR_SETS
 
 FPS = 30
 SKIN = {"light": "#f5c9a0", "tan": "#d9a577", "brown": "#a8744a", "dark": "#6b4630"}
@@ -2201,7 +2201,7 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     if ptype:
                         break
-                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)) and not framing_rules.pic_banned("mid", kind):
+                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)) and not framing_rules.pic_banned("mid", kind) and not any(shots[q2].get("pic") == "mid" and q2 != q for q2 in range(i, j + 1)) and not (q > i and shots[q - 1].get("pic") in HERO_TYPES):      # (and never right after a face / mid cut: a face and a mid are alike unless the camera sides are opposite = act_type_repeat taylor 9)      # Dec 11 (L16, taylor 9 / 10): a line takes ONE mid (two mids of one act are the same shot type = act_type_repeat)
                     ptype = "mid"      # nothing else in stock: the act's cut from a really different place (side-on / low / high)
                 if not ptype:
                     continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
@@ -2355,9 +2355,13 @@ def live_travel_once(shots: list, field: str, sport: str | None) -> int:
             near = {(x.get("act") or {}).get("kind") for x in shots[max(0, i - 3):i + 4] if isinstance(x.get("act"), dict)}
             pool = [c for c in live_sport_acts(sport) + live_alt_pool(field, sport) if c != k and c not in LIVE_TRAVEL_ACTS and c not in INDOOR_ACTS]      # a pitch has no desk; the hero stays on the spot
             near1 = {kinds[q] for q in (i - 1, i + 1) if 0 <= q < len(kinds)} | {(shots[i - 1].get('act') or {}).get('kind')}
+            line = str(s.get("_txt") or s.get("text") or "")      # Dec 11 (L16, messi 4: "you score nine goals" played count_cash): only an act that answers the line; none -> the same act restarts at t0 0 (he is back at the start of the run, face to the lens)
+            pool = [c for c in pool if live_act_fits_line(c, line)]
             cand = [c for c in pool if c not in others] or [c for c in pool if c not in near] or [c for c in pool if c not in near1]
             if cand:
                 s["act"] = {kk: v for kk, v in a.items() if kk not in ("kind", "obj", "sway")} | {"kind": cand[0]}
+                s["t0"] = 0; s.pop("hit", None); n += 1
+            elif int(s.get("t0") or 0) > 0:
                 s["t0"] = 0; s.pop("hit", None); n += 1
     return n
 
@@ -2575,9 +2579,14 @@ def live_figure(line: str) -> str:
 # Dec 7 (Sam, Taylor Swift: a counter stare on "149 shows", a trophy stand on "the tour ends"): the act must be what the LINE says. watch_counter is for a number on a SCREEN
 # (subscribers, views ...), raise_trophy for an award line; any other line is answered with HIS OWN work (a singer sings on the stage with the crowd, a coder codes ...)
 LIVE_SCREEN_RX = re.compile(r"\b(subscri\w+|followers?|views?|viewers?|likes?|downloads?|users?|streams?|listeners?|members?|ratings?|sales)\b", re.I)
-LIVE_TROPHY_RX = re.compile(r"\b(trophy|trophies|award|awards|medal|medals|cup|cups|champion\w*|titles?|won|wins?|winning|records?|grammys?|oscars?|mvp|crown\w*)\b", re.I)
+LIVE_TROPHY_RX = re.compile(r"\b(trophy|trophies|award|awards|medal|medals|cup|cups|champion\w*|titles?|won|wins?|winning|records?|grammys?|oscars?|mvp|crown\w*|slams?)\b", re.I)
 LIVE_DESK_RX = re.compile(r"\b(sign\w*|contracts?|deals?|agree\w*|join\w*|offers?|offered|draft\w*|writ\w+|wrote|notes?|lyrics?|letters?|desk|papers?|paperwork|ink\w*|hire\w*|hiring|approv\w*|buy|buys|bought|sell|sells|sold|invest\w*|negotiat\w*|found\w*|company|business|launch\w*|plans?|announce\w*|releas\w*|album|schedule\w*)\b", re.I)      # Dec 11 (taylor 15-17: "It ends in Vancouver" played sign_at_desk = she sat at a desk doing nothing the line says): a desk act is for a line about signing / writing / a deal
-LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("mocap_suit",)}
+LIVE_MONEY_RX = re.compile(r"(?:\b(?:paid|pays?|earn\w*|made|makes|million|billion|thousand|dollars?|euros?|cash|money|salary|worth|sales?|price|revenue|profit|fortune|richest|billionaire)\b|[$€£]\s?\d)", re.I)
+LIVE_GEO_RX = re.compile(r"\b(cit(?:y|ies)|countr(?:y|ies)|continents?|states|nations?|worldwide|across the (?:world|globe)|around the (?:world|globe)|stadiums?|venues?|towns?|capitals?|map|route)\b", re.I)
+LIVE_RANK_RX = re.compile(r"\b(rated|ranked?|rankings?|#1|number one|last[- ]place|top[- ]ranked)\b", re.I)
+LIVE_PICK_RX = re.compile(r"\b(?:picks?|drafts?|drafted|\d+(?:st|nd|rd|th))\b", re.I)
+LIVE_DEAL_RX = re.compile(r"\b(deals?|agree\w*|join\w*|sign\w*|offers?|offered|buys?|bought|sells?|sold|acqui\w+|partner\w*|merg\w+|found\w*|start(?:s|ed)?|launch\w*|hire\w*|hiring|contracts?|negotiat\w*|takes? over|took over)\b", re.I)
+LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("post_video",)}      # (Dec 11 L16: a film / TV hero films himself; the mocap suit only on a line about acting / animation / scenes, room_kits.LIVE_LINE_ACTS)
 
 
 def live_act_fits_line(act: str, line: str) -> bool:
@@ -2588,6 +2597,18 @@ def live_act_fits_line(act: str, line: str) -> bool:
         return bool(LIVE_TROPHY_RX.search(line or ""))
     if act == "sign_at_desk":
         return bool(LIVE_DESK_RX.search(line or ""))
+    if not (line or "").strip() and act in ("count_cash", "point_map", "slap_card", "handshake_deal"):      # (no line known, an old props file / a bare plan stub: the L16 line gates cannot judge, only the Dec 7 ones above do)
+        return True
+    if act == "count_cash":      # Dec 11 (L16): counting cash answers a money line only (taylor 8: a cash fan on "149 shows in 51 cities")
+        return bool(LIVE_MONEY_RX.search(line or ""))
+    if act == "point_map":      # pins on a map answer a place line (cities / countries / a route) or a pick line (the draft map)
+        return bool(LIVE_GEO_RX.search(line or "") or LIVE_PICK_RX.search(line or ""))
+    if act == "slap_card":      # his name card on a ranking board answers a ranking / pick line
+        return bool(LIVE_RANK_RX.search(line or "") or LIVE_PICK_RX.search(line or ""))
+    if act == "handshake_deal":      # a handshake closes a deal / a hire / a founding (messi 2: "win the club's first trophy" was a handshake)
+        return bool(LIVE_DEAL_RX.search(line or ""))
+    if act in LIVE_EMOTE_ACTS:      # a cheer is never the answer to a line
+        return False
     return True
 
 
@@ -2623,7 +2644,7 @@ def live_alt_pool(field: str, sport: str | None) -> list[str]:
     """Dec 10: the acts a hero shot may play, best first: an athlete's own sport acts, then his field's work acts / behind-the-scenes acts (room_kits.LIVE_ALT_ACTS), then the generic action acts"""
     base = list(room_kits_mod().LIVE_ALT_ACTS.get(field) or room_kits_mod().LIVE_ALT_ACTS["default"])
     if field == "locker":
-        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash", "home_cheer"]
+        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash"]
     out: list = []
     for a in base:
         if a not in out and a in LIVE_ACTION_ACTS:
@@ -2656,18 +2677,29 @@ def live_hero_act(line: str, cur: str | None, field: str, sport: str | None, pre
     else the act the line's verbs / nouns ask for (a signing -> the desk, an award -> the trophy, a goal -> his sport, a song -> his own work); else his sport / field act."""
     pool = live_alt_pool(field, sport)
     good = bool(cur in LIVE_ACTION_ACTS and cur not in LIVE_PASSIVE_ACTS and live_act_fits_line(cur, line))
-    if good and cur not in avoid:
-        return cur
-    own = pool[0] if pool else "home_cheer"
+    own = pool[0] if pool else "sign_at_desk"
     sport_acts = live_sport_acts(sport)
+    matched: list = []      # the acts the line's words ask for, best first
     for rx, act in LIVE_LINE_ACTS:
         if not re.search(rx, line or "", re.I):
             continue
         a = (sport_acts[0] if sport_acts else None) if act == "SPORT" else own if act == "OWN" else act
-        if a and a in LIVE_ACTION_ACTS and a != prev and a not in avoid and live_act_fits_line(a, line) and (a in pool or act not in ("SPORT", "OWN")):
+        if a and a in LIVE_ACTION_ACTS and a not in matched and live_act_fits_line(a, line) and (a in pool or act not in ("SPORT", "OWN")):
+            matched.append(a)
+    if good and cur not in avoid:
+        return cur
+    for a in matched:
+        if a != prev and a not in avoid:
             return a
     alt = next((a for a in pool if a != prev and a not in avoid and live_act_fits_line(a, line)), None)
-    return alt or (cur if good else next((a for a in pool if a != prev and live_act_fits_line(a, line)), own))      # (every act of the pool is used: reuse; the zone then differs, live_act_zone_unique)
+    if alt:
+        return alt
+    if good:
+        return cur
+    # Dec 11 (L16, taylor 8-10 / oprah 8-10: every act was used, so a random cheer filled the line): reuse the act the line asks for or his own work in ANOTHER room (live_act_zone_unique);
+    # an emote (room_kits.LIVE_EMOTE_ACTS) is never the answer
+    reuse = [a for a in matched + [own] + sport_acts + list(pool) if a in LIVE_ACTION_ACTS and a != prev and live_act_fits_line(a, line)]
+    return reuse[0] if reuse else own      # (the zone then differs, live_act_zone_unique)
 
 
 LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
@@ -2803,7 +2835,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
-LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
@@ -3126,7 +3158,10 @@ def live_type_candidates(shots: list, i: int, k: int = 12, any_type: bool = Fals
     out.sort(key=lambda x: x[0])
     for _r, c in out:
         framing_rules.fix_shot(c)      # Dec 11 (L13, oprah 13): a candidate of a pair act / a carded cut comes inside the framing rules (a pair wide k >= 1.0) before it is judged, so the rules do not rule out every picture of it
-    return [c for _r, c in out][:k]
+    def _fitted_twin(c: dict) -> bool:      # Dec 11 (L16, taylor 9 / 10: two different mid variants both snapped by fit_pic to k 0.4 h 0.25 = the same picture twice): a picture whose FITTED camera another picture cut of the reel already has is no new picture
+        key = "fr" if c.get("pic") == "face" else "wr"
+        return c.get("pic") in ("wide", "mid", "face", "crowd") and any(j != i and x.get("pic") == c.get("pic") and x.get(key) == c.get(key) for j, x in enumerate(shots))
+    return [c for _r, c in out if not _fitted_twin(c)][:k]
 
 
 def live_type_vary(shots: list, zones: list) -> int:
@@ -3346,7 +3381,39 @@ def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
     return done
 
 
-def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: list | None = None) -> str | None:
+def live_solo_act(shots: list, i: int, plan: dict | None, exclude: tuple = ()) -> str | None:
+    """Dec 11 (L16): a SOLO / standing action act for shot i's line (the autofix used to swap a partner / seated / chest-covering act for the home_cheer emote): an act that answers the line, in his
+    pool, outside `exclude`; None = none left (the shot keeps its act and the fail stays visible)"""
+    p = plan or {}
+    return live_other_act(shots, i, str(p.get("live_field") or ""), p.get("live_sport"), p.get("live_zones") or [], exclude)
+
+
+def live_hover_things(shots: list) -> int:
+    """Dec 11 (L16, Sam, taylor 9-10 "she stands holding a white cylinder doing nothing", messi / oprah the same with a cup / a radio): a hand-height `thing` (y 0.3-1.6, near him) in a hero room shot
+    hangs in the air beside his hand with no act using it, so it reads as a prop he holds and does nothing with. A room shot never carries one: the word that named it pops on its beat
+    instead (the owner's mention pop, kind model), and the act's own object shows the line. Returns how many things became pops"""
+    n = 0
+    for s in shots:
+        if not s.get("build") or not s.get("things"):
+            continue
+        keep, hov = [], []
+        for t in s["things"]:
+            at = t.get("at")
+            (hov if isinstance(at, (list, tuple)) and len(at) == 3 and 0.3 <= float(at[1]) <= 1.6 and abs(float(at[0])) <= 1.2 else keep).append(t)
+        if not hov:
+            continue
+        pops = list(s.get("pops") or [])
+        for t in hov:
+            if len(pops) < 4 and not any(p.get("model") == t.get("name") for p in pops):
+                pops.append({"kind": "model", "model": t["name"], "f": int(s["a"]) + int(int(s["n"]) * 0.3)})
+            n += 1
+        s["things"] = keep
+        if pops:
+            s["pops"] = pops
+    return n
+
+
+def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: list | None = None, exclude: tuple = ()) -> str | None:
     """Dec 10: another action act for shot i's line: not the act itself, not an act a shot within LIVE_REPEAT_WINDOW (outside the line) plays in this zone, not an act its neighbours play,
     and one this shot's zone allows (a desk never on a pitch). Performance acts come first, behind-the-scenes acts after (room_kits.LIVE_ALT_ACTS)."""
     s = shots[i]
@@ -3357,7 +3424,9 @@ def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: li
     used = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run and abs(j - i) <= LIVE_REPEAT_WINDOW and shots[j].get("zi") in zs}
     hist = {h for q in run for h in (shots[q].get("_ahist") or [])}
     anywhere = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run}
-    cands = [a for a in live_alt_pool(field, sport) if a != kind and a not in hist and a not in near and a not in used and live_act_fits_line(a, "")
+    line = str(s.get("_txt") or s.get("text") or "")      # Dec 11 (L16): the swap answers the LINE (a place line -> the map, a ranking line -> the board), never a cheer
+    asked = [act for rx, act in LIVE_LINE_ACTS if act not in ("SPORT", "OWN") and re.search(rx, line, re.I)]
+    cands = [a for a in asked + live_alt_pool(field, sport) if a != kind and a not in hist and a not in near and a not in used and live_act_fits_line(a, line) and a in LIVE_ACTION_ACTS and a not in exclude
              and (not zones or all(live_zone_allows(a, zones[z]) for z in zs))]
     return next((a for a in cands if a not in anywhere), cands[0] if cands else None)      # an act no other line plays first
 
@@ -3425,10 +3494,11 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
             fig = live_figure(line)
             if kind == "slap_card":
                 pick = re.search(r"\b(\d+)(?:st|nd|rd|th)\b", line)
-                s["act"] = {**s["act"], "text": str((s["build"].get("theme") or {}).get("name") or "ME"), "text2": pick.group(1) if pick else "33"}
+                s["act"] = {**s["act"], "text": str((s["build"].get("theme") or {}).get("name") or "ME"), "text2": pick.group(1) if pick else ("40" if re.search(r"\b(lowest|last[- ]place|worst)\b", line, re.I) else "1" if LIVE_RANK_RX.search(line) else "33")}      # (Dec 11 L16: a ranking line = slot 1 / the last slot, not the draft's 33)
             elif fig:
                 s["act"] = {**s["act"], "text": fig, **({"text2": "CONTRACT"} if kind == "sign_at_desk" else {})}
     if live:
+        live_hover_things(shots)
         # his room: the hero is BIG (medium / close, never a wide that shrinks him behind a board); trips out: a line's cuts are different pictures
         if plan_rep:     # same brand back to back: a different camera path (mirrored sides), the new trophies / props come from the script's own "add"
             mirror = {"ms": "msL", "msL": "msR", "msR": "ms", "cu": "face", "face": "cu"}
@@ -3965,6 +4035,8 @@ def ah_shots(plan: dict, search: bool | None = None) -> list:
             for t in sh.get("things") or []:
                 if t.get("name") in ("coins", "cashstack") or (t.get("name") == "cash" and not t.get("text")):
                     t["text"] = cur
+        if plan.get("live") and sh.get("build") and sh.get("_txt"):
+            sh["line"] = str(sh["_txt"])      # Dec 11 (L16): a LIVE room shot keeps the line it plays, for the plan rule hero_act_line (the act must answer the line)
         sh.pop("_k", None); sh.pop("_txt", None); sh.pop("_outro_f", None)
         for c in sh["chars"]:
             c.pop("who", None)

@@ -306,14 +306,14 @@ const streaming: ActDef = { pose: "talk", view: "actm", build(c: ActCtx): ActRun
 
 /** the acoustic guitar model (shared by the stage act and the hand insert): body + sound hole + neck with frets + strings + strap, built in `gt` (origin at the lower bout, neck along +x) */
 const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
-  const sun = "#e8622a", edge = "#8a2f12";
+  const sun = "#b86a2c", edge = "#4a2410";      // Dec 11 (L16, taylor 5: the round PINK body with a dark hole read as a face): real guitar wood, amber top + darker back bout, dark edge
   // Dec 9 (product_generic, Taylor 6): the body is built from SHELLS (upper / lower halves of each bout in two tones, a cream binding ring, a rosette round the sound hole, gold bridge pins), so no single mesh covers half of the guitar
   const shell = (r: number, col: string, x: number, y: number, upper: boolean) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 10, 0, PI * 2, upper ? 0 : PI / 2, PI / 2), toonMat(col)); m.position.set(x, y, 0); m.scale.set(1, 1, 0.36); outline(m, 0.016); gt.add(m); return m; };
-  const light = "#f6955a", dkU = neckK < 1 ? "#8f2f10" : sun;
-  shell(0.27, light, -0.06, -0.06, true); shell(0.27, sun, -0.06, -0.06, false); shell(0.2, neckK < 1 ? "#b8431a" : light, 0.17, 0.0, true); shell(0.2, dkU, 0.17, 0.0, false);
+  const light = "#e2a85c", dkU = neckK < 1 ? "#8a4a1c" : sun;
+  shell(0.27, light, -0.06, -0.06, true); shell(0.27, sun, -0.06, -0.06, false); shell(0.2, neckK < 1 ? "#a85a24" : light, 0.17, 0.0, true); shell(0.2, dkU, 0.17, 0.0, false);
   for (let q = 0; q < 4; q++) { const bind = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.012, 6, 12, PI / 2), toonMat("#f6e8c6")); bind.position.set(-0.06, -0.06, 0.0); bind.rotation.z = q * PI / 2; gt.add(bind); }      // (four quarter arcs: no one mesh spans the whole body)
   { const ros = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.011, 6, 28), toonMat("#f6e8c6")); ros.position.set(0.05, 0.0, 0.077); gt.add(ros); }
-  for (let i = 0; i < 4; i++) cy(gt, 0.012, 0.03, "#ffd23a", -0.17 + i * 0.03, -0.14, 0.085, 0.003).rotation.x = PI / 2;      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
+  for (let i = 0; i < 4; i++) cy(gt, 0.012, 0.03, "#2a1a10", -0.17 + i * 0.03, -0.14, 0.085, 0.003).rotation.x = PI / 2;      // (dark bridge pins: gold dots under the hole read as teeth)      // (insert: a two-tone body, never one flat colour) void bodyL; void bodyU;
   sp(gt, 0.11, edge, 0.05, 0.0, 0.065, 1, 1, 0.12, 0).visible = true;
   cy(gt, neckK < 1 ? 0.11 : 0.075, 0.03, "#1b1020", 0.08, -0.01, 0.07, 0, 0.075).rotation.x = PI / 2;
   if (neckK < 1) { bx(gt, 0.34, 0.07, 0.02, "#5a2a12", -0.12, -0.14, 0.075, 0.004); sp(gt, 0.1, "#f6e8c6", -0.1, 0.1, 0.07, 1, 1, 0.1, 0); }
@@ -321,12 +321,13 @@ const buildGuitar = (gt: THREE.Group, neckK = 1): { strings: THREE.Mesh[] } => {
   bx(gt, 0.2, 0.025, 0.02, "#2a1a10", -0.12, -0.14, 0.07, 0.006);
   // neck + frets + head
   const neck = group(gt, 0.34, 0.02, 0.05); neck.scale.x = neckK;      // (the insert uses a short chunky neck: a whole guitar >= 15% of a 9:16 frame)
-  bx(neck, 0.78, 0.062, 0.04, "#6e3d1c", 0.2, 0, 0, 0.01);
-  for (let i = 0; i < 9; i++) bx(neck, 0.008, 0.066, 0.046, "#e8e8f0", -0.12 + i * 0.075, 0, 0, 0);
+  bx(neck, 0.78, 0.062, 0.04, "#35200f", 0.2, 0, 0, 0.01);      // (dark rosewood fretboard, white frets)
+  for (let i = 0; i < 9; i++) bx(neck, 0.014, 0.066, 0.046, "#f4f4fa", -0.12 + i * 0.075, 0, 0, 0);
   for (let i = 0; i < 4; i++) cy(neck, 0.011, 0.012, "#ffd23a", 0.66 + i * 0.045, i % 2 ? 0.034 : -0.034, 0.0, 0).rotation.x = PI / 2;
   const hd = bx(neck, 0.2, 0.09, 0.034, "#2a1a10", 0.68, 0, 0, 0.012); hd.rotation.z = 0.08;
+  for (let i = 0; i < 3; i++) for (const sd of [-1, 1]) bx(neck, 0.035, 0.05, 0.026, "#f2e8c8", 0.62 + i * 0.055, sd * 0.07, 0, 0.004);      // Dec 11 (L16): three tuning pegs each side of the headstock (the unmistakable guitar sign)
   const strings: THREE.Mesh[] = [];
-  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: "#ffe29a" })); m.position.set(0.28 * (neckK < 1 ? 0.8 : 1), -0.022 + i * 0.015 + 0.0, 0.082); if (neckK < 1) m.scale.x = 0.62; gt.add(m); strings.push(m); }
+  for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.008, 0.008), new THREE.MeshBasicMaterial({ color: "#fff6d0" })); m.position.set(0.28 * (neckK < 1 ? 0.8 : 1), -0.032 + i * 0.013 + 0.0, 0.082); if (neckK < 1) m.scale.x = 0.62; gt.add(m); strings.push(m); }
   // strap
   const strap = neckK < 1 ? new THREE.Group() : new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.38, 0.015), toonMat("#23252f")); strap.position.set(-0.08, 0.26, -0.0); strap.rotation.z = -0.4; if (neckK >= 1) gt.add(strap);      // (the insert guitar has no strap: it would stick out of the frame)
   return { strings };

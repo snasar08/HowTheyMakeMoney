@@ -722,6 +722,15 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
 FACE_KEYS_IGNORED = ("flat", "text")
 
 
+LINE_GATED_ACTS = ("count_cash", "raise_trophy", "sign_at_desk", "watch_counter", "point_map", "slap_card", "handshake_deal")      # acts that need words in their line (toon.live_act_fits_line)
+LIVE_TRIP_ACTS = ("clean_ocean", "pump_well", "plant_tree")      # trip acts (toon.LIVE_SOUVENIR)
+
+
+def _toon_fits(kind: str, line: str) -> bool:
+    from . import toon as _t
+    return _t.live_act_fits_line(kind, line)
+
+
 def check_hero_acts(shots: list[dict]) -> list[dict]:
     """Dec 10 (Sam, Messi sheet: shots standing and smiling, a desk on the pitch, a moustache-only face, Taylor's same pose on the same stage): plan rules for a LIVE reel.
     (1) hero_idle_act: every hero shot plays a real ACTION act (room_kits.LIVE_ACTION_ACTS): a stand / idle / talk pose, no act, or a passive one (a wind-up behind a wall screen, a counter stare) fails.
@@ -735,11 +744,16 @@ def check_hero_acts(shots: list[dict]) -> list[dict]:
         kind = a.get("kind")
         if a.get("pins") or s.get("pic") == "prop" or not (s.get("build") or s.get("act") or s.get("chars")):      # a hand insert / an object picture / a bare plan stub: no person to judge
             continue
+        if kind in rk.LIVE_EMOTE_ACTS and any(not x.get("build") and (x.get("act") or {}).get("kind") in LIVE_TRIP_ACTS for x in shots[:i]):      # (the closing shot back home after a trip is the one place home_cheer stands)
+            continue
         if kind not in rk.LIVE_ACTION_ACTS:
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"the planned hero act {kind!r} is a stand / idle / talk pose or a passive act: nobody is ever idle, give him an action tied to the line (his sport, his work, a signing, a trophy ...)"})
         from . import act_judge
         if kind in rk.LIVE_ACTION_ACTS and act_judge.unjudged(s):      # plan rule (no render): both gate frames sit in the act's first 0.65 s, where the probe measures no motion
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"act {kind!r} is under 0.65 s old at both gate frames (n {s.get('n')}, t0 {s.get('t0', 0)}): no motion is ever measured, he may just stand there: start it later (t0)"})
+        line = str(s.get("_txt") or s.get("line") or "")
+        if kind in LINE_GATED_ACTS and line and not _toon_fits(kind, line):      # Dec 11 (L16, taylor 8 count_cash on "149 shows in 51 cities"): an act that needs its words (cash <- money, trophy <- award, desk <- deal / writing, map <- places, ranking board <- ranking) never plays another line
+            fails.append({"rule": "hero_act_line", "shot": i, "frame": s.get("a"), "detail": f"act {kind!r} does not answer the line {line[:60]!r}: every shot shows what its line says (a place line -> the map, a money line -> cash, an award -> the trophy, a ranking -> the board, else his own work)"})
         zone = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
         if kind in rk.INDOOR_ACTS and (zone in rk.OUTDOOR_ZONE_KINDS or (not s.get("build") and s.get("set") in rk.OUTDOOR_SETS)):
             fails.append({"rule": "indoor_act_outdoors", "shot": i, "frame": s.get("a"), "detail": f"{kind!r} needs a room (desk / board / screen / counter) but the shot is in the outdoor {zone or s.get('set')!r}"})
@@ -890,9 +904,12 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a = dict(shots[i].get("alt") or {"yaw": 0.0, "dy": 0.0, "k": 1.0, "dx": 0.0})
             n = int(a.get("bsFix", 0))
             if n >= 3 and (shots[i].get("act") or {}).get("kind") in PARTNER_ACTS:      # three camera tries and the partner is still cut / huge: a solo act of the room instead
-                shots[i]["act"] = {**shots[i]["act"], "kind": "home_cheer"}; a["bsFix"] = 0; a["k"] = 1.0; a["dx"] = 0.0; shots[i]["alt"] = a
-                done.append(f"shot {i}: partner act swapped for a solo one (the partner stayed cut by the frame)")
-                continue
+                solo = _toon.live_solo_act(shots, i, plan, tuple(PARTNER_ACTS) + SIT_ACTS)      # Dec 11 (L16): an action act that answers the line, never the home_cheer emote
+                if solo:
+                    for q2 in _toon.live_swap_act(shots, i, solo):
+                        shots[q2]["alt"] = {**(shots[q2].get("alt") or {}), "bsFix": 0, "k": 1.0, "dx": 0.0}
+                    done.append(f"shot {i}: partner act swapped for the solo act {solo!r} (the partner stayed cut by the frame)")
+                    continue
             if n >= 3 and shots[i].get("zi") is not None and len(zones) >= 2 and str(zones[shots[i]["zi"]].get("kind") or "") in _toon.ZONE_AUDIENCE and not int(shots[i].get("_audtried", 0)):      # Dec 10: the faces cut by the edge are the zone's crowd: the shot moves to a zone without an audience
                 ok = [c for c in range(len(zones)) if c != shots[i]["zi"] and str(zones[c].get("kind") or "") not in _toon.ZONE_AUDIENCE and _toon.live_zone_allows((shots[i].get("act") or {}).get("kind"), zones[c])]
                 if ok:
@@ -1007,8 +1024,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: seated act, camera nearer and square on the paper (k {a['k']})")
         elif (shots[i].get("act") or {}).get("kind") in SIT_ACTS:
             from . import toon as _t2
-            for q in _t2.live_swap_act(shots, i, "home_cheer"):
-                done.append(f"shot {q}: seated act with nothing seen swapped for a standing act")
+            solo = _t2.live_solo_act(shots, i, plan, SIT_ACTS + tuple(PARTNER_ACTS))      # Dec 11 (L16): a standing action act that answers the line (never the home_cheer emote)
+            for q in (_t2.live_swap_act(shots, i, solo) if solo else []):
+                done.append(f"shot {q}: seated act with nothing seen swapped for the standing act {solo!r}")
     for i in sorted(by.get("head_grey", set())):      # Dec 11: the zone's mood / light turned his skin grey or violet: the shot moves to the nearest zone that keeps skin warm (the home room has no mood)
         if not (0 <= i < len(shots)) or shots[i].get("zi") is None or len(zones) < 2 or (shots[i].get("act") or {}).get("pins"):
             continue
@@ -1034,8 +1052,8 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a = dict(shots[i]["act"]); off = float(a.pop("off", 0) or 0); shots[i]["act"] = a
             shots[i]["t0"] = int(shots[i].get("t0") or 0) + int(round(off * 30)) + 12      # (the plan thought it judged: 12 frames later still)
             done.append(f"shot {i}: act replayed 0.4 s later (probe judged no frame)")
-    for i in sorted(by.get("hero_idle_act", set())):      # Dec 10: nobody is ever idle: the line's act becomes an action act of his sport / work
-        if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in _toon.LIVE_ACTION_ACTS:
+    for i in sorted(by.get("hero_idle_act", set()) | by.get("hero_act_line", set())):      # Dec 10: nobody is ever idle: the line's act becomes an action act of his sport / work (Dec 11 L16: and one that answers the line)
+        if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and ((shots[i].get("act") or {}).get("kind") not in _toon.LIVE_ACTION_ACTS or i in by.get("hero_act_line", set())):
             nxt = _toon.live_other_act(shots, i, field, sport, zones) or next((a for a in _toon.live_alt_pool(field, sport)), None)
             if nxt:
                 live = _toon.live_swap_act(shots, i, nxt)
@@ -1150,8 +1168,11 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: held {[t.get('name') for t in held]} covers the kit - dropped from this shot")
             continue
         if 0 <= i < len(shots) and int(shots[i].get("_jtried", 0)) and (shots[i].get("act") or {}).get("kind") in PARTNER_ACTS:      # moved already and the act still holds a cup / paper over his chest: a solo act shows the kit
-            shots[i]["act"] = {**shots[i]["act"], "kind": "home_cheer"}; shots[i]["_jtried"] = 2
-            done.append(f"shot {i}: kit hidden behind the act's held object - solo act instead")
+            solo = _toon.live_solo_act(shots, i, plan, tuple(PARTNER_ACTS))      # Dec 11 (L16): an action act that answers the line, never the home_cheer emote
+            shots[i]["_jtried"] = 2
+            if solo:
+                _toon.live_swap_act(shots, i, solo)
+                done.append(f"shot {i}: kit hidden behind the act's held object - solo act {solo!r} instead")
             continue
         if 0 <= i < len(shots) and len(zs) >= 2 and shots[i].get("build") and shots[i].get("zi") is not None and not int(shots[i].get("_jtried", 0)):
             lum = lambda z: sum(_toon.zone_colour(z))      # noqa: E731

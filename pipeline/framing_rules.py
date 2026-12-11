@@ -164,7 +164,7 @@ def pic_cam_bad(s: dict) -> bool:
     return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5 or pic_tiny(s) or pic_pitch_el(s) > TOP_DOWN_EFF + 0.5
 
 
-PIC_NO_MID = ("sign_at_desk",)      # Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
+PIC_NO_MID = ("sign_at_desk",)      # Dec 11 (L16: a pin map / a ranking board stands 0.9 m beside him, a mid close-up holds him OR the board, and its fit snapped every mid variant to one camera = act_type_repeat taylor 10; the wide + face pictures stay). Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
 
 
 def pic_banned(ptype, kind) -> bool:
