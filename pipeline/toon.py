@@ -2181,6 +2181,8 @@ def live_picture_cycle(shots: list) -> int:
                 ptype, obj, pw, award = None, None, "", False
                 for step in range(len(order)):      # the first picture type of the rotation that this reel still has in stock
                     t = order[(q - i - 1 + step) % len(order)]
+                    if t in ("wide", "crowd", "face", "mid") and kind in framing_rules.PIC_NO_PIC:      # Dec 11 (L13): a seated work act is filmed by its own cut
+                        continue
                     if t in ("wide", "crowd"):
                         if wide_ok(t):
                             ptype = t
@@ -2199,7 +2201,7 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     if ptype:
                         break
-                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)):
+                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)) and kind not in framing_rules.PIC_NO_PIC:
                     ptype = "mid"      # nothing else in stock: the act's cut from a really different place (side-on / low / high)
                 if not ptype:
                     continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
@@ -3078,7 +3080,7 @@ def live_type_candidates(shots: list, i: int, k: int = 12, any_type: bool = Fals
             continue
         if ptype in PIC_NO_CARD and (cards or things):      # a close picture would hide the figure card / the mention that pops on this cut
             continue
-        if ptype == "face" and kind in framing_rules.PIC_NO_FACE:
+        if (ptype == "face" and kind in framing_rules.PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in framing_rules.PIC_NO_PIC):
             continue
         tab = {"wide": WIDE_VARIANTS, "crowd": CROWD_VARIANTS, "mid": MID_VARIANTS, "face": FACE_VARIANTS}.get(ptype)
         if ptype == "hand":

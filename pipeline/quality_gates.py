@@ -992,14 +992,12 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("sit_idle", set())):      # Dec 11 (taylor 16 / 17): a seated act whose work is not seen: the camera comes in and faces the paper; still unseen -> a standing act of the line
         if not (0 <= i < len(shots)) or shots[i].get("cam"):
             continue
-        if shots[i].get("pic"):      # Dec 11 (L13, messi 1: a seated WIDE with the paper out of the frame): the picture camera (which trucks to the paper in the renderer) still fails = the shot becomes the act's own cut, which frames the paper
-            if int(shots[i].get("sitPic", 0)) >= 1 or shots[i].get("pic") not in ("wide", "mid", "face"):
-                for _k in ("pic", "wr", "fr"):
-                    shots[i].pop(_k, None)
-                shots[i]["alt"] = {"yaw": 0.0, "k": 0.85, "dy": 0.25}
-                done.append(f"shot {i}: seated picture cut without the paper in the frame -> the act's own camera")
-            else:
-                shots[i]["sitPic"] = int(shots[i].get("sitPic", 0)) + 1
+        if shots[i].get("pic"):      # Dec 11 (L13, messi 1: a seated WIDE, the paper off the frame edge): no camera of a picture cut keeps the paper in the frame = the shot becomes the act's own cut, which does
+            for _k in ("pic", "wr", "fr", "pk"):
+                shots[i].pop(_k, None)
+            shots[i]["alt"] = {"yaw": 0.0, "k": 0.85, "dy": 0.25}
+            shots[i].pop("insert", None)
+            done.append(f"shot {i}: seated picture cut without the paper in the frame -> the act's own camera")
             continue
         a = dict(shots[i].get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
         n = int(a.get("sitFix", 0))

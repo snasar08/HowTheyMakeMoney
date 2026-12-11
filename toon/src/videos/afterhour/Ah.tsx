@@ -247,7 +247,6 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
   { tc.position.set(...from); tc.lookAt(...look); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); const info0 = { hout: 0 }; camScore(root, heroRoot, tc, 0.9, 0.17, cards, info0); ho0 = info0.hout; }
   const s0 = score(from, look);
   if (s0 >= 1) return { from, look };
-  const hasWork = !!workStats(root, tc)?.vis;      // Dec 11 (L13, cloud 48770963313 messi 1: a seated wide with the signing paper 0.0% in the frame, the desk off its edge): a shot whose act has a WORK piece may also truck sideways (picture cameras included) until the paper is in the frame
   const fl = Math.hypot(fx, fz), rot = (p: V3, d: number): V3 => { const dx = p[0] - hx, dz = p[2] - hz, c = Math.cos(d), sn = Math.sin(d); return [hx + dx * c + dz * sn, p[1], hz - dx * sn + dz * c]; };
   const angOk = (f2: V3): boolean => { if (fl <= 0.03) return true; const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; return Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) <= CLEAR_ANG; };
   const orbit = (d: number, k: number): { f: V3; l: V3 } => { const f1 = rot(from, d), l1 = rot(look, d); return { f: k === 1 ? f1 : [l1[0] + (f1[0] - l1[0]) * k, l1[1] + (f1[1] - l1[1]) * k, l1[2] + (f1[2] - l1[2]) * k], l: l1 }; };
@@ -261,7 +260,7 @@ export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: nu
     const sc = score(c.f, c.l);
     if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (memoKey) SWEEP_MEMO.set(memoKey, [0, d, k, 0]); if (sc >= 1) return best; }
   }
-  if (bs < 1 && (dollies.length > 1 || hasWork)) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
+  if (bs < 1 && dollies.length > 1) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
     for (const sh of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) for (const d of [0, 0.3, -0.3]) for (const k of [1, 0.85, 1.12]) {
       const c = truck(sh, d, k); if (!angOk(c.f)) continue;
       const sc = score(c.f, c.l);
@@ -707,7 +706,10 @@ const Inner: React.FC = () => {
       if (ss.pic === "wide" || ss.pic === "crowd" || ss.pic === "mid") {
         // Dec 11 (LIVE round 4, taylor 7 / 8 / 10, messi 4 / 7, jokic 8 / 12: the wide / mid camera orbited the WORLD z axis, so a hero turned by his act (a cheer, a turn, a walk) was filmed from behind, ang 69-100): the azimuth is measured from where his FACE points, the lens sits on the face side (wr.a stays a 3/4 offset). The crowd POV keeps its own rule (he sings to the crowd).
         const fxw = mo.x - rp.x, fzw = mo.z - rp.z, fyaw = ss.pic === "crowd" || !ss.wr ? 0 : Math.max(-1.0, Math.min(1.0, Math.hypot(fxw, fzw) > 0.03 ? Math.atan2(fxw, fzw) : ch0.root.rotation.y)), wrF = ss.wr ? { ...ss.wr, a: Math.max(-1.25, Math.min(1.25, Math.max(-PIC_A_MAX, Math.min(PIC_A_MAX, ss.wr.a ?? 0)) + fyaw)) } : ss.wr;      // Dec 11 (L13, taylor 6: a mid at a = 0.8 rad off his face, his body swaying: 33 - 57 deg off the lens, the frame shows hair and the back of her head): the picture camera never goes more than PIC_A_MAX round from where his face points
-        const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look; }
+        const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look;
+        { let wkP: THREE.Vector3 | null = null; bb.root.traverse((o) => { if (!wkP && o.userData.work) { o.updateWorldMatrix(true, false); wkP = o.getWorldPosition(new THREE.Vector3()); } });      // Dec 11 (L13, cloud 48770963313 messi 1: sit_idle, the signing paper 0.0% of a seated wide, the desk beside him off the frame edge): a shot whose act has a WORK piece trucks the picture camera sideways so the piece is in the frame beside him (hero and paper both inside +-0.8)
+          if (wkP) { const px = (wkP as THREE.Vector3).x - hx, pz = (wkP as THREE.Vector3).z - hz, vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, sh = 0.6 * (px * (vz / vl) + pz * (-vx / vl));
+            from = [from[0] + (vz / vl) * sh, from[1], from[2] + (-vx / vl) * sh]; look = [look[0] + (vz / vl) * sh, look[1], look[2] + (-vx / vl) * sh]; } } }
       else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
         ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
         const hc = hbx.isEmpty() ? new THREE.Vector3(mo.x, mo.y + 0.25, mo.z) : hbx.getCenter(new THREE.Vector3()), hs = hbx.isEmpty() ? new THREE.Vector3(0.9, 0.9, 0.9) : hbx.getSize(new THREE.Vector3()), tf0 = Math.tan((fovOf(ss) * Math.PI) / 360);
