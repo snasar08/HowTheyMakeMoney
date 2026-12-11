@@ -489,3 +489,34 @@ def test_in_shot_frozen_fails_the_tt51_ending_but_a_working_hero_in_a_held_shot_
     assert run(typing) == []
     assert run(still) == [21]
     assert run([None, None]) == [21]      # nothing to judge the hero by = the strict reading
+
+
+def _head(cx, cy, r):
+    return {"cx": cx, "cy": cy, "r": r}
+
+
+def test_card_over_face_uses_the_real_card_rectangle_and_head_ellipse():
+    """Dec 11 (nintendo5 shot 7 / 14: a FAMICOM 1983 / SWITCH 2017 card over his face / head; face_covered skips cards by design): the card's measured NDC rectangle against the probe's head ellipse"""
+    over = {"f": 365, "shot": 7, "hero": {}, "head": _head(-0.153, 0.317, 0.235), "cardBoxes": [{"text": "1983", "box": [-0.62, 0.45, 0.62, 0.95]}]}
+    clear = {"f": 89, "shot": 1, "hero": {}, "head": _head(-0.153, 0.1, 0.18), "cardBoxes": [{"text": "1983", "box": [-0.62, 0.6, 0.62, 0.95]}]}
+    side = {"f": 90, "shot": 2, "hero": {}, "head": _head(-0.9, 0.5, 0.15), "cardBoxes": [{"text": "1983", "box": [-0.2, 0.45, 0.62, 0.95]}]}
+    ins = {**over, "shot": 3, "pins": True}
+    fails = qg.check_overlays([over, clear, side, ins])
+    assert [(f["rule"], f["shot"]) for f in fails] == [("card_over_face", 7)]
+    assert qg.card_over_head([-1, 0.6, 1, 0.95], _head(0, 0.1, 0.2)) == 0.0
+
+
+def test_in_room_text_is_never_repeated_from_a_card_or_hidden_behind_him():
+    """Dec 11 (nintendo5 shot 16: 'OM+ CONSOLES SO' on the counter board behind his head, the figure the card already shows)"""
+    card = {"text": "870M+", "box": [-0.6, 0.6, 0.6, 0.95]}
+    dup = {"f": 780, "shot": 16, "hero": {}, "head": _head(0, 0, 0.1), "cardBoxes": [card], "panels": [{"txt": "870M+ CONSOLES SOLD", "box": [0, 0, 1, 0.3], "covered": 0.0}]}
+    hid = {"f": 791, "shot": 16, "hero": {}, "head": _head(0, 0, 0.1), "cardBoxes": [], "panels": [{"txt": "12 STORES", "box": [0, 0, 1, 0.3], "covered": 0.4}]}
+    ok = {"f": 792, "shot": 17, "hero": {}, "head": _head(0, 0, 0.1), "cardBoxes": [card], "panels": [{"txt": "OPEN", "box": [0, 0, 1, 0.3], "covered": 0.0}]}
+    assert sorted(f["rule"] for f in qg.check_overlays([dup, hid, ok])) == ["duplicate_text", "text_covered"]
+
+
+def test_autofix_moves_the_camera_for_a_card_on_his_head():
+    s = {"a": 0, "n": 40, "build": {"pieces": []}, "chars": [{}], "act": {"kind": "show_product"}, "alt": {"k": 1.0, "yaw": 0.25, "dy": 0.2, "dx": 0.0, "fr": 0.58}, "slot": 0,
+         "slots": [{"k": 1.0, "yaw": 0.25, "dy": 0.2, "dx": 0.0, "fr": 0.58}, {"k": 1.0, "yaw": 0.25, "dy": 0.1, "dx": 0.0, "fr": 0.42}]}
+    done = qg.autofix([s], {"fails": [{"rule": "card_over_face", "shot": 0, "frame": 10}], "heads": {}})
+    assert any("card touches his head" in d for d in done) and s["alt"]["fr"] == 0.42

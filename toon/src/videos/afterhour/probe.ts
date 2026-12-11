@@ -227,6 +227,17 @@ export function probeFrame(p: ProbeIn) {
   }
   // ---- Dec 9: what each visible card SAYS at this frame vs the script's value (a count-up caught mid-way showed 1876 for 1889)
   out.cardText = p.cards.filter((m) => visibleChain(m)).map((m) => { const want = (m.userData.card?.c?.text ?? null) as string | null, sp = m.userData.spec as { text: string; shown?: number } | undefined; return { shown: sp && sp.shown === undefined ? sp.text : want, want }; });   // a counting card keeps its mid-count text in userData.spec
+  // ---- Dec 11 (nintendo5): where each visible CARD really is on screen (NDC rect), so the gate can test it against his head (card_over_face)
+  out.cardBoxes = p.cards.filter((m) => visibleChain(m)).map((m) => { const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); return { text: (m.userData.card?.c?.text ?? null) as string | null, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }; });
+  // ---- Dec 11 (nintendo5 shot 16: "OM+ CONSOLES SO" on the in-room counter behind his head, the same figure as the card): every in-room TEXT panel (userData.popup + userData.txt): what it says and how much of its face is hidden behind something nearer (his head, a prop): text_covered / duplicate_text
+  { const cs1 = new Set<THREE.Object3D>(p.cards), cand2: THREE.Object3D[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || cs1.has(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand2.push(o); });
+    const panels: unknown[] = [], rc2 = new THREE.Raycaster();
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !o.userData.popup || !o.userData.txt || !visibleChain(o)) return;
+      const nb = ndcPlate(m, cam); if (!nb.front) return; let tot = 0, blocked = 0;
+      for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const fy of [0.2, 0.5, 0.8]) { const pt = new THREE.Vector3(nb.x0 + (nb.x1 - nb.x0) * fx, nb.y0 + (nb.y1 - nb.y0) * fy, 0.5); if (Math.abs(pt.x) > 1 || Math.abs(pt.y) > 1) continue; tot++;
+        rc2.setFromCamera(new THREE.Vector2(pt.x, pt.y), cam); rc2.near = 0; const hits = rc2.intersectObjects([m, ...cand2.filter((q) => q !== o)], false); if (hits.length && hits[0].object !== o) blocked++; }
+      panels.push({ txt: String(o.userData.txt), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), covered: tot ? +(blocked / tot).toFixed(2) : 0 }); });
+    out.panels = panels; }
   out.text = { n, off, ...(off ? { offBox } : {}) }; out.wallText = scene.userData.wallTextStat;
   console.log("AHPROBE " + JSON.stringify(out));
 }

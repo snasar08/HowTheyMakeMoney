@@ -260,6 +260,44 @@ def check_cards(probes: list[dict], shots: list[dict]) -> list[dict]:
     return fails
 
 
+CARD_FACE_ASPECT = 1920 / 1080      # the frame is 9:16: a circle's NDC half-width is its NDC half-height times this
+PANEL_COVER = 0.2                  # share of an in-room text panel's face hidden behind something nearer (his head, a prop) = text_covered
+
+
+def card_over_head(card: list, head: dict) -> float:
+    """how far a card's REAL screen rectangle (NDC x0, y0, x1, y1) reaches into his head: 0 = clear, 1 = the head centre is under it. The head is the probe's own ellipse (centre cx, cy; r = its half height, the half width is r * 16/9)."""
+    cx, cy, r = float(head.get("cx", 9)), float(head.get("cy", 9)), float(head.get("r", 0))
+    if r <= 0:
+        return 0.0
+    x0, y0, x1, y1 = (float(v) for v in card)
+    nx, ny = min(max(cx, x0), x1), min(max(cy, y0), y1)      # the card's point nearest the head centre
+    d = (((nx - cx) / (r * CARD_FACE_ASPECT)) ** 2 + ((ny - cy) / r) ** 2) ** 0.5
+    return max(0.0, 1.0 - d)
+
+
+def check_overlays(probes: list[dict]) -> list[dict]:
+    """Dec 11 (Nintendo nintendo5, the eye saw what the gates missed): (card_over_face) a figure / year card's real rectangle never touches his head: face_covered skips cards by design and the planner never knew the rectangle; (text_covered) an in-room text panel (a counter board)
+    is not half hidden behind his head; (duplicate_text) an in-room panel never prints the figure a card on screen already shows (the same number twice, one of them clipped)."""
+    fails = []
+    for p in probes:
+        sh, f = p.get("shot"), p.get("f")
+        if p.get("insert") or p.get("pins"):
+            continue
+        head = p.get("head")
+        for c in p.get("cardBoxes") or []:
+            if head and card_over_head(c.get("box") or [9, 9, 9, 9], head) > 0:
+                fails.append({"rule": "card_over_face", "shot": sh, "frame": f, "detail": f"the {c.get('text')!r} card {c.get('box')} touches his head (centre {head.get('cx')}, {head.get('cy')}, r {head.get('r')}): the card is placed clear of him"})
+                break
+        cards = {" ".join(str(c.get("text") or "").upper().split()) for c in p.get("cardBoxes") or [] if c.get("text")}
+        for pn in p.get("panels") or []:
+            if float(pn.get("covered") or 0) >= PANEL_COVER:
+                fails.append({"rule": "text_covered", "shot": sh, "frame": f, "detail": f"the in-room text {pn.get('txt')!r} is {float(pn['covered']) * 100:.0f}% hidden behind something nearer (his head / a prop)"})
+            t = " ".join(str(pn.get("txt") or "").upper().split())
+            if t and any(c and (c in t or t in c) for c in cards):
+                fails.append({"rule": "duplicate_text", "shot": sh, "frame": f, "detail": f"the in-room text {pn.get('txt')!r} repeats the card on screen ({sorted(cards)}): a figure is shown once"})
+    return fails
+
+
 COUNT_S = {"buildroom": 0.3, "other": 1.0}      # seconds a number card counts up (Ah.tsx COUNT_S)
 WHIP_FRAMES, CARD_LEAD_S = 5, 0.08
 
@@ -645,6 +683,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("back_only", set()) | by.get("face_covered", set())):      # Dec 8: only his back / something in front of his face (a door leaf, a prop): the camera goes to the other side, nearer the front: the next slot of the planner's list (a door shot: the next lens of its short list)
         if 0 <= i < len(shots) and not shots[i].get("cam") and (slotted(i) or (shots[i].get("act") or {}).get("kind") in framing.DOOR_HEAD):
             retake(i, framing.want_front, "face hidden (only his back / covered)")
+    for i in sorted(by.get("card_over_face", set())):      # Dec 11: the card is only shrunk by the renderer down to a readable size; when it still touches his head the camera goes to the next planner slot (his head lower in the frame)
+        if 0 <= i < len(shots) and not shots[i].get("cam") and slotted(i):
+            retake(i, framing.want_wider, "a card touches his head")
     for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 9: move to the NEXT unused slot of the planner's list (never a random / least-used pick): the first whose head box (the planner's model) clears the neighbours' MEASURED boxes
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and not ((shots[i].get("alt") or {}).get("dy") == -0.35 and abs((shots[i].get("alt") or {}).get("yaw", 0)) >= 0.5):      # (the warehouse's down-the-aisle camera stays)
             retake(i, None, "same framing as an earlier shot")
@@ -760,7 +801,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["fails"] += check_calibration(cur)
         verdict["fails"] += check_hero_acts(cur, (json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("scenes") or [])      # plan rule: needs no probe, always runs
         if probes:
-            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
+            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_overlays(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

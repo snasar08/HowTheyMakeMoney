@@ -833,10 +833,17 @@ const Inner: React.FC = () => {
     let hx = 9, hy = 9, hrx = 0, hry = 0;
     if (hero && !s.insert) { const mp = hero.mouth(); hv.set(mp.x, mp.y + 0.1, mp.z); const dist = Math.max(0.5, hv.clone().sub(cam.position).dot(fw)); hv.project(cam); hx = hv.x; hy = hv.y; hrx = 0.48 / (dist * tf2 * asp); hry = 0.48 / (dist * tf2); }
     let top = 0.9;
+    // Dec 11 (nintendo5 shots 7 / 14: the FAMICOM 1983 / SWITCH 2017 card sat over his face / head): his REAL head (top edge + horizontal reach, not the mouth estimate above) in the frame; a card that would touch it is made smaller (never lower, never over him)
+    let hdTop = -9, hdX = 9, hdRx = 0;
+    if (hero && !s.insert && !s.act?.pins) { const rs = hero.root.getWorldScale(new THREE.Vector3()).y, hc0 = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), pc = hc0.clone().project(cam), pt = hc0.clone().addScaledVector(up, 0.42 * rs).project(cam), ry = Math.abs(pt.y - pc.y); hdTop = pc.y + ry; hdX = pc.x; hdRx = ry / asp; }
     b.cardMs.forEach((m) => {
-      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, kk = m.scale.x / ((m.userData.base as number) || 1), hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
+      const { W, Hh } = m.userData.card as { W: number; Hh: number }, ratio = Hh / W, wf0 = ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, kk = m.scale.x / ((m.userData.base as number) || 1);
+      let wf = wf0;
+      if (hdTop > -9 && Math.abs(hdX) < wf0 + hdRx) wf = Math.max(Math.min(0.36, wf0), Math.min(wf0, (top - hdTop - 0.04) / (2 * 1.15 * ratio * asp)));   // 1.15 = the pop-in overshoot: the whole pop stays clear of his head; never below a readable 36% half-width
+      const hc = wf * kk * ratio * asp;   // Dec 7 (text_off): the pop-in overshoot (kk) counts in the card's height, so its top edge never leaves the frame
       let yc = Math.min(0.66, top - hc);
-      if (Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.9 - hc);   // his head is in the way: the very top
+      if (wf === wf0 && Math.abs(hx) < wf + hrx && Math.abs(hy - yc) < hc + hry) yc = Math.max(yc, 0.9 - hc);   // his head is in the way: the very top
+      else if (wf < wf0) yc = top - hc;      // shrunk to clear his head: pinned to the top
       top = yc - hc - 0.03;
       const gw = (m.geometry as THREE.PlaneGeometry).parameters.width;
       m.userData.hide = false; m.visible = true;
