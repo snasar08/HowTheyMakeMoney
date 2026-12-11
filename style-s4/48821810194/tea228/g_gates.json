@@ -1,0 +1,77 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 2,
+   "frame": 48,
+   "detail": "a forearm shows 2.0 x the hand's size on screen (16% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "hand_intersects",
+   "shot": 4,
+   "frame": 108,
+   "detail": "a hand is 9.7 cm inside the object box (> 1 cm)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 9,
+   "frame": 246,
+   "detail": "a bystander's head shows over the furniture (head 100% seen, body 0% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 15,
+   "frame": 519,
+   "detail": "a bystander's head shows over the furniture (head 100% seen, body 0% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 16,
+   "frame": 569,
+   "detail": "a forearm shows 3.5 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 153,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.98 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 11,
+   "frame": 323,
+   "detail": "'BoxGeometry<Group<Group<Group<Scene' sits 1.09 m from the lens and covers 4% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 323,
+   "detail": "insert looks like the earlier insert of shot 2: object-crop SSIM 0.54 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 614,
+   "detail": "insert looks like the earlier insert of shot 6: object-crop SSIM 0.59 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 9,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (0 s left, a round takes 503 s)"
+}
