@@ -343,8 +343,12 @@ def _pitch_look(cam, look_xz, hero, fov):
     return (look_xz[0], (lo + hi) / 2, look_xz[1])
 
 
+FR_FLOOR = 0.34      # buildroom.ts FR_FLOOR (Dec 11, B10): no room lens leaves the hero under this share of the frame (nintendo229 shot 10: a speck at the end of a long room)
+
+
 def frame_fix(pos, look, fov, hero, hy, fr, cam_y=None, min_d=2.1):
     """Mirror of buildroom.ts frameFix: dolly along the lens -> hero ray until the hero (feet to head + 0.4) is `fr` of the frame height, lens at chest height (or a fixed cam_y), then pitch so the floor stays small"""
+    fr = max(fr, FR_FLOOR)
     head = hero[1] + hy + 0.4
     mid = hero[1] + (head - hero[1]) * 0.5
     p = (pos[0], hero[1] + cam_y if cam_y is not None else min(pos[1], hero[1] + 1.55), pos[2])

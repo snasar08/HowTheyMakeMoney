@@ -234,7 +234,9 @@ const pitchLook = (cam: V3, lookXZ: [number, number], hero: V3, fov: number): V3
 };
 export const ACT_FR: Record<string, number> = { mocap_suit: 0.4, type_code: 0.42, point_map: 0.42, carry_box: 0.42, carry_in: 0.42, watch_counter: 0.42, hand_disc: 0.45, high_five: 0.4, push_button: 0.42, cut_ribbon: 0.4, cash_cart: 0.4, sand_wood: 0.42, mould_bricks: 0.42, staff_in: 0.42, eat_bite: 0.42, hang_sign: 0.42, place_model: 0.42, show_product: 0.42, play_game: 0.42 };
 /** an act / explicit shot in the buildroom: dolly along the lens->hero ray until the hero is big enough, drop to chest height, and pitch so the floor stays small */
+export const FR_FLOOR = 0.34;
 export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, fr: number, camY?: number, minD = 2.1): { pos: V3; look: V3 } => {   // Dec 8: camY = a fixed camera height above the floor (a LOW ANGLE: the lens below his chin looking up)
+  fr = Math.max(fr, FR_FLOOR);      // Dec 11 (B10, nintendo229 shot 10: the far class left him a speck at the end of a long room; ported from WORLD's WIDE_HERO_FLOOR): no room lens leaves the hero under this share (pipeline/facemap.FR_FLOOR mirrors it; quality_gates.MIN_HERO is the gate)
   PROBE.fov = fov; PROBE.updateProjectionMatrix();
   const head = hero[1] + hy + 0.4, mid = hero[1] + (head - hero[1]) * 0.5;
   let p: V3 = [pos[0], camY !== undefined ? hero[1] + camY : Math.min(pos[1], hero[1] + 1.55), pos[2]];

@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 from . import insert_fit
 
-MIN_HERO = 30.0            # % of the frame height
+MIN_HERO = 40.0            # % of the frame height (Dec 11, B10: 30 -> 40, nintendo229 shot 10 stood 38% = a speck at the end of a long room; the room lens floor buildroom.FR_FLOOR 0.34 gives ~43%)
 MAX_SMALL_SHARE = 0.0      # no non-cutaway shot may be below MIN_HERO
 MAX_HERO_BOX = 105.0       # % of the frame height (the whole box incl. a cropped part)
 OCCLUDER_AREA = 0.08

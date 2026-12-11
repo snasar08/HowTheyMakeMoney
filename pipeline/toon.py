@@ -2107,7 +2107,7 @@ def framing_pool() -> list:
 # dx on a close frame (fr >= 0.50: x -0.37 -> -0.02 at dx 0.5). The gate calls two heads one picture within 10% of the frame (r within 10% of each other), so the 4 base classes leave 3-4 distinct head boxes for a 21-shot reel (the 6 neighbours of a shot hold them all:
 # 170 of 212 slots clashed). FINE classes fill in the missing size tiers (fr 0.46 / 0.50 / 0.54) and a third swing angle (0.4): the base pool stays the one the room palette was measured on (room_fit.json); a fine slot reads the palette of its nearest measured
 # slot (room_fit.palette_of). Used when the base list is spent (framing.ranked_slots fine=True, balance_faces, shot_search variants).
-FINE_CLASSES = {"mid_plus": {"k": 1.0, "fr": 0.46, "dy": 0.12}, "near": {"k": 1.0, "fr": 0.50, "dy": 0.15}, "near_plus": {"k": 1.0, "fr": 0.54, "dy": 0.18}}
+FINE_CLASSES = {"far_plus": {"k": 1.2, "fr": 0.38, "dy": 0.05}, "mid_plus": {"k": 1.0, "fr": 0.46, "dy": 0.12}, "near": {"k": 1.0, "fr": 0.50, "dy": 0.15}, "near_plus": {"k": 1.0, "fr": 0.54, "dy": 0.18}}
 FINE_ZONES, FINE_POS = (0.4,), ()
 
 
@@ -2119,7 +2119,7 @@ def fine_pool() -> list:
     return [c for c in allc if c not in base and not (c[0] == "low" and (c[2] in FINE_ZONES or c[3] in FINE_POS))]      # (a low angle stays on the measured grid)
 
 
-AISLE_FRS = (None, 0.3, 0.5, 0.58)      # Dec 11 (cloud 48761807554, IKEA: 5 of 7 same_framing + 2 of 3 repeated_shot pairs had a down-the-aisle shot in them): the aisle lens used to be ONE camera (head r 0.17-0.18 at x -0.3..-0.4, every 4th shot), so every shot within 3 of it lost a size tier.
+AISLE_FRS = (None, 0.34, 0.5, 0.58)      # Dec 11 (cloud 48761807554, IKEA: 5 of 7 same_framing + 2 of 3 repeated_shot pairs had a down-the-aisle shot in them): the aisle lens used to be ONE camera (head r 0.17-0.18 at x -0.3..-0.4, every 4th shot), so every shot within 3 of it lost a size tier.
 # It now has its own size classes (alt.fr: none = the act's own 0.42 medium, 0.3 far, 0.5 near, 0.58 close), the same lens look (low, swung 0.5 rad, dy -0.35), and its slot list: the planner / autofix / shot search move it like any other room shot.
 
 
@@ -2216,7 +2216,7 @@ def repair_framing(shots: list) -> int:
     n = 0
     def bad_now() -> set:
         return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and (framing.palette_clash(shots, i, o["alt"]) or framing.near_close(shots, i, o["alt"]) or not framing.face_ok(o))})      # (Dec 10: + a face turned past FACE_LIMIT: a later pass (variety) may have swung the camera onto the side the act turns him away from)      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
-    for _ in range(4):
+    for _ in range(8):      # (Dec 11 B10: 4 -> 8, the far tier now floors at 0.34 so the size tiers are fewer)
         bad = sorted(bad_now(), reverse=True)      # (the later shot of a clashing pair moves; the earlier one is settled)
         if not bad:
             break
