@@ -1,0 +1,83 @@
+{
+ "baseline": {
+  "payoff_small": 8,
+  "repeated_shot": 3,
+  "scale_order": 2,
+  "face_dark": 1
+ },
+ "accepted": [
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "14->13",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.55
+   },
+   "fails": "13->12",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  0,
+  4,
+  11,
+  13,
+  14
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "payoff_small": 8,
+  "scale_order": 2,
+  "face_dark": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "0": [
+   "payoff_small"
+  ],
+  "4": [
+   "payoff_small"
+  ],
+  "11": [
+   "face_dark",
+   "payoff_small",
+   "scale_order"
+  ],
+  "13": [
+   "payoff_small"
+  ],
+  "14": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 31,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 839.6,
+ "per_still": 13.8
+}

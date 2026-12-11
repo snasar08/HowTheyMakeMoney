@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "the named thing fills 18% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 24,
+   "detail": "the named thing fills 18% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150,
+   "detail": "the named thing fills 15% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167,
+   "detail": "the named thing fills 15% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 471,
+   "detail": "the named thing fills 16% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 471,
+   "detail": "real ratio x0.0435 but on screen x11.14 (this 0.30 vs the earlier 0.03 of the frame height): the bigger number does not look bigger"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 489,
+   "detail": "the named thing fills 16% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 489,
+   "detail": "real ratio x0.0435 but on screen x11.14 (this 0.30 vs the earlier 0.03 of the frame height): the bigger number does not look bigger"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 569,
+   "detail": "the named thing fills 18% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 585,
+   "detail": "the named thing fills 18% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 11,
+   "frame": 489,
+   "detail": "face luma 38 < 40"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 614,
+   "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 8.1,
+  "hero_pct_median": 33.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 8,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 2,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.13,
+  "face_dark": 1,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "reused": 26,
+ "rendered": 6
+}

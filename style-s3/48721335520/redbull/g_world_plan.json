@@ -1,0 +1,162 @@
+{
+ "unsolvable": [
+  {
+   "part": 0,
+   "shot": 0,
+   "kind": "wide",
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 117
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "wide",
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 111
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "wide",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "payoff_small",
+    "scale_order"
+   ],
+   "tried": 103
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 74
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.6,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "final_fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 10
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 24
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 10
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 24
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 471
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 471
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 489
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 489
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 471
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 471
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 11,
+   "frame": 489
+  },
+  {
+   "rule": "scale_order",
+   "shot": 11,
+   "frame": 489
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 569
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 585
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 569
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 585
+  }
+ ],
+ "inserts": "left to the render gate",
+ "runs": 18,
+ "ok": false
+}
