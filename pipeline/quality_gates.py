@@ -1049,6 +1049,40 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     return done
 
 
+def stills_par(tooldir: Path, env: dict, prefix: str, frames: str, scale: str, props_path: str, slots: int | None = None) -> int:
+    """node scripts/stills.mjs AhShort <prefix> <frames> <scale> <props> (writes <prefix><frame>.jpg + <prefix>probe.json). Dec 11 (cloud job time, one process rendered all 38 gate stills at 10-14 s each = 6-9 min): with RENDER_SLOTS > 1 the frames are
+    split over that many processes at once (interleaved: every chunk holds early and late frames; each pays its own ~4 s bundle, each still costs the same, so it is ~slots x faster); stills + probes are merged back to the single-process layout.
+    Same frames, same renderer, same scale: the verdict does not change. -> the worst exit code"""
+    slots = slots or max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    fl = [int(x) for x in str(frames).replace(",", " ").split()]
+    par = max(1, min(slots, len(fl) // 3))
+    if par <= 1:
+        return subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False).returncode
+    from concurrent.futures import ThreadPoolExecutor
+    chunks = [fl[i::par] for i in range(par)]
+
+    def one(ic):
+        i, ch = ic
+        return subprocess.run(["node", "scripts/stills.mjs", "AhShort", f"{prefix}part{i}_", ",".join(str(f) for f in ch), scale, props_path], cwd=tooldir, env=env, check=False).returncode
+
+    with ThreadPoolExecutor(max_workers=par) as ex:
+        rcs = list(ex.map(one, enumerate(chunks)))
+    probes: list = []
+    for i, ch in enumerate(chunks):
+        for f in ch:
+            src = Path(f"{prefix}part{i}_{f}.jpg")
+            if src.exists():
+                src.replace(Path(f"{prefix}{f}.jpg"))
+        pj = Path(f"{prefix}part{i}_probe.json")
+        try:
+            probes += json.loads(pj.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        pj.unlink(missing_ok=True)
+    Path(f"{prefix}probe.json").write_text(json.dumps(sorted(probes, key=lambda p: p.get("f", 0)), indent=1), encoding="utf-8")
+    return max(rcs)
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
@@ -1066,7 +1100,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
 
         assert_shot_frames(cur)
         Path(f"{prefix}gates.json").unlink(missing_ok=True)
-        rc = subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False).returncode
+        rc = stills_par(tooldir, env, prefix, frames, scale, props_path)
         try:
             probes = load(f"{prefix}probe.json")
         except Exception:

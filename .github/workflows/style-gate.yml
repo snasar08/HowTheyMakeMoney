@@ -20,6 +20,7 @@ concurrency:
 env:
   GL: swangle              # software GL on GitHub's machines
   EGL_PLATFORM: surfaceless
+  RENDER_SLOTS: 3          # Dec 11: parallel stills.mjs processes (the LIVE search's candidate chunks + the confirm render); an extra slot starts only while RAM use is under RENDER_RAM_MAX (80 %)
 
 jobs:
   plan:
