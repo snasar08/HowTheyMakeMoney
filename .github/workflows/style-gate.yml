@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write      # ONLY to push the results branch gate-results (never main, never a style branch)
-    timeout-minutes: 60
+    timeout-minutes: 80      # Dec 11 (H12): the jobs budget 64 min (ci/gate_job.json budget_min)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

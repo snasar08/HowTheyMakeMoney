@@ -46,6 +46,8 @@ def per_frame() -> float:
 PAGE_S = float(os.environ.get("PLAN_PIX_PAGE_S", "130"))      # Dec 11 (H9, from BUILD B7): what a page costs BEFORE its first picture (bundle ~30 s + models / shaders ~100 s; cloud 48815307483: 10-14 frames = 86-190 s with the bundle)
 FRAME_S = float(os.environ.get("PLAN_PIX_FRAME_S", "3"))      # ... and a frame after it (per_frame() = page seconds / frames, the start-up in it, said 14 s: x frames x candidates x failing shots = 2000 s, the repair loop never drew one candidate, px_repaired [] in all 3 reels)
 
+PX_SSIM = float(os.environ.get("PLAN_PIX_SSIM", "0.32"))      # Dec 11 (H12, cloud 48847150039: tea 9 vs 1 / lemonade 12 vs 7 / cocoa 14 vs 4 were clean on the 108x192 previews at 0.40 and 0.46-0.64 at the gate; a local preview of tea 1 / 9 says 0.47): the plan-time mid repeat is judged at 0.32 (the gate's 0.45 untouched, a tightening only)
+PASS_SHARE = float(os.environ.get("PLAN_PIX_PASS_SHARE", "0.6"))      # the share of the time left that the first repair pass may plan for (the rest is for the second pass, which sees what the first left)
 CONTEND = float(os.environ.get("PLAN_PIX_CONTEND", "1.5"))      # Dec 11 (H10, cloud 48823853707: 3 pages at once took 414-427 s for 36 frames, the same page alone 232 s; est_seconds said 476 s for pass 0, it took ~650 s and pass 1 had no time left): pages that share the runner's cores run ~1.5-1.8 x slower
 
 
@@ -157,7 +159,7 @@ def probe_fails(rec: dict) -> list:
 def verdicts(plan: dict, shots: list, pics: dict, gate=None, only=None) -> dict:
     """{slot: [rule, ...]} for every drawn shot: its probe rules + the repeat rules against EVERY other drawn shot of its kind (earlier ones as the gate does)"""
     from .shot_search import HandsGate
-    gate = gate or HandsGate()
+    gate = gate or HandsGate(PX_SSIM)
     recs = {i: record(i, shots[i], pv) for i, pv in pics.items() if pv}
     out: dict = {}
     for i in sorted(recs):
@@ -188,7 +190,7 @@ def check(plan: dict, shots: list, scale: str = SCALE, **kw) -> dict:
     return rep
 
 
-OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_composition", "forearm_long", "near_intrusion", "hand_intersects", "peek_head", "work_hidden", "person_cut_edge")      # what the repair works on: the rules the real gate failed in the cloud runs (the preview's idle_hands / object_cut / repeated_setup are tiny-picture noise: 108x192)
+OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_composition", "forearm_long", "near_intrusion", "hand_intersects", "peek_head", "work_hidden", "person_cut_edge", "object_buried")      # what the repair works on: the rules the real gate failed in the cloud runs (the preview's idle_hands / object_cut / repeated_setup are tiny-picture noise: 108x192)
 WINDOW = 8      # shots after a changed shot whose verdict can move (repeats compare with every earlier shot of the kind; the neighbours in the 3 / 4 shot windows)
 
 
@@ -209,7 +211,7 @@ def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, dead
     from . import shot_search as ss
     from .shot_search import HandsGate
     done: list = []
-    gate, variants = HandsGate(), ss.hands_variants_fn(plan)
+    gate, variants = HandsGate(PX_SSIM), ss.hands_variants_fn(plan)
     base_rules = hands.plan_rule_fails(shots)
     for ps in range(passes):
         bad = sorted({f["shot"] for f in rep.get("fails", []) if f.get("rule") in OBJ_RULES and isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)})
@@ -225,7 +227,8 @@ def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, dead
         left = None if deadline is None else deadline - time.time() - 5.0
         targets, kk = bad + partners[:6], k
         if left is not None:
-            while kk > 3 and est_seconds(len(targets) * kk, slots or 1) > left:
+            share = left * (PASS_SHARE if ps < passes - 1 else 1.0)      # Dec 11 (H12, cloud 48847150039 tea228: pass 0 took 1000 s of the 1120 s, "repair pass 1: no time (131 s left)" and the 5 shots still failing never got a second look): a pass that is not the last sizes its candidates to PASS_SHARE of what is left, so the next pass can run
+            while kk > 3 and est_seconds(len(targets) * kk, slots or 1) > share:
                 kk -= 1
             if est_seconds(len(targets) * 3, slots or 1) > left:
                 targets = bad

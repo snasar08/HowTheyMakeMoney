@@ -123,7 +123,7 @@ def main() -> int:
         try:
             from pipeline import plan_pix as pp
             pj = json.loads(Path(props).read_text(encoding="utf-8"))
-            dl = T0 + min(budget * 0.5, 1400.0)      # (H10, cloud 48823853707: pass 1 never ran, -4 s / -128 s left after a ~650 s pass 0: the repair gets half of the 44 min budget, the check ~200 s + pass 0 ~700 s + re-check ~150 s + pass 1 ~300 s; the search keeps the rest)
+            dl = T0 + min(budget * 0.4, 1500.0)      # (H12: the job is 64 min now (budget_min 64, workflow timeout 80): 25 min for the check + both repair passes, then the search, the gate round AND one autofix round; H10, cloud 48823853707: pass 1 never ran, -4 s / -128 s left after a ~650 s pass 0: the repair gets half of the 44 min budget, the check ~200 s + pass 0 ~700 s + re-check ~150 s + pass 1 ~300 s; the search keeps the rest)
             rep = pp.check(pj["plan"], pj["ah"]["shots"], slots=slots, deadline=dl)
             print(f"[plan_pix] {rep.get('frames')} of {rep.get('of')} shots drawn in {rep.get('seconds')} s: plan-time fails {sorted((f['shot'], f['rule']) for f in rep.get('fails', []))}", flush=True)
             done = pp.repair(pj["ah"]["shots"], pj["plan"], rep, deadline=dl, slots=slots) if rep.get("fails") else []
@@ -139,7 +139,7 @@ def main() -> int:
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(sh0)))) if frames == "auto" else len(qg.parse_frames(str(frames)))
-        rep = ss.run_hands(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        rep = ss.run_hands(sh0, pj["plan"], deadline=T0 + budget - 60 - float(job.get("autofix_reserve_s", 450)), confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step; H12 (cloud 48847150039: "deadline before autofix round 1 (0 s left, a round takes 409 s)" in all 3 reels): the search also leaves one gate round (~410 s) for the autofix
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
