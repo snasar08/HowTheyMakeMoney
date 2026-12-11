@@ -573,7 +573,14 @@ const makeCore = (w: WorldFull): Core => {
         const ax = pb.x - pa.x, az = pb.z - pa.z;
         if (Math.hypot(ax, az) > 0.5) { const n0 = Math.atan2(-az, ax), cands = [n0, n0 + PI].map(wrapA).filter((q) => Math.abs(wrapA(q - hm.face)) <= 1.2); if (cands.length) ph = cands.reduce((u, v) => (Math.abs(wrapA(u - ph)) <= Math.abs(wrapA(v - ph)) ? u : v)); }
       }
-      if (!hasRef && !(ln as any).orbit) ph = followFace(ph, h.face, part.off, 1.0);      // Dec 11 back_view: the same for a wide that has no reference object to stand square to (the hero is the scale there)
+      if (!hasRef && !(ln as any).orbit) {      // Dec 11 back_view: the same for a wide that has no reference object to stand square to (the hero is the scale there)
+        // Dec 11 (w7, cloud 48752237604: mms clock wide 15% at the 25% frame / 21% at the 60% frame, factory 15% / 18%: the follow moved the camera 9-16 m during the shot): ONE azimuth for the whole shot when one exists that keeps his face
+        // inside the same +-1.0 rad window at EVERY sampled frame of the part (so every frame shows the thing as big as the fit made it); only a hero who turns further than that makes the camera follow his turn frame by frame, as before
+        const c0 = 0.4 * (part.off >= 0 ? 1 : -1), ph0 = ph, tw = (part.a - ln.a) / 30; let dlo = -9, dhi = 9;
+        for (let k = 0; k <= 8; k++) { const tk = tw + (part.n / 30) * k / 8, hk = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); let d = ph0 - hk.face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); dlo = Math.max(dlo, -0.95 - d); dhi = Math.min(dhi, 0.95 - d); }
+        if (dlo <= dhi) ph = ph0 + clamp(0, dlo, dhi);
+        else ph = followFace(ph, h.face, part.off, 1.0);
+      }
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
         const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
