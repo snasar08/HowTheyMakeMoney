@@ -1,0 +1,23 @@
+{
+ "reels": [
+  {
+   "name": "redbull",
+   "props": "ci/gate_props/redbull.json"
+  },
+  {
+   "name": "switch",
+   "props": "ci/gate_props/switch.json"
+  },
+  {
+   "name": "mms",
+   "props": "ci/gate_props/mms.json"
+  }
+ ],
+ "prefix": "gate_out/g_",
+ "frames": "auto",
+ "rounds": 0,
+ "quick": false,
+ "plan": true,
+ "search": true,
+ "budget_min": 44
+}
