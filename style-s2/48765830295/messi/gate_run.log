@@ -1,0 +1,230 @@
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 35.5s
+bundle 35.7s
+bundle 35.7s
+still 10 29.1s
+still 12 31.5s
+still 11 31.8s
+still 25 27.2s
+still 29 30.3s
+still 26 30.7s
+still 54 25.6s
+still 61 23.8s
+still 55 29.6s
+still 70 24.4s
+still 77 24.6s
+still 71 27.7s
+still 109 25.1s
+still 103 31.4s
+still 101 22.2s
+still 125 26.1s
+still 123 26.3s
+still 117 22.6s
+still 157 27.0s
+still 160 30.2s
+still 149 30.8s
+still 174 28.5s
+still 166 27.9s
+still 181 32.3s
+still 197 32.5s
+still 198 28.5s
+still 221 29.3s
+still 214 27.2s
+still 201 32.7s
+still 242 30.6s
+still 246 24.3s
+still 215 23.6s
+still 278 29.5s
+still 262 21.2s
+still 227 24.6s
+still 294 20.2s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.9s
+bundle 28.9s
+bundle 31.1s
+still 12 23.8s
+still 12 23.7s
+still 12 25.8s
+still 28 21.5s
+still 28 24.4s
+still 28 25.2s
+still 60 25.5s
+still 63 28.8s
+still 51 30.5s
+still 77 28.5s
+still 84 28.1s
+still 55 30.2s
+still 109 22.0s
+still 120 33.7s
+still 72 28.0s
+still 125 22.4s
+still 88 26.5s
+still 136 33.3s
+still 157 31.0s
+still 120 28.0s
+still 166 25.4s
+still 173 30.5s
+still 136 28.3s
+still 182 27.1s
+still 196 28.8s
+still 171 29.5s
+still 214 31.0s
+still 200 31.6s
+still 192 31.5s
+still 231 31.1s
+still 217 27.0s
+still 263 25.3s
+still 228 32.1s
+still 233 25.8s
+bundle 8.0s
+still 279 21.6s
+still 244 26.8s
+bundle 8.4s
+bundle 9.6s
+still 12 27.9s
+still 12 20.3s
+still 12 24.0s
+still 28 23.7s
+still 28 31.8s
+still 28 23.6s
+still 60 30.4s
+still 51 31.7s
+still 63 29.9s
+still 77 29.4s
+still 55 32.5s
+still 84 30.4s
+still 109 22.4s
+still 72 28.0s
+still 120 31.1s
+still 125 22.9s
+still 88 28.7s
+still 157 25.3s
+still 136 31.5s
+still 120 30.6s
+still 173 26.2s
+still 166 26.5s
+still 136 29.3s
+still 196 30.9s
+still 182 25.3s
+still 171 29.3s
+still 214 28.5s
+still 200 33.2s
+still 192 31.3s
+still 231 29.9s
+still 217 27.4s
+still 263 26.2s
+still 228 31.0s
+still 233 27.8s
+bundle 8.3s
+still 279 22.0s
+still 244 23.7s
+still 12 18.9s
+still 29 12.2s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 376 s, 30.6 s a still), unresolved [1, 4, 5, 8, 10, 11, 12, 13, 14, 16, 17]
+[shot_search]   why: {"1": ["sit_idle", "sit_idle"], "4": ["repeated_shot"], "5": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["wall_text_partial", "repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "back_view", "repeated_shot"], "16": ["face_cut", "face_cut", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] round 1: 49 candidates (55 rendered, 0 cached, 0 failed, 12 skipped by the clock; 1118 s, 29.7 s a still), unresolved [1, 10, 12, 13, 14, 16, 17]
+[shot_search]   why: {"1": ["sit_idle", "sit_idle"], "10": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "back_view", "repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [4, 5, 8, 10, 11, 12, 16], "unresolved": [1, 10, 12, 13, 14, 16, 17], "rounds": 2, "stopped": "deadline in round 1: 49 of 92 candidates affordable (worst shots first)", "failing": [1, 10, 12, 13, 14], "renders": 55, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1117.7, "per_still": 29.7}
+[budget] search done: 1118 s of 1920 s
+bundle 6.4s
+bundle 6.6s
+bundle 6.7s
+still 25 27.3s
+still 54 27.5s
+still 10 27.6s
+still 70 27.2s
+still 123 28.6s
+still 103 30.9s
+still 160 28.9s
+still 221 29.1s
+still 181 29.3s
+still 242 24.7s
+still 294 30.0s
+still 278 30.5s
+still 323 31.7s
+still 367 31.3s
+still 338 30.2s
+still 383 29.0s
+still 429 25.6s
+still 413 26.2s
+still 461 27.4s
+still 510 28.7s
+still 478 31.4s
+still 526 29.2s
+still 574 25.4s
+still 558 23.9s
+still 655 25.0s
+still 606 27.4s
+still 623 27.7s
+still 719 24.3s
+still 671 23.8s
+still 703 24.1s
+still 751 30.1s
+still 791 33.1s
+still 768 30.4s
+still 795 29.2s
+still 821 28.8s
+still 809 26.9s
+[budget] gate done: 1467 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 719,
+   "detail": "torso hue 56 sat 0.28 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 703,
+   "detail": "top-down: the lens is 13 deg above his head and his head is bent 28 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 8: blurred-picture difference 32.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 11: blurred-picture difference 30.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 9: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 34.1,
+  "hero_pct_median": 66.55000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.242,
+  "jersey_colour_fails": 1
+ }
+}
