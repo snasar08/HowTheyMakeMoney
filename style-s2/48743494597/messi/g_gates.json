@@ -1,0 +1,104 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 278,
+   "detail": "only 75% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 294,
+   "detail": "only 73% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 294,
+   "detail": "only 79% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 16,
+   "frame": 791,
+   "detail": "his head reads blue-grey (hue 93 deg, saturation 0.53): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 13,
+   "frame": 655,
+   "detail": "in this mid picture he is 40% of the frame height (< 55%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 13,
+   "frame": 671,
+   "detail": "in this mid picture he is 41% of the frame height (< 55%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 791,
+   "detail": "in this mid picture he is 42% of the frame height (< 55%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 795,
+   "detail": "in this mid picture he is 43% of the frame height (< 55%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 429,
+   "detail": "shot 8 looks like shot 1: blurred-picture difference 29.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 5: blurred-picture difference 33.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 5: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 719,
+   "detail": "shot 14 looks like shot 8: blurred-picture difference 26.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 13: blurred-picture difference 20.3 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35,
+  "hero_pct_median": 66.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.242,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
