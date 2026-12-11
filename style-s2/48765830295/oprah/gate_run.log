@@ -1,0 +1,240 @@
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 33.4s
+bundle 33.5s
+bundle 33.5s
+still 10 23.5s
+still 12 28.8s
+still 13 29.9s
+still 25 21.3s
+still 29 25.4s
+still 31 27.7s
+still 56 28.7s
+still 61 25.9s
+still 66 26.6s
+still 77 25.6s
+still 76 34.0s
+still 84 25.0s
+still 112 20.7s
+still 108 22.6s
+still 118 25.1s
+still 130 23.2s
+still 124 23.8s
+still 136 25.2s
+still 153 26.3s
+still 164 28.0s
+still 170 28.1s
+still 168 26.5s
+still 182 27.4s
+still 188 28.0s
+still 197 21.4s
+still 217 24.8s
+still 214 24.2s
+still 213 19.8s
+still 235 24.2s
+still 219 23.9s
+still 244 25.9s
+still 268 25.4s
+still 235 26.4s
+still 262 28.1s
+still 284 22.9s
+still 247 19.1s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.9s
+bundle 30.0s
+bundle 30.1s
+still 11 24.6s
+still 13 27.5s
+still 13 28.0s
+still 26 25.1s
+still 31 25.1s
+still 31 29.0s
+still 66 23.4s
+still 57 26.1s
+still 65 26.6s
+still 84 23.8s
+still 75 25.8s
+still 83 25.9s
+still 118 27.5s
+still 109 26.6s
+still 118 22.6s
+still 136 25.8s
+still 136 23.0s
+still 127 27.4s
+still 161 21.9s
+still 170 26.2s
+still 162 26.5s
+still 166 21.6s
+still 188 25.4s
+still 180 25.8s
+still 184 23.3s
+still 213 22.0s
+still 205 22.1s
+still 200 22.6s
+still 218 22.9s
+still 210 21.9s
+still 229 25.1s
+still 228 24.6s
+still 236 27.1s
+still 244 25.0s
+still 244 24.6s
+still 252 25.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 37.0s
+bundle 28.0s
+bundle 25.6s
+still 11 25.4s
+still 11 25.9s
+still 13 29.7s
+still 26 26.2s
+still 26 27.3s
+still 31 30.0s
+still 48 22.4s
+still 57 24.4s
+still 56 20.6s
+still 53 20.4s
+still 61 22.0s
+still 75 25.9s
+still 71 25.7s
+still 81 26.8s
+still 109 26.8s
+still 86 26.8s
+still 127 26.0s
+still 99 28.4s
+still 108 20.3s
+still 124 22.0s
+still 162 24.8s
+still 113 21.1s
+still 129 22.4s
+still 180 25.3s
+still 131 24.1s
+still 149 26.4s
+still 205 22.9s
+still 146 25.8s
+still 210 22.1s
+still 167 26.5s
+still 177 27.1s
+still 192 22.1s
+still 228 26.5s
+still 195 29.3s
+still 197 21.4s
+still 243 24.7s
+bundle 20.3s
+still 4 9.2s
+still 9 9.2s
+still 20 8.9s
+still 25 8.6s
+still 43 10.6s
+still 58 10.9s
+still 80 9.2s
+still 85 9.2s
+still 103 10.6s
+still 118 10.9s
+bundle 5.4s
+bundle 5.7s
+bundle 5.9s
+still 4 20.4s
+still 4 20.2s
+still 4 21.5s
+still 9 20.8s
+still 9 21.0s
+still 9 20.1s
+still 27 17.6s
+still 29 17.7s
+still 47 17.4s
+still 42 18.3s
+still 71 18.0s
+still 79 19.5s
+still 86 18.3s
+still 94 18.3s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 347 s, 28.3 s a still), unresolved [8, 9, 11, 12, 13, 14, 16]
+[shot_search]   why: {"8": ["repeated_shot"], "9": ["repeated_shot"], "11": ["repeated_shot"], "12": ["bystander_big", "bystander_big", "repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 1: 41 candidates (59 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1130 s, 26.5 s a still), unresolved [9, 12, 13, 14, 16]
+[shot_search]   why: {"9": ["repeated_shot"], "12": ["bystander_big", "bystander_big"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 2: 7 candidates (66 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1258 s, 25.8 s a still), unresolved [9, 12, 13, 14, 16]
+[shot_search]   why: {"9": ["repeated_shot"], "12": ["bystander_big", "bystander_big"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] {"changed": [8, 9, 11, 12, 14, 16], "unresolved": [9, 12, 13, 14, 16], "rounds": 3, "stopped": "round 2 resolved nothing", "failing": [12, 13, 16], "renders": 66, "cached": 0, "failed": 0, "seconds": 1257.7, "per_still": 25.8}
+[budget] search done: 1258 s of 1920 s
+bundle 5.8s
+bundle 5.9s
+bundle 5.9s
+still 25 23.8s
+still 10 24.2s
+still 56 29.5s
+still 112 20.5s
+still 130 25.1s
+still 76 30.4s
+still 182 29.9s
+still 217 27.0s
+still 164 28.3s
+still 268 27.0s
+still 284 26.2s
+still 235 27.8s
+still 333 30.1s
+still 365 26.0s
+still 316 29.4s
+still 412 26.7s
+still 428 25.6s
+still 381 26.1s
+still 501 20.3s
+still 472 27.5s
+still 457 25.1s
+still 566 26.8s
+still 548 27.4s
+still 517 22.1s
+still 653 22.9s
+still 618 25.3s
+still 600 27.8s
+still 723 27.2s
+still 705 26.7s
+still 671 25.2s
+still 801 23.8s
+still 775 26.4s
+still 757 28.0s
+still 834 28.7s
+still 822 23.7s
+still 806 21.6s
+[budget] gate done: 1583 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 600,
+   "detail": "a bystander covers 38% of the frame (> 20%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 12,
+   "frame": 618,
+   "detail": "a bystander covers 36% of the frame (> 20%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 2: blurred-picture difference 28.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 31.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 61.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ }
+}
