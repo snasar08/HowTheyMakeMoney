@@ -1,0 +1,304 @@
+planprobe 420 measurements 13.7s
+planprobe 480 measurements 13.2s
+planprobe 512 measurements 15.6s
+planprobe 896 measurements 19.2s
+planprobe 1120 measurements 18.7s
+planprobe 976 measurements 21.5s
+planprobe 56 measurements 8.7s
+planprobe 8 measurements 8.6s
+planprobe 288 measurements 13.2s
+planprobe 416 measurements 14.8s
+planprobe 576 measurements 10.9s
+planprobe 896 measurements 12.1s
+planprobe 520 measurements 11.0s
+planprobe 336 measurements 10.7s
+planprobe 8 measurements 8.7s
+planprobe 192 measurements 11.7s
+planprobe 320 measurements 14.1s
+planprobe 640 measurements 16.7s
+planprobe 888 measurements 22.7s
+planprobe 632 measurements 19.5s
+planprobe 48 measurements 8.7s
+planprobe 96 measurements 10.8s
+planprobe 136 measurements 9.0s
+planprobe 276 measurements 9.5s
+planprobe 268 measurements 9.3s
+planprobe 340 measurements 10.6s
+planprobe 60 measurements 10.5s
+[world_plan] run 1: measuring 105 candidate(s)
+[world_plan] act phase per line {0: 0.0, 1: 0.0, 2: 0.6, 3: 0.0, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 0.0): 0, (1, 0.0): 0, (2, 0.6): 0, (3, 0.0): 0, (4, 0.0): 0, (5, 0.0): 0})
+[world_plan] run 2: measuring 120 candidate(s)
+[world_plan] run 3: measuring 128 candidate(s)
+[world_plan] run 4: measuring 224 candidate(s)
+[world_plan] run 5: measuring 280 candidate(s)
+[world_plan] run 6: measuring 244 candidate(s)
+[world_plan] run 7: measuring 14 candidate(s)
+[world_plan] run 8: measuring 2 candidate(s)
+[world_plan] line 0: the wide is too small at every composition: camera distance x0.8
+[world_plan] line 2: the wide is too small at every composition: camera distance x0.8
+[world_plan] line 5: the wide is too small at every composition: camera distance x0.8
+[world_plan] run 9: measuring 72 candidate(s)
+[world_plan] run 10: measuring 104 candidate(s)
+[world_plan] run 11: measuring 144 candidate(s)
+[world_plan] run 12: measuring 224 candidate(s)
+[world_plan] run 13: measuring 130 candidate(s)
+[world_plan] run 14: measuring 84 candidate(s)
+[world_plan] run 15: measuring 2 candidate(s)
+[world_plan] line 0: the wide is too small at every composition: camera distance x0.89
+[world_plan] line 5: the wide is too small at every composition: camera distance x0.89
+[world_plan] run 16: measuring 48 candidate(s)
+[world_plan] run 17: measuring 80 candidate(s)
+[world_plan] run 18: measuring 160 candidate(s)
+[world_plan] run 19: measuring 222 candidate(s)
+[world_plan] run 20: measuring 158 candidate(s)
+[world_plan] run 21: measuring 12 candidate(s)
+[world_plan] line 0: the wide is too small at every composition: camera distance x0.84
+[world_plan] run 22: measuring 24 candidate(s)
+[world_plan] run 23: measuring 34 candidate(s)
+[world_plan] run 24: measuring 69 candidate(s)
+[world_plan] run 25: measuring 67 candidate(s)
+[world_plan] run 26: measuring 85 candidate(s)
+[world_plan] run 27: measuring 15 candidate(s)
+[world_plan] {"ok": false, "runs": 27, "unsolvable": [{"part": 0, "shot": 0, "kind": "wide", "line": 0, "pic": "ringearth", "rules": ["payoff_cropped"], "tried": 117}, {"part": 4, "shot": 4, "kind": "wide", "line": 2, "pic": "pile", "rules": ["payoff_small"], "tried": 111}, {"part": 13, "shot": 13, "kind": "wide", "line": 5, "pic": "ringearth", "rules": ["face_covered"], "tried": 70}], "phase": {"0": 0.0, "1": 0.0, "2": 0.6, "3": 0.0, "4": 0.0, "5": 0.0}}
+[budget] plan done: 494 s of 1920 s
+bundle 5.9s
+bundle 6.1s
+bundle 6.3s
+still 51 18.0s
+still 10 19.7s
+still 24 20.1s
+still 105 17.0s
+still 65 17.0s
+still 91 17.7s
+still 150 17.1s
+still 122 17.4s
+still 123 18.4s
+still 167 18.4s
+still 213 24.0s
+still 197 21.3s
+still 243 17.9s
+still 290 17.0s
+still 260 16.4s
+still 306 18.3s
+still 351 18.7s
+still 335 18.2s
+still 380 16.2s
+still 396 17.2s
+still 425 18.7s
+still 441 16.6s
+still 471 14.2s
+still 489 14.5s
+still 521 21.2s
+still 538 20.6s
+still 569 22.9s
+still 614 18.2s
+still 585 21.1s
+still 629 18.5s
+still 674 14.6s
+still 658 13.3s
+bundle 6.1s
+bundle 6.3s
+bundle 6.7s
+still 10 19.1s
+still 10 19.8s
+still 10 19.4s
+still 24 19.3s
+still 24 19.6s
+still 24 20.0s
+still 150 13.9s
+still 150 15.2s
+still 150 15.1s
+still 167 15.8s
+still 167 14.8s
+still 167 15.2s
+still 569 20.4s
+still 569 19.7s
+still 569 20.7s
+still 585 20.0s
+still 585 20.9s
+still 585 19.6s
+bundle 4.7s
+bundle 4.8s
+still 10 15.5s
+still 10 15.9s
+still 24 15.7s
+still 24 15.6s
+still 150 10.0s
+still 150 10.6s
+still 167 10.4s
+still 167 10.2s
+still 569 13.3s
+still 569 14.0s
+still 585 14.0s
+still 585 13.4s
+bundle 6.2s
+bundle 7.4s
+bundle 7.5s
+still 658 18.7s
+still 658 17.9s
+still 658 18.8s
+still 674 24.8s
+still 674 23.2s
+still 674 24.5s
+bundle 4.9s
+bundle 5.0s
+still 658 10.6s
+still 658 11.0s
+still 674 12.1s
+still 674 12.0s
+bundle 6.1s
+bundle 6.3s
+bundle 6.3s
+still 10 19.6s
+still 10 20.1s
+still 10 20.5s
+still 24 18.3s
+still 24 20.2s
+still 24 21.1s
+still 150 14.8s
+still 150 15.3s
+still 150 16.4s
+still 167 15.8s
+still 167 15.5s
+still 167 15.0s
+still 569 20.7s
+still 569 20.3s
+still 569 20.0s
+still 585 20.9s
+still 585 20.0s
+still 585 20.1s
+bundle 5.6s
+bundle 7.0s
+bundle 7.1s
+still 658 16.9s
+still 658 17.7s
+still 658 19.5s
+still 674 18.9s
+still 674 17.9s
+still 674 18.7s
+bundle 6.0s
+bundle 6.6s
+bundle 6.6s
+still 10 20.8s
+still 10 22.0s
+still 10 23.0s
+still 24 20.5s
+still 24 21.5s
+still 24 22.2s
+still 150 15.7s
+still 150 14.6s
+still 150 14.9s
+still 167 14.8s
+still 167 15.1s
+still 167 14.9s
+still 569 18.8s
+still 569 20.3s
+still 569 20.4s
+still 585 19.6s
+still 585 20.0s
+still 585 19.2s
+bundle 6.7s
+bundle 6.8s
+bundle 6.8s
+still 658 19.3s
+still 658 20.4s
+still 658 21.3s
+still 674 21.2s
+still 674 21.0s
+still 674 22.1s
+[shot_search] baseline: 7 fails {'payoff_cropped': 2, 'payoff_small': 2, 'face_covered': 2, 'repeated_shot': 1} (205 s, 19.2 s a still)
+[shot_search] done: {'payoff_cropped': 2, 'payoff_small': 2, 'face_covered': 2, 'repeated_shot': 1} -> {'payoff_cropped': 2, 'payoff_small': 2, 'face_covered': 2, 'repeated_shot': 1}; accepted []; unresolved [0, 4, 13, 15] (23 rendered, 0 cached, 0 failed, 841.2 s)
+[shot_search] confirm: 0 of 32 gate frames changed since they were rendered
+[shot_search] {"baseline": {"payoff_cropped": 2, "payoff_small": 2, "face_covered": 2, "repeated_shot": 1}, "accepted": [], "unresolved": [0, 4, 13, 15], "rounds": 3, "final": {"payoff_cropped": 2, "payoff_small": 2, "face_covered": 2, "repeated_shot": 1}, "why": {"0": ["payoff_cropped"], "4": ["payoff_small"], "13": ["face_covered"], "15": ["repeated_shot"]}, "renders": 23, "cached": 0, "failed": 0, "seconds": 841.2, "per_still": 19.6}
+[budget] search done: 1336 s of 1920 s
+[shot_search] confirm: 32 stills reused, 0 rendered
+[budget] gate done: 1336 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 32,
+ "fails": [
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 10,
+   "detail": "the named thing's box [-0.402, -0.387, 0.979, 0.265] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 24,
+   "detail": "the named thing's box [-0.402, -0.387, 0.979, 0.265] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150,
+   "detail": "the named thing fills 17% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167,
+   "detail": "the named thing fills 17% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 569,
+   "detail": "40% of his head is hidden behind CylinderGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 585,
+   "detail": "60% of his head is hidden behind CylinderGeometry"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 658,
+   "detail": "looks like shot 1: SSIM 0.66 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 8.1,
+  "hero_pct_median": 33.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 2,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 2,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 2,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.13,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}

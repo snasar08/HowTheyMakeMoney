@@ -1,0 +1,100 @@
+{
+ "unsolvable": [
+  {
+   "part": 0,
+   "shot": 0,
+   "kind": "wide",
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_cropped"
+   ],
+   "tried": 117
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "wide",
+   "line": 2,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 111
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "face_covered"
+   ],
+   "tried": 70
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.0,
+  "2": 0.6,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "final_fails": [
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 10
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 24
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 10
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 0,
+   "frame": 24
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 150
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 4,
+   "frame": 167
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 569
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 585
+  }
+ ],
+ "inserts": "left to the render gate",
+ "runs": 27,
+ "ok": false
+}

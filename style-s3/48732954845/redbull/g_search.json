@@ -1,0 +1,42 @@
+{
+ "baseline": {
+  "payoff_cropped": 2,
+  "payoff_small": 2,
+  "face_covered": 2,
+  "repeated_shot": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  0,
+  4,
+  13,
+  15
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "payoff_cropped": 2,
+  "payoff_small": 2,
+  "face_covered": 2,
+  "repeated_shot": 1
+ },
+ "why": {
+  "0": [
+   "payoff_cropped"
+  ],
+  "4": [
+   "payoff_small"
+  ],
+  "13": [
+   "face_covered"
+  ],
+  "15": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 23,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 841.2,
+ "per_still": 19.6
+}
