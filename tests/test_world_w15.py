@@ -7,7 +7,8 @@ TH = (ROOT / "toon/src/videos/afterhour/things3d.ts").read_text(encoding="utf-8"
 
 
 def test_carry_cycle_has_the_short_empty_walk_and_turns_at_the_end_of_the_place():
-    assert "else if (u < 3.0) { pos = B; pose = \"place\"" in SRC and "sm((u - 3.0) / 0.8)" in SRC and "placed: u >= 2.6" in SRC
+    # w16 cycle (3.5 s): pickup 0-0.9, carry 0.9-1.9, place 1.9-2.9 (copy set down at 2.5), a 0.6 s walk back; the turn is at the end of the place
+    assert "else if (u < 2.9) { pos = B; pose = \"place\"" in SRC and "sm((u - 2.9) / 0.6)" in SRC and "placed: u >= 2.5" in SRC and "sm((u - 2.65) / 0.3)" in SRC
 
 
 def test_pile_stands_on_the_block_and_the_truck_parks_clear():
@@ -16,3 +17,8 @@ def test_pile_stands_on_the_block_and_the_truck_parks_clear():
 
 def test_console_copies_carry_no_loose_pad():
     assert 'o.name = "pad"' in TH and 'o.name === "pad"' in SRC
+
+
+def test_w18_stacked_copies_lie_flat_and_the_walk_turns_only_three_quarters():
+    assert "opts.flat" in TH and "unit(th.prop, th.cols, k + 5, 1.2, true)" in SRC and "unit(pr, th.cols, r * 7 + c * 3 + e, 1.2, true)" in SRC and "const propH" in SRC
+    assert "dk * 0.6" in SRC and "followFace(ph, h.face, part.off, 0.6)" in SRC

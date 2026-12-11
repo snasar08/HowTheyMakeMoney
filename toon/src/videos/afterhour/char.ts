@@ -955,7 +955,7 @@ function buildChar(look: Look, cheap: boolean): Char {
         const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
         rig.position.y += -d; rig.rotation.x = 0.35 + 0.4 * bend;
         for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.4 + 0.62 * lift, 0.46 + 0.1 * bend, 1, -0.6, -0.4);
-        head.rotation.x += -0.2 - 0.38 * bend;      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
+        head.rotation.x += -0.3 - 0.4 * bend;      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
       case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
@@ -1011,7 +1011,7 @@ function buildChar(look: Look, cheap: boolean): Char {
         const SY = SHOULDER_Y, tilt = Math.sin(t * 3.6), u = (((t / 4) % 1) + 1) % 1, win = u > 0.78 && u < 0.97 ? Math.sin(Math.PI * (u - 0.78) / 0.19) : 0, thumb = (o: number) => 0.03 * Math.max(0, Math.sin(t * 20 + o));
         hand(armR, 0.3, SY - 0.55 - 0.24 * tilt + thumb(0) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
         hand(armL, 0.3, SY - 0.55 + 0.24 * tilt + thumb(2.2) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
-        rig.rotation.z = -tilt * 0.1; rig.rotation.x = 0.08 - 0.2 * win; head.rotation.x += 0.2 - 0.25 * win; head.rotation.z += tilt * 0.06;
+        rig.rotation.z = -tilt * 0.1; rig.rotation.x = 0.08 - 0.2 * win; head.rotation.x += 0.0 - 0.25 * win;      // Dec 11 w18 (switch w17: head bowed 15 deg over the pad, the lens saw hair): the face stays on the lens, his eyes (not his crown) go to the console head.rotation.z += tilt * 0.06;
         break;
       }
       case "type": {

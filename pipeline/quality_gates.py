@@ -71,10 +71,12 @@ WIDE_READ_HERO = 12.0      # round 11 wide_unreadable (Dec 11 w10: 8 -> 12, Sam:
 WIDE_HERO_FLOOR = 15.0     # Dec 11 w16 (Sam, redbull sheet: an orbit / earth wide with a 6-11% hero passed because the named thing filled 30% of the frame): whatever the named thing fills, a wide shows the hero at >= 15% of the frame height or the planner turns it into an act shot (a mid)
 WIDE_READ_PAYOFF = 0.20    # ... or the named thing's box fills >= 20% of the frame AREA (no long-thin allowance, no sign: a tiny pad on an empty floor is not a readable wide)
 END_POSES = {"place", "pickup"}      # round 11 ending_presenting: poses that are work; in the ending a hero facing the lens (> 0.6) with the hands still on an object in any other pose presents it
-BACK_ANG_MAX = 63.0        # Dec 11 back_view (ported from HANDS-ON / LIVE IT, same number: faces show at 55-61 deg, hide at 65-67): his HEAD points more than this far from the lens (horizontal, or in 3D with a bowed head) = no face in the picture; every hero frame, no walk-away / ending exemption (Sam: nobody shown from behind)
+BACK_ANG_MAX = 50.0        # Dec 11 back_view (ported from HANDS-ON / LIVE IT, same number: faces show at 55-61 deg, hide at 65-67): his HEAD points more than this far from the lens (horizontal, or in 3D with a bowed head) = no face in the picture; every hero frame, no walk-away / ending exemption (Sam: nobody shown from behind)
 INS_HAND_DX, INS_HAND_DY, INS_HAND_UP = 0.22, 0.15, 0.05      # insert_arms: a hand's centre (NDC) may sit this far outside the held item's screen box: sideways (a hand is ~0.15 wide), below it, above its top
 CROWN_TOP = 50.0           # back_view (head down): the top of his head is within this many degrees of the lens direction = we look at his crown (measured on mms: upright 55-100, bowed pickups 10-35)
-BACK_A3_MAX = 58.0         # Dec 11 w17 (switch w16 cloud 48821670145 sheet: shots 3 / 14 showed the crown / back of his head at 3D 60-62 deg, el 35-43 (a high lens), top 44-48: passed under 63 / 38): the 3D angle bar is 58 and the crown bar 50 (tightened; faces seen from a high lens vanish earlier than from level)
+BACK_A3_MAX = 54.0         # Dec 11 w17 (switch w16 cloud 48821670145 sheet: shots 3 / 14 showed the crown / back of his head at 3D 60-62 deg, el 35-43 (a high lens), top 44-48: passed under 63 / 38): the 3D angle bar is 58 and the crown bar 50 (tightened; faces seen from a high lens vanish earlier than from level)
+BOW_PITCH_MIN = -8.5      # Dec 11 w18 (switch w17 cloud 48828525102 sheet: row 1 tile 4 / row 4 a bowed head showed hair, probe pitch -9 passed every bar): his head itself pitched down more than this many degrees (probe fdir.pitch) = a bowed head
+BOW_APP_MIN = -24.0        # ... or the head pitch minus the lens elevation (a high lens looks down on a nodding head) below this: we see his crown, not his face (switch w17: -26 .. -29 at the crown frames, -17 .. -19 at the faces that read)
 BACK_MIN_HERO = 12.0       # back_view only judges a hero at least this big (% of the frame height): a 9% dollhouse figure has no readable face either way
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
@@ -326,6 +328,8 @@ def check(probes: list[dict]) -> dict:
             if fd and hd_ and hd_[4] and float(h.get("hPct") or 0) >= BACK_MIN_HERO:
                 if float(fd.get("ang") or 0) > BACK_ANG_MAX or float(fd.get("a3") or 0) > BACK_A3_MAX:
                     fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"his head points {float(fd.get('ang') or 0):.0f} deg (3D {float(fd.get('a3') or 0):.0f}) off the lens (> {BACK_ANG_MAX:.0f}): filmed from behind / bowed away, no face in the picture (pose {p.get('pose')}, act {p.get('act')})"})
+                elif fd.get("pitch") is not None and (float(fd["pitch"]) < BOW_PITCH_MIN or float(fd["pitch"]) - float(fd.get("el") or 0) < BOW_APP_MIN):
+                    fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"head bowed: pitch {float(fd['pitch']):.0f} deg with the lens {float(fd.get('el') or 0):.0f} deg above him (< {BOW_PITCH_MIN:.1f} / apparent < {BOW_APP_MIN:.0f}): hair, not a face (pose {p.get('pose')}, act {p.get('act')})"})
                 elif float(fd.get("top", 180)) < CROWN_TOP:
                     fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"head down: the top of his head is {float(fd['top']):.0f} deg from the lens (< {CROWN_TOP:.0f}): we see his crown, not his face (pose {p.get('pose')}, act {p.get('act')})"})
             if float(p.get("headHidden") or 0) >= HEAD_HIDDEN:      # round 10 face_covered (BUILD's rays): something stands in front of his face

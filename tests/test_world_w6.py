@@ -29,7 +29,11 @@ def test_bowed_head_shows_the_crown_and_fails():
 
 def test_a_face_that_reads_passes_back_view():
     assert "back_view" not in rules(fdir={"ang": 45, "a3": 50, "el": 15, "top": 70})
-    assert "back_view" not in rules(fdir={"ang": 57, "a3": 57.5, "el": 15, "top": 60})      # Dec 11 w17: the 3D bar is 58 (was 63 = HANDS-ON / LIVE IT)
+    assert "back_view" not in rules(fdir={"ang": 49, "a3": 53.5, "el": 15, "top": 60, "pitch": -4})      # Dec 11 w18: the bars are 50 deg / 54 in 3D (63 / 58 before)
+    assert "back_view" in rules(fdir={"ang": 57, "a3": 57.5, "el": 15, "top": 60})      # w17's passing frame is a back view now
+    assert "back_view" in rules(fdir={"ang": 25, "a3": 28, "el": 3, "top": 78, "pitch": -9})      # switch w17 row 1 tile 4: a bowed head (hair) passed every older bar
+    assert "back_view" in rules(fdir={"ang": 45, "a3": 51, "el": 17, "top": 67, "pitch": -9})      # switch w17 shot 14 pickup
+    assert "back_view" in rules(fdir={"ang": 16, "a3": 33, "el": 14, "top": 62, "pitch": -15})      # switch w17 play pad: head bowed over the console
     assert "back_view" in rules(fdir={"ang": 44, "a3": 60, "el": 35, "top": 48})      # switch w16 shot 3: crown / back of the head from a high lens
     assert "back_view" in rules(fdir={"ang": 50, "a3": 62, "el": 43, "top": 48})      # switch w16 shot 14
     assert "back_view" in rules(fdir={"ang": 29, "a3": 54, "el": 41, "top": 44})      # head bowed: top 44 < 50

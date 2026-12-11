@@ -89,10 +89,10 @@ const PROPS: Record<string, PropFn> = {
   handheld: (c, k) => { const g = new THREE.Group(), a = c[k % c.length], b = c[(k + 1) % c.length], br = (x: string) => (lum(x) < 0.18 ? "#e8e8f0" : x); bx(g, 1.15, 0.7, 0.12, T("#1d2026"), 0, 0.5, 0); bx(g, 1.0, 0.56, 0.02, glowMat("#9fdcff", 0.8), 0, 0.5, 0.07); bx(g, 0.26, 0.7, 0.12, T(br(a)), -0.7, 0.5, 0); bx(g, 0.26, 0.7, 0.12, T(br(b)), 0.7, 0.5, 0); return g; },
   gpu: (c) => { const g = new THREE.Group(); bx(g, 1.5, 0.12, 0.7, T("#14161a"), 0, 0.35, 0); bx(g, 1.3, 0.3, 0.6, T("#23262c"), 0, 0.55, 0); for (const x of [-0.35, 0.35]) cy(g, 0.22, 0.22, 0.08, glowMat(c[0], 1.6), x, 0.72, 0, 16); return g; },
 };
-const unit = (name: string, cols: string[], k: number, h = 1.2): THREE.Group => {
+const unit = (name: string, cols: string[], k: number, h = 1.2, flat = false): THREE.Group => {
   if (PROPS[name]) return PROPS[name](cols, k);
   if (isCodeThing(name)) {
-    const th = makeThing(name), g = new THREE.Group(), s = h / th.size;
+    const th = makeThing(name, { flat }), g = new THREE.Group(), s = h / th.size;
     // Dec 11 (w15, owner: loose controllers on the floor round his feet, switch / console copies): a copy of the story's prop is the console ALONE - the thing's loose pad (named "pad" in things3d) is the floor litter (it lay beside every copy). Dropped before the scale is measured
     const pads: THREE.Object3D[] = []; th.root.traverse((o) => { if (o.name === "pad") pads.push(o); }); pads.forEach((o) => o.parent?.remove(o));
     th.root.scale.setScalar(s); g.add(th.root); return g;
@@ -238,7 +238,7 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
   // walk back 2.9-3.5 (0.6 s: under 40% of any 1.4 s window, and the first / last part of it is still within reach of the tower / crate). He turns back toward the supply at the END of the place (2.65-2.95)
   const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
   const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.65) / 0.3), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
-  const face = dk > 0 ? lerpA(phi, fa, dk) : lerpA(phi, fb, -dk);
+  const dk6 = dk * 0.6, face = dk6 > 0 ? lerpA(phi, fa, dk6) : lerpA(phi, fb, -dk6);      // Dec 11 w18 (switch w17 sheet: walking away shows the back of his head): he turns only 60% of the way to his direction of travel, a 3/4 to the lens at the most, so a walk / carry never turns his face off the lens
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
   else if (u < 1.9) { const k = sm((u - 0.9) / 1.0); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
@@ -252,22 +252,25 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
 const STACK_TOP = 3.4;
 /** Dec 11 (w14, owner taste: loose copies strewn on the floor round his feet in almost every shot = a MESS): there is NO heap and no loose copy on the floor. He picks from a low supply crate (ONE copy sitting squarely on it) and delivers to ONE neat tower (workStack's minis) */
 const heapAt = (pr: string, th: WTheme, k0: number, sc: number) => {
-  const crate = new THREE.Group(), p = unit(pr, th.cols, k0, 1.2); p.scale.setScalar(sc); const bb = new THREE.Box3().setFromObject(p), w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z, ch = 0.55;
+  const crate = new THREE.Group(), p = unit(pr, th.cols, k0, 1.2, true); p.scale.setScalar(sc); const bb = new THREE.Box3().setFromObject(p), w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z, ch = 0.55;
   bx(crate, Math.min(3.2, w + 0.5), ch, Math.min(2.4, d + 0.5), T(dim(th.cols[0] ?? "#8899aa", 0.6)), 0, ch / 2, 0); p.position.set(0, ch - bb.min.y, 0); p.rotation.y = 0; crate.add(p);
   return crate;
 };
 const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: number, v: number) => {
-  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.8, v), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.8, v), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = propH(th.prop, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
   heap.position.set(S[0], 0, S[2]); g.add(heap); heapAt(th.prop, th, 2, 1.3).children.slice().forEach((c) => heap.add(c));
-  for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(th.prop, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); minis.push(p); }
+  for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(th.prop, th.cols, k + 5, 1.2, true); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.set(0, phi, 0); g.add(p); minis.push(p); }
   let last = carryCycle(0, A, B, phi);
   return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return last.hero; }, tick: () => { const n = Math.min(maxN, 1 + (last.c % 3) + (last.placed ? 1 : 0)); minis.forEach((p, k) => { p.visible = k < n; }); }, tools: [heap, ...minis] as THREE.Object3D[] };
 };
 const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8 };
+/** Dec 11 w18: the layer height of a STACKED copy (scale 1): the table value, else the measured height of the flat copy (a console is ~0.6, not 1.0: no gaps / overlaps in a column) */
+const _phc: Record<string, number> = {};
+const propH = (pr: string, cols: string[]): number => { if (PROP_H[pr] !== undefined) return PROP_H[pr]; if (_phc[pr] === undefined) { const bb = new THREE.Box3().setFromObject(unit(pr, cols, 0, 1.2, true)); _phc[pr] = Math.max(0.15, bb.max.y - bb.min.y); } return _phc[pr]; };
 /** Dec 11 w17 (switch w16 sheet: the console tower was a leaning zig-zag, every layer yawed k*0.5 and shifted): a NEAT straight column, all layers on one axis and one yaw (only the moon's tower leans, on purpose). A straight tower of the story's prop (touching layers), `Ht` metres high; returns the group + its real top */
 const towerOf = (th: WTheme, Ht: number, lean = false): { g: THREE.Group; top: number } => {
-  const g = new THREE.Group(), sc = 2.0, step = (PROP_H[th.prop] ?? 1.0) * sc, NS = Math.max(4, Math.round(Ht / step));
-  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2), q = k / NS; p.scale.setScalar(sc); p.position.set(lean ? -q * q * 16 : 0, 0.05 + k * step, lean ? -q * q * 6 : 0); p.rotation.set(0, 0, lean ? Math.sin(k * 1.3) * 0.06 + q * 0.18 : 0); g.add(p); }
+  const g = new THREE.Group(), sc = 2.0, step = propH(th.prop, th.cols) * sc, NS = Math.max(4, Math.round(Ht / step));
+  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2, true), q = k / NS; p.scale.setScalar(sc); p.position.set(lean ? -q * q * 16 : 0, 0.05 + k * step, lean ? -q * q * 6 : 0); p.rotation.set(0, 0, lean ? Math.sin(k * 1.3) * 0.06 + q * 0.18 : 0); g.add(p); }
   return { g, top: NS * step };
 };
 /** a thin flag on a pole at (x, y, z): marks the top of a thing so two tops can be compared */
@@ -277,7 +280,7 @@ const levelLine = (g: THREE.Group, x0: number, x1: number, y: number, z: number,
 /** round 6 scale_order: the story's prop as a tower of exactly `h` scene units (one scaled prop below ~2.4: a speck) */
 const refTower = (th: WTheme, h: number): THREE.Group => {
   if (h >= 2.4) return towerOf(th, h).g;
-  const g = new THREE.Group(), p = unit(th.prop, th.cols, 0, 1.2); p.scale.setScalar(h / (PROP_H[th.prop] ?? 1.0)); g.add(p); return g;
+  const g = new THREE.Group(), p = unit(th.prop, th.cols, 0, 1.2, true); p.scale.setScalar(h / propH(th.prop, th.cols)); g.add(p); return g;
 };
 /** round 7 reference_visible: a small label board standing beside / over an object ("9.6 MM", "EVEREST 8.8 KM"), turned to the camera every frame (userData.bill) */
 const OTR_TILT = 0.66;      // Dec 11: the orbit view's tower line leans 38 degrees up from the horizon (a taller box for a portrait frame)
@@ -385,10 +388,10 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
     // Dec 11 (w14, owner: "2.8 MILLION" was a huge heap burying the truck and his body): a big number reads through a TIDY scale device: a tall neat block of copies in straight rows and columns on a pallet (a warehouse wall), standing clear of the truck and of his path. Portrait, so the wide still fits it
     const heap = new THREE.Group(); g.add(heap);
-    { const p0 = unit(pr, th.cols, 0, 1.2), sc0 = 1.6; p0.scale.setScalar(sc0); const bb = new THREE.Box3().setFromObject(p0), w1 = Math.max(0.3, bb.max.x - bb.min.x), h1 = Math.max(0.2, bb.max.y - bb.min.y), d1 = Math.max(0.3, bb.max.z - bb.min.z);
+    { const p0 = unit(pr, th.cols, 0, 1.2, true), sc0 = 1.6; p0.scale.setScalar(sc0); const bb = new THREE.Box3().setFromObject(p0), w1 = Math.max(0.3, bb.max.x - bb.min.x), h1 = Math.max(0.2, bb.max.y - bb.min.y), d1 = Math.max(0.3, bb.max.z - bb.min.z);
       const rows = clamp(Math.round(9 / h1), 4, 14), cols = clamp(Math.round(5.6 / w1), 2, 7), deep = d1 < 1.8 ? 2 : 1;
       bx(heap, cols * w1 + 0.6, 0.35, deep * d1 + 0.6, T(dim(th.cols[0] ?? "#8899aa", 0.55)), 0, 0.175, 0);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let e = 0; e < deep; e++) { const p = unit(pr, th.cols, r * 7 + c * 3 + e, 1.2); p.scale.setScalar(sc0); p.position.set((c - (cols - 1) / 2) * w1, 0.35 - bb.min.y + r * h1, (e - (deep - 1) / 2) * d1); heap.add(p); }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let e = 0; e < deep; e++) { const p = unit(pr, th.cols, r * 7 + c * 3 + e, 1.2, true); p.scale.setScalar(sc0); p.position.set((c - (cols - 1) / 2) * w1, 0.35 - bb.min.y + r * h1, (e - (deep - 1) / 2) * d1); heap.add(p); }
       heap.position.set(0, 0, 0.8); }
     // Dec 11 (w15, cloud 48806308318: switch pile wide "unsolvable: presenting" at all 112 compositions, mms shot 1 body_covered 17% by the truck bed + head_edge): the w14 block stood INSIDE the truck's footprint (x -3.1..3.1 against the truck's x -14.5..2.2, z -0.7..3.7) and his stands at z 3.8 / 4.2 lay ~1.5 m from its front face, so his hands were on nothing
     // for the whole carry (every probed frame faces the lens >= 0.69: only hands on a tool are work), and the truck bed hid his legs from a camera behind it. Now the truck parks clear of the block (1.2 m left of it), and BOTH stands are at the block's front face (hands on the copies), 0.6 of the half-width either side of the middle
@@ -421,8 +424,8 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     // Dec 11 w17 (switch w16 sheet: copies spinning down the tower = clutter): no falling copies, the tower is built by his hands only
     const S = F(phi, -5.6, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     heapAt(pr, th, 2, 1.4).children.slice().forEach((c) => heap.add(c));
-    const K = F(phi, 2.8, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
-    for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
+    const K = F(phi, 2.8, 4.8), mini: THREE.Group[] = [], mh = propH(pr, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+    for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2, true); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.set(0, phi, 0); g.add(p); mini.push(p); }
     const A = F(phi, -3.6, 4.8), B = F(phi, 1.0, 4.8); let last = carryCycle(0, A, B, phi);
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       tools: [...mini, heap],
@@ -542,7 +545,7 @@ const makeCore = (w: WorldFull): Core => {
   const DCAM = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180)), TAN_V = Math.tan((22 * PI) / 180), TAN_H = TAN_V * (1080 / 1920);
   const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   /** round 8 (back_only): the camera stays on the hero's FRONT half, within +-70 degrees of his facing */
-  const frontPh = (want: number, face: number, lim = 1.2) => face + clamp(wrapA(want - face), -lim, lim);
+  const frontPh = (want: number, face: number, lim = 0.9) => face + clamp(wrapA(want - face), -lim, lim);
   /** Dec 11 back_view (Sam: nobody shown from behind): the camera azimuth `want` is kept within `lim` radians of his facing AT THIS FRAME (the old clamp used his facing at the middle of the shot, so a hero who turns during the act showed his back at the sampled frames).
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
@@ -580,7 +583,7 @@ const makeCore = (w: WorldFull): Core => {
         }
       }
     }
-    if (part.kind === "act") ph = followFace(ph, h.face, part.off, 0.8);      // Dec 11 back_view: the act camera follows his turn within +-46 degrees of his facing at THIS frame (the head turns ~10 more: < 63 at the lens)
+    if (part.kind === "act") ph = followFace(ph, h.face, part.off, 0.6);      // Dec 11 back_view: the act camera follows his turn within +-46 degrees of his facing at THIS frame (the head turns ~10 more: < 63 at the lens)
     if (part.kind === "wide") {
       const W = stn.piece.wide, qq = stn.piece.q, hasRef = !!(qq && (qq.ref || qq.lab)), fitMode = W.fit || hasRef, wc = !ln.tilt ? part.comp : undefined;
       let wel = W.el ?? 0.08, wsd = 0, wsx = 0, wsz = 0;
