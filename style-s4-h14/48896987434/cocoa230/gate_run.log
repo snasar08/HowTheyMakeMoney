@@ -1,0 +1,276 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 14 s of 2640 s
+planpix 10 frames: bundle 28.8s, page+frames 80.2s
+planpix 12 frames: bundle 30.3s, page+frames 88.2s
+planpix 12 frames: bundle 30.8s, page+frames 89.3s
+[plan_pix] 17 of 17 shots drawn in 120.5 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'result_invisible'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'floating_prop'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (7, 'repeated_shot'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'object_cut'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'result_invisible'), (12, 'repeated_object'), (13, 'hands_unlevel'), (14, 'idle_hands'), (15, 'repeated_shot'), (16, 'face_covered'), (16, 'idle_hands'), (16, 'near_intrusion'), (16, 'obj_occluded'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 0.7s, page+frames 243.3s
+planpix 36 frames: bundle 0.7s, page+frames 247.2s
+planpix 36 frames: bundle 0.7s, page+frames 253.9s
+planpix 10 frames: bundle 1.0s, page+frames 79.8s
+planpix 36 frames: bundle 1.0s, page+frames 193.7s
+planpix 36 frames: bundle 1.3s, page+frames 199.0s
+[plan_pix] repair pass 0: targets [1, 5, 7, 8, 10, 12, 15, 16, 4, 3, 2, 6, 0, 14] (8 failing), 95 candidates asked, 95 drawn, plan fails 9 (8 a shot, est 714 s of 1181 s)
+[plan_pix] pass 0: repaired [8, 10, 12]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (15, 'repeated_shot'), (16, 'near_intrusion'), (16, 'repeated_shot')]
+planpix 32 frames: bundle 0.7s, page+frames 217.5s
+planpix 32 frames: bundle 0.7s, page+frames 218.4s
+planpix 32 frames: bundle 0.7s, page+frames 219.7s
+[plan_pix] repair pass 1: targets [1, 5, 7, 15, 16, 4, 3, 14, 13, 11, 9] (5 failing), 48 candidates asked, 48 drawn, plan fails 6 (8 a shot, est 339 s of 724 s)
+[plan_pix] pass 1: repaired [8, 10, 12]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (7, 'repeated_shot'), (15, 'repeated_shot'), (16, 'near_intrusion'), (16, 'repeated_shot')]
+[budget] plan_pix done: 814 s of 2640 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 24.4s
+bundle 24.4s
+bundle 26.5s
+still 13 15.5s
+still 15 17.2s
+still 11 17.8s
+still 36 18.3s
+still 41 18.8s
+still 30 17.7s
+still 59 18.8s
+still 67 17.1s
+still 49 17.3s
+still 82 16.6s
+still 91 17.7s
+still 68 18.0s
+still 105 17.0s
+still 113 17.2s
+still 91 20.7s
+still 126 18.8s
+still 135 18.4s
+still 117 16.9s
+bundle 5.3s
+bundle 5.5s
+bundle 5.4s
+still 13 15.5s
+still 18 17.7s
+still 18 17.1s
+still 35 16.7s
+still 45 18.8s
+still 49 16.9s
+still 62 17.3s
+still 70 17.1s
+still 80 17.3s
+still 92 18.2s
+still 95 17.6s
+still 111 16.8s
+still 122 18.9s
+still 120 18.7s
+still 142 18.2s
+still 152 16.3s
+still 145 16.4s
+still 170 17.1s
+bundle 6.1s
+bundle 5.2s
+bundle 4.9s
+still 15 13.8s
+still 18 17.9s
+still 15 17.7s
+still 40 19.0s
+still 49 18.7s
+still 41 18.7s
+still 65 17.8s
+still 80 17.6s
+still 70 18.1s
+still 90 16.8s
+still 101 17.8s
+still 108 19.8s
+still 118 17.8s
+still 132 17.6s
+still 134 17.7s
+still 149 17.1s
+bundle 7.2s
+still 163 17.3s
+still 160 16.7s
+bundle 5.5s
+bundle 6.0s
+still 18 12.6s
+still 30 19.2s
+still 29 18.5s
+still 46 18.1s
+still 78 16.4s
+still 80 18.3s
+still 71 17.0s
+still 127 17.7s
+still 130 17.0s
+still 96 18.5s
+still 180 17.9s
+still 195 18.5s
+still 121 17.4s
+still 230 16.7s
+still 276 17.6s
+still 146 18.6s
+bundle 7.0s
+still 279 16.0s
+still 357 16.0s
+bundle 4.8s
+still 48 11.0s
+still 73 12.4s
+still 129 11.9s
+still 146 12.9s
+still 235 11.5s
+still 187 12.3s
+still 357 12.1s
+still 228 12.0s
+still 479 11.9s
+still 269 11.4s
+still 601 11.8s
+still 310 8.1s
+bundle 5.4s
+bundle 5.6s
+bundle 5.7s
+still 15 17.4s
+still 18 17.8s
+still 15 18.6s
+still 40 18.1s
+still 49 18.1s
+still 40 17.8s
+still 65 17.7s
+still 135 19.0s
+still 68 18.5s
+still 90 17.6s
+still 99 17.0s
+still 257 17.9s
+still 115 17.7s
+still 379 16.7s
+still 130 18.4s
+still 140 18.7s
+still 501 17.6s
+still 161 17.4s
+bundle 3.2s
+still 73 7.5s
+still 146 7.0s
+still 187 7.4s
+still 228 7.8s
+still 269 7.2s
+still 310 7.3s
+[shot_search] round 0: 84 candidates (84 rendered, 0 cached, 0 failed), unresolved [5, 7, 8, 15, 16]
+[shot_search] round 1: 24 candidates (108 rendered, 0 cached, 0 failed), unresolved [5, 7, 8, 15, 16]
+[shot_search] {"changed": [2], "unresolved": [5, 7, 8, 15, 16], "rounds": 2, "renders": 108, "cached": 0, "failed": 0, "seconds": 709.3, "per_still": 18.0}
+[budget] search done: 1523 s of 2640 s
+bundle 3.1s
+still 5 6.7s
+still 13 6.7s
+still 27 7.5s
+still 34 7.9s
+still 48 7.7s
+still 57 7.6s
+still 73 7.3s
+still 81 7.7s
+still 97 7.4s
+still 108 7.5s
+still 126 8.0s
+still 135 7.8s
+still 152 7.2s
+still 163 7.8s
+still 182 7.3s
+still 191 7.5s
+still 208 7.6s
+still 219 7.6s
+still 238 8.0s
+still 247 7.7s
+still 265 7.7s
+still 276 8.1s
+still 295 7.5s
+still 304 7.5s
+still 326 8.0s
+still 344 8.4s
+still 376 7.3s
+still 393 7.1s
+still 433 7.4s
+still 461 7.4s
+still 524 7.3s
+still 567 7.2s
+still 626 7.8s
+still 640 7.6s
+[gates] round 0: fails [('object_buried', 10), ('floating_prop', 5), ('repeated_shot', 15), ('repeated_shot', 16)] -> autofix ['shot 5: place -> table (a prop of the old place hung in the air)', 'shot 10: camera -> acthIf', 'shot 15: table layout -> round (same place + table look + side as another mid)', 'shot 16: table layout -> rect (same place + table look + side as another mid)']
+bundle 3.1s
+still 5 7.0s
+still 13 6.6s
+still 27 7.5s
+still 34 7.5s
+still 48 8.0s
+still 57 7.7s
+still 73 7.5s
+still 81 7.3s
+still 97 7.3s
+still 108 7.5s
+still 126 7.3s
+still 135 7.2s
+still 152 7.4s
+still 163 7.3s
+still 182 7.4s
+still 191 7.7s
+still 208 7.5s
+still 219 7.5s
+still 238 7.7s
+still 247 7.6s
+still 265 6.9s
+still 276 7.0s
+still 295 7.6s
+still 304 7.6s
+still 326 8.3s
+still 344 8.0s
+still 376 7.0s
+still 393 7.1s
+still 433 7.4s
+still 461 7.5s
+still 524 7.6s
+still 567 7.1s
+still 626 7.6s
+still 640 7.7s
+[budget] gate done: 2041 s of 2640 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "floating_prop",
+   "shot": 5,
+   "frame": 126,
+   "detail": "'BoxGeometry' hangs 0.86 m above the floor with nothing under it (0.3% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 16,
+   "frame": 626,
+   "detail": "'CylinderGeometry' hangs 0.85 m above the floor with nothing under it (0.7% of the frame)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 626,
+   "detail": "looks like shot 5: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 265,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.46 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 524,
+   "detail": "same composition as shot 7 (looks like shot 7): his head box (0.14, 0.34, 0.21) vs (-0.4, 0.34, 0.21) mirror-folded, camera 6 vs 5 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 5,
+  "jersey_colour_warnings": 0
+ }
+}

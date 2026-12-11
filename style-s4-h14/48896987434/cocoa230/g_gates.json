@@ -1,0 +1,52 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "floating_prop",
+   "shot": 5,
+   "frame": 126,
+   "detail": "'BoxGeometry' hangs 0.86 m above the floor with nothing under it (0.3% of the frame)"
+  },
+  {
+   "rule": "floating_prop",
+   "shot": 16,
+   "frame": 626,
+   "detail": "'CylinderGeometry' hangs 0.85 m above the floor with nothing under it (0.7% of the frame)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 626,
+   "detail": "looks like shot 5: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 265,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.46 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 524,
+   "detail": "same composition as shot 7 (looks like shot 7): his head box (0.14, 0.34, 0.21) vs (-0.4, 0.34, 0.21) mirror-folded, camera 6 vs 5 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 5,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
