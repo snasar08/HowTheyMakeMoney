@@ -957,6 +957,25 @@ def cam_el_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
     return math.degrees(math.atan2(f[1] - 0.95, math.hypot(f[0] - hs * 0.4, f[2])))
 
 
+TABLE_BOX = ((-1.0, 0.78, 0.11), (1.0, 0.86, 1.13))      # Dec 11 (H8): the work table's top slab (hero-relative metres; the narrowest table class, half-width 1.0)
+TABLE_NEAR_M = 1.4                                       # the probe's near_intrusion band is 1.3 m from the lens: a camera nearer than this to the table's slab sees its thick front edge as a band across the frame (lemonade229 shot 9 6%, cocoa230 shot 11 8%)
+
+
+def table_far(view: str, hs: int, dolly: float = 1.0, pan=None) -> bool:
+    """Dec 11 (H8): the camera (both ends of its move, scaled by the shot's dolly and slid by its pan) stays TABLE_NEAR_M from the work table's slab, so the table edge never counts as a thing between the camera and the scene (near_intrusion)"""
+    import math
+    from . import facemap
+    f0, t0, lk = facemap.VIEWS[view]
+    pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
+    lo, hi = TABLE_BOX
+    for e in (f0, t0):
+        f = [lk[i] + (e[i] - lk[i]) * dolly + pn[i] for i in range(3)]
+        d = math.sqrt(sum(max(lo[i] - f[i], 0.0, f[i] - hi[i]) ** 2 for i in range(3)))
+        if d < TABLE_NEAR_M:
+            return False
+    return True
+
+
 def face_reads(view: str, hs: int, dolly: float = 1.0, pan=None) -> bool:
     """A mid shows his FACE: three-quarter to the lens (face_angle_at <= FACE_PLAN_MAX) and not from above (cam_el_at <= EL_PLAN_MAX)."""
     return face_angle_at(view, hs, dolly, pan) <= FACE_PLAN_MAX and cam_el_at(view, hs, dolly, pan) <= EL_PLAN_MAX

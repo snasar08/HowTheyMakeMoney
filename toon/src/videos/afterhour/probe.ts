@@ -134,7 +134,8 @@ export function probeFrame(p: ProbeIn) {
       const sh = (hn: "l" | "r") => { const v = new THREE.Vector3(); hero.hand(hn).parent!.parent!.getWorldPosition(v); v.project(cam); return v; };
       const hd = (hn: "l" | "r") => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); v.project(cam); return v; };
       const inF = (v: THREE.Vector3) => v.z < 1 && Math.abs(v.x) < 0.99 && Math.abs(v.y) < 0.99;
-      const arms = (["l", "r"] as const).map((hn) => ({ shoulder: inF(sh(hn)), hand: inF(hd(hn)) }));
+      const ext = (hn: "l" | "r") => { const a = new THREE.Vector3(), b = new THREE.Vector3(), el = hero.hand(hn).parent!; hero.hand(hn).parent!.parent!.getWorldPosition(a); hero.hand(hn).getWorldPosition(b); return +(a.distanceTo(b) / (el.position.length() + hero.hand(hn).position.length())).toFixed(2); };   // Dec 11 (H8): shoulder-hand distance / full reach (1 = a straight stick)
+      const arms = (["l", "r"] as const).map((hn) => ({ shoulder: inF(sh(hn)), hand: inF(hd(hn)), ext: ext(hn) }));
       let rig = false; scene.traverse((o) => { if (o.userData.insertRig) rig = true; });
       let sleeveOver = 0;   // a rig sleeve may cover <= 10% of the object's box (the first 0.12 m past the hand is the hand itself)
       if (rig && nb.front) { const bw = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)), tf = Math.tan((cam.fov * Math.PI) / 360);

@@ -91,3 +91,18 @@ def test_plan_flags_consecutive_same_type_mids_and_planned_reels_pass():
     m = fsl.mids_of(shots)
     shots[m[1]]["act"]["arg"].update({k: shots[m[0]]["act"]["arg"][k] for k in ("view", "hs", "dolly", "pan", "slot") if k in shots[m[0]]["act"]["arg"]})
     assert any("mid_type_repeat" in x for x in hands.hands_problems(shots))
+
+
+def test_mid_cameras_keep_off_the_table_edge_and_reels_replan_clean():
+    # Dec 11 (H8): a camera nearer than 1.4 m to the work table's slab sees its front edge as a near_intrusion band (lemonade229 shot 9, cocoa230 shot 11)
+    assert not hands.table_far("actmidV", -1, 0.8775, [0.0, -0.1, -0.3])
+    assert hands.table_far("actmidW", -1, 1.0, [0.0, 0.0, 0.0])
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for name in ("tea228", "lemonade229", "cocoa230"):
+        shots = json.loads((root / "ci/gate_props" / f"{name}.json").read_text(encoding="utf-8"))["ah"]["shots"]
+        assert not hands.hands_problems(shots)
+        for i in fsl.mids_of(shots):
+            a = shots[i]["act"]["arg"]
+            assert hands.table_far(a["view"], int(a["hs"]), a.get("dolly") or 1.0, a.get("pan"))

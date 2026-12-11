@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { toonMat, metalMat, glowMat, outline, canvasTex } from "./common";
 
 export type Expr = "smile" | "grin" | "smug" | "laugh" | "shock" | "sad" | "angry" | "wink" | "neutral" | "scream"
-  | "bite" | "chew_a" | "chew_b" | "gulp" | "yum" | "sip" | "effort" | "shout" | "focus";
+  | "bite" | "chew_a" | "chew_b" | "gulp" | "yum" | "sip" | "effort" | "shout" | "focus" | "lookdown";
 export type Look = { body: string; legs?: string; skin?: string; hat?: "none" | "crown" | "hardhat" | "fedora" | "cap" | "hair";
   hatColor?: string; hatText?: string; hair?: string; glasses?: "none" | "round" | "shades"; tie?: string; text?: string; halo?: boolean;
   /** colour of a shirt / collar showing at the neck */ shirt?: string;
@@ -135,6 +135,17 @@ function drawFace0(g: CanvasRenderingContext2D, e: Expr, blink: boolean) {
       if (blink) { /* wink already closed one eye; blink closes the other */ g.clearRect(CX - EX - 40, EY - 50, 80, 100); blinkEye(g, CX - EX, EY); }
       brow(g, CX - EX - 28, 106, CX - EX + 28, 98, -8, 14); brow(g, CX + EX - 28, 84, CX + EX + 28, 92, -12, 14);
       openMouth(g, CX + 6, M - 10, 54, 46, true, true);
+      break;
+    }
+    case "lookdown": {   // Dec 11 (H8, HANDS mids: he stared into the lens): lids half down, the dots sunk to the bottom of the eyes = he looks at his hands; calm brows, tiny flat mouth
+      for (const s of [-1, 1]) {
+        const x = CX + s * EX;
+        if (blink) { blinkEye(g, x, EY); continue; }
+        g.save(); g.beginPath(); g.rect(x - 40, EY - 2, 80, 70); g.clip(); dotEye(g, x, EY + 14, 22, 30); g.restore();
+        line(g, 16); g.beginPath(); g.moveTo(x - 33, EY - 1); g.lineTo(x + 33, EY - 1); g.stroke();
+      }
+      brow(g, CX - EX - 26, 112, CX - EX + 26, 108, 0, 14); brow(g, CX + EX - 26, 108, CX + EX + 26, 112, 0, 14);
+      line(g, 15); g.beginPath(); g.moveTo(CX - 26, M + 14); g.lineTo(CX + 26, M + 14); g.stroke();
       break;
     }
     case "neutral":   // tiny flat mouth

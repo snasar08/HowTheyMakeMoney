@@ -79,7 +79,7 @@ _CACHE: dict = {}
 def _face_ok(view: str, hs: int, sol: dict) -> bool:
     """Dec 10 (tea22): the dolly + pan that reach a slot also turn the camera round him: a slot whose camera sees the back of his head (angle > hands.FACE_PLAN_MAX) is not reachable"""
     from . import hands
-    return hands.face_reads(view, hs, sol["dolly"], sol["pan"])
+    return hands.face_reads(view, hs, sol["dolly"], sol["pan"]) and hands.table_far(view, hs, sol["dolly"], sol["pan"])      # Dec 11 (H8): and not nearer than 1.4 m to the table's slab (its front edge is a near_intrusion band)
 
 
 def reach(view: str, hs: int) -> list:

@@ -35,8 +35,10 @@ function ik(c: Char, side: "l" | "r", tgt: THREE.Vector3, pole: V3) {
   _q.copy(sh.quaternion).invert(); _q2.setFromUnitVectors(DOWN, hp.sub(E).normalize());
   el.quaternion.copy(_q.multiply(_q2));
 }
+const RAW = new WeakMap<Char, Partial<Record<"l" | "r", { d: number; t: THREE.Vector3; s: THREE.Vector3 }>>>();   // Dec 11 (H8): the last unclamped shoulder -> target distance of each arm (a target beyond the arm's length used to leave a straight stick)
 const armW = (c: Char, side: "l" | "r", p: THREE.Vector3) => {
   const rig = rigOf(c); c.root.updateMatrixWorld(true);
+  { const sw = c.hand(side).parent!.parent!.getWorldPosition(new Vec()); let m = RAW.get(c); if (!m) { m = {}; RAW.set(c, m); } m[side] = { d: sw.distanceTo(p), t: p.clone(), s: sw }; }
   ik(c, side, rig.worldToLocal(p.clone()), [side === "r" ? 1.2 : -1.2, -0.8, -0.3]);
 };
 const sideTo = (c: Char, p: THREE.Vector3): "l" | "r" => { c.root.updateMatrixWorld(true); return rigOf(c).worldToLocal(p.clone()).x >= 0 ? "r" : "l"; };
@@ -754,7 +756,7 @@ const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold,
   press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" }, serve: { body: serve, view: "acthI" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
-const CULL = 0.03;
+const CULL = 0.03, NEAR_CULL = 1.45;   // NEAR_CULL: the probe's near_intrusion band is 1.3 m from the lens
 function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
   const cam = (c.arg as { cam?: V3[] } | undefined)?.cam; if (!cam) return 0;
   const at = new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]), hero = at.clone().add(new Vec(0, TY, 0.65)), cs: THREE.PerspectiveCamera[] = [];
@@ -782,15 +784,37 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 const MID_TURN = 0.45;   // Dec 11 (tea228 / lemonade229 / cocoa230: the side of a bald head): a mid turns him 45% of the way from the lens to his work point, so a camera on his side sees a three-quarter face (same constant as pipeline/hands.py MID_TURN)
 // Dec 11 (H6, Sam's eye on lemonade229: a mid stared into the lens with a flat face and straight rod arms): a mid's person WORKS. (1) he leans over the table from the feet (MID_LEAN) so the shoulders move toward the work and the elbows bend (the arms used to be at full reach and fell short of the object); the head is moved back to where it stood (the gates and the planner's head box stay true) and
 // (2) looks DOWN at his hands (head pitch MID_PITCH; the face still reads: the camera elevation is limited by head_top, the yaw of his face is the body's); (3) he glances up to the lens once, with a smile, at the result moment (glanceAt), never a stare.
-const MID_LEAN = 0.08, MID_PITCH = 0.34;   // Dec 11 (H7, Sam's eye on lemonade229: the 0.32 lean put his yellow dome torso in front of his hands like a head on a lump): the body stays upright (lean <= 0.1); the WORK comes to him (MID_NEAR in make) so the arms bend at the elbow
+const MID_LEAN = 0.08, MID_PITCH = 0.44;   // Dec 11 (H7, Sam's eye on lemonade229: the 0.32 lean put his yellow dome torso in front of his hands like a head on a lump): the body stays upright (lean <= 0.1); the WORK comes to him (MID_NEAR in make) so the arms bend at the elbow
 const headOf = (c: Char) => rigOf(c).children.find((o) => o.type === "Group" && o.name === "" && o.children.length >= 3 && Math.abs(o.position.y - c.headY) < 0.2 && Math.abs(o.position.x) < 0.02);
 const glanceAt = (tt: number, t0: number, seed: number) => { const tg = t0 + 0.6 + (seed % 7) * 0.12; return seg(tt, tg - 0.3, tg) * (1 - seg(tt, tg + 0.5, tg + 0.8)); };
 function workPose(c: Char, HX0: number, tt: number, t0: number, seed: number) {
   const rig = rigOf(c), head = headOf(c); if (!head) return;
-  const lean = MID_LEAN * (1 + 0.04 * Math.sin(tt * 2.2)), g = glanceAt(tt, t0, seed), hy = head.position.y;
+  const lean = MID_LEAN * (1 + 0.04 * Math.sin(tt * 2.2)), g = glanceAt(tt, t0, seed), hy = head.position.y; head.userData.hy = hy;
   rig.rotation.x += lean; head.position.y = hy * Math.cos(lean); head.position.z = -hy * Math.sin(lean);   // the head stays where the standing body had it
   head.rotation.x += (MID_PITCH + 0.03 * Math.sin(tt * 1.7)) * (1 - g) + 0.03 * g - lean;
   head.rotation.y += -Math.atan2(-HX0, 0.6) * MID_TURN * 0.8 * g;   // the glance: his face swings back toward the lens (world +z)
+}
+// Dec 11 (H8, lemonade229: both forearms were straight horizontal sticks): the far shoulder of a mid stands 0.6-0.7 m from the glass (he stands 0.4 m to the side), so the arm was fully stretched (the IK clamps) and the elbow never bent. The BODY follows the hands: after the arms are placed, the rig slides toward the work (world xz, never more than FOLLOW_MAX)
+// until both shoulders are within REACH_D of their targets (about 85% of the arm: 60+ degrees of elbow bend); the head stays where it was (the planner's head box + the gates stay true: the body leans toward the work under it, like workPose's forward lean).
+const REACH_D = 0.5, FOLLOW_MAX = 0.2;
+function follow(c: Char, rerun: () => void) {
+  const rig = rigOf(c), head = headOf(c); if (!head) return;
+  const hy = (head.userData.hy as number | undefined) ?? head.position.y, sx = new Vec(), inv = new THREE.Quaternion();
+  for (let it = 0; it < 3; it++) {
+    const m = RAW.get(c); if (!m) return;
+    const need = new Vec(); let n = 0;
+    for (const k of ["l", "r"] as const) { const e = m[k]; if (!e) continue; n++;
+      const d = e.t.clone().sub(e.s), hx = Math.hypot(d.x, d.z), hn = Math.sqrt(Math.max(0, REACH_D * REACH_D - d.y * d.y));
+      if (e.d > REACH_D && hx > 1e-3) need.add(new Vec(d.x / hx, 0, d.z / hx).multiplyScalar(hx - hn)); }
+    need.multiplyScalar(1.5 / Math.max(1, n));
+    if (need.length() < 0.004) break;
+    sx.add(need); if (sx.length() > FOLLOW_MAX) sx.setLength(FOLLOW_MAX);
+    c.root.getWorldQuaternion(inv).invert(); const sl = sx.clone().applyQuaternion(inv);
+    rig.position.x += sl.x - ((rig.userData.fx as number) ?? 0); rig.position.z += sl.z - ((rig.userData.fz as number) ?? 0); rig.userData.fx = sl.x; rig.userData.fz = sl.z;
+    head.position.set(-sl.x, hy, -sl.z).applyQuaternion(rig.quaternion.clone().invert());
+    rerun();
+  }
+  rig.userData.fx = 0; rig.userData.fz = 0;
 }
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
@@ -834,9 +858,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
     const work = !insert && name !== "throw";
-    hero.set(tt, "stand", insert ? expr(tt) : work && glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "neutral"); if (work) workPose(hero, HX0, tt, t0, th.seed); run(tt);
+    hero.set(tt, "stand", insert ? expr(tt) : work ? (glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "lookdown") : "neutral"); if (work) workPose(hero, HX0, tt, t0, th.seed); run(tt); if (work) follow(hero, () => run(tt));
     (G.userData.extras as Char[]).forEach((e, i) => { e.set(tt + i * 0.4, "phone", "neutral"); if (th.noextra) e.root.visible = false; });      // the queue behind: waiting, on their phones (arg.noextra: autofix hid the people a frame edge cuts)
-    return { pose: "stand" as const, t: tt, expr: insert ? expr(tt) : "neutral" as Expr };
+    return { pose: "stand" as const, t: tt, expr: insert ? expr(tt) : work ? (glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "lookdown") as Expr : "neutral" as Expr };
   };
   // SELF-FRAMING (Dec 5): the act knows its own object, so it fits itself to the camera it is shot with (arg.cam, hero-relative) instead of trusting a footprint model.
   //  insert: the biggest scale at which the object's screen box, in its BIGGEST state over the shot, stays inside +-0.9 of the frame (never cut, as large as the frame allows);
@@ -929,22 +953,24 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       }
       k = best.k; setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
-      const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.5;   // Dec 10 (tea12 shots 9 + 12: the work hidden by the back of his head): the object clears his whole head OUTLINE (0.42 m x 1.2), not only the 0.22 m face box (the face_covered gate still judges the face)
+      const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.42;   // Dec 10 (tea12 shots 9 + 12: the work hidden by the back of his head): the object clears his whole head OUTLINE (0.42 m x 1.2), not only the 0.22 m face box (the face_covered gate still judges the face)
       const covered = () => { let worst = 0;
         for (const p of poses) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
           const c0 = hp.clone().project(pc), c1 = hp.clone().add(new THREE.Vector3(0, hR, 0)).project(pc), c2 = hp.clone().add(new THREE.Vector3(hR, 0, 0).applyQuaternion(pc.quaternion)).project(pc);
           const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x);
           for (const t of times) { tickAt(t); const b = objBox(p); if (!b || !b.front) continue;
-            const ov = Math.max(0, Math.min(c0.x + rx, b.x1) - Math.max(c0.x - rx, b.x0)) * Math.max(0, Math.min(c0.y + ry, b.y1) - Math.max(c0.y - ry, b.y0)); worst = Math.max(worst, ov / Math.max(1e-6, 4 * rx * ry)); } }
+            const ov = Math.max(0, Math.min(c0.x + rx, b.x1) - Math.max(c0.x - rx, b.x0)) * Math.max(0, Math.min(c0.y + ry, b.y1) - Math.max(c0.y - ry, b.y0)); worst = Math.max(worst, ov / Math.max(1e-6, 4 * rx * ry));
+            const wb = worldBox(false), b2 = wb ? projBox(wb, p) : null;   // Dec 11 (H8, lemonade229 / cocoa230 work_hidden 10-12%): the gate's headOver is the share of the OBJECT's box (the probe skips steam / trail parts) the head covers, so a small object behind a big head disc passed the %-of-the-disc test; its own share counts too (x0.6: the 0.42 m disc is bigger than the real head)
+            if (b2 && b2.front) worst = Math.max(worst, 0.6 * Math.max(0, Math.min(c0.x + rx, b2.x1) - Math.max(c0.x - rx, b2.x0)) * Math.max(0, Math.min(c0.y + ry, b2.y1) - Math.max(c0.y - ry, b2.y0)) / Math.max(1e-6, (b2.x1 - b2.x0) * (b2.y1 - b2.y0))); } }
         return worst; };
       // BUILD rule (Dec 8, face_covered): a result shot holds the object chest-low and on the side AWAY from the camera: sd = -(the side the camera is on, relative to him). Shrink first, then slide
       // it sideways that way (never toward the camera's side) until its box clears his face box.
       const camX = (poses[0].x + poses[1].x) / 2 - (at[0] + HX0), sd = camX >= 0 ? -1 : 1;
-      let k = KSM, dx = sd * 0.15;
+      // Dec 11 (H8, lemonade229: both arms straight sticks, he stands 0.4 m to the side of a work that sat in the middle of the table): the work first comes 0.2 m TOWARD him (sd < 0 side), so both shoulders are within reach and the elbows bend; only when his head then covers it does it slide away from him in steps
+      let k = KSM, dx = hs * 0.2;
       setKs(k, dx);
-      if (covered() > 0.05) { for (const f of [0.8, 0.65]) { k = KSM * f; setKs(k, dx); if (covered() <= 0.05) break; }
-        for (const d of [0.3, 0.45, 0.6, 0.75, 0.9, 1.05]) { if (covered() <= 0.05) break; dx = sd * d; setKs(k, dx); }
-        for (const f of [0.55, 0.45]) { if (covered() <= 0.05) break; k = KSM * f; setKs(k, dx); } }
+      if (covered() > 0.05) { for (const d of [hs * 0.12, hs * 0.04, sd * 0.06, sd * 0.15, sd * 0.3, sd * 0.45, sd * 0.6, sd * 0.75, sd * 0.9, sd * 1.05]) { dx = d; setKs(k, dx); if (covered() <= 0.05) break; }
+        for (const f of [0.8, 0.65, 0.55, 0.45]) { if (covered() <= 0.05) break; k = KSM * f; setKs(k, dx); } }
     }
   }
   if (camP && camP.length === 3) {   // Dec 11 (tea228 / lemonade229 / cocoa230): a bystander whose body is hidden by a booth back while his head shows over it is hidden for this shot (never a floating head); a flat text plate that reads upside down for this camera is turned round (the LEAF & CO card)
@@ -954,6 +980,13 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     const cp2 = [camP[0], camP[1]].map((p) => new Vec(at2[0] + p[0], at2[1] + p[1], at2[2] + p[2]).sub(L2).multiplyScalar(k2).add(L2).add(pn2));
     let top1: THREE.Object3D = c.root; while (top1.parent) top1 = top1.parent; top1.updateMatrixWorld(true);
     if (!insert) { const cand = solids(top1, (o) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === hero.root) return true; return false; }); top1.traverse((q) => { if (q.userData.extra && q.visible && (cp2.some((cm) => peeks(personVis([cm], q, cand))) || peeks(personVis([cp2[0].clone().add(cp2[1]).multiplyScalar(0.5)], q, cand)))) q.visible = false; }); }
+    if (!insert) {   // Dec 11 (H8, lemonade229 shot 10: a brown stall pole + a row of fruit 1 m from the lens filled the right edge, near_intrusion 15%): the room's own scenery (not the act's stage: cull() judged that) that hangs above table height within NEAR_CULL m of the lens is hidden for this shot
+      const sz = new Vec(), bb = new THREE.Box3(), pts = [cp2[0], cp2[1], cp2[0].clone().add(cp2[1]).multiplyScalar(0.5)];
+      top1.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o.userData.stepObj) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return;
+        for (let q: THREE.Object3D | null = o; q; q = q.parent) { if (!q.visible || q === hero.root || q.userData.noOcc || q.userData.stepObj || q.userData.insertRig || q.userData.extra) return; }
+        bb.setFromObject(m); if (bb.isEmpty() || bb.min.y < 0.9 + c.heroAt[1] || bb.getSize(sz).length() > 6) return;
+        if (pts.some((p) => bb.distanceToPoint(p) < NEAR_CULL)) m.visible = false; });
+    }
     const mc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60); mc.position.copy(cp2[0]).add(cp2[1]).multiplyScalar(0.5); mc.lookAt(L2.clone().add(pn2)); mc.updateMatrixWorld(true);
     flipText(top1, mc);
   }
