@@ -1,0 +1,206 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 9 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 34.2s
+bundle 34.5s
+bundle 34.5s
+still 13 33.2s
+still 15 34.0s
+still 11 37.8s
+still 36 25.9s
+still 41 27.4s
+still 30 33.4s
+still 59 29.4s
+still 67 29.7s
+still 49 33.4s
+still 82 32.2s
+still 91 33.9s
+still 68 32.2s
+still 105 26.9s
+still 113 31.2s
+still 91 25.4s
+still 126 36.3s
+still 135 31.8s
+still 117 29.5s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 36.2s
+bundle 31.9s
+bundle 31.8s
+still 13 31.3s
+still 15 31.9s
+still 18 34.8s
+still 35 33.2s
+still 39 32.5s
+still 49 32.2s
+still 59 29.5s
+still 61 31.5s
+still 80 34.0s
+still 85 32.6s
+still 83 32.1s
+still 111 35.1s
+still 111 31.8s
+still 105 32.7s
+still 142 30.1s
+still 137 35.1s
+still 127 34.4s
+still 183 30.4s
+bundle 7.9s
+bundle 7.4s
+bundle 6.8s
+still 28 24.9s
+still 28 29.7s
+still 28 34.3s
+still 76 28.4s
+still 76 33.9s
+still 76 32.9s
+still 124 30.3s
+still 124 31.5s
+still 124 36.4s
+still 172 32.1s
+still 172 36.8s
+still 172 31.9s
+still 220 29.9s
+still 220 32.4s
+still 220 31.8s
+still 268 33.1s
+bundle 9.9s
+still 268 28.5s
+still 268 28.9s
+bundle 9.3s
+bundle 8.2s
+still 28 26.2s
+still 26 30.1s
+still 22 33.8s
+still 74 30.4s
+still 70 32.1s
+still 59 31.1s
+still 118 31.5s
+still 114 39.1s
+still 162 29.2s
+still 96 34.4s
+still 158 33.2s
+still 206 32.4s
+still 133 35.8s
+still 250 27.7s
+still 202 32.8s
+bundle 9.4s
+still 170 33.0s
+still 242 31.4s
+still 22 32.5s
+still 207 32.0s
+bundle 9.9s
+bundle 8.3s
+still 59 28.5s
+still 22 31.5s
+still 22 27.6s
+still 96 38.0s
+still 59 31.6s
+still 59 35.5s
+still 133 34.0s
+still 96 32.8s
+still 96 34.2s
+still 133 28.7s
+still 170 33.0s
+still 133 35.2s
+still 170 33.1s
+still 207 33.4s
+still 170 29.7s
+bundle 9.3s
+still 207 24.2s
+still 207 24.8s
+still 22 22.4s
+still 59 13.5s
+still 96 12.6s
+still 133 12.4s
+still 170 13.3s
+bundle 6.0s
+bundle 6.9s
+bundle 6.9s
+still 11 33.4s
+still 22 33.7s
+still 28 35.1s
+still 32 32.5s
+still 59 34.5s
+still 76 35.6s
+still 59 33.3s
+still 96 31.8s
+still 122 30.8s
+[shot_search] round 0: 95 candidates (104 rendered, 0 cached, 0 failed), unresolved []
+[shot_search] {"changed": [0, 1, 3, 6, 9, 10, 12, 13, 14, 15], "unresolved": [], "rounds": 1, "renders": 104, "cached": 0, "failed": 0, "seconds": 1237.9, "per_still": 34.5}
+[budget] search done: 1247 s of 1920 s
+bundle 4.0s
+still 5 11.4s
+still 13 11.5s
+still 27 13.7s
+still 34 13.7s
+still 48 10.8s
+still 57 10.8s
+still 73 12.8s
+still 81 12.8s
+still 96 12.5s
+still 105 12.3s
+still 121 13.3s
+still 129 13.6s
+still 145 13.4s
+still 156 13.5s
+still 181 13.5s
+still 197 13.4s
+still 229 12.5s
+still 245 12.3s
+still 277 13.7s
+still 293 13.9s
+still 325 14.0s
+still 341 14.0s
+still 372 11.9s
+still 387 11.9s
+still 416 12.9s
+still 431 12.8s
+still 458 13.2s
+still 471 13.1s
+still 495 13.2s
+still 508 13.5s
+still 532 12.7s
+still 545 12.8s
+still 569 14.2s
+still 582 14.6s
+still 606 12.2s
+still 619 12.2s
+still 643 12.9s
+still 656 12.9s
+[gates] deadline before autofix round 1 (117 s left, a round takes 495 s)
+[budget] gate done: 1743 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "near_intrusion",
+   "shot": 10,
+   "frame": 325,
+   "detail": "'SphereGeometry<Group<Group<Scene' sits 1.00 m from the lens and covers 15% of the frame (corner block 100%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 14,
+   "frame": 508,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.22 m from the lens and covers 7% of the frame (corner block 0%): something between the camera and the scene"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
