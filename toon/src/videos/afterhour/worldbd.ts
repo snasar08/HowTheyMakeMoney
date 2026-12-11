@@ -34,8 +34,8 @@ const room = (g: THREE.Group, rnd: () => number) => {
 
 const street = (g: THREE.Group, rnd: () => number) => {
   dome(g, "#6f8cb0", "#b8c9db");
-  disc(g, 560, "#5d616c", -0.5);
-  box(g, 400, 0.06, 40, "#464a53", 0, -0.46, 0);
+  disc(g, 560, "#8e939f", -0.5);      // Dec 11 (vignette, switch shot 3: corners 67 vs centre 169): the old asphalt #5d616c rendered ~67 luma in a high camera's corners; the gate wants corners >= 85 (render ~0.7 of the colour's luma)
+  box(g, 400, 0.06, 40, "#6d717c", 0, -0.46, 0);
   for (let k = -20; k <= 20; k++) box(g, 6, 0.08, 0.7, "#ffd23f", k * 12, -0.44, 0);      // lane dashes
   for (let k = 0; k < 10; k++) box(g, 1.6, 0.08, 18, "#f3f3f3", -60 + k * 3.2, -0.43, 0);      // crosswalk
   const cols = ["#8c8f99", "#a77b5a", "#6d7a8c", "#b5a48b", "#7b6a63", "#5f7fa0"];

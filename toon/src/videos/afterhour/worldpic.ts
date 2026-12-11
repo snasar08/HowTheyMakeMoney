@@ -266,6 +266,7 @@ const refTower = (th: WTheme, h: number): THREE.Group => {
   const g = new THREE.Group(), p = unit(th.prop, th.cols, 0, 1.2); p.scale.setScalar(h / (PROP_H[th.prop] ?? 1.0)); g.add(p); return g;
 };
 /** round 7 reference_visible: a small label board standing beside / over an object ("9.6 MM", "EVEREST 8.8 KM"), turned to the camera every frame (userData.bill) */
+const OTR_TILT = 0.66;      // Dec 11: the orbit view's tower line leans 38 degrees up from the horizon (a taller box for a portrait frame)
 const refLabel = (g: THREE.Group, text: string, x: number, y: number, z: number, h: number): THREE.Mesh => {
   const w = Math.max(h * 2.2, h * 0.62 * text.length * 0.62), m = textPlane(text, w, h, "#fff6d8", "#14161c", "#14161c"); m.position.set(x, y, z); m.name = "reflabel"; m.userData.bill = true; m.userData.noOcc = true; g.add(m); return m;
 };
@@ -283,7 +284,8 @@ const handheld: Proc = (th) => {
   const con = (c: string, sg: number) => { const o = new THREE.Group(); bx(o, 1.45, 3.8, 0.5, T(bright(c)), 0, 0, 0); cy(o, 0.38, 0.38, 0.22, T("#15171b"), 0, sg < 0 ? 0.8 : -0.9, 0.34, 14).rotation.x = PI / 2; for (let k = 0; k < 4; k++) { const a = k * PI / 2; cy(o, 0.17, 0.17, 0.14, T("#f4f4f4"), Math.cos(a) * 0.38, (sg < 0 ? -0.8 : 0.8) + Math.sin(a) * 0.38, 0.32, 10).rotation.x = PI / 2; } o.position.y = 4.4; body.add(o); return o; };
   const L = con(c1, -1), R = con(c2, 1);
   return { g, act: "play", main: [g], wide: { c: [0, 4.5, 0], hw: 7, hh: 6.5 }, detail: { c: [0, 4.4, 0], d: 11 }, heroAt: (t, tl, phi, ho) => { const a = phi + (tri(t * 0.3) - 0.5) * 0.5; return { pos: at(a, ho), face: a + 0.35, pose: "type" }; },
-    tick: (t, tl, hp, phi) => { g.rotation.y = phi * 0.7; const u = sm((tl - 0.2) / 1.2); L.position.x = -(3.95 + 15 * (1 - u)); R.position.x = 3.95 + 15 * (1 - u); L.position.y = 4.4 + (1 - u) * 3 * Math.sin(t * 5); R.position.y = 4.4 + (1 - u) * 3 * Math.cos(t * 5); L.rotation.z = (1 - u) * 0.6; R.rotation.z = -(1 - u) * 0.6; } };
+    tick: (t, tl, hp, phi) => { g.rotation.y = phi * 0.7; const u = sm(tl / 0.3); L.position.x = -(3.95 + 6 * (1 - u)); R.position.x = 3.95 + 6 * (1 - u);      // Dec 11 (payoff_cropped, switch shot 8: the controllers slid in from +-19 m over the first 1.4 s, so the wide's first gate frame measured a box 4 frames wide): they settle in 0.3 s from 6 m, before the first gate frame (>= 0.37 s into the wide)
+       L.position.y = 4.4 + (1 - u) * 3 * Math.sin(t * 5); R.position.y = 4.4 + (1 - u) * 3 * Math.cos(t * 5); L.rotation.z = (1 - u) * 0.6; R.rotation.z = -(1 - u) * 0.6; } };
 };
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
@@ -324,17 +326,21 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const Re = orb ? 7 : 5, cyH = orb ? Re + 6.5 : ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
     cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
     sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
-    let wide = { c: [0, cyH, 3] as V3, hw: 11, hh: 10.5 }; const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
+    let wide = { c: [0, cyH, 3] as V3, hw: 9.5, hh: 9.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
     let oq: Piece["q"], omain: THREE.Object3D[] = [e];
     if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
       const Ht = clamp(ln.qv! / 6.371e6 * Re, 0.5, Re * 3), tl = new THREE.Group(), nS = Math.max(4, Math.round(Ht / 0.6)), U = F(phi, 1, 0), Cm = F(phi, 0, 1);
       for (let k = 0; k < nS; k++) cy(tl, 1.0, 1.0, Ht / nS, glowMat(th.cols[k % 2 ? 1 : 0] ?? "#e63946", 1.4), 0, (k + 0.5) * Ht / nS, 0, 8);      // round 8: thick + emissive so the line reads at orbit scale
-      tl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(U[0], 0, U[2])); tl.position.set(U[0] * Re, cyH, U[2] * Re); g.add(tl);
-      const th0 = 0.3, dp = new THREE.Group(); sp(dp, 0.42, glowMat("#ff3b3b", 1.3), 0, 0, 0);      // the dot sits on the globe a little round toward the camera, under the line's root
+      // Dec 11 (payoff_small, redbull shot 11 / switch shot 11: earth + a sideways tower box is 35 x 14 m = a 0.4 landscape box, 16% of a 9:16 frame at best): the tower line leans up OTR_TILT from the limb (a rocket-like line reaching out into space), the box is ~0.6 tall and fits 25%+
+      const cT = Math.cos(OTR_TILT), sT = Math.sin(OTR_TILT);
+      tl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(U[0] * cT, sT, U[2] * cT)); tl.position.set(U[0] * Re, cyH, U[2] * Re); g.add(tl);
+      const th0 = 0.3, dp = new THREE.Group(); sp(dp, 0.42, glowMat("#ff3b3b", 1.3), 0, 0, 0);
+      // Dec 11 (scale_order, redbull shot 11: 40,075 km after 922,000 km): when the EARLIER number is the bigger one a fixed-size dot cannot look bigger than this line. The earlier object is a labelled pole standing from the dot, about twice as tall on screen as this line (the gate asks for 1.5x: direction, not true ratio)
+      if (ln.qratio && ln.qratio < 1 / 1.5) { const Hp = Math.min(40, 2.8 * (Ht * sT + 1.5)); cy(dp, 0.35, 0.35, Hp, glowMat("#ff3b3b", 1.3), 0, Hp / 2, 0, 8); }      // the dot sits on the globe a little round toward the camera, under the line's root
       dp.position.set((U[0] * Math.cos(th0) + Cm[0] * Math.sin(th0)) * Re * 1.01, cyH + 0.9, (U[2] * Math.cos(th0) + Cm[2] * Math.sin(th0)) * Re * 1.01); g.add(dp);
       const lp = F(phi, 0.6, 0.6, 1.9), lab = ln.qlabel ? refLabel(g, ((ln.qname ? ln.qname + " " : "") + ln.qlabel).trim(), dp.position.x + lp[0], dp.position.y + lp[1], dp.position.z + lp[2], 1.15) : undefined;
       const wc = F(phi, Ht / 2, 3, cyH + 0.5);
-      wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; if (ln.label) omain.push(refLabel(g, ln.label, U[0] * (Re + Ht * 0.5), cyH + 2.4, U[2] * (Re + Ht * 0.5), 1.5)); oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
+      wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; if (ln.label) omain.push(refLabel(g, ln.label, U[0] * (Re + Ht * 0.5 * cT), cyH + Ht * 0.5 * sT + 2.4, U[2] * (Re + Ht * 0.5 * cT), 1.5)); oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
     }
     if (base === "earth") {   // the hero walks round the planet unrolling a yellow measuring tape: a tape runs from his hand to the equator, a ring grows behind him
       const tapeMat = glowMat("#ffd23f", 1.3), ring = ms(g, new THREE.TorusGeometry(Re * 1.03, 0.16, 8, 72, PI * 2), tapeMat, 0, cyH, 0); ring.rotation.x = PI / 2;
@@ -354,10 +360,12 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       tick: (t) => rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }) };
   }
   if (base === "pile") {
-    const N = 120, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.55 + rnd() * 0.5), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 1.35, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
+    // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
+    // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
+    const N = 150, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
     const tk = truckIn(g, -9.5, 1.5); tk.o.position.x = tk.x1;
-    const A: V3 = [1.6, 0, 5.6], B: V3 = [-3.2, 0, 7.0];      // round 10: both on the ground (gate unsupported)
-    return { g, act: "load_truck", main: [heap], wide: { c: [-2, 3.2, 5], hw: 9.5, hh: 5.5, el: 0.5, fit: true }, detail: { c: [-1, 3, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
+    const A: V3 = [1.4, 0, 5.0], B: V3 = [-3.2, 0, 7.0];      // round 10: both on the ground (gate unsupported); Dec 11: the pickup stands at the foot of the narrower heap
+    return { g, act: "load_truck", main: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
     const BL = 28, NI = 10, SP = BL / NI, items: THREE.Group[] = [], row = new THREE.Group(); g.add(row);
@@ -637,7 +645,8 @@ const makeCore = (w: WorldFull): Core => {
     for (let it = 0; it < 4; it++) {
       const sh = shotAt(w.a + w.n / 2, i, true), cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6); cam.position.set(...sh.from); cam.lookAt(...sh.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); stations[i].grp.updateMatrixWorld(true);
       const m = scrH(q.obj, cam), r = scrH(q.ref, cam); if (!m || !r) break;
-      const k = clamp(m / ln.qratio / r, 0.8, 1.25); if (Math.abs(k - 1) < 0.01) break; q.ref.scale.y *= k;
+      const k = clamp(m / Math.max(ln.qratio, 0.5) / r, 0.8, 1.25);      // Dec 11: an earlier number that is more than 2x the bigger one is drawn 2x (a gate direction, not a true ratio: a pole of 23x would leave the frame)
+      if (Math.abs(k - 1) < 0.01) break; q.ref.scale.y *= k;
     }
   });
   const pos = new THREE.Vector3(), lastCam = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
