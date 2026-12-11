@@ -1,0 +1,496 @@
+{
+ "enabled": true,
+ "before": {
+  "fails": [
+   {
+    "rule": "repeated_shot",
+    "shot": 2,
+    "frame": null,
+    "detail": "shot 2 looks like shot 0: preview picture difference 28.9 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 5,
+    "frame": null,
+    "detail": "shot 5 looks like shot 3: preview picture difference 29.8 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 8,
+    "frame": null,
+    "detail": "shot 8 looks like shot 7: preview picture difference 30.3 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 17,
+    "frame": null,
+    "detail": "shot 17 looks like shot 0: preview picture difference 31.8 (< 34.0)"
+   }
+  ],
+  "near": [
+   {
+    "i": 13,
+    "j": 9,
+    "d": 34.3
+   },
+   {
+    "i": 17,
+    "j": 2,
+    "d": 35.34
+   }
+  ],
+  "frames": 19,
+  "of": 19,
+  "seconds": 0.0,
+  "per_frame": 3.47,
+  "scale": "0.1",
+  "skipped": null
+ },
+ "px_pairs": [
+  {
+   "i": 2,
+   "j": 0,
+   "d": 28.95
+  },
+  {
+   "i": 5,
+   "j": 3,
+   "d": 29.79
+  },
+  {
+   "i": 8,
+   "j": 7,
+   "d": 30.3
+  },
+  {
+   "i": 17,
+   "j": 0,
+   "d": 31.77
+  },
+  {
+   "i": 13,
+   "j": 9,
+   "d": 34.3
+  },
+  {
+   "i": 17,
+   "j": 2,
+   "d": 35.34
+  },
+  {
+   "i": 11,
+   "j": 6,
+   "d": 37.0
+  },
+  {
+   "i": 13,
+   "j": 7,
+   "d": 37.12
+  },
+  {
+   "i": 15,
+   "j": 14,
+   "d": 37.57
+  },
+  {
+   "i": 5,
+   "j": 1,
+   "d": 37.69
+  },
+  {
+   "i": 15,
+   "j": 7,
+   "d": 37.7
+  },
+  {
+   "i": 12,
+   "j": 5,
+   "d": 37.85
+  },
+  {
+   "i": 3,
+   "j": 0,
+   "d": 38.24
+  },
+  {
+   "i": 8,
+   "j": 0,
+   "d": 38.41
+  },
+  {
+   "i": 9,
+   "j": 7,
+   "d": 38.45
+  },
+  {
+   "i": 17,
+   "j": 8,
+   "d": 38.7
+  },
+  {
+   "i": 17,
+   "j": 5,
+   "d": 38.86
+  },
+  {
+   "i": 5,
+   "j": 0,
+   "d": 38.92
+  },
+  {
+   "i": 18,
+   "j": 6,
+   "d": 39.42
+  },
+  {
+   "i": 8,
+   "j": 5,
+   "d": 39.45
+  },
+  {
+   "i": 12,
+   "j": 1,
+   "d": 39.66
+  },
+  {
+   "i": 13,
+   "j": 12,
+   "d": 40.05
+  },
+  {
+   "i": 15,
+   "j": 6,
+   "d": 40.27
+  },
+  {
+   "i": 12,
+   "j": 2,
+   "d": 40.29
+  },
+  {
+   "i": 17,
+   "j": 7,
+   "d": 40.38
+  },
+  {
+   "i": 13,
+   "j": 8,
+   "d": 40.8
+  },
+  {
+   "i": 12,
+   "j": 3,
+   "d": 40.9
+  },
+  {
+   "i": 3,
+   "j": 2,
+   "d": 41.3
+  },
+  {
+   "i": 7,
+   "j": 6,
+   "d": 41.51
+  },
+  {
+   "i": 13,
+   "j": 2,
+   "d": 41.55
+  },
+  {
+   "i": 17,
+   "j": 3,
+   "d": 41.9
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "d": 42.46
+  },
+  {
+   "i": 15,
+   "j": 8,
+   "d": 42.71
+  },
+  {
+   "i": 17,
+   "j": 12,
+   "d": 43.29
+  },
+  {
+   "i": 8,
+   "j": 4,
+   "d": 43.37
+  },
+  {
+   "i": 17,
+   "j": 13,
+   "d": 43.74
+  },
+  {
+   "i": 9,
+   "j": 8,
+   "d": 43.81
+  },
+  {
+   "i": 7,
+   "j": 4,
+   "d": 44.26
+  },
+  {
+   "i": 14,
+   "j": 7,
+   "d": 44.27
+  },
+  {
+   "i": 6,
+   "j": 4,
+   "d": 44.46
+  },
+  {
+   "i": 7,
+   "j": 0,
+   "d": 44.6
+  },
+  {
+   "i": 10,
+   "j": 7,
+   "d": 44.73
+  },
+  {
+   "i": 13,
+   "j": 0,
+   "d": 45.12
+  },
+  {
+   "i": 5,
+   "j": 2,
+   "d": 45.39
+  },
+  {
+   "i": 12,
+   "j": 0,
+   "d": 45.63
+  },
+  {
+   "i": 17,
+   "j": 1,
+   "d": 45.66
+  },
+  {
+   "i": 11,
+   "j": 4,
+   "d": 45.67
+  },
+  {
+   "i": 10,
+   "j": 4,
+   "d": 46.02
+  },
+  {
+   "i": 11,
+   "j": 7,
+   "d": 46.03
+  },
+  {
+   "i": 12,
+   "j": 7,
+   "d": 46.2
+  },
+  {
+   "i": 8,
+   "j": 2,
+   "d": 46.27
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "d": 46.65
+  },
+  {
+   "i": 9,
+   "j": 6,
+   "d": 46.75
+  },
+  {
+   "i": 15,
+   "j": 10,
+   "d": 46.76
+  },
+  {
+   "i": 11,
+   "j": 5,
+   "d": 46.97
+  },
+  {
+   "i": 17,
+   "j": 9,
+   "d": 47.02
+  },
+  {
+   "i": 15,
+   "j": 4,
+   "d": 47.08
+  },
+  {
+   "i": 18,
+   "j": 13,
+   "d": 47.27
+  },
+  {
+   "i": 18,
+   "j": 7,
+   "d": 47.32
+  },
+  {
+   "i": 14,
+   "j": 4,
+   "d": 47.48
+  },
+  {
+   "i": 12,
+   "j": 8,
+   "d": 47.49
+  },
+  {
+   "i": 16,
+   "j": 10,
+   "d": 47.5
+  },
+  {
+   "i": 9,
+   "j": 2,
+   "d": 47.56
+  },
+  {
+   "i": 18,
+   "j": 9,
+   "d": 47.59
+  },
+  {
+   "i": 14,
+   "j": 8,
+   "d": 47.86
+  },
+  {
+   "i": 8,
+   "j": 6,
+   "d": 47.89
+  },
+  {
+   "i": 7,
+   "j": 2,
+   "d": 48.71
+  },
+  {
+   "i": 13,
+   "j": 1,
+   "d": 48.75
+  },
+  {
+   "i": 15,
+   "j": 11,
+   "d": 48.8
+  },
+  {
+   "i": 7,
+   "j": 5,
+   "d": 49.46
+  },
+  {
+   "i": 10,
+   "j": 3,
+   "d": 49.55
+  },
+  {
+   "i": 13,
+   "j": 6,
+   "d": 49.69
+  },
+  {
+   "i": 8,
+   "j": 1,
+   "d": 49.75
+  }
+ ],
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": null,
+   "detail": "shot 2 looks like shot 0: preview picture difference 28.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": null,
+   "detail": "shot 5 looks like shot 3: preview picture difference 29.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": null,
+   "detail": "shot 8 looks like shot 7: preview picture difference 30.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": null,
+   "detail": "shot 17 looks like shot 0: preview picture difference 31.8 (< 34.0)"
+  }
+ ],
+ "repaired": [],
+ "after": {
+  "fails": [
+   {
+    "rule": "repeated_shot",
+    "shot": 2,
+    "frame": null,
+    "detail": "shot 2 looks like shot 0: preview picture difference 28.9 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 5,
+    "frame": null,
+    "detail": "shot 5 looks like shot 3: preview picture difference 29.8 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 8,
+    "frame": null,
+    "detail": "shot 8 looks like shot 7: preview picture difference 30.3 (< 34.0)"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 17,
+    "frame": null,
+    "detail": "shot 17 looks like shot 0: preview picture difference 31.8 (< 34.0)"
+   }
+  ],
+  "near": [
+   {
+    "i": 13,
+    "j": 9,
+    "d": 34.3
+   },
+   {
+    "i": 17,
+    "j": 2,
+    "d": 35.34
+   }
+  ],
+  "frames": 19,
+  "of": 19,
+  "seconds": 0.0,
+  "per_frame": 3.51,
+  "scale": "0.1",
+  "skipped": null
+ },
+ "seconds": 27.3,
+ "stats": {
+  "frames": 150,
+  "sec": 526.6,
+  "pages": 10,
+  "cached": 179
+ }
+}
