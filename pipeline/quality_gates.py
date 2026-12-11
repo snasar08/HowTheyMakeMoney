@@ -405,7 +405,7 @@ CASH_ACTS = ("count_cash", "throw_cash")      # acts whose hands hold a green ba
 def _chest_exclusions(im, p: dict, ch: dict, shot: dict, kit_rgb: tuple):
     """Dec 10 (Jokic jersey_colour x5: the chest points sat on a green banknote fan over a green court, and on the gold number): returns skip(pixel) -> True for a pixel that is not the shirt:
     (1) FLOOR: within 45 (RGB) of the floor colour measured in the still (median of the bottom 12% outside the hero's box), unless the kit itself is that colour; (2) the NUMBER / TRIM: hue within 25 deg of look.trim at saturation > 0.3
-    unless the kit is that hue; (3) bare SKIN (look.skin hue +-18 deg); (4) held CASH: green (hue 70-175, sat > 0.2) while the act is a cash act and the kit is not green"""
+    unless the kit is that hue; (3) bare SKIN (look.skin hue +-18 deg); (4) held CASH: green (hue 70-175, sat > 0.2) while the act is a cash act and the kit is not green; (5) a HELD thing (a cup / trophy at chest height): white / pale pixels when the kit is not white"""
     W, H = im.size
     hb = (p.get("hero") or {}).get("box") or [-1, -1, 1, 1]
     x0, x1 = int((hb[0] + 1) / 2 * W), int((hb[2] + 1) / 2 * W)
@@ -421,6 +421,7 @@ def _chest_exclusions(im, p: dict, ch: dict, shot: dict, kit_rgb: tuple):
     th_ = _hue(*trim)[0] if trim else None
     sh_ = _hue(*skin)[0] if skin else None
     cash = (shot.get("act") or {}).get("kind") in CASH_ACTS and not (70 <= kh <= 175 and ks > 0.2)
+    held = any(isinstance(t.get("at"), (list, tuple)) and len(t["at"]) == 3 and abs(float(t["at"][0])) <= 1.0 and 0.4 <= float(t["at"][1]) <= 1.4 and abs(float(t["at"][2])) <= 1.0 for t in (shot.get("things") or [])) and ks >= 0.15      # (5) Dec 10 (Messi 14: pale pink kit, a held white MLS cup + the cash fan over the chest read hue 194 sat 0.09): a HELD thing at chest height hides the shirt, its white / pale pixels are not the shirt
 
     def skip(c) -> bool:
         if use_floor and dist(c, floor) < 45:
@@ -429,6 +430,8 @@ def _chest_exclusions(im, p: dict, ch: dict, shot: dict, kit_rgb: tuple):
         if th_ is not None and sa > 0.3 and _hue_gap(h, th_) < 25 and _hue_gap(kh, th_) > 40:
             return True
         if sh_ is not None and sa > 0.2 and _hue_gap(h, sh_) < 18 and _hue_gap(kh, sh_) > 40:
+            return True
+        if held and sa < 0.15 and 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 170:
             return True
         return cash and 70 <= h <= 175 and sa > 0.2
     return skip

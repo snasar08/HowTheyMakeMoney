@@ -367,9 +367,27 @@ def skin_luma(skin) -> float:
     return 0.3 * r + 0.59 * g + 0.11 * b
 
 
+# Dec 10 (Oprah, run 48707446678): the renderer lerps the key / fill lights toward the zone tint (sets.ts ZONE_LIGHT [tint, weight, strength]); a blue tint takes red out of a brown face. Same tints here (a test keeps them equal).
+ZONE_TINT = {"mirror": ("#ff9fb8", 0.4), "studio": ("#ffd08a", 0.3), "bus": ("#9fe8d8", 0.3), "gym": ("#d8f0ff", 0.3), "press": ("#d6a8ff", 0.3), "field": ("#fff2c0", 0.3), "board": ("#ffffff", 0.0), "lab": ("#e8f4ff", 0.3), "edit": ("#9fb0ff", 0.3)}
+
+
+def tint_factor(skin, kind) -> float:
+    """luma of the skin under the zone's tinted light / luma of the skin under white light (1.0 for the home room and untinted zones)"""
+    t = ZONE_TINT.get(str(kind or ""))
+    c = str(skin or "").lstrip("#")
+    if not t or not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        return 1.0
+    tc = t[0].lstrip("#")
+    w = t[1]
+    m = [(1 - w) + w * int(tc[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+    base = 0.3 * r + 0.59 * g + 0.11 * b
+    return (0.3 * r * m[0] + 0.59 * g * m[1] + 0.11 * b * m[2]) / base if base else 1.0
+
+
 def zone_face_luma(skin, kind: str | None) -> float:
     """predicted median luma of the hero's face in a zone: skin luma x FACE_LIGHT_K x the zone's light strength (the plan rule zone_face_dark and toon.live_zone_allows use it; the gate's face_dark is the truth)"""
-    return skin_luma(skin) * FACE_LIGHT_K * ZONE_LIGHT.get(str(kind or ""), 1.0)
+    return skin_luma(skin) * FACE_LIGHT_K * ZONE_LIGHT.get(str(kind or ""), 1.0) * tint_factor(skin, kind)
 
 
 # sport -> the real floor material of the field zone: (kind of floor, colour A, colour B). Never a football-green pitch for a basketball player

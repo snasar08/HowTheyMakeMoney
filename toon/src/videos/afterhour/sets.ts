@@ -2581,10 +2581,13 @@ const poolTex = () => POOL_TEX ?? (POOL_TEX = canvasTex(128, 128, (c) => {
 const addPools = (s: SetObj, name: SetName) => {
   const zl = name === "buildroom" && ROOM_THEME.zone ? ZONE_LIGHT[ROOM_THEME.zone] : undefined;
   // Dec 9 LIVE zones: the home room's big cream pool under the hero (r 3.6, additive) painted the floor pale in EVERY zone; a zone gets one faint pool in its own light colour, so its own floor (dark wood / carpet / aisle) shows
-  const pools: Pool[] = zl ? [[zl[0], 0, 0.3, 2.4, 0.07 * zl[2]]] : POOLS[name] ?? [WARM, COOL];
+  // Dec 10 (Oprah, cloud run 48707446678: face luma 30 in zone shots vs 73 at home, though ZONE_LIGHT was raised to >= 0.9): the pool's SPOT lights are the hero's key light, not just the floor decal. Zones kept only a 0.07 spot, so the hero stood in 1/10 of the home light.
+  // A zone now keeps the home room's spot lights (tinted by the zone colour, x the zone strength) and only the floor DECAL stays faint (DECAL_K), so the floor / walls still read as the zone's own colour
+  const pools: Pool[] = zl ? (POOLS.buildroom ?? [WARM]).map(([c, x, z, r, k = 0.4]) => [`#${new THREE.Color(c).lerp(new THREE.Color(zl[0]), zl[1]).getHexString()}`, x, z, r, k * zl[2]] as Pool) : POOLS[name] ?? [WARM, COOL];
+  const decalK = zl ? 0.2 : 1;
   const tex = poolTex();
   pools.forEach(([col, x, z, r, k = 0.4], i) => {
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, opacity: Math.min(1, k * 1.9), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, opacity: Math.min(1, k * 1.9 * decalK), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
     d.rotation.x = -PI / 2; d.position.set(x, 0.035 + i * 0.002, z); d.renderOrder = 2; d.userData.pool = true; s.root.add(d);
     const sp = new THREE.SpotLight(col, 60 * k, 16, 0.55, 0.9, 1.6);   // wide soft cone from a motivated source above and behind
     sp.position.set(x - 0.8, 5.6, z - 1.6); sp.target.position.set(x, 0, z); sp.target.updateMatrixWorld(true); s.lights.push(sp, sp.target as unknown as THREE.Light);

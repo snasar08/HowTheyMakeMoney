@@ -41,6 +41,14 @@ def test_zone_light_table_is_the_renderers_and_the_thresholds_agree():
     assert ts == rk.ZONE_LIGHT and toon.ZONE_DIM is rk.ZONE_LIGHT
     assert min(ts.values()) >= 0.9      # no zone is dim any more (Oprah: strength 0.3-0.6 gave face luma 17-38)
     assert qg.FACE_ZONE_MIN == rk.FACE_ZONE_MIN > qg.FACE_DARK_MIN
+    tints = {k: (c.lower(), float(w)) for k, c, w in re.findall(r'(\w+): \["(#[0-9a-fA-F]{6})", ([\d.]+), [\d.]+\]', line)}
+    assert tints == {k: (c.lower(), w) for k, (c, w) in rk.ZONE_TINT.items()}
+
+
+def test_zone_pool_spots_keep_the_hero_key_light():
+    """Dec 10 (Oprah face luma 30 in zones vs 73 at home): a zone's pool SPOTS are the hero's key light, only the floor decal is faint"""
+    src = (ROOT / "toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
+    assert "const decalK = zl ? 0.2 : 1;" in src and "POOLS.buildroom" in src and "0.07 * zl[2]" not in src
 
 
 @pytest.mark.parametrize("brand", sorted(BRANDS))
@@ -156,7 +164,7 @@ def test_plan_rule_zone_face_dark_and_autofix_moves_to_a_lighter_zone(monkeypatc
 
 # ---------------- jersey_colour compares the chest with the shirt, not the floor / cash / number ----------------
 
-def _jersey_case(tmp_path, chest, floor, act="home_cheer", kit="#0e2240", trim="#fec524"):
+def _jersey_case(tmp_path, chest, floor, act="home_cheer", kit="#0e2240", trim="#fec524", things=None):
     """-> the jersey_colour fails for a 340x604 still: wall, a floor strip, a torso rectangle in colour `chest`; the probe's shoulder joints put the two chest samples at pixel x 150 / 190, y ~300"""
     im = Image.new("RGB", (340, 604), floor)
     d = ImageDraw.Draw(im)
@@ -164,7 +172,7 @@ def _jersey_case(tmp_path, chest, floor, act="home_cheer", kit="#0e2240", trim="
     d.rectangle((120, 200, 220, 420), fill=chest)
     im.save(tmp_path / "7.jpg", quality=95)
     probe = {"f": 7, "shot": 0, "hero": {"inFrame": True, "box": [-0.3, -0.5, 0.3, 0.5]}, "torso": [[-0.1547, 0.059, 1], [0.1547, 0.059, 1]]}
-    shots = [{"act": {"kind": act}, "chars": [{"look": {"outfit": "jersey", "body": kit, "trim": trim, "skin": "#d9a577"}}]}]
+    shots = [{"act": {"kind": act}, "things": things or [], "chars": [{"look": {"outfit": "jersey", "body": kit, "trim": trim, "skin": "#d9a577"}}]}]
     return qg.check_colour([probe], str(tmp_path) + "/", shots)
 
 
@@ -186,3 +194,10 @@ def test_jersey_colour_ignores_a_chest_that_shows_the_green_floor_or_held_cash(t
 
 def test_jersey_colour_ignores_the_number_pixels(tmp_path):
     assert not _jersey_case(tmp_path, (254, 197, 36), (60, 60, 70))      # a chest that is all gold number / trim: nothing left to judge
+
+
+def test_jersey_colour_ignores_a_held_white_thing_over_the_chest(tmp_path):
+    """Dec 10 (Messi 14: pale pink kit, a held white MLS cup over the chest read sat 0.09): a held thing at chest height hides the shirt; with nothing held a white shirt still fails"""
+    cup = [{"name": "cup", "at": [0.55, 0.85, 0.55], "fit": 0.42}]
+    assert not _jersey_case(tmp_path, (235, 235, 238), (60, 60, 70), kit="#f7b5cd", things=cup)
+    assert _jersey_case(tmp_path, (235, 235, 238), (60, 60, 70), kit="#f7b5cd")
