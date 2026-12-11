@@ -1,0 +1,271 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 687,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 691,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 724,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 728,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 761,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 765,
+   "detail": "motion 0.161 m / 0.6 s"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 286,
+   "detail": "2 face(s) cut by the frame edge at [[-1.3, 0.2], [2.8, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 296,
+   "detail": "2 face(s) cut by the frame edge at [[-1.3, 0.2], [2.8, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 6,
+   "frame": 334,
+   "detail": "1 face(s) cut by the frame edge at [[-1.3, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 6,
+   "frame": 345,
+   "detail": "1 face(s) cut by the frame edge at [[-1.3, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 383,
+   "detail": "1 face(s) cut by the frame edge at [[-1.3, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 393,
+   "detail": "1 face(s) cut by the frame edge at [[-1.3, 0.2]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 483,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 9,
+   "frame": 496,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 536,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 549,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 687,
+   "detail": "1 face(s) cut by the frame edge at [[0.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 691,
+   "detail": "1 face(s) cut by the frame edge at [[0.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 14,
+   "frame": 724,
+   "detail": "1 face(s) cut by the frame edge at [[1.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 14,
+   "frame": 728,
+   "detail": "1 face(s) cut by the frame edge at [[1.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 15,
+   "frame": 761,
+   "detail": "2 face(s) cut by the frame edge at [[0.5, 0], [1.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 15,
+   "frame": 765,
+   "detail": "2 face(s) cut by the frame edge at [[0.5, 0], [1.5, 0]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 19,
+   "frame": 899,
+   "detail": "1 face(s) cut by the frame edge at [[1.04, -0.45]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 19,
+   "frame": 910,
+   "detail": "1 face(s) cut by the frame edge at [[0.95, -0.45]]"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 41.8,
+  "hero_pct_median": 52.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.161,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.064,
+   0.214,
+   0.192
+  ],
+  "2": [
+   0.274,
+   0.056,
+   0.153
+  ],
+  "3": [
+   -0.423,
+   0.049,
+   0.182
+  ],
+  "4": [
+   -0.366,
+   0.356,
+   0.242
+  ],
+  "5": [
+   -0.408,
+   -0.045,
+   0.144
+  ],
+  "6": [
+   -0.018,
+   0.104,
+   0.181
+  ],
+  "7": [
+   -0.049,
+   0.334,
+   0.254
+  ],
+  "8": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "9": [
+   -0.415,
+   0.087,
+   0.176
+  ],
+  "10": [
+   -0.477,
+   -0.047,
+   0.143
+  ],
+  "11": [
+   -0.427,
+   0.252,
+   0.215
+  ],
+  "12": [
+   -0.225,
+   -0.006,
+   0.145
+  ],
+  "13": [
+   -0.029,
+   0.291,
+   0.237
+  ],
+  "14": [
+   -0.471,
+   -0.038,
+   0.143
+  ],
+  "15": [
+   -0.395,
+   0.097,
+   0.176
+  ],
+  "16": [
+   -0.378,
+   0.309,
+   0.246
+  ],
+  "17": [
+   -0.305,
+   0.145,
+   0.198
+  ],
+  "18": [
+   -0.447,
+   -0.045,
+   0.144
+  ],
+  "19": [
+   -0.371,
+   0.091,
+   0.174
+  ],
+  "20": [
+   0.237,
+   0.23,
+   0.209
+  ]
+ }
+}
