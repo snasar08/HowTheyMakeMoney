@@ -44,11 +44,14 @@ def cell_key(kind: str, sub: str = "", pkg: str = "", target: str = "") -> str:
     if kind == "pour":
         sub = sub or "tilt"
         return "|".join(("pour", sub, "*" if sub == "cup" else pkg, "*" if sub == "jug" else target))
+    if kind == "serve":      # Dec 11: the vessel (glass / mug / cup on a saucer) is the object; the table used to average the three
+        return "|".join(("serve", sub, "", target))
     return "|".join((kind, sub, "", ""))
 
 
 def key_of_arg(kind: str, arg: dict) -> str:
-    return cell_key(kind, str(arg.get("sub") or ""), str(arg.get("pkg") or ""), str(arg.get("target") or ""))
+    k = kind.replace("hand_", "").replace("_mid", "")
+    return cell_key(kind, str(arg.get("sub") or ""), str(arg.get("pkg") or ""), str(arg.get("vessel") or "") if k == "serve" else str(arg.get("target") or ""))
 
 
 _CACHE: dict = {}
@@ -162,7 +165,7 @@ def cells() -> list:
             out.append(("pour", "tilt", p, t))
     for p in POUR_PKGS:
         out.append(("pour", "jug", p, "mug"))
-    out += [("serve", s, "", "") for s in ("lift", "stir", "dunk", "sip", "hold")] + [("open", s, "", "") for s in ("lid", "bag")] + [("write", s, "", "") for s in ("write", "time")]
+    out += [("serve", s, "", v) for v in ("glass", "mug", "cup") for s in ("lift", "stir", "dunk", "sip", "hold", "straw", "wrap") if not (v != "cup" and s == "dunk") and not (s == "straw" and v != "glass") and not (s == "wrap" and v == "glass")] + [("open", s, "", "") for s in ("lid", "bag")] + [("write", s, "", "") for s in ("write", "time")]
     return out
 
 
@@ -184,6 +187,8 @@ def _shot(base: dict, i: int, c: tuple, th: dict) -> dict:
     if kind == "pour":
         arg["liquid"] = hands.liquid_of(arg["obj"])
         arg.pop("vessel", None)
+    if kind == "serve":
+        arg["vessel"] = tgt
     arg.pop("bg", None)
     s["view"] = CAL_VIEW
     s["sent"] = i

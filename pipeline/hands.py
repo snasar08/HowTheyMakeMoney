@@ -665,8 +665,10 @@ def ins_spread(v: str, hist: list) -> float:
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
-SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
-SUB_NEEDS = {("serve", "dunk"): r"\btea", ("serve", "sip"): r"sip|drink|enjoy|taste|warm|ready", ("serve", "stir"): r"stir|mix|swirl|spoon|even|sweeten", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
+SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+SUB_NEEDS = {("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
+ONCE_PER_REEL = ("serve",)
+SUB_VESSEL = {("serve", "straw"): ("glass",), ("serve", "wrap"): ("mug", "cup")}   # Dec 11 (hands2j / hands3j: three serve inserts on a glass / mug showed lift / lift / hold, the same object): a serve line always serves a drink, so stir + sip need no word of their own any more (the picture of the step is what varies); two new hand steps: a straw sip close-up (a glass: a straw has no place in a mug) and both hands wrapped round a steaming mug / cup (a glass has no steam)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 HEAD_FOV = 62.0
 SPOT_AT = {"table": (0.0, 0.0, 0.0), "counter": (0.4, 0.0, -4.6), "shelf": (-0.2, 0.0, -3.0), "window": (0.0, 0.0, 0.0)}      # Dec 9 (tea9: the same café 8 times): where in the SAME place (the diner) he works: the café table, the counter with the kettle, the shelf with the tea boxes, Dec 10 the window seat (acts/hands.ts dresses each)
@@ -985,23 +987,39 @@ def result_of(shots: list) -> list[list[int]]:
     return groups
 
 
+
+def subs_for(bk: str, txt: str, vessel: str = "") -> list:
+    """The hand steps an insert of act `bk` may show: the step list of the act, minus the steps that belong to another thing (SUB_NEEDS: the text names it) or to another vessel (SUB_VESSEL: a straw only in a glass, hands wrapped round a mug / cup only)."""
+    subs = SUBS.get(bk) or [""]
+    out = [x for x in subs if (not SUB_NEEDS.get((bk, x)) or re.search(SUB_NEEDS[(bk, x)], txt)) and (not SUB_VESSEL.get((bk, x)) or not vessel or vessel in SUB_VESSEL[(bk, x)])]
+    return out or subs[:1]
+
+
+def sig_target(bk: str, arg: dict) -> str:
+    """the 'target' of a hand step's object cell: a pour's vessel; a serve's vessel (hands_obj: a glass, a mug and a cup on a saucer are three different objects, the table used to average them)"""
+    return str(arg.get("vessel") or "") if bk == "serve" else str(arg.get("target") or "")
+
+
 def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list):
     """The hand step of an insert piece (Dec 10, hands2b / hands3b): the steps of the line not shown yet first, then those no other line showed; of those, the ones whose OBJECT (hands_obj.sig, measured: height + width) no earlier insert of this act showed
     (the gate's repeated_objects: the same height within 5% and about the same width = the same object). Returns the step, None when nothing is measured (the old order applies) or False when every step would repeat an object: the piece then becomes a
     result shot (the hero does the act at the counter), another kind of picture, never the same object again."""
     from . import hands_obj
     bk = base[len(ACT_PREFIX):]
-    subs = SUBS.get(bk) or [""]
     txt = (str(arg.get("line") or "") + " " + str(arg.get("obj") or "")).lower()
-    subs = [x for x in subs if not SUB_NEEDS.get((bk, x)) or re.search(SUB_NEEDS[(bk, x)], txt)] or subs[:1]
+    subs = subs_for(bk, txt, str(arg.get("vessel") or ""))
     if not subs[0]:
         return None
     mine = line_subs.get(str(arg.get("line") or ""), [])
     order = [x for x in subs if x not in mine and (base, x) not in reel_subs] + [x for x in subs if x not in mine and (base, x) in reel_subs]
-    pk, tg = str(arg.get("pkg") or ""), str(arg.get("target") or "")
+    if bk in ONCE_PER_REEL:      # Dec 11 (hands2j / hands3j: serve inserts lift / lift / hold): a serve step of this vessel is shown ONCE in the reel (a repeat is the same picture, whatever the table knows about sizes); when every step was shown the piece is a result shot (the hero at the counter)
+        order = [x for x in order if (base, x) not in reel_subs]
+        if not order:
+            return False
+    pk, tg = str(arg.get("pkg") or ""), sig_target(bk, arg)
     sg = {x: hands_obj.sig(bk, x, pk, tg) for x in subs}
     if not any(sg.values()):
-        return None
+        return order[0] if bk in ONCE_PER_REEL and order else None
     free = [x for x in order if not any(hands_obj.clash(sg[x], q) for kk, q in ins_sigs if kk == bk)]
     if free:
         return free[0]
@@ -1078,9 +1096,8 @@ def ah_hands(shots: list, plan: dict) -> None:
             if not result and sub_pre:      # Dec 10: a camera that measured a forearm longer than the gate allows for this (act, step, package) is not planned again
                 cands = [v for v in cands if not hands_obj.fore_bad(v, base, sub_pre, str((a.get("arg") or {}).get("pkg") or ""))] or cands
             s["view"] = _pick(cands, lastv, used, a["kind"], count, prev_mid if result else None, None if result else prev_ins, tuple(mid_hist[-2:]) if result and not a["kind"].startswith("hand_throw") else (), None if result else ins_cams)
-            subs = SUBS.get(base[len(ACT_PREFIX):]) or [""]
             _txt = (str((a.get("arg") or {}).get("line") or "") + " " + str((a.get("arg") or {}).get("obj") or "")).lower()
-            subs = [x for x in subs if not SUB_NEEDS.get((base[len(ACT_PREFIX):], x)) or re.search(SUB_NEEDS[(base[len(ACT_PREFIX):], x)], _txt)] or subs[:1]
+            subs = subs_for(base[len(ACT_PREFIX):], _txt, str((a.get("arg") or {}).get("vessel") or ""))
             if result and not a["kind"].startswith("hand_throw"):
                 mid_heads.append(head_box(s["view"], hs if facemap_x(s["view"]) * hs >= 0.9 else -hs))
                 mid_used.append(s["view"])
@@ -1103,7 +1120,7 @@ def ah_hands(shots: list, plan: dict) -> None:
                     mine.append(sub_i)
                     reel_subs.add((base, sub_i))
                     last_sub[lk_] = sub_i
-                    sg_ = hands_obj.sig(base[len(ACT_PREFIX):], sub_i, str(a["arg"].get("pkg") or ""), str(a["arg"].get("target") or ""))
+                    sg_ = hands_obj.sig(base[len(ACT_PREFIX):], sub_i, str(a["arg"].get("pkg") or ""), sig_target(base[len(ACT_PREFIX):], a["arg"]))
                     if sg_:
                         ins_sigs.append((base[len(ACT_PREFIX):], sg_))
                 else:

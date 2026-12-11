@@ -398,7 +398,7 @@ def hands_variants_fn(plan: dict):
         sub0 = str(arg0.get("sub") or "")
         pkg = str(arg0.get("pkg") or "")
         txt = (str(arg0.get("line") or "") + " " + str(arg0.get("obj") or "")).lower()
-        subs = [x for x in (hands.SUBS.get(base) or []) if x and x != sub0 and (not hands.SUB_NEEDS.get((base, x)) or re.search(hands.SUB_NEEDS[(base, x)], txt))]
+        subs = [x for x in hands.subs_for(base, txt, str(arg0.get("vessel") or "")) if x and x != sub0]
         used_subs = {str((shots[j]["act"].get("arg") or {}).get("sub") or "") for j in range(len(shots)) if j != i and str(shots[j]["act"]["kind"]) == kind}
         subs.sort(key=lambda x: (x in used_subs, rng.random()))      # the step no other insert of this act showed first
         cur_v = (arg0.get("view"), 0)

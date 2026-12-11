@@ -45,18 +45,18 @@ def _tab(monkeypatch, obj):
 
 
 def test_insert_becomes_a_result_when_every_step_would_repeat_an_object(monkeypatch):
-    _tab(monkeypatch, {"serve|lift||": {"h": 0.40, "w": 0.40}, "serve|stir||": {"h": 0.402, "w": 0.4}, "serve|sip||": {"h": 0.401, "w": 0.4}, "serve|hold||": {"h": 0.4, "w": 0.4}})
-    arg = {"line": "Stir your hot chocolate until the colour is even.", "obj": "mug of hot chocolate"}
+    _tab(monkeypatch, {"serve|lift||mug": {"h": 0.40, "w": 0.40}, "serve|stir||mug": {"h": 0.402, "w": 0.4}, "serve|sip||mug": {"h": 0.401, "w": 0.4}, "serve|hold||mug": {"h": 0.4, "w": 0.4}, "serve|wrap||mug": {"h": 0.4, "w": 0.4}})
+    arg = {"line": "Stir your hot chocolate until the colour is even.", "obj": "mug of hot chocolate", "vessel": "mug"}
     first = hands.pick_insert_sub("hand_serve", arg, {}, set(), [])
-    assert first in ("lift", "stir", "sip", "hold")
-    ins_sigs = [("serve", hands_obj.sig("serve", first))]
+    assert first in ("lift", "stir", "sip", "hold", "wrap")
+    ins_sigs = [("serve", hands_obj.sig("serve", first, "", "mug"))]
     assert hands.pick_insert_sub("hand_serve", arg, {}, set(), ins_sigs) is False           # nothing new to show: the caller plans a result shot
     assert hands.pick_insert_sub("hand_pour", {"line": "x", "obj": "milk"}, {}, set(), ins_sigs) is None   # an act with no measured object keeps the old order
 
 
 def test_a_distinct_step_is_kept_an_insert(monkeypatch):
-    _tab(monkeypatch, {"serve|lift||": {"h": 0.40, "w": 0.40}, "serve|stir||": {"h": 0.60, "w": 0.40}, "serve|sip||": {"h": 0.402, "w": 0.4}, "serve|hold||": {"h": 0.4, "w": 0.4}})
-    arg = {"line": "Stir your hot chocolate until the colour is even.", "obj": "mug of hot chocolate"}
+    _tab(monkeypatch, {"serve|lift||mug": {"h": 0.40, "w": 0.40}, "serve|stir||mug": {"h": 0.60, "w": 0.40}, "serve|sip||mug": {"h": 0.402, "w": 0.4}, "serve|hold||mug": {"h": 0.4, "w": 0.4}, "serve|wrap||mug": {"h": 0.401, "w": 0.4}})
+    arg = {"line": "Stir your hot chocolate until the colour is even.", "obj": "mug of hot chocolate", "vessel": "mug"}
     assert hands.pick_insert_sub("hand_serve", arg, {}, set(), [("serve", (0.40, 0.40))]) == "stir"
 
 
