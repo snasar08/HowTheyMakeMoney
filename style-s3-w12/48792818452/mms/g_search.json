@@ -1,0 +1,69 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "presenting": 1,
+  "occlusion": 1,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 2,
+   "part": 2,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails": "7->6",
+   "was": [
+    "similar_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  6,
+  7,
+  8,
+  12,
+  14
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "stopped": "deadline in round 1",
+ "final": {
+  "repeated_shot": 3,
+  "body_covered": 1,
+  "presenting": 1,
+  "occlusion": 1
+ },
+ "why": {
+  "2": [
+   "body_covered"
+  ],
+  "6": [
+   "presenting"
+  ],
+  "7": [
+   "occlusion"
+  ],
+  "8": [
+   "repeated_shot"
+  ],
+  "12": [
+   "repeated_shot"
+  ],
+  "14": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 14,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 839.5,
+ "per_still": 17.6
+}
