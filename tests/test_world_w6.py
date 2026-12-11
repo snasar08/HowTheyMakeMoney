@@ -29,7 +29,10 @@ def test_bowed_head_shows_the_crown_and_fails():
 
 def test_a_face_that_reads_passes_back_view():
     assert "back_view" not in rules(fdir={"ang": 45, "a3": 50, "el": 15, "top": 70})
-    assert "back_view" not in rules(fdir={"ang": 62, "a3": 62.5, "el": 15, "top": 60})      # the limit is 63, the same as HANDS-ON / LIVE IT
+    assert "back_view" not in rules(fdir={"ang": 57, "a3": 57.5, "el": 15, "top": 60})      # Dec 11 w17: the 3D bar is 58 (was 63 = HANDS-ON / LIVE IT)
+    assert "back_view" in rules(fdir={"ang": 44, "a3": 60, "el": 35, "top": 48})      # switch w16 shot 3: crown / back of the head from a high lens
+    assert "back_view" in rules(fdir={"ang": 50, "a3": 62, "el": 43, "top": 48})      # switch w16 shot 14
+    assert "back_view" in rules(fdir={"ang": 29, "a3": 54, "el": 41, "top": 44})      # head bowed: top 44 < 50
 
 
 def test_tiny_dollhouse_hero_is_not_judged():
@@ -80,3 +83,9 @@ def test_back_view_autofix_flips_the_act_side_then_moves_the_act_clock():
 def test_world_plan_scores_act_phases_on_back_view():
     from pipeline import world_plan as wp
     assert "back_view" in wp.ACT_RULES
+
+
+def test_w17_cover_fails_demote_a_wide():
+    import pipeline.world_plan as wp
+    assert {"body_covered", "face_covered", "face_dark", "wide_unreadable"} <= wp.DEMOTE
+    assert {"body_covered", "face_covered", "wide_unreadable"} <= wp.DEMOTE      # redbull / switch shot 11 (cloud 48821670145)

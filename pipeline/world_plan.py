@@ -33,6 +33,8 @@ TIGHT_FRAC = 0.4         # Dec 11 (w11): once this share of the plan window (or 
 PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
+COVER = {"body_covered", "face_covered", "face_dark"}      # Dec 11 (w17, cloud 48821670145: redbull / switch shot 11, the earth wide: body_covered + face_covered + wide_unreadable at all ~100 compositions, never demoted because the demotion needed EVERY rule to be GEOM / EDGE): a scenery mesh between the lens and him, or the lit side turned away, is a fault of the wide's camera too: it demotes like a distance fail
+DEMOTE = GEOM | COVER | {"head_edge", "face_cut"}
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
 LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1.03, 1.06, 1.1, 1.14, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
 LADDER_AFTER = 24        # Dec 11 (w7, cloud 48752237604: redbull / switch / mms plans ended out_of_time at 580 s: a wide was declared unsolvable only after ALL 117 compositions were measured, the distance ladder came after 11 waves of 100-450 candidates): a wide whose best 24 measured compositions fail ONLY by distance (small / cropped / head at the edge) goes to the ladder at once
@@ -389,7 +391,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
             moved = False
             act_lines = {u["line"] for u in unsolv if set(u["rules"]) & ACT_RULES}      # Dec 10: a line that fails the hero's WORK moves its act phase (mms: the payoff_small / covered lines walked 6 phases = 24 runs for nothing and the clock line ran out of runs)
-            geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= (GEOM | EDGE) and zoom.get(u["line"], {}).get("done") and not (demote and tight())} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
+            geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and not (demote and tight())} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
             for ln_i in sorted(act_lines | geo_lines):
                 if pidx[ln_i] + 1 < min(PHASE_TRIES if ln_i in act_lines else GEO_PHASES, len(order[ln_i])):
                     pidx[ln_i] += 1
@@ -404,7 +406,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.clear()
                 continue
         if demote and unsolv and (not need or tight()):      # Dec 11 (w11: also while other parts still need measuring once the plan is tight) (w10, "the line gets a closer shot type"): a wide that no composition, no distance and no act phase can frame (the named thing stays under 20% of the frame whatever the camera) becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it)
-            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= (GEOM | EDGE) and zoom.get(u["line"], {}).get("done")]
+            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done")]
             for u in dem:
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
@@ -451,7 +453,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 bad.add((pi, key(q["comp"])))
     if not settled and demote:      # Dec 11 (w11, cloud 48773975685 mms: shot 7 wide_unreadable at all 104 compositions, the plan ended before the demotion ran): a wide the plan could not frame by geometry is an act shot for the gate / the shot search, never left as a wide that cannot pass
         for u in list(unsolv):
-            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= (GEOM | EDGE) and zoom.get(u["line"], {}).get("done") and parts[u["part"]]["kind"] == "wide":
+            if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and parts[u["part"]]["kind"] == "wide":
                 pi, si = u["part"], u["shot"]
                 q = parts[pi]
                 side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]

@@ -73,7 +73,8 @@ WIDE_READ_PAYOFF = 0.20    # ... or the named thing's box fills >= 20% of the fr
 END_POSES = {"place", "pickup"}      # round 11 ending_presenting: poses that are work; in the ending a hero facing the lens (> 0.6) with the hands still on an object in any other pose presents it
 BACK_ANG_MAX = 63.0        # Dec 11 back_view (ported from HANDS-ON / LIVE IT, same number: faces show at 55-61 deg, hide at 65-67): his HEAD points more than this far from the lens (horizontal, or in 3D with a bowed head) = no face in the picture; every hero frame, no walk-away / ending exemption (Sam: nobody shown from behind)
 INS_HAND_DX, INS_HAND_DY, INS_HAND_UP = 0.22, 0.15, 0.05      # insert_arms: a hand's centre (NDC) may sit this far outside the held item's screen box: sideways (a hand is ~0.15 wide), below it, above its top
-CROWN_TOP = 38.0           # back_view (head down): the top of his head is within this many degrees of the lens direction = we look at his crown (measured on mms: upright 55-100, bowed pickups 10-35)
+CROWN_TOP = 50.0           # back_view (head down): the top of his head is within this many degrees of the lens direction = we look at his crown (measured on mms: upright 55-100, bowed pickups 10-35)
+BACK_A3_MAX = 58.0         # Dec 11 w17 (switch w16 cloud 48821670145 sheet: shots 3 / 14 showed the crown / back of his head at 3D 60-62 deg, el 35-43 (a high lens), top 44-48: passed under 63 / 38): the 3D angle bar is 58 and the crown bar 50 (tightened; faces seen from a high lens vanish earlier than from level)
 BACK_MIN_HERO = 12.0       # back_view only judges a hero at least this big (% of the frame height): a 9% dollhouse figure has no readable face either way
 FRAME_DARK = 30            # mean luma of a whole world still under this = the camera is inside something / an empty frame
 
@@ -323,7 +324,7 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "ending_presenting", "shot": sh, "frame": f, "detail": f"ending: faces the lens (facing {p['facing']}) with his hands still on the object (limb {p.get('limb')}, pose {p.get('pose')}): present, not work (place the last piece, plant, measure)"})
             fd = p.get("fdir")      # Dec 11 back_view: the head's own frame (probe.ts fdir) against the lens
             if fd and hd_ and hd_[4] and float(h.get("hPct") or 0) >= BACK_MIN_HERO:
-                if max(float(fd.get("ang") or 0), float(fd.get("a3") or 0)) > BACK_ANG_MAX:
+                if float(fd.get("ang") or 0) > BACK_ANG_MAX or float(fd.get("a3") or 0) > BACK_A3_MAX:
                     fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"his head points {float(fd.get('ang') or 0):.0f} deg (3D {float(fd.get('a3') or 0):.0f}) off the lens (> {BACK_ANG_MAX:.0f}): filmed from behind / bowed away, no face in the picture (pose {p.get('pose')}, act {p.get('act')})"})
                 elif float(fd.get("top", 180)) < CROWN_TOP:
                     fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"head down: the top of his head is {float(fd['top']):.0f} deg from the lens (< {CROWN_TOP:.0f}): we see his crown, not his face (pose {p.get('pose')}, act {p.get('act')})"})

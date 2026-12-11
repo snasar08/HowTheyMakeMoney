@@ -264,10 +264,10 @@ const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: numb
   return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return last.hero; }, tick: () => { const n = Math.min(maxN, 1 + (last.c % 3) + (last.placed ? 1 : 0)); minis.forEach((p, k) => { p.visible = k < n; }); }, tools: [heap, ...minis] as THREE.Object3D[] };
 };
 const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8 };
-/** a straight tower of the story's prop (touching layers), `Ht` metres high; returns the group + its real top */
+/** Dec 11 w17 (switch w16 sheet: the console tower was a leaning zig-zag, every layer yawed k*0.5 and shifted): a NEAT straight column, all layers on one axis and one yaw (only the moon's tower leans, on purpose). A straight tower of the story's prop (touching layers), `Ht` metres high; returns the group + its real top */
 const towerOf = (th: WTheme, Ht: number, lean = false): { g: THREE.Group; top: number } => {
   const g = new THREE.Group(), sc = 2.0, step = (PROP_H[th.prop] ?? 1.0) * sc, NS = Math.max(4, Math.round(Ht / step));
-  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2), q = k / NS; p.scale.setScalar(sc); p.position.set(Math.sin(k * 1.7) * 0.08 - (lean ? q * q * 16 : 0), 0.05 + k * step, lean ? -q * q * 6 : 0); p.rotation.set(0, k * 0.5, lean ? Math.sin(k * 1.3) * 0.06 + q * 0.18 : Math.sin(k * 1.3) * 0.02); g.add(p); }
+  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2), q = k / NS; p.scale.setScalar(sc); p.position.set(lean ? -q * q * 16 : 0, 0.05 + k * step, lean ? -q * q * 6 : 0); p.rotation.set(0, 0, lean ? Math.sin(k * 1.3) * 0.06 + q * 0.18 : 0); g.add(p); }
   return { g, top: NS * step };
 };
 /** a thin flag on a pole at (x, y, z): marks the top of a thing so two tops can be compared */
@@ -418,7 +418,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       refLabel(g, "EVEREST 8.8 KM", E[0], eh + 2.6, E[2], 2.6); const cc = F(phi, 4, 2, tw.top / 2);
       wideS = { c: [cc[0], cc[1], cc[2]] as V3, hw: 4 + eh * 0.9 + 6, hh: tw.top / 2 + 4 };
     }
-    const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
+    // Dec 11 w17 (switch w16 sheet: copies spinning down the tower = clutter): no falling copies, the tower is built by his hands only
     const S = F(phi, -5.6, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     heapAt(pr, th, 2, 1.4).children.slice().forEach((c) => heap.add(c));
     const K = F(phi, 2.8, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
@@ -427,8 +427,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       tools: [...mini, heap],
       heroAt: (t) => { last = carryCycle(t, A, B, phi); return last.hero; },      // round 10: every class (the far wide too) stacks bricks with his hands on them, never patrols
-      tick: (t) => { const n = Math.min(maxN, 2 + (last.c % 3) + (last.placed ? 1 : 0)); mini.forEach((p, k) => { p.visible = k < n; });
-        fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(tw.top + 22, tw.top + 1.4, u), 0); p.rotation.y = t * 3; }); } };
+      tick: (t) => { const n = Math.min(maxN, 2 + (last.c % 3) + (last.placed ? 1 : 0)); mini.forEach((p, k) => { p.visible = k < n; }); } };
   }
   if (base === "thing" || base === "moon") {
     const nm = base === "moon" ? "moon" : key.slice(6), act = PART_ACTS[nm];
