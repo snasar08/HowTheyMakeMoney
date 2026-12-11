@@ -4,7 +4,7 @@ Stills only: no voice / TTS (the props carry the shot timings), no upload, no po
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
-Job time (Dec 10): {"budget_min": 32, "confirm": "reuse" | "full"} - the plan-time framing gets at most 30% of the budget, the shot search stops (keeping its best plan so far) when its next render plus the confirm would pass the budget, the confirm render redoes only the gate
+Job time (Dec 10): {"budget_min": 32, "confirm": "reuse" | "full"} - the plan-time framing gets at most 50% of the budget (was 30%: redbull parts out_of_time), the shot search stops (keeping its best plan so far) when its next render plus the confirm would pass the budget, the confirm render redoes only the gate
   frames whose line changed after the search rendered them ("full" renders them all); RENDER_SLOTS (set by the workflow) = parallel stills.mjs processes. The log prints [budget] lines with the time each phase took.
 usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
        python ci/run_gate.py [ci/gate_job.json] --matrix      print the GitHub Actions matrix {"include": [{"idx": 0, "name": "..."}, ...]}
@@ -93,7 +93,7 @@ def main() -> int:
         from pipeline import world_plan as wpl
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         if wpl.available():
-            r0 = wpl.solve(pj, deadline=T0 + budget * 0.30)      # measuring runs stop at 30% of the budget: the part it has not solved is left to the shot search / the gate
+            r0 = wpl.solve(pj, deadline=T0 + budget * 0.50)      # measuring runs stop at 50% of the budget (Dec 11 w10, cloud 48762743109: redbull stopped at 30% = 591 s with parts 10 / 13 / 15 never measured (out_of_time, tried 0 = the face_covered 3 + similar_shot 1 fails) while the shot search then used 800 s and accepted nothing in all three reels; a plan that settles sooner stops sooner): the part it has not solved is left to the shot search / the gate
             Path(props).write_text(json.dumps(pj), encoding="utf-8")
             Path(prefix).parent.mkdir(parents=True, exist_ok=True)
             Path(f"{prefix}world_plan.json").write_text(json.dumps(r0, indent=1, default=str), encoding="utf-8")
