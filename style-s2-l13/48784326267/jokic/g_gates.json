@@ -1,0 +1,74 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 735,
+   "detail": "torso hue 70 sat 0.34 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "no_person",
+   "shot": 13,
+   "frame": 626,
+   "detail": "nobody is in this mid (0 of the subject's pixels in the frame) and the line does not name a place or object as its subject"
+  },
+  {
+   "rule": "no_person",
+   "shot": 13,
+   "frame": 641,
+   "detail": "nobody is in this mid (0 of the subject's pixels in the frame) and the line does not name a place or object as its subject"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 130,
+   "detail": "shot 2 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 29.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 0: blurred-picture difference 34.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 1: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 686,
+   "detail": "shot 14 looks like shot 7: blurred-picture difference 30.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 735,
+   "detail": "shot 15 looks like shot 7: blurred-picture difference 32.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 39,
+  "hero_pct_median": 64.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.296,
+  "jersey_colour_fails": 1
+ },
+ "round": 0,
+ "quick": false
+}
