@@ -1,0 +1,155 @@
+{
+ "baseline": {
+  "head_edge": 6,
+  "presenting": 4,
+  "face_cut": 3,
+  "idle": 3,
+  "hero_idle": 2,
+  "back_view": 2,
+  "ending_presenting": 2,
+  "body_covered": 1,
+  "hero_off_frame": 1,
+  "similar_shot": 1,
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 4,
+   "part": 4,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "26->25",
+   "was": [
+    "face_cut",
+    "head_edge",
+    "body_covered"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails": "25->23",
+   "was": [
+    "hero_idle",
+    "head_edge",
+    "idle"
+   ]
+  },
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.8
+   },
+   "fails": "23->22",
+   "was": [
+    "head_edge",
+    "presenting",
+    "hero_idle",
+    "head_edge",
+    "presenting",
+    "idle"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails": "22->20",
+   "was": [
+    "back_view",
+    "back_view",
+    "idle"
+   ]
+  }
+ ],
+ "unresolved": [
+  4,
+  7,
+  8,
+  10,
+  12,
+  13,
+  14
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "head_edge": 5,
+  "presenting": 4,
+  "face_cut": 3,
+  "idle": 3,
+  "hero_idle": 2,
+  "ending_presenting": 2,
+  "hero_off_frame": 1
+ },
+ "why": {
+  "4": [
+   "face_cut",
+   "head_edge"
+  ],
+  "7": [
+   "hero_idle",
+   "idle"
+  ],
+  "8": [
+   "presenting"
+  ],
+  "10": [
+   "head_edge",
+   "hero_idle",
+   "idle",
+   "presenting"
+  ],
+  "12": [
+   "idle"
+  ],
+  "13": [
+   "ending_presenting",
+   "face_cut",
+   "head_edge",
+   "presenting"
+  ],
+  "14": [
+   "ending_presenting",
+   "face_cut",
+   "head_edge",
+   "hero_off_frame"
+  ]
+ },
+ "renders": 22,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1274.4,
+ "per_still": 22.9
+}
