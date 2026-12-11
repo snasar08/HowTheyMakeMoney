@@ -2278,6 +2278,13 @@ def hue_shift(hex_colour: str, d: float) -> str:
     return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
 
 
+def EXTRA_TONE_MIX(main: str, n: int) -> tuple:
+    """Dec 11 (L14) the FAR tones, only for the plan check's repair (live_far_levers): 4 / 5 = the zone in a hue a quarter turn either side of his colour, 6 = dusk (walls toward dark navy), 7 = pastel (walls well toward white).
+    Far from tones 0-3 in the blurred picture (colour AND brightness), so a repair finds a background no other shot of the reel has."""
+    return (hue_shift(main, 0.25), 0.5) if n == 4 else (hue_shift(main, -0.25), 0.5) if n == 5 else ("#1d2540", 0.45) if n == 6 else ("#fff6e4", 0.62)
+
+
+FAR_TONES = (4, 5, 6, 7)
 LIVE_TONES = 4      # tone 0 = the zone's own colours, 1 = daylight, 2 = his colour, 3 = the opposite hue
 
 
@@ -2288,7 +2295,7 @@ def live_tone(th: dict, n: int) -> dict:
     if n <= 0:
         return th
     main = th.get("main") if isinstance(th.get("main"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", th.get("main")) else "#7a4ab0"
-    tgt, k = ("#ffffff", 0.32) if n == 1 else (main, 0.5) if n == 2 else (hue_shift(main, 0.5), 0.45)      # tone 3 (Dec 11): the same place in the OPPOSITE hue of his colour (a 4th colour per zone)
+    tgt, k = ("#ffffff", 0.32) if n == 1 else (main, 0.5) if n == 2 else (hue_shift(main, 0.5), 0.45) if n == 3 else EXTRA_TONE_MIX(main, n)      # tone 3 (Dec 11): the same place in the OPPOSITE hue of his colour (a 4th colour per zone); 4-7 (L14) = the far-lever tones
     for key in ("wall", "floorA", "floorB", "rug", "ceil"):
         c = th.get(key)
         if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c):
@@ -3116,6 +3123,121 @@ def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
             out.append((2 + (0 if sd else 1), c))
     out.sort(key=lambda x: x[0])
     return [c for _r, c in out][:k]
+
+
+def _far_framings(s: dict, kind: str | None, crowd: bool, txt: str) -> list:
+    """Dec 11 (L14) every FRAMING a room shot can take, as (label, copy of s): its own act camera from the whole pool (both sides, three size classes, front / side wall, three hero places = reverse angle, wide <-> close, other wall),
+    and the picture types face / mid / wide / crowd / prop in every variant of their table (a close-up, a wide with the room, the thing of the line). Guards as live_type_candidates: a figure card or a pop-up mention keeps the room framings,
+    face only for acts that allow it. The shot itself comes first (zone / tone alone)."""
+    out: list = [("same", copy.deepcopy(s))]
+    cards = bool(s.get("cards"))
+    things = any(isinstance(x, dict) and x.get("pop") for x in (s.get("things") or []))
+    own = framing_rules.pair_cut(s) or framing_rules.card_room_needed(s)
+
+    def base() -> dict:
+        c = copy.deepcopy(s)
+        for q in ("pic", "wr", "fr", "pk", "pw", "award", "obj_line", "cam"):
+            c.pop(q, None)
+        return c
+    if not own and not (s.get("act") or {}).get("pins"):
+        desk = kind in ("sign_at_desk", "slap_card", "type_code")
+        pool = live_cam_pool(kind)
+        if cards:
+            pool = [x for x in pool if x[3] == 0.0] or pool
+        if kind in LIVE_FACE_SIDE:
+            pool = [x for x in pool if x[0] == LIVE_FACE_SIDE[kind]] or pool
+        for side, kk, bg, pos in pool:
+            c = base()
+            c["insert"] = False
+            c.pop("insert", None)
+            c["alt"] = {"k": kk, "yaw": max(-0.28, min(0.28, side * bg)) if desk else side * bg, "dy": LIVE_DY.get(kk, 0.1), "dx": pos}
+            out.append((f"cam{side}/{kk}/{bg}/{pos}", c))
+    for ptype, tab in (("wide", WIDE_VARIANTS), ("mid", MID_VARIANTS), ("face", FACE_VARIANTS), ("crowd", CROWD_VARIANTS)):
+        if ptype in PIC_NO_CARD and (cards or things):
+            continue
+        if ptype == "face" and kind in framing_rules.PIC_NO_FACE:
+            continue
+        if ptype == "crowd" and not crowd:
+            continue
+        for v in tab:
+            if ptype == "face" and not framing_rules.face_ok(kind, v):
+                continue
+            c = base()
+            c["pic"], c["insert"] = ptype, True
+            c["fr" if ptype == "face" else "wr"] = dict(v)
+            for q in ("alt",):
+                c.pop(q, None)
+            if ptype in ("wide", "crowd") and crowd:
+                c["crowd"] = True
+            if ptype in PIC_NO_CARD:
+                c["things"] = []
+            out.append((f"{ptype}/{json.dumps(v, sort_keys=True)}", c))
+    if kind and not cards:
+        pw, award = live_prop_for(kind, txt, 0)
+        if pw:
+            c = base()
+            c["pic"], c["insert"], c["pw"], c["award"], c["obj_line"], c["things"] = "prop", True, pw, award, True, []
+            c.pop("alt", None)
+            out.append(("prop", c))
+    return out
+
+
+def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None) -> list:
+    """Dec 11 (L14, cloud 48778111010: the plan check's repair found NO candidate >= 35 from every other shot for jokic 6 / messi 3 / taylor 4 / oprah 2: the alternatives were one lever each - another zone OR a tone OR a camera - so
+    they still looked like the same picture). The FAR levers pull ZONE x TONE x FRAMING together and add what no table had: the far tones (4-7: quarter-turn hues, dusk, pastel), every camera combination (reverse angle, other wall, size jump),
+    every picture type and variant (close-up <-> wide <-> prop). Candidates are ranked by the calibrated prediction (look_pred) against EVERY other shot of the reel, earlier AND later, the best of each zone first
+    (a zone is the lever that moves pixels), `rnd` shifts the sample so a second pass sees other ones. Plan rules are the caller's filter (shot_search.px_check). Returns up to k copies of shot i."""
+    import random
+    s = shots[i]
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    kind = a.get("kind")
+    if s.get("cam") or zone_insert(s) or kind == "open_door" or not s.get("build") or s.get("zi") is None or not zones:
+        return []
+    home = dict(zones[0].get("theme") or {})
+    idx = [q for q, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not zone_insert(x)]
+    seq = [shots[q]["zi"] for q in idx]
+    me = idx.index(i) if i in idx else -1
+    run_ok = lambda c: me < 0 or all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
+    zc = [c for c in range(len(zones)) if (c == s["zi"] or run_ok(c)) and (not kind or live_zone_allows(kind, zones[c]))]
+    crowd = bool(kind in PIC_PERFORM)
+    framings = _far_framings(s, kind, crowd, str(s.get("_txt") or ""))
+    others = [(j, look_of(x)) for j, x in enumerate(shots) if j != i and look_of(x)]
+
+    def free_visit(zz: int) -> int:
+        used_v = {look_key(shots[q])[2] for q in idx if q != i and shots[q]["zi"] == zz and look_key(shots[q])}
+        v0 = int(((zones[zz].get("theme") or {}) if zones[zz].get("kind") or zones[zz].get("corner") else home).get("variant") or 0)
+        return next((v for v in range(5) if (v0 + 2 * v) % 5 not in used_v), 0)
+    rng = random.Random(f"far:{i}:{rnd}:{kind}")
+    combos = [(z, tn, f) for z in zc for tn in (0,) + tuple(range(1, LIVE_TONES)) + FAR_TONES for f in range(len(framings))]
+    rng.shuffle(combos)
+    done = (seen if seen is not None else {}).setdefault(("far", i), set())
+    scored: list = []
+    for z, tn, f in combos[:6000]:
+        key = (z, tn, framings[f][0])
+        if key in done:
+            continue
+        c = copy.deepcopy(framings[f][1])
+        if z != s["zi"] or tn:
+            live_set_zone(c, zones[z], home, free_visit(z), tn)
+        c["zi"] = z
+        me_l = look_of(c)
+        if not me_l or c == s:
+            continue
+        pred = min((look_pred(me_l, ol) - (0.0 if j < i else 3.0) for j, ol in others), default=99.0)
+        scored.append((pred, key, c))
+    scored.sort(key=lambda x: -x[0])
+    groups: dict = {}      # (zone, framing family) -> candidates, best first: the pick takes one of each group in turn, so a pass never is 24 close-ups of one colour
+    for pred, key, c in scored:
+        groups.setdefault((c["zi"], re.split(r"[/\d-]", key[2])[0] or "cam"), []).append((key, c))
+    order = sorted(groups, key=lambda g: -next(p for p, _k, c in scored if (c["zi"], re.split(r"[/\d-]", _k[2])[0] or "cam") == g))
+    out: list = []
+    while len(out) < k and any(groups.values()):
+        for g in order:
+            if groups[g] and len(out) < k:
+                key, c = groups[g].pop(0)
+                done.add(key)
+                out.append(c)
+    return out
 
 
 def live_type_vary(shots: list, zones: list) -> int:

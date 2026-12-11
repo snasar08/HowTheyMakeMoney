@@ -541,7 +541,7 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         return {"skipped": str(e)}
 
 
-def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_frames: int = 0, slots: int | None = None, repair: bool = True, passes: int = 2, log=print) -> dict:
+def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_frames: int = 0, slots: int | None = None, repair: bool = True, passes: int = 3, log=print) -> dict:
     """Dec 11 (L12) PLAN CHECK, run by ci/run_gate.py after the search and BEFORE the full render: the gate's repeated_shot on the tiny in-slot previews of the plan as it stands (plan_pix.check), the table of every close pair (`px_pairs`) logged.
     repair: a shot that repeats an earlier one gets candidates (the search's levers), the previews decide (the farthest from EVERY other shot of the reel, earlier AND later, and >= the search's target 36) and the plan is edited in place;
     then the check runs again (only the changed slots are drawn again). The clock: nothing is drawn when the page + the confirm render would pass the deadline. Never raises (a failure leaves the plan as it was).
@@ -560,32 +560,61 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
         out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
         log(f"[plan_pix] {rep.get('frames')} previews of {rep.get('of')} shots in {rep.get('seconds')} s ({rep.get('per_frame')} s a frame): repeated_shot at plan time {[(f['shot']) for f in rep.get('fails', [])]}, near {[(x['i'], x['j'], x['d']) for x in rep.get('near', [])]}")
         out["repaired"] = []
+        out["cand_stats"] = []
         if repair and rep.get("fails") and not rep.get("skipped"):
             gate = LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
             gate.bind(plan, shots, slots, lambda: (dl, 0.0))
             gate.chosen = {j: shots[j] for j in range(len(shots))}
             variants = live_variants_fn(plan, gate)
+            from . import toon
+            from . import quality_gates as qg
+            far_ids, zones, nz, far_seen = set(), plan.get("live_zones") or [], len(plan.get("live_zones") or []), {}
+            base_b = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
+
+            def plan_ok(cur: list, i: int, c: dict) -> bool:      # a repair candidate may not newly break a PLAN rule (zone run, look_repeat, face too dark, framing ...)
+                old = cur[i]
+                cur[i] = c
+                try:
+                    return not ({(f["rule"], f["shot"]) for f in qg.check_plan(cur, True, nz) if f["rule"] in PLAN_RULES} - base_b)
+                finally:
+                    cur[i] = old
+
+            def far_budget(nbad: int, ps: int) -> int:      # far candidates a failing shot gets in this pass: what the clock allows (a preview ~per_frame s, one page for all), 14 .. 40
+                if dl is None:
+                    return 24
+                left = dl - time.time() - 40
+                return max(6, min(40, int(left / max(1.0, pp.per_frame()) / max(1, nbad) / (passes - ps) / 1.3)))
             for ps in range(passes):
                 bad = sorted({f["shot"] for f in rep["fails"]})
                 if not bad or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
                     break
-                cands = {i: list(variants(shots, i, 12, 1 + ps)) for i in bad}      # (every failing shot's candidates in ONE preview call: a page costs ~17 s before its first picture)
+                n_far = far_budget(len(bad), ps)
+                cands = {}
+                for i in bad:      # (every failing shot's candidates in ONE preview call: a page costs ~17 s before its first picture)
+                    near_c = list(variants(shots, i, 6, 1 + ps))      # the search's one-lever candidates ...
+                    far_c = [c for c in toon.live_far_levers(shots, i, zones, n_far * 3, ps, far_seen) if plan_ok(shots, i, c)][:n_far]      # ... and the FAR ones (L14): zone x tone x framing together
+                    cands[i] = near_c + far_c
+                    far_ids.update(id(c) for c in far_c)
                 gate.preview([(j, shots[j]) for j in range(len(shots))] + [(i, c) for i in bad for c in cands[i]])
                 for i in bad:      # earlier shots first: a pick is judged against the shots as they stand now (picks already taken included), earlier AND later
                     others = [x for x in (gate.pix.get(id(shots[j])) for j in range(len(shots)) if j != i) if x]
                     best = None
+                    ds = []
                     for c in cands[i]:
                         pc = gate.pix.get(id(c))
                         if pc is None or not others:
                             continue
                         d = min(pp.dist(pc, o) for o in others)
+                        ds.append(d)
                         if d >= PX_REPAIR_MIN and (best is None or d > best[0]):
                             best = (d, c)
+                    out["cand_stats"].append({"pass": ps, "shot": i, "tried": len(cands[i]), "drawn": len(ds), "far": sum(1 for c in cands[i] if id(c) in far_ids), "best": round(max(ds), 1) if ds else None, "over_min": sum(1 for d in ds if d >= PX_REPAIR_MIN)})
                     if best is not None:
                         out["repaired"].append({"shot": i, "from": {"zi": shots[i].get("zi"), "view": shots[i].get("view"), "pic": shots[i].get("pic")}, "to": {"zi": best[1].get("zi"), "view": best[1].get("view"), "pic": best[1].get("pic")}, "min_distance": round(best[0], 1)})
                         shots[i].clear()
                         shots[i].update(copy.deepcopy(best[1]))
                         gate.pix[id(shots[i])] = gate.pix.get(id(best[1]))
+                log(f"[plan_pix] pass {ps}: candidates {[(x['shot'], x['tried'], x['far'], x['best'], x['over_min']) for x in out['cand_stats'] if x['pass'] == ps]} (shot, tried, far, best distance, >= {PX_REPAIR_MIN:.0f})")
                 rep = pp.check(plan, shots, slots=slots, deadline=dl)
             out["after"] = {k: rep.get(k) for k in ("fails", "near", "frames", "of", "seconds", "per_frame", "scale", "skipped")}
             out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])

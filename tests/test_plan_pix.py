@@ -220,3 +220,74 @@ def test_the_search_judges_repeats_on_the_in_slot_previews_and_prescreens_candid
     got = {i: p for i, p in pics.items() if p}
     assert not [x for x in pp.pairs(got) if x["i"] in (a, b) and x["j"] in (a, b) and x["d"] < qg.REPEAT_MAD]      # the pair is no longer one picture on the previews
     assert gate.dropped >= 0 and gate.pix
+
+
+# ---- Dec 11 (L14): the FAR levers of the plan check's repair
+def _live_reel():
+    import json as _j
+    from pipeline import toon
+    zones = [{"id": f"z{n}", "kind": "" if n == 0 else "gym", "theme": {"wall": c, "floorA": c, "floorB": c, "rug": c, "ceil": c, "main": "#0e2240", "variant": n}} for n, c in enumerate(("#5d553b", "#dde5ef", "#5971a5", "#9154ab"))]
+    shots = []
+    for i in range(6):
+        shots.append({"a": i * 40, "n": 40, "set": "buildroom", "view": "ms", "chars": [{"look": {}, "at": [0, 0, 0], "pose": "stand"}], "cards": [], "things": [], "zi": i % 4,
+                      "build": {"pieces": [], "theme": dict(zones[i % 4]["theme"])}, "act": {"kind": "raise_trophy"}, "alt": {"k": 0.72, "yaw": 0.25, "dy": 0.2, "dx": 0.0}, "t0": 0})
+    return toon, zones, shots
+
+
+def test_far_levers_pull_zone_tone_and_framing_together_and_do_not_touch_the_plan():
+    import copy as _c
+    toon, zones, shots = _live_reel()
+    before = _c.deepcopy(shots)
+    out = toon.live_far_levers(shots, 2, zones, 30, 0, {})
+    assert shots == before and 10 <= len(out) <= 30
+    tones = {int((c["build"]["theme"]).get("tone") or 0) for c in out}
+    assert tones & set(toon.FAR_TONES), "the far tones (quarter-turn hues, dusk, pastel) are offered"
+    fam = {c.get("pic") or "cam" for c in out}
+    assert len(fam) >= 3, fam      # camera combos AND picture types, not 24 close-ups
+    assert len({c["zi"] for c in out}) >= 3
+    assert any(c.get("pic") is None and (c.get("alt") or {}).get("yaw", 0) * shots[2]["alt"]["yaw"] < 0 for c in out), "the reverse angle"
+    assert all(c != shots[2] for c in out)
+
+
+def test_far_levers_second_pass_sees_other_candidates():
+    toon, zones, shots = _live_reel()
+    seen: dict = {}
+    a = toon.live_far_levers(shots, 1, zones, 12, 0, seen)
+    b = toon.live_far_levers(shots, 1, zones, 12, 1, seen)
+    key = lambda c: json.dumps([c["zi"], c.get("pic"), c.get("alt"), c.get("wr"), c.get("fr"), c["build"]["theme"].get("tone")], sort_keys=True)      # noqa: E731
+    assert not ({key(c) for c in a} & {key(c) for c in b})
+
+
+def test_far_levers_leave_inserts_and_doors_alone():
+    toon, zones, shots = _live_reel()
+    shots[1]["act"] = {"kind": "count_cash", "pins": 1, "obj": "cash"}
+    shots[3]["act"] = {"kind": "open_door"}
+    assert toon.live_far_levers(shots, 1, zones, 10, 0, {}) == [] and toon.live_far_levers(shots, 3, zones, 10, 0, {}) == []
+
+
+def test_far_tones_are_valid_colours_and_differ_from_the_base_tones():
+    toon, zones, _ = _live_reel()
+    th = zones[2]["theme"]
+    cols = {n: toon.live_tone(th, n)["wall"] for n in range(8)}
+    assert all(re.fullmatch(r"#[0-9a-f]{6}", c) for c in cols.values()) and len(set(cols.values())) == 8
+
+
+def test_px_check_logs_candidate_stats_and_offers_far_candidates(monkeypatch, tmp_path):
+    fake = FakePage()
+    _on(monkeypatch, fake, tmp_path)
+    toon, zones, shots = _live_reel()
+    plan = {"live_zones": zones, "slug": "t"}
+    monkeypatch.setattr(ss, "live_variants_fn", lambda plan_, gate=None: (lambda sh, i, k, rnd: []))
+    shots[4]["alt"] = dict(shots[0]["alt"]); shots[4]["zi"] = shots[0]["zi"]; shots[4]["build"] = copy.deepcopy(shots[0]["build"])
+
+    def page(plan_, shots_, chunk, scale):
+        work, out = FakePage()(plan_, shots_, chunk, scale)
+        for j, (_k, slot, sh) in enumerate(chunk):
+            if slot == 4 and sh == shots_[4]:
+                _pic(_look(shots_[0])).save(work / f"p_{j}.jpg")
+        return work, out
+
+    monkeypatch.setattr(pp, "_run_page", page)
+    rep = ss.px_check(shots, plan, slots=1, log=lambda *_a: None)
+    assert rep["cand_stats"] and rep["cand_stats"][0]["far"] > 0 and rep["cand_stats"][0]["tried"] >= rep["cand_stats"][0]["far"]
+    assert rep["repaired"] and rep["repaired"][0]["shot"] == 4
