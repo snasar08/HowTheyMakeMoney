@@ -1,0 +1,146 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 10,
+   "detail": "motion 0.151 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.086 m / 0.6 s, body 0 m, hands 0.02 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 102,
+   "detail": "motion 0.162 m / 0.6 s, body 0 m, hands 0.05 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 758,
+   "detail": "motion 0.086 m / 0.6 s, body 0 m, hands 0.02 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 769,
+   "detail": "motion 0.104 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 786,
+   "detail": "wide cut: arms 0.045 m / 0.6 s (body-relative), body 0 m, hands 0.07 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 790,
+   "detail": "wide cut: arms 0.08 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 18,
+   "frame": 804,
+   "detail": "motion 0.01 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 18,
+   "frame": 816,
+   "detail": "motion 0.006 m / 0.6 s, body 0 m, hands 0.08 m from any prop"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 7,
+   "frame": 325,
+   "detail": "wide picture camera k 1.0 h 1.0: lens 28 deg above him (> 33), predicted hero 35% of the frame (floor 40), elevation + head pitch 20 (> 34): tiny hero / top of his head; keep k <= 1.0 and fit_pic()"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 13,
+   "frame": 602,
+   "detail": "acted cut of 'count_cash': lens about 16 deg above his mouth + head bent 28 deg = 44 (> 34): the top of his head (back_view); lower the camera (alt.dy)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 2,
+   "frame": 90,
+   "detail": "shot 2 repeats act 'sing_stage' within 3 cuts of shot 0 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 14,
+   "frame": 655,
+   "detail": "shot 14 repeats act 'count_cash' within 3 cuts of shot 13 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 13,
+   "frame": 602,
+   "detail": "shot 13 sits in zone #1 in the same colour tone as shot 9: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 16,
+   "frame": 750,
+   "detail": "shot 16 sits in zone #0 in the same colour tone as shot 14: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 8.6% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 257,
+   "detail": "only 8.9% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "shot 9 looks like shot 2: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 633,
+   "detail": "shot 13 looks like shot 9: blurred-picture difference 33.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 0: blurred-picture difference 32.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 26.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 60.4,
+  "hero_pct_median": 69.44999999999999,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 9,
+  "text_off": 0,
+  "min_motion": 0.006,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "quick": false
+}
