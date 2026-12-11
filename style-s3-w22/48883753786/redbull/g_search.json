@@ -1,0 +1,108 @@
+{
+ "baseline": {
+  "head_edge": 5,
+  "wide_unreadable": 4,
+  "back_view": 4,
+  "repeated_shot": 3,
+  "presenting": 2,
+  "payoff_small": 2,
+  "face_cut": 1,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 2,
+   "part": 2,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "22->20",
+   "was": [
+    "head_edge",
+    "presenting",
+    "presenting",
+    "similar_shot",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 4,
+   "part": 4,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": 0.12
+   },
+   "fails": "20->15",
+   "was": [
+    "payoff_small",
+    "wide_unreadable",
+    "back_view",
+    "payoff_small",
+    "wide_unreadable",
+    "back_view"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  4,
+  10,
+  11,
+  12,
+  14
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "stopped": "deadline in round 2",
+ "final": {
+  "head_edge": 5,
+  "back_view": 3,
+  "wide_unreadable": 2,
+  "repeated_shot": 2,
+  "presenting": 1,
+  "face_cut": 1,
+  "similar_shot": 1
+ },
+ "why": {
+  "2": [
+   "head_edge",
+   "presenting",
+   "similar_shot"
+  ],
+  "4": [
+   "back_view"
+  ],
+  "10": [
+   "face_cut",
+   "head_edge",
+   "repeated_shot"
+  ],
+  "11": [
+   "head_edge",
+   "wide_unreadable"
+  ],
+  "12": [
+   "back_view",
+   "head_edge"
+  ],
+  "14": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 17,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1060.7,
+ "per_still": 22.8
+}
