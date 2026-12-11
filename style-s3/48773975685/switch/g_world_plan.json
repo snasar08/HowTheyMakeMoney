@@ -1,0 +1,111 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "face_covered"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "wide",
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.6,
+  "2": 1.8,
+  "3": 0.0,
+  "4": 0.6,
+  "5": 0.6,
+  "6": 0.0,
+  "7": 3.0
+ },
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "3": [
+   0.1,
+   0
+  ],
+  "4": [
+   0.2,
+   2
+  ],
+  "6": [
+   0.26,
+   2
+  ],
+  "7": [
+   0.27,
+   6
+  ],
+  "8": [
+   0.19,
+   2
+  ],
+  "9": [
+   0.19,
+   8
+  ],
+  "10": [
+   0.21,
+   7
+  ],
+  "11": [
+   0.17,
+   2
+  ],
+  "12": [
+   0.23,
+   1
+  ],
+  "13": [
+   0.33,
+   1
+  ],
+  "15": [
+   0.25,
+   3
+  ]
+ },
+ "repeat_risk": {
+  "13": [
+   0.33,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 23,
+ "ok": false
+}

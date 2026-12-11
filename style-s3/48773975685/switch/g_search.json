@@ -1,0 +1,165 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "wide_unreadable": 2,
+  "occlusion": 2,
+  "face_dark": 2,
+  "vignette": 2,
+  "face_covered": 1,
+  "back_view": 1,
+  "payoff_small": 1
+ },
+ "accepted": [
+  {
+   "shot": 0,
+   "part": 0,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.12
+   },
+   "fails": "15->14",
+   "was": [
+    "vignette",
+    "vignette"
+   ]
+  },
+  {
+   "shot": 5,
+   "part": 5,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.12
+   },
+   "fails": "14->12",
+   "was": [
+    "wide_unreadable",
+    "wide_unreadable",
+    "face_dark",
+    "face_dark"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.12
+   },
+   "fails": "12->11",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "11->10",
+   "was": [
+    "occlusion",
+    "occlusion",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 14,
+   "part": 14,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.12
+   },
+   "fails": "10->9",
+   "was": [
+    "back_view",
+    "payoff_small"
+   ]
+  },
+  {
+   "shot": 6,
+   "part": 6,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "9->8",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  0,
+  2,
+  5,
+  10,
+  14
+ ],
+ "rounds": 1,
+ "scale": "0.4",
+ "stopped": "deadline in round 0",
+ "final": {
+  "face_covered": 2,
+  "wide_unreadable": 2,
+  "face_cut": 1,
+  "head_edge": 1,
+  "payoff_small": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "0": [
+   "face_covered"
+  ],
+  "2": [
+   "face_covered",
+   "repeated_shot"
+  ],
+  "5": [
+   "wide_unreadable"
+  ],
+  "10": [
+   "face_cut",
+   "head_edge"
+  ],
+  "14": [
+   "payoff_small"
+  ]
+ },
+ "renders": 9,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 770.4,
+ "per_still": 22.5
+}
