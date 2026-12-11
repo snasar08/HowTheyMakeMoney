@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 from . import lp_hero
-from .room_kits import LIVE_REPEAT_WINDOW, LIVE_ACTION_ACTS, LIVE_PASSIVE_ACTS, LIVE_LINE_ACTS, INDOOR_ACTS, OUTDOOR_ZONE_KINDS, OUTDOOR_SETS
+from .room_kits import mix, LIVE_REPEAT_WINDOW, LIVE_ACTION_ACTS, LIVE_PASSIVE_ACTS, LIVE_LINE_ACTS, INDOOR_ACTS, OUTDOOR_ZONE_KINDS, OUTDOOR_SETS
 
 FPS = 30
 SKIN = {"light": "#f5c9a0", "tan": "#d9a577", "brown": "#a8744a", "dark": "#6b4630"}
@@ -2199,6 +2199,7 @@ def live_picture_cycle(shots: list) -> int:
 
 
 ZONE_DIM = {"mirror": 0.7, "studio": 0.25, "bus": 0.4, "gym": 0.8, "press": 0.5, "board": 0.8, "lab": 0.8, "edit": 0.25}      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
+#      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
 ZONE_AUDIENCE = ("field", "press")      # zones where a crowd of fans can stand behind the picture (the home room keeps its own)
 LIVE_PARTNER_ACTS = ("handshake_deal", "hire", "staff_in", "ring_bell")      # = quality_gates.PARTNER_ACTS
 LIVE_ZONE_RUN = 2        # never more than this many non-insert shots in a row in one zone
@@ -2206,12 +2207,37 @@ LIVE_SIDES, LIVE_SIZES, LIVE_BG, LIVE_POS = (1, -1), (0.6, 0.72, 0.85), (0.25, 0
 LIVE_DY = {0.6: 0.3, 0.72: 0.2, 0.85: 0.1}
 
 
+def live_cam_pool(kind: str | None) -> list:
+    """the (camera side, size class, background, hero position) combinations an acted cut may use (a partner act stays centred and not the closest size)"""
+    import itertools
+    pool = list(itertools.product(LIVE_SIDES, LIVE_SIZES, LIVE_BG, LIVE_POS))
+    if kind in LIVE_PARTNER_ACTS:
+        return [c for c in pool if c[3] == 0.0 and c[1] >= 0.72]
+    return pool
+
+
 def zone_insert(s: dict) -> bool:
     """a shot whose picture has no room behind it (the hand insert rig draws forearms + the object only): it does not count in a zone run"""
     return bool((s.get("act") or {}).get("pins"))
 
 
-def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) -> None:
+def live_tone(th: dict, n: int) -> dict:
+    """Dec 10 (repeated_shot: 4 zones for 16 room shots = every zone 4 times): the same place at another time. Tone 1 = daylight (walls / floors a third toward white), tone 2 = his colour (walls / floors halfway to his main colour).
+    Both keep the zone's own decor and never darker than tone 0 by more than a little: a revisit differs in COLOUR, not only in layout (zone_colour reads the result)"""
+    th = dict(th)
+    if n <= 0:
+        return th
+    main = th.get("main") if isinstance(th.get("main"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", th.get("main")) else "#7a4ab0"
+    tgt, k = ("#ffffff", 0.32) if n == 1 else (main, 0.5)
+    for key in ("wall", "floorA", "floorB", "rug", "ceil"):
+        c = th.get(key)
+        if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+            th[key] = mix(c, tgt, k)
+    th["tone"] = n
+    return th
+
+
+def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0, tone: int | None = None) -> None:
     """put a room shot into zone `z` (a room_kits.live_zones row): the zone's theme (decor + palette in his colours), and in a zone away from home the wall-mounted pieces are not drawn (the zone has its own walls)"""
     b = s.get("build")
     if not b:
@@ -2221,6 +2247,9 @@ def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0) ->
         th = dict(home)
     if visit:      # the zone is entered AGAIN later in the reel: another real layout variant of the same place (other back wall / floor pattern / ceiling / decor side), never the same background twice
         th["variant"] = (int(th.get("variant") or 0) + 2 * visit) % 5
+    t = min(visit, 2) if tone is None else tone
+    if t:
+        th = live_tone(th, t)
     b["theme"] = th
     away = bool(z.get("kind"))
     if z.get("kind") and z["kind"] not in ZONE_AUDIENCE:
@@ -2675,6 +2704,174 @@ def live_run_look(shots: list, zones: list) -> int:
     return n
 
 
+# ---- Dec 10 round 2: the VARIETY BUDGET. repeated_shot came back 4-9 times a reel because the planner only compared a shot with its neighbours (window 2-4): the 13th shot of a reel looked like the 1st (same home room, same size).
+# Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
+# against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
+LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
+SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
+
+
+def look_of(s: dict) -> dict | None:
+    """the look of a non-insert room / set shot, None for an insert or a door exit"""
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    if zone_insert(s) or s.get("cam") or s.get("insert") or a.get("kind") == "open_door":
+        return None
+    th = (s.get("build") or {}).get("theme") if s.get("build") else None
+    if s.get("build"):
+        col = zone_colour({"theme": th or {}, "kind": (th or {}).get("zone")})
+        place = str((th or {}).get("zone") or "home")
+    else:
+        col, place = SET_COLOUR.get(str(s.get("set") or ""), (128, 128, 128)), "set:" + str(s.get("set") or "")
+    alt, pic = s.get("alt") or {}, s.get("pic")
+    wr, fr = s.get("wr") or {}, s.get("fr") or {}
+    if pic == "face":
+        size, yaw, pos = 0.3 * float(fr.get("dk", 1.0)), float(fr.get("an", 0.0)), float(fr.get("sx", 0.0))
+    elif pic in ("mid",):
+        size, yaw, pos = float(wr.get("k", 0.5)), float(wr.get("a", 0.0)), float(wr.get("sx", 0.0))
+    elif pic in ("wide", "crowd"):
+        size, yaw, pos = 0.3 + float(wr.get("k", 1.0)), float(wr.get("a", 0.0)), float(wr.get("sx", 0.0))
+    elif pic:
+        size, yaw, pos = 0.9, 0.0, 0.0
+    else:
+        size, yaw, pos = float(alt.get("k", 1.0)), float(alt.get("yaw") or 0.0), float(alt.get("dx") or 0.0)
+    return {"col": col, "place": place, "size": size, "yaw": yaw, "pos": pos, "pic": pic}
+
+
+def look_points(a: dict, b: dict) -> int:
+    """how many points apart two looks are (>= LOOK_NEAR / LOOK_FAR = told apart by the gate's blurred-picture measure, as far as the proxy knows)"""
+    d = (sum((x - y) ** 2 for x, y in zip(a["col"], b["col"])) ** 0.5) / 441.7
+    pts = 2 if d >= ZONE_SIMILAR else 1 if d >= 0.10 else 0
+    ds = abs(a["size"] - b["size"])
+    pts += 2 if ds >= 0.45 else 1 if ds >= 0.2 else 0
+    dy = abs(a["yaw"] - b["yaw"])
+    pts += 1 if (dy >= 0.4 or (a["yaw"] * b["yaw"] < 0 and dy >= 0.3)) else 0
+    pts += 1 if abs(a["pos"] - b["pos"]) >= 0.4 else 0
+    pts += 1 if (a["pic"] != b["pic"] and (a["pic"] in ("face", "mid") or b["pic"] in ("face", "mid"))) else 0
+    return pts
+
+
+def look_deficit(shots: list, i: int) -> int:
+    """points still missing for shot i against the shots before it (0 = the shot is told apart from all of them)"""
+    me = look_of(shots[i])
+    if me is None:
+        return 0
+    idx = [j for j in range(i) if look_of(shots[j]) is not None]
+    miss = 0
+    for r, j in enumerate(reversed(idx)):
+        need = LOOK_NEAR if r < LOOK_WINDOW else LOOK_FAR
+        miss += max(0, need - look_points(me, look_of(shots[j])))
+    return miss
+
+
+def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None) -> list:
+    """up to k NEW copies of shot i with other levers pulled (the act, the line and the cards stay): another zone of his world (far in colour from its neighbours first, the act's indoor rule and the zone run kept),
+    another tone of the zone (a revisit in other light / colour), another camera combination (a partner act: further back), another face / mid / wide picture variant, a pitch shot's own camera. Used by live_variety (planner) and shot_search.live_variants_fn (render search)."""
+    import random
+    s = shots[i]
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    kind = a.get("kind")
+    if s.get("cam") or zone_insert(s) or s.get("insert") or kind == "open_door":
+        return []
+    build = bool(s.get("build") and s.get("zi") is not None and zones)
+    if not build and not (s.get("alt") and kind and not s.get("pic")):
+        return []
+    home = dict(zones[0].get("theme") or {}) if zones else {}
+    idx = [q for q, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not zone_insert(x)]
+    zs = [None]
+    if build:
+        seq = [shots[q]["zi"] for q in idx]
+        me = idx.index(i) if i in idx else -1
+        run_ok = lambda c: me < 0 or all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
+        near = [shots[q]["zi"] for q in idx if q != i and abs(q - i) <= 2]
+        zc = [c for c in range(len(zones)) if c != s["zi"] and run_ok(c) and (not kind or live_zone_allows(kind, zones[c]))]
+        zc.sort(key=lambda c: -min([zone_distance(zones[c], zones[z]) for z in near] or [1.0]))
+        zs = [None] + zc
+    levers: list = [None]
+    pic = s.get("pic")
+    if not pic and kind and not a.get("pins"):
+        pool = live_cam_pool(kind)
+        if kind in LIVE_FACE_SIDE:
+            pool = [c for c in pool if c[0] == LIVE_FACE_SIDE[kind]] or pool
+        if s.get("cards"):
+            pool = [c for c in pool if c[3] == 0.0] or pool
+        levers += [("alt", c) for c in pool]
+    elif pic == "face":
+        levers += [("fr", dict(v)) for v in FACE_VARIANTS]
+    elif pic == "mid":
+        levers += [("wr", dict(v)) for v in MID_VARIANTS]
+    elif pic in ("wide", "crowd"):
+        levers += [("wr", dict(v)) for v in (WIDE_VARIANTS if pic == "wide" else CROWD_VARIANTS)]
+    if build:
+        levers += [("tone", 1), ("tone", 2)]
+    rng = random.Random(f"{i}:{rnd}:{kind}:{pic}")
+    done = (seen if seen is not None else {}).setdefault(i, set())
+    out: list = []
+    order = [(z, lv) for z in zs for lv in levers if not (z is None and lv is None)]
+    rng.shuffle(order)
+    if build:
+        order.sort(key=lambda zl: (zs.index(zl[0]) // 2) if zl[0] is not None else 99)      # the zones farthest in colour from the neighbours first, the lever varies at random inside
+    order += [(z, lv) for z, lv in order[:0]]
+    for z, lv in order:
+        if len(out) >= k:
+            break
+        key = json.dumps([z, lv], default=str)
+        if key in done:
+            continue
+        done.add(key)
+        c = copy.deepcopy(s)
+        tone = lv[1] if (lv and lv[0] == "tone") else None
+        if z is not None and z != s["zi"]:
+            visit = sum(1 for q in idx if q < i and shots[q]["zi"] == z)
+            live_set_zone(c, zones[z], home, min(visit, 2), tone)
+            c["zi"] = z
+        elif tone is not None:
+            live_set_zone(c, zones[s["zi"]], home, min(sum(1 for q in idx if q < i and shots[q]["zi"] == s["zi"]), 2), tone)
+        if lv and lv[0] == "alt":
+            side, kk, bg, pos = lv[1]
+            desk = kind in ("sign_at_desk", "slap_card", "type_code")
+            alt = dict(c.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
+            alt["yaw"], alt["k"], alt["dy"], alt["dx"] = (max(-0.28, min(0.28, side * bg)) if desk else side * bg), kk, LIVE_DY.get(kk, 0.1), pos
+            c["alt"] = alt
+        elif lv and lv[0] == "fr":
+            c["fr"] = dict(lv[1])
+        elif lv and lv[0] == "wr":
+            c["wr"] = dict(lv[1])
+        if c != s:
+            out.append(c)
+    return out
+
+
+def live_variety(shots: list, zones: list) -> int:
+    """Dec 10 round 2 (the variety budget): in order, every shot whose look is not told apart from the shots before it (look_deficit > 0) takes the candidate lever set with the smallest deficit, never one that breaks a plan rule
+    (zone run, act / zone repeat, act run look ...). Two passes. Returns how many shots changed."""
+    from . import quality_gates as qg
+    nz = len(zones)
+    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors")
+    base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+    n = 0
+    seen: dict = {}
+    for rnd in range(2):
+        for i in range(len(shots)):
+            d0 = look_deficit(shots, i)
+            if d0 <= 0:
+                continue
+            best, bd = None, d0
+            for c in live_levers(shots, i, zones, 30, rnd, seen):
+                old = shots[i]
+                shots[i] = c
+                d = look_deficit(shots, i)
+                ok = d < bd and not ({(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules} - base)
+                shots[i] = old
+                if ok:
+                    best, bd = c, d
+                if bd == 0:
+                    break
+            if best is not None:
+                shots[i] = best
+                n += 1
+    return n
+
+
 def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
     """Dec 10: shot i's whole line (its run of cuts with the same act) plays `kind` instead; hand inserts keep their object rig. Returns the shots changed"""
     run = next((r for r in act_runs(shots) if i in r), [i])
@@ -2965,6 +3162,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         act_judge.plan(shots)      # Dec 10 (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
+        live_variety(shots, zones or [])      # Dec 10 round 2: the variety budget: every shot differs from EVERY earlier one (colour / size / side / position points), not only its neighbours
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
     if live:
         live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)

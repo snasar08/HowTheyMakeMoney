@@ -149,7 +149,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     Returns {"renders", "cached", "failed", "seconds", "shots": n searched, "changed": [...], "unresolved": [...]}"""
     t0 = time.time()
     gate = gate or LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
-    k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
+    k = k or int(os.environ.get("SHOT_SEARCH_K", "8"))
     rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "2"))
     render = render or stills_renderer
     slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
@@ -291,74 +291,24 @@ PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide
 
 
 def live_variants_fn(plan: dict):
-    """variants() for the LIVE planner: a room shot (an acted cut or a face / mid picture, not a hand insert, not an explicit camera) is tried in the other zones of his world (the act's indoor rule kept, never a 3rd shot in a row in
-    one zone, farthest in colour from its neighbours first) and with other camera combinations of the place track (side x size x background x hero position; a face picture steps to another size, a mid picture to another variant).
-    The act, the line, the cards stay."""
-    import itertools
+    """variants() for the LIVE planner: the levers of toon.live_levers (Dec 10 round 2: zone, zone TONE, camera combination, face / mid / wide picture variant, a pitch shot's own camera), the candidates ordered by the planner's
+    look points (toon.look_deficit: a candidate that is told apart from more earlier shots first). The act, the line, the cards stay."""
     from . import toon
     zones = plan.get("live_zones") or []
-    home = dict(zones[0].get("theme") or {}) if zones else {}
-    pool = list(itertools.product(toon.LIVE_SIDES, toon.LIVE_SIZES, toon.LIVE_BG, toon.LIVE_POS))
     seen: dict = {}
 
-    def eligible(s: dict) -> bool:
-        return bool(s.get("build") and not s.get("cam") and s.get("zi") is not None and not toon.zone_insert(s) and not s.get("insert"))
-
     def variants(shots: list, i: int, k: int, rnd: int) -> list:
-        s = shots[i]
-        if not eligible(s) or not zones:
-            return []
-        a = s.get("act") if isinstance(s.get("act"), dict) else {}
-        kind = a.get("kind")
-        idx = [q for q, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not toon.zone_insert(x)]
-        seq = [shots[q]["zi"] for q in idx]
-        me = idx.index(i)
-        run_ok = lambda c: all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
-        near = [shots[q]["zi"] for q in idx if q != i and abs(q - i) <= 2]
-        zs = [c for c in range(len(zones)) if (c == s["zi"] or (run_ok(c) and (not kind or toon.live_zone_allows(kind, zones[c]))))]
-        zs.sort(key=lambda c: -min([toon.zone_distance(zones[c], zones[z]) for z in near] or [1.0]))
-        rng = random.Random(f"{i}:{rnd}:{kind}")
-        cams: list = [None]
-        if not s.get("pic") and kind and kind != "open_door" and not a.get("pins"):
-            partner = kind in toon.LIVE_PARTNER_ACTS
-            desk = kind in ("sign_at_desk", "slap_card", "type_code")
-            cams = [c for c in pool if not partner or (c[3] == 0.0 and c[1] >= 0.72)]
-            rng.shuffle(cams)
-        elif s.get("pic") == "face":
-            cams = [("fr", d) for d in (1.5, 1.0, 1.25)]
-        elif s.get("pic") == "mid":
-            cams = [("wr", d) for d in (0.9, 0.5, 1.2)]
-        else:
-            desk = False
-        out: list = []
-        done = seen.setdefault(i, set())
-        order = [(z, c) for c in cams for z in zs]
-        rng.shuffle(order)
-        order.sort(key=lambda zc: zs.index(zc[0]) // 2)      # farthest-colour zones first, the camera varies at random inside
-        for z, cam in order:
-            if len(out) >= k:
-                break
-            key = json.dumps([z, cam], default=str)
-            if key in done:
-                continue
-            done.add(key)
-            c = copy.deepcopy(s)
-            if z != s["zi"]:
-                visit = sum(1 for q in idx if q < i and shots[q]["zi"] == z)
-                toon.live_set_zone(c, zones[z], home, min(visit, 2))
-                c["zi"] = z
-            if cam is not None and isinstance(cam, tuple) and len(cam) == 4:
-                side, kk, bg, pos = cam
-                alt = dict(c.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
-                alt["yaw"], alt["k"], alt["dy"], alt["dx"] = (max(-0.28, min(0.28, side * bg)) if desk else side * bg), kk, toon.LIVE_DY[kk], pos
-                c["alt"] = alt
-            elif cam is not None and cam[0] == "fr":
-                c["fr"] = {**(c.get("fr") or {}), "dk": cam[1]}
-            elif cam is not None and cam[0] == "wr":
-                c["wr"] = {**(c.get("wr") or {}), "k": cam[1], "h": 1.0 if cam[1] >= 0.9 else (c.get("wr") or {}).get("h", 0.5)}
-            if c != s:
-                out.append(c)
-        return out
+        cands = toon.live_levers(shots, i, zones, max(k * 4, 12), rnd, seen)
+
+        def score(c):
+            old = shots[i]
+            shots[i] = c
+            try:
+                return toon.look_deficit(shots, i)
+            finally:
+                shots[i] = old
+        cands.sort(key=score)
+        return cands[:k]
 
     return variants
 
@@ -370,7 +320,7 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         before = copy.deepcopy(shots)
         nz = len(plan.get("live_zones") or [])
         base_fails = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
-        rep = search(shots, plan, live_variants_fn(plan), LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "5")),
+        rep = search(shots, plan, live_variants_fn(plan), LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "8")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3")), **kw)
         for _ in range(3):
             hit = {f["shot"] for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails}
