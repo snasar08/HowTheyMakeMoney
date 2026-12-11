@@ -1,0 +1,189 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "body_covered",
+   "shot": 8,
+   "frame": 335,
+   "detail": "33% of his body is hidden behind CylinderGeometry (> 15%)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 8,
+   "frame": 335,
+   "detail": {
+    "name": "CylinderGeometry",
+    "area": 0.158,
+    "dist": 11.25
+   }
+  },
+  {
+   "rule": "head_edge",
+   "shot": 8,
+   "frame": 351,
+   "detail": "head circle at 0.70,-0.07 radius 0.28 x / 0.16 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 10,
+   "frame": 425,
+   "detail": "face at 1.27,0.24"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 425,
+   "detail": "face circle at 1.27,0.24 radius 0.22 x / 0.12 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 10,
+   "frame": 425,
+   "detail": "head circle at 1.27,0.18 radius 0.30 x / 0.17 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 10,
+   "frame": 425,
+   "detail": [
+    0.46,
+    -0.412,
+    1.668,
+    0.4
+   ]
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 569,
+   "detail": "60% of his head is hidden behind CylinderGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 13,
+   "frame": 585,
+   "detail": "40% of his head is hidden behind CylinderGeometry"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 6,
+   "frame": 243,
+   "detail": "looks like shot 5: same size class, camera angle 9 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 197,
+   "detail": "looks like shot 2: SSIM 0.63 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 10.8,
+  "hero_pct_median": 38.4,
+  "small_shots": [],
+  "occlusions": 1,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 2,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 2,
+  "body_covered": 1,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.125,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.12,
+   0
+  ],
+  "2": [
+   -0.08,
+   0
+  ],
+  "3": [
+   0.24,
+   0
+  ],
+  "4": [
+   0.14,
+   3
+  ],
+  "5": [
+   0.63,
+   2
+  ],
+  "6": [
+   0.38,
+   5
+  ],
+  "7": [
+   0.36,
+   6
+  ],
+  "8": [
+   0.21,
+   1
+  ],
+  "9": [
+   0.17,
+   8
+  ],
+  "10": [
+   0.33,
+   6
+  ],
+  "11": [
+   0.23,
+   9
+  ],
+  "12": [
+   0.17,
+   11
+  ],
+  "13": [
+   0.24,
+   3
+  ],
+  "14": [
+   0.33,
+   10
+  ],
+  "15": [
+   0.38,
+   6
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 28,
+ "rendered": 4
+}
