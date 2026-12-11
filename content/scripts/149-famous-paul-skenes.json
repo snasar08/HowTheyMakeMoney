@@ -7,7 +7,7 @@
   "hook_style": "surprise",
   "title_style": "number",
   "theme": "clean_navy",
-  "status": "ready",
+  "status": "delivered",
   "score": 90,
   "title": "17 Fastballs Earned a Cadet $9.2 Million",
   "name_card": "Paul Skenes",
@@ -282,5 +282,115 @@
   "hook_rules": "nov23",
   "angle": "Treats the record bonus as a puzzle about an Air Force cadet and answers it with one number, 17 fastballs, not a rags-to-riches arc.",
   "story_rules": "dec10",
-  "length_test": "long"
+  "length_test": "long",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "Dh62cpCN5Pk",
+    "url": "https://youtube.com/shorts/Dh62cpCN5Pk",
+    "post_at": "2026-12-12T12:00:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-11T07:32:28.290979+00:00",
+    "seconds": 32.48,
+    "eyes": {
+      "score": 8,
+      "problems": [
+        "The narration mentions '17 fastballs' and '9.2 million dollars', but the scoreboard in the background displays '4 9 3' throughout the video, which is confusing and contradicts the visual context of the story.",
+        "The narration says 'He won Rookie of the Year... Yet a year later, he won the Cy Young too', but the video ends with a confusing segment about 'Skenes or Ohtant?' which is not mentioned in the narration and feels like a separate, unrelated topic."
+      ],
+      "best_fix": "Update the background scoreboard to display relevant numbers (like 17 or 9.2) or remove the scoreboard entirely to avoid viewer confusion, and ensure the final segment aligns with the narration.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "arms_wide_big",
+          "frames": "0-92",
+          "clear": true,
+          "why": "The character is shown with arms wide in a celebratory or shocked pose."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "93-210",
+          "clear": true,
+          "why": "The character is shown in a standing pose with a surprised expression."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "211-330",
+          "clear": true,
+          "why": "The character is clearly holding and lifting a trophy."
+        },
+        {
+          "kind": "shrug_small",
+          "frames": "331-444",
+          "clear": true,
+          "why": "The character is shown in a pose consistent with a shrug."
+        },
+        {
+          "kind": "trophy_lift",
+          "frames": "445-576",
+          "clear": true,
+          "why": "The character is again shown lifting a trophy."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "577-655",
+          "clear": true,
+          "why": "The character is shown pointing upwards."
+        },
+        {
+          "kind": "jaw_drop_step",
+          "frames": "656-734",
+          "clear": true,
+          "why": "The character is shown in a surprised pose."
+        },
+        {
+          "kind": "arms_wide_big",
+          "frames": "735-883",
+          "clear": true,
+          "why": "The character is shown with arms wide again."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 0 @37: jump inside shot (25) - something teleports?",
+      "shot 1 @39: jump inside shot (27) - something teleports?",
+      "shot 1 @40: jump inside shot (27) - something teleports?",
+      "shot 1 @41: jump inside shot (24) - something teleports?",
+      "shot 1 @42: jump inside shot (26) - something teleports?",
+      "shot 1 @44: jump inside shot (18) - something teleports?",
+      "shot 1 @45: jump inside shot (22) - something teleports?",
+      "shot 1 @46: jump inside shot (24) - something teleports?",
+      "shot 1 @88: jump inside shot (18) - something teleports?",
+      "shot 1 @90: jump inside shot (26) - something teleports?",
+      "shot 3 @156: jump inside shot (26) - something teleports?",
+      "shot 3 @207: jump inside shot (27) - something teleports?",
+      "shot 6 @294: jump inside shot (23) - something teleports?",
+      "shot 6 @324: jump inside shot (22) - something teleports?",
+      "shot 7 @325: only 9 frames (flash cut?)",
+      "shot 9 @400: jump inside shot (22) - something teleports?",
+      "shot 9 @403: jump inside shot (27) - something teleports?",
+      "shot 10 @408: jump inside shot (28) - something teleports?",
+      "shot 10 @409: jump inside shot (27) - something teleports?",
+      "shot 10 @410: jump inside shot (22) - something teleports?",
+      "shot 10 @438: jump inside shot (24) - something teleports?",
+      "shot 11 @445: jump inside shot (22) - something teleports?",
+      "shot 12 @481: only 7 frames (flash cut?)",
+      "shot 15 @571: jump inside shot (17) - something teleports?",
+      "shot 15 @572: jump inside shot (21) - something teleports?",
+      "shot 15 @573: jump inside shot (20) - something teleports?",
+      "shot 15 @574: jump inside shot (18) - something teleports?",
+      "shot 15 @575: jump inside shot (13) - something teleports?",
+      "shot 15 @605: jump inside shot (13) - something teleports?",
+      "shot 15 @606: jump inside shot (19) - something teleports?",
+      "shot 15 @607: jump inside shot (21) - something teleports?",
+      "shot 15 @608: jump inside shot (23) - something teleports?",
+      "shot 15 @609: jump inside shot (24) - something teleports?",
+      "shot 16 @615: jump inside shot (27) - something teleports?",
+      "shot 16 @647: jump inside shot (28) - something teleports?",
+      "shot 18 @694: jump inside shot (28) - something teleports?",
+      "shot 19 @727: jump inside shot (22) - something teleports?",
+      "shot 19 @728: jump inside shot (23) - something teleports?",
+      "shot 19 @729: jump inside shot (18) - something teleports?",
+      "shot 20 @820: jump inside shot (18) - something teleports?"
+    ]
+  }
 }
