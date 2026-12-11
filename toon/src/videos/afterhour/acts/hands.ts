@@ -780,6 +780,18 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
 }
 
 const MID_TURN = 0.45;   // Dec 11 (tea228 / lemonade229 / cocoa230: the side of a bald head): a mid turns him 45% of the way from the lens to his work point, so a camera on his side sees a three-quarter face (same constant as pipeline/hands.py MID_TURN)
+// Dec 11 (H6, Sam's eye on lemonade229: a mid stared into the lens with a flat face and straight rod arms): a mid's person WORKS. (1) he leans over the table from the feet (MID_LEAN) so the shoulders move toward the work and the elbows bend (the arms used to be at full reach and fell short of the object); the head is moved back to where it stood (the gates and the planner's head box stay true) and
+// (2) looks DOWN at his hands (head pitch MID_PITCH; the face still reads: the camera elevation is limited by head_top, the yaw of his face is the body's); (3) he glances up to the lens once, with a smile, at the result moment (glanceAt), never a stare.
+const MID_LEAN = 0.32, MID_PITCH = 0.34;
+const headOf = (c: Char) => rigOf(c).children.find((o) => o.type === "Group" && o.name === "" && o.children.length >= 3 && Math.abs(o.position.y - c.headY) < 0.2 && Math.abs(o.position.x) < 0.02);
+const glanceAt = (tt: number, t0: number, seed: number) => { const tg = t0 + 0.6 + (seed % 7) * 0.12; return seg(tt, tg - 0.3, tg) * (1 - seg(tt, tg + 0.5, tg + 0.8)); };
+function workPose(c: Char, HX0: number, tt: number, t0: number, seed: number) {
+  const rig = rigOf(c), head = headOf(c); if (!head) return;
+  const lean = MID_LEAN * (1 + 0.04 * Math.sin(tt * 2.2)), g = glanceAt(tt, t0, seed), hy = head.position.y;
+  rig.rotation.x += lean; head.position.y = hy * Math.cos(lean); head.position.z = -hy * Math.sin(lean);   // the head stays where the standing body had it
+  head.rotation.x += (MID_PITCH + 0.03 * Math.sin(tt * 1.7)) * (1 - g) + 0.03 * g - lean;
+  head.rotation.y += -Math.atan2(-HX0, 0.6) * MID_TURN * 0.8 * g;   // the glance: his face swings back toward the lens (world +z)
+}
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
   G.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.dress = true; });   // Dec 10: every piece of the room dressing is tagged; probe.ts floating_prop checks each one stands on the floor or on another piece (the step object is added after this, so it is not tagged)
@@ -820,7 +832,8 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     if (insert) entry.position.set(base.x, base.y + 0.1 * sl, base.z);   // an insert is framed on its object: it settles onto the table from just above (never arrives from outside the frame)
     else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
-    hero.set(tt, "stand", insert ? expr(tt) : "neutral"); run(tt);
+    const work = !insert && name !== "throw";
+    hero.set(tt, "stand", insert ? expr(tt) : work && glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "neutral"); if (work) workPose(hero, HX0, tt, t0, th.seed); run(tt);
     (G.userData.extras as Char[]).forEach((e, i) => { e.set(tt + i * 0.4, "phone", "neutral"); if (th.noextra) e.root.visible = false; });      // the queue behind: waiting, on their phones (arg.noextra: autofix hid the people a frame edge cuts)
     return { pose: "stand" as const, t: tt, expr: insert ? expr(tt) : "neutral" as Expr };
   };
