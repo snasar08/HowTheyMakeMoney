@@ -1008,9 +1008,9 @@ function buildChar(look: Look, cheap: boolean): Char {
         break;
       }
       case "play_pad": {      // Dec 11: playing a handheld console: both hands hold its sides and steer it (it tilts left / right: the hands rise and fall in opposite directions, the body leans into the tilt), thumbs press; every ~4 s a win beat: he leans back
-        const SY = SHOULDER_Y, tilt = Math.sin(t * 2.4), u = (((t / 4) % 1) + 1) % 1, win = u > 0.78 && u < 0.97 ? Math.sin(Math.PI * (u - 0.78) / 0.19) : 0, thumb = (o: number) => 0.03 * Math.max(0, Math.sin(t * 20 + o));
-        hand(armR, 0.3, SY - 0.55 - 0.2 * tilt + thumb(0) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
-        hand(armL, 0.3, SY - 0.55 + 0.2 * tilt + thumb(2.2) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        const SY = SHOULDER_Y, tilt = Math.sin(t * 3.6), u = (((t / 4) % 1) + 1) % 1, win = u > 0.78 && u < 0.97 ? Math.sin(Math.PI * (u - 0.78) / 0.19) : 0, thumb = (o: number) => 0.03 * Math.max(0, Math.sin(t * 20 + o));
+        hand(armR, 0.3, SY - 0.55 - 0.24 * tilt + thumb(0) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
+        hand(armL, 0.3, SY - 0.55 + 0.24 * tilt + thumb(2.2) + 0.1 * win, 0.42 - 0.1 * win, 2, -0.3, -0.2);
         rig.rotation.z = -tilt * 0.1; rig.rotation.x = 0.08 - 0.2 * win; head.rotation.x += 0.2 - 0.25 * win; head.rotation.z += tilt * 0.06;
         break;
       }

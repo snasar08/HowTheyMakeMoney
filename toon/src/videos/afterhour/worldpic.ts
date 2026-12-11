@@ -283,8 +283,9 @@ const handheld: Proc = (th) => {
   bx(g, 5, 0.35, 2.6, T("#2b2f37"), 0, 0.18, -0.9); bx(g, 0.5, 3.4, 0.3, T("#2b2f37"), 0, 1.9, -0.7).rotation.x = 0.28;
   const con = (c: string, sg: number) => { const o = new THREE.Group(); bx(o, 1.45, 3.8, 0.5, T(bright(c)), 0, 0, 0); cy(o, 0.38, 0.38, 0.22, T("#15171b"), 0, sg < 0 ? 0.8 : -0.9, 0.34, 14).rotation.x = PI / 2; for (let k = 0; k < 4; k++) { const a = k * PI / 2; cy(o, 0.17, 0.17, 0.14, T("#f4f4f4"), Math.cos(a) * 0.38, (sg < 0 ? -0.8 : 0.8) + Math.sin(a) * 0.38, 0.32, 10).rotation.x = PI / 2; } o.position.y = 4.4; body.add(o); return o; };
   const L = con(c1, -1), R = con(c2, 1);
-  return { g, act: "play", main: [g], wide: { c: [0, 4.5, 0], hw: 7, hh: 6.5 }, detail: { c: [0, 4.4, 0], d: 11 }, heroAt: (t, tl, phi, ho) => { const a = phi + (tri(t * 0.3) - 0.5) * 0.5; return { pos: at(a, ho), face: a + 0.35, pose: "play_pad" as Hero["pose"] }; },      // Dec 11 (switch handheld line: hero_idle at every act phase, the "type" pose moves his hands < 0.15): he holds the console and steers it, see char.ts play_pad
-    tick: (t, tl, hp, phi) => { g.rotation.y = phi * 0.7; body.rotation.z = Math.sin(t * 2.4) * 0.22;      // the console tilts left / right like a wheel with the hands that hold it (char.ts play_pad uses the same sin(t * 2.4))
+  return { g, act: "play", main: [g], wide: { c: [0, 4.5, 0], hw: 7, hh: 6.5 }, detail: { c: [0, 4.4, 0], d: 11 }, heroAt: (t, tl, phi, ho) => { const a = phi + (tri(t * 0.3) - 0.5) * 0.5; return { pos: at(a, ho), face: a + 0.35, pose: "play_pad" as Hero["pose"], held: 1 }; },      // Dec 11 (w8, switch shots 8 / 9: presenting 75-100%, hero_idle): the console stands 6 m behind him, his hands held nothing. He holds the story's prop (a console) between his hands (worldpic puts it there: held) and steers it
+          // Dec 11 (switch handheld line: hero_idle at every act phase, the "type" pose moves his hands < 0.15): he holds the console and steers it, see char.ts play_pad
+    tick: (t, tl, hp, phi) => { g.rotation.y = phi * 0.7; body.rotation.z = Math.sin(t * 3.6) * 0.22;      // the console tilts left / right like a wheel with the hands that hold it (char.ts play_pad uses the same sin(t * 3.6): a steering swing of 1.75 s, so every 0.6 s window moves the hands >= 0.2)
       const u = sm(tl / 0.3); L.position.x = -(3.95 + 6 * (1 - u)); R.position.x = 3.95 + 6 * (1 - u);      // Dec 11 (payoff_cropped, switch shot 8): controllers settle in 0.3 s from 6 m, before the first gate frame
        L.position.y = 4.4 + (1 - u) * 3 * Math.sin(t * 5); R.position.y = 4.4 + (1 - u) * 3 * Math.cos(t * 5); L.rotation.z = (1 - u) * 0.6; R.rotation.z = -(1 - u) * 0.6; } };
 };
@@ -358,8 +359,11 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     }
     const nr = ln.variant >= 4 ? 4 : 1, rings: THREE.Group[] = [], tilts: number[] = [];
     for (let r = 0; r < nr; r++) { const tl = nr === 1 ? 0.3 : (r - 1.5) * 0.5 + 0.3, rr = ringOf(pr, th, Re * (1.5 + r * 0.2), 40 + r * 8, 0.95, r); rr.g.rotation.x = tl; rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); tilts.push(tl); }
-    return { g, act: "walk_ring", main: [e], wide, detail, heroAt: (t, tl, ph, ho) => arcWalk(phi, ho, 0.6, t, 0.5),
-      tick: (t) => rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }) };
+    // Dec 11 (w8, cloud 48752237604: redbull ringearth lines presenting + back_view + head_edge at every act phase, 6 work-rule fails a phase, the planner burnt its 30% time budget on them): the arc stroll (walk_up pose, hands on nothing, face
+    // swinging with the arc) is no work. He works the ring's story prop like every other piece: picks a can off a heap beside the planet, carries it and stacks it (workStack: pickup / carry / place), a short 3.8 m path so the wide frames it
+    const ws = workStack(g, th, phi, -3.2, 0.6, clamp(ln.ho ?? 6, 5.2, 7));
+    return { g, act: "walk_ring", main: [e], wide, detail, heroAt: (t) => ws.heroAt(t), tools: ws.tools,
+      tick: (t) => { ws.tick(); rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }); } };
   }
   if (base === "pile") {
     // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
@@ -573,7 +577,7 @@ const makeCore = (w: WorldFull): Core => {
         const ax = pb.x - pa.x, az = pb.z - pa.z;
         if (Math.hypot(ax, az) > 0.5) { const n0 = Math.atan2(-az, ax), cands = [n0, n0 + PI].map(wrapA).filter((q) => Math.abs(wrapA(q - hm.face)) <= 1.2); if (cands.length) ph = cands.reduce((u, v) => (Math.abs(wrapA(u - ph)) <= Math.abs(wrapA(v - ph)) ? u : v)); }
       }
-      if (!hasRef && !(ln as any).orbit) ph = followFace(ph, h.face, part.off, 1.0);      // Dec 11 back_view: the same for a wide that has no reference object to stand square to (the hero is the scale there)
+      if (!hasRef && !(ln as any).orbit) ph = followFace(ph, h.face, part.off, 0.8);      // Dec 11 back_view (w8: 1.0 = 57 degrees + a bowed / turned head = 66-73 at the lens, switch shot 14): the same for a wide that has no reference object to stand square to (the hero is the scale there)
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
         const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
@@ -609,6 +613,7 @@ const makeCore = (w: WorldFull): Core => {
       { const pts: THREE.Vector3[] = [], tl0 = (part.a - ln.a) / 30; stn.grp.updateMatrixWorld(true);
         for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
           pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.0, Z));
+          for (const sx of [-1.1, 1.1]) pts.push(new THREE.Vector3(X + Math.cos(ph) * sx, Y + 4.6, Z - Math.sin(ph) * sx));      // Dec 11 (w8, switch shot 7 head_edge: the fit kept the head CENTRE inside 0.88, the gate wants the whole head circle + 5%): the head's two sides are inside the fitted frame too
           if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
         const hbb = new THREE.Box3().setFromPoints(pts);
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };
@@ -632,6 +637,7 @@ const makeCore = (w: WorldFull): Core => {
           const px = look[0], pz = look[2]; let best2: V3 | null = null;
           swing: for (const sc of [1, 0.75, 0.55]) for (const dl of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2.0, -2.0]) {
             const ca = Math.cos(dl), sa = Math.sin(dl), vx = (from[0] - px) * sc, vz = (from[2] - pz) * sc, cand: V3 = [px + vx * ca + vz * sa, from[1], pz - vx * sa + vz * ca];
+            if (Math.abs(wrapA(Math.atan2(cand[0] - px, cand[2] - pz) - h.face)) > 0.85) continue;      // Dec 11 (w8, redbull ringearth shot 15: the swing round the look point went up to 115 degrees and put the lens BEHIND him, back_view 168 deg): a swing never leaves the front half (within 49 degrees of his facing at THIS frame, the head turns ~10 more)
             if (hitsOf(cand) === 0) { best2 = cand; break swing; } }
           if (best2) from = best2; }
       }

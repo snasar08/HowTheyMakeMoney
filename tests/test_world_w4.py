@@ -73,5 +73,5 @@ def test_handheld_play_is_real_play_not_a_sway():
     ch = (ROOT / "toon/src/videos/afterhour/char.ts").read_text(encoding="utf-8")
     wpc = (ROOT / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
     assert 'case "play_pad"' in ch and '"play_pad", "eat"' in ch
-    assert 'pose: "play_pad"' in wpc and "body.rotation.z = Math.sin(t * 2.4)" in wpc
+    assert 'pose: "play_pad"' in wpc and "body.rotation.z = Math.sin(t * 3.6)" in wpc
     assert "Math.sin(t * 2.2) * 0.2" not in wpc
