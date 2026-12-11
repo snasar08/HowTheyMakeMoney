@@ -84,3 +84,53 @@ def test_real_live_reels_have_no_act_run_look_or_unjudged_in_the_plan():
         shots = toon.ah_shots(plan)
         bad = [x for x in qg.check_plan(shots, True, len(plan.get("live_zones") or [])) if x["rule"] == "act_run_look" or (x["rule"] == "hero_idle_act" and "0.65 s" in x["detail"])]
         assert not bad, (f, bad[:3])
+
+
+# ---- Dec 11 (L3): the look slot allocator (repeated_shot: 4 zones for 19 shots) ----
+def _room(zi, tone, variant, act="sing_stage", pic=None):
+    s = {"build": {"theme": {"zone": "z%d" % zi, "tone": tone, "variant": variant}}, "zi": zi, "act": {"kind": act}, "alt": {"k": 1.0, "yaw": 0.0, "dy": 0.1, "dx": 0.0}, "chars": [{}], "n": 40, "a": 0}
+    if pic:
+        s["pic"] = pic
+    return s
+
+
+def test_look_repeat_fails_a_zone_entered_twice_in_one_tone_or_layout():
+    assert not toon.look_repeat_errors([_room(0, 0, 0), _room(1, 0, 0), _room(0, 1, 2)])      # another zone / another tone + layout
+    assert [f["shot"] for f in toon.look_repeat_errors([_room(0, 1, 0), _room(1, 0, 0), _room(0, 1, 3)])] == [2]      # same tone, any distance apart
+    assert [f["shot"] for f in toon.look_repeat_errors([_room(0, 0, 2), _room(0, 1, 2)])] == [1]      # same layout
+    ins = _room(0, 0, 0); ins["act"]["pins"] = 1
+    assert not toon.look_repeat_errors([_room(0, 0, 0), ins])      # a hand insert has no room behind it
+    fails = qg.check_plan([_room(0, 0, 0), _room(0, 0, 0)], True, 4)
+    assert any(f["rule"] == "look_repeat" for f in fails)
+    from pipeline import shot_search
+    assert "look_repeat" in shot_search.PLAN_RULES and "look_repeat" in toon.LIVE_PLAN_RULES
+
+
+def test_spare_zones_give_a_reel_more_places_than_its_own_four():
+    from pipeline import room_kits
+    z = room_kits.live_zones({"name_sub": "singer"}, "music", {"main": "#e060a0", "accent": "#f0c36a", "variant": 1}, skin="#c68642")
+    assert len(z) == room_kits.LIVE_ZONES_MAX and len({x["kind"] for x in z}) == len(z)
+    spare = [x for x in z if x.get("spare")]
+    assert spare and not any(re.search(x["rx"], "stage studio bus travel money") for x in spare)      # words never pick a spare zone
+    assert all(x["kind"] != "field" and x.get("face", 255) >= room_kits.FACE_ZONE_MIN for x in spare)
+    assert len({toon.live_tone(dict(z[1]["theme"]), n).get("wall") for n in range(toon.LIVE_TONES)}) == toon.LIVE_TONES
+
+
+def test_slot_allocator_gives_every_shot_of_a_zone_its_own_tone_and_layout():
+    zones = [{"id": "home", "kind": "", "theme": {"main": "#e060a0", "wall": "#e060a0", "variant": 0}}] + [
+        {"id": k, "kind": k, "theme": {"main": "#e060a0", "wall": w, "floorA": "#664422", "floorB": "#553311", "zone": k, "variant": v}} for k, w, v in (("studio", "#b08a3c", 1), ("bus", "#2f9080", 2), ("press", "#a050b8", 3))]
+    shots = [_room(i % 2, 0, 0, act=("sing_stage", "guitar", "home_cheer")[i % 3]) for i in range(8)]      # eight shots all on the zone's default tone + layout
+    for s in shots:
+        s["build"]["pieces"] = []
+    assert toon.look_repeat_errors(shots)
+    toon.live_look_slots(shots, zones)
+    assert not toon.look_repeat_errors(shots), toon.look_repeat_errors(shots)
+    assert len({toon.look_key(s) for s in shots}) == len(shots)
+
+
+def test_real_live_reels_never_enter_a_zone_in_the_same_tone_or_layout_twice():
+    for f in ("224-live-messi.json", "226-live-taylor.json", "227-live-serena.json", "230-live-jokic.json", "231-live-oprah.json"):
+        plan = toon.make_plan(json.loads((ROOT / "content/scripts" / f).read_text(encoding="utf-8")))
+        shots = toon.ah_shots(plan, search=False)
+        assert not toon.look_repeat_errors(shots), (f, toon.look_repeat_errors(shots)[:3])
+        assert len(plan["live_zones"]) >= 5

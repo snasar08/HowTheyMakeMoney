@@ -2263,6 +2263,18 @@ def zone_insert(s: dict) -> bool:
     return bool((s.get("act") or {}).get("pins"))
 
 
+def hue_shift(hex_colour: str, d: float) -> str:
+    """the colour with its hue turned by d (0-1 round the wheel), saturation kept at >= 0.45 and lightness lifted to >= 0.8 so a recoloured wall is never dark (the face on it stays lit)"""
+    import colorsys
+    r, g, b = (int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    r, g, b = colorsys.hsv_to_rgb((h + d) % 1.0, max(s, 0.45), max(v, 0.8))
+    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+LIVE_TONES = 4      # tone 0 = the zone's own colours, 1 = daylight, 2 = his colour, 3 = the opposite hue
+
+
 def live_tone(th: dict, n: int) -> dict:
     """Dec 10 (repeated_shot: 4 zones for 16 room shots = every zone 4 times): the same place at another time. Tone 1 = daylight (walls / floors a third toward white), tone 2 = his colour (walls / floors halfway to his main colour).
     Both keep the zone's own decor and never darker than tone 0 by more than a little: a revisit differs in COLOUR, not only in layout (zone_colour reads the result)"""
@@ -2270,7 +2282,7 @@ def live_tone(th: dict, n: int) -> dict:
     if n <= 0:
         return th
     main = th.get("main") if isinstance(th.get("main"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", th.get("main")) else "#7a4ab0"
-    tgt, k = ("#ffffff", 0.32) if n == 1 else (main, 0.5)
+    tgt, k = ("#ffffff", 0.32) if n == 1 else (main, 0.5) if n == 2 else (hue_shift(main, 0.5), 0.45)      # tone 3 (Dec 11): the same place in the OPPOSITE hue of his colour (a 4th colour per zone)
     for key in ("wall", "floorA", "floorB", "rug", "ceil"):
         c = th.get(key)
         if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c):
@@ -2459,7 +2471,7 @@ def live_spread_closeups(shots: list, zones: list) -> int:
     idx = [k for k, s in enumerate(shots) if s.get("build") and s.get("zi") is not None]
     for pos, i in enumerate(idx):
         s = shots[i]
-        if not is_closeup(s):
+        if not is_closeup(s) or pos == 0:      # (Dec 11: the reel's FIRST room shot stays in his own home room - his name / number / team on the wall - the later close-up moves instead)
             continue
         near = [shots[j] for j in idx[max(0, pos - CLOSE_WINDOW):pos] if is_closeup(shots[j])]
         near += [shots[j] for j in idx[pos + 1:pos + 1 + CLOSE_WINDOW] if is_closeup(shots[j]) and j > i]
@@ -2474,7 +2486,7 @@ def live_spread_closeups(shots: list, zones: list) -> int:
             return all(not (zs[q] == zs[q + 1] == zs[q + 2]) for q in range(len(zs) - 2))
         cand = [c for c in range(len(zones)) if c != s["zi"] and not bad(c) and run_ok(c) and live_zone_allows((s.get("act") or {}).get("kind"), zones[c])]
         if cand:
-            c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0]))
+            c = max(cand, key=lambda c: (not zones[c].get("spare"), min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0])))      # (his own zones first, a spare zone only when none of them is far enough)
             visit = sum(1 for j in idx if j < i and shots[j]["zi"] == c)
             live_set_zone(s, zones[c], home, min(visit, 2))
             s["zi"] = c
@@ -2770,6 +2782,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "look_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
@@ -2880,7 +2893,7 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
     elif pic in ("wide", "crowd"):
         levers += [("wr", dict(v)) for v in (WIDE_VARIANTS if pic == "wide" else CROWD_VARIANTS)]
     if build:
-        levers += [("tone", 1), ("tone", 2)]
+        levers += [("tone", tn) for tn in range(1, LIVE_TONES)]
     rng = random.Random(f"{i}:{rnd}:{kind}:{pic}")
     done = (seen if seen is not None else {}).setdefault(i, set())
     out: list = []
@@ -2900,10 +2913,10 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
         tone = lv[1] if (lv and lv[0] == "tone") else None
         if z is not None and z != s["zi"]:
             visit = sum(1 for q in idx if q < i and shots[q]["zi"] == z)
-            live_set_zone(c, zones[z], home, min(visit, 2), tone)
+            live_set_zone(c, zones[z], home, min(visit, 4), tone)
             c["zi"] = z
         elif tone is not None:
-            live_set_zone(c, zones[s["zi"]], home, min(sum(1 for q in idx if q < i and shots[q]["zi"] == s["zi"]), 2), tone)
+            live_set_zone(c, zones[s["zi"]], home, min(sum(1 for q in idx if q < i and shots[q]["zi"] == s["zi"]), 4), tone)
         if lv and lv[0] == "alt":
             side, kk, bg, pos = lv[1]
             desk = kind in ("sign_at_desk", "slap_card", "type_code")
@@ -2919,12 +2932,124 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
     return out
 
 
+def look_key(s: dict) -> tuple | None:
+    """the BACKGROUND a room shot sits on: (zone index, zone tone, layout variant); None for an insert / a door / a shot with no room. Two shots of one zone never share a tone or a layout variant (plan rule look_repeat)"""
+    if not s.get("build") or s.get("zi") is None or look_of(s) is None:
+        return None
+    th = (s.get("build") or {}).get("theme") or {}
+    return (s["zi"], int(th.get("tone") or 0), int(th.get("variant") or 0))
+
+
+def look_repeat_errors(shots: list) -> list[dict]:
+    """Dec 11 (L3, cloud 48730028237: repeated_shot oprah 6 / jokic 3 / messi 2 / taylor 1 - pairs of shots in ONE zone, calibration: the same place is ~13 points nearer than any other pair): the plan rule look_repeat.
+    Every room shot of a zone sits on a different (tone, layout variant) of it: a zone is never entered twice in the same colour or with the same layout. A reel with more room shots than a zone has tones needs more zones (room_kits spare zones)."""
+    fails, seen = [], {}
+    for i, s in enumerate(shots):
+        k = look_key(s)
+        if k is None:
+            continue
+        for j, (tj, vj) in seen.get(k[0], []):
+            if tj == k[1] or vj == k[2]:
+                fails.append({"rule": "look_repeat", "shot": i, "frame": s.get("a"), "detail": f"shot {i} sits in zone #{k[0]} in the same {'colour tone' if tj == k[1] else 'layout variant'} as shot {j}: another zone, or another tone / layout of it"})
+                break
+        seen.setdefault(k[0], []).append((i, (k[1], k[2])))
+    return fails
+
+
+def cam_combo(s: dict):
+    """the (side, size, swing, position) combination of an acted cut's camera (place track ledger: no combination twice in one zone); None for a picture cut / an insert / no camera"""
+    a = s.get("alt")
+    if s.get("pic") or s.get("cam") or (s.get("act") or {}).get("pins") or not isinstance(a, dict) or "yaw" not in a:
+        return None
+    return (1 if a["yaw"] >= 0 else -1, a.get("k"), round(abs(a["yaw"]), 2), a.get("dx"))
+
+
+def live_look_slots(shots: list, zones: list) -> int:
+    """Dec 11 (L3): the LOOK SLOT allocator. In playing order every room shot takes a free (zone, tone, layout) slot: it keeps its zone while that zone still has a tone + layout no earlier shot of the zone uses (the free tone farthest in colour from the zone's used ones,
+    the next free layout of v0 + 2k), else it moves to the zone with the most free slots that its act / the face-light / the zone run allow (never a plan rule that was not already broken). The planner's rules stay the judge (live_variety's rule list). Returns how many shots changed."""
+    if len(zones) < 2:
+        return 0
+    from . import quality_gates as qg
+    nz = len(zones)
+    rules = tuple(r for r in LIVE_PLAN_RULES if r != "look_repeat")      # (look_repeat is the ledger's own job here: a move may clash with a LATER shot that has not been placed yet)
+    base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+    home = dict(zones[0].get("theme") or {})
+    used: dict = {}      # zone -> {"tone": set, "var": set, "n": int}
+    n = 0
+
+    def zth(zi: int) -> dict:
+        return dict(zones[zi].get("theme") or {}) if zones[zi].get("kind") else dict(home)
+
+    def tone_col(zi: int, tn: int) -> tuple:
+        th = zth(zi)
+        return zone_colour({"theme": live_tone(th, tn) if tn else th, "kind": zones[zi].get("kind")})
+
+    def free(zi: int):
+        u = used.setdefault(zi, {"tone": set(), "var": set(), "n": 0})
+        tones = [tn for tn in range(LIVE_TONES) if tn not in u["tone"]]
+        v0 = int(zth(zi).get("variant") or 0)
+        ks = [k for k in range(5) if (v0 + 2 * k) % 5 not in u["var"]]
+        if not tones or not ks:
+            return None
+        far = lambda tn: min([sum((a - b) ** 2 for a, b in zip(tone_col(zi, tn), tone_col(zi, o))) ** 0.5 for o in u["tone"]] or [1e9])      # noqa: E731
+        return max(tones, key=lambda tn: (far(tn), -tn)), ks[0]
+
+    def put(s: dict, zi: int, k: int, tn: int) -> None:
+        live_set_zone(s, zones[zi], home, k, tn)
+        s["zi"] = zi
+
+    for i, s in enumerate(shots):
+        key = look_key(s)
+        if key is None:
+            continue
+        zi, tn, v = key
+        u = used.setdefault(zi, {"tone": set(), "var": set(), "n": 0})
+        if tn not in u["tone"] and v not in u["var"]:
+            u["tone"].add(tn); u["var"].add(v); u["n"] += 1
+            continue
+        kind = (s.get("act") or {}).get("kind") if isinstance(s.get("act"), dict) else None
+        order = [zi] + sorted((c for c in range(nz) if c != zi), key=lambda c: (used.get(c, {"n": 0})["n"], c))
+        placed = False
+        for strict in (True, False):      # first a zone where no earlier shot has the same camera combination (side, size, swing, position), then any
+            for c in order:
+                if c != zi and not live_zone_allows(kind, zones[c]):
+                    continue
+                f = free(c)
+                if f is None:
+                    continue
+                tn2, k = f
+                old = copy.deepcopy(s)
+                put(s, c, k, tn2)
+                cc = cam_combo(s)
+                taken = lambda cc: cc is not None and any(j != i and shots[j].get("zi") == c and cam_combo(shots[j]) == cc for j in range(len(shots)))      # noqa: E731
+                if taken(cc) and not strict and s.get("alt") and not s.get("pic") and not s.get("cam"):      # the zone already has this camera: slide it to a free position (the place track's ledger), the act's framing stays
+                    for dx in LIVE_POS:
+                        s["alt"] = {**s["alt"], "dx": dx}
+                        if not taken(cam_combo(s)):
+                            break
+                    cc = cam_combo(s)
+                clash = taken(cc)
+                if (strict and clash) or {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz) if x["rule"] in rules} - base:
+                    s.clear(); s.update(old)
+                    continue
+                uu = used.setdefault(c, {"tone": set(), "var": set(), "n": 0})
+                uu["tone"].add(tn2); uu["var"].add(int(s["build"]["theme"].get("variant") or 0)); uu["n"] += 1
+                n += 1
+                placed = True
+                break
+            if placed:
+                break
+        if not placed:      # nothing free anywhere: it stays (the gate / the search still look); the zone's ledger counts it
+            u["tone"].add(tn); u["var"].add(v); u["n"] += 1
+    return n
+
+
 def live_variety(shots: list, zones: list) -> int:
     """Dec 10 round 2 (the variety budget): in order, every shot whose look is not told apart from the shots before it (look_deficit > 0) takes the candidate lever set with the smallest deficit, never one that breaks a plan rule
     (zone run, act / zone repeat, act run look ...). Two passes. Returns how many shots changed."""
     from . import quality_gates as qg
     nz = len(zones)
-    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan")
+    rules = LIVE_PLAN_RULES
     base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
     n = 0
     seen: dict = {}
@@ -3243,13 +3368,16 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         # (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
+        live_look_slots(shots, zones or [])      # Dec 11 (L3): every room shot of a zone takes its own (tone, layout) slot; a full zone sends the shot to a free spare zone (plan rule look_repeat)
         live_variety(shots, zones or [])      # Dec 10 round 2: the variety budget: every shot differs from EVERY earlier one (colour / size / side / position points), not only its neighbours
+        live_look_slots(shots, zones or [])      # (live_variety's zone / tone levers keep the slots free, this is the belt and braces)
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
     if live:
         live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
         framing_rules.fix(shots)      # Dec 10 (cloud 48673008693: card_hidden / face_covered / face_cut): LAST lever - a carded act cut keeps k >= 1.0, a two-person act (handshake_deal) is centred on the pair with k >= 1.0 and |yaw| <= 0.3, its wides k >= 1.0
         live_run_look(shots, zones or [])      # Dec 10: the framing fix raised some sizes: consecutive cuts of one act must still differ (the fallback keeps card / pair framing)
         framing_rules.fix(shots)
+        live_look_slots(shots, zones or [])      # Dec 11 (L3): whatever the later passes moved, every room shot of a zone is still on its own tone + layout
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

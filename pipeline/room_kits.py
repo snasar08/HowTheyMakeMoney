@@ -431,6 +431,10 @@ def zone_palette(kind: str, main: str, acc: str, sport: str | None = None) -> di
     return {}
 
 
+LIVE_ZONES_MAX = 6      # Dec 11: a hero's place track = his own 3-4 zones + spare zones up to this many (more distinct places = fewer look-alike shots)
+LIVE_SPARE_KINDS = ("press", "board", "gym", "studio", "mirror", "edit", "lab", "bus")      # (a neutral room first; the tour bus / lab last)
+
+
 def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, sport: str | None = None) -> list[dict]:
     """the person's place track: [{"id", "kind", "rx", "theme"}] (the first is his home room). The script's own brand.zones [{"kind", "id", "words"}] win (written by the script writer from his story);
     else the table above for his field. theme = the home theme (carries main / accent / variant): a zone's theme = the home theme + the zone's palette + zone = kind."""
@@ -450,6 +454,19 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
         out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(home_theme)})
         if kind and skin:
             out[-1]["face"] = round(zone_face_luma(skin, kind), 1)      # Dec 10: the predicted face luma in this zone (toon.live_zone_allows refuses a zone under FACE_ZONE_MIN)
+    # Dec 11 (L3, repeated_shot 12 fails: 4 zones for 19 shots = every place 4-5 times, and the same place cannot be told apart by tone alone): SPARE zones. The line-to-place track never picks them by words (rx never matches);
+    # the planner (toon.live_look_slots / live_levers) moves shots into them so that no place hosts more shots than it has distinct tones. Only kinds not in use, never the outdoor field, never a zone too dark for his face.
+    have = {z["kind"] for z in out}
+    for kind in LIVE_SPARE_KINDS:
+        if len(out) >= LIVE_ZONES_MAX:
+            break
+        if kind in have or (skin and zone_face_luma(skin, kind) < FACE_ZONE_MIN):
+            continue
+        have.add(kind)
+        row = {"id": "alt_" + kind, "kind": kind, "rx": r"$^", "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "", "variant": (v0 + len(out)) % VARIANTS}, "spare": True}
+        if skin:
+            row["face"] = round(zone_face_luma(skin, kind), 1)
+        out.append(row)
     return out
 
 

@@ -595,6 +595,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         okc = lambda x: x.get("build") and not (x.get("act") or {}).get("pins") and not x.get("pic") and not x.get("cam") and isinstance(x.get("act"), dict) and x["act"].get("kind") and x["act"].get("kind") != "open_door"      # noqa: E731
         if okc(s) and okc(p) and s["act"]["kind"] == p["act"]["kind"] and _toon.run_cut_alike(p, s):
             fails.append({"rule": "act_run_look", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {s['act']['kind']!r} right after shot {i - 1} in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"})
+    if zones >= 2:      # Dec 11 (L3): look_repeat - a zone is never entered twice in the same colour tone / layout variant (the same place is what the gate's repeated_shot cannot tell apart)
+        fails += _toon.look_repeat_errors(shots)
     for i, s in enumerate(shots):
         for c in s.get("cards") or []:
             k = card_key(c)
@@ -846,6 +848,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     from . import room_kits as _rk
     zones = (plan or {}).get("live_zones") or []
     field, sport = str((plan or {}).get("live_field") or ""), (plan or {}).get("live_sport")
+    if by.get("look_repeat"):      # Dec 11 (L3): the look slot allocator: every shot of a zone on its own tone + layout, a full zone sends the shot to a free (spare) zone
+        moved = _toon.live_look_slots(shots, zones)
+        if moved:
+            done.append(f"{moved} shot(s) moved to a free (zone, tone, layout) slot")
     if by.get("act_run_look"):      # Dec 10: consecutive cuts of one act in the same colour + camera: the planner's own fix (other zone colour, else opposite side + another size)
         moved = _toon.live_run_look(shots, zones)
         if moved:
