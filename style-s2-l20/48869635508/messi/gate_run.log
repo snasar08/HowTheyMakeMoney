@@ -1,0 +1,288 @@
+planpix 2 frames: bundle 32.1s, page+frames 44.9s
+planpix 8 frames: bundle 32.1s, page+frames 86.6s
+planpix 8 frames: bundle 32.2s, page+frames 87.1s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.6s
+bundle 29.6s
+bundle 30.0s
+still 12 21.0s
+still 11 25.9s
+still 10 27.3s
+still 29 22.8s
+still 26 26.7s
+still 25 26.5s
+still 61 25.9s
+still 55 28.4s
+still 54 30.5s
+still 77 25.8s
+still 71 26.1s
+still 70 27.9s
+still 109 26.5s
+still 101 25.5s
+still 103 30.2s
+still 125 25.9s
+still 117 24.4s
+still 123 26.6s
+still 157 34.7s
+still 149 30.8s
+still 160 29.3s
+still 174 34.8s
+still 166 28.9s
+still 181 31.4s
+still 197 30.3s
+still 198 29.3s
+still 221 29.1s
+still 214 28.8s
+still 201 30.8s
+still 242 31.9s
+still 246 26.6s
+still 215 28.2s
+still 278 24.7s
+still 262 25.8s
+still 227 27.4s
+still 294 18.6s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 486 s, 30.2 s a still), unresolved [2, 4, 8, 9, 10, 11, 12, 13, 14, 16, 17]
+[shot_search]   why: {"2": ["idle", "idle"], "4": ["repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["back_view", "repeated_shot"], "11": ["idle", "repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["idle", "idle", "repeated_shot"], "17": ["repeated_shot"]}
+planpix 36 frames: bundle 1.0s, page+frames 63.0s
+planpix 36 frames: bundle 1.0s, page+frames 65.5s
+planpix 36 frames: bundle 1.1s, page+frames 82.2s
+planpix 22 frames: bundle 1.1s, page+frames 26.4s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.1s
+bundle 30.8s
+bundle 31.0s
+still 13 26.7s
+still 13 31.1s
+still 13 33.1s
+still 33 28.0s
+still 33 26.0s
+still 33 29.4s
+still 67 29.9s
+still 67 33.9s
+still 67 29.8s
+still 83 30.9s
+still 83 30.9s
+still 83 31.2s
+still 115 30.4s
+still 115 28.8s
+still 115 33.7s
+still 132 29.3s
+still 132 29.4s
+still 132 31.5s
+still 164 24.8s
+still 164 29.0s
+still 164 25.7s
+still 181 22.9s
+still 181 29.1s
+still 181 25.6s
+still 213 23.2s
+still 213 25.9s
+still 213 26.6s
+still 229 24.3s
+still 229 27.7s
+still 229 26.5s
+still 261 26.2s
+still 277 28.0s
+still 261 30.2s
+still 261 29.4s
+bundle 7.2s
+still 277 25.4s
+still 277 26.7s
+bundle 8.0s
+bundle 9.2s
+still 13 29.4s
+still 13 30.7s
+still 33 29.9s
+still 13 33.0s
+still 33 28.4s
+still 33 30.0s
+still 67 32.0s
+still 67 28.8s
+still 67 28.9s
+still 83 32.6s
+still 83 30.0s
+still 83 29.3s
+still 115 31.8s
+still 115 30.5s
+still 115 31.0s
+still 132 31.4s
+still 132 30.3s
+still 132 33.3s
+still 164 27.4s
+still 164 27.4s
+still 164 28.9s
+still 181 29.2s
+still 181 28.1s
+still 213 24.6s
+still 181 28.9s
+still 213 26.9s
+still 229 22.7s
+still 213 23.9s
+still 229 26.6s
+still 261 29.3s
+still 229 25.3s
+still 261 27.7s
+still 261 26.6s
+still 277 30.4s
+still 277 21.5s
+still 277 19.1s
+[shot_search] round 1: 40 candidates (54 rendered, 0 cached, 0 failed, 4 skipped by the clock; 1313 s, 30.2 s a still), unresolved [2, 4, 11, 14, 16, 17]
+[shot_search]   why: {"2": ["idle", "idle"], "4": ["repeated_shot"], "11": ["idle", "repeated_shot"], "14": ["repeated_shot"], "16": ["idle", "idle", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [2, 8, 9, 10, 12, 13], "unresolved": [2, 4, 11, 14, 16, 17], "rounds": 2, "stopped": "deadline in round 1: 40 of 61 candidates affordable (worst shots first)", "failing": [2, 4, 11, 14, 16, 17], "renders": 54, "cached": 0, "failed": 0, "skipped": 4, "seconds": 1312.9, "per_still": 30.2}
+[budget] search done: 1313 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (3.08 s a frame): repeated_shot at plan time [4, 11, 14, 17], near [(16, 14, 34.1), (11, 7, 35.76)]
+planpix 5 frames: bundle 0.9s, page+frames 32.2s
+planpix 8 frames: bundle 1.0s, page+frames 34.9s
+planpix 8 frames: bundle 0.9s, page+frames 38.0s
+[plan_pix] pass 0: candidates [(4, 15, 9, 16.5, 0), (11, 15, 9, 35.6, 4), (14, 13, 9, 36.4, 4), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] pass 1: candidates [(4, 17, 17, 16.5, 0), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] pass 2: candidates [(4, 0, 0, None, 0), (17, 0, 0, None, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] repaired [11, 14]; repeated_shot at plan time now [4, 17]
+[budget] plan check done: 1358 s of 1920 s
+bundle 5.6s
+bundle 6.3s
+bundle 6.4s
+still 54 27.3s
+still 25 26.8s
+still 10 29.1s
+still 123 26.9s
+still 70 28.8s
+still 103 32.4s
+still 221 29.2s
+still 160 29.0s
+still 181 29.4s
+still 294 22.9s
+still 278 23.5s
+still 242 28.4s
+still 367 29.7s
+still 338 28.9s
+still 323 28.7s
+still 429 27.9s
+still 413 27.6s
+still 383 28.3s
+still 510 31.0s
+still 478 31.5s
+still 461 32.5s
+still 574 30.5s
+still 558 30.3s
+still 526 32.6s
+still 655 28.0s
+still 623 28.5s
+still 606 26.0s
+still 719 27.2s
+still 703 27.3s
+still 671 26.2s
+still 791 31.3s
+still 768 35.3s
+still 751 33.2s
+still 821 31.3s
+still 809 28.0s
+still 795 27.4s
+bundle 6.5s
+bundle 6.9s
+bundle 6.8s
+still 10 28.3s
+still 25 28.2s
+still 54 28.9s
+still 70 29.8s
+still 123 30.6s
+still 103 31.3s
+still 160 27.5s
+still 221 28.8s
+still 181 29.1s
+still 294 22.9s
+still 278 24.1s
+still 242 28.0s
+still 367 30.7s
+still 323 29.5s
+still 338 31.0s
+still 429 28.0s
+still 413 28.6s
+still 383 29.4s
+still 510 33.8s
+still 478 33.2s
+still 461 33.6s
+still 574 29.9s
+still 526 32.1s
+still 558 33.3s
+still 655 27.3s
+still 606 27.3s
+still 623 27.0s
+still 719 27.3s
+still 671 26.8s
+still 703 27.2s
+still 791 28.8s
+still 768 32.7s
+still 751 35.5s
+still 821 28.8s
+still 809 27.0s
+still 795 26.4s
+[budget] gate done: 2082 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 103,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.36 m, hands 0.02 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 123,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.57 m, hands 0.29 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 574,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.55 m, hands 0.22 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 1.17 m, hands 0.22 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "mid cut: arms 0 m / 0.6 s (body-relative), body 0.99 m, hands 0.06 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 7: blurred-picture difference 27.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 8: blurred-picture difference 30.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ }
+}
