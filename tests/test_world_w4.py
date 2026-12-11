@@ -66,3 +66,12 @@ def test_comp_rank_spreads_height_and_place_cells():
     used = [{"bg": "factory", "h": "low", "pos": "L", "size": "near"}, {"bg": "field", "h": "eye", "pos": "C", "size": "mid"}, {"bg": "tower", "h": "high", "pos": "R", "size": "far"}]
     first = wf.comp_rank(used, 3)[0]
     assert all((first["h"], first["pos"]) != (u["h"], u["pos"]) for u in used)
+
+
+def test_handheld_play_is_real_play_not_a_sway():
+    """Sam: no idle dancing, every motion IS the line's action: the handheld line uses the play_pad pose (hands hold + steer the console, it tilts with them, a lean-back win beat); the hero's body does not sway"""
+    ch = (ROOT / "toon/src/videos/afterhour/char.ts").read_text(encoding="utf-8")
+    wpc = (ROOT / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    assert 'case "play_pad"' in ch and '"play_pad", "eat"' in ch
+    assert 'pose: "play_pad"' in wpc and "body.rotation.z = Math.sin(t * 2.4)" in wpc
+    assert "Math.sin(t * 2.2) * 0.2" not in wpc
