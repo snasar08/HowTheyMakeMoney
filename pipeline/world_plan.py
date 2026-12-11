@@ -31,6 +31,7 @@ LIMIT = 117              # ranking depth before a part is declared unsolvable (t
 MAX_RUNS = 40
 PHASE_TRIES = 7          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
+ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
 
 
@@ -245,14 +246,17 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                     z["small"] = min(z.get("small", 9.0), wk)
                 if "payoff_cropped" in rl:
                     z["crop"] = max(z.get("crop", 0.0), wk)
-                if z.get("done") or z["n"] >= ZOOM_STEPS or ("fill" in z and "crop" not in z and fill < z["fill"] * 1.1):
+                if z.get("done") or z["n"] >= ZOOM_STEPS or ("fill" in z and "crop" not in z and fill < z["fill"] * ZOOM_GAIN):
                     z["done"] = True
                     continue
                 z["fill"] = fill
                 if "small" in z and "crop" in z:
                     new = (z["crop"] * z["small"]) ** 0.5 if z["small"] / max(z["crop"], 1e-6) > 1.08 else None
                 elif "small" in z:
-                    new = max(0.5, wk * 0.8) if wk > 0.52 else None
+                    # Dec 11 (cloud run 48721335520: redbull ringearth 18%): the next step is the one the measured fill asks for (area goes with 1 / wk^2 on an unfitted wide), at least the old 0.8, and a first step that gained 5-10% still counts as a working dolly
+                    # (the old 10% bar stopped the line after ONE 0.8 step because the best composition at 1.0 was already within 10% of every composition at 0.8)
+                    need_k = (qg.PAYOFF_FILL * 1.12 / max(fill, 1e-3)) ** 0.5
+                    new = max(0.5, wk * max(0.7, min(0.8, 1.0 / max(need_k, 1.0)))) if wk > 0.52 else None      # a step of 0.7-0.8 (a no-op line must not fall far)
                 else:
                     new = min(2.0, wk * 1.25) if wk < 1.99 else None
                 if new is None or abs(new - wk) < 0.02:
