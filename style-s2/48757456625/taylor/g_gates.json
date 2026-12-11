@@ -1,0 +1,44 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "back_view",
+   "shot": 11,
+   "frame": 507,
+   "detail": "top-down: the lens is 12 deg above his head and his head is bent 26 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 208,
+   "detail": "shot 4 looks like shot 0: blurred-picture difference 32.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 526,
+   "detail": "shot 11 looks like shot 7: blurred-picture difference 30.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 32.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 65.6,
+  "hero_pct_median": 72.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.599,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
