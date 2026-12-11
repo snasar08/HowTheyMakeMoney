@@ -536,19 +536,21 @@ const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in) */
 const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(0.75, 0, 0.0);
+  // Dec 11 (ikea230 shot 13: the table stood on the lens side, nearer the lens than he was, and its top read as one flat edge-on bar across the frame): like show_product the table stands on the side AWAY from the camera (sd), he turns to it, his hands mirror
+  const sd = (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1, mx = (x: number) => (sd > 0 ? x : -0.9 - x), hs = (s: "l" | "r"): "l" | "r" => (sd > 0 ? s : s === "r" ? "l" : "r"), ax1 = (s: "l" | "r") => (s === "r" ? 1 : -1);
+  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(mx(0.75), 0, 0.0);
   const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone()), bsc = models.map((m) => m.scale.x);
   const T = [0.35, 0.85, 1.35], HE: EL = [[0, "focus"], [T[2], "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
-    hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55;
+    hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55 * sd;
     const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
     const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 6.5) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 13)) * 0.2;   // Dec 11 (hands in his body frame: 0.12-0.2 m / 0.6 s at the turn of each sweep): a quicker sweep (6.5 rad/s) with a nudge on every pass   // then he ARRANGES them: the hand moves along the table, nudging each model
-    const tgt = world(c, arr ? new Vec(ax, ay, 0.15) : new Vec(0.75 - 0.55 + k * 0.55 + 0.1 + 0.1 * Math.sin(t * 11), 1.15 + put * 0.18 + 0.08 * Math.sin(t * 9), 0.15));   // Dec 11: while he sets the models out his hand keeps working along the table (0.1 m strokes)
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [1, -0.6, -0.1]);
+    const tgt = world(c, arr ? new Vec(mx(ax), ay, 0.15) : new Vec(mx(0.75 - 0.55 + k * 0.55 + 0.1 + 0.1 * Math.sin(t * 11)), 1.15 + put * 0.18 + 0.08 * Math.sin(t * 9), 0.15));   // Dec 11: while he sets the models out his hand keeps working along the table (0.1 m strokes)
+    armW(hero, hs("r"), lerpV(rest(hero, hs("r"), -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [ax1(hs("r")), -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: place_model hovered at 0.07-0.25 m / 0.6 s): arranging uses BOTH hands, the left one sweeps the other way along the table
-    armW(hero, "l", arr ? lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(1.2 - (ax - 0.3) * 0.7, ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(0.25, 1.25 + 0.14 * Math.sin(t * 9 + 1.5), 0.3)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.1]);   // (before the arranging his free hand steadies the table, patting each model as it lands)
+    armW(hero, hs("l"), arr ? lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(1.2 - (ax - 0.3) * 0.7), ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(0.25), 1.25 + 0.14 * Math.sin(t * 9 + 1.5), 0.3)), seg(t, 0.2, 0.6)), [ax1(hs("l")), -0.6, -0.1]);   // (before the arranging his free hand steadies the table, patting each model as it lands)
     return { pose: "stand", t, expr: he };
   } };
 } };
