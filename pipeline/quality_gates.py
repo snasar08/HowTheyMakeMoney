@@ -6,7 +6,8 @@ frame (stills.mjs -> <prefix>probe.json, frames.mjs with AH_PROBE=1 -> <shard>/p
   - hero not inside the frame
   - an occluder: another mesh in front of the hero covering > 8% of the frame
   - a sit pose with no seat under him
-  - idle: the hero's hands / root / head moved < 0.18 m over the last 0.6 s (a probed frame is idle)
+  - idle: his HANDS (in his body frame) / his ground travel moved < 0.18 m over the last 0.6 s (a probed frame is idle; Dec 11: no head, no bounce, no sway credit)
+  - card_over_sign / near_intrusion (Dec 11): a card over an in-room sign; a foreign thing within 1.3 m of the lens
   - a text panel (card / act popup) not fully on screen
 `autofix()` changes the PLAN shots for what it can (dolly in, swing the camera, swap the act) and `run_loop()` re-renders the stills and re-checks.
 
@@ -295,6 +296,54 @@ def check_overlays(probes: list[dict]) -> list[dict]:
             t = " ".join(str(pn.get("txt") or "").upper().split())
             if t and any(c and (c in t or t in c) for c in cards):
                 fails.append({"rule": "duplicate_text", "shot": sh, "frame": f, "detail": f"the in-room text {pn.get('txt')!r} repeats the card on screen ({sorted(cards)}): a figure is shown once"})
+    return fails
+
+
+CARD_SIGN_MAX = 0.03      # share of an in-room sign's rectangle a figure card may reach into
+
+
+def check_card_sign(probes: list[dict]) -> list[dict]:
+    """Dec 11 (nintendo229 shot 14: the in-room 'SWITCH' board half hidden behind the year card, the eye saw it, no gate did): every in-room SIGN's real screen rectangle (probe.signBoxes: act boards, counter panels, visible wall names) vs every
+    visible card's real rectangle (probe.cardBoxes): a card covering more than 3% of a sign's area is a text overlap. The renderer slides / shrinks the card off the boards and hides a wall name under a card, so a hit here means neither found room."""
+    fails = []
+    for p in probes:
+        sh, f = p.get("shot"), p.get("f")
+        if p.get("insert") or p.get("pins"):
+            continue
+        hit = None
+        for c in p.get("cardBoxes") or []:
+            cb = c.get("box") or []
+            for sg in p.get("signBoxes") or []:
+                b = sg.get("box") or []
+                if len(cb) < 4 or len(b) < 4:
+                    continue
+                w, h = min(cb[2], b[2]) - max(cb[0], b[0]), min(cb[3], b[3]) - max(cb[1], b[1])
+                area = max(1e-9, (b[2] - b[0]) * (b[3] - b[1]))
+                if w > 0 and h > 0 and w * h / area > CARD_SIGN_MAX:
+                    hit = (c, sg, w * h / area)
+                    break
+            if hit:
+                break
+        if hit:
+            c, sg, share = hit
+            fails.append({"rule": "card_over_sign", "shot": sh, "frame": f, "detail": f"the {c.get('text')!r} card {c.get('box')} covers {share * 100:.0f}% of the in-room {sg.get('kind')} {sg.get('txt')!r} {sg.get('box')}: two texts on top of each other"})
+    return fails
+
+
+NEAR_SHARE_MAX, NEAR_CORNER_MAX, NEAR_M = 0.02, 0.5, 1.3      # Dec 11 near_intrusion (ported from HANDS-ON 9c6341e): > 2% of the frame's ray cells see a foreign thing within 1.3 m of the lens, or it fills > 50% of a 2 x 3-cell corner block
+
+
+def check_near(probes: list[dict]) -> list[dict]:
+    """Dec 11 (nintendo229 shot 1: a huge flat grey bar across the frame at lens level while he holds a thing): NEAR-PLANE INTRUSION. probe.near = {share, corner, dist, name}: the share of a 12 x 20 ray grid whose first hit lies within 1.3 m of the camera and is
+    not the hero, a card, the held product / insert rig or a surface seen from above (a table top). A slab seen edge-on, a prop beside the lens, covering > 2% of the picture (or filling a corner block) is a glitch Sam sees at once."""
+    fails, seen = [], set()
+    for p in probes:
+        sh, nr = p.get("shot"), p.get("near")
+        if not nr or not isinstance(sh, int) or sh in seen:
+            continue
+        if float(nr.get("share") or 0) > NEAR_SHARE_MAX or float(nr.get("corner") or 0) > NEAR_CORNER_MAX:
+            seen.add(sh)
+            fails.append({"rule": "near_intrusion", "shot": sh, "frame": p.get("f"), "detail": f"'{nr.get('name')}' sits {float(nr.get('dist') or 0):.2f} m from the lens and covers {float(nr.get('share') or 0) * 100:.0f}% of the frame (corner block {float(nr.get('corner') or 0) * 100:.0f}%): something between the camera and the scene"})
     return fails
 
 
@@ -683,6 +732,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("back_only", set()) | by.get("face_covered", set())):      # Dec 8: only his back / something in front of his face (a door leaf, a prop): the camera goes to the other side, nearer the front: the next slot of the planner's list (a door shot: the next lens of its short list)
         if 0 <= i < len(shots) and not shots[i].get("cam") and (slotted(i) or (shots[i].get("act") or {}).get("kind") in framing.DOOR_HEAD):
             retake(i, framing.want_front, "face hidden (only his back / covered)")
+    for i in sorted(by.get("card_over_sign", set())):      # Dec 11: the renderer already slid / shrank the card and hid the wall names under it; a board it still covers = the next planner slot (the board lands elsewhere in the picture)
+        if 0 <= i < len(shots) and not shots[i].get("cam") and slotted(i):
+            retake(i, framing.want_new_picture, "a card covers an in-room sign")
     for i in sorted(by.get("card_over_face", set())):      # Dec 11: the card is only shrunk by the renderer down to a readable size; when it still touches his head the camera goes to the next planner slot (his head lower in the frame)
         if 0 <= i < len(shots) and not shots[i].get("cam") and slotted(i):
             retake(i, framing.want_wider, "a card touches his head")
@@ -801,7 +853,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["fails"] += check_calibration(cur)
         verdict["fails"] += check_hero_acts(cur, (json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("scenes") or [])      # plan rule: needs no probe, always runs
         if probes:
-            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_overlays(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
+            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_overlays(probes) + check_card_sign(probes) + check_near(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

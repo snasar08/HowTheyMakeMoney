@@ -175,53 +175,55 @@ def next_start(shot: dict) -> float | None:
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------- calibration (renders)
 
-def calibrate(only: str | None = None, props_dir: str = "act_motion_out") -> dict:
-    """one still per (act, act time) of every BUILD hero act found in the repo's build scripts; the probe's motion at that frame (the gate's own idle measure) goes to act_motion.json"""
+def calibrate(props_files: list | None = None, props_dir: str = "act_motion_out", only: str | None = None) -> dict:
+    """Dec 11: ONE still per act row (the probe's `scan` re-poses the hero at every 0.1 s of the ACT clock and measures the gate's own idle motion: his hands in his body frame + his ground travel, probe.ts idleMotion) from an example shot of that act in the
+    given props (default ci/gate_props/*.json). Rows: the act name, or 'ins:<act>[:<product>]' for a product insert. The table keeps {act: {"0.7": motion, ..., "6.5": motion}} (m / 0.6 s)."""
     import glob
-    from . import quality_gates as qg, toon
+    from . import quality_gates as qg
     table = json.loads(TABLE.read_text(encoding="utf-8")) if TABLE.exists() else {}
+    files = [str(x) for x in (props_files or sorted(glob.glob(str(ROOT / "ci" / "gate_props" / "*.json"))))]
     out = Path(props_dir)
     out.mkdir(parents=True, exist_ok=True)
-    seen: set = set(table) if not only else set()
-    for f in sorted(glob.glob(str(ROOT / "content" / "scripts" / "2*-build-*.json"))):
+    seen: set = set()
+    for f in files:
         d = json.loads(Path(f).read_text(encoding="utf-8"))
-        plan_ = toon.make_plan(d)
-        base = toon.ah_shots(plan_)
         pick = {}
-        for s in base:
+        for s in d["ah"]["shots"]:
             a = s.get("act") or {}
-            k = a.get("kind")
-            kk = key(s)
-            if s.get("build") and (a.get("pins") or not s.get("cam")) and s.get("chars") and k and kk not in seen and kk not in pick and k not in ("open_door", "door_wave", "carry_in") and (not only or kk == only or k == only):
+            k, kk = a.get("kind"), key(s)
+            if s.get("build") and (a.get("pins") or not s.get("cam")) and s.get("chars") and k and kk not in seen and kk not in pick and k not in ("open_door", "door_wave") and (not only or kk == only or k == only):
                 pick[kk] = s
         if not pick:
             continue
         shots, meta = [], []
         for k, s in pick.items():
-            for t in GRID:
-                q = copy.deepcopy(s)
-                i = len(shots)
-                q["a"], q["n"], q["act"], q["t0"] = i * 10, 10, {**{x: v for x, v in (s.get("act") or {}).items() if x in ("pins", "comp", "pinsK", "pinsTop")}, "kind": s["act"]["kind"]}, int(round(t * FPS)) - 5
-                for x in ("slots", "slot", "tried", "cards"):
-                    q.pop(x, None)
-                shots.append(q)
-                meta.append((k, t, i * 10 + 5))
+            q = copy.deepcopy(s)
+            i = len(shots)
+            q["a"], q["n"], q["t0"], q["scan"] = i * 10, 10, 0, True
+            q["act"] = {x: v for x, v in (s.get("act") or {}).items() if x != "off"}
+            for x in ("slots", "slot", "tried", "cards", "alt"):
+                q.pop(x, None)
+            shots.append(q)
+            meta.append((k, i * 10 + 5))
         pj = out / f"{Path(f).stem}.json"
-        pj.write_text(json.dumps({"plan": plan_, "ah": {"shots": shots}}), encoding="utf-8")
+        d["ah"]["shots"] = shots
+        pj.write_text(json.dumps(d), encoding="utf-8")
         prefix = str(out.resolve()) + f"/{Path(f).stem}_"
-        qg.run_loop(str(pj.resolve()), prefix, ",".join(str(m[2]) for m in meta), rounds=1)
+        qg.run_loop(str(pj.resolve()), prefix, ",".join(str(m[1]) for m in meta), rounds=1)
         pr = {p.get("f"): p for p in qg.load(f"{prefix}probe.json")}
-        for k, t, fr in meta:
-            table.setdefault(k, {})[str(t)] = (pr.get(fr) or {}).get("motion")
+        for k, fr in meta:
+            sc = (pr.get(fr) or {}).get("scan")
+            if sc:
+                table[k] = {f"{r['t']:.1f}": r["m"] for r in sc}
         seen |= set(pick)
-        TABLE.write_text(json.dumps(table, indent=1), encoding="utf-8")
+        TABLE.write_text(json.dumps(table, indent=1, sort_keys=True), encoding="utf-8")
         print(f"[act_motion] {Path(f).stem}: {sorted(pick)}", flush=True)
     return table
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "calibrate":
-        calibrate(*(sys.argv[2:3]))
+        calibrate(sys.argv[2:] or None)
     else:
         for k, v in sorted(load().items()):
             print(k, {t: m for t, m in v.items()})

@@ -211,7 +211,7 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 2.3, 1.27, 0.12, "#14141c", 0.8, 1.9, -1.3, 0.02);      // Dec 10 (cloud occlusion 9.5%: the counter beside him was NEARER the lens than he was from a camera on its side): it hangs 1.5 m behind him, 15% bigger, a backdrop from every camera slot
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; G.add(face);   // (userData.txt: the probe's text_covered / duplicate_text read it)
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; face.userData.sign = "counter"; G.add(face);   // (userData.txt: the probe's text_covered / duplicate_text read it)
   let last = "";
   // Dec 4 (Costco: the counter said "DAY ONE SALES $3.79B"): it counts up to the figure on the line's own card (ACT_BRAND.value, e.g. "$303 BILLION") with the card's label
   const m = /^(\D*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(ACT_BRAND.value ?? "100"), pre = m ? m[1] : "", target = m ? parseFloat(m[2].replace(/,/g, "")) : 100, suf = m ? m[3] : "", dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0, comma = !!m && m[2].includes(",");
@@ -391,7 +391,7 @@ const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 20), toonMat("#e5233b")); cap.position.y = 0.06; outline(cap, 0.015); btn.add(cap);
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.55, 1.95, -0.3); face.scale.setScalar(0.85); face.userData.popup = true; G.add(face);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.55, 1.95, -0.3); face.scale.setScalar(0.85); face.userData.popup = true; face.userData.sign = "board"; G.add(face);
   bx(G, 1.28, 0.68, 0.08, "#14141c", 0.55, 1.95, -0.36, 0.02);
   let last = -1;
   const draw = (fill: number, lit: boolean) => { const q = Math.round(fill * 40) + (lit ? 100 : 0); if (q === last) return; last = q;
