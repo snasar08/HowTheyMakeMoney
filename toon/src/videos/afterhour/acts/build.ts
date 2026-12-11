@@ -224,15 +224,20 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, fmt(v), 256, 110, 440, 150);
     g2.fillStyle = "#8fa3b5"; ftext(g2, (ACT_BRAND.label ?? "").toUpperCase(), 256, 218, 440, 38, 700); tex.needsUpdate = true; };
   const conf = sparks(G, new Vec(0.8, 1.6, 0.2), 18, c.seed), coin = sparks(G, new Vec(0.4, 1.4, 0.4), 10, c.seed + 3, "coin");
+  const pointer = bx(G, 0.035, 0.035, 1, "#2a1d14", 0, 0, 0, 0.0); pointer.visible = false;      // Dec 11 (B10): the teacher's pointer
   const TD = 2.0, HE: EL = [[0, "neutral"], [0.4, "shock"], [TD, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
-    draw(target, t >= TD);   // ALWAYS the line's own figure (a count-up showed "$61 BILLION" next to the $303B card): it pops in, never counts through other numbers
+    // Dec 11 (B10, nintendo229 shot 18: he stood in front of a FINISHED chart, the bars were full from the first frame): with no digits on the board (the line's figure is on its card) the BARS climb to it over the first TD seconds, and he taps the top of the tallest bar with a pointer as it rises
+    draw(bars && t < TD ? target * (Math.round(Math.max(0.04, t / TD) * 40) / 40) : target, t >= TD);   // (digits: ALWAYS the line's own figure: a count-up showed "$61 BILLION" next to the $303B card: it pops in, never counts through other numbers)
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
     // Dec 11 (idle measure on his hands in his body frame: this act measured 0.01-0.08 m / 0.6 s for 5 s of its 6, arms hanging / held up still): while he watches the board his right hand JABS at the climbing figure and his left fist pumps with every tick (about 0.15 m a stroke); once it lands both fists pump overhead
     const wp = t < TD ? 0 : 1, ph = t * 8;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10) : 1.75 + 0.16 * Math.sin(ph), 0.3)), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
+    // the pointer: from his right hand to the top of the tallest bar (the board hangs 1.5 m behind him), its tip taps the bar in rhythm while the figure climbs; once it lands it is put away and both fists pump
+    const kk = Math.min(1, Math.max(0.04, t / TD)), tapY = 1.9 + (-68 + 150 * kk) * 0.00422, tip = new Vec(1.55 + 0.05 * Math.sin(ph), tapY - 0.05 + 0.08 * Math.abs(Math.sin(ph)), -1.15 + 0.1 * Math.max(0, Math.sin(ph))), handW = rigOf(hero).localToWorld(new Vec(0.34, shY(hero) + 0.02 + 0.1 * Math.sin(ph + 0.8), 0.5 + 0.06 * Math.sin(ph))), hand = handW.clone().sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
+    if (bars && !wp) { const dir = tip.clone().sub(hand), len = dir.length(); pointer.visible = true; pointer.position.copy(hand).addScaledVector(dir.normalize(), len * 0.5); pointer.quaternion.setFromUnitVectors(new Vec(0, 0, 1), dir); pointer.scale.set(1, 1, len); } else pointer.visible = false;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), (bars && !wp ? handW : world(c, new Vec(0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10) : 1.75 + 0.16 * Math.sin(ph), 0.3))), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(wp ? -0.9 : -0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10 + 3.14) : 1.35 + 0.16 * Math.sin(ph + 3.14), wp ? 0.3 : 0.35)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.3]);
     void up;
     conf(t - TD); coin(t - TD - 0.2);
@@ -340,7 +345,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = 0.5;
   const clerk = makeExtra(partnerLook(c.seed + 1, "#8f5de5"));
   clerk.root.position.set(c.heroAt[0] + 1.3, c.heroAt[1], c.heroAt[2] - 0.55); clerk.root.rotation.y = -0.45; c.root.add(clerk.root);
-  bx(G, 1.9, 0.95, 0.6, "#3a4a7a", 0.9, 0.475, -0.05); bx(G, 2.0, 0.06, 0.7, "#efe9d8", 0.9, 0.98, -0.05, 0.015);
+  bx(G, 1.9, 0.95, 0.6, "#3a4a7a", 0.9, 0.475, -0.05); bx(G, 2.0, 0.19, 0.7, "#efe9d8", 0.9, 0.915, -0.05, 0.015);
   const game = new THREE.Group(); G.add(game);
   bx(game, 0.3, 0.42, 0.05, "#14141c", 0, 0, 0, 0.015); bx(game, 0.26, 0.26, 0.055, "#f2b630", 0, 0.04, 0, 0); bx(game, 0.26, 0.05, 0.06, "#e5233b", 0, -0.14, 0, 0);
   const star = sparks(G, new Vec(0.2, 1.7, 0.4), 12, c.seed), coin = sparks(G, new Vec(0.2, 1.5, 0.4), 8, c.seed + 2, "coin");
@@ -367,7 +372,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2;   // a step behind the hero line: his back never fills the lens c.root.add(mate.root);
-  bx(G, 1.2, 0.06, 0.6, "#c79a62", 1.45, 0.78, -0.3, 0.02); bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
+  bx(G, 1.2, 0.17, 0.6, "#c79a62", 1.45, 0.725, -0.3, 0.02);      // Dec 11 (B10, ikea230 shot 22: this desk top seen edge-on = a flat bar across 37% of the frame, edge_on_slab): a thick top (the smallest extent is no longer under a quarter of the next) bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
   const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
   const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
   const HIGH = new Vec(0.2, 2.15, 0.1);
@@ -582,7 +587,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   actLight(G);
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(sd > 0 ? 0.75 : -1.45, 0, 0.05); stand.rotation.y = -0.25 * sd; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
-  const SC = ins ? ({ prod_cartridge: 2.7, prod_tablet: 2.05, prod_fleet: 1.9, prod_console: 2.0 } as Record<string, number>)[kind] ?? 2.6 : 2.1, port = false, it = productItem(kind, A, D); it.userData.ins = ins; it.scale.set(SC, SC * TALL, SC); if (ins && kind === "prod_console") it.userData.padDrop = 0.10;   // Dec 7 insert: the console is seen above, the two wired pads (cords) are held in the hands below it
+  const SC = ins ? ({ prod_cartridge: 2.7, prod_tablet: 2.05, prod_fleet: 1.9, prod_console: 2.0 } as Record<string, number>)[kind] ?? 2.6 : 2.1, port = false, it = productItem(kind, A, D); it.userData.ins = ins; it.scale.set(SC, SC * TALL, SC); if (ins && kind === "prod_console") it.userData.padDrop = 0.03;   // Dec 7 insert: the console is seen above, the two wired pads (cords) are held in the hands below it
   const TILT = ins && kind === "prod_console" ? 0.42 : ins && kind === "prod_fleet" ? 0.12 : 0.1; it.userData.product = true; G.add(it);
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;

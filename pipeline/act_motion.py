@@ -16,6 +16,9 @@ TABLE = Path(__file__).with_name("act_motion.json")
 FPS = 30
 IDLE_MIN = 0.18      # the gate's limit (toon/src/videos/afterhour/idle.ts IDLE_MIN)
 MOTION_OK = 0.30      # a start whose two gate frames both measure above this (the table is coarse: 0.7 s steps, the lower neighbour counts) clears the gate with air
+# Dec 11 (B10, nintendo229 on cloud 48835734292: the eye saw him "stand smiling holding a card / behind the desk with an arm out / in front of the chart" on the LATER cuts of a line: those cuts continued the act past its beat, where only a clap / a held arm / a finished count is left and the idle gate passes the hand wiggle): the SHOW window of an act = the act time in which it plays the beat its line is about
+# (carry_in: he carries the piece in and sets it down; hand_disc: the box slides over, he grabs and lifts it; watch_counter: the bars climb with his hand tapping the top). A later cut of the line REPLAYS the window from its start with another lens (the cuts of one line are cuts of ONE take) instead of sampling the tail.
+SHOW = {"carry_in": (0.0, 2.6), "hand_disc": (0.0, 1.9), "watch_counter": (0.0, 3.0)}
 GRID = (1.0, 1.7, 2.4, 3.1, 3.8, 4.5, 5.2, 6.0)
 PROBE_AT = (0.25, 0.6)      # the gate's two frames of a shot (framing.PROBE_AT)
 _cache: dict = {}
@@ -99,7 +102,12 @@ def pick_start(shot: dict, around: float | None = None, avoid: tuple = ()) -> fl
         return None
     around = start_of(shot) if around is None else around
     best = None
-    for c in candidates(kind, shot, around, avoid):
+    w = show_window(shot)
+    cands = candidates(kind, shot, around, avoid)
+    if w:      # Dec 11 (B10): a retry stays inside the act's SHOW window (never the tail) when any start there is left
+        inside = [c for c in cands if c + 0.6 * int(shot["n"]) / FPS <= w[1] + 0.05]
+        cands = inside or cands
+    for c in cands:
         v = span(kind, shot, c)
         if v >= MOTION_OK:
             return c
@@ -141,6 +149,37 @@ def fix_unjudged(shot: dict) -> float:
     return start_of(shot)
 
 
+def show_window(shot: dict) -> tuple | None:
+    a = shot.get("act") or {}
+    return SHOW.get(a.get("kind")) if shot.get("build") and not shot.get("cam") and not a.get("pins") and shot.get("chars") else None
+
+
+def beat_missed(shot: dict) -> bool:
+    """True when the cut's later gate frame sits past the act's SHOW window (the cut plays the tail: a clap, a held arm, a finished count)"""
+    w = show_window(shot)
+    if not w:
+        return False
+    return start_of(shot) + 0.6 * int(shot["n"]) / FPS > w[1] + 0.05
+
+
+def replay_beat(shot: dict) -> float | None:
+    """start the act at the beginning of its SHOW window (the latest start that keeps the later gate frame inside it) and return the start (s); a carry_in cut with no piece of its own takes the piece of the line's first cut (add) so the carry is replayed too"""
+    w = show_window(shot)
+    if not w:
+        return None
+    lo, hi = w
+    cut = 0.6 * int(shot["n"]) / FPS
+    top = max(lo, hi - cut)
+    c = lo
+    if applies(shot):      # the earliest start in the window whose gate frames both move (the first 0.65 s are not judged)
+        for x in (round(lo + 0.1 * q, 1) for q in range(0, int(round((top - lo) * 10)) + 1)):
+            if span(key(shot), shot, x) >= MOTION_OK:
+                c = x
+                break
+    apply(shot, c)
+    return c
+
+
 def plan(shots: list) -> int:
     """give every hero act cut its start (planner pass after the continuation t0 is set): a cut that already moves keeps its start. Returns how many changed."""
     n = 0
@@ -148,6 +187,11 @@ def plan(shots: list) -> int:
         if unjudged(s):      # Dec 10: both gate frames inside the act's first 0.65 s (the short ending shots): replay the take from later
             fix_unjudged(s)
             n += 1
+        if beat_missed(s):      # Dec 11 (B10): the cut would play the act's tail: replay the beat the line is about
+            c = replay_beat(s)
+            if c is not None:
+                _carry_add(shots, s)
+                n += 1
         if not applies(s):
             continue
         kind = key(s)
@@ -159,6 +203,19 @@ def plan(shots: list) -> int:
             apply(s, c)
             n += 1
     return n
+
+
+def _carry_add(shots: list, shot: dict) -> None:
+    """a later carry_in cut replays the carry: it takes the build.add of the line's first cut (the piece he carries in)"""
+    if (shot.get("act") or {}).get("kind") != "carry_in" or int((shot.get("build") or {}).get("add", -1)) >= 0:
+        return
+    i = shots.index(shot)
+    for q in reversed(shots[:i]):
+        if (q.get("act") or {}).get("kind") != "carry_in":
+            break
+        if int((q.get("build") or {}).get("add", -1)) >= 0:
+            shot["build"] = {**shot["build"], "add": q["build"]["add"]}
+            return
 
 
 def next_start(shot: dict) -> float | None:
