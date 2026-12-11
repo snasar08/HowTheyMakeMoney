@@ -12,7 +12,7 @@ def _script(slug):
 
 
 def test_recipe_vessel_is_the_served_mug_or_cup():
-    assert hands.hands_theme(_script("229"))["vessel"] == "cup"
+    assert hands.hands_theme(_script("229"))["vessel"] == "glass"      # Dec 10: lemonade is served in a glass, not a teacup
     assert hands.hands_theme(_script("230"))["vessel"] == "mug"
     act = hands.act_for({"step": "pour", "hands": "chocolate syrup", "text": "Pour in a swirl of chocolate syrup."}, hands.hands_theme(_script("230")))
     assert act["arg"]["vessel"] == "mug"

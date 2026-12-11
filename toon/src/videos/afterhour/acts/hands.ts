@@ -434,12 +434,22 @@ const subOf = (c: ActCtx, d: string) => ((c.arg ?? {}) as { sub?: string }).sub 
  *  "stir" one hand steadies the cup and the other stirs a spoon. The saucer and cup always rest on the table or are held; the room stays (the café table). */
 const serve: Body = (c, th, G, hero) => {
   const sub = subOf(c, "lift"), ins = RIGS.has(hero), yaw0 = ins ? ((c.arg ?? {}) as { yaw?: number }).yaw ?? 0 : 0;
+  // Dec 10 (hands2g: a TEACUP ON A SAUCER served lemonade): the vessel follows the drink (arg.vessel, pipeline/hands.drink_vessel): "cup" = teacup + saucer, "mug" = a mug alone (hot chocolate, coffee), "glass" = a tall tumbler with a straw + a lemon slice and no steam (lemonade, juice, water)
+  const vv = th.vessel === "glass" || th.vessel === "mug" ? th.vessel : "cup", glassV = vv === "glass", noSauc = vv !== "cup";
   const sauc = new THREE.Group(); G.add(sauc); cy(sauc, 0.14, 0.014, th.accent2, 0, 0.007, 0, 0.006, 0.12); sauc.name = "saucer";
   const cup = new THREE.Group(); G.add(cup); cup.name = "cup";
-  const m = mugModel(th); cup.add(m.g); m.liq.scale.y = 0.108; m.liq.position.y = 0.012 + 0.054;
-  (m.lm as THREE.MeshToonMaterial).color.set("#b0702a");
   const stm = steam(cup, new Vec(0, 0.17, 0), c.seed, 9);
-  if (sub === "sip" || sub === "hold") sauc.visible = false;      // Dec 10: "sip" / "hold" show the cup alone in both hands (no saucer): another object than the lifted cup on its saucer
+  if (glassV) {
+    const gm = mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.24, 20, 1, true), new THREE.MeshToonMaterial({ color: "#d8f0f8", transparent: true, opacity: 0.35, side: THREE.DoubleSide }), 0, 0.12, 0); cup.add(gm);
+    cy(cup, 0.08, 0.012, "#cfe7ee", 0, 0.006, 0, 0); cy(cup, 0.092, 0.19, th.liquid, 0, 0.1, 0, 0.004, 0.081);
+    cy(cup, 0.0905, 0.03, th.mat, 0, 0.075, 0, 0.004, 0.0905);
+    const straw = bx(cup, 0.012, 0.3, 0.012, th.accent2, 0.045, 0.16, -0.03, 0.002); straw.rotation.z = -0.12;
+    const sl = cy(cup, 0.065, 0.012, "#f7e66a", 0.0, 0.248, 0.0, 0.004); sl.rotation.x = 0.35; sl.position.set(0.075, 0.245, 0.0);       // a lemon slice on the rim
+  } else {
+    const m = mugModel(th); cup.add(m.g); m.liq.scale.y = 0.108; m.liq.position.y = 0.012 + 0.054;
+    (m.lm as THREE.MeshToonMaterial).color.set(vv === "mug" ? th.liquid : "#b0702a");
+  }
+  if (noSauc || sub === "sip" || sub === "hold") sauc.visible = false;      // Dec 10: "sip" / "hold" show the cup alone in both hands (no saucer): another object than the lifted cup on its saucer; a mug / glass never has one
   const bag = sub === "dunk" ? teabag(th, true, RIGS.has(hero) ? 0.2 : 0.08) : null; if (bag) { bag.name = "teabag"; G.add(bag); }
   const spoon = sub === "stir" ? spoonModel() : null; if (spoon) { spoon.name = "spoon"; G.add(spoon); }
   const base = new Vec(0, TY + 0.014, 0.6);
@@ -450,12 +460,13 @@ const serve: Body = (c, th, G, hero) => {
     const pos = new Vec(base.x + (ins ? 0.1 : 0.2) * (1 - a), base.y + lift + 0.06 * (1 - a), base.z);
     sauc.position.set(base.x + (ins ? 0.1 : 0.2) * (1 - a), TY + 0.06 * (1 - a), 0.6); sauc.rotation.y = ang;
     cup.position.set(pos.x, pos.y - 0.014 + 0.014, pos.z); cup.rotation.y = ang; cup.position.y = pos.y;
-    stm(t, seg(t, 0.4, 0.9));
+    if (!glassV) stm(t, seg(t, 0.4, 0.9));
     const rot = (x: number, y: number, z: number) => new Vec(x * Math.cos(ang) + z * Math.sin(ang), y, -x * Math.sin(ang) + z * Math.cos(ang));
-    const hnd = rot(0.125, 0.09, 0), rim = rot(-0.15, 0.02, 0);
-    if (sub === "lift") {      // left hand: the saucer's rim; right hand: the cup's handle (the cup rises with it)
+    const hnd = glassV ? rot(0.112, 0.09, 0) : rot(0.125, 0.09, 0), rim = rot(-0.15, 0.02, 0);
+    if (sub === "lift" && noSauc) lift = 0.13 * seg(t, 0.05, 0.6);
+    if (sub === "lift" && !noSauc) {      // left hand: the saucer's rim; right hand: the cup's handle (the cup rises with it)
       twoHands(hero, W(c, sauc.position.x + rim.x, TY + 0.03, sauc.position.z + rim.z), W(c, cup.position.x + hnd.x, cup.position.y + hnd.y, cup.position.z + hnd.z));
-    } else if (sub === "sip" || sub === "hold") {      // one hand round the cup's side, the other on its handle: it is raised (sip) or held where it stands (hold)
+    } else if (sub === "sip" || sub === "hold" || sub === "lift") {      // one hand round the cup's side, the other on its handle: it is raised (sip) or held where it stands (hold)
       twoHands(hero, W(c, cup.position.x - 0.115, cup.position.y + 0.07, cup.position.z + 0.02), W(c, cup.position.x + hnd.x, cup.position.y + hnd.y, cup.position.z + hnd.z));
     } else if (sub === "dunk") {
       const d = 0.5 + 0.5 * Math.sin(t * 5.5), by = TY + 0.14 + 0.07 * (1 - d) + 0.05 * (1 - seg(t, 0.0, 0.5)), bp = new Vec(cup.position.x - 0.005, by, cup.position.z);

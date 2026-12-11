@@ -114,13 +114,37 @@ def hands_hq(script: dict) -> str:
     return next((h for rx, h in TOPIC_HQ if re.search(rx, topic.lower())), "office")
 
 
+DRINK_VESSEL = [(r"lemonade|juice|smoothie|milkshake|shake\b|soda|cola|punch|iced|cold brew|squash|cordial|water\b", "glass"),
+                (r"hot chocolate|cocoa|coffee|latte|mocha|soup|cider|chai|broth|porridge", "mug"),
+                (r"\btea\b|espresso|cappuccino|matcha", "cup")]      # Dec 10 (hands2g: lemonade served in a teacup on a saucer): the vessel the DRINK is served in, not the word "cup" of "a cup of lemonade": cold drinks -> a glass, hot chocolate / coffee -> a mug, tea / espresso -> a cup on a saucer
+
+
+def drink_vessel(text: str) -> str:
+    """"glass" | "mug" | "cup" for the drink a line names ("" when it names none): lemonade / juice -> glass, hot chocolate -> mug, tea -> cup"""
+    t = str(text or "").lower()
+    best = (len(t) + 1, "")
+    for rx, v in DRINK_VESSEL:
+        m = re.search(rx, t)
+        if m and m.start() < best[0]:
+            best = (m.start(), v)
+    return best[1]
+
+
 def _vessel_of(script: dict) -> str:
-    """Dec 10 (hands3: a mug of hot chocolate poured into a clear tumbler): the vessel the recipe serves ("mug of hot chocolate" -> mug, "cup of lemonade" -> cup): every pour fills THAT vessel, whatever its own line names."""
+    """Dec 10 (hands3: a mug of hot chocolate poured into a clear tumbler; hands2g: lemonade in a teacup): the vessel the recipe serves, by the DRINK the serve line (else the title) names: lemonade / juice -> glass, hot chocolate -> mug, tea -> cup; every pour fills THAT vessel, whatever its own line names."""
+    serve, anyh = [], []
     for sc in script.get("scenes") or []:
         for t in (sc.get("toon") or []) if isinstance(sc, dict) else []:
-            m = re.search(r"\b(mug|cup)\b", str(t.get("hands") or "").lower()) if isinstance(t, dict) else None
-            if m:
-                return m.group(1)
+            if isinstance(t, dict):
+                (serve if str(t.get("step") or "") == "serve" else anyh).append(str(t.get("hands") or ""))
+    for txt in serve + [str(script.get("title") or "")]:
+        v = drink_vessel(txt)
+        if v:
+            return v
+    for t in serve + anyh:
+        m = re.search(r"\b(mug|cup)\b", t.lower())
+        if m:
+            return m.group(1)
     return ""
 
 
@@ -522,9 +546,37 @@ def view_ok(view: str) -> bool:
     return seen >= 0.999 and top <= 0.85
 
 
+def vessel_problem(kind: str, arg: dict, drink_ref: str = "") -> str:
+    """Dec 10 (hands2g): "" when the vessel this shot draws suits the drink the script names, else why not. serve: arg.vessel must be the drink's vessel (lemonade -> glass, hot chocolate -> mug, tea -> cup); pour: the target is the pitcher the drink is built in, or the vessel's own (glass -> tumbler, mug / cup -> mug). drink_ref = the drink the reel serves (the serve line's own object)."""
+    base = str(kind or "")[len(ACT_PREFIX):].replace("_mid", "")
+    want = drink_vessel(drink_ref or (arg.get("obj") or "" if base == "serve" else ""))      # a pour's own object is an ingredient (lemon juice in a tea), never the drink
+    if not want:
+        return ""
+    if base == "serve":
+        have = str(arg.get("vessel") or "cup")
+        if have != want:
+            return f"serves {drink_ref or arg.get('obj')} in a {have}: a {want} fits that drink"
+    elif base == "pour" and arg.get("target") and arg.get("target") != "pitcher":
+        have = "tumbler" if want == "glass" else "mug"
+        if arg["target"] != have:
+            return f"pours into a {arg['target']}: the drink ({drink_ref}) goes in a {want} ({have})"
+    return ""
+
+
+def reel_drink(shots: list) -> str:
+    """the drink the reel serves: the object of its serve shots (first one that names a drink)"""
+    for s in shots:
+        a = (s.get("act") or {}).get("arg") or {}
+        if str((s.get("act") or {}).get("kind") or "").endswith("serve") or str((s.get("act") or {}).get("kind") or "").endswith("serve_mid"):
+            if drink_vessel(a.get("obj")):
+                return str(a.get("obj"))
+    return ""
+
+
 def hands_problems(shots: list) -> list[str]:
     """Plan check for a HANDS Short: every shot a hand act, head rules, no repeated picture, a mid-shot result at least every 3 close-ups."""
     out, close_run, seen_pairs = [], 0, {}
+    drink_ = reel_drink(shots)
     prev_in = None
     last: list = []
     last_mid = None
@@ -542,6 +594,9 @@ def hands_problems(shots: list) -> list[str]:
             out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
         if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
+        why_ = vessel_problem(k, s["act"].get("arg") or {}, drink_)
+        if why_:
+            out.append(f"shot {i}: wrong_vessel: {why_}")
         slot_ = tuple((s["act"].get("arg") or {}).get("slot") or ())
         if any(x == (v, slot_) or (x[0] == v and not (x[1] and slot_)) for x in last[-2:]):      # Dec 10: the same camera driven to another head slot (dolly + pan) is another picture
             out.append(f"shot {i}: view {v} repeats one of the last two shots")
@@ -811,7 +866,7 @@ def face_angle(view: str, hs: int) -> float:
     return abs((a + 180) % 360 - 180)
 
 
-FACE_PLAN_MAX = 64.0                                                         # Dec 10 (tea22 shots 8 / 15 / 18: filmed from behind, the back of a bald head over 17% of the frame): a mid shows his face (3/4 or profile): the angle between his facing and the lens at the camera's middle, dolly + pan included, stays under this (the gate's back_view limit is 65 measured; the maths is within 3 deg of it)
+FACE_PLAN_MAX = 61.0                                                         # Dec 10 (tea22 shots 8 / 15 / 18: filmed from behind, the back of a bald head over 17% of the frame): a mid shows his face (3/4 or profile): the angle between his facing and the lens at the camera's middle, dolly + pan included, stays under this (the gate's back_view limit is 63 measured; the maths is within +-4 deg of it (tea23: predicted 63.7 / 62.1 measured 67 / 65, so the planner keeps 2 deg of margin: 59 left too few head slots for the search)
 
 
 def face_angle_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:

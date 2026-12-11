@@ -23,7 +23,7 @@ def test_a_pour_fills_the_jug_until_a_line_pours_it_into_the_cup():
     arg = lambda text, obj: hands.act_for({"step": "pour", "hands": obj, "text": text}, th)["arg"]
     assert arg("Add cold water to the jug.", "water")["target"] == "pitcher"
     assert arg("Sweeten it with a little honey and stir.", "honey")["target"] == "pitcher"
-    assert arg("Pour the lemonade into your cup and enjoy.", "lemonade")["target"] == "mug"
+    assert arg("Pour the lemonade into your cup and enjoy.", "lemonade")["target"] == "tumbler"      # Dec 10: the lemonade vessel is a glass, whatever the line calls it
     assert hands.act_for({"step": "pour", "hands": "milk", "text": "pour it into your mug."}, hands.hands_theme(_script("230")))["arg"]["target"] == "mug"
 
 
