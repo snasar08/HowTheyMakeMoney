@@ -1,0 +1,235 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/228-hands-perfect-tea.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 10 s of 1920 s
+bundle 31.1s
+bundle 32.7s
+bundle 35.5s
+still 15 27.6s
+still 13 34.8s
+still 11 38.1s
+still 41 31.5s
+still 36 33.0s
+still 30 34.2s
+still 67 30.8s
+still 59 31.7s
+still 49 31.8s
+still 91 33.2s
+still 82 31.0s
+still 68 33.4s
+still 113 32.7s
+still 105 31.1s
+still 91 30.9s
+still 135 34.5s
+still 117 29.7s
+still 126 33.6s
+bundle 10.4s
+bundle 7.7s
+bundle 7.5s
+still 13 29.7s
+still 20 31.2s
+still 18 33.0s
+still 35 31.9s
+still 54 31.7s
+still 45 32.5s
+still 62 33.1s
+still 88 33.2s
+still 70 35.8s
+still 92 33.9s
+still 122 35.3s
+still 95 33.9s
+still 122 34.1s
+still 156 32.3s
+still 120 34.7s
+still 152 31.6s
+still 186 32.9s
+still 145 30.1s
+bundle 10.9s
+bundle 8.8s
+bundle 8.7s
+still 16 30.0s
+still 20 34.4s
+still 16 34.5s
+still 43 34.6s
+still 54 32.6s
+still 43 33.6s
+still 70 34.9s
+still 88 32.9s
+still 81 34.1s
+still 97 33.7s
+still 118 33.1s
+still 126 34.3s
+still 128 35.4s
+still 145 36.7s
+still 171 35.0s
+still 162 35.0s
+still 172 32.9s
+still 216 30.1s
+bundle 9.4s
+bundle 7.5s
+bundle 7.3s
+still 27 29.0s
+still 31 31.8s
+still 27 34.8s
+still 71 33.7s
+still 83 30.6s
+still 72 33.8s
+still 115 32.9s
+still 135 32.4s
+still 117 34.1s
+still 159 30.4s
+still 187 32.0s
+still 162 33.4s
+still 203 33.4s
+still 239 33.9s
+still 207 35.7s
+still 247 32.8s
+still 292 32.2s
+still 256 30.0s
+bundle 11.1s
+bundle 8.7s
+bundle 8.5s
+still 31 30.7s
+still 31 34.0s
+still 27 30.3s
+still 84 31.8s
+still 71 32.6s
+still 83 36.2s
+still 137 33.3s
+still 131 29.7s
+still 115 35.8s
+still 190 32.8s
+still 176 30.5s
+still 159 31.4s
+still 242 31.9s
+still 221 31.7s
+still 203 33.9s
+still 294 32.8s
+still 266 32.2s
+still 247 27.7s
+bundle 7.8s
+still 27 12.8s
+still 72 13.4s
+still 117 14.2s
+still 162 12.8s
+still 207 13.1s
+bundle 4.8s
+bundle 4.8s
+still 27 21.8s
+still 11 22.4s
+still 32 13.2s
+still 57 13.2s
+bundle 6.5s
+bundle 6.6s
+bundle 7.3s
+still 15 30.3s
+still 15 30.8s
+still 18 33.1s
+still 41 30.9s
+still 41 33.3s
+still 48 34.7s
+still 67 32.9s
+still 67 32.4s
+still 78 31.2s
+[shot_search] round 0: 95 candidates (99 rendered, 0 cached, 0 failed), unresolved [2, 4, 10, 16, 17]
+[shot_search] round 1: 9 candidates (108 rendered, 0 cached, 0 failed), unresolved [10, 11, 13, 14, 16, 17]
+[shot_search] {"changed": [1, 2, 3, 4, 6, 8, 9, 13, 18], "unresolved": [10, 11, 13, 14, 16, 17], "rounds": 2, "stopped": "deadline in round 1: 9 of 30 candidates affordable", "renders": 108, "cached": 0, "failed": 0, "seconds": 1298.4, "per_still": 33.9}
+[budget] search done: 1309 s of 1920 s
+bundle 3.9s
+still 5 12.2s
+still 13 12.3s
+still 27 13.3s
+still 34 13.3s
+still 48 11.7s
+still 57 11.8s
+still 73 12.9s
+still 81 13.3s
+still 97 14.0s
+still 108 14.3s
+still 126 12.8s
+still 135 13.1s
+still 153 12.9s
+still 165 12.7s
+still 185 13.0s
+still 195 12.9s
+still 214 13.9s
+still 226 13.8s
+still 246 13.2s
+still 256 13.2s
+still 278 12.8s
+still 294 12.8s
+still 323 12.8s
+still 338 13.0s
+still 367 13.1s
+still 383 13.2s
+still 414 12.3s
+still 432 12.3s
+still 466 13.4s
+still 484 13.4s
+still 519 12.6s
+still 537 12.5s
+still 569 11.5s
+still 585 11.6s
+still 614 12.5s
+still 629 12.8s
+still 658 12.9s
+still 674 12.9s
+[gates] deadline before autofix round 1 (57 s left, a round takes 494 s)
+[budget] gate done: 1803 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 10,
+   "frame": 278,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (18% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 16,
+   "frame": 569,
+   "detail": "a forearm shows 3.0 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 153,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.98 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 16,
+   "frame": 569,
+   "detail": "'CylinderGeometry<Group<Group<Scene' sits 1.16 m from the lens and covers 5% of the frame (corner block 33%): something between the camera and the scene"
+  },
+  {
+   "rule": "hands_unlevel",
+   "shot": 16,
+   "frame": 569,
+   "detail": "one hand sits 2.4 hand diameters above the other in a table-height insert (camera pitch -16 deg; > 0.8): the sleeve runs across the picture, not two hands at work"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 614,
+   "detail": "insert looks like the earlier insert of shot 6: object-crop SSIM 0.61 > 0.45"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 6,
+  "jersey_colour_warnings": 0
+ }
+}
