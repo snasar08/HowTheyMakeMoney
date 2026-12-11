@@ -287,7 +287,7 @@ class LiveGate:
 
 # ---------------------------------------------------------------- LIVE levers
 
-PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors")
+PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "card_framing", "pair_framing")
 
 
 def live_variants_fn(plan: dict):

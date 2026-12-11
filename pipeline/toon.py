@@ -13,6 +13,7 @@ from __future__ import annotations
 from . import act_judge
 from . import ah_actions
 from . import brand_hq
+from . import framing_rules
 import json
 import copy
 import math
@@ -2151,7 +2152,7 @@ def live_picture_cycle(shots: list) -> int:
                         if wide_ok(t):
                             ptype = t
                     elif t == "face":
-                        if led["face"] < min(FACE_MAX, len(FACE_VARIANTS)):
+                        if led["face"] < min(FACE_MAX, len(FACE_VARIANTS)) and kind not in framing_rules.PIC_NO_FACE:      # Dec 10 (jokic 6): never for an act whose prop passes in front of his face
                             ptype = t
                     elif t == "hand":
                         obj = live_insert_obj(kind, txt, led["objs"])
@@ -3183,6 +3184,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
     vary_similar_shots(shots, 0.85 if live else 1.2, len(shots) if live else 2)
     if live:
         live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
+        framing_rules.fix(shots)      # Dec 10 (cloud 48673008693: card_hidden / face_covered / face_cut): LAST lever - a carded act cut keeps k >= 1.0, a two-person act (handshake_deal) is centred on the pair with k >= 1.0 and |yaw| <= 0.3, its wides k >= 1.0
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

@@ -115,7 +115,12 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     if (sitting && t < T2) {
       const wob = Math.sin(t * 12) * 0.1;
       armW(hero, "r", world(c, new Vec(0.2 + wob + p * 0.12, 0.88, 0.0 + Math.cos(t * 9) * 0.05)), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
-    } else if (t >= T2) { const up = seg(t, T2, T2 + 0.4); armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5, 2.1, 0.3)), up), [1, -0.6, -0.3]); }
+    } else if (t >= T2) {      // Dec 10 (jokic 13, taylor 17: idle at 3.9 s, one arm held up and nothing else moved): both arms cheer and wave until the act ends
+      const up = seg(t, T2, T2 + 0.4), cw = Math.sin((t - T2) * 9);
+      armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5 + 0.2 * cw, 2.1 + 0.15 * Math.cos((t - T2) * 7), 0.3)), up), [1, -0.6, -0.3]);
+      armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.2 - 0.2 * cw, 1.95 + 0.15 * Math.sin((t - T2) * 7), 0.3)), seg(t, T2 + 0.15, T2 + 0.5)), [-1, -0.6, -0.3]);
+      if (t < T3) hero.root.position.y += 0.05 * Math.abs(Math.sin((t - T2) * 6));
+    }
     star(t - (T2 + 0.8));
     return { pose, t, expr: he };
   } };
@@ -182,7 +187,12 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const hand = lerpV(world(c, new Vec(0.55, 0.95, 0.2)), world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
     const slapped = t >= T2 - 0.12;
     card.position.copy(slapped ? target.clone().add(new Vec(0, 0, 0.02)) : hand.clone().sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1)));
-    if (t < T2 - 0.12) armW(hero, "r", hand, [1, -0.5, -0.3]); else { const up = seg(t, T2 + 0.1, T2 + 0.5); armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2, 0.3)), up), [1, -0.6, -0.3]); }
+    if (t < T2 - 0.12) armW(hero, "r", hand, [1, -0.5, -0.3]); else {
+      const up = seg(t, T2 + 0.1, T2 + 0.5), pm = Math.sin((t - T2 - 0.1) * 10) * 0.3 * up;      // Dec 10 (jokic 1, idle at 2.9 s: the fist stayed up and he stood still): the fist pump goes on, both feet bounce, the free hand joins
+      armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2 + pm, 0.3)), up), [1, -0.6, -0.3]);
+      armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.35, 1.9 - pm, 0.3)), seg(t, T2 + 0.3, T2 + 0.7)), [-1, -0.6, -0.3]);
+      hero.root.position.y += 0.1 * up * Math.abs(Math.sin((t - T2) * 7));
+    }
     const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);
     star(fa);
     return { pose, t, expr: he };

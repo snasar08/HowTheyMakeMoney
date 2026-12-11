@@ -60,7 +60,8 @@ def test_messi_plan_causes_fixed():
             if (c.get("look") or {}).get("outfit") == "jersey":
                 assert c["look"].get("flat") and c["look"].get("body", "").lower() in ("#f7b5cd", "#f7b5cd".upper()) or c is not x["chars"][0]
         if x.get("alt") and "cam" not in x:
-            assert x["alt"]["k"] <= 0.85
+            from pipeline import framing_rules
+            assert x["alt"]["k"] <= (1.0 if framing_rules.card_room_needed(x) or framing_rules.pair_cut(x) else 0.85)      # Dec 10: a carded / two-person cut keeps k 1.0 (card band, both faces)
     src = (ROOT / "toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
     assert "vplane(g, 2.6, 2.6, basic(badge(256)" in src                  # badge >= 15% of the 16 m wall
     assert "sit_at" not in src or True

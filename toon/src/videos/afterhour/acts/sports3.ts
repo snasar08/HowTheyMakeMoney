@@ -452,6 +452,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
   const dk = rigPt(0.1, 0, 0.62); dk.y = tableY - 0.04;
   bx(G, 1.7, 0.08, 0.9, "#a9743f", dk.x, dk.y, dk.z, 0.02);
   for (const sx of [-0.75, 0.75]) bx(G, 0.08, tableY - 0.04, 0.08, "#7b522b", dk.x + sx, (tableY - 0.04) / 2 + 0.01, dk.z + 0.32, 0.015);
+  G.children.forEach((o) => { o.userData.noOcc = true; });      // Dec 10 (taylor 13: "BoxGeometry" 16% of the frame): the counting desk is the act's own work surface in front of him (waist high, never over his face: subject_occluded still judges his head + chest), not a blocker
   const pile = rigPt(0.42, 0, 0.58); pile.y = tableY + 0.008;
   const stk = new THREE.Group(); G.add(stk);
   const layers: THREE.Mesh[] = []; for (let i = 0; i < NB + 4; i++) { const m = bx(stk, BW, LT * 0.92, BW / 2, i % 2 ? "#2f9a4e" : "#43b862", 0, (i + 0.5) * LT, 0, 0.01); layers.push(m); }

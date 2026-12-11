@@ -582,6 +582,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         skin = (((s.get("chars") or [{}])[0] or {}).get("look") or {}).get("skin")
         if s.get("build") and zk and skin and not (s.get("act") or {}).get("pins") and _rk.zone_face_luma(skin, zk) < FACE_ZONE_MIN:
             fails.append({"rule": "zone_face_dark", "shot": i, "frame": s.get("a"), "detail": f"zone {zk!r} lights his face to about {_rk.zone_face_luma(skin, zk):.0f} (< {FACE_ZONE_MIN:.0f}): a lighter zone of his world"})
+    from . import framing_rules
+    fails += framing_rules.errors(shots)      # Dec 10: card_framing / pair_framing (the gate's card_hidden / face_cut / bystander_big, predicted from the plan)
     from . import toon as _toon
     for i in range(1, len(shots) if zones >= 2 else 0):      # (5) act_run_look: consecutive cuts of one act differ in zone colour or camera (planner: toon.live_run_look)
         s, p = shots[i], shots[i - 1]
@@ -1025,6 +1027,8 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a["yaw"] = -0.5 if a.get("yaw", 0) >= 0 else 0.5; a["dy"] = a.get("dy", 0.0) + 0.3
             shots[i]["alt"] = a
             done.append(f"shot {i}: repeated picture - swing camera to the other side")
+    from . import framing_rules
+    done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair
     for i in sorted(by.get("idle", set())):
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") not in ("point_map",):
             done.append(f"shot {i}: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail")

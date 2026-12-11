@@ -376,12 +376,12 @@ export function cashInsert(c: ActCtx): ActRun {
   const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
   const L = new THREE.PointLight("#fff1d6", 20, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
   const P = group(G, 0, 0, 0); P.userData.product = true; P.name = "cash_fan";
-  const NB = 9, W = 0.55 * Hh, notes: THREE.Group[] = [];
+  const NB = 9, W = 0.42 * Hh, notes: THREE.Group[] = [];      // Dec 10 (messi 15, object_cut: the fan was 1.2 x the frame width in all insert cameras): shorter notes (0.55 -> 0.42 of the frame height) and a narrower fan
   for (let i = 0; i < NB; i++) { const pv = new THREE.Group(), b = fatBill(W); b.position.x = W * 0.42; b.rotation.x = PI / 2; pv.add(b); pv.position.z = i * 0.006; P.add(pv); notes.push(pv); }
   const piv = new Vec(0, -0.27 * Hh, 0);
   bx(P, 0.15 * Hh, 0.07 * Hh, 0.05, "#f0c36a", 0, piv.y + 0.07 * Hh, 0.05, 0.008); bx(P, 0.15 * Hh, 0.012 * Hh, 0.052, "#7a4ab0", 0, piv.y + 0.07 * Hh, 0.052, 0.002);      // Dec 9: a paper band round the notes (a second colour, a real banknote fan)
   return { tick(t) {
-    const open = 0.5 + 0.5 * Math.sin(t * PI * 2 / 1.0), spread = 0.2 + 0.3 * open, wob = 0.08 * Math.sin(t * 3.1);
+    const open = 0.5 + 0.5 * Math.sin(t * PI * 2 / 1.0), spread = 0.16 + 0.2 * open, wob = 0.08 * Math.sin(t * 3.1);
     notes.forEach((pv, i) => { const f = i / (NB - 1) - 0.5; pv.position.x = piv.x; pv.position.y = piv.y; pv.rotation.z = PI / 2 - f * 2 * spread + wob; });
     P.position.set(0, 0, 0); G.updateMatrixWorld(true);
     const lh = G.localToWorld(new Vec(-0.075 * Hh, piv.y - 0.03 * Hh, 0.04)), rh = G.localToWorld(new Vec(0.075 * Hh, piv.y - 0.03 * Hh + 0.025 * Hh * Math.sin(t * PI * 2 / 1.0 + 1.0), 0.05));
@@ -823,6 +823,14 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
     const rest = new Vec(H[0] + 0.45, H[1] + 1.15, H[2] + 0.5);
     armW(hero, "r", rest.clone().lerp(bw.clone().addScaledVector(nrm, 0.17 * (1 - seg(t, TAP - 0.08, TAP))), cl(seg(t, 0.05, TAP - 0.12) + seg(t, TAP - 0.12, TAP) * 1) * (t < TAP + 0.35 ? 1 : 1 - seg(t, TAP + 0.35, TAP + 0.7))), [1.2, -0.3, -0.5]);
     arm(hero, "l", 0.12, 1.0, 0.3, [-1.2, -0.7, -0.3]); void tapU;
+    {      // Dec 10 (oprah 2, idle at 1.0 s: after the tap both arms hung still): he celebrates the views with both fists, bouncing, until the act ends
+      const ce = seg(t, TAP + 0.7, TAP + 1.1), sw = Math.sin((t - TAP) * 9);
+      if (ce > 0) {
+        armW(hero, "r", rest.clone().lerp(new Vec(H[0] + 0.5, H[1] + 2.0 + 0.18 * sw, H[2] + 0.3), ce), [1.2, -0.6, -0.3]);
+        armW(hero, "l", new Vec(H[0] - 0.1, H[1] + 1.1, H[2] + 0.4).lerp(new Vec(H[0] - 0.35, H[1] + 2.0 - 0.18 * sw, H[2] + 0.3), ce), [-1.2, -0.6, -0.3]);
+      }
+      hero.root.position.y = H[1] + 0.08 * ce * Math.abs(Math.sin((t - TAP) * 7));
+    }
     const pa = t - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps) * (1 - seg(t, TAP + 0.8, TAP + 1.1) * 0.0));
     ct.position.copy(ph.localToWorld(new Vec(0, Hh / 2 + 0.3, 0.12))); ct.scale.setScalar(t > TAP - 0.1 ? 1 + 0.05 * Math.sin(t * 10) : 0.001);
     fh(t, 0, 0, 0, t > TAP ? 1 : 0);
