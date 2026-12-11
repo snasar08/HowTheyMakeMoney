@@ -1,0 +1,39 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "payoff_small": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  7,
+  10,
+  13,
+  14
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "repeated_shot": 4,
+  "payoff_small": 1
+ },
+ "why": {
+  "14": [
+   "payoff_small",
+   "repeated_shot"
+  ],
+  "7": [
+   "repeated_shot"
+  ],
+  "10": [
+   "repeated_shot"
+  ],
+  "13": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 565.7,
+ "per_still": 13.3
+}
