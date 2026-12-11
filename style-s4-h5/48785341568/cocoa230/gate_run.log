@@ -1,0 +1,222 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (20 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 9 s of 1920 s
+planpix 12 frames: bundle 35.9s, page+frames 150.0s
+planpix 14 frames: bundle 35.9s, page+frames 150.0s
+planpix 14 frames: bundle 34.8s, page+frames 154.5s
+[plan_pix] 20 of 20 shots drawn in 189.9 s: plan-time fails [(2, 'idle_hands'), (2, 'near_intrusion'), (2, 'obj_occluded'), (2, 'object_cut'), (2, 'unsupported'), (3, 'repeated_setup'), (3, 'repeated_shot'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (6, 'forearm_long'), (6, 'idle_hands'), (6, 'near_intrusion'), (6, 'obj_occluded'), (6, 'obj_small'), (6, 'object_cut'), (6, 'product_generic'), (6, 'repeated_setup'), (6, 'repeated_shot'), (8, 'arm_floating'), (8, 'idle_hands'), (8, 'object_cut'), (8, 'product_generic'), (8, 'repeated_setup'), (8, 'repeated_shot'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'repeated_setup'), (9, 'repeated_shot'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (10, 'repeated_setup'), (10, 'repeated_shot'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'near_intrusion'), (11, 'repeated_object'), (11, 'repeated_setup'), (11, 'repeated_shot'), (11, 'result_invisible'), (11, 'spout_away'), (12, 'idle_hands'), (12, 'near_intrusion'), (12, 'obj_occluded'), (12, 'object_cut'), (12, 'repeated_object'), (12, 'repeated_setup'), (12, 'repeated_shot'), (12, 'unsupported'), (13, 'hands_unlevel'), (13, 'repeated_object'), (13, 'repeated_setup'), (13, 'repeated_shot'), (13, 'spout_away'), (15, 'same_framing'), (16, 'same_framing'), (18, 'idle_hands'), (18, 'result_invisible'), (18, 'unsupported'), (19, 'idle_hands'), (19, 'repeated_shot'), (19, 'unsupported'), (19, 'work_hidden')]
+[budget] plan_pix done: 199 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 31.3s
+bundle 31.3s
+bundle 35.2s
+still 13 22.7s
+still 15 24.4s
+still 11 27.8s
+still 36 22.7s
+still 41 25.7s
+still 30 26.6s
+still 59 23.8s
+still 67 24.0s
+still 49 27.9s
+still 82 25.3s
+still 91 27.3s
+still 68 26.2s
+still 105 25.3s
+still 113 27.9s
+still 91 24.3s
+still 126 29.2s
+still 135 27.9s
+still 117 22.0s
+bundle 9.7s
+bundle 6.9s
+bundle 7.7s
+still 13 23.1s
+still 18 24.9s
+still 18 28.3s
+still 35 27.0s
+still 49 25.2s
+still 45 26.3s
+still 62 25.6s
+still 80 23.7s
+still 70 28.8s
+still 92 28.2s
+still 111 24.0s
+still 95 27.1s
+still 142 23.8s
+still 122 27.1s
+still 120 26.6s
+still 170 27.8s
+still 152 28.4s
+bundle 8.5s
+still 145 25.3s
+bundle 8.8s
+bundle 8.9s
+still 15 23.8s
+still 18 24.8s
+still 15 27.4s
+still 40 28.0s
+still 49 25.0s
+still 41 26.1s
+still 80 24.3s
+still 65 26.8s
+still 70 24.7s
+still 90 26.6s
+still 108 29.7s
+still 101 25.4s
+still 118 28.2s
+still 134 28.5s
+still 132 24.0s
+still 149 25.5s
+still 160 26.3s
+still 163 23.3s
+bundle 7.2s
+bundle 6.3s
+bundle 6.5s
+still 18 21.9s
+still 30 24.7s
+still 29 27.8s
+still 46 29.2s
+still 80 25.0s
+still 78 28.5s
+still 130 26.3s
+still 71 28.4s
+still 127 25.7s
+still 180 26.8s
+still 96 29.9s
+still 176 26.0s
+still 230 21.5s
+still 121 28.0s
+still 220 28.4s
+still 279 27.2s
+still 146 26.4s
+bundle 10.1s
+still 261 25.0s
+bundle 7.1s
+bundle 8.0s
+still 24 22.2s
+still 24 27.5s
+still 24 29.5s
+still 65 27.9s
+still 64 25.8s
+still 65 26.6s
+still 106 28.7s
+still 104 27.4s
+still 106 28.3s
+still 147 27.4s
+still 145 27.6s
+still 147 27.7s
+still 187 26.5s
+still 186 27.6s
+still 188 27.1s
+still 227 28.8s
+still 227 26.3s
+bundle 10.3s
+still 229 25.7s
+bundle 6.5s
+still 24 15.5s
+still 24 18.5s
+still 64 18.1s
+still 65 18.8s
+still 104 19.4s
+still 106 18.0s
+still 144 19.1s
+still 147 17.4s
+still 184 14.1s
+still 224 11.4s
+bundle 6.4s
+bundle 6.9s
+bundle 7.1s
+still 30 24.3s
+still 24 26.7s
+still 29 27.1s
+still 80 24.4s
+still 65 27.9s
+still 78 28.4s
+still 130 22.7s
+still 106 26.9s
+still 127 28.3s
+still 180 24.0s
+still 147 25.5s
+still 176 29.1s
+still 230 24.0s
+still 188 26.1s
+still 225 27.2s
+still 280 26.7s
+still 228 22.7s
+still 269 18.0s
+[shot_search] round 0: 100 candidates (100 rendered, 0 cached, 0 failed), unresolved [12, 13, 14, 15, 16, 17, 18, 19]
+[shot_search] round 1: 23 candidates (118 rendered, 0 cached, 0 failed), unresolved [13, 14, 15, 16, 17, 18, 19]
+[shot_search] {"changed": [6, 12, 15], "unresolved": [13, 14, 15, 16, 17, 18, 19], "rounds": 2, "stopped": "deadline in round 1: 23 of 41 candidates affordable", "renders": 118, "cached": 0, "failed": 0, "skipped": 5, "seconds": 1133.3, "per_still": 27.6}
+[budget] search done: 1332 s of 1920 s
+bundle 3.9s
+still 5 9.8s
+still 13 9.6s
+still 27 11.4s
+still 34 11.7s
+still 48 9.9s
+still 57 9.9s
+still 73 11.1s
+still 81 11.0s
+still 97 10.5s
+still 108 10.5s
+still 126 10.8s
+still 135 10.9s
+still 152 9.9s
+still 163 9.9s
+still 182 11.3s
+still 191 11.3s
+still 208 11.0s
+still 219 11.2s
+still 238 11.3s
+still 247 11.4s
+still 265 10.4s
+still 276 10.3s
+still 295 11.2s
+still 304 11.2s
+still 326 10.5s
+still 344 10.6s
+still 376 10.6s
+still 393 10.5s
+still 423 11.3s
+still 437 11.2s
+still 464 11.3s
+still 478 11.5s
+still 504 11.6s
+still 518 11.6s
+still 545 10.7s
+still 559 10.7s
+still 586 10.5s
+still 600 10.6s
+still 626 11.4s
+still 640 11.4s
+[gates] deadline before autofix round 1 (89 s left, a round takes 438 s)
+[budget] gate done: 1771 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "looks like shot 3: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
