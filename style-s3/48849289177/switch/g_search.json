@@ -1,0 +1,24 @@
+{
+ "baseline": {
+  "repeated_shot": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  10
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "repeated_shot": 1
+ },
+ "why": {
+  "10": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 465.3,
+ "per_still": 24.8
+}
