@@ -232,9 +232,9 @@ const sigPaper = () => {
 const handshake_deal: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { root, hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] + 0.25, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0.8;
-  const dealer = makeExtra(SUIT); dealer.root.position.set(c.heroAt[0] + 1.35, c.heroAt[1], c.heroAt[2]); dealer.root.rotation.y = -0.8; root.add(dealer.root);
+  const dealer = makeExtra(SUIT); dealer.root.position.set(c.heroAt[0] + 1.2, c.heroAt[1], c.heroAt[2]); dealer.root.rotation.y = -0.8; root.add(dealer.root);
   // a low desk BEHIND the shake with the contract tilted up on it (never in front of the hands)
-  const DX = 0.8;
+  const DX = 0.725;      // Dec 10: the midpoint of the pair (hero +0.25, dealer +1.2)
   bx(G, 1.25, 0.07, 0.5, "#7a4f2f", DX, 0.74, -0.6); bx(G, 1.2, 0.7, 0.05, "#5f3b22", DX, 0.37, -0.82); for (const sx of [-1, 1]) bx(G, 0.05, 0.7, 0.46, "#5f3b22", DX + sx * 0.6, 0.37, -0.6);
   const pp = sigPaper();
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.5), new THREE.MeshBasicMaterial({ map: pp.tex, toneMapped: false, side: THREE.DoubleSide }));
@@ -248,7 +248,7 @@ const handshake_deal: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   return { tick(t) {
     const he = ex(t, HE);
     hero.set(t, "stand", he); dealer.set(t + 0.5, "stand", ex(t, DE));
-    const r = seg(t, 0.12, TC), pump = Math.sin((t - TC) * 17) * 0.06 * seg(t, TC, TC + 0.1) * (1 - seg(t, 1.5, 1.75));
+    const r = seg(t, 0.12, TC), pump = Math.sin((t - TC) * 17) * 0.06 * seg(t, TC, TC + 0.1);      // Dec 10 (oprah 12 / 13, idle at 2-3.7 s): the hands keep shaking for the whole act (the pump used to fade out at 1.75 s and both stood still)
     for (const [ch, off] of [[hero, -0.05], [dealer, 0.05]] as [Char, number][]) {
       const hp = new Vec(M.x + off, M.y + pump, M.z);
       const s = sideTo(ch, M), o = rest(ch, s);

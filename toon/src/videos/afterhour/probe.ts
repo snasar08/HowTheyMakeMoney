@@ -134,11 +134,15 @@ export function probeFrame(p: ProbeIn) {
   let rootMove = 9, handNear = 0;
   if (p.tl > 0.65) {
     const rp: THREE.Vector3[] = []; for (const dt of [0.6, 0.3, 0]) { p.poseAt(p.tl - dt); rp.push(hero.root.position.clone()); } rootMove = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
+    handNear = 9;
+    for (const dt of [0.6, 0.3, 0]) {      // Dec 10 (jokic 9: a real jump shot, 2.2 m of motion, was "idle": the ball had left his hands 0.9 m behind): his hands count as working a prop when they were within reach of it at ANY of the three samples of the 0.6 s window, not only at its last instant
+      p.poseAt(p.tl - dt); hero.root.updateMatrixWorld(true);
+      const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || (m.material as THREE.Material | undefined)?.transparent) return;
+        const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) return;
+        handNear = Math.min(handNear, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); });
+    }
     p.poseAt(p.tl); hero.root.updateMatrixWorld(true);
-    const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2); handNear = 9;
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || (m.material as THREE.Material | undefined)?.transparent) return;
-      const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) return;
-      handNear = Math.min(handNear, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); });
   }
   out.rootMove = +rootMove.toFixed(2); out.handNear = +handNear.toFixed(2);
   out.motion = +motion.toFixed(3);
