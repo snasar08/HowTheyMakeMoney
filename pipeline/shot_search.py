@@ -212,6 +212,30 @@ class HandsGate:
         sh = [shot]
         return qg.check_hands(pr, sh) + qg.check_held(pr, sh) + qg.check_props(pr, sh) + qg.check_face_cut(pr) + qg.check_person_cut(pr) + qg.check_object_pixels(pr, prefix)
 
+    def partners(self, i: int, rec: dict, earlier: list, margin: float = 0.05) -> list:
+        """Dec 11 (H14, lemonade229 shots 11 + 12 vs 3 + 1, cocoa230 16 vs 15: the repair only offered the 2 NEAREST earlier shots of the kind as partners, never the shot the picture really repeats): the earlier shots of its kind this preview looks like
+        (mids: the gate's global SSIM; inserts: the object-crop SSIM) within `margin` of the target, the most alike first"""
+        from . import repeat_check as rc
+        out: list = []
+        try:
+            if rec["kind"] == "mid":
+                a = rc._gray(rec["img"])
+                for e in earlier:
+                    if e["kind"] == "mid":
+                        b = rc._gray(e["img"])
+                        out.append((rc.ssim(a[0], b[0], ~(a[1] | b[1])), e["i"]))
+            else:
+                box = (rec["probes"][-1].get("obj") or {}).get("box")
+                if box:
+                    a = rc._crop_gray(rec["img"], box)
+                    for e in earlier:
+                        eb = (e["probes"][-1].get("obj") or {}).get("box")
+                        if e["kind"] == "insert" and eb:
+                            out.append((rc.ssim(a, rc._crop_gray(e["img"], eb)), e["i"]))
+        except Exception:  # noqa: BLE001
+            return []
+        return [j for s_, j in sorted(out, reverse=True) if s_ >= self.target - margin]
+
     def repeat(self, i: int, rec: dict, earlier: list) -> tuple:
         """-> (fails [rule strings], worst SSIM against the earlier shots of its kind)"""
         from . import quality_gates as qg

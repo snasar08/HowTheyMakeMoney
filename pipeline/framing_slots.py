@@ -245,6 +245,7 @@ def assign_mid_slots(shots: list) -> list:
     return changed
 
 
+CELL_WIDE = (7, 6, 5)          # Dec 11 (H14, lemonade229 11 vs 3 / 12 vs 1, SSIM 0.48 / 0.59: the same framing cell 6-8 mids apart; 8 cells for 11 mids): the allocator first asks for NO shared cell within 7 mids (every window of 8 mids uses all 8 cells), then 6, then 5; the plan rule stays at CELL_LOOK
 NODE_LIMIT = 4000              # assign_global: search nodes (each filters every later mid's options: forward checking + smallest-domain-first) before it gives up (the greedy pass stays)
 
 
@@ -273,10 +274,12 @@ def _options(shots: list, i: int) -> list:
     return out
 
 
-def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
+def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None) -> bool:
     """Dec 11 (cocoa230: the greedy allocator found 8 mids with no repeated composition, the library has ~10 for that reel): a constraint search over ALL mids at once (forward checking, smallest options first). Every mid takes a (camera, head slot, table class) such that
     against EVERY other mid the gate's composition rule holds (comp_dist + the margin; the same camera ignores the table class), against the 3 around it the same_framing windows hold, and no two mids share (place, table class, side). Returns True when every mid was placed
-    (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed)."""
+    (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed).
+    cell_look (H14): how many mids apart two mids may NOT share a framing cell (default CELL_LOOK); CELL_WIDE asks for the widest the 8 cells allow."""
+    cell_look = CELL_LOOK if cell_look is None else cell_look
     from .repeat_check import comp_dist
     mids = mids_of(shots)
     if len(mids) < 2:
@@ -306,7 +309,7 @@ def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
             return False
-        if abs(na - nb) <= CELL_LOOK and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H13: the same framing cell within CELL_LOOK mids is one pixel picture, whatever the table
+        if abs(na - nb) <= cell_look and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H13: the same framing cell within CELL_LOOK mids is one pixel picture, whatever the table
             return False
         if abs(na - nb) == 1 and not hands_.types_apart(tyo(na, oa), tyo(nb, ob)):      # Dec 11 (H6): consecutive mids are different TYPES of picture
             return False

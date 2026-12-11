@@ -1403,6 +1403,10 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     # Dec 10: the framing slot allocator: every mid gets its own head slot (size tier x side x height), the camera is driven there with arg.dolly / arg.pan (pipeline/framing_slots.py)
     from . import framing_slots
     framing_slots.assign_mid_slots(shots)
+    if len(framing_slots.mids_of(shots)) > framing_slots.CELL_LOOK + 1:      # Dec 11 (H14): a long mid run asks for the widest cell spread first (no shared framing cell within 7 / 6 / 5 mids: the pixel rule met same-cell repeats 6-8 mids apart), the narrow rule below stays the floor
+        for cl in framing_slots.CELL_WIDE:
+            if framing_slots.assign_global(shots, cell_look=cl):
+                break
     if composition_repeats(shots):      # Dec 11: what the greedy walk could not place, the backtracking pass over all mids at once may
         framing_slots.assign_global(shots)
 

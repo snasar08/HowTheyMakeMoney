@@ -192,9 +192,9 @@ OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_compo
 WINDOW = 8      # shots after a changed shot whose verdict can move (repeats compare with every earlier shot of the kind; the neighbours in the 3 / 4 shot windows)
 
 
-def fail_set(plan: dict, shots: list, pics: dict, i: int | None = None, gate=None) -> set:
-    """{(rule, shot)} of the OBJ_RULES on the previews; with i only the shots i .. i + WINDOW (the ones a change at i can move)"""
-    only = None if i is None else set(range(i, i + WINDOW + 1))
+def fail_set(plan: dict, shots: list, pics: dict, i: int | None = None, gate=None, extra=()) -> set:
+    """{(rule, shot)} of the OBJ_RULES on the previews; with i only the shots i .. i + WINDOW (the ones a change at i can move) and `extra` (H14: the shots that fail now: a change of an EARLIER partner at i cures a repeat further than WINDOW shots on)"""
+    only = None if i is None else set(range(i, i + WINDOW + 1)) | {int(x) for x in extra}
     by = verdicts(plan, shots, pics, gate, only)
     return {(r, j) for j, rs in by.items() for r in rs if r in OBJ_RULES}
 
@@ -219,8 +219,16 @@ def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, dead
         pvs = {j: p for j, p in base.items() if p}
         kind = {j: record(j, shots[j], p)["kind"] for j, p in pvs.items()}
         partners: list = []
-        for b in bad:      # the 2 earlier shots of its own kind (an insert is compared with inserts, a mid with mids), nearest first
-            got = [j for j in range(b - 1, -1, -1) if j in kind and b in kind and kind[j] == kind[b] and j not in bad and j not in partners][:2]
+        recs = {j: record(j, shots[j], p) for j, p in pvs.items()}
+        for b in bad:      # the earlier shots of its own kind (an insert is compared with inserts, a mid with mids) the preview really looks like (H14: the repeated one, wherever it stands), then the 2 nearest
+            like = []
+            if b in recs:
+                try:
+                    like = gate.partners(b, recs[b], [recs[j] for j in sorted(recs) if j < b])
+                except Exception:  # noqa: BLE001
+                    like = []
+            got = [j for j in like if j in kind and b in kind and kind[j] == kind[b] and j not in bad and j not in partners][:2]
+            got += [j for j in range(b - 1, -1, -1) if j in kind and b in kind and kind[j] == kind[b] and j not in bad and j not in partners and j not in got][:max(0, 2 - len(got))]
             partners += got
         left = None if deadline is None else deadline - time.time() - 5.0
         targets, kk = bad + partners[:6], k
@@ -256,8 +264,9 @@ def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, dead
                         continue
                     if (i, id(c)) not in judged:
                         sh2 = shots[:i] + [c] + shots[i + 1:]
-                        new = fail_set(plan, sh2, {**pvs, i: pv}, i, gate)
-                        old = {x for x in cur if i <= x[1] <= i + WINDOW}
+                        ex = {x[1] for x in cur}
+                        new = fail_set(plan, sh2, {**pvs, i: pv}, i, gate, ex)
+                        old = {x for x in cur if i <= x[1] <= i + WINDOW or x[1] in ex}
                         judged[(i, id(c))] = (len(new) - len(old), len(new))
                     d, n_after = judged[(i, id(c))]
                     if d < 0 and (best is None or (d, n_after) < best[0]):
