@@ -1,0 +1,55 @@
+{
+ "baseline": {
+  "presenting": 1,
+  "hero_off_frame": 1,
+  "face_cut": 1,
+  "head_edge": 1,
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "5->4",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  7
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "presenting": 1,
+  "hero_off_frame": 1,
+  "face_cut": 1,
+  "head_edge": 1
+ },
+ "why": {
+  "6": [
+   "presenting"
+  ],
+  "7": [
+   "face_cut",
+   "head_edge",
+   "hero_off_frame"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 540.5,
+ "per_still": 16.9
+}
