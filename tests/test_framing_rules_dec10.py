@@ -80,5 +80,5 @@ def test_acts_never_stand_still_after_their_main_beat():
 
 def test_cash_insert_fits_the_frame_and_the_desk_is_not_a_blocker():
     cr = _read("acts/creator.ts")
-    assert "W = 0.42 * Hh" in cr and "spread = 0.16 + 0.2 * open" in cr
+    assert "W = 0.66 * Hh" in cr and "spread = 0.16 + 0.1 * open" in cr and "b.scale.z = 0.5" in cr
     assert "o.userData.noOcc = true" in _read("acts/sports3.ts")
