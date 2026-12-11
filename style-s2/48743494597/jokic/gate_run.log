@@ -1,0 +1,297 @@
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.3s
+bundle 26.3s
+bundle 27.1s
+still 11 20.7s
+still 10 20.3s
+still 11 23.8s
+still 25 18.6s
+still 27 19.9s
+still 27 21.6s
+still 56 16.1s
+still 56 15.4s
+still 56 23.1s
+still 76 15.8s
+still 71 15.2s
+still 72 23.8s
+still 112 18.0s
+still 100 16.8s
+still 101 19.3s
+still 130 18.6s
+still 116 16.9s
+still 117 21.3s
+still 147 18.6s
+still 164 21.4s
+still 146 15.7s
+still 165 16.8s
+still 182 21.2s
+still 162 19.3s
+still 199 19.2s
+still 217 19.8s
+still 217 20.3s
+still 191 23.3s
+still 235 19.9s
+still 243 18.5s
+still 206 20.3s
+still 267 19.3s
+still 248 18.7s
+still 235 20.2s
+still 283 18.1s
+bundle 6.5s
+still 251 12.4s
+still 9 12.1s
+still 21 8.2s
+bundle 4.8s
+bundle 5.4s
+bundle 5.5s
+still 11 18.9s
+still 11 18.7s
+still 11 22.1s
+still 26 19.0s
+still 27 18.4s
+still 27 22.0s
+still 56 18.9s
+still 48 19.4s
+still 49 18.2s
+still 71 18.3s
+still 53 19.0s
+still 54 17.3s
+still 93 19.7s
+still 71 21.5s
+still 72 21.6s
+still 98 18.8s
+still 87 21.1s
+still 88 21.0s
+still 116 19.7s
+still 116 21.7s
+still 117 20.7s
+still 132 20.7s
+still 132 20.6s
+still 133 21.8s
+still 161 22.0s
+still 163 17.7s
+still 164 18.2s
+still 177 22.3s
+still 181 19.9s
+still 182 17.5s
+still 208 18.1s
+still 213 21.4s
+still 214 22.8s
+still 226 18.7s
+still 229 21.2s
+bundle 7.7s
+still 230 21.2s
+bundle 5.6s
+bundle 5.4s
+still 11 16.0s
+still 4 19.4s
+still 11 18.9s
+still 26 19.2s
+still 9 21.4s
+still 27 20.3s
+still 48 21.7s
+still 27 20.4s
+still 58 19.1s
+still 53 20.2s
+still 43 20.1s
+still 76 19.6s
+still 71 22.7s
+still 72 22.4s
+still 108 23.9s
+still 87 21.4s
+still 88 21.1s
+still 124 24.1s
+still 116 22.1s
+still 119 19.3s
+still 153 20.3s
+still 132 19.9s
+still 137 18.8s
+still 169 19.6s
+still 163 19.1s
+still 169 20.6s
+still 200 19.1s
+still 181 19.2s
+still 185 21.5s
+still 218 18.6s
+still 213 19.4s
+still 216 17.5s
+still 250 19.9s
+still 228 21.0s
+still 234 17.1s
+still 266 18.3s
+bundle 6.6s
+bundle 6.0s
+still 13 11.3s
+still 13 12.2s
+still 31 11.4s
+still 31 12.1s
+still 63 15.2s
+still 63 14.2s
+still 79 14.7s
+still 79 15.9s
+still 110 6.8s
+still 128 6.8s
+still 160 9.1s
+still 176 9.1s
+still 207 7.3s
+still 225 7.5s
+still 257 9.1s
+still 273 9.3s
+bundle 4.6s
+bundle 5.3s
+bundle 5.4s
+still 11 17.6s
+still 11 19.3s
+still 11 20.0s
+still 27 16.8s
+still 26 19.6s
+still 27 19.7s
+still 58 22.0s
+still 56 18.0s
+still 55 19.1s
+still 76 20.3s
+still 72 18.8s
+still 71 19.2s
+still 101 19.2s
+still 103 19.3s
+still 100 18.4s
+still 106 18.2s
+still 116 18.2s
+still 121 19.0s
+still 124 18.1s
+still 147 19.5s
+still 146 20.6s
+still 140 18.8s
+still 165 20.8s
+still 151 20.0s
+still 169 17.5s
+still 190 20.3s
+still 169 19.8s
+still 185 18.1s
+still 195 18.4s
+still 184 19.0s
+still 216 19.4s
+still 213 18.9s
+still 213 19.7s
+still 234 21.1s
+still 228 19.0s
+still 229 18.7s
+bundle 6.2s
+still 4 8.1s
+still 9 7.8s
+still 27 8.1s
+still 43 7.9s
+still 72 8.5s
+still 88 9.0s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed, 0 skipped by the clock; 280 s, 21.1 s a still), unresolved [8, 11, 12, 13, 14, 15, 17]
+[shot_search]   why: {"8": ["repeated_shot"], "11": ["hero_tiny", "hero_tiny"], "12": ["card_small", "card_small"], "13": ["sit_idle", "sit_idle", "repeated_shot"], "14": ["repeated_shot"], "15": ["jersey_colour", "repeated_shot"], "17": ["face_cut", "face_cut", "repeated_shot"]}
+[shot_search] round 1: 44 candidates (63 rendered, 0 cached, 0 failed, 0 skipped by the clock; 906 s, 19.6 s a still), unresolved [11, 12, 13, 14, 15, 17]
+[shot_search]   why: {"11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["sit_idle", "sit_idle", "repeated_shot"], "14": ["repeated_shot"], "15": ["jersey_colour"], "17": ["jersey_colour"]}
+[shot_search] round 2: 21 candidates (84 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1204 s, 19.3 s a still), unresolved [12, 13, 14, 15, 17]
+[shot_search]   why: {"12": ["repeated_shot"], "13": ["sit_idle", "sit_idle", "repeated_shot"], "14": ["repeated_shot"], "15": ["jersey_colour"], "17": ["jersey_colour"]}
+[shot_search] {"changed": [11, 12, 15], "unresolved": [12, 13, 14, 15, 17], "rounds": 3, "failing": [13, 15, 17], "renders": 84, "cached": 0, "failed": 0, "seconds": 1204.2, "per_still": 19.3, "reverted": [8, 14, 17]}
+[budget] search done: 1204 s of 1920 s
+bundle 5.3s
+bundle 5.5s
+bundle 5.6s
+still 56 17.0s
+still 25 18.6s
+still 10 19.0s
+still 130 20.0s
+still 76 18.1s
+still 112 19.3s
+still 217 20.4s
+still 164 24.5s
+still 182 26.4s
+still 283 21.7s
+still 235 19.7s
+still 267 20.3s
+still 312 22.8s
+still 357 26.5s
+still 328 22.3s
+still 418 23.0s
+still 402 23.1s
+still 373 26.7s
+still 463 18.5s
+still 447 19.1s
+still 492 22.9s
+still 536 21.6s
+still 507 24.7s
+still 552 23.4s
+still 626 17.5s
+still 597 23.2s
+still 581 24.6s
+still 686 17.5s
+still 670 19.3s
+still 641 17.1s
+still 769 20.3s
+still 735 24.4s
+still 717 23.6s
+still 818 22.2s
+still 813 20.7s
+still 787 18.8s
+still 846 13.7s
+still 834 13.5s
+[budget] gate done: 1485 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 735,
+   "detail": "torso hue 65 sat 0.14 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 641,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 17,
+   "frame": 813,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 17,
+   "frame": 818,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 7: blurred-picture difference 29.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 818,
+   "detail": "shot 17 looks like shot 8: blurred-picture difference 30.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 42.9,
+  "hero_pct_median": 65.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 1
+ }
+}
