@@ -1,0 +1,268 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (20 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 1920 s
+planpix 14 frames: bundle 27.0s, page+frames 140.7s
+planpix 12 frames: bundle 31.4s, page+frames 140.3s
+planpix 14 frames: bundle 31.5s, page+frames 141.6s
+[plan_pix] 20 of 20 shots drawn in 173.6 s: plan-time fails [(2, 'idle_hands'), (2, 'near_intrusion'), (2, 'obj_occluded'), (2, 'object_cut'), (2, 'unsupported'), (3, 'repeated_setup'), (3, 'repeated_shot'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (6, 'forearm_long'), (6, 'idle_hands'), (6, 'near_intrusion'), (6, 'obj_occluded'), (6, 'obj_small'), (6, 'object_cut'), (6, 'product_generic'), (6, 'repeated_setup'), (6, 'repeated_shot'), (8, 'arm_floating'), (8, 'idle_hands'), (8, 'object_cut'), (8, 'product_generic'), (8, 'repeated_setup'), (8, 'repeated_shot'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'repeated_setup'), (9, 'repeated_shot'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'repeated_setup'), (10, 'repeated_shot'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'near_intrusion'), (11, 'repeated_object'), (11, 'repeated_setup'), (11, 'repeated_shot'), (12, 'idle_hands'), (12, 'obj_small'), (12, 'object_cut'), (12, 'product_generic'), (12, 'repeated_object'), (12, 'repeated_setup'), (12, 'repeated_shot'), (12, 'unsupported'), (13, 'hands_unlevel'), (13, 'repeated_object'), (13, 'repeated_setup'), (13, 'repeated_shot'), (15, 'work_hidden'), (16, 'idle_hands'), (16, 'result_invisible'), (16, 'unsupported'), (17, 'idle_hands'), (17, 'repeated_shot'), (17, 'unsupported'), (17, 'work_hidden'), (18, 'face_covered'), (18, 'idle_hands'), (18, 'near_intrusion'), (18, 'repeated_shot'), (18, 'unsupported'), (18, 'work_hidden'), (19, 'idle_hands'), (19, 'repeated_shot'), (19, 'unsupported'), (19, 'work_hidden')]
+[budget] plan_pix done: 182 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.8s
+bundle 28.6s
+bundle 28.6s
+still 15 21.4s
+still 13 22.1s
+still 11 26.5s
+still 41 23.8s
+still 36 21.4s
+still 30 25.4s
+still 67 22.6s
+still 59 22.7s
+still 49 26.8s
+still 82 23.7s
+still 91 26.2s
+still 68 25.8s
+still 105 21.8s
+still 113 25.5s
+still 91 22.5s
+still 126 25.5s
+still 135 23.8s
+bundle 7.7s
+still 117 19.6s
+bundle 6.8s
+bundle 6.5s
+still 13 20.3s
+still 18 26.5s
+still 18 22.6s
+still 35 25.6s
+still 49 22.7s
+still 45 26.4s
+still 62 25.2s
+still 80 19.7s
+still 70 24.9s
+still 111 23.1s
+still 92 25.7s
+still 95 24.6s
+still 142 22.5s
+still 122 24.7s
+still 120 25.6s
+still 170 23.4s
+still 152 26.7s
+bundle 8.0s
+still 145 22.9s
+bundle 7.4s
+bundle 6.9s
+still 15 21.6s
+still 18 20.5s
+still 15 25.1s
+still 40 26.5s
+still 49 23.4s
+still 41 25.1s
+still 80 21.8s
+still 65 26.5s
+still 70 22.7s
+still 108 24.3s
+still 90 24.3s
+still 101 23.3s
+still 134 24.9s
+still 118 25.4s
+still 132 22.1s
+still 160 25.5s
+still 149 22.5s
+still 163 20.3s
+bundle 6.2s
+bundle 5.9s
+bundle 5.4s
+still 18 20.2s
+still 30 22.1s
+still 29 25.4s
+still 80 24.7s
+still 46 28.9s
+still 78 24.3s
+still 130 21.7s
+still 71 25.9s
+still 127 26.1s
+still 180 23.8s
+still 96 24.2s
+still 176 25.2s
+still 230 20.6s
+still 121 26.5s
+still 220 25.2s
+still 279 23.6s
+bundle 8.7s
+still 146 24.4s
+still 261 23.1s
+bundle 6.9s
+bundle 7.0s
+still 24 19.3s
+still 24 23.3s
+still 24 25.4s
+still 65 26.0s
+still 64 24.6s
+still 65 24.6s
+still 106 26.5s
+still 104 27.0s
+still 106 25.8s
+still 147 23.9s
+still 145 26.0s
+still 147 24.9s
+still 187 25.1s
+still 188 26.1s
+still 186 27.7s
+still 227 23.3s
+bundle 7.9s
+still 229 22.2s
+still 227 23.6s
+bundle 5.8s
+still 24 18.5s
+still 24 17.1s
+still 64 17.3s
+still 65 16.5s
+still 104 16.7s
+still 106 16.2s
+still 144 16.1s
+still 147 16.6s
+still 184 15.3s
+still 224 10.1s
+bundle 5.1s
+bundle 6.1s
+bundle 6.1s
+still 30 20.4s
+still 24 23.9s
+still 24 27.0s
+still 80 22.3s
+still 65 24.9s
+still 64 25.2s
+still 130 20.3s
+still 106 23.6s
+still 104 24.5s
+still 180 22.8s
+still 147 25.4s
+still 144 25.7s
+still 230 22.9s
+still 188 25.5s
+still 184 24.2s
+still 280 25.3s
+bundle 8.7s
+still 228 22.0s
+still 224 21.3s
+bundle 6.0s
+still 24 16.8s
+still 24 17.2s
+still 64 17.1s
+still 65 17.4s
+still 104 15.0s
+still 144 10.0s
+still 185 10.8s
+still 226 10.2s
+[shot_search] round 0: 100 candidates (100 rendered, 0 cached, 0 failed), unresolved [12, 15, 17, 18, 19]
+[shot_search] round 1: 26 candidates (126 rendered, 0 cached, 0 failed), unresolved [12, 15, 17, 18, 19]
+[shot_search] {"changed": [6, 15], "unresolved": [12, 15, 17, 18, 19], "rounds": 2, "renders": 126, "cached": 0, "failed": 0, "seconds": 1110.3, "per_still": 24.8}
+[budget] search done: 1292 s of 1920 s
+bundle 3.5s
+still 5 8.9s
+still 13 9.0s
+still 27 10.5s
+still 34 10.6s
+still 48 9.1s
+still 57 9.2s
+still 73 10.3s
+still 81 10.3s
+still 97 9.8s
+still 108 9.9s
+still 126 10.9s
+still 135 10.9s
+still 152 9.2s
+still 163 9.2s
+still 182 10.3s
+still 191 10.4s
+still 208 10.3s
+still 219 10.3s
+still 238 9.9s
+still 247 10.0s
+still 265 9.6s
+still 276 9.6s
+still 295 11.5s
+still 304 11.7s
+still 326 9.7s
+still 344 9.6s
+still 376 9.8s
+still 393 9.8s
+still 423 10.3s
+still 437 10.3s
+still 464 10.2s
+still 478 10.2s
+still 504 11.2s
+still 518 11.3s
+still 545 10.4s
+still 559 10.3s
+still 586 10.1s
+still 600 10.2s
+still 626 10.0s
+still 640 10.2s
+[gates] deadline before autofix round 1 (158 s left, a round takes 409 s)
+[budget] gate done: 1702 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 12,
+   "frame": 326,
+   "detail": "a forearm shows 2.0 x the hand's size on screen (24% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 464,
+   "detail": "his head (nearer the camera) covers 10% of the step object (> 10%)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 18,
+   "frame": 586,
+   "detail": "his head (nearer the camera) covers 10% of the step object (> 10%)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 11,
+   "frame": 304,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.21 m from the lens and covers 8% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 545,
+   "detail": "looks like shot 7: SSIM 0.54 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 626,
+   "detail": "looks like shot 11: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 326,
+   "detail": "insert shows the same object as the earlier insert of shot 8 (height 0.372 / 0.379 m, width 0.24 / 0.24 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 7,
+  "jersey_colour_warnings": 0
+ }
+}
