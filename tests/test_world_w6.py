@@ -60,3 +60,23 @@ def test_old_probe_without_hand_boxes_does_not_crash():
 
 def test_head_hidden_by_a_held_item_fails_face_covered():
     assert "face_covered" in rules(headHidden=0.6, headBy="SphereGeometry")
+
+
+def test_back_view_autofix_flips_the_act_side_then_moves_the_act_clock():
+    from tests.test_world_plan import lego_props
+    props = lego_props()
+    shots = props["ah"]["shots"]
+    full = shots[0]["world"]["full"]
+    q = next(x for x in full["parts"] if x["kind"] == "act")
+    sh = next(i for i, s in enumerate(shots) if s["a"] == q["a"])
+    off0, ph0 = q["off"], full["lines"][q["line"]].get("ph", 0.0)
+    v = {"fails": [{"rule": "back_view", "shot": sh, "frame": q["a"], "detail": "x"}]}
+    done = qg.autofix(shots, v)
+    assert any("back view" in d for d in done) and q["off"] == -off0
+    qg.autofix(shots, v)      # the second round: the act clock moves on
+    assert full["lines"][q["line"]].get("ph", 0.0) != ph0
+
+
+def test_world_plan_scores_act_phases_on_back_view():
+    from pipeline import world_plan as wp
+    assert "back_view" in wp.ACT_RULES
