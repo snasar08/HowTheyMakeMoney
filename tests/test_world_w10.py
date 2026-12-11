@@ -70,8 +70,9 @@ def test_a_wide_that_fails_by_distance_tries_another_act_phase_before_it_is_demo
     ln = full["parts"][pi]["line"]
     first = dict(full["parts"][pi]["comp"])
     rep = wp.solve(props, measure=_small(si, ok=lambda c: c["ph"] == 0.6 and c["comp"] != first), limit=6, log=lambda *a: None)
-    assert not rep.get("demoted") and rep["ok"], rep
-    assert full["lines"][ln]["ph"] == 0.6
+    # Dec 11 (w24): a wide whose camera-distance ladder has no passing composition at the first phase is an act at once (cloud 48891598723: no demoted wide was ever rescued by a later phase, the tries cost 10-20 runs)
+    assert rep.get("demoted") and rep["ok"], rep
+    assert full["parts"][pi]["kind"] == "act"
 
 
 def test_phase_choice_counts_the_wide_geometry_after_the_work_rules():

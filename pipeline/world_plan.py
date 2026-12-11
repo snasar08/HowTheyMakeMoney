@@ -30,6 +30,7 @@ BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
 MAX_RUNS = 64            # Dec 11 (w11, cloud 48773975685: redbull stopped at 38 runs with parts 8 / 10 / 13 out_of_runs, mms at 39 with its wide never demoted): the plan's DEADLINE is the real limit (every run ~25 s); 40 runs ended a plan that still had time
 TIGHT_FRAC = 0.3         # Dec 11 (w11): once this share of the plan window (or half of the runs) is used, no further act phase is tried for a wide that fails only by geometry: it is demoted to an act at once (cloud 48773975685: those phase tries re-measured every part of the line, redbull 8 / 10 / 13 never got a measuring run, switch 5 / 14 ended out_of_time)
+PHASE_RESERVE = 0.4      # Dec 11 (w24): a line moves to its 3rd+ act phase only while this share of the plan window is left
 PHASE_TRIES = 4          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
@@ -295,6 +296,19 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             done[si] = M.get(mk, [])
         return chosen, need, unsolv
 
+    def demote_part(pi: int, si: int, pic: str, rules: list, late: bool = False) -> None:
+        """a wide becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it); the line's acts stand at +-0.55 rad, 0 is 31 degrees from both"""
+        q = parts[pi]
+        side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
+        q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1
+        shots[si]["world"]["kind"] = "act"
+        off0[pi] = 0.0
+        for k in [k for k in M if k[0] == pi]:
+            del M[k]
+        bad.difference_update({b for b in bad if b[0] == pi})
+        report.setdefault("demoted", []).append({"part": pi, "shot": si, "line": q["line"], "pic": pic, "rules": rules, **({"late": True} if late else {})})
+        log(f"[world_plan] shot {si} (line {q['line']}, {pic}): " + ("the plan ran out before a camera framed the wide" if late else "no camera frames the wide") + f" ({','.join(rules)}): it becomes an act shot")
+
     zoom: dict = {}      # line -> {"n": steps taken, "small": the nearest wk that was too small, "crop": the farthest wk that cropped, "fill": best payoff fill at the last step, "done"}
 
     def best_fill(ln_i: int, wk: float) -> float:
@@ -364,6 +378,17 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                         else:
                             new = min(by_wk, key=lambda w: (by_wk[w][1], abs(w - cur)))
                         zoom[ln_i]["done"] = True
+                        if demote:      # Dec 11 (w24, cloud 48891598723: EVERY wide that was ever demoted had a ladder with no passing composition at any of the 20 distances, yet it was demoted only after 18-25 more runs (act-phase tries, the whole 117-composition ranking): the acts at the end of the reel ran out_of_time). A wide that no distance of the ladder frames, and whose fails are all demotable, is an act at once
+                            for pi, q, si in comp_ps:
+                                mks = [c["_mk"] for c in cs if c["_line"] == ln_i and c["part"] == pi]
+                                if q["line"] != ln_i or q["kind"] != "wide" or not mks:
+                                    continue
+                                fl = [f for mk in mks for f in (_fails(M[mk], si) if M[mk] else [{"rule": "no_probe"}])]
+                                rs = sorted({f["rule"] for f in fl})
+                                if fl and all(M[mk] and _fails(M[mk], si) for mk in mks) and set(rs) <= DEMOTE_WIDE and set(rs) & DEMOTE_TRIGGER:
+                                    demote_part(pi, si, str(lines[ln_i].get("pic", "")), rs)
+                            if not any(q["line"] == ln_i and q["kind"] == "wide" for _, q, _ in comp_ps):
+                                new = 1.0
                         log(f"[world_plan] line {ln_i}: camera distance ladder {sorted((w, d[0], d[1]) for w, d in by_wk.items())} -> x{new}")
                         lines[ln_i]["wk"] = round(float(new), 2)
                     tries.clear()
@@ -411,6 +436,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             act_lines = {u["line"] for u in unsolv if set(u["rules"]) & ACT_RULES}      # Dec 10: a line that fails the hero's WORK moves its act phase (mms: the payoff_small / covered lines walked 6 phases = 24 runs for nothing and the clock line ran out of runs)
             geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE and zoom.get(u["line"], {}).get("done") and not (demote and tight())} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
             for ln_i in sorted(act_lines | geo_lines):
+                if pidx[ln_i] >= 1 and deadline is not None and deadline - time.time() < PHASE_RESERVE * max(1.0, deadline - t_start):      # Dec 11 (w24): a third / fourth act phase re-measures the whole line (10-12 runs) and left the last acts of the reel never measured
+                    continue
                 if pidx[ln_i] + 1 < min(PHASE_TRIES if ln_i in act_lines else GEO_PHASES, len(order[ln_i])):
                     pidx[ln_i] += 1
                     phase[ln_i] = lines[ln_i]["ph"] = order[ln_i][pidx[ln_i]]
@@ -426,17 +453,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         if demote and unsolv and (not need or tight()):      # Dec 11 (w11: also while other parts still need measuring once the plan is tight) (w10, "the line gets a closer shot type"): a wide that no composition, no distance and no act phase can frame (the named thing stays under 20% of the frame whatever the camera) becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it)
             dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE_TRIGGER and (zoom.get(u["line"], {}).get("done") or not set(u["rules"]) & (GEOM | EDGE))]      # a wide with no distance fail has no ladder to wait for
             for u in dem:
-                pi, si = u["part"], u["shot"]
-                q = parts[pi]
-                side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
-                q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1      # the line's acts stand at +-0.55 rad: 0 is 31 degrees from both
-                shots[si]["world"]["kind"] = "act"
-                off0[pi] = 0.0
-                for k in [k for k in M if k[0] == pi]:
-                    del M[k]
-                bad.difference_update({b for b in bad if b[0] == pi})
-                report.setdefault("demoted", []).append({"part": pi, "shot": si, "line": q["line"], "pic": u["pic"], "rules": u["rules"]})
-                log(f"[world_plan] shot {si} (line {q['line']}, {u['pic']}): no camera frames the wide ({','.join(u['rules'])}): it becomes an act shot")
+                demote_part(u["part"], u["shot"], u["pic"], u["rules"])
             if dem:
                 tries.clear()
                 continue
@@ -472,17 +489,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     if not settled and demote:      # Dec 11 (w11, cloud 48773975685 mms: shot 7 wide_unreadable at all 104 compositions, the plan ended before the demotion ran): a wide the plan could not frame by geometry is an act shot for the gate / the shot search, never left as a wide that cannot pass
         for u in list(unsolv):
             if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= DEMOTE_WIDE and set(u["rules"]) & DEMOTE_TRIGGER and (zoom.get(u["line"], {}).get("done") or not set(u["rules"]) & (GEOM | EDGE)) and parts[u["part"]]["kind"] == "wide":
-                pi, si = u["part"], u["shot"]
-                q = parts[pi]
-                side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
-                q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1
-                shots[si]["world"]["kind"] = "act"
-                off0[pi] = 0.0
-                for k in [k for k in M if k[0] == pi]:
-                    del M[k]
-                bad.difference_update({b for b in bad if b[0] == pi})
-                report.setdefault("demoted", []).append({"part": pi, "shot": si, "line": q["line"], "pic": u["pic"], "rules": u["rules"], "late": True})
-                log(f"[world_plan] shot {si} (line {q['line']}, {u['pic']}): the plan ran out before a camera framed the wide ({','.join(u['rules'])}): it becomes an act shot")
+                demote_part(u["part"], u["shot"], u["pic"], u["rules"], late=True)
     if not settled:      # out of measuring runs (or time) before the plan settled: never report a half-measured plan as solved. The parts that DID get a measured passing composition keep it (the search / the gate judge the rest)
         chosen, need, unsolv = walk()
         open_parts = {x[0] for x in need} | {u["part"] for u in unsolv}
@@ -491,6 +498,22 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 q["comp"] = dict(chosen[pi][0])
                 if q["kind"] == "wide" and off0[pi]:
                     q["off"] = chosen[pi][1]
+        # Dec 11 (w24, cloud 48891598723: the parts that stayed open kept their DEFAULT composition: mms 12 / 14, redbull 4 / 12 / 15, switch 12 ended out_of_time and idled / lost the head at the edge; the unsolvable acts kept it too): an open part takes the measured composition with the fewest gate fails at its line's phase + distance (never worse than the default, which nothing measured)
+        taken = {repeat_key(q["comp"], q) for pi, q, si in comp_ps if pi not in open_parts and pi in chosen}
+        for pi, q, si in comp_ps:
+            if pi not in open_parts:
+                continue
+            ln_ph, ln_wk = lines[q["line"]].get("ph", 0.0), lines[q["line"]].get("wk", 1.0)
+            opts = sorted(((len(_fails(prs, si)), n, mk) for n, (mk, prs) in enumerate(M.items()) if mk[0] == pi and prs and mk[4] == ln_ph and mk[5] == ln_wk), key=lambda t: t[:2])
+            for nf, _, mk in opts:
+                comp = dict(zip(("bg", "h", "pos", "size"), mk[1]))
+                if repeat_key(comp, q) in taken:
+                    continue
+                q["comp"] = comp
+                if q["kind"] == "wide" and off0[pi]:
+                    q["off"] = mk[2]
+                taken.add(repeat_key(comp, q))
+                break
         seen = {u["part"] for u in unsolv}
         unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_time" if timed_out else "out_of_runs"], "tried": 0} for pi, q, si, *_ in {x[0]: x for x in need if x[0] not in seen}.values()]
     rules_of = lambda si: sorted({f["rule"] for f in final if f["shot"] == si})
