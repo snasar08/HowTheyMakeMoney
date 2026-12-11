@@ -6,7 +6,7 @@ SRC = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/world
 
 
 def test_heap_is_a_small_compact_cluster():
-    assert re.search(r"const HEAP_N = (\d+)", SRC) and int(re.search(r"const HEAP_N = (\d+)", SRC).group(1)) <= 4
+    assert "const HEAP_N" not in SRC and "heapAt = " in SRC      # w14: no heap at all: a supply crate with ONE copy on it
     assert "k < 7; k++) { const p = unit(pr, th.cols, k + 2" not in SRC and "k < 5; k++) { const p = unit(th.prop, th.cols, k + 2" not in SRC
 
 
@@ -17,4 +17,10 @@ def test_stack_never_rises_past_his_shoulders():
 def test_flying_and_ring_copies_are_capped():
     assert "for (let k = 0; k < 4; k++) { const p = unit(pr, th.cols, 0, 1.2)" in SRC      # moon delivery
     assert "ln.variant >= 4 ? 2 : 1" in SRC and "26 + r * 4" in SRC      # at most 2 rings of ~30 copies
-    assert "const N = 100, R = 5.5" in SRC      # the pile
+    assert "const N = 100, R = 5.5" not in SRC and "TIDY scale device" in SRC      # w14: the pile is a neat block, never a heap
+
+
+def test_w14_held_item_stays_below_the_chin_and_no_loose_floor_copies():
+    assert "his TOP below his chin" in SRC or "TOP below his chin" in SRC
+    assert "headFrame()" in SRC and "chin" in SRC
+    assert "2 * sm((u - 2.3) / 0.4)" in SRC      # the turn away happens while his hands are on the stack

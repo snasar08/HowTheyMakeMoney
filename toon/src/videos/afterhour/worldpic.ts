@@ -230,7 +230,7 @@ const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
 /** pick up a brick at A, carry it to B, put it down, walk back (T seconds). pickup -> carry -> place -> walk; `placed` flips at the moment the brick is set down */
 const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
   const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
-  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.7) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
+  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.3) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
   const face = dk > 0 ? lerpA(phi, fa, dk) : lerpA(phi, fb, -dk);
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
@@ -242,11 +242,12 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
 /** Dec 11 (w13, owner taste: CLUTTER, dozens of copies flying / strewn / piled in front of him): a compact heap = HEAP_N copies in a tight cluster (footprint <= ~1.4 wide, top under his shoulder line, never a strewn spread), and a growing stack that never rises past his shoulders (STACK_TOP) */
-const HEAP_N = 4, STACK_TOP = 3.4;
+const STACK_TOP = 3.4;
+/** Dec 11 (w14, owner taste: loose copies strewn on the floor round his feet in almost every shot = a MESS): there is NO heap and no loose copy on the floor. He picks from a low supply crate (ONE copy sitting squarely on it) and delivers to ONE neat tower (workStack's minis) */
 const heapAt = (pr: string, th: WTheme, k0: number, sc: number) => {
-  const heap = new THREE.Group(), ph = (PROP_H[pr] ?? 1) * sc;
-  for (let k = 0; k < HEAP_N; k++) { const p = unit(pr, th.cols, k + k0, 1.2); p.scale.setScalar(sc); p.position.set(k < 3 ? Math.sin(k * 2.1) * 0.55 : 0, k < 3 ? 0 : ph, k < 3 ? Math.cos(k * 2.1) * 0.45 : 0); p.rotation.y = k; heap.add(p); }
-  return heap;
+  const crate = new THREE.Group(), p = unit(pr, th.cols, k0, 1.2); p.scale.setScalar(sc); const bb = new THREE.Box3().setFromObject(p), w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z, ch = 0.55;
+  bx(crate, Math.min(3.2, w + 0.5), ch, Math.min(2.4, d + 0.5), T(dim(th.cols[0] ?? "#8899aa", 0.6)), 0, ch / 2, 0); p.position.set(0, ch - bb.min.y, 0); p.rotation.y = 0; crate.add(p);
+  return crate;
 };
 const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: number, v: number) => {
   const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.8, v), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
@@ -334,7 +335,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const Re = orb ? 7 : 5, cyH = orb ? Re + 6.5 : ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
     cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
     sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
-    let wide = { c: [0, cyH, 3] as V3, hw: 9.5, hh: 9.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here
+    let wide = { c: [0, cyH - 0.4, 3] as V3, hw: 8.4, hh: 8.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here
     const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
     let oq: Piece["q"], omain: THREE.Object3D[] = [e];
     if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
@@ -374,12 +375,18 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   if (base === "pile") {
     // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
     // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
-    const N = 100, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.6); heap.add(p); }
+    // Dec 11 (w14, owner: "2.8 MILLION" was a huge heap burying the truck and his body): a big number reads through a TIDY scale device: a tall neat block of copies in straight rows and columns on a pallet (a warehouse wall), standing clear of the truck and of his path. Portrait, so the wide still fits it
+    const heap = new THREE.Group(); g.add(heap);
+    { const p0 = unit(pr, th.cols, 0, 1.2), sc0 = 1.6; p0.scale.setScalar(sc0); const bb = new THREE.Box3().setFromObject(p0), w1 = Math.max(0.3, bb.max.x - bb.min.x), h1 = Math.max(0.2, bb.max.y - bb.min.y), d1 = Math.max(0.3, bb.max.z - bb.min.z);
+      const rows = clamp(Math.round(9 / h1), 4, 14), cols = clamp(Math.round(5.6 / w1), 2, 7), deep = d1 < 1.8 ? 2 : 1;
+      bx(heap, cols * w1 + 0.6, 0.35, deep * d1 + 0.6, T(dim(th.cols[0] ?? "#8899aa", 0.55)), 0, 0.175, 0);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let e = 0; e < deep; e++) { const p = unit(pr, th.cols, r * 7 + c * 3 + e, 1.2); p.scale.setScalar(sc0); p.position.set((c - (cols - 1) / 2) * w1, 0.35 - bb.min.y + r * h1, (e - (deep - 1) / 2) * d1); heap.add(p); }
+      heap.position.set(0, 0, 0.8); }
     const tk = truckIn(g, -7.0, 1.5); tk.o.position.x = tk.x1;
     // Dec 11 (w5, cloud 48732954845: the best pile wide still filled 15-17%, the box 46% of the frame width at every distance): the camera is fitted to the hero's carry path too (+-84% of the frame), and B at z 7 / x -3.2 lay 6.4 m to the side of the heap's 4.9 m half-width from the front-side cameras.
     // The carry stays within +-4.3 m of the heap's axis from either side camera (z <= 5.4, |x| <= 1.8), so the heap (not the hero) binds the fit: the same camera frames it ~1.3x bigger. The pickup stands beside the nearer foot of the heap.
-    const A: V3 = [1.2, 0, 4.9], B: V3 = [-1.8, 0, 5.4];      // round 10: both on the ground (gate unsupported)
-    return { g, act: "load_truck", main: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
+    const A: V3 = [1.0, 0, 3.8], B: V3 = [-1.8, 0, 4.2];      // round 10: both on the ground (gate unsupported)
+    return { g, act: "load_truck", main: [heap], tools: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
     const BL = 28, NI = 10, SP = BL / NI, items: THREE.Group[] = [], row = new THREE.Group(); g.add(row);
@@ -720,6 +727,9 @@ const makeCore = (w: WorldFull): Core => {
       if (h.held && h.held > 0.01 && !(isIns && i === cur)) {   // the story's prop in both hands: it follows them
         s.hero.root.updateMatrixWorld(true); s.hero.hand("l").getWorldPosition(tmpA); s.hero.hand("r").getWorldPosition(tmpB); tmpA.add(tmpB).multiplyScalar(0.5); s.grp.worldToLocal(tmpA);
         s.carry.position.set(tmpA.x, tmpA.y + 0.1, tmpA.z); s.carry.rotation.y = h.face; s.carry.scale.setScalar(HELD_K * h.held); s.carry.visible = true;
+        // Dec 11 (w14, owner: a held console covers his face): a held item sits at chest height, its TOP below his chin (the real head frame), whatever the item's size
+        { s.grp.updateMatrixWorld(true); const hf = s.hero.headFrame(), rs = s.hero.root.getWorldScale(tmpB).y, chin = hf.c.y - 0.5 * rs; s.carry.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(s.carry).max.y;
+          if (top > chin) s.carry.position.y -= (top - chin) / Math.max(0.2, s.grp.scale.y); }
       } else s.carry.visible = false;
     });
   };

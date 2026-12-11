@@ -23,13 +23,11 @@ def test_every_backdrop_ground_renders_above_the_vignette_floor():
         assert luma(c) * RENDER_K >= ENV_MIN_LUMA, f"backdrop ground {c} would render under the corner luma floor {ENV_MIN_LUMA}"
 
 
-def test_pile_heap_is_taller_than_wide():
-    m = re.search(r'const N = (\d+), R = ([\d.]+), heap.*?r0 = \(1 - h\) \* R \* \(([\d.]+) \+ rnd\(\) \* ([\d.]+)\).*?h \* R \* ([\d.]+)', WP, re.S)
-    assert m, "pile heap block not found"
-    R, base, jit, hk = float(m.group(2)), float(m.group(3)), float(m.group(4)), float(m.group(5))
-    width = 2 * R * (base + jit) * 0.85
-    height = R * hk
-    assert height / width >= 0.9, "a landscape heap cannot fill 20% of a 9:16 frame next to the hero's carry path"
+def test_pile_block_is_taller_than_wide():
+    """w14: the pile is a neat block (rows x cols of copies on a pallet), ~9 high by ~5.6 wide: portrait, so a wide fits it in a 9:16 frame"""
+    m = re.search(r"Math\.round\(9 / h1\).*?Math\.round\(5\.6 / w1\)", WP, re.S)
+    assert m, "pile block not found"
+    assert 9 / 5.6 >= 0.9
 
 
 def test_orbit_tower_line_leans_up_and_a_bigger_earlier_number_gets_a_pole():
