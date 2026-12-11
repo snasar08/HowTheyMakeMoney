@@ -28,9 +28,9 @@ def test_each_rule_hard_fails():
     assert "hero_off_frame" in rules(qg.check([pr(0, 0, inframe=False)]))
 
 
-def test_every_shot_hero_median_at_least_30():
-    assert qg.check([pr(0, 0, h=31), pr(10, 1, h=60)])["ok"]
-    bad = qg.check([pr(0, 0, h=25)] + [pr(10 * i, i) for i in range(1, 8)])        # ONE small shot of 8 fails now
+def test_every_shot_hero_median_at_least_40():
+    assert qg.check([pr(0, 0, h=41), pr(10, 1, h=60)])["ok"]
+    bad = qg.check([pr(0, 0, h=35)] + [pr(10 * i, i) for i in range(1, 8)])        # ONE small shot of 8 fails now
     assert "hero_small" in rules(bad)
 
 
