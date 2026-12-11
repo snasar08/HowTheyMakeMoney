@@ -1,0 +1,58 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 478,
+   "detail": "his head (nearer the camera) covers 22% of the step object (> 10%)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 464,
+   "detail": "his head sits where it did in shot 9 (centre 0.50,0.18 vs 0.40,0.34; size 0.22 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 464,
+   "detail": "looks like shot 3: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 626,
+   "detail": "looks like shot 3: SSIM 0.60 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 295,
+   "detail": "same composition as shot 3 (looks like shot 3): his head box (-0.4, 0.34, 0.24) vs (0.4, 0.34, 0.24) mirror-folded, camera -6 vs 2 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 545,
+   "detail": "same composition as shot 7 (looks like shot 7): his head box (0.4, 0.08, 0.24) vs (-0.4, 0.08, 0.24) mirror-folded, camera 4 vs 3 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 6,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
