@@ -29,11 +29,74 @@ def pic_elevation(wr: dict) -> float:
     return math.degrees(math.atan2(PIC_BY * h, PIC_BZ * max(k, 1e-6)))
 
 
+# Dec 11 (L7, cloud 48743494597: hero_tiny messi 13 / 16 mid 40-43% (gate floor 55), oprah 5 wide 35% (floor 38), oprah 4 face 54.8%): the hero's height in the frame is predicted from the picture camera, no render. Measured on the 4 reels of that run (26 wide / mid pictures):
+# height% x lens distance = 320-385 (a tall hero / a far pose reads smaller), so hero% ~ PIC_HK / d with d = k x hypot(PIC_BY x h, PIC_BZ); a face picture reads 80 / dk (dk 1.0 -> 75-78, 1.25 -> 64, 1.5 -> 55-61). The plan floor = the gate's TINY_MIN + a margin.
+PIC_HK = 320.0
+FACE_HK = 80.0
+PIC_PRED_MIN = {"wide": 40.0, "mid": 58.0, "face": 60.0}      # (gate TINY_MIN: wide 38, mid / face 55)
+SQ_ACT_PITCH = {"count_cash": 14.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean; the gate's top_down adds it to the lens elevation)
+TOP_DOWN_EFF = 34.0      # = quality_gates.TOP_DOWN_EFF: lens elevation above his mouth + his head pitch
+
+
+def pic_distance(wr: dict) -> float:
+    import math
+    k, h = float((wr or {}).get("k", 1.0) or 1.0), float((wr or {}).get("h", 1.0) or 1.0)
+    return k * math.hypot(PIC_BY * h, PIC_BZ)
+
+
+def pic_hero_pct(s: dict) -> float | None:
+    """predicted hero height (% of the frame) of a wide / mid / face picture; None when the shot has no such picture"""
+    if s.get("crowd"):
+        return None
+    if s.get("pic") in ("wide", "mid") and s.get("wr"):
+        return PIC_HK / max(pic_distance(s["wr"]), 1e-6)
+    if s.get("pic") == "face" and s.get("fr"):
+        return FACE_HK / max(float((s["fr"] or {}).get("dk", 1.0) or 1.0), 1e-6)
+    return None
+
+
+def pic_tiny(s: dict) -> bool:
+    p = pic_hero_pct(s)
+    return p is not None and not pair_wide(s) and p < PIC_PRED_MIN[s["pic"]] - 1e-6
+
+
+def pic_pitch_el(s: dict) -> float:
+    """predicted lens elevation above his mouth (deg) + the head pitch of his act: the 'top of his head' measure of a wide / mid picture"""
+    import math
+    if s.get("pic") not in ("wide", "mid") or not s.get("wr"):
+        return 0.0
+    wr = s["wr"]
+    k, h = float(wr.get("k", 1.0) or 1.0), float(wr.get("h", 1.0) or 1.0)
+    el = math.degrees(math.atan2(PIC_BY * h - 1.3, PIC_BZ * max(k, 1e-6)))      # (lens height above the mouth at ~1.3 m)
+    return el + SQ_ACT_PITCH.get(_act(s).get("kind"), 0.0)
+
+
+def fit_pic(s: dict) -> dict:
+    """the nearest wide / mid camera (k, h) inside every picture rule: not far (k <= PIC_K_MAX unless it is a pair wide), lens elevation <= PIC_EL_MAX, elevation + the act's head pitch <= TOP_DOWN_EFF, predicted hero height >= PIC_PRED_MIN"""
+    import math
+    wr = dict(s["wr"])
+    k, h = float(wr.get("k", 1.0) or 1.0), float(wr.get("h", 1.0) or 1.0)
+    pair = pair_wide(s)
+    pitch = SQ_ACT_PITCH.get(_act(s).get("kind"), 0.0)
+    floor = PIC_PRED_MIN.get(s.get("pic"), 40.0)
+    k = k if pair else min(k, PIC_K_MAX)
+    for _ in range(4):
+        h = min(h, math.tan(math.radians(PIC_EL_MAX - 1.0)) * PIC_BZ * k / PIC_BY, (1.3 + math.tan(math.radians(max(5.0, TOP_DOWN_EFF - 1.0 - pitch))) * PIC_BZ * k) / PIC_BY)
+        if not pair:
+            k = min(k, PIC_HK / (floor + 0.4) / math.hypot(PIC_BY * h, PIC_BZ))
+    wr["k"], wr["h"] = round(k, 3), round(max(0.2, h), 3)
+    return wr
+
+
 def pic_cam_bad(s: dict) -> bool:
-    if s.get("pic") not in ("wide", "mid") or s.get("crowd") or not s.get("wr"):
+    if s.get("pic") not in ("wide", "mid", "face") or s.get("crowd"):
+        return False
+    if s.get("pic") == "face":
+        return pic_tiny(s)
+    if not s.get("wr"):
         return False
     far = float(s["wr"].get("k", 1.0) or 1.0) > PIC_K_MAX + 1e-6 and not pair_wide(s)      # (a two-person act's wide is pulled BACK by the pair rules: far is its remedy)
-    return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5
+    return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5 or pic_tiny(s) or pic_pitch_el(s) > TOP_DOWN_EFF + 0.5
 
 
 def face_pic_bad(s: dict) -> bool:
@@ -76,9 +139,11 @@ def errors(shots: list) -> list[dict]:
     for i, s in enumerate(shots):
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
-        if pic_cam_bad(s):
+        if pic_cam_bad(s) and s.get("pic") == "face" and not face_pic_bad(s):
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture dk {(s.get('fr') or {}).get('dk')}: he is about {pic_hero_pct(s):.0f}% of the frame (< {PIC_PRED_MIN['face']:.0f}, the gate's hero_tiny floor {55}); keep dk <= {FACE_HK / PIC_PRED_MIN['face']:.2f}"})
+        elif pic_cam_bad(s) and s.get("pic") != "face":
             wr = s["wr"]
-            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"{s.get('pic')} picture camera k {wr.get('k')} h {wr.get('h')}: {'far (k > ' + str(PIC_K_MAX) + '), ' if float(wr.get('k', 1.0) or 1.0) > PIC_K_MAX + 1e-6 else ''}lens {pic_elevation(wr):.0f} deg above him (> {PIC_EL_MAX:.0f}): tiny hero / top of his head; keep k <= {PIC_K_MAX} and elevation <= {PIC_EL_MAX:.0f}"})
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"{s.get('pic')} picture camera k {wr.get('k')} h {wr.get('h')}: {'far (k > ' + str(PIC_K_MAX) + '), ' if float(wr.get('k', 1.0) or 1.0) > PIC_K_MAX + 1e-6 else ''}lens {pic_elevation(wr):.0f} deg above him (> {PIC_EL_MAX:.0f}), predicted hero {pic_hero_pct(s) or 0:.0f}% of the frame (floor {PIC_PRED_MIN[s['pic']]:.0f}), elevation + head pitch {pic_pitch_el(s):.0f} (> {TOP_DOWN_EFF:.0f}): tiny hero / top of his head; keep k <= {PIC_K_MAX} and fit_pic()"})
         for c in (s.get("cards") or [])[:1]:      # Dec 11 (oprah 8 card_small): a long plain sign text cannot reach 6% of the frame height
             for e in card_text_errors(c):
                 out.append({"rule": "card_text", "shot": i, "frame": s.get("a"), "detail": e})
@@ -103,13 +168,13 @@ def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
         s["fr"] = dict(FACE_SAFE)
         changed = True
     if pic_cam_bad(s):      # (the pair wide keeps k >= 1.0 = PIC_K_MAX, so both rules meet at 1.0)
-        import math
-        wr = dict(s["wr"])
-        k = float(wr.get("k", 1.0) or 1.0)
-        k = k if pair_wide(s) else min(k, PIC_K_MAX)
-        wr["k"] = round(k, 3)
-        wr["h"] = round(min(float(wr.get("h", 1.0) or 1.0), math.tan(math.radians(PIC_EL_MAX - 1.0)) * PIC_BZ * k / PIC_BY), 3)
-        s["wr"] = wr
+        if s.get("pic") == "face":
+            fr = dict(s["fr"])
+            fr["dk"] = round(min(float(fr.get("dk", 1.0) or 1.0), FACE_HK / (PIC_PRED_MIN["face"] + 0.4)), 3)
+            s["fr"] = fr
+        else:
+            wr = fit_pic(s)
+            s["wr"] = wr
         changed = True
     if card_room_needed(s) or pair_cut(s):
         a = _alt(s)

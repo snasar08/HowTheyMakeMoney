@@ -424,7 +424,7 @@ def test_dec8_live_gates():
     assert "card_repeat" in rules({"fails": qg.check_plan([{"cards": [card]}, {"cards": []}, {"cards": [dict(card)]}], True)})
     w = {"a": 0.4, "k": 1.0, "h": 1.0, "sx": 0.0}
     assert "wide_repeat" in rules({"fails": qg.check_plan([{"pic": "wide", "wr": w}, {"pic": "crowd", "wr": dict(w)}], True)})
-    assert not qg.check_plan([{"pic": "wide", "wr": w}, {"pic": "wide", "wr": dict(w, a=-0.4)}], True)
+    assert not qg.check_plan([{"pic": "wide", "wr": dict(w, k=0.87)}, {"pic": "wide", "wr": dict(w, a=-0.4, k=0.87)}], True)
 
 
 def test_dec8_ledger_every_wide_new_and_each_insert_object_once():

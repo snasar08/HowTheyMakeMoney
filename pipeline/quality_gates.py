@@ -53,6 +53,7 @@ BACK_ANG_MAX = 63.0         # back_view: the hero's facing is more than this far
 TINY_MIN = {"wide": 38.0, "mid": 55.0, "face": 55.0}      # hero_tiny: the hero's height in % of the frame per picture type, no frame under it. Measured on cloud 48730028237: good wides 40-50, tiny ones 27.5-31.6 (taylor 1, messi 1 / 9, jokic 5, oprah 14), good mids / faces 56-91, top-down ones 49-53 (taylor 8 / 10)
 WORK_SHARE_MIN, WORK_FACE_MIN = 0.012, 0.3      # sit_idle: the act's work piece (the signing paper, probe.work) covers >= 1.2% of the frame and faces the lens (|normal . view| >= 0.3) while he sits
 TOP_DOWN_EL = 40.0          # top_down: the lens is this many degrees above his head (probe face.el); a 30 deg wide / mid looks at him, 45 deg looks at the top of his head
+TOP_DOWN_EFF = 34.0         # Dec 11 (L7, taylor 11 / messi 16: a count_cash wide from 24 deg above, his head bent 13+ deg down = the top of his head): lens elevation + his head pitch (probe face.pt, deg looking down) over this is top-down too (a standing wide at 20-24 deg with a level head reads fine)
 GREY_SAT_MIN = 0.20         # head_grey: the median saturation of the head core (HSV 0-1): a white / grey ball has < 0.2, skin under the zone light 0.3-0.8
 SKIN_HUE = (0.0, 65.0)      # ... and its median hue (deg) is warm skin: 0-65 (or 335-360 for a red-lit dark face). Measured: taylor / messi / jokic / oprah violet-grey heads 221-320, every normal head 15-52
 FACE_ZONE_MIN = 52.0        # (Dec 11: 48 -> 52, a dark face measures +-20% around the model) the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
@@ -302,6 +303,8 @@ def check_framing(probes: list[dict], shots: list[dict] | None = None) -> list[d
                 fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"face {float(ang):.0f} deg off the camera (> {BACK_ANG_MAX:.0f}): filmed from behind, no face in the picture; the camera goes to the face side"})
             elif fc.get("el") is not None and float(fc["el"]) > TOP_DOWN_EL:
                 fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"top-down: the lens is {float(fc['el']):.0f} deg above his head (> {TOP_DOWN_EL:.0f}): we see the top of his head, not his face"})
+            elif fc.get("el") is not None and fc.get("pt") is not None and float(fc["el"]) + max(0.0, float(fc["pt"])) > TOP_DOWN_EFF:      # Dec 11 (L7): a head bent over the cash / the desk adds its pitch to the lens elevation
+                fails.append({"rule": "back_view", "shot": sh, "frame": f, "detail": f"top-down: the lens is {float(fc['el']):.0f} deg above his head and his head is bent {float(fc['pt']):.0f} deg down (sum > {TOP_DOWN_EFF:.0f}): we see the top of his head, not his face"})
         wk = p.get("work")
         if wk and p.get("pose") == "sit" and (float(wk.get("share") or 0) < WORK_SHARE_MIN or float(wk.get("face") or 0) < WORK_FACE_MIN):      # sit_idle: he sits, the paper he signs is not readable
             fails.append({"rule": "sit_idle", "shot": sh, "frame": f, "detail": f"he sits at the desk but the work of the act is not visible: the paper covers {float(wk.get('share') or 0) * 100:.1f}% of the frame (< {WORK_SHARE_MIN * 100:.1f}%) and faces the lens at {float(wk.get('face') or 0):.2f} (< {WORK_FACE_MIN}): a seated hero with nothing seen being done is idle"})
@@ -518,7 +521,7 @@ def _chest_exclusions(im, p: dict, ch: dict, shot: dict, kit_rgb: tuple):
             return True
         if held and sa < 0.15 and 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 170:
             return True
-        return cash and 70 <= h <= 175 and sa > 0.2
+        return cash and ((70 <= h <= 175 and sa > 0.2) or (40 <= h <= 175 and 0.04 < sa <= 0.2 and 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 120))      # (6) Dec 11 (L7, jokic 15: torso hue 65 sat 0.14): the lit, pale face of a banknote / its paper band is not the shirt either
     return skip
 
 
@@ -672,6 +675,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
             fails.append({"rule": "zone_face_dark", "shot": i, "frame": s.get("a"), "detail": f"zone {zk!r} lights his face to about {_rk.zone_face_luma(skin, zk):.0f} (< {FACE_ZONE_MIN:.0f}): a lighter zone of his world"})
     from . import framing_rules
     from . import act_motion
+    from . import act_judge as _aj
+    fails += _aj.sit_errors(shots)      # Dec 11 (L7): sit_window - a gate frame of a seated act cut where the paper is not on the desk
     fails += act_motion.errors(shots)      # Dec 10 round 2: act_idle_plan - both gate frames of a hero act cut sit where the act's measured motion is not idle
     fails += framing_rules.errors(shots)      # Dec 10: card_framing / pair_framing (the gate's card_hidden / face_cut / bystander_big, predicted from the plan)
     from . import toon as _toon
@@ -939,7 +944,8 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         sx = shots[i]
         if sx.get("pic") in ("wide", "mid") and sx.get("wr"):
             wr = dict(sx["wr"])
-            wr.update({"k": round(max(0.4, float(wr.get("k", 1.0) or 1.0) * 0.85), 3), "a": round(float(wr.get("a", 0.0) or 0.0) * 0.6, 3), "h": round(min(float(wr.get("h", 1.0) or 1.0), 0.9), 3), "picFix": int(wr.get("picFix", 0)) + 1})
+            td = any(x["shot"] == i and x["rule"] == "back_view" and "top-down" in str(x.get("detail")) for x in verdict["fails"])      # Dec 11 (L7): a top-down lens comes DOWN (h x 0.7: 40% lower each round), not just nearer
+            wr.update({"k": round(max(0.4, float(wr.get("k", 1.0) or 1.0) * 0.85), 3), "a": round(float(wr.get("a", 0.0) or 0.0) * 0.6, 3), "h": round(max(0.2, float(wr.get("h", 1.0) or 1.0) * 0.7) if td else min(float(wr.get("h", 1.0) or 1.0), 0.9), 3), "picFix": int(wr.get("picFix", 0)) + 1})
             sx["wr"] = wr
             done.append(f"shot {i}: {sx['pic']} picture camera nearer / straighter (k {wr['k']}, a {wr['a']}) - tiny hero or filmed from behind")
         elif sx.get("pic") == "face" and sx.get("fr"):
@@ -949,8 +955,15 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a = dict(sx.get("alt") or {"yaw": 0.0, "k": 1.0, "dy": 0.0})
             n = int(a.get("faceFix", 0))
             a.update({"yaw": round(max(-0.9, min(0.9, (-0.45 if float(a.get("yaw") or 0) > 0 else 0.45) if n else 0.0)), 2), "faceFix": n + 1})
+            if any(x["shot"] == i and x["rule"] == "back_view" and "top-down" in str(x.get("detail")) for x in verdict["fails"]):
+                a["dy"] = round(min(float(a.get("dy", 0.0) or 0.0), 0.0) - 0.15, 3)      # Dec 11 (L7): top-down act cut: the lens comes down
             sx["alt"] = a
             done.append(f"shot {i}: back view, camera yaw {a['yaw']}")
+    from . import act_judge as _aj2
+    for i in sorted(by.get("sit_idle", set()) | by.get("sit_window", set())):      # Dec 11 (L7): the take replays from where both gate frames sign / stand (the paper is on the desk, or he is up)
+        if 0 <= i < len(shots) and _aj2.sit_unseen(shots[i]):
+            _aj2.fix_sit(shots[i])
+            done.append(f"shot {i}: seated act replayed from act time {_aj2.start_of(shots[i]):.2f} s (gate frames sign or stand)")
     for i in sorted(by.get("sit_idle", set())):      # Dec 11 (taylor 16 / 17): a seated act whose work is not seen: the camera comes in and faces the paper; still unseen -> a standing act of the line
         if not (0 <= i < len(shots)) or shots[i].get("cam") or shots[i].get("pic"):
             continue

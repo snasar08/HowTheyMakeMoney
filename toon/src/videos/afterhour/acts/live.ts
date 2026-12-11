@@ -94,7 +94,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
   const pen = bx(G, 0.035, 0.035, 0.26, "#141f8f", 0.25, 0.95, 0.0, 0.01); pen.visible = false;      // Dec 11 (taylor 16 / 17: a seated hero behind the desk, the paper lying flat out of sight = "sitting idle"): the pen is drawn and moves with the hand
   const wall = c.spots.wall2 ?? c.spots.wall1 ?? [c.heroAt[0] + 3, 1.6, c.heroAt[2] - 3], WL = new Vec(wall[0] - c.heroAt[0], wall[1] - c.heroAt[1] + 0.3, wall[2] - c.heroAt[2] + 0.2);
   let lastP = -1; const star = sparks(G, WL.clone(), 14, c.seed);
-  const T1 = 1.0, T2 = 3.0, T3 = 4.0;
+  const T1 = 1.0, T2 = 3.0, T3 = 3.4;      // Dec 11 (L7, jokic 13: seated at an empty desk, arms up = sit_idle): he rises 0.4 s after the paper leaves (pipeline/act_judge.SIT_WORK keeps the gate frames out of the seated-without-paper window 3.0 - 3.5 s)
   return { tick(t) {
     const cheerT = Math.max(0, t - T3);
     const w = seg(t, 0, T1), sitting = t >= T1 && t < T3;

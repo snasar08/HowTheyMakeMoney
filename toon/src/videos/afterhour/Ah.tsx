@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit, subjectFit } from "./probe";
+import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit, subjectFit, camScore, workStats } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -219,8 +219,8 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
   throne: { t: VIO_M, beam: 0.5 }, stage: { t: VIO_M, beam: 0.4 }, street: { t: VIO_M, beam: 0.3 }, space: { t: VIO_M, beam: 0.2 },
 };
 /** Dec 9 LIVE zones: the shot's key / rim / window lights follow the ZONE (tint, strength): the stage-bright key (130) on a dark studio / bus floor was the pale cream floor under the person in every zone */
-const ZONE_KEY: Record<string, [string, number]> = { mirror: ["#ffb4c4", 0.62], studio: ["#ffc070", 0.45], bus: ["#ff9c40", 0.38], gym: ["#f4f8ff", 0.7], press: ["#ff9ac8", 0.5], field: ["#fff4d0", 0.85], board: ["#ffffff", 0.7], lab: ["#eef6ff", 0.7], edit: ["#a0e8d8", 0.4] };      // Dec 11 (LIVE round 4: the studio / press / edit key lights were BLUE (#7088ff ...) and turned every head grey-violet, taylor 1 / 4 / 10): each zone key is warm, rose or teal-green, never blue; pipeline/room_kits.py ZONE_KEY + tests/test_live_places.py keep skin warm
-const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [1.04, 0.9, 0.8], bus: [1.15, 0.9, 0.66], gym: [0.98, 1.0, 0.96], press: [1.12, 0.84, 0.96], field: [0.98, 1.06, 0.9], board: [1, 1, 1], lab: [0.98, 1.0, 1.0], edit: [0.95, 0.98, 0.94] };      // Dec 11 (taylor 1 / 4 / 10 on cloud 48730028237: studio [0.62, 0.74, 1.1] multiplied a light skin to grey-violet, hue 266-288): every mood keeps skin warm (room_kits.ZONE_MOOD is the same table, tests/test_live_places.py proves it on light / medium / dark skin)
+const ZONE_KEY: Record<string, [string, number]> = { mirror: ["#ffb4c4", 0.62], studio: ["#ffc070", 0.45], bus: ["#ff9c40", 0.38], gym: ["#f4f8ff", 0.7], press: ["#ffb48a", 0.5], field: ["#fff4d0", 0.85], board: ["#ffffff", 0.7], lab: ["#eef6ff", 0.7], edit: ["#c8f0c8", 0.4] };      // Dec 11 (LIVE round 4: the studio / press / edit key lights were BLUE (#7088ff ...) and turned every head grey-violet, taylor 1 / 4 / 10): each zone key is warm, rose or teal-green, never blue; pipeline/room_kits.py ZONE_KEY + tests/test_live_places.py keep skin warm
+const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [1.04, 0.9, 0.8], bus: [1.15, 0.9, 0.66], gym: [0.98, 1.0, 0.96], press: [1.12, 0.9, 0.84], field: [0.98, 1.06, 0.9], board: [1, 1, 1], lab: [0.98, 1.0, 1.0], edit: [0.98, 0.98, 0.9] };      // Dec 11 (taylor 1 / 4 / 10 on cloud 48730028237: studio [0.62, 0.74, 1.1] multiplied a light skin to grey-violet, hue 266-288): every mood keeps skin warm (room_kits.ZONE_MOOD is the same table, tests/test_live_places.py proves it on light / medium / dark skin)
 const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
 function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
@@ -232,6 +232,26 @@ function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: numb
   const k = Math.max(0.5, frac / target), cy = rootY + (hy + 0.45) / 2;
   return [sp[0] + (pos[0] - sp[0]) * k, cy + (pos[1] - cy) * k, sp[2] + (pos[2] - sp[2]) * k];
 }
+/** Dec 11 (L7, cloud 48743494597: subject_occluded oprah 4 / messi 3, face_cut jokic 2): the lens never stands where something blocks him. When the gate's own measures (probe.camScore: subject >= 90% visible, nobody else's face cut by the frame edge, no bystander over 17%) fail at the planned camera, the lens
+ *  orbits the hero (small angles first, both signs, never more than CLEAR_ANG off the way his face points) and, for an acted cut, backs off along the ray, until the first clean spot; none clean = the best one. The picture cameras (wide / mid / face) orbit only (hero size is their own rule). */
+const CLEAR_ANG = 1.05;
+export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: number, from: V3, look: V3, hx: number, hz: number, fx: number, fz: number, dollies: number[], cards: Set<THREE.Object3D>): { from: V3; look: V3 } => {
+  const tc = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 400);
+  const score = (f: V3, l: V3): number => { tc.position.set(...f); tc.lookAt(...l); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); let sc = camScore(root, heroRoot, tc, 0.9, 0.17, cards);
+    const wk = workStats(root, tc); if (wk && wk.vis) sc = Math.min(sc, wk.share / 0.02, wk.face / 0.4);      // (the seated act's paper stays in the picture, facing the lens: the gate's sit_idle with a margin)
+    return Math.min(1, sc); };
+  const s0 = score(from, look);
+  if (s0 >= 1) return { from, look };
+  const fl = Math.hypot(fx, fz), rot = (p: V3, d: number): V3 => { const dx = p[0] - hx, dz = p[2] - hz, c = Math.cos(d), sn = Math.sin(d); return [hx + dx * c + dz * sn, p[1], hz - dx * sn + dz * c]; };
+  let best = { from, look }, bs = s0;
+  for (const k of dollies) for (const d of [0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) {
+    const f1 = rot(from, d), l1 = rot(look, d), f2: V3 = k === 1 ? f1 : [l1[0] + (f1[0] - l1[0]) * k, l1[1] + (f1[1] - l1[1]) * k, l1[2] + (f1[2] - l1[2]) * k];
+    if (fl > 0.03) { const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) > CLEAR_ANG) continue; }
+    const sc = score(f2, l1);
+    if (sc > bs + 1e-6) { bs = sc; best = { from: f2, look: l1 }; if (sc >= 1) return best; }
+  }
+  return best;
+};
 const ordinaryShot = (s: AhShot) => !s.act && !s.hud && !s.units && !s.journey && !s.cam;
 export const fovOf = (s: AhShot): number => !ordinaryShot(s) ? (s.view === "face" ? 38 : s.act ? 44 : 40) : s.view === "face" ? 38 : FAR_FOV.has(s.view ?? "") ? 54 : MID_FOV.has(s.view ?? "") ? 46 : 40;
 /** push / pull / crane, by the shot's start frame (deterministic, mirrored in facemap._move_of) */
@@ -696,6 +716,7 @@ const Inner: React.FC = () => {
           return 0.1 - worst; };
         const ths = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.0, -2.0, 2.4, -2.4, 2.8, -2.8, Math.PI].map((o) => a0 + o); let th = ths[0], bc = -9; const okv: number[] = []; for (const c of ths) { const q2 = clear(c); if (q2 >= 0.04) okv.push(c); if (q2 > bc) { bc = q2; th = c; } } if (okv.length) th = okv[(ss.pv ?? 0) % okv.length];      // pv: the gate autofix asks for the next clean viewpoint (a sign cut by the frame edge, a repeat of another prop picture)
         from = [look[0] + Math.sin(th) * hor, look[1] + 0.35 / dn * dpr, look[2] + Math.cos(th) * hor]; }
+      if (ss.pic === "wide" || ss.pic === "mid" || ss.pic === "face") { const cl = clearCam(bb.root, ch0.root, fovOf(ss), from, look, hx, hz, mo.x - rp.x, mo.z - rp.z, [1], new Set((bb.cardMs ?? []) as THREE.Object3D[])); from = cl.from; look = cl.look; }      // Dec 11 (L7): nothing stands between the lens and him
       const t = 0.06 * uu, pos: V3 = [from[0] + (look[0] - from[0]) * t, from[1] + (look[1] - from[1]) * t, from[2] + (look[2] - from[2]) * t];
       return { pos, look, blur: 4 };
     }
@@ -734,6 +755,8 @@ const Inner: React.FC = () => {
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
       const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.cards?.length ? -0.8 : undefined);   // Dec 7: a figure card needs the top band, so the hero stands lower in the frame
       const hrt = bb.chars[ss.subject ?? 0]?.root, pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind, undefined, hrt ? (pc) => bystanderFit(bb.root, hrt, pc, 0.18, 0.93) && subjectFit(bb.root, hrt, pc, 0.9) : undefined) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
+      const fin = pf ?? ff, hch = bb.chars[ss.subject ?? 0], hmo = hch?.mouth();      // Dec 11 (L7): the last word is the gate's own camera test: nobody between the lens and him, no face cut, no bystander over 17%
+      if (hch && hmo && !ss.pic) { const cl = clearCam(bb.root, hch.root, fovOf(ss), fin.pos, fin.look, hch.root.position.x, hch.root.position.z, hmo.x - hch.root.position.x, hmo.z - hch.root.position.z, [1, 0.85, 0.72, 1.12, 1.25], new Set((bb.cardMs ?? []) as THREE.Object3D[])); return { pos: cl.from, look: cl.look, blur: V.blur }; }
       if (pf) return { pos: pf.pos, look: pf.look, blur: V.blur };
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
