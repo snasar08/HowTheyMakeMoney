@@ -793,7 +793,7 @@ PLAN_SETUP_MAX = 0.50                                                           
 PLAN_SETUP_ADJ = 0.42                                                                                # two inserts of the same step back to back (two pours in a row) must look clearly different: a stricter target
 
 
-def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: list, surf_uses: dict, bg_uses: dict, pal: list, adj: bool = False, exclude: tuple = ()) -> tuple | None:
+def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: list, surf_uses: dict, bg_uses: dict, pal: list, adj: bool = False, exclude: tuple = (), prev_bg: str | None = None) -> tuple | None:
     """Dec 10 (tea16, cream + green dominate every insert): the (place, layout, surface, backdrop) of an insert chosen with the CALIBRATED look (hands_look.Look, measured once by the real renderer) and the gate's own metric: of every candidate, the one whose predicted
     colour-histogram intersection with EVERY insert inside the repeat window (near = [(histogram), ...]) is under the target (PLAN_SETUP_ADJ for a same-step neighbour, else PLAN_SETUP_MAX), the (place + table look + camera side) repeat key unused (seen),
     then the least used place / surface / backdrop, then the smallest similarity. Returns (place, layout, surface, backdrop, predicted similarity) or None when there is no calibrated look for this theme."""
@@ -822,7 +822,7 @@ def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: lis
                     if h is None:
                         continue
                     ms = max([similarity(h, q) for q in near] or [0.0])
-                    c = ((sp, cls, side) in seen, ms > thr, hist[-3:].count(sp), 0 if sp in pool else 1, surf_uses.get(sf, 0), bg_uses.get(bg, 0), own, round(ms, 3))
+                    c = (bool(bg) and bg == prev_bg, (sp, cls, side) in seen, ms > thr, hist[-3:].count(sp), 0 if sp in pool else 1, surf_uses.get(sf, 0), bg_uses.get(bg, 0), own, round(ms, 3))
                     if best_c is None or c < best_c:
                         best, best_c = (sp, lay, sf, bg, ms), c
     return best
@@ -1185,6 +1185,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
     from . import hands_look as _hl
     look = _hl.Look(th)
+    ins_bgs = []      # Dec 11 (H9, tea228 shot 14: two pours in a row on the same backdrop colour: plan problem "insert backdrop repeats the previous insert's"): the backdrop of the previous insert, the picker never repeats it
     ins_looks, surf_uses, bg_uses, last_ins = [], {}, {}, None                                     # Dec 10: the calibrated look of every planned insert (idx, histogram), how often each surface / backdrop was used, the previous insert (idx, step, band, side)
     n_mid, mid_heads, line_ig, line_subs, reel_subs, last_sub = 0, [], {}, {}, set(), {}                                                  # Dec 9: the side of the table he stands on alternates every mid; the head boxes of the mids so far (same_framing)
     drops = []
@@ -1305,7 +1306,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 ks_, dolly_, _ok = insert_setup(s["view"], base[len(ACT_PREFIX):])
                 a["arg"]["ks"] = ks_
                 near_ = [h_ for j_, h_ in ins_looks if idx - j_ < INS_WINDOW]
-                pl_ = pick_ins_look(look, s["view"], near_, ins_seen, ins_spots, STEP_SPOTS.get(base[len(ACT_PREFIX):]) or list(SPOT_AT), surf_uses, bg_uses, pal, adj)
+                pl_ = pick_ins_look(look, s["view"], near_, ins_seen, ins_spots, STEP_SPOTS.get(base[len(ACT_PREFIX):]) or list(SPOT_AT), surf_uses, bg_uses, pal, adj, prev_bg=(ins_bgs[-1] if ins_bgs else None))
                 if pl_ is not None:      # Dec 10: the calibrated look (hands_look) decides place + table layout + surface + backdrop, the gate's own histogram metric against every insert inside the repeat window
                     sp_, lay_, sf_, bg_, _ms = pl_
                     ins_spots.append(sp_)
@@ -1319,6 +1320,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                     lay_hist.append(sp_)
                     surf_hist.append((idx, sf_, angle_band(s["view"])))
                     ins_looks.append((idx, look.look(s["view"], sp_, sf_, bg_)))
+                    ins_bgs.append(bg_)
                     surf_uses[sf_] = surf_uses.get(sf_, 0) + 1
                     bg_uses[bg_] = bg_uses.get(bg_, 0) + 1
                     last_ins = (idx, base, angle_band(s["view"]), cam_side(s["view"]))

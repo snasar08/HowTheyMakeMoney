@@ -43,6 +43,20 @@ def per_frame() -> float:
     return STATS["sec"] / STATS["frames"] if STATS["frames"] else 3.0
 
 
+PAGE_S = float(os.environ.get("PLAN_PIX_PAGE_S", "130"))      # Dec 11 (H9, from BUILD B7): what a page costs BEFORE its first picture (bundle ~30 s + models / shaders ~100 s; cloud 48815307483: 10-14 frames = 86-190 s with the bundle)
+FRAME_S = float(os.environ.get("PLAN_PIX_FRAME_S", "3"))      # ... and a frame after it (per_frame() = page seconds / frames, the start-up in it, said 14 s: x frames x candidates x failing shots = 2000 s, the repair loop never drew one candidate, px_repaired [] in all 3 reels)
+
+
+def est_seconds(n_cands: int, slots: int = 1) -> float:
+    """wall seconds to draw n_cands candidates (2 frames each) the way render() chunks them: pages of >= 6 over `slots` parallel pages"""
+    if n_cands <= 0:
+        return 0.0
+    slots = max(1, slots)
+    size = max(6, min(CHUNK, -(-n_cands // slots)))
+    pages = -(-n_cands // size)
+    return -(-pages // slots) * (PAGE_S + FRAME_S * len(FRACS) * min(size, n_cands))
+
+
 def _key(plan_h: str, slot: int, shot: dict, scale: str) -> str:
     s = {k: v for k, v in shot.items() if k != "sent"}
     return hashlib.sha1((plan_h + json.dumps(s, sort_keys=True, default=str) + f"|{slot}|{scale}").encode()).hexdigest()[:16]
@@ -97,7 +111,7 @@ def render(plan: dict, shots: list, items: list, scale: str = SCALE, slots: int 
     chunks = [todo[i:i + size] for i in range(0, len(todo), size)]
 
     def one(ch):
-        if deadline is not None and time.time() + 12.0 + per_frame() * len(ch) * len(FRACS) + reserve > deadline:
+        if deadline is not None and time.time() + PAGE_S + FRAME_S * len(ch) * len(FRACS) + reserve > deadline:
             return [None] * len(ch)
         work, probes, _n = _run_page(plan, shots, [(k, s, sh) for _j, k, s, sh in ch], scale)
         res = []
@@ -138,13 +152,15 @@ def probe_fails(rec: dict) -> list:
     return qg.check_hands(pr, sh) + qg.check_held(pr, sh) + qg.check_props(pr, sh) + qg.check_face_cut(pr) + qg.check_person_cut(pr) + qg.check_near(pr) + qg.check_hands_level(pr)
 
 
-def verdicts(plan: dict, shots: list, pics: dict, gate=None) -> dict:
+def verdicts(plan: dict, shots: list, pics: dict, gate=None, only=None) -> dict:
     """{slot: [rule, ...]} for every drawn shot: its probe rules + the repeat rules against EVERY other drawn shot of its kind (earlier ones as the gate does)"""
     from .shot_search import HandsGate
     gate = gate or HandsGate()
     recs = {i: record(i, shots[i], pv) for i, pv in pics.items() if pv}
     out: dict = {}
     for i in sorted(recs):
+        if only is not None and i not in only:
+            continue
         rules = [f["rule"] for f in probe_fails(recs[i])]
         try:
             rules += gate.repeat(i, recs[i], [recs[j] for j in sorted(recs) if j < i])[0]
@@ -170,37 +186,99 @@ def check(plan: dict, shots: list, scale: str = SCALE, **kw) -> dict:
     return rep
 
 
+OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_composition", "forearm_long", "near_intrusion", "hand_intersects", "peek_head", "work_hidden", "person_cut_edge")      # what the repair works on: the rules the real gate failed in the cloud runs (the preview's idle_hands / object_cut / repeated_setup are tiny-picture noise: 108x192)
+WINDOW = 8      # shots after a changed shot whose verdict can move (repeats compare with every earlier shot of the kind; the neighbours in the 3 / 4 shot windows)
+
+
+def fail_set(plan: dict, shots: list, pics: dict, i: int | None = None, gate=None) -> set:
+    """{(rule, shot)} of the OBJ_RULES on the previews; with i only the shots i .. i + WINDOW (the ones a change at i can move)"""
+    only = None if i is None else set(range(i, i + WINDOW + 1))
+    by = verdicts(plan, shots, pics, gate, only)
+    return {(r, j) for j, rs in by.items() for r in rs if r in OBJ_RULES}
+
+
 def repair(shots: list, plan: dict, rep: dict, k: int = 8, passes: int = 2, deadline: float | None = None, slots: int | None = None, log=print) -> list:
-    """a failing shot gets candidates (the search's levers: shot_search.hands_variants_fn), all drawn in its slot in one go; the first whose own verdict is clean AND does not repeat any other shot's picture replaces it (edits `shots`)."""
+    """Dec 11 (H9, the fixes BUILD B7 / LIVE L14 found). The H8 cloud run (48815307483) drew 38 previews in 228 s and then repaired NOTHING: (a) the clock priced a frame at 14 s (page start-up in it) x every candidate x 2 frames, so no candidate was ever drawn;
+    (b) the verdict wanted the candidate's own shot clean of EVERY rule, but the 108x192 previews say idle_hands / object_cut on nearly every shot, so none could pass; (c) only the failing shot changed.
+    NOW: est_seconds (page + frames) sizes the candidates to the time left (3..k); the targets are the failing shots AND the earlier shots of their kind they fail against (either one may change); the candidates come from hands_variants_fn (several levers together: head slot x camera x place x layout x surface x backdrop / hand step);
+    a candidate is judged by the gate's own rules (OBJ_RULES) on the previews of the whole window after it: it must leave FEWER failing (rule, shot) pairs than the plan has now; the best cure is taken, the rest re-judged against the new plan, until nothing improves; a PLAN rule the planner's own shots did not break reverts it.
+    -> [{"shot", "view", "fails_before", "fails_after"}] (edits `shots`)"""
+    from . import hands
     from . import shot_search as ss
     from .shot_search import HandsGate
     done: list = []
     gate, variants = HandsGate(), ss.hands_variants_fn(plan)
+    base_rules = hands.plan_rule_fails(shots)
     for ps in range(passes):
-        bad = sorted({f["shot"] for f in rep.get("fails", [])})
-        if not bad or (deadline is not None and time.time() + 20 + per_frame() * len(FRACS) * (k * len(bad) + len(shots)) > deadline):
+        bad = sorted({f["shot"] for f in rep.get("fails", []) if f.get("rule") in OBJ_RULES and isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)})
+        if not bad:
             break
-        cands = {i: list(variants(shots, i, k, 1 + ps)) for i in bad}
-        items = [(j, shots[j]) for j in range(len(shots))] + [(i, c) for i in bad for c in cands[i]]
+        base = render(plan, shots, [(j, shots[j]) for j in range(len(shots))], slots=slots)      # (cached: the check drew them)
+        pvs = {j: p for j, p in base.items() if p}
+        kind = {j: record(j, shots[j], p)["kind"] for j, p in pvs.items()}
+        partners: list = []
+        for b in bad:      # the 2 earlier shots of its own kind (an insert is compared with inserts, a mid with mids), nearest first
+            got = [j for j in range(b - 1, -1, -1) if j in kind and b in kind and kind[j] == kind[b] and j not in bad and j not in partners][:2]
+            partners += got
+        left = None if deadline is None else deadline - time.time() - 5.0
+        targets, kk = bad + partners[:6], k
+        if left is not None:
+            while kk > 3 and est_seconds(len(targets) * kk, slots or 1) > left:
+                kk -= 1
+            if est_seconds(len(targets) * 3, slots or 1) > left:
+                targets = bad
+            if est_seconds(len(targets) * 3, slots or 1) > left:
+                log(f"[plan_pix] repair pass {ps}: no time ({left:.0f} s left, {len(targets)} shots x 3 candidates need {est_seconds(len(targets) * 3, slots or 1):.0f} s)")
+                break
+        rules_of: dict = {}
+        for f in rep.get("fails", []):
+            rules_of.setdefault(f.get("shot"), []).append(f.get("rule"))
+        cands = {}
+        for i in targets:
+            cs = list(variants(shots, i, kk, 1 + ps))
+            fx = gate.repaired(shots[i], [r for r in rules_of.get(i, []) if r in gate.REPAIR])      # the cheap cure first (H9, tea228 shots 9 + 15: a bystander's floating head in a mid): the shot's bystanders / sign go, the picture stays
+            cands[i] = ([fx] + cs[:max(0, kk - 1)]) if fx else cs
+        items = [(i, c) for i in targets for c in cands[i]]
         got = render(plan, shots, items, slots=slots, deadline=deadline)
-        base = {j: got[j] for j in range(len(shots)) if got.get(j)}
-        pos = len(shots)
-        for i in bad:
-            for c in cands[i]:
-                pv, pos = got.get(pos), pos + 1
-                if not pv:
-                    continue
-                rec = record(i, c, pv)
-                trial = dict(base)
-                trial[i] = pv
-                sh2 = list(shots)
-                sh2[i] = c
-                if not verdicts(plan, sh2, trial, gate).get(i) and all(not verdicts(plan, sh2, trial, gate).get(j) for j in range(i + 1, min(len(shots), i + 4)) if j in trial):
-                    done.append({"shot": i, "view": [shots[i].get("view"), c.get("view")]})
-                    shots[i].clear()
-                    shots[i].update(copy.deepcopy(c))
-                    base[i] = pv
-                    break
-        rep = check(plan, shots, slots=slots, deadline=deadline)
-        log(f"[plan_pix] pass {ps}: repaired {[d['shot'] for d in done]}; plan fails now {sorted({(f['shot'], f['rule']) for f in rep.get('fails', [])})}")
+        pv_of = {id(c): got.get(n) for n, (_i, c) in enumerate(items)}
+        drawn = sum(1 for v in pv_of.values() if v)
+        cur = fail_set(plan, shots, pvs, None, gate)
+        log(f"[plan_pix] repair pass {ps}: targets {targets} ({len(bad)} failing), {len(items)} candidates asked, {drawn} drawn, plan fails {len(cur)} ({kk} a shot, est {est_seconds(len(items), slots or 1):.0f} s of {left if left is None else round(left)} s)")
+        judged: dict = {}
+        while cur:
+            best = None
+            for i in targets:
+                for c in cands[i]:
+                    pv = pv_of.get(id(c))
+                    if not pv:
+                        continue
+                    if (i, id(c)) not in judged:
+                        sh2 = shots[:i] + [c] + shots[i + 1:]
+                        new = fail_set(plan, sh2, {**pvs, i: pv}, i, gate)
+                        old = {x for x in cur if i <= x[1] <= i + WINDOW}
+                        judged[(i, id(c))] = (len(new) - len(old), len(new))
+                    d, n_after = judged[(i, id(c))]
+                    if d < 0 and (best is None or (d, n_after) < best[0]):
+                        best = ((d, n_after), i, c, pv)
+            if best is None:
+                break
+            (d, n_after), i, c, pv = best
+            keep = copy.deepcopy(shots[i])
+            shots[i].clear()
+            shots[i].update(copy.deepcopy(c))
+            if hands.plan_rule_fails(shots) - base_rules:      # a plan rule the planner's own shots kept and this one breaks: out, the next best is looked for
+                shots[i].clear()
+                shots[i].update(keep)
+                cands[i] = [x for x in cands[i] if x is not c]
+                continue
+            done.append({"shot": i, "view": [keep.get("view"), c.get("view")], "delta": d})
+            pvs[i] = pv
+            cur = fail_set(plan, shots, pvs, None, gate)
+            cands[i] = []
+            judged = {}
+        if left is None or deadline - time.time() > est_seconds(1, slots or 1):
+            rep = check(plan, shots, slots=slots, deadline=deadline)
+        else:      # (no time to draw the changed shots again: the plan's fails as the judging left them)
+            rep = {"fails": [{"rule": r, "shot": j, "frame": None, "detail": "plan-time preview"} for r, j in sorted(cur, key=lambda x: (x[1], x[0]))]}
+        log(f"[plan_pix] pass {ps}: repaired {sorted({d['shot'] for d in done})}; plan fails now {sorted({(f['shot'], f['rule']) for f in rep.get('fails', []) if f['rule'] in OBJ_RULES})}")
     return done

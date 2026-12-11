@@ -171,7 +171,7 @@ def _tight(qg, rc):
 class HandsGate:
     """What the HANDS-ON render gate would say about one candidate, from its probe + middle frame, against the shots already chosen. Every verdict comes from the gate's own functions."""
 
-    REPAIR = {"wall_text_partial": ("nosign", 1), "person_cut_edge": ("noextra", 1)}      # rule -> the arg flag the autofix would set (the sign / the bystanders of THIS shot go; the room keeps the rest)
+    REPAIR = {"wall_text_partial": ("nosign", 1), "person_cut_edge": ("noextra", 1), "peek_head": ("noextra", 1)}      # rule -> the arg flag the autofix would set (the sign / the bystanders of THIS shot go; the room keeps the rest)
 
     COMP_MARGIN = 1.1      # repeat_check.comp_dist units: the gate fails at <= 1.0 (his head box + camera height + table class, mirror-folded, against EVERY earlier mid)
 

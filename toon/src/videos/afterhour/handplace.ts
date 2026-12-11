@@ -41,6 +41,12 @@ export function placeHands(cm: THREE.PerspectiveCamera, a: THREE.Vector3, b: THR
       for (let it = 0; it < 45 && bad(h); it++) { h.addScaledVector(rr, sg * 0.01); if (!inFrame(cm, h, v)) { h.addScaledVector(rr, -sg * 0.01); break; } }
       for (let it = 0; it < 70 && bad(h); it++) { h.addScaledVector(bb, 0.01); if (!inFrame(cm, h, v)) { h.addScaledVector(bb, -0.01); break; } }
       if (bad(h) && inFrame(cm, h0, v)) h.copy(h0);   // no clean spot in the frame: stay on the grip point (the hand_intersects gate reports it)
+      if (bad(h)) {   // Dec 11 (H9, tea228 shot 4, the sip: the hand sat 9.7 cm inside the cup's box, the two slides above found no way out): any direction, nearest first (8 around the camera's right / back axes, then straight up), in frame, until the hand is clear of the part boxes; the contact step below then settles it back onto the part
+        let hit: THREE.Vector3 | null = null;
+        for (let rad = 0.02; rad <= 0.3 && !hit; rad += 0.02) for (let k = 0; k < 8 && !hit; k++) { const an = (k * Math.PI) / 4, q = h0.clone().addScaledVector(rr, Math.cos(an) * rad).addScaledVector(bb, Math.sin(an) * rad); q.y = Math.max(q.y, tableY + 0.03); if (!bad(q) && inFrame(cm, q, v)) hit = q; }
+        for (let up = 0.02; up <= 0.3 && !hit; up += 0.02) { const q = h0.clone(); q.y += up; if (!bad(q) && inFrame(cm, q, v)) hit = q; }
+        if (hit) h.copy(hit);
+      }
     });
   }
   if (has) {   // Dec 9 (hand_contact gate, tea9 tiles 1 + 5: hands BESIDE the saucer / cup): a hand must OVERLAP the object's part box by PEN_MIN..PEN_MAX (2-8 mm, the hand_intersects gate allows 1 cm): it slides straight to the part and settles PEN_AIM into it, in frame, never deeper
