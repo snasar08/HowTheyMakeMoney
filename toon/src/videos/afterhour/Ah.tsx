@@ -235,28 +235,35 @@ function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: numb
 /** Dec 11 (L7, cloud 48743494597: subject_occluded oprah 4 / messi 3, face_cut jokic 2): the lens never stands where something blocks him. When the gate's own measures (probe.camScore: subject >= 90% visible, nobody else's face cut by the frame edge, no bystander over 17%) fail at the planned camera, the lens
  *  orbits the hero (small angles first, both signs, never more than CLEAR_ANG off the way his face points) and, for an acted cut, backs off along the ray, until the first clean spot; none clean = the best one. The picture cameras (wide / mid / face) orbit only (hero size is their own rule). */
 const CLEAR_ANG = 1.05;
-export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: number, from: V3, look: V3, hx: number, hz: number, fx: number, fz: number, dollies: number[], cards: Set<THREE.Object3D>): { from: V3; look: V3 } => {
+const SWEEP_MEMO = new Map<string, number[]>();      // Dec 11 (L9): the lens offset a shot's sweep settled on (mode, orbit, dolly, truck): tried first on the next frame, so a moving hero does not flip the camera between equal candidates
+export const clearCam = (root: THREE.Object3D, heroRoot: THREE.Object3D, fov: number, from: V3, look: V3, hx: number, hz: number, fx: number, fz: number, dollies: number[], cards: Set<THREE.Object3D>, memoKey?: string, guardHead = false): { from: V3; look: V3 } => {
   const tc = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 400);
-  const score = (f: V3, l: V3): number => { tc.position.set(...f); tc.lookAt(...l); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); let sc = camScore(root, heroRoot, tc, 0.9, 0.17, cards);
+  let ho0 = 0;
+  const score = (f: V3, l: V3): number => { tc.position.set(...f); tc.lookAt(...l); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); const info = { hout: 0 }; let sc = camScore(root, heroRoot, tc, 0.9, 0.17, cards, info);
     const wk = workStats(root, tc); if (wk && wk.vis) sc = Math.min(sc, wk.share / 0.02, wk.face / 0.4);      // (the seated act's paper stays in the picture, facing the lens: the gate's sit_idle with a margin)
+    if (guardHead && info.hout > ho0 + 0.03) sc = Math.min(sc, 0.4);      // (a last-word sweep never cuts more of his head than the lens it replaces)
     return Math.min(1, sc); };
+  { tc.position.set(...from); tc.lookAt(...look); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true); const info0 = { hout: 0 }; camScore(root, heroRoot, tc, 0.9, 0.17, cards, info0); ho0 = info0.hout; }
   const s0 = score(from, look);
   if (s0 >= 1) return { from, look };
   const fl = Math.hypot(fx, fz), rot = (p: V3, d: number): V3 => { const dx = p[0] - hx, dz = p[2] - hz, c = Math.cos(d), sn = Math.sin(d); return [hx + dx * c + dz * sn, p[1], hz - dx * sn + dz * c]; };
+  const angOk = (f2: V3): boolean => { if (fl <= 0.03) return true; const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; return Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) <= CLEAR_ANG; };
+  const orbit = (d: number, k: number): { f: V3; l: V3 } => { const f1 = rot(from, d), l1 = rot(look, d); return { f: k === 1 ? f1 : [l1[0] + (f1[0] - l1[0]) * k, l1[1] + (f1[1] - l1[1]) * k, l1[2] + (f1[2] - l1[2]) * k], l: l1 }; };
+  const vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, px = vz / vl, pz = -vx / vl;
+  const truck = (sh: number, d: number, k: number): { f: V3; l: V3 } => { const f1 = rot(from, d), l1 = rot(look, d); return { f: [l1[0] + (f1[0] - l1[0]) * k + px * sh, f1[1] + (f1[1] - l1[1]) * (k - 1), l1[2] + (f1[2] - l1[2]) * k + pz * sh], l: [l1[0] + px * sh, l1[1], l1[2] + pz * sh] }; };
   let best = { from, look }, bs = s0;
+  const memo = memoKey ? SWEEP_MEMO.get(memoKey) : undefined;
+  if (memo) { const c = memo[0] === 0 ? orbit(memo[1], memo[2]) : truck(memo[3], memo[1], memo[2]); if (angOk(c.f)) { const sc = score(c.f, c.l); if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (sc >= 1) return best; } } }
   for (const k of dollies) for (const d of [0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) {
-    const f1 = rot(from, d), l1 = rot(look, d), f2: V3 = k === 1 ? f1 : [l1[0] + (f1[0] - l1[0]) * k, l1[1] + (f1[1] - l1[1]) * k, l1[2] + (f1[2] - l1[2]) * k];
-    if (fl > 0.03) { const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) > CLEAR_ANG) continue; }
-    const sc = score(f2, l1);
-    if (sc > bs + 1e-6) { bs = sc; best = { from: f2, look: l1 }; if (sc >= 1) return best; }
+    const c = orbit(d, k); if (!angOk(c.f)) continue;
+    const sc = score(c.f, c.l);
+    if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (memoKey) SWEEP_MEMO.set(memoKey, [0, d, k, 0]); if (sc >= 1) return best; }
   }
   if (bs < 1 && dollies.length > 1) {      // phase 2 (acted cuts): the lens trucks sideways (his work / partner is off to one side of the frame)
-    const vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, px = vz / vl, pz = -vx / vl;
     for (const sh of [0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) for (const d of [0, 0.3, -0.3]) for (const k of [1, 0.85, 1.12]) {
-      const f1 = rot(from, d), l1 = rot(look, d), f2: V3 = [l1[0] + (f1[0] - l1[0]) * k + px * sh, f1[1] + (f1[1] - l1[1]) * (k - 1), l1[2] + (f1[2] - l1[2]) * k + pz * sh], l2: V3 = [l1[0] + px * sh, l1[1], l1[2] + pz * sh];
-      if (fl > 0.03) { const cx = f2[0] - hx, cz = f2[2] - hz, cl = Math.hypot(cx, cz) || 1; if (Math.acos(Math.max(-1, Math.min(1, (cx * fx + cz * fz) / (cl * fl)))) > CLEAR_ANG) continue; }
-      const sc = score(f2, l2);
-      if (sc > bs + 1e-6) { bs = sc; best = { from: f2, look: l2 }; if (sc >= 1) return best; }
+      const c = truck(sh, d, k); if (!angOk(c.f)) continue;
+      const sc = score(c.f, c.l);
+      if (sc > bs + 1e-6) { bs = sc; best = { from: c.f, look: c.l }; if (memoKey) SWEEP_MEMO.set(memoKey, [1, d, k, sh]); if (sc >= 1) return best; }
     }
   }
   return best;
@@ -846,6 +853,10 @@ const Inner: React.FC = () => {
       cam.position.addScaledVector(rt, sx).addScaledVector(up, sy); lk.addScaledVector(rt, sx).addScaledVector(up, sy); cam.lookAt(lk); if (yaw) cam.rotateY(yaw);
     }
     pos = [cam.position.x, cam.position.y, cam.position.z]; look = [lk.x, lk.y, lk.z];
+  }
+  if (hero && hero.root.visible && !b.pov3 && !s.hud && !s.cam && !s.act?.pins && !s.chars[hi]?.fg && (!s.insert || s.pic === "wide" || s.pic === "mid" || s.pic === "face")) {      // Dec 11 (L9, cloud 48757456625: subject_occluded oprah 4 / 13, occlusion messi 11, face_cut messi 5 although clearCam had run): the camera is changed AFTER clearCam (tracking camera of a run act, hero side-pan, head fit): the gate's camera test is the LAST word, on the pose the probe sees
+    const hm2 = hero.mouth(), rp2 = hero.root.position, cl2 = clearCam(b.root, hero.root, fovOf(s), pos, look, rp2.x, rp2.z, hm2.x - rp2.x, hm2.z - rp2.z, s.pic ? [1] : [1, 0.9, 1.12], new Set((b.cardMs ?? []) as THREE.Object3D[]), "f" + s.a, true);
+    if (cl2.from !== pos) { pos = cl2.from; look = cl2.look; cam.position.set(...pos); cam.lookAt(...look); if (yaw && yawDone) cam.rotateY(yaw); }
   }
   if (yaw && !yawDone) cam.rotateY(yaw);
   if (!b.run && !b.pov3 && !s.hud) cam.rotateZ(TILT[s.view ?? ""] !== undefined && !s.cam ? TILT[s.view!] * Math.min(1, 0.4 + (f - s.a) / 12) : (k % 2 ? 1 : -1) * 0.035 * Math.sin(Math.PI * Math.min(1, (f - s.a) / Math.max(1, s.n))));   // gentle dutch tilt that swings in and out within the shot   // whip pan: after the act framing guard, which re-aims the camera

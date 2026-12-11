@@ -64,7 +64,7 @@ export const bystanderFit = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam
 };
 /** Dec 11 (L7, jokic 17 face_cut: a room person half out of the frame; messi 5 / oprah 3 / 4 subject_occluded): ONE camera test = the gate's own measures on the real scene: nobody else's face is cut by the frame edge (the probe's faceCut rule: head box 5-95% inside), no bystander covers more than maxArea,
  *  the subject (head + upper body) is >= minVis unoccluded (subjectCast). Used by the renderer's clearCam sweep so a lens is never put where something stands in front of him or cuts a face. Returns a score (1 = every test holds, lower = worse; the best candidate wins when none is clean). */
-export const camScore = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, minVis: number, maxArea: number, cards: Set<THREE.Object3D> = new Set()): number => {
+export const camScore = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, minVis: number, maxArea: number, cards: Set<THREE.Object3D> = new Set(), info?: { hout: number }): number => {
   root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
   let cut = 0, big = 0;
   root.traverse((o) => {
@@ -78,8 +78,10 @@ export const camScore = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: TH
     if (!ba.isEmpty()) { const q2 = ndcBox(ba, cam); if (q2.front) big = Math.max(big, (Math.max(0, Math.min(1, q2.x1) - Math.max(-1, q2.x0)) * Math.max(0, Math.min(1, q2.y1) - Math.max(-1, q2.y0))) / 4); }
   });
   const s = subjectCast(root, heroRoot, cam, cards), n = s.vis + s.occ, hn = s.hvis + s.hocc, v = n ? s.vis / n : 1, hv = hn ? s.hvis / hn : 1;
+  if (info) info.hout = s.hout / Math.max(1, s.hvis + s.hocc + s.hout);      // Dec 11 (L9): the share of his head outside the frame (the renderer's last-word sweep never moves a lens where more of it is cut)
   let sc = Math.min(1, v / minVis, hv / minVis);
   if (cut) sc = Math.min(sc, 0.5);
+  if (occluderList(root, heroRoot, cam, cards).length) sc = Math.min(sc, 0.55);      // Dec 11 (L9): the gate's occlusion rule (a set box over > 8% of the frame between the lens and him)
   if (big > maxArea) sc = Math.min(sc, 0.6 * maxArea / big);
   return sc;
 };
@@ -142,6 +144,31 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
   scene.userData.wallTextStat = { n, hidden: hid, vis: vis };
 }
 
+/** Dec 11 (L9, messi 11: a set box 2.7 m from the lens covered 15% of the frame, the renderer's camera never tested it): the gate's occlusion measure as a function - any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box. probeFrame reports it, camScore (the renderer's clearCam sweep) rejects lenses that have one. */
+export const occluderList = (scene: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, cardSet: Set<THREE.Object3D>): { name: string; area: number; dist: number }[] => {
+  scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  const heroBox = new THREE.Box3(), mb = new THREE.Box3();
+  heroRoot.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; mb.setFromObject(m); if (mb.isEmpty()) return; heroBox.union(mb); });
+  const hb = ndcBox(heroBox, cam), hero = { root: heroRoot };
+  const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
+  const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o)) return;
+    const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
+    if (m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
+    for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) return;      // a held product is judged by face_covered, not as a generic occluder
+    const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return;
+    const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;      // floors / walls / skies are not occluders
+    if (bb.max.y < heroBox.min.y + 0.35) return;                                                    // flat floor art (the centre circle, rugs) is under his feet, not in front of him
+    const near = cam.position.distanceTo(bb.getCenter(new THREE.Vector3())); if (near >= heroDist - 0.2) return;
+    let far = 0; for (const c of corners(bb)) far = Math.max(far, cam.position.distanceTo(c)); if (far > heroDist + 0.3) return;   // a wall / screen BEHIND him has far corners beyond him
+    const nb = ndcBox(bb, cam); if (!nb.front) return;
+    const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), area = (w * h) / 4;
+    if (area < 0.08) return;
+    if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2) });
+  });
+  return occ.sort((a, b) => b.area - a.area).slice(0, 4);
+};
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -166,26 +193,11 @@ export function probeFrame(p: ProbeIn) {
     if (fl < 0.03) f.set(0, 0, 1).applyQuaternion(hero.root.getWorldQuaternion(new THREE.Quaternion())).setY(0);
     f.normalize(); c2.normalize();
     out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3), el: +(Math.atan2(cam.position.y - mp.y, Math.hypot(cam.position.x - mp.x, cam.position.z - mp.z)) * 180 / Math.PI).toFixed(0), pt: headPitch(hero.root) }; }      // Dec 11 (taylor 8 / 10: a top-down lens saw the top of his head): el = how many degrees the lens is above his mouth (the gate's top_down)
-  // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
+  // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box (occluderList, shared with the renderer's camera sweep)
+  out.occluders = occluderList(scene, hero.root, cam, new Set<THREE.Object3D>(p.cards));
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
-  const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
+  const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3()));
   const cardSet = new Set<THREE.Object3D>(p.cards);
-  scene.traverse((o) => {
-    const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o)) return;
-    const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
-    if (m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return;
-    for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) return;      // a held product is judged by face_covered, not as a generic occluder
-    const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return;
-    const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;      // floors / walls / skies are not occluders
-    if (bb.max.y < heroBox.min.y + 0.35) return;                                                    // flat floor art (the centre circle, rugs) is under his feet, not in front of him
-    const near = cam.position.distanceTo(bb.getCenter(new THREE.Vector3())); if (near >= heroDist - 0.2) return;
-    let far = 0; for (const c of corners(bb)) far = Math.max(far, cam.position.distanceTo(c)); if (far > heroDist + 0.3) return;   // a wall / screen BEHIND him has far corners beyond him
-    const nb = ndcBox(bb, cam); if (!nb.front) return;
-    const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), area = (w * h) / 4;
-    if (area < 0.08) return;
-    if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2) });
-  });
-  out.occluders = occ.sort((a, b) => b.area - a.area).slice(0, 4);
   // ---- Dec 11 (taylor 16 / 17: a seated hero behind a desk, the paper out of sight = "sitting idle"): a piece of WORK the act draws (userData.work: the signing paper) must be seen while he sits: share of the frame + how squarely it faces the lens
   if (p.heroPose === "sit") {
     const wk = workStats(scene, cam);
