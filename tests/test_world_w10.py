@@ -93,5 +93,7 @@ def test_wide_hero_must_read_and_such_a_wide_is_demoted():
     p = {"f": 10, "shot": 0, "world": True, "line": 0, "kind": "wide", "pose": "walk", "act": "walk_row", "tl": 1.0, "facing": 0.6, "limb": 1.0, "motion": 1.0, "payoff": [-0.77, -0.03, 0.77, 0.03],
          "hero": {"box": [-0.1, -0.2, 0.1, -0.1], "hPct": 9.0, "fullH": 9.0, "inFrame": True}, "face": [0, -0.1, 0.02, 1], "pres": 0.0, "headHidden": 0.0}
     assert any(f["rule"] == "wide_unreadable" for f in qg.check([p])["fails"])
-    p["hero"]["hPct"] = 19.0
+    p["hero"]["hPct"] = 22.0
+    assert any(f["rule"] == "wide_unreadable" for f in qg.check([p])["fails"])
+    p["hero"]["hPct"] = p["hero"]["fullH"] = 26.0
     assert not any(f["rule"] == "wide_unreadable" for f in qg.check([p])["fails"])

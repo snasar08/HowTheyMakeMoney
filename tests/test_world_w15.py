@@ -27,6 +27,6 @@ def test_w18_stacked_copies_lie_flat_and_the_walk_turns_only_three_quarters():
 def test_w18_work_shown_at_the_start_reel_in_both_hands_wide_floor_and_head_fit():
     PR = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
     QG = (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")
-    assert "out.gapNow" in PR and 'p.get("gapNow")' in QG and "WIDE_HERO_FLOOR = 18.0" in QG
+    assert "out.gapNow" in PR and 'p.get("gapNow")' in QG and "WIDE_HERO_FLOOR = 24.0" in QG
     assert "hv.lerp(dv, 0.5)" in SRC and "reel.scale.setScalar(1.5)" in SRC      # measuring: the reel is held in both hands
     assert "for (const sx of [-1.5, 1.5])" in SRC and "uA - 1.4" in SRC

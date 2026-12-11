@@ -71,9 +71,10 @@ def test_wide_unreadable_fails_a_speck_on_an_empty_floor():
     assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 9.1, "fullH": 9.1, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # w10: 9.1% no longer reads (12% bar)
     assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 12.5, "fullH": 12.5, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # w16: the floor was 15%
     assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 16.0, "fullH": 16.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # w18: the floor is 18% (the switch w17 opener read 15% and looked like a speck)
-    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 19.0, "fullH": 19.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # the hero reads
+    assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 22.0, "fullH": 22.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # w22: the floor is 24% (redbull w21 20-21% wides looked like specks)
+    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 26.0, "fullH": 26.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=sliver)      # the hero reads
     assert "wide_unreadable" in rules(kind="wide", hero={"hPct": 6.9, "fullH": 6.9, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=[-0.8, -0.6, 0.8, 0.6])      # w16: a big named thing no longer excuses a speck of a hero (redbull orbit wide, hero 11%)
-    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 18.0, "fullH": 18.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=[-0.8, -0.6, 0.8, 0.6])
+    assert "wide_unreadable" not in rules(kind="wide", hero={"hPct": 26.0, "fullH": 26.0, "inFrame": True, "box": [0.0, -0.1, 0.05, 0.0]}, payoff=[-0.8, -0.6, 0.8, 0.6])
 
 
 def test_ending_presenting_fails_a_hero_facing_the_lens_with_the_reel():

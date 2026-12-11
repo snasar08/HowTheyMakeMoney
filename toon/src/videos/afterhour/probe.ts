@@ -177,30 +177,48 @@ export function probeFrame(p: ProbeIn) {
   }
   out.sit = { sitting, seat, ...(sitting && !seat ? { low, pose: p.heroPose, tl: +p.tl.toFixed(2), root: hero.root.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), y0: +heroBox.min.y.toFixed(2) } : {}) };
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
-  const track = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(), m = hero.mouth().clone(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); return [l, r, m, hero.root.position.clone()]; };
-  let motion = 9, limb = 9;
+  // Dec 11 (WORLD w22, redbull w21 shot 15: he stands smiling in a face picture at the end of the reel while the probe credited 3.5 m of travel and 0.9 hero units of hand work that nobody can see; ported from LIVE L18 / BUILD B8, TIGHTEN ONLY):
+  //  (1) a hand counts as limb / hand motion only while it is SEEN (inside the picture, not behind his own torso, not over his own head; a hand at a tool / the named thing, or a cutaway insert, always counts)
+  //  (2) in a TRACKED picture (he fills >= 40% of the frame height: the lens follows him) a standing / working rig's body travel and mouth path are not seen as movement: they count only for a walking / carrying / running / jumping pose
+  //  (3) the window that ENDS the cut is judged too (min of both windows): a cut that works early and stands for its last second is idle
+  const rcH = new THREE.Raycaster(), tl0 = p.world?.tools ?? [], headE = out.head as number[] | undefined, allSeen = !p.world || p.world.kind === "insert" || p.insert;
+  const toolBoxes = () => tl0.filter((o) => visibleChain(o)).map((o) => new THREE.Box3().setFromObject(o)).filter((bb) => !bb.isEmpty());
+  const seenHand = (v: THREE.Vector3, tb: THREE.Box3[]) => {
+    if (allSeen) return true;
+    const q = v.clone().project(cam); if (!(q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1)) return false;
+    const ks = Math.max(0.5, hero.root.scale.y); if (tb.some((bb) => bb.distanceToPoint(v) / ks <= 0.25)) return true;      // a hand in the picture at a tool / the named thing is working (the prop hides it from the ray)
+    const dir = v.clone().sub(cam.position), dd = dir.length(); dir.normalize(); rcH.set(cam.position, dir); rcH.far = dd;
+    if (rcH.intersectObject(hero.root, true).some((h) => h.distance < dd - 0.14 && (h.object as THREE.Mesh).isMesh && h.object.visible)) return false;
+    if (headE && headE[4] && headE[2] > 0 && headE[3] > 0 && ((q.x - headE[0]) / headE[2]) ** 2 + ((q.y - headE[1]) / headE[3]) ** 2 < 1) return false;
+    return true;
+  };
+  const LOCO = ["walk", "run", "carry", "jump", "dribble", "dunk"], trackedPic = !allSeen && heroH >= 0.4 && !LOCO.includes(String(p.heroPose));
+  type Smp = { l: THREE.Vector3; r: THREE.Vector3; m: THREE.Vector3; root: THREE.Vector3; lv: boolean; rv: boolean };
+  const grab = (tb: THREE.Box3[]): Smp => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(), m = hero.mouth().clone(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); return { l, r, m, root: hero.root.position.clone(), lv: seenHand(l, tb), rv: seenHand(r, tb) }; };
+  // one 0.6 s window ending at shot time `te`: { motion (max path of a seen hand / mouth / root), limb (seen hands relative to the root), idle (the shared 10 Hz measure), armHeld }
+  const windowAt = (te: number) => {
+    const tb = toolBoxes(), times = [0.6, 0.45, 0.3, 0.15, 0], pts: Smp[] = [];
+    for (const dt of times) { p.poseAt(te - dt); pts.push(grab(tb)); }
+    let motion = 0; const sc = Math.max(0.5, hero.root.scale.y); let limb = 0;
+    for (const j of ["l", "r", "m", "root"] as const) { let path = 0; for (let i = 1; i < times.length; i++) { if ((j === "l" && !(pts[i].lv && pts[i - 1].lv)) || (j === "r" && !(pts[i].rv && pts[i - 1].rv))) continue; if ((j === "m" || j === "root") && trackedPic) continue; path += pts[i][j].distanceTo(pts[i - 1][j]); } motion = Math.max(motion, path); }
+    for (const j of ["l", "r"] as const) { const vk = j === "l" ? "lv" : "rv"; let path = 0; for (let i = 1; i < times.length; i++) { if (!(pts[i][vk] && pts[i - 1][vk])) continue; path += pts[i][j].clone().sub(pts[i].root).distanceTo(pts[i - 1][j].clone().sub(pts[i - 1].root)) / sc; } limb = Math.max(limb, path); }
+    const smp: IdleSample[] = [], lat: boolean[] = [];
+    const trk = () => { const g = grab(tb), l2 = hero.root.worldToLocal(g.l.clone()), r2 = hero.root.worldToLocal(g.r.clone()); lat.push(Math.max(Math.abs(l2.x), Math.abs(r2.x)) > 0.5);
+      return { l: [g.l.x, g.l.y, g.l.z] as P3, r: [g.r.x, g.r.y, g.r.z] as P3, m: [g.m.x, g.m.y, g.m.z] as P3, root: [g.root.x, g.root.y, g.root.z] as P3, lv: g.lv, rv: g.rv }; };
+    for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(te - dt); smp.push(trk()); }
+    p.poseAt(te); smp.push(trk());
+    return { motion, limb, idleM: idleMotion(smp, trackedPic), armHeld: lat.every((v) => v) };
+  };
+  let motion = 9, limb = 9, idleM = 9, armHeld = false;
   if (p.tl > 0.65) {
-    const times = [0.6, 0.45, 0.3, 0.15, 0], pts: THREE.Vector3[][] = [];
-    for (const dt of times) { p.poseAt(p.tl - dt); pts.push(track()); }
-    motion = 0;
-    for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); motion = Math.max(motion, path); }
-    limb = 0; const sc = Math.max(0.5, hero.root.scale.y);      // hands RELATIVE to his root, in hero units: a hero sliding along with frozen arms moves no limb
-    for (const j of [0, 1]) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].clone().sub(pts[i][3]).distanceTo(pts[i - 1][j].clone().sub(pts[i - 1][3])) / sc; limb = Math.max(limb, path); }
-    p.poseAt(p.tl);
+    const w = windowAt(p.tl); motion = w.motion; limb = w.limb; idleM = w.idleM; armHeld = w.armHeld;
+    const tEnd = p.n !== undefined ? (p.n - 1) / 30 : undefined;
+    if (tEnd !== undefined && tEnd - p.tl > 0.25) { const we = windowAt(tEnd); out.idleEnd = +we.idleM.toFixed(3); motion = Math.min(motion, we.motion); limb = Math.min(limb, we.limb); idleM = Math.min(idleM, we.idleM); }
+    p.poseAt(p.tl); out.tracked = trackedPic;
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3); out.limb = +limb.toFixed(3);
   { const hp = hero.root.getWorldPosition(new THREE.Vector3()); out.camP = [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)]; out.heroP = [+hp.x.toFixed(2), +hp.y.toFixed(2), +hp.z.toFixed(2)]; }      // Dec 10: where the lens and the hero stand (world), so a covered frame can be read from the probe
   { const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); hero.root.worldToLocal(l); hero.root.worldToLocal(r); out.armsOut = Math.abs(l.x) > 0.5 && Math.abs(r.x) > 0.5; }
-  // Dec 7 round 6 (BUILD idle.ts, ported): 10 Hz samples over the last 0.6 s, each hand measured relative to the pair's midpoint, idle below 0.18; also whether an arm is held out to the side the whole 0.6 s ("presenting")
-  let idleM = 9, armHeld = false;
-  if (p.tl > 0.65) {
-    const smp: IdleSample[] = [], lat: boolean[] = [];
-    const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const m = hero.mouth(), q = hero.root.position; const l2 = hero.root.worldToLocal(l.clone()), r2 = hero.root.worldToLocal(r.clone()); lat.push(Math.max(Math.abs(l2.x), Math.abs(r2.x)) > 0.5);
-      return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3 }; };
-    for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(p.tl - dt); smp.push(trk()); }
-    p.poseAt(p.tl); smp.push(trk());
-    idleM = idleMotion(smp); armHeld = lat.every((v) => v);
-  }
   // ---- round 10 presenting: 8 samples over the last 1.4 s; a sample is PRESENTING when he faces the lens (> 0.6) and neither hand is within 0.25 hero units of a tool / the named thing (a talking gesture is not an act)
   if (p.world && p.tl > 0.65) {
     const tools = p.world.tools ?? [], N = 8, win = Math.min(1.4, p.tl - 0.05); let pres = 0, onObj = 0;

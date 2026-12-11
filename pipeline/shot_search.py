@@ -262,6 +262,13 @@ def apply(props: dict, assign: dict) -> dict:
         q = full["parts"][pi]
         if c.get("comp"):
             q["comp"] = dict(c["comp"])
+        if c.get("kind") == "act" and q["kind"] == "wide":      # Dec 11 (w22): a wide that stays a repeat of an earlier wide / act of the same place becomes an ACT shot (the planner's demotion: the line's acts stand at +-0.55 rad, 0 is 31 degrees from both)
+            side = [qj.get("side", 1) for qj in full["parts"] if qj["line"] == q["line"] and qj["kind"] == "act"]
+            q["kind"], q["off"], q["side"] = "act", float(c.get("off", 0.0)), (-side[0] if side else 1) or 1
+            for s_ in p["ah"]["shots"]:
+                if s_.get("world") and s_["world"].get("line") == q["line"] and s_["a"] == q["a"]:
+                    s_["world"]["kind"] = "act"
+            continue
         if "off" in c:
             if q["kind"] == "act" and (c["off"] < 0) != (q.get("off", 0.0) < 0):
                 q["side"] = -(q.get("side", 1) or 1)
@@ -273,7 +280,8 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     """Dec 11 (cloud 48721335520: the first 5 ranked candidates of a repeated shot looked alike, no round took one): candidates for a shot the SSIM gate calls a repeat of `avoid` (the compositions of the shots it looks like):
     never the same camera height + hero place as one of them, and the first k cover k DIFFERENT (height, place, size) cells (the planner's ranking is by background first, which the 32x57 grayscale frame hardly sees)"""
     bad = {(a["h"], a["pos"]) for a in avoid}
-    pool = [c for c in ranked if (c["h"], c["pos"]) not in bad] or list(ranked)
+    bgs = {a["bg"] for a in avoid}      # Dec 11 (w22, switch w21 shot 2 vs 0: both stood in front of the same red tower, 33 renders never left that backdrop): a repeat takes ANOTHER backdrop first (the 32x57 grayscale SSIM is mostly the backdrop's light / dark layout)
+    pool = [c for c in ranked if (c["h"], c["pos"]) not in bad and c["bg"] not in bgs] or [c for c in ranked if (c["h"], c["pos"]) not in bad] or list(ranked)
     out, seen = [], set()
     for c in pool:
         cell = (c["h"], c["pos"])
@@ -284,7 +292,7 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     return (out + rest) if avoid else list(ranked)
 
 
-def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None) -> list:
+def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None, rules: set | None = None) -> list:
     """up to k fresh candidates for part pi: the planner's composition ranking (compositions whose repeat key no other part uses, not the neighbour's background + height + place), a wide also from the other side of the pad; a part with no
     composition (an insert) steps its camera-side offset"""
     full, parts, lines = reel.full, reel.full["parts"], reel.full["lines"]
@@ -310,11 +318,15 @@ def variants(reel: Reel, pi: int, k: int, tried: set, like: list | None = None) 
         ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"])
                   if wp.repeat_key(c, q) not in keys and not any(kk in pkeys for kk in wp.same_pic_keys(c, q, pic))
                   and not (nxt and c["bg"] == nxt["bg"] and c["h"] == nxt["h"] and c["pos"] == nxt["pos"]) and wp.key(c) != wp.key(q["comp"])][:60]
-        far = bool(like) and q["kind"] == "act" and bool(off)
+        pres = q["kind"] == "act" and bool(rules and rules & {"presenting", "ending_presenting"})      # Dec 11 (w22, mms w21 shot 7: presenting at all 108 compositions, the act camera follows his face so every candidate was a front view): a presenting act also takes the far views, a side view makes him face the lens < 0.6
+        far = (bool(like) and q["kind"] == "act" and bool(off)) or pres
         # Dec 11 (w21, from LIVE's live_far_levers; w19 / w20: switch 2 vs 0 and 7 vs 6, mms 12 vs 1 stayed repeats after 3 rounds: every candidate was ONE lever, another backdrop, with the same tower, the same camera side and the same yaw): a repeated ACT shot takes FAR candidates, the composition
         # together with the other side of the ring (the side flips with the sign of off: the hero comes from the other side) or a doubled camera yaw (the camera follows his face, so +-1.1 swings it ~30 degrees off the first view): 4 views of the composition in turn
-        views = [off, -off, max(-1.2, min(1.2, 2 * off)), max(-1.2, min(1.2, -2 * off))] if far else [off]
+        views = [off, -off, max(-1.2, min(1.2, 2 * off)), max(-1.2, min(1.2, -2 * off))] if far and off else [0.8, -0.8, 1.1, -1.1] if far else [off]
         sp = spread(ranked, [parts[j]["comp"] for j in (like or []) if 0 <= j < len(parts) and parts[j].get("comp")], k)
+        if like and q["kind"] == "wide":      # Dec 11 (w22, redbull w21 shot 13: a wide of the same ring round the globe as the opener, 10 rounds of other wides stayed 0.47 > 0.45): the act shot of the line is a different picture (big hero at the work), tried first
+            for c in sp[:2]:
+                add({"comp": c, "off": 0.0, "kind": "act"})
         for r in range(len(views)):
             for n, c in enumerate(sp[:60]):
                 add({"comp": c, "off": views[(n + r) % len(views)]})
@@ -393,7 +405,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             rep["rounds"] = rnd + 1
             kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
             like = looks_like(v)
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None]) for i in todo}
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
