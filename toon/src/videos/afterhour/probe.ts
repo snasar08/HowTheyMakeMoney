@@ -4,12 +4,12 @@
 // Ah.tsx calls probeFrame() at the end of every frame it draws when the props carry `probe` (stills.mjs always sets it; cloud renders set AH_PROBE=1) and logs one
 // "AHPROBE {json}" line per frame; stills.mjs / frames.mjs collect them into <prefix>probe.json; pipeline/quality_gates.py reads that sidecar.
 import * as THREE from "three";
-import { idleMotion, IDLE_DT, IDLE_WINDOW, IDLE_MIN, type IdleSample, type P3 } from "./idle";
+import { idleMotion, IDLE_DT, IDLE_WINDOW, IDLE_MIN, WALK_POSES, type IdleSample, type P3 } from "./idle";
 import type { Char } from "./char";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
-  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number; /** Dec 11: report the idle measure at every 0.1 s of the act (pipeline/act_motion.py calibrate) */ scan?: boolean; /** Dec 11: the act time at the LAST frame of this cut: the idle window of the cut's end is judged too */ tEnd?: number;
+  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number; /** Dec 11 (B10): the hero's pose NOW (after the last poseAt): the idle measure credits ground travel only while he walks */ poseNow?: () => string | undefined; /** Dec 11: report the idle measure at every 0.1 s of the act (pipeline/act_motion.py calibrate) */ scan?: boolean; /** Dec 11: the act time at the LAST frame of this cut: the idle window of the cut's end is judged too */ tEnd?: number;
   /** Dec 8: the renderer, for the product mask pass (visible product pixels) */ gl?: THREE.WebGLRenderer; cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
@@ -156,8 +156,17 @@ export function probeFrame(p: ProbeIn) {
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
   // Dec 11 (nintendo229 shots 2 / 12 / 18: he stood with his arms hanging and the probe said 0.9-1.4 m "moving"; ported from LIVE IT L8): the hands are measured in HIS BODY FRAME (root-local, scaled back to metres): a walk, a bounce or a sway of the whole rig is not an action; the head / mouth no longer counts
   // (an insert draws two sleeved forearms for the hidden hero's hands: always counted)
-  const inPic = (v: THREE.Vector3) => { const q = v.clone().project(cam); return q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1; };
-  const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const lv = p.pins || p.insert ? true : inPic(l), rv = p.pins || p.insert ? true : inPic(r); const ks = hero.root.scale.y || 1; hero.root.worldToLocal(l).multiplyScalar(ks); hero.root.worldToLocal(r).multiplyScalar(ks); const m = hero.mouth(), q = hero.root.position; return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3, lv, rv }; };
+  // Dec 11 (B10, nintendo229 on cloud 48835734292: row 1 / 4 / 5 stood smiling and the probe said 0.6-1.9 m): a hand counts only while it is SEEN = inside the picture AND not hidden by his own torso / head (a ray from the lens to the hand meets his body first) AND not over his own head (skin on skin); ported from LIVE IT L18
+  const rcH = new THREE.Raycaster();
+  const inPic = (v: THREE.Vector3) => {
+    const q = v.clone().project(cam); if (!(q.z < 1 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1)) return false;
+    const dir = v.clone().sub(cam.position), dd = dir.length(); dir.normalize(); rcH.set(cam.position, dir); rcH.far = dd;
+    if (rcH.intersectObject(hero.root, true).some((h) => h.distance < dd - 0.14 && (h.object as THREE.Mesh).isMesh && h.object.visible)) return false;
+    const rs = hero.root.getWorldScale(new THREE.Vector3()).y, hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), pc = hc.clone().project(cam), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(0.42 * rs), ry = Math.abs(hc.clone().add(upv).project(cam).y - pc.y), rx = ry / Math.max(0.2, cam.aspect);
+    if (ry > 1e-4 && ((q.x - pc.x) / rx) ** 2 + ((q.y - pc.y) / ry) ** 2 < 1) return false;
+    return true;
+  };
+  const trk = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const lv = p.pins || p.insert ? true : inPic(l), rv = p.pins || p.insert ? true : inPic(r); const ks = hero.root.scale.y || 1; hero.root.worldToLocal(l).multiplyScalar(ks); hero.root.worldToLocal(r).multiplyScalar(ks); const m = hero.mouth(), q = hero.root.position; return { l: [l.x, l.y, l.z] as P3, r: [r.x, r.y, r.z] as P3, m: [m.x, m.y, m.z] as P3, root: [q.x, q.y, q.z] as P3, lv, rv, walk: WALK_POSES.has(String(p.poseNow ? p.poseNow() : p.heroPose)) }; };
   let motion = 9;
   if (p.tl > 0.65) {   // sampled at 10 Hz over the last 0.6 s (idle.ts): 4 coarse samples aliased real thumb presses
     const smp: IdleSample[] = [];
