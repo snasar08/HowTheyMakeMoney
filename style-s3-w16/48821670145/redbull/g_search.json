@@ -1,0 +1,67 @@
+{
+ "baseline": {
+  "body_covered": 2,
+  "wide_unreadable": 2,
+  "face_covered": 2,
+  "presenting": 1,
+  "head_edge": 1,
+  "face_dark": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 0.12
+   },
+   "fails": "9->8",
+   "was": [
+    "body_covered",
+    "wide_unreadable",
+    "face_covered",
+    "body_covered",
+    "wide_unreadable",
+    "face_covered",
+    "face_dark"
+   ]
+  }
+ ],
+ "unresolved": [
+  1,
+  8,
+  11
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "body_covered": 2,
+  "wide_unreadable": 2,
+  "face_covered": 2,
+  "presenting": 1,
+  "head_edge": 1
+ },
+ "why": {
+  "1": [
+   "presenting"
+  ],
+  "8": [
+   "head_edge"
+  ],
+  "11": [
+   "body_covered",
+   "face_covered",
+   "wide_unreadable"
+  ]
+ },
+ "renders": 9,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 506.2,
+ "per_still": 17.7
+}
