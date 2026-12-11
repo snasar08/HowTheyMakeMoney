@@ -284,3 +284,25 @@ def test_stills_par_splits_the_frames_and_merges_stills_and_probes(tmp_path, mon
     calls.clear()
     qg.stills_par(tmp_path, {}, prefix, "10,20,30", "0.4", "p.json", slots=3)      # fewer than 6 frames: one process
     assert len(calls) == 1
+
+
+def test_picks_are_judged_jointly_against_the_plan_rules_so_none_is_reverted(tmp_path):
+    """Dec 11 (L10, cloud 48757456625: 6 of 9 search picks reverted whole, their repeated_shot pairs came back): candidates that are fine ALONE broke look_repeat / act_type_repeat / wide_repeat TOGETHER.
+    The greedy pass now checks every candidate against the picks already taken + the planner's own later picks."""
+    plan, shots = _plan()
+    rooms = _rooms(shots, plan)
+    for n, i in enumerate(rooms):      # four picture classes over every room shot: many pairs collide, the search moves several shots at once
+        j = rooms[n % 4]
+        for k in ("alt", "fr", "wr"):
+            if k in shots[j]:
+                shots[i][k] = copy.deepcopy(shots[j][k])
+            else:
+                shots[i].pop(k, None)
+    nz = len(plan["live_zones"])
+    base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in ss.PLAN_RULES}
+    rep = ss.run_live(shots, plan, render=Fake(), cache_dir=tmp_path / "c", log=lambda *_: None, rounds=3)
+    assert rep["changed"], rep
+    assert not rep.get("reverted"), rep
+    now = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in ss.PLAN_RULES}
+    assert now <= base
+

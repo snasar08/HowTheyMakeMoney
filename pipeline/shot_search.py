@@ -269,10 +269,14 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
     thresholds keeps the best of them. -> ({shot: candidate index}, {shots left with no candidate that passes the margin: they get fresh candidates}, {shots that fail the gate's own thresholds})"""
     earlier: list = []
     pick, bad, hard = {}, set(), set()
+    cur = [copy.deepcopy(pool[x][0]) if pool.get(x) else {} for x in range(n)]      # the plan as the walk has it so far: the picks taken + the planner's own pick of every shot still to come (Dec 11 L10: joint plan-rule check)
+    joint_ok = getattr(gate, "joint_ok", None)
     for i in range(n):
         evs = []
         for c, key in enumerate(keys[i]):
             if not cache.has(key, len(frames_of(pool[i][c]))):
+                continue
+            if c and joint_ok is not None and not joint_ok(cur, i, pool[i][c]):      # Dec 11 L10 (cloud 48757456625: 6 of 9 search picks were reverted whole, their repeated_shot pairs came back): a candidate that is fine ALONE can break a plan rule together with the OTHER picks (look_repeat / act_type_repeat / wide_repeat); judged here against the picks already taken, it never gets chosen
                 continue
             probes = cache.probes(key)
             sh = pool[i][c]
@@ -292,6 +296,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
         good = [e for e in evs if e[1]]
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[4], e[0]))
         pick[i] = best[0]
+        cur[i] = pool[i][best[0]]
         earlier.append(best[5])
         if isinstance(getattr(gate, "chosen", None), dict):
             gate.chosen[i] = best[5]["shot"]
@@ -325,6 +330,7 @@ class LiveGate:
         self.why: dict = {}
         self.chosen: dict = {}      # shot index -> the candidate shot dict the greedy pass took (the next round's variants are judged against THESE, not the planner's picks)
         self.like: dict = {}        # shot index -> the earlier shots its pick still looks like
+        self.joint_ok = None        # (cur shots, i, candidate) -> False when taking the candidate breaks a PLAN rule together with the picks already taken (set by run_live)
 
     def frames_of(self, shot: dict) -> list:
         n = int(shot["n"])
@@ -427,6 +433,16 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         nz = len(plan.get("live_zones") or [])
         base_fails = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
         gate = LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
+
+        def joint_ok(cur: list, i: int, cand: dict) -> bool:
+            old = cur[i]
+            cur[i] = cand
+            try:
+                return not ({(f["rule"], f["shot"]) for f in qg.check_plan(cur, True, nz) if f["rule"] in PLAN_RULES} - base_fails)
+            finally:
+                cur[i] = old
+
+        gate.joint_ok = joint_ok
         rep = search(shots, plan, live_variants_fn(plan, gate), gate, lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "8")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3")), **kw)
         for _ in range(3):
