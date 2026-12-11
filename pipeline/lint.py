@@ -253,7 +253,7 @@ def lint_build(s: dict) -> list[str]:
                 err.append(f"build scene {i + 1} direction {j + 1} is idle: give it an add or an act")
             if t.get("act") == "carry_box" and t.get("place") in ("street", "outside"):
                 err.append(f"build scene {i + 1} direction {j + 1}: carry_box in the street (a cardboard box walked down a road) is banned: open the door and walk in (open_door)")
-    from . import room_kits, toon_director
+    from . import room_kits, toon_director, framing_rules
     for i, sc in enumerate(scenes):      # Dec 4 (222 LEGO: every card one line late): ONE toon beat per spoken sentence, and a card belongs to ITS sentence
         dirs = sc.get("toon") or []
         if not dirs:
@@ -276,6 +276,8 @@ def lint_build(s: dict) -> list[str]:
                 err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in count_kind_errors(sent, t.get("act"))]
             if v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225:
                 err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in card_label_errors(sent, t.get("card"), str(s.get("description") or ""))]
+            if v2 and str(s.get("id", "")).isdigit() and int(s["id"]) > 225:
+                err += [f"build scene {i + 1} direction {j + 1}: {e}" for e in framing_rules.card_text_errors(t.get("card"))]
             if v2 and t.get("act") == "point_map" and not (PLACE_RX.search(sent) or _PLACE_NAME.search(sent)):
                 err.append(f"build scene {i + 1} direction {j + 1}: act point_map on {sent!r}: the map board is only for lines about places / expansion; use the piece the line names (room_kits.resolve) or a sign / counter")
     err += core_product_errors(s) + centerpiece_errors(s)

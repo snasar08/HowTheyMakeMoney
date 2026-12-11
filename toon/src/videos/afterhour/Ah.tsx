@@ -946,7 +946,8 @@ const Inner: React.FC = () => {
       if (pick < 0) pick = slots.reduce((bi, sl, i) => (cost(sl) < cost(slots[bi]) ? i : bi), 0);
       m.userData.slot = pick;
       const [xc, yc, wfk] = slots[pick], hcc = wfk * ratio * asp;
-      if (fb && hit(rectOf(slots[pick]), fb) / Math.max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1])) > 0.03) { m.userData.hide = true; m.visible = false; return; }      // Dec 7: a card big enough to read has no free spot in THIS picture: it is not drawn here (faces are never covered; the wide cuts of the line carry it)
+      // Dec 11 (oprah 0, cloud 48717244822: card_hidden 2 frames): the card used to vanish HERE (no free slot beside the face) before the final card guard, which sinks the lens to make a band above the head, could see it (it skips hidden cards). Now the card stays at its least-bad slot and the guard decides: sink, slide up, or hide. Inserts / pins / POV have no guard: they still hide here.
+      if (fb && hit(rectOf(slots[pick]), fb) / Math.max(1e-6, (fb[2] - fb[0]) * (fb[3] - fb[1])) > 0.03 && (s.act?.pins || b.pov3)) { m.userData.hide = true; m.visible = false; return; }      // Dec 7: a card big enough to read has no free spot in THIS picture: it is not drawn here (faces are never covered; the wide cuts of the line carry it)
       taken.push(rectOf(slots[pick])); top = yc - hcc - 0.03;
       const gw = (m.geometry as THREE.PlaneGeometry).parameters.width, kk = m.scale.x / ((m.userData.base as number) || 1);
       m.userData.hide = false; m.visible = true;

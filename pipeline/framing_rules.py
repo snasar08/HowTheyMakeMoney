@@ -58,6 +58,9 @@ def errors(shots: list) -> list[dict]:
     for i, s in enumerate(shots):
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
+        for c in (s.get("cards") or [])[:1]:      # Dec 11 (oprah 8 card_small): a long plain sign text cannot reach 6% of the frame height
+            for e in card_text_errors(c):
+                out.append({"rule": "card_text", "shot": i, "frame": s.get("a"), "detail": e})
         a = _alt(s)
         k = float(a.get("k", 1.0) or 1.0)
         if card_room_needed(s) and k < CARD_K_MIN - 1e-6:
@@ -117,3 +120,32 @@ def widen(shots: list, verdict_fails: list | None = None) -> list[str]:
                 fix_shot(s, extra_k=0.2)
             done.append(f"shot {i}: framing - camera pulled back (k {(s.get('alt') or s.get('wr') or {}).get('k')})")
     return done
+
+
+# ---- Dec 11 (oprah 8, cloud 48717244822: card_small 2.9%): a plain sign / screen text (no figure, no label) is drawn on one or two lines (cards.ts drawCard), the plate is never wider than the frame, so the letters
+# reach 6% of the frame height only when the longest line is <= CARD_LINE_MAX characters (measured: text% = 0.19 / longest line at the 1100 x 700 plate, wf 0.92)
+import re as _re
+
+CARD_LINE_MAX = 9
+_PLAIN_KINDS = ("sign", "screen")
+
+
+def fit_card_text(card: dict) -> dict:
+    """planner: 'NUMBER 1 IN CHICAGO' -> '#1 IN CHICAGO' (the same words, 4 characters shorter); other texts are left to card_text_errors"""
+    if isinstance(card, dict) and card.get("kind", "sign") in _PLAIN_KINDS and not card.get("sub"):
+        t = _re.sub(r"\bNUMBER\s+(\d+)\b", r"#\1", str(card.get("text", "")), flags=_re.I)
+        if t != card.get("text"):
+            return {**card, "text": t}
+    return card
+
+
+def card_text_errors(card: dict | None) -> list[str]:
+    """lint: a plain sign / screen text whose best two-line split still has a line over CARD_LINE_MAX characters cannot reach the gate's 6% text height (card_small)"""
+    if not isinstance(card, dict) or card.get("kind", "sign") not in _PLAIN_KINDS or card.get("sub") or "\n" in str(card.get("text", "")):
+        return []
+    t = str(fit_card_text(card).get("text", "")).strip()
+    if len(t) < 13 or _re.match(r"^[$\u20ac\u00a3]?\d[\d.,]*[%kKmMbB]?\s+[^\d\n]+$", t):
+        return []      # short, or a figure + word (drawn as a big number over the word)
+    ws = t.split()
+    best = min((max(len(" ".join(ws[:i])), len(" ".join(ws[i:]))) for i in range(1, len(ws))), default=len(t))
+    return [f"card {t!r}: its longest line is {best} characters even on two lines (> {CARD_LINE_MAX}): the letters would be under 6% of the frame height (card_small); shorten it (a figure + a word, '#1 IN CHICAGO') or move the words into the figure's label"] if best > CARD_LINE_MAX else []

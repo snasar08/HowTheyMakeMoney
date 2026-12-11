@@ -2093,6 +2093,32 @@ def live_cards_once(shots: list) -> int:
     return n
 
 
+LIVE_HOOK_F = 52      # Ah.tsx HOOK_F: the first shot's card pop waits for the hook title (min(HOOK_F, shot length) frames)
+CARD_PLAIN_PICS = (None, "wide", "crowd", "mid")
+
+
+def live_card_after_hook(shots: list) -> int:
+    """Dec 11 (jokic 0 / oprah 0, cloud 48717244822: card_hidden at frames 10 and 25): the renderer holds the first shot's card until the hook title has left (Ah.tsx: the pop starts at min(52, n) frames), the title stays up for the
+    whole first cut (<= 1.7 s) and the gate looks at 25% / 60% of the shot: a card planned on shot 0 is NEVER on screen at a gate frame. It moves to the first following cut of the same line that can show it (contiguous, no card, no
+    insert / pins / hud, a plain act or wide picture, >= 30 frames). Returns 1 when it moved."""
+    if len(shots) < 2 or not shots[0].get("cards") or shots[0].get("hud") or (shots[0].get("act") or {}).get("pins"):
+        return 0
+    end, txt = shots[0]["a"] + shots[0]["n"], shots[0].get("_txt")
+    for q in range(1, min(4, len(shots))):
+        t = shots[q]
+        if t["a"] != end:
+            break
+        end = t["a"] + t["n"]
+        if txt is not None and t.get("_txt") not in (None, txt):
+            break      # a new line: its own card
+        same = [c for c in t.get("cards") or [] if (c.get("text"), c.get("sub")) in {(x.get("text"), x.get("sub")) for x in shots[0]["cards"]}]      # the opening take's copy of the same card (ah_open deep-copies it onto every part)
+        if (t.get("cards") and not same) or t.get("hud") or (t.get("act") or {}).get("pins") or t.get("cam") or t.get("pic") not in CARD_PLAIN_PICS or (t.get("insert") and not t.get("pic")) or int(t.get("n", 0)) < 30 or not t.get("chars"):
+            continue
+        t["cards"], shots[0]["cards"] = (t["cards"] if same else shots[0]["cards"]), []
+        return 1
+    return 0
+
+
 LIVE_MID_MAX = 3      # Dec 10 (Taylor: 6 mid pictures = 3 repeated_shot, they share one look whatever the zone): the last-resort mid picture is capped, later cuts keep the act's own framing (the place track gives them another zone / side / size)
 
 
@@ -3207,6 +3233,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
             s_["alt"] = {**s_["alt"], "k": max(0.6, float(s_["alt"].get("k", 1.0))), "yaw": max(-0.3, min(0.3, float(s_["alt"].get("yaw", 0.0))))}
     if live:
         live_picture_cycle(shots)      # Dec 7 (Sam, Taylor): a long line cycles wide + crowd / face / hand / crowd POV / prop, never the same picture nudged
+        live_card_after_hook(shots)    # Dec 11 (jokic 0 / oprah 0 card_hidden): the first cut's card waits for the hook title and is never on screen at a gate frame: it moves to the next cut of its line
         live_cards_once(shots)         # Dec 8 (Sam, Taylor 5): each figure card plays once per reel
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
@@ -3369,11 +3396,11 @@ def ah_shots(plan: dict, search: bool | None = None) -> list:
         top = 1.97 + (float(chars[0]["look"].get("height") or 1) - 1) * 1.4     # top of the hero's head: cards sit ABOVE it, never behind it
         if sc.get("card") and sc.get("brand"):   # Nov 29 (Sam, gift-card Short): a brand the line names always shows its sign, with the number card under it
             # "155 Five Guys restaurants": the brand sign above the head and the number card under it (Nov 17 Shaq test)
-            b = sc["brand"]; c = dict(sc["card"]); c.pop("sub", None)
+            b = sc["brand"]; c = framing_rules.fit_card_text(dict(sc["card"])); c.pop("sub", None)
             cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.95, -0.7], "w": 1.15})
             cards.append({**c, "at": [0.3, top + 0.35, -0.6], "w": 0.62})   # Nov 29: 0.55 cropped at the right edge in close views
         elif sc.get("card"):
-            c = dict(sc["card"]); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 1.4 if act else 0.9})   # above the head, in frame (Dec 1 R1: an act shot is a wide picture: the number card is bigger so it reads on a phone, 170 "$330 MILLION")
+            c = framing_rules.fit_card_text(dict(sc["card"])); cards.append({**c, "at": [0.3, top + 0.5, -0.6], "w": 1.4 if act else 0.9})   # above the head, in frame (Dec 1 R1: an act shot is a wide picture: the number card is bigger so it reads on a phone, 170 "$330 MILLION")
         elif sc.get("brand"):
             b = sc["brand"]; cards.append({"text": b["name"].upper(), "kind": "sign", "bg": b.get("bg"), "fg": b.get("fg"), "at": [0.0, top + 0.5, -0.7], "w": 1.0})
         if food_line and not outro and not act and not any(str(t).lower() in ("burger", "snack", "pizza") for t in thing_names) and re.search(r"burger|restaurant|five guys|fast[- ]?food|chain", line_txt, re.I):

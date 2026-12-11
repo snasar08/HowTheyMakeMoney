@@ -22,6 +22,12 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       g.font = font.replace("SIZE", String(size)); const w = g.measureText(s).width;
       if (w > maxW) { size = (size * maxW) / w; g.font = font.replace("SIZE", String(size)); } cap = Math.max(cap, size * 0.72 / H); return size; };
     const lines = C.text.split("\n");
+    // Dec 11 (oprah 8, cloud 48717244822: "NUMBER 1 IN CHICAGO" on ONE line was 2.9% of the frame height, the plate cannot get wider than the frame): a long plain sign / screen text (no figure, no label) breaks into two balanced lines, so the letters are about twice as tall
+    if ((kind === "sign" || kind === "screen") && lines.length === 1 && !C.sub && !splitNum(lines[0]) && lines[0].length >= 13) {
+      const ws = lines[0].split(" "); let bi = -1, bm = 1e9;
+      for (let i = 1; i < ws.length; i++) { const m = Math.max(ws.slice(0, i).join(" ").length, ws.slice(i).join(" ").length); if (m < bm) { bm = m; bi = i; } }
+      if (bi > 0) lines.splice(0, 1, ws.slice(0, bi).join(" "), ws.slice(bi).join(" "));
+    }
     g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
     const ink = (lw: number) => { g.lineWidth = lw; g.strokeStyle = "#141018"; g.stroke(); };
     if (kind === "sign") {
