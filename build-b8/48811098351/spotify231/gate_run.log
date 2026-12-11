@@ -1,0 +1,229 @@
+[toon] director: script, 9 sentences
+[plan] content/scripts/231-build-spotify.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 32 s of 1920 s
+bundle 29.9s
+bundle 44.6s
+still 18 21.4s
+bundle 52.3s
+still 10 38.3s
+still 29 32.8s
+still 18 31.4s
+still 67 30.1s
+still 29 31.8s
+still 25 36.2s
+still 67 28.6s
+still 71 30.8s
+still 59 28.9s
+still 77 28.7s
+still 104 29.4s
+still 84 28.6s
+still 115 29.5s
+still 108 28.8s
+still 127 29.0s
+still 141 29.3s
+still 128 30.5s
+still 146 28.9s
+still 167 26.8s
+still 145 28.9s
+still 187 32.2s
+still 180 28.5s
+still 178 28.7s
+still 199 31.8s
+still 220 28.5s
+still 182 29.8s
+still 237 28.6s
+still 233 27.9s
+still 215 28.9s
+still 248 31.1s
+still 272 29.3s
+still 219 29.9s
+still 286 30.5s
+bundle 11.4s
+still 284 27.2s
+still 296 24.4s
+still 18 23.5s
+still 22 12.8s
+still 45 12.4s
+still 56 12.3s
+still 78 15.6s
+still 89 15.1s
+bundle 6.8s
+bundle 7.8s
+bundle 8.0s
+still 18 27.4s
+still 18 28.9s
+still 18 29.4s
+still 30 28.7s
+still 22 28.9s
+still 28 29.5s
+still 68 26.3s
+still 66 28.2s
+still 55 31.5s
+still 79 27.9s
+still 79 27.3s
+still 59 29.7s
+still 117 27.1s
+still 118 29.9s
+still 92 28.5s
+still 127 29.1s
+still 129 27.9s
+still 96 28.3s
+still 165 25.6s
+still 167 28.5s
+still 129 28.0s
+still 178 27.3s
+still 171 27.2s
+still 133 27.8s
+still 217 28.7s
+still 204 28.1s
+still 166 27.9s
+still 228 28.7s
+still 208 29.1s
+still 178 28.5s
+still 266 29.2s
+still 241 29.4s
+still 216 28.5s
+still 270 27.7s
+still 245 28.3s
+still 227 27.3s
+bundle 11.5s
+bundle 8.6s
+bundle 8.0s
+still 18 22.8s
+still 18 27.7s
+still 18 26.6s
+still 22 27.9s
+still 29 25.9s
+still 22 28.1s
+still 55 29.4s
+still 67 28.2s
+still 55 28.7s
+still 59 28.5s
+still 77 28.9s
+still 59 30.5s
+still 92 28.2s
+still 115 30.4s
+still 92 29.9s
+still 104 28.5s
+still 128 30.2s
+still 96 30.3s
+still 142 29.0s
+still 167 29.8s
+still 129 30.6s
+still 153 28.0s
+still 171 28.8s
+still 133 29.5s
+still 191 28.5s
+still 204 28.4s
+still 166 28.4s
+still 201 28.6s
+still 208 28.2s
+still 170 28.3s
+still 239 27.8s
+still 241 28.2s
+still 203 30.1s
+still 252 28.6s
+bundle 9.6s
+still 245 26.9s
+still 215 26.1s
+still 18 15.0s
+still 22 11.6s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [3, 4, 7, 10, 12, 13, 14, 15, 17, 18]
+[shot_search] round 1: 37 candidates (58 rendered, 0 cached, 0 failed), unresolved [4, 10, 12, 13, 15, 16]
+[shot_search] {"changed": [3, 4, 12, 13, 14, 15, 18], "unresolved": [4, 10, 12, 13, 15, 16], "rounds": 2, "stopped": "deadline in round 1: 37 of 47 candidates affordable", "failing": [10, 13, 15], "renders": 58, "cached": 0, "failed": 0, "seconds": 1232.6, "per_still": 29.7, "alts_changed": 7}
+[budget] search done: 1265 s of 1920 s
+bundle 4.3s
+still 10 15.7s
+still 25 15.7s
+still 59 12.2s
+still 84 12.1s
+still 127 12.3s
+still 146 12.1s
+still 187 13.5s
+still 199 13.6s
+still 237 12.2s
+still 248 12.2s
+still 286 12.7s
+still 296 12.6s
+still 334 13.3s
+still 345 13.2s
+still 383 12.6s
+still 393 12.5s
+still 431 13.0s
+still 444 13.3s
+still 483 12.5s
+still 496 12.3s
+still 536 12.3s
+still 549 12.3s
+still 588 12.3s
+still 600 12.3s
+still 638 13.0s
+still 649 13.0s
+still 687 12.9s
+still 691 13.0s
+still 724 12.9s
+still 728 12.8s
+still 761 13.8s
+still 765 13.9s
+still 798 13.4s
+still 802 13.5s
+still 835 12.9s
+still 839 13.0s
+still 872 12.7s
+still 876 12.8s
+still 899 12.2s
+still 910 12.4s
+still 932 15.1s
+still 943 14.9s
+[budget] gate done: 1822 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 761,
+   "detail": "his head sits where it did in shot 12 (centre -0.41,0.08 vs -0.28,0.11; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 798,
+   "detail": "same background zone, size class and facing as shot 12: background palette 0.76 > 0.7, head size 0.17 vs 0.18, facing 30.0 vs 40.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 536,
+   "detail": "looks like shot 8: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 687,
+   "detail": "looks like shot 11: SSIM 0.51 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 761,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.3,
+  "hero_pct_median": 53.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ }
+}
