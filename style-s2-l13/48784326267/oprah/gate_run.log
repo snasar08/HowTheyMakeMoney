@@ -1,0 +1,147 @@
+planpix 2 frames: bundle 36.7s, page+frames 50.7s
+planpix 8 frames: bundle 35.9s, page+frames 103.4s
+planpix 8 frames: bundle 35.3s, page+frames 105.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 32.2s
+bundle 35.9s
+bundle 35.9s
+still 10 24.4s
+still 12 32.4s
+still 13 32.8s
+still 25 26.3s
+still 31 32.4s
+still 29 33.0s
+still 56 37.5s
+still 61 33.1s
+still 66 40.1s
+still 76 38.9s
+still 77 33.9s
+still 84 40.3s
+still 112 27.8s
+still 108 28.7s
+still 118 35.3s
+still 130 29.9s
+still 124 30.7s
+still 136 35.8s
+still 164 36.5s
+still 153 31.4s
+still 170 38.9s
+still 182 38.7s
+still 168 36.0s
+still 197 26.3s
+still 188 36.7s
+still 217 36.5s
+still 213 24.9s
+still 214 31.8s
+still 235 32.4s
+still 244 34.7s
+still 219 30.9s
+still 268 31.6s
+still 262 35.5s
+still 284 29.0s
+still 235 32.3s
+still 247 13.4s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 581 s, 35.6 s a still), unresolved [6, 9, 10, 13, 14, 15, 16]
+[shot_search]   why: {"6": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "13": ["hero_tiny", "hero_tiny", "repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"]}
+planpix 36 frames: bundle 1.3s, page+frames 57.6s
+planpix 36 frames: bundle 1.1s, page+frames 65.6s
+planpix 36 frames: bundle 1.1s, page+frames 74.6s
+planpix 12 frames: bundle 1.4s, page+frames 26.7s
+[shot_search] {"changed": [], "unresolved": [6, 9, 10, 13, 14, 15, 16], "rounds": 1, "failing": [6, 10, 13, 14, 16], "renders": 18, "cached": 0, "failed": 0, "seconds": 670.6, "per_still": 35.6}
+[budget] search done: 671 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (3.51 s a frame): repeated_shot at plan time [6, 10, 14, 16], near [(6, 4, 34.07), (16, 10, 34.23), (9, 0, 34.45), (16, 0, 34.91), (9, 6, 35.09), (14, 0, 35.12), (13, 2, 35.22), (14, 3, 35.58), (15, 1, 35.99)]
+planpix 8 frames: bundle 0.7s, page+frames 17.2s
+planpix 4 frames: bundle 0.9s, page+frames 19.4s
+planpix 8 frames: bundle 0.8s, page+frames 19.7s
+[plan_pix] repaired []; repeated_shot at plan time now [6, 10, 14, 16]
+[budget] plan check done: 711 s of 1920 s
+bundle 7.7s
+bundle 7.7s
+bundle 7.8s
+still 25 28.4s
+still 10 29.1s
+still 56 34.9s
+still 112 27.7s
+still 130 30.4s
+still 76 37.3s
+still 182 37.5s
+still 217 36.6s
+still 164 37.1s
+still 268 34.3s
+still 284 34.0s
+still 235 34.6s
+still 333 38.1s
+still 365 34.9s
+still 316 39.0s
+still 412 32.7s
+still 428 33.8s
+still 381 34.9s
+still 501 28.6s
+still 472 35.0s
+still 457 34.3s
+still 548 36.5s
+still 566 38.7s
+still 517 27.7s
+still 618 30.6s
+still 600 32.8s
+still 653 36.2s
+still 705 33.3s
+still 723 36.1s
+still 671 39.5s
+still 775 37.0s
+still 801 32.0s
+still 757 36.4s
+still 822 36.1s
+still 834 35.2s
+still 806 28.9s
+[budget] gate done: 1134 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "hero_tiny",
+   "shot": 13,
+   "frame": 653,
+   "detail": "in this mid picture he is 39% of the frame height (< 55%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 13,
+   "frame": 671,
+   "detail": "in this mid picture he is 40% of the frame height (< 55%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 27.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 11: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 58.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ }
+}
