@@ -954,12 +954,17 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       k = best.k; setKs(Math.max(0.4, k)); if (false) console.warn("HFIT d=" + best.d + " lo=" + best.lo.toFixed(2) + " " + name + " k=" + k.toFixed(2) + " fitted=" + fitted + " heroAt=" + at.join(",") + " cam0=" + poses[0].toArray().map((v) => v.toFixed(2)).join(",") + " look=" + LK.toArray().map((v) => v.toFixed(2)).join(","));
     } else {
       const hp = new THREE.Vector3(at[0] + HX0, at[1] + hero.headY * hero.root.scale.y, at[2]), hR = 0.42;   // Dec 10 (tea12 shots 9 + 12: the work hidden by the back of his head): the object clears his whole head OUTLINE (0.42 m x 1.2), not only the 0.22 m face box (the face_covered gate still judges the face)
-      const covered = () => { let worst = 0;
-        for (const p of poses) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
+      const probeShare = (p: THREE.Vector3, ec: THREE.Vector3, ey: number, ex: number, b: { x0: number; x1: number; y0: number; y1: number; front: boolean } | null) => {   // Dec 11 (H10, lemonade229 shot 15 12% / cocoa230 shots 1 + 4 21% + 12%, the H8 estimate said clear): probe.ts's own headOver, step for step: the share of 12 x 12 sample points of the OBJECT's box (every part, effects too) inside the head ELLIPSE (0.42 m x scale x 1.3 high, / aspect wide), counted only while his head is nearer the lens than the object
+          if (!b || !b.front || p.distanceTo(hp) >= p.distanceTo(objC)) return 0; let inn = 0;
+          for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const x = b.x0 + (b.x1 - b.x0) * (i + 0.5) / 12, y = b.y0 + (b.y1 - b.y0) * (j + 0.5) / 12; if (((x - ec.x) / ex) ** 2 + ((y - ec.y) / ey) ** 2 <= 1) inn++; }
+          return inn / 144; };
+      const objC = new THREE.Vector3(), covered = () => { let worst = 0; { const wb0 = worldBox(true); if (wb0) wb0.getCenter(objC); }
+        for (const p of [poses[0], poses[1], poses[0].clone().lerp(poses[1], 0.5)]) { pc.position.copy(p); pc.lookAt(LK); pc.updateMatrixWorld(true); pc.updateProjectionMatrix();
           const c0 = hp.clone().project(pc), c1 = hp.clone().add(new THREE.Vector3(0, hR, 0)).project(pc), c2 = hp.clone().add(new THREE.Vector3(hR, 0, 0).applyQuaternion(pc.quaternion)).project(pc);
           const ry = Math.abs(c1.y - c0.y), rx = Math.abs(c2.x - c0.x);
           for (const t of times) { tickAt(t); const b = objBox(p); if (!b || !b.front) continue;
             const ov = Math.max(0, Math.min(c0.x + rx, b.x1) - Math.max(c0.x - rx, b.x0)) * Math.max(0, Math.min(c0.y + ry, b.y1) - Math.max(c0.y - ry, b.y0)); worst = Math.max(worst, ov / Math.max(1e-6, 4 * rx * ry));
+            { const upH = new THREE.Vector3().setFromMatrixColumn(pc.matrixWorld, 1).multiplyScalar(0.42 * hero.root.scale.y), pt = hp.clone().add(upH).project(pc), eyH = Math.abs(pt.y - c0.y) * 1.3; worst = Math.max(worst, probeShare(p, c0, eyH, eyH / 0.5625, b)); }
             const wb = worldBox(false), b2 = wb ? projBox(wb, p) : null;   // Dec 11 (H8, lemonade229 / cocoa230 work_hidden 10-12%): the gate's headOver is the share of the OBJECT's box (the probe skips steam / trail parts) the head covers, so a small object behind a big head disc passed the %-of-the-disc test; its own share counts too (x0.6: the 0.42 m disc is bigger than the real head)
             if (b2 && b2.front) worst = Math.max(worst, 0.6 * Math.max(0, Math.min(c0.x + rx, b2.x1) - Math.max(c0.x - rx, b2.x0)) * Math.max(0, Math.min(c0.y + ry, b2.y1) - Math.max(c0.y - ry, b2.y0)) / Math.max(1e-6, (b2.x1 - b2.x0) * (b2.y1 - b2.y0))); } }
         return worst; };
@@ -969,8 +974,12 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // Dec 11 (H8, lemonade229: both arms straight sticks, he stands 0.4 m to the side of a work that sat in the middle of the table): the work first comes 0.2 m TOWARD him (sd < 0 side), so both shoulders are within reach and the elbows bend; only when his head then covers it does it slide away from him in steps
       let k = KSM, dx = hs * 0.2;
       setKs(k, dx);
-      if (covered() > 0.05) { for (const d of [hs * 0.12, hs * 0.04, sd * 0.06, sd * 0.15, sd * 0.3, sd * 0.45, sd * 0.6, sd * 0.75, sd * 0.9, sd * 1.05]) { dx = d; setKs(k, dx); if (covered() <= 0.05) break; }
-        for (const f of [0.8, 0.65, 0.55, 0.45]) { if (covered() <= 0.05) break; k = KSM * f; setKs(k, dx); } }
+      let cv = covered(), bestCfg = { cv, k, dx };   // Dec 11 (H10): the least-covered (scale, slide) seen is kept, so a reel whose head covers the work at every step still gets the best one the slides found (not the smallest scale tried last)
+      const tryCfg = (kk: number, dd: number) => { k = kk; dx = dd; setKs(k, dx); cv = covered(); if (cv < bestCfg.cv - 1e-6) bestCfg = { cv, k, dx }; return cv <= 0.05; };
+      if (cv > 0.05) { let ok = false;
+        for (const d of [hs * 0.12, hs * 0.04, sd * 0.06, sd * 0.15, sd * 0.3, sd * 0.45, sd * 0.6, sd * 0.75, sd * 0.9, sd * 1.05, sd * 1.2]) { if (tryCfg(k, d)) { ok = true; break; } }
+        for (const f of [0.8, 0.65, 0.55, 0.45]) { if (ok) break; for (const d of [dx, sd * 0.3, sd * 0.6, sd * 0.9, sd * 1.2]) { if (tryCfg(KSM * f, d)) { ok = true; break; } } }
+        if (!ok) { k = bestCfg.k; dx = bestCfg.dx; setKs(k, dx); } }
     }
   }
   if (camP && camP.length === 3) {   // Dec 11 (tea228 / lemonade229 / cocoa230): a bystander whose body is hidden by a booth back while his head shows over it is hidden for this shot (never a floating head); a flat text plate that reads upside down for this camera is turned round (the LEAF & CO card)
