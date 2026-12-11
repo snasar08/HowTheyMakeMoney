@@ -2281,7 +2281,7 @@ def carry_piece(text: str, pieces: list, add: int) -> dict | None:
 
 
 ACT_CAP = 3      # Dec 10 (nintendo4 eye check: show_product 7 times in one reel; IKEA place_model 4): one act plays at most 3 hero shots of a reel
-ACT_SUBS = {"show_product": ("hand_disc", "watch_counter"), "play_game": ("hand_disc",), "place_model": ("hand_disc",)}      # Dec 11 (nintendo229 shots 14 / 18: the cap swapped the Switch launch cut for push_button and "6.2 billion games" for cut_ribbon = random emotes, he stood beside a prop that is not the line's): a swap may ONLY be an act that also hands a product over a counter (hand_disc) or, on a line whose card is a FIGURE (a 'screen' card, not a year), counts that figure up (watch_counter); when none is free the line's own act replays (another start, another lens), never an unrelated act
+ACT_SUBS = {"show_product": ("hand_disc", "watch_counter"), "play_game": ("hand_disc",), "place_model": ("hand_disc", "watch_counter", "cut_ribbon")}      # Dec 11 (nintendo229 shots 14 / 18: the cap swapped the Switch launch cut for push_button and "6.2 billion games" for cut_ribbon = random emotes, he stood beside a prop that is not the line's): a swap may ONLY be an act that also hands a product over a counter (hand_disc), opens the place the line is about (cut_ribbon, place_model lines only) or, on a line whose card is a FIGURE (a 'screen' card, not a year), counts that figure up (watch_counter); when none is free the line's own act replays (another start, another lens), never an unrelated act
 CAP_FIXED = ("open_door", "door_wave", "carry_in", "carry_box")      # the opening / closing door shots and the carry line are the line's own story
 
 
