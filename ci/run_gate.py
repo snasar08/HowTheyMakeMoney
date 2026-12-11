@@ -126,7 +126,7 @@ def main() -> int:
             from pipeline import shot_search as ss
             pj = json.loads(Path(props).read_text(encoding="utf-8"))
             n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(pj["ah"]["shots"])))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-            px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots, repair=bool(job.get("plan_pix_repair", True)))      # "plan_pix_repair": false = measure only (the validation runs: the gate then judges the plan the previews judged)
+            px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots, repair=bool(job.get("plan_pix_repair", True)), passes=int(job.get("plan_pix_passes", 3)))      # Dec 11 (B11): 3 repair passes (B10 ikea: pass 1 had "no time": the render search had used the clock)      # "plan_pix_repair": false = measure only (the validation runs: the gate then judges the plan the previews judged)
             if px.get("repaired"):
                 Path(props).write_text(json.dumps(pj), encoding="utf-8")
                 Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
