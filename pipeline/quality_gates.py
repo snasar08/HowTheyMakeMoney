@@ -701,6 +701,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         okc = lambda x: x.get("build") and not (x.get("act") or {}).get("pins") and not x.get("pic") and not x.get("cam") and isinstance(x.get("act"), dict) and x["act"].get("kind") and x["act"].get("kind") != "open_door"      # noqa: E731
         if okc(s) and okc(p) and s["act"]["kind"] == p["act"]["kind"] and _toon.run_cut_alike(p, s):
             fails.append({"rule": "act_run_look", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {s['act']['kind']!r} right after shot {i - 1} in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"})
+    if zones >= 2:      # Dec 11 (L18): act_adjacent - no act twice in a row across a line boundary, a two-person act at most 2 cuts in a row
+        fails += _toon.act_adjacent_errors(shots)
     if zones >= 2:      # Dec 11 (L6): act_type_repeat - consecutive cuts of one act differ in shot type AND camera side
         fails += _toon.act_type_errors(shots)
     if zones >= 2:      # Dec 11 (L3): look_repeat - a zone is never entered twice in the same colour tone / layout variant (the same place is what the gate's repeated_shot cannot tell apart)
@@ -1233,6 +1235,12 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair
     for i in sorted(by.get("idle", set())):
         from . import act_motion
+        if 0 <= i < len(shots) and shots[i].get("pic") in ("face", "mid") and not (shots[i].get("act") or {}).get("pins"):      # Dec 11 (L18, oprah 4 / 9 / 16: the probe counts a hand only while it is IN the picture): a chest-up face / mid picture hides the working hands - the cut goes back to the act's own camera (arms in frame); the next round re-measures it
+            for q in ("pic", "fr", "wr", "pk", "insert"):
+                shots[i].pop(q, None)
+            shots[i]["alt"] = {"k": 0.85, "yaw": 0.0, "dy": 0.25, "dx": 0.0}
+            done.append(f"shot {i}: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera")
+            continue
         if 0 <= i < len(shots) and act_motion.applies(shots[i]):      # Dec 10 round 2: the measured table says where the act moves: replay the take from there (never an act swap)
             if act_motion.bad(shots[i]) and act_motion.fix(shots[i]):
                 done.append(f"shot {i}: IDLE - the take starts at {act_motion.start_of(shots[i]):.1f} s (act_motion table: both gate frames move)")

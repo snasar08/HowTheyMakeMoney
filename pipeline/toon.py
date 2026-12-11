@@ -2845,7 +2845,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
-LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "hero_act_line", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "sit_window", "act_turn", "look_repeat", "act_type_repeat", "act_adjacent")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
@@ -3495,9 +3495,26 @@ def live_variety(shots: list, zones: list) -> int:
     return n
 
 
-def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
-    """Dec 10: shot i's whole line (its run of cuts with the same act) plays `kind` instead; hand inserts keep their object rig. Returns the shots changed"""
-    run = next((r for r in act_runs(shots) if i in r), [i])
+def line_id(s: dict):
+    """the line a shot plays: the planner's scene index while planning, the line text once the props are written"""
+    return s.get("_k") if s.get("_k") is not None else s.get("line")
+
+
+def line_run(shots: list, i: int) -> list[int]:
+    """Dec 11 (L18): the cuts of ONE line around shot i = consecutive room shots with the same act AND the same line (act_runs also joins two neighbouring lines that play the same act)"""
+    k, ln = (shots[i].get("act") or {}).get("kind"), line_id(shots[i])
+    ok = lambda q: 0 <= q < len(shots) and shots[q].get("build") and (shots[q].get("act") or {}).get("kind") == k and line_id(shots[q]) == ln      # noqa: E731
+    a = b = i
+    while ok(a - 1):
+        a -= 1
+    while ok(b + 1):
+        b += 1
+    return list(range(a, b + 1))
+
+
+def live_swap_act(shots: list, i: int, kind: str, single: bool = False, line_only: bool = False) -> list[int]:
+    """Dec 10: shot i's whole line (its run of cuts with the same act) plays `kind` instead; hand inserts keep their object rig. Returns the shots changed. single=True (Dec 11 L18): only shot i's own cut"""
+    run = [i] if single else line_run(shots, i) if line_only else next((r for r in act_runs(shots) if i in r), [i])
     done = []
     for q in run:
         a = shots[q].get("act") or {}
@@ -3511,6 +3528,77 @@ def live_swap_act(shots: list, i: int, kind: str) -> list[int]:
         shots[q]["act"] = a
         done.append(q)
     return done
+
+
+ADJ_PAIR_RUN = 2      # Dec 11 (L18, oprah 11 / 12 / 13: three "DEAL!" handshakes in a row): a two-person act plays at most this many cuts in a row (the pair stands in the same arrangement, a third cut is the same picture)
+
+
+def act_adjacent_errors(shots: list) -> list[dict]:
+    """plan rule act_adjacent: (1) two consecutive shots never play the same act when their LINES differ (an act repeated right after a line boundary); (2) a two-person act (handshake_deal ...) plays at most ADJ_PAIR_RUN cuts in a row"""
+    fails, run = [], 0
+    for i, s in enumerate(shots):
+        a = s.get("act") if isinstance(s.get("act"), dict) else {}
+        k = a.get("kind")
+        p = shots[i - 1] if i else {}
+        pk = (p.get("act") or {}).get("kind") if isinstance(p.get("act"), dict) else None
+        if not s.get("build") or not k or k == "open_door" or a.get("pins"):
+            run = 0
+            continue
+        same = bool(i and p.get("build") and pk == k and not (p.get("act") or {}).get("pins"))
+        run = run + 1 if same else 1
+        if same and line_id(s) != line_id(p):
+            fails.append({"rule": "act_adjacent", "shot": i, "frame": s.get("a"), "detail": f"shot {i} plays act {k!r} right after shot {i - 1} of ANOTHER line: the next line takes another act"})
+        elif run > ADJ_PAIR_RUN and k in LIVE_PARTNER_ACTS:
+            fails.append({"rule": "act_adjacent", "shot": i, "frame": s.get("a"), "detail": f"cut {run} in a row of the two-person act {k!r}: the same pair in the same arrangement (max {ADJ_PAIR_RUN})"})
+    return fails
+
+
+def live_adjacent_acts(shots: list, zones: list, plan: dict | None = None) -> int:
+    """planner pass for act_adjacent: the offending cut (a later line: its whole run; a third pair cut: that cut only) takes another action act that answers its line, never one a plan rule objects to. Returns the shots changed"""
+    from . import quality_gates as qg
+    from . import act_motion
+    p = plan or {}
+    nz = len(zones)
+    rules = LIVE_PLAN_RULES + ("act_adjacent",)
+    n = 0
+    for _ in range(len(shots) * 2):
+        errs = act_adjacent_errors(shots)
+        if not errs:
+            break
+        done = False
+        for e in errs:
+            i = e["shot"]
+            single = "two-person" in e["detail"]
+            base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+            for loose in (False, True, None):
+                old = [dict(x) for x in shots]
+                if loose is None:      # the line's own next cut plays another act (a line alternates acts): the two cuts trade acts
+                    j = i + 1
+                    ki, kj = (shots[i].get("act") or {}).get("kind"), (shots[j].get("act") or {}).get("kind") if j < len(shots) else None
+                    if single or kj in (None, ki) or line_id(shots[j]) != line_id(shots[i]) or not shots[j].get("build") or (shots[j].get("act") or {}).get("pins") or (shots[i].get("act") or {}).get("pins") or kj in LIVE_PARTNER_ACTS:
+                        continue
+                    ch = live_swap_act(shots, i, kj, single=True) + live_swap_act(shots, j, ki, single=True)
+                else:
+                    kind = live_other_act(shots, i, str(p.get("live_field") or ""), p.get("live_sport"), zones, tuple(LIVE_PARTNER_ACTS), bool(loose), line_only=not single)
+                    if not kind:
+                        continue
+                    ch = live_swap_act(shots, i, kind, single=single, line_only=True)
+                for q in ch:
+                    act_motion.fix(shots[q])
+                now = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
+                new = now - base
+                later = ("act_adjacent", "act_type_repeat", "act_zone_repeat", "act_run_look", "look_repeat", "pic_framing", "pair_framing", "card_framing")      # (the passes that run after this one repair these; the others would stay broken)
+                if ("act_adjacent", i) in now or any(r not in (later if loose is None else ("act_adjacent",)) for r, _ in new) or (loose is False and new):
+                    shots[:] = old
+                    continue
+                n += len(ch)
+                done = True
+                break
+            if done:
+                break
+        if not done:
+            break
+    return n
 
 
 def live_solo_act(shots: list, i: int, plan: dict | None, exclude: tuple = ()) -> str | None:
@@ -3545,18 +3633,18 @@ def live_hover_things(shots: list) -> int:
     return n
 
 
-def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: list | None = None, exclude: tuple = ()) -> str | None:
+def live_other_act(shots: list, i: int, field: str, sport: str | None, zones: list | None = None, exclude: tuple = (), loose: bool = False, line_only: bool = False) -> str | None:
     """Dec 10: another action act for shot i's line: not the act itself, not an act a shot within LIVE_REPEAT_WINDOW (outside the line) plays in this zone, not an act its neighbours play,
     and one this shot's zone allows (a desk never on a pitch). Performance acts come first, behind-the-scenes acts after (room_kits.LIVE_ALT_ACTS)."""
     s = shots[i]
     kind = (s.get("act") or {}).get("kind")
-    run = next((r for r in act_runs(shots) if i in r), [i])
+    run = line_run(shots, i) if line_only else next((r for r in act_runs(shots) if i in r), [i])
     zs = [shots[q].get("zi") for q in run if shots[q].get("zi") is not None]
-    near = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, run[0] - 1), min(len(shots), run[-1] + 2)) if j not in run}
+    near = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, run[0] - 1), min(len(shots), run[-1] + (1 if loose else 2))) if j not in run}      # (loose, Dec 11 L18: only the line BEFORE counts; the line after is re-checked by its own act_adjacent pass)
     used = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run and abs(j - i) <= LIVE_REPEAT_WINDOW and shots[j].get("zi") in zs}
     hist = {h for q in run for h in (shots[q].get("_ahist") or [])}
     anywhere = {(shots[j].get("act") or {}).get("kind") for j in range(len(shots)) if j not in run}
-    line = str(s.get("_txt") or s.get("text") or "")      # Dec 11 (L16): the swap answers the LINE (a place line -> the map, a ranking line -> the board), never a cheer
+    line = str(s.get("_txt") or s.get("text") or s.get("line") or "")      # Dec 11 (L16): the swap answers the LINE (a place line -> the map, a ranking line -> the board), never a cheer
     asked = [act for rx, act in LIVE_LINE_ACTS if act not in ("SPORT", "OWN") and re.search(rx, line, re.I)]
     cands = [a for a in asked + live_alt_pool(field, sport) if a != kind and a not in hist and a not in near and a not in used and live_act_fits_line(a, line) and a in LIVE_ACTION_ACTS and a not in exclude
              and (not zones or all(live_zone_allows(a, zones[z]) for z in zs))]
@@ -3820,6 +3908,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_travel_once(shots, field, sport)
         act_judge.plan(shots)
         act_motion.plan(shots)      # Dec 10 round 2: every hero act cut starts where the measured act motion is not idle (pipeline/act_motion.json)
+        live_adjacent_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 11 (L18): plan rule act_adjacent - no act twice in a row across a line boundary, a two-person act at most 2 cuts in a row
         # (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
