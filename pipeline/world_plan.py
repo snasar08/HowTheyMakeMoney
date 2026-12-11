@@ -94,7 +94,7 @@ def verify(props: dict, measure=None) -> list:
     cs = []
     for pi, q in enumerate(full["parts"]):
         if q.get("comp") and q["a"] in shot_of:
-            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(qg.gate_fracs(props["ah"]["shots"][shot_of[q["a"]]]["n"])), "ph": full["lines"][q["line"]].get("ph", 0.0)})
+            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(qg.gate_fracs(props["ah"]["shots"][shot_of[q["a"]]]["n"], qg.shot_tail(props["ah"]["shots"][shot_of[q["a"]]]))), "ph": full["lines"][q["line"]].get("ph", 0.0)})
     return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
 
 
@@ -111,7 +111,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
 
     def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None) -> dict:
         cid[0] += 1
-        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(qg.gate_fracs(shots[si]["n"])), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
+        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(qg.gate_fracs(shots[si]["n"], qg.shot_tail(shots[si]))), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
 
     def run(cs: list) -> dict:
         runs[0] += 1
@@ -227,7 +227,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 continue
         if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
             moved = False
-            for ln_i in sorted({u["line"] for u in unsolv}):
+            for ln_i in sorted({u["line"] for u in unsolv if set(u["rules"]) & ACT_RULES}):      # Dec 10: only a line that fails the hero's WORK moves its act phase (mms: the payoff_small / covered lines walked 6 phases = 24 runs for nothing and the clock line ran out of runs)
                 if pidx[ln_i] + 1 < min(PHASE_TRIES, len(order[ln_i])):
                     pidx[ln_i] += 1
                     phase[ln_i] = lines[ln_i]["ph"] = order[ln_i][pidx[ln_i]]

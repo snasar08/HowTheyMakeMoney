@@ -559,6 +559,7 @@ def lint_world(script: dict) -> list:
 
 KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}      # a line whose object is small (insert_ok)
 KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
+TAIL = 17      # frames: the camera flight to the next pad (quality_gates.TRANSIT 16 + 1) at the end of every line but the last
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
@@ -617,15 +618,25 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
     out, used, meta = [], [], []
     for i, e in enumerate(sc):
         np_ = max(2, min(4, round(e["n"] / 48)))
-        while np_ > 1 and e["n"] // np_ < MIN_PART:      # Dec 10 idle_unjudged: a cut under ~0.8 s is never judged for his work (probe: 0.65 s): a short line is ONE cut (the opening line stays a wide)
+        tail = TAIL if i + 1 < len(sc) else 0      # Dec 10 (mms shot 4): the camera flies to the next pad during the last 16 frames of a line; the last cut keeps a judged gate frame in front of that flight
+
+        def last_len(k: int) -> int:
+            return max(round(e["n"] / k), MIN_PART + tail) if k > 1 else e["n"]
+        while np_ > 1 and (e["n"] - last_len(np_)) // (np_ - 1) < MIN_PART:      # Dec 10 idle_unjudged: a cut under ~0.8 s is never judged for his work (probe: 0.65 s): a short line is ONE cut (the opening line stays a wide)
             np_ -= 1
+        ll = last_len(np_)
         kinds = KIND_CYCLE[np_] if (lines is None or insert_ok(lines[i], prop)) else KIND_CYCLE_BIG[np_]
         if np_ == 1 and i == 0:
             kinds = ["wide"]
         acts = 0
         wides = 0
         for j, kind in enumerate(kinds):
-            a0, a1 = e["a"] + round(j * e["n"] / np_), e["a"] + round((j + 1) * e["n"] / np_)
+            if np_ == 1:
+                a0, a1 = e["a"], e["a"] + e["n"]
+            else:      # the first np_-1 cuts share what the last cut leaves
+                share = (e["n"] - ll) / (np_ - 1)
+                a0 = e["a"] + round(j * share)
+                a1 = e["a"] + (round((j + 1) * share) if j + 1 < np_ else e["n"])
             side = 0
             if kind == "act":
                 off, side = ACT_OFF[acts % 2], (1 if acts % 2 == 0 else -1)
