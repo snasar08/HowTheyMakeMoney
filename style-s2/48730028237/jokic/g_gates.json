@@ -1,0 +1,44 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 2.194 m / 0.6 s, body 0 m, hands 0.89 m from any prop"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 552,
+   "detail": "shot 11 looks like shot 4: blurred-picture difference 33.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 641,
+   "detail": "shot 13 looks like shot 0: blurred-picture difference 32.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 818,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 33.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 44.3,
+  "hero_pct_median": 65.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
