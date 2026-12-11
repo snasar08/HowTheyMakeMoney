@@ -108,6 +108,14 @@ const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
   for (const c of corners(g)) { V.copy(c).applyMatrix4(m.matrixWorld).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
   return { x0, x1, y0, y1, front };
 };
+/** Dec 11 (L8): the screen rectangle of a text plate's LETTERS (canvasTex records userData.textUV), not of the whole plate: a name plate 5.6 m wide whose 1.5 m of text sits at the frame edge is a CUT label, whatever the transparent plate does. null = no record / not a plain plane */
+export const textNdc = (o: THREE.Object3D, cam: THREE.Camera) => {
+  const m = o as THREE.Mesh, mt = m.material as THREE.MeshBasicMaterial | undefined, uv = mt && !Array.isArray(mt) && mt.map ? (mt.map.userData?.textUV as number[] | undefined) : undefined, gp = (m.geometry as THREE.PlaneGeometry | undefined)?.parameters;
+  if (!uv || !gp || (m.geometry as THREE.BufferGeometry).type !== "PlaneGeometry") return null;
+  m.updateWorldMatrix(true, false); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, front = true;
+  for (const [cu, cv] of [[uv[0], uv[1]], [uv[2], uv[1]], [uv[0], uv[3]], [uv[2], uv[3]]]) { V.set((cu - 0.5) * gp.width, (0.5 - cv) * gp.height, 0).applyMatrix4(m.matrixWorld).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
+  return { x0, x1, y0, y1, front };
+};
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
 /** Dec 7: the FACE as a screen rectangle (NDC): the head sphere (0.48 m) round his mouth, projected at the mouth's depth. Ah.tsx places the overlay cards with it, the probe gate tests the real card rects against it. */
@@ -132,7 +140,7 @@ export function hideClippedWallText(scene: THREE.Scene, cam: THREE.Camera) {
     if (!flagged) {      // Dec 7 (Sam, Taylor: "ERAS T" sign cut at the frame edge): EVERY in-world text mesh is whole or absent, not only the flagged wall names
       if (!isWorldText(o)) return;
       if (o.userData.edgeHid) { o.visible = true; o.userData.edgeHid = false; } else if (!visibleChain(o)) return;
-      const bb2 = new THREE.Box3().setFromObject(o); if (bb2.isEmpty()) return; const nb2 = ndcBox(bb2, cam);
+      const bb2 = new THREE.Box3().setFromObject(o); if (bb2.isEmpty()) return; const nb2 = textNdc(o, cam) ?? ndcBox(bb2, cam);
       if (nb2.front && nb2.x0 >= -1 && nb2.x1 <= 1 && nb2.y0 >= -1 && nb2.y1 <= 1) return;
       const inX = Math.min(1, nb2.x1) - Math.max(-1, nb2.x0), inY = Math.min(1, nb2.y1) - Math.max(-1, nb2.y0), full = Math.max(1e-6, (nb2.x1 - nb2.x0) * (nb2.y1 - nb2.y0));
       if (nb2.front && inX > 0 && inY > 0 && (inX * inY) / full < 0.98 && full < 3.2) { o.visible = false; o.userData.edgeHid = true; hid++; }       // partly in the frame (not a wall-sized plane): hidden whole
@@ -216,19 +224,21 @@ export function probeFrame(p: ProbeIn) {
   }
   out.sit = { sitting, seat, ...(sitting && !seat ? { low, pose: p.heroPose, tl: +p.tl.toFixed(2), root: hero.root.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), y0: +heroBox.min.y.toFixed(2) } : {}) };
   // ---- limb motion over the last 0.6 s: re-pose at earlier times (pure functions of t), measure hands + root + head, then restore the frame's own pose
-  const track = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(), m = hero.mouth().clone(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); return [l, r, m, hero.root.position.clone()]; };
+  // Dec 11 (L8, jokic 7 / 8 / 11: he stood with his arms hanging and the probe said "moving"): what Sam sees is HIS ARMS working, so the measure is the two HANDS' travel RELATIVE TO HIS BODY (root frame: a walk, a side-step or a body sway moves the whole rig and the hands with it, that is not an action) and the body's real travel
+  // WITHOUT the act's decorative sway (userData.swayAdd: Ah.tsx adds 0.32 m x sin(7 t) to his x for "mostly arm work" acts, which used to count as 0.9 m of "motion" while he stood with his arms down). The head / mouth no longer counts (a nod is not an action).
+  const track = () => { hero.root.updateMatrixWorld(true); const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); const ks = hero.root.scale.y || 1; hero.root.worldToLocal(l).multiplyScalar(ks); hero.root.worldToLocal(r).multiplyScalar(ks); const sw = (hero.root.userData.swayAdd as number) ?? 0; const rp = hero.root.position.clone(); rp.x -= sw; return [l, r, rp]; };
   let motion = 9;
   if (p.tl > 0.65) {
     const times = [0.6, 0.45, 0.3, 0.15, 0], pts: THREE.Vector3[][] = [];
     for (const dt of times) { p.poseAt(p.tl - dt); pts.push(track()); }
     motion = 0;
-    for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); motion = Math.max(motion, path); }
+    let armM = 0, bodyM = 0; for (let j = 0; j < 3; j++) { let path = 0; for (let i = 1; i < times.length; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); if (j < 2) armM = Math.max(armM, path); else bodyM = path; } motion = Math.max(armM, bodyM); out.armMove = +armM.toFixed(3);
     p.poseAt(p.tl);
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   // idle, tightened (Dec 4 round 7): waving arms behind a static prop is idle: hands must be within reach (0.5 m) of a prop in the room, or the body must move >= 0.3 m over the window
   let rootMove = 9, handNear = 0;
   if (p.tl > 0.65) {
-    const rp: THREE.Vector3[] = []; for (const dt of [0.6, 0.3, 0]) { p.poseAt(p.tl - dt); rp.push(hero.root.position.clone()); } rootMove = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
+    const rp: THREE.Vector3[] = []; for (const dt of [0.6, 0.3, 0]) { p.poseAt(p.tl - dt); const q0 = hero.root.position.clone(); q0.x -= (hero.root.userData.swayAdd as number) ?? 0; rp.push(q0); } rootMove = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
     handNear = 9;
     for (const dt of [0.6, 0.3, 0]) {      // Dec 10 (jokic 9: a real jump shot, 2.2 m of motion, was "idle": the ball had left his hands 0.9 m behind): his hands count as working a prop when they were within reach of it at ANY of the three samples of the 0.6 s window, not only at its last instant
       p.poseAt(p.tl - dt); scene.updateMatrixWorld(true);      // Dec 11 (jokic 9, cloud 48730028237): the WHOLE scene, not only the hero: an act's own prop (the shot's ball) lives outside his rig and Box3.setFromObject read its matrix from the LAST render (frame time), so its distance to the hands at the earlier samples was wrong
@@ -247,9 +257,9 @@ export function probeFrame(p: ProbeIn) {
     const sc: { t: number; m: number; r: number; h: number; i: number }[] = [];
     for (let tt = 0.7; tt <= 6.5; tt += 0.1) {
       const pts: THREE.Vector3[][] = []; for (const dt of [0.6, 0.45, 0.3, 0.15, 0]) { p.poseAt(tt - dt); pts.push(track()); }
-      let mo = 0; for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < 5; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); mo = Math.max(mo, path); }
+      let mo = 0; for (let j = 0; j < 3; j++) { let path = 0; for (let i = 1; i < 5; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); mo = Math.max(mo, path); }
       const rp: THREE.Vector3[] = []; let hn = 9;
-      for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); scene.updateMatrixWorld(true); rp.push(hero.root.position.clone()); const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
+      for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); scene.updateMatrixWorld(true); { const q1 = hero.root.position.clone(); q1.x -= (hero.root.userData.swayAdd as number) ?? 0; rp.push(q1); } const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
         for (const m of props) { const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) continue; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) continue; hn = Math.min(hn, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); } }
       const rm = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
       sc.push({ t: +tt.toFixed(1), m: +mo.toFixed(3), r: +rm.toFixed(2), h: +hn.toFixed(2), i: mo < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0 });
@@ -347,7 +357,7 @@ export function probeFrame(p: ProbeIn) {
     if (rects.length) out.cardRects = rects; }
   // ---- Dec 7: in-world signs (banners, wall names, screen captions): partly in the frame = cut text (draw time hides them, so a hit here means the hide did not run)
   { const cut: unknown[] = []; let wn = 0;
-    scene.traverse((o) => { if (!isWorldText(o) || !visibleChain(o) || cardSet.has(o)) return; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); wn++;
+    scene.traverse((o) => { if (!isWorldText(o) || !visibleChain(o) || cardSet.has(o)) return; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return; const nb = textNdc(o, cam) ?? ndcBox(bb, cam); wn++;
       const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), full = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
       if (nb.front && inX > 0 && inY > 0 && (inX * inY) / full < 0.98 && full < 3.2) cut.push({ name: (o.name || o.parent?.name || "sign").toString().slice(0, 24), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(2)) }); });
     out.signs = { n: wn, cut: cut.slice(0, 4) }; }

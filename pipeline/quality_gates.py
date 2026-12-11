@@ -161,6 +161,12 @@ def _live_checks(p: dict, sh, f) -> list[dict]:
     return out
 
 
+def idle_visible(p: dict) -> bool:
+    """Dec 11 (L8): a cut that shows the hero (his box inside the frame, >= 20% of its height: a wide / mid / face picture, not a prop close-up whose hero is off the frame) is judged for idle"""
+    h = p.get("hero") or {}
+    return bool(h.get("inFrame")) and float(h.get("hPct") or 0) >= 20.0
+
+
 def check(probes: list[dict]) -> dict:
     """{"ok", "fails": [{rule, shot, frame, detail}], "summary": {...}}"""
     fails, by_shot = [], {}
@@ -184,6 +190,8 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": {"in_world_sign_cut": sg}})
             if p.get("pins") and p.get("idle"):      # Dec 4: a product insert is still a real use move (the wrist travels), never a held still
                 fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
+            elif p.get("idle") and idle_visible(p):      # Dec 11 (L8, jokic 10 / 11: a picture-cycle cut showed him standing with his arms hanging, the gate skipped every insert): whenever he is IN the picture (wide / mid / face cut) his arms must work at BOTH gate frames, like in a plain shot
+                fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"{p.get('pic') or 'insert'} cut: arms {p.get('armMove')} m / 0.6 s (body-relative), body {p.get('rootMove')} m, hands {p.get('handNear')} m from any prop: he is on screen doing nothing"})
             continue
         if h.get("fullH", 0) > MAX_HERO_BOX:      # Dec 4 (222 LEGO box shot: his huge back filled the frame): taller than the frame is wrong too, the camera goes BACK
             fails.append({"rule": "hero_huge", "shot": sh, "frame": f, "detail": f"hero box {h.get('fullH')}% of the frame height"})
