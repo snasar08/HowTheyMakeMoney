@@ -1,0 +1,156 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 12,
+   "detail": "the named thing fills 5% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 30,
+   "detail": "the named thing fills 5% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 2,
+   "frame": 112,
+   "detail": "head circle at 0.76,0.23 radius 0.29 x / 0.16 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 3,
+   "frame": 158,
+   "detail": "the named thing's box [-0.801, -0.472, 0.983, 0.209] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 3,
+   "frame": 158,
+   "detail": "83% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 158,
+   "detail": "100% of his head is hidden behind PlaneGeometry"
+  },
+  {
+   "rule": "payoff_cropped",
+   "shot": 3,
+   "frame": 172,
+   "detail": "the named thing's box [-0.801, -0.472, 0.983, 0.209] touches / leaves the frame edge in a wide payoff shot"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 3,
+   "frame": 172,
+   "detail": "83% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 172,
+   "detail": "100% of his head is hidden behind PlaneGeometry"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 4,
+   "frame": 190,
+   "detail": "78% of his body is hidden behind BoxGeometry (> 15%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 4,
+   "frame": 190,
+   "detail": "100% of his head is hidden behind PlaneGeometry"
+  },
+  {
+   "rule": "presenting",
+   "shot": 4,
+   "frame": 204,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act ride, pose type)"
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 5,
+   "frame": 245,
+   "detail": "limb 0.115 / travel 0.917: no action"
+  },
+  {
+   "rule": "presenting",
+   "shot": 5,
+   "frame": 245,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act use, pose type)"
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 6,
+   "frame": 294,
+   "detail": "limb 0.142 / travel 0.962: no action"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 14,
+   "frame": 632,
+   "detail": "head circle at -0.78,-0.02 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 14,
+   "frame": 632,
+   "detail": "22% of his body is hidden behind TorusGeometry (> 15%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 227,
+   "detail": "looks like shot 4: SSIM 0.89 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 9,
+  "hero_pct_median": 36.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 2,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 2,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 2,
+  "presenting": 2,
+  "face_covered": 3,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 2,
+  "body_covered": 4,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.917,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false
+}
