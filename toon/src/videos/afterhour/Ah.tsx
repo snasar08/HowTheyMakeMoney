@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame, hideClippedWallText, faceNdc, FACE_R } from "./probe";
+import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -729,7 +729,7 @@ const Inner: React.FC = () => {
     if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
       const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.cards?.length ? -0.8 : undefined);   // Dec 7: a figure card needs the top band, so the hero stands lower in the frame
-      const pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
+      const hrt = bb.chars[ss.subject ?? 0]?.root, pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind, undefined, hrt ? (pc) => bystanderFit(bb.root, hrt, pc, 0.18, 0.93) : undefined) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
       if (pf) return { pos: pf.pos, look: pf.look, blur: V.blur };
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }

@@ -21,6 +21,21 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
   for (const c of corners(bb)) { V.copy(c).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
   return { x0, x1, y0, y1, front };
 };
+/** Dec 11 (oprah 12 / 13, cloud 48717244822: bystander_big 37% / face_cut although buildroom.pairFix framed the pair): the gate's OWN two bystander measures, callable by the camera solver: every other person's box (all visible meshes, world AABB) covers <= maxArea of the frame, and his head box (top 30% of the AABB) lies inside +-margin */
+export const bystanderFit = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, maxArea: number, margin: number): boolean => {
+  let ok = true;
+  root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!ok || !o.userData.char || o === heroRoot || !visibleChain(o)) return;
+    const bb = new THREE.Box3(), ba = new THREE.Box3();
+    o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const b2 = new THREE.Box3().setFromObject(m); if (b2.isEmpty()) return; bb.union(b2); const mt = m.material as THREE.MeshBasicMaterial | undefined; if (!(mt && !Array.isArray(mt) && mt.transparent)) ba.union(b2); });
+    if (bb.isEmpty()) return;
+    const h = bb.max.y - bb.min.y, hn = ndcBox(new THREE.Box3(new THREE.Vector3(bb.min.x, bb.max.y - 0.3 * h, bb.min.z), bb.max.clone()), cam);
+    if (hn.front && (hn.x0 < -margin || hn.x1 > margin || hn.y1 > margin)) ok = false;
+    if (!ba.isEmpty()) { const nb = ndcBox(ba, cam); if (nb.front) { const a = (Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)) * Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0))) / 4; if (a > maxArea) ok = false; } }
+  });
+  return ok;
+};
 /** a flat plate (a card) projected by its own corners: a world-axis box of a plate turned to a yawed camera over-states its size */
 const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
   m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!;
