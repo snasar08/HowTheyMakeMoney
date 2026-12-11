@@ -1,0 +1,167 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "presenting",
+   "shot": 0,
+   "frame": 24,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act walk_ring, pose walk)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 5,
+   "frame": 213,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act load_truck, pose walk)"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 10,
+   "frame": 441,
+   "detail": "face at -1.43,0.09"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 10,
+   "frame": 441,
+   "detail": "face circle at -1.43,0.09 radius 0.25 x / 0.14 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 10,
+   "frame": 441,
+   "detail": "head circle at -1.44,0.02 radius 0.34 x / 0.19 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 10,
+   "frame": 441,
+   "detail": [
+    -1.747,
+    -0.565,
+    -0.404,
+    0.284
+   ]
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 585,
+   "detail": "faces the lens with his hands on nothing for 63% of the last 1.4 s (> 40%): he presents instead of working (act walk_ring, pose walk)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 425,
+   "detail": "looks like shot 1: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 10.8,
+  "hero_pct_median": 37.150000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 3,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 1.391,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.11,
+   0
+  ],
+  "2": [
+   0.06,
+   1
+  ],
+  "3": [
+   0.3,
+   0
+  ],
+  "4": [
+   0.22,
+   2
+  ],
+  "5": [
+   0.4,
+   4
+  ],
+  "6": [
+   0.37,
+   4
+  ],
+  "7": [
+   0.24,
+   3
+  ],
+  "8": [
+   0.43,
+   3
+  ],
+  "9": [
+   0.18,
+   3
+  ],
+  "10": [
+   0.48,
+   1
+  ],
+  "11": [
+   0.29,
+   10
+  ],
+  "12": [
+   0.14,
+   3
+  ],
+  "13": [
+   0.22,
+   0
+  ],
+  "14": [
+   0.43,
+   13
+  ],
+  "15": [
+   0.28,
+   14
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 20,
+ "rendered": 12
+}
