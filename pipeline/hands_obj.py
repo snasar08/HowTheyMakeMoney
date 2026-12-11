@@ -122,10 +122,20 @@ def occ_bad(view: str, spot: str) -> bool:
     return bool(e) and int(e.get("n") or 0) > 0
 
 
+NEAR_LIMIT = 0.02                    # the gate's NEAR_SHARE_MAX (quality_gates.check_near)
+
+
+def near_bad(view: str, spot: str) -> bool:
+    """Dec 11 (tea228 shot 6, cocoa230 shot 6: a scenery box 1.0 / 1.2 m from the lens covering 2-3% of an insert, near_intrusion): an insert camera + work place whose measured picture had a foreign thing near the lens (share > the gate's 2%) is never planned again"""
+    e = (_tab().get("near") or {}).get(occ_key(view, spot))
+    return bool(e) and float(e["max"]) > NEAR_LIMIT
+
+
 def learn(probes: list, shots: list) -> int:
     """add the facts of one render (probe.json + the plan's shots) to the table; returns the number of samples"""
     tab = load()
     obj, fore, head, occ = tab.setdefault("obj", {}), tab.setdefault("fore", {}), tab.setdefault("head", {}), tab.setdefault("occ", {})
+    near = tab.setdefault("near", {})
     n = 0
     samples: dict = {}
     for p in probes:
@@ -148,6 +158,8 @@ def learn(probes: list, shots: list) -> int:
         ws = o.get("wsize")
         if ws and len(ws) == 3 and ws[1]:
             samples.setdefault(("o", key_of_arg(kind, arg)), []).append((float(ws[1]), max(float(ws[0]), float(ws[2]))))
+        if arg.get("spot") and arg.get("view") and (p.get("near") or {}).get("share") is not None:      # the foreign-near share of this insert camera + place
+            samples.setdefault(("n", occ_key(str(arg["view"]), str(arg["spot"]))), []).append(float(p["near"]["share"]))
         if o.get("fore") is not None and p.get("view_ok", True):
             samples.setdefault(("f", fore_key(str(shots[sh].get("view") or arg.get("view") or ""), kind, str(arg.get("sub") or ""), str(arg.get("pkg") or ""))), []).append(float(o["fore"]))
     for (what, key), vals in samples.items():
@@ -159,6 +171,9 @@ def learn(probes: list, shots: list) -> int:
                 k = min(old["n"], OBJ_PULL)
                 h, w = (old["h"] * k + h * len(vals)) / (k + len(vals)), (old["w"] * k + w * len(vals)) / (k + len(vals))
             obj[key] = {"h": round(h, 4), "w": round(w, 4), "n": (old["n"] if old else 0) + len(vals)}
+        elif what == "n":
+            old = near.get(key)
+            near[key] = {"max": round(max(([float(old["max"])] if old else []) + vals), 3), "n": (old["n"] if old else 0) + len(vals)}
         elif what == "c":
             old = occ.get(key)
             occ[key] = {"n": (int(old["n"]) if old else 0) + int(sum(vals)), "seen": (int(old["seen"]) if old else 0) + len(vals)}

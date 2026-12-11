@@ -21,6 +21,42 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
 };
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
+/** Dec 11 (tea228 / lemonade229 / cocoa230: wall_text_partial 1 + 1 + 3 shots, a sign 96 / 84 / 72 / 48% in the frame or half behind his head): wall text (userData.wallText) is WHOLE or ABSENT in every drawn frame, by construction.
+ *  The gate's own measure (probeFrame `signs`: a 10 x 5 ray grid over the sign, a cell counts when it is inside the frame and no hero mesh is between it and the lens) is taken right before the draw; a sign with some but not all cells seen is hidden for that frame.
+ *  Runs in the renderer (Ah.tsx, HANDS) so the plan never needs to predict a sign: whatever the camera pan / pull-back did, the picture never shows half a sign. */
+export function hideClippedSigns(scene: THREE.Scene, cam: THREE.PerspectiveCamera, heroRoot?: THREE.Object3D): number {
+  scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  const signs: THREE.Mesh[] = [];
+  scene.traverse((o) => { if (o.userData.signHid) { o.visible = true; o.userData.signHid = false; } });
+  scene.traverse((o) => { const m = o as THREE.Mesh; if (o.userData.wallText && m.isMesh && visibleChain(o)) signs.push(m); });
+  if (!signs.length) return 0;
+  const hm: THREE.Object3D[] = []; heroRoot?.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) hm.push(o); });
+  const rc = new THREE.Raycaster(); let hid = 0;
+  for (const o of signs) {
+    const gp = (o.geometry as THREE.PlaneGeometry).parameters, N = 10, M = 5; let ok = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const pt = o.localToWorld(new THREE.Vector3(((i + 0.5) / N - 0.5) * gp.width, ((j + 0.5) / M - 0.5) * gp.height, 0)), q = pt.clone().project(cam);
+      if (q.z >= 1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue;
+      const d = pt.clone().sub(cam.position), L = d.length(); rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = Math.max(0, L - 0.02);
+      if (hm.length && rc.intersectObjects(hm, false).length) continue; ok++; }
+    if (ok > 0 && ok < N * M) { o.visible = false; o.userData.signHid = true; hid++; }
+  }
+  return hid;
+}
+
+/** Dec 11 (cocoa230 shot 13: a bystander cut by the frame edge in an insert, person_cut_edge): in a HANDS insert every background person (userData.extra) is WHOLE in the frame or ABSENT. The gate's own box (probeFrame `people`:
+ *  the screen box of the person's meshes, shadow blob left out) reaching past +-0.97 while overlapping the frame hides the person for that frame. Runs in the renderer, so no plan has to predict where a bystander stands. */
+export function hideClippedExtras(scene: THREE.Scene, cam: THREE.PerspectiveCamera): number {
+  scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  scene.traverse((o) => { if (o.userData.extraHid) { o.visible = true; o.userData.extraHid = false; } });
+  const tb = new THREE.Box3(), pb = new THREE.Box3(); let hid = 0; const cut: THREE.Object3D[] = [];
+  scene.traverse((o) => { if (!o.userData.extra || !visibleChain(o)) return; pb.makeEmpty();
+    o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.geometry.type === "CircleGeometry" && mt && mt.transparent) return; tb.setFromObject(m); if (!tb.isEmpty()) pb.union(tb); });
+    if (pb.isEmpty()) return; const nb = ndcBox(pb, cam); if (!nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1) return;
+    if (nb.x0 < -0.97 || nb.x1 > 0.97 || nb.y0 < -0.97 || nb.y1 > 0.97) cut.push(o); });
+  for (const o of cut) { o.visible = false; o.userData.extraHid = true; hid++; }
+  return hid;
+}
+
 export function probeFrame(p: ProbeIn) {
   const { scene, cam, hero } = p;
   scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -279,14 +315,15 @@ export function probeFrame(p: ProbeIn) {
     const cardS = new Set<THREE.Object3D>(p.cards);
     const okChain = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) { if (q.userData.noOcc || q.userData.stepObj || q.userData.insertRig || q.userData.noBox || heroS.has(q) || cardS.has(q)) return true; } return false; };
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return; cand.push(o); });
-    const hit = new Map<string, number>(); let n = 0, corner = [0, 0, 0, 0], cornerN = [0, 0, 0, 0], dMin = 99, who = "";
+    const hit = new Map<string, number>(); let n = 0, corner = [0, 0, 0, 0], cornerN = [0, 0, 0, 0], dMin = 99, who = "", whoAt: number[] = [], whoSz: number[] = [];
     for (let i = 0; i < GX; i++) for (let j = 0; j < GY; j++) {
       const nx = -1 + (2 * (i + 0.5)) / GX, ny = -1 + (2 * (j + 0.5)) / GY, d = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
       rc.set(cam.position, d); rc.near = 0; rc.far = NEAR_M; const hs = rc.intersectObjects(cand, false);
       const ci = (i < 2 ? 0 : i >= GX - 2 ? 1 : -1), cj = (j < 3 ? 0 : j >= GY - 3 ? 1 : -1), cq = ci < 0 || cj < 0 ? -1 : ci + 2 * cj; if (cq >= 0) cornerN[cq]++;
       const h = hs[0]; if (!h) continue; if (okChain(h.object)) continue;
       const nrm = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null; if (nrm && nrm.y > 0.7 && (h.object as THREE.Mesh).geometry.type !== "SphereGeometry") continue;   // a floor / table top seen from above
-      n++; if (cq >= 0) corner[cq]++; if (h.distance < dMin) { dMin = h.distance; who = (() => { const nm: string[] = []; for (let q: THREE.Object3D | null = h.object; q && nm.length < 5; q = q.parent) nm.push((q.name || (q as THREE.Mesh).geometry?.type || q.type) + (q.userData.extra ? "[extra]" : "")); return nm.join("<"); })(); } hit.set(who, (hit.get(who) ?? 0) + 1); }
-    out.near = { share: +(n / (GX * GY)).toFixed(3), corner: +Math.max(...corner.map((c, k) => (cornerN[k] ? c / cornerN[k] : 0))).toFixed(2), dist: +dMin.toFixed(2), name: who }; }
+      n++; if (cq >= 0) corner[cq]++; if (h.distance < dMin) { dMin = h.distance; { const wb = new THREE.Box3().setFromObject(h.object), wc = wb.getCenter(new THREE.Vector3()), ws = wb.getSize(new THREE.Vector3()); whoAt = [wc.x, wc.y, wc.z].map((v) => +v.toFixed(2)); whoSz = [ws.x, ws.y, ws.z].map((v) => +v.toFixed(2)); } who = (() => { const nm: string[] = []; for (let q: THREE.Object3D | null = h.object; q && nm.length < 5; q = q.parent) nm.push((q.name || (q as THREE.Mesh).geometry?.type || q.type) + (q.userData.extra ? "[extra]" : "")); return nm.join("<"); })(); } hit.set(who, (hit.get(who) ?? 0) + 1); }
+    out.near = { share: +(n / (GX * GY)).toFixed(3), corner: +Math.max(...corner.map((c, k) => (cornerN[k] ? c / cornerN[k] : 0))).toFixed(2), dist: +dMin.toFixed(2), name: who, at: whoAt, sz: whoSz }; }      // (Dec 11: where the intruder stands + its size, so the cause of a near_intrusion can be read off the probe)
+  { const pj = (globalThis as { __pixJ?: number }).__pixJ; if (pj !== undefined) out.pj = pj; }      // plan-pixel mode (scripts/planpix.mjs): the physical frame this probe belongs to
   console.log("AHPROBE " + JSON.stringify(out));
 }

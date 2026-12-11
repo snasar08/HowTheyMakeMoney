@@ -794,6 +794,7 @@ def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: lis
     then the least used place / surface / backdrop, then the smallest similarity. Returns (place, layout, surface, backdrop, predicted similarity) or None when there is no calibrated look for this theme."""
     if look is None or not look.ok:
         return None
+    from . import hands_obj
     from .hands_look import CONTRAST_BG, similarity
     side = cam_side(view)
     prev = hist[-1] if hist else None
@@ -809,6 +810,8 @@ def pick_ins_look(look, view: str, near: list, seen: list, hist: list, pool: lis
             for sf in SURFS:
                 for bg in (bgs if sp != "counter" else [None]):
                     if (sp, sf, bg) in exclude:
+                        continue
+                    if hands_obj.near_bad(view, sp):      # Dec 11: this camera + place showed a foreign thing near the lens (near_intrusion)
                         continue
                     h = look.look(view, sp, sf, bg)
                     if h is None:
@@ -1043,7 +1046,7 @@ def _views_for(kind: str, mid: bool, sub: str | None = None) -> list:
     if not mid:
         base = kind[len(ACT_PREFIX):] if kind.startswith(ACT_PREFIX) else kind
         low = [v for v in CLOSE_LOW if view_ok(v) and insert_ok(v, base)]
-        if sub is not None and base in ("serve", "pour", "open") and not low_flat(base, sub):      # Dec 11 (tea24 shot 2: a table-height camera saw the tea bag hand lifted above the cup, its sleeve across the top): a step whose hands work at different heights is shot from above
+        if sub is not None and not low_flat(base, sub):      # Dec 11 (tea228 shot 16: a WRITE insert from acthLb, pitch -16: hands 2.4 diameters apart + forearm 3.0 + a desk cylinder at the lens, 3 fails from one camera; the old rule listed serve / pour / open only): a table-height camera is for the cells in LOW_FLAT, every other step (write, cook, fold, press ...: one hand works above the other) is shot from above. Dec 11 (tea24 shot 2: a table-height camera saw the tea bag hand lifted above the cup, its sleeve across the top): a step whose hands work at different heights is shot from above
             low = []
         views = CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
         if base == "pour":

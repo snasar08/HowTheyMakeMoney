@@ -119,6 +119,21 @@ def main() -> int:
         Path(f"{prefix}plan.json").write_text(json.dumps({"fails": plan_fails, "notes": plan_notes}, indent=1, default=str), encoding="utf-8")
         tick("plan done")
     frames = job.get("frames", "auto")
+    if job.get("plan_pix", True) and job.get("script"):      # Dec 11 (H5, ported from LIVE L12): the PLAN CHECK before the render search: both gate frames of every shot drawn tiny IN THEIR SLOT with their probe (pipeline/plan_pix.py), the gate's probe + repeat rules on them, failing shots repaired from the search's levers; <prefix>plan.json gets px_fails
+        try:
+            from pipeline import plan_pix as pp
+            pj = json.loads(Path(props).read_text(encoding="utf-8"))
+            dl = T0 + min(budget * 0.3, 600.0)
+            rep = pp.check(pj["plan"], pj["ah"]["shots"], slots=slots, deadline=dl)
+            print(f"[plan_pix] {rep.get('frames')} of {rep.get('of')} shots drawn in {rep.get('seconds')} s: plan-time fails {sorted((f['shot'], f['rule']) for f in rep.get('fails', []))}", flush=True)
+            done = pp.repair(pj["ah"]["shots"], pj["plan"], rep, deadline=dl, slots=slots) if rep.get("fails") else []
+            if done:
+                Path(props).write_text(json.dumps(pj), encoding="utf-8")
+                Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+            Path(f"{prefix}px.json").write_text(json.dumps({"check": rep, "repaired": done}, indent=1, default=str), encoding="utf-8")
+        except Exception as e:  # noqa: BLE001
+            print(f"[plan_pix] skipped: {type(e).__name__}: {e}", flush=True)
+        tick("plan_pix done")
     if job.get("search"):      # the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
