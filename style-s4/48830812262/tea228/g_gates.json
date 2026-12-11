@@ -1,0 +1,47 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 1.6 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 9,
+   "frame": 246,
+   "detail": "a bystander's head shows over the furniture (head 100% seen, body 0% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 519,
+   "detail": "his head (nearer the camera) covers 10% of the step object (> 10%)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 15,
+   "frame": 519,
+   "detail": "a bystander's head shows over the furniture (head 100% seen, body 11% seen): a floating head; seat him in view or keep him out of the shot"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 4,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (0 s left, a round takes 502 s)"
+}
