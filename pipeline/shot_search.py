@@ -724,15 +724,43 @@ def _spread(rest: list, k: int) -> list:
 def build_variants_fn(plan: dict):
     """variants() for the BUILD planner: a room shot (act shot in the build room, not an insert, not a door shot, with a camera slot list) is tried with other camera slots: first the planner's own ranked list, then every other
     (size class x side x zone x hero position) whose act text is fully in frame and a carried piece reads, the widest head-box clearance first. The act, the line, the cards stay."""
-    from . import framing, toon
+    from . import framing, insert_fit, toon
     tried: dict = {}
 
     def eligible(s: dict) -> bool:
         a = s.get("act") or {}
         return bool(s.get("build") and not s.get("cam") and not a.get("pins") and a.get("kind") and a["kind"] not in toon.DOOR_ACTS and isinstance(s.get("alt"), dict) and s.get("slots"))
 
+    def insert_variants(shots: list, i: int, k: int) -> list:
+        """Dec 11 (B12, nintendo229 shot 6: the Famicom insert 'does not read', 35% of its pixels differ from the backdrop; the plan repair had NO lever on an insert, 'made 0'): an insert (act.pins) is tried on the OTHER table tone and in every other composition that fits its
+        product (insert_fit), each also on the other tone. The previews judge them with the gate's own rules (product_unreadable / small / cut / generic, repeated_inserts), the repair takes the best one."""
+        s = shots[i]
+        a = s.get("act") or {}
+        seen = tried.setdefault(("ins", i), {(a.get("comp"), a.get("pinsTop"))})
+        flip = lambda t: "dark" if t == "pale" else "pale"
+        combos, avoid = [(a.get("comp"), flip(a.get("pinsTop")))], [a.get("comp")]
+        for _ in range(6):
+            nc = toon.next_insert_comp(shots, i, avoid=tuple(avoid))
+            if nc in avoid:
+                break
+            avoid.append(nc)
+            combos += [(nc, a.get("pinsTop")), (nc, flip(a.get("pinsTop")))]
+        out = []
+        for comp, top in combos:
+            if len(out) >= k:
+                break
+            if (comp, top) in seen:
+                continue
+            seen.add((comp, top))
+            c = copy.deepcopy(s)
+            c["act"] = {**(insert_fit.apply(s, comp) if comp != a.get("comp") else dict(a)), "pinsTop": top}
+            out.append(c)
+        return out
+
     def variants(shots: list, i: int, k: int, rnd: int) -> list:
         s = shots[i]
+        if getattr(variants, "inserts", False) and (s.get("act") or {}).get("pins") and s.get("build") and (s.get("act") or {}).get("kind") == "show_product":
+            return insert_variants(shots, i, k)
         if not eligible(s):
             return []
         dump = lambda al: json.dumps(al, sort_keys=True)
@@ -801,6 +829,7 @@ def build_variants_fn(plan: dict):
     variants.wants_current = True
     variants.heads = {}
     variants.spread = False
+    variants.inserts = False      # (B12: the PLAN REPAIR turns it on: inserts get table-tone / composition candidates)
     return variants
 
 
@@ -898,6 +927,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
     gate.bind(plan, shots, slots, lambda: (dl, 0.0))
     variants = build_variants_fn(plan)
     variants.spread = True
+    variants.inserts = True
     base_rules = _plan_rules(orig, plan)
     repaired, rlog = [], []
     for ps in range(passes):

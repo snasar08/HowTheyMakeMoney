@@ -2489,7 +2489,7 @@ def ah_build(shots: list) -> None:
         if not b:
             continue
         n_room += 1
-        if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "cash_cart", "staff_in", "open_door"):
+        if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "hand_disc", "cash_cart", "staff_in", "open_door"):      # (Dec 11 B12: hand_disc keeps its clerk in frame, the aisle lens cannot)
             al = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
             fr_ = AISLE_FRS[n_aisle % len(AISLE_FRS)]      # Dec 11: the aisle lens cycles its size class (none / far / near / close) down the reel instead of repeating one head box every 4th shot
             n_aisle += 1
@@ -2550,6 +2550,10 @@ def ah_build(shots: list) -> None:
     for s in shots:      # Dec 10 (tt54: face_cut on shots 2 and 19, the same set person at the edge of the new right-side cameras; only the post-render autofix hid him, and the cloud gate runs one round): the build room is HIS place, the
         if s.get("build") and s.get("set") == "buildroom":      # set's other people are left out of every room shot from the start (a street / town shot keeps its people): a cut face cannot happen
             s["noBystanders"] = True
+    from . import framing as _fr
+    for s in shots:      # Dec 11 (B12, spotify231 shot 9: three hand_disc cuts in a row, the lenses that keep the clerk's whole head zone in frame are 4 and the head boxes of 3 cuts cannot all differ): a cut with no lens that shows its partner whole leaves the partner out
+        if s.get("build") and not s.get("cam") and (s.get("act") or {}).get("kind") in _fr.ACT_PEOPLE and not _fr.act_text_ok(s):      # (instead of a face cut at the frame edge)
+            s["noBystanders"] = s["hidePartner"] = True
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

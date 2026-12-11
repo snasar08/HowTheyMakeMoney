@@ -140,14 +140,22 @@ ACT_TEXT = {"watch_counter": [(-0.28, 1.36, -1.23), (1.88, 1.36, -1.23), (-0.28,
             "hand_disc": [(-0.6, 1.75, 0.3), (1.45, 1.75, -0.55)],      # (Dec 11, B11: the clerk behind the counter (acts/build.ts hand_disc, head at x 1.3) was hidden by noBystanders and is drawn now: he and the hero both stay in frame)
             "high_five": [(-0.7, 1.75, 0.0), (1.05, 1.75, -0.45), (0.2, 2.25, 0.1)]}      # Dec 11 (B11, nintendo229 last room shot: he high-fives NOBODY, the coworker stood outside a far / panned frame): both people (head height) and the hands' meeting point stay in frame; he walks in from x -1.6 and his mate from x 1.8 (acts/build.ts high_five), so the box is a little wider than their final spots      # (the counter face of acts/build.ts watch_counter: 2.16 x 1.08 at x 0.8, y 1.9, 1.5 m behind him)
 TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of air
+# Dec 11 (B12, cloud 48878163238: face_cut 34 on all 3 reels): the people an ACT brings are drawn since B11 (noBystanders spared them) but nothing kept them in frame. The gate (probe.ts faceCutChars) takes the TOP 30% of a person's bounding box (his raised arm
+# included) and wants it inside +-FACE_X (0.82) sideways and fully in the frame. These boxes are the partner's head zone relative to heroAt (x0, x1, y0, y1, z) over the whole act: hand_disc's clerk (x 1.3, right arm up to x 1.9 / y 2.2 for the cheer), high_five's mate
+# (walks in from x 1.8 to 0.95, hand up at x 0.2 / y 2.15). Only acts whose partner IS the point are here: the other act people (cut_ribbon's fans, staff_in's designers) stay hidden by noBystanders.
+ACT_PEOPLE = {"hand_disc": [(0.95, 2.0, 1.4, 2.3, -0.45)],
+              "high_five": [(0.15, 1.45, 1.45, 2.2, -0.45)]}
+FACE_X = 0.80      # NDC sideways limit of a partner's head zone (probe.FACE_MARGIN 0.82 less a hair); the top / bottom limit is the frame (0.96)
 
 
 def act_text_ok(s: dict) -> bool:
     """Dec 10 (Spotify cloud 48588032593 shot 11, text_off_screen: the counter screen half out of a CLOSE frame): the text an act draws stays inside the frame over the gate's frames"""
-    pts = ACT_TEXT.get((s.get("act") or {}).get("kind"))
+    kind = (s.get("act") or {}).get("kind")
+    pts = ACT_TEXT.get(kind)
     chars = s.get("chars") or []
-    if not pts or not chars or s.get("cam") or not s.get("build"):
+    if not (pts or ACT_PEOPLE.get(kind)) or not chars or s.get("cam") or not s.get("build"):
         return True
+    pts = pts or []
     at = (s.get("act") or {}).get("at") or chars[min(s.get("subject") or 0, len(chars) - 1)].get("at")
     if not isinstance(at, (list, tuple)):
         return True
@@ -162,6 +170,12 @@ def act_text_ok(s: dict) -> bool:
             nd.append((x, y))
         if cards and (s.get("act") or {}).get("kind") in TEXT_SIGN and _card_share(nd) > CARD_SIGN_AIR:
             return False
+        for x0, x1, y0, y1, z in ACT_PEOPLE.get(kind, []):      # the partner's head zone: all 4 corners sideways inside FACE_X, fully in the frame
+            for px in (x0, x1):
+                for py in (y0, y1):
+                    x, y, zz = facemap._ndc(pos, look, fov, (at[0] + px, at[1] + py, at[2] + z))
+                    if zz <= 0 or abs(x) > FACE_X or abs(y) > 0.96:
+                        return False
     return True
 
 

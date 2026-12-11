@@ -344,7 +344,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = 0.5;
   const clerk = makeExtra(partnerLook(c.seed + 1, "#8f5de5"));
-  clerk.root.position.set(c.heroAt[0] + 1.3, c.heroAt[1], c.heroAt[2] - 0.55); clerk.root.rotation.y = -0.45; c.root.add(clerk.root);
+  clerk.root.position.set(c.heroAt[0] + 1.3, c.heroAt[1], c.heroAt[2] - 0.55); clerk.root.rotation.y = -0.45; c.root.add(clerk.root); clerk.root.userData.actPartner = true;
   bx(G, 1.9, 0.95, 0.6, "#3a4a7a", 0.9, 0.475, -0.05); bx(G, 2.0, 0.19, 0.7, "#efe9d8", 0.9, 0.915, -0.05, 0.015);
   const game = new THREE.Group(); G.add(game);
   bx(game, 0.3, 0.42, 0.05, "#14141c", 0, 0, 0, 0.015); bx(game, 0.26, 0.26, 0.055, "#f2b630", 0, 0.04, 0, 0); bx(game, 0.26, 0.05, 0.06, "#e5233b", 0, -0.14, 0, 0);
@@ -371,7 +371,7 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2; c.root.add(mate.root);   // a step behind the hero line: his back never fills the lens   // Dec 11 (B11, nintendo229 last room shot: he high-fived NOBODY): the add call sat INSIDE this comment, so the coworker was never in the scene
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2; c.root.add(mate.root); mate.root.userData.actPartner = true;   // a step behind the hero line: his back never fills the lens   // Dec 11 (B11, nintendo229 last room shot: he high-fived NOBODY): the add call sat INSIDE this comment, so the coworker was never in the scene
   bx(G, 1.2, 0.17, 0.6, "#c79a62", 1.45, 0.725, -0.3, 0.02);      // Dec 11 (B10, ikea230 shot 22: this desk top seen edge-on = a flat bar across 37% of the frame, edge_on_slab): a thick top (the smallest extent is no longer under a quarter of the next) bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
   const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
   const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
@@ -690,10 +690,10 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       f.root.rotation.y = sitting ? PI : -PI / 2;
       f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "grin" : "smile");
     });
-    const give = seg(t, HAND - 0.9, HAND), sk = new Vec(mix(-0.3, 0.5, give), mix(1.25, 0.95, give) + (1 - give) * Math.sin(t * 8) * 0.07, mix(0.55, 0.0, give));
+    const give = seg(t, HAND - 0.9, HAND), sk = new Vec(mix(-0.3, 0.5, give), mix(1.25, 0.95, give) + Math.sin(t * 8) * (0.2 - 0.08 * give), mix(0.55, 0.0, give));   // Dec 11 (B12, spotify231 staff_in: idle 0.16 m / 0.6 s on 3 cuts, the table had NO start with all three windows moving): he waves the sketch the whole time (a 0.2 m bob while the designers arrive, 0.12 m as it is handed over), never a held pose
     sketch.visible = t > 0.1 && t < HAND + 1.6; sketch.position.copy(sk);
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, sk), seg(t, 0.0, 0.5)), [1, -0.6, -0.1]);
-    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    armW(hero, "l", rest(hero, "l", -0.3 + 0.12 * Math.sin(t * 6), 0.2 + 0.12 * Math.cos(t * 6)), [-1, -0.6, -0.1]);      // (his free hand waves the designers to their desks)
     const bob = Math.sin(t * 9); hero.root.position.y = c.heroAt[1] + Math.abs(bob) * 0.03; hero.root.position.x = c.heroAt[0] - 0.7 + bob * 0.08;
     star(t - HAND);
     return { pose: "stand", t, expr: he };

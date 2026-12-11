@@ -243,3 +243,19 @@ def test_the_plan_rules_a_pick_breaks_send_only_that_shot_back(tmp_path):
     shots[i]["act"] = {**shots[i]["act"], "kind": "stand"}      # a "pick" that leaves the hero with no action act
     assert ss._revert_plan_breaks(shots, orig, plan) == [i]
     assert shots[i]["act"]["kind"] == "show_product"
+
+
+def test_an_insert_that_does_not_read_gets_other_table_tones_and_compositions():
+    """Dec 11 (B12, nintendo229 shot 6: the Famicom insert did not read, the plan repair had no lever on an insert): variants offers the other tone and the other compositions that fit"""
+    import json
+    from pathlib import Path
+    from pipeline import shot_search
+    shots = json.loads((Path(__file__).resolve().parent.parent / "ci/gate_props/nintendo229.json").read_text(encoding="utf-8"))["ah"]["shots"]
+    i = next(j for j, s in enumerate(shots) if (s.get("act") or {}).get("pins") and s["act"].get("kind") == "show_product")
+    v = shot_search.build_variants_fn({})
+    assert not v(shots, i, 4, 1)      # (off by default: only the plan repair asks for insert candidates)
+    v.inserts = True
+    out = v(shots, i, 4, 1)
+    assert out and all(c["act"]["pins"] for c in out)
+    assert out[0]["act"]["pinsTop"] != shots[i]["act"].get("pinsTop") and out[0]["act"]["comp"] == shots[i]["act"]["comp"]
+    assert len({(c["act"]["comp"], c["act"]["pinsTop"]) for c in out}) == len(out)

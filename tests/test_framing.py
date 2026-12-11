@@ -71,7 +71,7 @@ def test_a_figure_card_never_sits_on_the_counter_board():
 
 def test_the_act_partner_stays_in_frame():
     """Dec 11 (B11, nintendo229 last room shot: he high-fived nobody): both people of a high_five / hand_disc stay in frame; the planner offers only lenses that show them"""
-    assert framing.act_text_ok(shot("high_five", yaw=0.25, dy=0.0, dx=0.0, fr=0.3, k=1.4))
+    assert framing.act_text_ok(shot("high_five", yaw=-0.6, dy=0.0, dx=0.0, fr=0.3, k=1.4))
     assert not framing.act_text_ok(shot("high_five", yaw=0.25, dy=0.2, dx=0.5, fr=0.58))
     assert not framing.act_text_ok(shot("hand_disc", yaw=0.25, dy=0.2, dx=-0.5, fr=0.58))
 
@@ -81,7 +81,18 @@ def test_the_act_partner_is_in_the_scene_and_not_hidden_as_a_bystander():
     ts = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert "mate.root.rotation.y = -1.2; c.root.add(mate.root);" in ts
     ah = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
-    assert "o.userData.actCast = true" in ah and "!o.userData.actCast && !cast.has(o)" in ah
+    assert "!o.userData.actPartner && !cast.has(o)" in ah and "actCast" not in ah
+    assert "clerk.root.userData.actPartner = true" in ts and "mate.root.userData.actPartner = true" in ts      # Dec 11 (B12): only the PARTNER the planner frames stays; cut_ribbon's fans / staff_in's designers are hidden like every bystander
+
+
+def test_the_partners_whole_head_zone_stays_inside_the_face_margin():
+    """Dec 11 (B12, cloud 48878163238: face_cut 34): the lenses that cut the clerk / mate in the cloud (the same alts, measured) are refused, the ones that showed them whole stay. nintendo229 shot 14 / ikea230 shots 19-22 / spotify231 shots 9, 10, 19 cut him; nintendo229 shots 12, 19 and spotify231 shot 8 did not"""
+    cut = [("hand_disc", dict(k=1.0, yaw=-0.25, dy=0.18, fr=0.54)), ("hand_disc", dict(k=1.0, yaw=-0.5, dy=-0.35)),
+           ("hand_disc", dict(k=1.0, yaw=-0.25, dy=0.2, fr=0.58)), ("high_five", dict(k=1.2, yaw=0.25, dy=0.05, fr=0.38)), ("hand_disc", dict(k=1.0, yaw=-0.25, dy=0.0, fr=0.42, camY=0.35)),
+           ("hand_disc", dict(k=1.4, yaw=0.6, dy=0.0, fr=0.3)), ("high_five", dict(k=1.0, yaw=-0.25, dy=0.0, fr=0.42, camY=0.35))]
+    shown = [("high_five", dict(k=1.4, yaw=-0.6, dy=0.0, fr=0.3)), ("hand_disc", dict(k=1.4, yaw=-0.6, dy=0.0, fr=0.3))]
+    assert not any(framing.act_text_ok(shot(k, **a)) for k, a in cut)
+    assert all(framing.act_text_ok(shot(k, **a)) for k, a in shown)
 
 
 def test_figure_lines_do_something_with_sales_before_they_watch_a_chart():
