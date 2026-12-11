@@ -4,6 +4,8 @@ Stills only: no voice / TTS (the props carry the shot timings), no upload, no po
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
+Job time (Dec 10): {"budget_min": 32, "confirm": "reuse" | "full"} - the plan-time framing gets at most 30% of the budget, the shot search stops (keeping its best plan so far) when its next render plus the confirm would pass the budget, the confirm render redoes only the gate
+  frames whose line changed after the search rendered them ("full" renders them all); RENDER_SLOTS (set by the workflow) = parallel stills.mjs processes. The log prints [budget] lines with the time each phase took.
 usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
        python ci/run_gate.py [ci/gate_job.json] --matrix      print the GitHub Actions matrix {"include": [{"idx": 0, "name": "..."}, ...]}
        python ci/run_gate.py [ci/gate_job.json] --prefix N    print reel N's prefix"""
@@ -11,7 +13,10 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
+
+T0 = time.time()      # the job's clock: "budget_min" (default 32) is the wall time of THIS script; the runner's setup (checkout, npm cache, apt, browser) and the collect step take ~6 more, so a job stays under 40 min
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import quality_gates as qg  # noqa: E402
@@ -71,11 +76,15 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
+    budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
+    slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
+    reuse = None
     if job.get("plan"):      # Dec 10 (WORLD): the plan-time framing (world_plan.solve: measuring runs of the real camera, ~7 tiny renders) runs in the job, for props written with WORLD_PLAN=0 (no local render needed)
         from pipeline import world_plan as wpl
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         if wpl.available():
-            r0 = wpl.solve(pj)
+            r0 = wpl.solve(pj, deadline=T0 + budget * 0.30)      # measuring runs stop at 30% of the budget: the part it has not solved is left to the shot search / the gate
             Path(props).write_text(json.dumps(pj), encoding="utf-8")
             Path(prefix).parent.mkdir(parents=True, exist_ok=True)
             Path(f"{prefix}world_plan.json").write_text(json.dumps(r0, indent=1, default=str), encoding="utf-8")
@@ -83,25 +92,38 @@ def main() -> int:
         else:
             print("[world_plan] not available in this job (no node_modules): plan skipped", flush=True)
         shots = pj["ah"]["shots"]
+        tick("plan done")
     if job.get("search"):      # Dec 10 (WORLD): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         Path(prefix).parent.mkdir(parents=True, exist_ok=True)
         if job.get("quick"):
             os.environ["QG_QUICK"] = "1"
-        rep = ss.run_world(pj, cache_dir=Path(prefix).parent / "search_cache")
+        rep = ss.run_world(pj, cache_dir=Path(prefix).parent / "search_cache", deadline=T0 + budget - 60)      # 60 s left for the verdict, the sheet and the collect step
+        reuse = rep.pop("_reuse", None) if job.get("confirm", "reuse") != "full" else None
+        rep.pop("_reuse", None)
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
-        print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("baseline", "final", "accepted", "unresolved", "why", "renders", "cached", "failed", "seconds", "rounds", "skipped")}, default=str), flush=True)
+        print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("baseline", "final", "accepted", "unresolved", "why", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still")}, default=str), flush=True)
         shots = pj["ah"]["shots"]
+        tick("search done")
     frames = job.get("frames", "auto")
     if frames == "auto":      # two frames per shot (25% and 60%), the same set the local gate runs use
         frames = ",".join(str(f) for f in qg.auto_frames(shots))      # qg.auto_frames: the same two frames the local loops, the planner and the shot search use
     if job.get("quick"):
         os.environ["QG_QUICK"] = "1"
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
-    v = qg.run_loop(props, prefix, str(frames), rounds=int(job.get("rounds", 1)))
+    v = None
+    if reuse and int(job.get("rounds", 0)) == 0:      # the search rendered the gate frames of this plan already: only the frames whose line changed afterwards are rendered again
+        scale = f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4"
+        fl0 = qg.quick_frames(qg.parse_frames(str(frames)), shots) if qg.quick_on() else qg.parse_frames(str(frames))
+        v = ss.confirm_reuse(props, prefix, fl0, reuse, scale, slots=slots)
+        if v:
+            print(f"[shot_search] confirm: {v.get('reused')} stills reused, {v.get('rendered')} rendered", flush=True)
+    if v is None:
+        v = qg.run_loop(props, prefix, str(frames), rounds=int(job.get("rounds", 1)))
+    tick("gate done")
     fl = qg.quick_frames(qg.parse_frames(frames), shots) if v.get("quick") else qg.parse_frames(frames)
     n = sheet(prefix, fl, f"{prefix}sheet.jpg")
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))

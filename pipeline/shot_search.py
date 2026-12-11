@@ -11,7 +11,10 @@ shot i but breaks shot i+1 (the SSIM repeat compares every shot with the earlier
     from pipeline import shot_search
     rep = shot_search.run_world(props)          # edits props in place (the parts of ah.shots[*].world.full), returns the report
     python -m pipeline.shot_search props.json [out.json]
-Env: SHOT_SEARCH=0 turns it off (toon plan, ci/run_gate.py; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot and round, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_SCALE (the gate's 0.4; QG_QUICK halves it), RENDER_SLOTS (batches rendered at once).
+TIME (Dec 10, job <= 40 min): every render is ~6.5 s per still on the cloud's software GL, so the search is bounded by a DEADLINE (run_world deadline= / SHOT_SEARCH_BUDGET seconds): before every round, group and candidate render it checks that the render plus the final
+confirm still fit, stops when they do not and keeps the best plan so far (accepted candidates are kept one by one). The final confirm render is cut to the frames whose line changed after they were rendered (confirm_reuse; the search already rendered the rest at the
+plan's final state), and the baseline / the confirm render split their frames over RENDER_SLOTS parallel stills.mjs processes. Later rounds try fewer candidates (SHOT_SEARCH_K_LATE) and the search stops after a round that took nothing.
+Env: SHOT_SEARCH=0 turns it off (toon plan, ci/run_gate.py; tests/conftest.py sets it); SHOT_SEARCH_K (candidates per shot and round, 5), SHOT_SEARCH_ROUNDS (3), SHOT_SEARCH_BUDGET (seconds the search may run, none = unlimited), SHOT_SEARCH_K_LATE (candidates per shot in rounds after the first, 3), SHOT_SEARCH_SCALE (the gate's 0.4; QG_QUICK halves it), RENDER_SLOTS (batches rendered at once).
 """
 from __future__ import annotations
 
@@ -68,8 +71,7 @@ def props_key(props: dict, frames: list, scale: str, src: str) -> str:
 
 # ---------------------------------------------------------------- rendering
 
-def stills_render(props: dict, frames: list, outdir: Path, scale: str) -> list:
-    """the real renderer (the same stills.mjs run_loop uses, probe on): writes outdir/r_<frame>.jpg, returns the probe list ([] when it did not run)"""
+def _stills_one(props: dict, frames: list, outdir: Path, scale: str) -> list:
     outdir.mkdir(parents=True, exist_ok=True)
     pf = (outdir / "props.json").resolve()
     pf.write_text(json.dumps(props), encoding="utf-8")
@@ -80,6 +82,27 @@ def stills_render(props: dict, frames: list, outdir: Path, scale: str) -> list:
         return json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
+
+
+def stills_render(props: dict, frames: list, outdir: Path, scale: str, par: int = 1) -> list:
+    """the real renderer (the same stills.mjs run_loop uses, probe on): writes outdir/r_<frame>.jpg, returns the probe list ([] when it did not run).
+    par > 1 (the baseline and the confirm render, when RENDER_SLOTS allows): the frames are split over par stills.mjs processes at once (each pays its own ~3.5 s bundle; each still costs the same, so it is ~par x faster)"""
+    par = max(1, min(par, len(frames) // 3 or 1))
+    if par <= 1:
+        return _stills_one(props, frames, outdir, scale)
+    chunks = [frames[i::par] for i in range(par)]      # interleaved: every chunk holds early and late frames (equal work)
+    outdir.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=par) as ex:
+        res = list(ex.map(lambda ic: _stills_one(props, ic[1], outdir / f"part{ic[0]}", scale), enumerate(chunks)))
+    probes: list = []
+    for i, r in enumerate(res):
+        for f in chunks[i]:
+            if (outdir / f"part{i}" / f"r_{f}.jpg").exists():
+                shutil.move(str(outdir / f"part{i}" / f"r_{f}.jpg"), str(outdir / f"r_{f}.jpg"))
+        probes += r
+    for i in range(par):
+        shutil.rmtree(outdir / f"part{i}", ignore_errors=True)
+    return sorted(probes, key=lambda p: p.get("f", 0))
 
 
 class Cache:
@@ -100,7 +123,7 @@ class Cache:
         return json.loads((self.dir(key) / "probes.json").read_text(encoding="utf-8"))
 
 
-def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, src: str, stats: dict) -> tuple:
+def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, src: str, stats: dict, par: int = 1) -> tuple:
     """-> (cache dir, probes of the frames) ; a missing frame (render failed) is simply absent from the probes"""
     key = props_key(props, frames, scale, src)
     d = cache.dir(key)
@@ -109,7 +132,11 @@ def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, s
         return d, cache.probes(key)
     tmp = cache.root / f"tmp_{os.getpid()}_{key}"
     shutil.rmtree(tmp, ignore_errors=True)
-    probes = render(props, frames, tmp, scale)
+    t0 = time.time()
+    par = par if render is stills_render else 1      # a stub render (tests) has no parallel mode
+    probes = render(props, frames, tmp, scale, par) if par > 1 else render(props, frames, tmp, scale)
+    stats["sec"] = stats.get("sec", 0.0) + (time.time() - t0) * (1 if par <= 1 else par)      # worker-seconds: per_frame() is the cost of one still on one slot
+    stats["frames"] = stats.get("frames", 0) + len(frames)
     got = {p.get("f") for p in probes}
     ok = [f for f in frames if (tmp / f"r_{f}.jpg").exists() and f in got]
     if len(ok) < len(frames):
@@ -120,6 +147,11 @@ def render_cached(props: dict, frames: list, cache: Cache, render, scale: str, s
     tmp.rename(d) if tmp.exists() else d.mkdir(parents=True, exist_ok=True)
     (d / "probes.json").write_text(json.dumps([p for p in probes if p.get("f") in ok]), encoding="utf-8")
     return d, [p for p in probes if p.get("f") in ok]
+
+
+def per_frame(stats: dict) -> float:
+    """seconds one still costs on one slot (measured over the renders so far, 8 s before the first); each render call also pays a ~4 s bundle, spread over its frames"""
+    return stats["sec"] / stats["frames"] if stats.get("frames") else 8.0
 
 
 # ---------------------------------------------------------------- the reel under search
@@ -138,6 +170,8 @@ class Reel:
         self.view.mkdir(parents=True, exist_ok=True)
         self.by: dict = {}
         self.part_of = {q["a"]: pi for pi, q in enumerate(self.full["parts"])}
+        self.shot_of = {f: i for i, fs in enumerate(self.of) for f in fs}
+        self.stamp: dict = {}      # gate frame -> signature of its line's parts when the frame was rendered (stale_frames)
 
     @property
     def prefix(self) -> str:
@@ -146,9 +180,20 @@ class Reel:
     def part(self, i: int) -> int | None:
         return self.part_of.get(self.shots[i]["a"])
 
-    def put(self, d: Path, probes: list, frames: list) -> None:
+    def sig(self, i: int) -> str:
+        """the framing of every part of shot i's LINE (parts of one line depend on each other's composition, the parts of other lines do not: the search's own assumption)"""
+        ln = self.shots[i]["world"]["line"]
+        return json.dumps([[q.get("comp"), q.get("off"), q.get("side")] for q in self.full["parts"] if q.get("line") == ln], sort_keys=True)
+
+    def stale_frames(self) -> list:
+        """gate frames whose line changed after they were rendered: the confirm render must redo these (the rest is what the final plan renders)"""
+        return [f for f in self.frames if self.stamp.get(f) != self.sig(self.shot_of[f])]
+
+    def put(self, d: Path, probes: list, frames: list, stamp: bool = True) -> None:
         for f in frames:
             shutil.copyfile(d / f"r_{f}.jpg", self.view / f"{f}.jpg")
+            if stamp:
+                self.stamp[f] = self.sig(self.shot_of[f])
         for p in probes:
             if p.get("f") in frames:
                 self.by[p["f"]] = p
@@ -165,11 +210,12 @@ class Reel:
         fs = self.of[i]
         keep = Path(tempfile.mkdtemp(prefix="ss_keep_"))
         old = {f: self.by.get(f) for f in fs}
+        oldst = {f: self.stamp.get(f) for f in fs}
         try:
             for f in fs:
                 if (self.view / f"{f}.jpg").exists():
                     shutil.copyfile(self.view / f"{f}.jpg", keep / f"{f}.jpg")
-            self.put(d, probes, fs)
+            self.put(d, probes, fs, stamp=False)
             yield
         finally:
             for f in fs:
@@ -179,6 +225,7 @@ class Reel:
                     self.by.pop(f, None)
                 else:
                     self.by[f] = old[f]
+                self.stamp[f] = oldst[f]
             shutil.rmtree(keep, ignore_errors=True)
 
 
@@ -260,21 +307,25 @@ def _lines_groups(todo: list, reel: Reel) -> list:
     return groups
 
 
-def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, log=print) -> dict:
-    """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report."""
+def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print) -> dict:
+    """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report.
+    deadline = time.time() by which the search AND the confirm render of the stale frames must be done (SHOT_SEARCH_BUDGET seconds from now when not given); None = no limit. rep["_reuse"] (not JSON: the caller pops it) feeds confirm_reuse."""
     t0 = time.time()
     try:
         k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
+        k_late = int(os.environ.get("SHOT_SEARCH_K_LATE", "3"))
         rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3"))
         scale = scale or os.environ.get("SHOT_SEARCH_SCALE") or (f"{0.4 * qg.QUICK_SCALE_FACTOR:g}" if qg.quick_on() else "0.4")
         render = render or stills_render
         slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
+        if deadline is None and os.environ.get("SHOT_SEARCH_BUDGET"):
+            deadline = t0 + float(os.environ["SHOT_SEARCH_BUDGET"])
         src = src_hash()
         work = Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search_world" / src
         cache = Cache(work / "cache")
-        stats = {"renders": 0, "cached": 0, "failed": 0}
+        stats = {"renders": 0, "cached": 0, "failed": 0, "sec": 0.0, "frames": 0}
         reel = Reel(props, work)
-        d0, p0 = render_cached(props, reel.frames, cache, render, scale, src, stats)
+        d0, p0 = render_cached(props, reel.frames, cache, render, scale, src, stats, par=slots)
         got = {p.get("f") for p in p0}
         if not all(f in got for f in reel.frames):
             return {"skipped": f"the baseline render is missing {len(set(reel.frames) - got)} of {len(reel.frames)} frames"}
@@ -282,18 +333,33 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
         v = reel.verdict()
         base = fails_of(v)
         rep: dict = {"baseline": _count(v), "accepted": [], "unresolved": [], "rounds": 0, "scale": scale}
-        log(f"[shot_search] baseline: {len(v['fails'])} fails {rep['baseline']}")
+        log(f"[shot_search] baseline: {len(v['fails'])} fails {rep['baseline']} ({stats['sec'] / max(1, slots):.0f} s, {per_frame(stats):.1f} s a still)")
         tried: dict = {}
+
+        def confirm_cost(extra=()) -> float:
+            """seconds the final confirm render needs: one bundle + the stale frames (plus `extra`, the frames a candidate would add) over the slots"""
+            n = len(set(reel.stale_frames()) | set(extra))
+            return 0.0 if not n else 5.0 + per_frame(stats) * n / max(1, min(slots, n // 3 or 1))
+
+        def fits(frames) -> bool:
+            """a render of `frames` (one slot) and then the confirm still end before the deadline"""
+            return deadline is None or time.time() + 4.0 + per_frame(stats) * len(frames) + confirm_cost(frames) <= deadline
+
         for rnd in range(rounds):
             by = fails_of(v)
             todo = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and reel.part(i) is not None and not set(by[i]) <= SKIP_RULES]
             if not todo:
                 break
+            if not fits(reel.of[todo[0]]):
+                rep["stopped"] = f"deadline before round {rnd}"
+                break
             rep["rounds"] = rnd + 1
-            cands = {i: variants(reel, reel.part(i), k, tried.setdefault(i, set())) for i in todo}
+            kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
+            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set())) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:
                 break
+            took = 0
             for g in _lines_groups(todo, reel):
                 nb = max(len(cands[i]) for i in g)
                 batches = [{reel.part(i): cands[i][j] for i in g if j < len(cands[i])} for j in range(nb)]
@@ -302,6 +368,9 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
 
                 def one(j, cur=cur, batches=batches, owners=owners):
                     fr = sorted({f for i in owners[j] for f in reel.of[i]})
+                    if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
+                        rep["stopped"] = f"deadline in round {rnd}"
+                        return None, []
                     return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
 
                 with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
@@ -310,7 +379,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     cur_total, cur_i = len(v["fails"]), len(by.get(i, []))
                     best = None
                     for j, (d, probes) in enumerate(res):
-                        if i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
+                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
                             continue
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
@@ -324,8 +393,13 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
                         reel.put(d, probes, reel.of[i])
                         v = reel.verdict()
+                        took += 1
                         rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
                         log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
+                if rep.get("stopped"):
+                    break
+            if rep.get("stopped") or not took:      # out of time, or a whole round took nothing: another round of the next-ranked candidates rarely pays for its renders
+                break
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
         rep["final"] = _count(v)
@@ -333,13 +407,56 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
         if reel.props is not props:
             props.clear()
             props.update(reel.props)
-        rep.update(stats, seconds=round(time.time() - t0, 1))
-        log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s)")
-        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 != "why"}
+        rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1))
+        log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s{', ' + rep['stopped'] if rep.get('stopped') else ''})")
+        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse")}
+        stale = reel.stale_frames()
+        rep["_reuse"] = {"dir": str(reel.view), "frames": list(reel.frames), "stale": stale, "probes": reel.probes(), "scale": scale}
+        log(f"[shot_search] confirm: {len(stale)} of {len(reel.frames)} gate frames changed since they were rendered")
         return rep
     except Exception as e:  # noqa: BLE001
         print(f"[shot_search] world search skipped: {type(e).__name__}: {e}", flush=True)
         return {"skipped": f"{type(e).__name__}: {e}"}
+
+
+def confirm_reuse(props_path: str, prefix: str, frames: list, reuse: dict, scale: str, slots: int = 1, render=None, log=print) -> dict | None:
+    """the confirm gate of a searched plan WITHOUT re-rendering what the search already rendered: the stills + probes of every gate frame whose line did not change since (rep["_reuse"]) are copied to <prefix><frame>.jpg, only the stale frames are
+    rendered (split over `slots` processes), then quality_gates.full_verdict judges all of it, exactly as run_loop does (rounds 0). -> the verdict (written to <prefix>gates.json), or None when it cannot be done (a different frame set / scale: the caller renders everything)"""
+    try:
+        if not reuse or str(reuse.get("scale")) != str(scale) or not set(frames) <= set(reuse.get("frames") or []):
+            return None
+        shots = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
+        stale = sorted(set(reuse.get("stale") or []) & set(frames))
+        have = {p.get("f"): p for p in reuse["probes"]}
+        view = Path(reuse["dir"])
+        keep = [f for f in frames if f not in stale and f in have and (view / f"{f}.jpg").exists()]
+        stale = sorted(set(frames) - set(keep))      # a missing frame is rendered too
+        Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+        probes = [have[f] for f in keep]
+        for f in keep:
+            shutil.copyfile(view / f"{f}.jpg", f"{prefix}{f}.jpg")
+        if stale:
+            props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+            tmp = Path(prefix).parent / "confirm_tmp"
+            shutil.rmtree(tmp, ignore_errors=True)
+            t0 = time.time()
+            render = render or stills_render
+            pr = render(props, stale, tmp, scale, slots) if render is stills_render else render(props, stale, tmp, scale)
+            log(f"[shot_search] confirm render: {len(stale)} stale frame(s) in {time.time() - t0:.0f} s ({len(keep)} reused)")
+            for f in stale:
+                if (tmp / f"r_{f}.jpg").exists():
+                    shutil.copyfile(tmp / f"r_{f}.jpg", f"{prefix}{f}.jpg")
+            probes += pr
+            shutil.rmtree(tmp, ignore_errors=True)
+        probes.sort(key=lambda p: p.get("f", 0))
+        Path(f"{prefix}probe.json").write_text(json.dumps(probes), encoding="utf-8")
+        v = qg.full_verdict(probes, prefix, shots)
+        v.update(round=0, quick=qg.quick_on(), reused=len(keep), rendered=len(stale))
+        Path(f"{prefix}gates.json").write_text(json.dumps(v, indent=1), encoding="utf-8")
+        return v
+    except Exception as e:  # noqa: BLE001
+        print(f"[shot_search] confirm_reuse skipped: {type(e).__name__}: {e}", flush=True)
+        return None
 
 
 def _count(v: dict) -> dict:
