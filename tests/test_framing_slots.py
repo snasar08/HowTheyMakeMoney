@@ -143,7 +143,10 @@ def test_back_view_gate_blocks_a_big_head_without_a_face():
     rules = lambda p: {f["rule"] for f in qg.check_hands([p], _mid_shots())}
     assert "back_view" in rules(_back_probe(73, 0.18))                    # tea22 shot 8: no face, 18% head
     assert "back_view" not in rules(_back_probe(61, 0.18))                # a face is visible: the head size is head_big's business
-    assert "back_view" not in rules(_back_probe(72, 0.105, over_box=[0.6, -0.4, 1.0, -0.1]))    # small head clear of the work = a shoulder shot
+    assert "back_view" in rules(_back_probe(67, 0.105, over_box=[0.6, -0.4, 1.0, -0.1]))       # tea23 shot 8: 10% back of head before the shelf (67 deg), clear of the work box, still rejected
+    assert "back_view" in rules(_back_probe(65, 0.172))                   # tea23 shot 12: 65 deg, 17%
+    assert "back_view" not in rules(_back_probe(61, 0.172))               # tea23 shot 15: 61 deg shows the face
+    assert "back_view" not in rules(_back_probe(72, 0.04, over_box=[0.6, -0.4, 1.0, -0.1]))     # a tiny head clear of the work = a shoulder shot
     assert "back_view" in rules(_back_probe(72, 0.105, over_box=[-0.5, -0.2, 0.2, 0.3]))        # small head over the work
 
 

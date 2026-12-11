@@ -191,7 +191,7 @@ OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
 HAND_OVERLAP_MIN = 0.002   # Dec 9 hand_contact: a hand / thumb sphere sits at least 2 mm INSIDE one of the object's part boxes at the shot's midpoint (not merely near it)
-FACE_VIS_MAX, BACK_HEAD_MAX, BACK_OVER_MAX = 65.0, 0.15, 0.05     # Dec 10 (tea22: 3 of 19 shots from behind, the back of his bald head over 17% of the frame and in front of the work): a mid whose lens is more than 65 deg off his facing shows no face = a back view; it is allowed only as a small shoulder shot: head outline <= 15% of the frame and no overlap with the work box
+FACE_VIS_MAX, BACK_HEAD_MAX, BACK_OVER_MAX = 63.0, 0.06, 0.03     # Dec 10 (tea22: back of a bald head 17%; tea23 shots 8 + 12: 10% and 17% back-of-head in front of the shelf, passed at 65 / 15% / 5%): measured on tea23, faces show at 55-61 deg (eye + nose seen) and hide at 65-67; a mid whose lens is more than 63 deg off his facing shows no face = a back view, allowed only as a tiny shoulder shot: head outline <= 6% of the frame and <= 3% overlap with the work box
 HEAD_SHARE_MAX, HEAD_OVER_MAX, HEAD_CLIP_MIN = 0.20, 0.10, 0.93   # Dec 10 (tea12 shots 9 + 12): a mid shows his head (outline incl. hair) at most 20% of the frame, and never in front of more than 10% of the work object; and it is never cut by the frame edge (>= 93% of its outline inside)
 FOREARM_MAX = 1.6          # Dec 9 forearm_long: the visible forearm (hand centre to the frame edge / its end) is at most 1.6 x the hand's diameter on screen
 THUMB_SAME = 7.0           # mean abs grey difference (0-255) of two 24x42 thumbnails below which two shots are the same picture
@@ -212,6 +212,10 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             if (rule, sh) not in seen:
                 seen.add((rule, sh))
                 fails.append({"rule": rule, "shot": sh, "frame": f, "detail": detail})
+        from . import hands as _hands
+        why_v = _hands.vessel_problem(kind, (shots[sh].get("act") or {}).get("arg") or {}, _hands.reel_drink(shots))      # Dec 10 (hands2g): a teacup on a saucer served lemonade
+        if why_v:
+            add("wrong_vessel", why_v)
         if close and o.get("share", 0) < OBJ_MIN_SHARE:
             add("obj_small", f"step object covers {o.get('share', 0) * 100:.1f}% of the frame (< 15%)")
         bx_ = o.get("box") or [0, 0, 0, 0]
