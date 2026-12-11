@@ -1,0 +1,29 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "looks like shot 3: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (128 s left, a round takes 413 s)"
+}
