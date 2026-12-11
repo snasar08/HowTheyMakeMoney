@@ -1,0 +1,92 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 278,
+   "detail": "a bystander covers 23% of the frame (> 20%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 294,
+   "detail": "a bystander covers 22% of the frame (> 20%)"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 13,
+   "frame": 643,
+   "detail": "act 'raise_trophy' in zone #1 was already played by shot 8 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 703,
+   "detail": "torso hue 194 sat 0.09 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 278,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 294,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 338,
+   "detail": "shot 6 looks like shot 0: blurred-picture difference 33.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 8: blurred-picture difference 31.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 11: blurred-picture difference 27.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 7: blurred-picture difference 21.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 60.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.18,
+  "jersey_colour_fails": 1
+ },
+ "round": 0,
+ "quick": false
+}

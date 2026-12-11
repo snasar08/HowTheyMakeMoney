@@ -1,0 +1,251 @@
+bundle 15.9s
+still 10 9.3s
+still 25 8.2s
+still 54 9.5s
+still 70 10.1s
+still 103 8.1s
+still 123 7.8s
+still 160 8.3s
+still 181 8.6s
+still 221 8.5s
+still 242 8.6s
+still 278 8.0s
+still 294 8.2s
+still 323 9.5s
+still 338 9.5s
+still 367 8.8s
+still 383 8.9s
+still 413 6.9s
+still 429 7.0s
+still 461 9.8s
+still 478 9.7s
+still 510 9.4s
+still 526 9.3s
+still 558 7.4s
+still 574 7.2s
+still 606 8.6s
+still 623 8.3s
+still 655 9.1s
+still 671 9.3s
+still 703 7.2s
+still 719 7.5s
+still 751 8.6s
+still 768 8.7s
+still 791 8.6s
+still 795 8.4s
+still 809 8.1s
+still 821 8.1s
+bundle 3.0s
+still 15 8.4s
+still 36 8.2s
+still 76 8.5s
+still 97 8.2s
+still 137 8.4s
+still 158 8.3s
+still 198 8.3s
+still 219 8.3s
+still 259 8.2s
+still 280 8.1s
+still 320 8.1s
+still 341 8.1s
+still 381 8.1s
+still 402 8.1s
+still 442 8.3s
+still 463 8.3s
+still 499 7.5s
+still 515 7.2s
+still 544 7.3s
+still 560 7.5s
+still 589 7.4s
+still 605 7.2s
+still 634 7.3s
+still 650 7.3s
+still 679 7.2s
+still 695 7.0s
+still 724 7.2s
+still 740 7.0s
+still 769 7.6s
+still 785 7.7s
+still 815 8.1s
+still 831 8.0s
+still 863 8.0s
+still 879 8.0s
+still 911 7.9s
+still 927 7.9s
+still 959 7.7s
+still 975 7.7s
+still 1007 8.1s
+still 1023 8.1s
+still 1055 7.9s
+still 1071 8.0s
+still 1103 7.8s
+still 1119 7.7s
+bundle 2.9s
+still 12 6.7s
+still 28 6.7s
+still 60 6.5s
+still 76 6.5s
+still 108 6.7s
+still 124 6.6s
+still 156 6.6s
+still 172 6.5s
+still 204 6.6s
+still 220 6.6s
+still 252 6.8s
+still 268 6.4s
+still 300 6.4s
+still 316 6.7s
+still 348 6.7s
+still 364 6.7s
+still 396 7.1s
+still 412 7.1s
+still 444 7.3s
+still 460 7.1s
+still 492 7.0s
+still 508 7.4s
+still 540 7.5s
+still 556 7.3s
+still 588 6.6s
+still 604 6.6s
+still 636 6.3s
+still 652 6.5s
+still 684 6.6s
+still 700 6.5s
+still 732 6.6s
+still 748 6.6s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed), unresolved [4, 5, 6, 10, 13, 14, 16]
+[shot_search]   why: {"4": ["repeated_shot"], "5": ["bystander_big", "bystander_big", "face_cut", "face_cut"], "6": ["repeated_shot"], "10": ["repeated_shot"], "13": ["repeated_shot"], "14": ["subject_occluded", "occlusion", "occlusion", "face_cut", "face_cut", "jersey_colour", "jersey_colour", "repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 1: 22 candidates (40 rendered, 0 cached, 0 failed), unresolved [5, 6, 8, 10, 13, 14, 16]
+[shot_search]   why: {"5": ["bystander_big", "bystander_big", "face_cut", "face_cut"], "6": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] round 2: 16 candidates (56 rendered, 0 cached, 0 failed), unresolved [5, 6, 10, 11, 13, 14, 16]
+[shot_search]   why: {"5": ["bystander_big", "bystander_big", "face_cut", "face_cut"], "6": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] {"changed": [8, 14], "unresolved": [5, 6, 10, 11, 13, 14, 16], "rounds": 3, "failing": [5, 6, 10, 11, 13, 14, 16], "renders": 56, "cached": 0, "failed": 0, "seconds": 899.7, "reverted": [4, 5]}
+bundle 2.9s
+still 10 7.6s
+still 25 7.6s
+still 54 8.7s
+still 70 8.7s
+still 103 7.4s
+still 123 7.4s
+still 160 7.8s
+still 181 8.1s
+still 221 7.9s
+still 242 8.0s
+still 278 7.4s
+still 294 7.8s
+still 323 8.9s
+still 338 9.0s
+still 367 8.3s
+still 383 8.2s
+still 413 6.7s
+still 429 6.6s
+still 461 9.4s
+still 478 9.1s
+still 510 8.7s
+still 526 9.0s
+still 558 6.8s
+still 574 6.8s
+still 606 8.1s
+still 623 7.9s
+still 655 8.5s
+still 671 8.4s
+still 703 6.6s
+still 719 6.8s
+still 751 8.1s
+still 768 8.0s
+still 791 7.9s
+still 795 8.1s
+still 809 7.6s
+still 821 7.5s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 278,
+   "detail": "a bystander covers 23% of the frame (> 20%)"
+  },
+  {
+   "rule": "bystander_big",
+   "shot": 5,
+   "frame": 294,
+   "detail": "a bystander covers 22% of the frame (> 20%)"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 13,
+   "frame": 643,
+   "detail": "act 'raise_trophy' in zone #1 was already played by shot 8 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 703,
+   "detail": "torso hue 194 sat 0.09 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 278,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 294,
+   "detail": "2 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 338,
+   "detail": "shot 6 looks like shot 0: blurred-picture difference 33.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 8: blurred-picture difference 31.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 11: blurred-picture difference 27.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 7: blurred-picture difference 21.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 60.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.18,
+  "jersey_colour_fails": 1
+ }
+}
