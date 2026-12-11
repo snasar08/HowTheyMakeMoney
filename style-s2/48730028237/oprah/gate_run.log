@@ -1,0 +1,252 @@
+bundle 33.0s
+bundle 36.0s
+bundle 39.2s
+still 10 27.8s
+still 13 31.5s
+still 12 34.6s
+still 25 28.3s
+still 31 29.4s
+still 29 31.2s
+still 56 31.1s
+still 66 31.3s
+still 61 29.8s
+still 76 30.2s
+still 84 29.1s
+still 77 31.1s
+still 112 27.6s
+still 118 35.5s
+still 108 34.7s
+still 130 28.8s
+still 136 35.0s
+still 124 34.3s
+still 164 33.7s
+still 170 35.8s
+still 153 36.5s
+still 182 34.6s
+still 188 36.9s
+still 168 34.7s
+still 217 36.3s
+still 214 32.0s
+still 197 32.7s
+still 235 33.3s
+still 219 33.2s
+still 213 31.4s
+still 268 31.8s
+still 235 38.0s
+still 244 34.3s
+still 284 32.7s
+still 247 25.7s
+still 262 26.3s
+bundle 7.1s
+bundle 7.3s
+bundle 7.7s
+still 13 28.3s
+still 14 31.0s
+still 11 31.9s
+still 31 27.2s
+still 34 31.7s
+still 26 32.2s
+still 65 33.9s
+still 57 29.4s
+still 69 31.2s
+still 83 31.8s
+still 75 30.6s
+still 85 32.0s
+still 116 31.9s
+still 111 31.1s
+still 118 35.2s
+still 132 31.6s
+still 131 29.9s
+still 136 35.3s
+still 161 34.4s
+still 166 34.4s
+still 170 35.4s
+still 182 33.7s
+still 176 34.8s
+still 188 35.0s
+still 215 34.2s
+still 207 35.2s
+still 223 32.6s
+still 233 32.9s
+still 225 36.4s
+still 241 31.9s
+still 267 34.6s
+still 259 31.4s
+still 274 34.1s
+still 285 32.3s
+still 277 32.6s
+still 290 31.0s
+bundle 10.1s
+bundle 9.3s
+bundle 8.1s
+still 11 30.0s
+still 13 32.2s
+still 11 33.5s
+still 27 31.6s
+still 31 33.7s
+still 27 34.3s
+still 56 32.8s
+still 64 33.6s
+still 56 34.4s
+still 71 33.7s
+still 80 32.7s
+still 71 33.7s
+still 103 31.3s
+still 109 33.7s
+still 103 29.1s
+still 123 31.5s
+still 124 32.5s
+still 123 30.2s
+still 158 30.7s
+still 156 31.4s
+still 157 33.1s
+still 174 31.8s
+still 176 30.3s
+still 173 32.9s
+still 207 35.0s
+still 211 31.6s
+still 202 34.1s
+still 227 33.4s
+still 225 36.7s
+still 217 31.3s
+still 260 35.8s
+still 259 35.2s
+still 247 35.3s
+still 277 34.2s
+still 278 35.6s
+still 263 32.9s
+bundle 6.4s
+still 13 13.4s
+still 31 13.4s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 436 s, 35.4 s a still), unresolved [1, 3, 7, 9, 10, 11, 12, 13, 14, 15]
+[shot_search]   why: {"1": ["repeated_shot"], "3": ["face_dark", "face_dark"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["face_dark", "face_dark"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["face_dark", "face_dark", "repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"]}
+[shot_search] round 1: 37 candidates (55 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1282 s, 33.9 s a still), unresolved [5, 9, 11, 12, 13, 16]
+[shot_search]   why: {"5": ["repeated_shot"], "9": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "16": ["repeated_shot"]}
+[shot_search] {"changed": [1, 3, 9, 10, 11, 13, 14], "unresolved": [5, 9, 11, 12, 13, 16], "rounds": 2, "stopped": "deadline in round 1: 37 of 56 candidates affordable (worst shots first)", "failing": [5, 9, 11, 12, 16], "renders": 55, "cached": 0, "failed": 0, "seconds": 1282.1, "per_still": 33.9, "reverted": [15]}
+[budget] search done: 1282 s of 1920 s
+bundle 6.8s
+bundle 7.7s
+bundle 7.9s
+still 10 28.4s
+still 25 31.0s
+still 56 32.0s
+still 76 30.7s
+still 112 28.7s
+still 130 29.8s
+still 164 35.5s
+still 182 36.5s
+still 217 37.1s
+still 235 37.6s
+still 268 35.4s
+still 284 34.6s
+still 333 36.2s
+still 316 37.8s
+still 365 36.0s
+still 381 35.0s
+still 428 35.4s
+still 412 37.8s
+still 457 36.0s
+still 472 36.2s
+still 501 37.6s
+still 517 31.5s
+still 548 39.8s
+still 566 39.7s
+still 600 27.8s
+still 653 28.6s
+still 618 30.6s
+still 671 29.0s
+still 723 37.0s
+still 705 37.5s
+still 757 35.5s
+still 801 33.7s
+still 775 35.9s
+still 806 30.4s
+still 834 27.5s
+still 822 25.7s
+[budget] gate done: 1704 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "face_dark",
+   "shot": 6,
+   "frame": 316,
+   "detail": "his face reads luma 41 (< 42) on a background of 64: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 600,
+   "detail": "his face reads luma 40 (< 42) on a background of 62: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 618,
+   "detail": "his face reads luma 40 (< 42) on a background of 61: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 13,
+   "frame": 653,
+   "detail": "his face reads luma 36 (< 42) on a background of 69: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 13,
+   "frame": 671,
+   "detail": "his face reads luma 36 (< 42) on a background of 69: too dark to read in this zone's light"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "shot 5 looks like shot 3: blurred-picture difference 26.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 472,
+   "detail": "shot 9 looks like shot 7: blurred-picture difference 26.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 566,
+   "detail": "shot 11 looks like shot 8: blurred-picture difference 30.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 618,
+   "detail": "shot 12 looks like shot 6: blurred-picture difference 30.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 10: blurred-picture difference 33.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 1: blurred-picture difference 30.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.8,
+  "hero_pct_median": 63.650000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ }
+}
