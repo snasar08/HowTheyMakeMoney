@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T01:27:58.627039+00:00",
+ "at": "2026-12-11T04:21:57.002033+00:00",
  "shorts": [
   {
    "video": "3rUxCn4xHJs",
@@ -20,7 +20,8 @@
     "length_bucket": "<30",
     "post_at": "2026-11-29T13:15:00-05:00",
     "post_slot": "13:15",
-    "score": 91
+    "score": 91,
+    "story_rules": "old"
    },
    "engagedViews": 747,
    "shares": 0,
@@ -44,47 +45,45 @@
    "drop_size": 18
   },
   {
-   "video": "tyQJcNfwAeI",
-   "title": "From Zero Scholarship Offers to $330 Million",
-   "views": 1181,
-   "avg_pct": 122.9,
-   "avg_seconds": 34,
+   "video": "PLGFv6MAndY",
+   "title": "Spotify Hands Almost 70% of Your Bill Away",
+   "views": 1183,
+   "avg_pct": 69.7,
+   "avg_seconds": 27,
    "tags": {
-    "script": "170",
-    "slug": "famous-josh-allen",
-    "topic": "Josh Allen",
-    "format": "famous",
+    "script": "181",
+    "slug": "pov-spotify-bill",
+    "topic": "Spotify",
+    "format": "pov",
     "visual_style": "lowpoly",
-    "theme": "bold_bright",
+    "theme": "dark_neon",
     "hook_style": "number",
-    "title_style": "number",
-    "length_s": 27.15,
-    "length_bucket": "<30",
-    "post_at": "2026-11-25T19:45:00-05:00",
-    "post_slot": "19:45",
-    "score": 92
+    "title_style": "statement",
+    "length_s": 38.39,
+    "length_bucket": "38+",
+    "post_at": "2026-12-07T20:15:00-05:00",
+    "post_slot": "20:15",
+    "score": 87,
+    "story_rules": "old"
    },
-   "engagedViews": 687,
+   "engagedViews": 660,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 58.2,
+   "stayed_pct": 55.8,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 27,
-    "YT_OTHER_PAGE": 11,
-    "EXT_URL": 1,
-    "SHORTS": 1140
+    "YT_SEARCH": 44,
+    "YT_OTHER_PAGE": 8,
+    "SHORTS": 1131
    },
-   "start": 191,
-   "q25": 145,
-   "q50": 117,
-   "q75": 110,
-   "end": 31,
-   "drop_at_pct": 95,
-   "drop_at_s": 26.3,
-   "drop_size": 62
+   "start": 138,
+   "q25": 87,
+   "q50": 67,
+   "q75": 57,
+   "end": 42,
+   "drop_at_pct": 15,
+   "drop_at_s": 5.8,
+   "drop_size": 15
   },
   {
    "video": "az04tgyHaks",
@@ -105,7 +104,8 @@
     "length_bucket": "38+",
     "post_at": "2026-12-02T12:00:00-05:00",
     "post_slot": "12:00",
-    "score": 88
+    "score": 88,
+    "story_rules": "old"
    },
    "engagedViews": 682,
    "shares": 0,
@@ -128,46 +128,46 @@
    "drop_size": 22
   },
   {
-   "video": "N4eIKmdC9To",
-   "title": "A Penny Costs 3.69 Cents to Make",
-   "views": 1158,
-   "avg_pct": 73.6,
-   "avg_seconds": 36,
+   "video": "xShDg4gFaKM",
+   "title": "LEGO Makes 36 Billion Bricks. You Get 4.5",
+   "views": 1120,
+   "avg_pct": 83.5,
+   "avg_seconds": 20,
    "tags": {
-    "script": "178",
-    "slug": "pov-penny",
-    "topic": "U.S. Mint",
-    "format": "pov",
+    "script": "166",
+    "slug": "whatif-lego-bricks",
+    "topic": "LEGO",
+    "format": "whatif",
     "visual_style": "lowpoly",
     "theme": "bold_bright",
     "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 49.82,
-    "length_bucket": "38+",
-    "post_at": "2026-11-25T12:15:00-05:00",
-    "post_slot": "12:15",
-    "score": 90
+    "title_style": "number",
+    "length_s": 23.26,
+    "length_bucket": "<30",
+    "post_at": "2026-12-05T19:45:00-05:00",
+    "post_slot": "19:45",
+    "score": 88,
+    "story_rules": "old"
    },
-   "engagedViews": 714,
+   "engagedViews": 549,
    "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 61.7,
+   "subscribersGained": 1,
+   "stayed_pct": 49.0,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 2,
-    "YT_SEARCH": 21,
-    "YT_OTHER_PAGE": 20,
-    "EXT_URL": 1,
-    "SHORTS": 1114
+    "YT_CHANNEL": 1,
+    "YT_SEARCH": 28,
+    "YT_OTHER_PAGE": 4,
+    "SHORTS": 1087
    },
-   "start": 129,
-   "q25": 90,
-   "q50": 71,
-   "q75": 60,
-   "end": 29,
-   "drop_at_pct": 90,
-   "drop_at_s": 44.0,
-   "drop_size": 21
+   "start": 150,
+   "q25": 107,
+   "q50": 80,
+   "q75": 67,
+   "end": 49,
+   "drop_at_pct": 19,
+   "drop_at_s": 4.6,
+   "drop_size": 15
   },
   {
    "video": "h-fO-Cuc0dY",
@@ -188,7 +188,8 @@
     "length_bucket": "<30",
     "post_at": "2026-11-29T20:45:00-05:00",
     "post_slot": "20:45",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 671,
    "shares": 0,
@@ -212,87 +213,6 @@
    "drop_size": 28
   },
   {
-   "video": "xShDg4gFaKM",
-   "title": "LEGO Makes 36 Billion Bricks. You Get 4.5",
-   "views": 1117,
-   "avg_pct": 83.5,
-   "avg_seconds": 20,
-   "tags": {
-    "script": "166",
-    "slug": "whatif-lego-bricks",
-    "topic": "LEGO",
-    "format": "whatif",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 23.26,
-    "length_bucket": "<30",
-    "post_at": "2026-12-05T19:45:00-05:00",
-    "post_slot": "19:45",
-    "score": 88
-   },
-   "engagedViews": 547,
-   "shares": 0,
-   "subscribersGained": 1,
-   "stayed_pct": 49.0,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 28,
-    "YT_OTHER_PAGE": 4,
-    "SHORTS": 1084
-   },
-   "start": 150,
-   "q25": 107,
-   "q50": 80,
-   "q75": 67,
-   "end": 49,
-   "drop_at_pct": 19,
-   "drop_at_s": 4.6,
-   "drop_size": 14
-  },
-  {
-   "video": "PLGFv6MAndY",
-   "title": "Spotify Hands Almost 70% of Your Bill Away",
-   "views": 1116,
-   "avg_pct": 69.2,
-   "avg_seconds": 26,
-   "tags": {
-    "script": "181",
-    "slug": "pov-spotify-bill",
-    "topic": "Spotify",
-    "format": "pov",
-    "visual_style": "lowpoly",
-    "theme": "dark_neon",
-    "hook_style": "number",
-    "title_style": "statement",
-    "length_s": 38.39,
-    "length_bucket": "38+",
-    "post_at": "2026-12-07T20:15:00-05:00",
-    "post_slot": "20:15",
-    "score": 87
-   },
-   "engagedViews": 627,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 56.2,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 18,
-    "YT_OTHER_PAGE": 7,
-    "SHORTS": 1091
-   },
-   "start": 138,
-   "q25": 87,
-   "q50": 67,
-   "q75": 56,
-   "end": 42,
-   "drop_at_pct": 15,
-   "drop_at_s": 5.6,
-   "drop_size": 16
-  },
-  {
    "video": "oEPXxOUL2D4",
    "title": "What If One Driver Did Every Uber Trip?",
    "views": 1110,
@@ -311,7 +231,8 @@
     "length_bucket": "<30",
     "post_at": "2026-11-27T20:15:00-05:00",
     "post_slot": "20:15",
-    "score": 89
+    "score": 89,
+    "story_rules": "old"
    },
    "engagedViews": 588,
    "shares": 0,
@@ -353,7 +274,8 @@
     "length_bucket": "<30",
     "post_at": "2026-11-26T20:00:00-05:00",
     "post_slot": "20:00",
-    "score": 89
+    "score": 89,
+    "story_rules": "old"
    },
    "engagedViews": 670,
    "shares": 0,
@@ -396,7 +318,8 @@
     "length_bucket": "30-38",
     "post_at": "2026-11-28T13:00:00-05:00",
     "post_slot": "13:00",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 660,
    "shares": 1,
@@ -420,6 +343,48 @@
    "drop_size": 17
   },
   {
+   "video": "69AHj72t_q8",
+   "title": "His Parents Put $245,573 Into Amazon",
+   "views": 1100,
+   "avg_pct": 88.9,
+   "avg_seconds": 24,
+   "tags": {
+    "script": "174",
+    "slug": "famous-jeff-bezos",
+    "topic": "Jeff Bezos",
+    "format": "famous",
+    "visual_style": "lowpoly",
+    "theme": "clean_navy",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 27.76,
+    "length_bucket": "<30",
+    "post_at": "2026-12-08T12:15:00-05:00",
+    "post_slot": "12:15",
+    "score": 90,
+    "story_rules": "old"
+   },
+   "engagedViews": 612,
+   "shares": 0,
+   "subscribersGained": 1,
+   "stayed_pct": 55.6,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 6,
+    "YT_OTHER_PAGE": 14,
+    "SHORTS": 1078,
+    "SOUND_PAGE": 2
+   },
+   "start": 141,
+   "q25": 109,
+   "q50": 90,
+   "q75": 73,
+   "end": 47,
+   "drop_at_pct": 91,
+   "drop_at_s": 24.6,
+   "drop_size": 9
+  },
+  {
    "video": "8-TucYdBfJY",
    "title": "Wemby's Plan: 10 Rings, Then the Moon",
    "views": 1078,
@@ -438,7 +403,8 @@
     "length_bucket": "38+",
     "post_at": "2026-11-30T13:30:00-05:00",
     "post_slot": "13:30",
-    "score": 94
+    "score": 94,
+    "story_rules": "old"
    },
    "engagedViews": 626,
    "shares": 0,
@@ -479,7 +445,8 @@
     "length_bucket": "38+",
     "post_at": "2026-11-28T20:30:00-05:00",
     "post_slot": "20:30",
-    "score": 89
+    "score": 89,
+    "story_rules": "old"
    },
    "engagedViews": 701,
    "shares": 0,
@@ -521,7 +488,8 @@
     "length_bucket": "30-38",
     "post_at": "2026-12-03T19:15:00-05:00",
     "post_slot": "19:15",
-    "score": 93
+    "score": 93,
+    "story_rules": "old"
    },
    "engagedViews": 609,
    "shares": 0,
@@ -544,6 +512,48 @@
    "drop_size": 26
   },
   {
+   "video": "Q0SBy-sf7nk",
+   "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
+   "views": 1032,
+   "avg_pct": 67.8,
+   "avg_seconds": 25,
+   "tags": {
+    "script": "146",
+    "slug": "plan-nintendo-race",
+    "topic": "Nintendo",
+    "format": "story",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 36.01,
+    "length_bucket": "30-38",
+    "post_at": "2026-12-06T20:00:00-05:00",
+    "post_slot": "20:00",
+    "score": 92,
+    "story_rules": "old"
+   },
+   "engagedViews": 488,
+   "shares": 0,
+   "subscribersGained": 0,
+   "stayed_pct": 47.3,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 2,
+    "YT_SEARCH": 15,
+    "YT_OTHER_PAGE": 13,
+    "SHORTS": 996
+   },
+   "start": 133,
+   "q25": 93,
+   "q50": 68,
+   "q75": 49,
+   "end": 22,
+   "drop_at_pct": 94,
+   "drop_at_s": 34.6,
+   "drop_size": 18
+  },
+  {
    "video": "4V-BHYEON7A",
    "title": "You're SGA. 1 Ring Isn't Enough.",
    "views": 1018,
@@ -562,7 +572,8 @@
     "length_bucket": "38+",
     "post_at": "2026-11-30T21:00:00-05:00",
     "post_slot": "21:00",
-    "score": 94
+    "score": 94,
+    "story_rules": "old"
    },
    "engagedViews": 648,
    "shares": 0,
@@ -604,7 +615,8 @@
     "length_bucket": "<30",
     "post_at": "2026-12-01T13:45:00-05:00",
     "post_slot": "13:45",
-    "score": 88
+    "score": 88,
+    "story_rules": "old"
    },
    "engagedViews": 596,
    "shares": 0,
@@ -646,7 +658,8 @@
     "length_bucket": "<30",
     "post_at": "2026-12-02T19:00:00-05:00",
     "post_slot": "19:00",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 455,
    "shares": 0,
@@ -686,7 +699,8 @@
     "length_bucket": "30-38",
     "post_at": "2026-12-03T12:15:00-05:00",
     "post_slot": "12:15",
-    "score": 92
+    "score": 92,
+    "story_rules": "old"
    },
    "engagedViews": 573,
    "shares": 0,
@@ -712,7 +726,7 @@
    "video": "bL7Em6J0Bck",
    "title": "From Selling Ice Pops to a $365 Million Deal",
    "views": 1005,
-   "avg_pct": 71.8,
+   "avg_pct": 71.7,
    "avg_seconds": 19,
    "tags": {
     "script": "173",
@@ -727,7 +741,8 @@
     "length_bucket": "<30",
     "post_at": "2026-12-05T12:45:00-05:00",
     "post_slot": "12:45",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 436,
    "shares": 0,
@@ -754,7 +769,7 @@
    "video": "qwiW-JeCegE",
    "title": "You're McDavid. 40 Assists in 22 Games.",
    "views": 1003,
-   "avg_pct": 95.0,
+   "avg_pct": 95.1,
    "avg_seconds": 26,
    "tags": {
     "script": "169",
@@ -769,7 +784,8 @@
     "length_bucket": "<30",
     "post_at": "2026-12-04T19:30:00-05:00",
     "post_slot": "19:30",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 518,
    "shares": 0,
@@ -788,7 +804,7 @@
    "q75": 77,
    "end": 66,
    "drop_at_pct": 17,
-   "drop_at_s": 4.7,
+   "drop_at_s": 4.6,
    "drop_size": 18
   },
   {
@@ -810,7 +826,8 @@
     "length_bucket": "<30",
     "post_at": "2026-12-04T12:30:00-05:00",
     "post_slot": "12:30",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 453,
    "shares": 0,
@@ -834,50 +851,10 @@
    "drop_size": 16
   },
   {
-   "video": "Q0SBy-sf7nk",
-   "title": "Switch 2 Sold 26.35 Million. Can It Catch 157?",
-   "views": 958,
-   "avg_pct": 66.1,
-   "avg_seconds": 24,
-   "tags": {
-    "script": "146",
-    "slug": "plan-nintendo-race",
-    "topic": "Nintendo",
-    "format": "story",
-    "visual_style": "lowpoly",
-    "theme": "bold_bright",
-    "hook_style": "number",
-    "title_style": "number",
-    "length_s": 36.01,
-    "length_bucket": "30-38",
-    "post_at": "2026-12-06T20:00:00-05:00",
-    "post_slot": "20:00",
-    "score": 92
-   },
-   "engagedViews": 459,
-   "shares": 0,
-   "subscribersGained": 0,
-   "stayed_pct": 47.9,
-   "traffic": {
-    "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 11,
-    "YT_OTHER_PAGE": 11,
-    "SHORTS": 936
-   },
-   "start": 131,
-   "q25": 91,
-   "q50": 66,
-   "q75": 47,
-   "end": 20,
-   "drop_at_pct": 94,
-   "drop_at_s": 34.1,
-   "drop_size": 17
-  },
-  {
    "video": "rjyJU6hYO5g",
    "title": "Tiger Woods: $40 Million at 20, Then $1 Billion",
-   "views": 843,
-   "avg_pct": 81.8,
+   "views": 934,
+   "avg_pct": 79.8,
    "avg_seconds": 22,
    "tags": {
     "script": "135",
@@ -892,23 +869,24 @@
     "length_bucket": "<30",
     "post_at": "2026-12-07T12:00:00-05:00",
     "post_slot": "12:00",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
-   "engagedViews": 389,
+   "engagedViews": 435,
    "shares": 0,
    "subscribersGained": 0,
-   "stayed_pct": 46.1,
+   "stayed_pct": 46.6,
    "traffic": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 14,
+    "YT_SEARCH": 19,
     "YT_OTHER_PAGE": 0,
-    "SHORTS": 829
+    "SHORTS": 915
    },
-   "start": 150,
-   "q25": 108,
-   "q50": 78,
-   "q75": 64,
-   "end": 54,
+   "start": 148,
+   "q25": 106,
+   "q50": 75,
+   "q75": 63,
+   "end": 52,
    "drop_at_pct": 3,
    "drop_at_s": 0.8,
    "drop_size": 13
@@ -932,7 +910,8 @@
     "length_bucket": "30-38",
     "post_at": "2026-11-27T12:45:00-05:00",
     "post_slot": "12:45",
-    "score": 95
+    "score": 95,
+    "story_rules": "old"
    },
    "engagedViews": 249,
    "shares": 0,
@@ -973,7 +952,8 @@
     "length_bucket": "38+",
     "post_at": "2026-11-26T12:30:00-05:00",
     "post_slot": "12:30",
-    "score": 94
+    "score": 94,
+    "story_rules": "old"
    },
    "engagedViews": 127,
    "shares": 0,
@@ -997,29 +977,44 @@
    "drop_size": 20
   },
   {
-   "video": "69AHj72t_q8",
-   "title": "His Parents Put $245,573 Into Amazon",
-   "views": 0,
-   "avg_pct": 0,
-   "avg_seconds": 0,
+   "video": "rlILU76lLEY",
+   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
+   "views": 259,
+   "avg_pct": 66.0,
+   "avg_seconds": 31,
    "tags": {
-    "script": "174",
-    "slug": "famous-jeff-bezos",
-    "topic": "Jeff Bezos",
-    "format": "famous",
+    "script": "141",
+    "slug": "plan-cade-perfect",
+    "topic": "Detroit Pistons",
+    "format": "story",
     "visual_style": "lowpoly",
-    "theme": "clean_navy",
-    "hook_style": "number",
+    "theme": "bold_bright",
+    "hook_style": "challenge",
     "title_style": "number",
-    "length_s": 27.76,
-    "length_bucket": "<30",
-    "post_at": "2026-12-08T12:15:00-05:00",
-    "post_slot": "12:15",
-    "score": 90
+    "length_s": 46.44,
+    "length_bucket": "38+",
+    "post_at": "2026-12-08T20:30:00-05:00",
+    "post_slot": "20:30",
+    "score": 90,
+    "story_rules": "old"
    },
-   "engagedViews": 0,
+   "engagedViews": 139,
    "shares": 0,
-   "subscribersGained": 0
+   "subscribersGained": 0,
+   "stayed_pct": 53.7,
+   "traffic": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 10,
+    "SHORTS": 249
+   },
+   "start": 135,
+   "q25": 86,
+   "q50": 55,
+   "q75": 45,
+   "end": 37,
+   "drop_at_pct": 17,
+   "drop_at_s": 8.0,
+   "drop_size": 19
   },
   {
    "video": "KwRnTSwv74A",
@@ -1040,32 +1035,86 @@
     "length_bucket": "<30",
     "post_at": "2026-12-09T12:30:00-05:00",
     "post_slot": "12:30",
-    "score": 90
+    "score": 90,
+    "story_rules": "old"
    },
    "engagedViews": 0,
    "shares": 0,
    "subscribersGained": 0
   },
   {
-   "video": "rlILU76lLEY",
-   "title": "52 Points, Zero Turnovers: Cade's Perfect Plan",
+   "video": "ZOs6IF-RDa0",
+   "title": "From Bagging Groceries to $232.5 Million",
    "views": 0,
    "avg_pct": 0,
    "avg_seconds": 0,
    "tags": {
-    "script": "141",
-    "slug": "plan-cade-perfect",
-    "topic": "Detroit Pistons",
-    "format": "story",
+    "script": "099",
+    "slug": "famous-bad-bunny",
+    "topic": "Bad Bunny",
+    "format": "famous",
     "visual_style": "lowpoly",
     "theme": "bold_bright",
-    "hook_style": "challenge",
+    "hook_style": "surprise",
     "title_style": "number",
-    "length_s": 46.44,
+    "length_s": 28.71,
+    "length_bucket": "<30",
+    "post_at": "2026-12-10T21:00:00-05:00",
+    "post_slot": "21:00",
+    "score": 89,
+    "story_rules": "old"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "4Zt4GVwtIcw",
+   "title": "Your 1 Coin Joins 1.5 Million Euros a Year",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "201",
+    "slug": "pov-trevi-fountain",
+    "topic": "Trevi Fountain",
+    "format": "pov",
+    "visual_style": "lowpoly",
+    "theme": "bold_bright",
+    "hook_style": "number",
+    "title_style": "number",
+    "length_s": 44.12,
     "length_bucket": "38+",
-    "post_at": "2026-12-08T20:30:00-05:00",
-    "post_slot": "20:30",
-    "score": 90
+    "post_at": "2026-12-10T12:45:00-05:00",
+    "post_slot": "12:45",
+    "score": 87,
+    "story_rules": "old"
+   },
+   "engagedViews": 0,
+   "shares": 0,
+   "subscribersGained": 0
+  },
+  {
+   "video": "kOO8TQNNIn0",
+   "title": "One Viewer Watching 95 Billion Hours of Netflix",
+   "views": 0,
+   "avg_pct": 0,
+   "avg_seconds": 0,
+   "tags": {
+    "script": "045",
+    "slug": "whatif-netflix",
+    "topic": "Netflix",
+    "format": "whatif",
+    "visual_style": "lowpoly",
+    "theme": "dark_neon",
+    "hook_style": "number",
+    "title_style": "statement",
+    "length_s": 27.89,
+    "length_bucket": "<30",
+    "post_at": "2026-12-09T20:45:00-05:00",
+    "post_slot": "20:45",
+    "score": 88,
+    "story_rules": "old"
    },
    "engagedViews": 0,
    "shares": 0,
