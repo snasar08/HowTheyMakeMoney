@@ -240,6 +240,11 @@ def looks_like(v: dict) -> dict:
     return out
 
 
+def _new_fail_keys(vj: dict, v: dict) -> set:
+    """(shot, rule) pairs the trial verdict `vj` fails that the current verdict `v` does not"""
+    return {(x["shot"], x["rule"]) for x in vj["fails"]} - {(x["shot"], x["rule"]) for x in v["fails"]}
+
+
 def fails_of(v: dict) -> dict:
     out: dict = {}
     for x in v["fails"]:
@@ -411,6 +416,8 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
                         tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
+                        if _new_fail_keys(vj, v):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
+                            continue
                         score = (tot, mine)
                         if best is None or score < best[0]:
                             best = (score, j, d, probes, cands[i][j])

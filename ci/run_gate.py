@@ -93,7 +93,7 @@ def main() -> int:
         from pipeline import world_plan as wpl
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         if wpl.available():
-            r0 = wpl.solve(pj, deadline=T0 + budget * 0.50)      # measuring runs stop at 50% of the budget (Dec 11 w10, cloud 48762743109: redbull stopped at 30% = 591 s with parts 10 / 13 / 15 never measured (out_of_time, tried 0 = the face_covered 3 + similar_shot 1 fails) while the shot search then used 800 s and accepted nothing in all three reels; a plan that settles sooner stops sooner): the part it has not solved is left to the shot search / the gate
+            r0 = wpl.solve(pj, deadline=T0 + min(budget * 0.50, 1400.0))      # measuring runs stop at half of the budget, at most 1400 s (Dec 11 w20 from HANDS H10: w19 run 48843209857 ended the plan at 963-986 s = the 32 min budget's half with redbull part 4 / mms parts 7, 8, 11, 12 out_of_time or unsolved, and the search then ran out of time (deadline in round 2) with repeats left; budget_min 44 gives the plan 1320 s and the search ~1260 s) (Dec 11 w10, cloud 48762743109: redbull stopped at 30% = 591 s with parts 10 / 13 / 15 never measured (out_of_time, tried 0 = the face_covered 3 + similar_shot 1 fails) while the shot search then used 800 s and accepted nothing in all three reels; a plan that settles sooner stops sooner): the part it has not solved is left to the shot search / the gate
             Path(props).write_text(json.dumps(pj), encoding="utf-8")
             Path(prefix).parent.mkdir(parents=True, exist_ok=True)
             Path(f"{prefix}world_plan.json").write_text(json.dumps(r0, indent=1, default=str), encoding="utf-8")

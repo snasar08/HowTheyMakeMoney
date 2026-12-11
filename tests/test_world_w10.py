@@ -18,7 +18,7 @@ def test_px_max_is_under_every_raw_score_whose_gate_repeat_failed():
 
 def test_the_plan_gets_half_the_job_budget():
     src = (ROOT / "ci/run_gate.py").read_text(encoding="utf-8")
-    assert "deadline=T0 + budget * 0.50" in src and "budget * 0.30" not in src
+    assert "deadline=T0 + min(budget * 0.50, 1400.0)" in src and "budget * 0.30" not in src
 
 
 def test_swing_judges_the_head_at_several_moments_and_keeps_the_fit_margin():
