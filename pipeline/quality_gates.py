@@ -571,7 +571,7 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
             seen_z.add(str(((s.get("build") or {}).get("theme") or {}).get("zone") or ""))
             if (s.get("act") or {}).get("pins"):
                 continue
-            z = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "")
+            z = str(((s.get("build") or {}).get("theme") or {}).get("zone") or "") + ("~corner" if ((s.get("build") or {}).get("theme") or {}).get("corner") else "")      # (Dec 11: a corner of a room - another layout / side of it - is its own place in the run)
             run = run + 1 if z == last else 1
             last = z
             if run > 2:

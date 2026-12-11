@@ -2297,7 +2297,7 @@ def live_set_zone(s: dict, z: dict, home: dict | None = None, visit: int = 0, to
     if not b:
         return
     th = dict(z.get("theme") or {})
-    if home and not z.get("kind"):
+    if home and not z.get("kind") and not z.get("corner"):
         th = dict(home)
     if visit:      # the zone is entered AGAIN later in the reel: another real layout variant of the same place (other back wall / floor pattern / ceiling / decor side), never the same background twice
         th["variant"] = (int(th.get("variant") or 0) + 2 * visit) % 5
@@ -2745,14 +2745,21 @@ def live_run_look(shots: list, zones: list) -> int:
             cand = [c for c in range(len(zones)) if c != s["zi"] and run_ok(c) and not taken(c) and live_zone_allows(kind, zones[c]) and all(zone_distance(zones[c], zones[x["zi"]]) >= ZONE_SIMILAR for x in near)]
             if cand:
                 c = max(cand, key=lambda c: min([zone_distance(zones[c], zones[x["zi"]]) for x in near] or [1.0]))
+                old_ = copy.deepcopy(s)
                 live_set_zone(s, zones[c], home, min(sum(1 for j in idx if j < i and shots[j]["zi"] == c), 2))
                 s["zi"] = c
-                n += 1
-                continue
+                if not run_cut_alike(p, s):      # (Dec 11: the zone row's colour is not always the shot's: a corner of the home room keeps the home colours - judged on the shot itself)
+                    n += 1
+                    continue
+                s.clear(); s.update(old_)
         if len(zones) >= 2 and s.get("zi") is not None and i in idx:      # Dec 10 (Oprah 12/13: a pair act cannot take the opposite camera side, every other zone is taken or too alike): the SAME zone in another TONE (live_set_zone visit) is a colour lever that adds no zone repeat
             old = copy.deepcopy(s)
-            for v in range(3):
-                live_set_zone(s, zones[s["zi"]], home, v)
+            zi_ = s["zi"]
+            others = [look_key(x) for j, x in enumerate(shots) if j != i and look_key(x) and look_key(x)[0] == zi_]
+            v0_ = int(((zones[zi_].get("theme") or {}) if zones[zi_].get("kind") or zones[zi_].get("corner") else home).get("variant") or 0)
+            ktry = [k for k in range(5) if (v0_ + 2 * k) % 5 not in {o[2] for o in others}] or [0]      # (Dec 11: a free tone + a free layout of the zone, so the look slots stay unique)
+            for tn_ in [x for x in range(1, LIVE_TONES) if x not in {o[1] for o in others}] + [x for x in range(1, LIVE_TONES) if x in {o[1] for o in others}]:      # (free tones first, then any: a pair that looks alike is worse than a repeated tone, look_slots tidies the ledger after)
+                live_set_zone(s, zones[zi_], home, ktry[0], tn_)
                 if not run_cut_alike(p, s):
                     break
             else:
@@ -2911,12 +2918,15 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
         done.add(key)
         c = copy.deepcopy(s)
         tone = lv[1] if (lv and lv[0] == "tone") else None
+        def free_visit(zz: int) -> int:      # the layout (visit k -> variant v0 + 2k) no OTHER shot of the zone uses (plan rule look_repeat)
+            used_v = {look_key(shots[q])[2] for q in idx if q != i and shots[q]["zi"] == zz and look_key(shots[q])}
+            v0 = int(((zones[zz].get("theme") or {}) if zones[zz].get("kind") or zones[zz].get("corner") else home).get("variant") or 0)
+            return next((k for k in range(5) if (v0 + 2 * k) % 5 not in used_v), min(sum(1 for q in idx if q < i and shots[q]["zi"] == zz), 4))
         if z is not None and z != s["zi"]:
-            visit = sum(1 for q in idx if q < i and shots[q]["zi"] == z)
-            live_set_zone(c, zones[z], home, min(visit, 4), tone)
+            live_set_zone(c, zones[z], home, free_visit(z), tone)
             c["zi"] = z
         elif tone is not None:
-            live_set_zone(c, zones[s["zi"]], home, min(sum(1 for q in idx if q < i and shots[q]["zi"] == s["zi"]), 4), tone)
+            live_set_zone(c, zones[s["zi"]], home, free_visit(s["zi"]), tone)
         if lv and lv[0] == "alt":
             side, kk, bg, pos = lv[1]
             desk = kind in ("sign_at_desk", "slap_card", "type_code")

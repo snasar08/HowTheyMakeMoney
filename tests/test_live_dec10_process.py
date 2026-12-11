@@ -109,10 +109,12 @@ def test_look_repeat_fails_a_zone_entered_twice_in_one_tone_or_layout():
 def test_spare_zones_give_a_reel_more_places_than_its_own_four():
     from pipeline import room_kits
     z = room_kits.live_zones({"name_sub": "singer"}, "music", {"main": "#e060a0", "accent": "#f0c36a", "variant": 1}, skin="#c68642")
-    assert len(z) == room_kits.LIVE_ZONES_MAX and len({x["kind"] for x in z}) == len(z)
+    assert len(z) == room_kits.LIVE_ZONES_MAX and len({x["id"] for x in z}) == len(z)
     spare = [x for x in z if x.get("spare")]
     assert spare and not any(re.search(x["rx"], "stage studio bus travel money") for x in spare)      # words never pick a spare zone
     assert all(x["kind"] != "field" and x.get("face", 255) >= room_kits.FACE_ZONE_MIN for x in spare)
+    assert all(x.get("corner") or x["kind"] in room_kits.LIVE_SPARE_KINDS for x in spare)      # only his own rooms' corners or a kind his lines talk about
+    assert all(x["kind"] in {y["kind"] for y in z if not y.get("spare")} or x["kind"] in room_kits.LIVE_SPARE_KINDS for x in spare) and not any(x["kind"] in ("board", "lab", "bus", "gym") and not x.get("corner") for x in spare)
     assert len({toon.live_tone(dict(z[1]["theme"]), n).get("wall") for n in range(toon.LIVE_TONES)}) == toon.LIVE_TONES
 
 
@@ -134,3 +136,4 @@ def test_real_live_reels_never_enter_a_zone_in_the_same_tone_or_layout_twice():
         shots = toon.ah_shots(plan, search=False)
         assert not toon.look_repeat_errors(shots), (f, toon.look_repeat_errors(shots)[:3])
         assert len(plan["live_zones"]) >= 5
+        assert all(z.get("corner") or z["kind"] in ("press", "studio", "mirror", "edit") for z in plan["live_zones"] if z.get("spare"))      # spare zones are corners of his own rooms or rooms his lines talk about

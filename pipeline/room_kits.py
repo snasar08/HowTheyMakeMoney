@@ -431,8 +431,23 @@ def zone_palette(kind: str, main: str, acc: str, sport: str | None = None) -> di
     return {}
 
 
+LIVE_SPARE_HITS = 3      # a spare kind needs this many DIFFERENT words of its table in the script
 LIVE_ZONES_MAX = 6      # Dec 11: a hero's place track = his own 3-4 zones + spare zones up to this many (more distinct places = fewer look-alike shots)
-LIVE_SPARE_KINDS = ("press", "board", "gym", "studio", "mirror", "edit", "lab", "bus")      # (a neutral room first; the tour bus / lab last)
+LIVE_SPARE_KINDS = ("press", "studio", "mirror", "edit")      # (candidates only, rooms any person has: a kind joins a hero's world when his script's lines say its words; never a boardroom / lab / bus / gym by money words alone)
+
+
+def _script_lines(script: dict):
+    """every line / sentence string of a script (scenes, hook, outro ...), for the zone-fit words check"""
+    if isinstance(script, dict):
+        for k, v in script.items():
+            if k in ("brand", "theme"):
+                continue
+            yield from _script_lines(v)
+    elif isinstance(script, list):
+        for v in script:
+            yield from _script_lines(v)
+    elif isinstance(script, str):
+        yield script
 
 
 def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, sport: str | None = None) -> list[dict]:
@@ -454,18 +469,30 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
         out.append({"id": zid, "kind": kind, "rx": rx, "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "" if kind else theme.get("kit", ""), "variant": (v0 + i) % VARIANTS} if kind else dict(home_theme)})
         if kind and skin:
             out[-1]["face"] = round(zone_face_luma(skin, kind), 1)      # Dec 10: the predicted face luma in this zone (toon.live_zone_allows refuses a zone under FACE_ZONE_MIN)
-    # Dec 11 (L3, repeated_shot 12 fails: 4 zones for 19 shots = every place 4-5 times, and the same place cannot be told apart by tone alone): SPARE zones. The line-to-place track never picks them by words (rx never matches);
-    # the planner (toon.live_look_slots / live_levers) moves shots into them so that no place hosts more shots than it has distinct tones. Only kinds not in use, never the outdoor field, never a zone too dark for his face.
+    # Dec 11 (L3, repeated_shot 12 fails: 4 zones for 19 shots = every place 4-5 times): SPARE zones, only ever parts of HIS OWN world (Sam: every person in their own place, every shot shows what the line says):
+    # (1) a kind of room his story really talks about (the kind's own words, from the LIVE_ZONES tables, appear in the script's lines) that his field's table does not list yet, face-lit, never the outdoor field;
+    # (2) CORNERS of his existing rooms: the same kind and kit, another layout variant (other wall / bench / floor pattern / centrepiece side). The line-to-place track never picks a spare (rx never matches);
+    # the planner (toon.live_look_slots / live_levers) moves shots there so no place hosts more shots than it has distinct tones + layouts.
+    words = " ".join(str(v) for v in _script_lines(script))
     have = {z["kind"] for z in out}
+    kind_rx = {r[1]: r[2] for rr in LIVE_ZONES.values() for r in rr if r[1]}
     for kind in LIVE_SPARE_KINDS:
         if len(out) >= LIVE_ZONES_MAX:
             break
-        if kind in have or (skin and zone_face_luma(skin, kind) < FACE_ZONE_MIN):
+        if kind in have or kind not in kind_rx or len(set(m.lower() for m in re.findall(kind_rx[kind], words, re.I))) < LIVE_SPARE_HITS or (skin and zone_face_luma(skin, kind) < FACE_ZONE_MIN):
             continue
         have.add(kind)
         row = {"id": "alt_" + kind, "kind": kind, "rx": r"$^", "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "", "variant": (v0 + len(out)) % VARIANTS}, "spare": True}
         if skin:
             row["face"] = round(zone_face_luma(skin, kind), 1)
+        out.append(row)
+    base_n, k = len(out), 0
+    while len(out) < LIVE_ZONES_MAX and k < 2 * base_n:      # corners, his real rooms first (home last-but-not-least: the brand room stays the first)
+        src = out[(k % base_n)]
+        k += 1
+        if src.get("spare") and src.get("corner"):
+            continue
+        row = {**src, "id": src["id"] + "_corner", "rx": r"$^", "spare": True, "corner": src["id"], "theme": {**src["theme"], "corner": True, "variant": (int(src["theme"].get("variant") or 0) + 1 + k // base_n) % VARIANTS}}
         out.append(row)
     return out
 
