@@ -1,0 +1,149 @@
+planpix 2 frames: bundle 33.8s, page+frames 37.9s
+planpix 8 frames: bundle 33.8s, page+frames 78.8s
+planpix 8 frames: bundle 33.8s, page+frames 79.5s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.4s
+bundle 28.8s
+bundle 28.9s
+still 10 20.0s
+still 13 24.2s
+still 12 26.0s
+still 25 19.5s
+still 31 24.0s
+still 29 25.2s
+still 56 29.8s
+still 66 28.8s
+still 61 26.2s
+still 76 28.5s
+still 77 26.0s
+still 84 28.5s
+still 112 19.2s
+still 108 23.2s
+still 118 25.3s
+still 130 21.3s
+still 124 21.6s
+still 136 27.9s
+still 164 25.7s
+still 153 25.4s
+still 170 27.9s
+still 182 28.6s
+still 168 24.8s
+still 188 29.1s
+still 217 25.9s
+still 197 20.6s
+still 214 24.8s
+still 213 21.3s
+still 235 24.3s
+still 219 22.9s
+still 268 23.6s
+still 244 27.0s
+still 235 27.0s
+still 284 25.5s
+still 262 26.0s
+still 247 12.6s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 447 s, 27.2 s a still), unresolved [6, 9, 10, 13, 14, 15, 16]
+[shot_search]   why: {"6": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"]}
+planpix 36 frames: bundle 0.9s, page+frames 44.6s
+planpix 36 frames: bundle 0.9s, page+frames 47.0s
+planpix 36 frames: bundle 0.9s, page+frames 55.8s
+planpix 12 frames: bundle 0.8s, page+frames 20.4s
+[shot_search] {"changed": [], "unresolved": [6, 9, 10, 13, 14, 15, 16], "rounds": 1, "failing": [6, 10, 13, 14, 16], "renders": 18, "cached": 0, "failed": 0, "seconds": 515.7, "per_still": 27.2}
+[budget] search done: 516 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (2.64 s a frame): repeated_shot at plan time [6, 10, 13, 14, 16], near [(6, 4, 34.07), (16, 10, 34.23), (9, 0, 34.45), (16, 0, 34.91), (9, 6, 35.09), (14, 0, 35.12), (14, 3, 35.58), (15, 1, 35.99)]
+planpix 36 frames: bundle 1.0s, page+frames 44.8s
+planpix 36 frames: bundle 0.9s, page+frames 49.8s
+planpix 36 frames: bundle 0.9s, page+frames 55.1s
+planpix 14 frames: bundle 0.8s, page+frames 15.9s
+[plan_pix] pass 0: candidates [(6, 30, 24, 40.9, 23), (10, 30, 24, 30.5, 0), (13, 30, 24, 38.6, 24), (14, 30, 24, 33.4, 0), (16, 30, 24, 34.8, 0)] (shot, tried, far, best distance, >= 35)
+planpix 36 frames: bundle 0.9s, page+frames 35.5s
+planpix 36 frames: bundle 0.9s, page+frames 41.3s
+planpix 36 frames: bundle 0.9s, page+frames 42.7s
+planpix 18 frames: bundle 0.8s, page+frames 13.6s
+[plan_pix] pass 1: candidates [(10, 46, 40, 32.7, 0), (14, 46, 40, 32.9, 0), (16, 46, 40, 34.8, 0)] (shot, tried, far, best distance, >= 35)
+planpix 36 frames: bundle 0.9s, page+frames 37.1s
+planpix 36 frames: bundle 0.9s, page+frames 43.4s
+planpix 36 frames: bundle 0.9s, page+frames 43.6s
+planpix 17 frames: bundle 0.9s, page+frames 13.7s
+[plan_pix] pass 2: candidates [(10, 46, 40, 30.5, 0), (14, 44, 40, 32.0, 0), (16, 46, 40, 34.8, 0)] (shot, tried, far, best distance, >= 35)
+[plan_pix] repaired [6, 13]; repeated_shot at plan time now [10, 14, 16]
+[budget] plan check done: 703 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.0s
+bundle 28.0s
+bundle 30.6s
+still 25 21.2s
+still 10 22.3s
+still 56 27.3s
+still 112 20.8s
+still 130 24.5s
+still 76 27.6s
+still 182 27.5s
+still 217 27.4s
+still 164 28.8s
+still 268 24.7s
+still 284 25.7s
+still 235 28.1s
+still 333 28.5s
+still 365 28.0s
+still 316 29.5s
+still 412 25.1s
+still 428 26.4s
+still 381 26.0s
+still 472 28.3s
+still 501 21.4s
+still 457 24.8s
+still 548 27.6s
+still 566 30.3s
+still 517 21.7s
+still 618 21.5s
+still 600 24.6s
+still 653 27.3s
+still 705 26.3s
+still 671 29.7s
+still 723 28.3s
+still 775 26.2s
+still 801 24.4s
+still 757 28.5s
+still 822 27.6s
+still 834 23.5s
+still 806 20.6s
+[budget] gate done: 1049 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 27.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 11: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 58.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ }
+}
