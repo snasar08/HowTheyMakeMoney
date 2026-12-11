@@ -1,0 +1,42 @@
+{
+ "changed": [
+  1,
+  4,
+  8,
+  12,
+  14,
+  22
+ ],
+ "unresolved": [
+  5,
+  7,
+  9,
+  10,
+  13,
+  15,
+  17,
+  18,
+  19,
+  20
+ ],
+ "rounds": 2,
+ "stopped": "deadline in round 1",
+ "failing": [
+  5,
+  7,
+  10,
+  15,
+  17,
+  18,
+  20
+ ],
+ "renders": 43,
+ "cached": 0,
+ "failed": 0,
+ "skipped": 6,
+ "seconds": 1353.3,
+ "per_still": 17.3,
+ "shots": 11,
+ "reverted": [],
+ "alts_changed": 6
+}

@@ -1,0 +1,247 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/230-build-ikea.json: planned with the current planner (24 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 41 s of 1920 s
+planpix 16 frames: bundle 26.4s, page+frames 108.4s
+planpix 16 frames: bundle 26.4s, page+frames 118.5s
+planpix 16 frames: bundle 26.4s, page+frames 119.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 24.8s
+bundle 25.1s
+bundle 25.2s
+still 18 17.3s
+still 18 18.8s
+still 10 24.9s
+still 24 18.9s
+still 30 20.2s
+still 25 24.3s
+still 59 18.4s
+still 68 18.5s
+still 59 17.3s
+still 65 18.4s
+still 79 17.4s
+still 84 16.9s
+still 99 17.9s
+still 117 17.4s
+still 127 17.8s
+still 105 17.8s
+still 121 16.9s
+still 146 18.1s
+still 134 16.0s
+still 155 16.5s
+still 187 18.0s
+still 150 16.1s
+still 159 16.2s
+still 196 18.6s
+still 182 17.4s
+still 193 17.8s
+still 232 18.7s
+still 199 18.1s
+still 197 18.2s
+still 231 16.2s
+still 240 19.2s
+still 230 17.4s
+still 247 15.3s
+still 276 17.5s
+still 234 17.1s
+still 285 10.6s
+bundle 19.8s
+still 18 8.0s
+still 22 8.0s
+still 47 8.1s
+still 61 8.1s
+still 88 8.3s
+still 102 8.4s
+still 128 8.1s
+still 142 8.1s
+still 167 8.2s
+still 178 8.2s
+still 200 10.8s
+still 211 10.6s
+[shot_search] round 0: 24 candidates (24 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19, 20, 22]
+planpix 48 frames: bundle 0.8s, page+frames 282.3s
+planpix 48 frames: bundle 0.8s, page+frames 282.5s
+planpix 48 frames: bundle 0.8s, page+frames 286.8s
+planpix 48 frames: bundle 1.2s, page+frames 287.7s
+planpix 48 frames: bundle 1.2s, page+frames 289.4s
+planpix 48 frames: bundle 1.2s, page+frames 295.5s
+planpix 14 frames: bundle 1.0s, page+frames 37.9s
+bundle 4.6s
+bundle 4.7s
+bundle 4.7s
+still 17 15.9s
+still 18 16.6s
+still 18 16.9s
+still 42 15.9s
+still 26 16.3s
+still 24 17.1s
+still 88 14.4s
+still 53 17.0s
+still 62 17.8s
+still 113 15.2s
+still 70 15.5s
+still 70 17.0s
+still 159 15.4s
+still 108 17.2s
+still 106 17.8s
+still 184 15.9s
+still 120 16.6s
+still 112 18.1s
+still 230 16.1s
+still 158 16.6s
+still 147 18.1s
+still 255 15.7s
+still 170 16.6s
+still 153 16.6s
+still 301 16.4s
+still 208 16.6s
+still 188 17.6s
+still 326 16.2s
+still 212 16.8s
+still 373 16.6s
+still 194 17.8s
+still 246 17.6s
+still 381 16.6s
+still 229 17.4s
+bundle 6.3s
+still 250 15.3s
+still 235 14.3s
+still 8 10.5s
+still 19 7.7s
+[shot_search] round 1: 25 candidates (43 rendered, 0 cached, 0 failed), unresolved [5, 7, 9, 10, 13, 15, 17, 18, 19, 20]
+[shot_search] {"changed": [1, 4, 8, 12, 14, 22], "unresolved": [5, 7, 9, 10, 13, 15, 17, 18, 19, 20], "rounds": 2, "stopped": "deadline in round 1", "failing": [5, 7, 10, 15, 17, 18, 20], "renders": 43, "cached": 0, "failed": 0, "skipped": 6, "seconds": 1353.3, "per_still": 17.3, "alts_changed": 6}
+[budget] search done: 1394 s of 1920 s
+planpix 12 frames: bundle 0.5s, page+frames 32.8s
+[plan_pix] 24 previews of 24 shots in 33.6 s (5.92 s a frame): gate rules at plan time [('repeated_shot', 5), ('repeated_shot', 7), ('repeated_shot', 10), ('repeated_shot', 20), ('same_zone', 15), ('same_zone', 17), ('same_framing', 5), ('same_framing', 10), ('same_framing', 20)]
+[plan_pix] repaired []; gate rules at plan time now [('repeated_shot', 5), ('repeated_shot', 7), ('repeated_shot', 10), ('repeated_shot', 20), ('same_zone', 15), ('same_zone', 17), ('same_framing', 5), ('same_framing', 10), ('same_framing', 20)]
+[budget] plan check done: 1428 s of 1920 s
+bundle 3.0s
+still 10 10.8s
+still 25 10.8s
+still 59 7.8s
+still 84 7.8s
+still 127 7.8s
+still 146 7.9s
+still 187 8.0s
+still 196 8.2s
+still 232 8.0s
+still 240 8.0s
+still 276 7.9s
+still 285 7.9s
+still 321 8.7s
+still 327 8.7s
+still 362 8.6s
+still 368 8.6s
+still 402 8.5s
+still 408 8.5s
+still 437 7.8s
+still 453 7.8s
+still 485 8.2s
+still 502 8.1s
+still 534 7.7s
+still 550 7.8s
+still 588 8.2s
+still 600 8.0s
+still 638 8.2s
+still 649 8.2s
+still 687 7.7s
+still 691 7.9s
+still 725 8.1s
+still 729 8.1s
+still 763 8.7s
+still 767 8.6s
+still 800 8.1s
+still 804 8.1s
+still 837 8.0s
+still 841 8.0s
+still 866 8.1s
+still 880 8.1s
+still 907 8.3s
+still 921 8.2s
+still 947 8.1s
+still 961 8.1s
+still 986 8.1s
+still 997 8.2s
+still 1019 10.6s
+still 1030 10.4s
+[budget] gate done: 1834 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 921,
+   "detail": "motion 0.145 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 276,
+   "detail": "his head sits where it did in shot 4 (centre -0.04,0.24 vs 0.00,0.32; size 0.24 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 725,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.79 > 0.7, head size 0.24 vs 0.24, facing 48.5 vs 33.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.85 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.55 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 362,
+   "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 9: SSIM 0.54 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 907,
+   "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.1,
+  "hero_pct_median": 53.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.145,
+  "jersey_colour_fails": 0
+ }
+}

@@ -1,0 +1,569 @@
+{
+ "fails": [],
+ "px_pairs": [
+  {
+   "i": 1,
+   "j": 0,
+   "ssim": 0.245,
+   "frame": 1.29,
+   "zone": 0.044,
+   "dr": 0.122,
+   "dang": 20.0
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "ssim": 0.358,
+   "frame": 3.435,
+   "zone": 0.695,
+   "dr": 0.259,
+   "dang": 25.5
+  },
+  {
+   "i": 3,
+   "j": 2,
+   "ssim": 0.375,
+   "frame": 1.878,
+   "zone": 0.615,
+   "dr": 0.188,
+   "dang": 25.0
+  },
+  {
+   "i": 4,
+   "j": 3,
+   "ssim": 0.109,
+   "frame": 1.667,
+   "zone": 0.518,
+   "dr": 0.068,
+   "dang": 37.0
+  },
+  {
+   "i": 5,
+   "j": 1,
+   "frame": 4.458,
+   "zone": 0.522,
+   "dr": 0.446,
+   "dang": 12.0
+  },
+  {
+   "i": 5,
+   "j": 3,
+   "ssim": 0.308,
+   "frame": 1.448,
+   "zone": 0.482,
+   "dr": 0.079,
+   "dang": 11.5
+  },
+  {
+   "i": 5,
+   "j": 4,
+   "ssim": 0.558,
+   "frame": 0.44,
+   "zone": 0.827,
+   "dr": 0.013,
+   "dang": 25.5
+  },
+  {
+   "i": 6,
+   "j": 2,
+   "frame": 2.869,
+   "zone": 0.602,
+   "dr": 0.287,
+   "dang": 31.0
+  },
+  {
+   "i": 7,
+   "j": 6,
+   "ssim": 0.467,
+   "frame": 2.171,
+   "zone": 0.665,
+   "dr": 0.217,
+   "dang": 29.5
+  },
+  {
+   "i": 8,
+   "j": 4,
+   "frame": 1.477,
+   "zone": 0.715,
+   "dr": 0.063,
+   "dang": 50.0
+  },
+  {
+   "i": 8,
+   "j": 5,
+   "frame": 1.257,
+   "zone": 0.76,
+   "dr": 0.051,
+   "dang": 24.5
+  },
+  {
+   "i": 9,
+   "j": 6,
+   "frame": 1.645,
+   "zone": 0.636,
+   "dr": 0.008,
+   "dang": 19.0
+  },
+  {
+   "i": 9,
+   "j": 7,
+   "ssim": 0.446,
+   "frame": 2.232,
+   "zone": 0.523,
+   "dr": 0.223,
+   "dang": 10.5
+  },
+  {
+   "i": 10,
+   "j": 6,
+   "frame": 0.703,
+   "zone": 0.617,
+   "dr": 0.0,
+   "dang": 34.5
+  },
+  {
+   "i": 10,
+   "j": 7,
+   "frame": 2.171,
+   "zone": 0.601,
+   "dr": 0.217,
+   "dang": 5.0
+  },
+  {
+   "i": 10,
+   "j": 9,
+   "ssim": 0.547,
+   "frame": 0.943,
+   "zone": 0.765,
+   "dr": 0.008,
+   "dang": 15.5
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "frame": 1.621,
+   "zone": 0.553,
+   "dr": 0.162,
+   "dang": 59.0
+  },
+  {
+   "i": 11,
+   "j": 9,
+   "ssim": 0.196,
+   "frame": 4.009,
+   "zone": 0.517,
+   "dr": 0.401,
+   "dang": 33.0
+  },
+  {
+   "i": 11,
+   "j": 10,
+   "ssim": 0.345,
+   "frame": 3.962,
+   "zone": 0.479,
+   "dr": 0.396,
+   "dang": 17.5
+  },
+  {
+   "i": 12,
+   "j": 10,
+   "ssim": 0.331,
+   "frame": 2.829,
+   "zone": 0.458,
+   "dr": 0.283,
+   "dang": 34.5
+  },
+  {
+   "i": 12,
+   "j": 11,
+   "ssim": 0.374,
+   "frame": 1.58,
+   "zone": 0.701,
+   "dr": 0.158,
+   "dang": 52.0
+  },
+  {
+   "i": 13,
+   "j": 9,
+   "frame": 0.415,
+   "zone": 0.625,
+   "dr": 0.008,
+   "dang": 26.0
+  },
+  {
+   "i": 13,
+   "j": 10,
+   "frame": 1.357,
+   "zone": 0.667,
+   "dr": 0.016,
+   "dang": 10.5
+  },
+  {
+   "i": 13,
+   "j": 11,
+   "ssim": 0.382,
+   "frame": 4.057,
+   "zone": 0.507,
+   "dr": 0.406,
+   "dang": 7.0
+  },
+  {
+   "i": 13,
+   "j": 12,
+   "ssim": 0.265,
+   "frame": 2.941,
+   "zone": 0.566,
+   "dr": 0.294,
+   "dang": 45.0
+  },
+  {
+   "i": 14,
+   "j": 11,
+   "frame": 1.557,
+   "zone": 0.526,
+   "dr": 0.124,
+   "dang": 29.0
+  },
+  {
+   "i": 15,
+   "j": 11,
+   "frame": 1.347,
+   "zone": 0.693,
+   "dr": 0.135,
+   "dang": 44.0
+  },
+  {
+   "i": 15,
+   "j": 12,
+   "frame": 2.714,
+   "zone": 0.628,
+   "dr": 0.271,
+   "dang": 8.0
+  },
+  {
+   "i": 15,
+   "j": 14,
+   "ssim": 0.131,
+   "frame": 1.517,
+   "zone": 0.771,
+   "dr": 0.012,
+   "dang": 15.0
+  },
+  {
+   "i": 16,
+   "j": 12,
+   "frame": 0.532,
+   "zone": 0.232,
+   "dr": 0.053,
+   "dang": 45.0
+  },
+  {
+   "i": 17,
+   "j": 13,
+   "frame": 0.083,
+   "zone": 0.839,
+   "dr": 0.004,
+   "dang": 10.0
+  },
+  {
+   "i": 17,
+   "j": 16,
+   "ssim": 0.267,
+   "frame": 2.574,
+   "zone": 0.368,
+   "dr": 0.257,
+   "dang": 10.0
+  },
+  {
+   "i": 18,
+   "j": 14,
+   "frame": 0.248,
+   "zone": 0.907,
+   "dr": 0.025,
+   "dang": 15.5
+  },
+  {
+   "i": 18,
+   "j": 15,
+   "frame": 1.76,
+   "zone": 0.681,
+   "dr": 0.037,
+   "dang": 30.5
+  },
+  {
+   "i": 19,
+   "j": 16,
+   "frame": 1.152,
+   "zone": 0.2,
+   "dr": 0.115,
+   "dang": 39.5
+  },
+  {
+   "i": 19,
+   "j": 17,
+   "ssim": 0.248,
+   "frame": 3.429,
+   "zone": 0.501,
+   "dr": 0.343,
+   "dang": 49.5
+  },
+  {
+   "i": 19,
+   "j": 18,
+   "ssim": 0.024,
+   "frame": 1.907,
+   "zone": 0.27,
+   "dr": 0.191,
+   "dang": 33.0
+  },
+  {
+   "i": 20,
+   "j": 16,
+   "frame": 0.267,
+   "zone": 0.325,
+   "dr": 0.023,
+   "dang": 5.5
+  },
+  {
+   "i": 20,
+   "j": 19,
+   "ssim": 0.271,
+   "frame": 0.942,
+   "zone": 0.484,
+   "dr": 0.094,
+   "dang": 34.0
+  },
+  {
+   "i": 21,
+   "j": 18,
+   "frame": 1.832,
+   "zone": 0.233,
+   "dr": 0.06,
+   "dang": 33.5
+  },
+  {
+   "i": 21,
+   "j": 19,
+   "ssim": 0.18,
+   "frame": 2.39,
+   "zone": 0.533,
+   "dr": 0.239,
+   "dang": 0.5
+  },
+  {
+   "i": 22,
+   "j": 20,
+   "ssim": 0.364,
+   "frame": 2.601,
+   "zone": 0.468,
+   "dr": 0.26,
+   "dang": 11.0
+  },
+  {
+   "i": 23,
+   "j": 22,
+   "ssim": 0.288,
+   "frame": 2.1,
+   "zone": 0.081,
+   "dr": 0.19,
+   "dang": 0.5
+  }
+ ],
+ "px_fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 362,
+   "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 9: SSIM 0.55 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 907,
+   "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 725,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.77 > 0.7, head size 0.24 vs 0.24, facing 48.5 vs 33.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.84 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 276,
+   "detail": "his head sits where it did in shot 4 (centre -0.04,0.24 vs 0.00,0.32; size 0.24 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  }
+ ],
+ "px_repaired": [],
+ "px_stats": {
+  "enabled": true,
+  "before": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 5,
+     "frame": 276,
+     "detail": "looks like shot 4: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 7,
+     "frame": 362,
+     "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 10,
+     "frame": 485,
+     "detail": "looks like shot 9: SSIM 0.55 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 20,
+     "frame": 907,
+     "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 15,
+     "frame": 725,
+     "detail": "same background zone, size class and facing as shot 14: background palette 0.77 > 0.7, head size 0.24 vs 0.24, facing 48.5 vs 33.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 17,
+     "frame": 800,
+     "detail": "same background zone, size class and facing as shot 13: background palette 0.84 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 5,
+     "frame": 276,
+     "detail": "his head sits where it did in shot 4 (centre -0.04,0.24 vs 0.00,0.32; size 0.24 vs 0.24): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 10,
+     "frame": 485,
+     "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 20,
+     "frame": 907,
+     "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+    }
+   ],
+   "frames": 24,
+   "of": 24,
+   "seconds": 33.6,
+   "per_frame": 5.92,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "after": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 5,
+     "frame": 276,
+     "detail": "looks like shot 4: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 7,
+     "frame": 362,
+     "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 10,
+     "frame": 485,
+     "detail": "looks like shot 9: SSIM 0.55 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 20,
+     "frame": 907,
+     "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 15,
+     "frame": 725,
+     "detail": "same background zone, size class and facing as shot 14: background palette 0.77 > 0.7, head size 0.24 vs 0.24, facing 48.5 vs 33.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 17,
+     "frame": 800,
+     "detail": "same background zone, size class and facing as shot 13: background palette 0.84 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 5,
+     "frame": 276,
+     "detail": "his head sits where it did in shot 4 (centre -0.04,0.24 vs 0.00,0.32; size 0.24 vs 0.24): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 10,
+     "frame": 485,
+     "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 20,
+     "frame": 907,
+     "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+    }
+   ],
+   "frames": 24,
+   "of": 24,
+   "seconds": 33.6,
+   "per_frame": 5.92,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "seconds": 33.7,
+  "stats": {
+   "frames": 362,
+   "sec": 2141.6000000000004,
+   "pages": 11,
+   "cached": 18
+  },
+  "error": null,
+  "reverted": []
+ }
+}

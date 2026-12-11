@@ -1,0 +1,202 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 921,
+   "detail": "motion 0.145 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 276,
+   "detail": "his head sits where it did in shot 4 (centre -0.04,0.24 vs 0.00,0.32; size 0.24 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 15,
+   "frame": 725,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.79 > 0.7, head size 0.24 vs 0.24, facing 48.5 vs 33.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.85 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.55 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 362,
+   "detail": "looks like shot 6: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 9: SSIM 0.54 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 907,
+   "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.1,
+  "hero_pct_median": 53.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.145,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.282,
+   0.044,
+   0.133
+  ],
+  "2": [
+   -0.405,
+   0.099,
+   0.179
+  ],
+  "3": [
+   -0.334,
+   0.189,
+   0.221
+  ],
+  "4": [
+   0.0,
+   0.325,
+   0.237
+  ],
+  "5": [
+   -0.044,
+   0.236,
+   0.24
+  ],
+  "6": [
+   0.003,
+   -0.102,
+   0.128
+  ],
+  "7": [
+   -0.307,
+   0.033,
+   0.164
+  ],
+  "8": [
+   -0.295,
+   0.33,
+   0.253
+  ],
+  "9": [
+   -0.326,
+   -0.104,
+   0.127
+  ],
+  "10": [
+   -0.138,
+   -0.101,
+   0.128
+  ],
+  "11": [
+   -0.36,
+   0.212,
+   0.212
+  ],
+  "12": [
+   -0.392,
+   0.075,
+   0.178
+  ],
+  "13": [
+   -0.409,
+   -0.108,
+   0.126
+  ],
+  "14": [
+   -0.049,
+   0.295,
+   0.242
+  ],
+  "15": [
+   -0.352,
+   0.352,
+   0.245
+  ],
+  "16": [
+   -0.41,
+   0.059,
+   0.169
+  ],
+  "17": [
+   -0.392,
+   -0.111,
+   0.126
+  ],
+  "18": [
+   0.0,
+   0.279,
+   0.236
+  ],
+  "19": [
+   -0.35,
+   0.132,
+   0.191
+  ],
+  "20": [
+   -0.357,
+   0.074,
+   0.173
+  ],
+  "21": [
+   -0.366,
+   0.326,
+   0.251
+  ],
+  "22": [
+   -0.186,
+   -0.096,
+   0.128
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
