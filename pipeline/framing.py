@@ -82,12 +82,18 @@ def neighbours(shots: list, i: int, heads: dict | None = None) -> list[tuple[int
     return out
 
 
+def fixed_shot(o: dict) -> bool:
+    """a shot whose camera no planner pass moves (an explicit camera, a door shot, the warehouse's down-the-aisle lens): the planner assigning the shots before it (before_only) must still keep clear of it"""
+    a = o.get("alt") or {}
+    return bool(o.get("cam") or (o.get("act") or {}).get("kind") in DOOR_HEAD or (a.get("dy") == -0.35 and abs(a.get("yaw") or 0) >= 0.5))
+
+
 def clearance(shots: list, i: int, alt: dict, heads: dict | None = None, before_only: bool = False) -> float:
     """the smallest gate distance between shot i (with `alt`) and its neighbours (9.0 when it has none)"""
     h = head_box(dict(shots[i], alt=alt))
     if h is None:
         return 9.0
-    ds = [distance(h, hn) for j, hn in neighbours(shots, i, heads) if not (before_only and j > i)]
+    ds = [distance(h, hn) for j, hn in neighbours(shots, i, heads) if not (before_only and j > i and not fixed_shot(shots[j]))]
     return min(ds) if ds else 9.0
 
 
@@ -192,7 +198,7 @@ def palette_clash(shots: list, i: int, alt: dict) -> bool:
         ang2 = _face_med(o)
         if ang is not None and ang2 is not None and abs(ang - ang2) > ZONE_ANG + 4:
             continue
-        if room_fit.clash(s, alt, o, o["alt"]):
+        if (is_close(alt) and is_close(o["alt"])) or room_fit.clash(s, alt, o, o["alt"]):      # Dec 11 (IKEA build2d same_zone 16 vs 13: table 0.71, gate 0.99): two close-ups of one size and facing are one background (the red wall) however the lens swings; the measured table reads low for them
             return True
     return False
 
@@ -212,6 +218,8 @@ def acceptable(shots: list, i: int, alt: dict) -> bool:
     for j in (i - 2, i - 1, i + 1, i + 2):
         if 0 <= j < len(shots) and toon._similar(dict(s, alt=alt), shots[j]):
             return False
+    if near_close(shots, i, alt) or front_over(with_alt(shots, i, alt), i):      # Dec 11: never two close-ups within 2 shots (repeated_shot), never a slot that takes the reel past the faces_lens quota
+        return False
     return True
 
 
@@ -242,9 +250,8 @@ FRONT_AIR = 4.0        # the model is within ~4 deg of the probe: a shot under F
 FRONT_SHARE = 0.46     # the gate fails more than 50% of the hero shots facing the lens: the planner stays under 46%
 
 
-def front_excess(shots: list) -> list[int]:
-    """Dec 10 (IKEA cloud: faces_lens, 14 of 24 shots; the gate only reports the most frontal ones past half, the autofix has to guess): the shots, most frontal first, that put the reel over FRONT_SHARE of its hero shots facing the lens, from the plan's own face model.
-    A hero shot the model does not cover (a walking act) counts in the total only; a door_wave ending counts as front (it faces the lens)."""
+def _front_rows(shots: list) -> list[tuple]:
+    """(face angle or None, shot index) of every hero shot the gate's faces_lens counts. A hero shot the model does not cover (a walking act) counts in the total only; a door_wave ending counts as front (it faces the lens)."""
     rows = []
     for i, o in enumerate(shots):
         if o.get("cam") or o.get("insert") or (o.get("act") or {}).get("pins") or not o.get("chars") or not o.get("build"):
@@ -253,9 +260,43 @@ def front_excess(shots: list) -> list[int]:
         if a is None and (o.get("act") or {}).get("kind") == "door_wave":
             a = 5.0
         rows.append((a, i))
+    return rows
+
+
+def front_excess(shots: list) -> list[int]:
+    """Dec 10 (IKEA cloud: faces_lens, 14 of 24 shots; the gate only reports the most frontal ones past half, the autofix has to guess): the shots, most frontal first, that put the reel over FRONT_SHARE of its hero shots facing the lens, from the plan's own face model."""
+    rows = _front_rows(shots)
     front = sorted((a, i) for a, i in rows if a is not None and a < FRONT_ANG + FRONT_AIR)
     keep = int(FRONT_SHARE * len(rows))
     return [i for _a, i in front[:max(0, len(front) - keep)]]
+
+
+def front_over(shots: list, i: int) -> bool:
+    """Dec 11 (Spotify build3d: the planner was inside the quota, shot_search + the autofix then took slots that face the lens, 11 of 21 = faces_lens): shot i faces the lens AND the reel has more of them than FRONT_SHARE allows.
+    Every slot picker (acceptable, the shot search's greedy) asks this with the candidate slot already in `shots`, so no later pass can push the reel over the quota."""
+    rows = _front_rows(shots)
+    front = [j for a, j in rows if a is not None and a < FRONT_ANG + FRONT_AIR]
+    return i in front and len(front) > int(FRONT_SHARE * len(rows))
+
+
+def with_alt(shots: list, i: int, alt: dict) -> list:
+    return shots[:i] + [dict(shots[i], alt=alt)] + shots[i + 1:]
+
+
+CLOSE_FR = 0.5      # a size class at or above this is a CLOSE-UP (hero >= half the frame)
+
+
+def is_close(alt: dict | None) -> bool:
+    return float((alt or {}).get("fr") or 0) >= CLOSE_FR
+
+
+def near_close(shots: list, i: int, alt: dict) -> bool:
+    """Dec 11 (IKEA build2d: repeated_shot 13 vs 12, every one of 15 candidate cameras failed it): a CLOSE-UP within 2 shots of another close-up is the same picture to the gate's 32x57 grayscale SSIM (measured, 24 stills: close next to close 16 of 22 over the 0.45 limit,
+    close-ups alone 9 of 21, any other size 8 of 40) whatever the side / swing / position: the hero fills the frame in front of the same wall. A slot that makes shot i a close-up beside another close-up is never offered."""
+    s = shots[i]
+    if not is_close(alt) or s.get("cam") or s.get("insert") or (s.get("act") or {}).get("pins"):
+        return False
+    return any(0 <= j < len(shots) and j != i and shots[j].get("build") and not shots[j].get("cam") and not (shots[j].get("act") or {}).get("pins") and is_close(shots[j].get("alt")) for j in (i - 2, i - 1, i + 1, i + 2))
 
 
 def balance_faces(shots: list) -> int:

@@ -2165,8 +2165,10 @@ def vary_room_mediums(shots: list) -> int:
             if c not in memo:
                 memo[c] = framing.clearance(shots, i, slot_alt(c), None, before_only=True)
             return memo[c]
-        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.palette_clash(shots, i, slot_alt(c)) and not any(_similar(dict(s, alt=slot_alt(c)), shots[j]) for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots))      # + Dec 10: never the look of a shot 2 either side (a door shot's fixed camera included): with the walking acts' face model half the slots are gone      # + Dec 10 (cloud same_zone, palette 0.74): a slot whose measured background palette repeats a similar-sized, same-facing shot within 4 is not taken either      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
+        face = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.near_close(shots, i, slot_alt(c)) and not framing.palette_clash(shots, i, slot_alt(c)) and not any(_similar(dict(s, alt=slot_alt(c)), shots[j]) for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots))      # + Dec 10: never the look of a shot 2 either side (a door shot's fixed camera included): with the walking acts' face model half the slots are gone      # + Dec 10 (cloud same_zone, palette 0.74): a slot whose measured background palette repeats a similar-sized, same-facing shot within 4 is not taken either      # Dec 10 (tt54 shot 14: a camera on his right + the act turning him away = 71 deg, face_hidden): a slot that would turn his face from the lens is never taken
+        nc = lambda c: framing.face_ok(dict(s, alt=slot_alt(c))) and not framing.near_close(shots, i, slot_alt(c))
         cands = ([c for c in fresh if clr(c) >= framing.CLASH_MARGIN and face(c)] or [c for c in pool_s if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN and face(c)]
+                 or [c for c in pool_s if clr(c) >= framing.CLASH_MARGIN and nc(c)] or [c for c in pool_s if clr(c) > framing.THIN_MARGIN and nc(c)]      # Dec 11 (IKEA 230 shots 4, 5: two close-ups in a row, the last fallback): when the strict tier is empty (fixed-camera shots around make every other lens 'similar') the shot still takes a lens that shows his face and is not a close-up beside a close-up (repeated_shot 73%)
                  or [c for c in fresh if clr(c) >= framing.CLASH_MARGIN] or [c for c in pool_s if not any(c[:3] == q[:3] for q in used[-4:]) and clr(c) >= framing.CLASH_MARGIN] or [max(fresh or pool_s, key=clr)])
         best = max(cands, key=score)
         used.append(best)
@@ -2204,7 +2206,7 @@ def repair_framing(shots: list) -> int:
     from . import framing
     n = 0
     def bad_now() -> set:
-        return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and (framing.palette_clash(shots, i, o["alt"]) or not framing.face_ok(o))})      # (Dec 10: + a face turned past FACE_LIMIT: a later pass (variety) may have swung the camera onto the side the act turns him away from)      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
+        return ({i for i, _j in framing.clashes(shots)} | {i for i, o in enumerate(shots) if o.get("alt") and o.get("slots") and not o.get("cam") and o.get("build") and not (o.get("act") or {}).get("pins") and (framing.palette_clash(shots, i, o["alt"]) or framing.near_close(shots, i, o["alt"]) or not framing.face_ok(o))})      # (Dec 10: + a face turned past FACE_LIMIT: a later pass (variety) may have swung the camera onto the side the act turns him away from)      # Dec 10: + the measured background palette (same_zone) once every neighbour has its slot
     for _ in range(4):
         bad = sorted(bad_now(), reverse=True)      # (the later shot of a clashing pair moves; the earlier one is settled)
         if not bad:

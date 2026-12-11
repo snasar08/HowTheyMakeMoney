@@ -237,11 +237,12 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     pick: dict = {}
     hard: set = set()
     frames_of = gate.frames_of
+    cur = shots      # what the variants see: the planner's list, from round 1 on (variants.wants_current) the list WITH the picks so far + their measured head boxes (variants.heads)
     for rnd in range(rounds):
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch, added = [], set()
         for i in want:
-            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(shots, i, k - 1 if rnd == 0 else k, rnd)) if not (lazy and rnd == 0) else [])
+            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(cur, i, k - 1 if rnd == 0 else k, rnd)) if not (lazy and rnd == 0) else [])
             for v in vs[:k + 1]:
                 key = cand_key(v, scale, tuple(frames_of(v)))
                 if key in keys[i]:
@@ -256,7 +257,10 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
         if rnd > 0 and not added:
             break      # the shots left have no fresh candidate: nothing more to render
         render_missing(plan, batch, cache, render, scale, frames_of, slots, stats)
-        pick, unresolved, hard = _greedy(n, pool, keys, cache, gate, frames_of)
+        pick, unresolved, hard = _greedy(n, pool, keys, cache, gate, frames_of, shots)
+        if getattr(variants, "wants_current", False):
+            cur = [copy.deepcopy(pool[i][pick[i]]) if i in pick else shots[i] for i in range(n)]
+            variants.heads = _measured_heads(pick, keys, cache)
         rep["rounds"] = rnd + 1
         log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed), unresolved {sorted(unresolved)}")
         if not unresolved:
@@ -272,11 +276,26 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     return rep
 
 
-def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
+def _measured_heads(pick: dict, keys: dict, cache: Cache) -> dict:
+    """{shot: (cx, cy, r)}: the head box the renderer MEASURED for every shot's pick (the planner's model is off by up to 0.1 NDC on acts where he moves; quality_gates.shot_heads, the gate's own median)"""
+    from . import quality_gates as qg
+    out = {}
+    for i, c in pick.items():
+        try:
+            h = qg.shot_heads([dict(p, shot=i) for p in cache.probes(keys[i][c])]).get(i)
+        except Exception:  # noqa: BLE001
+            h = None
+        if h:
+            out[i] = h
+    return out
+
+
+def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base: list | None = None):
     """walk the shots in order; every shot takes its best candidate judged against the shots already taken. A candidate is GOOD when it passes with the margin (tight); a shot whose only candidates fail the margin but pass the gate's own
     thresholds keeps the best of them. -> ({shot: candidate index}, {shots left with no candidate that passes the margin: they get fresh candidates}, {shots that fail the gate's own thresholds})"""
     earlier: list = []
     pick, bad, hard = {}, set(), set()
+    reel = list(base) if base is not None else None      # the reel as it stands: the planner's shots, each replaced by its pick as the walk goes (reel-wide rules: faces_lens)
     for i in range(n):
         evs = []
         for c, key in enumerate(keys[i]):
@@ -289,10 +308,15 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
             rec = {"i": i, "shot": sh, "probes": probes, "img": imgs[-1], "imgs": imgs}
             rec["kind"] = gate.kind(sh, probes)
             sf = [x["rule"] for x in gate.shot_fails(probes, sh, cache.prefix(key), imgs)]
+            if reel is not None and hasattr(gate, "reel_fails"):
+                sf += gate.reel_fails(reel[:i] + [sh] + reel[i + 1:], i)
             rf_t, worst = gate.repeat(i, rec, earlier, True)
             rf_l, _w = gate.repeat(i, rec, earlier, False)
             tight, loose = sf + rf_t, sf + rf_l
             evs.append((c, not tight, len(loose), len(tight), round(worst, 3), rec))
+            if os.environ.get("SHOT_SEARCH_DEBUG"):
+                a = sh.get("alt") or {}
+                print(f"[shot_search.debug] shot {i} cand {c} alt fr={a.get('fr')} yaw={a.get('yaw')} dx={a.get('dx')} camY={a.get('camY')} head={[round(x, 3) for x in (probes[-1].get('head') and (probes[-1]['head']['cx'], probes[-1]['head']['cy'], probes[-1]['head']['r'])) or []]} tight={tight} loose={loose} ssim={worst:.2f}", flush=True)
             if c == 0 and not tight:
                 break      # the planner's own choice passes with the margin: keep it
         if not evs:
@@ -300,6 +324,8 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
         good = [e for e in evs if e[1]]
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[4], e[0]))
         pick[i] = best[0]
+        if reel is not None:
+            reel[i] = best[5]["shot"]
         earlier.append(best[5])
         if not best[1]:
             bad.add(i)
@@ -433,6 +459,12 @@ class BuildGate:
         return out
 
     @staticmethod
+    def reel_fails(reel: list, i: int) -> list:
+        """the reel-wide rules a single shot's pixels cannot show: faces_lens (more than half of the hero shots facing the lens). Dec 11 (Spotify build3d 11 of 21): the search used to take any camera that cleared the neighbours and the quota was never asked"""
+        from . import framing
+        return ["faces_lens"] if framing.front_over(reel, i) else []
+
+    @staticmethod
     def _items(es: list) -> tuple:
         from . import quality_gates as qg
         shot_items, zone_items = [], []
@@ -499,17 +531,25 @@ def build_variants_fn(plan: dict):
         dump = lambda al: json.dumps(al, sort_keys=True)
         seen = tried.setdefault(i, {dump(s["alt"])})
         hard = lambda al: framing.act_text_ok(dict(s, alt=al)) and framing.carry_framed(dict(s, alt=al))
-        own = [al for al in s["slots"] if dump(al) not in seen and hard(al)]
         base = {dump(toon.slot_alt(c)) for c in toon.framing_pool()}
+        own_ids = {dump(al) for al in s["slots"]}
+        heads = getattr(variants, "heads", None) or None      # the neighbours' MEASURED head boxes (round 1 on): the planner's model is off by up to 0.1 NDC where he moves
         rest = []
-        for n, al in enumerate(toon.slot_alt(c) for c in (toon.framing_pool() + toon.fine_pool())):      # Dec 10 slot allocator: the in-between lenses (toon.fine_pool) are candidates too, after the base ones that clear the neighbours
-            if dump(al) in seen or any(dump(al) == dump(o) for o in own) or not hard(al):
+        # Dec 11 (IKEA build2d: 15 candidates for shot 13 were all close-ups beside a close-up, shot 20's all the same two head sizes): ONE joint ranking of the planner's own list and every other lens, in the order that matters to the gate:
+        # his face hidden / a close-up beside a close-up (repeated_shot) / the reel over the faces_lens quota / the measured background palette of a neighbour (same_zone) are last; then the head box clearing the neighbours with margin (measured boxes where known), widest first.
+        for n, al in enumerate(toon.slot_alt(c) for c in (toon.framing_pool() + toon.fine_pool())):
+            if dump(al) in seen or not hard(al):
                 continue
-            d = framing.clearance(shots, i, al, None)
-            rest.append((framing.face_ok(dict(s, alt=al)) is False, d < framing.CLASH_MARGIN, dump(al) not in base, -d, n, al))
-        rest.sort(key=lambda x: x[:5])
+            d = framing.clearance(shots, i, al, heads)
+            rest.append((framing.face_ok(dict(s, alt=al)) is False, framing.near_close(shots, i, al), framing.front_over(framing.with_alt(shots, i, al), i), framing.palette_clash(shots, i, al), d < framing.CLASH_MARGIN,
+                         dump(al) not in base, dump(al) not in own_ids, -d, n, al))
+        for al in s["slots"]:      # (a slot of the planner's list that is not in the pool grid keeps its place after the grid ones)
+            if dump(al) not in seen and hard(al) and not any(dump(al) == dump(x[9]) for x in rest):
+                d = framing.clearance(shots, i, al, heads)
+                rest.append((framing.face_ok(dict(s, alt=al)) is False, framing.near_close(shots, i, al), framing.front_over(framing.with_alt(shots, i, al), i), framing.palette_clash(shots, i, al), d < framing.CLASH_MARGIN, False, False, -d, 999, al))
+        rest.sort(key=lambda x: x[:9])
         out = []
-        for al in own + [x[5] for x in rest]:
+        for al in [x[9] for x in rest]:
             if len(out) >= k:
                 break
             seen.add(dump(al))
@@ -530,6 +570,8 @@ def build_variants_fn(plan: dict):
                     break
         return out
 
+    variants.wants_current = True
+    variants.heads = {}
     return variants
 
 
