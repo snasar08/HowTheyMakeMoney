@@ -556,6 +556,7 @@ def hands_variants_fn(plan: dict):
                     ca["arg"].pop(q, None)
                 ca["arg"]["sub"] = hands.MID_SUB.get(sub0, sub0)
                 ca["arg"]["hs"] = hs0
+                ca["arg"]["noextra"] = 1
                 fsl.apply(c, ch)
                 room(c, rng, ch["view"], spots)
                 out.append(c)

@@ -1274,6 +1274,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
+                a["arg"]["noextra"] = 1      # Dec 11 (H10, lemonade229 shot 18 peek_head, tea228 shots 9 + 15 before it): a mid shows HIM at the table, no bystander of the room: a floating head over the furniture is impossible, the room keeps its furniture
                 seen_ = {mid_key(q) for q in (x["act"].get("arg") or {} for x in shots[:idx]) if q.get("surf") and q.get("hs") is not None}      # Dec 10 (tea14): the repeat key is checked AT PLAN TIME against every earlier mid
                 sp_, lay_ = pick_mid_slot(base[len(ACT_PREFIX):], s["view"], hs, seen_, mid_spots, lay_hist)
                 mid_spots.append(sp_)
