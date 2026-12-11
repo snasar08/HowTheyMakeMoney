@@ -1,0 +1,84 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 344,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.163
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.163
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.341
+    }
+   ]
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 14,
+   "frame": 423,
+   "detail": "wall text 0 is only 48% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 16,
+   "frame": 504,
+   "detail": "wall text 1 is only 84% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 17,
+   "frame": 545,
+   "detail": "wall text 0 is only 72% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 376,
+   "detail": "a bystander shows only partly at the frame edge (box 0.45,-0.04 .. 1.48,0.61): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 393,
+   "detail": "a bystander shows only partly at the frame edge (box 0.46,-0.04 .. 1.50,0.61): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 163,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.20 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "looks like shot 7: SSIM 0.68 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.013,
+  "hands_fails": 8,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (85 s left, a round takes 453 s)"
+}

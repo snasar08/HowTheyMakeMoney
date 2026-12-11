@@ -1,0 +1,282 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (20 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 10 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 33.1s
+bundle 33.4s
+bundle 33.5s
+still 15 26.8s
+still 13 26.9s
+still 11 31.7s
+still 36 24.7s
+still 41 27.8s
+still 30 28.2s
+still 59 25.6s
+still 67 25.3s
+still 49 28.5s
+still 82 27.0s
+still 91 28.4s
+still 68 27.4s
+still 105 24.5s
+still 113 30.2s
+still 91 26.6s
+still 126 32.7s
+still 135 28.1s
+still 117 24.9s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 36.4s
+bundle 31.8s
+bundle 31.5s
+still 18 26.7s
+still 13 30.2s
+still 18 30.6s
+still 49 26.7s
+still 35 26.7s
+still 45 28.6s
+still 80 24.5s
+still 62 28.3s
+still 70 29.4s
+still 111 24.9s
+still 92 28.5s
+still 95 28.0s
+still 142 25.1s
+still 122 28.3s
+still 120 27.7s
+still 170 29.0s
+still 152 28.7s
+still 145 26.7s
+bundle 37.2s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 33.3s
+bundle 32.6s
+still 15 20.4s
+still 18 27.8s
+still 15 29.6s
+still 40 28.3s
+still 49 26.8s
+still 41 28.2s
+still 65 28.1s
+still 80 26.9s
+still 70 26.1s
+still 90 27.9s
+still 108 29.3s
+still 101 29.1s
+still 118 28.1s
+still 132 26.6s
+still 134 31.0s
+still 149 27.0s
+bundle 9.7s
+still 163 21.9s
+still 160 26.2s
+bundle 8.6s
+bundle 9.1s
+still 18 20.7s
+still 30 26.3s
+still 29 29.2s
+still 46 28.3s
+still 80 30.1s
+still 78 27.1s
+still 71 30.3s
+still 130 30.1s
+still 127 29.7s
+still 96 28.2s
+still 180 29.1s
+still 176 27.4s
+still 121 28.8s
+still 230 29.5s
+still 220 28.4s
+still 146 26.0s
+bundle 9.5s
+still 279 26.6s
+still 261 24.7s
+bundle 7.4s
+bundle 9.1s
+still 24 25.2s
+still 24 27.2s
+still 24 28.8s
+still 65 27.6s
+still 64 26.0s
+still 65 29.9s
+still 106 28.8s
+still 104 28.2s
+still 106 27.4s
+still 147 28.3s
+still 145 27.1s
+still 147 27.7s
+still 187 28.5s
+still 186 27.2s
+still 188 28.7s
+still 227 28.0s
+bundle 11.1s
+still 227 27.3s
+still 229 25.0s
+bundle 9.0s
+still 24 21.6s
+still 24 19.8s
+still 64 20.4s
+still 65 20.6s
+still 104 19.4s
+still 106 18.6s
+still 144 19.5s
+still 147 18.0s
+still 184 14.3s
+still 224 11.1s
+bundle 5.3s
+bundle 5.4s
+still 15 19.7s
+still 11 20.8s
+still 40 19.3s
+still 32 19.7s
+still 66 20.2s
+still 56 19.3s
+bundle 6.7s
+bundle 7.2s
+bundle 7.3s
+still 30 27.4s
+still 29 29.9s
+still 24 30.8s
+still 80 28.3s
+still 78 28.2s
+still 65 28.8s
+still 130 28.3s
+still 127 29.6s
+still 106 28.3s
+still 180 26.0s
+still 147 29.8s
+still 176 30.2s
+still 230 27.8s
+still 220 26.8s
+still 187 28.8s
+still 279 27.2s
+still 261 24.7s
+still 227 24.6s
+[shot_search] round 0: 100 candidates (106 rendered, 0 cached, 0 failed), unresolved [12, 13, 14, 15, 16, 17, 18, 19]
+[shot_search] round 1: 20 candidates (124 rendered, 0 cached, 0 failed), unresolved [12, 13, 14, 15, 16, 17, 18, 19]
+[shot_search] {"changed": [1, 3, 5, 6, 7, 9, 11, 14], "unresolved": [12, 13, 14, 15, 16, 17, 18, 19], "rounds": 2, "stopped": "deadline in round 1: 20 of 40 candidates affordable", "renders": 124, "cached": 0, "failed": 0, "skipped": 2, "seconds": 1311.4, "per_still": 30.1}
+[budget] search done: 1321 s of 1920 s
+bundle 4.1s
+still 5 10.0s
+still 13 10.0s
+still 27 11.9s
+still 34 12.0s
+still 48 10.2s
+still 57 10.4s
+still 73 11.3s
+still 81 11.2s
+still 97 11.2s
+still 108 11.1s
+still 126 11.2s
+still 135 11.2s
+still 152 10.7s
+still 163 10.7s
+still 182 11.4s
+still 191 11.4s
+still 208 11.5s
+still 219 11.6s
+still 238 11.3s
+still 247 11.4s
+still 265 10.7s
+still 276 10.8s
+still 295 11.8s
+still 304 11.7s
+still 326 11.1s
+still 344 11.1s
+still 376 11.1s
+still 393 11.1s
+still 423 11.7s
+still 437 11.9s
+still 464 11.4s
+still 478 11.4s
+still 504 11.2s
+still 518 11.2s
+still 545 11.4s
+still 559 11.5s
+still 586 11.6s
+still 600 11.6s
+still 626 10.9s
+still 640 11.1s
+[gates] deadline before autofix round 1 (85 s left, a round takes 453 s)
+[budget] gate done: 1775 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 344,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.163
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.163
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.341
+    }
+   ]
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 14,
+   "frame": 423,
+   "detail": "wall text 0 is only 48% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 16,
+   "frame": 504,
+   "detail": "wall text 1 is only 84% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 17,
+   "frame": 545,
+   "detail": "wall text 0 is only 72% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 376,
+   "detail": "a bystander shows only partly at the frame edge (box 0.45,-0.04 .. 1.48,0.61): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "person_cut_edge",
+   "shot": 13,
+   "frame": 393,
+   "detail": "a bystander shows only partly at the frame edge (box 0.46,-0.04 .. 1.50,0.61): a person cut by the frame in an insert"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 163,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.20 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "looks like shot 7: SSIM 0.68 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.013,
+  "hands_fails": 8,
+  "jersey_colour_warnings": 0
+ }
+}
