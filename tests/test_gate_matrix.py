@@ -43,3 +43,36 @@ def test_cli_matrix_and_bad_job(tmp_path):
     j.write_text(json.dumps({"reels": [{"props": "nope.json"}], "prefix": "o/g_"}))
     bad = subprocess.run([sys.executable, str(ROOT / "ci" / "run_gate.py"), str(j)], capture_output=True, text=True, cwd=ROOT)
     assert bad.returncode == 2
+
+
+def test_hands_job_plans_searches_and_lists_the_three_current_scripts():
+    job = json.loads((ROOT / "ci" / "gate_job.json").read_text(encoding="utf-8"))
+    r = run_gate.reels(job)
+    assert [x["name"] for x in r] == ["tea228", "lemonade229", "cocoa230"]
+    for x in r:
+        assert x["plan"] and x["search"] and 0 < x["budget_min"] <= 34 and (ROOT / x["script"]).is_file() and (ROOT / x["props"]).is_file()
+        pj = json.loads((ROOT / x["props"]).read_text(encoding="utf-8"))
+        assert pj["plan"].get("hands") and pj["ah"]["shots"]
+
+
+def test_workflow_gives_the_job_render_slots_and_collects_search_files():
+    y = (ROOT / ".github" / "workflows" / "style-gate.yml").read_text(encoding="utf-8")
+    assert "RENDER_SLOTS: 3" in y and "gate_out/*search.json" in y and "gate_out/*props_searched.json" in y and "gate_out/*plan.json" in y
+
+
+def test_current_planner_has_no_blocking_plan_fails_for_the_job_scripts():
+    """the cloud job's plan stage: plan_check (hands) + the wrong_* lines of hands_problems on the props the job writes: 0 blocking fails"""
+    import re
+
+    from pipeline import hands, plan_check
+    job = json.loads((ROOT / "ci" / "gate_job.json").read_text(encoding="utf-8"))
+    for x in run_gate.reels(job):
+        res = plan_check.run(str(ROOT / x["script"]), "hands")
+        assert res["missing"] == [], (x["name"], res["missing"])
+        pj = json.loads((ROOT / x["props"]).read_text(encoding="utf-8"))
+        assert [p for p in hands.hands_problems(pj["ah"]["shots"]) if re.search(r"wrong_\w+", p)] == [], x["name"]
+
+
+def test_auto_frames_two_per_shot():
+    from pipeline import quality_gates as qg
+    assert qg.auto_frames([{"a": 0, "n": 40}, {"a": 40, "n": 20}]) == [10, 24, 45, 52]

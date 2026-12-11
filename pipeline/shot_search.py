@@ -96,8 +96,14 @@ class Cache:
         return str(self.root / f"{key}_")
 
 
-def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fracs: tuple, slots: int, stats: dict) -> None:
-    """cands: [(key, shot)] not in the cache yet. Chunks of CHUNK candidates, up to `slots` stills processes at once."""
+def per_frame(stats: dict) -> float:
+    """seconds one still costs on ONE slot (measured over the renders so far; 12 s before the first: the cloud's software GL does 8-14 s)"""
+    return stats["sec"] / stats["frames"] if stats.get("frames") else 12.0
+
+
+def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fracs: tuple, slots: int, stats: dict, deadline: float | None = None, reserve: float = 0.0) -> None:
+    """cands: [(key, shot)] not in the cache yet, IN PRIORITY ORDER. Chunks of CHUNK candidates (6 under a deadline: the clock is checked before every chunk), up to `slots` stills processes at once.
+    A chunk that would end after deadline - reserve is not rendered (stats["skipped"]). (Dec 11: ported from BUILD, a cloud job must end < 45 min)"""
     todo = []
     seen = set()
     for key, sh in cands:
@@ -108,10 +114,15 @@ def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fr
             stats["cached"] += 1
         else:
             todo.append((key, sh))
-    chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
+    size = max(3, min(CHUNK if deadline is None else 6, -(-len(todo) // max(1, slots)))) if todo else CHUNK
+    chunks = [todo[i:i + size] for i in range(0, len(todo), size)]
 
     def one(ci_chunk):
         ci, chunk = ci_chunk
+        nfr = len(chunk) * len(fracs)
+        if deadline is not None and time.time() + 4.0 + per_frame(stats) * nfr + reserve > deadline:      # this chunk and the confirm render would end after the deadline: leave it (the best plan so far stays)
+            return 0, len(chunk), True
+        t0 = time.time()
         a, laid, fr = 0, [], []
         for key, sh in chunk:
             s = copy.deepcopy(sh)
@@ -130,13 +141,18 @@ def render_missing(plan: dict, cands: list, cache: Cache, render, scale: str, fr
                     i.replace(cache.img(key, frac))
                 (cache.root / f"{key}.json").write_text(json.dumps([dict(by[f], f=round(fr_ * 100)) for f, fr_ in zip(frames, fracs)]), encoding="utf-8")
                 n_ok += 1
-        return n_ok, len(chunk)
+        stats["sec"] = stats.get("sec", 0.0) + (time.time() - t0)
+        stats["frames"] = stats.get("frames", 0) + nfr
+        return n_ok, len(chunk), False
 
     if chunks:
         with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
-            for n_ok, n in ex.map(one, list(enumerate(chunks))):
+            for n_ok, n, skipped in ex.map(one, list(enumerate(chunks))):
                 stats["renders"] += n_ok
-                stats["failed"] += n - n_ok
+                if skipped:
+                    stats["skipped"] = stats.get("skipped", 0) + n
+                else:
+                    stats["failed"] += n - n_ok
 
 
 # ---------------------------------------------------------------- the gate adapter (HANDS-ON)
@@ -224,9 +240,10 @@ class HandsGate:
 # ---------------------------------------------------------------- the search
 
 def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str = SCALE, fracs: tuple = FRACS,
-           slots: int | None = None, src_files=SRC_FILES, log=print) -> dict:
+           slots: int | None = None, src_files=SRC_FILES, deadline: float | None = None, confirm_frames: int = 0, log=print) -> dict:
     """Edit `shots` in place: each searchable shot becomes its best passing candidate. variants(shots, i, k, rnd) -> up to k NEW shot dicts (copies with other levers) for shot i; [] = this shot is not searched.
-    Returns {"renders", "cached", "failed", "seconds", "shots": n searched, "changed": [...], "unresolved": [...]}"""
+    deadline = time.time() by which the search AND the final confirm render (confirm_frames stills) must be done (SHOT_SEARCH_BUDGET seconds from now when not given; None = no limit): what cannot be afforded is not rendered, the best plan so far stays.
+    Returns {"renders", "cached", "failed", "seconds", "stopped": why the clock ended the search, "shots": n searched, "changed": [...], "unresolved": [...]}"""
     t0 = time.time()
     gate = gate or HandsGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET)))
     k = k or int(os.environ.get("SHOT_SEARCH_K", "5"))
@@ -234,7 +251,9 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     render = render or stills_renderer
     slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
     cache = Cache(Path(cache_dir) if cache_dir else Path(tempfile.gettempdir()) / "shot_search" / plan_hash(plan, src_files))
-    stats = {"renders": 0, "cached": 0, "failed": 0}
+    if deadline is None and os.environ.get("SHOT_SEARCH_BUDGET"):
+        deadline = t0 + float(os.environ["SHOT_SEARCH_BUDGET"])
+    stats = {"renders": 0, "cached": 0, "failed": 0, "sec": 0.0, "frames": 0}
     n = len(shots)
     pool: dict = {i: [] for i in range(n)}      # shot index -> [candidate shot dicts], the planner's own first
     keys: dict = {i: [] for i in range(n)}
@@ -242,6 +261,17 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     rep = {"changed": [], "unresolved": [], "rounds": 0}
     pick: dict = {}
     info: dict = {"fails": {}, "pred": {}}
+
+    def reserve() -> float:
+        """seconds the confirm render needs (one bundle; the stills split over the slots)"""
+        return 0.0 if not confirm_frames else 6.0 + 1.25 * per_frame(stats) * confirm_frames / max(1, min(slots, confirm_frames // 3 or 1))
+
+    def afford() -> int:
+        """how many stills the clock still allows the search to render (all `slots` busy); 10**9 without a deadline"""
+        if deadline is None:
+            return 10 ** 9
+        return max(0, int((deadline - time.time() - reserve() - 6.0) * max(1, slots) / per_frame(stats)))
+
     for rnd in range(rounds):
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch = []
@@ -256,7 +286,15 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
                 batch.append((key, v))
         if rnd == 0 and not any(len(pool[i]) > 1 for i in range(n)):
             break      # nothing to search (no lever for any shot)
-        render_missing(plan, batch, cache, render, scale, fracs, slots, stats)
+        if deadline is not None and batch:
+            room = afford() // max(1, len(fracs))
+            if room < 2:
+                rep["stopped"] = f"deadline before round {rnd} ({max(0, deadline - time.time()):.0f} s left, confirm needs {reserve():.0f} s)"
+                break
+            if len(batch) > room:
+                rep["stopped"] = f"deadline in round {rnd}: {room} of {len(batch)} candidates affordable"
+                batch = batch[:room]      # (a dropped candidate stays in the pool: the greedy pass only reads rendered ones)
+        render_missing(plan, batch, cache, render, scale, fracs, slots, stats, deadline, reserve())
         pick, unresolved, info = _greedy(n, pool, keys, cache, gate, fracs)
         if hasattr(gate, "repaired"):      # Dec 10: a pick that fails ONLY a rule the autofix answers with a flag of its own (wall sign half cut -> sign hidden, bystander cut -> bystanders hidden) gets the flag now, is re-rendered and judged again
             fix = []
@@ -271,12 +309,14 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
                         fix.append((key, rp))
                         rep.setdefault("repaired", []).append(i)
             if fix:
-                render_missing(plan, fix, cache, render, scale, fracs, slots, stats)
+                render_missing(plan, fix, cache, render, scale, fracs, slots, stats, deadline, reserve())
                 pick, unresolved, info = _greedy(n, pool, keys, cache, gate, fracs)
         rep["pred"] = info["pred"]
         rep["rounds"] = rnd + 1
         log(f"[shot_search] round {rnd}: {len(batch)} candidates ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed), unresolved {sorted(unresolved)}")
-        if not unresolved:
+        if not unresolved or rep.get("stopped") or stats.get("skipped"):
+            if stats.get("skipped") and not rep.get("stopped"):
+                rep["stopped"] = f"deadline in round {rnd}"
             break
     for i, c in pick.items():
         if c != 0:
@@ -284,7 +324,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
             shots[i].clear()
             shots[i].update(copy.deepcopy(pool[i][c]))
     rep["unresolved"] = sorted(unresolved)
-    rep.update(stats, seconds=round(time.time() - t0, 1), shots=sum(1 for i in range(n) if len(pool[i]) > 1))
+    rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed", "skipped")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1), shots=sum(1 for i in range(n) if len(pool[i]) > 1))
     return rep
 
 

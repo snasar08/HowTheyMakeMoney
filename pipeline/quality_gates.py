@@ -26,6 +26,7 @@ import os
 import statistics
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 MIN_HERO = 30.0            # % of the frame height
@@ -46,6 +47,11 @@ def assert_shot_frames(shots: list) -> None:
             v = sh.get(k)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")) or int(v) != v or v < lo:
                 raise AssertionError(f"shot {i}: bad frame field {k}={v!r}")
+
+
+def auto_frames(shots: list[dict]) -> list[int]:
+    """Dec 11 (ported from BUILD): the two gate frames of every shot, 25% and 60% of it. Every runner (ci/run_gate.py, local loops) calls this one function (HANDS has no card shots: no settle rule)."""
+    return [int(s["a"]) + int(int(s["n"]) * k) for s in shots for k in (0.25, 0.6)]
 
 
 def parse_frames(frames: str) -> list[int]:
@@ -621,8 +627,9 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
     return done
 
 
-def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
-    """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
+def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4", deadline: float | None = None) -> dict:
+    """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json).
+    deadline (time.time(), Dec 11 cloud budget): an autofix round whose re-render (as long as the round just run) would end after it is not started: verdict["stopped"] says so, the verdict stays the last judged one."""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
     verdict: dict = {}
@@ -634,7 +641,9 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     frames = ",".join(str(x) for x in fl)
     for r in range(rounds + 1):      # Dec 10: `rounds` autofix rounds PLUS a last render + check of the autofixed plan (a camera changed by the last autofix was never re-rendered: the verdict judged the old picture)
+        t_round = time.time()
         subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, frames, scale, props_path], cwd=tooldir, env=env, check=False)
+        t_round = time.time() - t_round
         probes = load(f"{prefix}probe.json")
         verdict = check(probes)
         cur = json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"]
@@ -663,6 +672,11 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["quick"] = quick
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"] or r >= rounds:
+            break
+        if deadline is not None and time.time() + 1.1 * t_round + 20 > deadline:      # the autofixed plan could not be re-rendered and judged in time: leave the plan as judged
+            verdict["stopped"] = f"deadline before autofix round {r + 1} ({max(0, deadline - time.time()):.0f} s left, a round takes {t_round:.0f} s)"
+            Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
+            print(f"[gates] {verdict['stopped']}", flush=True)
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict)

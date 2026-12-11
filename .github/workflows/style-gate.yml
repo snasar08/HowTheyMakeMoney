@@ -20,6 +20,7 @@ concurrency:
 env:
   GL: swangle              # software GL on GitHub's machines
   EGL_PLATFORM: surfaceless
+  RENDER_SLOTS: 3          # Dec 11: parallel stills.mjs processes (the search's candidate chunks); an extra slot starts only while RAM use is under RENDER_RAM_MAX (80 %)
 
 jobs:
   plan:
@@ -97,7 +98,7 @@ jobs:
             git worktree add -q --detach /tmp/gr; (cd /tmp/gr && git checkout -q --orphan gate-results && git rm -rqf . )
           fi
           mkdir -p "/tmp/gr/$D"
-          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
+          cp gate_out/*sheet.jpg gate_out/*gates.json gate_out/*probe.json gate_out/*search.json gate_out/*plan.json gate_out/*props_searched.json gate_out/gate_run.log gate_out/gate_job.json "/tmp/gr/$D/" 2>/dev/null || true
           cd /tmp/gr
           git add -A; git commit -q -m "style-gate $GITHUB_REF_NAME run $GITHUB_RUN_ID ($GITHUB_SHA)" || exit 0
           # parallel reel jobs push to the same branch: fetch + rebase + retry (never a force push); each job only adds its own folder, so a rebase never conflicts
