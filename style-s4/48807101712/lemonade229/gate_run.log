@@ -1,0 +1,248 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 6 s of 1920 s
+planpix 10 frames: bundle 23.2s, page+frames 90.7s
+planpix 14 frames: bundle 29.8s, page+frames 106.5s
+planpix 14 frames: bundle 29.8s, page+frames 108.7s
+[plan_pix] 19 of 19 shots drawn in 139.0 s: plan-time fails [(0, 'forearm_long'), (2, 'idle_hands'), (2, 'near_intrusion'), (2, 'obj_occluded'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (3, 'repeated_setup'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (6, 'idle_hands'), (7, 'repeated_setup'), (8, 'hands_unlevel'), (8, 'repeated_setup'), (8, 'repeated_shot'), (9, 'idle_hands'), (9, 'near_intrusion'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'result_invisible'), (11, 'idle_hands'), (11, 'obj_small'), (11, 'object_cut'), (11, 'product_generic'), (11, 'repeated_setup'), (11, 'repeated_shot'), (12, 'hands_unlevel'), (12, 'repeated_setup'), (12, 'repeated_shot'), (13, 'face_covered'), (13, 'repeated_shot'), (13, 'unsupported'), (14, 'repeated_shot'), (15, 'idle_hands'), (15, 'near_intrusion'), (15, 'repeated_shot'), (15, 'result_invisible'), (16, 'arm_floating'), (16, 'idle_hands'), (16, 'obj_small'), (16, 'object_cut'), (16, 'product_generic'), (16, 'repeated_setup'), (16, 'repeated_shot'), (17, 'hands_empty'), (17, 'obj_small'), (17, 'object_cut'), (17, 'product_generic'), (17, 'repeated_setup'), (17, 'repeated_shot'), (18, 'hands_unlevel'), (18, 'repeated_setup'), (18, 'repeated_shot'), (18, 'result_invisible')]
+[budget] plan_pix done: 145 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 25.9s
+bundle 26.1s
+bundle 26.2s
+still 13 21.3s
+still 15 21.6s
+still 11 24.1s
+still 36 18.9s
+still 41 18.7s
+still 30 22.8s
+still 59 20.1s
+still 67 22.5s
+still 49 24.2s
+still 82 22.7s
+still 91 22.2s
+still 68 24.2s
+still 105 18.8s
+still 113 23.0s
+still 91 18.7s
+still 126 25.7s
+still 135 23.8s
+still 117 21.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 33.7s
+bundle 27.2s
+bundle 29.5s
+still 15 23.8s
+still 13 24.4s
+still 18 24.3s
+still 35 23.0s
+still 39 23.9s
+still 49 25.5s
+still 59 19.5s
+still 61 25.1s
+still 80 24.6s
+still 85 24.3s
+still 83 23.7s
+still 111 23.4s
+still 111 25.2s
+still 105 21.4s
+still 142 24.7s
+still 137 25.1s
+still 127 23.6s
+still 183 22.7s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.3s
+bundle 26.4s
+bundle 32.1s
+still 28 19.3s
+still 28 23.5s
+still 28 22.2s
+still 76 20.7s
+still 76 22.8s
+still 76 22.3s
+still 124 21.6s
+still 124 22.8s
+still 124 24.9s
+still 172 23.5s
+still 172 24.4s
+still 172 25.3s
+still 220 24.7s
+still 220 23.4s
+still 220 24.1s
+still 268 23.3s
+still 268 22.7s
+bundle 7.3s
+still 268 21.2s
+bundle 6.0s
+bundle 5.8s
+still 28 20.0s
+still 26 21.2s
+still 22 22.4s
+still 74 20.9s
+still 70 21.8s
+still 59 21.4s
+still 118 20.7s
+still 114 21.3s
+still 96 23.0s
+still 162 20.8s
+still 158 24.6s
+still 133 23.2s
+still 206 22.9s
+still 202 23.6s
+still 170 24.6s
+still 250 18.6s
+bundle 6.5s
+still 242 20.7s
+still 207 19.5s
+bundle 6.6s
+bundle 5.8s
+still 22 18.7s
+still 22 19.1s
+still 22 22.1s
+still 59 23.2s
+still 59 20.4s
+still 59 22.3s
+still 96 23.0s
+still 96 21.3s
+still 96 22.7s
+still 133 25.8s
+still 133 19.8s
+still 133 23.7s
+still 170 24.5s
+still 170 23.1s
+still 170 20.2s
+still 207 22.6s
+still 207 20.5s
+still 207 18.0s
+bundle 5.9s
+still 22 9.0s
+still 59 9.3s
+still 96 9.6s
+still 133 9.2s
+still 170 9.6s
+bundle 3.9s
+bundle 4.0s
+still 13 13.2s
+still 13 13.6s
+still 36 12.2s
+still 36 15.0s
+still 59 16.1s
+still 59 14.3s
+[shot_search] round 0: 95 candidates (95 rendered, 0 cached, 0 failed), unresolved [0]
+[shot_search] round 1: 6 candidates (101 rendered, 0 cached, 0 failed), unresolved []
+[shot_search] {"changed": [0], "unresolved": [], "rounds": 2, "renders": 101, "cached": 0, "failed": 0, "seconds": 879.0, "per_still": 24.6}
+[budget] search done: 1024 s of 1920 s
+bundle 2.8s
+still 5 8.6s
+still 13 8.9s
+still 27 9.6s
+still 34 9.6s
+still 48 7.5s
+still 57 7.5s
+still 73 8.9s
+still 81 8.7s
+still 96 8.5s
+still 105 8.5s
+still 121 9.7s
+still 129 9.7s
+still 145 9.4s
+still 156 9.4s
+still 181 9.4s
+still 197 9.4s
+still 229 9.3s
+still 245 9.6s
+still 277 9.6s
+still 293 9.3s
+still 325 8.7s
+still 341 8.6s
+still 372 8.6s
+still 387 8.5s
+still 416 9.2s
+still 431 9.0s
+still 458 8.9s
+still 471 8.9s
+still 495 9.8s
+still 508 9.8s
+still 532 9.8s
+still 545 10.0s
+still 569 10.2s
+still 582 10.3s
+still 606 8.6s
+still 619 8.4s
+still 643 8.9s
+still 656 8.8s
+[gates] round 0: fails [('near_intrusion', 15)] -> autofix ['shot 15: camera -> actmidB']
+bundle 2.9s
+still 5 8.6s
+still 13 8.8s
+still 27 9.4s
+still 34 9.2s
+still 48 7.4s
+still 57 7.4s
+still 73 8.7s
+still 81 8.7s
+still 96 8.5s
+still 105 8.7s
+still 121 9.2s
+still 129 9.2s
+still 145 9.2s
+still 156 9.4s
+still 181 9.0s
+still 197 9.1s
+still 229 9.1s
+still 245 9.3s
+still 277 9.2s
+still 293 9.2s
+still 325 8.6s
+still 341 8.8s
+still 372 8.4s
+still 387 8.5s
+still 416 9.2s
+still 431 9.2s
+still 458 8.9s
+still 471 8.8s
+still 495 9.4s
+still 508 9.8s
+still 532 9.7s
+still 545 9.8s
+still 569 10.0s
+still 582 10.3s
+still 606 8.7s
+still 619 8.4s
+still 643 8.9s
+still 656 9.1s
+[budget] gate done: 1720 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 532,
+   "detail": "looks like shot 8: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 643,
+   "detail": "same composition as shot 15 (looks like shot 15): his head box (-0.14, 0.34, 0.27) vs (0.14, 0.34, 0.27) mirror-folded, camera 11 vs 4 deg up, the same L table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 2,
+  "jersey_colour_warnings": 0
+ }
+}
