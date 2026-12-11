@@ -1,0 +1,50 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 278,
+   "detail": "only 75% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 294,
+   "detail": "only 73% of the subject in the frame is visible (< 80%): something stands in front of him"
+  },
+  {
+   "rule": "subject_occluded",
+   "shot": 5,
+   "frame": 294,
+   "detail": "only 79% of his face / head is visible (< 80%)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 338,
+   "detail": "shot 6 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 478,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 29.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35,
+  "hero_pct_median": 66.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.241,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
