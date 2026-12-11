@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from . import quality_gates as qg
@@ -29,6 +30,8 @@ BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)
 MAX_RUNS = 40
 PHASE_TRIES = 7          # act phases a line may try (best first) before its parts are declared unsolvable
+GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
+ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
 
 
 def available() -> bool:
@@ -98,8 +101,8 @@ def verify(props: dict, measure=None) -> list:
     return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
 
 
-def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print) -> dict:
-    """choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
+def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print, deadline: float | None = None) -> dict:
+    """(deadline = time.time() after which no further measuring run starts: the plan so far is kept, the unmeasured parts are reported as out_of_time) choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
     measure = measure or measure_node
     full = share(props)
     parts, lines, shots = full["parts"], full["lines"], [s for s in props["ah"]["shots"]]
@@ -208,26 +211,64 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             done[si] = M.get(mk, [])
         return chosen, need, unsolv
 
+    zoom: dict = {}      # line -> {"n": steps taken, "small": the nearest wk that was too small, "crop": the farthest wk that cropped, "fill": best payoff fill at the last step, "done"}
+
+    def best_fill(ln_i: int, wk: float) -> float:
+        """the largest share of the frame the named thing fills over every measured wide of the line at this distance"""
+        best = 0.0
+        for mk, prs in M.items():
+            if comp_ps_line.get(mk[0]) == ln_i and mk[5] == lines[ln_i].get("wk", 1.0) == wk:
+                for pr in prs:
+                    if pr.get("payoff"):
+                        best = max(best, qg.payoff_fill(pr["payoff"], pr.get("sg"), raw=True))
+        return best
+
     tries: dict = {}      # part -> measuring rounds it needed: the batch doubles each time (the composition that passes may sit far down the ranking)
     final: list = []
     unsolv: list = []
+    settled = timed_out = False
     for _ in range(max_runs):
+        if deadline is not None and time.time() > deadline:
+            timed_out = True
+            break
         chosen, need, unsolv = walk()
-        if not need and unsolv:      # a wide whose named thing is too small whatever the composition: dolly the line's camera in (lego13: the pile line's wide needed the 0.64 the old autofix gave it); 0.8 a step, never under 0.5
+        if not need and unsolv:      # a wide whose named thing is too small whatever the composition: dolly the line's camera in (lego13: the pile line's wide needed the 0.64 the old autofix gave it); one whose named thing is cropped: dolly out (the old autofix's 1.25).
+            # Dec 10 (WORLD job time + payoff_small / payoff_cropped): a line that is small at one distance and cropped at the next (a truck: 0.8 cut it, 1.0 left it small) takes the geometric middle of the two, and a dolly that changed nothing ends the line's steps
+            # (a fitted wide frames the hero path too: closer than its fit is a no-op, and every no-op step cost a 5-run wave and a whole act phase pass: 37 runs, 7-10 minutes)
             zoomed = False
-            for ln_i in sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & {"payoff_small", "wide_unreadable"}}):
+            for ln_i in sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & GEOM}):
+                z = zoom.setdefault(ln_i, {"n": 0})
                 wk = float(lines[ln_i].get("wk", 1.0))
-                if wk > 0.52:
-                    lines[ln_i]["wk"] = round(max(0.5, wk * 0.8), 2)
-                    zoomed = True
-                    log(f"[world_plan] line {ln_i}: the wide is too small at every composition: camera distance x{lines[ln_i]['wk']}")
+                rl = {r for u in unsolv if u["line"] == ln_i and u["kind"] == "wide" for r in u["rules"]}
+                fill = best_fill(ln_i, wk)
+                if rl & {"payoff_small", "wide_unreadable"}:
+                    z["small"] = min(z.get("small", 9.0), wk)
+                if "payoff_cropped" in rl:
+                    z["crop"] = max(z.get("crop", 0.0), wk)
+                if z.get("done") or z["n"] >= ZOOM_STEPS or ("fill" in z and "crop" not in z and fill < z["fill"] * 1.1):
+                    z["done"] = True
+                    continue
+                z["fill"] = fill
+                if "small" in z and "crop" in z:
+                    new = (z["crop"] * z["small"]) ** 0.5 if z["small"] / max(z["crop"], 1e-6) > 1.08 else None
+                elif "small" in z:
+                    new = max(0.5, wk * 0.8) if wk > 0.52 else None
+                else:
+                    new = min(2.0, wk * 1.25) if wk < 1.99 else None
+                if new is None or abs(new - wk) < 0.02:
+                    z["done"] = True
+                    continue
+                lines[ln_i]["wk"] = round(new, 2)
+                z["n"] += 1
+                zoomed = True
+                log(f"[world_plan] line {ln_i}: the wide is {'cropped' if 'crop' in z and 'small' not in z else 'too small'} at every composition: camera distance x{lines[ln_i]['wk']}")
             if zoomed:
                 tries.clear()
                 bad.clear()
                 continue
         if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
             moved = False
-            for ln_i in sorted({u["line"] for u in unsolv}):
+            for ln_i in sorted({u["line"] for u in unsolv if set(u["rules"]) - GEOM}):      # only fails the hero's work can change: a distance-only fail does not move the act phase
                 if pidx[ln_i] + 1 < min(PHASE_TRIES, len(order[ln_i])):
                     pidx[ln_i] += 1
                     phase[ln_i] = lines[ln_i]["ph"] = order[ln_i][pidx[ln_i]]
@@ -258,6 +299,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         known = {u["shot"] for u in unsolv}
         retry = [(pi, q, si) for pi, q, si in comp_ps if si in failing and si not in known]
         if not retry:
+            settled = True
             break
         for pi, q, si in retry:      # the real run rejects this composition: remember its probes (and never take it again when it fails alone too)
             pj, pcomp = prev_act(pi, q, chosen)
@@ -265,10 +307,16 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             M[mk] = [p for p in allp if p["shot"] == si]
             if _fails(M[mk], si):
                 bad.add((pi, key(q["comp"])))
-    else:      # out of measuring runs before the plan settled: never report a half-measured plan as solved
-        _, need, unsolv = walk()
+    if not settled:      # out of measuring runs (or time) before the plan settled: never report a half-measured plan as solved. The parts that DID get a measured passing composition keep it (the search / the gate judge the rest)
+        chosen, need, unsolv = walk()
+        open_parts = {x[0] for x in need} | {u["part"] for u in unsolv}
+        for pi, q, si in comp_ps:
+            if pi not in open_parts and pi in chosen:
+                q["comp"] = dict(chosen[pi][0])
+                if q["kind"] == "wide" and off0[pi]:
+                    q["off"] = chosen[pi][1]
         seen = {u["part"] for u in unsolv}
-        unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_runs"], "tried": 0} for pi, q, si, *_ in {x[0]: x for x in need if x[0] not in seen}.values()]
+        unsolv = unsolv + [{"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": ["out_of_time" if timed_out else "out_of_runs"], "tried": 0} for pi, q, si, *_ in {x[0]: x for x in need if x[0] not in seen}.values()]
     rules_of = lambda si: sorted({f["rule"] for f in final if f["shot"] == si})
     report["unsolvable"] = [dict(u, rules=rules_of(u["shot"]) or u["rules"]) for u in unsolv] + [
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
