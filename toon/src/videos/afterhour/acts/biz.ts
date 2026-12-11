@@ -232,9 +232,9 @@ const sigPaper = () => {
 const handshake_deal: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { root, hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] + 0.25, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0.8;
-  const dealer = makeExtra(SUIT); dealer.root.position.set(c.heroAt[0] + 1.2, c.heroAt[1], c.heroAt[2]); dealer.root.rotation.y = -0.8; root.add(dealer.root);
+  const dealer = makeExtra(SUIT); dealer.root.position.set(c.heroAt[0] + 0.95, c.heroAt[1], c.heroAt[2]); dealer.root.rotation.y = -0.8; root.add(dealer.root);
   // a low desk BEHIND the shake with the contract tilted up on it (never in front of the hands)
-  const DX = 0.725;      // Dec 10: the midpoint of the pair (hero +0.25, dealer +1.2)
+  const DX = 0.6;      // Dec 10 round 2: the midpoint of the pair (hero +0.25, dealer +0.95: a 9:16 frame cannot hold two faces 0.95 m apart at hero >= 30% of the frame height without cutting the dealer's face; buildroom.PAIR_AT is the same numbers)
   bx(G, 1.25, 0.07, 0.5, "#7a4f2f", DX, 0.74, -0.6); bx(G, 1.2, 0.7, 0.05, "#5f3b22", DX, 0.37, -0.82); for (const sx of [-1, 1]) bx(G, 0.05, 0.7, 0.46, "#5f3b22", DX + sx * 0.6, 0.37, -0.6);
   const pp = sigPaper();
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.5), new THREE.MeshBasicMaterial({ map: pp.tex, toneMapped: false, side: THREE.DoubleSide }));

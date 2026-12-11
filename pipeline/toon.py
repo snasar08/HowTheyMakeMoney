@@ -11,6 +11,7 @@ Without a recorded plan the scene lengths are estimated from the words (for look
 from __future__ import annotations
 
 from . import act_judge
+from . import act_motion
 from . import ah_actions
 from . import brand_hq
 from . import framing_rules
@@ -2719,7 +2720,7 @@ def live_run_look(shots: list, zones: list) -> int:
         alt["yaw"], alt["k"], alt["dy"] = (side * 0.25 if desk else side * 0.45), k, LIVE_DY.get(k, 0.2)
         if framing_rules.pair_cut(s) or framing_rules.card_room_needed(s):      # Dec 10 (compose with card_framing / pair_framing): these cuts keep k >= 1.0 (a pair: |yaw| <= 0.3, centred), so the size differs upwards
             alt["k"] = round(max(1.15, k0 + 0.15) if k0 < 1.15 else 1.0, 3)
-            alt["yaw"] = side * (framing_rules.PAIR_YAW_MAX if framing_rules.pair_cut(s) else 0.45)
+            alt["yaw"] = (framing_rules.PAIR_YAW_MAX if side > 0 else 0.1) if framing_rules.pair_cut(s) else side * 0.45      # (a pair: yaw >= 0 so his face turns to the lens)
             alt["dy"] = 0.1
         s["alt"] = alt
         n += 1
@@ -2818,7 +2819,7 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
             pool = [c for c in pool if c[3] == 0.0] or pool
         levers += [("alt", c) for c in pool]
     elif pic == "face":
-        levers += [("fr", dict(v)) for v in FACE_VARIANTS]
+        levers += [("fr", dict(v)) for v in FACE_VARIANTS if framing_rules.face_ok((s.get("act") or {}).get("kind"), v)]
     elif pic == "mid":
         levers += [("wr", dict(v)) for v in MID_VARIANTS]
     elif pic in ("wide", "crowd"):
@@ -2868,7 +2869,7 @@ def live_variety(shots: list, zones: list) -> int:
     (zone run, act / zone repeat, act run look ...). Two passes. Returns how many shots changed."""
     from . import quality_gates as qg
     nz = len(zones)
-    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing")
+    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan")
     base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
     n = 0
     seen: dict = {}
@@ -3181,7 +3182,9 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_place_track(shots, zones or [])      # Dec 9 (Sam, Taylor 6: one purple stage = backgrounds always alike): each line moves to the zone it talks about; <= 2 shots in a row per zone; new camera combinations inside a zone
         live_spread_closeups(shots, zones or [])      # Dec 9 (Sam, Taylor 8): two close-ups of the hero within 4 shots never sit on similar background colours
         live_travel_once(shots, field, sport)
-        act_judge.plan(shots)      # Dec 10 (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
+        act_judge.plan(shots)
+        act_motion.plan(shots)      # Dec 10 round 2: every hero act cut starts where the measured act motion is not idle (pipeline/act_motion.json)
+        # (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
         live_act_zone_unique(shots, zones or [])      # Dec 10 (Sam, Taylor): the same act never plays twice in the same zone within LIVE_REPEAT_WINDOW shots (another room, not just another camera)
         live_variety(shots, zones or [])      # Dec 10 round 2: the variety budget: every shot differs from EVERY earlier one (colour / size / side / position points), not only its neighbours

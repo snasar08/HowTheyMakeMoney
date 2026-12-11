@@ -21,7 +21,7 @@ import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
 import { ACT_BRAND } from "./acts/build";
 import { isFood } from "./food";
 import { isProduct } from "./products";
-import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
+import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, pairFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
 import { ACTS } from "./acts";
 import { SPORTS } from "./acts/sports";
@@ -729,6 +729,8 @@ const Inner: React.FC = () => {
     if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
       const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.cards?.length ? -0.8 : undefined);   // Dec 7: a figure card needs the top band, so the hero stands lower in the frame
+      const pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
+      if (pf) return { pos: pf.pos, look: pf.look, blur: V.blur };
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }
     return { pos, look, blur: V.blur };
@@ -1005,14 +1007,24 @@ const Inner: React.FC = () => {
       for (const m of b.cardMs as THREE.Object3D[]) {
         if (!m.visible) continue;
         let r = rectG(m); if (hitG(r) <= 0.02) continue;
-        const dep = Math.max(1, m.position.clone().sub(cam.position).dot(fwg)), dy = fbg[3] + 0.02 - r[1];
+        const dep = Math.max(1, m.position.clone().sub(cam.position).dot(fwg));
+        let dy = fbg[3] + 0.02 - r[1];
+        if (r[3] + dy > 0.97) {      // Dec 10 round 2 (jokic 0 / oprah 0: the card had no free band above his head, so it was dropped = card_hidden): the whole picture sinks (the lens rises, the cards ride along) until the band exists; never below his feet at -0.9
+          const hd = hero.root.position.clone().project(cam), hdep = Math.max(1, hero.root.position.clone().sub(cam.position).dot(fwg)), sink = Math.min(r[3] + dy - 0.97 + 0.02, Math.max(0, hd.y + 0.9));
+          if (sink > 0.01) {
+            const mv = upg.clone().multiplyScalar(sink * hdep * tfg);
+            cam.position.add(mv); (b.cardMs as THREE.Object3D[]).forEach((q) => q.position.add(mv)); cam.updateMatrixWorld(true);
+            const nf = faceNdc(hero, cam, FACE_R + 0.03); if (nf) { fbg[0] = nf[0]; fbg[1] = nf[1]; fbg[2] = nf[2]; fbg[3] = nf[3]; }
+            r = rectG(m); dy = fbg[3] + 0.02 - r[1];
+          }
+        }
         if (r[3] + dy <= 0.97) { m.position.addScaledVector(upg, dy * dep * tfg); r = rectG(m); }
         if (hitG(r) > 0.02) { m.userData.hide = true; m.visible = false; }
       }
     }
   }
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

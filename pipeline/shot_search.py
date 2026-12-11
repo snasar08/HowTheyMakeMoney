@@ -17,6 +17,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import os
 import random
 import statistics
@@ -287,7 +288,7 @@ class LiveGate:
 
 # ---------------------------------------------------------------- LIVE levers
 
-PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "card_framing", "pair_framing")
+PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "card_framing", "pair_framing", "pic_framing", "act_idle_plan")
 
 
 def live_variants_fn(plan: dict):
@@ -323,9 +324,11 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         rep = search(shots, plan, live_variants_fn(plan), LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "8")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3")), **kw)
         for _ in range(3):
-            hit = {f["shot"] for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails}
+            newf = [f for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails]
+            hit = {f["shot"] for f in newf}
+            named = {int(m) for f in newf for m in re.findall(r"(?:shot|by shot|like shot) (\d+)", str(f.get("detail")))}      # Dec 10 round 2 (messi 13 act_zone_repeat "already played by shot 8": shot 8 was the changed one, 5 shots away, so the revert missed it): the shots a rule NAMES go back too
             changed = set(rep.get("changed") or [])
-            bad = (hit | {i - 1 for i in hit}) & changed      # (a plan rule compares a shot with its neighbour: the changed one of the pair goes back, not only the one the rule names)
+            bad = (hit | {i - 1 for i in hit} | named) & changed      # (a plan rule compares a shot with its neighbour: the changed one of the pair goes back, not only the one the rule names)
             if not bad:
                 break
             for i in bad:
