@@ -315,7 +315,7 @@ export function probeFrame(p: ProbeIn) {
       // Dec 7 (product_generic): how many distinct colours the product shows and how much of its box ONE plain mesh covers
       const cols = new Set<string>(); let blank = 0; const boxA = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let hit2 = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) { hit2 = true; break; } if (!hit2) return;
-        const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
+        const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m, true), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
         if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
       // Dec 8 (Sam, Taylor 5: the guitar insert was a sleeve tube with the guitar mostly hidden): the VISIBLE share of the frame the product really covers (ray-cast through a 24x43 grid, the nearest surface is the product): a sleeve in front of it does not count
       let pvis = 0; { const rc2 = new THREE.Raycaster(), all: THREE.Mesh[] = [], nd2 = new THREE.Vector2(), NX2 = 24, NY2 = 43;
