@@ -1,0 +1,112 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 11,
+   "frame": 574,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.146,
+    "dist": 2.68
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 11,
+   "frame": 574,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.146,
+    "dist": 2.68
+   }
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 719,
+   "detail": "torso hue 58 sat 0.31 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 1,
+   "frame": 54,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 703,
+   "detail": "top-down: the lens is 13 deg above his head and his head is bent 28 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 278,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 5,
+   "frame": 294,
+   "detail": "1 face(s) cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 31.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 294,
+   "detail": "shot 5 looks like shot 2: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 429,
+   "detail": "shot 8 looks like shot 6: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 10: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 10: blurred-picture difference 27.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 719,
+   "detail": "shot 14 looks like shot 8: blurred-picture difference 32.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 65.7,
+  "small_shots": [],
+  "occlusions": 2,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.242,
+  "jersey_colour_fails": 1
+ },
+ "round": 0,
+ "quick": false
+}
