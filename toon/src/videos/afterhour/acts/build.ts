@@ -287,13 +287,13 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
   const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
   const homeRot = cp ? cp.g.rotation.y : 0;
-  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.6 / W, 0.95 / H);
+  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.05 / W, 0.55 / H);      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about a metre wide and half a metre high
   // Dec 10 (eye check: the carried desk / board read as a thin sliver): the piece is turned so its LONG side faces the lens while he walks past in profile (its long axis runs along his heading), and held far enough ahead that his body does not hide it
-  const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.5 + 0.22 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
+  const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.62 + 0.3 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
   if (cp) cp.carried = true;
   const dust = sparks(G, new Vec(home.x - F.x, 0.15, home.z - F.z), 10, c.seed + 3);
   const HE: EL = [[0, "focus"], [T_S, "smile"], [T_R1, "grin"]];
-  const BASE_Y = 0.5;      // held at the belt: above the red floor band, below his chin
+  const BASE_Y = 0.34;      // held at the belt: above the red floor band, below his chin
   // Dec 10 (Nintendo cloud, eye check: the desk he carries is tiny and dark in a dim corner): a warm key light travels WITH the piece (above it, on the lens side), so what he carries is always lit
   const key = new THREE.PointLight("#fff4dc", 95, 8, 2); G.add(key);      // (Dec 10: 38 -> 95, a second warm fill from the lens side: the piece is the brightest thing in the shot)
   const fill = new THREE.PointLight("#ffe2b0", 45, 6, 2); G.add(fill);      // (G is the act's own group at heroAt: removed with the shot)
