@@ -1,0 +1,105 @@
+{
+ "baseline": {
+  "face_covered": 6,
+  "forearm_short": 4,
+  "head_edge": 3,
+  "face_cut": 2,
+  "occlusion": 2,
+  "hero_off_frame": 1,
+  "body_covered": 1,
+  "vignette": 1,
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "21->18",
+   "was": [
+    "body_covered",
+    "face_covered",
+    "occlusion",
+    "occlusion",
+    "face_covered",
+    "vignette"
+   ]
+  },
+  {
+   "shot": 2,
+   "part": 2,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails": "18->17",
+   "was": [
+    "hero_off_frame",
+    "face_cut",
+    "head_edge"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  8,
+  9,
+  10,
+  13,
+  15
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "stopped": "deadline in round 1",
+ "final": {
+  "face_covered": 5,
+  "forearm_short": 4,
+  "head_edge": 3,
+  "face_cut": 2,
+  "repeated_shot": 2,
+  "hero_off_frame": 1
+ },
+ "why": {
+  "2": [
+   "face_cut",
+   "head_edge",
+   "hero_off_frame"
+  ],
+  "8": [
+   "face_covered",
+   "repeated_shot"
+  ],
+  "9": [
+   "forearm_short"
+  ],
+  "10": [
+   "face_cut",
+   "head_edge"
+  ],
+  "13": [
+   "face_covered"
+  ],
+  "15": [
+   "face_covered",
+   "head_edge"
+  ]
+ },
+ "renders": 19,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 814.9,
+ "per_still": 20.1
+}
