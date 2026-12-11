@@ -1,0 +1,152 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 791,
+   "detail": "face 71 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 795,
+   "detail": "face 72 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 809,
+   "detail": "motion 0.01 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 821,
+   "detail": "motion 0.006 m / 0.6 s, body 0 m, hands 0.08 m from any prop"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 14,
+   "frame": 691,
+   "detail": "act 'raise_trophy' in zone #1 was already played by shot 11 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 16,
+   "frame": 788,
+   "detail": "act 'raise_trophy' in zone #1 was already played by shot 11 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 1,
+   "frame": 42,
+   "detail": "wide picture camera k 0.666 h 0.9: lens 35 deg above him (> 33), predicted hero 49% of the frame (floor 40), elevation + head pitch 33 (> 34): tiny hero / top of his head; keep k <= 1.0 and fit_pic()"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 2,
+   "frame": 90,
+   "detail": "shot 2 repeats act 'sign_at_desk' within 3 cuts of shot 0 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 11,
+   "frame": 546,
+   "detail": "shot 11 repeats act 'raise_trophy' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 14,
+   "frame": 691,
+   "detail": "shot 14 repeats act 'raise_trophy' within 3 cuts of shot 11 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 788,
+   "detail": "shot 16 repeats act 'raise_trophy' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 14,
+   "frame": 691,
+   "detail": "shot 14 sits in zone #1 in the same layout variant as shot 11: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 16,
+   "frame": 788,
+   "detail": "shot 16 sits in zone #1 in the same colour tone as shot 11: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 16,
+   "frame": 791,
+   "detail": "torso hue 51 sat 0.36 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "back_view",
+   "shot": 4,
+   "frame": 242,
+   "detail": "face 66 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 791,
+   "detail": "face 71 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 795,
+   "detail": "face 72 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 294,
+   "detail": "shot 5 looks like shot 2: blurred-picture difference 18.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 10: blurred-picture difference 30.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 10: blurred-picture difference 32.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 2: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 10: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.006,
+  "jersey_colour_fails": 1
+ },
+ "round": 1,
+ "quick": false
+}
