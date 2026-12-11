@@ -1,0 +1,56 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "payoff_small": 2,
+  "occlusion": 2,
+  "head_edge": 1,
+  "idle_unjudged": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  0,
+  4,
+  5,
+  6,
+  10,
+  12,
+  14
+ ],
+ "rounds": 1,
+ "scale": "0.4",
+ "final": {
+  "repeated_shot": 3,
+  "payoff_small": 2,
+  "occlusion": 2,
+  "head_edge": 1,
+  "idle_unjudged": 1
+ },
+ "why": {
+  "0": [
+   "payoff_small"
+  ],
+  "5": [
+   "head_edge"
+  ],
+  "14": [
+   "occlusion"
+  ],
+  "4": [
+   "idle_unjudged"
+  ],
+  "6": [
+   "repeated_shot"
+  ],
+  "10": [
+   "repeated_shot"
+  ],
+  "12": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 11,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 585.7,
+ "per_still": 15.6
+}

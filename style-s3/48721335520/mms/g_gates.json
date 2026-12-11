@@ -1,0 +1,112 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 12,
+   "detail": "the named thing fills 11% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 30,
+   "detail": "the named thing fills 11% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 5,
+   "frame": 245,
+   "detail": "head circle at 0.59,-0.16 radius 0.31 x / 0.17 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 632,
+   "detail": {
+    "name": "SphereGeometry",
+    "area": 0.153,
+    "dist": 8.28
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 632,
+   "detail": {
+    "name": "SphereGeometry",
+    "area": 0.132,
+    "dist": 8.23
+   }
+  },
+  {
+   "rule": "idle_unjudged",
+   "shot": 4,
+   "frame": 198,
+   "detail": "every probed frame is within the first 0.65 s of the shot (latest 0.53 s): his work is never judged; the cut must be longer than 0.73 s"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 277,
+   "detail": "looks like shot 2: SSIM 0.57 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 447,
+   "detail": "looks like shot 1: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 536,
+   "detail": "looks like shot 0: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 9.1,
+  "hero_pct_median": 36.55,
+  "small_shots": [],
+  "occlusions": 2,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 2,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 2.817,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "reused": 30,
+ "rendered": 0
+}

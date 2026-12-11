@@ -1,0 +1,106 @@
+{
+ "unsolvable": [
+  {
+   "part": 0,
+   "shot": 0,
+   "kind": "wide",
+   "line": 0,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 117
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "idle_unjudged"
+   ],
+   "tried": 111
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "wide",
+   "line": 2,
+   "pic": "thing:clock",
+   "rules": [
+    "head_edge"
+   ],
+   "tried": 108
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:factory",
+   "rules": [
+    "occlusion"
+   ],
+   "tried": 95
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 0.0
+ },
+ "final_fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 12
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 30
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 12
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 0,
+   "frame": 30
+  },
+  {
+   "rule": "head_edge",
+   "shot": 5,
+   "frame": 245
+  },
+  {
+   "rule": "head_edge",
+   "shot": 5,
+   "frame": 245
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 632
+  },
+  {
+   "rule": "occlusion",
+   "shot": 14,
+   "frame": 632
+  },
+  {
+   "rule": "idle_unjudged",
+   "shot": 4,
+   "frame": 198
+  }
+ ],
+ "inserts": "left to the render gate",
+ "runs": 13,
+ "ok": false
+}
