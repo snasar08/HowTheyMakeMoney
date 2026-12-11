@@ -178,6 +178,11 @@ def run(path: str, style: str, strict: bool = False) -> dict:
     skipped = []
     extra, why = (check_hands(script) if style == "hands" else check_world(script) if style == "world" else ([], None))
     res["missing"] += extra
+    if style == "hands" and not why:      # Dec 11: hero mids against free composition slots (hands.free_slots); a mid that repeats an earlier composition is a planner fault
+        h = _optional("hands")
+        if h is not None and hasattr(h, "free_slots"):
+            n, free = h.free_slots(shots)
+            res["notes"].append(dict(kind="mid_slots", name=f"{n} mids / {free} free slots", where="plan", why="hero mids vs distinct composition slots")) if n == free else res["missing"].append(dict(kind="mids_over_slots", name=f"{n} mids / {free} free slots", where="plan", why="more hero mids than distinct composition slots: the excess must be inserts / wides"))
     if why:
         skipped.append(why)
     if strict:

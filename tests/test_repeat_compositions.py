@@ -77,3 +77,13 @@ def test_planned_reels_show_no_serve_insert_step_twice():
         shots = toon.ah_shots(toon.make_plan(json.loads(f.read_text(encoding="utf-8"))), search=False)
         subs = [s["act"]["arg"]["sub"] for s in shots if s["act"]["kind"] == "hand_serve"]
         assert len(subs) == len(set(subs)) and len(subs) >= 2, subs
+
+
+def test_planner_never_plans_more_mids_than_free_slots():
+    from pipeline import plan_check
+    for stem in ("228-", "229-", "230-"):
+        f = next((ROOT / "content/scripts").glob(stem + "*.json"))
+        shots = toon.ah_shots(toon.make_plan(json.loads(f.read_text(encoding="utf-8"))), search=False)
+        n, free = hands.free_slots(shots)
+        assert n == free >= 6 and not hands.composition_repeats(shots)
+        assert not [m for m in plan_check.run(str(f), "hands")["missing"] if m["kind"] == "mids_over_slots"]
