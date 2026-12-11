@@ -1,0 +1,26 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 8: blurred-picture difference 27.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 54.8,
+  "hero_pct_median": 66.9,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.249,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
