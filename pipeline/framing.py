@@ -232,8 +232,8 @@ def ranked_slots(shots: list, i: int, heads: dict | None = None, before_only: bo
     fine=True (Dec 10 slot allocator): the in-between lenses (toon.fine_pool) join the pool, after the base slots of equal clearance"""
     from . import toon
     out, thin = [], []
-    for c in (toon.framing_pool() + (toon.fine_pool() if fine else [])):
-        alt = toon.slot_alt(c)
+    pool = [toon.slot_alt(c) for c in (toon.framing_pool() + (toon.fine_pool() if fine else []))] if not shots[i].get("aisle") else toon.aisle_pool()      # Dec 11: a down-the-aisle shot keeps its lens look (low, swung): it moves between the aisle size classes only
+    for alt in pool:
         d = clearance(shots, i, alt, heads, before_only)
         if d >= CLASH_MARGIN and acceptable(shots, i, alt):
             out.append((d, alt))

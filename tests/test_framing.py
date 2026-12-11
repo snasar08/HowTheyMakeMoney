@@ -1,5 +1,10 @@
 """Dec 10: the planner's head box (pipeline/framing.py) against what the renderer MEASURED (Nintendo tt52 / tt53 probes, the same props): one camera model for both sides, no per-case corrections."""
+import json
+from pathlib import Path
+
 from pipeline import framing
+
+ROOT = Path(__file__).resolve().parent.parent
 
 BASE = {"set": "buildroom", "view": "wide", "n": 44, "a": 0, "build": {"pieces": []}, "chars": [{"look": {}, "at": [0, 0, 0], "pose": "stand"}]}
 
@@ -37,3 +42,18 @@ def test_camera_on_his_left_matches_the_render():
 
 def test_no_per_case_correction_left():
     assert not hasattr(framing, "_measured") and not hasattr(framing, "YAW_DOUBT")
+
+
+def test_the_aisle_lens_has_its_own_size_classes_and_moves_like_any_slot():
+    """Dec 11 (cloud 48761807554, IKEA: 5 of 7 same_framing pairs held the fixed down-the-aisle shot): the aisle lens cycles its size class and keeps its slot list"""
+    from pipeline import framing, toon
+    pool = toon.aisle_pool()
+    assert len({a.get("fr") for a in pool}) == len(toon.AISLE_FRS) and all(a["dy"] == -0.35 and abs(a["yaw"]) == 0.5 for a in pool)
+    d = json.loads((ROOT / "content/scripts/230-build-ikea.json").read_text(encoding="utf-8"))
+    shots = toon.ah_shots(toon.make_plan(d), search=False)
+    aisle = [i for i, s in enumerate(shots) if s.get("aisle")]
+    assert len(aisle) >= 4 and all(shots[i].get("slots") for i in aisle)
+    assert len({shots[i]["alt"].get("fr") for i in aisle}) >= 3      # (never one head box every 4th shot)
+    assert not framing.clashes(shots)
+    for i in aisle:
+        assert all(a["dy"] == -0.35 for a in framing.ranked_slots(shots, i, limit=12, thin_max=12))      # (the ranked list of an aisle shot stays in the aisle)

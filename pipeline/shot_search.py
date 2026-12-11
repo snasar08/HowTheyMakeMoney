@@ -41,6 +41,7 @@ SETUP_MARGIN = 0.04         # repeated_insert_setups threshold lowered by this m
 FRACS = (0.6,)              # the shot's probed frame(s), as a fraction of its length: the gate's middle frame is the later of its 25% / 60% pair. The LAST fraction is the picture the repeat rules compare
 SCALE = "0.2"               # the gate's quick scale (run_loop: 0.4 x QUICK_SCALE_FACTOR 0.5)
 CHUNK = 24                  # candidates per stills.mjs call (hands_look.calibrate renders 24 at a time too)
+HOPELESS = 0.8             # a candidate lens whose predicted head box is closer than this (gate units; 1.0 = the gate's own limit) to a neighbour's is the same picture: never rendered
 SRC_FILES = ("toon/src/videos/afterhour/acts/hands.ts", "toon/src/videos/afterhour/Ah.tsx", "toon/src/videos/afterhour/probe.ts")   # a change in what is drawn makes the cached renders stale
 
 
@@ -270,8 +271,8 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     cur = shots      # what the variants see: the planner's list, from round 1 on (variants.wants_current) the list WITH the picks so far + their measured head boxes (variants.heads)
     for rnd in range(rounds):
         want = range(n) if rnd == 0 else sorted(unresolved)
-        batch, added = [], set()
-        for i in want:
+        batch, added, per = [], set(), {}
+        for i in (want if rnd == 0 else sorted(want, key=lambda x: (x not in hard, x))):      # Dec 11: the shots that still fail the gate's OWN thresholds are served first, the rest by index
             vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(cur, i, k - 1 if rnd == 0 else k, rnd)) if not (lazy and rnd == 0) else [])
             for v in vs[:k + 1]:
                 key = cand_key(v, scale, tuple(frames_of(v)))
@@ -280,6 +281,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
                 pool[i].append(v)
                 keys[i].append(key)
                 batch.append((key, v))
+                per.setdefault(i, []).append((key, v))
                 if rnd > 0 or len(pool[i]) > 1:
                     added.add(i)
         if rnd == 0 and not lazy and not any(len(pool[i]) > 1 for i in range(n)):
@@ -293,7 +295,8 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
                 break
             if len(batch) > room:
                 rep["stopped"] = f"deadline in round {rnd}: {room} of {len(batch)} candidates affordable"
-                batch = batch[:room]      # (a dropped candidate stays in the pool: the greedy pass only reads rendered ones)
+                batch = fair_share(per, room)      # Dec 11 (cloud 48761807554, IKEA: 21 of 65 candidates unaffordable, ALL of them the last shots' - 19, 20, 21 stayed failing): every shot gets one candidate before any gets a second (the batch used to be cut at the index where the money ran out)
+                # (a dropped candidate stays in the pool: the greedy pass only reads rendered ones)
         render_missing(plan, batch, cache, render, scale, frames_of, slots, stats, deadline, reserve())
         pick, unresolved, hard = _greedy(n, pool, keys, cache, gate, frames_of, shots)
         if getattr(variants, "wants_current", False):
@@ -316,6 +319,17 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     return rep
 
 
+def fair_share(per: dict, room: int) -> list:
+    """per = {shot: [(key, candidate)] best first, shots in priority order}: `room` candidates, taken round-robin (every shot's best first, then every shot's second ...), so a short budget is spread over every failing shot instead of served to the first few"""
+    out, depth = [], 0
+    while len(out) < room and any(len(v) > depth for v in per.values()):
+        for v in per.values():
+            if len(v) > depth and len(out) < room:
+                out.append(v[depth])
+        depth += 1
+    return out
+
+
 def _measured_heads(pick: dict, keys: dict, cache: Cache) -> dict:
     """{shot: (cx, cy, r)}: the head box the renderer MEASURED for every shot's pick (the planner's model is off by up to 0.1 NDC on acts where he moves; quality_gates.shot_heads, the gate's own median)"""
     from . import quality_gates as qg
@@ -336,8 +350,21 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
     earlier: list = []
     pick, bad, hard = {}, set(), set()
     reel = list(base) if base is not None else None      # the reel as it stands: the planner's shots, each replaced by its pick as the walk goes (reel-wide rules: faces_lens)
+    joint = getattr(gate, "joint_fails", None)
+
+    def rec_of(j: int, c: int):
+        if c >= len(keys[j]) or not cache.has(keys[j][c], len(frames_of(pool[j][c]))):
+            return None
+        pr = cache.probes(keys[j][c])
+        im = [str(cache.img(keys[j][c], q)) for q in range(len(pr))]
+        r = {"i": j, "shot": pool[j][c], "probes": pr, "img": im[-1], "imgs": im}
+        r["kind"] = gate.kind(pool[j][c], pr)
+        return r
+
     for i in range(n):
         evs = []
+        later = [r for r in (rec_of(j, 0) for j in range(i + 1, min(n, i + 5))) if r] if joint else []      # the planner's own picks of the shots after this one (measured in round 0)
+        base_j = None
         for c, key in enumerate(keys[i]):
             if not cache.has(key, len(frames_of(pool[i][c]))):
                 continue
@@ -347,6 +374,11 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
             imgs = [str(cache.img(key, j)) for j in range(nf)]
             rec = {"i": i, "shot": sh, "probes": probes, "img": imgs[-1], "imgs": imgs}
             rec["kind"] = gate.kind(sh, probes)
+            if joint and later:      # Dec 11 (ported from LIVE f0f121fe: a candidate that is fine against the picks BEHIND it can break a rule with the shots AHEAD, which the walk reaches later and can no longer cure): judged against the planner's picks of the next shots too; a candidate may not add a failing pair the planner's own pick did not have
+                if c == 0:
+                    base_j = set(joint(rec, later))
+                elif set(joint(rec, later)) - (base_j or set()):
+                    continue
             sf = [x["rule"] for x in gate.shot_fails(probes, sh, cache.prefix(key), imgs)]
             if reel is not None and hasattr(gate, "reel_fails"):
                 sf += gate.reel_fails(reel[:i] + [sh] + reel[i + 1:], i)
@@ -554,6 +586,29 @@ class BuildGate:
         return fails, worst
 
 
+def _joint_fails(self, rec: dict, later: list) -> list:
+    """Dec 11 (the joint check, ported from LIVE f0f121fe): the rules a candidate for shot i breaks together with the planner's picks of the shots AFTER it (measured in round 0), as (rule, later shot) pairs:
+    same_framing against the next 3 hero shots (the gate compares every shot with the 3 before it; the tight windows) and repeated_shot against the next 2 shots' middle frames (inserts included)"""
+    from . import quality_gates as qg
+    from . import repeat_check as rc
+    out = []
+    mids = [r for r in later if r["kind"] == "mid"][:qg.FRAME_LOOKBACK]
+    if rec["kind"] == "mid" and mids:
+        h = qg.shot_heads([dict(p, shot=0) for p in rec["probes"]]).get(0)
+        for r in mids:
+            h2 = qg.shot_heads([dict(p, shot=0) for p in r["probes"]]).get(0)
+            if h and h2 and qg.framing_distance(h, h2) <= FRAMING_MARGIN:
+                out.append(("same_framing", r["i"]))
+    nxt = later[:rc.LOOKBACK]
+    if nxt:
+        items, _z = self._items([rec] + nxt)
+        out += [("repeated_shot", x["shot"]) for x in rc.repeated_shots(items, thresh=self.target, lookback=rc.LOOKBACK) if x["shot"] != rec["i"]]
+    return out
+
+
+BuildGate.joint_fails = _joint_fails
+
+
 def build_variants_fn(plan: dict):
     """variants() for the BUILD planner: a room shot (act shot in the build room, not an insert, not a door shot, with a camera slot list) is tried with other camera slots: first the planner's own ranked list, then every other
     (size class x side x zone x hero position) whose act text is fully in frame and a carried piece reads, the widest head-box clearance first. The act, the line, the cards stay."""
@@ -572,20 +627,26 @@ def build_variants_fn(plan: dict):
         seen = tried.setdefault(i, {dump(s["alt"])})
         hard = lambda al: framing.act_text_ok(dict(s, alt=al)) and framing.carry_framed(dict(s, alt=al))
         base = {dump(toon.slot_alt(c)) for c in toon.framing_pool()}
+        grid = toon.aisle_pool() if s.get("aisle") else [toon.slot_alt(c) for c in (toon.framing_pool() + toon.fine_pool())]      # (a down-the-aisle shot keeps its lens look: only its size class / swing side change)
+        base = {dump(a) for a in grid} if s.get("aisle") else base
         own_ids = {dump(al) for al in s["slots"]}
         heads = getattr(variants, "heads", None) or None      # the neighbours' MEASURED head boxes (round 1 on): the planner's model is off by up to 0.1 NDC where he moves
         rest = []
         # Dec 11 (IKEA build2d: 15 candidates for shot 13 were all close-ups beside a close-up, shot 20's all the same two head sizes): ONE joint ranking of the planner's own list and every other lens, in the order that matters to the gate:
         # his face hidden / a close-up beside a close-up (repeated_shot) / the reel over the faces_lens quota / the measured background palette of a neighbour (same_zone) are last; then the head box clearing the neighbours with margin (measured boxes where known), widest first.
-        for n, al in enumerate(toon.slot_alt(c) for c in (toon.framing_pool() + toon.fine_pool())):
+        for n, al in enumerate(grid):
             if dump(al) in seen or not hard(al):
                 continue
             d = framing.clearance(shots, i, al, heads)
+            if d < HOPELESS:      # Dec 11: a lens whose head box is the SAME picture as a neighbour's (measured boxes where known) never passes the tight gate: it is not rendered (the budget goes to lenses that can)
+                continue
             rest.append((framing.face_ok(dict(s, alt=al)) is False, framing.near_close(shots, i, al), framing.front_over(framing.with_alt(shots, i, al), i), framing.palette_clash(shots, i, al), d < framing.CLASH_MARGIN,
                          dump(al) not in base, dump(al) not in own_ids, -d, n, al))
         for al in s["slots"]:      # (a slot of the planner's list that is not in the pool grid keeps its place after the grid ones)
             if dump(al) not in seen and hard(al) and not any(dump(al) == dump(x[9]) for x in rest):
                 d = framing.clearance(shots, i, al, heads)
+                if d < HOPELESS:
+                    continue
                 rest.append((framing.face_ok(dict(s, alt=al)) is False, framing.near_close(shots, i, al), framing.front_over(framing.with_alt(shots, i, al), i), framing.palette_clash(shots, i, al), d < framing.CLASH_MARGIN, False, False, -d, 999, al))
         rest.sort(key=lambda x: x[:9])
         out = []
@@ -615,12 +676,33 @@ def build_variants_fn(plan: dict):
     return variants
 
 
+def _plan_rules(shots: list, plan: dict) -> set:
+    from . import quality_gates as qg
+    try:
+        return {(f["rule"], f["shot"]) for f in list(qg.check_hero_acts(shots, plan.get("scenes") or [])) + list(qg.check_calibration(shots))}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _revert_plan_breaks(shots: list, orig: list, plan: dict) -> list:
+    """Dec 11 (ported from LIVE f0f121fe): after the search, a PLAN rule (hero_idle_act / carry_far / idle_unjudged / uncalibrated: no render needed) that the planner's own shots kept and a search pick broke sends THAT shot back to the planner's pick. -> the shots reverted"""
+    base = _plan_rules(orig, plan)
+    now = _plan_rules(shots, plan)
+    bad = sorted({i for rule, i in now - base if isinstance(i, int) and 0 <= i < len(shots)})
+    for i in bad:
+        shots[i].clear()
+        shots[i].update(copy.deepcopy(orig[i]))
+    return bad
+
+
 def run_build(shots: list, plan: dict, **kw) -> dict:
     """the BUILD shot search on a planned shot list (edits `shots`); never raises: a failure leaves the plan as it was"""
     try:
         before = [copy.deepcopy(x.get("alt")) for x in shots]
+        orig = copy.deepcopy(shots)
         rep = search(shots, plan, build_variants_fn(plan), BuildGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "5")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "4")), src_files=_build_src(), **kw)
+        rep["reverted"] = _revert_plan_breaks(shots, orig, plan)      # (only the shots whose pick breaks a PLAN rule the planner's own pick kept: never the whole search)
         for i, s in enumerate(shots):      # the shot's slot list starts with the slot IN USE (the autofix walks the list from it)
             if s.get("slots") and isinstance(s.get("alt"), dict) and s["slots"][0] != s["alt"]:
                 s["slots"], s["slot"], s["tried"] = [dict(s["alt"])] + [a for a in s["slots"] if a != s["alt"]], 0, []

@@ -2119,6 +2119,15 @@ def fine_pool() -> list:
     return [c for c in allc if c not in base and not (c[0] == "low" and (c[2] in FINE_ZONES or c[3] in FINE_POS))]      # (a low angle stays on the measured grid)
 
 
+AISLE_FRS = (None, 0.3, 0.5, 0.58)      # Dec 11 (cloud 48761807554, IKEA: 5 of 7 same_framing + 2 of 3 repeated_shot pairs had a down-the-aisle shot in them): the aisle lens used to be ONE camera (head r 0.17-0.18 at x -0.3..-0.4, every 4th shot), so every shot within 3 of it lost a size tier.
+# It now has its own size classes (alt.fr: none = the act's own 0.42 medium, 0.3 far, 0.5 near, 0.58 close), the same lens look (low, swung 0.5 rad, dy -0.35), and its slot list: the planner / autofix / shot search move it like any other room shot.
+
+
+def aisle_pool() -> list:
+    """every down-the-aisle lens: (swing side x size class)"""
+    return [{"k": 1.0, "yaw": 0.5 * side, "dy": -0.35, "dx": 0.0, **({"fr": fr} if fr is not None else {})} for fr in AISLE_FRS for side in (1, -1)]
+
+
 def slot_alt(c: tuple) -> dict:
     cls, side, zone, pos = c
     alt = {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0}
@@ -2220,6 +2229,13 @@ def repair_framing(shots: list) -> int:
             if pick and pick["alt"] != shots[i].get("alt"):
                 shots[i]["alt"], shots[i]["slots"], shots[i]["slot"], shots[i]["tried"] = pick["alt"], [pick["alt"]] + [a for a in pick["slots"] if a != pick["alt"]], 0, []      # (the plan's list starts with the slot in use; the autofix's tried-set starts empty)
                 n += 1
+            for a_, j in framing.clashes(shots):      # Dec 11 (IKEA cloud: the aisle lens was fixed, every shot within 3 of it lost a size tier): when the shot cannot get clear, the AISLE shot it clashes with takes another aisle lens (size class / side)
+                if a_ != i or not shots[j].get("aisle") or not shots[j].get("slots"):
+                    continue
+                pj = framing.next_slot(shots, j)
+                if pj and pj["alt"] != shots[j].get("alt"):
+                    shots[j]["alt"], shots[j]["slots"], shots[j]["slot"], shots[j]["tried"] = pj["alt"], [pj["alt"]] + [a for a in pj["slots"] if a != pj["alt"]], 0, []
+                    n += 1
     n += framing.balance_faces(shots)      # Dec 10 (IKEA cloud: faces_lens 14 of 24 shots): a reel never plans more than 46% of its hero shots facing the lens
     return n
 
@@ -2459,6 +2475,7 @@ def ah_build(shots: list) -> None:
     cap_act_uses(shots)      # Dec 10: no act more than ACT_CAP times in one reel (the later cuts of a line take another act)
     # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
     n_room = 0
+    n_aisle = 0
     from . import framing
     for s in shots:
         b = s.get("build")
@@ -2467,9 +2484,15 @@ def ah_build(shots: list) -> None:
         n_room += 1
         if (b.get("hq") or {}).get("kind") in ("warehouse", "factory") and n_room % 4 == 3 and (s.get("act") or {}).get("kind") not in ("carry_box", "high_five", "cash_cart", "staff_in", "open_door"):
             al = {"k": 1.0, "yaw": 0.5, "dy": -0.35, "dx": 0.0}
+            fr_ = AISLE_FRS[n_aisle % len(AISLE_FRS)]      # Dec 11: the aisle lens cycles its size class (none / far / near / close) down the reel instead of repeating one head box every 4th shot
+            n_aisle += 1
+            if fr_ is not None:
+                al["fr"] = fr_
             fa = {y: framing._face_med(dict(s, alt={**al, "yaw": y})) for y in (0.5, -0.5)}      # Dec 10 (IKEA faces_lens: the aisle camera at +0.5 showed a sand_wood hero at 3 deg): the swing side that does not turn his face to the lens (profile, never his back)
             ok_ = [y for y in (0.5, -0.5) if fa[y] is not None and framing.FRONT_ANG + framing.FRONT_AIR + 2 <= fa[y] <= framing.FACE_LIMIT - 4]
             s["alt"] = {**al, "yaw": ok_[0] if ok_ else 0.5}
+            s["aisle"] = True
+            s["slots"], s["slot"], s["tried"] = [dict(s["alt"])], 0, []      # (the slot list starts with the lens in use: framing.ranked_slots offers the other aisle lenses)
     # Dec 4 (Starbucks): (1) every cut of ONE line CONTINUES the action (t0 = the frames already played), so a later cut never restarts from the idle first 0.7 s (the probe's idle frames were all
     # the 2nd / 3rd cut of a line); (2) a room camera never swings past ~29 deg (face_hidden: 76-81 deg shots came from alt yaw -0.8)
     prev_room = None

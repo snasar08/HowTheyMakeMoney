@@ -91,3 +91,13 @@ def test_no_planned_insert_uses_a_measured_flat_composition():
             c = (fit.load().get("combos") or {}).get(f"{fit.product_key(s)}|{s['act']['comp']}") or {}
             if fit.fitting(fit.product_key(s)):
                 assert max(float(f.get("flat") or 0) for f in c.get("frames", [])[:2]) <= fit.FLAT_MAX, (i, s["act"]["comp"])
+
+
+def test_the_deck_window_uses_the_clouds_own_measurement():
+    """Dec 11 (cloud 48761807554, Nintendo shot 3: product_small 0.143): the table said 0.216 at the deck's 60% frame at k 1.285; the cloud measured 0.143 (vbox 0.861 / 0.639). The combo carries the worse of both per frame:
+    the planner now picks the nearer lens, which on the cloud's own numbers gives vis >= 0.155 and a box inside the 0.97 frame limit"""
+    from pipeline import insert_fit
+    assert insert_fit.fitting("prod_deck") == ["shoulder"]
+    k = insert_fit.k_for("prod_deck", "shoulder")
+    assert k < 1.285
+    assert 0.143 * (1.285 / k) ** 2 >= 0.155 and 0.861 * 1.285 / k <= 0.955

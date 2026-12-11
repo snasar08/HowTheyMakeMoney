@@ -82,7 +82,7 @@
    "k0": 1.276,
    "frames": [
     {
-     "m": 0.833,
+     "m": 0.867,
      "vis": 0.184,
      "sleeve": 0.02,
      "arm": 0.278,
@@ -90,7 +90,7 @@
     },
     {
      "m": 0.889,
-     "vis": 0.219,
+     "vis": 0.145,
      "sleeve": 0.012,
      "arm": 0.267,
      "flat": 0.124
@@ -101,7 +101,8 @@
      "sleeve": 0.013,
      "arm": 0.348
     }
-   ]
+   ],
+   "learned": "cloud 48761807554 nintendo229 shot 3 at k 1.285: gate frames 40% / 60% measured vis 0.198 / 0.143 and vbox 0.861 / 0.639 (the table said 0.216 at 60%): the worse of table and cloud per frame"
   },
   "prod_deck|overhead": {
    "k0": 1.01,
