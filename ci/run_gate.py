@@ -1,4 +1,4 @@
-"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false, "search": false}
+"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false, "search": false, "plan": false}
 and runs `pipeline.quality_gates.run_loop` on that props file, then tiles the stills into <prefix>sheet.jpg (170x302, 8 per row).
 Stills only: no voice / TTS (the props carry the shot timings), no upload, no posting, no secrets.
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
@@ -71,6 +71,18 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
+    if job.get("plan"):      # Dec 10 (WORLD): the plan-time framing (world_plan.solve: measuring runs of the real camera, ~7 tiny renders) runs in the job, for props written with WORLD_PLAN=0 (no local render needed)
+        from pipeline import world_plan as wpl
+        pj = json.loads(Path(props).read_text(encoding="utf-8"))
+        if wpl.available():
+            r0 = wpl.solve(pj)
+            Path(props).write_text(json.dumps(pj), encoding="utf-8")
+            Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+            Path(f"{prefix}world_plan.json").write_text(json.dumps(r0, indent=1, default=str), encoding="utf-8")
+            print("[world_plan]", json.dumps({k: r0.get(k) for k in ("ok", "runs", "unsolvable", "phase")}, default=str), flush=True)
+        else:
+            print("[world_plan] not available in this job (no node_modules): plan skipped", flush=True)
+        shots = pj["ah"]["shots"]
     if job.get("search"):      # Dec 10 (WORLD): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
