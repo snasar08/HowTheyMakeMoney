@@ -421,6 +421,8 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
     """the LIVE shot search on a planned shot list (edits `shots`); never raises: a failure leaves the plan as it was. A pick that would break a PLAN rule (zone run, act / zone repeat, act run look ...) is reverted."""
     try:
         from . import quality_gates as qg
+        from . import room_kits as _rk
+        _rk.refresh_zone_faces(plan, shots)      # Dec 11: zone["face"] is the model of the day the props were planned
         before = copy.deepcopy(shots)
         nz = len(plan.get("live_zones") or [])
         base_fails = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}

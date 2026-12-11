@@ -48,7 +48,7 @@ FACE_DARK_MIN = 42.0        # Dec 10 (Oprah: dark skin in navy zones, no gate fl
 FACE_DARK_BG = 45.0         # ... and a face under FACE_DARK_LOSS on a background ring under this is dark-on-dark (the face is lost in the picture)
 FACE_DARK_LOSS = 60.0
 FACE_BOX_MIN = 0.035        # faces smaller than this share of the frame width are not judged (a speck in a wide)
-FACE_ZONE_MIN = 48.0        # the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
+FACE_ZONE_MIN = 52.0        # (Dec 11: 48 -> 52, a dark face measures +-20% around the model) the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
 
 
 def load(path) -> list[dict]:
@@ -1083,6 +1083,9 @@ def stills_par(tooldir: Path, env: dict, prefix: str, frames: str, scale: str, p
     return max(rcs)
 
 
+from . import room_kits as _rk_mod  # noqa: E402
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
@@ -1119,6 +1122,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+        _rk_mod.refresh_zone_faces(props.get("plan"), props["ah"]["shots"])
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict, props.get("plan"))
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
