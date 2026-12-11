@@ -1,0 +1,49 @@
+{
+ "baseline": {
+  "body_covered": 2,
+  "wide_unreadable": 2,
+  "face_dark": 2,
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "7->6",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  11
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "body_covered": 2,
+  "wide_unreadable": 2,
+  "face_dark": 2
+ },
+ "why": {
+  "11": [
+   "body_covered",
+   "face_dark",
+   "wide_unreadable"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 420.4,
+ "per_still": 17.0
+}
