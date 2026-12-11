@@ -1,0 +1,89 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "pile",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "kind": "wide",
+   "line": 2,
+   "pic": "thing:clock",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 108
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 5,
+   "pic": "thing:factory",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 95
+  }
+ ],
+ "phase": {
+  "0": 0.0,
+  "1": 0.6,
+  "2": 0.6,
+  "3": 0.0,
+  "4": 2.4,
+  "5": 0.0
+ },
+ "final_fails": [
+  {
+   "rule": "payoff_small",
+   "shot": 5,
+   "frame": 227
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 5,
+   "frame": 227
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 582
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 13,
+   "frame": 582
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 2,
+   "frame": 112
+  }
+ ],
+ "repeat_risk": {
+  "3": [
+   0.43,
+   2
+  ],
+  "6": [
+   0.44,
+   1
+  ],
+  "14": [
+   0.47,
+   0
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 33,
+ "ok": false
+}
