@@ -2730,13 +2730,14 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
+PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
 
 def look_of(s: dict) -> dict | None:
     """the look of a non-insert room / set shot, None for an insert or a door exit"""
     a = s.get("act") if isinstance(s.get("act"), dict) else {}
-    if zone_insert(s) or s.get("cam") or s.get("insert") or a.get("kind") == "open_door":
+    if zone_insert(s) or s.get("cam") or (s.get("insert") and s.get("pic") not in PIC_KINDS) or a.get("kind") == "open_door":      # (Dec 10 round 3: the picture cuts - face / mid / wide / crowd / prop - HAVE a look: they were skipped, so 60% of the repeated_shot fails had no lever at all)
         return None
     th = (s.get("build") or {}).get("theme") if s.get("build") else None
     if s.get("build"):
@@ -2772,17 +2773,32 @@ def look_points(a: dict, b: dict) -> int:
     return pts
 
 
-def look_deficit(shots: list, i: int) -> int:
-    """points still missing for shot i against the shots before it (0 = the shot is told apart from all of them)"""
+# Dec 10 round 3 CALIBRATION against the gate's own pixel measure: 497 shot pairs of the four round-2 cloud sheets (messi, taylor, jokic, oprah; the 60% frame of every shot at the gate's 170x302 tile, 8x14 blurred difference) show that
+# the point system above (size / yaw / position points) barely predicts the real difference (corr 0.32; size, yaw and position correlate ~0 with it): what tells two shots apart is the ZONE (the same place -> ~13 lower, corr -0.55) and its
+# background COLOUR (RGB distance of the zone colour, corr +0.52), a face close-up reads ~6 higher. Least squares on those pairs: difference ~ 46.3 + 43.7 x colour distance + 6.3 x size gap - 13 x same place + 5.7 x face (R2 0.47, residual 9.8).
+# Pairs predicted >= 45 failed the gate's 34 in 0.8% of the pairs (>= 35: 4.8%), so every shot must be PREDICTED >= LOOK_PRED_MIN against EVERY earlier shot (+LOOK_PRED_NEAR_BONUS for the last LOOK_WINDOW ones, which cut right next to it).
+LOOK_PRED = (46.3, 43.7, 6.3, -13.0, 5.7)
+LOOK_PRED_MIN, LOOK_PRED_NEAR_BONUS = 45.0, 5.0
+
+
+def look_pred(a: dict, b: dict) -> float:
+    """the gate's blurred-picture difference predicted for two looks (calibrated on real pixels, see above; 34 = the gate's repeated_shot line)"""
+    dc = (sum((x - y) ** 2 for x, y in zip(a["col"], b["col"])) ** 0.5) / 441.7
+    w = LOOK_PRED
+    return w[0] + w[1] * dc + w[2] * abs(a["size"] - b["size"]) + w[3] * (1.0 if a["place"] == b["place"] else 0.0) + w[4] * (1.0 if "face" in (a["pic"], b["pic"]) else 0.0)
+
+
+def look_deficit(shots: list, i: int) -> float:
+    """difference points still missing for shot i against EVERY shot before it (0 = predicted told apart from all of them); the last LOOK_WINDOW shots need LOOK_PRED_NEAR_BONUS more"""
     me = look_of(shots[i])
     if me is None:
-        return 0
+        return 0.0
     idx = [j for j in range(i) if look_of(shots[j]) is not None]
-    miss = 0
+    miss = 0.0
     for r, j in enumerate(reversed(idx)):
-        need = LOOK_NEAR if r < LOOK_WINDOW else LOOK_FAR
-        miss += max(0, need - look_points(me, look_of(shots[j])))
-    return miss
+        need = LOOK_PRED_MIN + (LOOK_PRED_NEAR_BONUS if r < LOOK_WINDOW else 0.0)
+        miss += max(0.0, need - look_pred(me, look_of(shots[j])))
+    return round(miss, 2)
 
 
 def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None) -> list:
@@ -2792,7 +2808,7 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
     s = shots[i]
     a = s.get("act") if isinstance(s.get("act"), dict) else {}
     kind = a.get("kind")
-    if s.get("cam") or zone_insert(s) or s.get("insert") or kind == "open_door":
+    if s.get("cam") or zone_insert(s) or (s.get("insert") and s.get("pic") not in PIC_KINDS) or kind == "open_door":
         return []
     build = bool(s.get("build") and s.get("zi") is not None and zones)
     if not build and not (s.get("alt") and kind and not s.get("pic")):
