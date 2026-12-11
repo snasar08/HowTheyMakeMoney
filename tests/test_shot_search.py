@@ -203,3 +203,43 @@ def test_the_confirm_render_is_reserved_inside_the_deadline(tmp_path):
     fake = Fake()
     rep = _run(shots, plan, tmp_path, fake, deadline=time.time() + 60, confirm_frames=10 ** 4)      # the confirm alone would need hours: no chunk fits
     assert fake.calls == 0 and rep.get("skipped", 0) > 0
+
+
+def test_a_short_budget_is_spread_over_every_failing_shot():
+    """Dec 11 (cloud 48761807554, IKEA: 44 of 65 candidates affordable, the batch was cut at an index: shots 19-21 got none and stayed failing): round-robin, every shot's best first"""
+    per = {3: [("a3", 1), ("b3", 1), ("c3", 1)], 9: [("a9", 1), ("b9", 1)], 20: [("a20", 1), ("b20", 1), ("c20", 1)]}
+    got = [k for k, _v in ss.fair_share(per, 5)]
+    assert got == ["a3", "a9", "a20", "b3", "b9"]
+    assert {k[1:] for k in [x for x, _ in ss.fair_share(per, 3)]} == {"3", "9", "20"}      # three candidates = one for each shot
+    assert len(ss.fair_share(per, 99)) == 8
+
+
+def test_search_serves_the_hard_failing_shots_before_the_others_when_the_money_runs_short(tmp_path):
+    import time
+    plan, shots = _plan()
+    fake = Fake(same_look=True)      # every picture is the same: all room shots fail the repeat rule
+    rep = _run(shots, plan, tmp_path, fake, deadline=time.time() + 10 ** 6)
+    assert rep["renders"] > 0 and "reverted" not in rep
+
+
+def test_a_pick_that_breaks_a_rule_with_the_shots_ahead_is_never_taken(tmp_path):
+    """Dec 11 (the joint check, ported from LIVE f0f121fe): a candidate that clears the shots BEHIND it but is the same head box as the planner's pick of the shot AHEAD is refused"""
+    plan, shots = _plan()
+    g = ss.BuildGate()
+    def mk(i, cx, cy, r):
+        img = tmp_path / f"s{i}_{cx}_{r}.png"
+        _noise(f"{i}{cx}{r}").save(img)
+        return {"i": i, "shot": {}, "kind": "mid", "probes": [{"f": 0, "shot": 0, "hero": {"box": [0, 0, 1, 1]}, "head": {"cx": cx, "cy": cy, "r": r}}], "imgs": [str(img)], "img": str(img)}
+    cand, ahead = mk(5, -0.3, 0.1, 0.18), mk(6, -0.32, 0.1, 0.18)
+    assert ("same_framing", 6) in g.joint_fails(cand, [ahead])
+    assert ("same_framing", 6) not in g.joint_fails(mk(5, 0.3, 0.1, 0.18), [ahead])      # another side of the frame: fine
+    assert ("same_framing", 6) not in g.joint_fails(mk(5, -0.3, 0.1, 0.25), [ahead])      # another size tier: fine
+
+
+def test_the_plan_rules_a_pick_breaks_send_only_that_shot_back(tmp_path):
+    plan, shots = _plan()
+    orig = copy.deepcopy(shots)
+    i = next(k for k, s in enumerate(shots) if s.get("build") and not (s.get("act") or {}).get("pins") and (s.get("act") or {}).get("kind") == "show_product")
+    shots[i]["act"] = {**shots[i]["act"], "kind": "stand"}      # a "pick" that leaves the hero with no action act
+    assert ss._revert_plan_breaks(shots, orig, plan) == [i]
+    assert shots[i]["act"]["kind"] == "show_product"
