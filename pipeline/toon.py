@@ -2181,6 +2181,8 @@ def live_picture_cycle(shots: list) -> int:
                 ptype, obj, pw, award = None, None, "", False
                 for step in range(len(order)):      # the first picture type of the rotation that this reel still has in stock
                     t = order[(q - i - 1 + step) % len(order)]
+                    if t in ("wide", "crowd", "face", "mid") and framing_rules.pic_banned(t, kind):      # Dec 11 (L13): a seated work act is filmed by its own cut
+                        continue
                     if t in ("wide", "crowd"):
                         if wide_ok(t):
                             ptype = t
@@ -2199,7 +2201,7 @@ def live_picture_cycle(shots: list) -> int:
                             ptype = t
                     if ptype:
                         break
-                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)):
+                if not ptype and led["mid"] < min(LIVE_MID_MAX, len(MID_VARIANTS)) and not framing_rules.pic_banned("mid", kind):
                     ptype = "mid"      # nothing else in stock: the act's cut from a really different place (side-on / low / high)
                 if not ptype:
                     continue      # nothing left in stock: this cut keeps the act's own framing (a new angle / size from vary_similar_shots)
@@ -2995,6 +2997,7 @@ def look_repeat_errors(shots: list) -> list[dict]:
 TYPE_WINDOW = 3
 TYPE_PIC_MAX = {"face": 4, "mid": 4, "wide": 6, "crowd": 3}      # most pictures of a type a reel may hold when the type pass converts a cut
 TYPE_SIDE_WINDOW = 1      # cuts this close also need opposite camera sides
+HERO_TYPES = ("mid", "face")      # picture types that film the hero himself at his act place at about one size (the act's own framing differs by its alt camera and zone)
 TYPE_SIDE_DEAD = 0.12      # |yaw| under this = frontal, no side
 
 
@@ -3020,9 +3023,14 @@ def type_alike(a: dict, b: dict, dist: int = 1) -> bool:
     ta, tb = shot_type(a), shot_type(b)
     if ta is None or tb is None:
         return False
+    if ta == tb == "wide" and dist > TYPE_SIDE_WINDOW and (a.get("act") or {}).get("kind") in framing_rules.PAIR_ACTS:
+        return False      # Dec 11 (L15, oprah 13): a two-person act has only two legal shot types (its own pair camera, a wide k >= 1.0: no face / mid picture, see framing_rules.pic_banned), so a 3-cut line needs its wide twice; two wides of one pair that are not adjacent differ by side / size / zone (plan rule wide_repeat)
     if ta == tb and not (ta == "hand" and (a.get("act") or {}).get("obj") != (b.get("act") or {}).get("obj")):
         return True
-    return dist <= TYPE_SIDE_WINDOW and shot_side(a) != 0 and shot_side(a) == shot_side(b)
+    if dist <= TYPE_SIDE_WINDOW and shot_side(a) != 0 and shot_side(a) == shot_side(b):
+        return True
+    # Dec 11 (L13, cloud 48770963313 taylor 13 / 14: a mid and a face close-up of count_cash at the same table, one frontal: types differ, the picture does not): a mid and a face close-up both show the hero at his place at about the same size; ADJACENT cuts of that family are told apart only by opposite, real camera sides
+    return dist <= TYPE_SIDE_WINDOW and ta in HERO_TYPES and tb in HERO_TYPES and not (shot_side(a) != 0 and shot_side(b) != 0 and shot_side(a) != shot_side(b))
 
 
 def act_type_errors(shots: list, window: int = TYPE_WINDOW) -> list[dict]:
@@ -3039,7 +3047,7 @@ def act_type_errors(shots: list, window: int = TYPE_WINDOW) -> list[dict]:
     return fails
 
 
-def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
+def live_type_candidates(shots: list, i: int, k: int = 12, any_type: bool = False) -> list:
     """copies of shot i turned into ANOTHER shot type (a picture of a variant no other shot of the reel uses, or a hand insert on an object not filmed yet), on the opposite camera side of the same-act cuts within TYPE_WINDOW;
     best first (the type no neighbour of the act has, then a variant side opposite to them). Used by live_type_vary and live_levers."""
     s = shots[i]
@@ -3061,7 +3069,8 @@ def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
     out: list = []
     types = ["act", "face", "wide", "mid"] + (["crowd"] if crowd else []) + (["hand"] if kind in LIVE_INSERT_OBJS else []) + ["prop"]
     for ptype in types:
-        if ptype in ntypes:      # (the cut's OWN type stays a candidate when no neighbour has it: another variant / side of it)
+        pair_wide2 = ptype == "wide" and kind in framing_rules.PAIR_ACTS and not any(shot_type(shots[j]) == "wide" for j in (i - 1, i + 1) if 0 <= j < len(shots) and (shots[j].get("act") or {}).get("kind") == kind)      # (Dec 11 L15: a pair act's wide may come twice in a line, see type_alike)
+        if ptype in ntypes and not any_type and not pair_wide2:      # (the cut's OWN type stays a candidate when no neighbour has it: another variant / side of it; any_type = the joint pass, which changes both cuts of an alike pair)
             continue
         if ptype == "act":      # back to the act's own framing: the camera combination (opposite side first, then size / background / position) of live_cam_pool
             if s.get("cards") or framing_rules.pair_cut(s) or framing_rules.card_room_needed(s):
@@ -3080,11 +3089,11 @@ def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
                     c.pop("insert", None)
                     out.append((1 + abs(pos) + (0.5 if bg < 0.5 else 0.0) - (0.9 if bg < TYPE_SIDE_DEAD else 0.0), c))      # (a frontal camera first: with a neighbour on each side it is the only one told apart from both)
             continue
-        if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype]:      # (a reel is not a wall of close-ups)
+        if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype] and not (ptype == "wide" and kind in framing_rules.PAIR_ACTS):      # (a reel is not a wall of close-ups; Dec 11 L15: a two-person act has only its wide as a picture type, so its 3rd cut may take one past the cap)
             continue
         if ptype in PIC_NO_CARD and (cards or things):      # a close picture would hide the figure card / the mention that pops on this cut
             continue
-        if ptype == "face" and kind in framing_rules.PIC_NO_FACE:
+        if framing_rules.pic_banned(ptype, kind):
             continue
         tab = {"wide": WIDE_VARIANTS, "crowd": CROWD_VARIANTS, "mid": MID_VARIANTS, "face": FACE_VARIANTS}.get(ptype)
         if ptype == "hand":
@@ -3125,6 +3134,8 @@ def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
                 continue
             out.append((2 + (0 if sd else 1), c))
     out.sort(key=lambda x: x[0])
+    for _r, c in out:
+        framing_rules.fix_shot(c)      # Dec 11 (L13, oprah 13): a candidate of a pair act / a carded cut comes inside the framing rules (a pair wide k >= 1.0) before it is judged, so the rules do not rule out every picture of it
     return [c for _r, c in out][:k]
 
 
@@ -3288,9 +3299,40 @@ def live_type_vary(shots: list, zones: list) -> int:
                     break
             if done:
                 continue
+            if _live_type_joint(shots, i, nz, rules, base):      # Dec 11 (L13): no single cut can leave the pair (a frontal cut next to a frontal / side cut of the hero family): both change together
+                n += 2
+                moved = True
         if not moved:
             break
     return n
+
+
+def _live_type_joint(shots: list, i: int, nz: int, rules: tuple, base: set) -> bool:
+    """joint pass of live_type_vary: the later cut i and an earlier alike cut j of the same act take new pictures TOGETHER (neither alike with the other or with any other cut of the act within the window, no new plan-rule fail)"""
+    from . import quality_gates as qg
+    kind = (shots[i].get("act") or {}).get("kind")
+    for j in [j for j in range(max(0, i - TYPE_WINDOW), i) if (shots[j].get("act") or {}).get("kind") == kind and type_alike(shots[j], shots[i], i - j)]:
+        oi, oj = shots[i], shots[j]
+        best = None
+        for cj in live_type_candidates(shots, j, 10, any_type=True):
+            for ci in live_type_candidates(shots, i, 10, any_type=True):
+                shots[i], shots[j] = ci, cj
+                try:
+                    if any(type_alike(shots[x], shots[q], abs(x - q)) for q in (i, j) for x in range(max(0, q - TYPE_WINDOW), min(len(shots), q + TYPE_WINDOW + 1)) if x != q and (shots[x].get("act") or {}).get("kind") == kind):
+                        continue
+                    if {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz) if x["rule"] in rules} - base:
+                        continue
+                    d = look_deficit(shots, i) + look_deficit(shots, j)
+                finally:
+                    shots[i], shots[j] = oi, oj
+                if best is None or d < best[0]:
+                    best = (d, ci, cj)
+            if best is not None and best[0] <= 0:
+                break
+        if best is not None:
+            shots[i], shots[j] = best[1], best[2]
+            return True
+    return False
 
 
 def cam_combo(s: dict):

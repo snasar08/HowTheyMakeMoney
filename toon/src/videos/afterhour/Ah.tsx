@@ -95,6 +95,7 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 /** Dec 7 (Sam, Taylor: walls of giant fan heads): the crowd POV and the wide are HIGH angles from the back of the hall; the fans are LOW silhouettes (their head tops solved onto the bottom quarter of the frame) and the singer stands in the upper middle, face clear */
+const PIC_A_MAX = 0.7;      // rad: the widest picture-camera azimuth off his face (40 deg; with the act's sway the gate measured 33 - 57 deg at 0.8)
 export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1, wr?: { a?: number; k?: number; h?: number; sx?: number }, lift = 0): { from: V3; look: V3 } => {   // Dec 10: `lift` = metres the look target rises, so the hero stands LOWER in the frame (a carded wide: the figure card needs a free top band, 3 cards sat on his face at 41% hero height)
   const bx = wr ? 0 : pic === "crowd" ? 0.3 : 3.2 * sd, by = pic === "crowd" ? 5.4 : 4.2, bz = wr ? (pic === "crowd" ? 8.8 : 8.06) : pic === "crowd" ? 8.8 : 7.4, ly = pic === "crowd" ? 0.55 : 0.7, lz = pic === "crowd" ? 0 : -0.3;
   if (!wr) return { from: [hx + bx, hb + by, hz + bz], look: [hx, hb + ly + lift, hz + lz] };
@@ -710,8 +711,18 @@ const Inner: React.FC = () => {
       let from: V3, look: V3;
       if (ss.pic === "wide" || ss.pic === "crowd" || ss.pic === "mid") {
         // Dec 11 (LIVE round 4, taylor 7 / 8 / 10, messi 4 / 7, jokic 8 / 12: the wide / mid camera orbited the WORLD z axis, so a hero turned by his act (a cheer, a turn, a walk) was filmed from behind, ang 69-100): the azimuth is measured from where his FACE points, the lens sits on the face side (wr.a stays a 3/4 offset). The crowd POV keeps its own rule (he sings to the crowd).
-        const fxw = mo.x - rp.x, fzw = mo.z - rp.z, fyaw = ss.pic === "crowd" || !ss.wr ? 0 : Math.max(-1.0, Math.min(1.0, Math.hypot(fxw, fzw) > 0.03 ? Math.atan2(fxw, fzw) : ch0.root.rotation.y)), wrF = ss.wr ? { ...ss.wr, a: Math.max(-1.25, Math.min(1.25, (ss.wr.a ?? 0) + fyaw)) } : ss.wr;
-        const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look; }
+        const fxw = mo.x - rp.x, fzw = mo.z - rp.z, fyaw = ss.pic === "crowd" || !ss.wr ? 0 : Math.max(-1.0, Math.min(1.0, Math.hypot(fxw, fzw) > 0.03 ? Math.atan2(fxw, fzw) : ch0.root.rotation.y)), wrF = ss.wr ? { ...ss.wr, a: Math.max(-1.25, Math.min(1.25, Math.max(-PIC_A_MAX, Math.min(PIC_A_MAX, ss.wr.a ?? 0)) + fyaw)) } : ss.wr;      // Dec 11 (L13, taylor 6: a mid at a = 0.8 rad off his face, his body swaying: 33 - 57 deg off the lens, the frame shows hair and the back of her head): the picture camera never goes more than PIC_A_MAX round from where his face points
+        const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look;
+        { let wkP: THREE.Vector3 | null = null; bb.root.traverse((o) => { if (!wkP && o.userData.work) { o.updateWorldMatrix(true, false); wkP = o.getWorldPosition(new THREE.Vector3()); } });      // Dec 11 (L13, cloud 48770963313 messi 1: sit_idle, the signing paper 0.0% of a seated wide, the desk beside him off the frame edge): a shot whose act has a WORK piece trucks the picture camera sideways so the piece is in the frame beside him (hero and paper both inside +-0.8)
+          if (wkP) { const px = (wkP as THREE.Vector3).x - hx, pz = (wkP as THREE.Vector3).z - hz, vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, sh = 0.6 * (px * (vz / vl) + pz * (-vx / vl));
+            // Dec 11 (L15, cloud 48784326267 jokic 13 no_person: a CLOSE mid (wr.k 0.45) trucked the full 0.6 x the piece offset, the lens slid past him and the frame showed two trophies, nobody in it): the truck is cut back until the whole skull box stays inside +-0.8 of the frame
+            const skT = ch0.root.userData.skull as THREE.Object3D | undefined; let tt = 1;
+            if (skT) { ch0.root.updateMatrixWorld(true); const sb = new THREE.Box3().setFromObject(skT), tc = new THREE.PerspectiveCamera(fovOf(ss), 1080 / 1920, 0.1, 400), pv = new THREE.Vector3();
+              const okT = (t: number) => { const ox = (vz / vl) * sh * t, oz = (-vx / vl) * sh * t; tc.position.set(from[0] + ox, from[1], from[2] + oz); tc.lookAt(look[0] + ox, look[1], look[2] + oz); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true);
+                for (const X of [sb.min.x, sb.max.x]) for (const Y of [sb.min.y, sb.max.y]) for (const Z of [sb.min.z, sb.max.z]) { pv.set(X, Y, Z).project(tc); if (pv.z > 1 || Math.abs(pv.x) > 0.8) return false; } return true; };
+              tt = 0; for (const t of [1, 0.8, 0.6, 0.4, 0.2]) if (okT(t)) { tt = t; break; } }
+            const shT = sh * tt;
+            from = [from[0] + (vz / vl) * shT, from[1], from[2] + (-vx / vl) * shT]; look = [look[0] + (vz / vl) * shT, look[1], look[2] + (-vx / vl) * shT]; } } }
       else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
         ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
         const hc = hbx.isEmpty() ? new THREE.Vector3(mo.x, mo.y + 0.25, mo.z) : hbx.getCenter(new THREE.Vector3()), hs = hbx.isEmpty() ? new THREE.Vector3(0.9, 0.9, 0.9) : hbx.getSize(new THREE.Vector3()), tf0 = Math.tan((fovOf(ss) * Math.PI) / 360);
@@ -972,6 +983,16 @@ const Inner: React.FC = () => {
             const up2 = e1 + 0.03 - y0;
             if (y1 + up2 <= 0.9) { m.position.addScaledVector(up, up2 * d * tf2); y0 += up2; y1 += up2; } else m.visible = false;
           }
+        }
+        if (m.visible && hero && hero.root.visible) {      // Dec 11 (L13, cloud 48770963313 taylor 4: the ERAS TOUR popup covered 10% of her face after the slide-back-into-the-frame above): the popup never sits on the face the gate measures (probe.faceNdc): it hops above the face, else beside it, else is not drawn on this frame
+          const fb3 = faceNdc(hero, cam as THREE.PerspectiveCamera);
+          if (fb3) { const fa3 = Math.max(1e-6, (fb3[2] - fb3[0]) * (fb3[3] - fb3[1])), ov3 = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, fb3[2]) - Math.max(a0, fb3[0])) * Math.max(0, Math.min(b1, fb3[3]) - Math.max(b0, fb3[1])) / fa3;
+            if (ov3(x0, x1, y0, y1) > 0.015) {
+              const up3 = fb3[3] + 0.03 - y0, sd3 = (x0 + x1) / 2 >= (fb3[0] + fb3[2]) / 2 ? fb3[2] + 0.03 - x0 : fb3[0] - 0.03 - x1;
+              if (y1 + up3 <= 0.9) m.position.addScaledVector(up, up3 * d * tf2);
+              else if (x0 + sd3 >= -0.9 && x1 + sd3 <= 0.9) m.position.addScaledVector(rt, sd3 * d * tf2 * asp);
+              else m.visible = false;
+            } }
         }
       }
     }

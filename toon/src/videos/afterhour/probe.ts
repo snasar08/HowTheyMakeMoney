@@ -195,6 +195,13 @@ export function probeFrame(p: ProbeIn) {
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
+  // ---- Dec 11 (L13, messi 14 jersey_colour: torso hue 56 sat 0.28 on a pale pink kit - the chest points sat on the lit cash fan the hands hold): the SHIRT mesh probed itself. A 7 x 6 grid across the chest (between the shoulder joints, 5 - 40 cm below them) is ray-cast; a point counts only when the NEAREST surface under it is the body mesh (userData.shirt), so a held fan / cup / arm / number never gets sampled by the colour gate
+  { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
+    const rc3 = new THREE.Raycaster(), all3: THREE.Mesh[] = [], nd3 = new THREE.Vector2(), ys = Math.max(0.6, hero.root.scale.y), pts3: number[][] = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && !Array.isArray(mt) && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return; all3.push(m); });
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) { const v = sl.clone().lerp(sr, 0.2 + 0.6 * (i / 6)); v.y -= (0.05 + 0.07 * j) * ys; v.project(cam); if (v.z >= 1 || Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.97) continue;
+      nd3.set(v.x, v.y); rc3.setFromCamera(nd3, cam); const h3 = rc3.intersectObjects(all3, false)[0]; if (h3 && h3.object.userData.shirt) pts3.push([+v.x.toFixed(3), +v.y.toFixed(3)]); }
+    out.shirt = pts3; }
   // ---- face visible: the direction his face points (root -> mouth, horizontal) against the direction to the camera; > 70 degrees off-axis = the back of his head
   { const rp = hero.root.getWorldPosition(new THREE.Vector3()), mp = hero.mouth().clone(), f = new THREE.Vector3(mp.x - rp.x, 0, mp.z - rp.z), c2 = new THREE.Vector3(cam.position.x - rp.x, 0, cam.position.z - rp.z);
     const fl = f.length();
@@ -273,7 +280,7 @@ export function probeFrame(p: ProbeIn) {
   hideClippedWallText(scene, cam);      // Dec 9: the idle probe re-ticked the act (its paper / sign shows again): the same clip pass that runs right before the draw runs here, so the probe judges what is drawn
   // wall text (userData.walltext): fully in frame OR fully out of it; a partly visible name ("BEAST INDUSTR") is a failure
   { let wn = 0, wi = 0, wo = 0, wp = 0;
-    scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = ndcBox(new THREE.Box3().setFromObject(o), cam);
+    scene.traverse((o) => { if (!o.userData.walltext || !(o as THREE.Mesh).isMesh || !visibleChain(o)) return; wn++; const nb = textNdc(o, cam) ?? ndcBox(new THREE.Box3().setFromObject(o), cam);      // Dec 11 (L13, taylor 7 wall_text_partial: the plate's box poked out of the frame, its letters were whole): the LETTERS' rectangle, as hideClippedWallText judges them (a plate whose letters are cut still fails)
       const inside = nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, outside = !nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1;
       if (inside) wi++; else if (outside) wo++; else wp++; });
     out.wall = { n: wn, in: wi, out: wo, partial: wp }; }
@@ -291,9 +298,9 @@ export function probeFrame(p: ProbeIn) {
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
-  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
-    if (any) { const nb = ndcBox(pb, cam);
+  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false, nx0 = 9, nx1 = -9, ny0 = 9, ny1 = -9, nfront = true;
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m, true); if (!tmp.isEmpty()) { pb.union(tmp); any = true; const mb2 = ndcBox(tmp, cam); nx0 = Math.min(nx0, mb2.x0); nx1 = Math.max(nx1, mb2.x1); ny0 = Math.min(ny0, mb2.y0); ny1 = Math.max(ny1, mb2.y1); nfront = nfront && mb2.front; } });      // Dec 11 (L15, taylor 5 object_cut: the guitar turned 0.95 rad + leaning 0.5 rad had a world box 3 x its silhouette - the AABB of every rotated mesh's AABB poked 5% under the frame while the picture showed it whole): the PRECISE box of every mesh (the transformed vertices), projected mesh by mesh and united IN THE FRAME (the world AABB of the whole turned guitar, projected, was 0.1 - 0.2 larger on every side than anything drawn)
+    if (any) { const nb = { x0: nx0, x1: nx1, y0: ny0, y1: ny1, front: nfront }; void pb;
       let sleeveOver = 0, armVis = 0;   // Dec 4 (ported from style-s4, c8d922d): a rig sleeve may cover <= 10% of the product's box (the first 0.12 m past the hand is the hand itself)
       { const bw = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)), tf = Math.tan((cam.fov * Math.PI) / 360);
         scene.traverse((o) => { if (!o.userData.sleeve || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
@@ -308,7 +315,7 @@ export function probeFrame(p: ProbeIn) {
       // Dec 7 (product_generic): how many distinct colours the product shows and how much of its box ONE plain mesh covers
       const cols = new Set<string>(); let blank = 0; const boxA = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0));
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let hit2 = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.product) { hit2 = true; break; } if (!hit2) return;
-        const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
+        const mt = m.material as THREE.MeshBasicMaterial; if (!mt || mt.side === THREE.BackSide || !mt.color) return; const mb2 = ndcBox(new THREE.Box3().setFromObject(m, true), cam), a2 = Math.max(0, Math.min(1, mb2.x1) - Math.max(-1, mb2.x0)) * Math.max(0, Math.min(1, mb2.y1) - Math.max(-1, mb2.y0));
         if (a2 / boxA > 0.02 && mt.map) cols.add("map"); if (a2 / boxA > 0.02) cols.add(mt.color.clone().multiplyScalar(1).getHexString().replace(/(.)(.)(.)(.)(.)(.)/, (_x, a3, _b, c3, _d, e3) => a3 + c3 + e3)); blank = Math.max(blank, a2 / boxA); });
       // Dec 8 (Sam, Taylor 5: the guitar insert was a sleeve tube with the guitar mostly hidden): the VISIBLE share of the frame the product really covers (ray-cast through a 24x43 grid, the nearest surface is the product): a sleeve in front of it does not count
       let pvis = 0; { const rc2 = new THREE.Raycaster(), all: THREE.Mesh[] = [], nd2 = new THREE.Vector2(), NX2 = 24, NY2 = 43;
