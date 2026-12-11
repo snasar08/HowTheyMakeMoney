@@ -1,0 +1,261 @@
+[toon] director: script, 9 sentences
+[plan] content/scripts/231-build-spotify.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 29 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.0s
+bundle 30.7s
+bundle 30.9s
+still 18 25.6s
+still 18 25.8s
+still 10 32.1s
+still 29 22.6s
+still 29 24.8s
+still 25 29.7s
+still 67 24.1s
+still 67 24.1s
+still 59 24.0s
+still 71 23.5s
+still 77 23.0s
+still 84 23.8s
+still 104 22.6s
+still 115 22.8s
+still 127 22.5s
+still 108 22.3s
+still 128 23.9s
+still 146 22.6s
+still 141 22.8s
+still 167 21.9s
+still 187 26.0s
+still 145 22.1s
+still 180 22.6s
+still 199 26.6s
+still 178 24.2s
+still 220 22.1s
+still 237 23.7s
+still 182 23.4s
+still 233 22.8s
+still 215 21.9s
+still 248 25.5s
+still 272 22.8s
+still 284 21.2s
+still 219 22.8s
+still 286 23.5s
+still 296 14.0s
+bundle 24.7s
+still 18 10.3s
+still 22 10.4s
+still 45 9.9s
+still 56 9.8s
+still 78 12.2s
+still 89 11.7s
+bundle 6.8s
+bundle 6.9s
+bundle 7.0s
+still 18 21.9s
+still 18 22.6s
+still 18 22.9s
+still 29 21.1s
+still 28 23.1s
+still 30 23.0s
+still 67 22.3s
+still 68 21.9s
+still 66 23.0s
+still 78 21.9s
+still 80 22.0s
+still 76 23.4s
+still 116 23.1s
+still 118 22.1s
+still 114 22.4s
+still 127 23.1s
+still 130 22.4s
+still 124 22.5s
+still 165 23.4s
+still 162 21.9s
+still 168 24.0s
+still 176 21.9s
+still 175 23.5s
+still 180 23.6s
+still 214 22.1s
+still 214 22.3s
+still 218 23.1s
+still 224 22.0s
+still 227 21.8s
+still 230 22.9s
+still 262 22.5s
+still 266 21.7s
+still 268 22.2s
+still 272 22.6s
+still 279 23.1s
+still 279 21.7s
+bundle 6.8s
+bundle 6.8s
+bundle 6.5s
+still 18 21.2s
+still 18 23.0s
+still 18 23.0s
+still 31 24.1s
+still 22 23.7s
+still 22 23.0s
+still 70 21.3s
+still 55 21.8s
+still 55 24.9s
+still 83 23.3s
+still 59 23.2s
+still 59 25.1s
+still 122 24.7s
+still 92 23.2s
+still 92 23.4s
+still 133 23.5s
+still 96 22.7s
+still 96 24.5s
+still 171 22.5s
+still 129 23.7s
+still 129 23.1s
+still 175 22.6s
+still 133 22.7s
+still 133 23.2s
+still 208 22.5s
+still 166 22.6s
+still 166 22.4s
+still 212 22.1s
+still 170 22.8s
+still 170 23.2s
+still 245 23.5s
+still 203 22.6s
+still 203 24.1s
+still 249 23.4s
+still 207 22.5s
+bundle 9.0s
+still 207 22.3s
+bundle 8.1s
+still 18 15.0s
+still 18 15.3s
+still 22 15.4s
+still 22 15.3s
+still 55 15.5s
+still 55 16.3s
+still 59 15.8s
+still 59 15.8s
+still 92 15.3s
+still 92 15.6s
+still 96 15.7s
+still 96 15.5s
+still 129 15.1s
+still 129 15.5s
+still 133 15.2s
+still 133 15.4s
+still 166 9.8s
+still 170 9.3s
+still 203 9.4s
+still 207 9.3s
+bundle 3.9s
+still 18 9.8s
+still 22 9.9s
+still 55 9.9s
+still 66 9.8s
+still 104 9.5s
+still 108 9.6s
+still 141 9.2s
+still 154 9.3s
+still 193 9.6s
+still 197 9.5s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [3, 4, 7, 10, 12, 13, 14, 15, 17, 18]
+[shot_search] round 1: 46 candidates (67 rendered, 0 cached, 0 failed), unresolved [4, 10, 12, 13, 15, 16]
+[shot_search] round 2: 17 candidates (72 rendered, 0 cached, 0 failed), unresolved [4, 10, 12, 13, 15, 16]
+[shot_search] {"changed": [3, 7, 12, 13, 14, 15, 18], "unresolved": [4, 10, 12, 13, 15, 16], "rounds": 3, "stopped": "deadline in round 2: 17 of 25 candidates affordable", "failing": [10, 13, 15], "renders": 72, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1256.9, "per_still": 21.8, "alts_changed": 7}
+[budget] search done: 1286 s of 1920 s
+bundle 3.9s
+still 10 12.1s
+still 25 12.3s
+still 59 9.9s
+still 84 9.7s
+still 127 9.6s
+still 146 9.6s
+still 187 10.7s
+still 199 10.8s
+still 237 10.0s
+still 248 10.1s
+still 286 10.2s
+still 296 10.2s
+still 334 10.8s
+still 345 10.8s
+still 383 10.3s
+still 393 10.4s
+still 431 10.7s
+still 444 10.8s
+still 483 10.0s
+still 496 10.1s
+still 536 10.2s
+still 549 10.3s
+still 588 10.3s
+still 600 10.2s
+still 638 10.8s
+still 649 10.6s
+still 687 10.3s
+still 691 10.3s
+still 724 10.2s
+still 728 10.3s
+still 761 11.2s
+still 765 11.2s
+still 798 11.0s
+still 802 11.0s
+still 835 10.3s
+still 839 10.3s
+still 872 10.4s
+still 876 10.4s
+still 899 9.9s
+still 910 10.1s
+still 932 12.2s
+still 943 11.8s
+[budget] gate done: 1737 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 761,
+   "detail": "his head sits where it did in shot 12 (centre -0.41,0.08 vs -0.28,0.13; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 798,
+   "detail": "same background zone, size class and facing as shot 12: background palette 0.75 > 0.7, head size 0.17 vs 0.18, facing 30.0 vs 44.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 536,
+   "detail": "looks like shot 8: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 687,
+   "detail": "looks like shot 11: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 761,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.3,
+  "hero_pct_median": 54.099999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.186,
+  "jersey_colour_fails": 0
+ }
+}
