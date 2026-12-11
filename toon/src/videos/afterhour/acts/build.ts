@@ -136,7 +136,7 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     g.strokeStyle = "#f2b630"; g.lineWidth = 12; g.beginPath(); g.moveTo(0, 90); g.lineTo(512, 140); g.stroke();
     for (let i = 0; i < 26; i++) { g.fillStyle = ["#e9d9b8", "#d4b98a", "#f1ece0"][i % 3]; g.fillRect(rnd() * 470, rnd() * 190, 24 + rnd() * 26, 18 + rnd() * 22); } }));
   map.position.set(0.9, 1.5, -0.31); G.add(map);
-  const PTS: V3[] = [[0.2, 1.7, -0.28], [1.0, 1.3, -0.28], [1.65, 1.65, -0.28], [0.7, 1.8, -0.28]];      // (Dec 11: a little lower, inside his reach)
+  const PTS: V3[] = [[0.2, 1.55, -0.28], [1.0, 1.3, -0.28], [1.65, 1.55, -0.28], [0.7, 1.5, -0.28]];      // (Dec 11 L17, taylor 9: pins and the marker sat over her face: every pin is on the map surface, below head height, and he stands >= 0.74 m to the LEFT of the hand (head radius 0.48 + pin 0.115 + margin: see rx below), so no pin is ever between the lens and the face)
   const pins = PTS.map((p, i) => { const m = new THREE.Group(); m.position.set(...p);
     const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
     m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
@@ -156,7 +156,7 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const he = ex(t, HE);
     const { hand, n } = handAt(t);
     let ax = 0; for (let j = 0; j < 5; j++) ax += handAt(Math.max(0, t - 0.12 * j)).hand.x / 5;
-    const rx = 0.9 * ax - 0.38;
+    const rx = 0.9 * ax - 0.72;      // L17: >= 0.74 m left of the pointing hand at every instant (a 0.48 m head + the 0.115 m pin)
     hero.set(t, "walk", he);
     hero.root.position.set(c.heroAt[0] + rx, c.heroAt[1], c.heroAt[2] + 0.1); hero.root.rotation.y = 0.55;
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });

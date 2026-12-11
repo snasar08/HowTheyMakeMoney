@@ -345,7 +345,8 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
     const S = 0.64 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (L15: S 0.64, y -0.09 Hh: the turned guitar read 11% visible at 0.52, 17% at 0.64 with its precise box 0.05 under the frame at y -0.14) (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
-    const GTILT = PI / 2 - 0.5, GYAW = 0.95;      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
+    const GTILT = PI / 2 - 0.62, GYAW = 1.18;      // Dec 11 (L17, taylor 5: the round body + sound hole still read as a face seen from above): a 3/4 SIDE view along the neck, the body turned 1.18 rad (the hole is a thin oval on the edge, the neck runs diagonally across the frame), neck leaning 0.62 rad
+    //      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
     gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, -0.09 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
@@ -461,7 +462,7 @@ const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRu
   const { root, hero, heroAt: H } = c; const rig = rigOf(hero);
   hero.root.rotation.y = 0.3;
   // the guitar follows the body (it is mounted on the rig at the hip, neck to the player's right: a left-handed player) but it is a PROP of the room, not a part of him: Dec 11 (L8 recalibration: the gate's "hands work a prop" test skips everything parented to his rig, so a strummed guitar always measured idle). `gt` hangs on the scene root and takes the mount's world matrix at every matrix update (also after the shot's body sway)
-  const mount = new THREE.Group(); rig.add(mount); mount.position.set(0.02, 0.78, 0.3); mount.rotation.z = 0.42;
+  const mount = new THREE.Group(); rig.add(mount); mount.position.set(0.02, 0.78, 0.3); mount.rotation.z = 0.16;      // Dec 11 (L17, taylor 6: the neck rose at 0.42 rad toward the lens side and crossed half of her face): the neck now points almost level (0.16 rad), well under the chin (head sphere bottom ~1.07 m, neck tip ~0.95 m)
   const gt = new THREE.Group(); root.add(gt); gt.matrixAutoUpdate = false;
   (gt as unknown as { updateMatrixWorld: (f?: boolean) => void }).updateMatrixWorld = () => { mount.updateWorldMatrix(true, false); gt.matrixWorld.copy(mount.matrixWorld); for (const ch of gt.children) ch.updateMatrixWorld(true); };
   const { strings } = buildGuitar(gt);
@@ -474,7 +475,7 @@ const guitar: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): ActRu
     const SY = shY(hero), st = Math.sin(t * 15), sw = Math.sin(t * 3.1);
     // Dec 11 (Sam: nobody idle): head and shoulders bob with the beat (a nod every 0.42 s, the sway at half that rate), the strumming hand sweeps the whole width of the sound hole, the fretting hand slides up and down the neck
     rig.rotation.z = 0.04 * Math.sin(t * 7.5); rig.rotation.x = 0.05 + 0.05 * Math.sin(t * 15 + 0.6);
-    mount.rotation.z = 0.42 + 0.03 * st;
+    mount.rotation.z = 0.16 + 0.03 * st;
     strings.forEach((s, i) => { s.position.z = 0.082 + 0.006 * Math.sin(t * 60 + i) * (0.5 + 0.5 * st); });
     hero.root.updateMatrixWorld(true);
     const body = mount.localToWorld(new Vec(0.06, -0.05 + 0.18 * st, 0.12)), neckP = mount.localToWorld(new Vec(0.52 + 0.14 * sw, 0.14, 0.1));

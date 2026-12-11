@@ -996,6 +996,25 @@ const Inner: React.FC = () => {
         }
       }
     }
+    // Dec 11 (L17, cloud 48810300977 taylor 9: a model pop (skyscraper) covered 4.2% of her face while she walked along the map): the loop above moves each MESH by a world delta added to its LOCAL position, which is wrong inside a scaled / turned pop group (the pop did not move), and judges every piece alone (each under the limit). A mention pop is dodged as ONE group (its whole box against the gate's face rectangle), moved in world space: above the face, else beside it, else not drawn on this frame
+    if (hero && hero.root.visible && b.pops?.length) {
+      cam.updateMatrixWorld(true);
+      const rt4 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up4 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), fw4 = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld);
+      const tf4 = Math.tan((cam.fov * Math.PI) / 360), asp4 = 1080 / 1920, v4 = new THREE.Vector3(), fb4 = faceNdc(hero, cam as THREE.PerspectiveCamera);
+      for (const pp of b.pops) {
+        const g = pp.g; if (!g.userData.p0) g.userData.p0 = g.position.clone(); else g.position.copy(g.userData.p0 as THREE.Vector3);
+        if (!fb4 || !g.visible) continue;
+        g.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(g); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+        for (const sx of [0, 1]) for (const sy of [0, 1]) for (const sz of [0, 1]) { v4.set(sx ? bb.max.x : bb.min.x, sy ? bb.max.y : bb.min.y, sz ? bb.max.z : bb.min.z).project(cam); if (v4.z > 1) ok = false; x0 = Math.min(x0, v4.x); x1 = Math.max(x1, v4.x); y0 = Math.min(y0, v4.y); y1 = Math.max(y1, v4.y); }
+        if (!ok) continue;
+        const fa4 = Math.max(1e-6, (fb4[2] - fb4[0]) * (fb4[3] - fb4[1])), ov4 = Math.max(0, Math.min(x1, fb4[2]) - Math.max(x0, fb4[0])) * Math.max(0, Math.min(y1, fb4[3]) - Math.max(y0, fb4[1])) / fa4;
+        if (ov4 <= 0.01) continue;
+        const d4 = v4.copy(g.getWorldPosition(new THREE.Vector3())).sub(cam.position).dot(fw4), up4d = fb4[3] + 0.03 - y0, sd4 = (x0 + x1) / 2 >= (fb4[0] + fb4[2]) / 2 ? fb4[2] + 0.03 - x0 : fb4[0] - 0.03 - x1;
+        const shift = (dxn: number, dyn: number) => { const w0 = g.getWorldPosition(new THREE.Vector3()), w1 = w0.clone().addScaledVector(rt4, dxn * d4 * tf4 * asp4).addScaledVector(up4, dyn * d4 * tf4); if (g.parent) { g.parent.updateMatrixWorld(true); g.position.copy(g.parent.worldToLocal(w1)); } else g.position.copy(w1); };
+        if (y1 + up4d <= 0.9) shift(0, up4d); else if (x0 + sd4 >= -0.9 && x1 + sd4 <= 0.9) shift(sd4, 0); else g.visible = false;
+      }
+    }
   }
   if (s.build && b.cardMs?.length && !s.hud) {   // Dec 4 (Nintendo v6: 7 of 8 figure cards never on screen): BUILD figure cards are a 2D OVERLAY, never a placard in the room: pinned in the upper third of the frame, popping on their own timing, never occluded, never fighting the camera; they only dodge his head
     cam.updateMatrixWorld(true);

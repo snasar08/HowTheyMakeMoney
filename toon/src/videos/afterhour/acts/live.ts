@@ -196,7 +196,8 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2 + pm, 0.3)), up), [1, -0.6, -0.3]);
       armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.35, 1.9 - pm, 0.3)), seg(t, T2 + 0.3, T2 + 0.7)), [-1, -0.6, -0.3]);
       hero.root.position.y += 0.1 * up * Math.abs(Math.sin((t - T2) * 7));
-      hero.root.position.x += 0.4 * up * Math.sin((t - T2 - 0.1) * 5);      // Dec 10 round 2 (jokic 1: idle at 2.9 s, body 0.13 m, hands 1.3 m from any prop): he side-steps while he pumps (the gate wants the body to travel >= 0.3 m per 0.6 s when no hand works a prop)
+      const swy = seg(t, T2 - 0.1, T2 + 0.15);      // Dec 11 (L17, oprah 6, cloud 48810300977: idle at 2.0 s, body 0.17 m, hands 1.07 m from any prop): the side-step used to ramp with the fist (up, from T2 + 0.1), so a cut starting at 1.6 s saw him still; the table was measured in a room with a prop in reach and the gate's hand test depends on the ROOM. He now travels >= 0.3 m per 0.6 s from the moment of the slap on, whatever stands near (period 1.2 s, 0.45 m each way)
+      hero.root.position.x += 0.45 * swy * Math.sin((t - T2 + 0.12) * 5.2);      // Dec 10 round 2 (jokic 1: idle at 2.9 s, body 0.13 m, hands 1.3 m from any prop): he side-steps while he pumps (the gate wants the body to travel >= 0.3 m per 0.6 s when no hand works a prop)
     }
     const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);
     star(fa);
@@ -223,6 +224,7 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const lift = seg(t, A, B), carry = seg(t, C, D - 0.5), put = seg(t, D - 0.5, D);
     const p = new Vec(0.2, 0.75, 0.2);
     p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin(t * 10) * 0.04 * (t > B && t < C ? 1 : 0), 0.3), lift);
+    p.x += 0.62 * Math.sin(PI * lift);      // Dec 11 (L17, jokic 8 / messi 6 on cloud 48810300977: the lifted trophy passed straight in front of his face, half the face hidden): it rises BESIDE the head (0.62 m out at the middle of the lift, back over the head at the top), never between the lens and the face
     if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
     th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;
     const hold = t < D, off = put * 0.0, cel = seg(t, D + 0.4, D + 0.8);      // Dec 11 (L8, jokic 7 / 8: after the set-down he stood with both arms hanging for the rest of the cut): he CELEBRATES the trophy, both fists pump on until the cut ends
