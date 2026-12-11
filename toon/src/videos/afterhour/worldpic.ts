@@ -241,13 +241,19 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
 };
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
+/** Dec 11 (w13, owner taste: CLUTTER, dozens of copies flying / strewn / piled in front of him): a compact heap = HEAP_N copies in a tight cluster (footprint <= ~1.4 wide, top under his shoulder line, never a strewn spread), and a growing stack that never rises past his shoulders (STACK_TOP) */
+const HEAP_N = 4, STACK_TOP = 3.4;
+const heapAt = (pr: string, th: WTheme, k0: number, sc: number) => {
+  const heap = new THREE.Group(), ph = (PROP_H[pr] ?? 1) * sc;
+  for (let k = 0; k < HEAP_N; k++) { const p = unit(pr, th.cols, k + k0, 1.2); p.scale.setScalar(sc); p.position.set(k < 3 ? Math.sin(k * 2.1) * 0.55 : 0, k < 3 ? 0 : ph, k < 3 ? Math.cos(k * 2.1) * 0.45 : 0); p.rotation.y = k; heap.add(p); }
+  return heap;
+};
 const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: number, v: number) => {
-  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.6, v + 0.4), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K;
-  heap.position.set(S[0], 0, S[2]); g.add(heap);
-  for (let k = 0; k < 5; k++) { const p = unit(th.prop, th.cols, k + 2, 1.2); p.scale.setScalar(1.5); p.position.set(Math.sin(k * 2.1) * 0.9, (k % 2) * 0.55 * (PROP_H[th.prop] ?? 1) * 1.5, Math.cos(k * 2.1) * 0.7); p.rotation.y = k; heap.add(p); }
-  for (let k = 0; k < 6; k++) { const p = unit(th.prop, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); minis.push(p); }
+  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.8, v), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = (PROP_H[th.prop] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+  heap.position.set(S[0], 0, S[2]); g.add(heap); heapAt(th.prop, th, 2, 1.3).children.slice().forEach((c) => heap.add(c));
+  for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(th.prop, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); minis.push(p); }
   let last = carryCycle(0, A, B, phi);
-  return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return last.hero; }, tick: () => { const n = 1 + (last.c % 3) + (last.placed ? 1 : 0); minis.forEach((p, k) => { p.visible = k < n; }); }, tools: [heap, ...minis] as THREE.Object3D[] };
+  return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return last.hero; }, tick: () => { const n = Math.min(maxN, 1 + (last.c % 3) + (last.placed ? 1 : 0)); minis.forEach((p, k) => { p.visible = k < n; }); }, tools: [heap, ...minis] as THREE.Object3D[] };
 };
 const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8 };
 /** a straight tower of the story's prop (touching layers), `Ht` metres high; returns the group + its real top */
@@ -292,10 +298,10 @@ const handheld: Proc = (th) => {
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
 const moonPart: Proc = (th) => {
-  const g = new THREE.Group(), pr = th.prop, fl: THREE.Group[] = []; for (let k = 0; k < 7; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(1.6); g.add(p); fl.push(p); }
+  const g = new THREE.Group(), pr = th.prop, fl: THREE.Group[] = []; for (let k = 0; k < 4; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(1.6); g.add(p); fl.push(p); }
   const bx0 = -Math.sin(MOON_BEARING), bz0 = -Math.cos(MOON_BEARING);   // the delivery streams up toward the Moon in the SKY (worldpic: skyBody), the camera tilts up to it
   return { g, act: "hop", main: [g], wide: { c: [0, 14, -6], hw: 22, hh: 26 }, detail: { c: [0, 3, 0], d: 12 }, heroAt: (t, tl, phi, ho) => { const a = phi + Math.sin(t * 0.5) * 0.35; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose: "jump" }; },
-    tick: (t, tl) => fl.forEach((p, k) => { const u = (tl * 0.35 + k / 7) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 3 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }) };
+    tick: (t, tl) => fl.forEach((p, k) => { const u = (tl * 0.35 + k / 4) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 14 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }) };
 };
 /** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
 /** a snow-capped mountain (26 m, whole peak visible, flag on the summit) with a tower of the story's own prop beside it, taller than the peak: the level line from the summit shows who wins */
@@ -357,8 +363,8 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
           const a = Math.atan2(hv.x, hv.z); peg.position.set(Math.sin(a) * 2.4, 0.25, Math.cos(a) * 2.4); pv.copy(peg.position); pv.y = 0.3; dv.copy(hv).sub(pv); const L = Math.max(0.01, dv.length());
           line.position.copy(pv).addScaledVector(dv, 0.5); line.scale.y = L; line.quaternion.setFromUnitVectors(up, dv.normalize()); } };
     }
-    const nr = ln.variant >= 4 ? 4 : 1, rings: THREE.Group[] = [], tilts: number[] = [];
-    for (let r = 0; r < nr; r++) { const tl = nr === 1 ? 0.3 : (r - 1.5) * 0.5 + 0.3, rr = ringOf(pr, th, Re * (1.5 + r * 0.2), 40 + r * 8, 0.95, r); rr.g.rotation.x = tl; rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); tilts.push(tl); }
+    const nr = ln.variant >= 4 ? 2 : 1, rings: THREE.Group[] = [], tilts: number[] = [];
+    for (let r = 0; r < nr; r++) { const tl = nr === 1 ? 0.3 : (r - 1.5) * 0.5 + 0.3, rr = ringOf(pr, th, Re * (1.5 + r * 0.2), 26 + r * 4, 1.25, r); rr.g.rotation.x = tl; rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); tilts.push(tl); }
     // Dec 11 (w8, cloud 48752237604: redbull ringearth lines presenting + back_view + head_edge at every act phase, 6 work-rule fails a phase, the planner burnt its 30% time budget on them): the arc stroll (walk_up pose, hands on nothing, face
     // swinging with the arc) is no work. He works the ring's story prop like every other piece: picks a can off a heap beside the planet, carries it and stacks it (workStack: pickup / carry / place), a short 3.8 m path so the wide frames it
     const ws = workStack(g, th, phi, -3.2, 0.6, clamp(ln.ho ?? 6, 5.2, 7));
@@ -368,7 +374,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
   if (base === "pile") {
     // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
     // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
-    const N = 150, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
+    const N = 100, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.6); heap.add(p); }
     const tk = truckIn(g, -7.0, 1.5); tk.o.position.x = tk.x1;
     // Dec 11 (w5, cloud 48732954845: the best pile wide still filled 15-17%, the box 46% of the frame width at every distance): the camera is fitted to the hero's carry path too (+-84% of the frame), and B at z 7 / x -3.2 lay 6.4 m to the side of the heap's 4.9 m half-width from the front-side cameras.
     // The carry stays within +-4.3 m of the heap's axis from either side camera (z <= 5.4, |x| <= 1.8), so the heap (not the hero) binds the fit: the same camera frames it ~1.3x bigger. The pickup stands beside the nearer foot of the heap.
@@ -398,14 +404,14 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     }
     const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
     const S = F(phi, -8.2, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
-    for (let k = 0; k < 7; k++) { const p = unit(pr, th.cols, k + 2, 1.2); p.scale.setScalar(1.6); p.position.set(Math.sin(k * 2.1) * 1.3, (k % 3) * 0.6 * (PROP_H[pr] ?? 1) * 1.6, Math.cos(k * 2.1) * 0.9); p.rotation.y = k; heap.add(p); }
-    const K = F(phi, 3.7, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K;
-    for (let k = 0; k < 6; k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
+    heapAt(pr, th, 2, 1.4).children.slice().forEach((c) => heap.add(c));
+    const K = F(phi, 3.7, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+    for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
     const A = F(phi, -5.8, 4.8), B = F(phi, 1.9, 4.8); let last = carryCycle(0, A, B, phi);
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       tools: [...mini, heap],
       heroAt: (t) => { last = carryCycle(t, A, B, phi); return last.hero; },      // round 10: every class (the far wide too) stacks bricks with his hands on them, never patrols
-      tick: (t) => { const n = 2 + (last.c % 3) + (last.placed ? 1 : 0); mini.forEach((p, k) => { p.visible = k < n; });
+      tick: (t) => { const n = Math.min(maxN, 2 + (last.c % 3) + (last.placed ? 1 : 0)); mini.forEach((p, k) => { p.visible = k < n; });
         fl.forEach((p, k) => { const u = (t * 0.5 + k / 3) % 1; p.position.set(0, lerp(tw.top + 22, tw.top + 1.4, u), 0); p.rotation.y = t * 3; }); } };
   }
   if (base === "thing" || base === "moon") {
