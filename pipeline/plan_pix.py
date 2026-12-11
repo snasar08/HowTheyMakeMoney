@@ -46,6 +46,8 @@ def per_frame() -> float:
 PAGE_S = float(os.environ.get("PLAN_PIX_PAGE_S", "130"))      # Dec 11 (H9, from BUILD B7): what a page costs BEFORE its first picture (bundle ~30 s + models / shaders ~100 s; cloud 48815307483: 10-14 frames = 86-190 s with the bundle)
 FRAME_S = float(os.environ.get("PLAN_PIX_FRAME_S", "3"))      # ... and a frame after it (per_frame() = page seconds / frames, the start-up in it, said 14 s: x frames x candidates x failing shots = 2000 s, the repair loop never drew one candidate, px_repaired [] in all 3 reels)
 
+CONTEND = float(os.environ.get("PLAN_PIX_CONTEND", "1.5"))      # Dec 11 (H10, cloud 48823853707: 3 pages at once took 414-427 s for 36 frames, the same page alone 232 s; est_seconds said 476 s for pass 0, it took ~650 s and pass 1 had no time left): pages that share the runner's cores run ~1.5-1.8 x slower
+
 
 def est_seconds(n_cands: int, slots: int = 1) -> float:
     """wall seconds to draw n_cands candidates (2 frames each) the way render() chunks them: pages of >= 6 over `slots` parallel pages"""
@@ -54,7 +56,7 @@ def est_seconds(n_cands: int, slots: int = 1) -> float:
     slots = max(1, slots)
     size = max(6, min(CHUNK, -(-n_cands // slots)))
     pages = -(-n_cands // size)
-    return -(-pages // slots) * (PAGE_S + FRAME_S * len(FRACS) * min(size, n_cands))
+    return -(-pages // slots) * (PAGE_S + FRAME_S * len(FRACS) * min(size, n_cands)) * (CONTEND if slots > 1 else 1.0)
 
 
 def _key(plan_h: str, slot: int, shot: dict, scale: str) -> str:

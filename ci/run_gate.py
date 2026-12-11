@@ -123,7 +123,7 @@ def main() -> int:
         try:
             from pipeline import plan_pix as pp
             pj = json.loads(Path(props).read_text(encoding="utf-8"))
-            dl = T0 + min(budget * 0.45, 900.0)      # (H9: the repair has its own seconds: the check ~230 s, a repair pass ~170 s + its re-check; the search keeps the rest)
+            dl = T0 + min(budget * 0.5, 1400.0)      # (H10, cloud 48823853707: pass 1 never ran, -4 s / -128 s left after a ~650 s pass 0: the repair gets half of the 44 min budget, the check ~200 s + pass 0 ~700 s + re-check ~150 s + pass 1 ~300 s; the search keeps the rest)
             rep = pp.check(pj["plan"], pj["ah"]["shots"], slots=slots, deadline=dl)
             print(f"[plan_pix] {rep.get('frames')} of {rep.get('of')} shots drawn in {rep.get('seconds')} s: plan-time fails {sorted((f['shot'], f['rule']) for f in rep.get('fails', []))}", flush=True)
             done = pp.repair(pj["ah"]["shots"], pj["plan"], rep, deadline=dl, slots=slots) if rep.get("fails") else []

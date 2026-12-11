@@ -7,7 +7,7 @@ def test_est_seconds_prices_page_plus_frames():
     assert plan_pix.est_seconds(0) == 0
     one = plan_pix.est_seconds(6, 1)
     assert plan_pix.PAGE_S < one < plan_pix.PAGE_S + 40 * plan_pix.FRAME_S
-    assert plan_pix.est_seconds(18, 3) == one            # 3 pages of 6 in parallel cost one page
+    assert abs(plan_pix.est_seconds(18, 3) - one * plan_pix.CONTEND) < 1e-6            # 3 pages of 6 in parallel cost one page
     assert plan_pix.est_seconds(18, 1) > one      # one big page: the start-up is paid once
 
 
