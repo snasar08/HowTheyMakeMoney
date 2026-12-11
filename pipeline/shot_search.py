@@ -487,7 +487,8 @@ def hands_variants_fn(plan: dict):
         if mid:
             hs0 = int(a["arg"].get("hs", -1))
             av = tried.setdefault(i, {(a["arg"].get("view"), tuple(a["arg"].get("slot") or ()))})
-            chs = [(hs0, ch) for ch in slot_choices(hs0, k, av)]
+            own_s = tuple(a["arg"].get("slot") or ())      # Dec 11: with more mid cameras several reach the shot's OWN head slot: the same composition, so the same verdict: never a candidate
+            chs = [(hs0, ch) for ch in slot_choices(hs0, k + 2, av) if tuple(ch["slot"]) != own_s]
             chs += [(-hs0, ch) for ch in slot_choices(-hs0, 1, av)][:max(0, k - len(chs)) or 1]
             for hs, ch in chs[:k]:
                 av.add((ch["view"], tuple(ch["slot"])))

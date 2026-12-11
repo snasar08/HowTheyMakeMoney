@@ -197,6 +197,7 @@ OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
 HAND_OVERLAP_MIN = 0.002   # Dec 9 hand_contact: a hand / thumb sphere sits at least 2 mm INSIDE one of the object's part boxes at the shot's midpoint (not merely near it)
+FACE_MID_MAX, HEAD_TOP_EL, TEXT_UP_MAX, TEXT_MIN_SHARE = 50.0, 26.0, 110.0, 0.004      # Dec 11 (tea228 / lemonade229 / cocoa230, the coordinator's eye: the gate said 1 fail, the sheets showed the side / top of his head and no eyes): a HANDS mid shows his face = the lens is at most 50 deg off his facing (measured: eyes + nose read to 52, one eye at the edge from 57, none from 62) and at most 26 deg above his middle (31-36 = the top of a bald head); a flat text plate reads upright: its letters' top within 110 deg of screen-up (a receipt upside down = 180)
 FACE_VIS_MAX, BACK_HEAD_MAX, BACK_OVER_MAX = 63.0, 0.06, 0.03     # Dec 10 (tea22: back of a bald head 17%; tea23 shots 8 + 12: 10% and 17% back-of-head in front of the shelf, passed at 65 / 15% / 5%): measured on tea23, faces show at 55-61 deg (eye + nose seen) and hide at 65-67; a mid whose lens is more than 63 deg off his facing shows no face = a back view, allowed only as a tiny shoulder shot: head outline <= 6% of the frame and <= 3% overlap with the work box
 HEAD_SHARE_MAX, HEAD_OVER_MAX, HEAD_CLIP_MIN = 0.20, 0.10, 0.93   # Dec 10 (tea12 shots 9 + 12): a mid shows his head (outline incl. hair) at most 20% of the frame, and never in front of more than 10% of the work object; and it is never cut by the frame edge (>= 93% of its outline inside)
 FOREARM_MAX = 1.6          # Dec 9 forearm_long: the visible forearm (hand centre to the frame edge / its end) is at most 1.6 x the hand's diameter on screen
@@ -276,6 +277,18 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
                 add("back_view", f"filmed from behind ({float(ang):.0f} deg off his face, no face visible): his head covers {hsh * 100:.0f}% of the frame (> {BACK_HEAD_MAX * 100:.0f}%) and {max(ov, float(o.get('headOver') or 0)) * 100:.0f}% of the work box (> {BACK_OVER_MAX * 100:.0f}%): a mid shows his face, or a small head clear of the work")
         if not close and float(o.get("headOver") or 0) > HEAD_OVER_MAX:
             add("work_hidden", f"his head (nearer the camera) covers {float(o.get('headOver')) * 100:.0f}% of the step object (> {HEAD_OVER_MAX * 100:.0f}%)")
+        mid_view = str(shots[sh].get("view") or "").startswith("actmid")
+        if not close and mid_view and ang is not None and float(ang) > FACE_MID_MAX:      # Dec 11: his face must READ in a mid (three-quarter, eyes + nose), not the side of his head
+            add("face_turned", f"his face points {float(ang):.0f} deg off the lens (> {FACE_MID_MAX:.0f}): the picture shows the side of his head, no face")
+        if not close and mid_view and p.get("camEl") is not None and float(p["camEl"]) > HEAD_TOP_EL:
+            add("head_top", f"the camera looks down on him from {float(p['camEl']):.0f} deg (> {HEAD_TOP_EL:.0f}): the picture shows the top of his head, no face")
+        for pk_ in (p.get("peek") or []) if not close else []:      # Dec 11: a bystander's head shows over a booth back / partition and the body is hidden = a floating head
+            add("peek_head", f"a bystander's head shows over the furniture (head {float(pk_.get('head', 0)) * 100:.0f}% seen, body {float(pk_.get('body', 0)) * 100:.0f}% seen): a floating head; seat him in view or keep him out of the shot")
+            break
+        for td_ in p.get("tdir") or []:      # Dec 11 (tea228 shot 16: the LEAF & CO card upside down): a flat text plate facing the lens reads upright
+            if td_.get("front") and float(td_.get("ang", 0)) > TEXT_UP_MAX and float(td_.get("share", 0)) >= TEXT_MIN_SHARE:
+                add("text_upside_down", f"a text plate ({float(td_['share']) * 100:.1f}% of the frame) reads upside down: its letters' top is {float(td_['ang']):.0f} deg off screen-up (> {TEXT_UP_MAX:.0f})")
+                break
         if not close and o.get("share", 0) < 0.003:
             add("result_invisible", "the result shot does not show the step object")
         hb = (p.get("hero") or {}).get("box")
@@ -577,7 +590,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "near_intrusion", "hands_unlevel", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "near_intrusion", "hands_unlevel", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "face_turned", "head_top", "peek_head", "text_upside_down", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

@@ -317,7 +317,7 @@ KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 CLOSE_LOW = ["acthLa", "acthLb", "acthLc", "acthLd"]   # Dec 10 (tea12: every insert from the same 30-45 degree top view): side-on inserts 13-17 degrees above the table, the camera at table height (the room behind the work). Only when the object can be framed (close_ok) from them
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr", "actmidU", "actmidUr", "actmidV", "actmidVr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
@@ -908,17 +908,20 @@ def head_raw(view: str, hs: int, dolly: float = 1.0, pan=None) -> tuple[float, f
     return head_frame(view, hs, dolly, pan)[:3]
 
 
+MID_TURN = 0.45                                                              # Dec 11 (tea228 / lemonade229 / cocoa230, the coordinator's eye): a mid turns him this share of the way from the lens to his work point (acts/hands.ts rotation.y = atan2(-x, 0.6) * MID_TURN), so the lens sees a three-quarter face (eyes + nose), not the side of a bald head. Same constant in acts/hands.ts
+
+
 def face_angle(view: str, hs: int) -> float:
     """Degrees between the way he faces (toward the work point on the table) and the direction to this camera: < 35 = he faces the lens; 40-110 = profile / three-quarter."""
     import math
     from . import facemap
     f = facemap.VIEWS[view][0]
-    yaw = math.atan2(-hs * 0.4, 0.6)
+    yaw = math.atan2(-hs * 0.4, 0.6) * MID_TURN
     a = math.degrees(math.atan2(f[0] - hs * 0.4, f[2]) - yaw)
     return abs((a + 180) % 360 - 180)
 
 
-FACE_PLAN_MAX = 61.0                                                         # Dec 10 (tea22 shots 8 / 15 / 18: filmed from behind, the back of a bald head over 17% of the frame): a mid shows his face (3/4 or profile): the angle between his facing and the lens at the camera's middle, dolly + pan included, stays under this (the gate's back_view limit is 63 measured; the maths is within +-4 deg of it (tea23: predicted 63.7 / 62.1 measured 67 / 65, so the planner keeps 2 deg of margin: 59 left too few head slots for the search)
+FACE_PLAN_MAX = 46.0                                                         # Dec 10 (tea22 shots 8 / 15 / 18: filmed from behind, the back of a bald head over 17% of the frame): a mid shows his face (3/4 or profile): the angle between his facing and the lens at the camera's middle, dolly + pan included, stays under this (the gate's back_view limit is 63 measured; the maths is within +-4 deg of it (tea23: predicted 63.7 / 62.1 measured 67 / 65, so the planner keeps 2 deg of margin: 59 left too few head slots for the search)
 
 
 def face_angle_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
@@ -928,9 +931,27 @@ def face_angle_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
     f0, t0, lk = facemap.VIEWS[view]
     pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
     f = [lk[i] + ((f0[i] + t0[i]) / 2 - lk[i]) * dolly + pn[i] for i in range(3)]
-    yaw = math.atan2(-hs * 0.4, 0.6)
+    yaw = math.atan2(-hs * 0.4, 0.6) * MID_TURN
     a = math.degrees(math.atan2(f[0] - hs * 0.4, f[2]) - yaw)
     return abs((a + 180) % 360 - 180)
+
+
+EL_PLAN_MAX = 24.0                                                           # Dec 11 (tea228 shots 9 + 12 at 31 / 36 deg: the top of his head and no face): the camera's elevation over his middle stays under this (the gate's head_top limit is 26 measured; the maths is within +-2 deg of the probe's camEl)
+
+
+def cam_el_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
+    """Degrees the camera looks DOWN on his middle (y 0.95), the middle of its move, scaled by the shot's dolly and slid by its pan: the probe's camEl (measured on tea228 / lemonade229 / cocoa230: mean error 1.3 deg)."""
+    import math
+    from . import facemap
+    f0, t0, lk = facemap.VIEWS[view]
+    pn = list(pan) if pan is not None and len(pan) == 3 else [0.0, 0.0, 0.0]
+    f = [lk[i] + ((f0[i] + t0[i]) / 2 - lk[i]) * dolly + pn[i] for i in range(3)]
+    return math.degrees(math.atan2(f[1] - 0.95, math.hypot(f[0] - hs * 0.4, f[2])))
+
+
+def face_reads(view: str, hs: int, dolly: float = 1.0, pan=None) -> bool:
+    """A mid shows his FACE: three-quarter to the lens (face_angle_at <= FACE_PLAN_MAX) and not from above (cam_el_at <= EL_PLAN_MAX)."""
+    return face_angle_at(view, hs, dolly, pan) <= FACE_PLAN_MAX and cam_el_at(view, hs, dolly, pan) <= EL_PLAN_MAX
 
 
 def same_framing(a: tuple, b: tuple) -> bool:
@@ -959,8 +980,8 @@ def mid_cands(hs: int, heads: list, used: tuple = (), kind: str | None = None, n
     Dec 10 (hands2b / hands3b: a mid camera used twice = repeated_shot 0.53-0.68, work_hidden): never a camera another mid of the reel already uses while a fresh one is left, never one the renderer measured hiding this act's work behind his head
     (hands_obj.head_bad). near = the head boxes the gate compares with (the 3 mids before + the 3 after in the playing order; the planner has only the earlier ones)."""
     from . import hands_obj
-    base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and 38.0 <= face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
-    base = [v for v in base if face_angle_at(v, hs) <= FACE_PLAN_MAX] or base      # Dec 10 (tea22): a camera that films him from behind is never a mid while one that shows his face is left
+    base = [v for v in MID_VIEWS if view_ok(v) and (facemap_x(v) * hs >= 0.9) and face_angle(v, hs) <= 115.0 and head_fits(v, hs)]
+    base = [v for v in base if face_reads(v, hs)] or [v for v in base if face_angle_at(v, hs) <= FACE_PLAN_MAX + 8] or base      # Dec 10 (tea22) + Dec 11 (tea228): a camera that films him from behind or from above is never a mid while one that shows his face is left
     if kind:
         base = [v for v in base if not hands_obj.head_bad(v, hs, kind)] or base
     ok_all = [v for v in base if not any(same_framing(head_box(v, hs), h) for h in heads)]      # Dec 10 (tea13 shot 18 vs 7, SSIM 0.50): the repeat gate compares a mid with EVERY earlier shot: first a head box unlike all earlier mids'

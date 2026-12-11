@@ -1,0 +1,68 @@
+"""Dec 11 (HANDS tea228 / lemonade229 / cocoa230, the coordinator's eye): a mid shows his FACE (three-quarter, not from above), no floating bystander heads, no upside-down text."""
+from pipeline import framing_slots as fsl, hands, quality_gates as qg
+
+
+def _mid(ang=40, el=10, **extra):
+    p = {"shot": 0, "f": 1, "hands": True, "face": {"ang": ang}, "camEl": el, "head": {"cx": -0.14, "cy": 0.08, "r": 0.2},
+         "obj": {"share": 0.1, "full": True, "box": [0, 0, 0.5, 0.5], "occ": [], "headShare": 0.05, "headOver": 0.0, "headClip": 1.0}, "arms": []}
+    p.update(extra)
+    return p
+
+
+SHOTS = [{"act": {"kind": "hand_pour_mid", "arg": {}}, "view": "actmidA"}]
+rules = lambda p, shots=SHOTS: {f["rule"] for f in qg.check_hands([p], shots)}
+
+
+def test_face_turned_and_head_top_gates():
+    assert not rules(_mid(48, 20)) & {"face_turned", "head_top"}
+    assert "face_turned" in rules(_mid(57, 10))                  # tea228 shot 1: one eye at the edge
+    assert "face_turned" in rules(_mid(63, 12))                  # tea228 shot 8: profile, no eyes
+    assert "head_top" in rules(_mid(55, 36))                     # tea228 shot 12: the top of his head
+    assert "head_top" in rules(_mid(55, 31))                     # tea228 shot 9
+    assert not rules(_mid(55, 24)) & {"head_top"}                # tea228 shot 15: the face still reads
+    insert = [{"act": {"kind": "hand_pour", "arg": {}}, "view": "acthIf"}]
+    assert not rules(_mid(80, 40), insert) & {"face_turned", "head_top"}      # an insert has no face to read
+
+
+def test_peek_head_gate():
+    pk = [{"head": 0.9, "body": 0.0, "box": [-0.9, 0.2, -0.4, 0.6]}]
+    assert "peek_head" in rules(_mid(peek=pk))
+    assert "peek_head" not in rules(_mid())
+
+
+def test_text_upside_down_gate():
+    td = lambda ang, front=1, share=0.02: {"tdir": [{"ang": ang, "front": front, "share": share}]}
+    assert "text_upside_down" in rules(_mid(**td(180)))          # tea228 shot 16: the LEAF & CO card
+    assert "text_upside_down" in rules(_mid(**td(135)))
+    assert "text_upside_down" not in rules(_mid(**td(60)))
+    assert "text_upside_down" not in rules(_mid(**td(90)))       # sideways reads
+    assert "text_upside_down" not in rules(_mid(**td(180, share=0.001)))      # a speck is not judged
+
+
+def test_every_mid_camera_and_slot_reads_a_face():
+    for hs in (-1, 1):
+        cands = hands.mid_cands(hs, [], ())
+        assert len(cands) >= 4
+        for v in cands:
+            assert hands.face_reads(v, hs) and hands.cam_el_at(v, hs) <= hands.EL_PLAN_MAX
+            for _slot, sol in fsl.reach(v, hs):
+                assert hands.face_reads(v, hs, sol["dolly"], sol["pan"])
+
+
+def test_cam_el_matches_the_probe():
+    # tea228 shot 12 (actmidN, hs -1, dolly 1.0999, pan [-0.1016, 0.2064, -0.2120]): the probe measured 36 deg
+    assert abs(hands.cam_el_at("actmidN", -1, 1.0999, [-0.1016, 0.2064, -0.212]) - 36) <= 3
+    # tea228 shot 1 (actmidA): measured face 57 -> the planner's angle after the same dolly / pan, before MID_TURN, was 54
+    assert hands.MID_TURN < 1.0 and hands.face_angle("actmidA", -1) < 46
+
+
+def test_new_mid_cameras_are_in_both_camera_tables():
+    import re
+    from pathlib import Path
+    from pipeline import facemap
+    ah = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    for v in ("actmidU", "actmidUr", "actmidV", "actmidVr"):
+        f, t, lk = facemap.VIEWS[v]
+        m = re.search(rf"  {v}: \{{ from: \[([^\]]*)\], to: \[([^\]]*)\], look: \[([^\]]*)\]", ah)
+        assert m and [float(x) for x in m.group(1).split(",")] == list(f) and [float(x) for x in m.group(3).split(",")] == list(lk)
+        assert v in hands.MID_VIEWS
