@@ -1322,6 +1322,12 @@ def composition_repeats(shots: list) -> list:
         rows.append((i, (*sl[:3], cam_elev(a["view"]), LAY_CLASS.get(a.get("lay"), "rect"))))
         views.append(a["view"])
     bad = {x["shot"] for x in repeated_compositions(rows)}
+    keys = {}
+    for i, _c in rows:      # the same place + table look + side (hands_problems' mid_key) is a repeated picture of him too
+        k_ = mid_key(shots[i]["act"]["arg"])
+        if k_ in keys:
+            bad.add(i)
+        keys.setdefault(k_, i)
     boxes = [r[1][:3] for r in rows]
     for n, (i, _c) in enumerate(rows):      # same_framing: his head box against the 3 mids before it, with the planner's margin (the greedy walk only preferred it)
         if any(framing_slots.same(boxes[n], boxes[m], framing_slots.MARGIN) for m in range(max(0, n - framing_slots.LOOKBACK), n)):
