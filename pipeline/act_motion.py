@@ -223,7 +223,8 @@ def calibrate(props_files: list | None = None, props_dir: str = "act_motion_out"
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "calibrate":
-        calibrate(sys.argv[2:] or None)
+        _a = sys.argv[2:]
+        calibrate([x for x in _a if x.endswith('.json')] or None, only=next((x for x in _a if not x.endswith('.json')), None))      # (a name without .json = only that act row, e.g. `calibrate cut_ribbon`)
     else:
         for k, v in sorted(load().items()):
             print(k, {t: m for t, m in v.items()})

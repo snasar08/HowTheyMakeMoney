@@ -230,8 +230,11 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     draw(target, t >= TD);   // ALWAYS the line's own figure (a count-up showed "$61 BILLION" next to the $303B card): it pops in, never counts through other numbers
     const up = seg(t, TD, TD + 0.3), bob = t >= TD ? Math.abs(Math.sin((t - TD) * 8)) * 0.1 : 0;
     hero.root.position.y = c.heroAt[1] + bob;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, 2.4, 0.3)), up), [1, -0.6, -0.3]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.9, 2.4, 0.3)), up), [-1, -0.6, -0.3]);
+    // Dec 11 (idle measure on his hands in his body frame: this act measured 0.01-0.08 m / 0.6 s for 5 s of its 6, arms hanging / held up still): while he watches the board his right hand JABS at the climbing figure and his left fist pumps with every tick (about 0.15 m a stroke); once it lands both fists pump overhead
+    const wp = t < TD ? 0 : 1, ph = t * 8;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, wp ? 2.4 + 0.22 * Math.sin((t - TD) * 9) : 1.75 + 0.16 * Math.sin(ph), 0.3)), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(wp ? -0.9 : -0.55, wp ? 2.4 + 0.22 * Math.sin((t - TD) * 9 + 3.14) : 1.35 + 0.16 * Math.sin(ph + 3.14), wp ? 0.3 : 0.35)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.3]);
+    void up;
     conf(t - TD); coin(t - TD - 0.2);
     return { pose: "stand", t, expr: he };
   } };
@@ -373,7 +376,10 @@ const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
     mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
     const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0, 0))), up), [1, -0.6, -0.2]);
+    // Dec 11 (hand measure in his body frame: 0.13 m / 0.6 s at the dips of this act): after the slap the raised hand keeps waving with the cheer (about 0.12 m a stroke) and his free fist pumps at the chest, never a held pose
+    const cheer = t > TH + 0.4 ? Math.sin((t - TH) * 9) : 0;
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0.12 * cheer, 0.1 * cheer))), up), [1, -0.6, -0.2]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.3, 1.35 + 0.22 * Math.sin((t - TH) * 9 + 1.6), 0.4)), seg(t, TH, TH + 0.4)), [-1, -0.6, -0.1]);
     armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
     armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
     mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
@@ -599,6 +605,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);
     if (ins && kind === "prod_handheld") { const th = Math.sin(t * 9); free.x += 0.06 * sc * th; free.y += 0.012 * sc * Math.abs(Math.cos(t * 9)); }   // Dec 11 (nintendo5 shot 11: handheld insert 0.065 m / 0.6 s = idle): the working thumb travels between the two buttons in rhythm with the presses (a hand-only move, the product's box is untouched: insert_fit.json stays valid)
     if (ins && kind === "prod_tablet") { const sw = t * 9.5; free.x -= 0.07 * sc * (0.5 + 0.5 * Math.sin(sw)); free.y += 0.06 * sc * Math.sin(sw + 1.0); }   // Dec 11 (shot 13: tablet insert 0.037 m): the thumb swipes across the screen   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
+    if (ins && kind === "prod_cartridge") { const th = Math.sin(t * 9.5); free.x += 0.07 * sc * th; free.z += 0.03 * sc * Math.cos(t * 9.5); }   // Dec 11 (hand measure in his body frame: cartridge insert 0.13-0.2 m / 0.6 s, under the gate): the working hand seats the cartridge with a rocking push (a hand-only move: the product's box is untouched, insert_fit.json stays valid)
+    if (ins && kind === "prod_fleet") { const th = Math.sin(t * 8.5); free.x += 0.08 * sc * th; free.y += 0.05 * sc * Math.abs(Math.cos(t * 8.5)); }   // Dec 11 (fleet insert 0.05-0.29 m): the hand slides the newest unit along the row, to and fro
     const wsd = ins ? 1 : -sd, wN: "l" | "r" = wsd > 0 ? "r" : "l", hN: "l" | "r" = wsd > 0 ? "l" : "r";   // the working hand is the one on the near (body) side, the holding hand grips the far side
     const hTar = world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), wTar = world(c, free);
     const wT = lerpV(rest(hero, wN, -0.35, 0.3), wTar, seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), hTar, seg(t, 0, GRAB));   // (the hands ARRIVE over the first second, the idle gate's relative hand motion; the INSERT's product does not move with them: it is placed from the hands' final targets, below)
@@ -641,9 +649,9 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.62 + 0.02 * lift + bob, 1.5) : new Vec(mx(0.3 * lift), 0.8 + 0.4 * lift + bob, 0.85);
     pad.scale.setScalar(PS); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2 + (ACT_BRAND.pins ? 0.9 : 0), 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);   // (insert: tilted back toward the player's face so the buttons read)
     // PLAYING: the right thumb hits A / B in rhythm (the button goes down with it), the left thumb works the D-pad on the off-beat: thumb presses of ~7 cm at ~1.4 Hz
-    const pr = Math.max(0, Math.sin(t * 9)), pl = Math.max(0, -Math.sin(t * 9)), lean = Math.sin(t * 4);   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
+    const PW = ACT_BRAND.pins ? 12.5 : 9, pr = Math.max(0, Math.sin(t * PW)), pl = Math.max(0, -Math.sin(t * PW)), lean = Math.sin(t * (ACT_BRAND.pins ? 5 : 4));   // Dec 11 (hands measured in his body frame: the play_game insert 0.18-0.30 m / 0.6 s, at the gate): the insert's player mashes the buttons faster (12.5 rad/s) and leans the pad more   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
     btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
-    const LEAN = ACT_BRAND.pins ? 0.06 : 0.13;      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
+    const LEAN = ACT_BRAND.pins ? 0.09 : 0.13;      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
     const rT = world(c, new Vec(hp.x + 0.1 * PS, hp.y + (0.05 - 0.07 * pr) * PS + LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0))), lT = world(c, new Vec(hp.x - 0.1 * PS, hp.y + (0.05 - 0.07 * pl) * PS - LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0)));
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };
@@ -702,7 +710,9 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.x = c.heroAt[0] + sx;
     const snip = t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.2), tip = world(c, new Vec(0.55, 1.2, -0.05));
     scis.position.copy(tip).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); bl1.rotation.z = 0.15 + snip * 0.35; bl2.rotation.z = -0.15 - snip * 0.35;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tip, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]);
+    // Dec 11: the scissors hand works the whole time: it snips (about 0.05 m a stroke at the blades) until the cut and swings the scissors overhead in triumph after it, never rests on the ribbon
+    const tipW = tip.clone(); if (t >= 0.9 && t < TC + 0.2) tipW.y += Math.sin((t - 0.9) * 14) * 0.05; else if (t >= TC + 0.2) { tipW.y += 0.25 + Math.sin((t - TC) * 9) * 0.22; tipW.x += Math.sin((t - TC) * 4.5) * 0.12; }
+    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tipW, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: idle after ~1.6 s, every later cut of the line): once the ribbon is cut his free fist PUMPS (about 0.2 m a stroke, 1.6 Hz) with the cheering crowd, he never stands
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.45, 1.95 + Math.sin((t - TC) * 10) * 0.22, 0.25)), seg(t, TC + 0.2, TC + 0.5)), [-1, -0.6, -0.1]);
     const cut = seg(t, TC, TC + 0.9);
