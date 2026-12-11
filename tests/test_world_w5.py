@@ -108,3 +108,17 @@ def test_decode_px_roundtrip():
     a = rc.decode_px(_px("low", "L"))
     assert a.shape == (57, 32) and math.isclose(rc.ssim_px(a, rc.mask_of(None), a, rc.mask_of(None)), 1.0)
     assert rc.decode_px("short") is None
+
+
+def test_pile_carry_path_stays_inside_the_heap_so_the_heap_binds_the_wide_fit():
+    """source-level: the fit frames the hero's path too (84% of the frame vs 96% for the heap): from a side camera (+-0.55 rad) both carry stops must lie within 0.9 of the heap's 4.9 m half-width, else the hero, not the heap, sets the distance (cloud 48732954845: best pile fill 15-17%)"""
+    import re
+    from pathlib import Path
+    src = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/worldpic.ts").read_text(encoding="utf-8")
+    m = re.search(r'if \(base === "pile"\) \{.*?const A: V3 = \[([-\d.]+), 0, ([-\d.]+)\], B: V3 = \[([-\d.]+), 0, ([-\d.]+)\]', src, re.S)
+    assert m, "pile A / B not found"
+    ax, az, bx, bz = map(float, m.groups())
+    for ph in (0.55, -0.55):
+        for x, z in ((ax, az), (bx, bz)):
+            lateral = x * math.cos(ph) - z * math.sin(ph)
+            assert abs(lateral) <= 0.9 * 4.9, (ph, x, z, lateral)

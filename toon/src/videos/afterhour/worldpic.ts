@@ -365,8 +365,10 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
     // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
     const N = 150, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
-    const tk = truckIn(g, -9.5, 1.5); tk.o.position.x = tk.x1;
-    const A: V3 = [1.4, 0, 5.0], B: V3 = [-3.2, 0, 7.0];      // round 10: both on the ground (gate unsupported); Dec 11: the pickup stands at the foot of the narrower heap
+    const tk = truckIn(g, -7.0, 1.5); tk.o.position.x = tk.x1;
+    // Dec 11 (w5, cloud 48732954845: the best pile wide still filled 15-17%, the box 46% of the frame width at every distance): the camera is fitted to the hero's carry path too (+-84% of the frame), and B at z 7 / x -3.2 lay 6.4 m to the side of the heap's 4.9 m half-width from the front-side cameras.
+    // The carry stays within +-4.3 m of the heap's axis from either side camera (z <= 5.4, |x| <= 1.8), so the heap (not the hero) binds the fit: the same camera frames it ~1.3x bigger. The pickup stands beside the nearer foot of the heap.
+    const A: V3 = [1.2, 0, 4.9], B: V3 = [-1.8, 0, 5.4];      // round 10: both on the ground (gate unsupported)
     return { g, act: "load_truck", main: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
