@@ -223,7 +223,7 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     // trophy path: stand -> chest -> overhead (shake) -> carried -> shelf
     const lift = seg(t, A, B), carry = seg(t, C, D - 0.5), put = seg(t, D - 0.5, D);
     const p = new Vec(0.2, 0.75, 0.2);
-    p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin(t * 10) * 0.04 * (t > B && t < C ? 1 : 0), 0.3), lift);
+    p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin((t - B) * 9) * 0.14 * seg(t, B, B + 0.25) * (t > B && t < C ? 1 : 0), 0.3), lift);      // Dec 11 (L19, messi 9 / 14: the trophy hung still overhead for a second = idle under the seen-hands measure): he PUMPS it up and down above his head while he shouts (0.14 m at 9 rad/s, 0.4 m of hand travel in 0.6 s)
     p.x += 0.62 * Math.sin(PI * lift);      // Dec 11 (L17, jokic 8 / messi 6 on cloud 48810300977: the lifted trophy passed straight in front of his face, half the face hidden): it rises BESIDE the head (0.62 m out at the middle of the lift, back over the head at the top), never between the lens and the face
     if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
     th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;

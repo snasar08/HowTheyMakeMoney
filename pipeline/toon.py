@@ -3553,6 +3553,23 @@ def act_adjacent_errors(shots: list) -> list[dict]:
     return fails
 
 
+def live_idle_acts(shots: list, zones: list, plan: dict) -> int:
+    """Dec 11 (L19, cloud 48837707892: 22 idle frames over the 4 reels): planner pass for act_idle_plan. act_motion.plan() moved every cut to a window where its act moves at the strict measure; a cut whose act has NO such window
+    (open_door after 1.5 s, a face picture of a hand act ...) is filmed from another side (the table has rows per yaw), else plays another action act that answers its line and moves at its windows, judged on the whole plan (no plan-rule fail added). Returns the cuts changed"""
+    from . import quality_gates as qg
+    n = 0
+    for i in range(len(shots)):
+        if act_motion.bad(shots[i]) and not (shots[i].get("act") or {}).get("pins"):
+            base0, old = qg.plan_keys(shots, plan), copy.deepcopy(shots[i])
+            if act_motion.fix(shots[i]) and not (qg.plan_keys(shots, plan) - base0):      # (a later pass moved the cut: its start goes back to a moving window)
+                n += 1
+                continue
+            shots[i].clear(); shots[i].update(old)
+            if qg.idle_cure_by_camera(shots, i, plan, qg.plan_keys(shots, plan)) or qg.idle_cure_by_act(shots, i, plan, qg.plan_keys(shots, plan)):
+                n += 1
+    return n
+
+
 def live_adjacent_acts(shots: list, zones: list, plan: dict | None = None) -> int:
     """planner pass for act_adjacent: the offending cut (a later line: its whole run; a third pair cut: that cut only) takes another action act that answers its line, never one a plan rule objects to. Returns the shots changed"""
     from . import quality_gates as qg
@@ -3908,6 +3925,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_travel_once(shots, field, sport)
         act_judge.plan(shots)
         act_motion.plan(shots)      # Dec 10 round 2: every hero act cut starts where the measured act motion is not idle (pipeline/act_motion.json)
+        live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): a cut with no window where its act moves (at its picture kind) plays another action act of the line instead
         live_adjacent_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 11 (L18): plan rule act_adjacent - no act twice in a row across a line boundary, a two-person act at most 2 cuts in a row
         # (build-room e1821db idle_unjudged): a short cut whose two gate frames fall inside the act's first 0.65 s is replayed from later (t0), so the idle probe judges it
         live_run_look(shots, zones or [])      # Dec 10: consecutive cuts of one act differ in zone colour or camera (plan rule act_run_look)
@@ -3923,6 +3941,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         framing_rules.fix(shots)
         live_look_slots(shots, zones or [])      # Dec 11 (L3): whatever the later passes moved, every room shot of a zone is still on its own tone + layout
         live_type_vary(shots, zones or [])      # Dec 11 (L6): consecutive cuts of one act differ in SHOT TYPE and camera side (plan rule act_type_repeat; every candidate keeps the framing + look rules)
+        live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): the later passes moved cameras / starts: an act cut that lost its moving window is filmed from another side or plays another act (guarded)
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

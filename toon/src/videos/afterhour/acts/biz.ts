@@ -248,12 +248,13 @@ const handshake_deal: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   return { tick(t) {
     const he = ex(t, HE);
     hero.set(t, "stand", he); dealer.set(t + 0.5, "stand", ex(t, DE));
-    const r = seg(t, 0.12, TC), pump = Math.sin((t - TC) * 17) * 0.06 * seg(t, TC, TC + 0.1);      // Dec 10 (oprah 12 / 13, idle at 2-3.7 s): the hands keep shaking for the whole act (the pump used to fade out at 1.75 s and both stood still)
+    const r = seg(t, 0.12, TC), pump = Math.sin((t - TC) * 9) * 0.12 * seg(t, TC, TC + 0.1);      // Dec 11 (L19, oprah 11 / 12 idle under the seen-hands measure: 0.06 m at 17 rad/s aliased to ~0.2 m of travel in the 0.15 s samples): 0.1 m at 9 rad/s = 0.5 m of hand travel in 0.6 s
+          // Dec 10 (oprah 12 / 13, idle at 2-3.7 s): the hands keep shaking for the whole act (the pump used to fade out at 1.75 s and both stood still)
     for (const [ch, off] of [[hero, -0.05], [dealer, 0.05]] as [Char, number][]) {
       const hp = new Vec(M.x + off, M.y + pump, M.z);
       const s = sideTo(ch, M), o = rest(ch, s);
       armW(ch, s, lerpV(o, hp, r), [s === "r" ? 1.1 : -1.1, -0.6, -0.2]);
-      const so = s === "r" ? "l" : "r"; armW(ch, so, rest(ch, so, -0.5, 0.05));
+      const so = s === "r" ? "l" : "r"; armW(ch, so, rest(ch, so, -0.5 + 0.4 * seg(t, TC, TC + 0.3) * (0.5 + 0.5 * Math.sin((t - TC) * 7 + (ch === hero ? 0 : 1.6))), 0.1));      // Dec 11 (L19): the free hand claps the partner's arm / gestures up and down at his side, always in the picture (the shaking hand flickers in and out of the probe's "seen" test)
     }
     pp.draw(seg(t, TC + 0.05, TS));   // the signature goes on as the hands clasp
     popAt(big, t - TS - 0.05); big.rotation.z = -0.05; popAt(stamp, t - TS, 1, 0.16); stamp.scale.multiplyScalar(1 + 1.6 * (1 - seg(t - TS, 0, 0.14)));
