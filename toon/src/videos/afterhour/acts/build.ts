@@ -136,25 +136,34 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     g.strokeStyle = "#f2b630"; g.lineWidth = 12; g.beginPath(); g.moveTo(0, 90); g.lineTo(512, 140); g.stroke();
     for (let i = 0; i < 26; i++) { g.fillStyle = ["#e9d9b8", "#d4b98a", "#f1ece0"][i % 3]; g.fillRect(rnd() * 470, rnd() * 190, 24 + rnd() * 26, 18 + rnd() * 22); } }));
   map.position.set(0.9, 1.5, -0.31); G.add(map);
-  const PTS: V3[] = [[0.2, 1.85, -0.28], [1.0, 1.35, -0.28], [1.65, 1.8, -0.28], [0.7, 2.0, -0.28]];
+  const PTS: V3[] = [[0.2, 1.7, -0.28], [1.0, 1.3, -0.28], [1.65, 1.65, -0.28], [0.7, 1.8, -0.28]];      // (Dec 11: a little lower, inside his reach)
   const pins = PTS.map((p, i) => { const m = new THREE.Group(); m.position.set(...p);
     const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
     m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
   const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
   const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.4, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
-  return { tick(t) {
-    const he = ex(t, HE); hero.set(t, "stand", he);
-    const i = Math.min(3, Math.max(0, T.findIndex((x, k) => t < (T[k + 1] ?? 99)) )), prev = i === 0 ? new Vec(0.3, 1.5, -0.2) : new Vec(...PTS[i - 1]);
+  // Dec 11 (L8 recalibration, Sam: nobody idle): the hand is the marker's pointer at every instant (pin to pin without a hold, then the route traced again and again) and HE WALKS ALONG THE MAP after it (his body follows the hand's x), so the arm never sits at the end of its reach
+  const handAt = (t: number): { hand: THREE.Vector3; n: number; i: number } => {
+    const i = Math.min(3, Math.max(0, T.findIndex((x, k) => t < (T[k + 1] ?? 99)))), prev = i === 0 ? new Vec(0.3, 1.5, -0.2) : new Vec(...PTS[i - 1]);
     const tgt = new Vec(...PTS[Math.min(3, Math.max(0, T.filter((x) => t >= x).length - 1))]);
     const n = T.filter((x) => t >= x).length;
     let hand = n === 0 ? new Vec(0.3, 1.5, -0.1) : lerpV(prev.clone().add(new Vec(0, 0, 0.1)), tgt.clone().add(new Vec(0, 0, 0.1)), seg(t, T[i] - 0.45, T[i] - 0.05));
     if (n > 0) hand = tgt.clone().add(new Vec(0, 0, 0.12)).lerp(hand, 1 - seg(t, T[i] - 0.05, T[i]));
     if (t >= SWEEP) { const q = (t - SWEEP) / 0.5, j = Math.floor(q), u = seg(q - j, 0, 0.9), A = PTS[(j + 3) % 4], B = PTS[(j + 4) % 4]; hand = new Vec(mix(A[0], B[0], u), mix(A[1], B[1], u), 0.12); }   // then he keeps tracing the pinned route from pin to pin
+    return { hand, n, i };
+  };
+  return { tick(t) {
+    const he = ex(t, HE);
+    const { hand, n } = handAt(t);
+    let ax = 0; for (let j = 0; j < 5; j++) ax += handAt(Math.max(0, t - 0.12 * j)).hand.x / 5;
+    const rx = 0.9 * ax - 0.38;
+    hero.set(t, "walk", he);
+    hero.root.position.set(c.heroAt[0] + rx, c.heroAt[1], c.heroAt[2] + 0.1); hero.root.rotation.y = 0.55;
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
     const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);   // (after SWEEP the pins stay and the hand is the pointer)
     armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
-    return { pose: "stand", t, expr: he };
+    return { pose: "walk", t, expr: he };
   } };
 } };
 
@@ -187,19 +196,29 @@ const mocap_suit: ActDef = { pose: "stand", view: "actm", hideHat: true, build(c
     return hd; };
   const cams = [camRig(-1.05, 1.35, -0.5, 0.75), camRig(1.05, 1.35, -0.5, -0.75), camRig(0, 1.7, -1.3, 0, 1.15)];
   const spots: V3[] = Array.from({ length: 1 }, () => [0, 0, 0]); void spots; void rnd;
-  const MOVES: [number, number][] = [[0.3, 1.0], [1.3, 2.0], [2.3, 3.2]];   // arm wave, step, spin (kid-safe: a dance, not a fight)
-  const HE: EL = [[0, "focus"], [1.3, "effort"], [2.3, "grin"]];
+  // Dec 11 (L8 recalibration, Sam's #1 rule: nobody idle): a motion-capture performer is moving ALL THE TIME: a three-move routine (arm wave, arms-out sweep with a full turn, jump with arms up) of 1.2 s each, repeating, while he travels a small loop round the stage
+  // (the probe calls him idle when his hands do not work a prop AND he moves < 0.3 m in 0.6 s: root path >= 0.39 m in any 0.6 s window by construction)
+  const HE: EL = [[0, "focus"], [1.2, "effort"], [2.4, "grin"]];
+  const MV = 1.2, SYr = shY(hero);
+  const RG = (x: number, y: number, z: number) => { hero.root.updateMatrixWorld(true); return rigOf(hero).localToWorld(new Vec(x, y, z)); };
+  const armsOf = (m: number, t: number, side: 1 | -1): V3 => {      // rig-space hand targets (+x = his right) of move m
+    if (m === 0) return side === 1 ? [0.3 + 0.12 * Math.sin(t * 14), SYr + 0.55, 0.15] : [-0.5, SYr - 0.1 + 0.22 * Math.sin(t * 7), 0.15];      // wave: right hand up waving, left arm swinging out
+    if (m === 1) return [side * 0.55, SYr + 0.05 + 0.28 * Math.sin(t * 8 + (side === 1 ? 0 : PI)), 0.1 + 0.22 * Math.cos(t * 8 + (side === 1 ? 0 : PI))];      // sweep: arms out, circling opposite ways
+    return [side * 0.3, SYr + 0.7 + 0.1 * Math.sin(t * 12 + side), 0.1];      // jump: both arms up
+  };
   return { tick(t) {
-    const he = ex(t, HE); hero.set(t, "stand", he);
-    const rig = rigOf(hero), sp = seg(t, 2.3, 3.2);
-    hero.root.rotation.set(0, 0.2 + sp * PI * 2, 0);
+    const he = ex(t, HE);
+    const u = t / MV, m0 = Math.floor(u) % 3, fr = u - Math.floor(u), f = seg(fr, 0, 0.16);
+    const x = 0.4 * Math.sin(2 * PI * t / 2.4), z = 0.2 * Math.cos(2 * PI * t / 2.4), hop = (m0 === 2 ? 0.25 : 0.12) * Math.max(0, Math.sin(2 * PI * t / MV));
+    hero.set(t, "stand", he);
+    hero.root.position.set(c.heroAt[0] + x, c.heroAt[1] + hop, c.heroAt[2] + z);
+    hero.root.rotation.set(0, 0.2 + (m0 === 1 ? 2 * PI * seg(fr, 0.05, 0.95) : 0), 0);
     cams.forEach((cm, i) => { cm.rotation.z = Math.sin(t * 2 + i) * 0.04; });
-    const p1 = sm((t - MOVES[0][0]) / 0.25) - sm((t - MOVES[0][0] - 0.35) / 0.3);
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, new Vec(0.45, 1.3, 0.95)), cl(p1)), [1, -0.6, -0.3]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.35, 0.3), world(c, new Vec(-0.3, 1.3, 0.4)), 0.7 * cl(p1) + 0.3 * sp), [-1, -0.6, -0.3]);
-    const k = sm((t - MOVES[1][0]) / 0.25) - sm((t - MOVES[1][0] - 0.4) / 0.3);
-    hero.root.position.y = c.heroAt[1] + Math.max(0, k) * 0.12 + (sp > 0 && sp < 1 ? Math.sin(sp * PI) * 0.25 : 0);
-    if (sp >= 1) { armW(hero, "r", world(c, new Vec(0.55, 2.2, 0.1))); armW(hero, "l", world(c, new Vec(-0.55, 2.2, 0.1))); }
+    const pm = (m0 + 2) % 3;
+    for (const side of [1, -1] as const) {
+      const a = armsOf(pm, t, side), b = armsOf(m0, t, side);
+      armW(hero, side === 1 ? "r" : "l", RG(mix(a[0], b[0], f), mix(a[1], b[1], f), mix(a[2], b[2], f)), [side, -0.6, -0.3]);
+    }
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -296,22 +315,30 @@ const hand_disc: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** high_five: the hero walks over to a coworker standing at a desk and they slap hands up high (confetti), then a fist bump */
 const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.7, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.2;   // a step behind the hero line: his back never fills the lens c.root.add(mate.root);
+  const mate = makeExtra(partnerLook(c.seed + 4, ACT_BRAND.accent ?? "#3f7f6a")); mate.root.position.set(c.heroAt[0] + 0.95, c.heroAt[1], c.heroAt[2] - 0.45); mate.root.rotation.y = -1.0; c.root.add(mate.root);   // a step behind the hero line: his back never fills the lens (Dec 11 L11: the add was inside this comment, so the coworker was never in the scene and the hero slapped the air)
   bx(G, 1.2, 0.06, 0.6, "#c79a62", 1.45, 0.78, -0.3, 0.02); bx(G, 0.06, 0.78, 0.55, "#8a6a4a", 1.45, 0.39, -0.3, 0.02); bx(G, 0.5, 0.34, 0.05, "#1c1c24", 1.55, 1.1, -0.35, 0.012);
-  const star = sparks(G, new Vec(0.35, 1.9, 0.1), 14, c.seed), star2 = sparks(G, new Vec(0.35, 1.9, 0.1), 10, c.seed + 6);
-  const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s and hold with jumps + sparks (a still at any later frame shows the clap)
-  const HIGH = new Vec(0.2, 2.15, 0.1);
+  const SPV = new Vec(0.45, 1.9, 0.1), star = sparks(G, SPV, 14, c.seed), star2 = sparks(G, SPV, 10, c.seed + 6);
+  const TW = 0.5, TH = 0.7, HE: EL = [[0, "smile"], [TH, "laugh"]];   // quick: both walk in, hands meet at 0.7 s
+  const PER = 0.8, RISE = 0.3, HX = -0.05, MX = 0.95;      // slap period, rise time, where he stands / where his mate stands (x from the act origin: shoulders 0.75 m apart, so each arm reaches the meeting point)
+  // Dec 11 (L8 recalibration, Sam: nobody idle): after the walk-in the slap REPEATS every 0.8 s with no pause: the hand rises to the coworker's raised hand (0.3 s), slaps, and pulls straight back down to the chest (0.5 s) as the next one starts; his mate keeps his hand up and recoils on every slap.
+  // The two stand a short step apart facing each other (the old spacing put the meeting point 1.2 m from his shoulder, out of arm's reach: the arm only pointed at it) and the meeting point is computed from the two real shoulders
+  const mid = new Vec();
   return { tick(t) {
     const he = ex(t, HE), k = seg(t, 0, TW), pose = t < TW ? "walk" : "stand";
     hero.set(t, pose, he); mate.set(t + 0.4, "stand", ex(t, [[0, "smile"], [TH, "laugh"]]));
-    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
-    mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
-    const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0, 0))), up), [1, -0.6, -0.2]);
-    armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
-    armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
+    const ph = t < TW - 0.1 ? -1 : (t - (TH - RISE)) % PER, up = ph < 0 ? 0 : ph < RISE ? seg(ph, 0, RISE) : 1 - seg(ph, RISE, PER), ds = t < TH ? -1 : (ph < RISE ? ph + PER - RISE : ph - RISE);   // ds: seconds since the last slap
+    hero.root.position.set(c.heroAt[0] + mix(-1.6, HX, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2] - 0.45); hero.root.rotation.y = mix(PI / 2, 1.0, k);
+    mate.root.position.x = c.heroAt[0] + mix(1.8, MX, k);
     mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
-    star(t - TH); star2(t - TH - 0.25);
+    hero.root.updateMatrixWorld(true); mate.root.updateMatrixWorld(true);
+    const sh = rigOf(hero).localToWorld(new Vec(0.232, shY(hero), 0.05)), sm2 = rigOf(mate).localToWorld(new Vec(-0.232, shY(mate), 0.05));
+    mid.copy(sh).add(sm2).multiplyScalar(0.5); mid.y += 0.3;      // the meeting point: half way between his right shoulder and his mate's left shoulder, a little above them
+    SPV.set(mid.x - c.heroAt[0], mid.y - c.heroAt[1] + 0.1, mid.z - c.heroAt[2]);
+    const hit = ds >= 0 ? Math.sin(ds * 16) * 0.05 * Math.max(0, 1 - ds * 3) : 0, upM = seg(t, TW - 0.3, TH), dir = sm2.clone().sub(sh).setY(0).normalize();
+    armW(hero, "r", lerpV(rest(hero, "r", -0.25, 0.2), mid.clone().addScaledVector(dir, -0.03 + hit), up), [1, -0.6, -0.2]);
+    armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), mid.clone().addScaledVector(dir, 0.03 - hit), upM), [-1, -0.6, -0.2]);
+    armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.65)), [1, -0.6, 0]);
+    star(ds); star2(ds - 0.25);
     return { pose, t, expr: he };
   } };
 } };
@@ -652,7 +679,7 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
 
 const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model, show_product, play_game };
 /** Dec 4 (idle gate, no faking): an act that ends in a hold repeats its real action (he hands the next one over, claps again, places the next model) instead of freezing */
-const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0, eat_bite: 3.3 };
+const LOOP: Record<string, number> = { hand_disc: 1.7, place_model: 4.0, eat_bite: 3.3 };
 const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });
 export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, LOOP[k] ? { ...d, build(c: ActCtx): ActRun { const r = d.build(c), L = LOOP[k]; return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } } : d]));
 BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4: never a man standing in the doorway: he walks up, pushes the door and WALKS THROUGH it into the lit room, then it loops
