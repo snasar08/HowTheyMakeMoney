@@ -21,6 +21,8 @@ export type Pov3 = {
   /** WORLD plan-time framing (pipeline/world_plan.py): swap the composition of part `i` of the shared world, so the planner can measure the camera it would get */
   /** plan-time act phase of a line (seconds added to the hero's act clock) */
   setPhase?: (line: number, ph: number) => void;
+  /** plan-time camera distance factor of a line's wide (python world_plan wk): the planner measures several distances in ONE render */
+  setWk?: (line: number, wk: number) => void;
   /** plan-time camera azimuth offset of part `i` (radians, a wide shot's side of the pad) */
   setOff?: (i: number, off: number) => void;
   setComp?: (i: number, comp: { bg: string; h: string; pos: string; size: string } | undefined) => void;

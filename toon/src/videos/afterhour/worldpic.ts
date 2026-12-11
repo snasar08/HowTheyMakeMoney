@@ -365,8 +365,10 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     // Dec 11 (payoff_small, redbull shot 4 / mms shot 0 / switch shot 15: the pile wide filled 11-15% of the portrait frame): a wide, flat heap (11 x 7 m) is a landscape box in a 9:16 frame, and the camera must also hold the hero's carry path beside it,
     // so no distance gets it to 20% of the frame. A PORTRAIT heap (a steep mound ~9 x 11) has the frame's own aspect: the same camera fits it ~1.5x bigger.
     const N = 150, R = 5.5, heap = new THREE.Group(); g.add(heap); for (let k = 0; k < N; k++) { const h = Math.pow(rnd(), 0.8), r0 = (1 - h) * R * (0.5 + rnd() * 0.4), a = rnd() * PI * 2, p = unit(pr, th.cols, k, 1.2); p.position.set(Math.cos(a) * r0 * 0.85, h * R * 2.0, Math.sin(a) * r0 * 0.85); p.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); p.scale.setScalar(1.35); heap.add(p); }
-    const tk = truckIn(g, -9.5, 1.5); tk.o.position.x = tk.x1;
-    const A: V3 = [1.4, 0, 5.0], B: V3 = [-3.2, 0, 7.0];      // round 10: both on the ground (gate unsupported); Dec 11: the pickup stands at the foot of the narrower heap
+    const tk = truckIn(g, -7.0, 1.5); tk.o.position.x = tk.x1;
+    // Dec 11 (w5, cloud 48732954845: the best pile wide still filled 15-17%, the box 46% of the frame width at every distance): the camera is fitted to the hero's carry path too (+-84% of the frame), and B at z 7 / x -3.2 lay 6.4 m to the side of the heap's 4.9 m half-width from the front-side cameras.
+    // The carry stays within +-4.3 m of the heap's axis from either side camera (z <= 5.4, |x| <= 1.8), so the heap (not the hero) binds the fit: the same camera frames it ~1.3x bigger. The pickup stands beside the nearer foot of the heap.
+    const A: V3 = [1.2, 0, 4.9], B: V3 = [-1.8, 0, 5.4];      // round 10: both on the ground (gate unsupported)
     return { g, act: "load_truck", main: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
@@ -416,7 +418,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     let fext = 0; for (const X of [fb.min.x, fb.max.x]) for (const Z of [fb.min.z, fb.max.z]) fext = Math.max(fext, X * Math.sin(phi) + Z * Math.cos(phi));
     const stand = clamp(Math.max(5.2, ln.ho ?? 6, fext + 2.4), 5.2, 11);
     if (!ln.meas) wide = { ...wide, fit: true } as typeof wide;      // the wide is fitted to the thing's real box (a 21 m truck was cut by the fixed 10 m half-width)
-    const ws = ACT_POSE[act] === "walk_up" || ACT_POSE[act] === "type" ? workStack(g, th, phi, -5.5, 1.5, stand) : null;      // Dec 10: a use / play act (clock, console) works the story's prop at the thing too: the bare "type" pose faced the lens with empty hands (mms: hero_idle + presenting on the clock line). round 10: a tour / ride / show act = he works the story's prop beside the named thing (hands on it), never patrols
+    const ws = ACT_POSE[act] === "walk_up" || ACT_POSE[act] === "type" ? workStack(g, th, phi, -4.4, 1.0, stand) : null;      // Dec 11 (w5): a 5.4 m work path (was 7 m) beside the thing: the wide fits the thing + his whole path + head width, and a 7 m path made the clock wide small (mms: payoff_small / head_edge at every distance);      // Dec 10: a use / play act (clock, console) works the story's prop at the thing too: the bare "type" pose faced the lens with empty hands (mms: hero_idle + presenting on the clock line). round 10: a tour / ride / show act = he works the story's prop beside the named thing (hands on it), never patrols
     return { g, act, main, q, wide, detail: { c: [0, 5, 0], d: 20 }, heroAt: ws ? (t) => ws.heroAt(t) : (t, tl, ph, ho) => actHero(act, t, phi, ho), tools: ws?.tools,
       tick: (t) => { ws?.tick(); t2.tick?.(t); if (veh) { o.position.set(0, 0, 0); o.rotation.y = -PI / 2; } else o.position.y = Math.abs(Math.sin(t * 1.6)) * 0.6; } };
   }
@@ -440,7 +442,7 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
 };
 
 // ------------------------------------------------------------------ the world
-type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; setComp: (i: number, comp: WPart["comp"]) => void; setPhase: (line: number, ph: number) => void; setOff: (i: number, off: number) => void; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
+type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; setComp: (i: number, comp: WPart["comp"]) => void; setPhase: (line: number, ph: number) => void; setWk: (line: number, wk: number) => void; setOff: (i: number, off: number) => void; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
 export type WProbe = { q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number }; line: number; hero?: Char; pose: string; poseAt: (frame: number) => void; kind: string; act: string; yaw: number; label: string; held: boolean; payoff: THREE.Object3D[]; signs: THREE.Object3D[]; /** round 10: the hands' work objects (presenting gate) + the pad's ground height (unsupported gate) */ tools: THREE.Object3D[]; ground: number };
 const CORES = new Map<number, Core>();
 const centre = (i: number): V3 => [0, 0, -i * SPACING];   // same route as world_format.centre
@@ -771,11 +773,11 @@ const makeCore = (w: WorldFull): Core => {
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   tickRef = tickAt;
-  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
+  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setWk: (line, wk) => { if (L[line]) L[line].wk = wk; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 
 export const buildWorld = (w: WorldFull, a: number, n: number): Pov3 => {
   let core = CORES.get(w.theme.seed); if (!core) { core = makeCore(w); CORES.set(w.theme.seed, core); }
   const c = core, fr = (u: number) => a + u * Math.max(1, n - 1);
-  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), setComp: (i, comp) => c.setComp(i, comp), setPhase: (line, ph) => c.setPhase(line, ph), setOff: (i, off) => c.setOff(i, off), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
+  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), setComp: (i, comp) => c.setComp(i, comp), setPhase: (line, ph) => c.setPhase(line, ph), setWk: (line, wk) => c.setWk(line, wk), setOff: (i, off) => c.setOff(i, off), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
 };

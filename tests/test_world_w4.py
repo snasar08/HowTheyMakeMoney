@@ -38,7 +38,7 @@ def test_head_at_the_edge_dollies_the_wide_out():
         for c in cs:
             for p in fake_probe(c, pr, {}):
                 if p["shot"] == si and p["kind"] == "wide":
-                    near = float(fl[p["line"]].get("wk", 1.0)) < 1.2
+                    near = float(c.get("wk", fl[p["line"]].get("wk", 1.0))) < 1.2
                     p["head"] = [0.8, 0.0, 0.2, 0.1, 1] if near else [0.5, 0.0, 0.1, 0.06, 1]
                 out.append(p)
         return out

@@ -62,3 +62,28 @@ def repeated_shots(items, thresh: float = SSIM_MAX, lookback=LOOKBACK) -> list[d
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"looks like shot {pj}: SSIM {s:.2f} > {thresh} (32x57 grayscale middle frames, compared with every earlier shot)"})
                 break
     return fails
+
+
+def decode_px(s: str | None):
+    """the plan-time picture (Ah.tsx planProbe, logged as PLANPIX): 32 x 57 luma characters (chr(33 + 90 * luma / 255)), top row first -> float array 0..255, or None"""
+    import numpy as np
+    if not s or len(s) != SIZE[0] * SIZE[1]:
+        return None
+    return (np.frombuffer(s.encode("latin-1"), dtype=np.uint8).astype(np.float64) - 33).reshape(SIZE[1], SIZE[0]) * (255.0 / 90.0)
+
+
+def mask_of(rect):
+    """boolean mask of the caption rect (NDC x0, y0, x1, y1), blanked in both pictures like _gray does"""
+    import numpy as np
+    m = np.zeros((SIZE[1], SIZE[0]), dtype=bool)
+    if rect:
+        W, H = SIZE
+        x0, x1 = int(max(0, (min(rect[0], rect[2]) + 1) / 2 * W)), int(min(W, (max(rect[0], rect[2]) + 1) / 2 * W + 1))
+        y0, y1 = int(max(0, (1 - max(rect[1], rect[3])) / 2 * H)), int(min(H, (1 - min(rect[1], rect[3])) / 2 * H + 1))
+        m[y0:y1, x0:x1] = True
+    return m
+
+
+def ssim_px(a, ma, b, mb) -> float:
+    """the gate's SSIM of two decoded pictures (decode_px) with their caption masks (mask_of)"""
+    return ssim(a, b, ~(ma | mb))

@@ -62,7 +62,7 @@ def test_planner_takes_the_middle_of_a_small_and_cropped_bracket():
         for c in cs:
             for p in fake_probe(c, pr, {}):
                 if p["shot"] == si and p["kind"] == "wide":
-                    wk = float(ln.get("wk", 1.0))
+                    wk = float(c.get("wk", ln.get("wk", 1.0)))
                     seen.append(wk)
                     r = 0.44 / wk ** 4      # the box half-size grows steeply as the camera comes in: small (< 0.447) at wk 1.0, cropped (>= 0.98) at 0.8, right only between 0.82 and 0.99
                     p["payoff"] = [-r, -r, r, r]
@@ -87,7 +87,7 @@ def test_planner_dollies_out_for_a_cropped_thing():
         for c in cs:
             for p in fake_probe(c, pr, {}):
                 if p["shot"] == si and p["kind"] == "wide":
-                    r = 1.2 / float(ln.get("wk", 1.0))      # the thing leaves the frame unless the camera is >= 1.25 further back
+                    r = 1.2 / float(c.get("wk", ln.get("wk", 1.0)))      # the thing leaves the frame unless the camera is >= 1.25 further back
                     p["payoff"] = [-r, -r, r, r]
                 out.append(p)
         return out
