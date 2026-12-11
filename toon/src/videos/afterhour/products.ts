@@ -24,9 +24,11 @@ export const productItem = (kind: Product, accent = "#e60012", dark = "#2b2b30")
       const mid = box(c, 0.05, 0.05, 0.008, i % 2 ? "#d3202f" : "#15151a", 0, 0.11, 0.002, 0); mid.rotation.z = Math.PI / 4;
     }
   } else if (kind === "prod_console") {                    // Dec 7 (Famicom read as a pink slab): a chunky TWO-TONE box: WHITE lower body + RED upper body (flat saturated colours), dark cartridge slot, a cartridge going in, and TWO WIRED CONTROLLERS (white pads, red buttons) joined to the front by cords
-    box(g, 0.3, 0.05, 0.2, "#fbfaf6", 0, -0.025, 0, 0.007); box(g, 0.3, 0.05, 0.2, "#" + new THREE.Color(accent).multiplyScalar(0.62).getHexString(), 0, 0.025, 0, 0.007); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.052, 0.0, 0); for (const z of [-0.06, 0.06]) box(g, 0.2, 0.004, 0.012, "#15151a", 0, 0.051, z, 0); box(g, 0.3, 0.012, 0.004, "#15151a", 0, 0.0, 0.101, 0);
-    box(g, 0.3, 0.01, 0.004, "#15151a", 0, 0.05, 0.101, 0); box(g, 0.06, 0.02, 0.004, "#fbfaf6", -0.09, 0.025, 0.102, 0);
-    const cart = box(g, 0.1, 0.1, 0.018, "#9aa0a8", 0, 0.1, 0, 0.005); cart.name = "cart"; box(cart, 0.07, 0.04, 0.02, accent, 0, 0.01, 0, 0);
+    // Dec 11 (B11, nintendo229 "FAMICOM 1983" insert read as a pale table / vent: two thin dark stripes on a washed pink top, a white cartridge on pink): the same footprint (the measured fit tables stay valid), but now a CONSOLE: WHITE lower body, saturated RED upper body, a GOLD trim band all round the seam, a dark cartridge slot with a DARK cartridge standing in it (yellow label), and RESET (red) + POWER (black) buttons on the front; the two vent-like stripes are gone
+    box(g, 0.3, 0.05, 0.2, "#fbfaf6", 0, -0.025, 0, 0.007); box(g, 0.3, 0.05, 0.2, "#" + new THREE.Color(accent).multiplyScalar(0.3).getHexString(), 0, 0.025, 0, 0.007); box(g, 0.14, 0.012, 0.03, "#15151a", 0, 0.052, 0.0, 0);
+    box(g, 0.304, 0.014, 0.204, "#a8741a", 0, 0.0, 0, 0); box(g, 0.3, 0.012, 0.004, "#15151a", 0, -0.03, 0.101, 0);
+    box(g, 0.05, 0.022, 0.006, "#d3202f", 0.07, 0.025, 0.102, 0); box(g, 0.05, 0.022, 0.006, "#15151a", 0.125, 0.025, 0.102, 0); box(g, 0.012, 0.012, 0.006, "#7fe36a", -0.1, 0.025, 0.102, 0);
+    const cart = box(g, 0.1, 0.1, 0.018, "#23262e", 0, 0.1, 0, 0.005); cart.name = "cart"; box(cart, 0.07, 0.04, 0.02, "#e8a317", 0, 0.01, 0, 0); box(cart, 0.07, 0.012, 0.022, accent, 0, -0.03, 0, 0);
     for (const [sx, nm] of [[-1, "L"], [1, "R"]] as const) {
       const pad = new THREE.Group(); pad.name = "pad" + nm; g.add(pad); box(pad, 0.085, 0.022, 0.05, "#fbfaf6", 0, 0, 0, 0.005); box(pad, 0.085, 0.006, 0.05, "#c9c9cf", 0, 0.012, 0, 0); box(pad, 0.03, 0.006, 0.02, "#15151a", -0.02, 0.013, 0, 0); cyl(pad, 0.009, 0.008, accent, 0.012, 0.013, 0, 0); cyl(pad, 0.009, 0.008, accent, 0.034, 0.013, 0, 0);
       const cord = box(g, 0.01, 0.01, 1, "#15151a", 0, 0, 0, 0); cord.name = "cord" + nm; cord.userData.sx = sx; pad.userData.sx = sx;
