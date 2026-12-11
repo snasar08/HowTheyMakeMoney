@@ -1,0 +1,32 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 316,
+   "detail": "mid cut: arms 0.456 m / 0.6 s (body-relative), body 0.17 m, hands 1.07 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 3: blurred-picture difference 31.3 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 58.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
