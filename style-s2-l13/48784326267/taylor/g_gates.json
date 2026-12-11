@@ -1,0 +1,62 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 240,
+   "detail": "the product touches or leaves the frame edge [-0.929, -1.055, 0.643, 0.549]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 11.1% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.979, -1.118, 0.67, 0.563]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 257,
+   "detail": "only 10.8% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 208,
+   "detail": "shot 4 looks like shot 0: blurred-picture difference 30.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 8: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 4: blurred-picture difference 32.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 54.8,
+  "hero_pct_median": 69.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.249,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}

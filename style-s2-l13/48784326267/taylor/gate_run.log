@@ -1,0 +1,193 @@
+planpix 3 frames: bundle 36.6s, page+frames 56.5s
+planpix 8 frames: bundle 36.6s, page+frames 87.0s
+planpix 8 frames: bundle 36.7s, page+frames 88.9s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.4s
+bundle 28.7s
+bundle 28.7s
+still 10 27.4s
+still 12 28.5s
+still 13 28.1s
+still 25 26.4s
+still 32 27.8s
+still 28 27.9s
+still 54 22.8s
+still 67 21.6s
+still 58 24.4s
+still 85 22.1s
+still 70 23.8s
+still 73 25.1s
+still 120 29.3s
+still 100 24.1s
+still 102 29.4s
+still 115 26.0s
+still 139 27.8s
+still 118 28.1s
+still 171 20.2s
+still 148 21.5s
+still 142 25.5s
+still 185 20.3s
+still 163 19.4s
+still 157 26.9s
+still 192 23.2s
+still 210 27.1s
+still 185 23.2s
+still 208 23.5s
+still 221 27.8s
+still 200 21.8s
+still 240 21.2s
+still 238 26.6s
+still 230 27.7s
+still 257 21.9s
+still 242 23.9s
+still 249 23.9s
+bundle 25.8s
+still 9 10.5s
+still 21 10.5s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed, 0 skipped by the clock; 494 s, 27.2 s a still), unresolved [4, 5, 9, 11, 15, 16, 17]
+[shot_search]   why: {"4": ["repeated_shot"], "5": ["object_cut", "product_small", "object_cut", "product_small"], "9": ["repeated_shot"], "11": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"]}
+planpix 36 frames: bundle 1.0s, page+frames 54.0s
+planpix 36 frames: bundle 0.8s, page+frames 61.8s
+planpix 36 frames: bundle 0.9s, page+frames 65.8s
+planpix 13 frames: bundle 1.5s, page+frames 16.5s
+bundle 6.1s
+bundle 6.2s
+bundle 6.3s
+still 8 30.0s
+still 8 30.3s
+still 8 31.0s
+still 19 28.7s
+still 19 29.5s
+still 19 30.2s
+still 41 27.0s
+still 41 31.2s
+still 41 29.9s
+still 52 25.8s
+still 52 30.3s
+still 52 31.6s
+still 74 28.6s
+still 74 27.3s
+still 74 29.6s
+still 85 30.4s
+still 85 24.4s
+still 85 27.8s
+still 107 17.0s
+still 107 20.9s
+still 118 18.2s
+still 118 15.8s
+[shot_search] round 1: 11 candidates (30 rendered, 0 cached, 0 failed, 0 skipped by the clock; 795 s, 27.5 s a still), unresolved [4, 5, 9, 11, 15, 17]
+[shot_search]   why: {"4": ["repeated_shot"], "5": ["object_cut", "product_small", "object_cut", "product_small"], "9": ["repeated_shot"], "11": ["repeated_shot"], "15": ["repeated_shot"], "17": ["repeated_shot"]}
+planpix 4 frames: bundle 0.7s, page+frames 16.3s
+planpix 8 frames: bundle 0.7s, page+frames 17.9s
+[shot_search] {"changed": [16], "unresolved": [4, 5, 9, 11, 15, 17], "rounds": 2, "failing": [4, 5, 17], "renders": 30, "cached": 0, "failed": 0, "seconds": 813.7, "per_still": 27.5}
+[budget] search done: 814 s of 1920 s
+[plan_pix] 19 previews of 19 shots in 0.0 s (3.06 s a frame): repeated_shot at plan time [4, 17], near [(15, 6, 34.56), (9, 4, 34.89), (11, 8, 35.85)]
+planpix 3 frames: bundle 0.7s, page+frames 20.1s
+planpix 8 frames: bundle 0.7s, page+frames 25.2s
+planpix 6 frames: bundle 0.5s, page+frames 11.3s
+[plan_pix] repaired []; repeated_shot at plan time now [4, 17]
+[budget] plan check done: 853 s of 1920 s
+bundle 5.9s
+bundle 6.3s
+bundle 6.4s
+still 54 25.7s
+still 10 26.6s
+still 25 26.3s
+still 70 26.5s
+still 118 27.9s
+still 102 29.7s
+still 148 20.9s
+still 163 21.1s
+still 192 23.8s
+still 208 24.9s
+still 240 23.4s
+still 257 23.3s
+still 289 27.9s
+still 305 27.8s
+still 335 28.2s
+still 350 26.7s
+still 377 26.1s
+still 392 26.7s
+still 419 26.4s
+still 462 25.1s
+still 434 28.3s
+still 477 22.6s
+still 526 27.5s
+still 507 27.0s
+still 561 28.1s
+still 615 25.3s
+still 580 27.9s
+still 633 22.1s
+still 687 26.5s
+still 668 26.8s
+still 719 22.6s
+still 733 22.6s
+still 758 28.3s
+still 769 31.1s
+still 786 26.4s
+still 790 27.7s
+still 804 21.7s
+still 816 16.5s
+[budget] gate done: 1192 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 240,
+   "detail": "the product touches or leaves the frame edge [-0.929, -1.055, 0.643, 0.549]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 11.1% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.979, -1.118, 0.67, 0.563]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 257,
+   "detail": "only 10.8% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 208,
+   "detail": "shot 4 looks like shot 0: blurred-picture difference 30.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "shot 14 looks like shot 8: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 4: blurred-picture difference 32.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 54.8,
+  "hero_pct_median": 69.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.249,
+  "jersey_colour_fails": 0
+ }
+}
