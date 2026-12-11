@@ -1,0 +1,41 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 1.6 x the hand's size on screen (21% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 323,
+   "detail": "insert looks like the earlier insert of shot 2: object-crop SSIM 0.58 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 367,
+   "detail": "same composition as shot 9 (looks like shot 9): his head box (-0.14, 0.08, 0.24) vs (0.4, 0.08, 0.24) mirror-folded, camera 12 vs 4 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (0 s left, a round takes 420 s)"
+}
