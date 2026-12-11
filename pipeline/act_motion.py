@@ -19,6 +19,13 @@ MOTION_OK = 0.30      # a start whose two gate frames both measure above this (t
 # Dec 11 (B10, nintendo229 on cloud 48835734292: the eye saw him "stand smiling holding a card / behind the desk with an arm out / in front of the chart" on the LATER cuts of a line: those cuts continued the act past its beat, where only a clap / a held arm / a finished count is left and the idle gate passes the hand wiggle): the SHOW window of an act = the act time in which it plays the beat its line is about
 # (carry_in: he carries the piece in and sets it down; hand_disc: the box slides over, he grabs and lifts it; watch_counter: the bars climb with his hand tapping the top). A later cut of the line REPLAYS the window from its start with another lens (the cuts of one line are cuts of ONE take) instead of sampling the tail.
 SHOW = {"carry_in": (0.0, 2.6), "hand_disc": (0.0, 1.9), "watch_counter": (0.0, 3.0)}
+SCAN_YAWS = (0.45, -0.45)      # the cameras of a calibration scan (alt.yaw: his right / his left); an insert has its own camera (one scan)
+
+
+def a_pins(shot: dict) -> bool:
+    return bool((shot.get("act") or {}).get("pins"))
+
+
 GRID = (1.0, 1.7, 2.4, 3.1, 3.8, 4.5, 5.2, 6.0)
 PROBE_AT = (0.25, 0.6)      # the gate's two frames of a shot (framing.PROBE_AT)
 _cache: dict = {}
@@ -254,24 +261,30 @@ def calibrate(props_files: list | None = None, props_dir: str = "act_motion_out"
             continue
         shots, meta = [], []
         for k, s in pick.items():
-            q = copy.deepcopy(s)
-            i = len(shots)
-            q["a"], q["n"], q["t0"], q["scan"] = i * 10, 10, 0, True
-            q["act"] = {x: v for x, v in (s.get("act") or {}).items() if x != "off"}
-            for x in ("slots", "slot", "tried", "cards", "alt"):
-                q.pop(x, None)
-            shots.append(q)
-            meta.append((k, i * 10 + 5))
+            for yaw in (SCAN_YAWS if not a_pins(s) else SCAN_YAWS[:1]):      # Dec 11 (B11): the strict idle measure needs a camera (a hand counts only while seen): every row is scanned from a camera on each side, the table keeps the lower value
+                q = copy.deepcopy(s)
+                i = len(shots)
+                q["a"], q["n"], q["t0"], q["scan"] = i * 10, 10, 0, True
+                q["act"] = {x: v for x, v in (s.get("act") or {}).items() if x != "off"}
+                for x in ("slots", "slot", "tried", "cards", "alt"):
+                    q.pop(x, None)
+                if yaw is not None and not a_pins(s):
+                    q["alt"] = {"k": 1.0, "yaw": yaw, "dy": 0.0, "dx": 0.0, "fr": 0.42}
+                shots.append(q)
+                meta.append((k, i * 10 + 5))
         pj = out / f"{Path(f).stem}.json"
         d["ah"]["shots"] = shots
         pj.write_text(json.dumps(d), encoding="utf-8")
         prefix = str(out.resolve()) + f"/{Path(f).stem}_"
         qg.run_loop(str(pj.resolve()), prefix, ",".join(str(m[1]) for m in meta), rounds=1)
         pr = {p.get("f"): p for p in qg.load(f"{prefix}probe.json")}
+        got: dict = {}
         for k, fr in meta:
             sc = (pr.get(fr) or {}).get("scan")
             if sc:
-                table[k] = {f"{r['t']:.1f}": r["m"] for r in sc}
+                row = {f"{r['t']:.1f}": r["m"] for r in sc}
+                got[k] = row if k not in got else {t: min(v, row.get(t, v)) for t, v in got[k].items()}      # (the lower of the cameras)
+        table.update(got)
         seen |= set(pick)
         TABLE.write_text(json.dumps(table, indent=1, sort_keys=True), encoding="utf-8")
         print(f"[act_motion] {Path(f).stem}: {sorted(pick)}", flush=True)

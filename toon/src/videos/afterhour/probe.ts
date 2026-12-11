@@ -185,7 +185,7 @@ export function probeFrame(p: ProbeIn) {
   out.idle = motion < IDLE_MIN;
   if (p.scan) {      // act time scan (pipeline/act_motion.py calibrate): the gate's own idle measure at every 0.1 s of act time, from ONE still
     const sc: { t: number; m: number }[] = [];
-    const all = () => ({ ...trk(), lv: true, rv: true });      // (the table is what the ACT can do: every hand counts, the camera is not its business)
+    const all = () => trk();      // Dec 11 (B11): the table is the gate's STRICT measure (B10: a hand counts only while SEEN from this still's camera; the old scan counted every hand, so plan time said "moves" where the gate said 0: ikea230 shot 11 sand_wood). pipeline/act_motion.py calibrate renders each act from a camera on each side and keeps the lower value
     for (let tt = 0.7; tt <= 6.5; tt += 0.1) { const smp: IdleSample[] = []; for (let dt = IDLE_WINDOW; dt > 1e-6; dt -= IDLE_DT) { p.poseAt(tt - dt); smp.push(all()); } p.poseAt(tt); smp.push(all()); sc.push({ t: +tt.toFixed(1), m: +idleMotion(smp).toFixed(3) }); }
     p.poseAt(p.tl); hero.root.updateMatrixWorld(true); (out as Record<string, unknown>).scan = sc;
   }
