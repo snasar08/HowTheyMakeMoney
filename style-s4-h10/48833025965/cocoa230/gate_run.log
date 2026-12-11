@@ -1,0 +1,202 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (20 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 12 s of 2640 s
+planpix 12 frames: bundle 40.4s, page+frames 171.5s
+planpix 14 frames: bundle 37.9s, page+frames 185.3s
+planpix 14 frames: bundle 35.4s, page+frames 188.4s
+[plan_pix] 20 of 20 shots drawn in 224.5 s: plan-time fails [(0, 'forearm_long'), (1, 'repeated_setup'), (1, 'work_hidden'), (2, 'idle_hands'), (2, 'obj_occluded'), (2, 'obj_small'), (2, 'object_cut'), (2, 'repeated_setup'), (2, 'unsupported'), (3, 'repeated_setup'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (6, 'forearm_long'), (6, 'idle_hands'), (6, 'obj_small'), (6, 'object_cut'), (6, 'product_generic'), (6, 'repeated_setup'), (8, 'arm_floating'), (8, 'idle_hands'), (8, 'object_cut'), (8, 'product_generic'), (8, 'repeated_setup'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'repeated_setup'), (9, 'repeated_shot'), (10, 'idle_hands'), (10, 'obj_occluded'), (10, 'repeated_setup'), (10, 'repeated_shot'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'repeated_object'), (11, 'repeated_setup'), (11, 'repeated_shot'), (12, 'forearm_long'), (12, 'idle_hands'), (12, 'obj_occluded'), (12, 'obj_small'), (12, 'repeated_object'), (12, 'repeated_setup'), (12, 'repeated_shot'), (12, 'unsupported'), (13, 'hands_unlevel'), (13, 'repeated_object'), (13, 'repeated_setup'), (13, 'repeated_shot'), (14, 'repeated_shot'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'result_invisible'), (15, 'unsupported'), (16, 'idle_hands'), (16, 'repeated_shot'), (16, 'unsupported'), (16, 'work_hidden'), (17, 'idle_hands'), (17, 'repeated_shot'), (17, 'result_invisible'), (17, 'unsupported'), (18, 'idle_hands'), (18, 'repeated_shot'), (18, 'unsupported'), (18, 'work_hidden'), (19, 'idle_hands'), (19, 'repeated_shot'), (19, 'unsupported'), (19, 'work_hidden')]
+planpix 36 frames: bundle 1.2s, page+frames 440.5s
+planpix 36 frames: bundle 1.1s, page+frames 443.2s
+planpix 36 frames: bundle 1.1s, page+frames 445.2s
+planpix 36 frames: bundle 1.3s, page+frames 463.0s
+planpix 36 frames: bundle 1.3s, page+frames 463.2s
+planpix 36 frames: bundle 1.3s, page+frames 462.3s
+planpix 10 frames: bundle 1.9s, page+frames 51.5s
+[plan_pix] repair pass 0: targets [0, 1, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 3, 2, 8, 7, 5, 4] (14 failing), 149 candidates asked, 113 drawn, plan fails 21 (8 a shot, est 1071 s of 1079 s)
+[plan_pix] pass 0: repaired [0, 12]; plan fails now [(1, 'work_hidden'), (6, 'forearm_long'), (9, 'repeated_shot'), (10, 'repeated_shot'), (11, 'repeated_object'), (11, 'repeated_shot'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'repeated_object'), (13, 'repeated_shot'), (14, 'repeated_shot'), (15, 'repeated_shot'), (16, 'repeated_shot'), (16, 'work_hidden'), (17, 'repeated_shot'), (18, 'repeated_shot'), (18, 'work_hidden'), (19, 'repeated_shot'), (19, 'work_hidden')]
+[plan_pix] repair pass 1: no time (104 s left, 13 shots x 3 candidates need 312 s)
+[budget] plan_pix done: 1211 s of 2640 s
+bundle 7.0s
+bundle 7.3s
+bundle 7.8s
+still 13 30.1s
+still 11 32.8s
+still 15 31.8s
+still 36 28.9s
+still 30 31.4s
+still 41 31.9s
+still 59 27.5s
+still 67 28.5s
+still 49 32.7s
+still 82 33.5s
+still 91 32.8s
+still 68 31.5s
+still 105 27.0s
+still 113 32.6s
+still 91 33.0s
+still 126 34.8s
+still 135 29.8s
+still 117 28.6s
+bundle 10.0s
+bundle 7.7s
+bundle 8.4s
+still 13 27.0s
+still 18 27.6s
+still 18 31.8s
+still 35 32.9s
+still 49 30.5s
+still 45 33.1s
+still 62 30.3s
+still 80 32.5s
+still 70 30.0s
+still 92 30.7s
+still 111 29.2s
+still 95 31.8s
+still 122 33.3s
+still 142 29.1s
+still 120 31.4s
+still 152 31.8s
+still 170 32.7s
+still 145 30.2s
+bundle 8.7s
+bundle 9.1s
+bundle 7.6s
+still 15 30.1s
+still 18 31.8s
+still 15 31.4s
+still 40 32.1s
+still 49 30.2s
+still 41 33.2s
+still 65 28.6s
+still 80 30.3s
+still 70 31.1s
+still 90 33.1s
+still 108 32.5s
+still 101 28.4s
+still 118 35.1s
+still 134 32.2s
+still 132 32.1s
+still 160 31.1s
+still 149 31.9s
+still 163 29.5s
+bundle 7.0s
+bundle 7.5s
+bundle 7.6s
+still 18 29.0s
+still 30 30.4s
+still 29 32.7s
+still 80 30.3s
+still 46 33.8s
+still 78 32.6s
+still 130 31.7s
+still 71 32.1s
+still 127 33.1s
+still 180 30.3s
+still 96 33.2s
+still 176 31.7s
+still 230 31.2s
+still 121 32.7s
+still 220 32.0s
+still 279 35.1s
+still 261 30.9s
+still 146 33.6s
+bundle 8.9s
+bundle 7.8s
+bundle 8.0s
+still 24 31.2s
+still 24 33.4s
+still 24 33.7s
+still 65 34.4s
+still 65 30.0s
+still 64 32.1s
+still 106 32.4s
+still 106 33.9s
+still 104 33.8s
+still 147 30.3s
+still 147 33.7s
+still 145 31.7s
+still 187 30.1s
+still 188 31.7s
+still 186 32.4s
+still 227 30.3s
+still 229 31.1s
+still 227 31.2s
+bundle 8.0s
+still 24 12.8s
+still 65 12.5s
+still 106 12.2s
+still 147 12.1s
+[shot_search] round 0: 100 candidates (94 rendered, 0 cached, 0 failed), unresolved [1, 5, 7, 9, 11, 13, 14, 15, 16, 17, 19]
+[shot_search] {"changed": [6, 12, 14, 19], "unresolved": [1, 5, 7, 9, 11, 13, 14, 15, 16, 17, 19], "rounds": 1, "stopped": "deadline in round 0", "renders": 94, "cached": 0, "failed": 0, "skipped": 6, "seconds": 1050.8, "per_still": 32.4}
+[budget] search done: 2262 s of 2640 s
+bundle 4.2s
+still 5 11.5s
+still 13 11.6s
+still 27 13.0s
+still 34 13.2s
+still 48 12.4s
+still 57 12.4s
+still 73 12.4s
+still 81 12.4s
+still 97 12.6s
+still 108 12.6s
+still 126 12.8s
+still 135 12.9s
+still 152 11.8s
+still 163 11.6s
+still 182 12.6s
+still 191 12.6s
+still 208 12.7s
+still 219 13.0s
+still 238 12.4s
+still 247 12.5s
+still 265 11.9s
+still 276 12.0s
+still 295 12.9s
+still 304 12.7s
+still 326 11.9s
+still 344 11.9s
+still 376 13.3s
+still 393 13.5s
+still 423 13.1s
+still 437 13.3s
+still 464 11.9s
+still 478 12.2s
+still 504 13.5s
+still 518 13.2s
+still 545 11.5s
+still 559 11.5s
+still 586 13.5s
+still 600 13.2s
+still 626 12.9s
+still 640 12.9s
+[gates] deadline before autofix round 1 (0 s left, a round takes 507 s)
+[budget] gate done: 2769 s of 2640 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 1,
+   "frame": 27,
+   "detail": "his head (nearer the camera) covers 21% of the step object (> 10%)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
