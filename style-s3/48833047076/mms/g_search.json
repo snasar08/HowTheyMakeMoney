@@ -1,0 +1,59 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "presenting": 1
+ },
+ "accepted": [
+  {
+   "shot": 9,
+   "part": 9,
+   "pick": {
+    "off": 0.8
+   },
+   "fails": "4->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  14
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "presenting": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "14": [
+   "presenting"
+  ],
+  "6": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 736.6,
+ "per_still": 21.7
+}
