@@ -31,6 +31,7 @@ LIMIT = 117              # ranking depth before a part is declared unsolvable (t
 MAX_RUNS = 40
 PHASE_TRIES = 7          # act phases a line may try (best first) before its parts are declared unsolvable
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
+EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
 
 
@@ -236,14 +237,14 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             # Dec 10 (WORLD job time + payoff_small / payoff_cropped): a line that is small at one distance and cropped at the next (a truck: 0.8 cut it, 1.0 left it small) takes the geometric middle of the two, and a dolly that changed nothing ends the line's steps
             # (a fitted wide frames the hero path too: closer than its fit is a no-op, and every no-op step cost a 5-run wave and a whole act phase pass: 37 runs, 7-10 minutes)
             zoomed = False
-            for ln_i in sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & GEOM}):
+            for ln_i in sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & (GEOM | EDGE)}):
                 z = zoom.setdefault(ln_i, {"n": 0})
                 wk = float(lines[ln_i].get("wk", 1.0))
                 rl = {r for u in unsolv if u["line"] == ln_i and u["kind"] == "wide" for r in u["rules"]}
                 fill = best_fill(ln_i, wk)
                 if rl & {"payoff_small", "wide_unreadable"}:
                     z["small"] = min(z.get("small", 9.0), wk)
-                if "payoff_cropped" in rl:
+                if rl & (EDGE | {"payoff_cropped"}):
                     z["crop"] = max(z.get("crop", 0.0), wk)
                 if z.get("done") or z["n"] >= ZOOM_STEPS or ("fill" in z and "crop" not in z and fill < z["fill"] * 1.1):
                     z["done"] = True
