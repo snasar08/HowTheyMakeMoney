@@ -29,7 +29,7 @@ def test_pair_act_keeps_both_faces():
     s = _cut("handshake_deal", 0.72, yaw=-0.6, cards=False)      # messi 5 (2 faces cut), oprah 13
     assert [e["rule"] for e in fr.errors([s])] == ["pair_framing"]
     fr.fix_shot(s)
-    assert s["alt"]["k"] >= 1.0 and abs(s["alt"]["yaw"]) <= 0.3 and s["alt"]["dx"] == fr.PAIR_ACTS["handshake_deal"] and not fr.errors([s])
+    assert s["alt"]["k"] >= 1.0 and 0.0 <= s["alt"]["yaw"] <= 0.3 and s["alt"]["dx"] == fr.PAIR_ACTS["handshake_deal"] and not fr.errors([s])
     w = {"chars": [{}], "act": {"kind": "handshake_deal"}, "pic": "wide", "insert": True, "wr": {"a": -0.9, "k": 0.85, "h": 1.1, "sx": 0.5}, "n": 40, "a": 0}      # oprah 11: the dealer is a 21% bystander
     assert fr.errors([w]) and fr.fix_shot(w) and w["wr"]["k"] >= 1.0 and not fr.errors([w])
 
@@ -66,7 +66,8 @@ def test_renderer_guards():
     assert "FAN_MIN_DEPTH = 3.0" in ah
     guard = ah[ah.index("Dec 10 final card guard"):]
     assert guard.index("faceNdc(hero, cam, FACE_R + 0.03)") < guard.index("probeFrame({"), "the guard runs after every camera change, right before the probe"
-    assert "dealer.root.position.set(c.heroAt[0] + 1.2" in _read("acts/biz.ts")
+    assert "dealer.root.position.set(c.heroAt[0] + 0.95" in _read("acts/biz.ts")      # round 2: a 9:16 frame holds the pair only at 0.7 m apart
+    assert "pairFix(ff.pos" in ah and "PAIR_AT" in _read("buildroom.ts")
 
 
 def test_acts_never_stand_still_after_their_main_beat():
@@ -82,3 +83,29 @@ def test_cash_insert_fits_the_frame_and_the_desk_is_not_a_blocker():
     cr = _read("acts/creator.ts")
     assert "W = 0.66 * Hh" in cr and "spread = 0.16 + 0.1 * open" in cr and "b.scale.z = 0.5" in cr
     assert "o.userData.noOcc = true" in _read("acts/sports3.ts")
+
+
+def test_pair_yaw_never_negative_and_face_pic_of_guitar():
+    s = _cut("handshake_deal", 1.0, yaw=-0.3, cards=False)      # oprah 13: his face 71 deg off the lens
+    assert fr.errors([s]) and fr.fix_shot(s) and s["alt"]["yaw"] >= 0.0 and not fr.errors([s])
+    g = {"chars": [{}], "act": {"kind": "guitar"}, "pic": "face", "insert": True, "fr": {"an": -0.6, "dk": 1.5, "sx": 0.6}, "n": 40, "a": 0}      # taylor 6
+    assert [e["rule"] for e in fr.errors([g])] == ["pic_framing"] and fr.fix_shot(g) and fr.face_ok("guitar", g["fr"]) and not fr.errors([g])
+    from pipeline import shot_search
+    assert {"pic_framing", "act_idle_plan"} <= set(shot_search.PLAN_RULES)
+
+
+def test_search_reverts_the_shot_a_plan_rule_names():
+    src = (ROOT / "pipeline/shot_search.py").read_text(encoding="utf-8")
+    assert "named = " in src and "| named) & changed" in src
+
+
+def test_act_motion_table_picks_a_start_where_both_gate_frames_move():
+    from pipeline import act_motion as am
+    am._cache.clear()
+    am._cache.update({"demo": {f"{0.1 * i + 0.7:.1f}": (1 if 20 <= i <= 40 else 0) for i in range(0, 60)}})
+    s = {"chars": [{}], "act": {"kind": "demo"}, "n": 30, "a": 0, "t0": 0, "cards": []}
+    s["t0"] = 60      # act time 2.0 s: inside the idle window of the table
+    assert am.bad(s) and am.fix(s) and not am.bad(s) and [e["rule"] for e in am.errors([s])] == []
+    s2 = dict(s, act={"kind": "nothing_measured"})
+    assert not am.bad(s2)      # an act that was never measured: no opinion
+    am._cache.clear()

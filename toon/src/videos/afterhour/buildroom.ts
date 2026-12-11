@@ -268,6 +268,30 @@ export const frameFix = (pos: V3, look: V3, fov: number, hero: V3, hy: number, f
   return out;
 };
 
+/** Dec 10 round 2 (LIVE cloud 48707446678: face_cut / bystander_big on messi 5, oprah 12 / 13 although alt.k >= 1.0): a two-person act is framed on the PAIR at render time, whatever alt / zoom / side / the hero-size rules did before.
+ *  PAIR_AT = [hero dx, partner dx] from heroAt (acts/biz.ts handshake_deal). The lens dollies back along the ray to the pair's midpoint until both whole bodies (+0.32 m of arm / head) sit inside +-PAIR_EDGE, never below PAIR_MIN_FR of the frame height for the hero. */
+export const PAIR_AT: Record<string, [number, number]> = { handshake_deal: [0.25, 0.95] };
+const PAIR_EDGE = 0.86, PAIR_MIN_FR = 0.3;
+export const pairFix = (pos: V3, look: V3, fov: number, heroAt: V3, hy: number, kind: string, feet = FEET_NDC): { pos: V3; look: V3 } | null => {
+  const pr = PAIR_AT[kind]; if (!pr) return null;
+  PROBE.fov = fov; PROBE.updateProjectionMatrix();
+  const mx = heroAt[0] + (pr[0] + pr[1]) / 2, mid: V3 = [mx, heroAt[1], heroAt[2]];
+  const dir = [pos[0] - mx, pos[2] - heroAt[2]]; const d0 = Math.hypot(dir[0], dir[1]) || 1;
+  let best: { pos: V3; look: V3 } | null = null;
+  for (let it = 0; it <= 24; it++) {
+    const k = 1 + it * 0.06, d = Math.max(2.1, d0) * k, p: V3 = [mx + (dir[0] / d0) * d, Math.min(pos[1], heroAt[1] + 1.55), heroAt[2] + (dir[1] / d0) * d];
+    const lk = pitchLook(p, [mx, heroAt[2]], mid, fov, feet);
+    PROBE.position.set(...p); PROBE.lookAt(...lk); PROBE.updateMatrixWorld(true);
+    let ok = true, xm = 0;
+    for (const [x, y] of [[heroAt[0] + pr[0] - 0.32, hy + 0.3], [heroAt[0] + pr[0] - 0.32, 0.3], [heroAt[0] + pr[1] + 0.32, hy + 0.3], [heroAt[0] + pr[1] + 0.32, 0.3]]) { const q = proj(x, heroAt[1] + y, heroAt[2]); xm = Math.max(xm, Math.abs(q.x)); if (q.z > 1) ok = false; }
+    const top = proj(heroAt[0] + pr[0], heroAt[1] + hy + 0.3, heroAt[2]), bot = proj(heroAt[0] + pr[0], heroAt[1], heroAt[2]), fr = Math.abs(top.y - bot.y) / 2;
+    best = { pos: p, look: lk };
+    if (ok && xm <= PAIR_EDGE) return best;
+    if (fr < PAIR_MIN_FR) break;
+  }
+  return best;
+};
+
 const solve = (view: string, a: number, hero: V3, hy: number, fov: number, pieces: BuildPiece[], fresh: BuildPiece[], tier: number): BuildSol => {
   const bv = BV[view] ?? BV.ms, pref = /L$/.test(view) ? -1 : /R$/.test(view) ? 1 : ((a >> 1) & 1) ? 1 : -1;
   const tx = fresh.reduce((s, p) => s + p.cx, 0) / fresh.length, tz = fresh.reduce((s, p) => s + p.cz, 0) / fresh.length;

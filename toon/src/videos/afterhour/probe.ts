@@ -9,7 +9,7 @@ import { cardTextFrac } from "./cards";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
-  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number;
+  /** pose the shot (hero, act, props) at shot-time t; the probe calls it with earlier times and finally with `tl` again */ poseAt: (t: number) => void; tl: number; /** Dec 10 round 2: report the idle measure at every 0.1 s of the act (pipeline/act_motion.py calibrate) */ scan?: boolean;
   cards: THREE.Object3D[]; /** an explicit-camera cutaway on an object: no hero-size rules */ insert?: boolean; /** a product insert: the product / card / idle rules still apply */ pins?: boolean; /** a LIVE picture-cycle cut: an insert whose face is still tested against the cards */ pic?: boolean; /** which picture (wide / crowd / face / hand / prop) */ picKind?: string; /** fans stand between the lens and the stage (the crowd rules apply) */ crowd?: boolean;
 };
 const V = new THREE.Vector3(), BIG = 6.0;
@@ -147,6 +147,20 @@ export function probeFrame(p: ProbeIn) {
   out.rootMove = +rootMove.toFixed(2); out.handNear = +handNear.toFixed(2);
   out.motion = +motion.toFixed(3);
   out.idle = motion < 0.18 || (rootMove < 0.3 && handNear > 0.5);
+  if (p.scan) {      // act time scan: the gate's own idle measure (motion over 0.6 s, root move, hands near a prop) at every 0.1 s
+    const props: THREE.Mesh[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || (m.material as THREE.Material | undefined)?.transparent) return; props.push(m); });
+    const sc: { t: number; m: number; r: number; h: number; i: number }[] = [];
+    for (let tt = 0.7; tt <= 6.5; tt += 0.1) {
+      const pts: THREE.Vector3[][] = []; for (const dt of [0.6, 0.45, 0.3, 0.15, 0]) { p.poseAt(tt - dt); pts.push(track()); }
+      let mo = 0; for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < 5; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); mo = Math.max(mo, path); }
+      const rp: THREE.Vector3[] = []; let hn = 9;
+      for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); hero.root.updateMatrixWorld(true); rp.push(hero.root.position.clone()); const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
+        for (const m of props) { const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) continue; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) continue; hn = Math.min(hn, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); } }
+      const rm = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
+      sc.push({ t: +tt.toFixed(1), m: +mo.toFixed(3), r: +rm.toFixed(2), h: +hn.toFixed(2), i: mo < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0 });
+    }
+    p.poseAt(p.tl); hero.root.updateMatrixWorld(true); (out as Record<string, unknown>).scan = sc;
+  }
   // ---- text panels fully on screen
   let off = 0, n = 0; const offBox: unknown[] = [];
   for (const m of p.cards) { if (!visibleChain(m)) continue; n++; const nb = (m as THREE.Mesh).geometry ? ndcPlate(m as THREE.Mesh, cam) : ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front || nb.x0 < -1 || nb.x1 > 1 || nb.y0 < -1 || nb.y1 > 1) { off++; offBox.push({ card: m.name || m.type, box: [nb.x0, nb.y0, nb.x1, nb.y1, nb.front].map((v) => typeof v === 'number' ? +v.toFixed(3) : v) }); } }

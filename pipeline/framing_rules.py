@@ -10,9 +10,21 @@ from __future__ import annotations
 CARD_K_MIN = 1.0              # a carded act cut: the camera is never nearer than the act view (AH_OPEN_ALT_CARDS used 1.0 for the same reason)
 PAIR_K_MIN = 1.0
 PAIR_YAW_MAX = 0.3
-PAIR_ACTS = {"handshake_deal": 0.5}      # act -> alt.dx (world x metres) that centres the pair (hero +0.25, dealer +1.2 -> midpoint +0.475)
+PAIR_YAW_MIN = 0.0            # Dec 10 round 2 (cloud 48707446678, oprah 13 face 71 deg, messi 5 58 deg): the hero stands turned 0.8 rad toward +x (his partner), so a camera swung to -x (negative yaw) sees his ear. Yaw is in [0, 0.3].
+PAIR_ACTS = {"handshake_deal": 0.0}      # act -> alt.dx. Round 2: the renderer frames the pair itself (buildroom.pairFix: midpoint, both whole bodies inside +-0.86, hero >= 30%), alt.k / dx no longer matter, so dx stays 0
 DX_TOL = 0.25
 PIC_NO_FACE = ("raise_trophy",)          # acts whose prop passes in front of his face: a face picture is never planned (jokic 6: 37% of the head hidden by the lifted trophy)
+FACE_AN_MIN = {"guitar": 0.0}      # Dec 10 round 2 (taylor 6, cloud 48707446678: 23% of his face behind the guitar neck, face picture an -0.6): the face picture camera of a guitar act stays on the side where the neck is not in front of his face (an >= 0)
+FACE_SAFE = {"an": 0.3, "dk": 1.0, "sx": 0.0}
+
+
+def face_pic_bad(s: dict) -> bool:
+    k = _act(s).get("kind")
+    return s.get("pic") == "face" and k in FACE_AN_MIN and float((s.get("fr") or {}).get("an", 0.0) or 0.0) < FACE_AN_MIN[k] - 1e-6
+
+
+def face_ok(kind, fr: dict) -> bool:
+    return kind not in FACE_AN_MIN or float((fr or {}).get("an", 0.0) or 0.0) >= FACE_AN_MIN[kind] - 1e-6
 
 
 def _act(s: dict) -> dict:
@@ -44,15 +56,17 @@ def _alt(s: dict) -> dict:
 def errors(shots: list) -> list[dict]:
     out = []
     for i, s in enumerate(shots):
+        if face_pic_bad(s):
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
         a = _alt(s)
         k = float(a.get("k", 1.0) or 1.0)
         if card_room_needed(s) and k < CARD_K_MIN - 1e-6:
             out.append({"rule": "card_framing", "shot": i, "frame": s.get("a"), "detail": f"the figure card has no free band: camera k {k:.2f} (< {CARD_K_MIN}) fills the frame with him; a carded act cut keeps k >= {CARD_K_MIN}"})
         if pair_cut(s):
-            yaw, dx = abs(float(a.get("yaw", 0.0) or 0.0)), float(a.get("dx", 0.0) or 0.0)
+            yaw, dx = float(a.get("yaw", 0.0) or 0.0), float(a.get("dx", 0.0) or 0.0)
             kk = max(CARD_K_MIN, PAIR_K_MIN) if s.get("cards") else PAIR_K_MIN
-            if k < kk - 1e-6 or yaw > PAIR_YAW_MAX + 1e-6 or abs(dx - PAIR_ACTS[_act(s)["kind"]]) > DX_TOL:
-                out.append({"rule": "pair_framing", "shot": i, "frame": s.get("a"), "detail": f"two-person act {_act(s)['kind']!r}: camera k {k:.2f} yaw {yaw:.2f} dx {dx:.2f} cuts the second face; keep k >= {kk}, |yaw| <= {PAIR_YAW_MAX}, dx {PAIR_ACTS[_act(s)['kind']]} (the pair's midpoint)"})
+            if k < kk - 1e-6 or not (PAIR_YAW_MIN - 1e-6 <= yaw <= PAIR_YAW_MAX + 1e-6) or abs(dx - PAIR_ACTS[_act(s)["kind"]]) > DX_TOL:
+                out.append({"rule": "pair_framing", "shot": i, "frame": s.get("a"), "detail": f"two-person act {_act(s)['kind']!r}: camera k {k:.2f} yaw {yaw:.2f} dx {dx:.2f} cuts the second face; keep k >= {kk}, yaw in [{PAIR_YAW_MIN}, {PAIR_YAW_MAX}] (his face turns toward the partner), dx {PAIR_ACTS[_act(s)['kind']]} (the pair's midpoint)"})
         elif pair_wide(s) and float((s.get("wr") or {}).get("k", 1.0) or 1.0) < PAIR_K_MIN - 1e-6:
             out.append({"rule": "pair_framing", "shot": i, "frame": s.get("a"), "detail": f"wide picture of the two-person act {_act(s)['kind']!r} at k {(s.get('wr') or {}).get('k')}: the second person fills > 20% of the frame; keep wr.k >= {PAIR_K_MIN}"})
     return out
@@ -61,13 +75,16 @@ def errors(shots: list) -> list[dict]:
 def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
     """bring one shot inside the rules (k up, yaw down, dx on the pair); extra_k pulls the camera back further (the gate autofix). True when the shot changed."""
     changed = False
+    if face_pic_bad(s):
+        s["fr"] = dict(FACE_SAFE)
+        changed = True
     if card_room_needed(s) or pair_cut(s):
         a = _alt(s)
         k0 = float(a.get("k", 1.0) or 1.0)
         kmin = max(CARD_K_MIN if card_room_needed(s) else 0.0, PAIR_K_MIN if pair_cut(s) else 0.0)
         a["k"] = round(min(1.8, max(k0, kmin) + extra_k), 3)
         if pair_cut(s):
-            a["yaw"] = round(max(-PAIR_YAW_MAX, min(PAIR_YAW_MAX, float(a.get("yaw", 0.0) or 0.0))), 3)
+            a["yaw"] = round(max(PAIR_YAW_MIN, min(PAIR_YAW_MAX, float(a.get("yaw", 0.0) or 0.0))), 3) or 0.15
             a["dx"] = PAIR_ACTS[_act(s)["kind"]]
         if a != (s.get("alt") or {}):
             s["alt"] = a
@@ -90,7 +107,7 @@ def widen(shots: list, verdict_fails: list | None = None) -> list[str]:
     """gate autofix: (1) card_framing / pair_framing (plan rules) -> inside the rules; (2) card_hidden / face_cut / face_covered / bystander_big on an acted cut or a wide of a pair act that is already inside them -> pulled back +0.2 k"""
     done = []
     fails = [f for f in (verdict_fails or []) if isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)]
-    for i in sorted({f["shot"] for f in fails if f["rule"] in ("card_framing", "pair_framing")}):
+    for i in sorted({f["shot"] for f in fails if f["rule"] in ("card_framing", "pair_framing", "pic_framing")}):
         if fix_shot(shots[i]):
             done.append(f"shot {i}: framing rule - camera k >= {CARD_K_MIN}, centred on the pair")
     for i in sorted({f["shot"] for f in fails if f["rule"] in ("card_hidden", "face_cut", "face_covered", "bystander_big")}):
