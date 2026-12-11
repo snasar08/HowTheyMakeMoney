@@ -1,0 +1,236 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/230-build-ikea.json: planned with the current planner (24 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 68 s of 1920 s
+bundle 33.9s
+bundle 35.5s
+bundle 36.5s
+still 18 33.0s
+still 18 34.6s
+still 10 44.6s
+still 24 31.5s
+still 30 31.0s
+still 25 42.1s
+still 68 28.9s
+still 59 32.6s
+still 59 28.2s
+still 79 27.4s
+still 65 30.0s
+still 84 28.5s
+still 117 27.6s
+still 99 30.0s
+still 127 28.5s
+still 121 26.6s
+still 105 29.9s
+still 146 28.7s
+still 155 27.8s
+still 134 26.4s
+still 187 30.3s
+still 159 27.9s
+still 150 26.7s
+still 196 29.8s
+still 193 29.2s
+still 182 29.0s
+still 197 31.3s
+still 232 33.1s
+still 199 26.8s
+still 230 28.4s
+still 231 26.9s
+still 240 30.1s
+still 234 27.8s
+still 247 27.4s
+still 276 27.6s
+bundle 7.4s
+still 285 16.6s
+still 18 16.2s
+still 22 12.0s
+still 47 12.3s
+still 61 12.2s
+still 88 12.2s
+still 102 12.4s
+still 128 12.2s
+still 142 12.2s
+still 167 12.2s
+still 178 12.3s
+still 200 17.0s
+still 211 16.9s
+bundle 6.7s
+bundle 7.8s
+bundle 8.3s
+still 17 25.4s
+still 18 27.6s
+still 10 27.7s
+still 42 24.4s
+still 30 25.6s
+still 24 27.9s
+still 89 27.0s
+still 68 26.9s
+still 48 26.0s
+still 97 27.6s
+still 79 26.4s
+still 59 26.3s
+still 117 27.0s
+still 133 30.0s
+still 91 28.7s
+still 121 26.7s
+still 139 29.2s
+still 100 29.4s
+still 155 28.8s
+still 173 28.0s
+still 128 26.8s
+still 159 30.0s
+still 142 26.7s
+still 179 28.7s
+still 192 25.5s
+still 176 25.5s
+still 208 26.8s
+still 196 26.4s
+still 201 25.9s
+still 224 26.8s
+still 229 26.1s
+still 248 26.5s
+still 256 26.2s
+still 233 27.5s
+still 256 27.2s
+still 273 25.2s
+bundle 4.8s
+still 18 10.9s
+still 27 10.9s
+still 55 11.4s
+still 69 11.4s
+still 103 10.4s
+still 128 10.2s
+[shot_search] round 0: 24 candidates (24 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 7, 8, 9, 10, 12, 13, 14, 16, 17, 18, 19, 20, 22]
+[shot_search] round 1: 33 candidates (45 rendered, 0 cached, 0 failed), unresolved [4, 5, 7, 9, 10, 12, 13, 14, 18, 19, 20, 22]
+[shot_search] {"changed": [1, 4, 7, 8, 10, 14, 19, 20], "unresolved": [4, 5, 7, 9, 10, 12, 13, 14, 18, 19, 20, 22], "rounds": 2, "stopped": "deadline in round 1: 33 of 80 candidates affordable", "failing": [4, 5, 7, 10, 12, 13, 14, 18, 20, 22], "renders": 45, "cached": 0, "failed": 0, "skipped": 12, "seconds": 986.2, "per_still": 27.0, "alts_changed": 8}
+[budget] search done: 1055 s of 1920 s
+bundle 4.2s
+still 10 16.8s
+still 25 16.9s
+still 59 11.6s
+still 84 11.5s
+still 127 11.6s
+still 146 11.7s
+still 187 12.0s
+still 196 12.2s
+still 232 11.7s
+still 240 11.7s
+still 276 11.6s
+still 285 11.7s
+still 321 13.0s
+still 327 12.8s
+still 362 12.7s
+still 368 12.8s
+still 402 12.1s
+still 408 12.4s
+still 437 11.5s
+still 453 11.4s
+still 485 11.7s
+still 502 11.3s
+still 534 11.7s
+still 550 11.5s
+still 588 13.1s
+still 600 13.1s
+still 638 12.3s
+still 649 12.8s
+still 687 11.7s
+still 691 11.5s
+still 725 11.9s
+still 729 11.8s
+still 763 13.2s
+still 767 13.0s
+still 800 12.3s
+still 804 12.2s
+still 837 11.8s
+still 841 11.9s
+still 866 11.8s
+still 880 12.0s
+still 907 12.1s
+still 921 11.8s
+still 947 12.1s
+still 961 12.0s
+still 986 12.0s
+still 997 12.2s
+still 1019 17.1s
+still 1030 16.4s
+[budget] gate done: 1663 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 232,
+   "detail": "his head sits where it did in shot 3 (centre -0.24,0.37 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 8 (centre -0.05,0.16 vs -0.00,0.09; size 0.20 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 687,
+   "detail": "his head sits where it did in shot 11 (centre -0.41,0.13 vs -0.36,0.21; size 0.19 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 17 (centre -0.12,-0.10 vs -0.30,-0.11; size 0.13 vs 0.12): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 485,
+   "detail": "same background zone, size class and facing as shot 8: background palette 0.80 > 0.7, head size 0.20 vs 0.18, facing 48.5 vs 45.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.79 > 0.7, head size 0.12 vs 0.13, facing 3.5 vs 14.0 deg"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 13,
+   "frame": 638,
+   "detail": "'slab' is seen edge-on and spans 54% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 22,
+   "frame": 986,
+   "detail": "'slab' is seen edge-on and spans 37% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 8: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.1,
+  "hero_pct_median": 55.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.351,
+  "jersey_colour_fails": 0
+ }
+}

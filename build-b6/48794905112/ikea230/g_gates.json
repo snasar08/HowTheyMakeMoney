@@ -1,0 +1,202 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 232,
+   "detail": "his head sits where it did in shot 3 (centre -0.24,0.37 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 8 (centre -0.05,0.16 vs -0.00,0.09; size 0.20 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 687,
+   "detail": "his head sits where it did in shot 11 (centre -0.41,0.13 vs -0.36,0.21; size 0.19 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 17 (centre -0.12,-0.10 vs -0.30,-0.11; size 0.13 vs 0.12): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 485,
+   "detail": "same background zone, size class and facing as shot 8: background palette 0.80 > 0.7, head size 0.20 vs 0.18, facing 48.5 vs 45.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.79 > 0.7, head size 0.12 vs 0.13, facing 3.5 vs 14.0 deg"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 13,
+   "frame": 638,
+   "detail": "'slab' is seen edge-on and spans 54% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 22,
+   "frame": 986,
+   "detail": "'slab' is seen edge-on and spans 37% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 8: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.1,
+  "hero_pct_median": 55.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.351,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.282,
+   0.044,
+   0.133
+  ],
+  "2": [
+   -0.405,
+   0.099,
+   0.179
+  ],
+  "3": [
+   -0.334,
+   0.189,
+   0.221
+  ],
+  "4": [
+   -0.245,
+   0.365,
+   0.241
+  ],
+  "5": [
+   -0.044,
+   0.236,
+   0.24
+  ],
+  "6": [
+   0.003,
+   -0.102,
+   0.128
+  ],
+  "7": [
+   -0.317,
+   0.053,
+   0.169
+  ],
+  "8": [
+   -0.001,
+   0.087,
+   0.181
+  ],
+  "9": [
+   -0.326,
+   -0.104,
+   0.127
+  ],
+  "10": [
+   -0.055,
+   0.157,
+   0.2
+  ],
+  "11": [
+   -0.364,
+   0.212,
+   0.212
+  ],
+  "12": [
+   -0.32,
+   0.091,
+   0.177
+  ],
+  "13": [
+   -0.409,
+   -0.108,
+   0.126
+  ],
+  "14": [
+   -0.408,
+   0.129,
+   0.194
+  ],
+  "15": [
+   -0.352,
+   0.323,
+   0.245
+  ],
+  "16": [
+   -0.41,
+   0.059,
+   0.169
+  ],
+  "17": [
+   -0.298,
+   -0.113,
+   0.125
+  ],
+  "18": [
+   0.0,
+   0.259,
+   0.23
+  ],
+  "19": [
+   -0.391,
+   0.128,
+   0.19
+  ],
+  "20": [
+   -0.124,
+   -0.101,
+   0.129
+  ],
+  "21": [
+   -0.366,
+   0.326,
+   0.251
+  ],
+  "22": [
+   -0.392,
+   -0.102,
+   0.126
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
