@@ -1,0 +1,137 @@
+[plan] 0 plan-rule fails
+[budget] plan done: 0 s of 1920 s
+planpix 16 frames: bundle 29.3s, page+frames 135.2s
+planpix 16 frames: bundle 28.8s, page+frames 146.8s
+planpix 16 frames: bundle 29.3s, page+frames 148.1s
+[plan_pix] 24 previews of 24 shots in 177.9 s (8.96 s a frame): gate rules at plan time [('repeated_shot', 5), ('repeated_shot', 10), ('repeated_shot', 14), ('repeated_shot', 16), ('repeated_shot', 20), ('same_zone', 17), ('same_framing', 4), ('same_framing', 10), ('same_framing', 20)]
+[budget] plan check done: 178 s of 1920 s
+bundle 16.8s
+still 10 12.6s
+still 25 12.9s
+still 59 9.0s
+still 84 9.1s
+still 127 9.1s
+still 146 9.1s
+still 187 9.3s
+still 196 9.5s
+still 232 9.1s
+still 240 9.2s
+still 276 9.2s
+still 285 9.2s
+still 321 10.2s
+still 327 10.3s
+still 362 10.2s
+still 368 10.2s
+still 402 9.6s
+still 408 9.7s
+still 437 9.0s
+still 453 9.0s
+still 485 9.5s
+still 502 9.6s
+still 534 9.0s
+still 550 9.1s
+still 588 10.4s
+still 600 10.3s
+still 638 9.7s
+still 649 9.6s
+still 687 9.3s
+still 691 9.3s
+still 725 9.3s
+still 729 9.4s
+still 763 10.2s
+still 767 10.1s
+still 800 9.6s
+still 804 9.5s
+still 837 9.3s
+still 841 9.2s
+still 866 9.3s
+still 880 9.4s
+still 907 9.7s
+still 921 9.6s
+still 947 9.5s
+still 961 9.4s
+still 986 9.5s
+still 997 9.9s
+still 1019 13.1s
+still 1030 12.6s
+[budget] gate done: 670 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 48,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 921,
+   "detail": "motion 0.145 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 232,
+   "detail": "his head sits where it did in shot 3 (centre -0.24,0.37 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 485,
+   "detail": "his head sits where it did in shot 9 (centre -0.14,-0.10 vs -0.33,-0.10; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.85 > 0.7, head size 0.13 vs 0.13, facing 1.5 vs 11.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 485,
+   "detail": "looks like shot 9: SSIM 0.54 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "looks like shot 12: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 763,
+   "detail": "looks like shot 14: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 907,
+   "detail": "shot 20 frames 907 and 921 show the same picture twice, frozen (SSIM 0.97 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.1,
+  "hero_pct_median": 53.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.145,
+  "jersey_colour_fails": 0
+ }
+}
