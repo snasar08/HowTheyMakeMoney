@@ -1,0 +1,195 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 1920 s
+planpix 10 frames: bundle 34.1s, page+frames 136.2s
+planpix 14 frames: bundle 33.2s, page+frames 164.2s
+planpix 14 frames: bundle 34.1s, page+frames 164.4s
+[plan_pix] 19 of 19 shots drawn in 199.1 s: plan-time fails [(2, 'forearm_long'), (2, 'idle_hands'), (2, 'obj_occluded'), (2, 'obj_small'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (3, 'result_invisible'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'work_hidden'), (6, 'idle_hands'), (8, 'hands_unlevel'), (8, 'near_intrusion'), (8, 'repeated_shot'), (8, 'spout_away'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'face_covered'), (11, 'idle_hands'), (11, 'obj_small'), (11, 'object_cut'), (11, 'product_generic'), (11, 'repeated_shot'), (12, 'hands_unlevel'), (12, 'repeated_shot'), (13, 'idle_hands'), (13, 'result_invisible'), (13, 'unsupported'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'same_framing'), (15, 'work_hidden'), (16, 'idle_hands'), (16, 'near_intrusion'), (16, 'obj_occluded'), (16, 'object_cut'), (16, 'repeated_shot'), (17, 'forearm_long'), (17, 'obj_occluded'), (17, 'obj_small'), (17, 'repeated_shot'), (18, 'hands_unlevel'), (18, 'repeated_shot'), (18, 'result_invisible')]
+planpix 36 frames: bundle 1.0s, page+frames 413.8s
+planpix 36 frames: bundle 0.9s, page+frames 424.1s
+planpix 36 frames: bundle 1.0s, page+frames 427.3s
+planpix 20 frames: bundle 1.7s, page+frames 177.4s
+planpix 36 frames: bundle 1.4s, page+frames 232.6s
+[plan_pix] repair pass 0: targets [2, 5, 8, 9, 11, 12, 15, 16, 17, 18, 1, 0, 4, 7, 3, 6] (10 failing), 100 candidates asked, 82 drawn, plan fails 15 (6 a shot, est 476 s of 651 s)
+[plan_pix] pass 0: repaired [2]; plan fails now [(5, 'work_hidden'), (8, 'near_intrusion'), (8, 'repeated_shot'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot'), (15, 'repeated_shot'), (15, 'same_framing'), (15, 'work_hidden'), (16, 'near_intrusion'), (16, 'repeated_shot'), (17, 'forearm_long'), (17, 'repeated_shot'), (18, 'repeated_shot')]
+[plan_pix] repair pass 1: no time (-4 s left, 9 shots x 3 candidates need 184 s)
+[budget] plan_pix done: 863 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.8s
+bundle 31.2s
+bundle 31.2s
+still 15 28.3s
+still 13 29.2s
+still 11 32.6s
+still 41 28.1s
+still 36 27.9s
+still 30 29.9s
+still 59 25.0s
+still 67 27.6s
+still 49 27.8s
+still 82 28.1s
+still 91 28.0s
+still 68 31.1s
+still 105 26.0s
+still 113 28.8s
+still 91 30.5s
+still 126 34.6s
+still 135 32.5s
+still 117 25.4s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 37.2s
+bundle 35.5s
+bundle 31.6s
+still 13 29.2s
+still 18 33.8s
+still 15 34.2s
+still 35 30.1s
+still 39 30.3s
+still 49 30.6s
+still 59 29.9s
+still 61 29.7s
+still 80 33.3s
+still 85 30.9s
+still 83 31.5s
+still 111 30.6s
+still 111 31.9s
+still 105 31.8s
+still 142 32.2s
+still 137 32.1s
+still 183 26.6s
+still 127 30.6s
+bundle 6.8s
+bundle 6.3s
+bundle 5.9s
+still 28 26.9s
+still 28 30.2s
+still 28 33.9s
+still 76 27.3s
+still 76 31.6s
+still 76 32.8s
+still 124 30.1s
+still 124 31.7s
+still 124 30.4s
+still 172 26.1s
+still 172 29.3s
+still 172 32.0s
+still 220 33.8s
+still 220 29.8s
+still 220 31.0s
+still 268 30.4s
+still 268 28.1s
+bundle 9.8s
+still 268 26.2s
+still 22 13.7s
+still 59 12.8s
+still 96 12.3s
+still 133 13.1s
+still 170 12.4s
+[shot_search] round 0: 95 candidates (59 rendered, 0 cached, 0 failed), unresolved [18]
+[shot_search] {"changed": [], "unresolved": [18], "rounds": 1, "stopped": "deadline in round 0", "renders": 59, "cached": 0, "failed": 0, "skipped": 36, "seconds": 686.3, "per_still": 32.7}
+[budget] search done: 1549 s of 1920 s
+bundle 3.8s
+still 5 12.0s
+still 13 12.0s
+still 27 12.7s
+still 34 12.8s
+still 48 12.6s
+still 57 12.8s
+still 73 11.8s
+still 81 11.7s
+still 96 12.1s
+still 105 12.0s
+still 121 12.4s
+still 129 12.6s
+still 145 13.0s
+still 156 12.9s
+still 181 10.1s
+still 197 10.5s
+still 229 13.5s
+still 245 13.7s
+still 277 12.5s
+still 293 12.6s
+still 325 12.5s
+still 341 12.6s
+still 372 12.3s
+still 387 12.3s
+still 416 12.6s
+still 431 12.6s
+still 458 11.9s
+still 471 11.8s
+still 495 13.2s
+still 508 12.8s
+still 532 12.3s
+still 545 12.8s
+still 569 11.8s
+still 582 12.0s
+still 606 11.6s
+still 619 10.7s
+still 643 12.1s
+still 656 12.1s
+[gates] deadline before autofix round 1 (0 s left, a round takes 471 s)
+[budget] gate done: 2021 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 532,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 18,
+   "frame": 643,
+   "detail": "a bystander's head shows over the furniture (head 89% seen, body 11% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 532,
+   "detail": "his head sits where it did in shot 10 (centre 0.40,0.34 vs 0.40,0.34; size 0.21 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 8,
+   "frame": 229,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.89 m from the lens and covers 12% of the frame (corner block 100%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 416,
+   "detail": "looks like shot 1: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 532,
+   "detail": "looks like shot 13: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 643,
+   "detail": "looks like shot 9: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 7,
+  "jersey_colour_warnings": 0
+ }
+}

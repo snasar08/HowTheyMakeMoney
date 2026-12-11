@@ -1,0 +1,65 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "work_hidden",
+   "shot": 15,
+   "frame": 532,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 18,
+   "frame": 643,
+   "detail": "a bystander's head shows over the furniture (head 89% seen, body 11% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 532,
+   "detail": "his head sits where it did in shot 10 (centre 0.40,0.34 vs 0.40,0.34; size 0.21 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 8,
+   "frame": 229,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.89 m from the lens and covers 12% of the frame (corner block 100%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 416,
+   "detail": "looks like shot 1: SSIM 0.56 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 532,
+   "detail": "looks like shot 13: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 643,
+   "detail": "looks like shot 9: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 7,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (0 s left, a round takes 471 s)"
+}
