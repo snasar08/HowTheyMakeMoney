@@ -1,0 +1,85 @@
+{
+ "baseline": {
+  "wide_unreadable": 4,
+  "presenting": 4,
+  "hero_idle": 2,
+  "repeated_shot": 2,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": -1.1
+   },
+   "fails": "13->10",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails": "10->10",
+   "was": [
+    "presenting",
+    "similar_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  7,
+  10,
+  12,
+  13,
+  14
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "wide_unreadable": 4,
+  "presenting": 4,
+  "hero_idle": 2
+ },
+ "why": {
+  "7": [
+   "hero_idle",
+   "presenting",
+   "wide_unreadable"
+  ],
+  "10": [
+   "presenting",
+   "wide_unreadable"
+  ],
+  "12": [
+   "presenting"
+  ],
+  "13": [
+   "presenting"
+  ],
+  "14": [
+   "hero_idle"
+  ]
+ },
+ "renders": 22,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 716.1,
+ "per_still": 16.3
+}
