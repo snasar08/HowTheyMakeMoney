@@ -10,6 +10,8 @@ Job time + plan + search (Dec 11, BUILD, ported from LIVE / WORLD): {"budget_min
     ([plan] lines); the gate's run_loop applies the same rules to the verdict. Props are written with SHOT_SEARCH=0 (no render at plan time).
   "search": the plan-time render search (shot_search.run_build) runs first under the budget: it stops when its next chunk of candidates plus the confirm render would pass the budget (the worst shots are served first, the best plan so far stays),
   RENDER_SLOTS (set by the workflow, 3) = parallel stills.mjs processes for the search AND the confirm render. Writes <prefix>search.json and <prefix>props_searched.json; the log prints [budget] lines with the time each phase took.
+  "plan_pix" (default true; false turns it off): the PLAN CHECK before the full render (Dec 11, B5, ported from LIVE L12): shot_search.px_check draws both gate frames + the probe of every shot IN ITS OWN SLOT, tiny (108x192, one browser page per chunk: pipeline/plan_pix.py),
+    runs the gate's own repeated_shot / same_framing / same_zone on them and repairs a failing shot from the previews' verdict; the pair table + repairs go to <prefix>plan.json ("px_pairs", "px_fails", "px_repaired", "px_stats"). The same previews prescreen the search's candidates.
   A reel whose stills are missing or whose probe is empty FAILS (rule render_failed), it never passes as "0 fails".
 usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
        python ci/run_gate.py [ci/gate_job.json] --matrix      print the GitHub Actions matrix {"include": [{"idx": 0, "name": "..."}, ...]}
@@ -118,6 +120,26 @@ def main() -> int:
         print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("changed", "unresolved", "failing", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still", "alts_changed")}, default=str), flush=True)
         shots = pj["ah"]["shots"]
         tick("search done")
+    if job.get("plan_pix", True):      # Dec 11 (B5): the PLAN CHECK before the full render (pipeline/plan_pix.py): the gate's repeat rules on tiny in-slot previews of every shot, repaired by the previews when they fail
+        try:
+            from pipeline import shot_search as ss
+            pj = json.loads(Path(props).read_text(encoding="utf-8"))
+            n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(pj["ah"]["shots"])))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
+            px = ss.px_check(pj["ah"]["shots"], pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots, repair=bool(job.get("plan_pix_repair", True)))      # "plan_pix_repair": false = measure only (the validation runs: the gate then judges the plan the previews judged)
+            if px.get("repaired"):
+                Path(props).write_text(json.dumps(pj), encoding="utf-8")
+                Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+                shots = pj["ah"]["shots"]
+            pp_path = Path(f"{prefix}plan.json")
+            try:
+                base = json.loads(pp_path.read_text(encoding="utf-8")) if pp_path.exists() else {}
+            except ValueError:
+                base = {}
+            base.update({"px_pairs": px.get("px_pairs", []), "px_fails": px.get("fails", []), "px_repaired": px.get("repaired", []), "px_stats": {k: px.get(k) for k in ("enabled", "before", "after", "seconds", "stats", "error", "reverted")}})
+            pp_path.write_text(json.dumps(base, indent=1, default=str), encoding="utf-8")
+        except Exception as e:  # noqa: BLE001
+            print(f"[plan_pix] skipped: {type(e).__name__}: {e}", flush=True)
+        tick("plan check done")
     frames = job.get("frames", "auto")
     if frames == "auto":      # two frames per shot (25% and 60%; the first of a card shot after its count-up settles: quality_gates.auto_frames), the same set the local gate runs use
         frames = ",".join(str(f) for f in qg.auto_frames(shots))

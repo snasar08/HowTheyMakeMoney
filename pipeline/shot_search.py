@@ -268,12 +268,21 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
             return 10 ** 9
         return max(0, int((deadline - time.time() - reserve() - 6.0) * max(1, slots) / per_frame(stats)))
 
+    if hasattr(gate, "bind"):      # Dec 11 (B5): the plan-time pixel preview (plan_pix): both gate frames + the probe of every candidate drawn IN ITS SLOT, before the expensive renders
+        gate.bind(plan, shots, slots, lambda: (deadline, reserve() if deadline is not None else 0.0))
     cur = shots      # what the variants see: the planner's list, from round 1 on (variants.wants_current) the list WITH the picks so far + their measured head boxes (variants.heads)
     for rnd in range(rounds):
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch, added, per = [], set(), {}
-        for i in (want if rnd == 0 else sorted(want, key=lambda x: (x not in hard, x))):      # Dec 11: the shots that still fail the gate's OWN thresholds are served first, the rest by index
-            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(cur, i, k - 1 if rnd == 0 else k, rnd)) if not (lazy and rnd == 0) else [])
+        order = list(want if rnd == 0 else sorted(want, key=lambda x: (x not in hard, x)))      # Dec 11: the shots that still fail the gate's OWN thresholds are served first, the rest by index
+        more = 2 if (rnd > 0 and getattr(gate, "can_preview", lambda: False)()) else 1      # (a preview costs ~3 s, a rendered candidate ~30 s: twice the candidates are asked for, the preview keeps the k best and drops the ones that repeat a neighbour)
+        vs_all = {i: ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(cur, i, k * more - 1 if rnd == 0 else k * more, rnd)) if not (lazy and rnd == 0) else []) for i in order}
+        if rnd == 0 and hasattr(gate, "preview"):
+            gate.preview([(i, vs_all[i][0]) for i in range(n) if vs_all.get(i)])      # the planner's own picks in their slots (all of them: a pick is judged against its neighbours' pictures as the reel has them)
+        elif rnd > 0 and hasattr(gate, "prescreen") and vs_all:
+            vs_all = gate.prescreen(vs_all, lambda j: (pool[j][pick[j]] if j in pick and pool.get(j) else (pool[j][0] if pool.get(j) else shots[j])), k)
+        for i in order:
+            vs = vs_all.get(i, [])
             for v in vs[:k + 1]:
                 key = cand_key(v, scale, tuple(frames_of(v)))
                 if key in keys[i]:
@@ -357,7 +366,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
             return None
         pr = cache.probes(keys[j][c])
         im = [str(cache.img(keys[j][c], q)) for q in range(len(pr))]
-        r = {"i": j, "shot": pool[j][c], "probes": pr, "img": im[-1], "imgs": im}
+        r = {"i": j, "shot": pool[j][c], "probes": pr, "img": im[-1], "imgs": im, "px": gate.px_of(pool[j][c]) if hasattr(gate, "px_of") else None}      # px = the in-slot preview of this candidate (plan_pix): the repeat verdicts read it
         r["kind"] = gate.kind(pool[j][c], pr)
         return r
 
@@ -372,7 +381,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
             sh = pool[i][c]
             nf = len(probes)
             imgs = [str(cache.img(key, j)) for j in range(nf)]
-            rec = {"i": i, "shot": sh, "probes": probes, "img": imgs[-1], "imgs": imgs}
+            rec = {"i": i, "shot": sh, "probes": probes, "img": imgs[-1], "imgs": imgs, "px": gate.px_of(sh) if hasattr(gate, "px_of") else None}
             rec["kind"] = gate.kind(sh, probes)
             if joint and later:      # Dec 11 (ported from LIVE f0f121fe: a candidate that is fine against the picks BEHIND it can break a rule with the shots AHEAD, which the walk reaches later and can no longer cure): judged against the planner's picks of the next shots too; a candidate may not add a failing pair the planner's own pick did not have
                 if c == 0:
@@ -506,6 +515,78 @@ class BuildGate:
 
     def __init__(self, ssim_target: float = SSIM_TARGET):
         self.target = ssim_target
+        self.plan = None
+        self.pix: dict = {}      # id(candidate shot dict) -> its in-slot preview (plan_pix)
+        self.dropped = 0
+
+    # ---- Dec 11 (B5): the plan-time PIXEL PREVIEW (pipeline/plan_pix.py). The gate's repeated_shot / same_framing / same_zone compare the pictures + probes of the SLOTS of the reel; a candidate rendered in a search chunk has another slot index / start frame
+    # (crowd + act seeds, camera move, act phase) than in the reel, so its picture was not the reel's. The preview draws both gate frames of the candidate IN ITS SLOT, tiny, with the probe, many of them in one browser page.
+    def bind(self, plan: dict, shots: list, slots: int, clock) -> None:
+        self.plan, self.shots, self.slots, self.clock = plan, shots, slots, clock
+
+    def can_preview(self) -> bool:
+        from . import plan_pix as pp
+        return pp.enabled() and self.plan is not None
+
+    def preview(self, items: list) -> None:
+        """items [(slot, candidate shot)]: draw the ones not drawn yet (the clock decides how many); a candidate with no picture keeps the verdict of its search render"""
+        from . import plan_pix as pp
+        if not self.can_preview():
+            return
+        need = [(sl, sh) for sl, sh in items if sh and id(sh) not in self.pix]
+        if not need:
+            return
+        dl, rs = self.clock()
+        got = pp.render(self.plan, self.shots, need, slots=self.slots, deadline=dl, reserve=rs)
+        for j, (_sl, sh) in enumerate(need):
+            if got.get(j):
+                self.pix[id(sh)] = got[j]
+
+    def px_of(self, shot: dict):
+        """the preview of a candidate as the pieces a verdict reads (probes, imgs, img), or None"""
+        pv = self.pix.get(id(shot))
+        return None if not pv else {"probes": pv["probes"], "imgs": [str(x) for x in pv["imgs"]], "img": str(pv["imgs"][-1])}
+
+    @staticmethod
+    def view(rec: dict) -> dict:
+        """a record on its in-slot preview when it has one (the repeat rules read the reel's own pictures), else on its search render"""
+        return {**rec, **rec["px"]} if rec.get("px") else rec
+
+    def prescreen(self, cands: dict, picks, keep: int) -> dict:
+        """cands {slot: [candidate shots]} -> the same, each list cut to the candidates whose preview passes the TIGHT repeat rules (repeated_shot / same_framing / same_zone) against the 4 shots before it as they stand (picks(j)) and adds no failing pair
+        with the 3 shots after it, best (lowest picture likeness) first; at most keep + 1. A candidate that could not be drawn stays, last. The planner's own pick (the first candidate of round 0) is never dropped."""
+        from . import plan_pix as pp
+        if not self.can_preview():
+            return cands
+        n = len(self.shots)
+        base = [(j, picks(j)) for j in range(n)]
+        self.preview(base + [(i, c) for i, vs in cands.items() for c in vs])
+        px = lambda j: (lambda pv: pp.record(j, picks(j), pv) if pv else None)(self.pix.get(id(picks(j))))      # noqa: E731
+        out: dict = {}
+        for i, vs in cands.items():
+            early = [px(j) for j in range(max(0, i - 4), i)]
+            later = [px(j) for j in range(i + 1, min(n, i + 5))]
+            me = px(i)
+            if any(e is None for e in early) or not vs:
+                out[i] = vs
+                continue
+            base_j = set(self.joint_fails(me, [x for x in later if x])) if me else set()
+            ranked, blind = [], []
+            for c in vs:
+                pv = self.pix.get(id(c))
+                if pv is None:
+                    blind.append(c)
+                    continue
+                rec = pp.record(i, c, pv)
+                rf, worst = self.repeat(i, rec, early, True)
+                jf = set(self.joint_fails(rec, [x for x in later if x])) - base_j
+                if rf or jf:
+                    self.dropped += 1
+                    continue
+                ranked.append((worst, c))
+            ranked.sort(key=lambda t: t[0])
+            out[i] = ([c for _w, c in ranked] + blind)[:keep + 1]
+        return out
 
     def frames_of(self, shot: dict) -> list:
         from . import quality_gates as qg
@@ -562,6 +643,7 @@ class BuildGate:
         from . import quality_gates as qg
         from . import repeat_check as rc
         fails, worst = [], 0.0
+        rec, earlier = self.view(rec), [self.view(e) for e in earlier]      # (Dec 11 B5: on the in-slot previews where there are some)
         recent = earlier[-rc.LOOKBACK:] + [rec]
         shot_items, _z = self._items(recent)
         if any(x["shot"] == i for x in rc.repeated_shots(shot_items, thresh=self.target if tight else rc.SSIM_MAX, lookback=rc.LOOKBACK)):
@@ -592,6 +674,7 @@ def _joint_fails(self, rec: dict, later: list) -> list:
     from . import quality_gates as qg
     from . import repeat_check as rc
     out = []
+    rec, later = self.view(rec), [self.view(r) for r in later]
     mids = [r for r in later if r["kind"] == "mid"][:qg.FRAME_LOOKBACK]
     if rec["kind"] == "mid" and mids:
         h = qg.shot_heads([dict(p, shot=0) for p in rec["probes"]]).get(0)
@@ -695,6 +778,12 @@ def _revert_plan_breaks(shots: list, orig: list, plan: dict) -> list:
     return bad
 
 
+def _sync_slots(shots: list) -> None:
+    for s in shots:      # the shot's slot list starts with the slot IN USE (the autofix walks the list from it)
+        if s.get("slots") and isinstance(s.get("alt"), dict) and s["slots"][0] != s["alt"]:
+            s["slots"], s["slot"], s["tried"] = [dict(s["alt"])] + [a for a in s["slots"] if a != s["alt"]], 0, []
+
+
 def run_build(shots: list, plan: dict, **kw) -> dict:
     """the BUILD shot search on a planned shot list (edits `shots`); never raises: a failure leaves the plan as it was"""
     try:
@@ -703,14 +792,98 @@ def run_build(shots: list, plan: dict, **kw) -> dict:
         rep = search(shots, plan, build_variants_fn(plan), BuildGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "5")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "4")), src_files=_build_src(), **kw)
         rep["reverted"] = _revert_plan_breaks(shots, orig, plan)      # (only the shots whose pick breaks a PLAN rule the planner's own pick kept: never the whole search)
-        for i, s in enumerate(shots):      # the shot's slot list starts with the slot IN USE (the autofix walks the list from it)
-            if s.get("slots") and isinstance(s.get("alt"), dict) and s["slots"][0] != s["alt"]:
-                s["slots"], s["slot"], s["tried"] = [dict(s["alt"])] + [a for a in s["slots"] if a != s["alt"]], 0, []
+        _sync_slots(shots)
         rep["alts_changed"] = sum(1 for x, b in zip(shots, before) if x.get("alt") != b)
         return rep
     except Exception as e:  # noqa: BLE001
         print(f"[shot_search] build search skipped: {type(e).__name__}: {e}", flush=True)
         return {"skipped": str(e)}
+
+
+def _px_summary(rep: dict) -> dict:
+    return {k: rep.get(k) for k in ("fails", "frames", "of", "seconds", "per_frame", "scale", "skipped")}
+
+
+def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_frames: int = 0, slots: int | None = None, repair: bool = True, passes: int = 2, log=print) -> dict:
+    """Dec 11 (B5) PLAN CHECK, run by ci/run_gate.py after the search and BEFORE the full render: the gate's repeated_shot / same_framing / same_zone (quality_gates.check_repeat / check_zone / check_framing) on the in-slot previews of the plan as it stands
+    (plan_pix.check: both gate frames of every shot + the probe, drawn tiny in ONE page per chunk); the table of every close pair (`px_pairs`) is logged and returned.
+    repair: a shot that fails gets candidates (the search's levers: other camera slots / act starts), the previews decide (no tight fail against the 4 shots before it, no new failing pair with the 3 after it, the lowest picture likeness first; a candidate that
+    only clears the gate's own thresholds is the fallback) and the plan is edited in place; then the check runs again (only the changed slots are drawn again). A repair never leaves the reel with MORE failing shots than it had, and never breaks a PLAN rule the
+    planner's pick kept. The clock: nothing is drawn when a page + the confirm render would pass the deadline. Never raises (a failure leaves the plan as it was).
+    -> {"before": check, "after": check, "repaired": [{"shot", "from", "to"}], "px_pairs", "fails", ...}"""
+    from . import plan_pix as pp
+    out: dict = {"enabled": pp.enabled()}
+    if not pp.enabled():
+        return out
+    orig = copy.deepcopy(shots)
+    try:
+        slots = slots or max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+        t0 = time.time()
+        reserve = lambda: 0.0 if not confirm_frames else 6.0 + 1.25 * 3.0 * confirm_frames / max(1, min(slots, confirm_frames // 3 or 1))      # noqa: E731  (the confirm render at ~3 s a still when the search did not measure it)
+        dl = None if deadline is None else deadline - reserve()
+        rep = pp.check(plan, shots, slots=slots, deadline=dl)
+        out["before"] = _px_summary(rep)
+        out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
+        log(f"[plan_pix] {rep.get('frames')} previews of {rep.get('of')} shots in {rep.get('seconds')} s ({rep.get('per_frame')} s a frame): gate rules at plan time {[(f['rule'], f['shot']) for f in rep.get('fails', [])]}")
+        out["repaired"] = []
+        if repair and rep.get("fails") and not rep.get("skipped"):
+            gate = BuildGate(float(os.environ.get("SHOT_SEARCH_SSIM", SSIM_TARGET)))
+            gate.bind(plan, shots, slots, lambda: (dl, 0.0))
+            variants = build_variants_fn(plan)
+            n0 = len({(f["rule"], f["shot"]) for f in rep["fails"]})
+            for ps in range(passes):
+                bad = sorted({f["shot"] for f in rep["fails"] if isinstance(f.get("shot"), int) and 0 <= f["shot"] < len(shots)})
+                if not bad or (dl is not None and time.time() + 20 + pp.per_frame() * 2 * (12 * len(bad) + 4) > dl):
+                    break
+                for j, pv in rep["pv"].items():
+                    gate.pix[id(shots[j])] = pv
+                variants.heads = pp.heads_of(rep["pv"])      # the previews' MEASURED head boxes (the planner's model is off by up to 0.1 NDC where he moves)
+                cands = {i: list(variants(shots, i, 12, 1 + ps)) for i in bad}      # (every failing shot's candidates in ONE preview call: a page costs ~17 s before its first picture)
+                gate.preview([(i, c) for i in bad for c in cands[i]])
+                for i in bad:      # earlier shots first: a pick is judged against the shots as they stand now (picks already taken included)
+                    pvs = {j: gate.pix.get(id(shots[j])) for j in range(len(shots))}
+                    early = [pp.record(j, shots[j], pvs[j]) for j in range(max(0, i - 4), i) if pvs.get(j)]
+                    later = [pp.record(j, shots[j], pvs[j]) for j in range(i + 1, min(len(shots), i + 5)) if pvs.get(j)]
+                    me = pp.record(i, shots[i], pvs[i]) if pvs.get(i) else None
+                    base_j = set(gate.joint_fails(me, later)) if me else set()
+                    best = None
+                    for c in cands[i]:
+                        pv = gate.pix.get(id(c))
+                        if pv is None or len(early) < min(4, i):
+                            continue
+                        rec = pp.record(i, c, pv)
+                        rt, worst = gate.repeat(i, rec, early, True)
+                        rl, _w = gate.repeat(i, rec, early, False)
+                        jf = set(gate.joint_fails(rec, later)) - base_j
+                        key = (bool(rl or jf), bool(rt), worst)      # clean with the margin first, then clean at the gate's own thresholds, the lowest picture likeness
+                        if not (rl or jf) and (best is None or key < best[0]):
+                            best = (key, c, pv)
+                    if best is not None:
+                        out["repaired"].append({"shot": i, "from": {"alt": shots[i].get("alt"), "act": (shots[i].get("act") or {}).get("startTried")}, "to": {"alt": best[1].get("alt"), "act": (best[1].get("act") or {}).get("startTried")}, "tight": not best[0][1], "likeness": round(best[0][2], 3)})
+                        shots[i].clear()
+                        shots[i].update(copy.deepcopy(best[1]))
+                        gate.pix[id(shots[i])] = best[2]
+                rep = pp.check(plan, shots, slots=slots, deadline=dl)
+            reverted = _revert_plan_breaks(shots, orig, plan)      # (a PLAN rule the planner's own shot kept and a repair broke: that shot goes back)
+            if reverted:
+                rep = pp.check(plan, shots, slots=slots, deadline=dl)
+            n1 = len({(f["rule"], f["shot"]) for f in rep.get("fails", [])})
+            if n1 > n0 or rep.get("skipped"):      # never worse than the plan we were given
+                shots[:] = copy.deepcopy(orig)
+                out["repaired"], rep = [], {"fails": out["fails"], "px_pairs": out["px_pairs"]}
+                log(f"[plan_pix] the repair left {n1} failing shots against {n0}: the plan stays as it was")
+            _sync_slots(shots)
+            out["after"] = _px_summary(rep)
+            out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])
+            out["reverted"] = reverted
+            log(f"[plan_pix] repaired {[r['shot'] for r in out['repaired']]}; gate rules at plan time now {[(f['rule'], f['shot']) for f in out['fails']]}")
+        out["seconds"] = round(time.time() - t0, 1)
+        out["stats"] = dict(pp.STATS)
+    except Exception as e:  # noqa: BLE001
+        shots[:] = copy.deepcopy(orig)
+        out["error"] = f"{type(e).__name__}: {e}"
+        log(f"[plan_pix] plan check skipped: {out['error']}")
+    return out
 
 
 def main(argv: list) -> int:

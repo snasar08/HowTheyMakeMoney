@@ -3,7 +3,7 @@
 import { probeFrame, hideClippedWallText } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, Sequence, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree, useFrame } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, EffectComposer as CoreComposer, RenderPass, EffectPass } from "postprocessing";
@@ -51,7 +51,8 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; /** Dec 7: bystanders (people of the set who are not the cast) are left out of this WHOLE shot (set by the gate when one was cut by the frame edge) */ noBystanders?: boolean; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number; /** Dec 8: target hero height fraction of an act shot in the buildroom (full .30 / medium .42 / close .60) */ fr?: number; /** Dec 8: a fixed camera height over the floor (a low angle) */ camY?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean; /** Dec 11 (B5 plan-time pixel preview, scripts/planpix.mjs): physical frame j of the render shows the REAL frame planPix[j].f of the plan, in slot planPix[j].k with the candidate shot planPix[j].shot swapped in (when given); the probe lines carry f = j */ planPix?: PlanPix[] };
+type PlanPix = { f: number; k: number; id?: string; shot?: AhShot };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -93,11 +94,14 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 const SHOTS_ = shotsFor(PROPS());
+const PIX_ = PROPS().planPix ?? [];      // plan-pixel candidates (scripts/planpix.mjs): they get the same insert camera, models and scenes as a planned shot
+const ALL_SHOTS_ = [...SHOTS_, ...PIX_.flatMap((e) => (e.shot ? [e.shot] : []))];
+const PIX_J = { j: -1 };      // the physical frame of the plan-pixel render (probe key)
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
 const INS_HID: THREE.Object3D[] = [];
 let LATE_HIDE: (() => void) | null = null;
 export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, prod_fleet: 3.0, tv: 4.2 };
-for (const s of SHOTS_) {
+for (const s of ALL_SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = (s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4) * ((s.act as { pinsK?: number }).pinsK ?? 1);   // Dec 8: pinsK = the gate's camera-in factor (product >= 15% visible)
@@ -112,8 +116,8 @@ for (const s of SHOTS_) {
   s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
 }
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
-const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
-const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
+const USES_WORLD = ALL_SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...ALL_SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -222,6 +226,7 @@ const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.v
 
 type Built = { setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
+const PIX_ID = new Map<number, string>();      // plan-pixel mode: which candidate stands in each slot
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
 
 /** set meshes that would block or clutter an act shot: anything between the camera and the hero, or within 1.5 m of the act area
@@ -889,7 +894,7 @@ const Inner: React.FC = () => {
   hideNow(); LATE_HIDE = hideNow;
   hideClippedWallText(scene, cam, !!s.act?.pins);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
+    probeFrame({ frame: PIX_.length ? PIX_J.j : f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
@@ -917,13 +922,19 @@ export const AhShort: React.FC = () => {
     if (!MODEL_NAMES.length && !USES_WORLD) return;
     Promise.all([loadModels(MODEL_NAMES), USES_WORLD ? loadWorldSky() : Promise.resolve()]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
-  return (
-  <AbsoluteFill style={{ background: "#000" }}>
+  const j = useCurrentFrame(), pe = PIX_.length ? PIX_[Math.min(j, PIX_.length - 1)] : undefined;   // plan-pixel mode: the clock inside is the REAL frame (a Sequence shifted by j - real), so camera, act phase, pops are exactly those of the real render of that frame
+  if (pe) PIX_J.j = j;
+  if (pe?.shot && PIX_ID.get(pe.k) !== (pe.id ?? String(j))) { SHOTS_[pe.k] = pe.shot; BUILT.delete(pe.k); PIX_ID.set(pe.k, pe.id ?? String(j)); }   // the candidate takes its slot (its scene is built on first use)
+  const body = (<>
     {ready && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 40, near: 0.1, far: 400 }}>
       <Inner />
     </ThreeCanvas>}
     {ready && PROPS().pov && <PovOverlay hud={PROPS().pov!} />}
     {ready && PROPS().pov && <UnitLabel />}
+  </>);
+  return (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {pe === undefined ? body : <Sequence from={j - pe.f} layout="none">{body}</Sequence>}
   </AbsoluteFill>
   );
 };
