@@ -1,0 +1,44 @@
+{
+ "changed": [
+  2,
+  4,
+  5,
+  9,
+  10,
+  14,
+  18
+ ],
+ "unresolved": [
+  1,
+  4,
+  5,
+  7,
+  9,
+  10,
+  12,
+  14,
+  18
+ ],
+ "rounds": 3,
+ "stopped": "deadline in round 2: 16 of 45 candidates affordable",
+ "failing": [
+  1,
+  4,
+  5,
+  7,
+  9,
+  10,
+  12,
+  14,
+  18
+ ],
+ "renders": 80,
+ "cached": 0,
+ "failed": 0,
+ "skipped": 12,
+ "seconds": 1279.5,
+ "per_still": 21.4,
+ "shots": 11,
+ "reverted": [],
+ "alts_changed": 7
+}

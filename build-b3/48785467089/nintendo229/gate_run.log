@@ -1,0 +1,331 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/229-build-nintendo.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 13 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.1s
+bundle 29.4s
+bundle 29.3s
+[warning] [.WebGL-0xfe4003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 18 23.4s
+still 18 23.8s
+still 10 29.6s
+[warning] [.WebGL-0x10a40038e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 20.2s
+still 29 23.0s
+still 25 29.6s
+[warning] [.WebGL-0x24f4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 62 23.2s
+still 67 20.5s
+still 61 22.2s
+[warning] [.WebGL-0x196c003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 75 20.0s
+still 70 21.6s
+still 89 23.1s
+still 111 20.7s
+[warning] [.WebGL-0x18ec003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 106 21.4s
+still 133 22.3s
+still 119 21.9s
+[warning] [.WebGL-0x66c003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 115 22.1s
+[warning] [.WebGL-0x2884003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 155 19.9s
+still 149 23.4s
+still 151 21.4s
+[warning] [.WebGL-0x107c003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 167 21.8s
+[warning] [.WebGL-0x1754039d5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 23.6s
+still 159 23.7s
+still 205 22.2s
+[warning] [.WebGL-0xb5c003c6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 24.0s
+still 195 23.1s
+still 216 19.7s
+still 232 22.5s
+still 204 22.8s
+[warning] [.WebGL-0x60c00386000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 254 20.3s
+[warning] [.WebGL-0xf4003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 240 20.6s
+still 240 23.2s
+[warning] [.WebGL-0x27dc003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 262 21.2s
+[warning] [.WebGL-0x374c003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 252 19.5s
+still 276 22.3s
+still 285 13.1s
+bundle 26.4s
+still 18 9.9s
+still 26 10.1s
+still 52 9.0s
+still 63 9.2s
+still 85 11.1s
+still 96 10.8s
+bundle 6.1s
+bundle 6.3s
+bundle 6.4s
+still 18 21.0s
+still 19 20.7s
+still 18 21.3s
+still 47 19.7s
+still 26 21.2s
+still 27 20.9s
+still 98 20.0s
+still 62 21.0s
+still 63 21.6s
+still 126 20.5s
+still 70 20.8s
+still 72 21.5s
+still 177 20.3s
+still 106 20.4s
+still 108 20.6s
+still 205 20.1s
+still 114 20.5s
+still 117 20.7s
+still 256 19.6s
+still 150 20.6s
+still 153 20.6s
+still 284 20.3s
+still 158 20.2s
+still 161 21.3s
+still 335 20.8s
+still 194 20.1s
+still 197 21.7s
+still 363 19.8s
+still 203 21.0s
+still 205 21.3s
+still 413 20.0s
+still 239 21.4s
+still 241 19.6s
+still 421 20.2s
+still 248 20.3s
+still 249 18.8s
+bundle 8.0s
+bundle 6.1s
+bundle 6.5s
+still 18 16.8s
+still 18 20.4s
+still 18 20.1s
+still 26 20.7s
+still 29 20.3s
+still 26 22.0s
+still 62 21.1s
+still 62 21.2s
+still 67 21.2s
+still 70 20.9s
+still 78 19.9s
+still 71 22.6s
+still 106 21.5s
+still 116 20.0s
+still 107 20.9s
+still 114 20.6s
+still 127 20.9s
+still 116 21.0s
+still 150 23.4s
+still 165 21.4s
+still 152 20.4s
+still 158 22.7s
+still 176 20.5s
+still 161 20.7s
+still 194 21.4s
+still 214 20.9s
+still 197 21.2s
+still 202 22.4s
+still 225 21.5s
+still 206 20.8s
+still 238 21.6s
+still 263 21.9s
+still 242 23.6s
+still 246 21.4s
+still 271 21.4s
+still 251 22.7s
+bundle 7.5s
+bundle 7.1s
+bundle 7.4s
+still 18 19.0s
+still 18 20.8s
+still 12 20.0s
+still 26 21.2s
+still 26 22.6s
+still 28 18.5s
+still 62 22.6s
+still 60 21.1s
+still 62 21.9s
+still 70 22.6s
+still 76 20.7s
+still 70 22.1s
+still 106 22.7s
+still 104 21.6s
+still 106 22.0s
+still 115 21.0s
+still 114 21.9s
+still 114 22.2s
+still 137 21.2s
+still 150 22.0s
+still 144 20.2s
+still 148 21.0s
+still 160 20.3s
+still 158 22.3s
+still 192 19.5s
+still 170 21.7s
+still 194 22.1s
+still 208 21.3s
+still 181 22.6s
+still 202 21.6s
+still 240 20.4s
+still 203 21.8s
+still 238 22.7s
+still 256 20.6s
+still 214 21.1s
+still 246 20.6s
+bundle 6.8s
+still 8 8.7s
+still 19 8.7s
+bundle 3.7s
+still 18 9.2s
+still 26 9.0s
+still 62 9.2s
+still 70 9.2s
+still 106 9.2s
+still 115 9.3s
+still 151 9.0s
+still 162 9.0s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [1, 2, 4, 5, 7, 9, 10, 12, 14, 18, 19]
+[shot_search] round 1: 55 candidates (76 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 7, 9, 10, 12, 14, 18]
+[shot_search] round 2: 16 candidates (80 rendered, 0 cached, 0 failed), unresolved [1, 4, 5, 7, 9, 10, 12, 14, 18]
+[shot_search] {"changed": [2, 4, 5, 9, 10, 14, 18], "unresolved": [1, 4, 5, 7, 9, 10, 12, 14, 18], "rounds": 3, "stopped": "deadline in round 2: 16 of 45 candidates affordable", "failing": [1, 4, 5, 7, 9, 10, 12, 14, 18], "renders": 80, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1279.5, "per_still": 21.4, "alts_changed": 7}
+[budget] search done: 1292 s of 1920 s
+bundle 3.6s
+still 10 11.2s
+still 25 11.4s
+still 61 9.6s
+still 89 9.5s
+still 133 9.1s
+still 149 9.3s
+[warning] [.WebGL-0x1ee403a2ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 10.1s
+[warning] [.WebGL-0x146403c2be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 10.0s
+still 232 9.7s
+still 240 9.6s
+still 276 9.6s
+still 285 9.7s
+[warning] [.WebGL-0x329403b00800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 321 10.0s
+[warning] [.WebGL-0x17c03a17600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 9.8s
+still 365 9.7s
+still 373 9.9s
+[warning] [.WebGL-0x3ff403bc3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 409 10.2s
+[warning] [.WebGL-0x16ec0383b600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 10.3s
+still 454 10.0s
+still 462 9.9s
+still 498 9.7s
+still 507 9.6s
+[warning] [.WebGL-0x28e400390a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 543 9.3s
+[warning] [.WebGL-0x2b0c03a74400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 9.2s
+still 593 10.1s
+still 604 10.3s
+[warning] [.WebGL-0x1f2403872a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 642 9.4s
+[warning] [.WebGL-0x2344039efc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 9.6s
+still 686 9.6s
+still 694 9.8s
+[warning] [.WebGL-0x22fc038fc600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 730 9.9s
+[warning] [.WebGL-0x1e9403d2dc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 9.9s
+still 780 9.7s
+still 791 9.7s
+[warning] [.WebGL-0x233c03e8d600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 829 9.9s
+[warning] [.WebGL-0x1014039e4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 9.7s
+still 873 9.9s
+still 881 9.8s
+still 907 9.2s
+still 918 9.3s
+still 940 11.2s
+still 951 11.1s
+[budget] gate done: 1719 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "edge_on_slab",
+   "shot": 1,
+   "frame": 61,
+   "detail": "'centerpiece_prod_console' is seen edge-on and spans 40% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 4,
+   "frame": 232,
+   "detail": "'slab' is seen edge-on and spans 42% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 5,
+   "frame": 276,
+   "detail": "'slab' is seen edge-on and spans 46% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 7,
+   "frame": 365,
+   "detail": "'display_board' is seen edge-on and spans 69% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 9,
+   "frame": 454,
+   "detail": "'display_board' is seen edge-on and spans 85% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 10,
+   "frame": 498,
+   "detail": "'display_board' is seen edge-on and spans 91% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 12,
+   "frame": 593,
+   "detail": "'slab' is seen edge-on and spans 69% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 14,
+   "frame": 686,
+   "detail": "'slab' is seen edge-on and spans 64% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 18,
+   "frame": 873,
+   "detail": "'slab' is seen edge-on and spans 48% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 53.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.326,
+  "jersey_colour_fails": 0
+ }
+}
