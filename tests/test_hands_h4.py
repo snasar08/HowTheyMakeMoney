@@ -61,8 +61,33 @@ def test_new_mid_cameras_are_in_both_camera_tables():
     from pathlib import Path
     from pipeline import facemap
     ah = (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
-    for v in ("actmidU", "actmidUr", "actmidV", "actmidVr"):
+    for v in ("actmidU", "actmidUr", "actmidV", "actmidVr", "actmidW", "actmidWr", "actmidX", "actmidXr", "actmidZ", "actmidZr", "actmidY", "actmidYr", "actmidK", "actmidKr"):
         f, t, lk = facemap.VIEWS[v]
         m = re.search(rf"  {v}: \{{ from: \[([^\]]*)\], to: \[([^\]]*)\], look: \[([^\]]*)\]", ah)
         assert m and [float(x) for x in m.group(1).split(",")] == list(f) and [float(x) for x in m.group(3).split(",")] == list(lk)
         assert v in hands.MID_VIEWS
+
+
+def test_mid_shot_types_rotate():
+    # Dec 11 (H6): consecutive mids are different TYPES of picture (height band, head size, angle), not only different head slots
+    a, b = ("eye", "mid", "3q"), ("eye", "mid", "side")
+    assert not hands.types_apart(a, a) and not hands.types_apart(a, b)      # the same height + size is one picture
+    assert hands.types_apart(a, ("high", "wide", "3q")) and hands.types_apart(a, ("low", "tight", "side"))
+    assert not hands.types_apart(("low", "wide", "3q"), ("low", "wide", "front"))
+    assert hands.shot_type(3, 0.21, 43) == ("low", "wide", "side") and hands.shot_type(22, 0.27, 22) == ("high", "tight", "3q")
+
+
+def test_plan_flags_consecutive_same_type_mids_and_planned_reels_pass():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for name in ("tea228", "lemonade229", "cocoa230"):
+        shots = json.loads((root / "ci/gate_props" / f"{name}.json").read_text(encoding="utf-8"))["ah"]["shots"]
+        assert not [m for m in hands.hands_problems(shots) if "mid_type_repeat" in m]
+        mids = [hands.mid_type(shots[i]["act"]["arg"]) for i in fsl.mids_of(shots)]
+        assert all(hands.types_apart(x, y) for x, y in zip(mids, mids[1:]))
+    # a copy with mid 2 forced onto mid 1's picture is flagged
+    shots = json.loads((root / "ci/gate_props/lemonade229.json").read_text(encoding="utf-8"))["ah"]["shots"]
+    m = fsl.mids_of(shots)
+    shots[m[1]]["act"]["arg"].update({k: shots[m[0]]["act"]["arg"][k] for k in ("view", "hs", "dolly", "pan", "slot") if k in shots[m[0]]["act"]["arg"]})
+    assert any("mid_type_repeat" in x for x in hands.hands_problems(shots))

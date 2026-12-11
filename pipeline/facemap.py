@@ -115,6 +115,17 @@ _V = {  # name: (from, to, look)  -- base presets of Ah.tsx VIEWS (before the tr
     "actmidUr": ((1.5, 1.9, 3.2), (1.4, 1.87, 3.05), (-0.3, 1.2, 0.3)),
     "actmidV": ((-0.9, 1.0, 3.0), (-0.85, 1.0, 2.85), (0.3, 1.2, 0.3)),
     "actmidVr": ((0.9, 1.0, 3.0), (0.85, 1.0, 2.85), (-0.3, 1.2, 0.3)),
+    # Dec 11 (H6, Sam: every mid the same waist-up eye-level counter picture): shot TYPES - W/X high three-quarter looking down at hands + face (el 20-23), Z low side angle (el 4, 40 deg, shelves behind), Y/K medium-wide with the shop (hero >= 25% of the frame); same numbers in Ah.tsx VIEWS
+    "actmidW": ((-0.8, 2.2, 3), (-0.7, 2.17, 2.85), (0.3, 1.2, 0.3)),
+    "actmidWr": ((0.8, 2.2, 3), (0.7, 2.17, 2.85), (-0.3, 1.2, 0.3)),
+    "actmidX": ((-1.2, 2, 2.6), (-1.1, 1.97, 2.45), (0.3, 1.2, 0.3)),
+    "actmidXr": ((1.2, 2, 2.6), (1.1, 1.97, 2.45), (-0.3, 1.2, 0.3)),
+    "actmidZ": ((-2, 1.2, 3), (-1.9, 1.17, 2.85), (0.3, 1.2, 0.3)),
+    "actmidZr": ((2, 1.2, 3), (1.9, 1.17, 2.85), (-0.3, 1.2, 0.3)),
+    "actmidY": ((-1.2, 1.7, 3.4), (-1.1, 1.67, 3.25), (0.3, 1.2, 0.3)),
+    "actmidYr": ((1.2, 1.7, 3.4), (1.1, 1.67, 3.25), (-0.3, 1.2, 0.3)),
+    "actmidK": ((-1.8, 1.4, 3.2), (-1.7, 1.37, 3.05), (0.3, 1.2, 0.3)),
+    "actmidKr": ((1.8, 1.4, 3.2), (1.7, 1.37, 3.05), (-0.3, 1.2, 0.3)),
     "actt": ((0.3, 2.0, 8.0), (0.3, 2.0, 7.4), (0.3, 1.9, 0)),
     # HANDS format (acts/hands.ts)
 }

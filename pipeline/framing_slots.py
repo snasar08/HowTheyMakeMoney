@@ -111,7 +111,13 @@ def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=
     return (comp > MARGIN, dn > MARGIN, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), round(min(comp, 2.0), 1), -(used or {}).get(slot, 0), -mv)
 
 
-def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None, cls: str | None = None, earlier_c: list | None = None) -> dict | None:
+def _type_ok(view: str, hs: int, sol: dict, prev_t: tuple | None) -> bool:
+    """Dec 11 (H6): the mid is a different TYPE of picture (height / size / angle, hands.types_apart) from the mid before it"""
+    from . import hands
+    return prev_t is None or hands.types_apart(prev_t, hands.type_of(view, hs, sol["dolly"], sol["pan"], sol["box"][2]))
+
+
+def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None, cls: str | None = None, earlier_c: list | None = None, prev_t: tuple | None = None) -> dict | None:
     """The best (view, slot) for a mid on side hs. views = cameras in the planner's order (the first that clears the margin on every compared neighbour wins); earlier = the head boxes of the mids before it (in order);
     after = the boxes of the 3 mids that FOLLOW it (already planned: the gate compares those against this one too). -> {"view", "slot", "dolly", "pan", "box"}"""
     from . import hands
@@ -121,6 +127,8 @@ def choose(views: list, hs: int, earlier: list, after: list | None = None, used:
         el = hands.cam_elev(v) if cls else 0.0
         for slot, sol in reach(v, hs):
             if avoid and (v, slot) in avoid:
+                continue
+            if prev_t is not None and not _type_ok(v, hs, sol, prev_t):
                 continue
             sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c, v) if cls else 2.0)
             if best_s is None or sc > best_s:
@@ -190,6 +198,7 @@ def assign_mid_slots(shots: list) -> list:
     mid takes another table class of its place (round / L / counter front) that has one."""
     from . import hands
     changed, boxes, used, comps = [], [], {}, []
+    prev_t = None
     mids = mids_of(shots)
     for n, i in enumerate(mids):
         s = shots[i]
@@ -202,14 +211,15 @@ def assign_mid_slots(shots: list) -> list:
         pool = [v for v in pool if v == view0 or hands.spot_ok(spot, v)]
         if kind == "pour":
             pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
-        ch, cls = choose(pool, hs, boxes, used=used, cls=_table_class(arg), earlier_c=comps), _table_class(arg)
+        cls = _table_class(arg)
+        ch = choose(pool, hs, boxes, used=used, cls=cls, earlier_c=comps, prev_t=prev_t) or choose(pool, hs, boxes, used=used, cls=cls, earlier_c=comps)
         if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps, ch["view"]) <= MARGIN:
             keys = {hands.mid_key(x["act"]["arg"]) for x in (shots[j] for j in mids[:n])}
             for lay, strict in [(x, True) for x in (1, 2, 0)] + [(x, False) for x in (1, 2, 0)]:      # another table class: first one whose (place, class, side) key no earlier mid has, then any
                 c2 = hands.LAY_CLASS[lay]
                 if c2 == cls or (strict and (arg.get("spot"), c2, hs) in keys):
                     continue
-                alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
+                alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps, prev_t=prev_t) or choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
                 if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps, alt["view"]) > MARGIN:
                     ch, cls = alt, c2
                     arg["lay"] = lay
@@ -221,6 +231,7 @@ def assign_mid_slots(shots: list) -> list:
         if ch["view"] != view0:
             changed.append((i, view0, ch["view"]))
         apply(s, ch)
+        prev_t = hands.type_of(ch["view"], hs, ch["dolly"], ch["pan"], ch["box"][2])
         boxes.append(ch["box"])
         comps.append((*ch["box"], hands.cam_elev(ch["view"]), cls, ch["view"]))
         used[ch["slot"]] = used.get(ch["slot"], 0) + 1
@@ -270,6 +281,15 @@ def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
     spots = [str(shots[i]["act"]["arg"].get("spot") or "table") for i in mids]
     hss = [int(shots[i]["act"]["arg"]["hs"]) for i in mids]
 
+    from . import hands as hands_
+    _ty: dict = {}
+
+    def tyo(n: int, o: tuple) -> tuple:
+        k = (hss[n], o[1], o[3]["dolly"], tuple(o[3]["pan"]), o[3]["box"][2])
+        if k not in _ty:
+            _ty[k] = hands_.type_of(o[1], hss[n], o[3]["dolly"], o[3]["pan"], o[3]["box"][2])
+        return _ty[k]
+
     def compat(na: int, oa: tuple, nb: int, ob: tuple) -> bool:
         ca = (oa[3]["box"][0], oa[3]["box"][1], oa[3]["box"][2], oa[6], oa[5])
         cb = (ob[3]["box"][0], ob[3]["box"][1], ob[3]["box"][2], ob[6], ob[5])
@@ -278,6 +298,8 @@ def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
         if comp_dist(ca, cb) <= MARGIN:
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
+            return False
+        if abs(na - nb) == 1 and not hands_.types_apart(tyo(na, oa), tyo(nb, ob)):      # Dec 11 (H6): consecutive mids are different TYPES of picture
             return False
         return (spots[na], oa[5], hss[na]) != (spots[nb], ob[5], hss[nb])
 

@@ -317,7 +317,7 @@ KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 CLOSE_LOW = ["acthLa", "acthLb", "acthLc", "acthLd"]   # Dec 10 (tea12: every insert from the same 30-45 degree top view): side-on inserts 13-17 degrees above the table, the camera at table height (the room behind the work). Only when the object can be framed (close_ok) from them
-MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr", "actmidU", "actmidUr", "actmidV", "actmidVr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
+MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr", "actmidU", "actmidUr", "actmidV", "actmidVr", "actmidW", "actmidWr", "actmidX", "actmidXr", "actmidZ", "actmidZr", "actmidY", "actmidYr", "actmidK", "actmidKr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
 TOP_PITCH = (60.0, 85.0)                                                     # only for cameras named acthT* (none now: inserts are free)
 MID_AZ, MID_DY = 25.0, 0.8
@@ -630,6 +630,7 @@ def hands_problems(shots: list) -> list[str]:
     spots_run: list = []
     ins_keys: list = []
     mid_keys: dict = {}
+    last_type: tuple | None = None
     ins_full: dict = {}
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
@@ -664,6 +665,10 @@ def hands_problems(shots: list) -> list[str]:
             if mk in mid_keys:
                 out.append(f"shot {i}: the same place + table look + side of the table {mk} as the mid of shot {mid_keys[mk]} (a repeated picture of him)")
             mid_keys.setdefault(mk, i)
+            ty = mid_type(s["act"].get("arg") or {})
+            if ty and last_type and not types_apart(last_type, ty):      # Dec 11 (H6): consecutive mids of the same kind of picture (height + size + angle) read as one repeated shot
+                out.append(f"shot {i}: mid_type_repeat: the mid is the same type {ty} as the mid before it {last_type} (needs a different height or size, and 2 of height / size / angle different)")
+            last_type = ty or last_type
         if v in MID_VIEWS:
             if last_mid and not mid_apart(last_mid, v):
                 out.append(f"shot {i}: mid view {v} is the same angle as the previous mid {last_mid} (needs 25 deg azimuth or 0.8 m height)")
@@ -955,6 +960,31 @@ def cam_el_at(view: str, hs: int, dolly: float = 1.0, pan=None) -> float:
 def face_reads(view: str, hs: int, dolly: float = 1.0, pan=None) -> bool:
     """A mid shows his FACE: three-quarter to the lens (face_angle_at <= FACE_PLAN_MAX) and not from above (cam_el_at <= EL_PLAN_MAX)."""
     return face_angle_at(view, hs, dolly, pan) <= FACE_PLAN_MAX and cam_el_at(view, hs, dolly, pan) <= EL_PLAN_MAX
+
+
+def shot_type(el: float, r: float, ang: float) -> tuple:
+    """Dec 11 (H6, Sam's eye on lemonade229: every mid the same waist-up eye-level counter picture although the composition gate counted them as different slots): the TYPE of a mid as the eye reads it = (camera height band, head size band, angle band).
+    height: low (< 6 deg, table-edge on, the shop behind) / eye (6-14) / high (>= 14, looking down at his hands + face); size: wide (r < 0.23: the shop around him) / mid / tight (r >= 0.26); angle off his facing: front (< 20) / three-quarter (20-38) / side (>= 38)."""
+    return ("low" if el < 6.0 else "eye" if el < 14.0 else "high", "wide" if r < 0.23 else "mid" if r < 0.26 else "tight", "front" if ang < 20.0 else "3q" if ang < 38.0 else "side")
+
+
+def types_apart(a: tuple, b: tuple) -> bool:
+    """two consecutive mids are different kinds of picture: they differ in at least 2 of (height, size, angle) (never the same height + size, never the same type)"""
+    return sum(x != y for x, y in zip(a, b)) >= 2 and (a[0], a[1]) != (b[0], b[1])
+
+
+def type_of(view: str, hs: int, dolly: float = 1.0, pan=None, r: float | None = None) -> tuple:
+    """the shot type of mid camera `view` on side hs with the shot's dolly + pan (r = the planned head radius when known)"""
+    rr = r if r else head_box(view, hs, dolly, pan)[2]
+    return shot_type(cam_el_at(view, hs, dolly, pan), rr, face_angle_at(view, hs, dolly, pan))
+
+
+def mid_type(arg: dict) -> tuple | None:
+    """the shot type of a planned mid (its view, side, dolly, pan, slot)"""
+    if arg.get("view") is None or arg.get("hs") is None:
+        return None
+    sl = arg.get("slot")
+    return type_of(arg["view"], int(arg["hs"]), arg.get("dolly") or 1.0, arg.get("pan"), sl[2] if sl else None)
 
 
 def same_framing(a: tuple, b: tuple) -> bool:
@@ -1331,6 +1361,10 @@ def composition_repeats(shots: list) -> list:
         if k_ in keys:
             bad.add(i)
         keys.setdefault(k_, i)
+    tys = [mid_type(shots[i]["act"]["arg"]) for i, _c in rows]
+    for n in range(1, len(rows)):      # Dec 11 (H6): consecutive mids are different TYPES of picture (height, size, angle), not only different head slots
+        if tys[n] and tys[n - 1] and not types_apart(tys[n - 1], tys[n]):
+            bad.add(rows[n][0])
     boxes = [r[1][:3] for r in rows]
     for n, (i, _c) in enumerate(rows):      # same_framing: his head box against the 3 mids before it, with the planner's margin (the greedy walk only preferred it)
         if any(framing_slots.same(boxes[n], boxes[m], framing_slots.MARGIN) for m in range(max(0, n - framing_slots.LOOKBACK), n)):
