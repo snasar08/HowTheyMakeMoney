@@ -680,6 +680,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         okc = lambda x: x.get("build") and not (x.get("act") or {}).get("pins") and not x.get("pic") and not x.get("cam") and isinstance(x.get("act"), dict) and x["act"].get("kind") and x["act"].get("kind") != "open_door"      # noqa: E731
         if okc(s) and okc(p) and s["act"]["kind"] == p["act"]["kind"] and _toon.run_cut_alike(p, s):
             fails.append({"rule": "act_run_look", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {s['act']['kind']!r} right after shot {i - 1} in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"})
+    if zones >= 2:      # Dec 11 (L6): act_type_repeat - consecutive cuts of one act differ in shot type AND camera side
+        fails += _toon.act_type_errors(shots)
     if zones >= 2:      # Dec 11 (L3): look_repeat - a zone is never entered twice in the same colour tone / layout variant (the same place is what the gate's repeated_shot cannot tell apart)
         fails += _toon.look_repeat_errors(shots)
     for i, s in enumerate(shots):

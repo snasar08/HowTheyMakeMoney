@@ -2795,7 +2795,7 @@ def live_run_look(shots: list, zones: list) -> int:
 # Every non-insert room / set shot has a LOOK = (background colour, size class, camera yaw, hero position). Two looks are told apart by POINTS (colour 0-2, size 1-2, side 1, position 1); a shot needs LOOK_NEAR points
 # against each of the last LOOK_WINDOW shots and LOOK_FAR against EVERY earlier shot, else its levers (zone, tone, camera, picture variant) are tried until it does (live_variety); shot_search.live_variants_fn offers the same levers to the render search.
 LOOK_NEAR, LOOK_FAR, LOOK_WINDOW = 3, 2, 4
-LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "look_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
+LIVE_PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing", "pic_framing", "act_idle_plan", "look_repeat", "act_type_repeat")      # the plan rules a planner move may never newly break (shot_search.PLAN_RULES carries the same + card_text)
 PIC_KINDS = ("face", "mid", "wide", "crowd", "prop")      # the picture cuts a plan carries (pic + insert): they take zone / tone / picture-variant levers like a room shot
 SET_COLOUR = {"pitch": (70, 160, 80), "court": (200, 150, 90), "town": (150, 150, 160), "street": (140, 140, 150), "stage": (120, 60, 140), "gridiron": (60, 140, 70), "tennis": (70, 120, 170), "golf": (90, 170, 90)}
 
@@ -2867,7 +2867,7 @@ def look_deficit(shots: list, i: int) -> float:
     return round(miss, 2)
 
 
-def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None) -> list:
+def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: dict | None = None, types: bool = False) -> list:
     """up to k NEW copies of shot i with other levers pulled (the act, the line and the cards stay): another zone of his world (far in colour from its neighbours first, the act's indoor rule and the zone run kept),
     another tone of the zone (a revisit in other light / colour), another camera combination (a partner act: further back), another face / mid / wide picture variant, a pitch shot's own camera. Used by live_variety (planner) and shot_search.live_variants_fn (render search)."""
     import random
@@ -2890,6 +2890,7 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
         zc = [c for c in range(len(zones)) if c != s["zi"] and run_ok(c) and (not kind or live_zone_allows(kind, zones[c]))]
         zc.sort(key=lambda c: -min([zone_distance(zones[c], zones[z]) for z in near] or [1.0]))
         zs = [None] + zc
+    conv = live_type_candidates(shots, i, max(2, k // 2)) if (kind and types) else []      # Dec 11 (L6, types=True = the render search): a cut with a same-act neighbour also tries ANOTHER SHOT TYPE (face / insert / wide / mid / crowd), not only another camera nudge
     levers: list = [None]
     pic = s.get("pic")
     if not pic and kind and not a.get("pins"):
@@ -2945,7 +2946,7 @@ def live_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen: di
             c["wr"] = dict(lv[1])
         if c != s:
             out.append(c)
-    return out
+    return [c for c in conv if c != s] + [c for c in out if c not in conv][:max(0, k - len(conv))] if conv else out
 
 
 def look_key(s: dict) -> tuple | None:
@@ -2970,6 +2971,191 @@ def look_repeat_errors(shots: list) -> list[dict]:
                 break
         seen.setdefault(k[0], []).append((i, (k[1], k[2])))
     return fails
+
+
+# ---- Dec 11 (L6, cloud 48743494597: repeated_shot 19): CONSECUTIVE cuts of ONE act (count_cash at the desk twice in a row, sing with the mic 3x) read as the same picture whatever the background colour:
+# the pixels are the hero + desk / mic at the same size from the same side. Plan rule act_type_repeat: two cuts of the SAME act within TYPE_WINDOW shots differ in SHOT TYPE (the act's own framing / face close-up /
+# mid from another place / wide with the room or crowd / insert on the hands / the prop) AND in camera SIDE. live_type_vary converts the later cut into another picture type; live_levers offers the same conversions to the render search.
+TYPE_WINDOW = 3
+TYPE_PIC_MAX = {"face": 4, "mid": 4, "wide": 6, "crowd": 3}      # most pictures of a type a reel may hold when the type pass converts a cut
+TYPE_SIDE_WINDOW = 1      # cuts this close also need opposite camera sides
+TYPE_SIDE_DEAD = 0.12      # |yaw| under this = frontal, no side
+
+
+def shot_type(s: dict) -> str | None:
+    """the SHOT TYPE of a hero act cut: 'hand' (insert rig on the object), 'face' / 'mid' / 'wide' / 'crowd' / 'prop' (picture cuts) or 'act' (the act's own framing, any alt camera); None for no act / a door / a camera spread"""
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    if not s.get("build") or not a.get("kind") or a.get("kind") == "open_door" or s.get("cam"):
+        return None
+    if a.get("pins"):
+        return "hand"
+    return s.get("pic") if s.get("pic") in PIC_KINDS else "act"
+
+
+def shot_side(s: dict) -> int:
+    """which side of him the camera sits on: -1 / +1, 0 = frontal or unknown (a hand insert, a prop picture)"""
+    pic = s.get("pic")
+    v = float((s.get("fr") or {}).get("an", 0.0)) if pic == "face" else float((s.get("wr") or {}).get("a", 0.0)) if pic in ("mid", "wide", "crowd") else float((s.get("alt") or {}).get("yaw") or 0.0) if not pic and not (s.get("act") or {}).get("pins") else 0.0
+    return 0 if abs(v) < TYPE_SIDE_DEAD else (1 if v > 0 else -1)
+
+
+def type_alike(a: dict, b: dict, dist: int = 1) -> bool:
+    """two cuts of one act look like one picture: the same shot type (two hand inserts on DIFFERENT objects are told apart) or, for ADJACENT cuts (dist 1; a 4-cut line has only two sides), the same camera side"""
+    ta, tb = shot_type(a), shot_type(b)
+    if ta is None or tb is None:
+        return False
+    if ta == tb and not (ta == "hand" and (a.get("act") or {}).get("obj") != (b.get("act") or {}).get("obj")):
+        return True
+    return dist <= TYPE_SIDE_WINDOW and shot_side(a) != 0 and shot_side(a) == shot_side(b)
+
+
+def act_type_errors(shots: list, window: int = TYPE_WINDOW) -> list[dict]:
+    """the plan rule act_type_repeat (see above): reported on the LATER cut of each alike pair"""
+    fails = []
+    for i, s in enumerate(shots):
+        if shot_type(s) is None:
+            continue
+        for j in range(max(0, i - window), i):
+            if (shots[j].get("act") or {}).get("kind") == (s.get("act") or {}).get("kind") and type_alike(shots[j], s, i - j):
+                why = f"same shot type {shot_type(s)!r}" if shot_type(shots[j]) == shot_type(s) else f"same camera side ({shot_side(s):+d})"
+                fails.append({"rule": "act_type_repeat", "shot": i, "frame": s.get("a"), "detail": f"shot {i} repeats act {(s.get('act') or {}).get('kind')!r} within {window} cuts of shot {j} with the {why}: change the shot type (face / insert / wide / other place) AND the camera side"})
+                break
+    return fails
+
+
+def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
+    """copies of shot i turned into ANOTHER shot type (a picture of a variant no other shot of the reel uses, or a hand insert on an object not filmed yet), on the opposite camera side of the same-act cuts within TYPE_WINDOW;
+    best first (the type no neighbour of the act has, then a variant side opposite to them). Used by live_type_vary and live_levers."""
+    s = shots[i]
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    kind = a.get("kind")
+    if shot_type(s) is None or not kind or kind in ("open_door",) or not s.get("build"):
+        return []
+    near = [shots[j] for j in range(max(0, i - TYPE_WINDOW), min(len(shots), i + TYPE_WINDOW + 1)) if j != i and (shots[j].get("act") or {}).get("kind") == kind and shot_type(shots[j])]
+    if not near:
+        return []
+    ntypes = {shot_type(x) for x in near}
+    nsides = {shot_side(shots[j]) for j in (i - 1, i + 1) if 0 <= j < len(shots) and (shots[j].get("act") or {}).get("kind") == kind and shot_type(shots[j])} - {0}
+    crowd = kind in PIC_PERFORM and (not shot_zone(s) or shot_zone(s) in ZONE_AUDIENCE)      # (no stage audience in a dressing room / studio / bus)
+    cards = bool(s.get("cards"))
+    things = any(isinstance(x, dict) and x.get("pop") for x in (s.get("things") or []))      # (a mention that pops on this cut: scenery things without a pop go with the picture cycle)
+    used = {"wr": [x.get("wr") for j, x in enumerate(shots) if j != i and x.get("wr")], "fr": [x.get("fr") for j, x in enumerate(shots) if j != i and x.get("fr")]}
+    objs = {(x.get("act") or {}).get("obj") for j, x in enumerate(shots) if j != i and (x.get("act") or {}).get("pins")}
+    txt = str(s.get("_txt") or "")
+    out: list = []
+    types = ["act", "face", "wide", "mid"] + (["crowd"] if crowd else []) + (["hand"] if kind in LIVE_INSERT_OBJS else []) + ["prop"]
+    for ptype in types:
+        if ptype in ntypes:      # (the cut's OWN type stays a candidate when no neighbour has it: another variant / side of it)
+            continue
+        if ptype == "act":      # back to the act's own framing: the camera combination (opposite side first, then size / background / position) of live_cam_pool
+            if s.get("cards") or framing_rules.pair_cut(s) or framing_rules.card_room_needed(s):
+                continue
+            desk = kind in ("sign_at_desk", "slap_card", "type_code")
+            for side, kk, bg, pos in live_cam_pool(kind):
+                if (side in {-x for x in nsides} or not nsides) and (side * bg, kk, pos) != (float((s.get("alt") or {}).get("yaw") or 0.0), (s.get("alt") or {}).get("k"), (s.get("alt") or {}).get("dx")):
+                    c = copy.deepcopy(s)
+                    for q in ("pic", "wr", "fr", "pk", "pw", "award", "obj_line", "crowd", "cam"):
+                        c.pop(q, None)
+                    c["insert"] = False
+                    c["alt"] = {"k": kk, "yaw": max(-0.28, min(0.28, side * bg)) if desk else side * bg, "dy": LIVE_DY.get(kk, 0.1), "dx": pos}
+                    c.pop("insert", None)
+                    out.append((1 + abs(pos) + (0.5 if bg < 0.5 else 0.0), c))
+            continue
+        if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype]:      # (a reel is not a wall of close-ups)
+            continue
+        if ptype in PIC_NO_CARD and (cards or things):      # a close picture would hide the figure card / the mention that pops on this cut
+            continue
+        if ptype == "face" and kind in framing_rules.PIC_NO_FACE:
+            continue
+        tab = {"wide": WIDE_VARIANTS, "crowd": CROWD_VARIANTS, "mid": MID_VARIANTS, "face": FACE_VARIANTS}.get(ptype)
+        if ptype == "hand":
+            obj = live_insert_obj(kind, txt, objs)
+            if obj:
+                c = copy.deepcopy(s)
+                c.pop("pic", None); c.pop("alt", None); c.pop("cam", None); c.pop("wr", None); c.pop("fr", None)
+                c["insert"] = True
+                c["act"] = {**(c.get("act") or {}), "pins": 1 + (len(objs) % 2), "obj": obj}
+                c["things"] = []
+                out.append((0, c))
+            continue
+        if ptype == "prop":
+            pw, award = live_prop_for(kind, txt, 0)
+            if pw and not cards:
+                c = copy.deepcopy(s)
+                c["pic"], c["insert"], c["pw"], c["award"], c["obj_line"], c["things"] = "prop", True, pw, award, True, []
+                for q in ("alt", "cam", "wr", "fr"):
+                    c.pop(q, None)
+                out.append((1, c))
+            continue
+        for v in tab or []:
+            if v in used["wr" if ptype != "face" else "fr"] or v == s.get("wr" if ptype != "face" else "fr"):
+                continue
+            if ptype == "face" and not framing_rules.face_ok(kind, v):
+                continue
+            c = copy.deepcopy(s)
+            c["pic"], c["insert"] = ptype, True
+            c["wr" if ptype != "face" else "fr"] = dict(v)
+            for q in ("alt", "cam"):
+                c.pop(q, None)
+            if ptype in ("wide", "crowd") and crowd:
+                c["crowd"] = True
+            if ptype in PIC_NO_CARD:
+                c["things"] = []
+            sd = shot_side(c)
+            if sd != 0 and sd in nsides:
+                continue
+            out.append((2 + (0 if sd else 1), c))
+    out.sort(key=lambda x: x[0])
+    return [c for _r, c in out][:k]
+
+
+def live_type_vary(shots: list, zones: list) -> int:
+    """plan pass for act_type_repeat: the later cut of every alike pair becomes another shot type (live_type_candidates) when that breaks no other plan rule and does not look more like an earlier shot
+    (toon.look_deficit); else the EARLIER cut of the pair is tried. Returns how many cuts changed."""
+    from . import quality_gates as qg
+    nz = len(zones or [])
+    rules = tuple(r for r in LIVE_PLAN_RULES if r != "act_type_repeat")
+    n = 0
+    for _ in range(3):
+        bad = act_type_errors(shots)
+        if not bad:
+            break
+        moved = False
+        for f in bad:
+            i = f["shot"]
+            if not any(x["shot"] == i for x in act_type_errors(shots)):
+                continue
+            base = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz) if x["rule"] in rules}
+            js = [i] + [j for j in range(max(0, i - TYPE_WINDOW), i) if (shots[j].get("act") or {}).get("kind") == (shots[i].get("act") or {}).get("kind") and type_alike(shots[j], shots[i], i - j)]
+            done = False
+            for q in js:
+                d0 = look_deficit(shots, q)
+                best, bd = None, None
+                for c in live_type_candidates(shots, q, 24):
+                    old = shots[q]
+                    shots[q] = c
+                    try:
+                        if any(type_alike(shots[x], c, abs(x - q)) for x in range(max(0, q - TYPE_WINDOW), min(len(shots), q + TYPE_WINDOW + 1)) if x != q and (shots[x].get("act") or {}).get("kind") == (c.get("act") or {}).get("kind")):
+                            continue
+                        if {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz) if x["rule"] in rules} - base:
+                            continue
+                        d = look_deficit(shots, q)
+                    finally:
+                        shots[q] = old
+                    if bd is None or d < bd:
+                        best, bd = c, d
+                    if d <= max(0.0, d0):
+                        break
+                if best is not None:
+                    shots[q] = best
+                    n += 1
+                    moved = done = True
+                    break
+            if done:
+                continue
+        if not moved:
+            break
+    return n
 
 
 def cam_combo(s: dict):
@@ -3394,6 +3580,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_run_look(shots, zones or [])      # Dec 10: the framing fix raised some sizes: consecutive cuts of one act must still differ (the fallback keeps card / pair framing)
         framing_rules.fix(shots)
         live_look_slots(shots, zones or [])      # Dec 11 (L3): whatever the later passes moved, every room shot of a zone is still on its own tone + layout
+        live_type_vary(shots, zones or [])      # Dec 11 (L6): consecutive cuts of one act differ in SHOT TYPE and camera side (plan rule act_type_repeat; every candidate keeps the framing + look rules)
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:
