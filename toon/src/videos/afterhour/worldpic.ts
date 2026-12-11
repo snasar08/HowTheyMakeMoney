@@ -235,9 +235,9 @@ const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
 /** pick up a brick at A, carry it to B, put it down, walk back (T seconds). pickup -> carry -> place -> walk; `placed` flips at the moment the brick is set down */
 const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
   // Dec 11 (w16, cloud 48814139806: presenting 3 left; the only hands-empty stretch of a cycle is the walk back, and a 0.8 s walk was 57% of the probe's 1.4 s window): pickup 0-0.9, carry 0.9-1.9, place 1.9-2.9 (hands on the tower; the copy is set down at 2.5),
-  // walk back 2.9-3.5 (0.6 s: under 40% of any 1.4 s window, and the first / last part of it is still within reach of the tower / crate). He turns back toward the supply at the END of the place (2.65-2.95)
+  // walk back 2.9-3.5 (0.6 s: under 40% of any 1.4 s window, and the first / last part of it is still within reach of the tower / crate). He turns back toward the supply during the walk back (2.9-3.3), Dec 11 w19: not before it (redbull / mms w18: at 2.65-2.9 he still reached at the tower with his face already turned away: presenting, hands 0.6-0.7 from the tool)
   const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
-  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.65) / 0.3), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
+  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.9) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
   const dk6 = dk * 0.6, face = dk6 > 0 ? lerpA(phi, fa, dk6) : lerpA(phi, fb, -dk6);      // Dec 11 w18 (switch w17 sheet: walking away shows the back of his head): he turns only 60% of the way to his direction of travel, a 3/4 to the lens at the most, so a walk / carry never turns his face off the lens
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
@@ -408,7 +408,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const qb = { g: refTower(th, 1.2), top: 1.2 }; { const u0 = F(phi, 16.6, 0); qb.g.position.set(u0[0], 0.5, u0[2]); const lp = bx(row, 3.2, 0.5, 3.4, T("#3a3f4a"), 0, 0.25, 0); lp.position.set(u0[0], 0.25, u0[2]); lp.rotation.y = phi; } g.add(qb.g);      // Dec 11 w16 (redbull sheet: loose cans on the floor round him): the ONE measured brick stands on a landing table that continues the belt, never on the bare floor   // round 6: ONE brick at the end of the row is the measured height
     const grip = new THREE.Group(), gi = unit(pr, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; g.add(grip);      // round 7 hands_empty: the insert shows ONE item of the row held in both hands (a hand close-up), the only forearm insert of the line
     { const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3); }      // the forearm rig's hands reach up to 0.4 half-frame-heights below the detail point: the held object hangs 0.25 below it, between them
-    const gw = 3.4, ws = workStack(g, th, phi, -3.8, 0.8, 4.8);      // Dec 11 w16 (mms shot 7: face_cut + head_edge + hero_off_frame at all 108 compositions): a 7.5 m work path at hero 35-38% of the frame cannot fit a 9:16 act frame; 4.6 m like the ring / clock / pile lines
+    const gw = 3.4, ws = workStack(g, th, phi, -3.0, 0.6, 4.8);      // Dec 11 w16 (mms shot 7: face_cut + head_edge + hero_off_frame at all 108 compositions): a 7.5 m work path at hero 35-38% of the frame cannot fit a 9:16 act frame; 4.6 m like the ring / clock / pile lines; Dec 11 w19 (mms w18 shots 7 / 8: head_edge + face_cut at both ends of the path at hero 36%): 3.6 m
     return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 16.5, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
       heroAt: (t) => ws.heroAt(t), tools: ws.tools,
       tick: (t) => { ws.tick(); items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }); } };      // round 10: he takes a brick off the heap and stacks it at the end of the row
@@ -615,6 +615,7 @@ const makeCore = (w: WorldFull): Core => {
         }
       }
       let P: V3 = [c.x + W.c[0], c.y + W.c[1], c.z + W.c[2]], D = Math.max(W.hh / (0.66 * TAN_V), W.hw / (0.82 * TAN_H)) * (ln.wk ?? 1), lowY = P[1] * 0.55;
+      wel = Math.min(wel, 0.3);      // Dec 11 w19 (redbull w18 shot 4: the load_truck wide at W.el 0.5 x 1.6 = 0.8 put the lens 42 deg above him: back of his head, back_view 60 / 66 deg): a wide never looks down on him more than ~17 degrees, so his face stays on the lens
       if (fitMode) {   // round 8 (payoff_cropped): the camera is fitted to the UNION box of the named thing + the reference object + its label with a 10% margin, by projecting its 8 corners through the real camera (nothing may be cut at any side)
         const bb = new THREE.Box3(); stn.grp.updateMatrixWorld(true); [...stn.piece.main, ...(qq?.ref ? [qq.ref] : []), ...(qq?.lab ? [qq.lab] : [])].forEach((o) => bb.expandByObject(o));
         const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()), el = Math.atan(wel), dv = sz.x * Math.abs(Math.sin(ph)) + sz.z * Math.abs(Math.cos(ph));
@@ -640,7 +641,8 @@ const makeCore = (w: WorldFull): Core => {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
       from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
-      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), dy = cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], cs = Math.sqrt(1 - dy * dy);
+      const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8; return stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6).pose === "pickup"; }),
+        dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
       const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0) + clookUp * d, H[2] + sz];
       // round 11 (hero_off_frame / face_cut): a bent / reaching hero's head leans ~3 units out of his root and the thing he works on stands beside him: fit the camera to the UNION of the hero's whole path over this act window, his lean and the objects within his reach (10% margin),
