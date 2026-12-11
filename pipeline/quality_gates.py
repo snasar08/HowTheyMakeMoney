@@ -330,6 +330,20 @@ def check_card_sign(probes: list[dict]) -> list[dict]:
     return fails
 
 
+SLAB_W_MAX = 0.35      # an edge-on slab may span at most 35% of the frame width
+
+
+def check_slab(probes: list[dict]) -> list[dict]:
+    """Dec 11 (nintendo229 shot 1, the eye saw a huge flat bar across the frame): probe.slab = {w, h, name}: the widest thin planar box the lens sees within 10 degrees of edge-on (under 10% of the frame high). Wider than 35% of the frame = fail."""
+    fails, seen = [], set()
+    for p in probes:
+        sh, sl = p.get("shot"), p.get("slab")
+        if sl and isinstance(sh, int) and sh not in seen and float(sl.get("w") or 0) > SLAB_W_MAX:
+            seen.add(sh)
+            fails.append({"rule": "edge_on_slab", "shot": sh, "frame": p.get("f"), "detail": f"'{sl.get('name')}' is seen edge-on and spans {float(sl['w']) * 100:.0f}% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"})
+    return fails
+
+
 NEAR_SHARE_MAX, NEAR_CORNER_MAX, NEAR_M = 0.02, 0.5, 1.3      # Dec 11 near_intrusion (ported from HANDS-ON 9c6341e): > 2% of the frame's ray cells see a foreign thing within 1.3 m of the lens, or it fills > 50% of a 2 x 3-cell corner block
 
 
@@ -732,6 +746,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("back_only", set()) | by.get("face_covered", set())):      # Dec 8: only his back / something in front of his face (a door leaf, a prop): the camera goes to the other side, nearer the front: the next slot of the planner's list (a door shot: the next lens of its short list)
         if 0 <= i < len(shots) and not shots[i].get("cam") and (slotted(i) or (shots[i].get("act") or {}).get("kind") in framing.DOOR_HEAD):
             retake(i, framing.want_front, "face hidden (only his back / covered)")
+    for i in sorted(by.get("edge_on_slab", set())):      # Dec 11: carry_in tilts the piece itself; a slab still edge-on = the next planner slot
+        if 0 <= i < len(shots) and not shots[i].get("cam") and slotted(i):
+            retake(i, framing.want_new_picture, "a slab seen edge-on")
     for i in sorted(by.get("card_over_sign", set())):      # Dec 11: the renderer already slid / shrank the card and hid the wall names under it; a board it still covers = the next planner slot (the board lands elsewhere in the picture)
         if 0 <= i < len(shots) and not shots[i].get("cam") and slotted(i):
             retake(i, framing.want_new_picture, "a card covers an in-room sign")
@@ -853,7 +870,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["fails"] += check_calibration(cur)
         verdict["fails"] += check_hero_acts(cur, (json.loads(Path(props_path).read_text(encoding="utf-8")).get("plan") or {}).get("scenes") or [])      # plan rule: needs no probe, always runs
         if probes:
-            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_overlays(probes) + check_card_sign(probes) + check_near(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
+            verdict["fails"] += check_framing(probes) + check_zone(probes, prefix, cur) + check_cards(probes, cur) + check_overlays(probes) + check_card_sign(probes) + check_near(probes) + check_slab(probes) + check_colour(probes, prefix, cur) + check_build(probes, cur) + check_product_pixels(probes, prefix) + check_repeat(probes, prefix, cur)
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r

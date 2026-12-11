@@ -232,8 +232,8 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.y = c.heroAt[1] + bob;
     // Dec 11 (idle measure on his hands in his body frame: this act measured 0.01-0.08 m / 0.6 s for 5 s of its 6, arms hanging / held up still): while he watches the board his right hand JABS at the climbing figure and his left fist pumps with every tick (about 0.15 m a stroke); once it lands both fists pump overhead
     const wp = t < TD ? 0 : 1, ph = t * 8;
-    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, wp ? 2.4 + 0.22 * Math.sin((t - TD) * 9) : 1.75 + 0.16 * Math.sin(ph), 0.3)), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(wp ? -0.9 : -0.55, wp ? 2.4 + 0.22 * Math.sin((t - TD) * 9 + 3.14) : 1.35 + 0.16 * Math.sin(ph + 3.14), wp ? 0.3 : 0.35)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.3]);
+    armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10) : 1.75 + 0.16 * Math.sin(ph), 0.3)), seg(t, 0.2, 0.6)), [1, -0.6, -0.3]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(wp ? -0.9 : -0.55, wp ? 1.95 + 0.34 * Math.sin((t - TD) * 10 + 3.14) : 1.35 + 0.16 * Math.sin(ph + 3.14), wp ? 0.3 : 0.35)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.3]);
     void up;
     conf(t - TD); coin(t - TD - 0.2);
     return { pose: "stand", t, expr: he };
@@ -313,7 +313,8 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     if (cp && tt < T_S) {
       const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, ahead); hold.y += BASE_Y;
       const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.3;
-      cp.g.position.copy(at); cp.g.rotation.y = (yaw + turn) + (homeRot - yaw - turn) * u; cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
+      cp.g.position.copy(at); cp.g.rotation.order = "YXZ"; { const ry = (yaw + turn) + (homeRot - yaw - turn) * u, tl = 0.55 * (1 - u), nz = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tl, ry, 0, "YXZ")).z; cp.g.rotation.set(nz >= 0 ? tl : -tl, ry, 0); }   // Dec 11 (nintendo229 shot 1: the carried desk top seen EDGE-ON at lens height = one flat bar across the frame): the piece is rolled about its long axis (0.55 rad) so its top face turns toward the lens, and settles flat as it is set down
+      cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
       cp.g.userData.down = false; cp.g.visible = true;
       const half = Math.max(0.24, Math.min(0.6, SIDE * sc / 2 + 0.08));
       for (const s of ["l", "r"] as const) {
@@ -323,7 +324,7 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
       }
       dust(tt - T_W - 0.3);
     } else {
-      if (cp) { cp.g.position.copy(home); cp.g.rotation.y = homeRot; cp.g.scale.setScalar(1); cp.g.userData.down = true; }
+      if (cp) { cp.g.position.copy(home); cp.g.rotation.set(0, homeRot, 0); cp.g.scale.setScalar(1); cp.g.userData.down = true; }
       for (const s of ["l", "r"] as const) armW(hero, s, tt >= T_S + 0.2 ? rl(s, -0.1, 0.42, clapDx) : rl(s, -0.45, 0.3), [s === "r" ? 1 : -1, -0.6, -0.1]);
       if (cp) dust(tt - T_W - 0.3);
     }
@@ -441,12 +442,12 @@ const sand_wood: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.root.position.set(c.heroAt[0] - 0.05 + sway * 0.05, c.heroAt[1] + Math.abs(sway) * 0.02, c.heroAt[2] + 0.4);
     const sanding = t >= SANDT && t < UP, up = seg(t, UP, UP + 0.4);
     const sx = 0.62 + (sanding ? Math.sin((t - SANDT) * 11) * 0.18 : 0);
-    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 6) * 0.06, 1.8 + Math.sin(t * 5) * 0.06, 0.3), up);
+    const hand = lerpV(new Vec(sx, 1.32, 0.1), new Vec(0.2 + Math.sin(t * 7) * 0.2, 1.8 + Math.sin(t * 6) * 0.16, 0.3), up);   // Dec 11 (hands in his body frame: 0.12-0.26 m / 0.6 s once the duck is up): he waves the finished duck about (about 0.2 m a stroke)
     block.position.copy(hand).add(new Vec(0, -0.1, 0)); block.rotation.set(0, 0.3, 0);
     block.visible = t < UP + 0.3;
-    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 5) * 0.1 : 0), mix(0.0, 0.35, up)); duck.rotation.y = up * 0.7;
+    duck.position.set(mix(0.62, 0.2, up), mix(1.0, 1.55, up) + (up > 0.99 ? Math.sin(t * 6) * 0.16 : 0), mix(0.0, 0.35, up)); duck.position.x += up > 0.99 ? Math.sin(t * 7) * 0.2 : 0; duck.rotation.y = up * 0.7;
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, hand), seg(t, 0, SANDT)), [1, -0.6, -0.1]);
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, up > 0.99 ? new Vec(0.0, 1.55 + 0.2 * Math.sin(t * 7 + 2), 0.35) : new Vec(0.42 + sway * 0.04, 1.25 + Math.abs(sway) * 0.04, 0.1 + 0.2 * up)), seg(t, 0, SANDT)), [-1, -0.6, -0.1]);
     dust(t - 0.9); dust2(t - 1.8);
     return { pose: "stand", t, expr: he };
   } };
@@ -543,11 +544,11 @@ const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
     hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55;
     const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
-    const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 4.2) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 8.4)) * 0.2;   // then he ARRANGES them: the hand moves along the table, nudging each model
-    const tgt = world(c, arr ? new Vec(ax, ay, 0.15) : new Vec(0.75 - 0.55 + k * 0.55 + 0.1, 1.15 + put * 0.18, 0.15));
+    const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 6.5) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 13)) * 0.2;   // Dec 11 (hands in his body frame: 0.12-0.2 m / 0.6 s at the turn of each sweep): a quicker sweep (6.5 rad/s) with a nudge on every pass   // then he ARRANGES them: the hand moves along the table, nudging each model
+    const tgt = world(c, arr ? new Vec(ax, ay, 0.15) : new Vec(0.75 - 0.55 + k * 0.55 + 0.1 + 0.1 * Math.sin(t * 11), 1.15 + put * 0.18 + 0.08 * Math.sin(t * 9), 0.15));   // Dec 11: while he sets the models out his hand keeps working along the table (0.1 m strokes)
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [1, -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: place_model hovered at 0.07-0.25 m / 0.6 s): arranging uses BOTH hands, the left one sweeps the other way along the table
-    armW(hero, "l", arr ? lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(1.2 - (ax - 0.3) * 0.7, ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : rest(hero, "l", -0.4, 0.2), [-1, -0.6, -0.1]);
+    armW(hero, "l", arr ? lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(1.2 - (ax - 0.3) * 0.7, ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : lerpV(rest(hero, "l", -0.4, 0.2), world(c, new Vec(0.25, 1.25 + 0.14 * Math.sin(t * 9 + 1.5), 0.3)), seg(t, 0.2, 0.6)), [-1, -0.6, -0.1]);   // (before the arranging his free hand steadies the table, patting each model as it lands)
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -649,9 +650,9 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const hp = ACT_BRAND.pins ? new Vec(0.95 + 0.05 * Math.sin(t * 3), 0.62 + 0.02 * lift + bob, 1.5) : new Vec(mx(0.3 * lift), 0.8 + 0.4 * lift + bob, 0.85);
     pad.scale.setScalar(PS); pad.position.copy(hp); pad.rotation.set(Math.sin(t * 7) * 0.2 + (ACT_BRAND.pins ? 0.9 : 0), 0.2, ACT_BRAND.pins ? -0.3 * Math.sin(t * 4) : Math.cos(t * 7) * 0.15);   // (insert: tilted back toward the player's face so the buttons read)
     // PLAYING: the right thumb hits A / B in rhythm (the button goes down with it), the left thumb works the D-pad on the off-beat: thumb presses of ~7 cm at ~1.4 Hz
-    const PW = ACT_BRAND.pins ? 12.5 : 9, pr = Math.max(0, Math.sin(t * PW)), pl = Math.max(0, -Math.sin(t * PW)), lean = Math.sin(t * (ACT_BRAND.pins ? 5 : 4));   // Dec 11 (hands measured in his body frame: the play_game insert 0.18-0.30 m / 0.6 s, at the gate): the insert's player mashes the buttons faster (12.5 rad/s) and leans the pad more   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
+    const PW = ACT_BRAND.pins ? 14 : 9, pr = Math.max(0, Math.sin(t * PW)), pl = Math.max(0, -Math.sin(t * PW)), lean = Math.sin(t * (ACT_BRAND.pins ? 5 : 4));   // Dec 11 (hands measured in his body frame: the play_game insert 0.18-0.30 m / 0.6 s, at the gate): the insert's player mashes the buttons faster (12.5 rad/s) and leans the pad more   // the player leans the pad left / right with the jumps on the TV (Dec 10: in the ROOM shot too: its thumbs alone measured 0.18-0.20 m / 0.6 s at every act time = idle at the gate limit, nintendo2 shot 9)
     btns[0].position.y = 0.04 - 0.012 * pr; btns[1].position.y = 0.04 - 0.012 * pl;
-    const LEAN = ACT_BRAND.pins ? 0.09 : 0.13;      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
+    const LEAN = ACT_BRAND.pins ? 0.12 : 0.13;      // Dec 10: the room shot leans the pad twice as far (hands counter-moving 0.26 m): the measured motion was 0.17-0.29 m / 0.6 s, at the idle limit
     const rT = world(c, new Vec(hp.x + 0.1 * PS, hp.y + (0.05 - 0.07 * pr) * PS + LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0))), lT = world(c, new Vec(hp.x - 0.1 * PS, hp.y + (0.05 - 0.07 * pl) * PS - LEAN * lean, hp.z + 0.02 * PS + (ACT_BRAND.pins ? 0.1 : 0)));
     armW(hero, "r", rT, [1, -0.6, -0.1]); armW(hero, "l", lT, [-1, -0.6, -0.1]); if (rig) pad.position.add(rig.set(lT, rT));
     return { pose: "stand", t, expr: he };

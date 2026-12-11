@@ -266,5 +266,16 @@ export function probeFrame(p: ProbeIn) {
   { const sg: unknown[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || !(o.userData.sign || (o.userData.popup && o.userData.txt))) return; const nb = ndcPlate(m, cam); if (!nb.front) return; sg.push({ kind: "board", txt: String(o.userData.sign ?? o.userData.txt), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)) }); });
     const wt = (scene.userData.wallTextStat as { vis?: number[][] } | undefined)?.vis ?? []; for (const w of wt) sg.push({ kind: "wall", txt: "wall name", box: [w[0], w[2], w[1], w[3]] });      // vis is [x0, x1, y0, y1]
     out.signBoxes = sg; }
+  // ---- Dec 11 (nintendo229 shot 1: the carried desk top seen EDGE-ON at his chest, one flat grey-red bar across the whole frame): a thin planar slab (smallest local extent < 25% of the next) whose plane the lens sees within 10 degrees of edge-on and that spans > 35% of the frame width while staying under 10% of its height
+  { let best = 0, who = "", bh = 0; const cs = new Set<THREE.Object3D>(p.cards), hs = new Set<THREE.Object3D>(); if (hero) hero.root.traverse((o) => hs.add(o));
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || hs.has(o) || cs.has(o) || m.userData.noOcc || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; const gt = m.geometry?.type ?? ""; if (gt !== "BoxGeometry") return;
+      const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && ((mt.transparent && mt.opacity < 0.5) || mt.side === THREE.BackSide)) return;
+      const gp = (m.geometry as THREE.BoxGeometry).parameters, ax = [gp.width, gp.height, gp.depth], sc = new THREE.Vector3(); m.getWorldScale(sc); const dim = [ax[0] * sc.x, ax[1] * sc.y, ax[2] * sc.z], idx = [0, 1, 2].sort((a, b) => dim[a] - dim[b]);
+      if (dim[idx[0]] > 0.25 * dim[idx[1]] || Math.max(...dim) > BIG || Math.max(...dim) < 0.5) return;
+      const nrm = new THREE.Vector3(idx[0] === 0 ? 1 : 0, idx[0] === 1 ? 1 : 0, idx[0] === 2 ? 1 : 0).transformDirection(m.matrixWorld), c0 = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), vd = c0.clone().sub(cam.position).normalize();
+      if (Math.abs(nrm.dot(vd)) > Math.sin(Math.PI / 18)) return;
+      const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front) return; const w = (Math.min(1, nb.x1) - Math.max(-1, nb.x0)) / 2, h = (Math.min(1, nb.y1) - Math.max(-1, nb.y0)) / 2;
+      if (w > best && h < 0.1) { best = w; bh = h; who = (m.name || m.parent?.name || "slab").toString().slice(0, 24); } });
+    out.slab = { w: +best.toFixed(2), h: +bh.toFixed(2), name: who }; }
   console.log("AHPROBE " + JSON.stringify(out));
 }

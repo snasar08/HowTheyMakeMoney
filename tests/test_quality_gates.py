@@ -550,3 +550,11 @@ def test_idle_is_judged_on_the_hands_in_his_body_frame():
         import pytest; pytest.skip("no node")
     src = (pathlib.Path(__file__).resolve().parent.parent / "toon" / "src" / "videos" / "afterhour" / "probe.ts").read_text(encoding="utf-8")
     assert "worldToLocal(l)" in src and "swayAdd" not in src and "m: [m.x, m.y, m.z]" in src
+
+
+def test_edge_on_slab_is_a_fail():
+    """Dec 11 (nintendo229 shot 1: the carried desk top seen edge-on = one flat bar across the frame): probe.slab = the widest thin planar box seen within 10 deg of edge-on"""
+    bar = {"f": 89, "shot": 1, "slab": {"w": 0.9, "h": 0.04, "name": "desk"}}
+    small = {"f": 90, "shot": 2, "slab": {"w": 0.2, "h": 0.03, "name": "shelf"}}
+    none = {"f": 91, "shot": 3, "slab": {"w": 0.0, "h": 0.0, "name": ""}}
+    assert [(f["rule"], f["shot"]) for f in qg.check_slab([bar, small, none])] == [("edge_on_slab", 1)]
