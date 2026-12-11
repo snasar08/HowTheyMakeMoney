@@ -372,7 +372,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
     if live:
         plan["live"] = True
         plan["live_field"] = home["field"]
-        plan["live_zones"] = room_kits.live_zones(script, home["field"], home["theme"])      # Dec 9: his place track (3-4 zones of his world); ah_build / live_place_track moves each line to the zone it talks about
+        plan["live_zones"] = room_kits.live_zones(script, home["field"], home["theme"], skin=hero.get("skin"), sport=zone_sport(script, hero))      # Dec 9: his place track (3-4 zones of his world); ah_build / live_place_track moves each line to the zone it talks about
         if live_rep:
             plan["live_rep"] = live_rep       # the same brand's room again right after itself: ah_build swaps the camera side
     if script.get("format") == "pov":
@@ -2198,8 +2198,22 @@ def live_picture_cycle(shots: list) -> int:
     return n
 
 
-ZONE_DIM = {"mirror": 0.7, "studio": 0.25, "bus": 0.4, "gym": 0.8, "press": 0.5, "board": 0.8, "lab": 0.8, "edit": 0.25}      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
-#      # the zone's light on the singer (act.dim: the spotlight + its pool); the home room / a pitch keep full light
+from .room_kits import ZONE_LIGHT as ZONE_DIM, FACE_LIGHT_K, FACE_ZONE_MIN, skin_luma, zone_face_luma      # noqa: E402  (the zone light strengths + the face-luma model live in room_kits: live_zones needs them)
+
+
+def zone_sport(script: dict | None, hero: dict | None) -> str | None:
+    """Dec 10 (Jokic: his field zone was a green football pitch): the hero's sport for the field zone's floor (ah_actions.detect_sport on the script's role line, name, words and sets; None for a non-athlete)"""
+    script = script or {}
+    sets = {sc.get("visual", {}).get("set") for sc in script.get("scenes", []) if isinstance(sc, dict)}
+    athlete = bool(sets & {"court", "pitch", "field", "diamond", "gridiron", "tennis", "golf", "pool", "rink"}) or (hero or {}).get("kit") in ("bball", "soccer", "baseball", "football")
+    alltxt = " ".join(str(sc.get("text") or sc.get("line") or "") for sc in script.get("scenes", []) if isinstance(sc, dict))
+    role_line = " ".join(str(script.get(k) or "") for k in ("name_card", "name_sub"))
+    try:
+        return ah_actions.detect_sport(role_line, ah_hero_tokens(script, {"slug": script.get("slug")}), alltxt, {x for x in sets if x}, athlete, {})
+    except Exception:  # noqa: BLE001
+        return None
+
+
 ZONE_AUDIENCE = ("field", "press")      # zones where a crowd of fans can stand behind the picture (the home room keeps its own)
 LIVE_PARTNER_ACTS = ("handshake_deal", "hire", "staff_in", "ring_bell")      # = quality_gates.PARTNER_ACTS
 LIVE_ZONE_RUN = 2        # never more than this many non-insert shots in a row in one zone
@@ -2572,7 +2586,10 @@ def room_kits_mod():
 
 
 def live_zone_allows(act_kind: str | None, zone: dict | None) -> bool:
-    """Dec 10 (Sam, Messi sheet: a desk and chair on the grass pitch): an indoor-only act (desk, board, screen, counter) never plays in an outdoor zone"""
+    """Dec 10 (Sam, Messi sheet: a desk and chair on the grass pitch): an indoor-only act (desk, board, screen, counter) never plays in an outdoor zone.
+    Dec 10 (Oprah): a zone whose predicted face luma (room_kits.live_zones puts it in zone["face"]) is under the gate's minimum + margin is never chosen"""
+    if zone and zone.get("kind") and float(zone.get("face", 255)) < FACE_ZONE_MIN:
+        return False
     if act_kind in INDOOR_ACTS and str((zone or {}).get("kind") or "") in OUTDOOR_ZONE_KINDS:
         return False
     if act_kind in LIVE_PARTNER_ACTS and str((zone or {}).get("kind") or "") in ZONE_AUDIENCE:      # Dec 10 (Messi shot 5: a deal partner + the press crowd = 2 faces cut by the edge in every camera): a two-person act never plays in front of an audience zone

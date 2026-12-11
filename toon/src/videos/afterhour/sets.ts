@@ -412,12 +412,12 @@ function office(): SetObj {
 // One clean warm studio that keeps getting built: 16 m wide, back wall at z -7 with the big front door (x -1.6..1.6), two side walls, floor and ceiling; the front is open for the camera.
 // Hero stands at [0,0,0]. Piece spots p1..p12 (nearest the hero first, alternating sides, the centre lane |x| < 2.4 stays free for the hero and the door), wall1..wall4 hang on the walls.
 // Dec 3 LIVE format: every person gets his own room colours (pipeline/room_kits.py live_theme); no theme = the warm studio
-export type RoomTheme = { zone?: string; wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string };
+export type RoomTheme = { zone?: string; wall?: string; trim?: string; wood?: string; stripe?: string; floorA?: string; floorB?: string; rug?: string; rug2?: string; ceil?: string; sky?: [string, string, string]; planks?: number; plant2?: string; light?: string; kit?: string; team?: string; name?: string; num?: string; main?: string; accent?: string; variant?: number; symbol?: string; sport?: string };
 let ROOM_THEME: RoomTheme = {};
 // ---------- Dec 9 LIVE PLACE TRACK: the zones of a person's world (RoomTheme.zone). The planner (pipeline/toon.py live_place_track) moves a line to the zone it talks about; each zone has its own DECOR and palette (the person's real colours, set by pipeline/room_kits.py ZONE_LOOK).
 // Everything sits on the walls / far sides (|x| >= 6.3 or the back wall at |x| >= 2.4): the floor spots p1..p12, the hero rug and the door lane stay free. Plain shapes and colours only, no logos.
 const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
-const ZONE_LIGHT: Record<string, [string, number, number]> = { mirror: ["#ff9fb8", 0.55, 1.0], studio: ["#4f6cff", 0.75, 0.3], bus: ["#ff9a3c", 0.7, 0.5], gym: ["#d8f0ff", 0.4, 0.9], press: ["#7f90ff", 0.55, 0.6], field: ["#fff2c0", 0.3, 1.1], board: ["#ffffff", 0, 0.9], lab: ["#e8f4ff", 0.3, 0.95], edit: ["#5a5aff", 0.7, 0.3] };      // [tint, how far toward it, strength]
+const ZONE_LIGHT: Record<string, [string, number, number]> = { mirror: ["#ff9fb8", 0.4, 1.0], studio: ["#ffd08a", 0.3, 0.9], bus: ["#9fe8d8", 0.3, 0.9], gym: ["#d8f0ff", 0.3, 1.0], press: ["#d6a8ff", 0.3, 0.95], field: ["#fff2c0", 0.3, 1.0], board: ["#ffffff", 0, 0.9], lab: ["#e8f4ff", 0.3, 0.95], edit: ["#9fb0ff", 0.3, 0.9] };      // [tint, how far toward it, strength]. Dec 10 (Oprah: faces luma 17-38 at strength 0.3-0.6): every strength >= 0.9, the zones differ by tint + palette + decor, never by being dark. pipeline/room_kits.py ZONE_LIGHT is the same table (tests/test_live_places.py)
 function zoneDecor(g: THREE.Group, th: RoomTheme, H: number) {
   const z = th.zone ?? "", main = th.main ?? "#7a4ab0", acc = th.accent ?? "#f0c36a", V = th.variant ?? 0, sd = V % 2 ? 1 : -1, dk = mixc("#16161c", main, 0.2), md = mixc(main, "#000000", 0.35), lt = mixc(main, "#ffffff", 0.75), pink = "#f4a6c0";
   { const root = g; g = new THREE.Group(); if (V % 2) g.scale.x = -1; root.add(g); }      // a later visit of the same zone (planner: odd variant) is the mirror image: the decor sits on the other side
@@ -467,9 +467,36 @@ function zoneDecor(g: THREE.Group, th: RoomTheme, H: number) {
     ns(bx(g, 0.95, 1.15, 0.65, T(mixc(main, "#000000", 0.5)), -6.6, 0.58, 1.5)); ns(bx(g, 1.0, 0.08, 0.7, T(acc), -6.6, 1.17, 1.5)); for (let i = 0; i < 3; i++) ns(cy(g, 0.03, 0.03, 0.3, T("#15161c"), -6.8 + i * 0.15, 1.35, 1.5)); for (let i = 0; i < 3; i++) sp(g, 0.06, T("#98a0ae"), -6.8 + i * 0.15, 1.54, 1.5).castShadow = false;
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { ns(bx(g, 0.55, 0.12, 0.5, T("#1f3a6e"), 6.9 - r * 0.8, 0.5, -3.6 + i * 1.6)); ns(bx(g, 0.55, 0.6, 0.1, T("#1f3a6e"), 7.15 - r * 0.8, 0.85, -3.6 + i * 1.6)); }
     for (const dx of [-0.25, 0, 0.25]) ns(bx(g, 0.04, 1.4, 0.04, T("#15161c"), 6.2 + dx, 0.7, 3.6)); ns(bx(g, 0.5, 0.35, 0.4, T("#23262d"), 6.2, 1.55, 3.6)); glow(g, 0.06, 0.06, 0.04, "#ff3a3a", 6.0, 1.7, 3.8, 2.4);
-  } else if (z === "field") {        // a pitch: grass with white lines, goal frames, stands with fans in the team colours on both sides
-    plane(g, 15.8, 21.8, new THREE.MeshBasicMaterial({ map: canvasTex(256, 360, (c) => { c.fillStyle = "#3fa24f"; c.fillRect(0, 0, 256, 360); for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? "#3a9a4a" : "#46ab57"; c.fillRect(0, i * 40, 256, 40); } c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(10, 10, 236, 340); c.beginPath(); c.moveTo(10, 180); c.lineTo(246, 180); c.stroke(); c.beginPath(); c.arc(128, 180, 40, 0, PI * 2); c.stroke(); c.strokeRect(70, 10, 116, 50); }), toneMapped: false }), 0, 0.03, 3.0);
-    for (const sx of [-1, 1]) ns(bx(g, 0.12, 1.9, 0.12, T("#f4f4f4"), sx * 1.7, 0.95, -6.5)); ns(bx(g, 3.5, 0.12, 0.12, T("#f4f4f4"), 0, 1.9, -6.5)); ns(bx(g, 3.5, 1.9, 0.04, T("#e8eef2"), 0, 0.95, -6.95)).castShadow = false;
+  } else if (z === "field") {        // the floor of HIS sport (wood court / hard court / ice / tartan / grass), goal or hoop at the far end, stands with fans in the team colours on both sides
+    const sport = th.sport ?? "", W = 256, Hh = 360, fa = th.floorA ?? "#3fa24f", fb = th.floorB ?? "#3a9a4a";
+    const floorTex = canvasTex(W, Hh, (c) => {
+      c.fillStyle = fa; c.fillRect(0, 0, W, Hh);
+      if (sport === "basketball") {        // parquet: long boards, the key in his colour, free-throw circle, three-point arc, centre line
+        for (let i = 0; i < 22; i++) { c.fillStyle = i % 2 ? fb : mixc(fa, "#ffffff", 0.08); c.fillRect(i * 12, 0, 12, Hh); }
+        c.fillStyle = mixc(main, "#c99a5b", 0.55); c.fillRect(88, 10, 80, 108);
+        c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(10, 10, 236, 340); c.strokeRect(88, 10, 80, 108);
+        c.beginPath(); c.arc(128, 118, 40, 0, PI); c.stroke(); c.beginPath(); c.arc(128, 10, 120, 0.18 * PI, 0.82 * PI); c.stroke(); c.beginPath(); c.moveTo(10, 180); c.lineTo(246, 180); c.stroke(); c.beginPath(); c.arc(128, 180, 32, 0, PI * 2); c.stroke();
+      } else if (sport === "tennis") {        // hard court: blue inner court on a green surround, white lines
+        c.fillStyle = "#4f9a63"; c.fillRect(0, 0, W, Hh); c.fillStyle = fa; c.fillRect(30, 30, 196, 300);
+        c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.strokeRect(30, 30, 196, 300); c.strokeRect(50, 30, 156, 300); c.beginPath(); c.moveTo(50, 110); c.lineTo(206, 110); c.moveTo(50, 250); c.lineTo(206, 250); c.moveTo(128, 110); c.lineTo(128, 250); c.moveTo(30, 180); c.lineTo(226, 180); c.stroke();
+      } else if (sport === "hockey") {        // ice: red centre line + circle, blue lines, red goal line
+        c.strokeStyle = "#d23a3a"; c.lineWidth = 6; c.beginPath(); c.moveTo(10, 180); c.lineTo(246, 180); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(128, 180, 30, 0, PI * 2); c.stroke(); c.beginPath(); c.moveTo(10, 30); c.lineTo(246, 30); c.stroke();
+        c.strokeStyle = "#3a6fd2"; c.lineWidth = 6; for (const y of [110, 250]) { c.beginPath(); c.moveTo(10, y); c.lineTo(246, y); c.stroke(); }
+        c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.strokeRect(6, 6, 244, 348);
+      } else if (sport === "track") {        // tartan with white lane lines
+        c.strokeStyle = "#ffffff"; c.lineWidth = 3; for (let i = 0; i <= 8; i++) { c.beginPath(); c.moveTo(20 + i * 27, 0); c.lineTo(20 + i * 27, Hh); c.stroke(); }
+      } else {        // grass: mown stripes, white lines, a penalty box
+        for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? fb : mixc(fa, "#ffffff", 0.06); c.fillRect(0, i * 40, W, 40); }
+        c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(10, 10, 236, 340); c.beginPath(); c.moveTo(10, 180); c.lineTo(246, 180); c.stroke(); c.beginPath(); c.arc(128, 180, 40, 0, PI * 2); c.stroke(); c.strokeRect(70, 10, 116, 50);
+      }
+    });
+    plane(g, 15.8, 21.8, new THREE.MeshBasicMaterial({ map: floorTex, toneMapped: false }), 0, 0.03, 3.0);
+    if (sport === "basketball") {        // a hoop at the far end: pole, backboard, orange rim (no football goal on a basketball court)
+      ns(bx(g, 0.14, 3.6, 0.14, T("#2a2d38"), 0, 1.8, -7.2)); ns(bx(g, 1.8, 1.05, 0.06, T("#eaf2fa"), 0, 3.35, -6.95)).castShadow = false; ns(bx(g, 0.6, 0.45, 0.02, T("#c0d0e0"), 0, 3.2, -6.9));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.025, 8, 24), T("#ff6a1f")); rim.rotation.x = PI / 2; rim.position.set(0, 3.05, -6.65); g.add(rim);
+    } else {
+      for (const sx of [-1, 1]) ns(bx(g, 0.12, 1.9, 0.12, T("#f4f4f4"), sx * 1.7, 0.95, -6.5)); ns(bx(g, 3.5, 0.12, 0.12, T("#f4f4f4"), 0, 1.9, -6.5)); ns(bx(g, 3.5, 1.9, 0.04, T("#e8eef2"), 0, 0.95, -6.95)).castShadow = false;
+    }
     for (const sx of [-1, 1]) for (let t = 0; t < 4; t++) { ns(bx(g, 1.2, 0.5 + t * 0.5, 11, T(t % 2 ? main : mixc(main, "#ffffff", 0.2)), sx * (7.4 - t * 0.35), (0.5 + t * 0.5) / 2, 1.5)); for (let i = 0; i < 9; i++) sp(g, 0.16, T([main, acc, "#ffffff", "#2a2a3a", "#c68642"][(i + t) % 5]), sx * (7.2 - t * 0.35), 0.75 + t * 0.5, -3.2 + i * 1.2).castShadow = false; }
   } else if (z === "board") {        // boardroom: two wall screens with charts in his colours, a long credenza, chairs
     for (const sx of [-1, 1]) { ns(bx(g, 4.8, 2.7, 0.1, T("#14161c"), sx * 4.9, 2.5, -6.93)); vplane(g, 4.6, 2.5, tex(256, 128, (c) => { c.fillStyle = "#0e1424"; c.fillRect(0, 0, 256, 128); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? acc : main; const h = 20 + ((i * 37 + V * 13) % 80); c.fillRect(14 + i * 29, 118 - h, 22, h); } c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.beginPath(); c.moveTo(10, 100); c.lineTo(246, 30); c.stroke(); }), sx * 4.9, 2.5, -6.85); }
