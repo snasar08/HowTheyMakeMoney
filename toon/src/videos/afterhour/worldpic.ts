@@ -327,7 +327,8 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const Re = orb ? 7 : 5, cyH = orb ? Re + 6.5 : ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
     cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
     sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
-    let wide = { c: [0, cyH, 3] as V3, hw: 9.5, hh: 9.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
+    let wide = { c: [0, cyH, 3] as V3, hw: 9.5, hh: 9.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here
+    const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
     let oq: Piece["q"], omain: THREE.Object3D[] = [e];
     if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
       const Ht = clamp(ln.qv! / 6.371e6 * Re, 0.5, Re * 3), tl = new THREE.Group(), nS = Math.max(4, Math.round(Ht / 0.6)), U = F(phi, 1, 0), Cm = F(phi, 0, 1);

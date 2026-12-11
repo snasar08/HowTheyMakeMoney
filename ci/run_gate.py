@@ -135,6 +135,23 @@ def main() -> int:
     tick("gate done")
     fl = qg.quick_frames(qg.parse_frames(frames), shots) if v.get("quick") else qg.parse_frames(frames)
     n = sheet(prefix, fl, f"{prefix}sheet.jpg")
+    try:      # Dec 11 (WORLD run 48730037269: worldpic.ts threw "detail is not defined", every still failed, the probe was empty and the gate said 0 fails): a reel whose stills or probe are missing FAILS
+        pr = json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
+    except Exception:
+        pr = None
+    if n < len(fl) or not pr:
+        v["ok"] = False
+        v["fails"] = [{"rule": "render_failed", "stills": n, "expected": len(fl), "probe": len(pr or [])}] + list(v.get("fails") or [])
+        gp = Path(f"{prefix}gates.json")
+        if gp.exists():
+            try:
+                g = json.loads(gp.read_text(encoding="utf-8"))
+                if isinstance(g, dict):
+                    g["ok"] = False; g["fails"] = v["fails"]
+                    gp.write_text(json.dumps(g, indent=1, default=str), encoding="utf-8")
+            except Exception:
+                pass
+        print(f"[gate] render_failed: {n}/{len(fl)} stills, probe {len(pr or [])}", flush=True)
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0
 
