@@ -1,9 +1,16 @@
-"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false}
+"""Cloud / local gate job: reads ci/gate_job.json {"props": "...", "prefix": "gate_out/g_", "frames": "1,2,3" or "auto", "rounds": 1, "quick": false, "search": false}
 and runs `pipeline.quality_gates.run_loop` on that props file, then tiles the stills into <prefix>sheet.jpg (170x302, 8 per row).
 Stills only: no voice / TTS (the props carry the shot timings), no upload, no posting, no secrets.
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
+Job time + plan + search (Dec 11, BUILD, ported from LIVE / WORLD): {"budget_min": 32, "plan": true, "search": true}
+  "script": "content/scripts/NNN-x.json" on a reel: the job PLANS the reel itself with the CURRENT planner (toon.make_plan + ah_shots(search=False), the way the local gate does) and writes the props to the reel's "props" path before anything else;
+    the committed props file is then only the fallback when the planner raises. "plan": the BUILD plan rules (quality_gates.check_hero_acts + check_calibration: no render needed) run on the props BEFORE any render and are written to <prefix>plan.json
+    ([plan] lines); the gate's run_loop applies the same rules to the verdict. Props are written with SHOT_SEARCH=0 (no render at plan time).
+  "search": the plan-time render search (shot_search.run_build) runs first under the budget: it stops when its next chunk of candidates plus the confirm render would pass the budget (the worst shots are served first, the best plan so far stays),
+  RENDER_SLOTS (set by the workflow, 3) = parallel stills.mjs processes for the search AND the confirm render. Writes <prefix>search.json and <prefix>props_searched.json; the log prints [budget] lines with the time each phase took.
+  A reel whose stills are missing or whose probe is empty FAILS (rule render_failed), it never passes as "0 fails".
 usage: python ci/run_gate.py [ci/gate_job.json] [--reel N]    run reel N (default 0)
        python ci/run_gate.py [ci/gate_job.json] --matrix      print the GitHub Actions matrix {"include": [{"idx": 0, "name": "..."}, ...]}
        python ci/run_gate.py [ci/gate_job.json] --prefix N    print reel N's prefix"""
@@ -11,7 +18,10 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
+
+T0 = time.time()      # the job's clock: "budget_min" (default 32) is the wall time of THIS script; the runner's setup and the collect step take ~6 more, so a job stays under 40 min
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import quality_gates as qg  # noqa: E402
@@ -65,12 +75,49 @@ def main() -> int:
             print(job["prefix"])
             return 0
         props, prefix = job["props"], job["prefix"]
+        if job.get("script"):      # plan with the current planner (search-free: the search below is the render step)
+            try:
+                from pipeline import toon
+                d = json.loads(Path(job["script"]).read_text(encoding="utf-8"))
+                pl = toon.make_plan(d)
+                sh = toon.ah_shots(pl, search=False)
+                Path(props).parent.mkdir(parents=True, exist_ok=True)
+                Path(props).write_text(json.dumps({"plan": pl, "ah": {"shots": sh}}), encoding="utf-8")
+                print(f"[plan] {job['script']}: planned with the current planner ({len(sh)} shots)", flush=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"[plan] planner failed ({type(e).__name__}: {e}); the committed props stay", flush=True)
         assert Path(props).is_file(), f"props file not found: {props}"
         props, prefix = str(Path(props).resolve()), str(Path(prefix).resolve()) + ("/" if prefix.endswith("/") else "")      # stills.mjs runs in toon/: relative paths would not resolve
         shots = json.loads(Path(props).read_text(encoding="utf-8"))["ah"]["shots"]
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
+    budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
+    slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
+    Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+    plan_fails: list = []
+    if job.get("plan"):      # the plan rules on the props' own plan + shots (no render): a fail is reported in <prefix>plan.json and stays in the verdict
+        try:
+            pj = json.loads(Path(props).read_text(encoding="utf-8"))
+            plan_fails = list(qg.check_hero_acts(pj["ah"]["shots"], (pj.get("plan") or {}).get("scenes") or [])) + list(qg.check_calibration(pj["ah"]["shots"]))
+        except Exception as e:  # noqa: BLE001
+            print(f"[plan] skipped: {type(e).__name__}: {e}", flush=True)
+        Path(f"{prefix}plan.json").write_text(json.dumps({"fails": plan_fails}, indent=1, default=str), encoding="utf-8")
+        print(f"[plan] {len(plan_fails)} plan-rule fails", flush=True)
+        tick("plan done")
+    if job.get("search"):      # the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
+        from pipeline import shot_search as ss
+        pj = json.loads(Path(props).read_text(encoding="utf-8"))
+        sh0 = pj["ah"]["shots"]
+        n_conf = len(qg.parse_frames(",".join(str(f) for f in qg.auto_frames(sh0)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
+        rep = ss.run_build(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        Path(props).write_text(json.dumps(pj), encoding="utf-8")
+        Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
+        Path(f"{prefix}search.json").write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
+        print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("changed", "unresolved", "failing", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still", "alts_changed")}, default=str), flush=True)
+        shots = pj["ah"]["shots"]
+        tick("search done")
     frames = job.get("frames", "auto")
     if frames == "auto":      # two frames per shot (25% and 60%; the first of a card shot after its count-up settles: quality_gates.auto_frames), the same set the local gate runs use
         frames = ",".join(str(f) for f in qg.auto_frames(shots))
@@ -78,8 +125,29 @@ def main() -> int:
         os.environ["QG_QUICK"] = "1"
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     v = qg.run_loop(props, prefix, str(frames), rounds=int(job.get("rounds", 1)))
+    tick("gate done")
     fl = qg.quick_frames(qg.parse_frames(frames), shots) if v.get("quick") else qg.parse_frames(frames)
     n = sheet(prefix, fl, f"{prefix}sheet.jpg")
+    try:      # (WORLD run 48730037269: a renderer exception made every still fail, the probe was empty and the gate said 0 fails): a reel whose stills or probe are missing FAILS
+        pr = json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
+    except Exception:
+        pr = None
+    extra = ([{"rule": "render_failed", "shot": -1, "stills": n, "expected": len(fl), "probe": len(pr or [])}] if (n < len(fl) or not pr) else [])      # (the plan rules are already in run_loop's verdict)
+    if extra:
+        v["ok"] = False
+        v["fails"] = extra + list(v.get("fails") or [])
+        gp = Path(f"{prefix}gates.json")
+        if gp.exists():
+            try:
+                g = json.loads(gp.read_text(encoding="utf-8"))
+                if isinstance(g, dict):
+                    g["ok"] = False
+                    g["fails"] = v["fails"]
+                    gp.write_text(json.dumps(g, indent=1, default=str), encoding="utf-8")
+            except Exception:
+                pass
+        if n < len(fl) or not pr:
+            print(f"[gate] render_failed: {n}/{len(fl)} stills, probe {len(pr or [])}", flush=True)
     print(json.dumps({"ok": v["ok"], "quick": v.get("quick"), "stills": n, "fails": v["fails"][:30], "summary": v["summary"]}, indent=1, default=str))
     return 0
 

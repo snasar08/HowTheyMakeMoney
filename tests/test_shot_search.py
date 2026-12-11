@@ -186,3 +186,20 @@ def test_the_gate_fails_a_hero_shot_with_no_judged_frame():
 def test_plan_check_reports_the_plan_rules_of_a_build_reel():
     res = plan_check.run(str(ROOT / "content/scripts/229-build-nintendo.json"), "build")
     assert not [m for m in res["missing"] if m["kind"] in ("hero_idle_act", "hero_act_line", "carry_far")]
+
+
+def test_a_passed_deadline_stops_the_search_and_keeps_the_plan(tmp_path):
+    import time
+    plan, shots = _plan()
+    before = copy.deepcopy(shots)
+    fake = Fake()
+    rep = _run(shots, plan, tmp_path, fake, deadline=time.time() - 1)      # the clock is over before the first chunk: nothing renders
+    assert fake.calls == 0 and shots == before and rep.get("skipped", 0) > 0 and "stopped" in rep
+
+
+def test_the_confirm_render_is_reserved_inside_the_deadline(tmp_path):
+    import time
+    plan, shots = _plan()
+    fake = Fake()
+    rep = _run(shots, plan, tmp_path, fake, deadline=time.time() + 60, confirm_frames=10 ** 4)      # the confirm alone would need hours: no chunk fits
+    assert fake.calls == 0 and rep.get("skipped", 0) > 0

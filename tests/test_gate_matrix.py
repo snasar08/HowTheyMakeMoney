@@ -43,3 +43,18 @@ def test_cli_matrix_and_bad_job(tmp_path):
     j.write_text(json.dumps({"reels": [{"props": "nope.json"}], "prefix": "o/g_"}))
     bad = subprocess.run([sys.executable, str(ROOT / "ci" / "run_gate.py"), str(j)], capture_output=True, text=True, cwd=ROOT)
     assert bad.returncode == 2
+
+
+def test_build_job_plans_searches_and_lists_the_three_current_scripts():
+    job = json.loads((ROOT / "ci" / "gate_job.json").read_text(encoding="utf-8"))
+    r = run_gate.reels(job)
+    assert [x["name"] for x in r] == ["nintendo229", "ikea230", "spotify231"]
+    for x in r:
+        assert x["plan"] and x["search"] and 0 < x["budget_min"] <= 34 and (ROOT / x["script"]).is_file() and (ROOT / x["props"]).is_file()
+        pj = json.loads((ROOT / x["props"]).read_text(encoding="utf-8"))
+        assert pj["plan"].get("build") and pj["ah"]["shots"]
+
+
+def test_workflow_gives_the_job_render_slots_and_collects_search_files():
+    y = (ROOT / ".github" / "workflows" / "style-gate.yml").read_text(encoding="utf-8")
+    assert "RENDER_SLOTS: 3" in y and "gate_out/*search.json" in y and "gate_out/*props_searched.json" in y
