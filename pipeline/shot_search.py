@@ -404,7 +404,7 @@ def hands_variants_fn(plan: dict):
         cur_v = (arg0.get("view"), 0)
 
         def views_for(sub: str) -> list:
-            vs = [(v, 0) for v in hands._views_for(kind, False) if hands.view_ok(v) and hands.insert_ok(v, base) and not (sub and hands_obj.fore_bad(v, base, sub, pkg))]
+            vs = [(v, 0) for v in hands._views_for(kind, False, sub or "") if hands.view_ok(v) and hands.insert_ok(v, base) and not (sub and hands_obj.fore_bad(v, base, sub, pkg))]
             if base == "pour":
                 vs = [(v, h) for v, h in vs if hands.pour_side_ok(v)] or vs
             vs = [x for x in vs if x != cur_v]

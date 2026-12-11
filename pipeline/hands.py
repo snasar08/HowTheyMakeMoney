@@ -958,11 +958,20 @@ def pour_side_ok(view: str) -> bool:
     return not (vx > 0 and abs(vz) < POUR_HANDLE_CONE * vx)
 
 
-def _views_for(kind: str, mid: bool) -> list:
+LOW_FLAT = {("serve", "hold"), ("open", "lid")}      # Dec 11: the hand steps whose two hands stay at one height (the table-height cameras see them flank the object); every other serve / pour / open step lifts one hand above the work
+
+
+def low_flat(base: str, sub: str) -> bool:
+    return (base, sub) in LOW_FLAT
+
+
+def _views_for(kind: str, mid: bool, sub: str | None = None) -> list:
     """The cameras an act twin may use: a close-up from the close list (25-45 deg above the object; the steeper fallback list only when none of those can frame this object), a result from the mid list (a THROW result is the whole room: wide)."""
     if not mid:
         base = kind[len(ACT_PREFIX):] if kind.startswith(ACT_PREFIX) else kind
         low = [v for v in CLOSE_LOW if view_ok(v) and insert_ok(v, base)]
+        if sub is not None and base in ("serve", "pour", "open") and not low_flat(base, sub):      # Dec 11 (tea24 shot 2: a table-height camera saw the tea bag hand lifted above the cup, its sleeve across the top): a step whose hands work at different heights is shot from above
+            low = []
         views = CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
         if base == "pour":
             views = [v for v in views if pour_side_ok(v)] or views                  # Dec 10: a pour is shot from the side / the spout side, never from behind the kettle
@@ -1068,7 +1077,7 @@ def ah_hands(shots: list, plan: dict) -> None:
             if result:
                 a["off"] = round(max(0, (s["a"] - shots[g[1]]["a"]) / 30), 3) if base == "hand_throw" and len(g) > 1 else 0   # the result twin starts at its own outcome time (a throw: the flight, then the landing)
             hs = -1 if n_mid % 2 == 0 else 1
-            cands = mid_cands(hs, mid_heads, tuple(mid_used), base[len(ACT_PREFIX):]) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result)
+            cands = mid_cands(hs, mid_heads, tuple(mid_used), base[len(ACT_PREFIX):]) if result and not a["kind"].startswith("hand_throw") else _views_for(a["kind"], result, sub_pre or "")
             if result and base == "hand_pour":      # Dec 10 (hands2 / hands3 spout_hidden + spout_away on the pour mids): a pour result never looks from the vessel's handle side either
                 cands = [v for v in cands if pour_side_ok(v)] or cands
             adj = bool(not result and last_ins and last_ins[0] == idx - 1 and last_ins[1] == base)
