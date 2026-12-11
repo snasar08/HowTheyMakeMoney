@@ -1,0 +1,116 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 7,
+   "frame": 357,
+   "detail": "face 71 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 7,
+   "frame": 373,
+   "detail": "face 72 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 492,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 18,
+   "frame": 834,
+   "detail": "motion 0.01 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 18,
+   "frame": 846,
+   "detail": "motion 0.006 m / 0.6 s, body 0 m, hands 0.08 m from any prop"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 17,
+   "frame": 809,
+   "detail": "acted cut of 'count_cash': lens about 18 deg above his mouth + head bent 28 deg = 46 (> 34): the top of his head (back_view); lower the camera (alt.dy)"
+  },
+  {
+   "rule": "act_run_look",
+   "shot": 14,
+   "frame": 659,
+   "detail": "shot 14 repeats act 'sign_at_desk' right after shot 13 in a zone of the same colour with a similar camera: another zone colour or the opposite camera side + another size"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 8,
+   "frame": 391,
+   "detail": "shot 8 repeats act 'raise_trophy' within 3 cuts of shot 7 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 10,
+   "frame": 481,
+   "detail": "shot 10 repeats act 'shoot' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 14,
+   "frame": 659,
+   "detail": "shot 14 repeats act 'sign_at_desk' within 3 cuts of shot 13 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 17,
+   "frame": 809,
+   "detail": "shot 17 repeats act 'count_cash' within 3 cuts of shot 15 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 7,
+   "frame": 373,
+   "detail": "torso hue 125 sat 0.66 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 357,
+   "detail": "face 71 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 7,
+   "frame": 373,
+   "detail": "face 72 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 735,
+   "detail": "shot 15 looks like shot 14: blurred-picture difference 32.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 818,
+   "detail": "shot 17 looks like shot 7: blurred-picture difference 28.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 34,
+  "hero_pct_median": 61.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 1
+ },
+ "round": 1,
+ "quick": false
+}
