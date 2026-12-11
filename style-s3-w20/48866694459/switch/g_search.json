@@ -1,0 +1,46 @@
+{
+ "baseline": {
+  "repeated_shot": 3
+ },
+ "accepted": [
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  7
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "repeated_shot": 2
+ },
+ "why": {
+  "2": [
+   "repeated_shot"
+  ],
+  "7": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 12,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 548.4,
+ "per_still": 17.9
+}
