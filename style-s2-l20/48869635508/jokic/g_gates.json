@@ -1,0 +1,146 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 357,
+   "detail": "mid cut: arms 0.152 m / 0.6 s (body-relative), body 0.5 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 492,
+   "detail": "face cut: arms 0.12 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 507,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 670,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.36 m, hands 0.39 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 686,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0.59 m, hands 0.39 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 17,
+   "frame": 813,
+   "detail": "his head box [-1.302, -0.441, 0.499, 0.664] is only 83% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 818,
+   "detail": "face cut: arms 0.113 m / 0.6 s (body-relative), body 0.94 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "back_view",
+   "shot": 17,
+   "frame": 818,
+   "detail": "top-down: the lens is 6 deg above his head and his head is bent 29 deg down (sum > 34): we see the top of his head, not his face"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 34.5,
+  "hero_pct_median": 64.6,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 8,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     17
+    ],
+    "face_cut": [
+     17
+    ],
+    "idle": [
+     7,
+     9,
+     10,
+     14,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 17: face picture nearer (dk 0.85)",
+    "shot 7: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 10: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 14: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 17: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 7: the fix is undone - it would break plan rule 'act_idle_plan' at shot 7",
+    "shot 10: the fix is undone - it would break plan rule 'act_idle_plan' at shot 10",
+    "shot 14: the fix is undone - it would break plan rule 'act_run_look' at shot 14",
+    "shot 17: the fix is undone - it would break plan rule 'act_type_repeat' at shot 17",
+    "shot 7: IDLE - the act changes to 'dribble' (the start could not cure it without breaking a plan rule)",
+    "shot 9: IDLE - the act changes to 'layup' (the start could not cure it without breaking a plan rule)",
+    "shot 14: IDLE - the act changes to 'shoot' (the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     5,
+     7,
+     17
+    ],
+    "face_cut": [
+     17
+    ],
+    "idle": [
+     5,
+     7,
+     8,
+     13,
+     14,
+     17
+    ],
+    "repeated_shot": [
+     7,
+     8,
+     15
+    ],
+    "text_off_screen": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (14 fails) than round 0 (7): the props, verdict and stills of round 0 are kept"
+}
