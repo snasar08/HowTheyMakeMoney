@@ -81,7 +81,7 @@ def test_planner_reports_a_part_no_composition_can_solve():
                     p["payoff"] = [-0.1, -0.1, 0.1, 0.1]
                 out.append(p)
         return out
-    rep = wp.solve(props, measure=measure, limit=6, log=lambda *a: None)
+    rep = wp.solve(props, measure=measure, limit=6, demote=False, log=lambda *a: None)
     assert not rep["ok"] and [u["shot"] for u in rep["unsolvable"]] == [si] and "payoff_small" in rep["unsolvable"][0]["rules"]
 
 

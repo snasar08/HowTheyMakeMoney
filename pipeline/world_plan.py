@@ -37,7 +37,9 @@ LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1
 LADDER_AFTER = 24        # Dec 11 (w7, cloud 48752237604: redbull / switch / mms plans ended out_of_time at 580 s: a wide was declared unsolvable only after ALL 117 compositions were measured, the distance ladder came after 11 waves of 100-450 candidates): a wide whose best 24 measured compositions fail ONLY by distance (small / cropped / head at the edge) goes to the ladder at once
 LADDER_COMPS = 8        # best compositions (distinct height / place / side) of a part measured at every ladder distance
 PX_PAIRS = ((0.37, 0.48), (0.23, 0.38), (0.32, 0.42), (0.33, 0.33), (0.31, 0.30), (0.33, 0.29), (0.22, 0.08), (0.37, 0.38), (0.36, 0.39), (0.30, 0.31), (0.17, 0.39), (0.25, 0.18), (0.26, 0.37), (0.10, 0.41), (0.15, 0.36), (0.28, 0.40), (0.29, 0.51), (0.19, 0.35), (0.39, 0.69), (0.39, 0.36), (0.34, 0.66), (0.25, 0.22))      # Dec 11 (w10, cloud 48762743109: mms + redbull + switch, every shot with both numbers): (plan-time raw SSIM, the gate's graded SSIM against the earlier shots). The gate was HIGHER by +0.08 on average and by up to +0.32 (switch 10: 0.39 -> 0.69, 13: 0.34 -> 0.66, 4: 0.10 -> 0.41): the raw picture has no grade / bloom / caption, so a raw 0.30-0.39 is NOT safe
-PX_MAX = 0.28            # Dec 11 (w10): was 0.40 (a 0.05 margin under the gate's 0.45 assumed the two numbers agree). Every gate repeat of that run (0.48 / 0.51 / 0.66 / 0.69) had a raw score of 0.29-0.39: no raw score above 0.28 is trusted (tightening only: the gate's bar stays 0.45; a part that no composition under 0.28 serves takes the least similar one after SOFT_AFTER = 24          # a part whose measured compositions ALL look like an earlier shot takes the least similar one after this many were measured (a repeat never makes a part unsolvable: the render search / gate judge it)
+PX_MAX = 0.28            # Dec 11 (w10): was 0.40 (a 0.05 margin under the gate's 0.45 assumed the two numbers agree). Every gate repeat of that run (0.48 / 0.51 / 0.66 / 0.69) had a raw score of 0.29-0.39: no raw score above 0.28 is trusted (tightening only: the gate's bar stays 0.45; a part that no composition under 0.28 serves takes the least similar one after SOFT_AFTER measured, as before)
+SOFT_AFTER = 24          # a part whose measured compositions ALL look like an earlier shot takes the least similar one after this many were measured (a repeat never makes a part unsolvable: the render search / gate judge it)
+GEO_PHASES = 3          # Dec 11 (w10): a line whose wide fails only by geometry at every composition (and every distance of the ladder) may try this many act phases in all (the hero's path inside the shot decides how big the fitted frame is)
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
 
 
@@ -138,7 +140,7 @@ def verify(props: dict, measure=None) -> list:
     return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
 
 
-def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print, deadline: float | None = None) -> dict:
+def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max_runs: int = MAX_RUNS, log=print, deadline: float | None = None, demote: bool = True) -> dict:
     """(deadline = time.time() after which no further measuring run starts: the plan so far is kept, the unmeasured parts are reported as out_of_time) choose the act phase of every line and the composition of every wide / act part so the gate functions pass at plan time. Edits `props` in place; returns the report."""
     measure = measure or measure_node
     full = share(props)
@@ -170,14 +172,18 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                     pc.append(c)
     got = run([{k: v for k, v in c.items() if not k.startswith("_")} for c in pc])
     score: dict = {}
+    geo: dict = {}      # Dec 11 (w10, mms line 0: ph 1.8 won on work-rule fails, every one of its 36 measured pile-wide compositions then failed payoff_small at 4-15%; the same compositions at ph 0 filled 27%): the hero's path inside the shot is part of the fitted frame, so the act phase DOES change the wide's geometry. Second key of the phase choice: the wide's distance fails
     for c in pc:
         pr = got.get(c["id"], [])
         n = sum(1 for f in _fails(pr, c["shot"]) if f["rule"] in ACT_RULES) if pr else 99
         score[(c["_line"], c["_ph"])] = score.get((c["_line"], c["_ph"]), 0) + n
+        if parts[c["part"]]["kind"] == "wide":
+            g = (sum(1 for f in _fails(pr, c["shot"]) if f["rule"] in GEOM | EDGE) if pr else 9) * 100 - min(100, int(100 * max([qg.payoff_fill(p["payoff"], p.get("sg"), raw=True) for p in pr if p.get("payoff")] or [0.0])))
+            geo[(c["_line"], c["_ph"])] = geo.get((c["_line"], c["_ph"]), 0) + g
     order: dict = {}      # line -> the phases best first: a line whose parts no composition can solve at its best phase moves on to the next one (lego13: the wide of the pile line passed payoff_small at 1.8 s only)
     pidx: dict = {}
     for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
-        order[ln_i] = sorted(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), ph))
+        order[ln_i] = sorted(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), geo.get((ln_i, ph), 0), ph))
         pidx[ln_i] = 0
         best = order[ln_i][0]
         phase[ln_i] = best
@@ -376,15 +382,37 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                 continue
         if not need and unsolv:      # nothing passes at this act phase: the next phase of those lines (the measurements of the old phase stay under their own key)
             moved = False
-            for ln_i in sorted({u["line"] for u in unsolv if set(u["rules"]) & ACT_RULES}):      # Dec 10: only a line that fails the hero's WORK moves its act phase (mms: the payoff_small / covered lines walked 6 phases = 24 runs for nothing and the clock line ran out of runs)
-                if pidx[ln_i] + 1 < min(PHASE_TRIES, len(order[ln_i])):
+            act_lines = {u["line"] for u in unsolv if set(u["rules"]) & ACT_RULES}      # Dec 10: a line that fails the hero's WORK moves its act phase (mms: the payoff_small / covered lines walked 6 phases = 24 runs for nothing and the clock line ran out of runs)
+            geo_lines = {u["line"] for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= (GEOM | EDGE) and zoom.get(u["line"], {}).get("done")} - act_lines      # Dec 11 (w10): ... and a wide that fails only by distance at every composition AND every ladder distance: the hero's path inside the shot is part of the fitted frame, so another phase is another frame (at most GEO_PHASES in all)
+            for ln_i in sorted(act_lines | geo_lines):
+                if pidx[ln_i] + 1 < min(PHASE_TRIES if ln_i in act_lines else GEO_PHASES, len(order[ln_i])):
                     pidx[ln_i] += 1
                     phase[ln_i] = lines[ln_i]["ph"] = order[ln_i][pidx[ln_i]]
                     moved = True
+                    if ln_i in geo_lines:      # the old distance belonged to the old path: the ladder measures this phase again
+                        zoom.pop(ln_i, None)
+                        lines[ln_i]["wk"] = 1.0
                     log(f"[world_plan] line {ln_i}: no composition passes at the best act phase, trying {phase[ln_i]}")
             if moved:
                 tries.clear()
                 bad.clear()
+                continue
+        if demote and not need and unsolv:      # Dec 11 (w10, "the line gets a closer shot type"): a wide that no composition, no distance and no act phase can frame (the named thing stays under 20% of the frame whatever the camera) becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it)
+            dem = [u for u in unsolv if u["kind"] == "wide" and u["rules"] and set(u["rules"]) <= (GEOM | EDGE) and zoom.get(u["line"], {}).get("done")]
+            for u in dem:
+                pi, si = u["part"], u["shot"]
+                q = parts[pi]
+                side = [qj.get("side", 1) for qj in parts if qj["line"] == q["line"] and qj["kind"] == "act"]
+                q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1      # the line's acts stand at +-0.55 rad: 0 is 31 degrees from both
+                shots[si]["world"]["kind"] = "act"
+                off0[pi] = 0.0
+                for k in [k for k in M if k[0] == pi]:
+                    del M[k]
+                bad.difference_update({b for b in bad if b[0] == pi})
+                report.setdefault("demoted", []).append({"part": pi, "shot": si, "line": q["line"], "pic": u["pic"], "rules": u["rules"]})
+                log(f"[world_plan] shot {si} (line {q['line']}, {u['pic']}): no camera frames the wide ({','.join(u['rules'])}): it becomes an act shot")
+            if dem:
+                tries.clear()
                 continue
         if need:      # measure the next compositions of the parts that still have none that passes, then walk again
             cs = []
