@@ -566,7 +566,7 @@ def check_colour(probes: list[dict], prefix: str, shots: list[dict]) -> list[dic
             tp = [[t[0], t[1], 1] for t in shirt if len(t) >= 2]
             if not tp:
                 continue
-            skip = lambda c: False      # noqa: E731
+            skip = _chest_exclusions(im, p, ch, shots[sh], kit_rgb)      # Dec 11 (L15, cloud 48784326267 jokic 15: torso hue 70 sat 0.34 - the 10 shirt points sat on the gold number (hue 41), the bare arm and the green fan: the jersey is ONE mesh with its number / trim painted on, and a held fan / arm / table edge was drawn over some points the ray test counted as the shirt): the number / trim / skin / cash / floor exclusions stay on the shirt points too
         else:
             skip = _chest_exclusions(im, p, ch, shots[sh], kit_rgb)      # Dec 10 (Jokic: 5 false fails): what is NOT the shirt but sits at the chest points: the floor showing through, the number / trim, bare skin, held cash
         for tx, ty, _ in tp:
