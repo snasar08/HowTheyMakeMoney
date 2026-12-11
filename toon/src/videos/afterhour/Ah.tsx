@@ -185,6 +185,10 @@ const VIEWS: Record<string, { from: V3; to: V3; look: V3; blur: number }> = {
   actmidNr: { from: [1.2, 2.6, 2.4], to: [1.1, 2.56, 2.28], look: [-0.1, 1.1, 0.3], blur: 1 },
   actmidOr: { from: [2.4, 2.6, 1.8], to: [2.3, 2.56, 1.68], look: [0.2, 1.15, 0.3], blur: 1 },
   actmidPr: { from: [1.6, 2.6, 3.0], to: [1.5, 2.56, 2.88], look: [-0.1, 1.1, 0.3], blur: 1 },
+  actmidU: { from: [-1.5, 1.9, 3.2], to: [-1.4, 1.87, 3.05], look: [0.3, 1.2, 0.3], blur: 1 },
+  actmidUr: { from: [1.5, 1.9, 3.2], to: [1.4, 1.87, 3.05], look: [-0.3, 1.2, 0.3], blur: 1 },
+  actmidV: { from: [-0.9, 1.0, 3.0], to: [-0.85, 1.0, 2.85], look: [0.3, 1.2, 0.3], blur: 1 },
+  actmidVr: { from: [0.9, 1.0, 3.0], to: [0.85, 1.0, 2.85], look: [-0.3, 1.2, 0.3], blur: 1 },
   // HANDS format (acts/hands.ts): top-down / over-the-shoulder close-ups on the hands (face out of frame), three mid-shots with the whole head and headroom (pipeline/hands.py checks both)
   actt: { from: [0.3, 2.0, 8.0], to: [0.3, 2.0, 7.4], look: [0.3, 1.9, 0], blur: 1 },
 };

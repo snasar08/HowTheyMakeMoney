@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { toonMat, glowMat, outline, canvasTex, seeded } from "../common";
 import { makeThing } from "../things3d";
 import { makeExtra } from "../char";
+import { solids, personVis, peeks, flipText } from "../peek";
 import { makeInsertRig } from "../insertrig";
 import type { Char, Expr, Look } from "../char";
 import type { ActCtx, ActDef, ActRun } from "./types";
@@ -70,8 +71,9 @@ const TH = (c: ActCtx): Required<HTheme> => {
     name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "", vessel: a.vessel ?? "", pkg: a.pkg ?? "", target: a.target ?? "", noextra: a.noextra ?? 0, stock: a.stock ?? ["pack"], topic: a.topic ?? "" };
 };
 const TY = 0.86;   // table top height
-const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
+const label0 = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
   g.fillStyle = bg; g.fillRect(0, 0, 512, 512); g.fillStyle = fg; g.font = `900 ${px}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, Math.round(512 * h / w) / 2, 480); }) }));
+const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => { const m = label0(txt, w, h, bg, fg, px); m.userData.txt = true; return m; };      // Dec 11: every text plate is tagged (peek.ts textUp / flipText, probe.ts text direction, gate text_upside_down)
 /** a pattern in the brand's colours (stripes / checks / dots / diagonals), picked by the brand name's seed */
 const pattern = (kind: number, c1: string, c2: string, w = 256, h = 256, n = 8) => canvasTex(w, h, (g) => {
   g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = c2; const u = w / n;
@@ -777,6 +779,7 @@ function cull(c: ActCtx, G: THREE.Group, entry: THREE.Object3D): number {
   return hid;
 }
 
+const MID_TURN = 0.45;   // Dec 11 (tea228 / lemonade229 / cocoa230: the side of a bald head): a mid turns him 45% of the way from the lens to his work point, so a camera on his side sees a three-quarter face (same constant as pipeline/hands.py MID_TURN)
 const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid ? (name === "throw" ? "actwide" : "actmid") : BODY[name].view, build(c): ActRun {
   const { hero } = c, th = TH(c), G = stage(c, th), t0 = mid ? (MIDT[name] ?? MID_T) : 0, insert = !mid;
   G.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.dress = true; });   // Dec 10: every piece of the room dressing is tagged; probe.ts floating_prop checks each one stands on the floor or on another piece (the step object is added after this, so it is not tagged)
@@ -787,7 +790,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   (c as unknown as { ks: number }).ks = ks;
   // Dec 9: a mid shows him at the table facing his WORK in profile / three-quarter (planner arg.hs = the side of the table he stands on, -1 left / +1 right; the camera is on that side too): he turns toward the work point, never to the lens
   const hs = ((c.arg as { hs?: number } | undefined)?.hs ?? -1) < 0 ? -1 : 1, HX0 = insert ? HERO_X0 : hs * 0.4;
-  hero.root.position.set(c.heroAt[0] + HX0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = insert ? 0 : Math.atan2(-HX0, 0.6);
+  hero.root.position.set(c.heroAt[0] + HX0, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = insert ? 0 : Math.atan2(-HX0, 0.6) * MID_TURN;
   let parent: THREE.Object3D = G;
   if (insert) {   // the insert rig: hide the person + the kit, draw a plain tabletop in the kit colours on a soft backdrop, two forearms from the frame edge
     const ROOM = (c.arg as { room?: boolean } | undefined)?.room !== false;   // Dec 9: the insert is shot ON the café table (real table + mat + a bit of the room); arg.room=false = the old studio backdrop
@@ -929,6 +932,16 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
         for (const d of [0.3, 0.45, 0.6, 0.75, 0.9, 1.05]) { if (covered() <= 0.05) break; dx = sd * d; setKs(k, dx); }
         for (const f of [0.55, 0.45]) { if (covered() <= 0.05) break; k = KSM * f; setKs(k, dx); } }
     }
+  }
+  if (camP && camP.length === 3) {   // Dec 11 (tea228 / lemonade229 / cocoa230): a bystander whose body is hidden by a booth back while his head shows over it is hidden for this shot (never a floating head); a flat text plate that reads upside down for this camera is turned round (the LEAF & CO card)
+    const at2 = c.heroAt, k2 = insert ? (arg as { dolly?: number }).dolly ?? 1 : 1, pa = insert ? ((arg as { pan?: number[] }).pan ?? [0, 0, 0]) : [0, 0, 0],   // a mid's arg.cam already holds the planner's dolly + pan (framing_slots.apply); an insert's is the base view the fit then dollies
+     pn2 = new Vec(pa[0], pa[1], pa[2]);
+    const L2 = new Vec(at2[0] + camP[2][0], at2[1] + camP[2][1], at2[2] + camP[2][2]);
+    const cp2 = [camP[0], camP[1]].map((p) => new Vec(at2[0] + p[0], at2[1] + p[1], at2[2] + p[2]).sub(L2).multiplyScalar(k2).add(L2).add(pn2));
+    let top1: THREE.Object3D = c.root; while (top1.parent) top1 = top1.parent; top1.updateMatrixWorld(true);
+    if (!insert) { const cand = solids(top1, (o) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === hero.root) return true; return false; }); top1.traverse((q) => { if (q.userData.extra && q.visible && (cp2.some((cm) => peeks(personVis([cm], q, cand))) || peeks(personVis([cp2[0].clone().add(cp2[1]).multiplyScalar(0.5)], q, cand)))) q.visible = false; }); }
+    const mc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60); mc.position.copy(cp2[0]).add(cp2[1]).multiplyScalar(0.5); mc.lookAt(L2.clone().add(pn2)); mc.updateMatrixWorld(true);
+    flipText(top1, mc);
   }
   FITTING = false;
   return { tick: tickAt };

@@ -5,6 +5,7 @@
 // "AHPROBE {json}" line per frame; stills.mjs / frames.mjs collect them into <prefix>probe.json; pipeline/quality_gates.py reads that sidecar.
 import * as THREE from "three";
 import type { Char } from "./char";
+import { solids, personVis, peeks, textUp } from "./peek";
 
 export type ProbeIn = {
   frame: number; shot: number; scene: THREE.Scene; cam: THREE.PerspectiveCamera; hero: Char | undefined; heroPose: string | undefined;
@@ -261,6 +262,16 @@ export function probeFrame(p: ProbeIn) {
       o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.geometry.type === "CircleGeometry" && mt && mt.transparent) return; tb2.setFromObject(m); if (!tb2.isEmpty()) pb.union(tb2); });
       if (pb.isEmpty()) return; const nb = ndcBox(pb, cam); if (!nb.front || nb.x1 < -1 || nb.x0 > 1 || nb.y1 < -1 || nb.y0 > 1) return; ppl.push([nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3))); });
     if (ppl.length) out.people = ppl; }
+  // ---- Dec 11 (tea228 / lemonade229 / cocoa230): peek = a bystander whose HEAD shows (>= 45% of its points seen from the lens) while his BODY is hidden (< 20%) = a floating head over a booth back; tdir = every flat text plate (userData.txt) in the frame:
+  // degrees its letters' top is turned off screen-up (0 upright, 180 upside down), whether it faces the lens, its share of the frame
+  { const cand = solids(scene, (o) => { if (!hero) return false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === hero.root) return true; return false; }), pk: Record<string, number | number[]>[] = [], td: Record<string, number>[] = [];
+    scene.traverse((o) => { if (!o.userData.extra || !visibleChain(o)) return; const v = personVis([cam.position], o, cand); if (!v || !peeks(v)) return;
+      const hc = new THREE.Vector3((v.box.min.x + v.box.max.x) / 2, v.box.max.y - 0.12, (v.box.min.z + v.box.max.z) / 2).project(cam); if (hc.z > 1 || Math.abs(hc.x) > 1 || Math.abs(hc.y) > 1) return;
+      const nb = ndcBox(v.box, cam); pk.push({ head: +v.head.toFixed(2), body: +v.body.toFixed(2), box: [nb.x0, nb.y0, nb.x1, nb.y1].map((q) => +q.toFixed(3)) }); });
+    scene.traverse((o) => { if (!o.userData.txt || !visibleChain(o)) return; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) return; const nb = ndcBox(bb, cam); if (!nb.front) return;
+      const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), sh = w * h / 4; if (sh < 0.002) return;
+      const t = textUp(o, cam); if (t) td.push({ ang: +t.ang.toFixed(0), front: t.front, share: +sh.toFixed(4) }); });
+    if (pk.length) out.peek = pk; if (td.length) out.tdir = td; }
   // ---- Dec 11 (tea24 shot 9: a big black curved shape across the top right, a lamp shade hung beside the lens): NEAR-PLANE INTRUSION. A 12 x 20 grid of rays from the lens: a cell whose FIRST visible hit lies within NEAR_M and is not the hero, a card, a hand rig, the step object,
   // a hand-held thing or a surface seen from above (a floor / table top: normal up) is "foreign near". out.near = {share (of the cells), corner (the worst 2 x 2 corner block's share), dist, name} for the gate (quality_gates.check_near).
   { const NEAR_M = 1.3, GX = 12, GY = 20, rc = new THREE.Raycaster(), cand: THREE.Object3D[] = [];

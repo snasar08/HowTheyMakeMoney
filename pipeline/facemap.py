@@ -110,6 +110,11 @@ _V = {  # name: (from, to, look)  -- base presets of Ah.tsx VIEWS (before the tr
     "actmidNr": ((1.2, 2.6, 2.4), (1.1, 2.56, 2.28), (-0.1, 1.1, 0.3)),
     "actmidOr": ((2.4, 2.6, 1.8), (2.3, 2.56, 1.68), (0.2, 1.15, 0.3)),
     "actmidPr": ((1.6, 2.6, 3.0), (1.5, 2.56, 2.88), (-0.1, 1.1, 0.3)),
+    # Dec 11 (tea228 / lemonade229 / cocoa230: faces must read, no top-of-head): low three-quarter cameras (U, V) (elevation <= 17 deg, 25-38 deg off his facing with MID_TURN) in both mirrors; same numbers in Ah.tsx VIEWS
+    "actmidU": ((-1.5, 1.9, 3.2), (-1.4, 1.87, 3.05), (0.3, 1.2, 0.3)),
+    "actmidUr": ((1.5, 1.9, 3.2), (1.4, 1.87, 3.05), (-0.3, 1.2, 0.3)),
+    "actmidV": ((-0.9, 1.0, 3.0), (-0.85, 1.0, 2.85), (0.3, 1.2, 0.3)),
+    "actmidVr": ((0.9, 1.0, 3.0), (0.85, 1.0, 2.85), (-0.3, 1.2, 0.3)),
     "actt": ((0.3, 2.0, 8.0), (0.3, 2.0, 7.4), (0.3, 1.9, 0)),
     # HANDS format (acts/hands.ts)
 }

@@ -131,7 +131,7 @@ def test_round3_cameras_and_cull():
     finally:
         del facemap.VIEWS["acthTbad"]
     # consecutive mids must differ by angle or height
-    older = [v for v in hands.MID_VIEWS if v[-1] not in "NOP" and not v.endswith(("Nr", "Or", "Pr"))]      # (the Dec 10 high three-quarter cameras sit close to some others: the planner only ever puts two APART ones next to each other, hands.mid_apart in _pick)
+    older = [v for v in hands.MID_VIEWS if v[-1] not in "NOPUV" and not v.endswith(("Nr", "Or", "Pr", "Ur", "Vr"))]      # (the Dec 10 high three-quarter cameras sit close to some others: the planner only ever puts two APART ones next to each other, hands.mid_apart in _pick)
     assert all(hands.mid_apart(a, b) for a in older for b in older if a != b)
     shots = [{"act": {"kind": "hand_tap_mid", "arg": {}}, "view": "actmid"}, {"act": {"kind": "hand_tap", "arg": {}}, "view": "acthO"},
              {"act": {"kind": "hand_pour_mid", "arg": {}}, "view": "actmid"}]

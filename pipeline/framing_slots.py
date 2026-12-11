@@ -79,7 +79,7 @@ _CACHE: dict = {}
 def _face_ok(view: str, hs: int, sol: dict) -> bool:
     """Dec 10 (tea22): the dolly + pan that reach a slot also turn the camera round him: a slot whose camera sees the back of his head (angle > hands.FACE_PLAN_MAX) is not reachable"""
     from . import hands
-    return hands.face_angle_at(view, hs, sol["dolly"], sol["pan"]) <= hands.FACE_PLAN_MAX
+    return hands.face_reads(view, hs, sol["dolly"], sol["pan"])
 
 
 def reach(view: str, hs: int) -> list:

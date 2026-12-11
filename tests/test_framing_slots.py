@@ -30,7 +30,7 @@ def test_dolly_changes_the_size_and_pan_slides_the_head():
     assert moved[0] < r0[0] and abs(moved[1] - r0[1]) < 0.01      # the camera slid right: the head moves left in the frame
 
 
-@pytest.mark.parametrize("view,hs", [("actmidB", 1), ("actmidA", -1), ("actmidN", -1), ("actmidNr", 1), ("actmidP", -1)])
+@pytest.mark.parametrize("view,hs", [("actmidB", 1), ("actmidA", -1), ("actmidU", -1), ("actmidUr", 1), ("actmidV", -1)])
 def test_solve_puts_the_head_on_the_slot(view, hs):
     reach = fsl.reach(view, hs)
     assert len(reach) >= 2      # Dec 10: only slots whose dolly + pan keep his face in view (hands.FACE_PLAN_MAX) are reachable
