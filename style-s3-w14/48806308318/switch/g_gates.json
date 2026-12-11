@@ -1,0 +1,132 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "presenting",
+   "shot": 3,
+   "frame": 182,
+   "detail": "faces the lens with his hands on nothing for 88% of the last 1.4 s (> 40%): he presents instead of working (act load_truck, pose walk)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 317,
+   "detail": "looks like shot 4: SSIM 0.62 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 644,
+   "detail": "looks like shot 3: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 10.7,
+  "hero_pct_median": 40.9,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 1,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.957,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.17,
+   0
+  ],
+  "2": [
+   0.22,
+   0
+  ],
+  "3": [
+   0.22,
+   0
+  ],
+  "4": [
+   0.09,
+   2
+  ],
+  "5": [
+   0.15,
+   1
+  ],
+  "6": [
+   0.22,
+   4
+  ],
+  "7": [
+   0.62,
+   4
+  ],
+  "8": [
+   0.17,
+   1
+  ],
+  "9": [
+   0.27,
+   1
+  ],
+  "10": [
+   0.42,
+   6
+  ],
+  "11": [
+   0.16,
+   8
+  ],
+  "12": [
+   0.37,
+   7
+  ],
+  "13": [
+   0.28,
+   9
+  ],
+  "14": [
+   0.55,
+   3
+  ],
+  "15": [
+   0.21,
+   9
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 26,
+ "rendered": 6
+}
