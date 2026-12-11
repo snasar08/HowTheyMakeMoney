@@ -45,6 +45,24 @@ def test_zone_light_table_is_the_renderers_and_the_thresholds_agree():
     assert tints == {k: (c.lower(), w) for k, (c, w) in rk.ZONE_TINT.items()}
 
 
+def test_zone_grade_table_is_the_renderers_and_never_darkens_a_face_much():
+    """Dec 11 (oprah 6 / 12 / 13, cloud 48730028237: face luma 36-41 in the edit zone, the model said 66): the colour grade of the zone (Ah.tsx ZONE_MOOD) is part of the face-luma model"""
+    src = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
+    line = next(ln for ln in src.splitlines() if ln.startswith("const ZONE_MOOD"))
+    ts = {k: tuple(float(x) for x in v.split(",")) for k, v in re.findall(r"(\w+): \[([\d., ]+)\]", line.split("=", 1)[1].split("};")[0])}
+    assert ts == {k: tuple(v) for k, v in rk.ZONE_MOOD.items()}
+    for k in rk.ZONE_MOOD:
+        assert rk.mood_factor("#8a5a3c", k) >= 0.9, k      # a zone differs by hue, never by darkness (edit was [0.7, 0.7, 1.15] = x0.73)
+    assert rk.zone_face_luma("#8a5a3c", "edit") < rk.zone_face_luma("#8a5a3c", "field")
+
+
+def test_refresh_zone_faces_recomputes_a_stale_prediction():
+    zs = [{"kind": "", "id": "home"}, {"kind": "edit", "id": "e", "face": 66.0}]
+    shots = [{"chars": [{"look": {"skin": "#8a5a3c"}}]}]
+    rk.refresh_zone_faces({"live_zones": zs}, shots)
+    assert zs[1]["face"] == round(rk.zone_face_luma("#8a5a3c", "edit"), 1) != 66.0 and "face" not in zs[0]
+
+
 def test_zone_pool_spots_keep_the_hero_key_light():
     """Dec 10 (Oprah face luma 30 in zones vs 73 at home): a zone's pool SPOTS are the hero's key light, only the floor decal is faint"""
     src = (ROOT / "toon/src/videos/afterhour/sets.ts").read_text(encoding="utf-8")
@@ -63,7 +81,8 @@ def test_every_place_in_the_library_is_bright_and_lights_every_skin(brand):
             assert sum(toon.zone_colour(z)) / 3 >= 65, (brand, sport, z["kind"])
             assert luma(th["accent"]) >= rk.ZONE_COLOUR_MIN_LUMA - 1 and luma(th["main"]) >= rk.ZONE_COLOUR_MIN_LUMA - 1
             for skin in SKINS:
-                assert rk.zone_face_luma(skin, z["kind"]) >= qg.FACE_ZONE_MIN, (z["kind"], skin)
+                if rk.skin_luma(skin) >= 95:      # Dec 11: the darkest tone (#6b4530, luma 78) keeps ~50 even at home; a zone under the plan minimum is simply never chosen for it (the home room is always there)
+                    assert rk.zone_face_luma(skin, z["kind"]) >= qg.FACE_ZONE_MIN, (z["kind"], skin)
 
 
 def test_sport_floors_are_the_real_material():

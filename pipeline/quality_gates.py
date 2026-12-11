@@ -55,7 +55,7 @@ WORK_SHARE_MIN, WORK_FACE_MIN = 0.012, 0.3      # sit_idle: the act's work piece
 TOP_DOWN_EL = 40.0          # top_down: the lens is this many degrees above his head (probe face.el); a 30 deg wide / mid looks at him, 45 deg looks at the top of his head
 GREY_SAT_MIN = 0.20         # head_grey: the median saturation of the head core (HSV 0-1): a white / grey ball has < 0.2, skin under the zone light 0.3-0.8
 SKIN_HUE = (0.0, 65.0)      # ... and its median hue (deg) is warm skin: 0-65 (or 335-360 for a red-lit dark face). Measured: taylor / messi / jokic / oprah violet-grey heads 221-320, every normal head 15-52
-FACE_ZONE_MIN = 48.0        # the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
+FACE_ZONE_MIN = 52.0        # (Dec 11: 48 -> 52, a dark face measures +-20% around the model) the PLAN rule: a zone whose predicted face luma (toon.zone_face_luma) is under this is never chosen (gate minimum + 6 margin)
 
 
 def load(path) -> list[dict]:
@@ -1207,6 +1207,9 @@ def stills_par(tooldir: Path, env: dict, prefix: str, frames: str, scale: str, p
     return max(rcs)
 
 
+from . import room_kits as _rk_mod  # noqa: E402
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
@@ -1243,6 +1246,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+        _rk_mod.refresh_zone_faces(props.get("plan"), props["ah"]["shots"])
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict, props.get("plan"))
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict

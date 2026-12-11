@@ -356,7 +356,7 @@ LIVE_ZONES = {
 ZONE_LIGHT = {"mirror": 1.0, "studio": 0.9, "bus": 0.9, "gym": 1.0, "press": 0.95, "board": 0.9, "lab": 0.95, "edit": 0.9, "field": 1.0}
 FACE_LIGHT_K = 0.8        # calibrated on cloud run 48673008693 (home zone, strength 1.0): the median face luma = 0.8 x the skin colour's luma (Oprah #8a5a3c: 65-90 of 101; strength 0.3 -> 17-34, 0.5 -> 25-50)
 ZONE_COLOUR_MIN_LUMA = 70.0      # a zone's main / accent colour is lifted until its luma reaches this (dark brand colours keep their hue, not their darkness)
-FACE_ZONE_MIN = 48.0      # = quality_gates.FACE_ZONE_MIN (gate minimum 42 + margin; a test keeps them equal): a zone predicted under this is never chosen
+FACE_ZONE_MIN = 52.0      # = quality_gates.FACE_ZONE_MIN (gate minimum 42 + margin; a test keeps them equal): a zone predicted under this is never chosen. Dec 11 (cloud 48730028237): 48 -> 52, a dark-skin face measures up to +-20% around the model
 
 
 def skin_luma(skin) -> float:
@@ -387,7 +387,7 @@ def tint_factor(skin, kind) -> float:
 
 # Dec 11 (LIVE round 4, taylor 1 / 4 / 10: grey-violet heads): the renderer's grade multiplies the WHOLE picture by a zone mood (Ah.tsx ZONE_MOOD) and its key light has a zone colour (Ah.tsx ZONE_KEY); the old studio / press / edit moods and keys were blue and
 # turned skin grey (a light skin x [0.62, 0.74, 1.1] = hue 230, saturation 0.17). Same tables as Ah.tsx (a test keeps them equal); skin_under_zone predicts the head colour the gate's head_grey reads.
-ZONE_MOOD = {"mirror": (1.18, 0.98, 1.04), "studio": (0.92, 0.82, 0.74), "bus": (1.12, 0.84, 0.6), "gym": (0.98, 1.0, 0.96), "press": (1.12, 0.84, 0.96), "field": (0.98, 1.06, 0.9), "board": (1.0, 1.0, 1.0), "lab": (0.98, 1.0, 1.0), "edit": (0.95, 0.98, 0.94)}
+ZONE_MOOD = {"mirror": (1.18, 0.98, 1.04), "studio": (1.04, 0.9, 0.8), "bus": (1.15, 0.9, 0.66), "gym": (0.98, 1.0, 0.96), "press": (1.12, 0.84, 0.96), "field": (0.98, 1.06, 0.9), "board": (1.0, 1.0, 1.0), "lab": (0.98, 1.0, 1.0), "edit": (0.95, 0.98, 0.94)}
 ZONE_KEY = {"mirror": ("#ffb4c4", 0.62), "studio": ("#ffc070", 0.45), "bus": ("#ff9c40", 0.38), "gym": ("#f4f8ff", 0.7), "press": ("#ff9ac8", 0.5), "field": ("#fff4d0", 0.85), "board": ("#ffffff", 0.7), "lab": ("#eef6ff", 0.7), "edit": ("#a0e8d8", 0.4)}
 HEAD_SAT_MIN = 0.22       # = quality_gates.GREY_SAT_MIN + margin: a zone whose predicted skin saturation is under this is not skin-safe
 
@@ -407,9 +407,36 @@ def skin_under_zone(skin, kind) -> tuple[float, float]:
     return s_, h * 360
 
 
+def mood_factor(skin, kind) -> float:
+    """luma of the skin after the zone's colour grade / luma of the skin graded by nothing"""
+    m = ZONE_MOOD.get(str(kind or ""))
+    c = str(skin or "").lstrip("#")
+    if not m or not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        return 1.0
+    r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+    base = 0.3 * r + 0.59 * g + 0.11 * b
+    return (0.3 * r * m[0] + 0.59 * g * m[1] + 0.11 * b * m[2]) / base if base else 1.0
+
+
+def face_k(skin) -> float:
+    """the share of the skin colour's luma the median face core keeps under the home light. Dec 11, measured on the 4 stills sets of cloud 48730028237 (zone model incl. grade): dark skins (luma ~101) keep 0.64-0.72 of it (the outline / eye / shade pixels pull the median down), light skins 0.85-1.07"""
+    lu = skin_luma(skin)
+    return 0.64 if lu <= 105 else 0.85 if lu >= 150 else 0.64 + (lu - 105) / 45 * 0.21
+
+
 def zone_face_luma(skin, kind: str | None) -> float:
-    """predicted median luma of the hero's face in a zone: skin luma x FACE_LIGHT_K x the zone's light strength (the plan rule zone_face_dark and toon.live_zone_allows use it; the gate's face_dark is the truth)"""
-    return skin_luma(skin) * FACE_LIGHT_K * ZONE_LIGHT.get(str(kind or ""), 1.0) * tint_factor(skin, kind)
+    """predicted median luma of the hero's face in a zone: skin luma x face_k x the zone's light strength x the tint of its light x the zone's colour grade (the plan rule zone_face_dark and toon.live_zone_allows use it; the gate's face_dark is the truth)"""
+    return skin_luma(skin) * face_k(skin) * ZONE_LIGHT.get(str(kind or ""), 1.0) * tint_factor(skin, kind) * mood_factor(skin, kind)
+
+
+def refresh_zone_faces(plan: dict | None, shots: list | None) -> None:
+    """Dec 11: a props file stores each zone's predicted face luma ("face") from the model of the day it was planned; recompute it with today's model (the hero's skin from the first shot) so a gate / search run never reads a stale prediction"""
+    skin = next((str(((c.get("look") or {}).get("skin")) or "") for s in (shots or []) for c in (s.get("chars") or []) if (c.get("look") or {}).get("skin")), "")
+    if not skin or not isinstance(plan, dict):
+        return
+    for z in plan.get("live_zones") or []:
+        if z.get("kind"):
+            z["face"] = round(zone_face_luma(skin, z["kind"]), 1)
 
 
 # sport -> the real floor material of the field zone: (kind of floor, colour A, colour B). Never a football-green pitch for a basketball player

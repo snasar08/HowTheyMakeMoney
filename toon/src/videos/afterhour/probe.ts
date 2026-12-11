@@ -21,6 +21,32 @@ const ndcBox = (bb: THREE.Box3, cam: THREE.Camera) => {
   for (const c of corners(bb)) { V.copy(c).project(cam); if (V.z > 1) front = false; x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); }
   return { x0, x1, y0, y1, front };
 };
+/** Dec 11 (messi 5, cloud 48730028237: subject_occluded 73-75%, the deal partner stood between the lens and him): the gate's OWN subject ray-cast (how much of his head + upper body in the frame is unoccluded), callable by the camera solver (buildroom.pairFix) as well as by the probe. `cards` = 2D card plates that never count as occluders */
+export const subjectCast = (scene: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, cards: Set<THREE.Object3D> = new Set()): { vis: number; occ: number; out: number; hvis: number; hocc: number; hout: number } => {
+  scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  const heroBox = new THREE.Box3(), mb = new THREE.Box3();
+  heroRoot.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; mb.setFromObject(m); if (!mb.isEmpty()) heroBox.union(mb); });
+  const hb = ndcBox(heroBox, cam), hg = heroRoot.userData.headGroup as THREE.Object3D | undefined, heroSet = new Set<THREE.Object3D>(); heroRoot.traverse((o) => heroSet.add(o));
+  const rc = new THREE.Raycaster(), hm: THREE.Mesh[] = [], om: THREE.Mesh[] = [], nd = new THREE.Vector2();
+  scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; if (heroSet.has(o)) { hm.push(m); return; }
+    const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.userData.noOcc || m.userData.popup || cards.has(o) || (mt && !Array.isArray(mt) && ((mt.transparent && mt.opacity < 0.9) || mt.side === THREE.BackSide))) return;
+    om.push(m); });
+  const NX = 14, NY = 26, yCut = heroBox.min.y + 0.45 * (heroBox.max.y - heroBox.min.y); let vis = 0, occ = 0, outF = 0, hvis = 0, hocc = 0, hout = 0;      // the subject = his head and upper body (his legs behind his own table are the act)
+  for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix < NX; ix++) {
+    const x = hb.x0 + ((ix + 0.5) / NX) * (hb.x1 - hb.x0), y = hb.y0 + ((iy + 0.5) / NY) * (hb.y1 - hb.y0); nd.set(x, y); rc.setFromCamera(nd, cam);
+    const h1 = rc.intersectObjects(hm, false)[0]; if (!h1 || h1.point.y < yCut) continue;
+    let isHead = false; if (hg) for (let q: THREE.Object3D | null = h1.object; q; q = q.parent) if (q === hg) { isHead = true; break; }
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) { outF++; if (isHead) hout++; continue; }
+    const o1 = rc.intersectObjects(om, false)[0], blocked = !!o1 && o1.distance < h1.distance - 0.03;
+    if (blocked) { occ++; if (isHead) hocc++; } else { vis++; if (isHead) hvis++; }
+  }
+  return { vis, occ, out: outF, hvis, hocc, hout };
+};
+/** true when the subject AND his head are >= minVis unoccluded (the gate's SUBJ_VISIBLE, with a margin) */
+export const subjectFit = (scene: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, minVis: number): boolean => {
+  const s = subjectCast(scene, heroRoot, cam), n = s.vis + s.occ, hn = s.hvis + s.hocc;
+  return !(n && s.vis / n < minVis) && !(hn && s.hvis / hn < minVis);
+};
 /** Dec 11 (oprah 12 / 13, cloud 48717244822: bystander_big 37% / face_cut although buildroom.pairFix framed the pair): the gate's OWN two bystander measures, callable by the camera solver: every other person's box (all visible meshes, world AABB) covers <= maxArea of the frame, and his head box (top 30% of the AABB) lies inside +-margin */
 export const bystanderFit = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, maxArea: number, margin: number): boolean => {
   let ok = true;
@@ -162,13 +188,13 @@ export function probeFrame(p: ProbeIn) {
     const rp: THREE.Vector3[] = []; for (const dt of [0.6, 0.3, 0]) { p.poseAt(p.tl - dt); rp.push(hero.root.position.clone()); } rootMove = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
     handNear = 9;
     for (const dt of [0.6, 0.3, 0]) {      // Dec 10 (jokic 9: a real jump shot, 2.2 m of motion, was "idle": the ball had left his hands 0.9 m behind): his hands count as working a prop when they were within reach of it at ANY of the three samples of the 0.6 s window, not only at its last instant
-      p.poseAt(p.tl - dt); hero.root.updateMatrixWorld(true);
+      p.poseAt(p.tl - dt); scene.updateMatrixWorld(true);      // Dec 11 (jokic 9, cloud 48730028237): the WHOLE scene, not only the hero: an act's own prop (the shot's ball) lives outside his rig and Box3.setFromObject read its matrix from the LAST render (frame time), so its distance to the hands at the earlier samples was wrong
       const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || (m.material as THREE.Material | undefined)?.transparent) return;
         const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) return;
         handNear = Math.min(handNear, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); });
     }
-    p.poseAt(p.tl); hero.root.updateMatrixWorld(true);
+    p.poseAt(p.tl); scene.updateMatrixWorld(true);
   }
   out.rootMove = +rootMove.toFixed(2); out.handNear = +handNear.toFixed(2);
   out.motion = +motion.toFixed(3);
@@ -180,7 +206,7 @@ export function probeFrame(p: ProbeIn) {
       const pts: THREE.Vector3[][] = []; for (const dt of [0.6, 0.45, 0.3, 0.15, 0]) { p.poseAt(tt - dt); pts.push(track()); }
       let mo = 0; for (let j = 0; j < 4; j++) { let path = 0; for (let i = 1; i < 5; i++) path += pts[i][j].distanceTo(pts[i - 1][j]); mo = Math.max(mo, path); }
       const rp: THREE.Vector3[] = []; let hn = 9;
-      for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); hero.root.updateMatrixWorld(true); rp.push(hero.root.position.clone()); const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
+      for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); scene.updateMatrixWorld(true); rp.push(hero.root.position.clone()); const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
         for (const m of props) { const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) continue; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) continue; hn = Math.min(hn, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); } }
       const rm = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
       sc.push({ t: +tt.toFixed(1), m: +mo.toFixed(3), r: +rm.toFixed(2), h: +hn.toFixed(2), i: mo < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0 });
@@ -262,20 +288,7 @@ export function probeFrame(p: ProbeIn) {
     if (sk) { const hx = new THREE.Box3().setFromObject(sk); hx.max.y += 0.12;      // the skull + its hair
       if (!hx.isEmpty()) { const nb = ndcBox(hx, cam), w = Math.max(1e-6, nb.x1 - nb.x0), h = Math.max(1e-6, nb.y1 - nb.y0), inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0);
         out.head = { box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), inFrac: nb.front && inX > 0 && inY > 0 ? +((inX * inY) / (w * h)).toFixed(3) : 0, front: nb.front }; } }
-    const rc = new THREE.Raycaster(), hm: THREE.Mesh[] = [], om: THREE.Mesh[] = [], nd = new THREE.Vector2();
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return; if (heroSet.has(o)) { hm.push(m); return; }
-      const mt = m.material as THREE.MeshBasicMaterial | undefined; if (m.userData.noOcc || m.userData.popup || cardSet.has(o) || (mt && !Array.isArray(mt) && ((mt.transparent && mt.opacity < 0.9) || mt.side === THREE.BackSide))) return;
-      om.push(m); });
-    const NX = 14, NY = 26, yCut = heroBox.min.y + 0.45 * (heroBox.max.y - heroBox.min.y); let vis = 0, occ = 0, outF = 0, hvis = 0, hocc = 0, hout = 0;      // the subject = his head and upper body (his legs behind his own table are the act)
-    for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix < NX; ix++) {
-      const x = hb.x0 + ((ix + 0.5) / NX) * (hb.x1 - hb.x0), y = hb.y0 + ((iy + 0.5) / NY) * (hb.y1 - hb.y0); nd.set(x, y); rc.setFromCamera(nd, cam);
-      const h1 = rc.intersectObjects(hm, false)[0]; if (!h1 || h1.point.y < yCut) continue;
-      let isHead = false; if (hg) for (let q: THREE.Object3D | null = h1.object; q; q = q.parent) if (q === hg) { isHead = true; break; }
-      if (Math.abs(x) > 1 || Math.abs(y) > 1) { outF++; if (isHead) hout++; continue; }
-      const o1 = rc.intersectObjects(om, false)[0], blocked = !!o1 && o1.distance < h1.distance - 0.03;
-      if (blocked) { occ++; if (isHead) hocc++; } else { vis++; if (isHead) hvis++; }
-    }
-    out.subj = { vis, occ, out: outF, hvis, hocc, hout };
+    out.subj = subjectCast(scene, hero.root, cam, cardSet);
     const by: { a: number; t: number; b: number; near: number }[] = [];
     scene.traverse((o) => { if (!o.userData.char || o === hero.root || !visibleChain(o)) return; const bb = new THREE.Box3();
       o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && !Array.isArray(mt) && mt.transparent) return; const b2 = new THREE.Box3().setFromObject(m); if (!b2.isEmpty()) bb.union(b2); });
