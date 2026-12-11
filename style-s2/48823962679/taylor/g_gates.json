@@ -1,0 +1,44 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 350,
+   "detail": "wide cut: arms 0.145 m / 0.6 s (body-relative), body 0.05 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 10.3% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 257,
+   "detail": "only 10.5% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 633,
+   "detail": "shot 13 looks like shot 6: blurred-picture difference 31.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 60.3,
+  "hero_pct_median": 70.3,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.145,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false
+}
