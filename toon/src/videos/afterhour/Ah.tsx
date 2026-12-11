@@ -1,6 +1,6 @@
 // Afterhour look (Nov 16): real-3D cel-shaded characters in dense sets, one shot list driven by inputProps.ah.
 // Post: lens blur (thin-lens DOF, from htmm) -> bloom (emissive) -> neutral tone mapping -> vignette.
-import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit } from "./probe";
+import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit, subjectFit } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -220,7 +220,7 @@ const MOOD: Record<string, { t: [number, number, number]; beam: number }> = {
 };
 /** Dec 9 LIVE zones: the shot's key / rim / window lights follow the ZONE (tint, strength): the stage-bright key (130) on a dark studio / bus floor was the pale cream floor under the person in every zone */
 const ZONE_KEY: Record<string, [string, number]> = { mirror: ["#ffb4c4", 0.62], studio: ["#7088ff", 0.3], bus: ["#ff9c40", 0.38], gym: ["#e4f2ff", 0.7], press: ["#8a98ff", 0.5], field: ["#fff4d0", 0.85], board: ["#ffffff", 0.7], lab: ["#eef6ff", 0.7], edit: ["#6a6aff", 0.3] };
-const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [0.62, 0.74, 1.1], bus: [1.12, 0.84, 0.6], gym: [0.9, 1.0, 1.1], press: [0.8, 0.85, 1.15], field: [0.95, 1.1, 0.9], board: [1, 1, 1], lab: [0.92, 1.0, 1.1], edit: [0.7, 0.7, 1.15] };
+const ZONE_MOOD: Record<string, [number, number, number]> = { mirror: [1.18, 0.98, 1.04], studio: [0.9, 0.92, 1.1], bus: [1.12, 0.9, 0.8], gym: [0.9, 1.0, 1.1], press: [0.92, 0.94, 1.1], field: [0.95, 1.1, 0.9], board: [1, 1, 1], lab: [0.92, 1.0, 1.1], edit: [1.0, 1.0, 1.1] };   // Dec 11 (oprah, cloud 48730028237: edit [0.7, 0.7, 1.15] took 27% off a brown face, face luma 36-41): a zone differs by hue, never by darkness; pipeline/room_kits.py ZONE_MOOD is the same table (tests/test_live_places.py)
 const MIN_HERO = 0.25, MIN_HERO_ARR = 0.2, MIN_HERO_LIVE = 0.36;   // Dec 3 LIVE: in his own room the hero is at least ~36% of the frame height, never cropped small by a board
 const RUN_ACTS = new Set([...Object.keys(SPORTS), ...Object.keys(SPORTS2), ...Object.keys(SPORTS3), ...Object.keys(SPORTS4)].filter((k) => k !== "trophy_lift" && k !== "count_cash"));   // the hero runs / jumps: the act's own dolly-back guard frames him
 function minSize(pos: V3, look: V3, fov: number, sp: V3, rootY: number, hy: number, target: number): V3 {
@@ -730,7 +730,7 @@ const Inner: React.FC = () => {
     if (ss.set === "buildroom" && subj && !subj.fg && !ss.hud && !ss.cam && !bb.pov3) {   // Dec 3 round 2: close, chest-high, small floor (acts and any shot buildCam did not frame)
       const rp = bb.chars[ss.subject ?? 0]?.root.position, hp: V3 = [rp ? rp.x : sp[0], rootY, rp ? rp.z : sp[2]];
       const ff = frameFix(pos, look, fovOf(ss), hp, subj.pose === "sit" ? 1.15 : hy, (ss.act ? ACT_FR[ss.act.kind] : undefined) ?? 0.42, ss.cards?.length ? -0.8 : undefined);   // Dec 7: a figure card needs the top band, so the hero stands lower in the frame
-      const hrt = bb.chars[ss.subject ?? 0]?.root, pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind, undefined, hrt ? (pc) => bystanderFit(bb.root, hrt, pc, 0.18, 0.93) : undefined) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
+      const hrt = bb.chars[ss.subject ?? 0]?.root, pf = ss.act ? pairFix(ff.pos, ff.look, fovOf(ss), [sp[0], rootY, sp[2]], hy, ss.act.kind, undefined, hrt ? (pc) => bystanderFit(bb.root, hrt, pc, 0.18, 0.93) && subjectFit(bb.root, hrt, pc, 0.9) : undefined) : null;      // Dec 10 round 2: a two-person act is framed on the pair, last word on the camera
       if (pf) return { pos: pf.pos, look: pf.look, blur: V.blur };
       return { pos: ff.pos, look: ff.look, blur: V.blur };
     }

@@ -279,21 +279,28 @@ export const pairFix = (pos: V3, look: V3, fov: number, heroAt: V3, hy: number, 
   const pr = PAIR_AT[kind]; if (!pr) return null;
   PROBE.fov = fov; PROBE.updateProjectionMatrix();
   const mx = heroAt[0] + (pr[0] + pr[1]) / 2, mid: V3 = [mx, heroAt[1], heroAt[2]];
-  let dir = [pos[0] - mx, pos[2] - heroAt[2]]; const d0 = Math.hypot(dir[0], dir[1]) || 1;
-  { const azMin = PAIR_AZ_MIN[kind]; if (azMin !== undefined) { const az = Math.max(Math.atan2(dir[0], dir[1]), azMin); dir = [Math.sin(az) * d0, Math.cos(az) * d0]; } }
-  let best: { pos: V3; look: V3 } | null = null;
-  for (let it = 0; it <= 40; it++) {
-    const k = 1 + it * 0.06, d = Math.max(2.1, d0) * k, p: V3 = [mx + (dir[0] / d0) * d, Math.min(pos[1], heroAt[1] + 1.55), heroAt[2] + (dir[1] / d0) * d];
-    const lk = pitchLook(p, [mx, heroAt[2]], mid, fov, feet);
-    PROBE.position.set(...p); PROBE.lookAt(...lk); PROBE.updateMatrixWorld(true);
-    let ok = true, xm = 0;
-    for (const [x, y] of [[heroAt[0] + pr[0] - 0.32, hy + 0.3], [heroAt[0] + pr[0] - 0.32, 0.3], [heroAt[0] + pr[1] + 0.32, hy + 0.3], [heroAt[0] + pr[1] + 0.32, 0.3]]) { const q = proj(x, heroAt[1] + y, heroAt[2]); xm = Math.max(xm, Math.abs(q.x)); if (q.z > 1) ok = false; }
-    const top = proj(heroAt[0] + pr[0], heroAt[1] + hy + 0.3, heroAt[2]), bot = proj(heroAt[0] + pr[0], heroAt[1], heroAt[2]), fr = Math.abs(top.y - bot.y) / 2;
-    best = { pos: p, look: lk };
-    if (ok && xm <= PAIR_EDGE && (!fit || fit(PROBE))) return best;
-    if (fr < PAIR_MIN_FR) break;
+  const dir0 = [pos[0] - mx, pos[2] - heroAt[2]]; const d0 = Math.hypot(dir0[0], dir0[1]) || 1;
+  const az0 = Math.atan2(dir0[0], dir0[1]), azMin = PAIR_AZ_MIN[kind];
+  // Dec 11 (messi 5, cloud 48730028237: subject_occluded 73-75%): the lens on the partner's side puts HIM between the lens and the hero, so the azimuth is searched too: the floor first (his face reads), then the lens swings back toward square-on (0) and across, every candidate dollied back until the gate's own measures hold (pair inside the frame, bystander, subject visible)
+  const azs = [azMin === undefined ? az0 : Math.max(az0, azMin)]; if (fit) for (const d of [0.12, 0.24, 0.36, 0.48, 0.6]) { const a = azs[0] - d; if (!azs.some((x) => Math.abs(x - a) < 0.05)) azs.push(a); }
+  let first: { pos: V3; look: V3 } | null = null;
+  for (const az of azs) {
+    const dir = [Math.sin(az) * d0, Math.cos(az) * d0];
+    let best: { pos: V3; look: V3 } | null = null;
+    for (let it = 0; it <= 40; it++) {
+      const k = 1 + it * 0.06, d = Math.max(2.1, d0) * k, p: V3 = [mx + (dir[0] / d0) * d, Math.min(pos[1], heroAt[1] + 1.55), heroAt[2] + (dir[1] / d0) * d];
+      const lk = pitchLook(p, [mx, heroAt[2]], mid, fov, feet);
+      PROBE.position.set(...p); PROBE.lookAt(...lk); PROBE.updateMatrixWorld(true);
+      let ok = true, xm = 0;
+      for (const [x, y] of [[heroAt[0] + pr[0] - 0.32, hy + 0.3], [heroAt[0] + pr[0] - 0.32, 0.3], [heroAt[0] + pr[1] + 0.32, hy + 0.3], [heroAt[0] + pr[1] + 0.32, 0.3]]) { const q = proj(x, heroAt[1] + y, heroAt[2]); xm = Math.max(xm, Math.abs(q.x)); if (q.z > 1) ok = false; }
+      const top = proj(heroAt[0] + pr[0], heroAt[1] + hy + 0.3, heroAt[2]), bot = proj(heroAt[0] + pr[0], heroAt[1], heroAt[2]), fr = Math.abs(top.y - bot.y) / 2;
+      best = { pos: p, look: lk };
+      if (ok && xm <= PAIR_EDGE && (!fit || fit(PROBE))) return best;
+      if (fr < PAIR_MIN_FR) break;
+    }
+    first = first ?? best;
   }
-  return best;
+  return first;
 };
 
 const solve = (view: string, a: number, hero: V3, hy: number, fov: number, pieces: BuildPiece[], fresh: BuildPiece[], tier: number): BuildSol => {
