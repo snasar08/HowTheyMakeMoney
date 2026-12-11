@@ -36,3 +36,25 @@ def test_the_autofix_replays_an_idle_shot_from_another_start(monkeypatch):
     fails = {"fails": [{"rule": "idle", "shot": 0, "frame": 10}], "heads": {}}
     done = qg.autofix([s], fails)
     assert any("IDLE at act time" in d for d in done) and am.start_of(s) < 1.0 and s["act"]["startTried"]
+
+
+def test_a_product_insert_has_its_own_measured_row(monkeypatch):
+    """Dec 11 (nintendo5: four product inserts read idle, the table only knew room shots): an insert's row is ins:<act>:<product>, and a start in its dead phase is moved like a room shot's"""
+    tab = {**TABLE, "ins:show_product:prod_tablet": {"1.0": 0.05, "1.7": 0.6, "2.4": 0.6, "3.1": 0.6}}
+    monkeypatch.setattr(am, "load", lambda: tab)
+    s = _shot("show_product", t0=int(1.0 * am.FPS))
+    s["act"]["pins"] = 2
+    s["build"] = {"pieces": [{"name": "desk"}, {"name": "prod_tablet"}]}
+    s["cam"] = {"from": [0, 1, 3], "to": [0, 1, 0], "look": [0, 1, 0]}
+    assert am.key(s) == "ins:show_product:prod_tablet" and am.applies(s)
+    assert am.span("ins:show_product:prod_tablet", s, am.start_of(s)) < am.IDLE_MIN
+    assert am.plan([s]) == 1 and am.span("ins:show_product:prod_tablet", s, am.start_of(s)) >= am.MOTION_OK
+    assert s["act"].get("pins") == 2      # still the insert act
+
+
+def test_every_measured_insert_row_clears_the_idle_gate_at_every_time():
+    """the insert acts themselves keep a continuous working-hand stroke (products.ts useProduct thumb / swipe / cartridge): no measured act time of any insert row is below the gate with air"""
+    rows = {k: v for k, v in am.load().items() if k.startswith("ins:")}
+    for k, row in rows.items():
+        for t, v in row.items():
+            assert v is None or v >= am.MOTION_OK - 0.05, f"{k} at {t} s measures {v} m / 0.6 s"

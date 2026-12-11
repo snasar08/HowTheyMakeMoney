@@ -57,9 +57,24 @@ def start_of(shot: dict) -> float:
     return float((shot.get("act") or {}).get("off") or 0.0) + int(shot.get("t0") or 0) / FPS
 
 
+def key(shot: dict) -> str | None:
+    """the table row of a shot's act: the act name, or for a product INSERT (act.pins: two sleeved forearms hold the product) 'ins:<act>[:<product>]' (Dec 11, nintendo5: four inserts read idle, the table only knew the room shots)"""
+    a = shot.get("act") or {}
+    k = a.get("kind")
+    if not k:
+        return None
+    if not a.get("pins"):
+        return k
+    from .room_kits import PRODUCT_PARTS
+    prods = [q.get("name") for q in ((shot.get("build") or {}).get("pieces") or []) if q.get("name") in PRODUCT_PARTS]
+    return f"ins:{k}:{prods[-1]}" if k == "show_product" and prods else f"ins:{k}"
+
+
 def applies(shot: dict) -> bool:
     a = shot.get("act") or {}
-    return bool(shot.get("build")) and not shot.get("cam") and not a.get("pins") and bool(shot.get("chars")) and a.get("kind") in load()
+    if a.get("pins"):      # an insert has its own camera (cam) and rig: its row is 'ins:...'
+        return bool(shot.get("build")) and bool(shot.get("chars")) and key(shot) in load()
+    return bool(shot.get("build")) and not shot.get("cam") and bool(shot.get("chars")) and a.get("kind") in load()
 
 
 def apply(shot: dict, start: float) -> None:
@@ -79,7 +94,7 @@ def candidates(kind: str, shot: dict, around: float, avoid: tuple = ()) -> list[
 
 def pick_start(shot: dict, around: float | None = None, avoid: tuple = ()) -> float | None:
     """the first start (nearest to `around`, else to the act's continuation) whose gate frames both move; else the best one measured"""
-    kind = (shot.get("act") or {}).get("kind")
+    kind = key(shot)
     if not applies(shot):
         return None
     around = start_of(shot) if around is None else around
@@ -135,7 +150,7 @@ def plan(shots: list) -> int:
             n += 1
         if not applies(s):
             continue
-        kind = s["act"]["kind"]
+        kind = key(s)
         cur = start_of(s)
         if span(kind, s, cur) >= MOTION_OK:
             continue
@@ -176,8 +191,9 @@ def calibrate(only: str | None = None, props_dir: str = "act_motion_out") -> dic
         for s in base:
             a = s.get("act") or {}
             k = a.get("kind")
-            if s.get("build") and not s.get("cam") and not a.get("pins") and s.get("chars") and k and k not in seen and k not in pick and k not in ("open_door", "door_wave", "carry_in") and (not only or k == only):
-                pick[k] = s
+            kk = key(s)
+            if s.get("build") and (a.get("pins") or not s.get("cam")) and s.get("chars") and k and kk not in seen and kk not in pick and k not in ("open_door", "door_wave", "carry_in") and (not only or kk == only or k == only):
+                pick[kk] = s
         if not pick:
             continue
         shots, meta = [], []
@@ -185,7 +201,7 @@ def calibrate(only: str | None = None, props_dir: str = "act_motion_out") -> dic
             for t in GRID:
                 q = copy.deepcopy(s)
                 i = len(shots)
-                q["a"], q["n"], q["act"], q["t0"] = i * 10, 10, {"kind": k}, int(round(t * FPS)) - 5
+                q["a"], q["n"], q["act"], q["t0"] = i * 10, 10, {**{x: v for x, v in (s.get("act") or {}).items() if x in ("pins", "comp", "pinsK", "pinsTop")}, "kind": s["act"]["kind"]}, int(round(t * FPS)) - 5
                 for x in ("slots", "slot", "tried", "cards"):
                     q.pop(x, None)
                 shots.append(q)

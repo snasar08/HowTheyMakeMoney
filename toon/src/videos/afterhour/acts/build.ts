@@ -211,13 +211,17 @@ const watch_counter: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   bx(G, 2.3, 1.27, 0.12, "#14141c", 0.8, 1.9, -1.3, 0.02);      // Dec 10 (cloud occlusion 9.5%: the counter beside him was NEARER the lens than he was from a camera on its side): it hangs 1.5 m behind him, 15% bigger, a backdrop from every camera slot
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const g2 = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; G.add(face);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 1.08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); face.position.set(0.8, 1.9, -1.23); face.userData.popup = true; G.add(face);   // (userData.txt: the probe's text_covered / duplicate_text read it)
   let last = "";
   // Dec 4 (Costco: the counter said "DAY ONE SALES $3.79B"): it counts up to the figure on the line's own card (ACT_BRAND.value, e.g. "$303 BILLION") with the card's label
   const m = /^(\D*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(ACT_BRAND.value ?? "100"), pre = m ? m[1] : "", target = m ? parseFloat(m[2].replace(/,/g, "")) : 100, suf = m ? m[3] : "", dec = m && m[2].includes(".") ? m[2].split(".")[1].length : 0, comma = !!m && m[2].includes(",");
   const fmt = (v: number) => pre + (comma ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + suf;
+  // Dec 11 (nintendo5 shot 16: "OM+ CONSOLES SO" on the board behind his head = the figure of the line's own card, twice and half hidden): when the line's figure is already on a card (ACT_BRAND.value) the in-room board prints NO text, it shows the rising bars of the count (a graph); with no card it still counts in digits
+  const bars = !!ACT_BRAND.value; if (!bars) face.userData.txt = fmt(target) + " " + (ACT_BRAND.label ?? "");
   const draw = (v: number, done: boolean) => { const s = v.toFixed(2) + ":" + done; if (s === last) return; last = s;
-    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, fmt(v), 256, 110, 440, 150);
+    g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256);
+    if (bars) { const k = Math.min(1, v / Math.max(1e-6, target)); g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; for (let i = 0; i < 6; i++) { const hgt = 30 + 150 * ((i + 1) / 6) * Math.max(0.05, k); g2.fillRect(40 + i * 75, 226 - hgt, 55, hgt); } g2.fillStyle = "#8fa3b5"; g2.fillRect(30, 228, 452, 6); tex.needsUpdate = true; return; }
+    g2.fillStyle = done ? "#ffd84a" : "#3ad8ff"; ftext(g2, fmt(v), 256, 110, 440, 150);
     g2.fillStyle = "#8fa3b5"; ftext(g2, (ACT_BRAND.label ?? "").toUpperCase(), 256, 218, 440, 38, 700); tex.needsUpdate = true; };
   const conf = sparks(G, new Vec(0.8, 1.6, 0.2), 18, c.seed), coin = sparks(G, new Vec(0.4, 1.4, 0.4), 10, c.seed + 3, "coin");
   const TD = 2.0, HE: EL = [[0, "neutral"], [0.4, "shock"], [TD, "laugh"]];
@@ -576,8 +580,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he); shelfTick(t);
     const bob = Math.sin(t * 5) * 0.03;   // Dec 10 (insert window): an INSERT holds the product in both hands from its FIRST frame and the use stroke runs the whole shot (it used to glide in from the shelf for 1 s, so the product's size in the frame doubled between the two gate frames and no camera distance could keep it >= 15% and uncut: tt54)
-    const u = Math.max(0, t - GRAB), ss = ins ? 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4) : 0.5 - 0.5 * Math.cos(Math.PI * 2 * u / 0.9), s = ss, tz = 0.5 * Math.sin(Math.PI * 2 * u / 0.9) * seg(t, GRAB, GRAB + 0.25);   // Dec 8 (idle): the ACT's use stroke starts the moment the hands arrive (the probe frame sits ~0.75 s into the shot) and repeats every 0.9 s; tz = the Game Boy's small tilt   // one real stroke every 0.7 s: the wrist travels >= 0.4 m each way, never a held still
-    hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY + Math.sin(t * 1.6) * 0.08;
+    const u = Math.max(0, t - GRAB), ss = ins ? 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 0.9) : 0.5 - 0.5 * Math.cos(Math.PI * 2 * u / 0.9), s = ss, tz = 0.5 * Math.sin(Math.PI * 2 * u / 0.9) * seg(t, GRAB, GRAB + 0.25);   // Dec 8 (idle): the ACT's use stroke starts the moment the hands arrive (the probe frame sits ~0.75 s into the shot) and repeats every 0.9 s; tz = the Game Boy's small tilt   // one real stroke every 0.7 s: the wrist travels >= 0.4 m each way, never a held still
+    hero.root.position.set(c.heroAt[0] + (ins ? 0.5 : BASE.x), c.heroAt[1] + Math.abs(bob) * 0.5, c.heroAt[2] + (ins ? -0.05 : BASE.z)); hero.root.rotation.y = ins ? 0 : RY + Math.sin(t * 1.6) * 0.08;   // Dec 11 (nintendo5: the insert's hidden hero stood 0.9 m from the product, his arms were at full reach and could not travel: the probe measured 0.04-0.15 m / 0.6 s): in an insert he stands right behind the product (like play_game's insert) so the wrists really travel
     const up = 1, pres = ins ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * 2 * t / 1.4); let hold = new Vec(BASE.x + 0.85, hero.headY * 0.66 + bob, BASE.z + 0.3);   // Dec 10 (nintendo4: the product hung at his hip / stood on the stand beside him): the ACT holds it in both hands from the FIRST frame (up = 1), at chest height toward the lens, and PRESENTS it: it rises and pushes out toward the lens every 1.4 s (pres)
     if (ins) {
       // Dec 7 (object_cut): the product is CENTRED in the frame between the hands (the camera looks at (0.5, 1.2, 0.65)); the use-moves are small strokes around that centre
@@ -592,7 +596,9 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     it.scale.set(sc, sc * TALL, sc);
     it.position.copy(p); it.rotation.set(TILT, 0.25, !ins && kind === "prod_handheld" ? tz : 0); const off0 = useProduct(it, kind, t, s, ins ? 1 : -sd).multiplyScalar(sc), off = port ? new Vec(-off0.y, off0.x, off0.z) : off0;
     if (ins) { G.updateMatrixWorld(true); const rr = camRight(), gap = world(c, rr ? new Vec(0.5, 1.2, 0.65) : new Vec(0.5, 0, 0)).sub(new THREE.Box3().setFromObject(it).getCenter(new Vec())), sh = rr ? rr.multiplyScalar(gap.dot(rr)) : new Vec(gap.x, 0, 0); p.add(sh); it.position.add(sh); }   // the live box stays centred sideways (parts slide in the use-move)
-    const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
+    const free = new Vec(p.x + off.x, p.y + off.y, p.z + off.z + 0.05);
+    if (ins && kind === "prod_handheld") { const th = Math.sin(t * 9); free.x += 0.06 * sc * th; free.y += 0.012 * sc * Math.abs(Math.cos(t * 9)); }   // Dec 11 (nintendo5 shot 11: handheld insert 0.065 m / 0.6 s = idle): the working thumb travels between the two buttons in rhythm with the presses (a hand-only move, the product's box is untouched: insert_fit.json stays valid)
+    if (ins && kind === "prod_tablet") { const sw = t * 9.5; free.x -= 0.07 * sc * (0.5 + 0.5 * Math.sin(sw)); free.y += 0.06 * sc * Math.sin(sw + 1.0); }   // Dec 11 (shot 13: tablet insert 0.037 m): the thumb swipes across the screen   // the working hand follows the real use move (deal / insert / detach / place); no extra sway
     const wsd = ins ? 1 : -sd, wN: "l" | "r" = wsd > 0 ? "r" : "l", hN: "l" | "r" = wsd > 0 ? "l" : "r";   // the working hand is the one on the near (body) side, the holding hand grips the far side
     const hTar = world(c, new Vec(p.x - wsd * (kind === "prod_tablet" ? 0.157 * sc : kind === "prod_cartridge" ? 0.07 * sc : 0.22), p.y - (kind === "prod_tablet" && ins ? 0 : 0.1), p.z + 0.02)), wTar = world(c, free);
     const wT = lerpV(rest(hero, wN, -0.35, 0.3), wTar, seg(t, 0, GRAB)), hT = lerpV(rest(hero, hN, -0.3, 0.2), hTar, seg(t, 0, GRAB));   // (the hands ARRIVE over the first second, the idle gate's relative hand motion; the INSERT's product does not move with them: it is placed from the hands' final targets, below)
