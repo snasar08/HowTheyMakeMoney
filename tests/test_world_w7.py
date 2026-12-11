@@ -44,3 +44,31 @@ def test_planner_reports_a_px_score_for_every_shot():
         return out
     rep = wp.solve(props, measure=measure, log=lambda *a: None)
     assert rep["px_scores"] and all(-1.0 <= v[0] <= 1.0 and (v[1] is None or isinstance(v[1], int)) for v in rep["px_scores"].values())
+
+
+def test_ladder_starts_before_the_whole_ranking_is_measured():
+    """a wide that fails only by distance at its first LADDER_AFTER measured compositions goes to the ladder at once (the old planner measured all 117 first: redbull / switch / mms ended out_of_time)"""
+    from tests.test_world_w5 import _wide
+    props = lego_props()
+    full, wide, si = _wide(props)
+    comps, ladder_runs = set(), []
+
+    def measure(pr, cs):
+        out = []
+        for c in cs:
+            for p in fake_probe(c, pr, {}):
+                if p["shot"] == si and p["kind"] == "wide":
+                    wk = float(c.get("wk", 1.0))
+                    p["payoff"] = [-0.4 / wk ** 6, -0.4 / wk ** 6, 0.4 / wk ** 6, 0.4 / wk ** 6]
+                    if wk == 1.0:
+                        comps.add(str(c["comp"]) + str(c.get("off")))
+                out.append(p)
+            if float(c.get("wk", 1.0)) != 1.0:
+                ladder_runs.append(len(comps))
+        return out
+    wp.solve(props, measure=measure, log=lambda *a: None)
+    assert ladder_runs and min(ladder_runs) < wp.LIMIT      # the first ladder candidate came before every composition was measured
+
+
+def test_wide_camera_keeps_one_azimuth_per_shot():
+    assert "dlo <= dhi" in SRC and "ph = ph0 + clamp(0, dlo, dhi)" in SRC      # the frame at 25% and at 60% of a wide look at the thing from the same side
