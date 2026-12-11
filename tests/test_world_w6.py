@@ -1,0 +1,62 @@
+"""Dec 11 WORLD w6 (cloud 48732954845, Sam's eye check of the mms / switch / redbull sheets): back_view (head pointing away / bowed), a held item that covers his face, a broken insert rig."""
+import json
+from pathlib import Path
+
+from pipeline import quality_gates as qg
+from tests.test_world_gates import probe
+
+ROOT = Path(__file__).resolve().parent.parent
+HEAD = [0.0, 0.3, 0.1, 0.06, 1]
+
+
+def rules(**kw):
+    return {x["rule"] for x in qg.check([probe(head=HEAD, **kw)])["fails"]}
+
+
+def test_head_turned_away_fails_back_view_in_every_pose():
+    for pose in ("walk", "carry", "pickup"):
+        assert "back_view" in rules(pose=pose, fdir={"ang": 75, "a3": 78, "el": 10, "top": 80})
+
+
+def test_walk_away_is_not_exempt_and_neither_is_the_ending():
+    assert "back_view" in rules(pose="walk", fdir={"ang": 120, "a3": 125, "el": 8, "top": 95})
+
+
+def test_bowed_head_shows_the_crown_and_fails():
+    assert "back_view" in rules(pose="pickup", fdir={"ang": 20, "a3": 62, "el": 12, "top": 25})      # crown towards the lens
+    assert "back_view" in rules(pose="pickup", fdir={"ang": 20, "a3": 70, "el": 12, "top": 50})      # face bowed away in 3D
+
+
+def test_a_face_that_reads_passes_back_view():
+    assert "back_view" not in rules(fdir={"ang": 45, "a3": 50, "el": 15, "top": 70})
+    assert "back_view" not in rules(fdir={"ang": 62, "a3": 62.5, "el": 15, "top": 60})      # the limit is 63, the same as HANDS-ON / LIVE IT
+
+
+def test_tiny_dollhouse_hero_is_not_judged():
+    assert "back_view" not in rules(hero={"hPct": 9.0, "fullH": 9.0, "inFrame": True, "box": [-0.1, -0.1, 0.1, 0.1]}, fdir={"ang": 120, "a3": 120, "el": 8, "top": 90})
+
+
+def test_old_probe_without_fdir_does_not_crash():
+    assert "back_view" not in rules()
+
+
+def ins(**kw):
+    p = probe(kind="insert", insert=True, hero=None, face=None, facing=None, fa=[{"len": 0.3, "touch": True}] * 2, ha=[{"gap": 0}, {"gap": 0}], **kw)
+    return {x["rule"] for x in qg.check([p])["fails"]}
+
+
+def test_hands_beside_the_picture_fail_insert_arms():
+    """the mms conveyor insert: the item at y -0.22..-0.02, the hands at y -0.4: they hold nothing (the 3D box gate passed it)"""
+    assert "insert_arms" in ins(hb={"box": [-0.3, -0.22, 0.3, -0.02], "n": 1}, hp=[[-0.28, -0.4], [0.28, -0.4]])
+
+
+def test_hands_on_the_lower_sides_of_the_item_pass():
+    assert "insert_arms" not in ins(hb={"box": [-0.3, -0.4, 0.3, -0.1], "n": 1}, hp=[[-0.33, -0.37], [0.33, -0.37]])
+
+
+def test_old_probe_without_hand_boxes_does_not_crash():
+    assert "insert_arms" not in ins()
+
+
+def test_head_hidden_by_a_held_item_fails_face_covered():
+    assert "face_covered" in rules(headHidden=0.6, headBy="SphereGeometry")

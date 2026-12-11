@@ -81,6 +81,11 @@ export function probeFrame(p: ProbeIn) {
     scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const c = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), sc = o.matrixWorld.getMaxScaleOnAxis();
       ha.push({ gap: hb.isEmpty() ? null : +(Math.max(0, hb.distanceToPoint(c) - 0.085 * sc) / sc).toFixed(4) }); });
     out.ha = ha;
+    // Dec 11 insert_arms (mms conveyor insert: the hands hung 0.3 frame heights BELOW the item they should hold, the sleeve was the pad's colour): where each hand is on screen next to the SCREEN box of the held item's own meshes, and how the sleeve end compares with the pad behind it
+    { const ndc = (v: THREE.Vector3) => v.clone().project(cam); const hbx = { x0: 9, y0: 9, x1: -9, y1: -9, n: pm.length };
+      for (const m of pm) { const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) continue; for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { const q = ndc(new THREE.Vector3(X, Y, Z)); hbx.x0 = Math.min(hbx.x0, q.x); hbx.x1 = Math.max(hbx.x1, q.x); hbx.y0 = Math.min(hbx.y0, q.y); hbx.y1 = Math.max(hbx.y1, q.y); } }
+      const hp: number[][] = []; scene.traverse((o) => { if (o.name !== "forearm_hand" || !visibleChain(o)) return; o.updateWorldMatrix(true, false); const q = ndc(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld)); hp.push([+q.x.toFixed(3), +q.y.toFixed(3)]); });
+      out.hb = hbx.x0 > hbx.x1 ? null : { box: [hbx.x0, hbx.y0, hbx.x1, hbx.y1].map((v) => +v.toFixed(3)), n: hbx.n }; out.hp = hp; }
   }
   if (!hero || p.insert) { console.log("AHPROBE " + JSON.stringify({ ...out, hero: null })); return; }
   // his box: VISIBLE meshes only (hidden helpers / shadow blobs / far-off sprites must not stretch it)
@@ -96,14 +101,23 @@ export function probeFrame(p: ProbeIn) {
   // ---- facing (round 5, back_only): dot of his forward direction (+z of the root) with the direction to the camera: 1 = full face, 0 = profile, -1 = back to the camera
   { const fw = new THREE.Vector3(0, 0, 1).transformDirection(hero.root.matrixWorld); fw.y = 0; fw.normalize(); const tc = cam.position.clone().sub(hero.root.getWorldPosition(new THREE.Vector3())); tc.y = 0; tc.normalize(); out.facing = +fw.dot(tc).toFixed(3); }
   { const mo = hero.mouth().clone(), up = mo.clone(); up.y += 0.3 * Math.max(0.6, hero.root.scale.y); mo.project(cam); up.project(cam); out.face = [+mo.x.toFixed(3), +(mo.y + (up.y - mo.y) * 0.9).toFixed(3), +Math.abs(up.y - mo.y).toFixed(3), mo.z < 1 ? 1 : 0]; }
+  // ---- Dec 11 back_view (Sam: nobody shown from behind / head down): the HEAD's own frame (char.headFrame: it follows bends, leans and turns) against the lens. ang = horizontal angle between where his face points and the direction to the camera
+  //      (0 = full face, 90 = profile, 180 = back of the head); a3 = the same in 3D (a bowed head that shows its top counts); el = degrees the lens is above his head; top = degrees between the top of his head and the lens (< 30 = we look down on his crown)
+  { const hf = hero.headFrame(), tc = cam.position.clone().sub(hf.c), el = Math.atan2(tc.y, Math.hypot(tc.x, tc.z)) * 180 / Math.PI; tc.normalize();
+    const fh = new THREE.Vector3(hf.fwd.x, 0, hf.fwd.z), ch = new THREE.Vector3(tc.x, 0, tc.z); fh.normalize(); ch.normalize();
+    const deg = (v: number) => Math.acos(Math.max(-1, Math.min(1, v))) * 180 / Math.PI;
+    out.fdir = { ang: +deg(fh.dot(ch)).toFixed(0), a3: +deg(hf.fwd.dot(tc)).toFixed(0), el: +el.toFixed(0), top: +deg(hf.up.dot(tc)).toFixed(0), pitch: +(Math.asin(Math.max(-1, Math.min(1, hf.fwd.y))) * 180 / Math.PI).toFixed(0) }; }
   // ---- torso sample points from the SHOULDER JOINTS (the real skeleton): just inside each shoulder, a little below it: above the chest number, inside the arm meshes
   { const sl = new THREE.Vector3(), sr = new THREE.Vector3(); hero.hand("l").parent!.parent!.getWorldPosition(sl); hero.hand("r").parent!.parent!.getWorldPosition(sr);
     const pts = [sl.clone().lerp(sr, 0.12), sr.clone().lerp(sl, 0.12)].map((v) => { v.y -= 0.14 * Math.max(0.6, hero.root.scale.y); v.project(cam); return [+v.x.toFixed(3), +v.y.toFixed(3), v.z < 1 ? 1 : 0]; });
     out.torso = pts; }
   // ---- round 10 face_covered (BUILD's rays, ported): 5 rays from the camera to points just under the front of his head; a visible mesh (not him, not a glow / sky) hit first covers his face
   { const hs0 = new Set<THREE.Object3D>(); hero.root.traverse((o) => hs0.add(o));
-    const hc = hero.root.localToWorld(new THREE.Vector3(0, hero.headY, 0)), rs = hero.root.getWorldScale(new THREE.Vector3()).y, cand: THREE.Object3D[] = [];
+    const hc = hero.headFrame().c, rs = hero.root.getWorldScale(new THREE.Vector3()).y, cand: THREE.Object3D[] = [];      // Dec 11: the REAL head centre (a bowed / leaning head moved off the rest-pose point the rays used to aim at)
     scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || hs0.has(o) || !visibleChain(o) || m.userData.label || m.userData.bill) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return; cand.push(o); });
+    // Dec 11 (mms: a candy he holds hid his face, face_covered stayed 0: everything under his hands counted as "him"): a HELD item (a mesh below a hand that is not the hand, its outline or a thumb) is a candidate too
+    for (const hn of ["l", "r"] as const) hero.hand(hn).traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || o === hero.hand(hn) || !visibleChain(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || mt.blending === THREE.AdditiveBlending || (mt.transparent && mt.opacity < 0.5))) return;
+      const g = m.geometry as THREE.SphereGeometry; if (g && g.type === "SphereGeometry" && (g.parameters?.radius ?? 1) <= 0.065) return; if (m.userData.label || m.userData.bill) return; cand.push(o); });
     const toC = cam.position.clone().sub(hc).normalize(), R = 0.42 * rs, rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), rc = new THREE.Raycaster(); let blocked = 0; const by2: Record<string, number> = {};
     for (const [ax, ay] of [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) { const pt = hc.clone().addScaledVector(toC, R * 0.8).addScaledVector(rt, ax * R * 0.6).addScaledVector(upv, ay * R * 0.6), d = pt.clone().sub(cam.position), L = d.length();
       rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(cand, false)[0];

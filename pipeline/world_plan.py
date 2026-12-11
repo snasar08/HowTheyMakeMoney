@@ -24,7 +24,7 @@ from . import world_format as wf
 
 FRACS = (0.25, 0.6)      # the default two frames of a shot; the real set per shot is qg.gate_fracs(n) (the later frame is moved past the 0.65 s the probe needs to judge his work)
 PHASES = (0.0, 0.6, 1.2, 1.8, 2.4, 3.0, 3.6)      # seconds added to a line's act clock (the carry cycle is 3.8 s)
-ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle"}      # fails of the hero's WORK, not of the camera
+ACT_RULES = {"ending_presenting", "presenting", "pose_idle", "hero_idle", "arms_out", "unsupported", "hero_missing", "idle", "back_view"}      # fails of the hero's WORK, not of the camera
 TOON = Path(__file__).resolve().parent.parent / "toon"
 BATCH = 8                # compositions measured per part and run
 LIMIT = 117              # ranking depth before a part is declared unsolvable (the whole composition space)

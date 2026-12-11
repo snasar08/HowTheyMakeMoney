@@ -19,6 +19,7 @@ export const POSES: Pose[] = ["stand", "sit", "cheer", "wave", "point", "walk", 
 export type Char = { root: THREE.Group; /** head centre height above the root when standing (1.55 at height 1) */ readonly headY: number; set(t: number, pose: Pose, expr: Expr, blink?: boolean): void;
   /** the hand mesh ("r" = the character's right hand, the one most poses use) so props can be parented to it or read at its world position */ hand(side: "l" | "r"): THREE.Object3D;
   /** world-space centre of the mouth (front of the head at mouth height, follows pose/height/jumps) */ mouth(): THREE.Vector3;
+  /** Dec 11: the head's own frame in world space: forward = where his face points (head local +z), up = the top of his head (local +y), c = the head's origin; follows bends / leans, so a pickup that bows his head shows in it */ headFrame(): { c: THREE.Vector3; fwd: THREE.Vector3; up: THREE.Vector3 };
   /** show / hide the look's own hat or hair (so an act can put a helmet or hat on the hero without doubling up) */ showHat(on: boolean): void };
 
 const INK = "#14101a";
@@ -954,14 +955,14 @@ function buildChar(look: Look, cheap: boolean): Char {
         const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
         rig.position.y += -d; rig.rotation.x = 0.35 + 0.4 * bend;
         for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.4 + 0.62 * lift, 0.46 + 0.1 * bend, 1, -0.6, -0.4);
-        head.rotation.x += -0.2;
+        head.rotation.x += -0.2 - 0.38 * bend;      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
       case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
         const u = 0.5 - 0.5 * Math.cos(t * 7);
         for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y + 0.1 + 0.2 * u, 0.42 + 0.1 * u, 1, -0.6, -0.4);
         legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
-        rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += 0.12;
+        rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
         break;
       }
       case "run": {
@@ -1137,6 +1138,7 @@ function buildChar(look: Look, cheap: boolean): Char {
   };
   set(0, "stand", "neutral", false);
   return { root, headY: HEAD_Y, set, showHat: (on) => { for (const n of hatNodes) n.visible = on; }, hand: (side) => (side === "l" ? armL.hand : armR.hand),
+    headFrame: () => { head.updateWorldMatrix(true, false); const m = head.matrixWorld; return { c: new THREE.Vector3().setFromMatrixPosition(m), fwd: new THREE.Vector3(0, 0, 1).transformDirection(m), up: new THREE.Vector3(0, 1, 0).transformDirection(m) }; },
     mouth: () => { head.updateWorldMatrix(true, false); return _mouth.set(0, MY, MZ).applyMatrix4(head.matrixWorld).clone(); } };
 }
 
