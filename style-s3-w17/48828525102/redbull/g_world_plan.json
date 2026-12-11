@@ -1,0 +1,145 @@
+{
+ "unsolvable": [
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "act",
+   "line": 5,
+   "pic": "ringearth",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 1.2,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 2.4,
+  "4": 1.8,
+  "5": 1.2
+ },
+ "demoted": [
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 4,
+   "pic": "earth",
+   "rules": [
+    "body_covered",
+    "face_covered",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "ringearth",
+   "rules": [
+    "payoff_cropped"
+   ]
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.16,
+   0
+  ],
+  "2": [
+   0.25,
+   1
+  ],
+  "3": [
+   0.07,
+   0
+  ],
+  "4": [
+   0.06,
+   2
+  ],
+  "5": [
+   0.25,
+   4
+  ],
+  "6": [
+   0.21,
+   5
+  ],
+  "7": [
+   0.24,
+   1
+  ],
+  "13": [
+   0.21,
+   6
+  ],
+  "14": [
+   0.25,
+   3
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 46,
+ "ok": false
+}

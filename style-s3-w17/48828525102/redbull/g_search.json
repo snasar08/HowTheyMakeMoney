@@ -1,0 +1,46 @@
+{
+ "baseline": {
+  "head_edge": 2,
+  "hero_off_frame": 1,
+  "face_cut": 1
+ },
+ "accepted": [
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails": "4->1",
+   "was": [
+    "hero_off_frame",
+    "face_cut",
+    "head_edge"
+   ]
+  }
+ ],
+ "unresolved": [
+  8
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "head_edge": 1
+ },
+ "why": {
+  "8": [
+   "head_edge"
+  ]
+ },
+ "renders": 9,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 293.1,
+ "per_still": 14.3
+}
