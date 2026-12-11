@@ -1,0 +1,340 @@
+planpix 2 frames: bundle 33.9s, page+frames 37.8s
+planpix 8 frames: bundle 32.3s, page+frames 73.4s
+planpix 8 frames: bundle 33.8s, page+frames 74.4s
+bundle 5.4s
+bundle 6.5s
+bundle 6.8s
+still 12 18.7s
+still 10 20.5s
+still 13 23.7s
+still 29 17.8s
+still 25 19.2s
+still 31 24.6s
+still 61 19.2s
+still 56 27.1s
+still 66 22.5s
+still 77 21.3s
+still 84 22.0s
+still 76 27.0s
+still 108 25.1s
+still 112 21.6s
+still 118 25.8s
+still 124 24.7s
+still 130 23.1s
+still 136 25.2s
+still 153 25.9s
+still 164 29.5s
+still 170 28.3s
+still 168 28.5s
+still 182 27.0s
+still 188 28.7s
+still 197 22.8s
+still 217 24.2s
+still 214 24.3s
+still 213 21.8s
+still 235 23.9s
+still 219 23.5s
+still 244 26.7s
+still 268 20.9s
+still 235 25.7s
+still 262 30.2s
+still 284 21.7s
+still 247 18.3s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 409 s, 24.6 s a still), unresolved [4, 5, 7, 9, 10, 11, 12, 13, 15, 16, 17]
+[shot_search]   why: {"4": ["repeated_shot"], "5": ["repeated_shot"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["idle"], "12": ["idle", "idle", "repeated_shot"], "13": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"], "17": ["idle", "idle"]}
+planpix 36 frames: bundle 0.9s, page+frames 54.6s
+planpix 36 frames: bundle 1.0s, page+frames 55.3s
+planpix 36 frames: bundle 0.9s, page+frames 57.0s
+planpix 2 frames: bundle 1.0s, page+frames 19.5s
+planpix 36 frames: bundle 0.9s, page+frames 34.5s
+bundle 6.3s
+bundle 6.6s
+bundle 6.7s
+still 12 19.0s
+still 13 22.7s
+still 13 23.2s
+still 28 19.8s
+still 31 23.7s
+still 31 24.7s
+still 61 25.6s
+still 66 26.6s
+still 66 27.4s
+still 79 25.4s
+still 84 26.8s
+still 84 27.9s
+still 114 23.3s
+still 117 26.4s
+still 117 24.4s
+still 132 25.2s
+still 133 25.4s
+still 133 27.6s
+still 167 28.3s
+still 166 28.2s
+still 166 26.2s
+still 185 29.4s
+still 184 27.9s
+still 184 27.1s
+still 218 20.3s
+still 219 22.9s
+still 219 26.7s
+still 234 21.7s
+still 237 22.2s
+still 237 26.3s
+still 267 25.9s
+still 270 21.7s
+still 272 29.0s
+still 285 25.2s
+bundle 8.1s
+still 286 21.0s
+still 290 23.3s
+bundle 8.3s
+bundle 8.2s
+still 13 20.3s
+still 12 22.5s
+still 12 26.2s
+still 31 25.2s
+still 28 22.7s
+still 28 26.0s
+still 66 24.7s
+still 61 21.9s
+still 84 17.7s
+still 79 19.3s
+still 117 17.7s
+still 112 18.1s
+still 133 19.2s
+still 128 17.8s
+still 166 18.7s
+still 160 14.7s
+still 184 18.4s
+still 176 15.7s
+still 218 16.0s
+still 208 17.9s
+still 234 15.3s
+still 224 18.8s
+still 267 18.2s
+still 256 14.2s
+still 285 18.3s
+still 272 14.2s
+[shot_search] round 1: 31 candidates (49 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1044 s, 23.9 s a still), unresolved [5, 7, 9, 10, 11, 12, 13, 16, 17]
+[shot_search]   why: {"5": ["repeated_shot"], "7": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["idle"], "12": ["idle", "idle", "repeated_shot"], "13": ["repeated_shot"], "16": ["repeated_shot"], "17": ["idle", "idle"]}
+planpix 2 frames: bundle 1.0s, page+frames 23.9s
+planpix 8 frames: bundle 0.9s, page+frames 30.7s
+planpix 8 frames: bundle 1.1s, page+frames 30.8s
+[shot_search] {"changed": [4, 7, 15], "unresolved": [5, 7, 9, 10, 11, 12, 13, 16, 17], "rounds": 2, "failing": [7, 9, 10, 11, 12, 13, 16, 17], "renders": 49, "cached": 0, "failed": 0, "seconds": 1076.4, "per_still": 23.9}
+[budget] search done: 1077 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (2.7 s a frame): repeated_shot at plan time [7, 9, 10, 12, 13, 16], near [(13, 9, 34.61), (12, 0, 34.75), (13, 10, 35.23), (5, 3, 35.38)]
+planpix 23 frames: bundle 0.9s, page+frames 48.1s
+planpix 21 frames: bundle 0.9s, page+frames 50.8s
+planpix 23 frames: bundle 0.9s, page+frames 51.0s
+[plan_pix] pass 0: candidates [(7, 16, 10, 32.5, 0), (9, 12, 10, 34.1, 0), (10, 16, 10, 26.2, 0), (12, 11, 10, 38.3, 11), (13, 10, 10, 40.7, 10), (16, 16, 10, 36.7, 10)] (shot, tried, far, best distance, >= 35)
+planpix 32 frames: bundle 1.1s, page+frames 37.9s
+planpix 31 frames: bundle 1.1s, page+frames 39.3s
+planpix 32 frames: bundle 1.1s, page+frames 39.3s
+[plan_pix] pass 1: candidates [(7, 37, 31, 32.5, 0), (9, 35, 31, 35.4, 1), (10, 37, 31, 32.0, 0)] (shot, tried, far, best distance, >= 35)
+planpix 28 frames: bundle 1.0s, page+frames 30.2s
+planpix 28 frames: bundle 0.8s, page+frames 32.5s
+planpix 28 frames: bundle 1.1s, page+frames 35.6s
+[plan_pix] pass 2: candidates [(7, 46, 40, 32.5, 0), (10, 46, 40, 36.8, 12)] (shot, tried, far, best distance, >= 35)
+[plan_pix] repaired [12, 13, 16, 9, 10]; repeated_shot at plan time now [7]
+[budget] plan check done: 1227 s of 1920 s
+bundle 6.0s
+bundle 6.4s
+bundle 6.5s
+still 25 22.0s
+still 10 23.1s
+still 56 26.2s
+still 112 23.3s
+still 130 23.3s
+still 76 29.0s
+still 182 29.4s
+still 217 28.1s
+still 164 28.8s
+still 268 24.8s
+still 284 24.1s
+still 235 27.0s
+still 333 21.9s
+still 365 21.8s
+still 316 18.9s
+still 412 27.5s
+still 428 26.3s
+still 381 23.8s
+still 501 24.9s
+still 472 28.6s
+still 457 27.8s
+still 517 23.1s
+still 566 29.3s
+still 548 27.3s
+still 600 23.7s
+still 618 24.5s
+still 653 28.1s
+still 671 30.2s
+still 705 25.9s
+still 723 27.0s
+still 757 29.6s
+still 775 30.7s
+still 801 27.9s
+still 806 26.8s
+still 822 26.6s
+still 834 26.3s
+bundle 7.0s
+bundle 7.0s
+bundle 7.0s
+still 10 19.1s
+still 25 23.9s
+still 56 27.4s
+still 76 28.6s
+still 112 23.7s
+still 130 23.9s
+still 182 28.3s
+still 164 30.1s
+still 217 29.8s
+still 268 24.6s
+still 284 24.7s
+still 235 28.6s
+still 333 20.2s
+still 365 21.1s
+still 316 20.7s
+still 412 25.8s
+still 381 23.1s
+still 428 27.1s
+still 472 28.5s
+still 457 27.3s
+still 501 25.3s
+still 517 21.9s
+still 548 29.5s
+still 566 26.3s
+still 600 24.3s
+still 653 20.8s
+still 618 25.1s
+still 671 20.8s
+still 723 26.0s
+still 705 26.2s
+still 757 28.3s
+still 801 23.0s
+still 775 28.2s
+still 806 21.6s
+still 834 24.5s
+still 822 19.7s
+[budget] gate done: 1864 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 548,
+   "detail": "wide cut: arms 0.004 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 566,
+   "detail": "wide cut: arms 0.009 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.007 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.007 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 73 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 74 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 822,
+   "detail": "motion 0.01 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 834,
+   "detail": "motion 0.006 m / 0.6 s, body 0 m, hands 0.08 m from any prop"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 10,
+   "frame": 490,
+   "detail": "act 'post_video' in zone #3 was already played by shot 4 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 7,
+   "frame": 353,
+   "detail": "shot 7 repeats act 'slap_card' within 3 cuts of shot 6 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 15,
+   "frame": 744,
+   "detail": "shot 15 sits in zone #0 in the same colour tone as shot 11: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 73 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 74 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 0: blurred-picture difference 31.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 33.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 63.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.004,
+  "jersey_colour_fails": 0
+ }
+}

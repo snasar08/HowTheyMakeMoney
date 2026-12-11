@@ -1,0 +1,122 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 548,
+   "detail": "wide cut: arms 0.004 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 566,
+   "detail": "wide cut: arms 0.009 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 600,
+   "detail": "motion 0.007 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 618,
+   "detail": "motion 0.007 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 73 deg off the camera"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 74 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 822,
+   "detail": "motion 0.01 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 834,
+   "detail": "motion 0.006 m / 0.6 s, body 0 m, hands 0.08 m from any prop"
+  },
+  {
+   "rule": "act_zone_repeat",
+   "shot": 10,
+   "frame": 490,
+   "detail": "act 'post_video' in zone #3 was already played by shot 4 (a different line): another act or another room, not just another camera"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 7,
+   "frame": 353,
+   "detail": "shot 7 repeats act 'slap_card' within 3 cuts of shot 6 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "look_repeat",
+   "shot": 15,
+   "frame": 744,
+   "detail": "shot 15 sits in zone #0 in the same colour tone as shot 11: another zone, or another tone / layout of it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 801,
+   "detail": "face 73 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 16,
+   "frame": 806,
+   "detail": "face 74 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 0: blurred-picture difference 31.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 33.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 63.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.004,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "quick": false
+}
