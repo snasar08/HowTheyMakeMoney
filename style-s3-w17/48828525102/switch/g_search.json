@@ -1,0 +1,34 @@
+{
+ "baseline": {
+  "repeated_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "1->0",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [],
+ "rounds": 1,
+ "scale": "0.4",
+ "final": {},
+ "why": {},
+ "renders": 6,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 296.4,
+ "per_still": 20.2
+}
