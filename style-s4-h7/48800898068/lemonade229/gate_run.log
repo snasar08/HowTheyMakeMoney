@@ -1,0 +1,209 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 1920 s
+planpix 10 frames: bundle 32.6s, page+frames 142.9s
+planpix 14 frames: bundle 31.7s, page+frames 162.7s
+planpix 14 frames: bundle 32.3s, page+frames 168.1s
+[plan_pix] 19 of 19 shots drawn in 201.0 s: plan-time fails [(0, 'forearm_long'), (2, 'idle_hands'), (2, 'near_intrusion'), (2, 'obj_occluded'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (3, 'repeated_setup'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (6, 'idle_hands'), (7, 'repeated_setup'), (8, 'hands_unlevel'), (8, 'repeated_setup'), (9, 'idle_hands'), (9, 'near_intrusion'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'result_invisible'), (11, 'idle_hands'), (11, 'near_intrusion'), (11, 'obj_occluded'), (11, 'repeated_setup'), (12, 'hands_unlevel'), (12, 'repeated_setup'), (12, 'repeated_shot'), (14, 'repeated_shot'), (15, 'idle_hands'), (15, 'repeated_shot'), (15, 'work_hidden'), (16, 'arm_floating'), (16, 'idle_hands'), (16, 'obj_occluded'), (16, 'object_cut'), (16, 'repeated_setup'), (16, 'repeated_shot'), (17, 'hands_empty'), (17, 'obj_small'), (17, 'object_cut'), (17, 'product_generic'), (17, 'repeated_setup'), (17, 'repeated_shot'), (18, 'hands_unlevel'), (18, 'repeated_setup'), (18, 'repeated_shot'), (18, 'result_invisible')]
+[budget] plan_pix done: 209 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.2s
+bundle 30.4s
+bundle 30.4s
+still 13 30.2s
+still 15 30.5s
+still 11 33.5s
+still 41 25.0s
+still 36 25.8s
+still 30 30.5s
+still 59 26.7s
+still 67 28.2s
+still 49 30.0s
+still 82 30.8s
+still 91 31.7s
+still 68 28.0s
+still 105 24.7s
+still 113 28.5s
+still 91 24.0s
+still 126 35.7s
+still 117 28.0s
+still 135 31.1s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.5s
+bundle 29.4s
+bundle 29.8s
+still 13 28.0s
+still 18 31.9s
+still 15 32.6s
+still 35 27.8s
+still 49 30.4s
+still 39 31.6s
+still 59 29.0s
+still 80 30.1s
+still 61 29.5s
+still 85 29.5s
+still 83 29.1s
+still 111 32.9s
+still 111 30.6s
+still 105 27.8s
+still 142 29.7s
+still 137 29.8s
+still 127 30.8s
+still 183 29.6s
+bundle 8.7s
+bundle 6.0s
+bundle 6.3s
+still 28 21.7s
+still 28 26.2s
+still 28 31.1s
+still 76 25.6s
+still 76 31.0s
+still 76 31.5s
+still 124 25.9s
+still 124 31.7s
+still 124 30.2s
+still 172 30.5s
+still 172 31.4s
+still 172 30.2s
+still 220 29.3s
+still 220 29.4s
+still 220 29.1s
+still 268 29.5s
+bundle 9.5s
+still 268 25.6s
+still 268 25.5s
+bundle 7.6s
+bundle 6.1s
+still 28 24.4s
+still 26 30.1s
+still 22 30.0s
+still 74 26.8s
+still 70 31.9s
+still 59 29.8s
+still 118 27.6s
+still 96 29.6s
+still 162 29.9s
+still 114 32.2s
+still 133 32.3s
+still 206 30.6s
+still 158 32.0s
+still 250 23.7s
+still 170 29.5s
+still 202 29.9s
+bundle 8.7s
+still 207 29.6s
+still 242 29.3s
+still 22 30.5s
+bundle 7.4s
+bundle 6.5s
+still 59 23.8s
+still 22 25.1s
+still 22 30.1s
+still 96 30.5s
+still 59 27.3s
+still 59 29.9s
+still 133 30.8s
+still 96 28.7s
+still 96 32.1s
+still 133 25.2s
+still 170 31.7s
+still 133 32.0s
+still 170 29.9s
+still 207 30.7s
+still 170 26.0s
+bundle 7.8s
+still 207 23.8s
+still 207 20.5s
+still 22 20.3s
+still 59 12.8s
+still 96 12.0s
+still 133 12.1s
+still 170 13.8s
+bundle 3.6s
+still 22 12.5s
+still 59 12.3s
+[shot_search] round 0: 95 candidates (95 rendered, 0 cached, 0 failed), unresolved [0, 14, 15, 18]
+[shot_search] round 1: 10 candidates (97 rendered, 0 cached, 0 failed), unresolved [0, 14, 15, 18]
+[shot_search] {"changed": [15], "unresolved": [0, 14, 15, 18], "rounds": 2, "stopped": "deadline in round 1: 10 of 21 candidates affordable", "renders": 97, "cached": 0, "failed": 0, "skipped": 8, "seconds": 1059.9, "per_still": 30.9}
+[budget] search done: 1269 s of 1920 s
+bundle 3.6s
+still 5 11.2s
+still 13 11.1s
+still 27 12.9s
+still 34 12.8s
+still 48 9.9s
+still 57 9.8s
+still 73 11.9s
+still 81 12.3s
+still 96 11.8s
+still 105 11.8s
+still 121 12.8s
+still 129 12.8s
+still 145 12.5s
+still 156 12.6s
+still 181 12.8s
+still 197 12.7s
+still 229 11.8s
+still 245 11.9s
+still 277 13.2s
+still 293 13.4s
+still 325 12.6s
+still 341 12.7s
+still 372 10.9s
+still 387 10.9s
+still 416 12.1s
+still 431 12.1s
+still 458 12.5s
+still 471 12.5s
+still 495 12.4s
+still 508 13.6s
+still 532 12.1s
+still 545 12.6s
+still 569 13.9s
+still 582 13.9s
+still 606 11.3s
+still 619 11.2s
+still 643 12.1s
+still 656 12.3s
+[gates] deadline before autofix round 1 (123 s left, a round takes 468 s)
+[budget] gate done: 1737 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (18% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 9,
+   "frame": 293,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.23 m from the lens and covers 6% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 10,
+   "frame": 325,
+   "detail": "'SphereGeometry<Group<Group<Scene' sits 1.00 m from the lens and covers 15% of the frame (corner block 100%): something between the camera and the scene"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ }
+}
