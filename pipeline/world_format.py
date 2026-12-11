@@ -593,6 +593,8 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
             sc += w * ((c["bg"] == u["bg"]) * 1.5 + (c["h"] == u["h"]) + (c["pos"] == u["pos"]) + (c["size"] == u["size"]) * 0.5)
             if j == 0 and (c["bg"] == u["bg"] or c["h"] == u["h"] or c["pos"] == u["pos"]):
                 sc += 100.0
+        cell = sum(1 for u in used if u["h"] == c["h"] and u["pos"] == c["pos"])      # Dec 11 (cloud 48721335520: repeated_shot 3-4 a reel with different background labels): the frame layout the SSIM repeat gate sees is the camera height + the hero's place; spread the 9 cells over the reel
+        sc += 6.0 * cell
         for u, m in zip(used, meta):
             if pic and m[0] == pic and m[1] == kind:      # the same picture seen the same way
                 same = (c["bg"] == u["bg"]) + (c["h"] == u["h"]) + (c["size"] == u["size"])
@@ -670,3 +672,15 @@ def world_shots(plan: dict, shots: list) -> list:
                 out.append({"a": q["a"], "n": q["n"], "set": "space", "view": "ws", "chars": [], "cards": [], "things": [],
                             "world": {"line": i, "full": world, "kind": q["kind"]}})
     return out
+
+
+def recut(props: dict) -> bool:
+    """Dec 11: re-derive the cuts (ah.shots) of a WORLD props file from its own plan with the CURRENT planner when some shot's judged gate frame is unreachable (qg.unjudged_world_shots): the cloud job gated props cut before the world_parts TAIL fix.
+    The compositions go back to the planner's first picks (the plan-time framing solves them again). Returns True when it re-cut."""
+    from . import quality_gates as qg
+    shots = props.get("ah", {}).get("shots") or []
+    if not shots or not any(s.get("world") for s in shots) or not qg.unjudged_world_shots(shots):
+        return False
+    from . import toon
+    props["ah"]["shots"] = toon.ah_shots(props["plan"])
+    return True
