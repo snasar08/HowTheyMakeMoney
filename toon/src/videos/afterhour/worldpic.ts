@@ -91,7 +91,12 @@ const PROPS: Record<string, PropFn> = {
 };
 const unit = (name: string, cols: string[], k: number, h = 1.2): THREE.Group => {
   if (PROPS[name]) return PROPS[name](cols, k);
-  if (isCodeThing(name)) { const th = makeThing(name), g = new THREE.Group(), s = h / th.size; th.root.scale.setScalar(s); g.add(th.root); return g; }
+  if (isCodeThing(name)) {
+    const th = makeThing(name), g = new THREE.Group(), s = h / th.size;
+    // Dec 11 (w15, owner: loose controllers on the floor round his feet, switch / console copies): a copy of the story's prop is the console ALONE - the thing's loose pad (named "pad" in things3d) is the floor litter (it lay beside every copy). Dropped before the scale is measured
+    const pads: THREE.Object3D[] = []; th.root.traverse((o) => { if (o.name === "pad") pads.push(o); }); pads.forEach((o) => o.parent?.remove(o));
+    th.root.scale.setScalar(s); g.add(th.root); return g;
+  }
   throw new Error("WORLD: missing library part '" + name + "' (no generic box: add a procedural part, see content/ROUTINE.md)");   // round 3: never a stand-in prop
 };
 
@@ -229,15 +234,17 @@ const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
 };
 /** pick up a brick at A, carry it to B, put it down, walk back (T seconds). pickup -> carry -> place -> walk; `placed` flips at the moment the brick is set down */
 const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
+  // Dec 11 (w15, cloud 48806308318: presenting 1 -> 5; every probed hero frame is turned >= 0.69 to the lens, so ONLY hands on a tool count as work, and the empty walk back was the one stretch with none): pickup 0-0.9, carry 0.9-1.9, place 1.9-3.0 (hands on the tower; the copy is set down at 2.6),
+  // walk back 3.0-3.8 (0.8 s, the shortest empty stretch). He turns back toward the supply at the END of the place (2.75-3.05) - w14 turned at 2.3 and showed the back of his head while his hands were still on the tower
   const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
-  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.3) / 0.4), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
+  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.75) / 0.3), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
   const face = dk > 0 ? lerpA(phi, fa, dk) : lerpA(phi, fb, -dk);
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
-  else if (u < 2.1) { const k = sm((u - 0.9) / 1.2); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
-  else if (u < 2.9) { pos = B; pose = "place"; held = u < 2.55 ? 1 : 0; }
-  else { const k = sm((u - 2.9) / 0.9); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
-  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.55 };
+  else if (u < 1.9) { const k = sm((u - 0.9) / 1.0); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
+  else if (u < 3.0) { pos = B; pose = "place"; held = u < 2.6 ? 1 : 0; }
+  else { const k = sm((u - 3.0) / 0.8); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
+  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.6 };
 };
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
@@ -382,11 +389,12 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       bx(heap, cols * w1 + 0.6, 0.35, deep * d1 + 0.6, T(dim(th.cols[0] ?? "#8899aa", 0.55)), 0, 0.175, 0);
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let e = 0; e < deep; e++) { const p = unit(pr, th.cols, r * 7 + c * 3 + e, 1.2); p.scale.setScalar(sc0); p.position.set((c - (cols - 1) / 2) * w1, 0.35 - bb.min.y + r * h1, (e - (deep - 1) / 2) * d1); heap.add(p); }
       heap.position.set(0, 0, 0.8); }
-    const tk = truckIn(g, -7.0, 1.5); tk.o.position.x = tk.x1;
-    // Dec 11 (w5, cloud 48732954845: the best pile wide still filled 15-17%, the box 46% of the frame width at every distance): the camera is fitted to the hero's carry path too (+-84% of the frame), and B at z 7 / x -3.2 lay 6.4 m to the side of the heap's 4.9 m half-width from the front-side cameras.
-    // The carry stays within +-4.3 m of the heap's axis from either side camera (z <= 5.4, |x| <= 1.8), so the heap (not the hero) binds the fit: the same camera frames it ~1.3x bigger. The pickup stands beside the nearer foot of the heap.
-    const A: V3 = [1.0, 0, 3.8], B: V3 = [-1.8, 0, 4.2];      // round 10: both on the ground (gate unsupported)
-    return { g, act: "load_truck", main: [heap], tools: [heap], wide: { c: [-2, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [-1, 4, 4], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
+    // Dec 11 (w15, cloud 48806308318: switch pile wide "unsolvable: presenting" at all 112 compositions, mms shot 1 body_covered 17% by the truck bed + head_edge): the w14 block stood INSIDE the truck's footprint (x -3.1..3.1 against the truck's x -14.5..2.2, z -0.7..3.7) and his stands at z 3.8 / 4.2 lay ~1.5 m from its front face, so his hands were on nothing
+    // for the whole carry (every probed frame faces the lens >= 0.69: only hands on a tool are work), and the truck bed hid his legs from a camera behind it. Now the truck parks clear of the block (1.2 m left of it), and BOTH stands are at the block's front face (hands on the copies), 0.6 of the half-width either side of the middle
+    const hb = new THREE.Box3().setFromObject(heap), hw = (hb.max.x - hb.min.x) / 2, zf = hb.max.z + 0.5;
+    const tk = truckIn(g, -(hw + 10.4), 1.5); tk.o.position.x = tk.x1;
+    const A: V3 = [hw * 0.3, 0, zf], B: V3 = [-hw * 0.3, 0, zf + 0.2];      // round 10: both on the ground (gate unsupported)
+    return { g, act: "load_truck", main: [heap], tools: [heap], wide: { c: [-1, 4.5, 5], hw: 9.5, hh: 7.5, el: 0.5, fit: true }, detail: { c: [0, 4, zf], d: 20 }, heroAt: (t) => carryCycle(t, A, B, phi).hero };
   }
   if (base === "line") {   // a short finite conveyor of the story's prop (both ends in view); the hero walks along it pointing at the row
     const BL = 28, NI = 10, SP = BL / NI, items: THREE.Group[] = [], row = new THREE.Group(); g.add(row);

@@ -506,7 +506,7 @@ const B: Record<ThingName, Builder> = {
     cy(g, 0.012, 0.012, 0.01, "#9aa3b5", -0.15, 0.1, 0.1, [PI / 2, 0, 0], 14);  // power button
     const led = bx(g, 0.05, 0.008, 0.008, glowMat("#38bdf8", 2.2), 0.07, 0.07, 0.1);
     // the pad: dark grey body so it contrasts, clear handles, two light sticks, four coloured buttons, a d-pad
-    const o = new THREE.Group(); o.position.set(0.12, 0.0, 0.2); o.rotation.y = -0.2; o.scale.setScalar(0.9); g.add(o);
+    const o = new THREE.Group(); o.name = "pad"; o.position.set(0.12, 0.0, 0.2); o.rotation.y = -0.2; o.scale.setScalar(0.9); g.add(o);
     sp(o, 0.05, "#4b5163", 0, 0.03, 0, [1.35, 0.5, 0.85], 20);
     for (const s of [-1, 1]) { const h = sp(o, 0.034, "#2d313d", s * 0.068, 0.022, 0.034, [0.8, 0.62, 1.7], 14); h.rotation.y = s * 0.4; }
     for (const s of [-1, 1]) { cy(o, 0.014, 0.014, 0.016, "#d8dde8", s * 0.026, 0.062, 0.012, undefined, 14); }
