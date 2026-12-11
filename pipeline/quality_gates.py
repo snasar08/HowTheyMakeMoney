@@ -474,9 +474,27 @@ def check_object_pixels(probes: list[dict], prefix: str) -> list[dict]:
     return fails
 
 
+TABLE_CLASS = {0: "rect", 1: "round", 2: "L", 3: "rect"}      # = hands.LAY_CLASS (a counter-style brand draws layouts 0 and 3 alike)
+
+
+def hero_compositions(probes: list[dict], shots: list[dict]) -> list:
+    """[(shot, (head cx, cy, r, camera elevation, table class))] of every shot that shows him (not an insert rig), in playing order: the median of the shot's probed frames."""
+    by: dict = {}
+    for p in probes:
+        if isinstance(p.get("shot"), int) and p.get("hands") and not p.get("rig") and not p.get("insert") and p.get("head") and (p.get("hero") or {}).get("box", [None])[0] is not None and p.get("camEl") is not None:
+            by.setdefault(p["shot"], []).append(p)
+    rows = []
+    for sh in sorted(by):
+        ps = by[sh]
+        arg = ((shots[sh].get("act") or {}).get("arg") or {}) if 0 <= sh < len(shots) else {}
+        cls = TABLE_CLASS.get(arg.get("lay"), "rect")
+        rows.append((sh, tuple(statistics.median(v) for v in ([p["head"][k] for p in ps] for k in ("cx", "cy", "r"))) + (statistics.median(p["camEl"] for p in ps), cls)))
+    return rows
+
+
 def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> list[dict]:
     """Dec 8 repeated_shot (pixel, s3 repeat_check.py, threshold 0.45): every shot's probed frame (32x57 grayscale, global SSIM) against EVERY earlier non-insert shot, and every INSERT against EVERY earlier insert on the object's own crop (BUILD rule, ported)."""
-    from .repeat_check import repeated_insert_setups, repeated_inserts, repeated_objects, repeated_shots
+    from .repeat_check import repeated_compositions, repeated_insert_setups, repeated_inserts, repeated_objects, repeated_shots
     by: dict = {}
     for p in probes:
         if isinstance(p.get("shot"), int) and p.get("hands"):
@@ -492,6 +510,7 @@ def check_repeat_hands(probes: list[dict], prefix: str, shots: list[dict]) -> li
         else:
             items.append((sh, img))
     out = repeated_shots(items) + repeated_inserts(ins) + repeated_objects(ins_sz) + repeated_insert_setups([(sh, img) for sh, img, _b in ins])
+    out += repeated_compositions(hero_compositions(probes, shots))      # Dec 11 (tea24): every hero shot against EVERY earlier one, mirror-folded head box + camera height + table class
     seen, res = set(), []
     for x in out:
         if x["shot"] in seen:

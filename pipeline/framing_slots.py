@@ -90,28 +90,36 @@ def reach(view: str, hs: int) -> list:
     return _CACHE[key]
 
 
-def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=None, sol: dict | None = None) -> tuple:
-    """higher is better: (clears the 3 compared mids by the margin, distance to the nearest of them, distance to the nearest of ALL earlier mids (both capped: past 2 windows more distance buys nothing), fewer uses of this slot, the smaller camera move)"""
+def comp_min(box: tuple, el: float, cls: str, earlier_c: list | None) -> float:
+    """Dec 11 (tea24): how far (repeat_check.comp_dist units, capped at 2) this head box + camera height + table class is from EVERY earlier mid's (the gate's mirror-folded composition rule)"""
+    from .repeat_check import comp_dist
+    return min([min(comp_dist((box[0], box[1], box[2], el, cls), c), 2.0) for c in (earlier_c or [])] or [2.0])
+
+
+def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=None, sol: dict | None = None, comp: float = 2.0) -> tuple:
+    """higher is better: (clears EVERY earlier mid's composition by the margin, clears the 3 compared mids by the margin, distance to the nearest of them, distance to the nearest of ALL earlier mids (both capped: past 2 windows more distance buys nothing), fewer uses of this slot, the smaller camera move)"""
     dn = min([dist(box, b) for b in near] or [9.0])
     da = min([dist(box, b) for b in earlier] or [9.0])
     mv = (abs(sol["dolly"] - 1.0) + math.sqrt(sum(p * p for p in sol["pan"]))) if sol else 0.0
-    return (dn > MARGIN, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), -(used or {}).get(slot, 0), -mv)
+    return (comp > MARGIN, dn > MARGIN, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), round(min(comp, 2.0), 1), -(used or {}).get(slot, 0), -mv)
 
 
-def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None) -> dict | None:
+def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None, cls: str | None = None, earlier_c: list | None = None) -> dict | None:
     """The best (view, slot) for a mid on side hs. views = cameras in the planner's order (the first that clears the margin on every compared neighbour wins); earlier = the head boxes of the mids before it (in order);
     after = the boxes of the 3 mids that FOLLOW it (already planned: the gate compares those against this one too). -> {"view", "slot", "dolly", "pan", "box"}"""
+    from . import hands
     near = list(earlier[-LOOKBACK:]) + list(after or [])
     best, best_s = None, None
     for v in views:
+        el = hands.cam_elev(v) if cls else 0.0
         for slot, sol in reach(v, hs):
             if avoid and (v, slot) in avoid:
                 continue
-            sc = score(sol["box"], near, earlier, used, slot, sol)
+            sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c) if cls else 2.0)
             if best_s is None or sc > best_s:
                 best, best_s = {"view": v, "slot": slot, **sol}, sc
-        if best is not None and best_s[0] and best_s[2] >= 1.0:
-            break                                            # this camera already gives a slot unlike every earlier mid
+        if best is not None and best_s[0] and best_s[1] and best_s[3] >= 1.0:
+            break                                            # this camera already gives a slot unlike every earlier mid (framing and composition)
     return best
 
 
@@ -127,7 +135,7 @@ def candidates(views: list, hs: int, earlier: list, k: int, after: list | None =
     pool.sort(key=lambda x: x[0], reverse=True)
     out, seen_slots, seen_v = [], set(), {}
     for sc, v, slot, sol in pool:
-        if slot in seen_slots or not sc[0]:
+        if slot in seen_slots or not sc[1]:
             continue
         if seen_v.get(v, 0) >= 2 and len(out) + 1 < k and len({x["view"] for x in out}) < len(views):
             continue
@@ -164,10 +172,17 @@ def mids_of(shots: list) -> list:
     return out
 
 
-def assign_mid_slots(shots: list) -> list:
-    """The allocator pass: walk the mids in order; each takes the slot farthest from the earlier mids (its own camera first, another camera of its side when none of its slots clears the margin). Returns [(shot, old view, new view)] for the cameras it changed."""
+def _table_class(arg: dict) -> str:
     from . import hands
-    changed, boxes, used = [], [], {}
+    return hands.LAY_CLASS.get(arg.get("lay"), "rect")
+
+
+def assign_mid_slots(shots: list) -> list:
+    """The allocator pass: walk the mids in order; each takes the slot farthest from the earlier mids (its own camera first, another camera of its side when none of its slots clears the margin). Returns [(shot, old view, new view)] for the cameras it changed.
+    Dec 11 (tea24: five mids at the green counter in profile, same angle + size): the slot must also differ from EVERY earlier mid in the gate's mirror-folded composition (repeat_check.comp_dist: head box, camera height, table class); when no camera + slot of this table class does, the
+    mid takes another table class of its place (round / L / counter front) that has one."""
+    from . import hands
+    changed, boxes, used, comps = [], [], {}, []
     mids = mids_of(shots)
     for n, i in enumerate(mids):
         s = shots[i]
@@ -180,14 +195,27 @@ def assign_mid_slots(shots: list) -> list:
         pool = [v for v in pool if v == view0 or hands.spot_ok(spot, v)]
         if kind == "pour":
             pool = [v for v in pool if v == view0 or hands.pour_side_ok(v)]
-        ch = choose(pool, hs, boxes, used=used)
+        ch, cls = choose(pool, hs, boxes, used=used, cls=_table_class(arg), earlier_c=comps), _table_class(arg)
+        if ch is not None and comp_min(ch["box"], hands.cam_elev(ch["view"]), cls, comps) <= MARGIN:
+            keys = {hands.mid_key(x["act"]["arg"]) for x in (shots[j] for j in mids[:n])}
+            for lay in (1, 2, 0):      # another table class: first one whose (place, class, side) key no earlier mid has
+                c2 = hands.LAY_CLASS[lay]
+                if c2 == cls or (arg.get("spot"), c2, hs) in keys:
+                    continue
+                alt = choose(pool, hs, boxes, used=used, cls=c2, earlier_c=comps)
+                if alt is not None and comp_min(alt["box"], hands.cam_elev(alt["view"]), c2, comps) > MARGIN:
+                    ch, cls = alt, c2
+                    arg["lay"] = lay
+                    break
         if ch is None:
             boxes.append(hands.head_box(view0, hs, arg.get("dolly") or 1.0, arg.get("pan")))
+            comps.append((*boxes[-1], hands.cam_elev(view0), _table_class(arg)))
             continue
         if ch["view"] != view0:
             changed.append((i, view0, ch["view"]))
         apply(s, ch)
         boxes.append(ch["box"])
+        comps.append((*ch["box"], hands.cam_elev(ch["view"]), cls))
         used[ch["slot"]] = used.get(ch["slot"], 0) + 1
     return changed
 

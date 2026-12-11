@@ -156,3 +156,29 @@ def repeated_insert_setups(items, thresh: float = SETUP_MAX, window: int = SETUP
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"insert has the same surface + backdrop as the insert of shot {pj} {sh - pj} shots earlier: colour-histogram intersection {s:.2f} > {thresh}"})
                 break
     return fails
+
+
+# Dec 11 (tea24: the coordinator's eye check of the sheet found him standing at the green counter in profile at the same angle and size in 5 mids; every pixel rule passed). WHY the gate missed it: repeated_shots compares the
+# probed frame as a 32x57 grayscale (SSIM 0.26-0.40 for those pairs: the hero shifts a few pixels and the background differs in tone), same_framing compares only the 3 mids before and keeps his head's SIGN (a camera on the
+# other side of the table draws the SAME picture mirrored: cx +0.14 vs -0.14 counted as 0.28 apart), and nothing looked at the camera's height or the table class. A picture of him is the same when, MIRROR-FOLDED, his head
+# box (|cx|, cy, r), the camera's elevation above the work and the table class (rect / round / L) all agree: every mid against EVERY earlier mid (not 3).
+COMP_DX, COMP_DY, COMP_DR, COMP_DEL = 0.25, 0.20, 0.15, 8.0
+
+
+def comp_dist(a: tuple, b: tuple) -> float:
+    """a, b = (cx, cy, r, camera elevation deg, table class). In units of the windows: <= 1 = the same picture of him (mirrored sides folded); a different table class = 9 (a round table is not the counter)."""
+    if a[4] != b[4]:
+        return 9.0
+    return max(abs(abs(a[0]) - abs(b[0])) / COMP_DX, abs(a[1] - b[1]) / COMP_DY, abs(a[2] - b[2]) / max(a[2], b[2], 1e-6) / COMP_DR, abs(a[3] - b[3]) / COMP_DEL)
+
+
+def repeated_compositions(rows, margin: float = 1.0) -> list[dict]:
+    """rows: [(shot, (cx, cy, r, elevation, table_class)), ...] of the shots that show him (not inserts) in playing order. Every shot is compared with EVERY earlier one (comp_dist, mirror-folded)."""
+    fails = []
+    for n, (sh, a) in enumerate(rows):
+        for pj, b in rows[:n]:
+            d = comp_dist(a, b)
+            if d <= margin:
+                fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"same composition as shot {pj} (looks like shot {pj}): his head box {tuple(round(x, 2) for x in a[:3])} vs {tuple(round(x, 2) for x in b[:3])} mirror-folded, camera {a[3]:.0f} vs {b[3]:.0f} deg up, the same {a[4]} table: another size, height, side or table"})
+                break
+    return fails
