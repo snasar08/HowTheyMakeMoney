@@ -2717,6 +2717,10 @@ def live_run_look(shots: list, zones: list) -> int:
         alt = dict(s.get("alt") or {"k": 1.0, "yaw": 0.0, "dy": 0.0, "dx": 0.0})
         desk = kind in ("sign_at_desk", "slap_card", "type_code")
         alt["yaw"], alt["k"], alt["dy"] = (side * 0.25 if desk else side * 0.45), k, LIVE_DY.get(k, 0.2)
+        if framing_rules.pair_cut(s) or framing_rules.card_room_needed(s):      # Dec 10 (compose with card_framing / pair_framing): these cuts keep k >= 1.0 (a pair: |yaw| <= 0.3, centred), so the size differs upwards
+            alt["k"] = round(max(1.15, k0 + 0.15) if k0 < 1.15 else 1.0, 3)
+            alt["yaw"] = side * (framing_rules.PAIR_YAW_MAX if framing_rules.pair_cut(s) else 0.45)
+            alt["dy"] = 0.1
         s["alt"] = alt
         n += 1
     return n
@@ -2864,7 +2868,7 @@ def live_variety(shots: list, zones: list) -> int:
     (zone run, act / zone repeat, act run look ...). Two passes. Returns how many shots changed."""
     from . import quality_gates as qg
     nz = len(zones)
-    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors")
+    rules = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing")
     base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
     n = 0
     seen: dict = {}
@@ -3185,6 +3189,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
     if live:
         live_face_side(shots)      # Dec 7 (Sam: no picture twice): shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots (Dec 8: LIVE = ALL earlier shots)
         framing_rules.fix(shots)      # Dec 10 (cloud 48673008693: card_hidden / face_covered / face_cut): LAST lever - a carded act cut keeps k >= 1.0, a two-person act (handshake_deal) is centred on the pair with k >= 1.0 and |yaw| <= 0.3, its wides k >= 1.0
+        live_run_look(shots, zones or [])      # Dec 10: the framing fix raised some sizes: consecutive cuts of one act must still differ (the fallback keeps card / pair framing)
+        framing_rules.fix(shots)
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:
