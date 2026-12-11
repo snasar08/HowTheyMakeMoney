@@ -1,0 +1,217 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/229-build-nintendo.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 13 s of 1920 s
+planpix 14 frames: bundle 29.3s, page+frames 132.5s
+planpix 14 frames: bundle 28.6s, page+frames 139.6s
+planpix 14 frames: bundle 31.3s, page+frames 139.1s
+bundle 6.3s
+bundle 6.3s
+bundle 6.7s
+[warning] [.WebGL-0x2ca4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 18 20.5s
+still 18 23.2s
+still 10 26.3s
+[warning] [.WebGL-0x150c0038a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 20.8s
+still 29 23.1s
+still 25 27.3s
+still 62 22.3s
+[warning] [.WebGL-0x219c003b5e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 67 19.4s
+still 61 22.6s
+[warning] [.WebGL-0x224c003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 70 22.0s
+still 75 20.4s
+still 89 21.6s
+[warning] [.WebGL-0x29f4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 111 20.7s
+still 106 21.5s
+still 133 21.8s
+[warning] [.WebGL-0x2e540038a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 115 20.7s
+still 119 21.2s
+still 149 24.0s
+[warning] [.WebGL-0xf44003bda00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 151 19.9s
+still 155 19.7s
+[warning] [.WebGL-0x151403745c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x18400376000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 23.8s
+still 167 21.2s
+still 159 21.6s
+[warning] [.WebGL-0x16940380f400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 21.0s
+still 205 22.9s
+still 195 22.8s
+still 232 21.4s
+still 216 21.5s
+still 204 21.4s
+[warning] [.WebGL-0xe94003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 240 20.1s
+[warning] [.WebGL-0xb3c00385400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 240 23.7s
+still 254 21.3s
+[warning] [.WebGL-0x2984003ba000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x1934003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 252 20.4s
+still 262 19.9s
+still 276 23.1s
+bundle 6.0s
+still 285 13.4s
+still 18 13.9s
+still 26 9.8s
+still 52 9.2s
+still 63 9.3s
+still 85 11.1s
+still 96 10.7s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [5, 9, 10, 12, 15, 17, 18, 19]
+planpix 40 frames: bundle 0.9s, page+frames 319.5s
+planpix 40 frames: bundle 0.9s, page+frames 321.6s
+planpix 40 frames: bundle 1.0s, page+frames 329.0s
+bundle 6.2s
+bundle 6.5s
+bundle 6.5s
+still 18 20.6s
+still 18 21.0s
+still 18 21.9s
+still 29 20.1s
+still 26 21.1s
+still 26 21.6s
+still 67 20.0s
+still 62 21.4s
+still 62 22.7s
+still 78 20.4s
+still 70 21.9s
+still 70 21.7s
+still 96 19.3s
+still 116 23.1s
+still 106 21.8s
+still 107 19.8s
+still 124 21.9s
+still 114 20.7s
+still 129 20.0s
+still 160 23.2s
+still 150 20.5s
+still 140 18.9s
+still 168 21.8s
+still 159 21.2s
+still 162 20.4s
+still 195 19.2s
+still 204 21.5s
+still 173 20.7s
+still 204 20.2s
+still 212 19.9s
+still 205 21.8s
+still 240 20.1s
+still 248 20.8s
+still 214 19.9s
+still 251 20.3s
+still 256 18.9s
+bundle 7.7s
+still 18 8.6s
+still 27 8.6s
+still 63 8.8s
+still 72 8.9s
+still 108 8.8s
+still 117 8.8s
+still 153 8.9s
+still 162 8.7s
+still 198 8.8s
+still 207 8.9s
+[shot_search] round 1: 23 candidates (44 rendered, 0 cached, 0 failed), unresolved [15, 17]
+[shot_search] {"changed": [5, 9, 10, 18, 19], "unresolved": [15, 17], "rounds": 2, "failing": [15, 17], "renders": 44, "cached": 0, "failed": 0, "seconds": 1192.4, "per_still": 19.8, "alts_changed": 5}
+[budget] search done: 1205 s of 1920 s
+planpix 10 frames: bundle 0.6s, page+frames 36.6s
+[plan_pix] 21 previews of 21 shots in 37.5 s (8.24 s a frame): gate rules at plan time []
+[budget] plan check done: 1243 s of 1920 s
+bundle 3.4s
+still 10 11.0s
+still 25 11.2s
+still 61 9.4s
+still 89 9.3s
+still 133 9.3s
+still 149 9.4s
+[warning] [.WebGL-0x3c6c0379ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 9.8s
+[warning] [.WebGL-0x11f403a35c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 10.0s
+still 232 9.4s
+still 240 9.4s
+still 276 9.5s
+still 285 9.5s
+[warning] [.WebGL-0x16ac03d24000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 321 9.8s
+[warning] [.WebGL-0xe7c0370f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 9.7s
+still 365 9.8s
+still 373 9.6s
+[warning] [.WebGL-0x3f8403775800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 409 10.0s
+[warning] [.WebGL-0x3ccc03a0e200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 10.2s
+still 454 9.8s
+still 462 9.9s
+still 498 9.5s
+still 507 9.6s
+[warning] [.WebGL-0x384403b31800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 543 9.0s
+[warning] [.WebGL-0x1b4403a21a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 9.1s
+still 593 9.9s
+still 604 10.2s
+[warning] [.WebGL-0xcec0387c600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 642 9.3s
+[warning] [.WebGL-0x1e8403637e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 9.2s
+still 686 9.3s
+still 694 9.4s
+[warning] [.WebGL-0x23cc03c20600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 730 9.8s
+[warning] [.WebGL-0x3abc039c5000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 9.7s
+still 780 9.6s
+still 791 9.5s
+[warning] [.WebGL-0x3794003b7c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 829 9.7s
+[warning] [.WebGL-0x2bfc039acc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 9.9s
+still 873 10.1s
+still 881 9.9s
+still 907 9.0s
+still 918 9.1s
+still 940 11.3s
+still 951 10.9s
+[budget] gate done: 1656 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 742,
+   "detail": "motion 0.133 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 837,
+   "detail": "motion 0.149 m / 0.6 s"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 53.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.133,
+  "jersey_colour_fails": 0
+ }
+}
