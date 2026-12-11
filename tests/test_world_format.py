@@ -192,7 +192,7 @@ def test_round4_gates_caption_pose_payoff_similar_and_abbreviations():
     assert "caption_small" in rules(mk(label={"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 3.0, "layer": "overlay", "over": []}))
     assert "caption_occluded" in rules(mk(label={"rect": [-0.5, 0.7, 0.5, 0.92], "capH": 6.5, "layer": "scene", "over": [], "behind": 3}))
     assert {"pose_idle", "arms_out", "hero_idle"} <= rules(mk(pose="stand", armsOut=True, limb=0.0, motion=0.0))
-    wide = dict(kind="wide", hero={**hero, "hPct": 8, "fullH": 8}, payoff=[-0.4, -0.5, 0.4, 0.6])
+    wide = dict(kind="wide", hero={**hero, "hPct": 18, "fullH": 18}, payoff=[-0.4, -0.5, 0.4, 0.6])
     assert not rules(mk(**wide))
     assert "payoff_cropped" in rules(mk(**{**wide, "payoff": [-0.4, -0.5, 1.0, 0.6]}))
     a, b = mk(shot=0, f=10), mk(shot=1, f=60, yaw=0.2)
