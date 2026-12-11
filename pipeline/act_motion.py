@@ -17,6 +17,7 @@ TABLE = Path(__file__).with_name("act_motion.json")
 FPS = 30
 PROBE_AT = (0.25, 0.6)      # the LIVE gate's two frames of a shot (ci/run_gate.py "auto")
 STEP = 0.1
+SHOWS_HERO = ("wide", "mid", "face")
 _cache: dict = {}
 
 
@@ -51,7 +52,8 @@ def start_of(shot: dict) -> float:
 
 def applies(shot: dict) -> bool:
     a = shot.get("act") or {}
-    return bool(shot.get("chars")) and bool(a.get("kind")) and not a.get("pins") and not shot.get("cam") and not shot.get("pic") and not shot.get("insert") and a["kind"] in load()
+    cut = not shot.get("insert") or shot.get("pic") in SHOWS_HERO      # Dec 11 (L8): a picture-cycle cut that shows him (wide / mid / face) plays the act's clock like a plain shot and is gated for idle too (jokic 10 / 11: shoot at 1.5 s / 3 s, arms hanging); a prop close-up (hero off the frame) is not
+    return bool(shot.get("chars")) and bool(a.get("kind")) and not a.get("pins") and not shot.get("cam") and cut and (not shot.get("pic") or shot.get("pic") in SHOWS_HERO) and a["kind"] in load()
 
 
 def frames_at(shot: dict, start: float) -> list:

@@ -250,7 +250,9 @@ const shoot: ActDef = { pose: "shoot", view: "acts", build(c) {
   hero.set(TR, "shoot", "smile"); const p0 = ballW(TR);
   const vy = (rim.y - p0.y + 0.5 * G * Tf * Tf) / Tf, vTf = vy - G * Tf, vx = (rim.x - p0.x) / Tf, vz = (rim.z - p0.z) / Tf;
   const pop = popText(root, "SWISH!", [rim.x - 1.35, rim.y + 0.7, rim.z + 0.3], 1.4);
-  return { tick(t) {
+  const LOOP = 2.1;   // Dec 11 (L8, jokic 10 / 11: the act's clock ran past the one shot and he stood with his arms hanging for good): the shot repeats (the next ball is in his hands again as the last arm drops), nobody is ever idle
+  return { tick(t0) {
+    const t = ((t0 % LOOP) + LOOP) % LOOP;
     const p = new Vec(); let since = -1;
     pop(TR + Tf - 0.05, t);
     const pt = Math.min(t, FT * 0.95);

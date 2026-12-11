@@ -225,8 +225,11 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin(t * 10) * 0.04 * (t > B && t < C ? 1 : 0), 0.3), lift);
     if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
     th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;
-    const hold = t < D, off = put * 0.0;
-    if (hold) { armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]); }
+    const hold = t < D, off = put * 0.0, cel = seg(t, D + 0.4, D + 0.8);      // Dec 11 (L8, jokic 7 / 8: after the set-down he stood with both arms hanging for the rest of the cut): he CELEBRATES the trophy, both fists pump on until the cut ends
+    if (t >= D + 0.4) {
+      const pm = Math.sin((t - D - 0.4) * 8) * 0.35 * cel, hx2 = hero.root.position.x - c.heroAt[0];
+      armW(hero, "r", lerpV(rest(hero, "r", -0.5, 0.15), world(c, new Vec(hx2 + 0.5, 2.1 + pm, 0.3)), cel), [1, -0.6, -0.3]); armW(hero, "l", lerpV(rest(hero, "l", -0.5, 0.15), world(c, new Vec(hx2 - 0.45, 2.1 - pm, 0.3)), cel), [-1, -0.6, -0.3]);
+    } else if (hold) { armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]); }
     else { const dn = seg(t, D, D + 0.4); armW(hero, "r", lerpV(world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), rest(hero, "r", -0.5, 0.15), dn), [1, -0.6, -0.3]); armW(hero, "l", lerpV(world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), rest(hero, "l", -0.5, 0.15), dn), [-1, -0.6, -0.3]); }
     conf(t - (B + 0.1)); conf2(t - D);
     return { pose, t, expr: he };

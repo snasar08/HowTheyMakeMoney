@@ -60,9 +60,17 @@ export const seeded = (seed: number) => {
 export const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d")!; let hasText = false; const ft = g.fillText.bind(g), st = g.strokeText.bind(g);
-  g.fillText = (...a: Parameters<CanvasRenderingContext2D["fillText"]>) => { hasText = true; ft(...a); }; g.strokeText = (...a: Parameters<CanvasRenderingContext2D["strokeText"]>) => { hasText = true; st(...a); };
+  // Dec 11 (L8, jokic 0: a 5.6 m name plate whose text sat at the frame edge was "a wall-sized plane" for the sign gate): the TEXT's own extent in the texture (u0, v0, u1, v1 as 0..1 of the canvas) so the gates judge the letters, not the transparent plate round them
+  const ext: number[] = [9, 9, -9, -9];
+  const note = (txt: string, x: number, y: number) => {
+    const m = g.measureText(txt), w = m.width, l = g.textAlign === "center" ? x - w / 2 : g.textAlign === "right" || g.textAlign === "end" ? x - w : x, asc = m.actualBoundingBoxAscent || parseFloat(/(\d+(?:\.\d+)?)px/.exec(g.font)?.[1] ?? "20") * 0.8, dsc = m.actualBoundingBoxDescent || 0;
+    const top = g.textBaseline === "middle" ? y - (asc + dsc) / 2 : g.textBaseline === "top" || g.textBaseline === "hanging" ? y : y - asc;
+    ext[0] = Math.min(ext[0], l / w0); ext[1] = Math.min(ext[1], top / h0); ext[2] = Math.max(ext[2], (l + w) / w0); ext[3] = Math.max(ext[3], (top + asc + dsc) / h0);
+  };
+  const w0 = w, h0 = h;
+  g.fillText = (...a: Parameters<CanvasRenderingContext2D["fillText"]>) => { hasText = true; try { note(String(a[0]), a[1], a[2]); } catch { /* measure is a hint only */ } ft(...a); }; g.strokeText = (...a: Parameters<CanvasRenderingContext2D["strokeText"]>) => { hasText = true; st(...a); };
   draw(g);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.hasText = hasText;      // Dec 7: the probe finds in-world signs by this flag
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.hasText = hasText; if (hasText && ext[2] > ext[0]) t.userData.textUV = ext.map((v) => Math.max(0, Math.min(1, v)));      // Dec 7: the probe finds in-world signs by this flag
   return t;
 };
 
