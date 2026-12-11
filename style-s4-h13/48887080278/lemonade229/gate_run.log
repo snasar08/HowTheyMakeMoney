@@ -1,0 +1,210 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 9 s of 2640 s
+planpix 10 frames: bundle 27.4s, page+frames 125.6s
+planpix 12 frames: bundle 36.5s, page+frames 140.6s
+planpix 12 frames: bundle 40.0s, page+frames 139.4s
+[plan_pix] 17 of 17 shots drawn in 180.0 s: plan-time fails [(1, 'object_buried'), (2, 'forearm_long'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (8, 'face_covered'), (8, 'idle_hands'), (8, 'near_intrusion'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (11, 'hands_unlevel'), (11, 'repeated_shot'), (11, 'result_invisible'), (12, 'repeated_shot'), (14, 'idle_hands'), (14, 'obj_small'), (14, 'object_cut'), (14, 'product_generic'), (15, 'forearm_long'), (15, 'obj_small'), (15, 'object_cut'), (15, 'repeated_setup'), (16, 'hands_unlevel')]
+planpix 36 frames: bundle 0.9s, page+frames 408.3s
+planpix 36 frames: bundle 0.9s, page+frames 409.1s
+planpix 36 frames: bundle 0.9s, page+frames 413.0s
+planpix 34 frames: bundle 1.1s, page+frames 249.7s
+planpix 36 frames: bundle 1.4s, page+frames 263.2s
+[plan_pix] repair pass 0: targets [1, 2, 5, 8, 9, 10, 11, 12, 15, 0, 4, 3, 7, 6, 14] (9 failing), 89 candidates asked, 89 drawn, plan fails 9 (8 a shot, est 714 s of 1126 s)
+[plan_pix] pass 0: repaired [10, 15]; plan fails now [(1, 'object_buried'), (2, 'forearm_long'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot')]
+planpix 24 frames: bundle 1.2s, page+frames 274.8s
+planpix 24 frames: bundle 1.2s, page+frames 280.9s
+planpix 24 frames: bundle 1.2s, page+frames 281.3s
+[plan_pix] repair pass 1: targets [1, 2, 5, 8, 9, 11, 12, 0, 4, 3, 7] (7 failing), 36 candidates asked, 36 drawn, plan fails 7 (4 a shot, est 303 s of 443 s)
+[plan_pix] pass 1: repaired [10, 15]; plan fails now [(1, 'object_buried'), (2, 'forearm_long'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (11, 'repeated_shot'), (12, 'repeated_shot')]
+[budget] plan_pix done: 1156 s of 2640 s
+bundle 5.9s
+bundle 6.7s
+bundle 6.8s
+still 13 25.3s
+still 15 30.1s
+still 11 31.4s
+still 36 25.8s
+still 41 26.7s
+still 30 27.7s
+still 59 31.5s
+still 67 27.4s
+still 49 28.5s
+still 82 27.5s
+still 91 30.4s
+still 68 29.9s
+still 105 30.8s
+still 113 29.9s
+still 91 30.6s
+still 126 32.7s
+still 135 29.2s
+still 117 27.8s
+bundle 6.2s
+bundle 6.2s
+bundle 5.8s
+still 13 28.1s
+still 28 26.5s
+still 15 29.7s
+still 76 23.8s
+still 35 29.4s
+still 57 31.0s
+still 124 26.7s
+still 59 27.9s
+still 110 28.3s
+still 172 24.7s
+still 85 30.8s
+still 163 28.2s
+still 220 30.5s
+still 111 29.5s
+still 216 31.7s
+still 268 31.9s
+still 137 28.5s
+still 266 27.6s
+bundle 9.9s
+bundle 6.8s
+bundle 7.0s
+still 28 24.2s
+still 28 31.2s
+still 26 32.5s
+still 76 28.3s
+still 76 29.5s
+still 70 28.0s
+still 124 29.7s
+still 124 30.2s
+still 114 28.2s
+still 172 32.5s
+still 172 28.7s
+still 158 28.4s
+still 220 30.2s
+still 220 27.1s
+still 202 28.4s
+still 268 32.3s
+still 266 26.2s
+still 246 28.1s
+bundle 7.9s
+bundle 7.6s
+bundle 4.8s
+still 44 29.7s
+still 22 30.3s
+still 26 32.2s
+still 96 30.2s
+still 59 31.6s
+still 70 31.8s
+still 133 30.2s
+still 96 28.6s
+still 114 28.7s
+still 133 24.9s
+still 170 29.9s
+still 176 30.1s
+still 170 24.5s
+still 207 30.9s
+still 250 31.0s
+still 207 27.8s
+still 244 27.2s
+bundle 9.7s
+still 324 28.5s
+bundle 6.8s
+still 22 17.2s
+still 22 20.5s
+still 59 17.2s
+still 59 21.3s
+still 96 16.2s
+still 133 12.2s
+still 170 12.5s
+still 207 11.9s
+bundle 6.3s
+bundle 6.7s
+bundle 6.8s
+still 15 30.1s
+still 15 31.9s
+still 26 32.1s
+still 41 28.3s
+still 70 30.8s
+still 41 31.2s
+still 67 23.2s
+still 78 30.6s
+still 132 31.0s
+still 93 27.0s
+still 206 26.0s
+still 122 26.1s
+[shot_search] round 0: 80 candidates (80 rendered, 0 cached, 0 failed), unresolved [2, 11, 12]
+[shot_search] round 1: 12 candidates (92 rendered, 0 cached, 0 failed), unresolved [11, 12]
+[shot_search] {"changed": [2], "unresolved": [11, 12], "rounds": 2, "renders": 92, "cached": 0, "failed": 0, "seconds": 950.7, "per_still": 29.5}
+[budget] search done: 2107 s of 2640 s
+bundle 4.0s
+still 5 10.1s
+still 13 10.1s
+still 27 12.6s
+still 34 12.5s
+still 48 12.8s
+still 57 12.6s
+still 73 12.2s
+still 81 12.2s
+still 96 11.3s
+still 105 11.3s
+still 129 12.4s
+still 147 12.4s
+still 181 12.2s
+still 197 12.3s
+still 229 12.0s
+still 245 12.1s
+still 277 12.3s
+still 293 12.2s
+still 325 12.2s
+still 341 12.1s
+still 372 10.7s
+still 387 10.6s
+still 416 11.8s
+still 431 11.7s
+still 467 12.7s
+still 493 12.5s
+still 532 12.3s
+still 545 12.4s
+still 569 12.2s
+still 582 12.2s
+still 606 10.8s
+still 619 10.8s
+still 643 12.3s
+still 656 12.5s
+[gates] deadline before autofix round 1 (62 s left, a round takes 411 s)
+[budget] gate done: 2518 s of 2640 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "near_intrusion",
+   "shot": 1,
+   "frame": 27,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 0.00 m from the lens and covers 100% of the frame (corner block 100%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 416,
+   "detail": "looks like shot 3: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 467,
+   "detail": "looks like shot 1: SSIM 0.59 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ }
+}
