@@ -401,7 +401,12 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     if (ln.meas) {   // a distance line: a tower of the story's prop three times as high beside the thing, with a level line from the thing's top: it measures something
       const tw = towerOf(th, 27); tw.g.position.set(9, 0, 0); g.add(tw.g); main.push(tw.g); flagAt(g, 9, tw.top, 0, "#ffd23f"); levelLine(g, 0, 9, 9.2, 0, "#ffd23f"); wide = { c: [4, 14, 0] as V3, hw: 12, hh: 16 }; q = { obj: tw.g, h: tw.top, w: 1.8, at: [9, 0, 0] };
     }
-    const ws = ACT_POSE[act] === "walk_up" ? workStack(g, th, phi, -5.5, 1.5, Math.max(5.2, ln.ho ?? 6)) : null;      // round 10: a tour / ride / show act = he works the story's prop beside the named thing (hands on it), never patrols
+    // Dec 10 (mms truck: the library truck is 21 m long, 9 / size made it 2.3x the box the stand point assumed, so he stood INSIDE / behind it: body_covered + face_covered at every composition): he stands clear of the thing's real footprint on the camera side (its extent along the camera azimuth + 2.4 m, at most 11 m: the pad is 13 m)
+    o.updateMatrixWorld(true); const fb = (() => { if (veh) { o.position.set(0, 0, 0); o.rotation.y = -PI / 2; } o.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o); })();
+    let fext = 0; for (const X of [fb.min.x, fb.max.x]) for (const Z of [fb.min.z, fb.max.z]) fext = Math.max(fext, X * Math.sin(phi) + Z * Math.cos(phi));
+    const stand = clamp(Math.max(5.2, ln.ho ?? 6, fext + 2.4), 5.2, 11);
+    if (!ln.meas) wide = { ...wide, fit: true } as typeof wide;      // the wide is fitted to the thing's real box (a 21 m truck was cut by the fixed 10 m half-width)
+    const ws = ACT_POSE[act] === "walk_up" || ACT_POSE[act] === "type" ? workStack(g, th, phi, -5.5, 1.5, stand) : null;      // Dec 10: a use / play act (clock, console) works the story's prop at the thing too: the bare "type" pose faced the lens with empty hands (mms: hero_idle + presenting on the clock line). round 10: a tour / ride / show act = he works the story's prop beside the named thing (hands on it), never patrols
     return { g, act, main, q, wide, detail: { c: [0, 5, 0], d: 20 }, heroAt: ws ? (t) => ws.heroAt(t) : (t, tl, ph, ho) => actHero(act, t, phi, ho), tools: ws?.tools,
       tick: (t) => { ws?.tick(); t2.tick?.(t); if (veh) { o.position.set(0, 0, 0); o.rotation.y = -PI / 2; } else o.position.y = Math.abs(Math.sin(t * 1.6)) * 0.6; } };
   }

@@ -114,23 +114,43 @@ JUDGE_AIR = 0.08           # Dec 10 idle_unjudged: the LATER gate frame of a sho
 FPS = 30
 
 
-def gate_fracs(n: int) -> tuple:
+TRANSIT = 16      # frames: the camera flies to the next line's pad during the LAST 16 frames of a line (worldpic.ts T_TRANSIT / camAt); that stretch shows the next pad, not the shot's own hero
+
+
+def shot_tail(shot: dict) -> int:
+    """Dec 10 (mms shot 4: presenting + body_covered at frame 204 = the clock line's hero, 11 frames before its line): frames at the END of a WORLD shot that lie in the camera flight to the next line's pad.
+    Only the last shot of a line that is followed by another line has one; the gate frames of that shot stay in front of it."""
+    w = shot.get("world") if isinstance(shot, dict) else None
+    if not w:
+        return 0
+    try:
+        lines = w["full"]["lines"]
+        nxt = lines[int(w["line"]) + 1]["a"]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return 0
+    return TRANSIT + 1 if int(shot["a"]) + int(shot["n"]) >= int(nxt) else 0
+
+
+def gate_fracs(n: int, tail: int = 0) -> tuple:
     """the two gate frames of a shot of n frames as fractions of it: 25% and 60%, the LATER one moved past the 0.65 s the probe needs to judge the hero's work (a 30-frame WORLD cut sampled at 18 frames = 0.6 s was never judged:
-    a hero standing still passed). Shots too short for any judged frame keep 25% / 60% and fail idle_unjudged. ci/run_gate.py, the local loops, the WORLD planner and the shot search all take their frames from here."""
+    a hero standing still passed). Shots too short for any judged frame keep 25% / 60% and fail idle_unjudged. `tail` = frames at the end of the shot that are the camera flight to the next pad (shot_tail): the later frame stays in front of them
+    (it may then sit before the judged time: world_format.world_parts gives the last cut of a line room for both). ci/run_gate.py, the local loops, the WORLD planner and the shot search all take their frames from here."""
     n = max(1, int(n))
     f2 = max(int(n * 0.6), int(math.ceil((JUDGE_TL + JUDGE_AIR) * FPS)))
     if f2 > n - 1:
         f2 = int(n * 0.6)
+    if tail and f2 > n - tail:
+        f2 = max(1, n - tail)
     f1 = min(int(n * 0.25), max(0, f2 - 1))
     return f1 / n + 1e-9, f2 / n + 1e-9
 
 
 def auto_frames(shots: list[dict]) -> list[int]:
-    """Dec 10 (ported from build-room): the two gate frames of every shot, shared by every runner (ci/run_gate.py, local loops, shot_search). WORLD shots: gate_fracs (the later frame is a judged frame)."""
+    """Dec 10 (ported from build-room): the two gate frames of every shot, shared by every runner (ci/run_gate.py, local loops, shot_search). WORLD shots: gate_fracs (the later frame is a judged frame, in front of the camera flight to the next pad)."""
     out = []
     for s in shots:
         a, n = int(s["a"]), int(s["n"])
-        k1, k2 = gate_fracs(n) if s.get("world") else (0.25, 0.6)
+        k1, k2 = gate_fracs(n, shot_tail(s)) if s.get("world") else (0.25, 0.6)
         out += [a + int(n * k1), a + int(n * k2)]
     return out
 

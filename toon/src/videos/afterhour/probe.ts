@@ -119,7 +119,8 @@ export function probeFrame(p: ProbeIn) {
       let bl = 0; const by3: Record<string, number> = {};
       for (const pt of pts) { const d = pt.clone().sub(cam.position), L = d.length(); rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const hit = rc.intersectObjects(body, false)[0];
         if (hit) { bl++; const nm = (hit.object.name || hit.object.parent?.name || (hit.object as THREE.Mesh).geometry?.type || "mesh") + ""; by3[nm] = (by3[nm] ?? 0) + 1; } }
-      out.bodyHidden = +(bl / pts.length).toFixed(2); if (bl) out.bodyBy = Object.entries(by3).sort((a, b) => b[1] - a[1])[0][0]; } }
+      out.bodyHidden = +(bl / pts.length).toFixed(2); if (bl) out.bodyBy = Object.entries(by3).sort((a, b) => b[1] - a[1])[0][0];
+      if (bl) { const hit = (() => { for (const pt of pts) { const d = pt.clone().sub(cam.position), L = d.length(); rc.set(cam.position, d.normalize()); rc.near = 0; rc.far = L - 0.03; const h = rc.intersectObjects(body, false)[0]; if (h) return h.object; } return null; })(); if (hit) { const bb = new THREE.Box3().setFromObject(hit), r2 = (v: number) => +v.toFixed(1); let top: THREE.Object3D = hit; while (top.parent && top.parent.type !== "Scene" && top.parent.parent) top = top.parent; out.bodyBox = [r2(bb.min.x), r2(bb.min.y), r2(bb.min.z), r2(bb.max.x), r2(bb.max.y), r2(bb.max.z)]; out.bodyTop = top.name || top.type; } } } }      // Dec 10: which scenery covers him (its box + its top group), so a covered frame can be read from the probe
   // ---- round 10 unsupported (SP/s4 HANDS-ON's check, WORLD flavour): the hero stands on the pad (root at the ground, no jump) and every rope / tape (userData.rope) ends on the ground or in a hand
   if (p.world) {
     const uns: string[] = [], gy = p.world.ground ?? 0, rp = hero.root.getWorldPosition(new THREE.Vector3());
@@ -174,6 +175,7 @@ export function probeFrame(p: ProbeIn) {
     p.poseAt(p.tl);
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3); out.limb = +limb.toFixed(3);
+  { const hp = hero.root.getWorldPosition(new THREE.Vector3()); out.camP = [+cam.position.x.toFixed(2), +cam.position.y.toFixed(2), +cam.position.z.toFixed(2)]; out.heroP = [+hp.x.toFixed(2), +hp.y.toFixed(2), +hp.z.toFixed(2)]; }      // Dec 10: where the lens and the hero stand (world), so a covered frame can be read from the probe
   { const l = new THREE.Vector3(), r = new THREE.Vector3(); hero.root.updateMatrixWorld(true); hero.hand("l").getWorldPosition(l); hero.hand("r").getWorldPosition(r); hero.root.worldToLocal(l); hero.root.worldToLocal(r); out.armsOut = Math.abs(l.x) > 0.5 && Math.abs(r.x) > 0.5; }
   // Dec 7 round 6 (BUILD idle.ts, ported): 10 Hz samples over the last 0.6 s, each hand measured relative to the pair's midpoint, idle below 0.18; also whether an arm is held out to the side the whole 0.6 s ("presenting")
   let idleM = 9, armHeld = false;
