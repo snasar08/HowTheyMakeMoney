@@ -1,0 +1,180 @@
+[toon] director: script, 10 sentences
+[plan] content/scripts/229-build-nintendo.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 28 s of 1920 s
+planpix 14 frames: bundle 39.6s, page+frames 179.3s
+planpix 14 frames: bundle 34.5s, page+frames 186.8s
+planpix 14 frames: bundle 41.0s, page+frames 185.6s
+bundle 32.6s
+bundle 36.3s
+bundle 40.3s
+[warning] [.WebGL-0x8d4003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 18 24.8s
+still 18 29.3s
+still 10 38.0s
+[warning] [.WebGL-0x31fc003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 26 29.3s
+still 29 31.0s
+still 62 29.6s
+still 25 37.9s
+[warning] [.WebGL-0x3d0c003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 67 26.7s
+still 70 29.4s
+still 61 31.3s
+[warning] [.WebGL-0x1adc003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 75 26.5s
+[warning] [.WebGL-0x148c003be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 106 27.1s
+still 89 29.4s
+still 111 29.2s
+[warning] [.WebGL-0x3ba4003aa000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 115 29.3s
+still 119 28.1s
+still 133 29.9s
+still 151 28.3s
+[warning] [.WebGL-0x325400395e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 155 26.4s
+still 149 30.1s
+still 159 28.9s
+[warning] [.WebGL-0x236c003a1e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 167 27.7s
+[warning] [.WebGL-0x157c003b3000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 30.5s
+still 195 29.7s
+still 205 27.8s
+[warning] [.WebGL-0x3a24003c1a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 30.0s
+still 204 28.1s
+still 216 28.0s
+still 232 28.8s
+[warning] [.WebGL-0x3aec003c2000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 240 26.6s
+[warning] [.WebGL-0x3efc003bde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 254 28.2s
+still 240 31.4s
+[warning] [.WebGL-0xcac003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 252 26.9s
+[warning] [.WebGL-0x1514003bde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 262 27.2s
+bundle 8.0s
+still 276 24.6s
+still 18 19.7s
+still 285 20.4s
+still 26 12.9s
+still 52 11.1s
+still 63 11.5s
+still 85 14.0s
+still 96 13.6s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [5, 9, 10, 12, 16, 18]
+planpix 36 frames: bundle 1.1s, page+frames 387.7s
+planpix 36 frames: bundle 1.2s, page+frames 392.9s
+planpix 36 frames: bundle 1.2s, page+frames 393.3s
+[shot_search] {"changed": [], "unresolved": [5, 9, 10, 12, 16, 18], "rounds": 1, "stopped": "deadline before round 1 (318 s left, confirm needs 525 s)", "failing": [9, 16, 18], "renders": 21, "cached": 0, "failed": 0, "seconds": 1094.4, "per_still": 29.6, "alts_changed": 0}
+[budget] search done: 1122 s of 1920 s
+[plan_pix] 21 previews of 21 shots in 0.0 s (11.5 s a frame): gate rules at plan time [('same_zone', 16)]
+planpix 48 frames: bundle 1.1s, page+frames 494.5s
+planpix 48 frames: bundle 1.2s, page+frames 503.5s
+planpix 48 frames: bundle 1.2s, page+frames 517.0s
+planpix 6 frames: bundle 1.4s, page+frames 83.6s
+planpix 48 frames: bundle 2.2s, page+frames 371.5s
+planpix 48 frames: bundle 2.0s, page+frames 366.4s
+[plan_pix] repair pass 0 shot 3 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 5 (fails ['hands_on_product']): 15 candidates, 15 drawn, 9 cut the window's fails, 2 no gain, 3 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.12, 'dx': 0.0, 'fr': 0.46}, 't0': 89}
+[plan_pix] repair pass 0 shot 6 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 8 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 9 (fails ['occlusion', 'product_generic']): 15 candidates, 15 drawn, 13 cut the window's fails, 2 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.6, 'dy': 0.1, 'dx': -0.5, 'fr': 0.42}, 't0': 45}
+[plan_pix] repair pass 0 shot 11 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 13 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 15 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 16 (fails ['same_zone']): 6 candidates, 6 drawn, 2 cut the window's fails, 4 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.4, 'yaw': -0.6, 'dy': 0.0, 'dx': -0.5, 'fr': 0.3}, 't0': 30}
+[plan_pix] repair pass 0 shot 17 (fails ['product_small']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 19 (fails ['text_off_screen']): 15 candidates, 15 drawn, 14 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.1, 'dx': 0.5, 'fr': 0.42}, 't0': 4}
+[plan_pix] repair pass 0 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 2 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 7 no gain, 8 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 1 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 12 no gain, 2 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 4 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 7 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 7 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 11 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 10 (partner []): 15 candidates, 15 drawn, 4 cut the window's fails, 4 no gain, 1 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 12 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 5 no gain, 8 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 14 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 8 no gain, 4 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 18 (partner []): 14 candidates, 14 drawn, 0 cut the window's fails, 11 no gain, 3 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1: no time: -235 s left, a preview page of 8 shots x 3 candidates needs 81 s
+[plan_pix] repaired [9, 16, 5, 19]; gate rules at plan time now []
+[budget] plan check done: 2029 s of 1920 s
+bundle 4.3s
+still 10 14.3s
+still 25 14.3s
+still 61 11.8s
+still 89 11.9s
+still 133 11.7s
+still 149 11.8s
+[warning] [.WebGL-0x30ec003c2e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 187 12.2s
+[warning] [.WebGL-0x3434037d4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 196 12.6s
+still 232 11.7s
+still 240 11.7s
+still 276 11.7s
+still 285 11.7s
+[warning] [.WebGL-0x3c7403b2a200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 321 12.4s
+[warning] [.WebGL-0x1d5403a37e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 329 12.3s
+still 365 12.2s
+still 373 12.2s
+[warning] [.WebGL-0x1d4c03c21e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 409 12.7s
+[warning] [.WebGL-0x19bc03a48c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 418 12.4s
+still 454 12.2s
+still 462 12.1s
+still 498 12.1s
+still 507 12.3s
+[warning] [.WebGL-0x2d8c03b15400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 543 11.4s
+[warning] [.WebGL-0x2f8c03814000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 555 11.4s
+still 593 12.5s
+still 604 12.6s
+[warning] [.WebGL-0x3c403a56600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 642 11.8s
+[warning] [.WebGL-0x3f9403c04000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 650 11.8s
+still 686 11.8s
+still 694 11.8s
+[warning] [.WebGL-0x39c4003c0200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 730 12.1s
+[warning] [.WebGL-0x1aac03bb4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 742 12.3s
+still 780 12.1s
+still 791 12.1s
+[warning] [.WebGL-0x15dc039b7a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 829 12.3s
+[warning] [.WebGL-0x32d403c40000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+still 837 12.2s
+still 873 12.2s
+still 881 11.9s
+still 907 11.3s
+still 918 11.5s
+still 940 14.0s
+still 951 13.8s
+[budget] gate done: 2548 s of 1920 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 42,
+ "fails": [],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 54.650000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.306,
+  "jersey_colour_fails": 0
+ }
+}
