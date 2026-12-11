@@ -3,7 +3,7 @@
 import { probeFrame, hideClippedWallText, faceNdc, FACE_R, bystanderFit, subjectFit, camScore, workStats } from "./probe";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, getInputProps, Sequence, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree, useFrame } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, EffectComposer as CoreComposer, RenderPass, EffectPass } from "postprocessing";
@@ -52,7 +52,8 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 7 LIVE pictur
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 4 run-act tracking camera: hero height target (fraction of the frame, default 0.33); the quality-gate autofix raises it */ minHero?: number; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean; /** quality-gate autofix: hide the wall name in this shot (a half-visible name is a failure) */ noWallText?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean; /** Dec 11 (L12 plan-time pixel preview, scripts/planpix.mjs): physical frame j of the render shows the REAL frame planPix[j].f of the plan, in slot planPix[j].k with the candidate shot planPix[j].shot swapped in (when given). One page draws any list of (slot, candidate, frame): models, shaders and the clock are paid once, a slot scene is built once per candidate */ planPix?: PlanPix[] };
+type PlanPix = { f: number; k: number; id?: string; shot?: AhShot };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -114,21 +115,25 @@ const PROP_PICK: Record<string, string[]> = { sing_stage: ["trophy", "guitar", "
 const SHOTS_ = shotsFor(PROPS());
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
 export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, tv: 4.2 };
-for (const s of SHOTS_) {
-  if (!s.act?.pins || s.cam) continue;
+const prepInsert = (s: AhShot) => {      // Dec 11 (L12): a function, so a plan-pixel candidate gets the very same insert camera as a planned shot
+  if (!s.act?.pins || s.cam) return;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   if (s.act.kind === "guitar" || s.act.kind === "sing_stage" || s.act.kind === "count_cash") {      // Dec 7 (Sam, Taylor: a giant guitar body filled the frame): the LIVE hand insert = the shared insert rig, the object >= 15% of the frame, forearms from the bottom doing the act
     const ob = s.act.obj ?? (s.act.kind === "guitar" ? "guitar" : "mic"), look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = ob === "guitar" ? 1.9 : ob === "cash" ? 1.6 : 1.15, yaw = 0.1 * sg;
-    s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02, look[2] + Math.cos(yaw) * d * 0.96], look }; s.insert = true; delete s.alt; continue;
+    s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02, look[2] + Math.cos(yaw) * d * 0.96], look }; s.insert = true; delete s.alt; return;
   }
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
   const look: V3 = s.act.kind === "play_game" ? [at[0] + 0.95, at[1] + 1.15, at[2] + 0.4] : [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65];
   const yaw = 0.18 * sg * (v === 3 ? 0.4 : 1);
   s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.06, look[1] + 0.22, look[2] + Math.cos(yaw) * d * 1.06], to: [look[0] + Math.sin(yaw) * d * 0.94, look[1] + 0.12, look[2] + Math.cos(yaw) * d * 0.94], look }; s.insert = true; delete s.alt;
-}
+};
+for (const s of SHOTS_) prepInsert(s);
+const PIX_ = PROPS().planPix ?? [];      // plan-pixel candidates (scripts/planpix.mjs)
+for (const e of PIX_) if (e.shot) prepInsert(e.shot);
+const ALL_SHOTS_ = [...SHOTS_, ...PIX_.flatMap((e) => (e.shot ? [e.shot] : []))];      // (what the models are loaded for: every candidate too)
 /** every library model the shot list needs: loaded up front so rendering stays deterministic */
-const USES_WORLD = SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
-const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
+const USES_WORLD = ALL_SHOTS_.some((s) => WORLD_SETS.includes(s.set) || DRESSED_SETS.includes(s.set as never) || KIT_OUTDOOR.includes(s.set));
+const MODEL_NAMES = [...new Set([...(USES_WORLD ? [...WORLD_MODELS, ...DRESS_MODELS] : []), ...ALL_SHOTS_.flatMap((s) => [...(KIT_MODELS[s.set] ?? []), ...(s.things ?? []).map((t) => t.name), ...(s.build?.pieces ?? []).map((p) => p.name), ...((s.act ? ACTS[s.act.kind]?.models : undefined) ?? []), ...(s.pops ?? []).filter((p) => p.model).map((p) => p.model!)])].filter((n) => !isCodeThing(n) && hasModel(n)))];
 export const AH_FRAMES = Math.max(1, ...SHOTS_.map((s) => s.a + s.n));
 
 /** camera presets relative to the subject's head (x, z of the subject; head at y ~1.55 standing, ~1.15 sitting) */
@@ -275,6 +280,7 @@ const moveOf = (s: AhShot): "push" | "pull" | "crane" => { if (MOVE_SKIP.has(s.v
 
 type Built = { crowdG?: THREE.Group; setRoot: THREE.Group; setLights: THREE.Light[]; hide: THREE.Object3D[]; instHide: InstHide[]; root: THREE.Group; chars: Char[]; things: Thing[]; run?: ActRun; view?: string; bg: string; fog?: THREE.Fog; spots: Record<string, V3>; coinGeo?: THREE.InstancedMesh; pov3?: Pov3; cardMs?: THREE.Mesh[]; conf?: THREE.InstancedMesh /* Nov 29 edit style */; pops?: PopObj[]; pieces?: BuildPiece[]; bsol?: Map<string, BuildSol> /* Dec 3 BUILD */ };
 const BUILT = new Map<number, Built>();
+const PIX_ID = new Map<number, string>();      // plan-pixel mode: which candidate stands in each slot
 const INS_HID: THREE.Object3D[] = [];
 let LATE_HIDE: (() => void) | null = null;
 const spotOf = (b: { spots: Record<string, V3> }, at: string | V3 | undefined): V3 => (Array.isArray(at) ? at : at && b.spots[at] ? b.spots[at] : [0, 0, 0]);
@@ -1100,13 +1106,18 @@ export const AhShort: React.FC = () => {
     if (!MODEL_NAMES.length && !USES_WORLD) return;
     Promise.all([loadModels(MODEL_NAMES), USES_WORLD ? loadWorldSky() : Promise.resolve()]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
-  return (
-  <AbsoluteFill style={{ background: "#000" }}>
+  const j = useCurrentFrame(), pe = PIX_.length ? PIX_[Math.min(j, PIX_.length - 1)] : undefined;   // plan-pixel mode: the clock inside is the REAL frame (a Sequence shifted by j - real), so camera, act phase, blink, pops are exactly those of the real render of that frame
+  if (pe?.shot && PIX_ID.get(pe.k) !== (pe.id ?? String(j))) { SHOTS_[pe.k] = pe.shot; BUILT.delete(pe.k); PIX_ID.set(pe.k, pe.id ?? String(j)); }   // the candidate takes its slot (its scene is built on first use)
+  const body = (<>
     {ready && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 40, near: 0.1, far: 400 }}>
       <Inner />
     </ThreeCanvas>}
     {ready && PROPS().pov && <PovOverlay hud={PROPS().pov!} />}
     {ready && PROPS().pov && <UnitLabel />}
+  </>);
+  return (
+  <AbsoluteFill style={{ background: "#000" }}>
+    {pe === undefined ? body : <Sequence from={j - pe.f} layout="none">{body}</Sequence>}
   </AbsoluteFill>
   );
 };
