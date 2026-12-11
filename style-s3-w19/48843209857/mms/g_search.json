@@ -1,0 +1,101 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "presenting": 1,
+  "back_view": 1
+ },
+ "accepted": [
+  {
+   "shot": 6,
+   "part": 6,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "6->5",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "5->3",
+   "was": [
+    "presenting",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "R",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "2->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  7,
+  12
+ ],
+ "rounds": 2,
+ "scale": "0.4",
+ "final": {
+  "presenting": 1,
+  "back_view": 1
+ },
+ "why": {
+  "7": [
+   "presenting"
+  ],
+  "12": [
+   "back_view"
+  ]
+ },
+ "renders": 14,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 733.2,
+ "per_still": 21.9
+}
