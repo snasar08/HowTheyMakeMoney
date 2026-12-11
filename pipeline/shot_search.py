@@ -150,6 +150,7 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     t0 = time.time()
     gate = gate or LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
     k = k or int(os.environ.get("SHOT_SEARCH_K", "8"))
+    k_repeat = int(os.environ.get("SHOT_SEARCH_K_REPEAT", "12"))
     rounds = rounds or int(os.environ.get("SHOT_SEARCH_ROUNDS", "2"))
     render = render or stills_renderer
     slots = slots or int(os.environ.get("RENDER_SLOTS", "1") or 1)
@@ -167,8 +168,9 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
         want = range(n) if rnd == 0 else sorted(unresolved)
         batch, added = [], set()
         for i in want:
-            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(shots, i, k - 1 if rnd == 0 else k, rnd)) if not (lazy and rnd == 0) else [])
-            for v in vs[:k + 1]:
+            kk = k if rnd == 0 or "repeated_shot" not in (getattr(gate, "why", {}).get(i) or []) else max(k, k_repeat)      # (Dec 10 round 3: a shot that still looks like an earlier one gets MORE candidates, the repeat is the hardest verdict to clear)
+            vs = ([copy.deepcopy(shots[i])] if rnd == 0 else []) + (list(variants(shots, i, kk - 1 if rnd == 0 else kk, rnd)) if not (lazy and rnd == 0) else [])
+            for v in vs[:kk + 1]:
                 key = cand_key(v, scale, tuple(frames_of(v)))
                 if key in keys[i]:
                     continue
@@ -228,6 +230,9 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
         best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[4], e[0]))
         pick[i] = best[0]
         earlier.append(best[5])
+        if isinstance(getattr(gate, "chosen", None), dict):
+            gate.chosen[i] = best[5]["shot"]
+            gate.like[i] = [e["i"] for e in earlier[:-1] if qg_dist(best[5]["img"], e["img"]) < gate.target]      # the earlier shots this pick still resembles (the next round's candidates are told apart from THESE first)
         why = getattr(gate, 'why', None)
         if isinstance(why, dict):
             why[i] = best[6]      # the rules the chosen candidate still fails with the margin (the log says WHY a shot stays unresolved)
@@ -240,6 +245,11 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of):
 
 
 
+def qg_dist(img_a, img_b) -> float:
+    from . import quality_gates as qg
+    return qg.repeat_score(qg._repeat_thumb(img_a), qg._repeat_thumb(img_b))
+
+
 # ---------------------------------------------------------------- the gate adapter (LIVE IT)
 
 class LiveGate:
@@ -250,6 +260,8 @@ class LiveGate:
     def __init__(self, mad_target: float = MAD_TARGET):
         self.target = mad_target
         self.why: dict = {}
+        self.chosen: dict = {}      # shot index -> the candidate shot dict the greedy pass took (the next round's variants are judged against THESE, not the planner's picks)
+        self.like: dict = {}        # shot index -> the earlier shots its pick still looks like
 
     def frames_of(self, shot: dict) -> list:
         n = int(shot["n"])
@@ -287,28 +299,57 @@ class LiveGate:
 
 # ---------------------------------------------------------------- LIVE levers
 
-PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "card_framing", "pair_framing")
+PLAN_RULES = ("zone_run", "zone_track", "act_zone_repeat", "act_run_look", "wide_repeat", "card_repeat", "hero_idle_act", "indoor_act_outdoors", "zone_face_dark", "card_framing", "pair_framing")
+LIKE_NEED = 55.0      # a candidate should be predicted this far (toon.look_pred) from the shots its predecessor still looked like
 
 
-def live_variants_fn(plan: dict):
-    """variants() for the LIVE planner: the levers of toon.live_levers (Dec 10 round 2: zone, zone TONE, camera combination, face / mid / wide picture variant, a pitch shot's own camera), the candidates ordered by the planner's
-    look points (toon.look_deficit: a candidate that is told apart from more earlier shots first). The act, the line, the cards stay."""
+def live_variants_fn(plan: dict, gate=None):
+    """variants() for the LIVE planner: the levers of toon.live_levers (zone, zone TONE, camera combination, face / mid / wide / prop picture variant, a pitch shot's own camera; picture cuts included since round 3).
+    Candidates that would break a PLAN rule (zone run, wide repeat, face too dark ...) are dropped BEFORE any render (they used to be rendered and then reverted whole). The order: the STRONGEST lever first = the smallest
+    toon.look_deficit (calibrated on the gate's real pixel difference: zone colour / same place), judged against the shots the greedy pass really chose, plus the shots the failing pick still looked like (gate.like) counted double;
+    then one candidate per zone before a second of any (a zone is the lever that moves the pixels, a camera nudge inside one zone does not)."""
+    from . import quality_gates as qg
     from . import toon
     zones = plan.get("live_zones") or []
+    nz = len(zones)
     seen: dict = {}
+    base: dict = {}
+
+    def broken(shots: list) -> set:
+        return {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
 
     def variants(shots: list, i: int, k: int, rnd: int) -> list:
+        if "b" not in base:
+            base["b"] = broken(shots)
+        chosen = getattr(gate, "chosen", None) or {}
+        like = (getattr(gate, "like", None) or {}).get(i) or []
         cands = toon.live_levers(shots, i, zones, max(k * 4, 12), rnd, seen)
-
-        def score(c):
-            old = shots[i]
-            shots[i] = c
+        view = [chosen.get(j, shots[j]) if j < i else shots[j] for j in range(len(shots))]
+        scored = []
+        for c in cands:
+            old, old_view = shots[i], view[i]
+            shots[i] = view[i] = c
             try:
-                return toon.look_deficit(shots, i)
+                if broken(shots) - base["b"]:
+                    continue
+                me = toon.look_of(c)
+                extra = sum(max(0.0, LIKE_NEED - toon.look_pred(me, toon.look_of(view[j]))) for j in like if me and toon.look_of(view[j]))
+                scored.append((toon.look_deficit(view, i) + 2.0 * extra, c))
             finally:
-                shots[i] = old
-        cands.sort(key=score)
-        return cands[:k]
+                shots[i], view[i] = old, old_view
+        scored.sort(key=lambda x: x[0])
+        per_zone: dict = {}
+        for _s, c in scored:
+            per_zone.setdefault(c.get("zi"), []).append(c)
+        out: list = []
+        while len(out) < k and any(per_zone.values()):      # round robin over the zones, the best candidate of a zone first
+            for zi in sorted(per_zone, key=lambda z: scored_rank(scored, per_zone[z])):
+                if per_zone[zi] and len(out) < k:
+                    out.append(per_zone[zi].pop(0))
+        return out
+
+    def scored_rank(scored, lst):
+        return next((n for n, (_s, c) in enumerate(scored) if lst and c is lst[0]), 10 ** 6)
 
     return variants
 
@@ -320,7 +361,8 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         before = copy.deepcopy(shots)
         nz = len(plan.get("live_zones") or [])
         base_fails = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES}
-        rep = search(shots, plan, live_variants_fn(plan), LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET))), lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "8")),
+        gate = LiveGate(float(os.environ.get("SHOT_SEARCH_MAD", MAD_TARGET)))
+        rep = search(shots, plan, live_variants_fn(plan, gate), gate, lazy=True, k=kw.pop("k", None) or int(os.environ.get("SHOT_SEARCH_K", "8")),
                      rounds=kw.pop("rounds", None) or int(os.environ.get("SHOT_SEARCH_ROUNDS", "3")), **kw)
         for _ in range(3):
             hit = {f["shot"] for f in qg.check_plan(shots, True, nz) if f["rule"] in PLAN_RULES and (f["rule"], f["shot"]) not in base_fails}
