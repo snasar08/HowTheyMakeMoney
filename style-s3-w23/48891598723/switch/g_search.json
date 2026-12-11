@@ -1,0 +1,139 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "hero_off_frame": 2,
+  "head_edge": 2,
+  "presenting": 2,
+  "caption_over_hero": 2,
+  "hero_big": 2,
+  "face_cut": 1,
+  "face_covered": 1,
+  "idle": 1,
+  "similar_shot": 1
+ },
+ "accepted": [
+  {
+   "shot": 0,
+   "part": 0,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails": "18->17",
+   "was": [
+    "hero_off_frame",
+    "face_cut",
+    "head_edge"
+   ]
+  },
+  {
+   "shot": 13,
+   "part": 13,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails": "17->16",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "16->11",
+   "was": [
+    "caption_over_hero",
+    "hero_big",
+    "caption_over_hero",
+    "head_edge",
+    "face_covered",
+    "hero_big",
+    "hero_off_frame",
+    "idle"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -1.1
+   },
+   "fails": "11->10",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  0,
+  1,
+  2,
+  6,
+  12
+ ],
+ "rounds": 4,
+ "scale": "0.4",
+ "stopped": "deadline before round 4",
+ "final": {
+  "presenting": 2,
+  "repeated_shot": 2,
+  "face_cut": 1,
+  "head_edge": 1,
+  "caption_over_hero": 1,
+  "hero_big": 1,
+  "idle": 1,
+  "similar_shot": 1
+ },
+ "why": {
+  "0": [
+   "face_cut",
+   "head_edge"
+  ],
+  "1": [
+   "presenting"
+  ],
+  "12": [
+   "caption_over_hero",
+   "hero_big",
+   "idle"
+  ],
+  "2": [
+   "repeated_shot",
+   "similar_shot"
+  ],
+  "6": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 43,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1341.7,
+ "per_still": 17.9
+}
