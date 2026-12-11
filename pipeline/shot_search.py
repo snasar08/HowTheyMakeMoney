@@ -203,7 +203,8 @@ class HandsGate:
         return c
 
     def kind(self, shot: dict, probes: list) -> str:
-        return "insert" if any(p.get("rig") for p in probes) else "mid"
+        ps = sorted(probes, key=lambda q: q.get("f", 0))      # Dec 11 (H13): the gate's own frame (quality_gates.check_repeat_hands: ps[len(ps) // 2], the shot's middle probe). A mid carries rig=True in its 25% frame and an insert rig=False there, so "any frame has the rig" made 7 of 9 mids of tea228 INSERTS: the plan-time preview never compared them with each other (tea 9 vs 1 = 0.47 and 18 vs 5 = 0.47 read clean in all 6 cloud runs)
+        return "insert" if ps and ps[len(ps) // 2].get("rig") else "mid"
 
     def shot_fails(self, probes: list, shot: dict, prefix: str) -> list:
         from . import quality_gates as qg
@@ -223,7 +224,7 @@ class HandsGate:
             for e in es:
                 b = rc._gray(e["img"])
                 worst = max(worst, rc.ssim(a[0], b[0], ~(a[1] | b[1])))
-            if rc.repeated_shots([(e["i"], e["img"]) for e in es] + [(i, rec["img"])], thresh=self.target):
+            if any(f["shot"] == i for f in rc.repeated_shots([(e["i"], e["img"]) for e in es] + [(i, rec["img"])], thresh=self.target)):      # Dec 11 (H13): THIS shot's fail only (the call also returns the fails among the earlier shots: after one repeated pair every later shot was flagged too, plan_pix.repair chased the innocent ones: "plan fails now (13..17 repeated_shot)" in all 6 cloud runs)
                 fails.append("repeated_shot")
             prev = [dict(p, shot=e["i"]) for e in es[-qg.FRAME_LOOKBACK:] for p in e["probes"]]
             with _tight(qg, rc):
@@ -243,7 +244,7 @@ class HandsGate:
             es = [e for e in earlier if e["kind"] == "insert"]
             box = (mine.get("obj") or {}).get("box")
             ins = [(e["i"], e["img"], (e["probes"][-1].get("obj") or {}).get("box")) for e in es] + [(i, rec["img"], box)]
-            if rc.repeated_inserts(ins, thresh=self.target):
+            if any(f["shot"] == i for f in rc.repeated_inserts(ins, thresh=self.target)):      # (this shot's fail only, as the mids above)
                 fails.append("repeated_shot")
             if box:
                 a = rc._crop_gray(rec["img"], box)
@@ -253,9 +254,9 @@ class HandsGate:
                         worst = max(worst, rc.ssim(a, rc._crop_gray(e["img"], eb)))
             kind = lambda sh: str((sh.get("act") or {}).get("kind") or "")
             sz = [(e["i"], kind(e["shot"]), (e["probes"][-1].get("obj") or {}).get("wsize")) for e in es] + [(i, kind(rec["shot"]), (mine.get("obj") or {}).get("wsize"))]
-            if rc.repeated_objects(sz, h_tol=rc.OBJ_HEIGHT_TOL * OBJ_MARGIN, w_tol=rc.OBJ_WIDTH_TOL * OBJ_MARGIN):
+            if any(f["shot"] == i for f in rc.repeated_objects(sz, h_tol=rc.OBJ_HEIGHT_TOL * OBJ_MARGIN, w_tol=rc.OBJ_WIDTH_TOL * OBJ_MARGIN)):
                 fails.append("repeated_object")
-            if rc.repeated_insert_setups([(e["i"], e["img"]) for e in es] + [(i, rec["img"])], thresh=rc.SETUP_MAX - SETUP_MARGIN):
+            if any(f["shot"] == i for f in rc.repeated_insert_setups([(e["i"], e["img"]) for e in es] + [(i, rec["img"])], thresh=rc.SETUP_MAX - SETUP_MARGIN)):
                 fails.append("repeated_setup")
         return fails, worst
 

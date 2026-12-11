@@ -194,6 +194,7 @@ _TRIED: dict = {}          # hands camera swaps already tried per shot (a swap n
 IDLE_REACH = 0.06          # Dec 10 idle_hands: a hand / thumb sphere is within 6 cm of one of the key object's parts in every probed frame (tea17 shot 18: two hands hovered at the edges of an empty table, the timer 30 cm away)
 PEN_MOVE_MIN = 0.01        # Dec 10 pen_still: the pen tip travels at least 1 cm between the shot's probed frames
 OBJ_MIN_SHARE = 0.15       # HANDS insert (close-up): the step object covers >= 15% of the frame (planner aims at ~30%)
+BURIED_MAX = 0.5          # Dec 11 (H12): at most half of the step object's screen area may be sunk under the work surface it stands on
 HAND_PEN_MAX = 0.01        # a hand sphere may sit at most 1 cm inside the object box
 HERO_WIDE_MIN = 0.15      # a wide frame shows the hero at >= 15% of its area (his box)
 HAND_OVERLAP_MIN = 0.002   # Dec 9 hand_contact: a hand / thumb sphere sits at least 2 mm INSIDE one of the object's part boxes at the shot's midpoint (not merely near it)
@@ -247,6 +248,8 @@ def check_hands(probes: list[dict], shots: list[dict]) -> list[dict]:
             add("forearm_long", f"a forearm shows {float(o['fore']):.1f} x the hand's size on screen ({float(o.get('foreLen', 0)) * 100:.0f}% of the frame height; > {FOREARM_MAX})")
         if o.get("unsup"):      # Dec 9 (tea8 shot 15: a jug stacked over a cup in mid-air): every part of the step object rests on the table / on another part, or is held by a hand
             add("unsupported", "floating in mid-air, neither held nor resting: " + "; ".join(o["unsup"][:3]))
+        if o.get("buried") is not None and float(o["buried"]) > BURIED_MAX:      # Dec 11 (H12, tea228 shot 16: a note under a tray's slab: an empty table and a pen): the work object must be IN every picture, not sunk into the surface it stands on
+            add("object_buried", f"{float(o['buried']) * 100:.0f}% of the step object (by screen area) is sunk under its work surface (> {BURIED_MAX * 100:.0f}%): the table shows empty")
         if o.get("occ"):
             add("obj_occluded", o["occ"])
         for a in ([] if p.get("rig") else p.get("arms") or []):     # an insert rig's sleeves run out through the frame edge (hands.close_ok proves it): only the real body needs a visible shoulder
@@ -590,7 +593,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "near_intrusion", "hands_unlevel", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "face_turned", "head_top", "peek_head", "text_upside_down", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "near_intrusion", "hands_unlevel", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "face_turned", "head_top", "peek_head", "text_upside_down", "work_hidden", "object_buried", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED

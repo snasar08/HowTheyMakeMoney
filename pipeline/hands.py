@@ -1432,6 +1432,9 @@ def composition_repeats(shots: list) -> list:
     for n, (i, _c) in enumerate(rows):      # same_framing: his head box against the 3 mids before it, with the planner's margin (the greedy walk only preferred it)
         if any(framing_slots.same(boxes[n], boxes[m], framing_slots.MARGIN) for m in range(max(0, n - framing_slots.LOOKBACK), n)):
             bad.add(i)
+    for n, (i, _c) in enumerate(rows):      # Dec 11 (H13): the same framing cell (|x|, y, r; table class ignored) as one of the CELL_LOOK mids before it
+        if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) for m in range(max(0, n - framing_slots.CELL_LOOK), n)):
+            bad.add(i)
     for n, (i, c) in enumerate(rows):      # Dec 11 (lemonade229 shot 18 vs 13, SSIM 0.52): the same camera + head slot on another table class is still the same picture
         if i not in bad and any(views[m] == views[n] and comp_dist(c, (*c2[:4], c[4])) <= 1.0 for m, (_j, c2) in enumerate(rows[:n])):
             bad.add(i)

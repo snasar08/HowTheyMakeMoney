@@ -719,36 +719,37 @@ const open: Body = (c, th, G, hero) => {
 };
 
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
-const write: Body = (c, th, G, hero) => {
-  const M = 0.68, P = new Vec(-0.02, TY, 0.6), sub  /* Dec 9: a real note pad, not a poster: a smaller sheet lets the camera sit nearer, so the hands are big in the frame (forearm_long) */ = subOf(c, "write");
+const write: Body = (c, th, G, hero) => {   // Dec 11 (H12, tea228 shot 16: a 1.4 cm note sheet INSIDE a 2 cm tray slab, so the picture showed an empty tray and a pen): on a tray / cutting board the whole note (sheet, pen, timer) rests on the surface's top, 1.6 cm up (TYW)
+  const TYW = TY + (th.surf === "tray" || th.surf === "board" ? 0.016 : 0);
+  const M = 0.68, P = new Vec(-0.02, TYW, 0.6), sub  /* Dec 9: a real note pad, not a poster: a smaller sheet lets the camera sit nearer, so the hands are big in the frame (forearm_long) */ = subOf(c, "write");
   const timeSub = sub === "time";
   const parts: THREE.Object3D[] = [];   // the note's own pieces: hidden in the timer insert (Dec 10, tea17 shot 18: a white sheet on a cream tray was invisible but still counted in the object's box, so a 4% timer passed obj_small and no hand touched it)
-  const paper = bx(G, 0.5 * M, 0.008, 0.38 * M, "#f7f4ea", P.x, TY + 0.01, P.z, 0.006); paper.userData.paper = true; parts.push(paper);
+  const paper = bx(G, 0.5 * M, 0.008, 0.38 * M, "#f7f4ea", P.x, TYW + 0.01, P.z, 0.006); paper.userData.paper = true; parts.push(paper);
   // Dec 8 (product_generic): a sheet is not one blank colour: a brand header band with the name, a margin stripe and a corner badge
-  parts.push(bx(G, 0.5 * M, 0.004, 0.17 * M, th.mat, P.x, TY + 0.0145, P.z - 0.105 * M, 0), bx(G, 0.5 * M, 0.004, 0.04 * M, th.accent, P.x, TY + 0.0145, P.z + 0.17 * M, 0), bx(G, 0.012, 0.004, 0.15 * M, th.accent, P.x - 0.205 * M, TY + 0.0145, P.z + 0.085 * M, 0));
-  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3 * M, 0.06 * M, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05 * M, TY + 0.0175, P.z - 0.105 * M); G.add(hn); parts.push(hn);
-  const hb = badge(th, 0.11 * M, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17 * M, TY + 0.0178, P.z - 0.105 * M); G.add(hb); parts.push(hb);
-  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36 * M, 0.004, 0.012, "#2a2f4a", P.x, TY + 0.016, P.z + i * 0.045 * M, 0); m.scale.x = 0.001; lines.push(m); parts.push(m); }
-  const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25 * M, TY + 0.016, P.z + 0.1 * M, 0); tickM.rotation.y = -0.6; tickM.visible = false;
+  parts.push(bx(G, 0.5 * M, 0.004, 0.17 * M, th.mat, P.x, TYW + 0.0145, P.z - 0.105 * M, 0), bx(G, 0.5 * M, 0.004, 0.04 * M, th.accent, P.x, TYW + 0.0145, P.z + 0.17 * M, 0), bx(G, 0.012, 0.004, 0.15 * M, th.accent, P.x - 0.205 * M, TYW + 0.0145, P.z + 0.085 * M, 0));
+  const hn = label((th.name || th.text || "NOTE").toUpperCase().slice(0, 10), 0.3 * M, 0.06 * M, th.mat, th.accent2, 90); hn.rotation.x = -PI / 2; hn.position.set(P.x + 0.05 * M, TYW + 0.0175, P.z - 0.105 * M); G.add(hn); parts.push(hn);
+  const hb = badge(th, 0.11 * M, false); hb.rotation.x = -PI / 2; hb.position.set(P.x - 0.17 * M, TYW + 0.0178, P.z - 0.105 * M); G.add(hb); parts.push(hb);
+  const lines: THREE.Mesh[] = []; for (let i = 0; i < 4; i++) { const m = bx(G, 0.36 * M, 0.004, 0.012, "#2a2f4a", P.x, TYW + 0.016, P.z + i * 0.045 * M, 0); m.scale.x = 0.001; lines.push(m); parts.push(m); }
+  const tickM = bx(G, 0.07, 0.004, 0.02, th.accent2, P.x + 0.25 * M, TYW + 0.016, P.z + 0.1 * M, 0); tickM.rotation.y = -0.6; tickM.visible = false;
   // Dec 10 (tea17 shot 17: hands over a note and NO pen): a real pen, dark barrel + bright cap, leaning so it reads from above; its tip rests ON the paper and travels along the lines (pen group origin = the nib)
   const pen = new THREE.Group(); G.add(pen); pen.userData.pen = true; pen.rotation.set(0.0, 0, -0.9);
   cy(pen, 0.0135, 0.26, "#22252e", 0, 0.14, 0, 0.004, 0.0135); cy(pen, 0.0145, 0.05, th.accent2, 0, 0.215, 0, 0.003, 0.0145); cy(pen, 0.015, 0.035, th.accent, 0, 0.27, 0, 0.003, 0.015); cy(pen, 0.0135, 0.04, "#d8d8dc", 0, 0.02, 0, 0.003, 0.004); bx(pen, 0.006, 0.12, 0.012, "#d8d8dc", 0.0125, 0.19, 0, 0.002);
   // Dec 9 (arg.sub "time"): the second write insert shows the kitchen TIMER being set (a different object and action): one hand steadies it, the other turns its knob. It is THE object of the shot: big dial face, no note in the frame
-  const TP = timeSub ? new Vec(P.x, TY, P.z + 0.03) : new Vec(P.x + 0.34 * M, TY, P.z + 0.02);
+  const TP = timeSub ? new Vec(P.x, TYW, P.z + 0.03) : new Vec(P.x + 0.34 * M, TYW, P.z + 0.02);
   const timer = new THREE.Group(); timer.position.copy(TP); timer.name = "timer"; G.add(timer); timer.visible = timeSub;
   cy(timer, 0.085, 0.06, th.mat, 0, 0.03, 0, 0.01, 0.07); cy(timer, 0.062, 0.006, "#fbf9f1", 0, 0.063, 0, 0.003); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; bx(timer, 0.008, 0.004, k % 3 === 0 ? 0.02 : 0.012, k % 2 ? th.accent : "#22252e", Math.sin(a) * 0.048, 0.068, Math.cos(a) * 0.048, 0).rotation.y = a; }
   const dial = bx(timer, 0.008, 0.004, 0.05, "#c0392b", 0, 0.07, 0.02, 0); cy(timer, 0.022, 0.03, th.accent, 0, 0.08, 0, 0.004, 0.02);
   if (timeSub) { parts.forEach((o) => { o.visible = false; }); pen.visible = false; }
   return (t) => {
     if (timeSub) { const a = -1.2 * seg(t, 0.2, 1.8); dial.rotation.y = a; dial.position.set(Math.sin(a) * 0.02, 0.07, Math.cos(a) * 0.02);
-      const k = new Vec(TP.x + Math.sin(a) * 0.03, TY + 0.13, TP.z + Math.cos(a) * 0.03);
-      twoHands(hero, W(c, TP.x - 0.07, TY + 0.075, TP.z + 0.01), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
-    const per = 0.42; let tip = new Vec(P.x - 0.18 * M, TY + 0.02, P.z - 0.02 * M);
+      const k = new Vec(TP.x + Math.sin(a) * 0.03, TYW + 0.13, TP.z + Math.cos(a) * 0.03);
+      twoHands(hero, W(c, TP.x - 0.07, TYW + 0.075, TP.z + 0.01), W(c, k.x + 0.02, k.y, k.z + 0.03)); return; }
+    const per = 0.42; let tip = new Vec(P.x - 0.18 * M, TYW + 0.02, P.z - 0.02 * M);
     for (let i = 0; i < 4; i++) { const u = cl((t - 0.1 - i * per) / (per * 0.9)); lines[i].scale.x = Math.max(0.001, u); lines[i].position.x = P.x - 0.18 * M + (0.36 * M * u) / 2;
-      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M * u, TY + 0.02 + Math.abs(Math.sin(u * 28)) * 0.003, P.z + i * 0.045 * M); if (u >= 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M, TY + 0.02, P.z + i * 0.045 * M); }
-    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28 * M, TY + 0.02, P.z + 0.1 * M), fin);
+      if (u > 0 && u < 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M * u, TYW + 0.02 + Math.abs(Math.sin(u * 28)) * 0.003, P.z + i * 0.045 * M); if (u >= 1) tip = new Vec(P.x - 0.18 * M + 0.36 * M, TYW + 0.02, P.z + i * 0.045 * M); }
+    const fin = seg(t, 1.9, 2.3); tickM.visible = t > 2.1; tip = lerpV(tip, new Vec(P.x + 0.28 * M, TYW + 0.02, P.z + 0.1 * M), fin);
     pen.position.copy(tip);
-    twoHands(hero, W(c, P.x - 0.3 * M, TY + 0.06, P.z + 0.12 * M), W(c, tip.x + 0.12, tip.y + 0.1, tip.z + 0.03));
+    twoHands(hero, W(c, P.x - 0.3 * M, TYW + 0.06, P.z + 0.12 * M), W(c, tip.x + 0.12, tip.y + 0.1, tip.z + 0.03));
   };
 };
 

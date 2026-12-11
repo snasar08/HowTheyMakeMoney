@@ -188,7 +188,7 @@ def check(plan: dict, shots: list, scale: str = SCALE, **kw) -> dict:
     return rep
 
 
-OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_composition", "forearm_long", "near_intrusion", "hand_intersects", "peek_head", "work_hidden", "person_cut_edge")      # what the repair works on: the rules the real gate failed in the cloud runs (the preview's idle_hands / object_cut / repeated_setup are tiny-picture noise: 108x192)
+OBJ_RULES = ("repeated_shot", "same_framing", "repeated_object", "repeated_composition", "forearm_long", "near_intrusion", "hand_intersects", "peek_head", "work_hidden", "person_cut_edge", "object_buried")      # what the repair works on: the rules the real gate failed in the cloud runs (the preview's idle_hands / object_cut / repeated_setup are tiny-picture noise: 108x192)
 WINDOW = 8      # shots after a changed shot whose verdict can move (repeats compare with every earlier shot of the kind; the neighbours in the 3 / 4 shot windows)
 
 

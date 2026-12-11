@@ -124,6 +124,15 @@ export function probeFrame(p: ProbeIn) {
       for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; tb.setFromObject(m); if (!tb.isEmpty()) { ob.union(tb); pbs.push(tb.clone()); } });
       const nb = ndcBox(ob, cam), w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0));
       const objDist = cam.position.distanceTo(ob.getCenter(new THREE.Vector3())), oc: { name: string; area: number }[] = [];
+      // Dec 11 (H12, tea228 shot 16: a note on a tea TRAY: the tray slab was 2 cm thick, the sheet 1.4 cm, so the picture showed an empty tray and a pen): buried = the share (screen area) of the object's parts that the lens reaches only THROUGH a work surface (a ray from the camera to the part's top first hits a noOcc surface whose top is at or over the part's top); a cup standing on a tray is fine, a sheet inside its slab is gone
+      let buried = 0;
+      { const hit: THREE.Mesh[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && visibleChain(o) && !heroSet.has(o)) hit.push(m); });
+        const rc = new THREE.Raycaster(), org = cam.position.clone(); let tot = 0, bur = 0;
+        for (const pb of pbs) { const nb2 = ndcBox(pb, cam), a2 = Math.max(0, Math.min(1, nb2.x1) - Math.max(-1, nb2.x0)) * Math.max(0, Math.min(1, nb2.y1) - Math.max(-1, nb2.y0)); if (a2 <= 0) continue; tot += a2;
+          const tp = pb.getCenter(new THREE.Vector3()); tp.y = pb.max.y - 0.0008; const dir = tp.clone().sub(org), dist = dir.length(); rc.set(org, dir.normalize()); rc.far = dist - 0.0005;
+          const h0 = rc.intersectObjects(hit, false).find((x) => { const mt = x.object.material as THREE.Material; return mt.side !== THREE.BackSide && !(mt as THREE.MeshBasicMaterial).transparent; });
+          if (h0 && h0.object.userData.noOcc && !objSet.has(h0.object) && new THREE.Box3().setFromObject(h0.object).max.y >= pb.max.y - 0.001) bur += a2; }      // (a surface that hides the part from the lens AND reaches over its top: a rim in front of a tall cup does not count)
+        buried = tot > 0 ? bur / tot : 0; }
       scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || objSet.has(o) || heroSet.has(o) || !visibleChain(o) || cardSet.has(o) || m.userData.noOcc) return;
         const mat = m.material as THREE.MeshBasicMaterial | undefined; if (mat && mat.transparent && mat.opacity < 0.5) return;
         const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > BIG) return;
@@ -206,7 +215,7 @@ export function probeFrame(p: ProbeIn) {
         kids.forEach((k, i) => { if (!okv[i]) unsup.push(k.n + " base " + (k.b.min.y - tY).toFixed(2) + " m over the table, nearest hand " + (gapTo(k.b) * 100).toFixed(0) + " cm"); });
       }
       out.cam = cam.position.toArray().map((v) => +v.toFixed(2)); out.camq = cam.getWorldDirection(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)); out.fov = cam.fov;
-      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), headShare, headOver, headClip, colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup, fore: +fore.toFixed(2), foreLen: +foreLen.toFixed(3), foreHand: +foreHand.toFixed(3) };
+      out.hands = true; out.rig = rig; out.obj = { share: +((w * h) / 4).toFixed(3), full: nb.front && nb.x0 >= -1 && nb.x1 <= 1 && nb.y0 >= -1 && nb.y1 <= 1, box: [nb.x0, nb.y0, nb.x1, nb.y1].map((v) => +v.toFixed(3)), buried: +buried.toFixed(2), occ: oc.slice(0, 3), sleeve: +sleeveOver.toFixed(3), wsize: fsz, face: +faceCover.toFixed(3), headShare, headOver, headClip, colours: cols.size, blank: +blank.toFixed(2), handPen: +handPen.toFixed(3), handsIn, handBoxes: hbx, handGap: +handGap.toFixed(3), unsup, fore: +fore.toFixed(2), foreLen: +foreLen.toFixed(3), foreHand: +foreHand.toFixed(3) };
       // Dec 10 (tea17 shot 17: hands over a note and NO pen): a write act holds a visible pen (userData.pen, the group origin is the nib) whose tip rests on the paper (userData.paper); the gate also needs it to move between the shot's frames
       { const pens: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.pen && visibleChain(o)) pens.push(o); });
         if (pens.length) { const pb = new THREE.Box3(), tp = new THREE.Vector3(); pens[0].traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; tb.setFromObject(m); if (!tb.isEmpty()) pb.union(tb); });

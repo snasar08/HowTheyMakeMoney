@@ -17,6 +17,7 @@ ASP = 1080 / 1920
 WIN = (0.20, 0.20, 0.10)       # the gate's windows: |dx| <= 0.20 and |dy| <= 0.20 (10% of the 2-wide frame) and |dr| <= 10% of the bigger r = the same picture of him
 MARGIN = 1.25                  # a slot must clear every window by this factor (shot_search's own framing margin: quality_gates.FRAME_* x 1.25)
 LOOKBACK = 3                   # the gate compares a mid with the 3 mids before it
+CELL_LOOK = 4                  # Dec 11 (H13): the pixel rule's near-repeats: two mids in the same framing CELL (|head x|, head y, head r: the grid below, mirrored sides folded, TABLE CLASS IGNORED) within 4 mids of each other. Measured on the previews of the 6 cloud reels (H11 + H12 final plans, 292 mid pairs): every SSIM > 0.40 pair has the same head height tier (19 of 19; 0 of 160 pairs with another height reach 0.27); same cell within 4 mids = 16 pairs, 6 of them > 0.40 (comp_dist alone calls them apart when the table class differs, the 32x57 grayscale does not)
 R_TIERS = (0.21, 0.24)    # Dec 11 (H11, the owner's eye on cocoa230: a giant head over the work): two head radius tiers, none above 0.24 (was 0.275 too); >= 12.5% apart; 0.205 = the planner's hero_far floor (HERO_UP_PLAN 0.27 / 1.321), 0.28 = HEAD_R_PLAN
 X_MAG = (0.14, 0.40)           # |head x| on his own side (the work lies toward the middle: a head dragged to the far side would push it out of the frame)
 Y_TIERS = (0.08, 0.34)         # head centre height (0.34 + 0.275 stays under the 0.8 top margin)
@@ -38,6 +39,11 @@ def dist(a: tuple, b: tuple) -> float:
 
 def same(a: tuple, b: tuple, margin: float = 1.0) -> bool:
     return dist(a, b) <= margin
+
+
+def cell(box: tuple) -> tuple:
+    """the framing-grid cell of a head box: (|x|, y, r), mirrored sides folded"""
+    return (round(abs(box[0]), 2), round(box[1], 2), round(box[2], 2))
 
 
 def solve(view: str, hs: int, slot: tuple) -> dict | None:
@@ -108,7 +114,8 @@ def score(box: tuple, near: list, earlier: list, used: dict | None = None, slot=
     dn = min([dist(box, b) for b in near] or [9.0])
     da = min([dist(box, b) for b in earlier] or [9.0])
     mv = (abs(sol["dolly"] - 1.0) + math.sqrt(sum(p * p for p in sol["pan"]))) if sol else 0.0
-    return (comp > MARGIN, dn > MARGIN, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), round(min(comp, 2.0), 1), -(used or {}).get(slot, 0), -mv)
+    cl = all(cell(box) != cell(b) for b in earlier[-CELL_LOOK:])      # H13: not the same framing cell as one of the last CELL_LOOK mids (table class ignored: the pixel rule does not see it)
+    return (comp > MARGIN, dn > MARGIN, cl, round(min(dn, 2.0), 1), round(min(da, 2.0), 1), round(min(comp, 2.0), 1), -(used or {}).get(slot, 0), -mv)
 
 
 def _type_ok(view: str, hs: int, sol: dict, prev_t: tuple | None) -> bool:
@@ -133,7 +140,7 @@ def choose(views: list, hs: int, earlier: list, after: list | None = None, used:
             sc = score(sol["box"], near, earlier, used, slot, sol, comp_min(sol["box"], el, cls, earlier_c, v) if cls else 2.0)
             if best_s is None or sc > best_s:
                 best, best_s = {"view": v, "slot": slot, **sol}, sc
-        if best is not None and best_s[0] and best_s[1] and best_s[3] >= 1.0:
+        if best is not None and best_s[0] and best_s[1] and best_s[2] and best_s[4] >= 1.0:
             break                                            # this camera already gives a slot unlike every earlier mid (framing and composition)
     return best
 
@@ -298,6 +305,8 @@ def assign_global(shots: list, limit: int = NODE_LIMIT) -> bool:
         if comp_dist(ca, cb) <= MARGIN:
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
+            return False
+        if abs(na - nb) <= CELL_LOOK and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H13: the same framing cell within CELL_LOOK mids is one pixel picture, whatever the table
             return False
         if abs(na - nb) == 1 and not hands_.types_apart(tyo(na, oa), tyo(nb, ob)):      # Dec 11 (H6): consecutive mids are different TYPES of picture
             return False
