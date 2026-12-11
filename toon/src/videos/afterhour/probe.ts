@@ -274,7 +274,12 @@ export function probeFrame(p: ProbeIn) {
       if (dim[idx[0]] > 0.25 * dim[idx[1]] || Math.max(...dim) > BIG || Math.max(...dim) < 0.5) return;
       const nrm = new THREE.Vector3(idx[0] === 0 ? 1 : 0, idx[0] === 1 ? 1 : 0, idx[0] === 2 ? 1 : 0).transformDirection(m.matrixWorld), c0 = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), vd = c0.clone().sub(cam.position).normalize();
       if (Math.abs(nrm.dot(vd)) > Math.sin(Math.PI / 18)) return;
-      const nb = ndcBox(new THREE.Box3().setFromObject(m), cam); if (!nb.front) return; const w = (Math.min(1, nb.x1) - Math.max(-1, nb.x0)) / 2, h = (Math.min(1, nb.y1) - Math.max(-1, nb.y0)) / 2;
+      // Dec 11 scope (cloud 48785467089: 32 false fires on ordinary desk tops / display boards / shelves in the background): only a piece that is CARRIED (an ancestor group with userData.down === false: carry_in) or that stands IN FRONT of the hero
+      // (nearer the lens by > 0.3 m and overlapping his screen box) can be the glitch; furniture behind or beside him seen at eye level is a normal room
+      const bx = new THREE.Box3().setFromObject(m); let carried = false; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.down === false || q.userData.carried) { carried = true; break; }
+      const nb = ndcBox(bx, cam); if (!nb.front) return;
+      const inFront = cam.position.distanceTo(bx.getCenter(new THREE.Vector3())) < heroDist - 0.3 && nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0; if (!carried && !inFront) return;
+      const w = (Math.min(1, nb.x1) - Math.max(-1, nb.x0)) / 2, h = (Math.min(1, nb.y1) - Math.max(-1, nb.y0)) / 2;
       if (w > best && h < 0.1) { best = w; bh = h; who = (m.name || m.parent?.name || "slab").toString().slice(0, 24); } });
     out.slab = { w: +best.toFixed(2), h: +bh.toFixed(2), name: who }; }
   console.log("AHPROBE " + JSON.stringify(out));
