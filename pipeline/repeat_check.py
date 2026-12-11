@@ -45,6 +45,9 @@ def ssim(a, b, valid=None) -> float:
     return float(((2 * mx * my + c1) * (2 * cv + c2)) / ((mx ** 2 + my ** 2 + c1) * (x.var() + y.var() + c2)))
 
 
+LAST_SCORES: dict = {}      # shot -> (best SSIM against the earlier shots, that shot) of the last repeated_shots() call
+
+
 def repeated_shots(items, thresh: float = SSIM_MAX, lookback=LOOKBACK) -> list[dict]:
     """items: [(shot, image_path, mask_rect_ndc | None, group | None), ...] in playing order (the 3rd and 4th elements are optional). Every shot is compared with every earlier shot. Returns the repeated_shot fails."""
     pics = []
@@ -55,12 +58,16 @@ def repeated_shots(items, thresh: float = SSIM_MAX, lookback=LOOKBACK) -> list[d
         if path and Path(path).exists():
             pics.append((shot, *_gray(path, mask), grp))
     fails = []
+    LAST_SCORES.clear()
     for n, (sh, a, ma, ga) in enumerate(pics):
+        hit = False
         for pj, b, mb, gb in (pics[:n] if lookback is None else pics[max(0, n - lookback):n]):
             s = ssim(a, b, ~(ma | mb))
-            if s > thresh:
+            if s > LAST_SCORES.get(sh, (-1.0, None))[0]:
+                LAST_SCORES[sh] = (round(s, 2), pj)      # Dec 11 (w7): the best SSIM of every shot against the earlier ones, logged in gates.json (summary.ssim_best): the plan-time PX_MAX is calibrated against it
+            if s > thresh and not hit:
+                hit = True
                 fails.append({"rule": "repeated_shot", "shot": sh, "frame": None, "detail": f"looks like shot {pj}: SSIM {s:.2f} > {thresh} (32x57 grayscale middle frames, compared with every earlier shot)"})
-                break
     return fails
 
 

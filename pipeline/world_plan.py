@@ -187,6 +187,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     M: dict = {}      # (part, comp key, previous-act comp key) -> probes
     bad: set = set()      # (part, comp key) the real final run rejected
     report: dict = {"unsolvable": [], "phase": phase}
+    pxs: dict = {}      # Dec 11 (w7): shot -> (plan-time raw SSIM, that shot) of EVERY picked shot (the gate's graded SSIM is logged next to it: PX_MAX is calibrated from the pairs)
     risk: dict = {}      # shot -> (ssim, like shot) of the shots the planner could only give a picture that looks like an earlier one
     fixed_probes: dict = {}      # the forearm inserts have no composition to choose: the render gate judges them (their rig is placed by the real frame loop)
     off0 = {pi: q.get("off", 0.0) for pi, q, _ in comp_ps}
@@ -213,7 +214,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         chosen: dict = {}
         used, meta, keys, pkeys = [], [], set(), set()
         need, unsolv = [], []
-        risk.clear()
+        risk.clear(); pxs.clear()
         done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
         for pi, q, si in comp_ps:
             pic = str(lines[q["line"]].get("pic", ""))
@@ -234,14 +235,14 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                     if sv > PX_MAX:
                         softs.append((sv, v, mk, like))
                         continue
-                    pick = (v, mk)
+                    pick = (v, mk); pxs[si] = (round(sv, 2), like)
                     break
                 if best is None or len(fl) < best[0]:
                     best = (len(fl), v, mk, sorted({f["rule"] for f in fl}))
             if pick is None and softs and (not unmeasured or measured >= SOFT_AFTER):
                 sv, v, mk, like = min(softs, key=lambda t: t[0])
                 pick = (v, mk)
-                risk[si] = (round(sv, 2), like)
+                risk[si] = (round(sv, 2), like); pxs[si] = risk[si]
             if pick is None and unmeasured:
                 tries[pi] = tries.get(pi, 0) + 1
                 need += [(pi, q, si, v, pj, pcomp) for v in unmeasured]
@@ -425,6 +426,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
         for pi, q, si in comp_ps if si in {f["shot"] for f in final} and si not in {u["shot"] for u in unsolv}]
     report["final_fails"] = [{"rule": f["rule"], "shot": f["shot"], "frame": f["frame"]} for f in final]
+    report["px_scores"] = {str(k): list(v) for k, v in sorted(pxs.items())}
     report["repeat_risk"] = {str(k): list(v) for k, v in risk.items()}      # shots whose picture looks like an earlier one at every composition measured (SSIM, that shot)
     report["inserts"] = "left to the render gate"
     report["runs"] = runs[0]

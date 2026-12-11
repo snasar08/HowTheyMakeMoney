@@ -735,6 +735,8 @@ def full_verdict(probes: list[dict], prefix: str, cur: list[dict]) -> dict:
     skin = ((cur[0].get("world") or {}).get("full") or {}).get("look", {}).get("skin") if cur else None
     verdict["fails"] += check_face(probes, prefix, skin) + check_dark(probes, prefix) + check_caption(probes, prefix) + check_env(probes, prefix) + check_repeat(probes, prefix)     # WORLD lighting gate (no-op for the other styles: only frames flagged "world")
     verdict["summary"]["face_dark"] = sum(1 for x in verdict["fails"] if x["rule"] == "face_dark")
+    from . import repeat_check as _rc
+    verdict["ssim_best"] = {str(k): list(v) for k, v in sorted(_rc.LAST_SCORES.items())}      # Dec 11 (w7): every shot's best graded SSIM against the earlier shots (the plan-time px_scores of g_world_plan.json are calibrated against it)
     verdict["ok"] = not verdict["fails"]
     verdict["summary"]["jersey_colour_warnings"] = len(col)
     return verdict
