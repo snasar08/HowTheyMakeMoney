@@ -55,7 +55,7 @@ def test_planner_keeps_dollying_when_the_first_step_gains_only_a_little(monkeypa
         for c in cs:
             ps = fake_probe(c, pr, {})
             f = pr["ah"]["shots"][0]["world"]["full"]
-            wk = f["lines"][f["parts"][c["part"]]["line"]].get("wk", 1.0)
+            wk = c.get("wk", f["lines"][f["parts"][c["part"]]["line"]].get("wk", 1.0))      # the candidate carries the distance it is measured at
             for p in ps:
                 if p["kind"] == "wide":
                     area = 0.16 / (wk ** 0.4) * 4      # NDC box area (4 = whole frame)

@@ -49,7 +49,7 @@ export type AhShot = { a: number; n: number; set: SetName; /** Dec 3 BUILD: ever
   /** Nov 29 edit style: the ONE emphasis effect of this beat (pipeline/toon.py ah_fx): glow on the card pop-in / confetti / slam-in + small camera shake */ fx?: EditFx;
   /** Dec 1 first second (pipeline/toon.py ah_open): `t0` = frames the shot's clock runs ahead (frame 0 is already mid-action, and the parts of one opening take continue the action); `hit` = the shot after the hook-title cut (whip in, cards pop fresh); `alt` = a camera move on top of the act view (closer k, swing yaw rad, lift dy) so the parts of one take are different pictures */
   t0?: number; hit?: boolean; /** Dec 1 world look camera (pipeline/toon.py ah_camera): this shot arrives in a NEW place: it opens on a high pulled-back establishing view and cranes down into its own pose */ arr?: boolean; alt?: { k: number; yaw: number; dy: number; dx?: number }; /** Dec 1 R6 cutaway insert (pipeline/toon.py ah_cutaway): an explicit `cam` close on a named object, no hero-in-frame guards */ insert?: boolean };
-type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean; /** WORLD plan-time framing: composition candidates to measure in this one render (pipeline/world_plan.py): {id, part (index into world.full.parts), shot, comp, fracs} */ planProbe?: { id: number; part: number; shot: number; comp: { bg: string; h: string; pos: string; size: string }; fracs: number[]; /** the line's act phase + the compositions of the parts this one's framing depends on */ ph?: number; off?: number; ctx?: [number, { bg: string; h: string; pos: string; size: string }][] }[] };
+type AhProps = { test?: string; shots?: AhShot[]; pov?: PovHud; tag?: number; /** Dec 4: log the render probe (probe.ts) for every drawn frame */ probe?: boolean; /** WORLD plan-time framing: composition candidates to measure in this one render (pipeline/world_plan.py): {id, part (index into world.full.parts), shot, comp, fracs} */ planProbe?: { id: number; part: number; shot: number; comp: { bg: string; h: string; pos: string; size: string }; fracs: number[]; /** the line's act phase + the compositions of the parts this one's framing depends on */ ph?: number; /** the line's wide camera distance factor */ wk?: number; off?: number; ctx?: [number, { bg: string; h: string; pos: string; size: string }][] }[] };
 
 const JEN: Look = { body: "#1b1b22", legs: "#141418", hat: "crown", glasses: "shades" };
 const DEMO: AhShot[] = [   // the reference's first 5 shots (0-6.3 s)
@@ -483,6 +483,7 @@ const build = (k: number, s: AhShot): Built => {
 const Inner: React.FC = () => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
+  const planRT = React.useRef<THREE.WebGLRenderTarget | null>(null);
   const fx = useMemo(() => ({
     lens: new LensBlur({ maxCoC: 36, nearScale: 1.0 }),
     bloom: new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.4, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 }),
@@ -818,11 +819,16 @@ const Inner: React.FC = () => {
     if (pp && b.pov3.setComp) for (const c of pp) {
       const sc = SHOTS_[c.shot]; if (!sc) continue;
       for (const [pi, cc] of c.ctx ?? []) b.pov3.setComp(pi, cc);
-      b.pov3.setComp(c.part, c.comp ?? undefined); if (c.off !== undefined && b.pov3.setOff) b.pov3.setOff(c.part, c.off); if (c.ph !== undefined && b.pov3.setPhase) b.pov3.setPhase(sc.world?.line ?? 0, c.ph);
+      b.pov3.setComp(c.part, c.comp ?? undefined); if (c.off !== undefined && b.pov3.setOff) b.pov3.setOff(c.part, c.off); if (c.ph !== undefined && b.pov3.setPhase) b.pov3.setPhase(sc.world?.line ?? 0, c.ph); if (c.wk !== undefined && b.pov3.setWk) b.pov3.setWk(sc.world?.line ?? 0, c.wk);
       for (const fq of c.fracs) {
         const f2 = sc.a + Math.floor(sc.n * fq), u2 = (f2 - s.a) / Math.max(1, s.n - 1), tl2 = (f2 - sc.a) / 30, c3 = b.pov3.cam(u2);
         cam.position.set(...c3.from); cam.lookAt(...c3.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
         b.pov3.tick(u2, cam.position); if (b.pov3.fit) b.pov3.fit(cam);
+        // Dec 11 (repeated_shot at plan time): the 32x57 grayscale the SSIM repeat gate compares, from the raw scene (no grade / caption: those are the same on every shot). Logged as PLANPIX, merged into the probe by planprobe.mjs
+        { const W = 32, H = 57, rt = (planRT.current ??= new THREE.WebGLRenderTarget(W, H)), px = new Uint8Array(W * H * 4), old = gl.getRenderTarget();
+          gl.setRenderTarget(rt); gl.render(scene, cam); gl.readRenderTargetPixels(rt, 0, 0, W, H, px); gl.setRenderTarget(old);
+          let g = ""; for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4; g += String.fromCharCode(33 + Math.min(90, Math.round((0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255 * 90))); }
+          console.log("PLANPIX " + JSON.stringify({ cand: c.id, f: f2, px: g })); }
         const w2 = b.pov3.probe(u2); 
         const cl2 = w2.label ? capLayout(w2.label) : undefined;
         probeFrame({ frame: f2, shot: c.shot, n: sc.n, cand: c.id, scene, cam: cam as THREE.PerspectiveCamera, hero: w2.hero, heroPose: w2.pose, poseAt: (tt) => w2.poseAt(f2 + (tt - tl2) * 30), tl: tl2, cards: [], insert: w2.kind === "insert", world: { cap: cl2 ? { rect: cl2.rect, capH: cl2.capH } : undefined, signs: w2.signs, line: w2.line, kind: w2.kind, act: w2.act, yaw: w2.yaw, payoff: w2.payoff, q: w2.q, tools: w2.tools, ground: w2.ground } });

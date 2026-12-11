@@ -440,7 +440,7 @@ const scatter = (th: WTheme, rnd: () => number): THREE.Group => {
 };
 
 // ------------------------------------------------------------------ the world
-type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; setComp: (i: number, comp: WPart["comp"]) => void; setPhase: (line: number, ph: number) => void; setOff: (i: number, off: number) => void; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
+type Core = { root: THREE.Group; lights: THREE.Light[]; bg: string; fog: THREE.Fog; camAt: (f: number) => CamOut; setComp: (i: number, comp: WPart["comp"]) => void; setPhase: (line: number, ph: number) => void; setWk: (line: number, wk: number) => void; setOff: (i: number, off: number) => void; tickAt: (f: number, cam: THREE.Vector3) => void; probeAt: (f: number) => WProbe; fitSigns: (cam: THREE.Camera) => void };
 export type WProbe = { q?: { obj: THREE.Object3D; ref?: THREE.Object3D; ratio?: number }; line: number; hero?: Char; pose: string; poseAt: (frame: number) => void; kind: string; act: string; yaw: number; label: string; held: boolean; payoff: THREE.Object3D[]; signs: THREE.Object3D[]; /** round 10: the hands' work objects (presenting gate) + the pad's ground height (unsupported gate) */ tools: THREE.Object3D[]; ground: number };
 const CORES = new Map<number, Core>();
 const centre = (i: number): V3 => [0, 0, -i * SPACING];   // same route as world_format.centre
@@ -747,11 +747,11 @@ const makeCore = (w: WorldFull): Core => {
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   tickRef = tickAt;
-  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
+  return { root, lights, bg: hor, fog: new THREE.Fog(hor, 300, 900), camAt, setComp: (i, comp) => { if (PARTS[i]) PARTS[i].comp = comp; }, setPhase: (line, ph) => { if (L[line]) L[line].ph = ph; }, setWk: (line, wk) => { if (L[line]) L[line].wk = wk; }, setOff: (i, off) => { if (PARTS[i]) PARTS[i].off = off; }, tickAt: (f, c) => { lastCam.copy(c); tickAt(f, c); }, probeAt, fitSigns };
 };
 
 export const buildWorld = (w: WorldFull, a: number, n: number): Pov3 => {
   let core = CORES.get(w.theme.seed); if (!core) { core = makeCore(w); CORES.set(w.theme.seed, core); }
   const c = core, fr = (u: number) => a + u * Math.max(1, n - 1);
-  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), setComp: (i, comp) => c.setComp(i, comp), setPhase: (line, ph) => c.setPhase(line, ph), setOff: (i, off) => c.setOff(i, off), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
+  return { root: c.root, lights: c.lights, bg: c.bg, fog: c.fog, cam: (u) => c.camAt(fr(u)), setComp: (i, comp) => c.setComp(i, comp), setPhase: (line, ph) => c.setPhase(line, ph), setWk: (line, wk) => c.setWk(line, wk), setOff: (i, off) => c.setOff(i, off), tick: (u, cam) => c.tickAt(fr(u), cam), probe: (u) => c.probeAt(fr(u)), fit: (cam) => c.fitSigns(cam) };
 };

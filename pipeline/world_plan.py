@@ -33,6 +33,10 @@ PHASE_TRIES = 7          # act phases a line may try (best first) before its par
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
+LADDER = (0.5, 0.57, 0.65, 0.72, 0.8, 0.88, 0.95, 1.0, 1.06, 1.13, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
+LADDER_COMPS = 8         # best compositions (distinct height / side) of a part measured at every ladder distance
+PX_MAX = 0.40            # Dec 11 (w5): plan-time repeated_shot: the SSIM (the gate's own function, repeat_check) of the candidate's raw 32x57 picture against every earlier chosen shot; the gate's bar is 0.45, the raw scene has no grade, so a 0.05 margin
+SOFT_AFTER = 24          # a part whose measured compositions ALL look like an earlier shot takes the least similar one after this many were measured (a repeat never makes a part unsolvable: the render search / gate judge it)
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
 
 
@@ -91,6 +95,36 @@ def _fails(probes: list, shot: int | None = None) -> list:
     return [f for f in out if shot is None or f["shot"] == shot]
 
 
+def _pic(probes: list, shot: int):
+    """(picture, caption mask) of the shot's middle probed frame as the gate takes it (check_repeat: the later of the two), or None when the probe carries no pixels"""
+    from . import repeat_check as rc
+    ps = sorted([p for p in probes if p.get("shot") == shot and p.get("px")], key=lambda q: q.get("f", 0))
+    if not ps:
+        return None
+    mid = ps[len(ps) // 2]
+    a = rc.decode_px(mid["px"])
+    return None if a is None else (a, rc.mask_of((mid.get("label") or {}).get("rect")))
+
+
+def repeat_ssim(shot: int, probes: list, done: dict) -> tuple[float, int | None]:
+    """the highest SSIM of this candidate's picture against the chosen shots before it (plan-time repeated_shot): (ssim, that shot)"""
+    from . import repeat_check as rc
+    me = _pic(probes, shot)
+    if me is None:
+        return 0.0, None
+    best, like = 0.0, None
+    for sj in sorted(done):
+        if sj >= shot:
+            continue
+        other = _pic(done[sj], sj)
+        if other is None:
+            continue
+        v = rc.ssim_px(me[0], me[1], other[0], other[1])
+        if v > best:
+            best, like = v, sj
+    return best, like
+
+
 def verify(props: dict, measure=None) -> list:
     """ONE measuring run of the plan as it stands (every wide / act part at its own composition and act phase): the gate functions' fails, [] when the plan passes at plan time"""
     measure = measure or measure_node
@@ -99,7 +133,7 @@ def verify(props: dict, measure=None) -> list:
     cs = []
     for pi, q in enumerate(full["parts"]):
         if q.get("comp") and q["a"] in shot_of:
-            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(qg.gate_fracs(props["ah"]["shots"][shot_of[q["a"]]]["n"], qg.shot_tail(props["ah"]["shots"][shot_of[q["a"]]]))), "ph": full["lines"][q["line"]].get("ph", 0.0)})
+            cs.append({"id": pi + 1, "part": pi, "shot": shot_of[q["a"]], "comp": q["comp"], "fracs": list(qg.gate_fracs(props["ah"]["shots"][shot_of[q["a"]]]["n"], qg.shot_tail(props["ah"]["shots"][shot_of[q["a"]]]))), "ph": full["lines"][q["line"]].get("ph", 0.0), "wk": float(full["lines"][q["line"]].get("wk", 1.0))})
     return _fails([p for pr in _by_cand(measure(props, cs)).values() for p in pr])
 
 
@@ -114,9 +148,9 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     fixed_ps = [(pi, q, si) for pi, q, si in ps if not q.get("comp")]
     runs, cid = [0], [0]
 
-    def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None) -> dict:
+    def cand(pi: int, q: dict, si: int, comp, ctx=None, ph=None, off=None, wk=None) -> dict:
         cid[0] += 1
-        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(qg.gate_fracs(shots[si]["n"], qg.shot_tail(shots[si]))), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
+        return {"id": cid[0], "part": pi, "shot": si, "comp": comp, "fracs": list(qg.gate_fracs(shots[si]["n"], qg.shot_tail(shots[si]))), "ph": ph if ph is not None else lines[q["line"]].get("ph", 0.0), "wk": float(wk if wk is not None else lines[q["line"]].get("wk", 1.0)), **({"off": off} if off is not None else {}), **({"ctx": ctx} if ctx else {})}
 
     def run(cs: list) -> dict:
         runs[0] += 1
@@ -153,6 +187,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     M: dict = {}      # (part, comp key, previous-act comp key) -> probes
     bad: set = set()      # (part, comp key) the real final run rejected
     report: dict = {"unsolvable": [], "phase": phase}
+    risk: dict = {}      # shot -> (ssim, like shot) of the shots the planner could only give a picture that looks like an earlier one
     fixed_probes: dict = {}      # the forearm inserts have no composition to choose: the render gate judges them (their rig is placed by the real frame loop)
     off0 = {pi: q.get("off", 0.0) for pi, q, _ in comp_ps}
 
@@ -164,8 +199,8 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
 
     comp_ps_line = {pi: q["line"] for pi, q, _ in comp_ps}
 
-    def mkey(pi: int, v: tuple, pj, pcomp) -> tuple:
-        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None, lines[comp_ps_line[pi]].get("ph", 0.0), lines[comp_ps_line[pi]].get("wk", 1.0))
+    def mkey(pi: int, v: tuple, pj, pcomp, wk=None) -> tuple:
+        return (pi, key(v[0]), v[1], key(pcomp) if pj is not None else None, lines[comp_ps_line[pi]].get("ph", 0.0), lines[comp_ps_line[pi]].get("wk", 1.0) if wk is None else wk)
 
     def variants(pi: int, q: dict, ranked: list) -> list:
         """(composition, camera side): a wide shot keeps its side first; the other side of the pad (its offset flipped) is tried for the best-ranked compositions when the first side fails (the hero stands behind the thing)"""
@@ -178,25 +213,35 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         chosen: dict = {}
         used, meta, keys, pkeys = [], [], set(), set()
         need, unsolv = [], []
+        risk.clear()
         done = dict(fixed_probes)      # shot -> the probes of the choice (the gate's neighbours)
         for pi, q, si in comp_ps:
             pic = str(lines[q["line"]].get("pic", ""))
             ranked = [c for c in wf.comp_rank(used, len(used), meta, pic, q["kind"]) if repeat_key(c, q) not in keys and not any(k in pkeys for k in same_pic_keys(c, q, pic)) and (pi, key(c)) not in bad][:limit]
             pj, pcomp = prev_act(pi, q, chosen)
             near = [x for sj in sorted(done) if si - 3 <= sj < si for x in done[sj]]
-            pick, unmeasured, best = None, [], None
+            pick, unmeasured, best, softs, measured = None, [], None, [], 0
             for v in variants(pi, q, ranked):
                 mk = mkey(pi, v, pj, pcomp)
                 if mk not in M:
                     if len(unmeasured) < batch * 2 ** tries.get(pi, 0):
                         unmeasured.append(v)
                     continue
+                measured += 1
                 fl = _fails(near + M[mk], si) if M[mk] else [{"rule": "no_probe", "shot": si}]
                 if not fl:
+                    sv, like = repeat_ssim(si, M[mk], done)      # Dec 11 (w5): the same picture as an earlier chosen shot is a plan-time fail too (the raw 32x57 picture, the gate's SSIM)
+                    if sv > PX_MAX:
+                        softs.append((sv, v, mk, like))
+                        continue
                     pick = (v, mk)
                     break
                 if best is None or len(fl) < best[0]:
                     best = (len(fl), v, mk, sorted({f["rule"] for f in fl}))
+            if pick is None and softs and (not unmeasured or measured >= SOFT_AFTER):
+                sv, v, mk, like = min(softs, key=lambda t: t[0])
+                pick = (v, mk)
+                risk[si] = (round(sv, 2), like)
             if pick is None and unmeasured:
                 tries[pi] = tries.get(pi, 0) + 1
                 need += [(pi, q, si, v, pj, pcomp) for v in unmeasured]
@@ -234,6 +279,58 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             timed_out = True
             break
         chosen, need, unsolv = walk()
+        if not need and unsolv:      # Dec 11 (w5, cloud 48732954845: redbull ringearth cropped at 0.84 / small at 0.89, the bisect stopped inside an 8% window; every step was a 5-run wave): ONE wave measures the best compositions of every geometry-failing wide at a whole ladder of distances
+            lad = sorted({u["line"] for u in unsolv if u["kind"] == "wide" and set(u["rules"]) & (GEOM | EDGE) and not zoom.get(u["line"], {}).get("ladder")})
+            if lad:
+                cs = []
+                for ln_i in lad:
+                    zoom.setdefault(ln_i, {"n": 0})["ladder"] = True
+                    cur = lines[ln_i].get("wk", 1.0)
+                    for pi, q, si in comp_ps:
+                        if q["line"] != ln_i or q["kind"] != "wide":
+                            continue
+                        scored = sorted(((len(_fails(prs, si)) if prs else 99, mk[1], mk[2]) for mk, prs in M.items() if mk[0] == pi and mk[3] is None and mk[4] == lines[ln_i].get("ph", 0.0) and mk[5] == cur), key=lambda t: t[0])
+                        seen, picks = set(), []
+                        for _, ck, off in scored:
+                            if (ck[1], off) in seen:      # one per camera height and side
+                                continue
+                            seen.add((ck[1], off))
+                            picks.append((ck, off))
+                            if len(picks) >= LADDER_COMPS:
+                                break
+                        for ck, off in picks:
+                            comp = dict(zip(("bg", "h", "pos", "size"), ck))
+                            for wk in LADDER:
+                                c = cand(pi, q, si, comp, off=off, wk=wk)
+                                c["_mk"], c["_line"] = mkey(pi, (comp, off), None, None, wk=wk), ln_i
+                                cs.append(c)
+                if cs:
+                    got = run([{k: v for k, v in c.items() if not k.startswith("_")} for c in cs])
+                    for c in cs:
+                        M[c["_mk"]] = got.get(c["id"], [])
+                    for ln_i in lad:
+                        by_wk: dict = {}
+                        for c in cs:
+                            if c["_line"] == ln_i:
+                                nf = len(_fails(M[c["_mk"]], c["shot"])) if M[c["_mk"]] else 99
+                                d = by_wk.setdefault(c["wk"], [0, 99])
+                                d[0] += nf == 0
+                                d[1] = min(d[1], nf)
+                        cur = float(lines[ln_i].get("wk", 1.0))
+                        ok = sorted(w for w, d in by_wk.items() if d[0])
+                        if ok:      # the distance most compositions pass at, nearest the middle of the passing range (the real camera differs a little from the probe)
+                            top = max(by_wk[w][0] for w in ok)
+                            cand_w = [w for w in ok if by_wk[w][0] == top]
+                            mid = (ok[0] * ok[-1]) ** 0.5
+                            new = min(cand_w, key=lambda w: abs(w - mid))
+                        else:
+                            new = min(by_wk, key=lambda w: (by_wk[w][1], abs(w - cur)))
+                        zoom[ln_i]["done"] = True
+                        log(f"[world_plan] line {ln_i}: camera distance ladder {sorted((w, d[0], d[1]) for w, d in by_wk.items())} -> x{new}")
+                        lines[ln_i]["wk"] = round(float(new), 2)
+                    tries.clear()
+                    bad.clear()
+                    continue
         if not need and unsolv:      # a wide whose named thing is too small whatever the composition: dolly the line's camera in (lego13: the pile line's wide needed the 0.64 the old autofix gave it); one whose named thing is cropped: dolly out (the old autofix's 1.25).
             # Dec 10 (WORLD job time + payoff_small / payoff_cropped): a line that is small at one distance and cropped at the next (a truck: 0.8 cut it, 1.0 left it small) takes the geometric middle of the two, and a dolly that changed nothing ends the line's steps
             # (a fitted wide frames the hero path too: closer than its fit is a no-op, and every no-op step cost a 5-run wave and a whole act phase pass: 37 runs, 7-10 minutes)
@@ -327,6 +424,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         {"part": pi, "shot": si, "kind": q["kind"], "line": q["line"], "pic": str(lines[q["line"]].get("pic", "")), "rules": rules_of(si), "tried": "all"}
         for pi, q, si in comp_ps if si in {f["shot"] for f in final} and si not in {u["shot"] for u in unsolv}]
     report["final_fails"] = [{"rule": f["rule"], "shot": f["shot"], "frame": f["frame"]} for f in final]
+    report["repeat_risk"] = {str(k): list(v) for k, v in risk.items()}      # shots whose picture looks like an earlier one at every composition measured (SSIM, that shot)
     report["inserts"] = "left to the render gate"
     report["runs"] = runs[0]
     report["ok"] = not report["unsolvable"]
