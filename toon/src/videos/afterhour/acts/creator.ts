@@ -343,9 +343,9 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const GX = (kind === "guitar" ? 0.0 : 0.0) * Hh, base = new Vec(GX, 0, 0);
   hero.root.rotation.y = 0; hero.root.position.set(look.x - 0.15, H[1], look.z - 0.55);      // (his real arms keep working behind the rig: the idle probe watches the wrist path)
   if (kind === "guitar") {      // Dec 8 (Sam, Taylor 5: a long sleeve tube, the guitar mostly hidden): a chunky short-neck guitar upright in the frame, BOTH hands grip the body's SIDES (the forearms run straight down outside the body from the bottom edge), the neck rises free above them
-    const S = 0.52 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
+    const S = 0.64 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (L15: S 0.64, y -0.09 Hh: the turned guitar read 11% visible at 0.52, 17% at 0.64 with its precise box 0.05 under the frame at y -0.14) (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
     const GTILT = PI / 2 - 0.5, GYAW = 0.95;      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
-    gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, -0.14 * Hh, 0);
+    gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, -0.09 * Hh, 0);
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);

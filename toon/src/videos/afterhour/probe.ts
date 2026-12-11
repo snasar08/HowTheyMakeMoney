@@ -298,9 +298,9 @@ export function probeFrame(p: ProbeIn) {
     });
     if (un.length) out.unnamed = un.sort((a, b) => b.area - a.area).slice(0, 3); }
   // ---- the product piece (userData.product: the food in his hand): how big it is in the frame
-  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false;
-    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m); if (!tmp.isEmpty()) { pb.union(tmp); any = true; } });
-    if (any) { const nb = ndcBox(pb, cam);
+  { const pb = new THREE.Box3(), tmp = new THREE.Box3(); let any = false, nx0 = 9, nx1 = -9, ny0 = 9, ny1 = -9, nfront = true;
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o)) return; let q: THREE.Object3D | null = o, hit = false; for (; q; q = q.parent) if (q.userData.product) { hit = true; break; } if (!hit) return; tmp.setFromObject(m, true); if (!tmp.isEmpty()) { pb.union(tmp); any = true; const mb2 = ndcBox(tmp, cam); nx0 = Math.min(nx0, mb2.x0); nx1 = Math.max(nx1, mb2.x1); ny0 = Math.min(ny0, mb2.y0); ny1 = Math.max(ny1, mb2.y1); nfront = nfront && mb2.front; } });      // Dec 11 (L15, taylor 5 object_cut: the guitar turned 0.95 rad + leaning 0.5 rad had a world box 3 x its silhouette - the AABB of every rotated mesh's AABB poked 5% under the frame while the picture showed it whole): the PRECISE box of every mesh (the transformed vertices), projected mesh by mesh and united IN THE FRAME (the world AABB of the whole turned guitar, projected, was 0.1 - 0.2 larger on every side than anything drawn)
+    if (any) { const nb = { x0: nx0, x1: nx1, y0: ny0, y1: ny1, front: nfront }; void pb;
       let sleeveOver = 0, armVis = 0;   // Dec 4 (ported from style-s4, c8d922d): a rig sleeve may cover <= 10% of the product's box (the first 0.12 m past the hand is the hand itself)
       { const bw = Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)), tf = Math.tan((cam.fov * Math.PI) / 360);
         scene.traverse((o) => { if (!o.userData.sleeve || !visibleChain(o)) return; o.updateWorldMatrix(true, false);
