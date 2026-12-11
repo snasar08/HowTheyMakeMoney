@@ -1,0 +1,46 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "back_view",
+   "shot": 8,
+   "frame": 214,
+   "detail": "filmed from behind (73 deg off his face, no face visible): his head covers 17% of the frame (> 6%) and 3% of the work box (> 3%): a mid shows his face, or a small head clear of the work"
+  },
+  {
+   "rule": "back_view",
+   "shot": 12,
+   "frame": 367,
+   "detail": "filmed from behind (72 deg off his face, no face visible): his head covers 10% of the frame (> 6%) and 4% of the work box (> 3%): a mid shows his face, or a small head clear of the work"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 519,
+   "detail": "filmed from behind (73 deg off his face, no face visible): his head covers 17% of the frame (> 6%) and 4% of the work box (> 3%): a mid shows his face, or a small head clear of the work"
+  },
+  {
+   "rule": "back_view",
+   "shot": 18,
+   "frame": 658,
+   "detail": "filmed from behind (67 deg off his face, no face visible): his head covers 17% of the frame (> 6%) and 0% of the work box (> 3%): a mid shows his face, or a small head clear of the work"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 4,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false
+}
