@@ -1,0 +1,62 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 719,
+   "detail": "torso hue 56 sat 0.28 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 703,
+   "detail": "top-down: the lens is 13 deg above his head and his head is bent 28 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 8: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 11: blurred-picture difference 30.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 9: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 34.1,
+  "hero_pct_median": 66.55000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.242,
+  "jersey_colour_fails": 1
+ },
+ "round": 0,
+ "quick": false
+}

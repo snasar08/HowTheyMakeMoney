@@ -1,0 +1,308 @@
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.5s
+bundle 29.8s
+bundle 29.8s
+still 10 21.4s
+still 11 23.5s
+still 12 23.6s
+still 25 20.1s
+still 29 21.5s
+still 26 22.6s
+still 54 19.7s
+still 61 18.4s
+still 55 21.3s
+still 70 20.2s
+still 77 18.6s
+still 71 20.7s
+still 109 19.7s
+still 103 22.6s
+still 101 16.9s
+still 125 18.0s
+still 117 17.1s
+still 123 19.1s
+still 157 20.4s
+still 149 21.3s
+still 160 21.5s
+still 174 21.3s
+still 166 20.9s
+still 181 23.4s
+still 198 20.8s
+still 197 24.7s
+still 221 21.6s
+still 214 19.5s
+still 201 23.8s
+still 242 22.0s
+still 246 18.3s
+still 215 19.4s
+still 278 21.1s
+still 262 16.7s
+still 227 16.7s
+still 294 15.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 23.3s
+bundle 23.3s
+bundle 25.5s
+still 12 15.2s
+still 12 16.3s
+still 12 19.0s
+still 28 16.7s
+still 28 17.1s
+still 28 18.4s
+still 60 19.2s
+still 63 21.5s
+still 51 21.9s
+still 77 20.2s
+still 84 22.2s
+still 55 21.5s
+still 109 17.7s
+still 120 24.7s
+still 72 19.7s
+still 125 16.8s
+still 88 18.5s
+still 136 24.8s
+still 157 22.6s
+still 120 21.3s
+still 166 19.3s
+still 173 21.2s
+still 136 20.7s
+still 182 20.5s
+still 196 21.4s
+still 171 22.4s
+still 214 23.2s
+still 200 23.1s
+still 192 22.4s
+still 231 24.0s
+still 217 20.0s
+still 228 23.6s
+still 263 20.3s
+still 233 20.4s
+bundle 6.3s
+still 279 16.0s
+still 244 19.3s
+bundle 5.7s
+bundle 5.5s
+still 12 21.2s
+still 12 16.3s
+still 12 17.9s
+still 28 22.5s
+still 28 16.8s
+still 28 18.1s
+still 51 22.4s
+still 60 21.0s
+still 63 23.2s
+still 77 22.2s
+still 55 25.2s
+still 84 21.3s
+still 109 16.0s
+still 72 21.7s
+still 120 23.3s
+still 125 16.2s
+still 88 22.8s
+still 136 23.7s
+still 157 20.5s
+still 120 20.9s
+still 166 19.6s
+still 173 19.9s
+still 136 20.9s
+still 182 19.5s
+still 196 21.8s
+still 171 20.2s
+still 214 21.3s
+still 200 23.1s
+still 192 21.8s
+still 231 21.0s
+still 217 19.7s
+still 228 22.5s
+still 263 17.8s
+still 233 19.0s
+bundle 6.1s
+still 279 16.6s
+still 244 18.9s
+bundle 6.1s
+bundle 5.2s
+still 12 17.9s
+still 12 20.4s
+still 12 21.3s
+still 28 21.2s
+still 28 19.4s
+still 29 22.2s
+still 60 20.8s
+still 61 17.8s
+still 60 24.3s
+still 76 19.5s
+still 77 17.2s
+still 76 24.7s
+still 111 21.5s
+still 109 21.4s
+still 99 23.1s
+still 132 22.7s
+still 125 22.6s
+still 103 24.4s
+still 168 24.6s
+still 148 24.1s
+still 120 21.7s
+still 184 25.7s
+still 152 23.7s
+still 136 22.5s
+still 214 20.1s
+still 169 19.1s
+still 168 18.2s
+still 230 17.9s
+still 185 21.2s
+still 184 18.3s
+still 262 19.3s
+still 220 21.6s
+still 279 19.3s
+still 219 22.6s
+bundle 6.3s
+still 241 19.3s
+still 240 18.7s
+bundle 6.5s
+bundle 6.0s
+still 11 20.6s
+still 15 19.9s
+still 15 20.5s
+still 27 22.3s
+still 36 20.5s
+still 57 16.8s
+still 36 22.3s
+still 73 16.2s
+still 73 22.0s
+still 73 18.2s
+still 90 20.6s
+still 105 22.3s
+still 89 19.9s
+still 122 19.5s
+still 122 20.5s
+still 121 22.1s
+still 138 19.5s
+still 154 17.4s
+still 138 21.2s
+still 170 17.5s
+still 170 24.5s
+still 170 18.1s
+still 202 22.6s
+still 186 18.6s
+still 186 23.5s
+still 218 20.5s
+still 218 23.7s
+still 209 23.1s
+still 250 19.4s
+still 234 23.0s
+still 213 20.5s
+still 266 16.6s
+bundle 6.2s
+still 257 21.6s
+still 230 20.5s
+still 3 21.6s
+still 246 21.9s
+still 261 23.9s
+still 7 15.2s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 283 s, 23.1 s a still), unresolved [1, 4, 5, 8, 10, 11, 12, 13, 14, 16, 17]
+[shot_search]   why: {"1": ["sit_idle", "sit_idle"], "4": ["repeated_shot"], "5": ["repeated_shot"], "8": ["repeated_shot"], "10": ["repeated_shot"], "11": ["wall_text_partial", "repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "back_view", "repeated_shot"], "16": ["face_cut", "face_cut", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] round 1: 79 candidates (91 rendered, 0 cached, 0 failed, 6 skipped by the clock; 1348 s, 22.0 s a still), unresolved [1, 10, 12, 13, 14, 16, 17]
+[shot_search]   why: {"1": ["sit_idle", "sit_idle"], "10": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["jersey_colour", "back_view", "repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [4, 5, 8, 10, 11, 12, 16], "unresolved": [1, 10, 12, 13, 14, 16, 17], "rounds": 2, "stopped": "deadline in round 1: 79 of 92 candidates affordable (worst shots first)", "failing": [1, 10, 12, 13, 14], "renders": 91, "cached": 0, "failed": 0, "skipped": 6, "seconds": 1348.4, "per_still": 22.0}
+[budget] search done: 1349 s of 1920 s
+bundle 5.2s
+bundle 5.4s
+bundle 5.5s
+still 10 19.6s
+still 54 19.7s
+still 25 20.6s
+still 70 20.4s
+still 123 21.4s
+still 103 21.6s
+still 160 20.1s
+still 221 19.9s
+still 181 20.7s
+still 242 19.1s
+still 294 21.4s
+still 278 23.2s
+still 323 22.0s
+still 367 23.2s
+still 338 22.1s
+still 383 20.2s
+still 429 18.8s
+still 413 18.5s
+still 461 20.8s
+still 510 19.6s
+still 478 21.3s
+still 574 17.4s
+still 526 21.3s
+still 558 17.7s
+still 655 17.0s
+still 606 19.8s
+still 623 20.7s
+still 719 17.5s
+still 671 16.4s
+still 703 17.0s
+still 791 22.8s
+still 751 21.4s
+still 768 22.7s
+still 821 21.2s
+still 795 20.3s
+still 809 17.0s
+[budget] gate done: 1600 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "jersey_colour",
+   "shot": 14,
+   "frame": 719,
+   "detail": "torso hue 56 sat 0.28 vs kit #f7b5cd hue 338"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 703,
+   "detail": "top-down: the lens is 13 deg above his head and his head is bent 28 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 526,
+   "detail": "shot 10 looks like shot 8: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 11: blurred-picture difference 30.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 9: blurred-picture difference 30.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 34.1,
+  "hero_pct_median": 66.55000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.242,
+  "jersey_colour_fails": 1
+ }
+}
