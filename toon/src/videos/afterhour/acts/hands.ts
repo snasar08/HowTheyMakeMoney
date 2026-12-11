@@ -819,6 +819,11 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // the view ray) the biggest scale (small things like a tea bag or spoon scale up to 14x) whose box stays inside +-0.9 of the frame; the first distance where the object's SMALLEST share of the frame is
       // >= 20% (target ~25%, never above 45% at its biggest) wins. The gate minimum (15%) is never lowered.
       const basePoses = poses.map((p) => p.clone()), dollied = (d: number) => basePoses.map((p) => LK.clone().add(p.clone().sub(LK).multiplyScalar(d)));
+  if (camP && camP.length === 3) {   // Dec 11 (tea24 shot 9: a bystander's head 0.3 m from the lens filled the top right of the picture): a room person (userData.extra) standing within 1.6 m (floor distance) of EITHER camera pose is hidden for this shot; probe near_intrusion is the net under it
+    let top0: THREE.Object3D = c.root; while (top0.parent) top0 = top0.parent; top0.updateMatrixWorld(true);
+    const cps = [camP[0], camP[1]].map((p) => new Vec(c.heroAt[0] + p[0], 0, c.heroAt[2] + p[2]));
+    top0.traverse((q) => { if (q.userData.extra && q.visible) { const wp = q.getWorldPosition(new Vec()); wp.y = 0; if (cps.some((cp) => cp.distanceTo(wp) < 1.6)) q.visible = false; } });
+  }
       const dr = (c as unknown as { dollyRef?: { v: number; pan: THREE.Vector3 } }).dollyRef;
       const SZ = arg.size === "wide" ? { lo: 0.2, hi: 0.42 } : { lo: 0.3, hi: 0.5 };   // size class: tight (28-45% of the frame) / wide (20-42%); the gate's 15% minimum is never lowered
       let best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }, k = 1, fitted = false;

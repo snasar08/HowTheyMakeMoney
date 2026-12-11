@@ -419,6 +419,47 @@ def check_person_cut(probes: list[dict]) -> list[dict]:
     return fails
 
 
+NEAR_SHARE_MAX, NEAR_CORNER_MAX, NEAR_M = 0.02, 0.5, 1.3      # Dec 11 near_intrusion: > 2% of the frame's ray cells see a foreign thing within 1.3 m of the lens, or it fills > 50% of a 2 x 3-cell corner block
+
+
+def check_near(probes: list[dict]) -> list[dict]:
+    """Dec 11 (tea24 shot 9: a big dark curved shape filled the top right of the picture, a bystander's head beside the lens): NEAR-PLANE INTRUSION. probe.near = {share, corner, dist, name}: the share of a 12 x 20 ray grid whose first hit lies within
+    1.3 m of the camera and is not the hero, a card, the hand rig, the step object or a surface seen from above (a table top). Any frame where that foreign thing covers > 2% of the picture, or fills a corner block, is a glitch Sam sees at once."""
+    fails, seen = [], set()
+    for p in probes:
+        sh, nr = p.get("shot"), p.get("near")
+        if not nr or not isinstance(sh, int) or sh in seen:
+            continue
+        if float(nr.get("share") or 0) > NEAR_SHARE_MAX or float(nr.get("corner") or 0) > NEAR_CORNER_MAX:
+            seen.add(sh)
+            fails.append({"rule": "near_intrusion", "shot": sh, "frame": p.get("f"), "detail": f"'{nr.get('name')}' sits {float(nr.get('dist') or 0):.2f} m from the lens and covers {float(nr.get('share') or 0) * 100:.0f}% of the frame (corner block {float(nr.get('corner') or 0) * 100:.0f}%): something between the camera and the scene"})
+    return fails
+
+
+LOW_PITCH, HAND_DY_MAX = -22.0, 0.8      # Dec 11 hands_unlevel: a camera pitched shallower than -22 deg sees real height differences: the two hands stay within 0.8 hand diameters (frame heights) of each other on screen
+
+
+def check_hands_level(probes: list[dict]) -> list[dict]:
+    """Dec 11 (tea24 shot 2: a table-height insert, the tea bag hand lifted above the cup, its sleeve across the top, the other fist low in the corner: not two hands working the cup): in an insert shot from a SHALLOW camera
+    (pitch above -22 deg) the two hands' screen centres differ in height by at most 0.8 hand diameters (both in frame heights). A steeper camera turns depth into screen height, so a legit pour from above is not judged. (old tea24 frames: shot 2 = 1.1, the flanking hold shot 4 = 0.0-0.05)"""
+    import math
+    fails, seen = [], set()
+    for p in probes:
+        sh, o = p.get("shot"), p.get("obj") or {}
+        hb, q = o.get("handBoxes"), p.get("camq")
+        if not p.get("rig") or not isinstance(sh, int) or sh in seen or not hb or len(hb) < 2 or not q:
+            continue
+        pitch = math.degrees(math.asin(max(-1.0, min(1.0, float(q[1])))))
+        if pitch < LOW_PITCH:
+            continue
+        hd = ((hb[0][3] - hb[0][1]) + (hb[1][3] - hb[1][1])) / 4          # mean hand diameter in frame heights
+        dy = abs((hb[0][1] + hb[0][3]) - (hb[1][1] + hb[1][3])) / 4
+        if hd > 1e-6 and dy / hd > HAND_DY_MAX:
+            seen.add(sh)
+            fails.append({"rule": "hands_unlevel", "shot": sh, "frame": p.get("f"), "detail": f"one hand sits {dy / hd:.1f} hand diameters above the other in a table-height insert (camera pitch {pitch:.0f} deg; > {HAND_DY_MAX}): the sleeve runs across the picture, not two hands at work"})
+    return fails
+
+
 def thumb_repeats(prefix: str, shots: list[dict], frames: list[int]) -> list[dict]:
     """Repeated-picture rule on the real renders: two shots whose 24x42 grey thumbnails differ by < THUMB_SAME are the same picture (frames[i] is shot i's still)."""
     from PIL import Image
@@ -511,7 +552,7 @@ def autofix(shots: list[dict], verdict: dict) -> list[str]:
             shots[i]["act"]["arg"]["nosign"] = 1
             done.append(f"shot {i}: wall signs hidden (partly cut by the frame / his head)")
     by.pop("wall_text_partial", None)
-    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
+    hand_rules = ("held_tilt", "pour_not_shown", "spout_off_target", "spout_away", "spout_hidden", "cup_hidden", "same_framing", "faces_lens", "obj_small", "person_cut_edge", "object_cut", "sleeve_over_object", "face_covered", "obj_occluded", "arm_floating", "near_intrusion", "hands_unlevel", "repeated_picture", "repeated_shot", "result_invisible", "wide_hero_small", "hand_intersects", "hands_empty", "face_cut", "hero_far", "hand_contact", "forearm_long", "head_big", "back_view", "work_hidden", "head_cut", "floating_prop", "idle_hands", "no_pen", "pen_off_paper", "pen_hidden", "pen_still")
     if any(r in by for r in hand_rules):                      # HANDS shots: swap the camera (then the kit / mirror) of every shot that failed a hands rule
         from . import hands_gate
         tried = _TRIED
@@ -585,7 +626,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
                     hands_obj.learn(probes, cur)
                 except Exception as e:  # noqa: BLE001
                     print(f"[quality_gates] hands_obj.learn skipped: {e}", flush=True)
-            hf = check_hands(probes, cur) + check_held(probes, cur) + check_props(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
+            hf = check_hands(probes, cur) + check_held(probes, cur) + check_props(probes, cur) + check_framing(probes) + check_face_cut(probes) + check_person_cut(probes) + check_near(probes) + check_hands_level(probes) + check_object_pixels(probes, prefix) + check_repeat_hands(probes, prefix, cur)
             fr = [int(x) for x in frames.split(",")]
             if len(fr) == len(cur):
                 hf += thumb_repeats(prefix, cur, fr)
