@@ -1,0 +1,156 @@
+{
+ "baseline": {
+  "wide_unreadable": 4,
+  "face_covered": 4,
+  "head_edge": 4,
+  "repeated_shot": 3,
+  "face_cut": 2,
+  "vignette": 2,
+  "hero_off_frame": 1,
+  "body_covered": 1,
+  "payoff_small": 1,
+  "back_view": 1,
+  "face_dark": 1
+ },
+ "accepted": [
+  {
+   "shot": 0,
+   "part": 0,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.12
+   },
+   "fails": "24->21",
+   "was": [
+    "wide_unreadable",
+    "wide_unreadable",
+    "face_covered",
+    "vignette",
+    "vignette"
+   ]
+  },
+  {
+   "shot": 5,
+   "part": 5,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.12
+   },
+   "fails": "21->20",
+   "was": [
+    "wide_unreadable",
+    "wide_unreadable",
+    "face_dark"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": -0.12
+   },
+   "fails": "20->19",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "19->18",
+   "was": [
+    "face_cut",
+    "head_edge"
+   ]
+  }
+ ],
+ "unresolved": [
+  0,
+  2,
+  5,
+  6,
+  7,
+  10,
+  14,
+  15
+ ],
+ "rounds": 1,
+ "scale": "0.4",
+ "stopped": "deadline in round 0",
+ "final": {
+  "face_covered": 4,
+  "wide_unreadable": 3,
+  "head_edge": 3,
+  "repeated_shot": 3,
+  "hero_off_frame": 1,
+  "face_cut": 1,
+  "body_covered": 1,
+  "payoff_small": 1,
+  "back_view": 1
+ },
+ "why": {
+  "0": [
+   "face_covered",
+   "wide_unreadable"
+  ],
+  "2": [
+   "face_covered",
+   "head_edge",
+   "repeated_shot"
+  ],
+  "5": [
+   "wide_unreadable"
+  ],
+  "6": [
+   "body_covered",
+   "face_cut",
+   "head_edge",
+   "hero_off_frame",
+   "repeated_shot"
+  ],
+  "7": [
+   "face_covered"
+  ],
+  "14": [
+   "back_view",
+   "payoff_small"
+  ],
+  "15": [
+   "face_covered",
+   "head_edge"
+  ],
+  "10": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 6,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 676.3,
+ "per_still": 22.5
+}

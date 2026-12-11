@@ -1,0 +1,222 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "wide_unreadable",
+   "shot": 0,
+   "frame": 13,
+   "detail": "hero 11.8% of the frame height (< 12.0%) and the named thing fills 9% of the frame (< 20%): a speck on an empty floor"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 0,
+   "frame": 32,
+   "detail": "80% of his head is hidden behind ExtrudeGeometry"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 2,
+   "frame": 138,
+   "detail": "head circle at 0.69,0.15 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 2,
+   "frame": 138,
+   "detail": "60% of his head is hidden behind ExtrudeGeometry"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 5,
+   "frame": 236,
+   "detail": "hero 9.2% of the frame height (< 12.0%) and the named thing fills 10% of the frame (< 20%): a speck on an empty floor"
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 5,
+   "frame": 250,
+   "detail": "hero 9.1% of the frame height (< 12.0%) and the named thing fills 10% of the frame (< 20%): a speck on an empty floor"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 6,
+   "frame": 276,
+   "detail": "face at -1.13,0.24"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 6,
+   "frame": 276,
+   "detail": "face circle at -1.13,0.24 radius 0.29 x / 0.16 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 6,
+   "frame": 276,
+   "detail": "head circle at -1.12,0.17 radius 0.41 x / 0.23 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "body_covered",
+   "shot": 6,
+   "frame": 276,
+   "detail": "17% of his body is hidden behind TorusGeometry (> 15%)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 7,
+   "frame": 331,
+   "detail": "100% of his head is hidden behind ExtrudeGeometry"
+  },
+  {
+   "rule": "payoff_small",
+   "shot": 14,
+   "frame": 644,
+   "detail": "the named thing fills 18% of the frame (< 20% area; a sign counts too; a long thin thing needs 55% along its length)"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 644,
+   "detail": "his head points 45 deg (3D 66) off the lens (> 63): filmed from behind / bowed away, no face in the picture (pose pickup, act load_truck)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 15,
+   "frame": 698,
+   "detail": "head circle at -0.68,0.27 radius 0.27 x / 0.15 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 15,
+   "frame": 698,
+   "detail": "40% of his head is hidden behind ExtrudeGeometry"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 120,
+   "detail": "same framing as shot 1 (line 0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 276,
+   "detail": "looks like shot 4: SSIM 0.54 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 468,
+   "detail": "looks like shot 5: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": 9.1,
+  "hero_pct_median": 36.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 1,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 4,
+  "back_view": 1,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 3,
+  "body_covered": 1,
+  "wide_unreadable": 3,
+  "ending_presenting": 0,
+  "min_motion": 0.957,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.09,
+   0
+  ],
+  "2": [
+   0.26,
+   0
+  ],
+  "3": [
+   0.15,
+   0
+  ],
+  "4": [
+   0.19,
+   1
+  ],
+  "5": [
+   0.31,
+   1
+  ],
+  "6": [
+   0.54,
+   4
+  ],
+  "7": [
+   0.21,
+   6
+  ],
+  "8": [
+   0.25,
+   4
+  ],
+  "9": [
+   0.23,
+   3
+  ],
+  "10": [
+   0.55,
+   5
+  ],
+  "11": [
+   0.14,
+   8
+  ],
+  "12": [
+   0.31,
+   4
+  ],
+  "13": [
+   0.37,
+   7
+  ],
+  "14": [
+   0.44,
+   3
+  ],
+  "15": [
+   0.31,
+   10
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 22,
+ "rendered": 10
+}
