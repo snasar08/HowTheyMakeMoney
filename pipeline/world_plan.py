@@ -33,8 +33,8 @@ PHASE_TRIES = 7          # act phases a line may try (best first) before its par
 GEOM = {"payoff_small", "payoff_cropped", "wide_unreadable"}      # fails of the wide's DISTANCE (wk) only: the act phase does not change them, so they never move a line to its next phase
 ZOOM_GAIN = 1.03         # a dolly step must raise the best payoff fill by 3% or the line's camera is fitted (a no-op: the hero path / the box binds), the steps end
 EDGE = {"head_edge", "face_cut"}      # Dec 11 (mms clock wide, switch pile wide: no composition of 108-112 keeps his head inside +-0.9): the hero is pinned beside the thing by the fit, so only a longer camera distance (wk) brings his head in: these fail like "cropped" (go out), then payoff_small bounds it from the other side
-LADDER = (0.5, 0.57, 0.65, 0.72, 0.8, 0.88, 0.95, 1.0, 1.06, 1.13, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
-LADDER_COMPS = 8         # best compositions (distinct height / side) of a part measured at every ladder distance
+LADDER = (0.5, 0.57, 0.65, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.95, 0.98, 1.0, 1.03, 1.06, 1.1, 1.14, 1.22, 1.32, 1.45, 1.6)      # Dec 11 (w5): camera distances measured in ONE wave for a wide no composition solves (the step-by-step dolly stopped between "small" and "cropped": redbull ringearth 0.84 cropped / 0.89 small)
+LADDER_COMPS = 12        # best compositions (distinct height / place / side) of a part measured at every ladder distance
 PX_MAX = 0.40            # Dec 11 (w5): plan-time repeated_shot: the SSIM (the gate's own function, repeat_check) of the candidate's raw 32x57 picture against every earlier chosen shot; the gate's bar is 0.45, the raw scene has no grade, so a 0.05 margin
 SOFT_AFTER = 24          # a part whose measured compositions ALL look like an earlier shot takes the least similar one after this many were measured (a repeat never makes a part unsolvable: the render search / gate judge it)
 ZOOM_STEPS = 4           # distance (wk) steps a line may take; every step is one wave of measuring runs
@@ -292,9 +292,9 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                         scored = sorted(((len(_fails(prs, si)) if prs else 99, mk[1], mk[2]) for mk, prs in M.items() if mk[0] == pi and mk[3] is None and mk[4] == lines[ln_i].get("ph", 0.0) and mk[5] == cur), key=lambda t: t[0])
                         seen, picks = set(), []
                         for _, ck, off in scored:
-                            if (ck[1], off) in seen:      # one per camera height and side
+                            if (ck[1], ck[2], off) in seen:      # one per camera height, place in the frame and side (the geometry does not depend on the background)
                                 continue
-                            seen.add((ck[1], off))
+                            seen.add((ck[1], ck[2], off))
                             picks.append((ck, off))
                             if len(picks) >= LADDER_COMPS:
                                 break
@@ -318,11 +318,12 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                                 d[1] = min(d[1], nf)
                         cur = float(lines[ln_i].get("wk", 1.0))
                         ok = sorted(w for w, d in by_wk.items() if d[0])
-                        if ok:      # the distance most compositions pass at, nearest the middle of the passing range (the real camera differs a little from the probe)
+                        if ok:      # a distance at least half as many compositions pass at as at the best one; its ladder neighbours passing too (a plateau, the real camera differs a little from the probe) first, then the nearest to the natural distance 1.0
                             top = max(by_wk[w][0] for w in ok)
-                            cand_w = [w for w in ok if by_wk[w][0] == top]
-                            mid = (ok[0] * ok[-1]) ** 0.5
-                            new = min(cand_w, key=lambda w: abs(w - mid))
+                            near_ok = [w for w in ok if by_wk[w][0] * 2 >= top]
+                            rungs = sorted(by_wk)
+                            plateau = lambda w: sum(1 for x in rungs[max(0, rungs.index(w) - 1): rungs.index(w) + 2] if by_wk[x][0])
+                            new = min(near_ok, key=lambda w: (-plateau(w), abs(w - 1.0)))
                         else:
                             new = min(by_wk, key=lambda w: (by_wk[w][1], abs(w - cur)))
                         zoom[ln_i]["done"] = True
