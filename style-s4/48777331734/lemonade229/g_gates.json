@@ -1,0 +1,40 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "wall_text_partial",
+   "shot": 15,
+   "frame": 545,
+   "detail": "wall text 0 is only 96% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 532,
+   "detail": "looks like shot 8: SSIM 0.52 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 458,
+   "detail": "same composition as shot 12 (looks like shot 12): his head box (0.4, 0.34, 0.21) vs (-0.4, 0.34, 0.24) mirror-folded, camera 17 vs 17 deg up, the same L table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
