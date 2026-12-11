@@ -233,18 +233,18 @@ const actHero = (act: string, t: number, phi: number, ho: number): Hero => {
   const u = tri(t * 0.3), a = phi + (u - 0.5) * 0.7; return { pos: at(a, ho), face: a + (u < 0.5 ? 0.45 : -0.45), pose };
 };
 /** pick up a brick at A, carry it to B, put it down, walk back (T seconds). pickup -> carry -> place -> walk; `placed` flips at the moment the brick is set down */
-const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.8) => {
-  // Dec 11 (w15, cloud 48806308318: presenting 1 -> 5; every probed hero frame is turned >= 0.69 to the lens, so ONLY hands on a tool count as work, and the empty walk back was the one stretch with none): pickup 0-0.9, carry 0.9-1.9, place 1.9-3.0 (hands on the tower; the copy is set down at 2.6),
-  // walk back 3.0-3.8 (0.8 s, the shortest empty stretch). He turns back toward the supply at the END of the place (2.75-3.05) - w14 turned at 2.3 and showed the back of his head while his hands were still on the tower
+const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
+  // Dec 11 (w16, cloud 48814139806: presenting 3 left; the only hands-empty stretch of a cycle is the walk back, and a 0.8 s walk was 57% of the probe's 1.4 s window): pickup 0-0.9, carry 0.9-1.9, place 1.9-2.9 (hands on the tower; the copy is set down at 2.5),
+  // walk back 2.9-3.5 (0.6 s: under 40% of any 1.4 s window, and the first / last part of it is still within reach of the tower / crate). He turns back toward the supply at the END of the place (2.65-2.95)
   const c = Math.floor(t / T), u = t - c * T, dx = B[0] - A[0], dz = B[2] - A[2];
-  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.75) / 0.3), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
+  const dk = -1 + 2 * sm((u - 0.7) / 0.3) - 2 * sm((u - 2.65) / 0.3), fa = faceDir(dx, dz, phi), fb = faceDir(-dx, -dz, phi);
   const face = dk > 0 ? lerpA(phi, fa, dk) : lerpA(phi, fb, -dk);
   let pos: V3, pose: string, held = 0;
   if (u < 0.9) { pos = A; pose = "pickup"; held = sm((u - 0.5) / 0.4); }
   else if (u < 1.9) { const k = sm((u - 0.9) / 1.0); pos = [lerp(A[0], B[0], k), A[1], lerp(A[2], B[2], k)]; pose = "carry"; held = 1; }
-  else if (u < 3.0) { pos = B; pose = "place"; held = u < 2.6 ? 1 : 0; }
-  else { const k = sm((u - 3.0) / 0.8); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
-  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.6 };
+  else if (u < 2.9) { pos = B; pose = "place"; held = u < 2.5 ? 1 : 0; }
+  else { const k = sm((u - 2.9) / 0.6); pos = [lerp(B[0], A[0], k), A[1], lerp(B[2], A[2], k)]; pose = "walk"; }
+  return { hero: { pos, face, pose, held } as Hero, c, u, placed: u >= 2.5 };
 };
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
  *  uA / uB = screen-lateral stand points (pickup / place), v = toward the camera; the heap is within reach of the pickup, the stack within reach of the place; `last` is the cycle state of the hero's own clock (the stack grows when HE sets a brick down) */
@@ -320,7 +320,7 @@ const mountainPart: Proc = (th, _i, ln) => {
   const rh = ln.qratio ? clamp(29.2 / ln.qratio, 1.3, 29.2 * 60) : 48, tw = refTower(th, rh); tw.position.set(7, 0, -9); g.add(tw); if (rh > 8) flagAt(g, 7, rh, -9, "#ffd23f");   // round 6: the earlier distance (the previous number line) stands beside the peak in true proportion
   levelLine(g, -7, 7, 26, -10.5, "#ffd23f");
   const lab = ln.qlabel ? refLabel(g, ln.qlabel, 7, Math.min(rh, 60) + 3.4, -9, 3.0) : undefined;      // round 7: the earlier number's text label stands over its tower
-  const ws = workStack(g, th, ln.phiL ?? 0.8, -6, 1.5, 5.2);      // round 10: he piles the story's prop at the foot of the peak (hands on the brick), never patrols with empty hands
+  const ws = workStack(g, th, ln.phiL ?? 0.8, -4, 0.8, 5.2);      // round 10: he piles the story's prop at the foot of the peak (hands on the brick), never patrols with empty hands
   return { g, act: "patrol", main: [mt, tw], q: { obj: mt, h: 29.2, w: 11, at: [-7, 0, -9], ref: tw, lab }, wide: { c: [-3, Math.max(21, rh / 2), -6], hw: 14, hh: Math.max(23, rh / 2 + 3) }, detail: { c: [-7, 26, -9], d: 26 }, heroAt: (t) => ws.heroAt(t), tick: () => ws.tick(), tools: ws.tools };
 };
 const PROC: Record<string, Proc> = { handheld, moon: moonPart, mountain: mountainPart };
@@ -342,7 +342,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const Re = orb ? 7 : 5, cyH = orb ? Re + 6.5 : ln.ch, e = earthMesh(Re, th.seed + i * 5); e.position.y = cyH; g.add(e);
     cy(g, 0.8, 1.6, cyH - Re + 0.3, T(dim(th.cols[0], 0.5)), 0, (cyH - Re) / 2, 0);
     sp(g, Re * 1.08, new THREE.MeshBasicMaterial({ color: "#7fd4ff", transparent: true, opacity: 0.16, depthWrite: false }), 0, cyH, 0);
-    let wide = { c: [0, cyH - 0.4, 3] as V3, hw: 8.4, hh: 8.0 };      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here
+    let wide = { c: [0, cyH - 0.4, 3] as V3, hw: 7.6, hh: 7.2 };      // Dec 11 w16 (payoff_small 18% at hw 8.4 / hh 8.0): the planet fills ~22% to start with, the hero reads at ~19%      // Dec 11 (payoff_small, redbull shots 0 / 13: 11-16% at the old 11 x 10.5 half-box): the wide frames the planet and the hero's arc closer; the planner's dolly goes on from here
     const detail = { c: [0, cyH, 0] as V3, d: base === "earth" ? 22 : 30 };
     let oq: Piece["q"], omain: THREE.Object3D[] = [e];
     if (orb) {   // the line is to scale on the globe (tower height / Earth radius = distance / 6,371 km), standing on the globe's RIGHT limb and reaching out sideways (a view from orbit: the horizon curves, the line sticks out into space); the earlier object is a dot of fixed size (its true size would be under a pixel), named by its label
@@ -367,7 +367,8 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       const peg = cy(g, 0.12, 0.3, 0.5, T("#ff7a1a"), 0, 0.25, 0, 6); peg.name = "peg";
       const hv = new THREE.Vector3(), pv = new THREE.Vector3(), dv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
       return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: [reel], heroAt: (t, tl, ph, ho) => measureWalk(phi, ho, 0.6, t),
-        post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); hv.y -= 0.1; grp.worldToLocal(hv); reel.position.copy(hv); reel.rotation.y = hero.root.rotation.y;
+        post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); { const yw = hero.root.rotation.y, rs = hero.root.getWorldScale(dv).y; hv.x += Math.cos(yw) * 0.12 * rs; hv.z -= Math.sin(yw) * 0.12 * rs; hv.y -= 0.22 * rs; } grp.worldToLocal(hv); reel.position.copy(hv);      // Dec 11 w16 (redbull orbit mid: the reel sat in front of his face): held low at his side (0.22 hero units down, 0.12 out to his right: still within the presenting gate's 0.25 reach), never between the lens and his face
+           reel.rotation.y = hero.root.rotation.y;
           const a = Math.atan2(hv.x, hv.z); peg.position.set(Math.sin(a) * 2.4, 0.25, Math.cos(a) * 2.4); pv.copy(peg.position); pv.y = 0.3; dv.copy(hv).sub(pv); const L = Math.max(0.01, dv.length());
           line.position.copy(pv).addScaledVector(dv, 0.5); line.scale.y = L; line.quaternion.setFromUnitVectors(up, dv.normalize()); } };
     }
@@ -401,10 +402,10 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     const lat = (u: number): V3 => F(phi, u, 0);
     const belt = bx(row, BL + 2, 0.5, 3.4, T("#3a3f4a"), 0, 0.25, 0); belt.rotation.y = phi;
     for (let k = 0; k < NI; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(1.7); p.rotation.y = phi; row.add(p); items.push(p); }
-    const qb = { g: refTower(th, 1.2), top: 1.2 }; { const u0 = F(phi, 16.5, 1.2); qb.g.position.set(u0[0], 0, u0[2]); } g.add(qb.g);   // round 6: ONE brick at the end of the row is the measured height
+    const qb = { g: refTower(th, 1.2), top: 1.2 }; { const u0 = F(phi, 16.6, 0); qb.g.position.set(u0[0], 0.5, u0[2]); const lp = bx(row, 3.2, 0.5, 3.4, T("#3a3f4a"), 0, 0.25, 0); lp.position.set(u0[0], 0.25, u0[2]); lp.rotation.y = phi; } g.add(qb.g);      // Dec 11 w16 (redbull sheet: loose cans on the floor round him): the ONE measured brick stands on a landing table that continues the belt, never on the bare floor   // round 6: ONE brick at the end of the row is the measured height
     const grip = new THREE.Group(), gi = unit(pr, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; g.add(grip);      // round 7 hands_empty: the insert shows ONE item of the row held in both hands (a hand close-up), the only forearm insert of the line
     { const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3); }      // the forearm rig's hands reach up to 0.4 half-frame-heights below the detail point: the held object hangs 0.25 below it, between them
-    const gw = 3.4, ws = workStack(g, th, phi, -6, 1.5, 4.8);
+    const gw = 3.4, ws = workStack(g, th, phi, -3.8, 0.8, 4.8);      // Dec 11 w16 (mms shot 7: face_cut + head_edge + hero_off_frame at all 108 compositions): a 7.5 m work path at hero 35-38% of the frame cannot fit a 9:16 act frame; 4.6 m like the ring / clock / pile lines
     return { g, act: "walk_row", main: [row], grip, dmain: [grip], q: { obj: qb.g, h: qb.top, w: 1.8, at: [qb.g.position.x, 0, qb.g.position.z] }, wide: { c: [0, 1.5, 2], hw: 16.5, hh: 3.5 }, detail: { c: [0, 6, 3], d: gw * 6.5 },
       heroAt: (t) => ws.heroAt(t), tools: ws.tools,
       tick: (t) => { ws.tick(); items.forEach((p, k) => { const x = ((((-BL / 2 + k * SP + t * 2.2) + BL / 2) % BL) + BL) % BL - BL / 2, e = Math.min(1, (BL / 2 - Math.abs(x)) / 2.5), q = lat(x); p.position.set(q[0], 0.5, q[2]); p.scale.setScalar(Math.max(0.001, 1.7 * e)); }); } };      // round 10: he takes a brick off the heap and stacks it at the end of the row
@@ -418,11 +419,11 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       wideS = { c: [cc[0], cc[1], cc[2]] as V3, hw: 4 + eh * 0.9 + 6, hh: tw.top / 2 + 4 };
     }
     const fl: THREE.Group[] = []; for (let k = 0; k < 3; k++) { const p = unit(pr, th.cols, k, 1.2); p.scale.setScalar(2.0); g.add(p); fl.push(p); }
-    const S = F(phi, -8.2, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
+    const S = F(phi, -5.6, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     heapAt(pr, th, 2, 1.4).children.slice().forEach((c) => heap.add(c));
-    const K = F(phi, 3.7, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+    const K = F(phi, 2.8, 4.8), mini: THREE.Group[] = [], mh = (PROP_H[pr] ?? 1) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
     for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.y = phi; g.add(p); mini.push(p); }
-    const A = F(phi, -5.8, 4.8), B = F(phi, 1.9, 4.8); let last = carryCycle(0, A, B, phi);
+    const A = F(phi, -3.6, 4.8), B = F(phi, 1.0, 4.8); let last = carryCycle(0, A, B, phi);
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
       tools: [...mini, heap],
       heroAt: (t) => { last = carryCycle(t, A, B, phi); return last.hero; },      // round 10: every class (the far wide too) stacks bricks with his hands on them, never patrols
@@ -836,7 +837,7 @@ const makeCore = (w: WorldFull): Core => {
   const probeAt = (f: number): WProbe => {   // the render probe (probe.ts) measures the REAL active hero, the caption rectangle, the payoff object and every sign / badge of the world
     const cur = curLine(f), s = (stations[cur + 1] && stations[cur + 1].hero.root.scale.x > stations[cur].hero.root.scale.x) ? stations[cur + 1] : stations[cur], signs: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signs.push(o); });
     const part = partAt(f, cur), c = stations[cur].grp.position, cam = lastCam;
-    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, tools: [...(s.carry.visible ? [s.carry] : []), ...(s.piece.tools ?? []), ...s.piece.main, ...(s.piece.dmain ?? [])], ground: s.grp.position.y, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio, label: stations[cur].piece.q!.lab } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
+    return { line: cur, hero: s.hero.root.scale.x > HERO_K * 0.3 ? s.hero : undefined, pose: s.pose ?? "stand", kind: part.kind, act: stations[cur].piece.act, yaw: Math.atan2(cam.x - c.x, cam.z - c.z), label: L[cur].label, held: stations[cur].carry.visible, tools: [s.carry, ...(s.piece.tools ?? []), ...s.piece.main, ...(s.piece.dmain ?? [])], ground: s.grp.position.y, q: stations[cur].piece.q ? { obj: stations[cur].piece.q!.obj, ref: stations[cur].piece.q!.ref, ratio: L[cur].qratio, label: stations[cur].piece.q!.lab } : undefined, payoff: part.kind === "insert" ? (stations[cur].piece.dmain ?? stations[cur].piece.main) : stations[cur].piece.main, signs,
       poseAt: (fr2) => tickAt(fr2, lastCam) };   // takes an ABSOLUTE frame (Ah.tsx maps the probe's shot-time to it)
   };
   tickRef = tickAt;
