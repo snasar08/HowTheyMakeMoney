@@ -89,43 +89,44 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
   const CH = arg.color ?? "#2a6fd6";   // Dec 4: a real office chair in his brand colour: fat seat, tall back, two arm rests, post, five-star base
   bx(G, 0.62, 0.1, 0.6, CH, -0.55, 0.48, 0, 0.02); bx(G, 0.6, 0.78, 0.1, CH, -0.9, 0.95, -0.02, 0.02); for (const z of [-0.3, 0.3]) bx(G, 0.5, 0.07, 0.07, "#1b1c24", -0.6, 0.72, z, 0.01);
   bx(G, 0.09, 0.3, 0.09, "#1b1c24", -0.55, 0.28, 0, 0.01); for (let i = 0; i < 5; i++) { const a = i * 1.2566, b2 = bx(G, 0.5, 0.05, 0.07, "#1b1c24", -0.55 + Math.cos(a) * 0.22, 0.06, Math.sin(a) * 0.22, 0.01); b2.rotation.y = -a; }   // chair (always spawned with the sign act, light so it reads, a leg to the floor)
-  bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.3, 0.39, 0, 0.02);          // desk
+  bx(G, 0.9, 0.06, 1.5, "#c79a62", 0.1, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, "#8a6a4a", 0.1, 0.39, 0, 0.02);      // (Dec 11 L21: 0.2 m nearer to him so the pen hand is inside the picture)          // desk
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide })); G.add(sheet); sheet.userData.work = true;      // (the probe: a seated hero must show it)
-  const pen = bx(G, 0.035, 0.035, 0.26, "#141f8f", 0.25, 0.95, 0.0, 0.01); pen.visible = false;      // Dec 11 (taylor 16 / 17: a seated hero behind the desk, the paper lying flat out of sight = "sitting idle"): the pen is drawn and moves with the hand
+  const pen = bx(G, 0.035, 0.035, 0.26, "#141f8f", 0.05, 0.95, 0.0, 0.01), fan = bx(G, 0.3, 0.38, 0.03, "#f4efe2", 0, 0, 0, 0.01);      // `fan`: the stack of signed pages the free hand fans in front of his chest pen.visible = false;      // Dec 11 (taylor 16 / 17: a seated hero behind the desk, the paper lying flat out of sight = "sitting idle"): the pen is drawn and moves with the hand
   const wall = c.spots.wall2 ?? c.spots.wall1 ?? [c.heroAt[0] + 3, 1.6, c.heroAt[2] - 3], WL = new Vec(wall[0] - c.heroAt[0], wall[1] - c.heroAt[1] + 0.3, wall[2] - c.heroAt[2] + 0.2);
   let lastP = -1; const star = sparks(G, WL.clone(), 14, c.seed);
-  const T1 = 1.0, T2 = 3.0, T3 = 3.4;      // Dec 11 (L7, jokic 13: seated at an empty desk, arms up = sit_idle): he rises 0.4 s after the paper leaves (pipeline/act_judge.SIT_WORK keeps the gate frames out of the seated-without-paper window 3.0 - 3.5 s)
+  // Dec 11 (L21, oprah 13 / messi 0-2 / jokic 12-14: he signed once, then sat with one arm up or stood to cheer): he stays SEATED and keeps signing, page after page. Every PG = 2.2 s page: the pen writes (1.4 s), the page is flicked away to the wall piece
+  // (0.8 s: the writing hand follows it up and the other hand squares the next page), the next blank page slides in. His hands are on a page or on the move between pages for as long as the act runs.
+  const T1 = 1.0, PG = 2.2, WR = 1.4;
   return { tick(t) {
-    const cheerT = Math.max(0, t - T3);
-    const w = seg(t, 0, T1), sitting = t >= T1 && t < T3;
-    const he: Expr = t < T2 ? "smile" : "grin";
+    const w = seg(t, 0, T1), sitting = t >= T1;
+    const he: Expr = t < T1 + 0.4 ? "smile" : "grin";
     // walk in from the left, then turn and sit
-    const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w), fz = sitting ? 0 : 0;
-    hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : t < T3 ? -0.55 : -0.55 + (t - T3) * 0.0), c.heroAt[1] - (t >= T1 && t < T3 ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0) + fz);
+    const wx = mix(-1.9, -0.55, w), wz = mix(0.9, 0, w);
+    hero.root.position.set(c.heroAt[0] + (t < T1 ? wx : -0.55), c.heroAt[1] - (sitting ? 0.1 : 0), c.heroAt[2] + (t < T1 ? wz : 0));
     hero.root.rotation.y = t < T1 ? mix(1.4, 0.25, w) : 0.25;   // turned toward the lens so the number on his chest stays readable
-    const pose = t < T1 ? "walk" : t < T3 ? "sit" : "cheer";
+    const pose = t < T1 ? "walk" : "sit";
     hero.set(t, pose, he);
-    if (t >= T3) { hero.root.position.x += 0.3 * Math.sin(cheerT * 4); hero.root.position.y += 0.12 * Math.abs(Math.sin(cheerT * 7)); }   // after the signing he celebrates on the move (never a held pose)
-    // the sheet: on the desk while he signs (signature grows), then it flies up to the wall piece
-    const p = cl((t - T1 - 0.2) / (T2 - T1 - 0.6)), fly = seg(t, T2, T2 + 0.9);
-    const k = Math.round(p * 30); if (k !== lastP) { lastP = k; (sheet.material as THREE.MeshBasicMaterial).map = paperTex(title, amount, p); (sheet.material as THREE.MeshBasicMaterial).needsUpdate = true; }
-    const on = new Vec(0.25, 0.93, 0.12), off = WL;
-    sheet.position.copy(lerpV(on, off, fly)); sheet.position.y += Math.sin(fly * PI) * 0.9; sheet.rotation.set(-PI / 2 * 0.42 * (1 - fly), 0, fly * 0.2 * Math.sin(t * 9)); sheet.scale.setScalar(mix(1.5, 1.6, fly));      // Dec 11: the paper lies on a SLANTED pad facing the lens (42% of flat) and is 1.5x, so the signature growing on it reads from the front camera
+    // the page: on the desk while he signs (signature grows), then it flies up to the wall piece
+    const ta = Math.max(0, t - T1 - 0.2), pg = Math.floor(ta / PG), u = ta % PG, p = cl(u / (WR - 0.2)), fly = seg(u, WR, PG - 0.05);
+    const k = Math.round(p * 30) + 100 * pg; if (k !== lastP) { lastP = k; (sheet.material as THREE.MeshBasicMaterial).map = paperTex(title, amount, p); (sheet.material as THREE.MeshBasicMaterial).needsUpdate = true; }
+    const on = new Vec(0.05, 0.93, 0.12), off = WL;
+    sheet.position.copy(lerpV(on, off, fly)); sheet.position.y += Math.sin(fly * PI) * 0.9; sheet.rotation.set(-PI / 2 * 0.42 * (1 - fly), 0, fly * 0.2 * Math.sin(t * 9)); sheet.scale.setScalar(mix(1.5, 1.6, fly));      // the paper lies on a SLANTED pad facing the lens (42% of flat) and is 1.5x, so the signature growing on it reads from the front camera
     sheet.visible = t >= T1 - 0.2 && fly < 1;
-    // pen hand circles over the paper, the other hand rests
-    if (sitting && t < T2) {
-      const wob = Math.sin(t * 12) * 0.14; hero.root.position.x += 0.05 * Math.sin(t * 5);      // Dec 10 round 2 (taylor 17: motion 0.179 < 0.18 while signing): wider pen strokes + he leans into the writing
-      const hp = new Vec(0.2 + wob + p * 0.12, 0.98 + 0.03 * Math.sin(t * 12), 0.1 + Math.cos(t * 9) * 0.05);
-      armW(hero, "r", world(c, hp), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
-      pen.visible = true; pen.position.set(hp.x + 0.03, hp.y + 0.1, hp.z + 0.02); pen.rotation.set(0.5, 0, -0.35);
-    } else if (t >= T2) {      // Dec 10 (jokic 13, taylor 17: idle at 3.9 s, one arm held up and nothing else moved): both arms cheer and wave until the act ends
-      const up = seg(t, T2, T2 + 0.4), cw = Math.sin((t - T2) * 9);
-      armW(hero, "r", lerpV(rest(hero, "r", -0.3, 0.3), world(c, new Vec(0.5 + 0.2 * cw, 2.1 + 0.15 * Math.cos((t - T2) * 7), 0.3)), up), [1, -0.6, -0.3]);
-      armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.2 - 0.2 * cw, 1.95 + 0.15 * Math.sin((t - T2) * 7), 0.3)), seg(t, T2 + 0.15, T2 + 0.5)), [-1, -0.6, -0.3]);
-      if (t < T3) hero.root.position.y += 0.05 * Math.abs(Math.sin((t - T2) * 6));
-    }
-    if (t >= T2) pen.visible = false;
-    star(t - (T2 + 0.8));
+    const lh = new Vec(-0.15 + 0.12 * Math.cos(t * 7), 1.0 + 0.13 * Math.sin(t * 7), 0.4);      // the free hand fans the signed pages in front of his chest (1 m/s of travel, always in the picture: a hand under the desk edge is not seen)
+    fan.visible = sitting; fan.position.set(lh.x, lh.y + 0.05, lh.z + 0.03); fan.rotation.set(-0.3, 0.2, 0.15 * Math.sin(t * 7));
+    if (sitting) {
+      hero.root.position.x += 0.05 * Math.sin(t * 5);
+      if (u < WR) {      // pen hand circles over the paper (wide strokes: >= 0.18 m of hand travel per 0.6 s), the other hand holds the page down
+        const wob = Math.sin(t * 12) * 0.14, hp = new Vec(0.0 + wob + p * 0.12, 0.98 + 0.03 * Math.sin(t * 12), 0.1 + Math.cos(t * 9) * 0.05);
+        armW(hero, "r", world(c, hp), [1, -0.5, -0.3]); armW(hero, "l", world(c, lh), [-1, -0.5, -0.3]);
+        pen.visible = true; pen.position.set(hp.x + 0.03, hp.y + 0.1, hp.z + 0.02); pen.rotation.set(0.5, 0, -0.35);
+      } else {      // the page is flicked away: the pen hand follows it up and sets the pen down on the new page, the other hand slides the next page in
+        const hp = lerpV(new Vec(0.1, 0.98, 0.1), new Vec(0.25, 1.5, 0.3), Math.sin(PI * seg(u, WR, PG - 0.05)));
+        armW(hero, "r", world(c, hp), [1, -0.5, -0.3]); armW(hero, "l", world(c, lh), [-1, -0.5, -0.3]);
+        pen.visible = true; pen.position.set(hp.x + 0.03, hp.y + 0.1, hp.z + 0.02); pen.rotation.set(0.5, 0, -0.35);
+      }
+    } else pen.visible = false;
+    star(((t - T1 - 0.2) % PG) - (WR + 0.5));
     return { pose, t, expr: he };
   } };
 } };
@@ -183,58 +184,85 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const card = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.2), textMat(256, 112, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 112); g.fillStyle = "#d62f3a"; g.fillRect(0, 0, 256, 16); g.fillStyle = "#14203a"; g.font = '900 ' + (name.length > 6 ? 46 : 60) + 'px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, 128, 66); }));
   G.add(card); const flash = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), new THREE.MeshBasicMaterial({ color: "#fff6c0", transparent: true, opacity: 0, toneMapped: false, depthWrite: false })); flash.position.copy(target).add(new Vec(0, 0, 0.05)); G.add(flash);
   const star = sparks(G, target.clone(), 16, c.seed);
-  const T1 = 0.9, T2 = 1.7;
+  // Dec 11 (L21, oprah 6 / 7, jokic 0 / 1: after the slap he stood with a raised fist and a smile): he goes on SLAPPING cards onto the board, one every 0.9 s, alternating hands: a rank card (white, red band, a gold star) from his side onto a slot that is
+  // 0.3 - 0.6 m from his own slot, the body shifting along the board with each one. His hands carry a card or hit the board for as long as the act runs (EXTRA = more than the longest take).
+  const starTex = textMat(256, 112, (g) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 112); g.fillStyle = "#2f8a4e"; g.fillRect(0, 0, 256, 16); g.fillStyle = "#f0b81c"; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 40, a = -PI / 2 + i * PI / 5; g.lineTo(128 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); g.fill(); });
+  const OFFS: [number, number][] = [[0.3, 0.35], [-0.3, 0.1], [0.6, 0.5], [-0.6, 0.2], [0.3, 0.4], [-0.3, 0.0], [0.6, 0.45], [-0.6, 0.15]];      // (x from his own slot, y = 1.3 + dy: the extra cards go on the upper rows, chest height and up: in a face / mid picture only a hand above 0.95 m counts as seen)
+  const EXTRA = 8, extra = Array.from({ length: EXTRA }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.18), starTex); m.visible = false; G.add(m); return m; });
+  const xTarget = (k: number) => { const o = OFFS[k % OFFS.length]; return new Vec(Math.min(0.9 + 1.25, Math.max(0.9 - 1.25, target.x + o[0])), 1.3 + o[1], -0.28); };
+  const T1 = 0.9, T2 = 1.7, T3 = T2 + 0.4, PERC = 0.9;
   return { tick(t) {
-    const w = seg(t, 0, T1), he: Expr = t < T2 ? "focus" : "laugh";
-    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.3, w), c.heroAt[1], c.heroAt[2] + mix(0.5, 0.1, w));
+    const w = seg(t, 0, T1), he: Expr = t < T2 ? "focus" : "grin";
+    const k = t < T3 ? -1 : Math.floor((t - T3) / PERC), u = k < 0 ? 0 : ((t - T3) % PERC) / PERC;      // extra card k: u 0 - 0.5 carried to its slot, 0.5 - 0.62 the slap, then back to the pile
+    const xt = k < 0 ? target : xTarget(k), xtp = k < 1 ? target : xTarget(k - 1);
+    const bodyX = k < 0 ? mix(-1.6, -0.3, w) : mix(xtp.x - 0.9, xt.x - 0.9, seg(u, 0, 0.45));      // he keeps abreast of the slot he is working on
+    hero.root.position.set(c.heroAt[0] + bodyX, c.heroAt[1], c.heroAt[2] + (k < 0 ? mix(0.5, 0.1, w) : 0.1));
     const pose = t < T1 ? "walk" : "stand"; hero.set(t, pose, he);
-    const hand = lerpV(world(c, new Vec(0.55, 0.95, 0.2)), world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
-    const slapped = t >= T2 - 0.12;
-    card.position.copy(slapped ? target.clone().add(new Vec(0, 0, 0.02)) : hand.clone().sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1)));
-    if (t < T2 - 0.12) armW(hero, "r", hand, [1, -0.5, -0.3]); else {
-      const up = seg(t, T2 + 0.1, T2 + 0.5), pm = Math.sin((t - T2 - 0.1) * 10) * 0.3 * up;      // Dec 10 (jokic 1, idle at 2.9 s: the fist stayed up and he stood still): the fist pump goes on, both feet bounce, the free hand joins
-      armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2 + pm, 0.3)), up), [1, -0.6, -0.3]);
-      armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.35, 1.9 - pm, 0.3)), seg(t, T2 + 0.3, T2 + 0.7)), [-1, -0.6, -0.3]);
-      hero.root.position.y += 0.1 * up * Math.abs(Math.sin((t - T2) * 7));
-      const swy = seg(t, T2 - 0.1, T2 + 0.15);      // Dec 11 (L17, oprah 6, cloud 48810300977: idle at 2.0 s, body 0.17 m, hands 1.07 m from any prop): the side-step used to ramp with the fist (up, from T2 + 0.1), so a cut starting at 1.6 s saw him still; the table was measured in a room with a prop in reach and the gate's hand test depends on the ROOM. He now travels >= 0.3 m per 0.6 s from the moment of the slap on, whatever stands near (period 1.2 s, 0.45 m each way)
-      hero.root.position.x += 0.45 * swy * Math.sin((t - T2 + 0.12) * 5.2);      // Dec 10 round 2 (jokic 1: idle at 2.9 s, body 0.13 m, hands 1.3 m from any prop): he side-steps while he pumps (the gate wants the body to travel >= 0.3 m per 0.6 s when no hand works a prop)
+    const wc = (v: THREE.Vector3) => world(c, v), hxw = hero.root.position.x - c.heroAt[0];
+    const lft = k >= 0 && k % 2 === 1, pile = new Vec(hxw + (lft ? -0.35 : 0.5), 1.25, 0.3);      // the card pile on the hip of the working hand
+    if (t < T2 - 0.12) {      // the first card: carried to his own slot and slapped there
+      const hand = lerpV(wc(new Vec(0.55, 0.95, 0.2)), wc(new Vec(target.x - 0.05, target.y - 0.12, 0.2)), seg(t, T1 - 0.1, T2 - 0.12));
+      card.position.copy(hand).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])).add(new Vec(0.05, 0.05, 0.1));
+      armW(hero, "r", hand, [1, -0.5, -0.3]);
+    } else {
+      card.position.copy(target).add(new Vec(0, 0, 0.02));
+      if (k < 0) {      // the slap is done: the hand goes back to the pile for the next card
+        armW(hero, "r", lerpV(wc(new Vec(target.x - 0.05, target.y - 0.12, 0.2)), wc(pile), seg(t, T2, T3)), [1, -0.6, -0.3]);
+        armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), wc(new Vec(hxw - 0.35, 1.0, 0.3)), seg(t, T2, T3)), [-1, -0.6, -0.3]);
+      } else {
+        const hit = wc(new Vec(xt.x - 0.05, xt.y - 0.1, 0.2)), a = seg(u, 0, 0.5), b = seg(u, 0.62, 1);
+        const hand = lerpV(lerpV(wc(pile), hit, a), wc(pile), b).add(new Vec(0, 0.12 * Math.sin(PI * a) * (1 - b), 0));
+        armW(hero, lft ? "l" : "r", hand, lft ? [-1, -0.6, -0.3] : [1, -0.6, -0.3]);
+        armW(hero, lft ? "r" : "l", wc(new Vec(hxw + (lft ? 0.5 : -0.35), 1.25 + 0.08 * Math.sin(t * 9), 0.3)), lft ? [1, -0.6, -0.3] : [-1, -0.6, -0.3]);      // the free hand holds the stack and fans the next card
+      }
     }
+    extra.forEach((m, i) => {      // mesh i shows the latest card k' <= k with k' % EXTRA == i: in the working hand until its slap, on the board after
+      if (k < i) { m.visible = false; return; }
+      const kk = k - ((((k - i) % EXTRA) + EXTRA) % EXTRA), tg = xTarget(kk), flying = kk === k && u < 0.55, pk = new Vec(hxw + (kk % 2 ? -0.35 : 0.5), 1.25, 0.3);
+      m.visible = true; m.position.copy(flying ? lerpV(pk.clone().add(new Vec(0.05, 0.05, 0.1)), tg.clone().add(new Vec(0, 0, 0.12)), seg(u, 0, 0.5)) : tg.clone().add(new Vec(0, 0, 0.02)));
+    });
     const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);
     star(fa);
     return { pose, t, expr: he };
   } };
 } };
 
-/** raise_trophy: he picks the trophy off its stand, LIFTS it overhead with both hands (shout, confetti, a little shake), then walks to the shelf and SETS it down there */
+/** raise_trophy (Dec 11 L21: the hands WORK the trophy the whole time, never a pose): he takes it off its stand, LIFTS it beside his head and pumps it overhead (shout, confetti), brings it down to his side and POLISHES it with a cloth (the free hand steadies the base),
+ *  then lifts it again: one 3.2 s cycle that repeats for as long as the act runs. Nothing is ever set down and he never stands with empty or raised-but-still hands (cloud 48869635508: oprah 14-16 / messi 11 / jokic 7 stood smiling beside a trophy on its stand) */
 const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), th = makeThing("trophy");
   const SC = 1.8; th.root.scale.setScalar(SC); G.add(th.root);
-  bx(G, 0.5, 0.6, 0.5, "#6b4a2a", 0.2, 0.3, 0.2, 0.02);                                   // the stand he lifts it from
-  bx(G, 1.5, 0.08, 0.5, "#8a5a36", 1.9, 1.15, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 1.2, 0.58, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 2.6, 0.58, -0.1, 0.02);   // the shelf he sets it on
+  bx(G, 0.5, 0.6, 0.5, "#6b4a2a", 0.2, 0.3, 0.2, 0.02);                                   // the stand he takes it from
+  bx(G, 1.5, 0.08, 0.5, "#8a5a36", 1.9, 1.15, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 1.2, 0.58, -0.1, 0.02); bx(G, 0.08, 1.15, 0.4, "#6b4a2a", 2.6, 0.58, -0.1, 0.02);   // the shelf (his other trophies)
   for (const x of [1.5, 2.3]) { const m = makeThing("trophy"); m.root.scale.setScalar(0.7); m.root.position.set(x, 1.19, -0.1); G.add(m.root); }
-  const conf = sparks(G, new Vec(0.2, 2.5, 0.2), 22, c.seed), conf2 = sparks(G, new Vec(1.8, 1.9, 0.1), 12, c.seed + 5);
-  const A = 0.7, B = 1.7, C = 2.7, D = 3.6;      // pick up, lift overhead, walk to the shelf, set it down
+  const cloth = bx(G, 0.2, 0.05, 0.16, "#fff4d6", 0, 0, 0, 0.01);                          // the polishing cloth in his right hand
+  const conf = sparks(G, new Vec(0.2, 2.5, 0.2), 22, c.seed), shine = sparks(G, new Vec(0.5, 1.5, 0.4), 8, c.seed + 5);
+  const A = 0.6, CY = 3.2;      // take it off the stand; then every cycle: lift 0 - 0.9, pump 0.9 - 1.7, lower 1.7 - 2.2, polish 2.2 - 3.2
   return { tick(t) {
-    const w = seg(t, C - 0.1, D - 0.5), pose = t >= C - 0.1 && t < D - 0.5 ? "walk" : "stand";
-    const he: Expr = t < A ? "focus" : t < C ? "shout" : "grin";
-    hero.root.position.set(c.heroAt[0] + mix(0, 1.3, w) - 0.1, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = t >= C - 0.1 ? mix(0.5, 1.2, w) * (t < D ? 1 : 0.8) : 0.3;
-    hero.set(t, pose, he);
+    const he: Expr = t < A ? "focus" : ((t - A) % CY) < 2.1 ? "shout" : "grin";
+    hero.root.position.set(c.heroAt[0] - 0.1, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = 0.3;
+    hero.set(t, "stand", he);
     const hx = hero.root.position.x - c.heroAt[0];
-    // trophy path: stand -> chest -> overhead (shake) -> carried -> shelf
-    const lift = seg(t, A, B), carry = seg(t, C, D - 0.5), put = seg(t, D - 0.5, D);
+    const u = t < A ? -1 : (t - A) % CY, cyc = t < A ? 0 : Math.floor((t - A) / CY);
+    const chest = new Vec(hx + 0.05, 1.2, 0.35), top = new Vec(hx + 0.05, 2.55, 0.3), side = new Vec(hx + 0.5, 1.3, 0.4);
     const p = new Vec(0.2, 0.75, 0.2);
-    p.lerp(new Vec(hx + 0.05, 1.2, 0.35), seg(t, 0, A)); p.lerp(new Vec(hx + 0.05, 2.55 + Math.sin((t - B) * 9) * 0.14 * seg(t, B, B + 0.25) * (t > B && t < C ? 1 : 0), 0.3), lift);      // Dec 11 (L19, messi 9 / 14: the trophy hung still overhead for a second = idle under the seen-hands measure): he PUMPS it up and down above his head while he shouts (0.14 m at 9 rad/s, 0.4 m of hand travel in 0.6 s)
-    p.x += 0.62 * Math.sin(PI * lift);      // Dec 11 (L17, jokic 8 / messi 6 on cloud 48810300977: the lifted trophy passed straight in front of his face, half the face hidden): it rises BESIDE the head (0.62 m out at the middle of the lift, back over the head at the top), never between the lens and the face
-    if (t >= C) { p.lerp(new Vec(hx + 0.2, 1.45, 0.35), seg(t, C, C + 0.4)); p.lerp(new Vec(1.9, 1.32, 0.0), put); }
-    th.root.position.copy(p).add(new Vec(0, 0, 0)); th.root.rotation.y = Math.sin(t * 2.2) * 0.35 + 0.2;
-    const hold = t < D, off = put * 0.0, cel = seg(t, D + 0.4, D + 0.8);      // Dec 11 (L8, jokic 7 / 8: after the set-down he stood with both arms hanging for the rest of the cut): he CELEBRATES the trophy, both fists pump on until the cut ends
-    if (t >= D + 0.4) {
-      const pm = Math.sin((t - D - 0.4) * 8) * 0.35 * cel, hx2 = hero.root.position.x - c.heroAt[0];
-      armW(hero, "r", lerpV(rest(hero, "r", -0.5, 0.15), world(c, new Vec(hx2 + 0.5, 2.1 + pm, 0.3)), cel), [1, -0.6, -0.3]); armW(hero, "l", lerpV(rest(hero, "l", -0.5, 0.15), world(c, new Vec(hx2 - 0.45, 2.1 - pm, 0.3)), cel), [-1, -0.6, -0.3]);
-    } else if (hold) { armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]); }
-    else { const dn = seg(t, D, D + 0.4); armW(hero, "r", lerpV(world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), rest(hero, "r", -0.5, 0.15), dn), [1, -0.6, -0.3]); armW(hero, "l", lerpV(world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), rest(hero, "l", -0.5, 0.15), dn), [-1, -0.6, -0.3]); }
-    conf(t - (B + 0.1)); conf2(t - D);
-    return { pose, t, expr: he };
+    let polish = 0;
+    if (u < 0) p.lerp(chest, seg(t, 0, A));
+    else if (u < 0.9) { p.copy(cyc === 0 ? chest : side).lerp(top, seg(u, 0, 0.9)); p.x += 0.62 * Math.sin(PI * seg(u, 0, 0.9)); }      // rises BESIDE the head (never between the lens and the face)
+    else if (u < 1.7) { p.copy(top); p.y += Math.sin((u - 0.9) * 9) * 0.14; }      // pumped up and down above his head (0.14 m at 9 rad/s)
+    else if (u < 2.2) { p.copy(top).lerp(side, seg(u, 1.7, 2.2)); p.x += 0.5 * Math.sin(PI * seg(u, 1.7, 2.2)); }
+    else { p.copy(side); polish = 1; }
+    th.root.position.copy(p); th.root.rotation.y = polish ? 0.3 : Math.sin(t * 2.2) * 0.35 + 0.2;
+    if (polish) {      // the right hand buffs the cup in circles (0.12 m radius at 8 rad/s = 0.5 m of hand travel per 0.6 s), the left hand steadies the base
+      const w = (u - 2.2) * 8, hp = p.clone().add(new Vec(0.1 + 0.12 * Math.cos(w), 0.12 + 0.1 * Math.sin(w), 0.16));
+      armW(hero, "r", world(c, hp), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.25, 0.05))), [-1, -0.6, -0.3]);
+      cloth.visible = true; cloth.position.copy(hp).add(new Vec(0.03, 0, 0.03)); cloth.rotation.set(0.3, w * 0.3, 0.2);
+    } else {
+      cloth.visible = false;
+      armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]);
+    }
+    conf(u < 0 ? -1 : u - 0.9); shine(u < 0 ? -1 : u - 2.3);
+    return { pose: "stand", t, expr: he };
   } };
 } };
 

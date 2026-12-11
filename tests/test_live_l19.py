@@ -75,7 +75,7 @@ def test_replanned_reels_have_no_plan_fails_and_no_idle_window_left():
 
 
 def test_trophy_is_pumped_while_held_overhead():
-    assert "Math.sin((t - B) * 9) * 0.14" in (SRC / "acts" / "live.ts").read_text(encoding="utf-8")
+    assert "Math.sin((u - 0.9) * 9) * 0.14" in (SRC / "acts" / "live.ts").read_text(encoding="utf-8")
 
 
 def test_run_loop_keeps_the_history_of_every_round():

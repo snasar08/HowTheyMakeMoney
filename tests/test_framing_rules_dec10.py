@@ -74,8 +74,8 @@ def test_acts_never_stand_still_after_their_main_beat():
     biz = _read("acts/biz.ts")
     assert "* (1 - seg(t, 1.5, 1.75))" not in biz      # handshake pump no longer fades out
     live = _read("acts/live.ts")
-    assert "cw = Math.sin((t - T2) * 9)" in live and "const up = seg(t, T2 + 0.1, T2 + 0.5), pm = Math.sin" in live      # sign_at_desk cheer + slap_card fist pump
-    assert "const ce = seg(t, TAP + 0.7, TAP + 1.1)" in _read("acts/creator.ts")      # post_video celebration
+    assert "const T1 = 1.0, PG = 2.2, WR = 1.4;" in live and "const EXTRA = 8" in live      # L21: sign_at_desk signs page after page seated, slap_card keeps slapping cards (no cheer / fist-pump tail)
+    assert "PER = 2.6" in _read("acts/creator.ts") and "const ce = seg(t, TAP + 0.7, TAP + 1.1)" not in _read("acts/creator.ts")      # post_video: a repeating tap / heart / swipe cycle, no fist celebration
     assert "for (const dt of [0.6, 0.3, 0])" in _read("probe.ts")      # a hand that worked a prop earlier in the window is not idle (jump shot)
 
 

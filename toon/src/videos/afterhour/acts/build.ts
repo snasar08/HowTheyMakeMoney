@@ -136,18 +136,17 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     g.strokeStyle = "#f2b630"; g.lineWidth = 12; g.beginPath(); g.moveTo(0, 90); g.lineTo(512, 140); g.stroke();
     for (let i = 0; i < 26; i++) { g.fillStyle = ["#e9d9b8", "#d4b98a", "#f1ece0"][i % 3]; g.fillRect(rnd() * 470, rnd() * 190, 24 + rnd() * 26, 18 + rnd() * 22); } }));
   map.position.set(0.9, 1.5, -0.31); G.add(map);
-  const PTS: V3[] = [[0.2, 1.55, -0.28], [1.0, 1.3, -0.28], [1.65, 1.55, -0.28], [0.7, 1.5, -0.28]];      // (Dec 11 L17, taylor 9: pins and the marker sat over her face: every pin is on the map surface, below head height, and he stands >= 0.74 m to the LEFT of the hand (head radius 0.48 + pin 0.115 + margin: see rx below), so no pin is ever between the lens and the face)
+  const PTS: V3[] = [[0.2, 1.55, -0.28], [1.0, 1.3, -0.28], [1.65, 1.55, -0.28], [0.7, 1.5, -0.28], [1.4, 1.25, -0.28], [0.35, 1.3, -0.28], [1.9, 1.35, -0.28], [1.2, 1.55, -0.28], [0.85, 1.25, -0.28], [1.55, 1.4, -0.28]];      // Dec 11 (L21): 10 pins, one every 0.6 s: he keeps taking the next pin from his pocket and pressing it in (oprah / taylor 7-10: after 4 pins he just pointed and smiled)      // (Dec 11 L17, taylor 9: pins and the marker sat over her face: every pin is on the map surface, below head height, and he stands >= 0.74 m to the LEFT of the hand (head radius 0.48 + pin 0.115 + margin: see rx below), so no pin is ever between the lens and the face)
   const pins = PTS.map((p, i) => { const m = new THREE.Group(); m.position.set(...p);
     const hd = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat(["#e5233b", "#2a7de0", "#ffc21f", "#37b85a"][i]), 0, 0.1, 0); outline(hd, 0.012); m.add(hd);
     m.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI; m.visible = false; G.add(m); return m; });
   const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
-  const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.4, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
+  const T = PTS.map((_, k) => 0.5 + 0.6 * k), HE: EL = [[0, "focus"], [2.4, "grin"]];
   // Dec 11 (L8 recalibration, Sam: nobody idle): the hand is the marker's pointer at every instant (pin to pin without a hold, then the route traced again and again) and HE WALKS ALONG THE MAP after it (his body follows the hand's x), so the arm never sits at the end of its reach
   // Dec 11 (L18, taylor 7: idle at act time 0.7 - 1.1 s on the recalibrated table; the code lerped TOWARD the pin just placed, so the hand sat still at pin 1 from 0.5 s to 1.1 s and jumped to pin 2): the hand always travels to the NEXT pin and arrives 0.05 s before it pops
   const handAt = (t: number): { hand: THREE.Vector3; n: number; i: number } => {
     const n = T.filter((x) => t >= x).length, P3 = (k: number) => new Vec(...PTS[k]).add(new Vec(0, 0, 0.1));
-    let hand = n === 0 ? lerpV(new Vec(-0.2, 1.15, -0.1), P3(0), seg(t, 0, T[0] - 0.05)) : n >= 4 ? P3(3) : lerpV(P3(n - 1), P3(n), seg(t, T[n - 1] + 0.05, T[n] - 0.05));
-    if (t >= SWEEP) { const q = (t - SWEEP) / 0.5, j = Math.floor(q), u = seg(q - j, 0, 0.9), A = PTS[(j + 3) % 4], B = PTS[(j + 4) % 4]; hand = new Vec(mix(A[0], B[0], u), mix(A[1], B[1], u), 0.12); }   // then he keeps tracing the pinned route from pin to pin
+    let hand = n === 0 ? lerpV(new Vec(-0.2, 1.15, -0.1), P3(0), seg(t, 0, T[0] - 0.05)) : n >= PTS.length ? P3(PTS.length - 1) : lerpV(P3(n - 1), P3(n), seg(t, T[n - 1] + 0.05, T[n] - 0.05));
     return { hand, n, i: n };
   };
   return { tick(t) {
@@ -158,7 +157,7 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     hero.set(t, "walk", he);
     hero.root.position.set(c.heroAt[0] + rx, c.heroAt[1], c.heroAt[2] + 0.1); hero.root.rotation.y = 0.55;
     PTS.forEach((_, k) => { const a = t - T[k]; pins[k].visible = a >= 0; pins[k].scale.setScalar(back(a / 0.25)); });
-    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = t < SWEEP && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);   // (after SWEEP the pins stay and the hand is the pointer)
+    const s = "r"; marker.position.copy(hand).add(new Vec(0, 0.02, 0.1)); marker.rotation.set(0.5, 0, 0); marker.visible = n < PTS.length && !(n > 0 && t - T[Math.max(0, n - 1)] < 0.12);
     armW(hero, s, world(c, hand), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
     return { pose: "walk", t, expr: he };

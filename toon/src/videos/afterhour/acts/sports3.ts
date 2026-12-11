@@ -468,7 +468,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
   const rigY = hero.headY;
   void rigY;
   return { tick(t) {
-    const nPulled = Math.min(NB, Math.max(0, Math.floor((t - T0) / PER + 0.12) + 1));
+    const nAll = Math.max(0, Math.floor((t - T0) / PER + 0.12) + 1), nPulled = nAll % NB;      // Dec 11 (L21, taylor 11-14 / jokic 15-17: after the 12th bill he stood over the pile = idle): the count goes on, lap after lap (a fresh banded stack every NB bills, the pile's bills are replaced one by one), his hands never stop
     const bob = Math.exp(-((cyc(t) * PER) * 9));
     posture(hero, { yaw: RYc, lean: 0.12 + 0.05 * bob, legs: [0.1, 0.25, 0.1, 0.25], at: [H[0], H[2]], hy: 0, hp: 0.18 + 0.12 * bob });
     const S = shoulderMid(hero);
@@ -481,7 +481,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     armW(hero, "l", lh.clone().add(new Vec(-0.02, -0.07, 0.04)), [-1, -0.7, -0.2]);
     stk.updateMatrixWorld(true);
     // right hand: grab the top bill, drag it out to the pile, let go, come back
-    const live = t > T0 - 0.05 && t < T0 + NB * PER;
+    const live = t > T0 - 0.05;
     const u = live ? cyc(t) : 0.9;
     const top = stk.localToWorld(new Vec(0.1, nv * LT + 0.03, 0.0));
     const dropAt = new Vec(pile.x, tableY + 0.28, pile.z);
@@ -493,7 +493,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     armW(hero, "r", hp, [0.9, -0.8, -0.3]);
     // bills
     flying.forEach((b, j) => {
-      const a = t - tp(j), pulled = a > 0.0;
+      const jj = j + NB * Math.floor((nAll - 1 - j) / NB), a = t - tp(jj), pulled = nAll > j && a > 0.0;
       b.visible = pulled; if (!pulled) return;
       const [ox, oz, ro, py] = pileOff(j), dest = new Vec(pile.x + ox * 3, tableY + 0.01 + py, pile.z + oz * 0.8 + ro * 0.1);
       if (a < 0.115) { const k = sm(a / 0.115), s0 = stk.localToWorld(new Vec(0.1, (NB + 4 - j) * LT + 0.02, 0)); b.position.copy(s0).lerp(hp, 0.5 + 0.5 * k); b.rotation.set(0.7 * (1 - k) + 0.1, 0.3 * k, 0.15 * Math.sin(a * 30)); }
@@ -501,7 +501,7 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
       else { const k = sm(Math.min(1, (a - 0.2) / 0.14)); b.position.copy(hp.clone().setY(hp.y)).lerp(dest, k); b.position.y += 0.05 * Math.sin(PI * k); b.rotation.set(mix(0.3, 0, k), mix(0.5, ro * 2, k), mix(0.25, 0, k)); }
     });
     const tEnd = T0 + NB * PER;
-    pop.visible = t > tEnd + 0.1; if (pop.visible) { const a = t - tEnd - 0.1, hd = wp(headOf(hero)!); pop.position.set(hd.x - 0.05, hd.y - 0.8, hd.z + 0.6);   /* Dec 7: the face_covered gate (popup vs projected face) wants it clear of the chin */ /* Nov 29: low over the table front, clear of the money sign card and the face. Dec 1 R2: ~0.4 m higher so the caption (bottom band, y ~1520-1614) sits under it, not on it (facemap.py has the same box) */ pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; pop.userData.p0 = pop.position.clone(); /* Ah.tsx keeps popups in frame from this base position (p0) */ }
+    const lapA = (t - tEnd - 0.1) % (NB * PER); pop.visible = t > tEnd + 0.1 && lapA < 1.2; if (pop.visible) { const a = lapA, hd = wp(headOf(hero)!); pop.position.set(hd.x - 0.05, hd.y - 0.8, hd.z + 0.6);   /* Dec 7: the face_covered gate (popup vs projected face) wants it clear of the chin */ /* Nov 29: low over the table front, clear of the money sign card and the face. Dec 1 R2: ~0.4 m higher so the caption (bottom band, y ~1520-1614) sits under it, not on it (facemap.py has the same box) */ pop.scale.setScalar(1 + 0.4 * Math.exp(-a * 10)); pop.rotation.z = -0.06; pop.userData.p0 = pop.position.clone(); /* Ah.tsx keeps popups in frame from this base position (p0) */ }
     return { pose: "stand", t, expr: exAt(t, [[0, "focus"], [0.9, "grin"], [tEnd - 0.1, "smug"]]) } as ActPose;
   } };
 } };

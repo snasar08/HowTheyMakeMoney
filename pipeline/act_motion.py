@@ -141,6 +141,7 @@ def errors(shots: list) -> list:
 
 # ---------------------------------------------------------------- calibrate (renders)
 
+CAL_AT = int(os.environ.get("CAL_AT", "2"))      # Dec 11 (L21): the frame the scan is rendered at: the picture camera is framed on the hero AT THAT FRAME, so an act whose hero walks in from far away (sign_at_desk, slap_card) is measured with the camera 1.4 m off him at frame 2 (every hand outside the picture = idle all through). CAL_AT=50 for those
 YAWS = (-0.45, -0.25, 0.0, 0.25, 0.45)
 CAL_CAMS = 6      # Dec 11 (L19): up to this many DIFFERENT act cameras per act are scanned and OR-ed (a hand seen from one side is behind his torso from the other: the gate's idle test counts only SEEN hands, so the table is idle when ANY camera the planner uses sees him idle)
 
@@ -177,7 +178,7 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
             c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
             c["act"] = {x: y for x, y in c["act"].items() if x != "off"}
             shots.append(c)
-            frames.append(i * 200 + 2)
+            frames.append(i * 200 + CAL_AT)
             owner.append(kind)
             okey.append(cam_key(s))
     pj["ah"]["shots"] = shots

@@ -57,7 +57,7 @@ def plan(shots: list) -> int:
 # ---- Dec 11 (L7, cloud 48743494597: sit_idle jokic 13 x2, messi 0): a SEATED hero with no work in the picture is idle. sign_at_desk (acts/live.ts): walks in until 1.0 s, signs on the slanted paper 1.0 - 3.0 s (the paper is in the frame, facing the lens), the paper flies to the wall 3.0 - 3.9 s
 # while he rises (he stands from 3.4 s). A cut that samples the act at 3.0 - 3.4 s (paper gone / flying, still seated, arms up) or in the first 0.3 s of the sit (paper blank, outside a close frame) reads "sitting, nothing seen being done".
 # SIT_WORK[act] = (walk_until, sign_from, sign_to, stand_from) in act seconds: both gate frames of every cut must be walking, signing or standing.
-SIT_WORK = {"sign_at_desk": (0.95, 1.3, 2.8, 3.5)}
+SIT_WORK = {"sign_at_desk": (0.95, 1.3, 99.0, 99.0)}      # Dec 11 (L21): he signs page after page, seated, until the act ends (no standing cheer): every time from 1.3 s on shows a hand on a page
 
 
 def _sit_ok(kind: str, t: float) -> bool:

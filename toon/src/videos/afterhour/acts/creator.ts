@@ -347,7 +347,7 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
     const S = 0.82 * Hh, gt = group(P, 0, 0, 0); gt.name = "guitar";      // Dec 11 (L15: S 0.64, y -0.09 Hh: the turned guitar read 11% visible at 0.52, 17% at 0.64 with its precise box 0.05 under the frame at y -0.14) (measured with the real renderer): the insert's size is relative to the camera's frame height Hh, so only the model scale sets the fill. Without the old act zoom (which pulled the camera back 1.3 x) 0.8 filled 47-50% with the box at +-1.39 (object_cut); 0.52 = ~20% visible, and the body centred in the frame (box <= 0.9)
     const GTILT = PI / 2 - 0.62, GYAW = 1.18;      // Dec 11 (L17, taylor 5: the round body + sound hole still read as a face seen from above): a 3/4 SIDE view along the neck, the body turned 1.18 rad (the hole is a thin oval on the edge, the neck runs diagonally across the frame), neck leaning 0.62 rad
     //      // Dec 11 (L13, the coordinator's eye on taylor 5: the guitar face-on and upright read as a FACE - round body, sound hole = mouth, bridge pegs): played from the SIDE, 3/4 on (the body turned 0.95 rad about the vertical axis so the lens sees its edge and the strings run across it) with the neck leaning 0.5 rad, the strumming hand on the strings
-    gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, -0.02 * Hh, 0);
+    gt.scale.set(S, S * 1.3, S); gt.rotation.set(0, GYAW, GTILT); gt.position.set(-0.028 * Hh, 0.03 * Hh, 0);      // Dec 11 (L21, taylor 5 object_cut 2: the strum phase put the box 5% under the bottom edge, 20% of headroom above): raised 0.05 Hh
     const { strings } = buildGuitar(gt, 0.55);
     return { tick(t) {
       const st = Math.sin(t * 15), sw = Math.sin(t * 2.4);
@@ -442,9 +442,12 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     const SY = shY(hero), HY = hero.headY;
     const mouth = mouthOf(hero), f = fwdOf(hero), right = new Vec(f.z, 0, -f.x);
     const handT = mouth.clone().addScaledVector(right, 0.2).addScaledVector(f, 0.1).add(new Vec(0, -0.3, 0))   /* Nov 18: mic held below + beside the mouth, so the singing mouth reads */.add(new Vec(0.012 * Math.sin(t * 12), 0.014 * Math.sin(t * 9), 0));
+    // Dec 11 (L21, taylor 0 / 2: 0.07 - 0.16 m of arm travel per 0.6 s = a singer standing): every 2 s the mic is held OUT to the crowd (0.5 m to the side and down, 0.5 s) and comes back to the mouth, and the free arm sweeps the whole crowd in wide arcs (0.3 m each way)
+    const ex = Math.sin(PI * seg(t % 2.0, 1.2, 1.7)) ** 2;
+    handT.addScaledVector(right, 0.5 * ex).add(new Vec(0, -0.2 * ex, 0));
     armW(hero, "r", handT, [1.2, -0.3, -0.5]);
     const sw = Math.sin(t * 3.2);
-    arm(hero, "l", 0.5 + 0.1 * sw, SY + 0.55 + 0.12 * Math.sin(t * 6.4), 0.12, [-0.4, -0.3, -1]);
+    arm(hero, "l", 0.5 + 0.3 * sw, SY + 0.5 + 0.3 * Math.sin(t * 4.8 + 1.0), 0.12, [-0.4, -0.3, -1]);
     rig.rotation.x = -0.1 + 0.05 * Math.sin(t * 4.5); rig.rotation.z = -0.06 + 0.07 * sw;
     const hp = wp(hero.hand("r"));
     dirT.copy(mouth).addScaledVector(f, 0.02).sub(hp); placeAlong(mic, hp.clone().addScaledVector(dirT.clone().normalize(), -0.02), dirT);
@@ -789,61 +792,73 @@ const robot_build: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): Act
 const fmtViews = (v: number) => (v >= 999500 ? (v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(".0", "") + "M" : "1M") : v >= 1000 ? (v / 1000).toFixed(v >= 1e4 ? 0 : 1).replace(".0", "") + "K" : String(Math.round(v)));
 const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c;
-  hero.root.rotation.y = 0.8; hero.root.position.set(H[0] + 0.2, H[1], H[2]);
+  hero.root.rotation.y = 0.35; hero.root.position.set(H[0] - 0.05, H[1], H[2]);      // Dec 11 (L21): he faces the lens (was turned 0.8 rad to the phone: his torso hid the working arm from every camera on the other side)
   const G = group(root, H[0], H[1], H[2]);
-  const P = group(G, 1.45, 0.08, -0.1); P.rotation.y = -0.75; blob(G, 0.9, 1.5, -0.1);
-  const W = 0.95, Hh = 1.85, T = 0.09, PY = Hh / 2 + 0.05;
+  const P = group(G, 0.82, 0.08, -0.05); P.rotation.y = -0.4; blob(G, 0.9, 0.87, -0.05);      // (Dec 11 L21: 0.45 m nearer, the phone sat at the picture edge and the hands that work it were out of frame)
+  const W = 0.95, Hh = 1.85, T = 0.09, PY = Hh / 2 + 0.3;      // Dec 11 (L21): raised 0.25 m and the buttons drawn in the middle of the glass, so both hands work at chest height and up (a hand below the chest is outside a face / mid picture)
   const ph = group(P, 0, PY, 0); ph.rotation.x = -0.1;
   bx(ph, W, Hh, T, "#181a24", 0, 0, 0, 0.025);
-  bx(P, 0.16, 0.1, 0.4, "#181a24", 0, 0.1, -0.3, 0.015);
-  const TAP = 0.62;
-  const scr = liveTex(270, 520, (g, t) => {
-    const posted = t > TAP;
+  bx(P, 0.16, 0.1, 0.4, "#181a24", 0, 0.1, -0.3, 0.015); bx(P, 0.14, 0.26, 0.1, "#181a24", 0, 0.22, -0.06, 0.015);
+  const TAP = 0.62, PER = 2.6, POSTED_END = 1.95;      // Dec 11 (L21, oprah 2-4 / 8-10: stood smiling beside the phone with a fist up): one 2.6 s cycle that repeats: tap POST, the views climb while he double-taps the heart, swipes up to the next video, back to the POST button. Both hands are on the screen the whole time
+  const scr = liveTex(270, 520, (g, t0) => {
+    const t = t0 % PER, posted = t > TAP && t < POSTED_END;
     const sky = g.createLinearGradient(0, 0, 0, 520); sky.addColorStop(0, posted ? "#ff7ac8" : "#2a2f4a"); sky.addColorStop(1, posted ? "#ffc65a" : "#14172a"); g.fillStyle = sky; g.fillRect(0, 0, 270, 520);
     if (posted) {
       g.fillStyle = "#ffe98a"; g.beginPath(); g.arc(135, 190 + 10 * Math.sin(t * 2), 56, 0, PI * 2); g.fill();
       g.fillStyle = "#7a3aa8"; g.beginPath(); g.moveTo(0, 360); g.quadraticCurveTo(70, 280, 150, 350); g.quadraticCurveTo(210, 300, 270, 360); g.lineTo(270, 520); g.lineTo(0, 520); g.fill();
       g.fillStyle = "#fff"; g.font = "bold 18px Arial, sans-serif"; g.fillText("@you  #fyp", 16, 470); g.font = "bold 22px Arial, sans-serif"; g.fillText(fmtViews(Math.min(1e6, Math.pow(10, 3 + 3 * cl((t - TAP - 0.1) / 1.3)))) + " views", 16, 36);
-      const pop = 1 + 0.15 * Math.max(0, Math.sin(t * 9)); g.fillStyle = "#ff3b6b"; g.beginPath(); g.arc(240, 330, 16 * pop, 0, PI * 2); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(240, 380, 14, 0, PI * 2); g.fill(); g.beginPath(); g.arc(240, 424, 14, 0, PI * 2); g.fill();
+      const pop = 1 + 0.15 * Math.max(0, Math.sin(t * 9)); g.fillStyle = "#ff3b6b"; g.beginPath(); g.arc(248, 250, 16 * pop, 0, PI * 2); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(248, 300, 14, 0, PI * 2); g.fill(); g.beginPath(); g.arc(248, 344, 14, 0, PI * 2); g.fill();
     } else {
-      g.fillStyle = "#3a4166"; g.fillRect(24, 90, 222, 250); g.fillStyle = "#6a76b0"; g.beginPath(); g.moveTo(104, 170); g.lineTo(104, 260); g.lineTo(180, 215); g.closePath(); g.fill();
+      g.fillStyle = "#3a4166"; g.fillRect(24, 70, 222, 170); g.fillStyle = "#6a76b0"; g.beginPath(); g.moveTo(104, 110); g.lineTo(104, 200); g.lineTo(180, 155); g.closePath(); g.fill();
       g.fillStyle = "#fff"; g.font = "bold 22px Arial, sans-serif"; g.fillText("New video", 24, 56);
-      const pr = t > TAP - 0.1 && t < TAP + 0.12; g.fillStyle = pr ? "#1b6bd8" : "#2f8bff"; g.beginPath(); g.roundRect(35, 400, 200, 74, 37); g.fill(); g.fillStyle = "#fff"; g.font = "900 38px Arial Black, Arial, sans-serif"; g.fillText("POST", 76, 450);
+      const pr = t > TAP - 0.1 && t < TAP + 0.12; g.fillStyle = pr ? "#1b6bd8" : "#2f8bff"; g.beginPath(); g.roundRect(35, 270, 200, 74, 37); g.fill(); g.fillStyle = "#fff"; g.font = "900 38px Arial Black, Arial, sans-serif"; g.fillText("POST", 76, 320);
     }
   });
   screenPlane(ph, W - 0.1, Hh - 0.18, scr.tex, 0, 0, T / 2 + 0.003, 1.2);
   bx(ph, 0.2, 0.025, 0.01, "#050508", 0, Hh / 2 - 0.05, T / 2 + 0.006, 0);
   const playTex = canvasTex(128, 128, (g) => { g.fillStyle = "#ffffff"; g.strokeStyle = "#151018"; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 54, 0, PI * 2); g.fill(); g.stroke(); g.fillStyle = "#e5262f"; g.beginPath(); g.moveTo(50, 36); g.lineTo(50, 92); g.lineTo(96, 64); g.closePath(); g.fill(); });
   const play = sprite(playTex, 0.9); root.add(play);
-  const counter = liveTex(320, 110, (g, t) => {
+  const counter = liveTex(320, 110, (g, t0) => {
+    const t = t0 % PER;
     g.fillStyle = "rgba(20,16,30,0.94)"; g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.beginPath(); g.roundRect(8, 8, 304, 94, 30); g.fill(); g.stroke();
     g.fillStyle = "#ff3b6b"; g.beginPath(); g.moveTo(52, 38); g.lineTo(52, 72); g.lineTo(82, 55); g.closePath(); g.fill();
-    const v = Math.pow(10, 3 + 3 * cl((t - TAP - 0.1) / 1.3)); g.fillStyle = "#ffffff"; g.font = "900 56px Arial Black, Arial, sans-serif"; g.fillText(fmtViews(t < TAP ? 0 : v), 100, 76);
+    const v = Math.pow(10, 3 + 3 * cl((t - TAP - 0.1) / 1.3)); g.fillStyle = "#ffffff"; g.font = "900 56px Arial Black, Arial, sans-serif"; g.fillText(fmtViews(t < TAP || t > POSTED_END ? 0 : v), 100, 76);
   });
   const ct = sprite(counter.tex, 1.0, 0.34); root.add(ct);
   const hearts = [heartTex("#ff3b6b"), heartTex("#ff8aa8"), heartTex("#ffffff"), heartTex("#ff3b6b")];
   const fh = floaters(root, hearts, 12, 0.3, { x: H[0] + 1.4, y: H[1] + 1.4, z: H[2] + 0.3, spread: 0.55, rise: 1.9, life: 1.2, start: TAP + 0.1, drift: 0.25, wob: 0.12 });
-  const btnL = new Vec(0, -0.62 * (Hh / 2), T / 2 + 0.01);
+  const fng = (lx: number, ly: number, hover: number) => { const nrm = new Vec(0, 0, 1).transformDirection(ph.matrixWorld); return ph.localToWorld(new Vec(lx, ly, T / 2 + 0.01)).addScaledVector(nrm, hover); };
+  const pulse = (tc: number, at: number) => Math.exp(-(((tc - at) / 0.07) ** 2));      // 1 at the instant of a tap (the finger touches the glass), 0 a few frames away
   return { tick(t) {
+    const tc = t % PER;
     scr.upd(t); counter.upd(t); P.updateMatrixWorld(true);
-    const bw = ph.localToWorld(btnL.clone()), nrm = new Vec(0, 0, 1).transformDirection(ph.matrixWorld);
-    const tapU = seg(t, TAP - 0.3, TAP - 0.02) * (1 - seg(t, TAP + 0.05, TAP + 0.35));
-    const rest = new Vec(H[0] + 0.45, H[1] + 1.15, H[2] + 0.5);
-    armW(hero, "r", rest.clone().lerp(bw.clone().addScaledVector(nrm, 0.17 * (1 - seg(t, TAP - 0.08, TAP))), cl(seg(t, 0.05, TAP - 0.12) + seg(t, TAP - 0.12, TAP) * 1) * (t < TAP + 0.35 ? 1 : 1 - seg(t, TAP + 0.35, TAP + 0.7))), [1.2, -0.3, -0.5]);
-    arm(hero, "l", 0.12, 1.0, 0.3, [-1.2, -0.7, -0.3]); void tapU;
-    {      // Dec 10 (oprah 2, idle at 1.0 s: after the tap both arms hung still): he celebrates the views with both fists, bouncing, until the act ends
-      const ce = seg(t, TAP + 0.7, TAP + 1.1), sw = Math.sin((t - TAP) * 9);
-      if (ce > 0) {
-        armW(hero, "r", rest.clone().lerp(new Vec(H[0] + 0.5, H[1] + 2.0 + 0.18 * sw, H[2] + 0.3), ce), [1.2, -0.6, -0.3]);
-        armW(hero, "l", new Vec(H[0] - 0.1, H[1] + 1.1, H[2] + 0.4).lerp(new Vec(H[0] - 0.35, H[1] + 2.0 - 0.18 * sw, H[2] + 0.3), ce), [-1.2, -0.6, -0.3]);
-      }
-      hero.root.position.y = H[1] + 0.08 * ce * Math.abs(Math.sin((t - TAP) * 7));
-      hero.root.position.x = H[0] + 0.2 + 0.3 * seg(t, TAP + 0.2, TAP + 0.5) * Math.sin((t - TAP - 0.2) * 6);      // Dec 10 round 2 (oprah 2: motion 0.12 at 1.0 s, between the tap and the fists): he dances in place the moment the views start
+    const rest = new Vec(H[0] + 0.45, H[1] + 1.15, H[2] + 0.5), lrest = new Vec(H[0] - 0.1, H[1] + 1.1, H[2] + 0.4);
+    // right hand: to the POST button and tap it, then the heart (double tap), then back toward the button for the next video
+    const btn = [0, (0.5 - 307 / 520) * (Hh - 0.18)], heart = [(248 / 270 - 0.5) * (W - 0.1), (0.5 - 250 / 520) * (Hh - 0.18)];
+    const toBtn = seg(tc, 0.0, TAP - 0.12), onHeart = seg(tc, TAP + 0.2, TAP + 0.5);
+    const lin = (tt: number) => cl((tt - 1.5) / (PER + TAP - 0.12 - 1.5));      // from the heart back to the button takes the whole rest of the cycle (steady 0.4 m/s: no still hover between the double tap and the next POST)
+    let r: THREE.Vector3;
+    if (tc >= 1.5) r = fng(heart[0], heart[1], 0.17).lerp(fng(btn[0], btn[1], 0.17), lin(tc));
+    else if (tc < TAP - 0.12) r = t < PER ? rest.clone().lerp(fng(btn[0], btn[1], 0.17), toBtn) : fng(heart[0], heart[1], 0.17).lerp(fng(btn[0], btn[1], 0.17), lin(tc + PER));
+    else if (tc < TAP + 0.2) r = fng(btn[0], btn[1], 0.17 * (1 - pulse(tc, TAP)));
+    else { const hv = 0.17 * (1 - Math.max(pulse(tc, TAP + 0.75), pulse(tc, TAP + 1.05))); r = fng(btn[0], btn[1], 0.17).lerp(fng(heart[0], heart[1], hv), onHeart); }
+    if (tc >= 1.5 || tc < TAP - 0.12) {      // aiming: the fingertip circles over the glass (0.07 m at 11 rad/s = 0.46 m of travel per 0.6 s) while it comes back to the button: no still hover between the heart taps and the next POST
+      const w = t * 11, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
+      r.addScaledVector(ax, 0.07 * Math.cos(w)).addScaledVector(ay, 0.07 * Math.sin(w));
     }
-    const pa = t - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps) * (1 - seg(t, TAP + 0.8, TAP + 1.1) * 0.0));
-    ct.position.copy(ph.localToWorld(new Vec(0, Hh / 2 + 0.3, 0.12))); ct.scale.setScalar(t > TAP - 0.1 ? 1 + 0.05 * Math.sin(t * 10) : 0.001);
-    fh(t, 0, 0, 0, t > TAP ? 1 : 0);
-    return { pose: "stand", t, expr: (t < TAP + 0.1 ? "grin" : t < TAP + 0.9 ? "shock" : "laugh") as Expr };   // eager -> the views explode -> laughs
+    armW(hero, "r", r, [1.2, -0.3, -0.5]);
+    // left hand: the swipe-up that throws the posted video away (drag from the lower left to the middle, 0.7 m of glass in 0.45 s), then back
+    const sw = seg(tc, 1.5, 1.95), lEnd = fng(-0.3, 0.55, 0.17), lStart = fng(-0.3, -0.3, 0.17);
+    const lh = tc < 1.5 ? (t < PER ? lrest.clone() : lEnd.clone()).lerp(lStart, seg(tc, 0, 1.5)) : tc < 1.95 ? fng(-0.3, -0.3 + 0.85 * sw, 0.02) : lEnd.clone();
+    if (tc < 1.5 || tc >= 1.95) {      // the left fingertip circles over the glass too (opposite phase) whenever it is not swiping: one of the two hands is always travelling in the picture, whichever side the lens is on
+      const w = t * 11 + PI, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
+      lh.addScaledVector(ax, 0.07 * Math.cos(w)).addScaledVector(ay, 0.07 * Math.sin(w));
+    }
+    armW(hero, "l", lh, [-1.2, -0.7, -0.3]);
+    const pa = tc - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps));
+    ct.position.copy(ph.localToWorld(new Vec(0, Hh / 2 + 0.3, 0.12))); ct.scale.setScalar(tc > TAP - 0.1 && tc < POSTED_END ? 1 + 0.05 * Math.sin(t * 10) : 0.001);
+    fh(t, 0, 0, 0, tc > TAP && tc < POSTED_END ? 1 : 0);
+    return { pose: "stand", t, expr: (tc < TAP + 0.1 ? "grin" : tc < TAP + 0.9 ? "shock" : "laugh") as Expr };   // eager -> the views explode -> laughs
   } };
 } };
 

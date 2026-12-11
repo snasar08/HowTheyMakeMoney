@@ -61,12 +61,10 @@ def test_gate_adds_head_pitch_to_the_lens_elevation():
 
 
 def test_sign_at_desk_gate_frames_sign_or_stand():
-    shot = {"chars": [{}], "act": {"kind": "sign_at_desk", "off": 1.5}, "t0": 45, "n": 44, "a": 615}      # jokic 13: act time 3.0 / 3.5 s = seated, the paper gone
-    assert aj.sit_unseen(shot) and aj.sit_errors([shot])
-    st = aj.fix_sit(shot)
-    assert not aj.sit_unseen(shot) and not aj.sit_errors([shot]) and "off" not in shot["act"] and abs(aj.start_of(shot) - st) < 1e-6
+    late = {"chars": [{}], "act": {"kind": "sign_at_desk", "off": 1.5}, "t0": 45, "n": 44, "a": 615}      # Dec 11 (L21): act time 3.0 / 3.5 s used to be seated with the paper gone; he now signs page after page, so every time from 1.3 s on shows a hand on a page
+    assert not aj.sit_unseen(late) and not aj.sit_errors([late])
     early = {"chars": [{}], "act": {"kind": "sign_at_desk"}, "t0": 10, "n": 42, "a": 0}      # messi 0: act time 0.33 / 1.17 s = he has just sat, the paper blank and out of the close frame
-    assert aj.sit_unseen(early)
+    assert aj.sit_unseen(early) and aj.sit_errors([early])
     aj.plan([early])
     assert not aj.sit_unseen(early)
     assert not aj.sit_unseen({"chars": [{}], "act": {"kind": "raise_trophy"}, "t0": 0, "n": 40, "a": 0})
@@ -74,12 +72,12 @@ def test_sign_at_desk_gate_frames_sign_or_stand():
     assert any(f["rule"] == "sit_window" for f in qg.check_plan([{**early, "act": {"kind": "sign_at_desk"}, "t0": 10}], True, 0))
 
 
-def test_act_stands_up_after_the_paper_leaves():
+def test_act_keeps_signing_page_after_page():
     src = (SRC / "acts/live.ts").read_text(encoding="utf-8")
-    m = re.search(r"const T1 = ([\d.]+), T2 = ([\d.]+), T3 = ([\d.]+);", src)
-    t1, t2, t3 = (float(x) for x in m.groups())
+    m = re.search(r"const T1 = ([\d.]+), PG = ([\d.]+), WR = ([\d.]+);", src)
+    t1, pg, wr = (float(x) for x in m.groups())
     w, lo, hi, stand = aj.SIT_WORK["sign_at_desk"]
-    assert (t1, t2) == (1.0, 3.0) and t2 < t3 <= stand and lo >= t1 + 0.25 and hi <= t2
+    assert t1 == 1.0 and wr < pg and lo >= t1 + 0.25 and hi >= 6.5 and stand >= 6.5      # signing / flicking the page for the whole usable window, no standing cheer
 
 
 def test_renderer_sweeps_the_camera_off_blockers():

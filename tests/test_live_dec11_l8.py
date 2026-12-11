@@ -51,7 +51,7 @@ def test_shoot_repeats_and_raise_trophy_celebrates_so_no_tail_is_idle():
     sp = (SRC / "acts/sports.ts").read_text(encoding="utf-8")
     assert "const LOOP = 2.1;" in sp and "tick(t0) {" in sp
     lv = (SRC / "acts/live.ts").read_text(encoding="utf-8")
-    assert "cel = seg(t, D + 0.4, D + 0.8)" in lv and "both fists pump on" in lv
+    assert "const A = 0.6, CY = 3.2;" in lv and "POLISH" in lv      # L21: raise_trophy is a 3.2 s lift / pump / lower / polish cycle that repeats, nothing is set down
 
 
 def test_name_plate_is_as_wide_as_its_letters_and_text_boxes_are_judged():

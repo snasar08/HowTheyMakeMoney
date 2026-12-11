@@ -26,11 +26,11 @@ def test_mention_pops_dodge_the_face_as_one_group():
 
 def test_slap_card_travels_from_the_slap_on():
     s = _t("acts/live.ts")
-    assert "seg(t, T2 - 0.1, T2 + 0.15)" in s      # the side-step starts at the slap, not with the fist
+    assert "const T1 = 0.9, T2 = 1.7, T3 = T2 + 0.4, PERC = 0.9;" in s and "const EXTRA = 8" in s      # L21: no fist pump, no idle: after the slap he slaps one more card every 0.9 s, the body keeping abreast of the slot
 
 
 def test_trophy_rises_beside_the_head_and_guitar_neck_stays_low():
-    assert "p.x += 0.62 * Math.sin(PI * lift)" in _t("acts/live.ts")
+    assert "p.x += 0.62 * Math.sin(PI * seg(u, 0, 0.9))" in _t("acts/live.ts")
     c = _t("acts/creator.ts")
     assert "mount.rotation.z = 0.16;" in c and "mount.rotation.z = 0.16 + 0.03 * st;" in c
 

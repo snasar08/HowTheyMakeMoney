@@ -147,7 +147,7 @@ def test_variant_changes_geometry_inputs_and_same_brand_changes_camera(tmp_path)
 def test_round3_trophy_celebration_and_whips():
     from pathlib import Path as P
     ts = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
-    assert "raise_trophy" in ts and "LIFTS it overhead" in ts and "SETS it down" in ts            # lift overhead, then set it on the shelf
+    assert "raise_trophy" in ts and "LIFTS it beside his head" in ts and "POLISHES it" in ts            # lift overhead, pump, polish, repeat
     assert "trophy_lift" not in room_kits.LIVE_MOVING_ACTS and "raise_trophy" in room_kits.LIVE_MOVING_ACTS
     s = json.loads(json.dumps(SCRIPT))
     for act in ("trophy_lift", "goal_celebrate", "arms_wide_big"):
