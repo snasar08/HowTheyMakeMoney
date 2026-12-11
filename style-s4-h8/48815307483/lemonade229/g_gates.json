@@ -1,0 +1,47 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 0,
+   "frame": 5,
+   "detail": "a forearm shows 2.3 x the hand's size on screen (18% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "work_hidden",
+   "shot": 18,
+   "frame": 643,
+   "detail": "his head (nearer the camera) covers 12% of the step object (> 10%)"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 9,
+   "frame": 277,
+   "detail": "his head sits where it did in shot 4 (centre -0.40,0.34 vs -0.40,0.34; size 0.24 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 495,
+   "detail": "looks like shot 4: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 4,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (120 s left, a round takes 464 s)"
+}
