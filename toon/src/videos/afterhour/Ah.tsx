@@ -94,15 +94,16 @@ const shotsFor = (p: AhProps): AhShot[] => {
   return p.shots ?? DEMO;
 };
 /** Dec 7 (Sam, Taylor: walls of giant fan heads): the crowd POV and the wide are HIGH angles from the back of the hall; the fans are LOW silhouettes (their head tops solved onto the bottom quarter of the frame) and the singer stands in the upper middle, face clear */
-export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1, wr?: { a?: number; k?: number; h?: number; sx?: number }): { from: V3; look: V3 } => {
+export const picRig = (pic: string, hx: number, hb: number, hz: number, sd = 1, wr?: { a?: number; k?: number; h?: number; sx?: number }, lift = 0): { from: V3; look: V3 } => {   // Dec 10: `lift` = metres the look target rises, so the hero stands LOWER in the frame (a carded wide: the figure card needs a free top band, 3 cards sat on his face at 41% hero height)
   const bx = wr ? 0 : pic === "crowd" ? 0.3 : 3.2 * sd, by = pic === "crowd" ? 5.4 : 4.2, bz = wr ? (pic === "crowd" ? 8.8 : 8.06) : pic === "crowd" ? 8.8 : 7.4, ly = pic === "crowd" ? 0.55 : 0.7, lz = pic === "crowd" ? 0 : -0.3;
-  if (!wr) return { from: [hx + bx, hb + by, hz + bz], look: [hx, hb + ly, hz + lz] };
+  if (!wr) return { from: [hx + bx, hb + by, hz + bz], look: [hx, hb + ly + lift, hz + lz] };
   const a = wr.a ?? 0, k = wr.k ?? 1, h = wr.h ?? 1, sx = wr.sx ?? 0, c = Math.cos(a), sn = Math.sin(a);      // Dec 8: azimuth a round the hero, distance k, height h, and the look target slid sideways by sx (he stands off-centre)
   const ox = (bx * c + bz * sn) * k, oz = (-bx * sn + bz * c) * k, from: V3 = [hx + ox, hb + by * h, hz + oz], fl = Math.hypot(ox, oz) || 1, rx = oz / fl, rz = -ox / fl;
-  return { from, look: [hx + rx * sx * 0.42 * k * 3.0, hb + ly, hz + lz + rz * sx * 0.42 * k * 3.0] };
+  return { from, look: [hx + rx * sx * 0.42 * k * 3.0, hb + ly + lift, hz + lz + rz * sx * 0.42 * k * 3.0] };
 };
 /** solves where a fan of height `topY` must stand so that his head top lands on NDC y = ty in this camera (fans differ in height: each is solved on its own); `row` = lateral positions across the frame */
-const FAN_MIN_DEPTH = 2.0;      // metres from the lens: nearer than this a fan fills the picture
+const CARD_LIFT = 0.6;      // Dec 10: a carded wide looks 0.6 m higher (the hero stands ~0.3 NDC lower): jokic 5 / 12, oprah 11 had the figure card over 11-55% of his face
+const FAN_MIN_DEPTH = 3.0;      // Dec 10 (taylor 1: one fan at 2.1 m covered 22% of the frame = bystander_big): 3 m (was 2)      // metres from the lens: nearer than this a fan fills the picture
 const fanSolver = (rig: { from: V3; look: V3 }, fov: number) => {
   const cam = new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 100); cam.position.set(...rig.from); cam.lookAt(...rig.look); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
   const fx = rig.look[0] - rig.from[0], fz = rig.look[2] - rig.from[2], fl = Math.hypot(fx, fz), f: [number, number] = [fx / fl, fz / fl], rt: [number, number] = [-f[1], f[0]], tf = Math.tan((fov * Math.PI) / 360);
@@ -394,7 +395,7 @@ const build = (k: number, s: AhShot): Built => {
   let crowdG: THREE.Group | undefined;
   if (s.crowd && chars[s.subject ?? 0]) {      // Dec 7: an audience (backs to the lens) as LOW silhouettes: head tops on the bottom quarter of THIS picture's frame (fanSpots solves them from the real camera)
     const hp0 = chars[s.subject ?? 0].root.position, rr = seeded(900 + k); crowdG = new THREE.Group(); crowdG.name = "stage_crowd"; root.add(crowdG);
-    const rg = picRig(s.pic === "crowd" ? "crowd" : "wide", hp0.x, hp0.y, hp0.z, (s.pk ?? 0) % 2 ? -1 : 1, s.wr), sv = fanSolver(rg, 44), probe0 = addExtra(crowdG, { x: 0, z: 0, ry: Math.PI, role: "fan", r: seeded(1), pose: "stand" }); probe0.root.updateMatrixWorld(true);
+    const rg = picRig(s.pic === "crowd" ? "crowd" : "wide", hp0.x, hp0.y, hp0.z, (s.pk ?? 0) % 2 ? -1 : 1, s.wr, s.pic === "wide" && s.cards?.length ? CARD_LIFT : 0), sv = fanSolver(rg, 44), probe0 = addExtra(crowdG, { x: 0, z: 0, ry: Math.PI, role: "fan", r: seeded(1), pose: "stand" }); probe0.root.updateMatrixWorld(true);
     const top0 = new THREE.Box3().setFromObject(probe0.root).max.y - hp0.y; crowdG.remove(probe0.root); (crowdG.userData.extras as unknown[]).pop();
     [-0.9, -0.8].forEach((ty, ri) => { const d0 = sv.depth(hp0.y + top0 * 1.05, ty); if (d0 < FAN_MIN_DEPTH) return;      // Dec 9 (Taylor 6, shot 7): a low / close camera cannot put a head top that low at a sane distance: its fans would stand at the lens and rise to -0.44 / cover 20% of the frame, so that row is left out (a crowd POV keeps only LOW silhouettes)
       const hw = sv.halfW(d0) * 1.1, n = Math.max(3, Math.round((2 * hw) / 0.8));
@@ -664,7 +665,7 @@ const Inner: React.FC = () => {
     if (ss.pic && subj && bb.chars[ss.subject ?? 0]) {      // Dec 7 LIVE picture cycle: five really different pictures of one moment, solved from the hero's real position (and the real piece for "prop")
       const ch0 = bb.chars[ss.subject ?? 0], rp = ch0.root.position, hx = rp.x, hz = rp.z, hb = rp.y, kind = ss.act?.kind ?? "", mo = ch0.mouth(), odd = (ss.pk ?? 0) % 2;
       let from: V3, look: V3;
-      if (ss.pic === "wide" || ss.pic === "crowd" || ss.pic === "mid") { const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, ss.wr); from = rg.from; look = rg.look; }
+      if (ss.pic === "wide" || ss.pic === "crowd" || ss.pic === "mid") { const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, ss.wr, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look; }
       else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
         ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
         const hc = hbx.isEmpty() ? new THREE.Vector3(mo.x, mo.y + 0.25, mo.z) : hbx.getCenter(new THREE.Vector3()), hs = hbx.isEmpty() ? new THREE.Vector3(0.9, 0.9, 0.9) : hbx.getSize(new THREE.Vector3()), tf0 = Math.tan((fovOf(ss) * Math.PI) / 360);
@@ -992,6 +993,24 @@ const Inner: React.FC = () => {
   if (s.noWallText) b.root.traverse((o) => { if (o.userData.walltext) o.visible = false; });      // the gate autofix hides a wall name a close shot can only show half of (Dec 9: BEFORE the clip pass: the old line ran after it and re-showed the half-hidden names, so Messi's cut signs reached the still and the probe)
   hideClippedWallText(scene, cam);   // wall text / badge plates are whole or absent
   if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; });      // Dec 7: a close picture never shows half of an act popup
+  if (b.cardMs?.length && hero && !s.hud && !s.act?.pins && (!s.insert || s.pic) && !b.pov3) {   // Dec 10 final card guard (jokic 5 / 12, oprah 11: 11-55% of the face under a card in a wide): the gate's own face rectangle, measured AFTER every camera / pose change of this frame; a card that touches it slides up into the free band, else it is not drawn in this picture (the figure card stays on the line's other cuts)
+    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+    const fbg = faceNdc(hero, cam, FACE_R + 0.03);
+    if (fbg) {
+      const fwg = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), upg = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), tfg = Math.tan((cam.fov * Math.PI) / 360), fag = Math.max(1e-6, (fbg[2] - fbg[0]) * (fbg[3] - fbg[1])), hvg = new THREE.Vector3();
+      const rectG = (m: THREE.Object3D) => { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); let x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+        for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { hvg.set(x, y, z).project(cam); x0 = Math.min(x0, hvg.x); x1 = Math.max(x1, hvg.x); y0 = Math.min(y0, hvg.y); y1 = Math.max(y1, hvg.y); }
+        return [x0, y0, x1, y1]; };
+      const hitG = (a: number[]) => Math.max(0, Math.min(a[2], fbg[2]) - Math.max(a[0], fbg[0])) * Math.max(0, Math.min(a[3], fbg[3]) - Math.max(a[1], fbg[1])) / fag;
+      for (const m of b.cardMs as THREE.Object3D[]) {
+        if (!m.visible) continue;
+        let r = rectG(m); if (hitG(r) <= 0.02) continue;
+        const dep = Math.max(1, m.position.clone().sub(cam.position).dot(fwg)), dy = fbg[3] + 0.02 - r[1];
+        if (r[3] + dy <= 0.97) { m.position.addScaledVector(upg, dy * dep * tfg); r = rectG(m); }
+        if (hitG(r) > 0.02) { m.userData.hide = true; m.visible = false; }
+      }
+    }
+  }
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
     probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins });
   }
