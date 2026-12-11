@@ -715,7 +715,14 @@ const Inner: React.FC = () => {
         const rg = picRig(ss.pic === "mid" ? "wide" : ss.pic, hx, hb, hz, (ss.pk ?? 0) % 2 ? -1 : 1, wrF, ss.pic === "wide" && ss.cards?.length ? CARD_LIFT : 0); from = rg.from; look = rg.look;
         { let wkP: THREE.Vector3 | null = null; bb.root.traverse((o) => { if (!wkP && o.userData.work) { o.updateWorldMatrix(true, false); wkP = o.getWorldPosition(new THREE.Vector3()); } });      // Dec 11 (L13, cloud 48770963313 messi 1: sit_idle, the signing paper 0.0% of a seated wide, the desk beside him off the frame edge): a shot whose act has a WORK piece trucks the picture camera sideways so the piece is in the frame beside him (hero and paper both inside +-0.8)
           if (wkP) { const px = (wkP as THREE.Vector3).x - hx, pz = (wkP as THREE.Vector3).z - hz, vx = look[0] - from[0], vz = look[2] - from[2], vl = Math.hypot(vx, vz) || 1, sh = 0.6 * (px * (vz / vl) + pz * (-vx / vl));
-            from = [from[0] + (vz / vl) * sh, from[1], from[2] + (-vx / vl) * sh]; look = [look[0] + (vz / vl) * sh, look[1], look[2] + (-vx / vl) * sh]; } } }
+            // Dec 11 (L15, cloud 48784326267 jokic 13 no_person: a CLOSE mid (wr.k 0.45) trucked the full 0.6 x the piece offset, the lens slid past him and the frame showed two trophies, nobody in it): the truck is cut back until the whole skull box stays inside +-0.8 of the frame
+            const skT = ch0.root.userData.skull as THREE.Object3D | undefined; let tt = 1;
+            if (skT) { ch0.root.updateMatrixWorld(true); const sb = new THREE.Box3().setFromObject(skT), tc = new THREE.PerspectiveCamera(fovOf(ss), 1080 / 1920, 0.1, 400), pv = new THREE.Vector3();
+              const okT = (t: number) => { const ox = (vz / vl) * sh * t, oz = (-vx / vl) * sh * t; tc.position.set(from[0] + ox, from[1], from[2] + oz); tc.lookAt(look[0] + ox, look[1], look[2] + oz); tc.updateProjectionMatrix(); tc.updateMatrixWorld(true);
+                for (const X of [sb.min.x, sb.max.x]) for (const Y of [sb.min.y, sb.max.y]) for (const Z of [sb.min.z, sb.max.z]) { pv.set(X, Y, Z).project(tc); if (pv.z > 1 || Math.abs(pv.x) > 0.8) return false; } return true; };
+              tt = 0; for (const t of [1, 0.8, 0.6, 0.4, 0.2]) if (okT(t)) { tt = t; break; } }
+            const shT = sh * tt;
+            from = [from[0] + (vz / vl) * shT, from[1], from[2] + (-vx / vl) * shT]; look = [look[0] + (vz / vl) * shT, look[1], look[2] + (-vx / vl) * shT]; } } }
       else if (ss.pic === "face") {      // Dec 7 (Sam, Taylor: the camera sat on the mic, the head cut at the top): the head sits FULLY inside the frame with headroom: solved from the real skull box (the camera follows him when he sways)
         ch0.root.updateMatrixWorld(true); const sk = ch0.root.userData.skull as THREE.Object3D | undefined, hbx = sk ? new THREE.Box3().setFromObject(sk) : new THREE.Box3();
         const hc = hbx.isEmpty() ? new THREE.Vector3(mo.x, mo.y + 0.25, mo.z) : hbx.getCenter(new THREE.Vector3()), hs = hbx.isEmpty() ? new THREE.Vector3(0.9, 0.9, 0.9) : hbx.getSize(new THREE.Vector3()), tf0 = Math.tan((fovOf(ss) * Math.PI) / 360);
