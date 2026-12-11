@@ -1,0 +1,112 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.093 m / 0.6 s, body 0.33 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0.1 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 478,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.22 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "mid cut: arms 0.105 m / 0.6 s (body-relative), body 0.92 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 17.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 383,
+   "detail": "shot 7 looks like shot 1: blurred-picture difference 26.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 1: blurred-picture difference 30.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 56.349999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 4,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     0,
+     1,
+     9,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     7,
+     11
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'field' of his world",
+    "shot 11: repeated picture - moved to the zone 'field' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 0: IDLE - not in the act_motion table: the take moved on to 0.9 s",
+    "shot 1: IDLE - not in the act_motion table: the take moved on to 2.2 s",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 0.5 s",
+    "shot 16: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 0: the fix is undone - it would break plan rule 'sit_window' at shot 0",
+    "shot 11: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 11",
+    "shot 16: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 4: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 7: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     0,
+     1,
+     9,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     7,
+     11
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (7 fails) than round 0 (7): the props, verdict and stills of round 0 are kept"
+}
