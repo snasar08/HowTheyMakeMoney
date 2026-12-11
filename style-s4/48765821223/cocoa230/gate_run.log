@@ -1,0 +1,270 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 14 s of 1920 s
+bundle 32.9s
+bundle 43.0s
+bundle 51.0s
+still 15 21.2s
+still 11 36.1s
+still 13 30.2s
+still 41 33.1s
+still 36 27.5s
+still 30 36.1s
+still 67 28.8s
+still 59 27.4s
+still 49 33.9s
+still 91 34.7s
+still 82 33.2s
+still 113 32.2s
+still 68 34.8s
+still 105 30.2s
+still 91 30.0s
+still 135 34.4s
+bundle 13.1s
+still 126 32.0s
+still 117 27.1s
+bundle 10.8s
+bundle 10.8s
+still 13 26.4s
+still 18 28.7s
+still 18 32.9s
+still 35 32.5s
+still 45 31.7s
+still 49 31.0s
+still 62 33.7s
+still 70 37.0s
+still 80 28.1s
+still 92 34.8s
+still 95 33.5s
+still 111 30.1s
+still 122 28.6s
+still 142 31.0s
+still 120 35.0s
+still 152 31.0s
+bundle 11.2s
+still 170 33.2s
+still 145 32.2s
+bundle 10.4s
+bundle 9.2s
+still 15 25.5s
+still 18 28.3s
+still 15 31.8s
+still 40 32.8s
+still 49 32.5s
+still 41 29.1s
+still 65 36.1s
+still 80 28.8s
+still 70 29.8s
+still 90 34.0s
+still 108 30.8s
+still 101 29.2s
+still 118 30.2s
+still 134 29.4s
+still 132 29.7s
+still 149 31.3s
+still 160 30.5s
+still 163 31.6s
+bundle 12.0s
+bundle 8.8s
+bundle 9.5s
+still 18 26.0s
+still 59 34.6s
+still 24 32.7s
+still 46 33.1s
+still 65 29.2s
+still 158 36.6s
+still 71 29.4s
+still 106 33.6s
+still 257 34.7s
+still 96 29.9s
+still 171 32.9s
+still 356 33.8s
+still 121 31.4s
+still 252 34.0s
+still 420 28.5s
+still 146 31.2s
+bundle 12.7s
+still 461 25.5s
+still 333 30.0s
+bundle 7.6s
+still 48 20.9s
+still 24 23.0s
+still 129 21.7s
+still 89 22.6s
+still 186 23.1s
+still 170 23.2s
+still 227 21.5s
+still 251 21.2s
+still 268 21.8s
+still 332 22.7s
+still 309 22.4s
+still 413 15.6s
+bundle 4.6s
+still 48 12.8s
+bundle 7.3s
+bundle 7.9s
+bundle 8.1s
+still 18 26.4s
+still 18 31.3s
+still 18 33.4s
+still 49 34.8s
+still 48 31.2s
+still 49 32.0s
+still 80 30.9s
+still 78 31.4s
+still 80 32.4s
+still 108 27.4s
+still 111 30.8s
+still 111 31.5s
+still 138 32.8s
+still 142 31.9s
+still 142 30.9s
+still 168 35.9s
+still 173 35.0s
+still 173 33.3s
+bundle 5.2s
+still 15 12.5s
+still 40 12.4s
+still 65 12.4s
+[shot_search] round 0: 84 candidates (85 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 9, 10, 11, 12, 13]
+[shot_search] round 1: 33 candidates (106 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 9, 10, 11, 12, 13]
+[shot_search] {"changed": [1, 2, 3, 4, 8, 10, 11, 12, 14, 15, 16], "unresolved": [4, 6, 8, 9, 10, 11, 12, 13], "rounds": 2, "stopped": "deadline in round 1: 33 of 45 candidates affordable", "renders": 106, "cached": 0, "failed": 0, "skipped": 12, "seconds": 1245.4, "per_still": 32.6}
+[budget] search done: 1259 s of 1920 s
+bundle 4.5s
+still 5 11.7s
+still 13 11.7s
+still 27 13.6s
+still 34 13.4s
+still 48 11.2s
+still 57 11.3s
+still 73 12.5s
+still 81 12.8s
+still 97 12.8s
+still 108 12.9s
+still 126 12.6s
+still 135 12.9s
+still 152 12.9s
+still 163 12.8s
+still 182 13.5s
+still 191 13.6s
+still 208 12.2s
+still 219 12.2s
+still 238 12.3s
+still 247 12.3s
+still 265 12.5s
+still 276 12.7s
+still 295 11.6s
+still 304 11.7s
+still 338 12.8s
+still 373 13.0s
+still 423 11.3s
+still 437 11.3s
+still 474 12.7s
+still 502 12.6s
+still 545 12.6s
+still 559 12.8s
+still 596 12.6s
+still 624 12.7s
+[gates] deadline before autofix round 1 (170 s left, a round takes 430 s)
+[budget] gate done: 1690 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 373,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.2
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.2
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.437
+    }
+   ]
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 13,
+   "frame": 437,
+   "detail": "a forearm shows 2.0 x the hand's size on screen (16% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 97,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.150 / 0.150 m, width 0.26 / 0.25 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 208,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.524 / 0.524 m, width 0.46 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 265,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.524 / 0.524 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 423,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.150 / 0.150 m, width 0.24 / 0.25 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 238,
+   "detail": "insert has the same surface + backdrop as the insert of shot 6 3 shots earlier: colour-histogram intersection 0.66 > 0.62"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 295,
+   "detail": "insert has the same surface + backdrop as the insert of shot 9 2 shots earlier: colour-histogram intersection 0.66 > 0.62"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 338,
+   "detail": "same composition as shot 5 (looks like shot 5): his head box (0.14, 0.34, 0.27) vs (-0.4, 0.34, 0.24) mirror-folded, camera 4 vs 3 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 545,
+   "detail": "same composition as shot 5 (looks like shot 5): his head box (-0.4, 0.34, 0.21) vs (-0.4, 0.34, 0.24) mirror-folded, camera 2 vs 3 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 596,
+   "detail": "same composition as shot 1 (looks like shot 1): his head box (0.14, 0.08, 0.24) vs (-0.14, 0.08, 0.27) mirror-folded, camera 12 vs 12 deg up, the same rect table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 11,
+  "jersey_colour_warnings": 0
+ }
+}
