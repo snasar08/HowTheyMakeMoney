@@ -1,0 +1,75 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "repeated_shot"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "kind": "act",
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "head_edge",
+    "similar_shot"
+   ],
+   "tried": 90
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "wide",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 73
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "wide",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.8,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 0.6,
+  "5": 0.0,
+  "6": 0.0,
+  "7": 3.0
+ },
+ "final_fails": [],
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 16,
+ "ok": false
+}
