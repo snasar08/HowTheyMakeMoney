@@ -3051,15 +3051,18 @@ def live_type_candidates(shots: list, i: int, k: int = 12) -> list:
             if s.get("cards") or framing_rules.pair_cut(s) or framing_rules.card_room_needed(s):
                 continue
             desk = kind in ("sign_at_desk", "slap_card", "type_code")
-            for side, kk, bg, pos in live_cam_pool(kind):
-                if (side in {-x for x in nsides} or not nsides) and (side * bg, kk, pos) != (float((s.get("alt") or {}).get("yaw") or 0.0), (s.get("alt") or {}).get("k"), (s.get("alt") or {}).get("dx")):
+            pool = list(live_cam_pool(kind))
+            if len(nsides) == 2:      # neighbours on BOTH sides: only a frontal camera (|yaw| under TYPE_SIDE_DEAD) is on neither of their sides
+                pool += [(1, kk, 0.05, pos) for kk in LIVE_SIZES for pos in LIVE_POS if (kind not in LIVE_PARTNER_ACTS or (pos == 0.0 and kk >= 0.72))]
+            for side, kk, bg, pos in pool:
+                if (side in {-x for x in nsides} or not nsides or (len(nsides) == 2 and bg < TYPE_SIDE_DEAD)) and (side * bg, kk, pos) != (float((s.get("alt") or {}).get("yaw") or 0.0), (s.get("alt") or {}).get("k"), (s.get("alt") or {}).get("dx")):
                     c = copy.deepcopy(s)
                     for q in ("pic", "wr", "fr", "pk", "pw", "award", "obj_line", "crowd", "cam"):
                         c.pop(q, None)
                     c["insert"] = False
                     c["alt"] = {"k": kk, "yaw": max(-0.28, min(0.28, side * bg)) if desk else side * bg, "dy": LIVE_DY.get(kk, 0.1), "dx": pos}
                     c.pop("insert", None)
-                    out.append((1 + abs(pos) + (0.5 if bg < 0.5 else 0.0), c))
+                    out.append((1 + abs(pos) + (0.5 if bg < 0.5 else 0.0) - (0.9 if bg < TYPE_SIDE_DEAD else 0.0), c))      # (a frontal camera first: with a neighbour on each side it is the only one told apart from both)
             continue
         if ptype in TYPE_PIC_MAX and sum(1 for j, x in enumerate(shots) if j != i and x.get("pic") == ptype) >= TYPE_PIC_MAX[ptype]:      # (a reel is not a wall of close-ups)
             continue
