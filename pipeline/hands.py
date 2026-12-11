@@ -147,6 +147,51 @@ def _vessel_of(script: dict) -> str:
             return m.group(1)
     return ""
 
+# Dec 11 (hands2h: tea boxes with a badge on the shelf behind a LEMONADE stand): the room's shelf / counter stock comes from the recipe's drink / food, never one fixed "tea shop" look
+STOCK_RX = [(r"lemonade|lemon|squash|punch|iced", ["lemon", "pitcher", "sugar"]),
+            (r"hot chocolate|cocoa", ["cocoa", "marshmallow", "mugs"]),
+            (r"coffee|latte|espresso|mocha", ["coffee", "mugs", "sugar"]),
+            (r"\btea\b|matcha|chai", ["teabox", "tin", "cups"]),
+            (r"sandwich|toast|grilled cheese|bread", ["bread", "cheese", "butter"]),
+            (r"paper plane|airplane|glider|origami", ["paper", "books"])]
+STOCK_FALLBACK = ["pack"]                                                      # a topic with no recipe (debit tap, ...): the brand's own packs
+STOCK_FOREIGN = {"teabox": r"\btea\b|matcha|chai", "tin": r"\btea\b|matcha|chai|cocoa|sugar|flour|coffee", "lemon": r"lemon|lime|juice|squash|punch|lemonade", "pitcher": r"lemonade|squash|punch|iced|pitcher|jug",
+                 "cocoa": r"cocoa|chocolate", "marshmallow": r"cocoa|chocolate|marshmallow", "coffee": r"coffee|latte|espresso|mocha", "bread": r"sandwich|toast|bread|cheese", "cheese": r"sandwich|toast|bread|cheese|pizza"}
+
+
+def _topic_text(script: dict) -> str:
+    """what the recipe is about: title + the serve step's object first, then every hands object (the drink / food the steps name)"""
+    parts = [str(script.get("title") or ""), str(script.get("company") or "")]
+    for sc in script.get("scenes") or []:
+        for t in (sc.get("toon") or []) if isinstance(sc, dict) else []:
+            if isinstance(t, dict):
+                parts.append(str(t.get("hands") or ""))
+    return " ".join(parts).lower()
+
+
+def shelf_stock(script: dict) -> list[str]:
+    """the item kinds the room's shelves / counter hold: lemonade -> lemons, a pitcher, sugar; cocoa -> cocoa tins, marshmallows, mugs; tea -> tea boxes, tins, cups; (acts/hands.ts stockItem draws each)"""
+    serve, rest = [], []
+    for sc in script.get("scenes") or []:
+        for t in (sc.get("toon") or []) if isinstance(sc, dict) else []:
+            if isinstance(t, dict):
+                (serve if str(t.get("step") or "") == "serve" else rest).append(str(t.get("hands") or ""))
+    for txt in [str(script.get("title") or ""), " ".join(serve), str(script.get("company") or ""), " ".join(rest)]:      # the title / the served drink decide, so a lemon slice in a TEA does not stock a lemonade stand
+        hit = next((list(k) for rx, k in STOCK_RX if re.search(rx, txt.lower())), None)
+        if hit:
+            return hit
+    return list(STOCK_FALLBACK)
+
+
+def stock_problem(stock: list, topic: str) -> str:
+    """"" when every shelf item belongs to the topic, else the foreign item: a tea box on a lemonade stand's shelf"""
+    t = str(topic or "").lower()
+    for k in stock or []:
+        rx = STOCK_FOREIGN.get(k)
+        if rx and not re.search(rx, t):
+            return f"shelf stock '{k}' has nothing to do with this topic ({t[:40]!r})"
+    return ""
+
 
 def hands_theme(script: dict) -> dict:
     """The topic's own look. Brand block from the script writer wins (name, colours, props, wall text, hq); a topic-derived fallback fills what is missing."""
@@ -179,7 +224,7 @@ def hands_theme(script: dict) -> dict:
     hero = {"skin": sk, "hair": ("short", "buzz", "curly", "long", "quiff")[_h(slug + "hair") % 5], "hair_color": HAIRS[_h(slug + "hc") % len(HAIRS)], "beard": "none",
             "outfit": ("hoodie", "tee")[_h(slug + "fit") % 2], "shirt": prim.lstrip("#"), "pants": "2b2f3a", "shoes": "f4f4f4", "chest": "", "trim": acc.lstrip("#"), "height": 1.0}
     return {"name": name, "set": st, "style": style, "table": _mix(prim, "#000000", 0.45), "top": _mix(acc, "#d9c9a8", 0.55) if style != "bench" else _mix("#e8ecf2", prim, 0.15),
-            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "vessel": vessel, "jug": jug, "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
+            "mat": prim, "accent": acc, "accent2": acc2, "deco": props[:3], "text": text, "name": name[:24], "seed": sd % 100000, "centerpiece": cp, "details": det[:3], "props": [t for t in things if t != cp][:2], "walls": wall[:2], "vessel": vessel, "jug": jug, "stock": shelf_stock(script), "topic": _topic_text(script)[:160], "tcol": "#ffffff" if _lum(prim) < 0.62 else "#10131c", "hero": hero}
 
 
 def item_of(obj: str, theme_item: str = "coin") -> str:
@@ -258,6 +303,8 @@ def act_for(sc: dict, theme: dict) -> dict:
     arg = {k: theme[k] for k in ("table", "top", "mat", "accent", "accent2", "deco", "style", "text", "tcol", "name", "seed", "centerpiece", "details", "props", "walls")}
     if theme.get("vessel"):
         arg["vessel"] = theme["vessel"]
+    arg["stock"] = list(theme.get("stock") or STOCK_FALLBACK)
+    arg["topic"] = str(theme.get("topic") or "")
     line = re.sub(r"\s+", " ", str(sc.get("text") or sc.get("line") or sc.get("narration") or "")).strip()[:140]
     arg.update(line=line, **({"reveal": "teabag"} if kind == "open" and re.search(r"tea ?bag", line, re.I) else {}))        # the sentence: the room keeps only props it names; a box that "takes out a tea bag" shows the bag coming out
     if kind == "pour":
@@ -594,6 +641,9 @@ def hands_problems(shots: list) -> list[str]:
             out.append(f"shot {i}: view {v} breaks the camera rules (close-ups: both shoulders + hands in frame, work area >= 8%; mids: whole head with headroom; top-down pitch 60-85, roll 0)")
         if (k.endswith("_mid")) != (v in MID_VIEWS + WIDE_VIEWS):
             out.append(f"shot {i}: {k} used with view {v}")
+        why_s = stock_problem((s["act"].get("arg") or {}).get("stock") or [], (s["act"].get("arg") or {}).get("topic") or drink_)
+        if why_s and not any("shelf stock" in o for o in out):
+            out.append(f"shot {i}: wrong_stock: {why_s}")
         why_ = vessel_problem(k, s["act"].get("arg") or {}, drink_)
         if why_:
             out.append(f"shot {i}: wrong_vessel: {why_}")

@@ -150,6 +150,10 @@ def check_hands(script: dict) -> tuple[list, str | None]:
                     out.append(dict(kind="no_hand_act" if why.startswith("no act") else "no_hand_model", name=f"{e.get('step')}/{e.get('hands')}", where=f"scene {si} line {k}", why=why))
             else:
                 out.append(dict(kind="no_hand_act", name="-", where=f"scene {si} line {k}", why="toon dict has no step / hands tag"))
+    if hasattr(h, "shelf_stock") and hasattr(h, "stock_problem"):      # Dec 11: the room's shelf stock must belong to the recipe (a tea box on a lemonade stand's shelf)
+        why = h.stock_problem(h.shelf_stock(script), h._topic_text(script))
+        if why:
+            out.append(dict(kind="wrong_stock", name="shelf", where="room dressing", why=why))
     return out, None
 
 

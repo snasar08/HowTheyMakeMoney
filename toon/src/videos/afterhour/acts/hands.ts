@@ -62,12 +62,12 @@ const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
 export type HTheme = { obj?: string; table?: string; top?: string; mat?: string; accent?: string; accent2?: string; deco?: string[]; liquid?: string; item?: string; style?: string; text?: string; num?: string; tcol?: string;
-  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; vessel?: string; nosign?: number; bg?: string; pkg?: string; target?: string; noextra?: number };
+  name?: string; seed?: number; centerpiece?: string; details?: string[]; props?: string[]; walls?: string[]; kit?: string; view?: string; var?: number; line?: string; reveal?: string; spot?: string; surf?: string; lay?: number; vessel?: string; nosign?: number; bg?: string; pkg?: string; target?: string; noextra?: number; stock?: string[]; topic?: string };
 const TH = (c: ActCtx): Required<HTheme> => {
   const a = (c.arg ?? {}) as HTheme;
   return { obj: a.obj ?? "", table: a.table ?? "#8a6a4a", top: a.top ?? "#c79a62", mat: a.mat ?? "#2b6cb0", accent: a.accent ?? "#f2b630", accent2: a.accent2 ?? "#35e08a",
     deco: a.deco ?? ["mug", "plant"], liquid: a.liquid ?? "#6b3f1d", item: a.item ?? "coin", style: a.style ?? "wood", text: a.text ?? "", num: a.num ?? "", tcol: a.tcol ?? "#ffffff",
-    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "", vessel: a.vessel ?? "", pkg: a.pkg ?? "", target: a.target ?? "", noextra: a.noextra ?? 0 };
+    name: a.name ?? "", seed: a.seed ?? 1, centerpiece: a.centerpiece ?? "", details: a.details ?? [], props: a.props ?? [], walls: a.walls ?? [], kit: a.kit ?? "desk", view: a.view ?? "", var: a.var ?? 0, line: a.line ?? "", reveal: a.reveal ?? "", spot: a.spot ?? "table", surf: a.surf ?? "mat", lay: a.lay ?? -1, nosign: a.nosign ?? 0, bg: a.bg ?? "", vessel: a.vessel ?? "", pkg: a.pkg ?? "", target: a.target ?? "", noextra: a.noextra ?? 0, stock: a.stock ?? ["pack"], topic: a.topic ?? "" };
 };
 const TY = 0.86;   // table top height
 const label = (txt: string, w: number, h: number, bg: string, fg: string, px = 96) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(512, Math.round(512 * h / w), (g) => {
@@ -106,6 +106,29 @@ function makeRig(c: ActCtx, parent: THREE.Object3D, sleeve: string, skin: string
   const up = new Vec(0, 1, 0);
   return { set(a: THREE.Vector3, b: THREE.Vector3) { [a, b].forEach((w, i) => { const h = w.clone().sub(at), e = h.clone().add(HX[i].clone().sub(h).multiplyScalar(5)), d = e.clone().sub(h), L = d.length(), A = arms[i];
     A.hand.position.copy(h); A.sl.position.copy(h).addScaledVector(d, 0.5); A.sl.scale.y = L; A.sl.quaternion.setFromUnitVectors(up, d.clone().normalize()); A.cuff.position.copy(h).addScaledVector(d.clone().normalize(), 0.07); A.cuff.quaternion.copy(A.sl.quaternion); }); } };
+}
+
+/** Dec 11 (hands2h: tea boxes on a LEMONADE stand's shelf): one piece of the room's stock, by kind (pipeline/hands.py shelf_stock: the recipe's drink / food decides). Stands on y (the shelf top); at most ~0.3 m tall. Every part is dress (floating_prop checks it). */
+function stockItem(p: THREE.Object3D, th: Required<HTheme>, kind: string, x: number, y: number, z: number, i: number) {
+  const g = new THREE.Group(); g.position.set(x, y, z); p.add(g);
+  const lab = (t: string, w: number, h: number, bg: string, fg: string, zz: number, yy: number) => { const l = label(t, w, h, bg, fg, 90); l.position.set(0, yy, zz); g.add(l); };
+  if (kind === "lemon") { for (let k = 0; k < 4; k++) { const m = mesh(new THREE.SphereGeometry(0.07, 12, 9), toonMat(k % 2 ? "#f6e03a" : "#f2cf1f"), (k - 1.5) * 0.11, 0.058 + (k === 1 || k === 2 ? 0.0 : 0), (k % 2) * 0.05 - 0.02); m.scale.set(1.2, 0.85, 0.9); outline(m, 0.005); g.add(m); const nub = mesh(new THREE.SphereGeometry(0.015, 6, 5), toonMat("#c9b319"), (k - 1.5) * 0.11 + 0.08, 0.058, (k % 2) * 0.05 - 0.02); g.add(nub); }
+    for (let k = 0; k < 2; k++) { const m = mesh(new THREE.SphereGeometry(0.07, 12, 9), toonMat("#f6e03a"), (k - 0.5) * 0.12, 0.17, 0.0); m.scale.set(1.2, 0.85, 0.9); outline(m, 0.005); g.add(m); } }
+  else if (kind === "pitcher") { const sh = mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.28, 20), new THREE.MeshToonMaterial({ color: "#dff4fa" }), 0, 0.14, 0); outline(sh, 0.006); g.add(sh); cy(g, 0.088, 0.2, "#f7e26b", 0, 0.1, 0, 0); cy(g, 0.097, 0.03, th.mat, 0, 0.2, 0, 0.004, 0.097);
+    const hd = mesh(new THREE.TorusGeometry(0.07, 0.013, 8, 16, PI), toonMat(th.accent), 0.095, 0.15, 0); hd.rotation.z = -PI / 2; outline(hd, 0.005); g.add(hd); }
+  else if (kind === "sugar") { bx(g, 0.2, 0.28, 0.1, "#fbfaf5", 0, 0.14, 0, 0.01); bx(g, 0.202, 0.09, 0.102, "#2d6cdf", 0, 0.15, 0, 0.004); lab("SUGAR", 0.17, 0.05, "#2d6cdf", "#ffffff", 0.0525, 0.15); bx(g, 0.2, 0.03, 0.09, "#e9e6dc", 0, 0.29, 0, 0.004); }
+  else if (kind === "cocoa") { cy(g, 0.075, 0.26, "#5a3418", 0, 0.13, 0, 0.01); cy(g, 0.077, 0.1, "#f4ead2", 0, 0.13, 0, 0.004, 0.077); cy(g, 0.08, 0.03, "#c8884a", 0, 0.27, 0, 0.005); lab("COCOA", 0.13, 0.05, "#f4ead2", "#5a3418", 0.079, 0.13); }
+  else if (kind === "marshmallow") { bx(g, 0.22, 0.28, 0.1, "#fdf6f8", 0, 0.14, 0, 0.01); bx(g, 0.222, 0.08, 0.102, "#ff8fb1", 0, 0.14, 0, 0.004); lab("MALLOW", 0.18, 0.05, "#ff8fb1", "#ffffff", 0.0525, 0.14); for (let k = 0; k < 3; k++) cy(g, 0.03, 0.04, "#ffffff", -0.06 + k * 0.06, 0.3, 0, 0.004); }
+  else if (kind === "mugs" || kind === "cups") { for (let k = 0; k < 3; k++) { cy(g, 0.06, 0.11, k % 2 ? "#f4f1ea" : th.accent, (k - 1) * 0.15, 0.055, 0, 0.008, 0.045); bx(g, 0.02, 0.06, 0.02, k % 2 ? "#f4f1ea" : th.accent, (k - 1) * 0.15 + 0.07, 0.06, 0, 0.004); } }
+  else if (kind === "coffee") { bx(g, 0.2, 0.28, 0.1, "#4a2c17", 0, 0.14, 0, 0.01); bx(g, 0.202, 0.09, 0.102, th.accent, 0, 0.14, 0, 0.004); lab("COFFEE", 0.17, 0.05, th.accent, "#2b1608", 0.0525, 0.14); }
+  else if (kind === "bread") { bx(g, 0.3, 0.14, 0.16, "#c98a45", 0, 0.07, 0, 0.012); bx(g, 0.28, 0.05, 0.15, "#d99d55", 0, 0.165, 0, 0.012); }
+  else if (kind === "cheese") { bx(g, 0.2, 0.12, 0.14, "#f2c230", 0, 0.06, 0, 0.01); for (let k = 0; k < 3; k++) cy(g, 0.02, 0.005, "#c9961c", -0.06 + k * 0.06, 0.122, 0.071, 0); }
+  else if (kind === "butter") { bx(g, 0.2, 0.07, 0.1, "#fff1a8", 0, 0.035, 0, 0.008); bx(g, 0.202, 0.025, 0.102, "#d9e6f0", 0, 0.04, 0, 0.004); }
+  else if (kind === "paper") { for (let k = 0; k < 4; k++) bx(g, 0.3, 0.03, 0.22, ["#fdfbf3", "#ffe9a8", "#cfe6ff", "#ffd1d1"][k], 0, 0.015 + k * 0.03, 0, 0.006); }
+  else if (kind === "books") { for (let k = 0; k < 4; k++) bx(g, 0.05, 0.24 - (k % 2) * 0.03, 0.18, [th.accent, th.mat, th.accent2, "#f4f1ea"][k], (k - 1.5) * 0.055, (0.24 - (k % 2) * 0.03) / 2, 0, 0.006); }
+  else if (kind === "tin") { cy(g, 0.075, 0.24, th.mat, 0, 0.12, 0, 0.01); cy(g, 0.077, 0.08, "#f4f1ea", 0, 0.12, 0, 0.004, 0.077); cy(g, 0.08, 0.025, th.accent, 0, 0.25, 0, 0.005); }
+  else pack(g, th, 0, 0, 0, 0.34, 0.26 + (i % 3) * 0.04, 0.2, i);   // teabox / pack: the brand's own box with its badge
+  return g;
 }
 
 function stage(c: ActCtx, th: Required<HTheme>) {
@@ -149,13 +172,14 @@ function stage(c: ActCtx, th: Required<HTheme>) {
   if (spot === "shelf") {   const un = new THREE.Group(); G.add(un);   // one group: the cull never hides half a unit (a hidden upright left its boards hanging)
    // Dec 9 (tea9: the same café 8 times): the SHELF spot, a wall of tea boxes + tins right behind him (picked when the step uses a box / bag)
     for (const px of [-1.9, 1.9]) bx(un, 0.07, 2.9, 0.3, mixc(th.table, "#ffffff", 0.18), px, 1.45, wz + 0.2, 0.01);   // Dec 10: the wall of shelves stands on two floor-to-ceiling uprights
-    for (let r = 0; r < 4; r++) { bx(un, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { if ((k + r) % 3 === 2) cy(un, 0.09, 0.22, [th.accent, th.mat, th.accent2][(k + r) % 3], -1.5 + k * 0.5, 0.97 + r * 0.55 + 0.11, wz + 0.2, 0.01); else pack(un, th, -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, 0.34, 0.26 + ((k + r) % 3) * 0.04, 0.2, k + r); } }
+    for (let r = 0; r < 4; r++) { bx(un, 3.7, 0.04, 0.3, th.table, 0, 0.95 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 7; k++) { stockItem(un, th, th.stock[(k + r) % th.stock.length], -1.5 + k * 0.5, 0.97 + r * 0.55, wz + 0.2, k + r); } }   // Dec 11: the stock comes from the recipe (stockItem)
   }
   if (spot === "counter") {   // the COUNTER spot (picked for a kettle / cup step): the diner's own counter behind him, with the kettle, a rack of cups and tea tins on it (the counter top is y 1.1, 2.6 m behind him)
     const CZ = -2.6; bx(G, 3.4, 1.08, 0.6, mixc(th.table, "#000000", 0.15), 0.2, 0.54, CZ, 0.012);      // Dec 10 (hands2e shot 8: tins at x 0.5 / 0.8 hung in the air): the counter body is drawn under everything on it, wide enough for kettle, cups and tins
-    const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt);
-    for (let i = 0; i < 4; i++) cy(G, 0.045, 0.11, i % 2 ? "#f4f1ea" : th.accent, -1.0 + i * 0.13, 1.1 + 0.055, CZ + 0.1, 0.008, 0.035);
-    for (let i = 0; i < 3; i++) cy(G, 0.09, 0.22, [th.mat, th.accent2, th.accent][i], 0.2 + i * 0.3, 1.1 + 0.11, CZ - 0.05, 0.01);
+    const cold = th.stock.includes("pitcher"), isCup = (k: string) => k === "cups" || k === "mugs", goods = th.stock.filter((k) => !isCup(k));      // Dec 11: a lemonade stand's counter holds lemons + a pitcher, not a kettle + tea tins
+    if (!cold) { const kt = kettleModel(th); kt.position.set(1.4, 1.1, CZ); G.add(kt); }
+    if (th.stock.some(isCup) || th.stock[0] === "pack") stockItem(G, th, th.stock.find(isCup) ?? "cups", -0.7, 1.1, CZ + 0.1, 1);
+    for (let i = 0; i < (cold ? 4 : 3); i++) stockItem(G, th, goods[i % goods.length] ?? "pack", cold ? -0.1 + i * 0.5 : 0.2 + i * 0.4, 1.1, CZ - 0.05, i + 2);
   }
   if (spot === "window") {   // Dec 10 (tea12: the same table 5 times): the WINDOW SEAT, a big sunny window and a booth bench behind him, the sill with a plant
     const wx0 = -sgn * 1.0, w0 = G.children.length;
@@ -170,7 +194,7 @@ function stage(c: ActCtx, th: Required<HTheme>) {
     const x0 = -sgn * (1.0 + i * 0.1);
     if (d === "shelves") { const un = new THREE.Group(); G.add(un); for (const px of [-0.82, 0.82]) bx(un, 0.06, 1.74, 0.3, mixc(th.table, "#ffffff", 0.18), x0 - 0.4 + px, 0.87, wz + 0.2, 0.01);   // Dec 10 (tea17 shot 4: a cluster of boxes floated at head height): the unit stands on the floor on two uprights with a back panel, never boards hung in the air
       bx(un, 1.6, 1.0, 0.03, mixc(th.table, "#ffffff", 0.08), x0 - 0.4, 1.5, wz + 0.07, 0.008);
-    for (let r = 0; r < 2; r++) { bx(un, 1.6, 0.05, 0.3, mixc(th.table, "#ffffff", 0.18), x0 - 0.4, 1.2 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 4; k++) pack(un, th, x0 - 1.0 + k * 0.4, 1.22 + r * 0.55, wz + 0.2, 0.28, 0.22 + (k % 2) * 0.06, 0.2, k + r); } }
+    for (let r = 0; r < 2; r++) { bx(un, 1.6, 0.05, 0.3, mixc(th.table, "#ffffff", 0.18), x0 - 0.4, 1.2 + r * 0.55, wz + 0.2, 0.01); for (let k = 0; k < 4; k++) stockItem(un, th, th.stock[(k + r) % th.stock.length], x0 - 1.0 + k * 0.4, 1.22 + r * 0.55, wz + 0.2, k + r); } }
     else if (d === "screens") for (let k = 0; k < 2; k++) { const m = label(["BAR", "OK"][k], 0.62, 0.38, "#0e1018", k ? th.accent2 : th.accent, 120); m.position.set(x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.06); G.add(m); bx(G, 0.66, 0.42, 0.03, th.table, x0 - 0.35 + k * 0.7, 1.7 + k * 0.1, wz + 0.04, 0.008); }
     else if (d === "posters") for (let k = 0; k < 3; k++) { bx(G, 0.5, 0.7, 0.03, "#f4f1ea", x0 - 0.4 + k * 0.6, 1.5, wz + 0.04, 0.008); bx(G, 0.4, 0.35, 0.035, [th.mat, th.accent, th.accent2][(k + th.seed) % 3], x0 - 0.4 + k * 0.6, 1.62, wz + 0.05, 0); }
     else if (d === "neon") { const n = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.22), new THREE.MeshBasicMaterial({ color: new THREE.Color(th.accent2).multiplyScalar(1.6), toneMapped: false })); n.position.set(x0 - 0.3, 1.25, wz + 0.05); G.add(n); }
@@ -795,6 +819,11 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   //  insert: the biggest scale at which the object's screen box, in its BIGGEST state over the shot, stays inside +-0.9 of the frame (never cut, as large as the frame allows);
   //  mid / result: the object may not sit between the camera and his face: shrink it, then move it aside (+x, away from him) until its box clears the face box.
   const camP = (arg as { cam?: number[][] }).cam;
+  if (camP && camP.length === 3) {   // Dec 11 (tea24 shot 9: a bystander's head 0.3 m from the lens filled the top right of the picture): a room person (userData.extra) standing within 1.6 m (floor distance) of EITHER camera pose is hidden for this shot; probe near_intrusion is the net under it
+    let top0: THREE.Object3D = c.root; while (top0.parent) top0 = top0.parent; top0.updateMatrixWorld(true);
+    const cps = [camP[0], camP[1]].map((p) => new Vec(c.heroAt[0] + p[0], 0, c.heroAt[2] + p[2]));
+    top0.traverse((q) => { if (q.userData.extra && q.visible) { const wp = q.getWorldPosition(new Vec()); wp.y = 0; if (cps.some((cp) => cp.distanceTo(wp) < 1.6)) q.visible = false; } });
+  }
   if (camP && camP.length === 3) {
     const pc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60), at = c.heroAt, LK = new THREE.Vector3(at[0] + camP[2][0], at[1] + camP[2][1], at[2] + camP[2][2]);   // cameras are relative to the hero's root (which stands at HERO_X0)
     const poses = [camP[0], camP[1]].map((p) => new THREE.Vector3(at[0] + p[0], at[1] + p[1], at[2] + p[2]));
@@ -819,11 +848,6 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // the view ray) the biggest scale (small things like a tea bag or spoon scale up to 14x) whose box stays inside +-0.9 of the frame; the first distance where the object's SMALLEST share of the frame is
       // >= 20% (target ~25%, never above 45% at its biggest) wins. The gate minimum (15%) is never lowered.
       const basePoses = poses.map((p) => p.clone()), dollied = (d: number) => basePoses.map((p) => LK.clone().add(p.clone().sub(LK).multiplyScalar(d)));
-  if (camP && camP.length === 3) {   // Dec 11 (tea24 shot 9: a bystander's head 0.3 m from the lens filled the top right of the picture): a room person (userData.extra) standing within 1.6 m (floor distance) of EITHER camera pose is hidden for this shot; probe near_intrusion is the net under it
-    let top0: THREE.Object3D = c.root; while (top0.parent) top0 = top0.parent; top0.updateMatrixWorld(true);
-    const cps = [camP[0], camP[1]].map((p) => new Vec(c.heroAt[0] + p[0], 0, c.heroAt[2] + p[2]));
-    top0.traverse((q) => { if (q.userData.extra && q.visible) { const wp = q.getWorldPosition(new Vec()); wp.y = 0; if (cps.some((cp) => cp.distanceTo(wp) < 1.6)) q.visible = false; } });
-  }
       const dr = (c as unknown as { dollyRef?: { v: number; pan: THREE.Vector3 } }).dollyRef;
       const SZ = arg.size === "wide" ? { lo: 0.2, hi: 0.42 } : { lo: 0.3, hi: 0.5 };   // size class: tight (28-45% of the frame) / wide (20-42%); the gate's 15% minimum is never lowered
       let best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }, k = 1, fitted = false;
