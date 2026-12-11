@@ -62,6 +62,43 @@ export const bystanderFit = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam
   });
   return ok;
 };
+/** Dec 11 (L7, jokic 17 face_cut: a room person half out of the frame; messi 5 / oprah 3 / 4 subject_occluded): ONE camera test = the gate's own measures on the real scene: nobody else's face is cut by the frame edge (the probe's faceCut rule: head box 5-95% inside), no bystander covers more than maxArea,
+ *  the subject (head + upper body) is >= minVis unoccluded (subjectCast). Used by the renderer's clearCam sweep so a lens is never put where something stands in front of him or cuts a face. Returns a score (1 = every test holds, lower = worse; the best candidate wins when none is clean). */
+export const camScore = (root: THREE.Object3D, heroRoot: THREE.Object3D, cam: THREE.Camera, minVis: number, maxArea: number, cards: Set<THREE.Object3D> = new Set()): number => {
+  root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+  let cut = 0, big = 0;
+  root.traverse((o) => {
+    if (!o.userData.char || o === heroRoot || !visibleChain(o)) return;
+    const bb = new THREE.Box3(), ba = new THREE.Box3();
+    o.traverse((q) => { const m = q as THREE.Mesh; if (!m.isMesh || !visibleChain(q)) return; const b2 = new THREE.Box3().setFromObject(m); if (b2.isEmpty()) return; bb.union(b2); const mt = m.material as THREE.MeshBasicMaterial | undefined; if (!(mt && !Array.isArray(mt) && mt.transparent)) ba.union(b2); });
+    if (bb.isEmpty()) return;
+    const h = bb.max.y - bb.min.y, nb = ndcBox(new THREE.Box3(new THREE.Vector3(bb.min.x, bb.max.y - 0.3 * h, bb.min.z), bb.max.clone()), cam);
+    const inX = Math.min(1, nb.x1) - Math.max(-1, nb.x0), inY = Math.min(1, nb.y1) - Math.max(-1, nb.y0), fr = nb.front && inX > 0 && inY > 0 ? (inX * inY) / Math.max(1e-6, (nb.x1 - nb.x0) * (nb.y1 - nb.y0)) : 0;
+    if (fr > 0.03 && fr < 0.97) cut++;
+    if (!ba.isEmpty()) { const q2 = ndcBox(ba, cam); if (q2.front) big = Math.max(big, (Math.max(0, Math.min(1, q2.x1) - Math.max(-1, q2.x0)) * Math.max(0, Math.min(1, q2.y1) - Math.max(-1, q2.y0))) / 4); }
+  });
+  const s = subjectCast(root, heroRoot, cam, cards), n = s.vis + s.occ, hn = s.hvis + s.hocc, v = n ? s.vis / n : 1, hv = hn ? s.hvis / hn : 1;
+  let sc = Math.min(1, v / minVis, hv / minVis);
+  if (cut) sc = Math.min(sc, 0.5);
+  if (big > maxArea) sc = Math.min(sc, 0.6 * maxArea / big);
+  return sc;
+};
+/** Dec 11 (L7, taylor 11 / messi 16: a wide of count_cash from 24 deg above showed the top of her head): how many degrees his face (head local +z) points BELOW the horizontal (a head bent over cash / a desk reads positive); the gate's top_down adds it to the lens elevation */
+export const headPitch = (root: THREE.Object3D): number => {
+  const hg = root.userData.headGroup as THREE.Object3D | undefined; if (!hg) return 0;
+  hg.updateWorldMatrix(true, false); const fw = new THREE.Vector3(0, 0, 1).transformDirection(hg.matrixWorld);
+  return +(Math.asin(Math.max(-1, Math.min(1, -fw.y))) * 180 / Math.PI).toFixed(0);
+};
+/** Dec 11 (L7): the act's WORK piece (userData.work: the signing paper) as the gate sees it: its share of the frame and how squarely it faces the lens; null when the scene has none. Shared by the probe (sit_idle) and the renderer's clearCam */
+export const workStats = (scene: THREE.Object3D, cam: THREE.Camera): { n: number; share: number; face: number; vis: boolean } | null => {
+  const wk: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.work) wk.push(o); });
+  if (!wk.length) return null;
+  let share = 0, face = 0, vis = false;
+  for (const o of wk) { if (!visibleChain(o)) continue; vis = true; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; const nb = ndcBox(bb, cam); if (!nb.front) continue;
+    const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), c0 = bb.getCenter(new THREE.Vector3()), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())), fc = Math.abs(nrm.dot(cam.position.clone().sub(c0).normalize()));
+    if ((w * h) / 4 > share) { share = (w * h) / 4; face = fc; } }
+  return { n: wk.length, share, face, vis };
+};
 /** a flat plate (a card) projected by its own corners: a world-axis box of a plate turned to a yawed camera over-states its size */
 const ndcPlate = (m: THREE.Mesh, cam: THREE.Camera) => {
   m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!;
@@ -128,7 +165,7 @@ export function probeFrame(p: ProbeIn) {
     const fl = f.length();
     if (fl < 0.03) f.set(0, 0, 1).applyQuaternion(hero.root.getWorldQuaternion(new THREE.Quaternion())).setY(0);
     f.normalize(); c2.normalize();
-    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3), el: +(Math.atan2(cam.position.y - mp.y, Math.hypot(cam.position.x - mp.x, cam.position.z - mp.z)) * 180 / Math.PI).toFixed(0) }; }      // Dec 11 (taylor 8 / 10: a top-down lens saw the top of his head): el = how many degrees the lens is above his mouth (the gate's top_down)
+    out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3), el: +(Math.atan2(cam.position.y - mp.y, Math.hypot(cam.position.x - mp.x, cam.position.z - mp.z)) * 180 / Math.PI).toFixed(0), pt: headPitch(hero.root) }; }      // Dec 11 (taylor 8 / 10: a top-down lens saw the top of his head): el = how many degrees the lens is above his mouth (the gate's top_down)
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
   const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
@@ -151,14 +188,8 @@ export function probeFrame(p: ProbeIn) {
   out.occluders = occ.sort((a, b) => b.area - a.area).slice(0, 4);
   // ---- Dec 11 (taylor 16 / 17: a seated hero behind a desk, the paper out of sight = "sitting idle"): a piece of WORK the act draws (userData.work: the signing paper) must be seen while he sits: share of the frame + how squarely it faces the lens
   if (p.heroPose === "sit") {
-    const wk: THREE.Object3D[] = []; scene.traverse((o) => { if (o.userData.work) wk.push(o); });
-    if (wk.length) {
-      let share = 0, face = 0;
-      for (const o of wk) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; const nb = ndcBox(bb, cam); if (!nb.front) continue;
-        const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), c0 = bb.getCenter(new THREE.Vector3()), nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())), fc = Math.abs(nrm.dot(cam.position.clone().sub(c0).normalize()));
-        if ((w * h) / 4 > share) { share = (w * h) / 4; face = fc; } }
-      out.work = { n: wk.length, share: +share.toFixed(4), face: +face.toFixed(2) };
-    }
+    const wk = workStats(scene, cam);
+    if (wk) out.work = { n: wk.n, share: +wk.share.toFixed(4), face: +wk.face.toFixed(2) };
   }
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him
   const sitting = p.heroPose === "sit";

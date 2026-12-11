@@ -249,7 +249,7 @@ def test_the_worst_shots_are_served_first_when_the_clock_cuts_the_batch(tmp_path
         return fake(p, laid, frames, prefix, scale)
 
     rep = ss.search(shots, plan, ss.live_variants_fn(plan), ss.LiveGate(), render=spy, cache_dir=tmp_path / "c", log=lambda *_: None, lazy=True, rounds=3,
-                    deadline=_t.time() + 6.0 + 2 * 2 + 40 + 2 * len(shots) , confirm_frames=0, slots=1)      # round 1: only ~20 stills = ~10 candidates
+                    deadline=_t.time() + 6.0 + 2 * 2 + 20 + 2 * len(shots), confirm_frames=0, slots=1)      # round 1: only ~20 stills = ~10 candidates (Dec 11 L7: the plan needs more baseline stills now, 20 s less budget)
     assert rep["stopped"].startswith("deadline"), rep
     assert set(rep["failing"]) | set(rep["unresolved"])      # the occluded shots are the ones the clock still has to serve
 

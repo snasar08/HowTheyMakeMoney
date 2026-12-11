@@ -368,7 +368,7 @@ def skin_luma(skin) -> float:
 
 
 # Dec 10 (Oprah, run 48707446678): the renderer lerps the key / fill lights toward the zone tint (sets.ts ZONE_LIGHT [tint, weight, strength]); a blue tint takes red out of a brown face. Same tints here (a test keeps them equal).
-ZONE_TINT = {"mirror": ("#ff9fb8", 0.4), "studio": ("#ffd08a", 0.3), "bus": ("#9fe8d8", 0.3), "gym": ("#f0f6ff", 0.3), "press": ("#ffb0d8", 0.3), "field": ("#fff2c0", 0.3), "board": ("#ffffff", 0.0), "lab": ("#f4f8ff", 0.3), "edit": ("#a8e8d0", 0.3)}
+ZONE_TINT = {"mirror": ("#ff9fb8", 0.4), "studio": ("#ffd08a", 0.3), "bus": ("#9fe8d8", 0.3), "gym": ("#f0f6ff", 0.3), "press": ("#ffc4a0", 0.3), "field": ("#fff2c0", 0.3), "board": ("#ffffff", 0.0), "lab": ("#f4f8ff", 0.3), "edit": ("#c8ecc8", 0.3)}
 
 
 def tint_factor(skin, kind) -> float:
@@ -387,8 +387,8 @@ def tint_factor(skin, kind) -> float:
 
 # Dec 11 (LIVE round 4, taylor 1 / 4 / 10: grey-violet heads): the renderer's grade multiplies the WHOLE picture by a zone mood (Ah.tsx ZONE_MOOD) and its key light has a zone colour (Ah.tsx ZONE_KEY); the old studio / press / edit moods and keys were blue and
 # turned skin grey (a light skin x [0.62, 0.74, 1.1] = hue 230, saturation 0.17). Same tables as Ah.tsx (a test keeps them equal); skin_under_zone predicts the head colour the gate's head_grey reads.
-ZONE_MOOD = {"mirror": (1.18, 0.98, 1.04), "studio": (1.04, 0.9, 0.8), "bus": (1.15, 0.9, 0.66), "gym": (0.98, 1.0, 0.96), "press": (1.12, 0.84, 0.96), "field": (0.98, 1.06, 0.9), "board": (1.0, 1.0, 1.0), "lab": (0.98, 1.0, 1.0), "edit": (0.95, 0.98, 0.94)}
-ZONE_KEY = {"mirror": ("#ffb4c4", 0.62), "studio": ("#ffc070", 0.45), "bus": ("#ff9c40", 0.38), "gym": ("#f4f8ff", 0.7), "press": ("#ff9ac8", 0.5), "field": ("#fff4d0", 0.85), "board": ("#ffffff", 0.7), "lab": ("#eef6ff", 0.7), "edit": ("#a0e8d8", 0.4)}
+ZONE_MOOD = {"mirror": (1.18, 0.98, 1.04), "studio": (1.04, 0.9, 0.8), "bus": (1.15, 0.9, 0.66), "gym": (0.98, 1.0, 0.96), "press": (1.12, 0.9, 0.84), "field": (0.98, 1.06, 0.9), "board": (1.0, 1.0, 1.0), "lab": (0.98, 1.0, 1.0), "edit": (0.98, 0.98, 0.9)}
+ZONE_KEY = {"mirror": ("#ffb4c4", 0.62), "studio": ("#ffc070", 0.45), "bus": ("#ff9c40", 0.38), "gym": ("#f4f8ff", 0.7), "press": ("#ffb48a", 0.5), "field": ("#fff4d0", 0.85), "board": ("#ffffff", 0.7), "lab": ("#eef6ff", 0.7), "edit": ("#c8f0c8", 0.4)}
 HEAD_SAT_MIN = 0.22       # = quality_gates.GREY_SAT_MIN + margin: a zone whose predicted skin saturation is under this is not skin-safe
 
 
