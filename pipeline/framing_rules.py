@@ -145,6 +145,14 @@ def fit_pic(s: dict) -> dict:
     return wr
 
 
+MID_K_MIN = {"count_cash": 0.55}      # Dec 11 (L15, cloud 48784326267 messi 16, also 48778111010: face_cut 82-84% inside, head box 2.17 wide at a mid k 0.4): a hero bent over his cash has his head forward of his root, a k 0.4 close-up fills the whole frame width with it (hero 88%); k 0.55 = the head box 1.6 wide (inside), hero about 64% (> the mid floor)
+
+
+def mid_close(s: dict) -> bool:
+    """a mid picture closer than its act allows (a head that bends toward the lens does not fit the close mid)"""
+    return s.get("pic") == "mid" and bool(s.get("wr")) and not s.get("crowd") and float(s["wr"].get("k", 1.0) or 1.0) < MID_K_MIN.get(_act(s).get("kind"), 0.0) - 1e-6
+
+
 def pic_cam_bad(s: dict) -> bool:
     if s.get("pic") not in ("wide", "mid", "face") or s.get("crowd"):
         return False
@@ -156,10 +164,18 @@ def pic_cam_bad(s: dict) -> bool:
     return far or pic_elevation(s["wr"]) > PIC_EL_MAX + 0.5 or pic_tiny(s) or pic_pitch_el(s) > TOP_DOWN_EFF + 0.5
 
 
+PIC_NO_MID = ("sign_at_desk",)      # Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
+
+
+def pic_banned(ptype, kind) -> bool:
+    """a picture type the act must never get: a face picture of PIC_NO_FACE acts, a wide / mid / face / crowd picture of PIC_NO_PIC acts, a MID picture of a pair act (Dec 11 L15, oprah 13 hero_tiny 39 < 55: a pair picture keeps k >= PAIR_K_MIN so both bodies fit, a mid close-up needs the hero at >= 55% of the frame - the two cannot both hold; the pair is filmed by its wide / its own camera)"""
+    return (ptype == "face" and kind in PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in PIC_NO_PIC) or (ptype == "mid" and (kind in PAIR_ACTS or kind in PIC_NO_MID))
+
+
 def no_pic(s: dict) -> bool:
     """a picture cut of an act that must not have this picture: a face picture of PIC_NO_FACE acts, any wide / mid / face / crowd picture of PIC_NO_PIC acts (a hand insert is not a picture cut)"""
     k = _act(s).get("kind")
-    return not _act(s).get("pins") and ((s.get("pic") == "face" and k in PIC_NO_FACE) or (s.get("pic") in ("wide", "mid", "face", "crowd") and k in PIC_NO_PIC))
+    return not _act(s).get("pins") and pic_banned(s.get("pic"), k)
 
 
 def face_pic_bad(s: dict) -> bool:
@@ -202,6 +218,8 @@ def errors(shots: list) -> list[dict]:
     for i, s in enumerate(shots):
         if no_pic(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"{s.get('pic')} picture of {_act(s).get('kind')!r}: the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"})
+        if mid_close(s):
+            out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"mid picture of {_act(s).get('kind')!r} at k {(s.get('wr') or {}).get('k')} (< {MID_K_MIN[_act(s)['kind']]}): his bent head fills the frame width (face_cut); keep k >= {MID_K_MIN[_act(s)['kind']]}"})
         if face_pic_bad(s):
             out.append({"rule": "pic_framing", "shot": i, "frame": s.get("a"), "detail": f"face picture of {_act(s).get('kind')!r} from an {(s.get('fr') or {}).get('an')}: the prop passes in front of his face (subject_occluded); keep an >= {FACE_AN_MIN[_act(s)['kind']]}"})
         if act_top_down_bad(s):
@@ -238,6 +256,9 @@ def fix_shot(s: dict, extra_k: float = 0.0) -> bool:
         s["alt"] = {"k": PAIR_K_MIN if _act(s).get("kind") in PAIR_ACTS else 0.85, "yaw": 0.15 if _act(s).get("kind") in PAIR_ACTS else 0.0, "dy": 0.1 if _act(s).get("kind") in PAIR_ACTS else 0.25, "dx": 0.0}
         s.pop("insert", None)
         return True
+    if mid_close(s):
+        s["wr"] = {**s["wr"], "k": MID_K_MIN[_act(s)["kind"]]}
+        changed = True
     if face_pic_bad(s):
         s["fr"] = dict(FACE_SAFE)
         changed = True
