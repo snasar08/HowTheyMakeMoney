@@ -952,10 +952,10 @@ function buildChar(look: Look, cheap: boolean): Char {
       }
       case "pickup": {   // round 11: a real reach-and-lift: he bends to the thing, both hands go down to it and come up to his chest with it (a 1.5 s cycle; the hands travel ~0.6 hero units each way)
         const lift = 0.5 - 0.5 * Math.cos(t * 4.2), bend = 1 - lift;
-        const d = legs2(0.55 + 0.2 * bend, 0.9 + 0.3 * bend, 0.08);
-        rig.position.y += -d; rig.rotation.x = 0.35 + 0.4 * bend;
+        const d = legs2(0.55 + 0.25 * bend, 0.9 + 0.45 * bend, 0.08);      // Dec 11 w19 (switch w18 sheet: he bent at the tower base and the owner saw the top of his head): the dip comes from the KNEES (more knee, less hip hinge), the head stays up
+        rig.position.y += -d; rig.rotation.x = 0.3 + 0.3 * bend;
         for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.4 + 0.62 * lift, 0.46 + 0.1 * bend, 1, -0.6, -0.4);
-        head.rotation.x += -0.3 - 0.4 * bend;      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
+        head.rotation.x += -0.3 - 0.5 * bend;      // w19: net head pitch is ~11 degrees UP at the deepest point (the face reads from a lens above him)    //      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
       case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
