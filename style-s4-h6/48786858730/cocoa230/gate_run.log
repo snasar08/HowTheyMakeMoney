@@ -1,0 +1,285 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/230-hands-hot-chocolate.json: planned with the current planner (20 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 28.9s
+bundle 29.1s
+bundle 29.2s
+still 13 24.9s
+still 15 25.7s
+still 11 28.5s
+still 36 20.7s
+still 41 23.0s
+still 30 26.8s
+still 59 22.1s
+still 67 21.5s
+still 49 25.4s
+still 82 23.6s
+still 91 26.2s
+still 68 25.2s
+still 105 21.3s
+still 113 26.2s
+still 91 21.7s
+still 126 25.2s
+still 135 24.3s
+still 117 21.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 35.4s
+bundle 26.6s
+bundle 25.0s
+still 18 23.2s
+still 13 26.5s
+still 18 26.7s
+still 49 22.9s
+still 35 26.3s
+still 45 27.2s
+still 80 20.9s
+still 62 25.2s
+still 70 26.1s
+still 111 22.1s
+still 92 26.4s
+still 95 26.1s
+still 142 21.6s
+still 122 27.6s
+still 120 27.5s
+still 170 24.5s
+still 152 24.9s
+still 145 23.5s
+bundle 35.5s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+still 15 15.0s
+bundle 31.7s
+bundle 32.1s
+still 40 24.2s
+still 18 25.3s
+still 15 25.6s
+still 65 27.4s
+still 49 23.7s
+still 41 26.3s
+still 80 23.3s
+still 90 26.3s
+still 70 23.1s
+still 108 26.4s
+still 101 24.9s
+still 118 25.5s
+still 132 24.1s
+still 149 24.3s
+still 134 26.6s
+still 163 18.1s
+still 160 22.0s
+bundle 34.9s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+still 18 12.9s
+bundle 33.2s
+bundle 28.4s
+still 46 22.9s
+still 30 24.8s
+still 29 27.2s
+still 71 26.6s
+still 80 25.1s
+still 78 26.1s
+still 96 26.3s
+still 130 26.3s
+still 127 24.1s
+still 121 26.7s
+still 180 25.9s
+still 176 26.6s
+still 146 26.5s
+still 230 25.5s
+still 220 26.4s
+still 279 23.0s
+still 261 22.9s
+bundle 36.6s
+still 24 15.5s
+bundle 30.4s
+bundle 30.0s
+still 65 23.2s
+still 24 25.9s
+still 24 24.7s
+still 106 25.6s
+still 64 26.3s
+still 65 27.2s
+still 147 27.9s
+still 104 26.8s
+still 106 26.2s
+still 187 27.0s
+still 145 25.9s
+still 147 25.8s
+still 227 23.9s
+still 186 25.3s
+still 188 25.8s
+bundle 8.1s
+still 227 24.1s
+still 229 25.8s
+still 24 25.3s
+bundle 6.5s
+still 64 15.8s
+still 24 17.4s
+still 104 17.0s
+still 65 16.6s
+still 144 16.4s
+still 106 17.4s
+still 184 12.4s
+still 225 10.8s
+bundle 5.3s
+bundle 5.4s
+still 11 18.8s
+still 15 19.7s
+still 32 10.7s
+still 56 10.6s
+bundle 7.1s
+bundle 7.2s
+bundle 7.2s
+still 24 23.6s
+still 29 27.2s
+still 30 27.9s
+still 64 25.9s
+still 80 25.5s
+still 78 26.3s
+still 104 23.8s
+still 130 23.7s
+still 127 26.0s
+still 144 23.6s
+still 180 25.7s
+still 176 25.6s
+still 185 25.2s
+still 230 25.8s
+still 220 26.2s
+still 226 24.3s
+still 279 23.1s
+still 260 24.0s
+bundle 8.7s
+bundle 6.7s
+still 24 16.0s
+still 24 16.5s
+still 65 16.9s
+still 65 18.9s
+still 106 17.3s
+still 106 17.8s
+still 147 18.1s
+still 147 18.1s
+still 188 13.7s
+still 229 9.9s
+bundle 4.0s
+still 29 10.7s
+still 73 10.9s
+[shot_search] round 0: 100 candidates (103 rendered, 0 cached, 0 failed), unresolved [12, 13, 15, 16, 17, 18, 19]
+[shot_search] round 1: 34 candidates (133 rendered, 0 cached, 0 failed), unresolved [12, 16, 17, 18, 19]
+[shot_search] {"changed": [1, 3, 6, 7, 11, 13, 15], "unresolved": [12, 16, 17, 18, 19], "rounds": 2, "stopped": "deadline in round 1: 34 of 35 candidates affordable", "renders": 133, "cached": 0, "failed": 0, "skipped": 6, "seconds": 1321.9, "per_still": 27.3}
+[budget] search done: 1330 s of 1920 s
+bundle 3.7s
+still 5 9.2s
+still 13 9.1s
+still 27 10.8s
+still 34 10.6s
+still 48 9.2s
+still 57 9.2s
+still 73 10.4s
+still 81 10.4s
+still 97 9.8s
+still 108 9.9s
+still 126 10.8s
+still 135 10.9s
+still 152 9.8s
+still 163 9.8s
+still 182 10.6s
+still 191 10.4s
+still 208 10.3s
+still 219 10.4s
+still 238 10.3s
+still 247 10.3s
+still 265 9.7s
+still 276 9.5s
+still 295 11.3s
+still 304 11.4s
+still 326 9.9s
+still 344 10.1s
+still 376 10.6s
+still 393 10.5s
+still 423 10.6s
+still 437 10.7s
+still 464 11.1s
+still 478 10.9s
+still 504 10.6s
+still 518 10.6s
+still 545 10.0s
+still 559 10.3s
+still 586 11.3s
+still 600 11.3s
+still 626 10.3s
+still 640 10.3s
+[gates] deadline before autofix round 1 (112 s left, a round takes 418 s)
+[budget] gate done: 1748 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 40,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 344,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.256
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.256
+    }
+   ]
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 12,
+   "frame": 326,
+   "detail": "wall text 1 is only 76% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 16,
+   "frame": 504,
+   "detail": "wall text 0 is only 40% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 18,
+   "frame": 586,
+   "detail": "wall text 0 is only 30% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 163,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.20 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 18,
+   "frame": 600,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.21 m from the lens and covers 8% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 504,
+   "detail": "looks like shot 7: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.013,
+  "hands_fails": 7,
+  "jersey_colour_warnings": 0
+ }
+}

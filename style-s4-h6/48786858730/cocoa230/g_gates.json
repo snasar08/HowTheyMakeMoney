@@ -1,0 +1,74 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 344,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.256
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.256
+    }
+   ]
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 12,
+   "frame": 326,
+   "detail": "wall text 1 is only 76% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 16,
+   "frame": 504,
+   "detail": "wall text 0 is only 40% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 18,
+   "frame": 586,
+   "detail": "wall text 0 is only 30% visible (cut by the frame edge or behind his head): fully visible or fully hidden"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 6,
+   "frame": 163,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.20 m from the lens and covers 2% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 18,
+   "frame": 600,
+   "detail": "'BoxGeometry<Group<Group<Scene' sits 1.21 m from the lens and covers 8% of the frame (corner block 0%): something between the camera and the scene"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 504,
+   "detail": "looks like shot 7: SSIM 0.47 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.013,
+  "hands_fails": 7,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (112 s left, a round takes 418 s)"
+}
