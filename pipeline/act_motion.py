@@ -100,12 +100,13 @@ def errors(shots: list) -> list:
 
 def calibrate(props_files: list, scale: str = "0.2") -> dict:
     kinds: dict = {}
+    only = {k for k in os.environ.get("ACT_KINDS", "").split(",") if k}      # ACT_KINDS=guitar,shoot: measure only these acts (the others keep their table rows)
     base = None
     for pf in props_files:
         pj = json.loads(Path(pf).read_text(encoding="utf-8"))
         for s in pj["ah"]["shots"]:
             a = s.get("act") or {}
-            if s.get("chars") and a.get("kind") and not a.get("pins") and not s.get("cam") and not s.get("pic") and not s.get("insert") and a["kind"] not in kinds:
+            if s.get("chars") and a.get("kind") and not a.get("pins") and not s.get("cam") and not s.get("pic") and not s.get("insert") and a["kind"] not in kinds and (not only or a["kind"] in only):
                 kinds[a["kind"]] = (pf, s)
         base = base or pj
     import copy
