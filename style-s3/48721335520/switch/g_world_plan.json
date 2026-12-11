@@ -1,0 +1,107 @@
+{
+ "unsolvable": [
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "wide",
+   "line": 1,
+   "pic": "pile",
+   "rules": [
+    "face_cut",
+    "head_edge"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "pile",
+   "rules": [
+    "idle_unjudged"
+   ],
+   "tried": 111
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "wide",
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 99
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "wide",
+   "line": 6,
+   "pic": "thing:trophy",
+   "rules": [
+    "head_edge"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 6,
+   "pic": "thing:trophy",
+   "rules": [
+    "idle_unjudged"
+   ],
+   "tried": 92
+  },
+  {
+   "part": 15,
+   "shot": 15,
+   "kind": "wide",
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "payoff_small"
+   ],
+   "tried": 68
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "wide",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "thing:handheld",
+   "rules": [
+    "out_of_time"
+   ],
+   "tried": 0
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 0.0,
+  "2": 0.0,
+  "3": 1.2,
+  "4": 0.6,
+  "5": 0.0,
+  "6": 0.0,
+  "7": 1.2
+ },
+ "final_fails": [],
+ "inserts": "left to the render gate",
+ "runs": 24,
+ "ok": false
+}
