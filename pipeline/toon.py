@@ -3205,16 +3205,21 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
     s = shots[i]
     a = s.get("act") if isinstance(s.get("act"), dict) else {}
     kind = a.get("kind")
-    if s.get("cam") or zone_insert(s) or kind == "open_door" or not s.get("build") or s.get("zi") is None or not zones:
+    if s.get("cam") or zone_insert(s) or kind == "open_door":
         return []
-    home = dict(zones[0].get("theme") or {})
+    room = bool(s.get("build") and s.get("zi") is not None and zones)
+    if not room and not (kind and s.get("alt") and not s.get("pic")):      # (a SET shot - pitch / court / town, no room - has no zone or tone: only its camera moves, every combination of the pool)
+        return []
+    home = dict(zones[0].get("theme") or {}) if zones else {}
     idx = [q for q, x in enumerate(shots) if x.get("build") and x.get("zi") is not None and not zone_insert(x)]
     seq = [shots[q]["zi"] for q in idx]
     me = idx.index(i) if i in idx else -1
     run_ok = lambda c: me < 0 or all(not (z[q] == z[q + 1] == z[q + 2]) for z in [[c if m == me else v for m, v in enumerate(seq)]] for q in range(len(z) - 2))      # noqa: E731
-    zc = [c for c in range(len(zones)) if (c == s["zi"] or run_ok(c)) and (not kind or live_zone_allows(kind, zones[c]))]
+    zc = [c for c in range(len(zones)) if (c == s["zi"] or run_ok(c)) and (not kind or live_zone_allows(kind, zones[c]))] if room else [None]
     crowd = bool(kind in PIC_PERFORM)
     framings = _far_framings(s, kind, crowd, str(s.get("_txt") or ""))
+    if not room:
+        framings = [f for f in framings if f[1].get("alt") and not f[1].get("pic")]
     others = [(j, look_of(x)) for j, x in enumerate(shots) if j != i and look_of(x)]
 
     def free_visit(zz: int) -> int:
@@ -3222,7 +3227,7 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
         v0 = int(((zones[zz].get("theme") or {}) if zones[zz].get("kind") or zones[zz].get("corner") else home).get("variant") or 0)
         return next((v for v in range(5) if (v0 + 2 * v) % 5 not in used_v), 0)
     rng = random.Random(f"far:{i}:{rnd}:{kind}")
-    combos = [(z, tn, f) for z in zc for tn in (0,) + tuple(range(1, LIVE_TONES)) + FAR_TONES for f in range(len(framings))]
+    combos = [(z, tn, f) for z in zc for tn in ((0,) + tuple(range(1, LIVE_TONES)) + FAR_TONES if room else (0,)) for f in range(len(framings))]
     rng.shuffle(combos)
     done = (seen if seen is not None else {}).setdefault(("far", i), set())
     scored: list = []
@@ -3231,9 +3236,10 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
         if key in done:
             continue
         c = copy.deepcopy(framings[f][1])
-        if z != s["zi"] or tn:
-            live_set_zone(c, zones[z], home, free_visit(z), tn)
-        c["zi"] = z
+        if room:
+            if z != s["zi"] or tn:
+                live_set_zone(c, zones[z], home, free_visit(z), tn)
+            c["zi"] = z
         me_l = look_of(c)
         if not me_l or c == s:
             continue
@@ -3242,8 +3248,8 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
     scored.sort(key=lambda x: -x[0])
     groups: dict = {}      # (zone, framing family) -> candidates, best first: the pick takes one of each group in turn, so a pass never is 24 close-ups of one colour
     for pred, key, c in scored:
-        groups.setdefault((c["zi"], re.split(r"[/\d-]", key[2])[0] or "cam", key[1]), []).append((key, c))
-    order = sorted(groups, key=lambda g: -next(p for p, _k, c in scored if (c["zi"], re.split(r"[/\d-]", _k[2])[0] or "cam", _k[1]) == g))
+        groups.setdefault((c.get("zi"), re.split(r"[/\d-]", key[2])[0] or "cam", key[1]), []).append((key, c))
+    order = sorted(groups, key=lambda g: -next(p for p, _k, c in scored if (c.get("zi"), re.split(r"[/\d-]", _k[2])[0] or "cam", _k[1]) == g))
     out: list = []
     while len(out) < k and any(groups.values()):
         for g in order:

@@ -165,21 +165,22 @@ def test_px_check_repairs_a_repeated_shot_by_the_previews(monkeypatch, tmp_path)
     _on(monkeypatch, fake, tmp_path)
     plan, shots = _plan()
     shots = shots[:8]
-    monkeypatch.setattr(ss, "live_variants_fn", lambda plan_, gate=None: (lambda sh, i, k, rnd: [dict(copy.deepcopy(sh[i]), zi=50 + n, alt=f"v{n}") for n in range(3)]))      # fresh looks for the failing slot
+    monkeypatch.setattr(ss, "PLAN_RULES", ())      # (the stand-in candidates carry made-up zone ids: the plan-rule filter of the repair is tested with the real levers below)
+    monkeypatch.setattr(ss, "live_variants_fn", lambda plan_, gate=None: (lambda sh, i, k, rnd: [dict(copy.deepcopy(sh[i]), zi=50 + n, alt={"k": 0.6, "yaw": 0.3, "dy": 0.2, "dx": 0.0, "v": n}) for n in range(3)]))      # fresh looks for the failing slot
     # the fake page draws slot 4 the same as slot 0 for the shot as planned; a candidate (another look) is drawn on its own
     seen = {}
 
     def page(plan_, shots_, chunk, scale):
         work, out = FakePage()(plan_, shots_, chunk, scale)
         for j, (_k, slot, sh) in enumerate(chunk):
-            if slot == 4 and sh.get("zi") is not None and not str(sh.get("alt", "")).startswith("v"):
+            if slot == 4 and sh.get("zi") is not None and "v" not in (sh.get("alt") or {}):
                 _pic(_look(shots_[0])).save(work / f"p_{j}.jpg")      # slot 4 as planned = the picture of slot 0
         return work, out
 
     monkeypatch.setattr(pp, "_run_page", page)
     rep = ss.px_check(shots, plan, slots=1, log=lambda *_a: None)
     assert [f["shot"] for f in rep["before"]["fails"]] == [4]
-    assert rep["repaired"] and rep["repaired"][0]["shot"] == 4 and rep["fails"] == [] and shots[4]["alt"].startswith("v")
+    assert rep["repaired"] and rep["repaired"][0]["shot"] == 4 and rep["fails"] == [] and "v" in shots[4]["alt"], (rep.get("error"), rep.get("cand_stats"))
     assert rep["px_pairs"] is not None and "stats" in rep
 
 
@@ -291,3 +292,12 @@ def test_px_check_logs_candidate_stats_and_offers_far_candidates(monkeypatch, tm
     rep = ss.px_check(shots, plan, slots=1, log=lambda *_a: None)
     assert rep["cand_stats"] and rep["cand_stats"][0]["far"] > 0 and rep["cand_stats"][0]["tried"] >= rep["cand_stats"][0]["far"]
     assert rep["repaired"] and rep["repaired"][0]["shot"] == 4
+
+
+def test_far_levers_move_the_camera_of_a_set_shot_with_no_room():
+    toon, zones, shots = _live_reel()
+    s = shots[3]
+    s.pop("build"); s.pop("zi"); s["set"] = "pitch"; s["act"] = {"kind": "home_cheer"}
+    out = toon.live_far_levers(shots, 3, zones, 12, 0, {})
+    assert len(out) >= 6 and all(c.get("alt") and not c.get("pic") and "build" not in c for c in out)
+    assert len({json.dumps(c["alt"], sort_keys=True) for c in out}) == len(out)
