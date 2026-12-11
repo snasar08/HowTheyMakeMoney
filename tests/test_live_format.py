@@ -197,7 +197,7 @@ def test_place_track_moves_lines_through_zones_and_never_three_in_a_row():
     from pipeline import quality_gates as qg
     s = json.loads((ROOT / "content/scripts/226-live-taylor.json").read_text(encoding="utf-8"))
     plan = toon.make_plan(s)
-    assert [z["kind"] for z in plan["live_zones"]] == ["", "mirror", "studio", "bus"]      # a singer: stage, backstage mirror room, recording studio, tour bus
+    assert [z["kind"] for z in plan["live_zones"]][:4] == ["", "mirror", "studio", "bus"]      # a singer: stage, backstage mirror room, recording studio, tour bus
     shots = toon.ah_shots(plan)
     room = [x for x in shots if x.get("build")]
     zones = [toon.shot_zone(x) for x in room if not toon.zone_insert(x)]
@@ -206,7 +206,7 @@ def test_place_track_moves_lines_through_zones_and_never_three_in_a_row():
     assert not [f for f in qg.check_plan(shots, True, len(plan["live_zones"])) if f["rule"] in ("zone_run", "zone_track")]
     away = [x for x in room if toon.shot_zone(x)]
     assert away and all(pc.get("skip") for x in away for pc in x["build"]["pieces"] if str(pc["at"]).startswith("wall"))      # his wall banners are not drawn in another zone
-    assert all(not x.get("crowd") for x in away)      # no stage audience in a dressing room / studio / bus
+    assert all(not x.get("crowd") for x in away if toon.shot_zone(x) not in toon.ZONE_AUDIENCE)      # no stage audience in a dressing room / studio / bus (a press room / field keeps its crowd)
     acted = [x for x in room if (x.get("act") or {}).get("kind") and not x["act"].get("pins") and x["act"]["kind"] != "open_door"]
     assert all(bool(x["act"].get("zoned")) == bool(toon.shot_zone(x)) for x in acted)      # Dec 9: an act away from home brings no stage / floor / audience of its own (renderer drops them), at home it keeps its stage
     combos = {}
@@ -232,8 +232,8 @@ def test_zone_run_gate_fails_a_third_shot_in_one_zone_and_a_reel_that_never_leav
 
 def test_other_fields_get_their_own_zones_and_the_script_can_name_them():
     ath = room_kits.live_zones({"name_sub": "soccer player"}, "locker", {"main": "#f7b5cd", "accent": "#111111", "variant": 1})
-    assert [z["kind"] for z in ath] == ["", "field", "gym", "press"]
+    assert [z["kind"] for z in ath][:4] == ["", "field", "gym", "press"]
     mine = room_kits.live_zones({"brand": {"zones": [{"kind": "lab", "id": "garage"}, {"kind": "board", "id": "office"}]}}, "tech", {"main": "#111111", "accent": "#76b900", "variant": 0})
-    assert [z["id"] for z in mine] == ["floor", "garage", "office"]
+    assert [z["id"] for z in mine][:3] == ["floor", "garage", "office"]
     walls = {z["kind"]: z["theme"].get("wall") for z in ath if z["kind"]}
     assert len(set(walls.values())) == len(walls) and all(z["theme"]["zone"] == z["kind"] and z["theme"]["main"] == "#f7b5cd" for z in ath if z["kind"])

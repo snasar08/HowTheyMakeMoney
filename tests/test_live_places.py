@@ -104,8 +104,8 @@ def test_planner_gives_the_field_zone_his_sport():
 
 def test_oprah_zones_use_her_brand_palette_bright():
     zs = zones_of("oprah", None, "#8a5a3c", "film")
-    assert [z["kind"] for z in zs] == ["", "edit", "press"]
-    for z in zs[1:]:
+    assert [z["kind"] for z in zs][:3] == ["", "edit", "press"]      # (+ spare zones, Dec 11)
+    for z in [z for z in zs[1:] if z["kind"]]:      # (a corner of the home room keeps the home theme)
         assert z["theme"]["accent"] == "#f0c36a" and z["theme"]["main"] == "#b3262e"      # her gold + red, not the navy #1f2a44 that was the accent
         assert z["face"] >= qg.FACE_ZONE_MIN
     assert zs[0]["theme"]["accent"] == "#1f2a44"      # the home room keeps its own theme
