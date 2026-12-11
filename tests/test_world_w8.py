@@ -32,4 +32,4 @@ def test_handheld_hero_holds_the_prop_and_steers_fast():
 
 def test_act_fit_holds_the_heads_sides():
     i = WP.index("round 11 (hero_off_frame / face_cut): a bent")
-    assert "for (const sx of [-1.1, 1.1])" in WP[i: i + 1500]
+    assert "for (const sx of [-1.5, 1.5])" in WP[i: i + 2200]      # w18: the head circle is 1.22 round its centre, +-1.5 with the lean (was +-1.1)

@@ -257,7 +257,7 @@ const heapAt = (pr: string, th: WTheme, k0: number, sc: number) => {
   return crate;
 };
 const workStack = (g: THREE.Group, th: WTheme, phi: number, uA: number, uB: number, v: number) => {
-  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.8, v), K = F(phi, uB + 1.8, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = propH(th.prop, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+  const A = F(phi, uA, v), B = F(phi, uB, v), S = F(phi, uA - 1.4, v), K = F(phi, uB + 1.4, v), heap = new THREE.Group(), minis: THREE.Group[] = [], mh = propH(th.prop, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
   heap.position.set(S[0], 0, S[2]); g.add(heap); heapAt(th.prop, th, 2, 1.3).children.slice().forEach((c) => heap.add(c));
   for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(th.prop, th.cols, k + 5, 1.2, true); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.set(0, phi, 0); g.add(p); minis.push(p); }
   let last = carryCycle(0, A, B, phi);
@@ -370,7 +370,7 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       const peg = cy(g, 0.12, 0.3, 0.5, T("#ff7a1a"), 0, 0.25, 0, 6); peg.name = "peg";
       const hv = new THREE.Vector3(), pv = new THREE.Vector3(), dv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
       return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: [reel], heroAt: (t, tl, ph, ho) => measureWalk(phi, ho, 0.6, t),
-        post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); { const yw = hero.root.rotation.y, rs = hero.root.getWorldScale(dv).y; hv.x += Math.cos(yw) * 0.12 * rs; hv.z -= Math.sin(yw) * 0.12 * rs; hv.y -= 0.22 * rs; } grp.worldToLocal(hv); reel.position.copy(hv);      // Dec 11 w16 (redbull orbit mid: the reel sat in front of his face): held low at his side (0.22 hero units down, 0.12 out to his right: still within the presenting gate's 0.25 reach), never between the lens and his face
+        post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); hero.hand("l").getWorldPosition(dv); hv.lerp(dv, 0.5); { const rs = hero.root.getWorldScale(dv).y; hv.y += 0.02 * rs; } grp.worldToLocal(hv); reel.position.copy(hv); reel.scale.setScalar(1.5);      // Dec 11 w18 (switch w17 shot 12: the reel hung small at his side, hands down = no work visible): he holds it in BOTH hands in front of the chest, 1.5x, like a carried brick (below the chin)      // Dec 11 w16 (redbull orbit mid: the reel sat in front of his face): held low at his side (0.22 hero units down, 0.12 out to his right: still within the presenting gate's 0.25 reach), never between the lens and his face
            reel.rotation.y = hero.root.rotation.y;
           const a = Math.atan2(hv.x, hv.z); peg.position.set(Math.sin(a) * 2.4, 0.25, Math.cos(a) * 2.4); pv.copy(peg.position); pv.y = 0.3; dv.copy(hv).sub(pv); const L = Math.max(0.01, dv.length());
           line.position.copy(pv).addScaledVector(dv, 0.5); line.scale.y = L; line.quaternion.setFromUnitVectors(up, dv.normalize()); } };
@@ -422,9 +422,9 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       wideS = { c: [cc[0], cc[1], cc[2]] as V3, hw: 4 + eh * 0.9 + 6, hh: tw.top / 2 + 4 };
     }
     // Dec 11 w17 (switch w16 sheet: copies spinning down the tower = clutter): no falling copies, the tower is built by his hands only
-    const S = F(phi, -5.6, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
+    const S = F(phi, -5.0, 4.8), heap = new THREE.Group(); heap.position.set(S[0], 0, S[2]); g.add(heap);
     heapAt(pr, th, 2, 1.4).children.slice().forEach((c) => heap.add(c));
-    const K = F(phi, 2.8, 4.8), mini: THREE.Group[] = [], mh = propH(pr, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
+    const K = F(phi, 2.4, 4.8), mini: THREE.Group[] = [], mh = propH(pr, th.cols) * HELD_K, maxN = Math.max(1, Math.floor(STACK_TOP / mh));
     for (let k = 0; k < Math.min(4, maxN + 1); k++) { const p = unit(pr, th.cols, k + 5, 1.2, true); p.scale.setScalar(HELD_K); p.position.set(K[0], 0.05 + k * mh, K[2]); p.rotation.set(0, phi, 0); g.add(p); mini.push(p); }
     const A = F(phi, -3.6, 4.8), B = F(phi, 1.0, 4.8); let last = carryCycle(0, A, B, phi);
     return { g, act: "stack_bricks", main: [tw.g], q: { obj: tw.g, h: tw.top, w: 1.8, at: [0, 0, 0] }, dmain: [...mini, heap], wide: wideS, detail: { c: [K[0], 2.5, K[2]], d: 15 },
@@ -648,8 +648,8 @@ const makeCore = (w: WorldFull): Core => {
       let fitted = false, fitWorst: (fr: V3, lk: V3) => number = () => 0;      // Dec 11 (w10): the fit's own margin check, kept for the swing below (a swung / nearer lens must still hold the head inside the frame)
       { const pts: THREE.Vector3[] = [], tl0 = (part.a - ln.a) / 30; stn.grp.updateMatrixWorld(true);
         for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
-          pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.0, Z));
-          for (const sx of [-1.1, 1.1]) pts.push(new THREE.Vector3(X + Math.cos(ph) * sx, Y + 4.6, Z - Math.sin(ph) * sx));      // Dec 11 (w8, switch shot 7 head_edge: the fit kept the head CENTRE inside 0.88, the gate wants the whole head circle + 5%): the head's two sides are inside the fitted frame too
+          pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.5, Z));      // Dec 11 w18 (redbull w17 shot 8 head_edge: head circle edge at 0.94): the head circle is R = 0.42 x 2.9 = 1.22 round a centre ~4.3 up, so the top is at 5.5 and the sides at +-1.5 (lean included), not 5.0 / +-1.1
+          for (const sx of [-1.5, 1.5]) pts.push(new THREE.Vector3(X + Math.cos(ph) * sx, Y + 4.6, Z - Math.sin(ph) * sx));      // Dec 11 (w8, switch shot 7 head_edge: the fit kept the head CENTRE inside 0.88, the gate wants the whole head circle + 5%): the head's two sides are inside the fitted frame too
           if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
         const hbb = new THREE.Box3().setFromPoints(pts);
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };

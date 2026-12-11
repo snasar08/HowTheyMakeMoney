@@ -22,3 +22,11 @@ def test_console_copies_carry_no_loose_pad():
 def test_w18_stacked_copies_lie_flat_and_the_walk_turns_only_three_quarters():
     assert "opts.flat" in TH and "unit(th.prop, th.cols, k + 5, 1.2, true)" in SRC and "unit(pr, th.cols, r * 7 + c * 3 + e, 1.2, true)" in SRC and "const propH" in SRC
     assert "dk * 0.6" in SRC and "followFace(ph, h.face, part.off, 0.6)" in SRC
+
+
+def test_w18_work_shown_at_the_start_reel_in_both_hands_wide_floor_and_head_fit():
+    PR = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
+    QG = (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")
+    assert "out.gapNow" in PR and 'p.get("gapNow")' in QG and "WIDE_HERO_FLOOR = 18.0" in QG
+    assert "hv.lerp(dv, 0.5)" in SRC and "reel.scale.setScalar(1.5)" in SRC      # measuring: the reel is held in both hands
+    assert "for (const sx of [-1.5, 1.5])" in SRC and "uA - 1.4" in SRC

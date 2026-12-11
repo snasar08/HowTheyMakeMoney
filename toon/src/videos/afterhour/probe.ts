@@ -213,6 +213,13 @@ export function probeFrame(p: ProbeIn) {
     }
     p.poseAt(p.tl); out.pres = +(pres / N).toFixed(2); out.onObj = +(onObj / N).toFixed(2);
   }
+  // ---- Dec 11 w18 presenting at the START of a shot (switch w17 shot 12, tl 0.33: the 1.4 s window above needs tl > 0.65, so a hero standing beside his reel with hands hanging was never judged): the hands-to-tool gap (hero units) at THIS instant
+  if (p.world && p.tl <= 0.65) {
+    const tools = p.world.tools ?? [], sc1 = Math.max(0.5, hero.root.scale.y); let gap = 9;
+    hero.root.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+    for (const hn of ["l", "r"] as const) { const hv2 = new THREE.Vector3(); hero.hand(hn).getWorldPosition(hv2); for (const o of tools) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; gap = Math.min(gap, bb.distanceToPoint(hv2) / sc1); } }
+    out.gapNow = +gap.toFixed(2);
+  }
   out.idleM = +idleM.toFixed(3); out.armHeld = armHeld; out.tl = +p.tl.toFixed(2);
   out.idle = idleM < IDLE_MIN;
   // ---- text panels fully on screen
