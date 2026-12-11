@@ -2281,7 +2281,7 @@ def carry_piece(text: str, pieces: list, add: int) -> dict | None:
 
 
 ACT_CAP = 3      # Dec 10 (nintendo4 eye check: show_product 7 times in one reel; IKEA place_model 4): one act plays at most 3 hero shots of a reel
-ACT_SUBS = {"show_product": ("hand_disc", "push_button", "watch_counter", "cut_ribbon"), "play_game": ("hand_disc", "push_button", "watch_counter"), "place_model": ("hand_disc", "cut_ribbon", "watch_counter")}      # acts that also show him presenting / reacting to a thing (acts/build.ts): the first choices of a swap
+ACT_SUBS = {"show_product": ("hand_disc", "watch_counter"), "play_game": ("hand_disc",), "place_model": ("hand_disc",)}      # Dec 11 (nintendo229 shots 14 / 18: the cap swapped the Switch launch cut for push_button and "6.2 billion games" for cut_ribbon = random emotes, he stood beside a prop that is not the line's): a swap may ONLY be an act that also hands a product over a counter (hand_disc) or, on a line whose card is a FIGURE (a 'screen' card, not a year), counts that figure up (watch_counter); when none is free the line's own act replays (another start, another lens), never an unrelated act
 CAP_FIXED = ("open_door", "door_wave", "carry_in", "carry_box")      # the opening / closing door shots and the carry line are the line's own story
 
 
@@ -2310,7 +2310,7 @@ def cap_act_uses(shots: list, cap: int = ACT_CAP) -> int:
             if not same_line_before:
                 continue
             around = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots)}
-            pool = [x for x in (*ACT_SUBS.get(k, ()), *BUILD_VARIETY) if x not in around and x != k and x != "point_map" and used.get(x, 0) < 2]      # (a substitute is itself limited to 2 cuts: the line-level variety rule)
+            pool = [x for x in ACT_SUBS.get(k, ()) if x not in around and x != k and used.get(x, 0) < 2 and (x != "watch_counter" or any(c.get("kind") == "screen" for c in o.get("cards") or []))]      # (a substitute is itself limited to 2 cuts: the line-level variety rule)
             if not pool:
                 continue
             sub = min(pool, key=lambda x: (used.get(x, 0), pool.index(x)))

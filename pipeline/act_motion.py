@@ -49,7 +49,7 @@ def est(kind: str, t: float) -> float | None:
 def span(kind: str, shot: dict, start: float) -> float:
     """the lowest estimated motion at the shot's two gate frames when its act starts at act time `start` (seconds)"""
     n = int(shot["n"])
-    vals = [est(kind, start + f * n / FPS) for f in PROBE_AT]
+    vals = [est(kind, start + f * n / FPS) for f in PROBE_AT] + [est(kind, start + (n - 1) / FPS)]      # Dec 11: + the window that ENDS the cut (probe.ts judges it too: min of the frame's window and the cut's last 0.6 s)
     return min((v for v in vals if v is not None), default=9.0)
 
 

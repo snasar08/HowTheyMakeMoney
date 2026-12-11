@@ -1,6 +1,6 @@
 import { idleMotion, armMotion, IDLE_DT, IDLE_MIN, type IdleSample, type P3 } from "./idle.ts";
 // the samples' hands are in HIS BODY FRAME (probe.ts): a walk / sway / bounce of the whole rig does not move them
-const run = (f: (t: number) => { l: P3; r: P3 }, root: (t: number) => P3 = () => [0, 0, 0]) => { const s: IdleSample[] = []; for (let t = 0; t <= 0.6001; t += IDLE_DT) { const h = f(t); s.push({ ...h, m: [0, 1.5, 0], root: root(t) }); } return s; };
+const run = (f: (t: number) => { l: P3; r: P3 }, root: (t: number) => P3 = () => [0, 0, 0], vis: { lv?: boolean; rv?: boolean } = {}) => { const s: IdleSample[] = []; for (let t = 0; t <= 0.6001; t += IDLE_DT) { const h = f(t); s.push({ ...h, m: [0, 1.5, 0], root: root(t), ...vis }); } return s; };
 const press = (t: number) => ({ l: [-0.1, 0.8 - 0.07 * Math.max(0, -Math.sin(t * 9 + 0.5)), 0] as P3, r: [0.1, 0.8 - 0.07 * Math.max(0, Math.sin(t * 9 + 0.5)), 0] as P3 });
 const hang = () => ({ l: [-0.25, 0.5, 0] as P3, r: [0.25, 0.5, 0] as P3 });
 const still = idleMotion(run(hang));
@@ -8,6 +8,9 @@ const bobbing = idleMotion(run(hang, (t) => [0, 0.07 * Math.abs(Math.sin(t * 6.5
 const clap = idleMotion(run((t) => ({ l: [-0.04 - 0.27 * (0.5 + 0.5 * Math.sin(t * 13)), 1, 0.4] as P3, r: [0.04 + 0.27 * (0.5 + 0.5 * Math.sin(t * 13)), 1, 0.4] as P3 })));
 const pressing = idleMotion(run(press));
 const onehand = idleMotion(run((t) => ({ l: [-0.1, 0.8, 0], r: [0.1 + 0.25 * Math.sin(t * 5), 0.8, 0] })));
+const offscreen = idleMotion(run(press, () => [0, 0, 0], { lv: false, rv: false }));      // both hands work OUTSIDE the picture: he stands as far as Sam can see
+const clapFn = (t: number) => ({ l: [-0.04 - 0.27 * (0.5 + 0.5 * Math.sin(t * 13)), 1, 0.4] as P3, r: [0.04 + 0.27 * (0.5 + 0.5 * Math.sin(t * 13)), 1, 0.4] as P3 });
+const oneVisible = idleMotion(run(clapFn, () => [0, 0, 0], { rv: false }));      // one hand still works in the picture: not idle
 const walking = idleMotion(run(hang, (t) => [0.9 * t, 0, 0]));      // a real walk is real motion
-console.log(JSON.stringify({ still, bobbing, clap, pressing, onehand, walking, arms: armMotion(run(press)) }));
-if (!(still < IDLE_MIN && bobbing < IDLE_MIN && clap >= IDLE_MIN && pressing >= IDLE_MIN && onehand >= IDLE_MIN && walking >= IDLE_MIN)) { console.error("idle check FAILED"); (globalThis as { Deno?: { exit(n: number): void } }).Deno?.exit(1); }
+console.log(JSON.stringify({ offscreen, oneVisible, still, bobbing, clap, pressing, onehand, walking, arms: armMotion(run(press)) }));
+if (!(offscreen < IDLE_MIN && oneVisible >= IDLE_MIN && still < IDLE_MIN && bobbing < IDLE_MIN && clap >= IDLE_MIN && pressing >= IDLE_MIN && onehand >= IDLE_MIN && walking >= IDLE_MIN)) { console.error("idle check FAILED"); (globalThis as { Deno?: { exit(n: number): void } }).Deno?.exit(1); }

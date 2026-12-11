@@ -905,7 +905,7 @@ const Inner: React.FC = () => {
   const cardRects: number[][] = []; for (const cm of b.cardMs ?? []) { if (!cm.visible || cm.userData.hide) continue; cm.updateMatrixWorld(true); const nb = ndcPlate(cm, cam); if (nb.front) cardRects.push([nb.x0, nb.y0, nb.x1, nb.y1]); }
   hideClippedWallText(scene, cam, !!s.act?.pins, cardRects);   // wall text / badge plates are whole or absent
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
+    probeFrame({ frame: f, shot: k, gl, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt, tl, tEnd: tl + Math.max(0, s.a + s.n - 1 - f) / 30, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };
