@@ -1,0 +1,332 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.109,
+    "dist": 6.88
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.109,
+    "dist": 6.88
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.109,
+    "dist": 6.88
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.109,
+    "dist": 6.88
+   }
+  },
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 232,
+   "detail": "his head sits where it did in shot 3 (centre -0.24,0.37 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 17,
+   "frame": 800,
+   "detail": "his head sits where it did in shot 14 (centre -0.30,-0.11 vs -0.17,-0.10; size 0.12 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 19 (centre -0.36,0.07 vs -0.35,0.13; size 0.17 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 5,
+   "frame": 276,
+   "detail": "same background zone, size class and facing as shot 4: background palette 0.82 > 0.7, head size 0.23 vs 0.24, facing 11.5 vs 23.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 17,
+   "frame": 800,
+   "detail": "same background zone, size class and facing as shot 13: background palette 0.79 > 0.7, head size 0.12 vs 0.13, facing 3.5 vs 14.0 deg"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 2,
+   "frame": 127,
+   "detail": "'slab' is seen edge-on and spans 43% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 3,
+   "frame": 187,
+   "detail": "'slab' is seen edge-on and spans 63% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 4,
+   "frame": 232,
+   "detail": "'slab' is seen edge-on and spans 43% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 5,
+   "frame": 276,
+   "detail": "'slab' is seen edge-on and spans 41% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 7,
+   "frame": 362,
+   "detail": "'slab' is seen edge-on and spans 38% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 8,
+   "frame": 402,
+   "detail": "'slab' is seen edge-on and spans 41% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 9,
+   "frame": 437,
+   "detail": "'slab' is seen edge-on and spans 74% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 10,
+   "frame": 485,
+   "detail": "'slab' is seen edge-on and spans 56% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 11,
+   "frame": 534,
+   "detail": "'slab' is seen edge-on and spans 74% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 12,
+   "frame": 588,
+   "detail": "'slab' is seen edge-on and spans 63% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 13,
+   "frame": 638,
+   "detail": "'slab' is seen edge-on and spans 54% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 14,
+   "frame": 687,
+   "detail": "'slab' is seen edge-on and spans 48% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 15,
+   "frame": 725,
+   "detail": "'slab' is seen edge-on and spans 42% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 18,
+   "frame": 837,
+   "detail": "'slab' is seen edge-on and spans 43% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 19,
+   "frame": 866,
+   "detail": "'slab' is seen edge-on and spans 69% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 20,
+   "frame": 907,
+   "detail": "'slab' is seen edge-on and spans 60% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 21,
+   "frame": 947,
+   "detail": "'slab' is seen edge-on and spans 75% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 22,
+   "frame": 986,
+   "detail": "'slab' is seen edge-on and spans 37% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 687,
+   "detail": "looks like shot 13: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 763,
+   "detail": "looks like shot 14: SSIM 0.54 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.2,
+  "hero_pct_median": 53.65,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.351,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.282,
+   0.044,
+   0.133
+  ],
+  "2": [
+   -0.405,
+   0.099,
+   0.179
+  ],
+  "3": [
+   -0.334,
+   0.189,
+   0.221
+  ],
+  "4": [
+   -0.245,
+   0.365,
+   0.241
+  ],
+  "5": [
+   0.0,
+   0.214,
+   0.233
+  ],
+  "6": [
+   0.003,
+   -0.102,
+   0.128
+  ],
+  "7": [
+   -0.317,
+   0.053,
+   0.169
+  ],
+  "8": [
+   -0.371,
+   0.324,
+   0.251
+  ],
+  "9": [
+   -0.014,
+   0.151,
+   0.199
+  ],
+  "10": [
+   -0.135,
+   -0.098,
+   0.128
+  ],
+  "11": [
+   -0.364,
+   0.212,
+   0.212
+  ],
+  "12": [
+   -0.392,
+   0.075,
+   0.178
+  ],
+  "13": [
+   -0.409,
+   -0.108,
+   0.126
+  ],
+  "14": [
+   -0.165,
+   -0.103,
+   0.128
+  ],
+  "15": [
+   -0.352,
+   0.323,
+   0.245
+  ],
+  "16": [
+   0.0,
+   0.064,
+   0.17
+  ],
+  "17": [
+   -0.298,
+   -0.113,
+   0.125
+  ],
+  "18": [
+   0.0,
+   0.259,
+   0.23
+  ],
+  "19": [
+   -0.35,
+   0.132,
+   0.191
+  ],
+  "20": [
+   -0.357,
+   0.074,
+   0.173
+  ],
+  "21": [
+   -0.384,
+   0.328,
+   0.252
+  ],
+  "22": [
+   -0.392,
+   -0.102,
+   0.126
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
