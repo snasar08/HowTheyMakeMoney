@@ -1,0 +1,231 @@
+[toon] director: script, 9 sentences
+[plan] content/scripts/231-build-spotify.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails
+[budget] plan done: 37 s of 1920 s
+bundle 31.0s
+bundle 36.2s
+bundle 37.4s
+still 18 29.9s
+still 18 31.7s
+still 10 37.7s
+still 29 28.0s
+still 29 26.5s
+still 25 35.1s
+still 67 27.2s
+still 67 27.4s
+still 59 27.8s
+still 77 26.7s
+still 71 28.1s
+still 84 26.2s
+still 115 26.6s
+still 104 26.7s
+still 127 27.0s
+still 128 26.3s
+still 108 27.4s
+still 146 27.1s
+still 167 25.4s
+still 141 26.8s
+still 187 29.2s
+still 180 25.5s
+still 145 26.6s
+still 199 30.6s
+still 220 25.7s
+still 178 27.7s
+still 237 27.6s
+still 233 26.4s
+still 182 27.2s
+still 248 28.4s
+still 272 27.1s
+still 215 25.9s
+still 284 25.9s
+still 286 29.3s
+still 219 25.1s
+bundle 9.7s
+still 296 18.9s
+still 18 16.2s
+still 22 11.5s
+still 45 11.1s
+still 56 11.2s
+still 78 14.3s
+still 89 13.6s
+bundle 6.7s
+bundle 7.7s
+bundle 7.6s
+still 18 26.1s
+still 18 26.8s
+still 18 27.5s
+still 22 26.3s
+still 28 26.9s
+still 30 26.5s
+still 55 27.9s
+still 68 26.9s
+still 66 27.3s
+still 59 27.2s
+still 79 26.7s
+still 79 27.1s
+still 92 26.6s
+still 117 26.7s
+still 118 27.3s
+still 96 25.1s
+still 127 27.0s
+still 129 27.4s
+still 129 26.2s
+still 165 26.1s
+still 167 25.8s
+still 133 25.5s
+still 178 26.4s
+still 171 27.0s
+still 166 24.8s
+still 217 27.2s
+still 204 26.0s
+still 178 23.9s
+still 208 25.6s
+still 228 28.2s
+still 216 26.1s
+still 241 27.0s
+still 266 27.0s
+still 227 25.8s
+still 245 26.1s
+still 270 25.7s
+bundle 11.8s
+bundle 8.4s
+bundle 8.5s
+still 18 22.1s
+still 18 24.7s
+still 18 27.1s
+still 22 26.0s
+still 29 25.0s
+still 22 27.3s
+still 55 27.1s
+still 67 25.7s
+still 55 27.8s
+still 59 25.9s
+still 77 27.9s
+still 59 27.1s
+still 92 25.9s
+still 115 27.2s
+still 92 28.3s
+still 104 25.9s
+still 128 26.4s
+still 96 28.4s
+still 142 26.2s
+still 167 26.8s
+still 129 26.2s
+still 153 26.3s
+still 171 26.8s
+still 133 26.3s
+still 191 26.4s
+still 204 26.6s
+still 166 26.1s
+still 201 26.1s
+still 208 26.5s
+still 170 27.0s
+still 239 24.9s
+still 241 26.9s
+still 203 25.8s
+still 252 26.9s
+bundle 11.4s
+still 245 25.7s
+still 215 23.4s
+still 18 12.6s
+still 22 11.0s
+still 55 11.1s
+still 59 11.0s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [3, 4, 7, 10, 12, 13, 14, 15, 17, 18]
+[shot_search] round 1: 44 candidates (59 rendered, 0 cached, 0 failed), unresolved [4, 10, 12, 13, 15, 16]
+[shot_search] {"changed": [3, 4, 12, 13, 14, 15, 18], "unresolved": [4, 10, 12, 13, 15, 16], "rounds": 2, "stopped": "deadline in round 1: 44 of 47 candidates affordable", "failing": [10, 13, 15], "renders": 59, "cached": 0, "failed": 0, "skipped": 6, "seconds": 1169.9, "per_still": 27.3, "alts_changed": 7}
+[budget] search done: 1207 s of 1920 s
+bundle 4.3s
+still 10 14.3s
+still 25 14.1s
+still 59 11.2s
+still 84 11.2s
+still 127 11.0s
+still 146 11.1s
+still 187 12.3s
+still 199 12.3s
+still 237 11.2s
+still 248 11.1s
+still 286 11.7s
+still 296 11.7s
+still 334 12.5s
+still 345 12.1s
+still 383 11.6s
+still 393 11.6s
+still 431 11.9s
+still 444 12.3s
+still 483 11.3s
+still 496 11.2s
+still 536 11.5s
+still 549 11.5s
+still 588 11.5s
+still 600 11.8s
+still 638 12.2s
+still 649 11.8s
+still 687 11.9s
+still 691 12.0s
+still 724 11.8s
+still 728 11.6s
+still 761 12.6s
+still 765 12.5s
+still 798 12.2s
+still 802 12.3s
+still 835 11.9s
+still 839 11.8s
+still 872 11.5s
+still 876 11.6s
+still 899 11.4s
+still 910 11.3s
+still 932 14.0s
+still 943 13.7s
+[budget] gate done: 1719 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 761,
+   "detail": "his head sits where it did in shot 12 (centre -0.41,0.08 vs -0.28,0.11; size 0.17 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 798,
+   "detail": "same background zone, size class and facing as shot 12: background palette 0.76 > 0.7, head size 0.17 vs 0.18, facing 30.0 vs 40.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 536,
+   "detail": "looks like shot 8: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 687,
+   "detail": "looks like shot 11: SSIM 0.51 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 761,
+   "detail": "looks like shot 14: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.3,
+  "hero_pct_median": 53.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ }
+}
