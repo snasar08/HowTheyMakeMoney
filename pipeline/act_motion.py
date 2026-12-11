@@ -58,7 +58,7 @@ def applies(shot: dict) -> bool:
 
 def frames_at(shot: dict, start: float) -> list:
     n = int(shot["n"])
-    return [start + int(n * k) / FPS for k in PROBE_AT]
+    return [start + int(n * k) / FPS for k in PROBE_AT] + [start + (n - 1) / FPS]      # Dec 11 (L18, ported from BUILD B8): + the window that ENDS the cut (probe.ts judges it too: min of the frame's window and the cut's last 0.6 s)
 
 
 def bad(shot: dict, start: float | None = None) -> bool:

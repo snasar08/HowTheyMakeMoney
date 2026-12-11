@@ -120,7 +120,7 @@ const prepInsert = (s: AhShot) => {      // Dec 11 (L12): a function, so a plan-
   if (!s.act?.pins || s.cam) return;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;
   if (s.act.kind === "guitar" || s.act.kind === "sing_stage" || s.act.kind === "count_cash") {      // Dec 7 (Sam, Taylor: a giant guitar body filled the frame): the LIVE hand insert = the shared insert rig, the object >= 15% of the frame, forearms from the bottom doing the act
-    const ob = s.act.obj ?? (s.act.kind === "guitar" ? "guitar" : "mic"), look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = ob === "guitar" ? 1.9 : ob === "cash" ? 1.6 : 1.15, yaw = 0.1 * sg;
+    const ob = s.act.obj ?? (s.act.kind === "guitar" ? "guitar" : "mic"), look: V3 = [at[0] + 0.5, at[1] + 1.2, at[2] + 0.65], d = ob === "guitar" ? 1.5 : ob === "cash" ? 1.6 : 1.15, yaw = 0.1 * sg;
     s.cam = { from: [look[0] + Math.sin(yaw) * d * 1.04, look[1] + 0.06, look[2] + Math.cos(yaw) * d * 1.04], to: [look[0] + Math.sin(yaw) * d * 0.96, look[1] + 0.02, look[2] + Math.cos(yaw) * d * 0.96], look }; s.insert = true; delete s.alt; return;
   }
   const prod = [...(s.build?.pieces ?? [])].reverse().find((q) => isProduct(q.name))?.name ?? "prod_console", d = s.act.kind === "play_game" ? INS_DIST.tv : INS_DIST[prod] ?? 2.4;
@@ -1118,7 +1118,7 @@ const Inner: React.FC = () => {
     }
   }
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, tEnd: tl + Math.max(0, s.a + s.n - 1 - f) / 30, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

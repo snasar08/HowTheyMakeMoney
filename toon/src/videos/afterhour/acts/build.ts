@@ -143,14 +143,12 @@ const point_map: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const marker = new THREE.Group(); G.add(marker); const mk = mesh(new THREE.SphereGeometry(0.115, 12, 10), toonMat("#e5233b")); outline(mk, 0.012); marker.add(mk); marker.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), toonMat("#2b2b33"), 0, -0.04, 0)).rotation.x = PI;   // the pin he carries to the board and presses in
   const T = [0.5, 1.1, 1.7, 2.3], SWEEP = 2.4, HE: EL = [[0, "focus"], [SWEEP, "grin"]];
   // Dec 11 (L8 recalibration, Sam: nobody idle): the hand is the marker's pointer at every instant (pin to pin without a hold, then the route traced again and again) and HE WALKS ALONG THE MAP after it (his body follows the hand's x), so the arm never sits at the end of its reach
+  // Dec 11 (L18, taylor 7: idle at act time 0.7 - 1.1 s on the recalibrated table; the code lerped TOWARD the pin just placed, so the hand sat still at pin 1 from 0.5 s to 1.1 s and jumped to pin 2): the hand always travels to the NEXT pin and arrives 0.05 s before it pops
   const handAt = (t: number): { hand: THREE.Vector3; n: number; i: number } => {
-    const i = Math.min(3, Math.max(0, T.findIndex((x, k) => t < (T[k + 1] ?? 99)))), prev = i === 0 ? new Vec(0.3, 1.5, -0.2) : new Vec(...PTS[i - 1]);
-    const tgt = new Vec(...PTS[Math.min(3, Math.max(0, T.filter((x) => t >= x).length - 1))]);
-    const n = T.filter((x) => t >= x).length;
-    let hand = n === 0 ? new Vec(0.3, 1.5, -0.1) : lerpV(prev.clone().add(new Vec(0, 0, 0.1)), tgt.clone().add(new Vec(0, 0, 0.1)), seg(t, T[i] - 0.45, T[i] - 0.05));
-    if (n > 0) hand = tgt.clone().add(new Vec(0, 0, 0.12)).lerp(hand, 1 - seg(t, T[i] - 0.05, T[i]));
+    const n = T.filter((x) => t >= x).length, P3 = (k: number) => new Vec(...PTS[k]).add(new Vec(0, 0, 0.1));
+    let hand = n === 0 ? lerpV(new Vec(-0.2, 1.15, -0.1), P3(0), seg(t, 0, T[0] - 0.05)) : n >= 4 ? P3(3) : lerpV(P3(n - 1), P3(n), seg(t, T[n - 1] + 0.05, T[n] - 0.05));
     if (t >= SWEEP) { const q = (t - SWEEP) / 0.5, j = Math.floor(q), u = seg(q - j, 0, 0.9), A = PTS[(j + 3) % 4], B = PTS[(j + 4) % 4]; hand = new Vec(mix(A[0], B[0], u), mix(A[1], B[1], u), 0.12); }   // then he keeps tracing the pinned route from pin to pin
-    return { hand, n, i };
+    return { hand, n, i: n };
   };
   return { tick(t) {
     const he = ex(t, HE);
