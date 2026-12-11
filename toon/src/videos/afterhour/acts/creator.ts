@@ -830,6 +830,7 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
         armW(hero, "l", new Vec(H[0] - 0.1, H[1] + 1.1, H[2] + 0.4).lerp(new Vec(H[0] - 0.35, H[1] + 2.0 - 0.18 * sw, H[2] + 0.3), ce), [-1.2, -0.6, -0.3]);
       }
       hero.root.position.y = H[1] + 0.08 * ce * Math.abs(Math.sin((t - TAP) * 7));
+      hero.root.position.x = H[0] + 0.2 + 0.3 * seg(t, TAP + 0.2, TAP + 0.5) * Math.sin((t - TAP - 0.2) * 6);      // Dec 10 round 2 (oprah 2: motion 0.12 at 1.0 s, between the tap and the fists): he dances in place the moment the views start
     }
     const pa = t - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps) * (1 - seg(t, TAP + 0.8, TAP + 1.1) * 0.0));
     ct.position.copy(ph.localToWorld(new Vec(0, Hh / 2 + 0.3, 0.12))); ct.scale.setScalar(t > TAP - 0.1 ? 1 + 0.05 * Math.sin(t * 10) : 0.001);

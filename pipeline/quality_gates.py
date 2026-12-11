@@ -583,6 +583,8 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
         if s.get("build") and zk and skin and not (s.get("act") or {}).get("pins") and _rk.zone_face_luma(skin, zk) < FACE_ZONE_MIN:
             fails.append({"rule": "zone_face_dark", "shot": i, "frame": s.get("a"), "detail": f"zone {zk!r} lights his face to about {_rk.zone_face_luma(skin, zk):.0f} (< {FACE_ZONE_MIN:.0f}): a lighter zone of his world"})
     from . import framing_rules
+    from . import act_motion
+    fails += act_motion.errors(shots)      # Dec 10 round 2: act_idle_plan - both gate frames of a hero act cut sit where the act's measured motion is not idle
     fails += framing_rules.errors(shots)      # Dec 10: card_framing / pair_framing (the gate's card_hidden / face_cut / bystander_big, predicted from the plan)
     from . import toon as _toon
     for i in range(1, len(shots) if zones >= 2 else 0):      # (5) act_run_look: consecutive cuts of one act differ in zone colour or camera (planner: toon.live_run_look)
@@ -1030,6 +1032,15 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     from . import framing_rules
     done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair
     for i in sorted(by.get("idle", set())):
+        from . import act_motion
+        if 0 <= i < len(shots) and act_motion.applies(shots[i]):      # Dec 10 round 2: the measured table says where the act moves: replay the take from there (never an act swap)
+            if act_motion.bad(shots[i]) and act_motion.fix(shots[i]):
+                done.append(f"shot {i}: IDLE - the take starts at {act_motion.start_of(shots[i]):.1f} s (act_motion table: both gate frames move)")
+                continue
+            if not act_motion.bad(shots[i]):
+                a = dict(shots[i]["act"]); st = act_motion.start_of(shots[i]) + 0.45; a.pop("off", None); shots[i]["act"] = a; shots[i]["t0"] = int(round(st * 30))      # the table did not see it: the next part of the take
+                done.append(f"shot {i}: IDLE - not in the act_motion table: the take moved on to {st:.1f} s")
+                continue
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("kind") not in ("point_map",):
             done.append(f"shot {i}: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail")
     return done

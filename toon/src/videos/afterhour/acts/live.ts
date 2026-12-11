@@ -113,7 +113,7 @@ const sign_at_desk: ActDef = { pose: "sit", view: "actcode", build(c): ActRun {
     sheet.visible = t >= T1 - 0.2 && fly < 1;
     // pen hand circles over the paper, the other hand rests
     if (sitting && t < T2) {
-      const wob = Math.sin(t * 12) * 0.1;
+      const wob = Math.sin(t * 12) * 0.14; hero.root.position.x += 0.05 * Math.sin(t * 5);      // Dec 10 round 2 (taylor 17: motion 0.179 < 0.18 while signing): wider pen strokes + he leans into the writing
       armW(hero, "r", world(c, new Vec(0.2 + wob + p * 0.12, 0.88, 0.0 + Math.cos(t * 9) * 0.05)), [1, -0.5, -0.3]); armW(hero, "l", world(c, new Vec(0.05, 0.84, -0.3)), [-1, -0.5, -0.3]);
     } else if (t >= T2) {      // Dec 10 (jokic 13, taylor 17: idle at 3.9 s, one arm held up and nothing else moved): both arms cheer and wave until the act ends
       const up = seg(t, T2, T2 + 0.4), cw = Math.sin((t - T2) * 9);
@@ -192,6 +192,7 @@ const slap_card: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
       armW(hero, "r", lerpV(world(c, new Vec(target.x - 0.05, target.y - 0.12, 0.2)), world(c, new Vec(0.5, 2.2 + pm, 0.3)), up), [1, -0.6, -0.3]);
       armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.3), world(c, new Vec(-0.35, 1.9 - pm, 0.3)), seg(t, T2 + 0.3, T2 + 0.7)), [-1, -0.6, -0.3]);
       hero.root.position.y += 0.1 * up * Math.abs(Math.sin((t - T2) * 7));
+      hero.root.position.x += 0.4 * up * Math.sin((t - T2 - 0.1) * 5);      // Dec 10 round 2 (jokic 1: idle at 2.9 s, body 0.13 m, hands 1.3 m from any prop): he side-steps while he pumps (the gate wants the body to travel >= 0.3 m per 0.6 s when no hand works a prop)
     }
     const fa = t - (T2 - 0.12); (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.25 ? 0.9 * (1 - fa / 0.25) : 0; flash.scale.setScalar(1 + Math.max(0, fa) * 3);
     star(fa);
