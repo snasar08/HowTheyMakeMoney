@@ -1,0 +1,118 @@
+{
+ "baseline": {
+  "repeated_shot": 4,
+  "vignette": 2,
+  "presenting": 1
+ },
+ "accepted": [
+  {
+   "shot": 0,
+   "part": 0,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.12
+   },
+   "fails": "7->5",
+   "was": [
+    "vignette",
+    "vignette"
+   ]
+  },
+  {
+   "shot": 6,
+   "part": 6,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "5->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.12
+   },
+   "fails": "3->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "3->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  1,
+  13
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "presenting": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "1": [
+   "presenting"
+  ],
+  "13": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 17,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 808.3,
+ "per_still": 17.4
+}
