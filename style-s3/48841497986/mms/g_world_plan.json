@@ -1,0 +1,148 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 0,
+   "pic": "pile",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 95
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "kind": "wide",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "presenting",
+    "wide_unreadable"
+   ],
+   "tried": 104
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 68
+  }
+ ],
+ "phase": {
+  "0": 3.6,
+  "1": 3.0,
+  "2": 3.6,
+  "3": 0.6,
+  "4": 3.0,
+  "5": 0.6
+ },
+ "demoted": [
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "wide_unreadable",
+   "shot": 7,
+   "frame": 324
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "presenting",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 7,
+   "frame": 324
+  },
+  {
+   "rule": "wide_unreadable",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "presenting",
+   "shot": 7,
+   "frame": 338
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.04,
+   0
+  ],
+  "3": [
+   0.26,
+   2
+  ],
+  "4": [
+   0.26,
+   3
+  ],
+  "5": [
+   0.3,
+   0
+  ],
+  "6": [
+   0.14,
+   1
+  ],
+  "8": [
+   0.26,
+   7
+  ],
+  "10": [
+   0.26,
+   6
+  ],
+  "11": [
+   0.23,
+   8
+  ],
+  "13": [
+   0.33,
+   1
+  ],
+  "14": [
+   0.22,
+   10
+  ]
+ },
+ "repeat_risk": {
+  "5": [
+   0.3,
+   0
+  ],
+  "13": [
+   0.33,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 44,
+ "ok": false
+}
