@@ -1,0 +1,140 @@
+planpix 2 frames: bundle 39.7s, page+frames 47.5s
+planpix 8 frames: bundle 34.2s, page+frames 100.4s
+planpix 8 frames: bundle 36.8s, page+frames 98.9s
+bundle 6.7s
+bundle 6.9s
+bundle 7.0s
+still 10 24.4s
+still 13 29.9s
+still 12 33.0s
+still 25 23.4s
+still 31 32.3s
+still 29 31.8s
+still 56 37.5s
+still 61 32.8s
+still 66 36.2s
+still 76 34.9s
+still 77 31.2s
+still 84 34.7s
+still 112 25.5s
+still 108 27.1s
+still 118 33.1s
+still 130 27.2s
+still 124 29.2s
+still 136 30.9s
+still 164 34.9s
+still 153 32.1s
+still 170 32.9s
+still 182 35.7s
+still 168 32.4s
+still 188 35.2s
+still 197 24.8s
+still 217 33.0s
+still 214 29.3s
+still 213 23.2s
+still 235 31.6s
+still 219 30.1s
+still 244 32.3s
+still 268 27.9s
+still 235 34.8s
+still 284 29.4s
+still 262 35.7s
+still 247 17.0s
+[shot_search] round 0: 18 candidates (18 rendered, 0 cached, 0 failed, 0 skipped by the clock; 523 s, 31.5 s a still), unresolved [6, 9, 10, 13, 14, 15, 16]
+[shot_search]   why: {"6": ["repeated_shot"], "9": ["repeated_shot"], "10": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"]}
+planpix 36 frames: bundle 1.1s, page+frames 55.1s
+planpix 36 frames: bundle 1.1s, page+frames 58.1s
+planpix 36 frames: bundle 1.2s, page+frames 70.3s
+planpix 12 frames: bundle 1.0s, page+frames 25.5s
+[shot_search] {"changed": [], "unresolved": [6, 9, 10, 13, 14, 15, 16], "rounds": 1, "failing": [6, 10, 13, 14, 16], "renders": 18, "cached": 0, "failed": 0, "seconds": 607.7, "per_still": 31.5}
+[budget] search done: 608 s of 1920 s
+[plan_pix] 18 previews of 18 shots in 0.0 s (3.3 s a frame): repeated_shot at plan time [6, 10, 13, 14, 16], near [(6, 4, 34.07), (16, 10, 34.23), (9, 0, 34.45), (16, 0, 34.91), (9, 6, 35.09), (14, 0, 35.12), (14, 3, 35.58), (15, 1, 35.99)]
+planpix 8 frames: bundle 0.7s, page+frames 17.5s
+planpix 8 frames: bundle 0.9s, page+frames 19.3s
+planpix 4 frames: bundle 0.9s, page+frames 19.4s
+[plan_pix] repaired []; repeated_shot at plan time now [6, 10, 13, 14, 16]
+[budget] plan check done: 648 s of 1920 s
+bundle 6.1s
+bundle 7.2s
+bundle 7.3s
+still 10 27.1s
+still 25 28.0s
+still 56 33.7s
+still 112 26.2s
+still 76 34.7s
+still 130 29.9s
+still 182 33.6s
+still 164 35.5s
+still 217 35.7s
+still 268 32.0s
+still 235 34.2s
+still 284 32.6s
+still 333 38.9s
+still 316 35.7s
+still 365 34.1s
+still 412 29.7s
+still 428 34.9s
+still 381 35.0s
+still 472 34.5s
+still 501 26.4s
+still 457 32.4s
+still 548 34.3s
+still 517 27.4s
+still 566 35.8s
+still 618 29.6s
+still 600 29.5s
+still 653 31.8s
+still 705 32.6s
+still 671 32.8s
+still 723 33.4s
+still 775 35.7s
+still 757 34.1s
+still 801 31.1s
+still 806 28.5s
+still 822 33.1s
+still 834 30.6s
+[budget] gate done: 1049 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 36,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 517,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 33.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 8: blurred-picture difference 28.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 27.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 11: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 31.7,
+  "hero_pct_median": 58.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.24,
+  "jersey_colour_fails": 0
+ }
+}
