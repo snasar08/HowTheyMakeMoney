@@ -1,0 +1,187 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "text_off_screen",
+   "shot": 7,
+   "frame": 350,
+   "detail": {
+    "n": 3,
+    "off": 2,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       0.903,
+       0.29,
+       1.169,
+       0.536,
+       true
+      ]
+     },
+     {
+      "popup": "Mesh",
+      "box": [
+       0.903,
+       0.293,
+       1.124,
+       0.534,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 615,
+   "detail": "mid cut: arms 0.06 m / 0.6 s (body-relative), body 0.82 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 633,
+   "detail": "mid cut: arms 0.077 m / 0.6 s (body-relative), body 0.56 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 769,
+   "detail": "face cut: arms 0.772 m / 0.6 s (body-relative), body 0 m, hands 0.02 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 240,
+   "detail": "the product touches or leaves the frame edge [-0.769, -1.022, 0.627, 0.826]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.806, -1.069, 0.666, 0.829]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 633,
+   "detail": "shot 13 looks like shot 6: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 733,
+   "detail": "shot 15 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 790,
+   "detail": "shot 17 looks like shot 1: blurred-picture difference 26.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 60.7,
+  "hero_pct_median": 71.19999999999999,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 1,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     13,
+     16
+    ],
+    "object_cut": [
+     5
+    ],
+    "repeated_shot": [
+     13,
+     15,
+     17
+    ],
+    "text_off_screen": [
+     7
+    ]
+   },
+   "autofix": [
+    "shot 15: face hidden, camera yaw 0.0",
+    "shot 7: pull back for the text panel (k 1.15)",
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 13: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 15: repeated picture - moved to the zone 'studio' of his world",
+    "shot 17: repeated picture - moved to the zone 'stage' of his world",
+    "shot 7: picture variant hides something - the next unused camera variant",
+    "shot 13: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 16: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 7: the fix is undone - it would break plan rule 'pic_framing' at shot 7",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'act_idle_plan' at shot 15"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     13,
+     16
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_generic": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     13,
+     15,
+     17
+    ],
+    "text_off_screen": [
+     7
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (11 fails) than round 0 (9): the props, verdict and stills of round 0 are kept"
+}
