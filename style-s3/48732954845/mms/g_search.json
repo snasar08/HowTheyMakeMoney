@@ -1,0 +1,58 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "payoff_small": 2,
+  "head_edge": 1
+ },
+ "accepted": [
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": -0.55
+   },
+   "fails": "6->5",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  0,
+  5,
+  6,
+  12
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "final": {
+  "payoff_small": 2,
+  "repeated_shot": 2,
+  "head_edge": 1
+ },
+ "why": {
+  "0": [
+   "payoff_small"
+  ],
+  "5": [
+   "head_edge"
+  ],
+  "6": [
+   "repeated_shot"
+  ],
+  "12": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 23,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 800.3,
+ "per_still": 17.4
+}
