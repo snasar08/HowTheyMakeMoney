@@ -1,0 +1,248 @@
+planpix 3 frames: bundle 30.2s, page+frames 60.3s
+planpix 8 frames: bundle 29.3s, page+frames 84.6s
+planpix 8 frames: bundle 30.3s, page+frames 87.6s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.8s
+bundle 27.9s
+bundle 30.0s
+still 10 24.8s
+still 11 26.9s
+still 11 26.3s
+still 25 24.3s
+still 27 27.1s
+still 27 26.9s
+still 56 24.7s
+still 56 21.9s
+still 56 25.9s
+still 71 21.2s
+still 76 24.9s
+still 72 26.6s
+still 100 24.7s
+still 112 24.5s
+still 101 22.2s
+still 116 23.9s
+still 130 24.9s
+still 117 21.3s
+still 147 23.1s
+still 146 21.5s
+still 164 27.9s
+still 165 23.8s
+still 162 21.7s
+still 182 30.0s
+still 199 27.7s
+still 191 31.6s
+still 217 27.3s
+still 217 26.8s
+still 206 31.7s
+still 235 27.3s
+still 243 32.7s
+still 235 27.5s
+still 267 29.4s
+still 248 32.8s
+still 251 28.8s
+still 283 26.8s
+bundle 5.2s
+still 9 11.1s
+still 21 11.0s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed, 0 skipped by the clock; 490 s, 27.9 s a still), unresolved [2, 3, 5, 7, 8, 12, 13, 15, 17]
+[shot_search]   why: {"2": ["repeated_shot"], "3": ["repeated_shot"], "5": ["repeated_shot"], "7": ["repeated_shot"], "8": ["repeated_shot"], "12": ["card_small", "card_small", "repeated_shot"], "13": ["repeated_shot"], "15": ["jersey_colour", "head_grey", "head_grey"], "17": ["repeated_shot"]}
+planpix 36 frames: bundle 1.0s, page+frames 62.6s
+planpix 36 frames: bundle 0.9s, page+frames 65.0s
+planpix 36 frames: bundle 0.9s, page+frames 71.3s
+planpix 7 frames: bundle 0.9s, page+frames 13.1s
+bundle 6.0s
+bundle 6.4s
+bundle 6.4s
+still 13 22.8s
+still 13 23.3s
+still 13 26.3s
+still 31 22.6s
+still 31 24.0s
+still 31 27.3s
+still 63 27.7s
+still 63 26.6s
+still 64 26.1s
+still 79 27.0s
+still 79 28.5s
+still 80 27.7s
+still 110 29.1s
+still 110 29.5s
+still 111 25.8s
+still 129 26.8s
+still 128 30.9s
+still 128 31.0s
+still 161 29.4s
+still 161 30.5s
+still 161 29.6s
+still 177 29.5s
+still 177 30.0s
+still 177 30.7s
+still 208 22.2s
+still 208 27.7s
+still 208 30.1s
+still 226 22.7s
+still 226 25.1s
+still 226 27.3s
+still 258 25.9s
+still 258 26.0s
+still 259 30.2s
+still 274 26.2s
+still 274 25.0s
+bundle 10.1s
+still 275 27.7s
+bundle 8.5s
+bundle 7.8s
+still 13 25.6s
+still 11 25.5s
+still 11 28.8s
+still 31 29.5s
+still 27 27.8s
+still 27 28.2s
+still 64 28.6s
+still 56 29.0s
+still 56 27.8s
+still 80 27.6s
+still 72 27.3s
+still 72 28.4s
+still 111 25.4s
+still 103 24.5s
+still 101 26.5s
+still 129 23.8s
+still 121 24.6s
+still 117 25.4s
+still 161 27.5s
+still 153 25.4s
+still 146 27.1s
+still 177 26.0s
+still 169 26.1s
+still 162 26.1s
+still 206 29.3s
+still 198 28.1s
+still 191 27.8s
+still 222 29.5s
+still 214 27.8s
+still 207 26.1s
+still 253 23.7s
+still 245 24.7s
+still 236 27.2s
+still 271 25.1s
+still 263 23.8s
+bundle 5.2s
+still 252 19.8s
+still 11 14.2s
+still 27 11.3s
+[shot_search] round 1: 37 candidates (56 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1263 s, 27.5 s a still), unresolved [2, 5, 8, 12, 13, 17]
+[shot_search]   why: {"2": ["repeated_shot"], "5": ["repeated_shot"], "8": ["repeated_shot"], "12": ["card_small", "card_small", "repeated_shot"], "13": ["repeated_shot"], "17": ["repeated_shot"]}
+planpix 4 frames: bundle 0.6s, page+frames 15.0s
+bundle 3.5s
+still 13 9.7s
+still 31 9.9s
+[shot_search] round 2: 1 candidates (57 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1306 s, 27.3 s a still), unresolved [5, 8, 12, 13, 15, 17]
+[shot_search]   why: {"5": ["repeated_shot"], "8": ["repeated_shot"], "12": ["card_small", "card_small", "repeated_shot"], "13": ["repeated_shot"], "15": ["repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [2, 3, 5, 7, 15], "unresolved": [5, 8, 12, 13, 15, 17], "rounds": 3, "stopped": "round 2 resolved nothing", "failing": [5, 8, 12, 15, 17], "renders": 57, "cached": 0, "failed": 0, "seconds": 1306.0, "per_still": 27.3}
+[budget] search done: 1306 s of 1920 s
+[plan_pix] 19 previews of 19 shots in 0.0 s (3.33 s a frame): repeated_shot at plan time [2, 5, 8, 12, 17], near [(13, 9, 34.3)]
+planpix 1 frames: bundle 0.9s, page+frames 30.8s
+planpix 8 frames: bundle 1.0s, page+frames 36.5s
+planpix 8 frames: bundle 1.0s, page+frames 36.9s
+planpix 1 frames: bundle 0.6s, page+frames 11.2s
+[plan_pix] repaired []; repeated_shot at plan time now [2, 5, 8, 12, 17]
+[budget] plan check done: 1357 s of 1920 s
+bundle 6.5s
+bundle 6.4s
+bundle 6.4s
+still 56 25.9s
+still 25 25.9s
+still 10 26.7s
+still 130 23.8s
+still 112 26.0s
+still 76 26.2s
+still 217 24.9s
+still 182 31.5s
+still 164 31.6s
+still 283 27.4s
+still 267 27.1s
+still 235 26.7s
+still 357 30.9s
+still 328 28.8s
+still 312 28.4s
+still 418 22.8s
+still 402 23.1s
+still 373 27.3s
+still 492 30.6s
+still 463 24.9s
+still 447 22.5s
+still 552 29.8s
+still 536 30.2s
+still 507 31.8s
+still 626 23.5s
+still 597 26.7s
+still 581 26.1s
+still 686 26.8s
+still 641 22.6s
+still 670 26.8s
+still 769 26.0s
+still 717 28.0s
+still 735 27.9s
+still 818 34.8s
+still 787 30.4s
+still 813 34.2s
+still 834 18.3s
+still 846 16.9s
+[budget] gate done: 1717 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 130,
+   "detail": "shot 2 looks like shot 0: blurred-picture difference 24.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 7: blurred-picture difference 30.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 1: blurred-picture difference 28.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 735,
+   "detail": "shot 15 looks like shot 7: blurred-picture difference 32.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 818,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 32.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 39.3,
+  "hero_pct_median": 65.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.296,
+  "jersey_colour_fails": 0
+ }
+}
