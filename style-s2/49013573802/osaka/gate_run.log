@@ -1,0 +1,204 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 5 frames: bundle 40.1s, page+frames 105.2s
+planpix 8 frames: bundle 37.9s, page+frames 122.7s
+planpix 8 frames: bundle 34.7s, page+frames 128.4s
+[plan_pix] 21 previews of 21 shots in 163.7 s (16.97 s a frame): repeated_shot at plan time [6, 13, 15, 16, 17, 18, 19], near [(9, 8, 35.45)]
+planpix 8 frames: bundle 1.1s, page+frames 34.3s
+planpix 5 frames: bundle 1.1s, page+frames 37.2s
+planpix 8 frames: bundle 1.2s, page+frames 41.8s
+[plan_pix] pass 0: candidates [(6, 8, 6, 32.4, 0), (13, 7, 6, 38.3, 7), (15, 6, 6, 37.6, 1)] (shot, tried, far, best distance, >= 35), partners []
+planpix 15 frames: bundle 1.2s, page+frames 57.2s
+planpix 14 frames: bundle 1.1s, page+frames 61.1s
+planpix 15 frames: bundle 1.1s, page+frames 61.3s
+[plan_pix] pass 1: candidates [(0, 12, 7, 31.7, 0), (3, 9, 6, 39.2, 4), (6, 8, 6, 38.2, 6), (7, 12, 6, 28.0, 0), (16, 6, 6, 40.7, 6)] (shot, tried, far, best distance, >= 35), partners [0, 3, 7]
+planpix 30 frames: bundle 1.2s, page+frames 72.0s
+planpix 28 frames: bundle 1.2s, page+frames 95.6s
+planpix 30 frames: bundle 1.1s, page+frames 104.6s
+[plan_pix] pass 2: candidates [(7, 20, 14, 38.1, 13), (10, 20, 14, 41.2, 20), (17, 16, 14, 30.4, 0), (18, 20, 14, 42.1, 9), (19, 20, 14, 39.5, 19)] (shot, tried, far, best distance, >= 35), partners [7, 10]
+[plan_pix] repaired [13, 15, 3, 6, 16, 7, 10, 18, 19]; repeated_shot at plan time now []
+[budget] plan check done: 399 s of 1920 s
+bundle 6.8s
+bundle 7.5s
+bundle 8.0s
+still 302 35.8s
+still 2 38.5s
+still 602 44.4s
+still 1202 39.2s
+still 902 39.4s
+still 1502 42.3s
+still 1802 28.3s
+still 2102 32.8s
+still 2402 32.6s
+still 3002 35.8s
+still 3302 40.4s
+still 2702 68.7s
+still 3902 31.8s
+still 4202 38.7s
+still 3602 32.7s
+still 4802 31.5s
+still 5750 29.2s
+still 4502 53.1s
+still 5102 66.7s
+still 5402 23.8s
+[scan_fix] {"scanned": 20, "moved": [3, 11], "camera": [], "unresolved": [], "renders": 20}
+[budget] scan fix done: 692 s of 1920 s
+bundle 7.2s
+bundle 7.9s
+bundle 8.1s
+still 54 37.8s
+still 25 42.3s
+still 10 41.8s
+still 130 41.2s
+still 70 40.5s
+still 106 42.6s
+still 209 38.1s
+still 167 38.8s
+still 182 39.1s
+still 224 37.5s
+still 266 42.6s
+still 251 41.5s
+still 294 29.0s
+still 338 31.9s
+still 309 27.8s
+still 354 30.1s
+still 403 34.4s
+still 386 36.0s
+still 435 38.8s
+still 484 34.6s
+still 451 36.9s
+still 502 34.0s
+still 554 41.1s
+still 536 38.9s
+still 589 30.3s
+still 640 29.5s
+still 607 32.0s
+still 656 29.3s
+still 704 39.9s
+still 688 42.4s
+still 736 39.9s
+still 784 31.6s
+still 752 37.4s
+still 800 31.5s
+still 851 48.8s
+still 885 39.4s
+still 833 48.3s
+still 929 42.7s
+still 934 43.7s
+still 903 41.0s
+still 962 26.6s
+still 950 20.9s
+bundle 7.4s
+bundle 7.8s
+bundle 7.8s
+still 54 37.3s
+still 25 39.4s
+still 10 41.9s
+still 130 43.9s
+still 70 39.4s
+still 106 44.9s
+still 209 37.5s
+still 167 39.7s
+still 182 39.7s
+still 224 37.0s
+still 266 42.3s
+still 251 42.1s
+still 294 27.3s
+still 338 30.9s
+still 309 28.3s
+still 354 31.3s
+still 403 31.7s
+still 386 36.3s
+still 435 37.9s
+still 484 34.8s
+still 451 37.4s
+still 502 34.1s
+still 554 39.6s
+still 536 38.3s
+still 589 30.9s
+still 640 29.5s
+still 607 30.2s
+still 656 32.6s
+still 704 39.0s
+still 688 42.9s
+still 736 41.3s
+still 784 31.1s
+still 752 37.6s
+still 800 32.7s
+still 851 47.2s
+still 833 43.8s
+still 885 39.7s
+still 929 42.3s
+still 903 42.1s
+still 934 43.1s
+still 962 32.4s
+still 950 22.5s
+[budget] gate done: 1769 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 502,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 833,
+   "detail": "card text is 5.8% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 851,
+   "detail": "card text is 5.9% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 3,
+   "frame": 167,
+   "detail": "top-down: the lens is 24 deg above his head and his head is bent 22 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 3,
+   "frame": 182,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 21 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 31.3,
+  "hero_pct_median": 57.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.195,
+  "jersey_colour_fails": 0
+ }
+}
