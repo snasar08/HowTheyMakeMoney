@@ -28,7 +28,7 @@
   },
   "https://blog.youtube/news-and-events/youtube-music-premium-paid-out/": {
     "file": "pages/e18d572dabc0.txt",
-    "fetched_at": "2026-12-12T16:28:49.667073+00:00",
+    "fetched_at": "2026-12-12T16:30:02.520875+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -43,8 +43,62 @@
   },
   "https://blog.youtube/inside-youtube/the-future-of-youtube-music-2026/": {
     "file": "pages/edc48694b0b5.txt",
-    "fetched_at": "2026-12-12T16:28:50.960650+00:00",
+    "fetched_at": "2026-12-12T16:30:03.410061+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://techcrunch.com/2026/04/10/youtube-premium-youtube-music-subscription-price-increase/": {
+    "file": "pages/a18fd514accc.txt",
+    "fetched_at": "2026-12-12T16:30:04.351174+00:00",
+    "ok": true,
+    "chars": 4852,
+    "status": 200,
+    "final_url": "https://techcrunch.com/2026/04/10/youtube-premium-youtube-music-subscription-price-increase/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/": {
+    "file": "pages/425e6362e15d.txt",
+    "fetched_at": "2026-12-12T16:30:04.706925+00:00",
+    "ok": true,
+    "chars": 4861,
+    "status": 200,
+    "final_url": "https://9to5google.com/2026/04/10/youtube-premium-us-price-hike/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://support.google.com/youtube/answer/7060016?hl=en": {
+    "file": "pages/17de3dd156fc.txt",
+    "fetched_at": "2026-12-12T16:30:05.208898+00:00",
+    "ok": true,
+    "chars": 4624,
+    "status": 200,
+    "final_url": "https://support.google.com/youtube/answer/7060016?hl=en",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.youtube.com/creators/earn/ads-and-premium/": {
+    "file": "pages/f3d06854925e.txt",
+    "fetched_at": "2026-12-12T16:30:05.785343+00:00",
+    "ok": true,
+    "chars": 10227,
+    "status": 200,
+    "final_url": "https://www.youtube.com/creators/earn/ads-and-premium/",
+    "content_type": "text/html"
+  },
+  "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/": {
+    "file": "pages/2674af8980e0.txt",
+    "fetched_at": "2026-12-12T16:30:06.228789+00:00",
+    "ok": true,
+    "chars": 6015,
+    "status": 200,
+    "final_url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://support.google.com/youtube/answer/6306276?hl=en-GB": {
+    "file": "pages/112c98513db3.txt",
+    "fetched_at": "2026-12-12T16:30:06.649910+00:00",
+    "ok": true,
+    "chars": 8538,
+    "status": 200,
+    "final_url": "https://support.google.com/youtube/answer/6306276?hl=en-GB",
+    "content_type": "text/html; charset=UTF-8"
   }
 }
