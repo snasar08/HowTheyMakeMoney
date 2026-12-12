@@ -957,7 +957,7 @@ const B: Record<ThingName, Builder> = {
     // big cargo bay: steel frame + dark panel, three chunky plain sneakers (side view) stacked inside, two more spilling out below, two tumbling out of the nose
     rbx(o, 1.1, 1.62, 0.16, 0.08, "#8a97a8", 0, 1.9, 0.56);
     rbx(o, 0.94, 1.46, 0.18, 0.06, "#2a2c3a", 0, 1.9, 0.58);
-    const cols = ["#ff3b3b", "#ffd21f", "#2bb5ff", "#46d36a", "#ff7ad9", "#ff9a1f", "#a259ff"];
+    const cols = ["#e01a24", "#f0b400", "#0a7fe0", "#1a9e45", "#e0309f", "#f06a00", "#7a3fe0"];
     const big = (col: string) => {                                                                          // one big sneaker, toe to +x, about 0.85 long
       const h = new THREE.Group();
       rbx(h, 0.86, 0.12, 0.34, 0.05, "#f4f4f4", 0, 0.06, 0);                                               // sole
@@ -980,7 +980,7 @@ const B: Record<ThingName, Builder> = {
   },
   // Dec 12 (v3): a chunky school backpack three-quarter view: blue rounded body with a domed top, big navy front pocket with an arched gold zipper, orange top grab handle, orange shoulder straps looping out behind, side bottle pocket
   backpack: (c) => {
-    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.85; const col = c ?? "#1f5fd6", dark = "#0f2a73", acc = "#e8740c", gold = "#ffc400";
+    const g = new THREE.Group(); const o = new THREE.Group(); g.add(o); o.rotation.y = -0.85; const col = c ?? "#1649b8", dark = "#0b2260", acc = "#e8740c", gold = "#ffc400";
     const body = new THREE.Group(); body.position.y = 0.04; o.add(body);
     rbx(body, 0.62, 0.62, 0.32, 0.1, col, 0, 0.34, 0);                                                      // main body
     sp(body, 0.31, col, 0, 0.62, 0, [1, 0.85, 0.52], 22);                                                   // domed top
@@ -993,7 +993,7 @@ const B: Record<ThingName, Builder> = {
     sp(body, 0.06, "#7fd6ff", -0.37, 0.45, 0.03, [0.9, 1.5, 0.9], 10);                                      // bottle top peeking out
     to(body, 0.11, 0.035, acc, 0, 0.84, 0, [0, 0, 0], PI);                                                  // top grab handle
     bx(body, 0.07, 0.05, 0.07, acc, -0.11, 0.84, 0); bx(body, 0.07, 0.05, 0.07, acc, 0.11, 0.84, 0);
-    for (const x of [-0.17, 0.17]) { const pts = [[x, 0.8, -0.1], [x, 0.9, -0.3], [x, 0.6, -0.5], [x, 0.22, -0.42], [x, 0.06, -0.2], [x, 0.05, -0.1]].map((a) => new THREE.Vector3(a[0], a[1], a[2])); put(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.032, 8), acc); }   // shoulder straps looping out the back
+    for (const x of [-0.17, 0.17]) { const pts = [[x, 0.8, -0.1], [x, 0.88, -0.24], [x, 0.62, -0.38], [x, 0.25, -0.34], [x, 0.07, -0.2], [x, 0.05, -0.1]].map((a) => new THREE.Vector3(a[0], a[1], a[2])); put(body, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.032, 8), acc); }   // shoulder straps looping out the back
     bx(body, 0.5, 0.06, 0.3, dark, 0, 0.03, 0);                                                             // base
     return { g, tick: (t) => { body.position.y = 0.04 + Math.abs(Math.sin(t * 2.5)) * 0.03; body.rotation.z = Math.sin(t * 2.5) * 0.03; } };
   },
