@@ -1,0 +1,384 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 6 frames: bundle 28.5s, page+frames 71.8s
+planpix 8 frames: bundle 28.3s, page+frames 84.1s
+planpix 8 frames: bundle 27.6s, page+frames 85.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 24.6s
+bundle 24.7s
+bundle 24.7s
+still 13 18.2s
+still 10 21.7s
+still 11 21.6s
+still 31 19.4s
+still 27 21.2s
+still 25 21.8s
+still 62 19.0s
+still 57 19.3s
+still 54 27.3s
+still 77 22.3s
+still 73 19.7s
+[warning] HEROCLIP f104 shot 94
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f104 shot 94[39m
+still 70 26.4s
+still 105 18.7s
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f104 shot 94[39m
+still 104 38.1s
+still 102 24.9s
+still 122 22.2s
+still 154 22.0s
+still 118 23.0s
+still 119 39.2s
+still 170 20.5s
+still 145 20.7s
+still 146 17.6s
+still 203 18.4s
+still 156 23.0s
+still 161 17.2s
+still 221 19.8s
+still 180 18.7s
+still 189 30.9s
+still 255 23.0s
+still 196 22.4s
+still 273 25.3s
+still 204 30.3s
+still 225 24.6s
+still 233 18.3s
+still 240 19.2s
+still 249 11.7s
+bundle 29.5s
+still 12 8.1s
+still 28 7.8s
+still 60 8.0s
+still 76 7.6s
+still 99 8.4s
+still 103 8.1s
+still 117 8.3s
+still 129 8.5s
+[shot_search] round 0: 22 candidates (22 rendered, 0 cached, 0 failed, 0 skipped by the clock; 488 s, 22.3 s a still), unresolved [1, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20]
+[shot_search]   why: {"1": ["face_cut", "idle", "face_cut", "idle"], "7": ["repeated_shot"], "8": ["repeated_shot"], "9": ["repeated_shot"], "10": ["card_small", "card_small"], "13": ["back_view", "back_view", "repeated_shot"], "14": ["face_cut", "occlusion", "occlusion", "occlusion", "unnamed_big_object", "unnamed_big_object", "repeated_shot"], "15": ["repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"], "18": ["repeated_shot"], "19": ["repeated_shot"], "20": ["repeated_shot"]}
+planpix 22 frames: bundle 0.8s, page+frames 58.2s
+planpix 22 frames: bundle 0.8s, page+frames 59.4s
+planpix 22 frames: bundle 0.9s, page+frames 69.0s
+bundle 5.0s
+bundle 5.4s
+bundle 5.5s
+still 12 16.6s
+still 12 18.9s
+still 12 27.6s
+still 28 17.9s
+still 29 19.3s
+still 60 18.6s
+still 28 27.5s
+still 61 19.7s
+still 76 18.0s
+still 77 18.0s
+still 60 21.0s
+still 108 18.5s
+still 109 20.9s
+still 77 21.4s
+still 124 18.6s
+still 109 19.1s
+still 125 20.0s
+still 156 20.0s
+still 125 19.4s
+still 157 27.3s
+still 172 20.8s
+still 157 21.7s
+still 173 28.1s
+still 204 25.1s
+still 173 23.1s
+still 205 18.3s
+still 220 22.8s
+still 203 20.1s
+still 221 16.7s
+still 252 15.3s
+still 218 19.2s
+still 253 17.4s
+still 268 16.2s
+bundle 7.9s
+still 248 20.9s
+still 269 17.5s
+bundle 6.1s
+still 12 17.7s
+still 264 21.6s
+still 12 16.4s
+bundle 6.6s
+still 28 16.1s
+still 28 18.9s
+still 60 16.9s
+still 12 18.9s
+still 60 18.4s
+still 76 18.4s
+still 28 20.0s
+still 76 18.5s
+still 108 17.9s
+still 60 18.6s
+still 108 18.1s
+still 124 18.2s
+still 76 18.8s
+still 124 18.9s
+still 156 20.5s
+still 108 19.2s
+still 156 16.8s
+still 172 17.4s
+still 124 18.6s
+still 172 14.1s
+still 204 14.0s
+still 204 11.4s
+still 220 12.6s
+still 220 11.6s
+still 252 11.2s
+still 252 11.0s
+still 268 11.5s
+still 268 9.5s
+[shot_search] round 1: 33 candidates (55 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1003 s, 20.5 s a still), unresolved [1, 9, 10, 13, 14, 15, 16, 17, 19, 20]
+[shot_search]   why: {"1": ["face_cut", "face_cut"], "9": ["repeated_shot"], "10": ["card_small", "card_small"], "13": ["back_view", "back_view", "repeated_shot"], "14": ["face_cut", "occlusion", "occlusion", "occlusion", "unnamed_big_object", "unnamed_big_object", "repeated_shot"], "15": ["repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"], "19": ["repeated_shot"], "20": ["repeated_shot"]}
+planpix 13 frames: bundle 0.8s, page+frames 35.8s
+planpix 14 frames: bundle 0.9s, page+frames 38.7s
+planpix 14 frames: bundle 0.9s, page+frames 64.5s
+bundle 4.1s
+bundle 4.2s
+[warning] HEROCLIP f10 shot 0
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f10 shot 0[39m
+[warning] HEROCLIP f10 shot 0
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f10 shot 0[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f10 shot 0[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f10 shot 0[39m
+still 10 22.2s
+still 10 22.9s
+[warning] HEROCLIP f25 shot 0
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f25 shot 0[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f25 shot 0[39m
+still 25 22.6s
+still 25 22.8s
+still 52 19.9s
+still 52 22.9s
+still 67 17.5s
+still 67 20.7s
+[warning] HEROCLIP f94 shot 84
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f94 shot 84[39m
+[40m Tab 0, src/videos/afterhour/Ah.tsx:1074 [49m [33mHEROCLIP f94 shot 84[39m
+still 94 14.5s
+still 109 14.3s
+[shot_search] round 2: 5 candidates (60 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1195 s, 20.5 s a still), unresolved [1, 9, 10, 13, 14, 15, 16, 17, 19, 20]
+[shot_search]   why: {"1": ["face_cut", "face_cut"], "9": ["repeated_shot"], "10": ["card_small", "card_small"], "13": ["back_view", "back_view", "repeated_shot"], "14": ["idle"], "15": ["repeated_shot"], "16": ["idle", "repeated_shot"], "17": ["repeated_shot"], "19": ["repeated_shot"], "20": ["repeated_shot"]}
+[shot_search] {"changed": [1, 7, 8, 14, 18], "unresolved": [1, 9, 10, 13, 14, 15, 16, 17, 19, 20], "rounds": 3, "stopped": "round 2 resolved nothing", "failing": [1, 9, 10, 13, 14, 15, 16, 17, 19], "renders": 60, "cached": 0, "failed": 0, "seconds": 1194.7, "per_still": 20.5}
+[budget] search done: 1195 s of 1920 s
+[plan_pix] 22 previews of 22 shots in 0.0 s (4.39 s a frame): repeated_shot at plan time [9, 13, 15, 16, 17, 19], near [(19, 5, 34.24), (17, 2, 34.34), (13, 2, 35.33), (15, 11, 35.46), (20, 15, 35.79), (19, 9, 35.86)]
+planpix 12 frames: bundle 0.9s, page+frames 39.8s
+planpix 13 frames: bundle 0.9s, page+frames 41.8s
+planpix 13 frames: bundle 1.0s, page+frames 48.3s
+[plan_pix] pass 0: candidates [(9, 6, 6, 38.0, 6), (13, 6, 6, 30.8, 0), (15, 6, 6, 28.6, 0), (16, 6, 6, 30.1, 0), (17, 8, 6, 33.5, 0), (19, 6, 6, 25.9, 0)] (shot, tried, far, best distance, >= 35), partners []
+planpix 26 frames: bundle 0.9s, page+frames 47.6s
+planpix 26 frames: bundle 0.8s, page+frames 54.1s
+planpix 26 frames: bundle 0.8s, page+frames 56.0s
+[plan_pix] pass 1: candidates [(4, 6, 6, 37.8, 6), (5, 12, 6, 35.0, 0), (10, 9, 6, 32.2, 0), (13, 10, 6, 23.3, 0), (15, 11, 6, 26.8, 0), (16, 10, 6, 38.3, 10), (17, 12, 6, 37.2, 11), (19, 11, 6, 24.3, 0)] (shot, tried, far, best distance, >= 35), partners [4, 5, 10]
+planpix 34 frames: bundle 0.9s, page+frames 41.3s
+planpix 35 frames: bundle 1.0s, page+frames 67.6s
+planpix 35 frames: bundle 0.9s, page+frames 72.7s
+[plan_pix] pass 2: candidates [(12, 24, 24, 47.8, 24), (14, 26, 24, 36.5, 15), (15, 25, 24, 45.7, 5), (19, 30, 24, 35.1, 29)] (shot, tried, far, best distance, >= 35), partners [12, 14]
+[plan_pix] repaired [9, 4, 16, 17, 12, 14, 15, 19]; repeated_shot at plan time now []
+[budget] plan check done: 1402 s of 1920 s
+bundle 5.7s
+bundle 5.7s
+bundle 5.8s
+still 602 23.4s
+still 2 24.4s
+still 302 28.3s
+still 1502 22.3s
+still 902 23.0s
+still 1202 22.1s
+still 2402 23.5s
+still 1802 22.4s
+still 2102 24.4s
+still 2702 22.4s
+still 3302 24.1s
+still 3002 20.6s
+still 3602 18.9s
+still 3902 41.0s
+still 4202 48.2s
+still 4502 31.4s
+still 5102 18.4s
+still 5402 19.8s
+still 6002 15.8s
+still 4802 41.3s
+still 5702 9.4s
+[scan_fix] {"scanned": 21, "moved": [0, 2, 12], "camera": [], "unresolved": [], "renders": 21}
+[budget] scan fix done: 1596 s of 1920 s
+bundle 5.2s
+bundle 5.9s
+bundle 6.0s
+still 10 26.2s
+still 25 26.2s
+still 54 30.0s
+still 102 25.9s
+still 118 25.9s
+still 70 30.8s
+still 156 24.7s
+still 180 24.0s
+still 145 23.3s
+still 225 24.2s
+still 240 24.7s
+still 196 24.2s
+still 285 23.5s
+still 269 23.8s
+still 315 24.7s
+still 363 25.9s
+still 380 27.1s
+still 331 27.2s
+still 428 23.4s
+still 461 22.1s
+still 412 22.4s
+still 513 24.4s
+still 479 21.4s
+still 531 24.6s
+still 584 21.6s
+still 566 22.4s
+still 615 20.6s
+still 630 24.8s
+still 672 32.5s
+still 657 35.2s
+still 699 18.3s
+still 714 16.7s
+still 742 28.3s
+still 757 29.6s
+still 786 23.2s
+still 802 20.9s
+still 850 23.0s
+still 834 24.5s
+still 882 22.3s
+still 921 19.6s
+still 898 21.8s
+still 925 19.1s
+still 951 17.3s
+still 939 15.9s
+bundle 5.8s
+bundle 6.0s
+bundle 6.2s
+still 25 26.6s
+still 10 27.4s
+still 54 30.8s
+still 102 25.6s
+still 118 26.4s
+still 70 31.5s
+still 156 26.2s
+still 180 23.7s
+still 145 24.8s
+still 225 25.0s
+still 240 22.9s
+still 196 24.2s
+still 285 24.3s
+still 315 25.5s
+still 269 22.9s
+still 363 25.5s
+still 380 26.8s
+still 331 26.2s
+still 428 24.0s
+still 461 22.7s
+still 412 23.1s
+still 513 25.6s
+still 479 23.4s
+still 531 25.3s
+still 566 21.7s
+still 584 21.7s
+still 615 21.6s
+still 630 23.1s
+still 672 34.3s
+still 657 35.0s
+still 699 19.0s
+still 714 19.7s
+still 742 30.2s
+still 757 28.8s
+still 786 21.6s
+still 802 22.2s
+still 834 22.5s
+still 850 22.6s
+still 882 24.7s
+still 898 24.5s
+still 921 23.6s
+still 925 21.5s
+still 939 20.5s
+still 951 18.1s
+[budget] gate done: 2338 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.47, -0.3, 1.213, 0.502] is only 87% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.447, -0.311, 1.281, 0.524] is only 84% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 461,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 479,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 672,
+   "detail": "motion 0.101 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 13,
+   "frame": 615,
+   "detail": "his head reads grey / white (saturation 0.19 < 0.2, value 0.91): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 13,
+   "frame": 630,
+   "detail": "his head reads grey / white (saturation 0.19 < 0.2, value 0.91): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 615,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 26 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 630,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 25 deg down (sum > 34): we see the top of his head, not his face"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 40.7,
+  "hero_pct_median": 65.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.101,
+  "jersey_colour_fails": 0
+ }
+}

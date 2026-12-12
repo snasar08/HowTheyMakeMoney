@@ -1,0 +1,134 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.47, -0.3, 1.213, 0.502] is only 87% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.447, -0.311, 1.281, 0.524] is only 84% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 461,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 479,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 672,
+   "detail": "motion 0.101 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 13,
+   "frame": 615,
+   "detail": "his head reads grey / white (saturation 0.19 < 0.2, value 0.91): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 13,
+   "frame": 630,
+   "detail": "his head reads grey / white (saturation 0.19 < 0.2, value 0.91): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 615,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 26 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 630,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 25 deg down (sum > 34): we see the top of his head, not his face"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 40.7,
+  "hero_pct_median": 65.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.101,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "back_view": [
+     13
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ],
+    "head_grey": [
+     13
+    ],
+    "idle": [
+     14
+    ]
+   },
+   "autofix": [
+    "shot 13: wide picture camera nearer / straighter (k 0.741, a 0.252) - tiny hero or filmed from behind",
+    "shot 13: his head read grey / violet in this zone - moved to the zone 'station'",
+    "shot 14: IDLE - not in the act_motion table: the take moved on to 3.2 s",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "back_view": [
+     13
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ],
+    "head_grey": [
+     13
+    ],
+    "idle": [
+     14
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
