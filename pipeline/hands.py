@@ -316,6 +316,7 @@ def act_for(sc: dict, theme: dict) -> dict:
 KIT = {"throw": "range", "cook": "bar", "serve": "bar", "blend": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
+CLOSE_MIN_LEGAL = 9      # fewer legal 25-45 degree cameras than this for an object: the legal steeper ones join (hands._views_for)
 CLOSE_LOW = ["acthLa", "acthLb", "acthLc", "acthLd"]   # Dec 10 (tea12: every insert from the same 30-45 degree top view): side-on inserts 13-17 degrees above the table, the camera at table height (the room behind the work). Only when the object can be framed (close_ok) from them
 MID_VIEWS = ["actmid", "actmidL", "actmidR", "actmidH", "actmidA", "actmidB", "actmidC", "actmidD", "actmidE", "actmidF", "actmidG", "actmidI", "actmidM", "actmidQ", "actmidN", "actmidNr", "actmidO", "actmidOr", "actmidP", "actmidPr", "actmidU", "actmidUr", "actmidV", "actmidVr", "actmidW", "actmidWr", "actmidX", "actmidXr", "actmidZ", "actmidZr", "actmidY", "actmidYr", "actmidK", "actmidKr"]                      # the person in the real kit with his face visible; consecutive mids differ by 25 degrees of azimuth or 0.8 m of height
 WIDE_VIEWS = ["actwide", "actwideB", "actwideC", "actwideD", "actwideE", "actwideF", "actwideG"]   # the result of a throw: the whole room (plane trail, landing, tape measure): high, low side, three-quarter, follow
@@ -1144,7 +1145,11 @@ def _views_for(kind: str, mid: bool, sub: str | None = None) -> list:
         low = [v for v in CLOSE_LOW if view_ok(v) and insert_ok(v, base)]
         if sub is not None and not low_flat(base, sub):      # Dec 11 (tea228 shot 16: a WRITE insert from acthLb, pitch -16: hands 2.4 diameters apart + forearm 3.0 + a desk cylinder at the lens, 3 fails from one camera; the old rule listed serve / pour / open only): a table-height camera is for the cells in LOW_FLAT, every other step (write, cook, fold, press ...: one hand works above the other) is shot from above. Dec 11 (tea24 shot 2: a table-height camera saw the tea bag hand lifted above the cup, its sleeve across the top): a step whose hands work at different heights is shot from above
             low = []
-        views = CLOSE_VIEWS + low if sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v)) >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
+        n_ok = sum(insert_ok(v, base) for v in CLOSE_VIEWS if view_ok(v))
+        views = CLOSE_VIEWS + low if n_ok >= 3 else CLOSE_VIEWS + low + CLOSE_FALLBACK
+        if n_ok < CLOSE_MIN_LEGAL:      # Dec 12 (H24, the flat paper fold: 6-8 legal cameras for 8-10 inserts, so the picker ran out and took cameras that cannot frame it): a thin object also gets the steeper cameras that DO frame it by the gate's own size / sleeve / edge rules (insert_ok), and once enough legal ones exist the illegal ones leave the offer (the picker takes whatever it is offered)
+            legal = [v for v in CLOSE_VIEWS if view_ok(v) and insert_ok(v, base)] + low + [v for v in CLOSE_FALLBACK if view_ok(v) and insert_ok(v, base)]
+            views = legal if len(legal) >= 8 else views + [v for v in CLOSE_FALLBACK if view_ok(v) and insert_ok(v, base) and v not in views]
         if base == "pour":
             views = [v for v in views if pour_side_ok(v)] or views                  # Dec 10: a pour is shot from the side / the spout side, never from behind the kettle
         return views
@@ -1179,7 +1184,7 @@ def sig_target(bk: str, arg: dict) -> str:
     return str(arg.get("vessel") or "") if bk == "serve" else str(arg.get("target") or "")
 
 
-def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list):
+def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list, phase_used: dict | None = None):
     """The hand step of an insert piece (Dec 10, hands2b / hands3b): the steps of the line not shown yet first, then those no other line showed; of those, the ones whose OBJECT (hands_obj.sig, measured: height + width) no earlier insert of this act showed
     (the gate's repeated_objects: the same height within 5% and about the same width = the same object). Returns the step, None when nothing is measured (the old order applies) or False when every step would repeat an object: the piece then becomes a
     result shot (the hero does the act at the counter), another kind of picture, never the same object again."""
@@ -1188,6 +1193,10 @@ def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_s
     txt = (str(arg.get("line") or "") + " " + str(arg.get("obj") or "")).lower()
     subs = subs_for(bk, txt, str(arg.get("vessel") or ""))
     if not subs[0]:
+        # Dec 12 (H24, smoothie231 shot 12 / grilledcheese227 shots 15 + 20: "same object" with no hand step to change): an act without hand steps shows its object in INS_PHASE distinct states (pose = measured extent); a further insert of the same object can only repeat one of them,
+        # so it is the hero at the counter (a result shot) or joins the shot before it, never the same object again
+        if phase_used is not None and bk in INS_PHASE and phase_used.get((bk, str(arg.get("obj") or "").lower()), 0) >= INS_PHASE[bk][1]:
+            return False
         return None
     mine = line_subs.get(str(arg.get("line") or ""), [])
     order = [x for x in subs if x not in mine and (base, x) not in reel_subs] + [x for x in subs if x not in mine and (base, x) in reel_subs]
@@ -1228,6 +1237,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
     from . import hands_obj
+    phase_used: dict = {}      # H24: (act, object) -> inserts planned without a hand step (each takes one phase of the act, INS_PHASE)
     ins_sigs, mid_used = [], []                                                                     # Dec 10: (act, (height, width)) of every planned insert's object, the cameras of the mids so far
     ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
     from . import hands_look as _hl
@@ -1274,7 +1284,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 result = False
             sub_pre = None
             if not result and base != "hand_throw":      # Dec 10 (hands2b / hands3b, repeated_shot "same object"): pick this insert's hand step NOW, against the objects the earlier inserts showed (hands_obj.sig: measured by the real renderer)
-                sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs)
+                sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs, phase_used)
                 if sub_pre is False and capped:      # no mid slot left and no new hand step to show: the piece joins the shot before it (that shot runs on), never a repeated picture
                     drops.append(idx)
                     continue
@@ -1336,6 +1346,9 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                         sub_i = mid_sub(subs, lk_, mid_subs.setdefault(base, []))
                         mid_subs[base].append(sub_i)
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
+            elif not result and base[len(ACT_PREFIX):] in INS_PHASE and base != "hand_throw":
+                k_ph = (base[len(ACT_PREFIX):], str((a.get("arg") or {}).get("obj") or "").lower())
+                phase_used[k_ph] = phase_used.get(k_ph, 0) + 1
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
                 a["arg"]["noextra"] = 1      # Dec 11 (H10, lemonade229 shot 18 peek_head, tea228 shots 9 + 15 before it): a mid shows HIM at the table, no bystander of the room: a floating head over the furniture is impossible, the room keeps its furniture

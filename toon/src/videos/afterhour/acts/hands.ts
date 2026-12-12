@@ -258,7 +258,7 @@ function deco(G: THREE.Object3D, kind: string, x: number, y: number, z: number, 
 
 const HE: [number, Expr][] = [[0, "neutral"], [0.9, "smile"], [1.8, "grin"]];
 const expr = (t: number): Expr => { let e = HE[0][1]; for (const [a, x] of HE) if (t >= a) e = x; return e; };
-const MID_T = 2.0; const MIDT: Record<string, number> = { blend: 1.2, throw: 1.15, cook: 2.3, serve: 1.0, pour: 1.3, open: 1.4, write: 1.1 };   // Dec 9: a tea-step mid shows the hero DOING the step (stream falling, lid up, pen moving), not a finished still   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
+const MID_T = 2.0; const MIDT: Record<string, number> = { blend: 1.8, throw: 1.15, cook: 2.3, serve: 1.0, pour: 1.3, open: 1.4, write: 1.1 };   // Dec 9: a tea-step mid shows the hero DOING the step (stream falling, lid up, pen moving), not a finished still   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
 const HERO_X0 = -0.4;   // the recurring person stands left of the work area (pipeline/hands.py HERO_X): a top-down camera sees him from behind   // the _mid twin starts here: the action is done and the result holds
 
 /** Dec 12 (H22): printed brand paper (stripes / diagonals in the brand's pale colour, never one flat white face): a sheet, a plane's wing */
@@ -604,6 +604,53 @@ const fold: Body = (c, th, G, hero) => {
   };
 };
 
+/** Dec 12 (H24, a new flat-paper topic: the fortune teller): the finished thing is NOT a plane. The sheet lies FLAT and keeps ONE compact footprint through every step (the plane fold stands a 17 cm hinge up and flies a plane: a 0.34 x 0.43 x 0.14 m box that only a few steep cameras can frame):
+ *  the four corners fold into the centre (each flap is a real triangle hinged on the crease between two side midpoints, so the sheet is a diamond + four flaps), the sheet turns over (squashed flat, not stood on edge), the four corners fold in again, and the square pops up into a four-pocket teller the hands hold up.
+ *  Colours: no flap, face or back is one flat colour over half the object (gate product_generic): flaps alternate brand colours, the back is four numbered quarters. */
+const foldTeller: Body = (c, th, G, hero) => {
+  const P = new Vec(0.0, TY, 0.6), S = 0.26, S2 = S * Math.SQRT1_2, S3 = S2 * Math.SQRT1_2, TH = 0.005, Y0 = TY + 0.0115, L = (s: number) => s * Math.SQRT1_2, HH = (s: number) => s * Math.SQRT1_2 / 2;
+  const q4 = [th.accent, th.accent2, mixc(th.accent, "#ffffff", 0.55), "#4ea8de"], pale = [mixc(th.accent2, "#ffffff", 0.3), mixc(th.accent, "#ffffff", 0.3), mixc("#4ea8de", "#ffffff", 0.3), mixc(th.accent2, "#fff0c8", 0.3)];
+  const back = canvasTex(256, 256, (g) => { for (let i = 0; i < 4; i++) { g.fillStyle = q4[i]; g.fillRect((i % 2) * 128, Math.floor(i / 2) * 128, 128, 128); g.fillStyle = "#10131c"; g.font = "900 78px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), (i % 2) * 128 + 64, Math.floor(i / 2) * 128 + 68, 110); } });
+  const side = toonMat("#efe9d8"), face = pmat(((th.seed >> 1) % 2) ? 0 : 3, mixc(th.accent2, "#ffffff", 0.55), mixc(th.accent, "#ffffff", 0.3)), bk = new THREE.MeshBasicMaterial({ map: back, toneMapped: false });
+  const slab = (par: THREE.Object3D, s: number, top: THREE.Material, rot: number) => { const m = mesh(new THREE.BoxGeometry(s, TH, s), [side, side, top, side, side, side] as unknown as THREE.Material, 0, 0, 0); m.rotation.y = rot; outline(m, 0.004); par.add(m); return m; };
+  // one set of four corner flaps of a square of side s (rotY = 0: axis-aligned, corners on the diagonals): a right triangle hinged on the crease between two side midpoints; folding swings its corner to the centre
+  const flapSet = (par: THREE.Object3D, s: number, rotY: number, tops: string[], unders: string[]) => {
+    const out: THREE.Group[] = [];
+    for (let k = 0; k < 4; k++) {
+      // the hinge turns about the crease (a world axis, set by quaternion: the pivot has NO yaw, the triangle's yaw is baked into its geometry, so the unfolded flap's world box is its true box (a yawed pivot inflated the measured footprint 0.26 -> 0.40 m))
+      const piv = new THREE.Group(), a = rotY + k * PI / 2 + PI / 4, d = s / 4 * Math.SQRT2;
+      piv.position.set(Math.cos(a) * d, TH / 2 + 0.0006, -Math.sin(a) * d); piv.userData.ax = new Vec(-Math.sin(a), 0, -Math.cos(a)); par.add(piv);
+      const sh = new THREE.Shape(); sh.moveTo(-L(s) / 2, 0); sh.lineTo(L(s) / 2, 0); sh.lineTo(0, HH(s)); sh.closePath();
+      const mk = (col: string, dy: number) => { const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.0035, bevelEnabled: false }); geo.rotateX(PI / 2); geo.rotateY(a + PI / 2); const m = mesh(geo, toonMat(col), 0, dy, 0); outline(m, 0.003); piv.add(m); };
+      mk(tops[k], 0.00215); mk(unders[k], -0.0004); out.push(piv);
+    }
+    return out;
+  };
+  const L1 = new THREE.Group(); L1.position.set(P.x, Y0, P.z); G.add(L1);
+  slab(L1, S2, face, PI / 4); flatBadge(L1, th, 0.06, TH / 2 + 0.0008, 0, 0);
+  const f1 = flapSet(L1, S, 0, pale, [th.accent2, th.accent, mixc(th.accent, "#ffffff", 0.55), "#4ea8de"]);
+  const L2 = new THREE.Group(); L2.position.set(P.x, Y0, P.z); G.add(L2); L2.visible = false;
+  slab(L2, S3, bk, 0);
+  const f2 = flapSet(L2, S2, PI / 4, q4, pale);
+  const teller = new THREE.Group(); G.add(teller); teller.visible = false;
+  for (let j = 0; j < 4; j++) { const pk = new THREE.Group(); pk.rotation.y = j * PI / 2 + PI / 4; teller.add(pk); const w = bx(pk, S3 * 0.9, 0.08, 0.012, q4[j], 0, 0.04, S3 * 0.3, 0.003); w.rotation.x = -0.3; bx(pk, S3 * 0.5, 0.05, 0.008, pale[j], 0, 0.035, S3 * 0.18, 0.002).rotation.x = -0.3; }
+  bx(teller, 0.012, 0.07, 0.012, "#10131c", 0, 0.035, 0, 0.002);
+  return (t) => {
+    const a = (i: number) => seg(t, 0.25 + i * 0.13, 0.75 + i * 0.13), b = (i: number) => seg(t, 1.8 + i * 0.12, 2.3 + i * 0.12), tr = seg(t, 1.05, 1.6);
+    f1.forEach((p, i) => p.quaternion.setFromAxisAngle(p.userData.ax, -PI * 0.995 * a(i))); f2.forEach((p, i) => p.quaternion.setFromAxisAngle(p.userData.ax, -PI * 0.995 * b(i)));
+    const flip = tr > 0.5 || t >= 1.6, sq = 0.55 + 0.45 * Math.abs(Math.cos(PI * tr));   // turned over = tilted toward the lens and squashed to about half through the middle (never stood on its edge, never a line: an insert sampled mid-turn still shows the sheet), the back (numbered quarters) comes up
+    L1.visible = !flip && t < 2.75; L2.visible = flip && t < 2.75; const cur = flip ? L2 : L1, grow = seg(t, 2.0, 2.6); cur.scale.set(1 + 0.7 * grow, 1 + 0.7 * grow, (1 + 0.7 * grow) * sq); cur.position.y = Y0 + 0.04 * Math.sin(PI * tr) + 0.05 * grow;   // the folded square is held up toward the lens as it gets smaller (a sheet that halves its size at every fold would fall under the 15% object rule in the late phases)
+    const form = seg(t, 2.75, 3.15), lift = seg(t, 3.1, 3.5) * (RIGS.has(hero) ? 0.35 : 1);
+    teller.visible = t >= 2.75; teller.scale.setScalar(0.9 + 0.5 * form); teller.position.set(P.x, TY + 0.009 + 0.16 * lift, P.z - 0.02 * (1 - lift)); teller.rotation.set(-0.35 * lift, 0.5 * form, 0);
+    const lh = W(c, P.x - 0.17, TY + 0.05 + 0.05 * Math.sin(PI * tr), P.z + 0.1);
+    const ring = t < 1.05 ? Math.max(0, Math.min(3, Math.floor((t - 0.2) / 0.13))) : t < 1.6 ? 1 : Math.max(0, Math.min(3, Math.floor((t - 1.8) / 0.12)));
+    const ang = PI / 4 + ring * PI / 2 + (t >= 1.6 ? PI / 4 : 0), rad = (t < 1.6 ? S2 : S3) * 0.55;
+    const tip = t < 2.75 ? new Vec(P.x + Math.cos(ang) * rad, TY + 0.05 + 0.05 * Math.sin(PI * tr), P.z - Math.sin(ang) * rad) : new Vec(teller.position.x + 0.1, teller.position.y + 0.07, teller.position.z);
+    twoHands(hero, lh, W(c, tip.x + 0.03, tip.y + 0.04, tip.z));
+  };
+};
+const foldAny: Body = (c, th, G, hero) => (/fortune|cootie|catcher/.test((th.topic || "").toLowerCase()) ? foldTeller(c, th, G, hero) : fold(c, th, G, hero));   // the folded thing follows the topic (a plane reel keeps the plane, a fortune-teller reel folds a fortune teller)
+
 const FLY0 = new Vec(0.15, TY + 0.36, 0.5), LAND_FAR = new Vec(3.3, 0.04, 1.1), LAND_NEAR = new Vec(1.15, 0.05, 0.62), T_REL = 1.0, T_LAND_FAR = 2.7;
 // Dec 12 (H22, paperplane226: the near-wide result shows him at >= 25% of the frame, so the picture holds only ~1 m of flight beside him; the old 3.3 m flight left the frame and result_invisible / unsupported fired): a RESULT shot flies the plane a short arc to a landing beside him, paced over the seconds the shot really shows (arg.dur); the old long flight stays for an insert's looped wind-up
 const flightPath = (land: THREE.Vector3) => (u: number): THREE.Vector3 => new Vec(mix(FLY0.x, land.x, u), mix(FLY0.y, land.y, Math.pow(u, 1.7)) + 0.45 * Math.sin(u * PI) * (1 - u * 0.5), mix(FLY0.z, land.z, u) + 0.08 * Math.sin(u * 9) * (1 - u));
@@ -667,12 +714,13 @@ const blend: Body = (c, th, G, hero) => {
   const B = new Vec(0.0, TY, 0.6), bl = blender(th); bl.g.position.copy(B); G.add(bl.g);
   const smooth = new THREE.Color(th.liquid), chunky = new THREE.Color(mixc(th.liquid, "#ffffff", 0.35));
   return (t) => {
-    const lidUp = 0.26 * (1 - seg(t, 0.15, 0.55)), press = Math.sin(cl((t - 0.6) / 0.35) * PI), sw = Math.max(0, t - 0.7);
-    bl.lid.position.y = 0.3 + lidUp; bl.btn.position.y = 0.1 - 0.012 * (t > 0.6 && t < 0.95 ? press : 0);
-    const mixd = seg(t, 0.8, 2.6);      // the fruit is chopped smaller and smaller, the drink goes smooth
+    // Dec 12 (H24, smoothie231 shot 12 "same object" as shot 11: two blend inserts of one line measured the SAME jar, 0.494 m x 0.28 m, because the lid sat down at 0.5 s and nothing changed the object's extent after it): the lid is held up while the fruit goes in (0-0.9 s), comes down and runs (1.3-2.2 s), and lifts off again for the finished drink (2.2-2.6 s): inserts at the three phases of the act (pipeline/hands.py INS_PHASE) show three different heights
+    const lidUp = 0.26 * (1 - seg(t, 0.9, 1.3)) + 0.18 * seg(t, 1.9, 2.4), press = Math.sin(cl((t - 1.3) / 0.35) * PI), sw = Math.max(0, t - 1.4);
+    bl.lid.position.y = 0.3 + lidUp; bl.btn.position.y = 0.1 - 0.012 * (t > 1.3 && t < 1.65 ? press : 0);
+    const mixd = seg(t, 1.4, 3.0);      // the fruit is chopped smaller and smaller, the drink goes smooth
     bl.fruit.forEach((f, i) => { const a = sw * (9 + i * 1.3) + i * 1.26, r = 0.072 + 0.012 * (i % 2); f.position.set(Math.cos(a) * r, 0.07 + 0.07 * ((i * 0.37 + sw * 0.4) % 1), Math.sin(a) * r); f.scale.setScalar(Math.max(0.12, 1 - 0.88 * mixd)); });
     (bl.liq.material as THREE.MeshToonMaterial).color.copy(chunky).lerp(smooth, mixd); bl.liq.scale.y = 0.85 + 0.15 * seg(t, 0.0, 0.5);
-    const lidHand = new Vec(B.x - 0.01, TY + 0.12 + 0.3 + lidUp + 0.045, B.z), btnHand = new Vec(B.x + 0.05, TY + 0.1 + (t < 0.95 ? 0.07 * (1 - press) : 0), B.z + 0.115);   // one hand inside the lid's box (pressing it down), the other ON the button and staying there while it runs
+    const lidHand = new Vec(B.x - 0.01, TY + 0.12 + 0.3 + lidUp + 0.045, B.z), btnHand = new Vec(B.x + 0.05, TY + 0.1 + (t < 1.65 ? 0.07 * (1 - press) : 0), B.z + 0.115);   // one hand inside the lid's box (pressing it down), the other ON the button and staying there while it runs
     twoHands(hero, W(c, lidHand.x, lidHand.y, lidHand.z), W(c, btnHand.x, btnHand.y, btnHand.z));
   };
 };
@@ -689,9 +737,9 @@ const cook: Body = (c, th, G, hero) => {
   const spat = new THREE.Group(); G.add(spat); bx(spat, 0.1, 0.006, 0.12, "#c9ccd6", 0, 0, 0.06, 0.004); cy(spat, 0.01, 0.2, "#7a4b22", 0, 0.01, 0.2, 0.003).rotation.x = PI / 2;
   const gold = new THREE.Color("#a8651f"), pale = new THREE.Color("#f1d49a");
   return (t) => {
-    const drop = seg(t, 0.2, 0.6), flip = seg(t, 1.5, 2.1), fl = Math.sin(cl((t - 1.5) / 0.6) * PI);
+    const drop = seg(t, 0.35, 1.0), flip = seg(t, 1.5, 2.1), fl = Math.sin(cl((t - 1.5) / 0.6) * PI);
     sw.position.set(0, mix(0.4, 0.07, drop) + fl * 0.22, 0); sw.rotation.x = flip * PI;
-    butter.visible = t > 0.5; (b2.material as THREE.MeshToonMaterial).color.copy(pale).lerp(gold, seg(t, 1.0, 1.5) * 0.5 + seg(t, 2.2, 2.8) * 0.5);
+    butter.visible = t > 0.3; (b2.material as THREE.MeshToonMaterial).color.copy(pale).lerp(gold, seg(t, 1.0, 1.5) * 0.5 + seg(t, 2.2, 2.8) * 0.5);
     (b1.material as THREE.MeshToonMaterial).color.copy(pale).lerp(gold, seg(t, 2.2, 2.8) * 0.4 + seg(t, 1.0, 1.5) * 0.5);
     oozeL.visible = t > 2.3; steam.forEach((m, i) => { const q = ((t * 0.7 + i / 6) % 1); m.visible = t > 0.6; m.position.set(Math.sin(i * 2.1) * 0.06, 0.1 + q * 0.3, Math.cos(i * 1.7) * 0.06); m.scale.setScalar(0.5 + q); (m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - q); });
     const sp = lerpV(new Vec(P.x + 0.3, TY + 0.25, P.z + 0.2), new Vec(P.x + 0.02, TY + 0.1 + fl * 0.2, P.z + 0.1), seg(t, 1.3, 1.6)); sp.x += 0.25 * seg(t, 2.3, 2.7);
@@ -807,7 +855,7 @@ const write: Body = (c, th, G, hero) => {   // Dec 11 (H12, tea228 shot 16: a 1.
   };
 };
 
-const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, blend: { body: blend, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
+const BODY: Record<string, { body: Body; view: string }> = { fold: { body: foldAny, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, blend: { body: blend, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
   press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" }, serve: { body: serve, view: "acthI" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
@@ -946,7 +994,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
   // Dec 12 (H22, paperplane226 object_buried 100% / 82%: a sheet 6 mm thick INSIDE a 2 cm tray slab): on a tray / cutting board EVERY act's objects and hands rest on the surface's top (1.6 cm up), not only the write act's note
-  const LIFT = th.surf === "tray" || th.surf === "board" ? 0.016 : 0; (c as unknown as { lift: number }).lift = LIFT;
+  const LIFT = th.surf === "tray" || th.surf === "board" ? 0.023 : 0; (c as unknown as { lift: number }).lift = LIFT;   // Dec 12 (H24, grilledcheese227 object_buried 60-100% on a board / tray, tops at TY + 0.019 / 0.021: the old 0.016 left the pan base and the flat parts 3-5 mm under the slab)
   const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.position.z += DZ; G2.position.y += LIFT; G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;

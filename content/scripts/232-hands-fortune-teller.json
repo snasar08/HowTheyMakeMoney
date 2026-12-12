@@ -1,0 +1,222 @@
+{
+ "id": "232",
+ "slug": "hands-fortune-teller",
+ "company": "Paper fortune teller",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "Fold A Paper Fortune Teller With 8 Secret Flaps",
+ "name_card": "Hands-on: the paper fortune teller",
+ "name_sub": "eight flaps, one fold at a time",
+ "description": "A paper fortune teller is a form of origami used in children's games. Parts of it are labelled with colours or numbers that a player chooses from, and on the inside are eight flaps, each concealing a message. To fold one, the four corners of a square sheet are folded into the centre, the square is turned over, and the four corners are folded in a second time. Another name for it is a cootie catcher.\n\nSources:\n- Wikipedia: Fortune teller (origami) https://en.wikipedia.org/wiki/Paper_fortune_teller\n\nOur math: none, only the figures above.\n#shorts #origami #howtheymakemoney",
+ "tags": [
+  "fortune teller",
+  "origami",
+  "paper",
+  "shorts"
+ ],
+ "loop": "So next time you are bored with a sheet of paper, remember:",
+ "cta": "Colour or number? Pick one.",
+ "cta_question": "Colour or number?",
+ "first_comment": "Going with a number. Which one do you pick?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "1a1a1a",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2b6cb0",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Fortune teller (origami)",
+   "url": "https://en.wikipedia.org/wiki/Paper_fortune_teller"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Fold a paper fortune teller with eight secret flaps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "paper"
+    }
+   ]
+  },
+  {
+   "narration": "Fold the four corners of a square sheet into the centre.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "corners"
+    }
+   ]
+  },
+  {
+   "narration": "Turn it over, fold the corners in again, then pull the flaps open.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "fold",
+     "hands": "flaps"
+    }
+   ]
+  },
+  {
+   "narration": "Write a colour or number on the outside of the paper.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "numbers on paper"
+    }
+   ]
+  },
+  {
+   "narration": "Write a secret message on the paper under each flap.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "classroom",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2b6cb0",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "write",
+     "hands": "messages on paper"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "PAPER LAB",
+  "colors": [
+   "#2b8a9e",
+   "#ffd23f",
+   "#ff6b4a"
+  ],
+  "props": [
+   "books",
+   "plant"
+  ],
+  "wall_text": [
+   "PAPER LAB",
+   "FOLD FAR"
+  ],
+  "hq": "school",
+  "centerpiece": "globe",
+  "hq_details": [
+   "posters",
+   "window"
+  ]
+ }
+}
