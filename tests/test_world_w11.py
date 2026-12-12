@@ -40,7 +40,7 @@ def test_the_wide_is_demoted_when_the_plan_ends_before_the_loop_reaches_it():
 
 def test_insert_fists_sit_on_the_item_sides_and_the_fingers_curl_over_its_face():
     assert "const inw = fi ? -1 : 1" in SRC and "f.rotation.z = PI / 2" in SRC      # the four fingers lie horizontally across the item, inward from the fist
-    assert "gx = clamp(gh > 0 ? gh + 0.02 : 0.3, 0.2, 0.44)" in SRC      # the fist centre sits on the item's edge, its inner half behind the item
+    assert "hx = faOff.x + sg * (hw + RIG_OUT)" in SRC      # the fist centre sits on the item's edge, its inner half behind the item
     m = re.search(r"\[sl, cuff, band, hand, thumb\]\.forEach\(\(m\) => \{ m\.renderOrder = (\d+)", SRC)
     assert m and int(m.group(1)) < 990      # the fist is drawn behind the held item (990), the fingers (6000) over it
     assert "c.transparent = true" in SRC      # the held item is in the transparent pass with the arms, so renderOrder decides

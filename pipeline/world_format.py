@@ -593,6 +593,69 @@ def number_inserts(parts: list) -> None:
             q.pop("iv", None)
 
 
+# Dec 12 (w35, W34 cloud 48952274120: forearm_short 51 / insert_arms 9 / hands_empty 6 over three reels, the slanted entry left the frame by the side before the bottom edge, a slide left the fists 0.3 beside the item): the rig geometry of an insert, checked per variant
+# with the gates' own rules. Same numbers as worldpic.ts RIG_* (a test keeps both equal). Rig units: the frame is 2 high, RIG_W wide (9:16); the held item is fitted to ITEM_W wide, its centre sits at WANT_Y (+ the verb's lift).
+RIG_W, RIG_OUT, RIG_SLANT, RIG_EDGE, RIG_DROP, RIG_SLIDE = 0.5625, 0.09, 0.22, 0.5, 1.04, 0.06
+ITEM_W, WANT_Y, HAND_R, FINGER_X, FINGER_W = 0.42, -0.28, 0.115, 0.075, 0.044      # item width, item centre height at rest, fist radius, where the fingers lie (inward of the fist) / how far they reach past the fist's centre
+ITEM_HH_MIN = 0.11      # the flattest held item's half height (variant 1: 1.25 x 0.62)
+
+
+def _smooth(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def rig_offsets(verb: str, tp: float) -> tuple:
+    """(x, y, right-hand dip) the verb moves the hands / the item by at time tp (s); the same as worldpic.ts faOff"""
+    import math
+    if verb == "lift":
+        return 0.0, 0.16 * (0.5 - 0.5 * math.cos(math.pi * 2 * tp / 1.3)), 0.0
+    if verb == "slide":
+        return RIG_SLIDE * (-1 + 2 * _smooth(tp / 1.2)), 0.0, 0.0
+    if verb == "tap":
+        return 0.0, 0.0, -0.05 * max(0.0, math.sin(math.pi * 2 * tp / 0.5))
+    if verb == "turn":
+        return 0.0, 0.04 * math.sin(math.pi * 2 * tp / 1.6), 0.0
+    return 0.0, 0.15 * (1 - _smooth(tp / 1.1)), 0.0
+
+
+def rig_check(k: int, hh: float = ITEM_HH_MIN) -> list:
+    """the reasons the insert variant k would fail forearm_short / insert_arms / hands_empty / the finger share of detail_occluded: the probe's measurements computed on the rig's own geometry at 0.1 s steps over the insert's 3 s"""
+    import math
+    errs: list = []
+    v = ins_variant(k)
+    for step in range(0, 31):
+        tp = step / 10
+        ox, oy, oyr = rig_offsets(v["verb"], tp)
+        cy = max(WANT_Y, -0.93 + hh) + oy
+        for sg in (-1, 1):
+            hx, hy = ox + sg * (ITEM_W / 2 + RIG_OUT), cy + (oyr if sg > 0 else 0.0)
+            bx = sg * min(abs(hx) + RIG_SLANT, RIG_EDGE)
+            dx, dy = bx - hx, -RIG_DROP - hy
+            ln = math.hypot(dx, dy)
+            ux, uy = dx / ln, dy / ln
+            t_edge = (-0.97 - hy) / uy      # where the forearm crosses y = -0.97 (the gate's bottom-edge touch)
+            xe = hx + ux * t_edge
+            if abs(xe) > RIG_W:
+                errs.append(f"t={tp:.1f} sg={sg}: the forearm leaves by the side (x {xe:.2f} > {RIG_W}) before the bottom edge: forearm_short")
+            vis = (-1.0 - hy) / uy - 0.08       # the visible sleeve: from the cuff (0.08 past the fist) to the bottom edge, in frame heights (/ 2)
+            if vis / 2 < 0.20 * 1.15:
+                errs.append(f"t={tp:.1f} sg={sg}: the forearm shows {vis / 2 * 100:.0f}% of the frame height (< 23%): forearm_short")
+            if abs(hx) + HAND_R > RIG_W:
+                errs.append(f"t={tp:.1f} sg={sg}: the fist at x {hx:.2f} leaves the frame: forearm_short / hands_empty")
+            ndx = abs(hx - ox) - ITEM_W / 2      # NDC gap between the fist's centre and the item's edge: insert_arms allows 0.22 (NDC) beside it, 0.15 below, 0.05 above
+            if ndx / RIG_W > 0.22 * 0.8:
+                errs.append(f"t={tp:.1f} sg={sg}: the fist is {ndx / RIG_W:.2f} (NDC) beside the item: insert_arms")
+            if abs(hy - cy) > 0.05 + hh:
+                errs.append(f"t={tp:.1f} sg={sg}: the fist is off the item's height: insert_arms")
+            if max(0.0, ndx - HAND_R * 0.74) * 9.0 / 0.17 >= 3.0 * 0.8:      # hands_empty: the gate's sphere is 0.085 (0.74 of the drawn fist)
+                errs.append(f"t={tp:.1f} sg={sg}: the fist is more than 3 cm off the item: hands_empty")
+        cover = 2 * (max(0.0, HAND_R - RIG_OUT) * 0.2 + max(0.0, FINGER_X + FINGER_W - RIG_OUT) * 0.19) / (ITEM_W * 2 * hh)      # the fist + 4 fingers over the item face (upper bound): detail_occluded wants >= 70% visible
+        if cover > 0.30:
+            errs.append(f"fist + fingers cover {cover * 100:.0f}% of the item: detail_occluded")
+    return sorted(set(errs))
+
+
 def insert_errs(parts: list) -> list:
     """at most ONE insert per line, and every insert differs from EVERY earlier insert (the gate's repeat rule, judged on the plan: the same verb + side + height + item is the same picture twice; the previous insert must differ in verb, side and height too)"""
     errs, seen, prev, per = [], [], None, {}
@@ -608,6 +671,7 @@ def insert_errs(parts: list) -> list:
             errs.append(f"world line {q['line']}: the insert repeats an earlier insert {key}")
         if prev and (prev["verb"] == v["verb"] or prev["side"] == v["side"] or prev["h"] == v["h"]):
             errs.append(f"world line {q['line']}: the insert looks like the previous insert (same verb / side / height)")
+        errs += [f"world line {q['line']}: insert rig {key}: {e}" for e in rig_check(q.get("iv", len(seen)))[:2]]      # Dec 12 (w35): the rig geometry of this variant passes the forearm / hand gates by construction
         seen.append(key)
         prev = v
     return errs

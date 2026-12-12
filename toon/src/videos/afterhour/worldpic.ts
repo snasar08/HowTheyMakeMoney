@@ -24,6 +24,9 @@ const sm = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 /** Dec 12 (w34, W33 switch sheet: three inserts were ONE picture, two giant forearms round one box from one low front angle): every insert of the reel has its OWN verb (what the hands do), camera side, camera height and item variant.
  *  The same table as python world_format.ins_variant (the plan checks the inserts against each other with it). k = the insert's ordinal in the reel. */
 const INS_VERBS = ["lift", "slide", "tap", "turn", "stack"] as const, INS_CAM_H = [0.05, 0.2, 0.42];
+/** Dec 12 (w35): the insert rig's geometry (the same numbers as python world_format.rig_check, a test keeps them equal; frame height 2, half width RIG_W): the fist's centre sits RIG_OUT outside the held item's edge (its fitted half width), the forearm runs from the fist
+ *  to a point RIG_SLANT further out on the bottom edge (never past RIG_EDGE: it must reach the bottom edge INSIDE the frame), a slide moves the pair at most RIG_SLIDE sideways */
+const RIG_W = 0.5625, RIG_OUT = 0.09, RIG_SLANT = 0.22, RIG_EDGE = 0.5, RIG_DROP = 1.04, RIG_SLIDE = 0.06;
 const insVar = (k: number) => ({ verb: INS_VERBS[k % 5], side: k % 2 ? 1 : -1, h: INS_CAM_H[k % 3], item: k % 4 });
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const pop = (x: number) => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
@@ -595,6 +598,22 @@ const makeCore = (w: WorldFull): Core => {
   /** Dec 11 back_view (Sam: nobody shown from behind): the camera azimuth `want` is kept within `lim` radians of his facing AT THIS FRAME (the old clamp used his facing at the middle of the shot, so a hero who turns during the act showed his back at the sampled frames).
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
+  /** Dec 12 (w35, W34 cloud 48952274120 mms shot 4 / switch shot 7: the slide insert's lens stood behind the truck's white cargo box, 0-29% of the item visible): the insert camera of a part is the planned one (verb side / height) UNLESS scenery of its station blocks the view of the item;
+   *  then the nearest azimuth (same side first) and, failing that, a higher lens that sees the item (9 rays lens -> item box, none may hit anything of the station but the item itself). Cached per part: a pure function of the part. */
+  const insCache = new Map<number, { ph: number; h: number }>();
+  const insClear = (stn: { grp: THREE.Group; piece: Piece }, P: V3, d: number, ph0: number, h0: number, side: number, key: number): { ph: number; h: number } => {
+    const hit = insCache.get(key); if (hit) return hit;
+    stn.grp.updateMatrixWorld(true); const gp = stn.piece.grip, occ: THREE.Mesh[] = [];
+    const vis = (o: THREE.Object3D): boolean => { for (let q: THREE.Object3D | null = o; q && q !== stn.grp.parent; q = q.parent) { if (q === gp) return false; if (q !== stn.grp && !q.visible) return false; } return true; };
+    stn.grp.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData.label || !vis(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && mt.transparent && mt.opacity < 0.5) return; occ.push(m); });
+    const rc = new THREE.Raycaster(), k = Math.tan(22 * PI / 180) * d, pv = new THREE.Vector3(...P), fr = new THREE.Vector3(), dr = new THREE.Vector3(), tg = new THREE.Vector3();
+    const blocked = (ph: number, h: number): number => { let n = 0; fr.set(P[0] + Math.sin(ph) * d, P[1] + d * h, P[2] + Math.cos(ph) * d);
+      for (const u of [-0.2, 0, 0.2]) for (const v of [-0.4, -0.28, -0.12]) { tg.set(P[0] + Math.cos(ph) * u * k, P[1] + v * k, P[2] - Math.sin(ph) * u * k); dr.copy(tg).sub(fr); const dist = dr.length(); rc.set(fr, dr.normalize()); rc.far = dist - 0.03 * k; if (rc.intersectObjects(occ, false).length) n++; } return n; };
+    void pv; let best = { ph: ph0, h: h0 }, bn = blocked(ph0, h0);
+    for (const dh of [0, 0.12, 0.24]) { if (bn === 0) break;
+      for (let j = 0; j <= 10 && bn > 0; j++) { const dph = j === 0 ? 0 : (j % 2 ? side : -side) * 0.2 * Math.ceil(j / 2), h = h0 + dh, n = blocked(ph0 + dph, h); if (n < bn) { bn = n; best = { ph: ph0 + dph, h }; } } }
+    insCache.set(key, best); return best;
+  };
   const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
     const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30);
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
@@ -685,8 +704,9 @@ const makeCore = (w: WorldFull): Core => {
       from = [P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D]; look = [P[0] + wsx, P[1] + D * 0.03, P[2] + wsz];
     } else if (part.kind === "insert") {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
-      const ik = insOrd(part), iv = insVar(ik); ph = (ln.phiL ?? 0.8) + iv.side * (0.5 + 0.13 * (ik % 3));      // Dec 12 (w34): each insert is shot from its OWN side and height (low / table level, mid, high over the shoulder), so the set piece behind it differs
-      from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * iv.h, P[2] + Math.cos(ph) * Dt.d]; look = P;
+      const ik = insOrd(part), iv = insVar(ik), ph0 = (ln.phiL ?? 0.8) + iv.side * (0.5 + 0.13 * (ik % 3));      // Dec 12 (w34): each insert is shot from its OWN side and height (low / table level, mid, high over the shoulder), so the set piece behind it differs
+      const ci = insClear(stn, P, Dt.d, ph0, iv.h, iv.side, part.a); ph = ci.ph;      // Dec 12 (w35): ... but never from where a wall / truck / tower of the set stands between the lens and the item (detail_occluded)
+      from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * ci.h, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8, hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); return hq.pose === "pickup" || (hq.pose === "place" && (hq.reach ?? 9) < 1.0); }),
         dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
@@ -778,11 +798,11 @@ const makeCore = (w: WorldFull): Core => {
     // Dec 12 (w34): what the hands DO differs per insert: lift it, slide it across, tap it, turn it over (unwrap), set it down onto the pile. faOff = the hands' offset in rig units (x, y, the right hand's extra dip, item yaw / pitch)
     faOff.x = 0; faOff.y = 0; faOff.yR = 0; faOff.yaw = 0; faOff.pitch = 0;
     if (ivNow.verb === "lift") faOff.y = 0.16 * (0.5 - 0.5 * Math.cos(PI * 2 * tp / 1.3));
-    else if (ivNow.verb === "slide") faOff.x = -0.14 + 0.28 * sm(tp / 1.2);
+    else if (ivNow.verb === "slide") faOff.x = RIG_SLIDE * (-1 + 2 * sm(tp / 1.2));
     else if (ivNow.verb === "tap") faOff.yR = -0.05 * Math.max(0, Math.sin(PI * 2 * tp / 0.5));
     else if (ivNow.verb === "turn") { faOff.y = 0.04 * Math.sin(PI * 2 * tp / 1.6); faOff.yaw = 0.9 * Math.sin(PI * 2 * tp / 1.6); faOff.pitch = 0.35 * Math.sin(PI * 2 * tp / 1.6 + 1); }
     else faOff.y = 0.15 * (1 - sm(tp / 1.1));
-    faOff.item = ivNow.item;
+    faOff.item = ivNow.item; faItem.ok = false;
     stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2) + faOff.pitch, Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y + faOff.yaw, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position, Pi = new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), dm = stations[cur].piece.dmain ?? stations[cur].piece.main;
       placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm);
@@ -828,11 +848,11 @@ const makeCore = (w: WorldFull): Core => {
     [[sl, 0.035, sl.material], [cuff, 0.03, null], [band, 0.015, null], [hand, 0.02, null], [thumb, 0.015, null]].forEach(([m, w_]) => { const mm = m as THREE.Mesh; mm.geometry.computeBoundingSphere(); const r = mm.geometry.boundingSphere?.radius || 1, col = m === cuff ? "#b9b2a4" : m === band ? "#" + base.clone().multiplyScalar(0.35).getHexString() : m === sl ? "#" + base.clone().multiplyScalar(0.4).getHexString() : skinDk, o = new THREE.Mesh(mm.geometry, new THREE.MeshBasicMaterial({ color: col, side: THREE.BackSide, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, transparent: true })); o.scale.setScalar(1 + (w_ as number) / r); o.renderOrder = 979; o.userData.noOcc = true; o.name = "forearm_ink"; mm.add(o); });
     // Dec 11 w11 (w9 still C:/tt25/w9_mms_insert.jpg: the fists sat in FRONT of / below the item with four knuckles pointing UP, palms to camera, holding nothing): a real hold. The fist sits on the item's SIDE (its inner half is hidden behind the item), the four fingers lie HORIZONTALLY across the item's front face
     // curling inward from the fist (stacked top to bottom, the lowest a little shorter), the thumb stays behind the item. fi 0 = left hand (inward = +x), 1 = right hand (inward = -x)
-    const inw = fi ? -1 : 1, fing = [0, 1, 2, 3].map((k) => { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.06 - 0.01 * (k === 3 ? 1 : 0), 4, 8), flat(k % 2 ? skinLt : "#" + skin.getHexString())); f.name = "forearm_finger"; f.renderOrder = 6000; f.userData.noOcc = true; f.rotation.z = PI / 2; f.position.set(inw * 0.09, (1.5 - k) * 0.046 + 0.008, 0.1); hand.add(f); return f; });
+    const inw = fi ? -1 : 1, fing = [0, 1, 2, 3].map((k) => { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.04 - 0.008 * (k === 3 ? 1 : 0), 4, 8), flat(k % 2 ? skinLt : "#" + skin.getHexString())); f.name = "forearm_finger"; f.renderOrder = 6000; f.userData.noOcc = true; f.rotation.z = PI / 2; f.position.set(inw * 0.075, (1.5 - k) * 0.044 + 0.008, 0.1); hand.add(f); return f; });
     void fing; void skinDk;
     g.renderOrder = 5999; FA.renderOrder = 5999; /* three sorts by the innermost GROUP's renderOrder first: a set / card group with order 18 drew its lines over the arms whatever the meshes' own order */ g.add(sl, cuff, band, hand, thumb); FA.add(g); return { sl, cuff, band, hand, thumb };
   });
-  const faOff = { x: 0, y: 0, yR: 0, yaw: 0, pitch: 0, item: 0 };
+  const faOff = { x: 0, y: 0, yR: 0, yaw: 0, pitch: 0, item: 0 }, faItem = { ok: false, cy: -0.28, hw: 0.21 };      // faItem: the held item as fitted in the rig frame (its centre height, half width), set by holdGrip
   const HOLD_Y = -0.3, faUp = new THREE.Vector3(0, 1, 0), faM = new THREE.Matrix4(), faB = new THREE.Box3(), faC = new THREE.Vector3(), faR = new THREE.Vector3();
   /** half width (in half-frame-height units at the detail point) of the object the hands grip: the named detail objects that lie inside the middle of the frame, projected on the camera's right axis */
   const gripHalf = (cam: THREE.Vector3, P: THREE.Vector3, d: number, objs: THREE.Object3D[]): number => {
@@ -843,9 +863,11 @@ const makeCore = (w: WorldFull): Core => {
   };
   const placeForearms = (cam: THREE.Vector3, P: THREE.Vector3, d: number, t: number, objs: THREE.Object3D[]) => {
     FA.position.copy(P); faM.lookAt(cam, P, faUp); FA.quaternion.setFromRotationMatrix(faM); FA.scale.setScalar(Math.tan(22 * PI / 180) * d);   // unit frame height 2 -> the real frame height 2 d tan(fov/2)
-    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 1.0, gh = gripHalf(cam, P, d, objs), gx = clamp(gh > 0 ? gh + 0.02 : 0.3, 0.2, 0.44);   // Dec 11 w11: the fists sit ON the item's sides (centre 0.02 outside its edge: the item overlaps their inner half, the fingers curl over its face); the forearms enter from the bottom corners, slanted in toward the object
+    const gh = gripHalf(cam, P, d, objs), hw = faItem.ok ? faItem.hw : clamp(gh > 0 ? gh : 0.21, 0.15, 0.3), cy = faItem.ok ? faItem.cy : -0.28 + faOff.y;
     faParts.forEach((A, i) => {
-      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.42, -1, 0.1).normalize(), h = new THREE.Vector3(faOff.x + sg * (gx - 0.03 * lift), HOLD_Y + 0.03 * lift + faOff.y + (i ? faOff.yR : 0), 0.1);      // Dec 12 (w34): the forearms slant in from the bottom CORNERS   // the hand is as high as the (long enough to leave the frame) forearm needs
+      // Dec 12 (w35, W34 cloud 48952274120: the slanted entry left the frame by the SIDE before the bottom edge = forearm_short 33; the slide / stack hands hung 0.3 beside the item = insert_arms): the fists follow the FITTED item (centre + half width), the forearm is aimed at a point on the bottom edge inside the frame
+      const sg = i ? 1 : -1, hx = faOff.x + sg * (hw + RIG_OUT), hy = cy + (i ? faOff.yR : 0), bx = sg * Math.min(Math.abs(hx) + RIG_SLANT, RIG_EDGE), LF = Math.hypot(bx - hx, -RIG_DROP - hy) + 0.2;
+      const n = new THREE.Vector3(bx - hx, -RIG_DROP - hy, 0).normalize(), h = new THREE.Vector3(hx, hy, 0.1);
       A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(-sg * 0.1, 0.05, 0.06));
       A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.08); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(faUp, n);
       A.cuff.position.copy(h).addScaledVector(n, 0.12); A.cuff.quaternion.copy(A.sl.quaternion);
@@ -869,6 +891,7 @@ const makeCore = (w: WorldFull): Core => {
     const yh = (y1 - y0) / 2, wantY = Math.max(HOLD_Y + 0.02, -0.93 + yh) + faOff.y, dx = faOff.x - (x0 + x1) / 2, dy = wantY - (y0 + y1) / 2, sc = FA.scale.x;
     const rt = new THREE.Vector3(1, 0, 0).applyQuaternion(FA.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(FA.quaternion), wp = gr.getWorldPosition(new THREE.Vector3());
     wp.addScaledVector(rt, dx * sc).addScaledVector(up, dy * sc); gr.position.copy(gr.parent.worldToLocal(wp));
+    faItem.ok = true; faItem.hw = (x1 - x0) / 2; faItem.cy = wantY;      // Dec 12 (w35): the fists and the forearms are placed from the fitted item (placeForearms runs again after this)
   };
   const signList: THREE.Object3D[] = []; root.traverse((o) => { if (o.userData.sign) signList.push(o); });
   const refLabs: THREE.Object3D[] = []; root.traverse((o) => { if (o.name === "reflabel") refLabs.push(o); });

@@ -34,4 +34,4 @@ def test_insert_errs_and_numbering():
 def test_hands_are_natural_size():
     assert "CylinderGeometry(0.105, 0.085, 1, 24)" in SRC      # the sleeve was 0.19 / 0.15 (a third of the frame width)
     assert "0.42 / Math.max(0.05, x1 - x0)" in SRC      # the held item ~ 37% of the frame width (was 68%)
-    assert "sg * 0.42, -1, 0.1" in SRC      # forearms enter from the bottom corners
+    assert "bx = sg * Math.min(Math.abs(hx) + RIG_SLANT, RIG_EDGE)" in SRC      # forearms enter from the bottom corners
