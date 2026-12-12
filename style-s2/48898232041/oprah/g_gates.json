@@ -1,0 +1,119 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 164,
+   "detail": "wide cut: arms 0.227 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 182,
+   "detail": "wide cut: arms 0.364 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 217,
+   "detail": "mid cut: arms 0.126 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 284,
+   "detail": "wide cut: arms 1.015 m / 0.6 s (body-relative), body 0.94 m, hands 0.17 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 316,
+   "detail": "mid cut: arms 0.131 m / 0.6 s (body-relative), body 1.65 m, hands 0.1 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 333,
+   "detail": "mid cut: arms 0.088 m / 0.6 s (body-relative), body 1.6 m, hands 0.17 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 5: blurred-picture difference 32.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 7: blurred-picture difference 29.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 7: blurred-picture difference 29.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.6,
+  "hero_pct_median": 56.5,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.088,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     3,
+     4,
+     5,
+     6,
+     13,
+     16
+    ],
+    "repeated_shot": [
+     7
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 3: IDLE - not in the act_motion table: the take moved on to 3.1 s",
+    "shot 4: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 5: IDLE - not in the act_motion table: the take moved on to 0.5 s",
+    "shot 6: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 13: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 16: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 3: the fix is undone - it would break plan rule 'act_idle_plan' at shot 3",
+    "shot 6: the fix is undone - it would break plan rule 'act_idle_plan' at shot 6"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "repeated_shot": [
+     7,
+     13,
+     16
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
