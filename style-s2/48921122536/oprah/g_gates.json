@@ -1,0 +1,98 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 164,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 182,
+   "detail": "wide cut: arms 0.042 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 217,
+   "detail": "mid cut: arms 0.168 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 284,
+   "detail": "wide cut: arms 1.015 m / 0.6 s (body-relative), body 0.94 m, hands 0.17 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 381,
+   "detail": "shot 7 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 806,
+   "detail": "shot 16 looks like shot 7: blurred-picture difference 33.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 58.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 4,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     3,
+     4,
+     5,
+     6,
+     13
+    ],
+    "repeated_shot": [
+     7
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 3: IDLE - not in the act_motion table: the take moved on to 2.2 s",
+    "shot 4: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 5: IDLE - not in the act_motion table: the take moved on to 0.5 s",
+    "shot 6: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 13: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 4: the fix is undone - it would break plan rule 'act_idle_plan' at shot 4",
+    "shot 5: the fix is undone - it would break plan rule 'act_idle_plan' at shot 5",
+    "shot 6: IDLE - the act changes to 'stamp_papers' (the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     3,
+     4,
+     5
+    ],
+    "repeated_shot": [
+     7,
+     16
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
