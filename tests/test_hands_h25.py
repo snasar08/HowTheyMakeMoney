@@ -4,7 +4,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from pipeline import framing_slots as fs, shot_search as ss
+import json
+
+from pipeline import framing_slots as fs, hands, plan_check, shot_search as ss, toon
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _render(plan, shots, frames, prefix, scale):
@@ -61,3 +65,26 @@ def test_what_the_search_reports_resolved_is_what_it_applies(monkeypatch):
         rep, ts = _run(refuse, monkeypatch)
         if not rep["unresolved"]:
             assert ts[0] != 0
+
+
+def test_the_new_decorate_and_plant_acts_are_known_to_the_planner():
+    for step, obj in (("decorate", "cupcake"), ("frost", "frosting"), ("sprinkle", "sprinkles"), ("top", "cherry"), ("plant", "seed"), ("scoop", "soil"), ("pat", "soil"), ("sprout", "pot")):
+        assert hands.hands_missing(step, obj) is None, (step, obj)
+    assert hands.hands_missing("patrol", "x")      # : "pat" is a whole word, not a prefix
+    assert "" not in (ROOT / "pipeline/hands.py").read_text(encoding="utf-8")
+
+
+def test_a_line_that_names_no_single_step_may_show_any_step():
+    assert hands.subs_for("decorate", "Decorate a cupcake in four easy steps.") == ["frost", "sprinkle", "top"]
+    assert hands.subs_for("decorate", "Now shake colourful sprinkles over the swirl.") == ["sprinkle"]
+    assert hands.subs_for("plant", "Then scoop soft soil into the pot with a trowel.") == ["soil"]  # (scoop)
+    assert hands.subs_for("plant", "Make a new plant in four easy steps.") == ["soil", "seed", "pat", "sprout"]
+
+
+def test_the_two_new_topics_plan_clean_and_show_every_step():
+    for f, subs in (("260-hands-decorate-cupcake", {"frost", "sprinkle", "top"}), ("261-hands-plant-seed", {"soil", "seed", "pat", "sprout"})):
+        d = json.loads((ROOT / "content/scripts" / f"{f}.json").read_text(encoding="utf-8"))
+        assert not plan_check.run(str(ROOT / "content/scripts" / f"{f}.json"), "hands").get("missing")
+        sh = toon.ah_shots(toon.make_plan(d), search=False)
+        assert subs <= {(s["act"].get("arg") or {}).get("sub") for s in sh}
+        assert not [p for p in hands.hands_problems(sh) if "wrong_" in p]

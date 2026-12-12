@@ -1,0 +1,223 @@
+{
+ "id": "261",
+ "slug": "hands-plant-seed",
+ "company": "Home crafts",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Plant A Seed In A Pot",
+ "name_card": "Hands-on: a seed in a pot",
+ "name_sub": "four steps",
+ "description": "A step-by-step way to plant a seed: fill a pot with soil, drop in a seed, pat the soil down, and watch a shoot grow. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Sowing https://en.wikipedia.org/wiki/Sowing (general method; no figures used)\n\nOur math: none.\n#shorts #gardening #howtheymakemoney",
+ "tags": [
+  "gardening",
+  "plants",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want something to grow, remember:",
+ "cta": "Seed or shoot? Pick one.",
+ "cta_question": "Seed or shoot?",
+ "first_comment": "Shoot for me: watching it grow is the best part. Which team are you?",
+ "hero": {
+  "skin": "f1c27d",
+  "hair": "short",
+  "hair_color": "3b2a1a",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2e9e5b",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Sowing (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Sowing"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Make a new plant in four easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "3b2a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2e9e5b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "plant",
+     "hands": "plant"
+    }
+   ]
+  },
+  {
+   "narration": "Then scoop soft soil into the pot with a trowel.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "3b2a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2e9e5b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "scoop",
+     "hands": "soil"
+    }
+   ]
+  },
+  {
+   "narration": "Poke a small hole and drop in one seed.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "3b2a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2e9e5b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "plant",
+     "hands": "seed"
+    }
+   ]
+  },
+  {
+   "narration": "Now pat the soil down over the seed.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "3b2a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2e9e5b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pat",
+     "hands": "soil"
+    }
+   ]
+  },
+  {
+   "narration": "Wait, and watch a green shoot grow out of the pot.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f1c27d",
+     "hair": "short",
+     "hair_color": "3b2a1a",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2e9e5b",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "sprout",
+     "hands": "pot"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "GREEN THUMB",
+  "colors": [
+   "#2e9e5b",
+   "#f2c14e",
+   "#fff4e0"
+  ],
+  "props": [
+   "plant",
+   "books"
+  ],
+  "wall_text": [
+   "GREEN THUMB",
+   "GROW SOMETHING"
+  ],
+  "hq": "shop",
+  "centerpiece": "plant",
+  "hq_details": [
+   "shelves",
+   "window",
+   "posters"
+  ]
+ }
+}

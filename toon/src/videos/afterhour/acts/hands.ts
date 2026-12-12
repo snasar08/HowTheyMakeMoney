@@ -749,6 +749,80 @@ const cook: Body = (c, th, G, hero) => {
   };
 };
 
+/** decorate (Dec 12, H25, a NEW topic: "decorate a cupcake"; arg.sub): "frost" a piping bag in one hand swirls frosting onto the cupcake in four turns (the swirl rises layer by layer), "sprinkle" a shaker tipped over the finished swirl rains coloured sprinkles that stay where they land,
+ *  "top" one hand lowers a cherry onto the tip of the swirl (sprinkles already on it). The other hand steadies the cupcake by its paper case. Generic: any small thing built up on a base; the model is the cupcake. */
+const decorate: Body = (c, th, G, hero) => {
+  const sub = subOf(c, "frost"), P = new Vec(0.0, TY, 0.6), cu = new THREE.Group(); cu.position.copy(P); G.add(cu);
+  cy(cu, 0.066, 0.058, th.accent, 0, 0.029, 0, 0.006, 0.046);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; bx(cu, 0.004, 0.05, 0.004, mixc(th.accent, "#ffffff", 0.35), Math.cos(a) * 0.056, 0.03, Math.sin(a) * 0.056, 0).rotation.y = -a; }
+  cy(cu, 0.062, 0.03, "#d9a066", 0, 0.07, 0, 0.006, 0.062);
+  const FR = "#e8467f", layers: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) { const rb = 0.06 - i * 0.012; layers.push(cy(cu, rb - 0.01, 0.026, i % 2 ? mixc(FR, "#ffffff", 0.25) : FR, 0, 0.098 + i * 0.022, 0, 0.004, rb)); }
+  const tip = cy(cu, 0.002, 0.03, FR, 0, 0.184, 0, 0.003, 0.014); layers.push(tip);
+  const surf = (r: number) => 0.1 + Math.max(0, 0.06 - r) * 1.6;      // swirl surface height at radius r
+  const spr: { m: THREE.Mesh; s: V3; e: V3; t: number }[] = []; const rnd = seeded(c.seed * 31 + 7), cols = ["#ff4d6d", "#ffd23f", "#2d9cdb", "#ffffff", "#6fcf6f"];
+  for (let i = 0; i < 26; i++) { const a = rnd() * PI * 2, r = Math.sqrt(rnd()) * 0.044, m = bx(cu, 0.012, 0.005, 0.005, cols[i % cols.length], 0, 0, 0, 0); m.userData.noBox = true; m.visible = false; spr.push({ m, s: [Math.cos(a) * r * 0.5 + 0.04, 0.3 + rnd() * 0.1, Math.sin(a) * r * 0.5], e: [Math.cos(a) * r, surf(r) + 0.004, Math.sin(a) * r], t: 0.45 + rnd() * 1.5 }); }
+  const bag = new THREE.Group(); G.add(bag); cy(bag, 0.026, 0.14, "#f4f1ea", 0, 0.07, 0, 0.005, 0.005); cy(bag, 0.0275, 0.02, FR, 0, 0.01, 0, 0, 0.008); bag.rotation.z = -0.5;
+  const shk = new THREE.Group(); G.add(shk); cy(shk, 0.03, 0.085, "#2d6cdf", 0, 0.043, 0, 0.006); cy(shk, 0.032, 0.02, "#f4f1ea", 0, 0.095, 0, 0.004); for (let k = 0; k < 3; k++) cy(shk, 0.004, 0.004, "#2d6cdf", -0.012 + k * 0.012, 0.108, 0, 0);
+  const cher = new THREE.Group(); G.add(cher); const cb = mesh(new THREE.SphereGeometry(0.02, 14, 10), toonMat("#d81e3a"), 0, 0.02, 0); outline(cb, 0.003); cher.add(cb); const st = bx(cher, 0.003, 0.03, 0.003, "#3f7d2a", 0.006, 0.048, 0, 0); st.rotation.z = -0.3;
+  const spk = sparks(G, new Vec(P.x, TY + 0.24, P.z), 9, c.seed, th.accent2);
+  return (t) => {
+    const grow = sub === "frost" ? seg(t, 0.25, 2.3) : 1;
+    layers.forEach((m, i) => { const q = cl(grow * layers.length - i); m.visible = q > 0.02; m.scale.set(0.3 + 0.7 * q, Math.max(0.05, q), 0.3 + 0.7 * q); m.position.y = (i < 4 ? 0.098 + i * 0.022 : 0.184) - (1 - Math.max(0.05, q)) * 0.013; });
+    let hp: THREE.Vector3, lp = new Vec(P.x - 0.095, TY + 0.055, P.z + 0.03);
+    bag.visible = sub === "frost"; shk.visible = sub === "sprinkle"; cher.visible = sub === "top";
+    if (sub === "frost") {
+      const th_ = 1.0 + t * 7.5, tipP = new Vec(P.x + Math.cos(th_) * 0.03 * (1 - 0.6 * grow), TY + 0.11 + grow * 0.075, P.z + Math.sin(th_) * 0.03 * (1 - 0.6 * grow)), lift = seg(t, 2.3, 2.9);
+      tipP.y += 0.06 * lift + 0.05 * (1 - seg(t, 0.0, 0.25)); bag.position.copy(tipP); hp = new Vec(tipP.x + 0.06, tipP.y + 0.1, tipP.z + 0.02);
+    } else if (sub === "sprinkle") {
+      const sw = Math.sin(t * 14) * 0.012, tilt = seg(t, 0.1, 0.5);
+      shk.position.set(P.x + 0.045 + sw, TY + 0.3, P.z); shk.rotation.z = 2.4 * tilt; hp = new Vec(P.x + 0.085 + sw, TY + 0.31, P.z);
+      spr.forEach((s) => { const u = cl((t - s.t) / 0.45); s.m.visible = t > s.t - 0.05; s.m.position.set(mix(s.s[0], s.e[0], u), mix(s.s[1], s.e[1], u * u), mix(s.s[2], s.e[2], u)); s.m.rotation.y = u * 6; });
+    } else {
+      const d = seg(t, 0.3, 1.6), ch = lerpV(new Vec(P.x + 0.16, TY + 0.3, P.z + 0.06), new Vec(P.x, TY + 0.222, P.z), d); ch.y += 0.05 * Math.sin(cl((t - 0.3) / 1.3) * PI) * (1 - d);
+      cher.position.copy(ch); hp = new Vec(ch.x + 0.03, ch.y + 0.07, ch.z + 0.02);
+      if (t > 1.7) spk(t - 1.7);
+    }
+    if (sub !== "frost" && sub !== "top") { /* sprinkles are placed above */ } else { spr.forEach((s) => { s.m.visible = sub === "top"; s.m.position.set(s.e[0], s.e[1], s.e[2]); }); }
+    twoHands(hero, W(c, lp.x, lp.y, lp.z), W(c, hp.x, hp.y, hp.z));
+  };
+};
+
+/** plant (Dec 12, H25, a NEW topic: "plant a seed in a pot"; arg.sub): "soil" a trowel carries soil from an open sack into the pot (the soil level rises with every scoop), "seed" a fingertip pair drops one seed into a hole in the soil,
+ *  "pat" a flat hand pats the soil down over the seed, "sprout" a green shoot with two leaves grows out of the soil while one hand holds the pot. The other hand steadies the pot by its rim. */
+const plant: Body = (c, th, G, hero) => {
+  const sub = subOf(c, "soil"), P = new Vec(0.0, TY, 0.6), pot = new THREE.Group(); pot.position.copy(P); G.add(pot);
+  { const pm = toonMat("#a8431f"); pm.side = THREE.DoubleSide; const body = mesh(new THREE.CylinderGeometry(0.072, 0.052, 0.1, 28, 1, true), pm, 0, 0.05, 0); outline(body, 0.004); pot.add(body); } { const rim = mesh(new THREE.TorusGeometry(0.078, 0.01, 8, 28), toonMat("#bd5a30"), 0, 0.108, 0); rim.rotation.x = PI / 2; outline(rim, 0.003); pot.add(rim); } cy(pot, 0.05, 0.004, "#8a3515", 0, 0.004, 0, 0);
+  const soil = cy(pot, 0.07, 1, "#2a1a0f", 0, 0.05, 0, 0.003); soil.material = new THREE.MeshBasicMaterial({ color: "#3b2415", toneMapped: false }); const hole = cy(pot, 0.016, 0.003, "#120a05", 0, 0.1, 0, 0); const seed = mesh(new THREE.SphereGeometry(0.014, 10, 8), toonMat("#a86a2a"), 0, 0.1, 0); seed.scale.set(1, 0.6, 0.7); outline(seed, 0.002); pot.add(seed);
+  const stem = cy(pot, 0.004, 1, "#4caf50", 0, 0.1, 0, 0.002); const lf = [-1, 1].map((s) => { const m = mesh(new THREE.SphereGeometry(0.03, 12, 8), toonMat(s < 0 ? "#5fcf5f" : "#43b043"), 0, 0.2, 0); m.scale.set(1, 0.18, 0.55); m.userData.s = s; outline(m, 0.002); pot.add(m); return m; });
+  const sack = new THREE.Group(); sack.position.set(P.x + 0.24, TY, P.z - 0.02); G.add(sack); bx(sack, 0.13, 0.11, 0.09, "#b08b57", 0, 0.055, 0, 0.008); bx(sack, 0.12, 0.02, 0.08, "#2a1a0f", 0, 0.11, 0, 0.003); cy(sack, 0.03, 0.02, th.accent, 0, 0.06, 0.046, 0.002);
+  const tw = new THREE.Group(); G.add(tw); bx(tw, 0.02, 0.02, 0.09, "#8a5a2b", 0, 0, 0.07, 0.003); const bl = bx(tw, 0.05, 0.008, 0.07, "#cfd4de", 0, 0.002, -0.01, 0.003); const load = bx(tw, 0.04, 0.012, 0.055, "#2a1a0f", 0, 0.012, -0.01, 0); const crumb = Array.from({ length: 6 }, (_, i) => { const m = bx(G, 0.008, 0.008, 0.008, "#2a1a0f", 0, 0, 0, 0); m.visible = false; m.userData.noBox = true; return m; });
+  const spk = sparks(G, new Vec(P.x, TY + 0.25, P.z), 9, c.seed, th.accent2);
+  const FULL = 0.088;
+  return (t) => {
+    let lvl = sub === "soil" ? 0.02 : FULL, hp: THREE.Vector3 = new Vec(P.x + 0.14, TY + 0.2, P.z), lp = new Vec(P.x - 0.1, TY + 0.07, P.z + 0.02);
+    tw.visible = sub === "soil"; seed.visible = sub === "seed" || sub === "pat"; hole.visible = sub === "seed"; stem.visible = lf[0].visible = lf[1].visible = sub === "sprout"; crumb.forEach((m) => (m.visible = false));
+    if (sub === "soil") {
+      const cyc = 0.85, n = Math.floor(t / cyc), u = (t % cyc) / cyc, scoops = Math.min(3, n + (u > 0.55 ? 1 : 0)); lvl = 0.03 + (FULL - 0.03) * (scoops / 3);
+      const sk = new Vec(sack.position.x - 0.02, TY + 0.125, sack.position.z), pp = new Vec(P.x + 0.03, TY + 0.17, P.z), q = u < 0.4 ? seg(u, 0.0, 0.4) : u < 0.55 ? 1 : 1 - seg(u, 0.55, 1.0), pos = lerpV(sk, pp, q);
+      pos.y += 0.04 * Math.sin(q * PI); tw.position.copy(pos); tw.rotation.z = 0; tw.rotation.x = u >= 0.4 && u < 0.6 ? -0.9 * Math.sin(cl((u - 0.4) / 0.2) * PI) : 0.12; tw.rotation.y = -0.3 * q; load.visible = u < 0.48 && n < 3;
+      if (u > 0.42 && u < 0.6 && n < 3) crumb.forEach((m, i) => { const w = cl((u - 0.42 - i * 0.01) / 0.14); m.visible = w > 0 && w < 1; m.position.set(P.x + 0.03 + (i - 2.5) * 0.008, TY + 0.15 - w * (0.15 - lvl - 0.01), P.z + (i % 2 - 0.5) * 0.015); });
+      hp = new Vec(pos.x + 0.02, pos.y + 0.07, pos.z + 0.1);
+    } else if (sub === "seed") {
+      const a = seg(t, 0.2, 0.9), d = seg(t, 1.1, 1.35), sx = mix(P.x + 0.15, P.x, a), sy = mix(TY + 0.24, TY + 0.2, a) - d * (0.2 - lvl - 0.012);
+      seed.position.set(sx - P.x, sy - TY, 0); seed.position.z = mix(0.04, 0, a); hp = new Vec(sx + 0.02, Math.max(sy, TY + lvl + 0.03) + 0.03, P.z + 0.02 + seed.position.z); if (t > 1.5) hp = lerpV(hp, new Vec(P.x + 0.17, TY + 0.25, P.z), seg(t, 1.5, 2.1)); if (t > 1.2) spk(t - 1.3);
+    } else if (sub === "pat") {
+      const pt = (t - 0.3) / 0.55, k = pt > 0 && pt < 3 ? Math.abs(Math.sin(pt * PI)) : 0; lvl = FULL - 0.012 * k; seed.visible = false; hp = new Vec(P.x + 0.01, TY + lvl + 0.03 + 0.1 * (1 - k), P.z + 0.01);
+    } else {
+      const g = seg(t, 0.3, 2.2), h = 0.003 + 0.09 * g; stem.scale.y = h; stem.position.y = 0.1 + h / 2;
+      lf.forEach((m) => { const s = m.userData.s as number, q = seg(t, 1.0, 2.3); m.visible = q > 0.02; m.scale.set(q, 0.18 * q, 0.55 * q); m.position.set(s * 0.028 * q, 0.1 + h - 0.004, 0); m.rotation.z = s * -0.35; }); if (t > 1.6) spk(t - 1.7);
+      hp = new Vec(P.x + 0.11, TY + 0.12, P.z + 0.03);
+    }
+    soil.scale.y = Math.max(0.001, lvl); soil.position.y = 0.012 + lvl / 2; hole.position.y = 0.012 + lvl + 0.002; if (sub !== "seed") seed.position.y = 0.012 + lvl - 0.002;
+    twoHands(hero, W(c, lp.x, lp.y, lp.z), W(c, hp.x, hp.y, hp.z));
+  };
+};
+
 /** press: a finger taps three keys on a keypad in turn, then the big green key; the display lights up */
 const press: Body = (c, th, G, hero) => {
   const K = new Vec(0, TY, 0.62), pad = new THREE.Group(); pad.position.copy(K); G.add(pad);
@@ -856,7 +930,7 @@ const write: Body = (c, th, G, hero) => {   // Dec 11 (H12, tea228 shot 16: a 1.
 };
 
 const BODY: Record<string, { body: Body; view: string }> = { fold: { body: foldAny, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, blend: { body: blend, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
-  press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" }, serve: { body: serve, view: "acthI" } };
+  press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" }, serve: { body: serve, view: "acthI" }, decorate: { body: decorate, view: "acthI" }, plant: { body: plant, view: "acthI" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
 const CULL = 0.03, NEAR_CULL = 1.45;   // NEAR_CULL: the probe's near_intrusion band is 1.3 m from the lens

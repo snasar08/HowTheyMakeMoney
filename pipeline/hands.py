@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import re
 
-KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook", "serve", "blend")
+KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook", "serve", "blend", "decorate", "plant")
 ACT_PREFIX = "hand_"
 CYCLE = (2, 3, 2)          # close-ups between two mid-shot results: 2, 3, 2, 2, 3 ...
 
 # step verb -> act (first match wins; the object tag decides when the verb is generic)
-_VERB = [("blend", r"blend|puree|whizz|whiz|pulse|liquefy"), ("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("serve", r"serve|present|offer|enjoy|sip"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|mix|stir"),
+_VERB = [("decorate", r"decorate|frost|sprinkle|garnish|icing|top\b"), ("plant", r"plant|sow|scoop|dig|seed|sprout|pat\b"), ("blend", r"blend|puree|whizz|whiz|pulse|liquefy"), ("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("serve", r"serve|present|offer|enjoy|sip"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|mix|stir"),
          ("tap", r"tap|swipe|pay|scan|insert|check ?out|touch|charge|buy|purchase"),
          ("press", r"press|push|click|dial|type|enter|order|call|choose|select|text|scroll|play|subscribe|log|sign in|punch|key"),
          ("hide", r"hide|pocket|slip|stash|sneak|tuck|keep|pocketing|conceal|bury|skim"),
@@ -26,7 +26,8 @@ _OBJ = [("pour", r"cup|glass|bottle|coffee|milk|water|juice|soda|tea|drink|jug|m
         ("press", r"button|keypad|phone|remote|controller|key|screen|app|atm"),
         ("write", r"pen|paper|receipt|bill|contract|form|list|notebook|check"),
         ("open", r"box|gift|package|parcel|envelope|crate|bag|case"),
-        ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket")]
+        ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket"),
+        ("decorate", r"cupcake|frosting|sprinkles|cherry"), ("plant", r"flowerpot|soil|seed|sprout")]
 ITEM_RX = [("coin", r"coin|penny|pennies|cent|chip|token"), ("cash", r"cash|bill|money|dollar|note"), ("card", r"card|ticket|pass"),
            ("bread", r"bread|toast|bun"), ("cheese", r"cheese|slice"), ("paper", r"paper|sheet|page|plane"), ("book", r"book"), ("box", r"box|gift|package|crate|snack|popcorn")]
 LIQUID = [("smoothie", "#e0607e"), ("milkshake", "#f3c9d6"), ("shake", "#f3c9d6"), ("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("lemon", "#f2e04a"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
@@ -237,7 +238,8 @@ MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juic
           "stack": r"coin|cash|money|bill|card|book|paper|sheet|bread|cheese|slice|toast", "press": r"keypad|button|key|pin|phone|screen|atm",
           "hide": r"cash|coin|card|money|bill", "open": r"box|gift|parcel|package|crate|envelope|bag|case",
           "write": r"paper|receipt|form|note|list|bill|check|contract|notebook|page|sheet", "fold": r"paper|sheet|plane|corner|wing|flap|edge",
-          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|butter", "serve": r"cup|mug|glass|tea|coffee|smoothie|shake|milkshake|lemonade|juice|cocoa|chocolate", "blend": r"blender|smoothie|shake|milkshake|puree|fruit|jar|mixture|ingredients"}
+          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|butter", "serve": r"cup|mug|glass|tea|coffee|smoothie|shake|milkshake|lemonade|juice|cocoa|chocolate", "blend": r"blender|smoothie|shake|milkshake|puree|fruit|jar|mixture|ingredients",
+          "decorate": r"cupcake|cake|frosting|icing|sprinkle|cherry|topping", "plant": r"pot|soil|seed|sprout|plant|dirt"}
 
 
 def hands_missing(step: str | None, obj: str | None) -> str | None:
@@ -313,7 +315,7 @@ def act_for(sc: dict, theme: dict) -> dict:
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
-KIT = {"throw": "range", "cook": "bar", "serve": "bar", "blend": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+KIT = {"throw": "range", "cook": "bar", "serve": "bar", "blend": "bar", "decorate": "bar", "plant": "desk", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 CLOSE_MIN_LEGAL = 9      # fewer legal 25-45 degree cameras than this for an object: the legal steeper ones join (hands._views_for)
@@ -326,8 +328,8 @@ HERO_X = -0.4                                                                # t
 INS_ELEV = (25.0, 45.0)                                                      # an insert looks down at the object from 25-45 degrees above the table (a grazing low camera sees the front of everything; a steep one is a floor plan)
 INS_AZ_APART = 25.0                                                          # consecutive inserts differ by >= 25 degrees of azimuth
 INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
-FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25), "serve": (0.28, 0.28), "blend": (0.26, 0.26)}
-HGT = {"open": 0.32, "cook": 0.1, "serve": 0.3, "blend": 0.46}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
+FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25), "serve": (0.28, 0.28), "blend": (0.26, 0.26), "decorate": (0.15, 0.15), "plant": (0.3, 0.17)}
+HGT = {"open": 0.32, "cook": 0.1, "serve": 0.3, "blend": 0.46, "decorate": 0.3, "plant": 0.28}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
 def _vw(view: str, dolly: float = 1.0):
     """(from, to, look) of a named camera pulled back (dolly > 1) or pushed in (< 1) along its line to the look point (Ah.tsx zoomV does the same with act.zoom)."""
     from . import facemap
@@ -599,7 +601,7 @@ def close_ok(view: str) -> bool:
             q = _proj(p, lk, e)
             if q is not None and abs(q[0]) < 1.05 and abs(q[1]) < 1.05:
                 return False
-    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open", "serve", "blend")) >= (2 if view in CLOSE_LOW else 3)   # a camera that frames at least three kinds of object cleanly (a side-on one: two, and _views_for offers it only for an object it frames)
+    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open", "serve", "blend", "decorate", "plant")) >= (2 if view in CLOSE_LOW else 3)   # a camera that frames at least three kinds of object cleanly (a side-on one: two, and _views_for offers it only for an object it frames)
 
 
 def view_ok(view: str) -> bool:
@@ -750,10 +752,12 @@ def ins_spread(v: str, hist: list) -> float:
 
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
-INS_PHASE = {"blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.6, 4), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
+INS_PHASE = {"decorate": (0.6, 3), "plant": (0.6, 3), "blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.6, 4), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
-SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
-SUB_NEEDS = {("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
+SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"], "decorate": ["frost", "sprinkle", "top"], "plant": ["soil", "seed", "pat", "sprout"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+SUB_NEEDS = {("decorate", "frost"): r"frost|icing|pipe|spread", ("decorate", "sprinkle"): r"sprinkle|shake|candy|colourful|colorful", ("decorate", "top"): r"cherry|\btop\b|berry",
+             ("plant", "soil"): r"scoop|fill|trowel|dirt", ("plant", "seed"): r"poke|drop|hole", ("plant", "pat"): r"\bpat\b|cover|press|tuck", ("plant", "sprout"): r"grow|sprout|wait|watch|shoot",
+             ("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
 ONCE_PER_REEL = ("serve",)
 SUB_VESSEL = {("serve", "straw"): ("glass",), ("serve", "wrap"): ("mug", "cup")}   # Dec 11 (hands2j / hands3j: three serve inserts on a glass / mug showed lift / lift / hold, the same object): a serve line always serves a drink, so stir + sip need no word of their own any more (the picture of the step is what varies); two new hand steps: a straw sip close-up (a glass: a straw has no place in a mug) and both hands wrapped round a steaming mug / cup (a glass has no steam)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
@@ -1176,7 +1180,7 @@ def subs_for(bk: str, txt: str, vessel: str = "") -> list:
     """The hand steps an insert of act `bk` may show: the step list of the act, minus the steps that belong to another thing (SUB_NEEDS: the text names it) or to another vessel (SUB_VESSEL: a straw only in a glass, hands wrapped round a mug / cup only)."""
     subs = SUBS.get(bk) or [""]
     out = [x for x in subs if (not SUB_NEEDS.get((bk, x)) or re.search(SUB_NEEDS[(bk, x)], txt)) and (not SUB_VESSEL.get((bk, x)) or not vessel or vessel in SUB_VESSEL[(bk, x)])]
-    return out or subs[:1]
+    return out or subs      # H25 (cupcake260 / plant261: the intro and closing lines name no single step, every step needs its own words, and the fallback showed ONE step 5 shots in a row): a line about the whole thing may show any step
 
 
 def sig_target(bk: str, arg: dict) -> str:

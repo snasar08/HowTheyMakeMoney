@@ -1,0 +1,222 @@
+{
+ "id": "260",
+ "slug": "hands-decorate-cupcake",
+ "company": "Home crafts",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Decorate A Cupcake",
+ "name_card": "Hands-on: a cupcake",
+ "name_sub": "four steps",
+ "description": "A step-by-step cupcake: swirl on pink frosting with a piping bag, shake on sprinkles, and finish with a cherry on top. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Cupcake https://en.wikipedia.org/wiki/Cupcake (general method; no figures used)\n\nOur math: none.\n#shorts #cupcake #howtheymakemoney",
+ "tags": [
+  "cupcake",
+  "baking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you bake a treat, remember:",
+ "cta": "Sprinkles or cherry? Pick one.",
+ "cta_question": "Sprinkles or cherry?",
+ "first_comment": "Cherry for me: it looks so good. Which team are you?",
+ "hero": {
+  "skin": "c68642",
+  "hair": "short",
+  "hair_color": "1a1208",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "e84a8a",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Cupcake (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Cupcake"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Decorate a cupcake in four easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1208",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "e84a8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "decorate",
+     "hands": "cupcake"
+    }
+   ]
+  },
+  {
+   "narration": "Then squeeze pink frosting from a piping bag in a big swirl.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1208",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "e84a8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "frost",
+     "hands": "frosting"
+    }
+   ]
+  },
+  {
+   "narration": "Now shake colourful sprinkles over the swirl.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1208",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "e84a8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "sprinkle",
+     "hands": "sprinkles"
+    }
+   ]
+  },
+  {
+   "narration": "Press a cherry on the very top.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1208",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "e84a8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "top",
+     "hands": "cherry"
+    }
+   ]
+  },
+  {
+   "narration": "Now your cupcake is ready to share.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "c68642",
+     "hair": "short",
+     "hair_color": "1a1208",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "e84a8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "decorate",
+     "hands": "cupcake"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "SWIRL SHOP",
+  "colors": [
+   "#e84a8a",
+   "#ffd23f",
+   "#fff0f5"
+  ],
+  "props": [
+   "coffee",
+   "plant"
+  ],
+  "wall_text": [
+   "SWIRL SHOP",
+   "SWEET TREATS"
+  ],
+  "hq": "cafe",
+  "centerpiece": "coffee",
+  "hq_details": [
+   "shelves",
+   "window"
+  ]
+ }
+}

@@ -34,6 +34,8 @@ EXPECT = {
     "throw": "a paper plane in flight across a room, with a trail behind it, or landed far away beside a tape measure",
     "cook": "a sandwich frying in a skillet, golden, with melted cheese and a spatula",
     "write": "a hand with a pen writing on a receipt or paper",
+    "decorate": "hands decorating a cupcake: a piping bag swirling pink frosting, sprinkles falling, or a cherry placed on top",
+    "plant": "hands planting a seed in a terracotta pot: soil scooped in with a trowel, a seed dropped in, soil patted down, or a green sprout growing",
 }
 
 
