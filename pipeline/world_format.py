@@ -606,7 +606,7 @@ def el_measured(cam, hero) -> float | None:
         return None
 
 
-def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> list:
+def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", line: int | None = None) -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back
     (the hero stands in front of the same tower: the frames match), and a WIDE shot (the fit pins its position and size, only the camera height is free) takes a height different from the last two wide shots."""
@@ -632,6 +632,10 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
             if pic and m[0] == pic and m[1] == kind:      # the same picture seen the same way
                 same = (c["bg"] == u["bg"]) + (c["h"] == u["h"]) + (c["size"] == u["size"])
                 sc += {3: 200.0, 2: 40.0}.get(same, 0.0)
+        if line is not None:      # Dec 12 w30 (mms w29 shots 3 / 4, the gate's similar_shot compares a shot with the previous 2 of its line): against the last two shots of this line of the same kind the camera is at least EL_APART degrees higher / lower (the SSIM look-alike gate counts height), planned in, never searched for
+            for u, m in list(((u, m) for u, m in zip(used, meta) if len(m) > 2 and m[2] == line and m[1] == kind))[-2:]:
+                if not el_apart(c, u):
+                    sc += 260.0
         if kind == "wide":
             if prev_w and c["h"] == prev_w[-1]:
                 sc += 150.0
@@ -641,9 +645,9 @@ def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind:
     return [c for _, _, c in sorted(cands, key=lambda t: (t[0], t[1]))]
 
 
-def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> dict:
+def comp_pick(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act", line: int | None = None) -> dict:
     """the best-ranked unused composition (comp_rank()[0]); world_plan.py walks the ranking further down when the measured camera fails a gate"""
-    return comp_rank(used, k, meta, pic, kind)[0]
+    return comp_rank(used, k, meta, pic, kind, line)[0]
 
 
 def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> list:
@@ -681,8 +685,8 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
                 wides += kind == "wide"
             q = {"a": a0, "n": a1 - a0, "line": i, "kind": kind, "off": off, "side": side}
             if kind in ("act", "wide"):      # the wide payoffs differ too (camera height, the thing's place in the frame, the background behind it)
-                q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind)
-                used.append(q["comp"]); meta.append((str((lines[i] if lines else {}).get("pic", "")), kind))
+                q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind, i)
+                used.append(q["comp"]); meta.append((str((lines[i] if lines else {}).get("pic", "")), kind, i))
             out.append(q)
     return out
 

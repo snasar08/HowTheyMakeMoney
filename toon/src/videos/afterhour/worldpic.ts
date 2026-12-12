@@ -595,7 +595,7 @@ const makeCore = (w: WorldFull): Core => {
     let from: V3, look: V3;
     // round 8 composition (python world_parts comp): the background the camera looks onto behind the hero, the camera height, the hero's place in the frame, the size class
     const cp = part.kind === "act" && !ln.tilt ? part.comp : undefined;
-    let cdy = NaN, clookUp = 0, csd = 0, ck = 1;
+    let cdy = NaN, clookUp = 0, csd = 0, ck = 1, pyPrev = NaN;      // pyPrev: the camera yaw round the pad of this line's previous act (the gate's similar_shot compares it)
     if (cp) {
       stn.grp.updateMatrixWorld(true);
       const Hw = [c.x + hm.pos[0], c.z + hm.pos[2]], bb = new THREE.Box3(); stn.piece.main.forEach((o) => bb.expandByObject(o)); const tc = bb.getCenter(new THREE.Vector3());
@@ -612,6 +612,7 @@ const makeCore = (w: WorldFull): Core => {
         if (pv) {
           const yw = (pp: number) => { const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy); return Math.atan2(hm.pos[0] + Math.sin(pp) * d0 * cs0, hm.pos[2] + Math.cos(pp) * d0 * cs0); };
           const ps = shotAt(pv.a + pv.n / 2, best), py = Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z);
+          pyPrev = py;
           const gap = (pp: number) => Math.abs(wrapA(yw(pp) - py));
           if (gap(ph) < 0.5) { let bp = ph, bg = gap(ph); for (const dd of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = frontPh(ph + dd, hm.face); if (gap(q) > bg) { bg = gap(q); bp = q; } } ph = bp; }
         }
@@ -724,6 +725,22 @@ const makeCore = (w: WorldFull): Core => {
             if (fitWorst(cand, look) > 1) continue;      // Dec 11 (w10, redbull ringearth shot 2: face_cut + head_edge at all 95 compositions): the swing (and its nearer lens, scale 0.75 / 0.55) is never judged by the fit, so a lens swung round the look point lost the margin the fit had made: a swing must still hold the head, his path and his lean inside the frame      // Dec 11 (w8, redbull ringearth shot 15: the swing round the look point went up to 115 degrees and put the lens BEHIND him, back_view 168 deg): a swing never leaves the front half (within 49 degrees of his facing at THIS frame, the head turns ~10 more)
             const hc = hitsOf(cand); if (hc < bestH) { best2 = cand; bestH = hc; } if (hc === 0) break swing; }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
           if (best2) from = best2; }
+        // Dec 12 w30 (mms w29 shots 3 / 4: two acts of one line 1 deg apart = similar_shot; the follow / fit / swing above re-clamp the azimuth the step-away chose): a GUARANTEE on the FINAL lens. Against the previous act of this line the camera yaw round the pad must differ >= 0.5 rad (28 deg; the gate's
+        // similar_shot is 25), so the smallest swing round the look point (front half, the fit's margin held, no more blocked rays than now) that makes it so is taken
+        if (part.kind === "act" && Number.isFinite(pyPrev)) {
+          const yawOf = (fr: V3) => Math.atan2(fr[0] - c.x, fr[2] - c.z), gapOf = (fr: V3) => Math.abs(wrapA(yawOf(fr) - pyPrev));
+          if (gapOf(from) < 0.5) {
+            const px = look[0], pz = look[2], h0 = occ.length ? hitsOf(from) : 0; let bestC: V3 | null = null, bestG = gapOf(from);
+            sep: for (const sc of [1, 0.85]) for (const dl of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5, 1.9, -1.9]) {
+              const ca = Math.cos(dl), sa = Math.sin(dl), vx = (from[0] - px) * sc, vz = (from[2] - pz) * sc, cand: V3 = [px + vx * ca + vz * sa, from[1], pz - vx * sa + vz * ca];
+              if (Math.abs(wrapA(Math.atan2(cand[0] - px, cand[2] - pz) - h.face)) > 0.85 || fitWorst(cand, look) > 1) continue;
+              const g = gapOf(cand); if (g < 0.5 && g <= bestG) continue;
+              if ((occ.length ? hitsOf(cand) : 0) > h0) continue;
+              bestC = cand; bestG = g; if (g >= 0.5) break sep;
+            }
+            if (bestC) from = bestC;
+          }
+        }
       }
     }
     return { from, look, part, ph };
