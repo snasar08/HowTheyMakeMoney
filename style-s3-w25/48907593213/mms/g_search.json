@@ -1,0 +1,57 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "head_edge": 2,
+  "face_cut": 1,
+  "ending_presenting": 1
+ },
+ "accepted": [
+  {
+   "shot": 9,
+   "part": 9,
+   "pick": {
+    "off": 0.8
+   },
+   "fails": "7->6",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  8,
+  10,
+  12,
+  13
+ ],
+ "rounds": 7,
+ "scale": "0.4",
+ "stopped": "deadline before round 7",
+ "final": {
+  "head_edge": 2,
+  "repeated_shot": 2,
+  "face_cut": 1,
+  "ending_presenting": 1
+ },
+ "why": {
+  "8": [
+   "face_cut",
+   "head_edge",
+   "repeated_shot"
+  ],
+  "12": [
+   "head_edge"
+  ],
+  "13": [
+   "ending_presenting"
+  ],
+  "10": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 47,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1864.8,
+ "per_still": 23.6
+}
