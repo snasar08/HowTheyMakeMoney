@@ -1,0 +1,751 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 942,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 950,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 734,
+   "detail": "his head sits where it did in shot 13 (centre -0.43,-0.04 vs -0.29,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 942,
+   "detail": "his head sits where it did in shot 17 (centre -0.19,0.11 vs 0.00,0.10; size 0.18 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "his head sits where it did in shot 24 (centre -0.34,-0.04 vs -0.45,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 3,
+   "frame": 187,
+   "detail": "'slab' is seen edge-on and spans 77% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 7,
+   "frame": 340,
+   "detail": "'slab' is seen edge-on and spans 71% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 772,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 776,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 734,
+   "detail": "looks like shot 13: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 942,
+   "detail": "looks like shot 18: SSIM 0.66 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "looks like shot 24: SSIM 0.72 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 26,
+   "frame": 1197,
+   "detail": "looks like shot 24: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 56,
+  "shots": 28,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.5,
+  "small_shots": [],
+  "occlusions": 16,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.066,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.002,
+   0.242,
+   0.225
+  ],
+  "2": [
+   0.177,
+   0.079,
+   0.168
+  ],
+  "3": [
+   -0.304,
+   0.202,
+   0.221
+  ],
+  "4": [
+   -0.366,
+   0.356,
+   0.242
+  ],
+  "5": [
+   -0.353,
+   0.272,
+   0.251
+  ],
+  "6": [
+   -0.448,
+   0.047,
+   0.181
+  ],
+  "7": [
+   -0.316,
+   0.201,
+   0.221
+  ],
+  "8": [
+   -0.243,
+   0.363,
+   0.24
+  ],
+  "9": [
+   -0.253,
+   -0.041,
+   0.145
+  ],
+  "10": [
+   -0.28,
+   0.132,
+   0.178
+  ],
+  "11": [
+   -0.205,
+   0.147,
+   0.199
+  ],
+  "12": [
+   -0.034,
+   0.277,
+   0.236
+  ],
+  "13": [
+   -0.294,
+   -0.042,
+   0.144
+  ],
+  "14": [
+   -0.379,
+   0.089,
+   0.176
+  ],
+  "15": [
+   -0.429,
+   -0.045,
+   0.144
+  ],
+  "16": [
+   -0.281,
+   0.315,
+   0.248
+  ],
+  "17": [
+   0.0,
+   0.102,
+   0.185
+  ],
+  "18": [
+   -0.376,
+   0.081,
+   0.174
+  ],
+  "19": [
+   -0.407,
+   0.203,
+   0.214
+  ],
+  "20": [
+   -0.189,
+   0.106,
+   0.181
+  ],
+  "21": [
+   -0.236,
+   -0.04,
+   0.145
+  ],
+  "22": [
+   -0.457,
+   0.12,
+   0.179
+  ],
+  "23": [
+   0.0,
+   0.28,
+   0.233
+  ],
+  "24": [
+   -0.455,
+   -0.038,
+   0.144
+  ],
+  "25": [
+   -0.339,
+   -0.036,
+   0.144
+  ],
+  "26": [
+   -0.425,
+   0.09,
+   0.179
+  ],
+  "27": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ },
+ "autofix": [
+  "shot 3: something in front of him, planner slot 3: size fr 0.42 low 0.35 yaw -0.6 dx 0.0",
+  "shot 7: something in front of him, planner slot 0: size fr 0.42 low 0.35 yaw -0.25 dx 0.0",
+  "shot 16: bystanders left out of the whole shot (a face was cut by the frame edge)",
+  "shot 2: repeated picture, planner slot 0: size fr 0.42 low None yaw 0.6 dx 0.5",
+  "shot 5: repeated picture, planner slot 4: size fr 0.46 low None yaw -0.25 dx 0.5",
+  "shot 20: repeated picture, planner slot 0: size fr 0.3 low None yaw 0.25 dx 0.5",
+  "shot 4: same framing as an earlier shot, planner slot 1: size fr 0.58 low None yaw -0.6 dx -0.5",
+  "shot 8: same framing as an earlier shot, planner slot 0: size fr 0.58 low None yaw 0.6 dx 0.5",
+  "shot 14: same framing as an earlier shot, planner slot 0: size fr 0.42 low 0.35 yaw 0.6 dx 0.0",
+  "shot 20: IDLE (needs a real continuous action in its act, not a swap)",
+  "shot 2: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 4: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 5: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 7: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 8: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 14: verified on a real render, candidate 5 kept (repeats nothing)",
+  "shot 15: verified on a real render, candidate 0 kept (still fails: best of 4)",
+  "shot 20: verified on a real render, candidate 0 kept (still fails: best of 5)",
+  "shot 25: verified on a real render, candidate 0 kept (still fails: best of 4)",
+  "shot 26: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  2,
+  4,
+  5,
+  7,
+  8,
+  14
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 942,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 950,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 224,
+   "detail": "his head sits where it did in shot 3 (centre -0.37,0.36 vs -0.30,0.20; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 261,
+   "detail": "his head sits where it did in shot 4 (centre -0.35,0.27 vs -0.37,0.36; size 0.25 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 7,
+   "frame": 340,
+   "detail": "his head sits where it did in shot 4 (centre -0.32,0.20 vs -0.37,0.36; size 0.22 vs 0.24): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 8,
+   "frame": 389,
+   "detail": "his head sits where it did in shot 5 (centre -0.24,0.36 vs -0.35,0.27; size 0.24 vs 0.25): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 734,
+   "detail": "his head sits where it did in shot 13 (centre -0.43,-0.04 vs -0.29,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 942,
+   "detail": "his head sits where it did in shot 17 (centre -0.19,0.11 vs 0.00,0.10; size 0.18 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "his head sits where it did in shot 24 (centre -0.34,-0.04 vs -0.45,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 5,
+   "frame": 261,
+   "detail": "same background zone, size class and facing as shot 4: background palette 0.87 > 0.7, head size 0.25 vs 0.24, facing 55.5 vs 40.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 14,
+   "frame": 689,
+   "detail": "same background zone, size class and facing as shot 10: background palette 0.85 > 0.7, head size 0.18 vs 0.18, facing 50.0 vs 45.0 deg"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 3,
+   "frame": 187,
+   "detail": "'slab' is seen edge-on and spans 77% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 7,
+   "frame": 340,
+   "detail": "'slab' is seen edge-on and spans 71% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 772,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 776,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 134,
+   "detail": "looks like shot 1: SSIM 0.49 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 261,
+   "detail": "looks like shot 4: SSIM 0.66 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 734,
+   "detail": "looks like shot 13: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 942,
+   "detail": "looks like shot 18: SSIM 0.66 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "looks like shot 24: SSIM 0.72 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 26,
+   "frame": 1197,
+   "detail": "looks like shot 24: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}

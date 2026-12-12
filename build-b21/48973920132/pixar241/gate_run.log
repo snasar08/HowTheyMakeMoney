@@ -1,0 +1,656 @@
+[toon] director: script, 12 sentences
+[plan] content/scripts/241-build-pixar.json: planned with the current planner (28 shots)
+[toon] director: script, 12 sentences
+bundle 17.1s
+still 26 10.2s
+still 70 10.7s
+still 114 9.9s
+still 158 10.2s
+still 202 10.5s
+still 246 10.4s
+still 290 9.9s
+still 334 9.7s
+still 378 9.8s
+still 422 9.9s
+still 466 9.7s
+still 510 10.0s
+still 554 10.2s
+still 598 10.2s
+still 642 10.2s
+still 686 10.3s
+still 730 10.5s
+still 774 10.5s
+still 818 10.0s
+still 862 10.0s
+still 906 9.7s
+still 950 10.0s
+still 994 9.9s
+still 1038 9.8s
+still 1082 10.1s
+still 1126 10.2s
+still 1170 10.1s
+still 1214 10.6s
+still 1258 10.6s
+still 1302 10.5s
+still 1346 9.9s
+still 1390 9.8s
+still 1434 9.8s
+still 1478 10.2s
+still 1522 10.1s
+still 1566 10.0s
+still 1610 10.6s
+still 1654 10.7s
+still 1698 10.8s
+still 1742 10.9s
+still 1786 10.8s
+still 1830 10.8s
+still 1874 10.3s
+still 1918 10.4s
+still 1962 10.2s
+still 2006 10.5s
+still 2050 10.5s
+still 2094 10.5s
+bundle 4.2s
+still 70 10.1s
+[verify] shot 1 candidate 0: clean (16 s)
+bundle 4.1s
+still 114 9.9s
+[verify] shot 2 candidate 0: clean (15 s)
+bundle 4.2s
+still 158 10.6s
+[verify] shot 3 candidate 0: clean (16 s)
+bundle 4.2s
+still 202 9.8s
+[verify] shot 4 candidate 0: clean (15 s)
+bundle 4.1s
+still 246 9.9s
+[verify] shot 5 candidate 0: clean (15 s)
+bundle 4.2s
+still 290 10.3s
+[verify] shot 6 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (16 s)
+bundle 4.2s
+still 334 10.3s
+[verify] shot 7 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (16 s)
+bundle 4.2s
+still 378 9.8s
+[verify] shot 8 candidate 0: clean (15 s)
+bundle 5.6s
+still 466 10.1s
+[verify] shot 10 candidate 0: clean (17 s)
+bundle 4.1s
+still 598 9.9s
+[verify] shot 13 candidate 0: clean (15 s)
+bundle 4.3s
+still 642 9.9s
+[verify] shot 14 candidate 0: repeats / fails ['same_zone'] (15 s)
+bundle 4.2s
+still 686 10.3s
+[verify] shot 15 candidate 0: clean (16 s)
+bundle 4.2s
+still 730 10.1s
+[verify] shot 16 candidate 0: clean (16 s)
+bundle 4.3s
+still 774 9.9s
+[verify] shot 17 candidate 0: repeats / fails ['repeated_shot'] (15 s)
+bundle 4.3s
+still 818 9.9s
+[verify] shot 18 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (15 s)
+bundle 4.5s
+still 862 10.2s
+[verify] shot 19 candidate 0: clean (16 s)
+bundle 4.5s
+still 906 9.7s
+[verify] shot 20 candidate 0: clean (15 s)
+bundle 4.5s
+still 1038 9.8s
+[verify] shot 23 candidate 0: clean (16 s)
+bundle 4.2s
+still 1126 10.3s
+[verify] shot 25 candidate 0: repeats / fails ['repeated_shot'] (16 s)
+bundle 4.1s
+still 1170 9.7s
+[verify] shot 26 candidate 0: clean (15 s)
+bundle 4.1s
+still 1214 9.8s
+[verify] shot 27 candidate 0: clean (15 s)
+bundle 4.1s
+still 1258 10.5s
+[verify] shot 28 candidate 0: repeats / fails ['repeated_shot'] (16 s)
+bundle 4.1s
+still 1302 9.8s
+[verify] shot 29 candidate 0: clean (15 s)
+bundle 4.2s
+still 1346 9.8s
+[verify] shot 30 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (15 s)
+bundle 4.2s
+still 1390 10.8s
+[verify] shot 31 candidate 0: repeats / fails ['edge_on_slab'] (16 s)
+bundle 4.2s
+still 1434 10.2s
+[verify] shot 32 candidate 0: repeats / fails [] (16 s)
+bundle 4.1s
+still 1478 10.4s
+[verify] shot 33 candidate 0: repeats / fails ['edge_on_slab'] (16 s)
+bundle 4.1s
+still 1522 9.7s
+[verify] shot 34 candidate 0: repeats / fails [] (15 s)
+bundle 4.2s
+still 1566 10.5s
+[verify] shot 35 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (16 s)
+bundle 4.2s
+still 1654 9.7s
+[verify] shot 37 candidate 0: repeats / fails ['repeated_shot'] (15 s)
+bundle 4.2s
+still 1698 9.9s
+[verify] shot 38 candidate 0: clean (15 s)
+bundle 4.2s
+still 1742 9.8s
+[verify] shot 39 candidate 0: clean (15 s)
+bundle 4.2s
+still 1786 10.0s
+[verify] shot 40 candidate 0: clean (16 s)
+bundle 4.5s
+still 1830 9.7s
+[verify] shot 41 candidate 0: repeats / fails ['repeated_shot'] (15 s)
+bundle 4.4s
+still 1874 10.3s
+[verify] shot 42 candidate 0: repeats / fails ['repeated_shot', 'edge_on_slab'] (16 s)
+bundle 4.5s
+still 1918 10.1s
+[verify] shot 43 candidate 0: clean (16 s)
+bundle 4.6s
+still 1962 9.8s
+[verify] shot 44 candidate 0: repeats / fails ['repeated_shot'] (16 s)
+bundle 4.6s
+still 2006 9.9s
+[verify] shot 45 candidate 0: repeats / fails ['edge_on_slab'] (16 s)
+bundle 4.5s
+still 2050 10.1s
+[verify] shot 46 candidate 0: clean (16 s)
+bundle 4.5s
+still 2094 9.9s
+[verify] shot 47 candidate 0: repeats / fails ['repeated_shot'] (16 s)
+[gates] verify re-judged the verdict: shots [1, 2, 3, 4, 5, 8, 10, 13, 15, 16, 19, 20, 23, 26, 27, 29, 38, 39, 40, 43, 46] verified clean on a real render; 139 fails left
+[room_fit] pixar30118s: 48 of 48 slots measured
+[calibrate] {"ran": true, "rooms": ["pixar30118s"], "inserts": [], "skipped": [], "seconds": 1177}
+[toon] director: script, 12 sentences
+[plan] content/scripts/241-build-pixar.json: planned again after the calibration with the current planner (28 shots)
+[budget] calibration done: 1256 s of 3000 s
+[plan] 0 plan-rule fails
+[budget] plan done: 1256 s of 3000 s
+planpix 16 frames: bundle 9.0s, page+frames 173.6s
+planpix 20 frames: bundle 9.1s, page+frames 183.0s
+planpix 20 frames: bundle 7.1s, page+frames 191.4s
+[plan_pix] 28 previews of 28 shots in 198.9 s (9.79 s a frame): gate rules at plan time [('repeated_shot', 2), ('repeated_shot', 5), ('repeated_shot', 15), ('repeated_shot', 20), ('repeated_shot', 25), ('repeated_shot', 26), ('same_zone', 5), ('same_zone', 6), ('same_zone', 12), ('same_zone', 14), ('same_zone', 15), ('same_framing', 4), ('same_framing', 5), ('same_framing', 7), ('same_framing', 8), ('same_framing', 15), ('same_framing', 20), ('same_framing', 25)]
+[plan_pix] repair pass 0: no time: 719 s left, a preview page of 18 shots x 3 candidates needs 843 s
+[plan_pix] repaired []; gate rules at plan time now [('repeated_shot', 2), ('repeated_shot', 5), ('repeated_shot', 15), ('repeated_shot', 20), ('repeated_shot', 25), ('repeated_shot', 26), ('same_zone', 5), ('same_zone', 6), ('same_zone', 12), ('same_zone', 14), ('same_zone', 15), ('same_framing', 4), ('same_framing', 5), ('same_framing', 7), ('same_framing', 8), ('same_framing', 15), ('same_framing', 20), ('same_framing', 25)]
+[budget] plan check done: 1455 s of 3000 s
+bundle 4.0s
+still 10 14.8s
+still 25 14.6s
+still 62 10.3s
+still 90 10.2s
+still 134 10.1s
+still 150 10.2s
+still 187 11.5s
+still 191 11.5s
+still 224 10.5s
+still 228 10.7s
+still 261 10.8s
+still 265 10.8s
+still 292 10.4s
+still 308 10.1s
+still 340 11.0s
+still 357 11.0s
+still 389 10.1s
+still 405 10.1s
+still 443 10.5s
+still 456 10.5s
+still 495 11.4s
+still 508 11.3s
+still 548 10.5s
+still 561 10.4s
+still 600 10.4s
+still 609 10.4s
+still 645 10.6s
+still 653 10.5s
+still 689 11.0s
+still 698 10.9s
+still 734 10.6s
+still 738 10.7s
+still 772 11.1s
+still 776 11.2s
+still 810 10.5s
+still 818 10.4s
+still 854 11.3s
+still 862 11.1s
+still 898 10.6s
+still 906 10.7s
+still 942 11.4s
+still 950 11.2s
+still 986 11.0s
+still 998 10.9s
+still 1036 10.7s
+still 1047 10.6s
+still 1085 11.5s
+still 1091 11.8s
+still 1126 11.2s
+still 1132 11.2s
+still 1166 11.1s
+still 1172 10.9s
+still 1197 10.6s
+still 1208 10.7s
+still 1230 14.6s
+still 1241 14.3s
+bundle 4.2s
+still 134 10.2s
+still 150 10.4s
+[verify] shot 2 candidate 0: repeats / fails ['repeated_shot'] (26 s)
+bundle 4.2s
+still 134 10.5s
+still 150 10.2s
+[verify] shot 2 candidate 1: repeats / fails ['repeated_shot'] (26 s)
+bundle 4.1s
+still 134 10.5s
+still 150 10.2s
+[verify] shot 2 candidate 2: repeats / fails ['repeated_shot'] (26 s)
+bundle 4.2s
+still 134 9.9s
+still 150 10.0s
+[verify] shot 2 candidate 3: clean (25 s)
+bundle 4.2s
+still 224 10.5s
+still 228 10.7s
+[verify] shot 4 candidate 0: repeats / fails ['same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 224 10.9s
+still 228 10.9s
+[verify] shot 4 candidate 1: repeats / fails ['edge_on_slab', 'occlusion'] (27 s)
+bundle 4.2s
+still 224 10.5s
+still 228 10.6s
+[verify] shot 4 candidate 2: repeats / fails ['same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 224 10.5s
+still 228 10.7s
+[verify] shot 4 candidate 3: clean (27 s)
+bundle 4.2s
+still 261 10.3s
+still 265 10.3s
+[verify] shot 5 candidate 0: repeats / fails ['same_zone'] (26 s)
+bundle 4.1s
+still 261 10.4s
+still 265 10.5s
+[verify] shot 5 candidate 1: clean (26 s)
+bundle 4.2s
+still 340 10.6s
+still 357 10.6s
+[verify] shot 7 candidate 0: clean (27 s)
+bundle 4.2s
+still 389 10.8s
+still 405 10.6s
+[verify] shot 8 candidate 0: repeats / fails ['edge_on_slab'] (27 s)
+bundle 4.1s
+still 389 10.5s
+still 405 10.6s
+[verify] shot 8 candidate 1: repeats / fails ['same_framing', 'same_framing', 'same_zone'] (27 s)
+bundle 4.2s
+still 389 10.1s
+still 405 10.2s
+[verify] shot 8 candidate 2: repeats / fails ['same_framing', 'same_framing'] (26 s)
+bundle 4.2s
+still 389 10.2s
+still 405 10.2s
+[verify] shot 8 candidate 3: clean (26 s)
+bundle 4.2s
+still 689 11.0s
+still 698 11.0s
+[verify] shot 14 candidate 0: repeats / fails [] (28 s)
+bundle 4.2s
+still 689 10.4s
+still 698 10.5s
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (26 s)
+bundle 4.1s
+still 689 11.3s
+still 698 11.1s
+[verify] shot 14 candidate 2: repeats / fails [] (28 s)
+bundle 4.1s
+still 689 10.9s
+still 698 11.0s
+[verify] shot 14 candidate 3: repeats / fails ['repeated_shot'] (28 s)
+bundle 4.2s
+still 689 10.5s
+still 698 10.4s
+[verify] shot 14 candidate 4: repeats / fails ['same_zone'] (26 s)
+bundle 4.3s
+still 689 10.4s
+still 698 10.4s
+[verify] shot 14 candidate 5: clean (26 s)
+bundle 4.1s
+still 734 10.8s
+still 738 10.9s
+[verify] shot 15 candidate 0: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 734 10.7s
+still 738 10.7s
+[verify] shot 15 candidate 1: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 734 10.9s
+still 738 10.9s
+[verify] shot 15 candidate 2: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (27 s)
+bundle 4.1s
+still 734 10.6s
+still 738 10.7s
+[verify] shot 15 candidate 3: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 942 10.5s
+still 950 10.7s
+[verify] shot 20 candidate 0: repeats / fails ['edge_on_slab'] (27 s)
+bundle 4.2s
+still 942 10.6s
+still 950 10.8s
+[verify] shot 20 candidate 1: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (27 s)
+bundle 4.2s
+still 942 10.7s
+still 950 10.8s
+[verify] shot 20 candidate 2: repeats / fails ['repeated_shot', 'same_framing', 'same_zone', 'same_framing'] (27 s)
+bundle 4.2s
+still 942 11.1s
+still 950 11.0s
+[verify] shot 20 candidate 3: repeats / fails ['same_framing', 'same_framing', 'edge_on_slab'] (28 s)
+bundle 4.2s
+still 942 11.2s
+still 950 11.3s
+[verify] shot 20 candidate 4: repeats / fails ['edge_on_slab'] (28 s)
+bundle 4.2s
+still 1166 10.9s
+still 1172 10.9s
+[verify] shot 25 candidate 0: repeats / fails ['repeated_shot', 'same_zone'] (27 s)
+bundle 4.2s
+still 1166 11.7s
+still 1172 11.4s
+[verify] shot 25 candidate 1: repeats / fails ['repeated_shot', 'same_framing', 'same_framing'] (29 s)
+bundle 4.5s
+still 1166 11.2s
+still 1172 11.1s
+[verify] shot 25 candidate 2: repeats / fails ['same_framing', 'same_framing'] (28 s)
+bundle 4.2s
+still 1166 10.7s
+still 1172 10.8s
+[verify] shot 25 candidate 3: repeats / fails ['repeated_shot', 'same_zone'] (27 s)
+[gates] verify re-judged the verdict: shots [2, 4, 5, 7, 8, 14] verified clean on a real render; 29 fails left
+[budget] gate done: 2997 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 56,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 187,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.128,
+    "dist": 4.11,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 3,
+   "frame": 191,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.11,
+    "dist": 4.15,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.28,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 340,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.096,
+    "dist": 4.21,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.1,
+    "dist": 4.27,
+    "path": "Mesh < Mesh < Group < Group < Group < Scene @0.6,1.3,-0.1"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 7,
+   "frame": 357,
+   "detail": {
+    "name": "BoxGeometry",
+    "area": 0.099,
+    "dist": 4.2,
+    "path": "Mesh < Mesh < Group < Group < Scene @0.3,0.4,0.0"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 942,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 20,
+   "frame": 950,
+   "detail": "motion 0.066 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 15,
+   "frame": 734,
+   "detail": "his head sits where it did in shot 13 (centre -0.43,-0.04 vs -0.29,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 942,
+   "detail": "his head sits where it did in shot 17 (centre -0.19,0.11 vs 0.00,0.10; size 0.18 vs 0.19): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "his head sits where it did in shot 24 (centre -0.34,-0.04 vs -0.45,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 3,
+   "frame": 187,
+   "detail": "'slab' is seen edge-on and spans 77% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 7,
+   "frame": 340,
+   "detail": "'slab' is seen edge-on and spans 71% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 772,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 776,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 734,
+   "detail": "looks like shot 13: SSIM 0.53 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 942,
+   "detail": "looks like shot 18: SSIM 0.66 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1166,
+   "detail": "looks like shot 24: SSIM 0.72 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 26,
+   "frame": 1197,
+   "detail": "looks like shot 24: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 56,
+  "shots": 28,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.5,
+  "small_shots": [],
+  "occlusions": 16,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.066,
+  "jersey_colour_fails": 0
+ }
+}

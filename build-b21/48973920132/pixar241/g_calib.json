@@ -1,0 +1,27 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [
+   "pixar30118s"
+  ],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  }
+ },
+ "rooms": [
+  "pixar30118s"
+ ],
+ "inserts": [],
+ "skipped": [],
+ "seconds": 1177,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  }
+ }
+}
