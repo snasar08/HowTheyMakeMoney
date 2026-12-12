@@ -1,0 +1,144 @@
+{
+ "unsolvable": [
+  {
+   "part": 2,
+   "shot": 2,
+   "kind": "act",
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "hero_small"
+   ],
+   "tried": 115
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 66
+  },
+  {
+   "part": 8,
+   "shot": 8,
+   "kind": "act",
+   "line": 3,
+   "pic": "earth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 40
+  },
+  {
+   "part": 9,
+   "shot": 9,
+   "kind": "act",
+   "line": 3,
+   "pic": "earth",
+   "rules": [
+    "similar_shot"
+   ],
+   "tried": 35
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 1.2,
+  "2": 0.0,
+  "3": 0.6,
+  "4": 0.0
+ },
+ "demoted": [
+  {
+   "part": 8,
+   "shot": 8,
+   "line": 3,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "earth",
+   "rules": [
+    "back_view",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 2,
+   "shot": 2,
+   "line": 1,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "similar_shot",
+   "shot": 4,
+   "frame": 220
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 9,
+   "frame": 461
+  },
+  {
+   "rule": "hero_small",
+   "shot": 2,
+   "frame": 123
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.03,
+   0
+  ],
+  "3": [
+   0.22,
+   2
+  ],
+  "5": [
+   0.25,
+   1
+  ],
+  "6": [
+   0.15,
+   4
+  ],
+  "7": [
+   0.26,
+   5
+  ],
+  "10": [
+   0.21,
+   6
+  ],
+  "11": [
+   0.11,
+   0
+  ],
+  "12": [
+   0.1,
+   11
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 45,
+ "ok": false
+}
