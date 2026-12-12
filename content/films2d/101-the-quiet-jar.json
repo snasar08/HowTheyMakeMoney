@@ -1,6 +1,6 @@
 {
  "id": "101-the-quiet-jar",
- "status": "ready",
+ "status": "delivered",
  "title": "The Quiet Jar: Where Did Every Coin Go?",
  "angle": "Shows that small treats are not the problem, the coins that leave without a sound are: no big mistake, only a handful of purchases nobody counted, then the same coins counted back into a jar.",
  "reveal": "The coins in the first jar were never lost to one big spend: the question 'where did it all go?' has the answer of every small treat added up, and the new jar fills the same way, one quiet coin at a time.",
@@ -2464,5 +2464,9 @@
    "SAVED",
    "WEALTH"
   ]
- }
+ },
+ "posted_at": "2026-12-12T22:00:00Z",
+ "release": "https://github.com/snasar08/HowTheyMakeMoney/releases/tag/film-101",
+ "youtube": "https://youtu.be/sGuYStjTfKg",
+ "thumb_set": true
 }
