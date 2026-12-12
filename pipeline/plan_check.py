@@ -60,7 +60,7 @@ def _pieces() -> set:
 def _products() -> set:
     """product + food names (products.ts PRODUCTS, food.ts FOODS): build-room objects that are not in things3d"""
     out, root = set(), Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour"
-    for fn, var in (("products.ts", "PRODUCTS"), ("food.ts", "FOODS")):
+    for fn, var in (("products.ts", "PRODUCTS"), ("products2.ts", "PRODUCTS2"), ("food.ts", "FOODS")):
         with contextlib.suppress(OSError):
             m = re.search(r"export const " + var + r" = \[(.*?)\]", (root / fn).read_text(encoding="utf-8"), re.S)
             out |= set(re.findall(r'"([a-z0-9_]+)"', m.group(1))) if m else set()
@@ -170,9 +170,14 @@ def check_world(script: dict) -> tuple[list, str | None]:
     return out, None
 
 
-def run(path: str, style: str, strict: bool = False) -> dict:
+def run(path: str, style: str, strict: bool = False, calibrate: bool = False) -> dict:
     script = json.loads(Path(path).read_text(encoding="utf-8"))
     from . import toon
+    if calibrate and style == "build":      # Dec 12 (B21): measure the brand's room / insert products first (a render; never skips the `uncalibrated` check, it makes it pass honestly)
+        from . import calibrate_auto
+        with contextlib.redirect_stdout(io.StringIO()):
+            sh0 = toon.ah_shots(toon.make_plan(script, None), search=False)
+        calibrate_auto.ensure(path, sh0)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             plan = toon.make_plan(script, None)
@@ -219,9 +224,10 @@ def main(argv=None) -> int:
     ap.add_argument("--style", choices=STYLES, default="build")
     ap.add_argument("--strict", action="store_true", help="a line with no act also fails")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--calibrate", action="store_true", help="BUILD: measure an uncalibrated brand (room_fit / insert_fit, renders) before checking")
     a = ap.parse_args(argv)
     try:
-        res = run(a.script, a.style, a.strict)
+        res = run(a.script, a.style, a.strict, a.calibrate)
     except (OSError, ValueError, KeyError) as e:
         print(f"bad input {a.script}: {e}")
         return 2

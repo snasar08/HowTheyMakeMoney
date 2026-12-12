@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLE = Path(__file__).with_name("insert_fit.json")
 SRC = ("toon/src/videos/afterhour/insertrig.ts", "toon/src/videos/afterhour/products.ts")      # what the table was measured on: a change to either makes the table stale (tests/test_insert_fit.py)
 COMPS = ("two_hands", "side34", "shelf", "shoulder", "overhead")
-KINDS = ("prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet", "tv")
+KINDS = ("prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet", "prod_car", "prod_phone", "prod_shoe", "tv")
 CUT_LIM = 0.955      # the gate fails at 0.97 (quality_gates object_cut): 4 points of air for the model's error (perspective: the product's near face grows a little faster than 1 / k) and the cloud's software-GL difference
 SMALL_LIM = 0.155    # the gate fails under 0.15 (MIN_PINS): 10% margin in area
 LATE_LIM = 1.0       # the late frame (90%) is not a gate frame: the product must still be inside the frame there (not cut off), not 4 points inside it
@@ -106,19 +106,31 @@ def k_for(key: str, comp: str, table: dict | None = None) -> float | None:
     return round(max(K_MIN, min(K_MAX, (lo * hi) ** 0.5)), 3)
 
 
-def missing(shots: list) -> list[str]:
-    """Dec 10: every product an INSERT shot of this reel shows must have a measured window (and a measured flat share) in insert_fit.json, and the table must be measured on the current insertrig.ts / products.ts. plan_check --strict and the gate rule `uncalibrated` fail otherwise"""
+def missing_keys(shots: list) -> dict:
+    """what is not measured for the INSERT products of these shots: {"stale": the table was measured on another insertrig.ts / products.ts (every kind must be measured again),
+    "unmeasured": product keys with no composition, "noflat": product keys with a composition lacking the flat share} (pipeline/calibrate_auto.py measures them)"""
     t = load()
-    out = []
-    keys = dict.fromkeys(product_key(s) for s in shots if (s.get("act") or {}).get("pins") and s.get("build"))
-    if keys and t.get("src") != source_hash():
-        out.append("insert_fit.json was measured on another insertrig.ts / products.ts: run `python -m pipeline.insert_fit calibrate` and `python -m pipeline.insert_fit flat`")
+    keys = list(dict.fromkeys(product_key(s) for s in shots if (s.get("act") or {}).get("pins") and s.get("build")))
+    out: dict = {"stale": bool(keys) and t.get("src") != source_hash(), "unmeasured": [], "noflat": []}
     for k in keys:
         fr = [c for c in COMPS if (t.get("combos") or {}).get(f"{k}|{c}", {}).get("frames")]
         if not fr:
-            out.append(f"product {k}: no measured insert compositions in insert_fit.json: add it to insert_fit.KINDS and run `python -m pipeline.insert_fit calibrate` + `flat`")
+            out["unmeasured"].append(k)
         elif any(not all("flat" in f for f in t["combos"][f"{k}|{c}"]["frames"][:GATE_FRAMES]) for c in fr):
-            out.append(f"product {k}: insert_fit.json has no flat-colour share for it: run `python -m pipeline.insert_fit flat`")
+            out["noflat"].append(k)
+    return out
+
+
+def missing(shots: list) -> list[str]:
+    """Dec 10: every product an INSERT shot of this reel shows must have a measured window (and a measured flat share) in insert_fit.json, and the table must be measured on the current insertrig.ts / products.ts. plan_check --strict and the gate rule `uncalibrated` fail otherwise"""
+    m = missing_keys(shots)
+    out = []
+    if m["stale"]:
+        out.append("insert_fit.json was measured on another insertrig.ts / products.ts: run `python -m pipeline.insert_fit calibrate` and `python -m pipeline.insert_fit flat` (the cloud gate job and `plan_check --calibrate` do it automatically: pipeline/calibrate_auto.py)")
+    for k in m["unmeasured"]:
+        out.append(f"product {k}: no measured insert compositions in insert_fit.json: add it to insert_fit.KINDS and run `python -m pipeline.insert_fit calibrate` + `flat` (automatic in the cloud gate job: pipeline/calibrate_auto.py)")
+    for k in m["noflat"]:
+        out.append(f"product {k}: insert_fit.json has no flat-colour share for it: run `python -m pipeline.insert_fit flat`")
     return out
 
 
@@ -151,12 +163,12 @@ def estimate(c: dict) -> tuple[float, float]:
     return lo, hi
 
 
-def refine_ks(min_ratio: float = 0.9) -> dict:
+def refine_ks(min_ratio: float = 0.9, only: tuple | None = None) -> dict:
     """pass 2: every measured combo whose pass-1 window is nearly open is measured AGAIN at its own middle k (the 1 / k scaling then only has to carry a few percent, not a factor of two)"""
     t = load()
     out = {}
     for key, c in (t.get("combos") or {}).items():
-        if not c.get("frames"):
+        if not c.get("frames") or (only is not None and key.split("|")[0] not in only):
             continue
         lo, hi = estimate(c)
         if hi / lo >= min_ratio:
@@ -213,7 +225,7 @@ def calibrate(kinds=KINDS, comps=COMPS, k0: float = 1.3, props_dir: str = "inser
     return table
 
 
-def calibrate_flat(kinds=KINDS, comps=COMPS, props_dir: str = "insert_fit_out") -> dict:
+def calibrate_flat(kinds=KINDS, comps=COMPS, props_dir: str = "insert_fit_out") -> dict:      # (kinds: only those products are measured; the other numbers stay)
     """the flat-colour share (the gate's product_generic measure, quality_gates.flat_share) of every product x composition: one render each at the combo's PLANNED distance (the middle of its window, k0 when it has none), the two gate frames;
     merged into insert_fit.json as `flat` on those two frames (the other numbers stay)"""
     from . import quality_gates as qg, toon

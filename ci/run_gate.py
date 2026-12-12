@@ -5,6 +5,8 @@ Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
 Job time + plan + search (Dec 11, BUILD, ported from LIVE / WORLD): {"budget_min": 32, "plan": true, "search": true}
+  AUTOMATIC CALIBRATION (Dec 12, B21): a reel with a "script" whose brand room (room_fit.json) or insert product (insert_fit.json) was never measured is measured first (pipeline/calibrate_auto.py, same renderer), then planned again with the tables;
+    the tables go to <prefix>room_fit.json / <prefix>insert_fit.json / <prefix>calib.json (job output: commit them to the branch). A phase that does not fit the clock is skipped and the reel fails `uncalibrated` as before. "calibrate": false turns it off. The rule is never relaxed.
   "script": "content/scripts/NNN-x.json" on a reel: the job PLANS the reel itself with the CURRENT planner (toon.make_plan + ah_shots(search=False), the way the local gate does) and writes the props to the reel's "props" path before anything else;
     the committed props file is then only the fallback when the planner raises. "plan": the BUILD plan rules (quality_gates.check_hero_acts + check_calibration: no render needed) run on the props BEFORE any render and are written to <prefix>plan.json
     ([plan] lines); the gate's run_loop applies the same rules to the verdict. Props are written with SHOT_SEARCH=0 (no render at plan time).
@@ -77,7 +79,7 @@ def main() -> int:
             print(job["prefix"])
             return 0
         props, prefix = job["props"], job["prefix"]
-        if job.get("script"):      # plan with the current planner (search-free: the search below is the render step)
+        def plan_it(why: str) -> None:
             try:
                 from pipeline import toon
                 d = json.loads(Path(job["script"]).read_text(encoding="utf-8"))
@@ -85,9 +87,11 @@ def main() -> int:
                 sh = toon.ah_shots(pl, search=False)
                 Path(props).parent.mkdir(parents=True, exist_ok=True)
                 Path(props).write_text(json.dumps({"plan": pl, "ah": {"shots": sh}}), encoding="utf-8")
-                print(f"[plan] {job['script']}: planned with the current planner ({len(sh)} shots)", flush=True)
+                print(f"[plan] {job['script']}: {why} with the current planner ({len(sh)} shots)", flush=True)
             except Exception as e:  # noqa: BLE001
                 print(f"[plan] planner failed ({type(e).__name__}: {e}); the committed props stay", flush=True)
+        if job.get("script"):      # plan with the current planner (search-free: the search below is the render search step)
+            plan_it("planned")
         assert Path(props).is_file(), f"props file not found: {props}"
         props, prefix = str(Path(props).resolve()), str(Path(prefix).resolve()) + ("/" if prefix.endswith("/") else "")      # stills.mjs runs in toon/: relative paths would not resolve
         shots = json.loads(Path(props).read_text(encoding="utf-8"))["ah"]["shots"]
@@ -106,6 +110,18 @@ def main() -> int:
         n_gate = 48
     gate_s = float(job.get("gate_s_per_still", 13.0)) * n_gate + 30.0
     os.environ["QG_DEADLINE"] = f"{T0 + budget:.0f}"
+    if job.get("script") and job.get("calibrate", True):      # Dec 12 (B21): a brand never measured (room_fit.json / insert_fit.json) is measured HERE, before planning (the `uncalibrated` rule is never skipped: it only passes once the tables exist); then the plan is made again with them
+        try:
+            from pipeline import calibrate_auto
+            pj0 = json.loads(Path(props).read_text(encoding="utf-8"))
+            rep = calibrate_auto.ensure(job["script"], pj0["ah"]["shots"], deadline=T0 + budget - 60 - gate_s - float(job.get("calib_reserve_s", 600)), out_prefix=prefix)
+            print("[calibrate]", json.dumps({k: rep.get(k) for k in ("ran", "rooms", "inserts", "skipped", "seconds")}, default=str), flush=True)
+            if rep.get("ran"):
+                plan_it("planned again after the calibration")
+                shots = json.loads(Path(props).read_text(encoding="utf-8"))["ah"]["shots"]
+            tick("calibration done")
+        except Exception as e:  # noqa: BLE001
+            print(f"[calibrate] skipped: {type(e).__name__}: {e}", flush=True)
     plan_fails: list = []
     if job.get("plan"):      # the plan rules on the props' own plan + shots (no render): a fail is reported in <prefix>plan.json and stays in the verdict
         try:

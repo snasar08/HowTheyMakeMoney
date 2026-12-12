@@ -87,11 +87,15 @@ def clash(shot_a: dict, alt_a: dict, shot_b: dict, alt_b: dict) -> bool:
     return s is not None and s > ZONE_BG - MARGIN
 
 
+def missing_keys(shots: list) -> list[str]:
+    """the room keys (hq key) of these shots that were never measured (pipeline/calibrate_auto.py measures them)"""
+    t = (load().get("rooms") or {})
+    return [k for k in dict.fromkeys(room_key(s) for s in shots if s.get("build") and not s.get("cam") and room_key(s)) if not t.get(k)]
+
+
 def missing(shots: list) -> list[str]:
     """Dec 10 (cloud 48588032593: IKEA + Spotify had no measured room palette, so the planner never saw their repeated backgrounds: 41 + 20 fails): the rooms of these shots (hq key) that were never measured. plan_check --strict and the gate rule `uncalibrated` fail on them"""
-    t = (load().get("rooms") or {})
-    keys = dict.fromkeys(room_key(s) for s in shots if s.get("build") and not s.get("cam") and room_key(s))
-    return [f"room {k}: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script" for k in keys if not t.get(k)]
+    return [f"room {k}: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script (the cloud gate job and `plan_check --calibrate` do it automatically: pipeline/calibrate_auto.py)" for k in missing_keys(shots)]
 
 
 def calibrate(stem: str = "229-build-nintendo", props_dir: str = "room_fit_out") -> dict:
