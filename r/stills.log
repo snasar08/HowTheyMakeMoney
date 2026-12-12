@@ -1,0 +1,20 @@
+=== line 1: Film2D 0,30,60 1 thumbs104.json 
+bundle 7.9s
+still 0 2.6s
+still 30 2.5s
+still 60 2.1s
+=== line 2: Film2D 0,30,60 1 thumbs104_face.json 
+bundle 4.0s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
+=== line 3: Film2D 0,30,60 1 thumbs104_heads.json 
+bundle 4.1s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
+=== line 4: Film2D 0,30,60 1 thumbs104_obj.json 
+bundle 4.1s
+still 0 0.7s
+still 30 0.7s
+still 60 0.7s
