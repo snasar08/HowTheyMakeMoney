@@ -254,7 +254,10 @@
      "t": "Everyone wanted a cup.",
      "delay": 1.2,
      "until": 5.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -488,7 +491,10 @@
      "t": "The line never got shorter.",
      "delay": 1.0,
      "until": 4.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -741,7 +747,10 @@
      "t": "How, with no line?",
      "delay": 1.0,
      "until": 4.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -1026,7 +1035,10 @@
      "t": "Each cup sold made her poorer.",
      "delay": 1.0,
      "until": 4.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -1078,7 +1090,10 @@
      "t": "She asked for a little more.",
      "delay": 1.0,
      "until": 4.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -1255,13 +1270,13 @@
    "cam": {
     "from": [
      600,
-     520,
-     2.0
+     500,
+     1.35
     ],
     "to": [
      600,
-     520,
-     2.1
+     500,
+     1.45
     ],
     "ease": "lin"
    },
@@ -1309,7 +1324,7 @@
     {
      "name": "sign",
      "x": 860,
-     "y": 330,
+     "y": 270,
      "s": 1.0,
      "text": "SALE"
     }
@@ -1319,7 +1334,10 @@
      "t": "A long line is not a full jar.",
      "delay": 1.5,
      "until": 5.0,
-     "at": "top",
+     "at": [
+      640,
+      640
+     ],
      "bold": true,
      "size": 40
     }
@@ -1333,7 +1351,7 @@
    "card": {
     "big": "THE BUSIEST STAND IN TOWN",
     "line": "Count the jar, not the line.",
-    "fs": 96,
+    "fs": 68,
     "sy": 1.15,
     "tagAt": 2.2,
     "outAt": 5.1,
@@ -1356,6 +1374,49 @@
    "red": [
     "BUSIEST?"
    ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "gasp"
+     }
+    ],
+    "things": [
+     {
+      "name": "jarglass",
+      "hand": 0,
+      "dx": 96,
+      "dy": -30,
+      "s": 0.9,
+      "v": 0.1
+     }
+    ]
+   },
+   "back": [
+    "#2f6fe0",
+    "#0b2a6a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#dbeaff"
+  },
+  {
+   "words": "WHERE?",
+   "red": [
+    "WHERE?"
+   ],
    "pos": "tl",
    "beat": {
     "set": "void",
@@ -1371,58 +1432,15 @@
       "look": "hero",
       "x": 500,
       "pose": "point",
-      "expr": "gasp",
+      "expr": "despair",
       "dir": -1
-     }
-    ],
-    "things": [
-     {
-      "name": "jarglass",
-      "hand": 0,
-      "dx": -70,
-      "dy": -4,
-      "s": 0.9,
-      "v": 0.0
-     }
-    ]
-   },
-   "back": [
-    "#1fa89a",
-    "#07403c"
-   ],
-   "backO": 0.9,
-   "blur": 4,
-   "bright": 1.0,
-   "rim": "#e8fff6"
-  },
-  {
-   "words": "WHERE?",
-   "red": [
-    "WHERE?"
-   ],
-   "pos": "tr",
-   "beat": {
-    "set": "void",
-    "cam": {
-     "from": [
-      603,
-      395,
-      3.6
-     ]
-    },
-    "chars": [
-     {
-      "look": "hero",
-      "x": 500,
-      "pose": "reach",
-      "expr": "despair"
      }
     ],
     "things": [
      {
       "name": "coinbig",
       "hand": 0,
-      "dx": 62,
+      "dx": -62,
       "dy": -4,
       "s": 1.9
      }
@@ -1438,16 +1456,16 @@
    "rim": "#f2f0ff"
   },
   {
-   "words": "NO PROFIT?",
+   "words": "WHY?",
    "red": [
-    "PROFIT?"
+    "WHY?"
    ],
-   "pos": "tl",
+   "pos": "tr",
    "beat": {
     "set": "void",
     "cam": {
      "from": [
-      397,
+      603,
       395,
       3.6
      ]
@@ -1457,28 +1475,28 @@
       "look": "hero",
       "x": 500,
       "pose": "point",
-      "expr": "wow",
-      "dir": -1
+      "expr": "wow"
      }
     ],
     "things": [
      {
-      "name": "cashbig",
+      "name": "clockface",
       "hand": 0,
-      "dx": -74,
-      "dy": -6,
-      "s": 0.62
+      "dx": 70,
+      "dy": -8,
+      "s": 1.0,
+      "v": 25
      }
     ]
    },
    "back": [
-    "#c0409a",
-    "#4a0f3c"
+    "#1fa89a",
+    "#07403c"
    ],
    "backO": 0.9,
    "blur": 4,
    "bright": 1.0,
-   "rim": "#ffe8f6"
+   "rim": "#e8fff6"
   }
  ]
 }
