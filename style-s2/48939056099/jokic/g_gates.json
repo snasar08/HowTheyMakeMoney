@@ -1,0 +1,159 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 492,
+   "detail": "mid cut: arms 0.57 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 507,
+   "detail": "mid cut: arms 0.358 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 769,
+   "detail": "no headroom: his head box [-1.009, 0.071, 0.125, 0.708] touches the frame edge (> 0.97)"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 717,
+   "detail": "torso hue 2 sat 0.06 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 15,
+   "frame": 717,
+   "detail": "his head reads grey / white (saturation 0.15 < 0.2, value 0.50): skin colour is lost in this zone's light"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 641,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 27.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 463,
+   "detail": "shot 9 looks like shot 0: blurred-picture difference 31.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 32.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 52.8,
+  "hero_pct_median": 62.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 0,
+  "min_motion": 0.05,
+  "jersey_colour_fails": 1
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_cut": [
+     16
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     9,
+     10
+    ],
+    "jersey_colour": [
+     15
+    ],
+    "repeated_shot": [
+     5,
+     9,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 13: seated picture cut without the paper in the frame -> the act's own camera",
+    "shot 15: far tone 8 tinted his head / kit - back to the base tone 3 of its zone",
+    "shot 5: repeated picture - moved to the zone 'field' of his world",
+    "shot 9: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'press' of his world",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 10: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 10: the fix is undone - it would break plan rule 'act_type_repeat' at shot 10",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 9: IDLE - the act changes to 'dribble' (the start could not cure it without breaking a plan rule)",
+    "shot 5: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 9: verified on a real render, candidate 3 kept (still repeats: the best of 4)",
+    "shot 12: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_cut": [
+     16
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     9,
+     10
+    ],
+    "jersey_colour": [
+     15
+    ],
+    "repeated_shot": [
+     5,
+     10,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (9 fails) than round 0 (9): the props, verdict and stills of round 0 are kept"
+}
