@@ -167,7 +167,7 @@ def count_kind_errors(sentence: str, act: str | None) -> list[str]:
     figs = [f for f in spoken_figures(sentence) if not _YEAR.match(f)]
     if not figs:
         return []
-    for kind, rx, ok in _COUNT_KINDS:
+    for kind, rx, ok in sorted(_COUNT_KINDS, key=lambda k: k[0] != "money"):      # Dec 12 (B21, "Toy Story earns 362 million dollars" counted 'Toy'): a money phrase in the line wins, the figure is the money
         m = rx.search(sentence)
         if m:
             return [] if act in ok else [f"the line counts {kind} ({m.group(0)!r}) but the act is {act!r}: show what it counts with {sorted(ok)} (never a board beside a number)"]
@@ -345,7 +345,9 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         warn.append(f"estimated length {est:.0f}s but length_test is long (38-55 s)")
     if not LEN_MIN <= est <= (70 if story or bld else LEN_MAX):
         warn.append(f"estimated length {est:.0f}s (sweet spot {LEN_MIN}–{LEN_MAX}s)")
-    elif est > LEN_STD and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
+    elif bld and not 30 <= est <= 45:      # Dec 12 (B21): BUILD Shorts are 30-45 s (WRITER_GUIDE section 11): the lint agrees with the guide, not the 22-28 s of the standard Shorts
+        warn.append(f"estimated length {est:.0f}s: build Shorts run 30-45 s (WRITER_GUIDE section 11)")
+    elif est > LEN_STD and not bld and s.get("visual_style", "charts3d") != "editorial" and s.get("format") != "famous" and s.get("length_test") != "long":   # Nov 28: the long arm of the length test runs 38-55 s on purpose
         warn.append(f"estimated length {est:.0f}s: standard Shorts do best at 22–28 s (cut filler, not facts)")
     for sc in scenes:
         for sent in re.split(r"(?<=[.!?])\s+", sc.get("narration", "")):
@@ -404,7 +406,8 @@ def lint(s: dict) -> tuple[list[str], list[str]]:
         elif ch[0] != "yes" and not all(w.lower() in (s.get("cta") or "").lower() for w in (ch[0], ch[1])):
             msg.append("cta (the spoken last line) does not say both answers of cta_question")
         if fc and strict(s) and not takes_side(fc, choices(s.get("cta_question", ""))):
-            msg.append("first_comment does not pick a side (start 'Nacua for me: <short fact about Nacua from the script>.' or 'Going with Nacua.' or 'Yes for me.')")
+            a = (ch[0] if ch and ch[0] != "yes" else "<option A of cta_question>").strip()
+            msg.append(f"first_comment does not pick a side of cta_question {q!r}: start '{a} for me: <short fact from the script>.' or 'Going with {a}.', then ask 'A or B?' with the two options of the question")
         (err if strict(s) and fc is not None else warn).extend(msg)
     if fc is None and s.get("status") == "ready":
         warn.append("no first_comment (the channel's own comment when it posts; see WRITER_GUIDE)")

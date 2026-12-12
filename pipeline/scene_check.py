@@ -181,6 +181,8 @@ def check(script: dict) -> tuple[Report, dict]:
     r = Report()
     story = script.get("format") == "story"
     mode = script.get("story_mode", "")
+    _b = script.get("brand") if isinstance(script.get("brand"), dict) else {}
+    own_brand = [str(x) for x in (_b.get("name"), _b.get("wall_text")) if x] if script.get("format") == "build" else []
     scenes = [(i, sc) for i, sc in enumerate(script.get("scenes", [])) if sc.get("visual", {}).get("type") == "lowpoly"]
     brands = set(BRANDS) | set(toon.BRAND_COLORS)
     if script.get("company") and script.get("format") != "famous":
@@ -312,6 +314,8 @@ def check(script: dict) -> tuple[Report, dict]:
             vw = view or DEFAULT_VIEWS[k % len(DEFAULT_VIEWS)]
             k += 1
             has_brand = bool(d.get("brand") or v.get("brand"))
+            own_ok = not has_brand and bool(own_brand) and place in (None, "", "buildroom", "street", "town")      # Dec 12 (B21): a BUILD Short's OWN brand is drawn by its room all the time (brand block: wall_text sign + name sign + the building front), so naming it needs no extra card; ANY OTHER brand still needs a `brand` or a card
+            own_low = {n.lower() for n in own_brand}
             money = beat == "money" or any(t in ("cash", "cashstack", "coins", "goldbar") for t in list(given) + list(props) + drawn)
             # numbers must be SHOWN
             yr, fig = YEAR.search(text), FIGURE.search(text)
@@ -322,6 +326,9 @@ def check(script: dict) -> tuple[Report, dict]:
             for tok in re.findall(r"[A-Za-z][A-Za-z'-]*", text):
                 b = tok.lower()
                 if b in brands and tok[0].isupper():
+                    if own_ok and b in own_low:
+                        brand_seen.add(b)      # (the room's own sign shows it: go on to the next brand of the line)
+                        continue
                     if b == "target" and not re.search(r"\bTarget\b", text):
                         continue
                     if not (has_brand or card):
