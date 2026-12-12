@@ -22,12 +22,15 @@ MIN_PINS = 0.15
 SHOWS_HERO = ("wide", "mid", "face")
 CANDS_PER_ROUND = 6
 ROUNDS = 2
+SCAN_N = 300      # frames of a scan still (10 s)
+SCAN_TO = 9.0      # last act time the exact row covers (the old 6.5 s was shorter than a late take: start 5.6 s + 45 frames)
+SIG_V = 2      # row version: rows measured to 6.5 s are signed differently, so they are scanned again
 
 
 def sig(shot: dict) -> str:
     """what the exact rows depend on: the camera and the act's own parameters (not t0 / off: the rows are over act time)"""
     a = {k: v for k, v in (shot.get("act") or {}).items() if k not in ("off", "color", "text", "text2")}
-    return json.dumps([shot.get("pic"), shot.get("wr"), shot.get("fr"), shot.get("pk"), shot.get("alt"), shot.get("cam"), a, shot.get("set")], sort_keys=True, default=str)
+    return json.dumps([SIG_V, shot.get("pic"), shot.get("wr"), shot.get("fr"), shot.get("pk"), shot.get("alt"), shot.get("cam"), a, shot.get("set")], sort_keys=True, default=str)
 
 
 def target(shot: dict) -> bool:
@@ -49,7 +52,7 @@ def rows_of(scan: list) -> dict:
     """{ "0.7": {"i": 0|1 (the gate's exact idle in this camera), "p": 0|1 (an insert product rule fails)} }"""
     out = {}
     for r in scan:
-        out[f"{float(r['t']):.1f}"] = {"i": 1 if int(r.get("ip", r.get("i", 0))) else 0, "p": 1 if _bad_prod(r) else 0}
+        out[f"{float(r['t']):.1f}"] = {"i": 1 if int(r.get("ip", r.get("i", 0))) else 0, "p": 1 if _bad_prod(r) else 0, "w": 1 if int(r.get("w", 0)) else 0}
     return out
 
 
@@ -61,7 +64,7 @@ def _val(row: dict, t: float, key: str, margin: bool = True) -> bool:
 
     def at(x: float) -> int:
         j = min(ks, key=lambda q: abs(q - x))
-        return int(row[f"{j:.1f}"][key])
+        return int(row[f"{j:.1f}"].get(key, 0))
     return any(at(t + d) for d in ((-STEP, 0.0, STEP) if margin else (0.0,)))
 
 
@@ -80,6 +83,8 @@ def clean(shot: dict, row: dict, start: float) -> bool:
         if _val(row, t, "i"):
             return False
         if pins and k < 2 and _val(row, t, "p"):
+            return False
+        if k < 2 and _val(row, t, "w", False):      # Dec 12 (L30): the seated work (the paper he signs) is not seen / does not face the lens = the gate's sit_idle (no margin: the gate frame is exact)
             return False
     return True
 
@@ -101,15 +106,15 @@ def _scan(pj: dict, shots_in: list, work: Path, scale: str = "0.2") -> list:
     shots, fr = [], []
     for k, s in enumerate(shots_in):
         c = copy.deepcopy(s)
-        c["a"], c["n"], c["t0"], c["cards"], c["scan"] = k * 200, 200, 0, [], True
+        c["a"], c["n"], c["t0"], c["cards"], c["scan"], c["scan_to"] = k * SCAN_N, SCAN_N, 0, [], True, SCAN_TO      # Dec 12 (L30): the act is scanned to 9 s (jokic 9: a start at 5.6 s ended beyond the old 6.5 s row)
         c["act"] = {x: y for x, y in (c.get("act") or {}).items() if x != "off"}
         for q in ("_row", "_row_sig"):
             c.pop(q, None)
         shots.append(c)
-        fr.append(k * 200 + act_motion.CAL_AT_KIND.get((s.get("act") or {}).get("kind"), act_motion.CAL_AT))
+        fr.append(k * SCAN_N + act_motion.CAL_AT_KIND.get((s.get("act") or {}).get("kind"), act_motion.CAL_AT))
     pp = copy.deepcopy(pj)
     pp["ah"]["shots"] = shots
-    pp["plan"]["total"] = len(shots) * 200
+    pp["plan"]["total"] = len(shots) * SCAN_N
     work.mkdir(parents=True, exist_ok=True)
     props, prefix = work / "scan_props.json", (work / "s_").as_posix()
     props.write_text(json.dumps(pp), encoding="utf-8")

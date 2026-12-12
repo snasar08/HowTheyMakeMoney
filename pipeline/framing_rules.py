@@ -37,7 +37,8 @@ def pic_elevation(wr: dict) -> float:
 PIC_HK = 320.0
 FACE_HK = 80.0
 PIC_PRED_MIN = {"wide": 40.0, "mid": 58.0, "face": 60.0}      # (gate TINY_MIN: wide 38, mid / face 55)
-SQ_ACT_PITCH = {"count_cash": 28.0, "sign_at_desk": 8.0}      # head pitch (deg, looking down) of acts that bend over their work (char.ts "count": head.rotation.x +0.22 = 12.6 deg + the body lean = 17-22 deg measured on messi 16; the gate's top_down adds it to the lens elevation)
+SQ_ACT_PITCH = {"count_cash": 28.0, "sign_at_desk": 8.0, "dribble": 21.0, "layup": 21.0}      # Dec 12 (L30, jokic 7 back_view "lens 23 deg above his head + head bent 21 deg down" in a layup mid picture, 8 dribble: the head pitch MEASURED on cloud 48961989574 probes: dribble 21 - 22, layup 7 - 21; soccer_dribble 5 - 10 is inside the bound)
+
 SQ_ACT_DROP = {"count_cash": 0.45}      # Dec 11 (L13, cloud 48770963313 messi 14: predicted lens 4 deg above his mouth, measured 13 deg = 41 with the head bent 28 > 34): a hero bent over his cash has his mouth well under the 1.3 m the predictor assumed (0.5 m measured at the first gate frame); the predictor puts it this far lower
 DY_FLOOR, K_CEIL = -0.5, 1.25      # fix_act_top_down: the lowest lens offset (m) before the camera backs off, the farthest act camera factor
 TOP_DOWN_EFF = 34.0      # = quality_gates.TOP_DOWN_EFF: lens elevation above his mouth + his head pitch

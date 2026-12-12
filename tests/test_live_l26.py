@@ -71,7 +71,7 @@ def test_verify_keeps_the_first_clean_candidate_and_else_the_fewest_fails(monkey
     verdict = {"fails": [{"rule": "repeated_shot", "shot": i, "frame": 1, "detail": "shot 9 looks like shot 1"}], "summary": {}}
     calls = []
 
-    def judge(props, sh, k, pr, prefix, tag, scale, base_bad, tooldir, env):
+    def judge(props, sh, k, pr, prefix, tag, scale, base_bad, tooldir, env, allow=frozenset()):
         calls.append(tag)
         return (len(calls) == 3), (["repeated_shot"] if len(calls) < 3 else []), 1.0
     monkeypatch.setattr(qg, "_verify_judge", judge)
@@ -83,7 +83,7 @@ def test_verify_keeps_the_first_clean_candidate_and_else_the_fewest_fails(monkey
     d2 = copy.deepcopy(_props("oprah"))
     calls.clear()
 
-    def judge2(props, sh, k, pr, prefix, tag, scale, base_bad, tooldir, env):
+    def judge2(props, sh, k, pr, prefix, tag, scale, base_bad, tooldir, env, allow=frozenset()):
         calls.append(tag)
         return False, ["repeated_shot"] * (4 - len(calls)), 1.0
     monkeypatch.setattr(qg, "_verify_judge", judge2)

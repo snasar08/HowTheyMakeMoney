@@ -363,9 +363,9 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
   const notes = [noteTex("#ffffff", false), noteTex("#ffd23a", true), noteTex("#ff6fd8", false)];
   void notes;
   return { tick(t) {
-    const bob = 0.04 * Hh * Math.sin(t * 9), sw = Math.sin(t * 3.2);
-    P.position.copy(base).add(new Vec(-0.04 * Hh + 0.02 * Hh * sw, 0.0, 0)); mic.position.set(0, -0.2 * Hh + bob, 0); mic.rotation.z = 0.05 * sw; G.updateMatrixWorld(true);
-    const grip = mic.localToWorld(new Vec(0, 0.0, 0.0)), wave = new Vec(look.x - 0.32 * Hh + 0.12 * Hh * sw, look.y - 0.3 * Hh + 0.05 * Hh * Math.sin(t * 6.4), look.z + 0.05);
+    const bob = 0.05 * Hh * Math.sin(t * 9), sw = Math.sin(t * 3.2);
+    P.position.copy(base).add(new Vec(-0.04 * Hh + 0.02 * Hh * sw, 0.0, 0)); mic.position.set(0, -0.2 * Hh + bob, 0); mic.rotation.z = 0.15 * sw;      // (L30: the mic he holds tilts out to the crowd and back, so the SEEN hand moves too) G.updateMatrixWorld(true);
+    const grip = mic.localToWorld(new Vec(0, 0.0, 0.0)), wave = new Vec(look.x - 0.3 * Hh + 0.2 * Hh * sw, look.y - 0.3 * Hh + 0.16 * Hh * Math.cos(t * 3.2), look.z + 0.05);      // Dec 12 (L30, taylor 3: the mic insert had NO clean start, the wave hand slowed to 0.14 m / 0.6 s twice a period = idle at every start): the free hand sweeps a steady ellipse (x sin, y cos at one rate = a constant speed, no dead point), the way a singer waves to the crowd
     const sh = rig.set(wave, grip); P.position.add(sh);
     armW(hero, "l", wave, [-1.2, -0.7, -0.3]); armW(hero, "r", grip, [1.2, -0.3, -0.5]);
     return { pose: "stand", t, expr: "laugh" as Expr };

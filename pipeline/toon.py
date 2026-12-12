@@ -3333,6 +3333,53 @@ def live_far_levers(shots: list, i: int, zones: list, k: int, rnd: int = 0, seen
     return out
 
 
+def live_act_candidates(shots: list, i: int, zones: list, field: str, sport: str | None, k: int = 3, partner_acts: tuple = (), accept=None) -> list:
+    """Dec 12 (L30, ported from BUILD B20 build_variants_fn act swaps; cloud 48961989574: messi 3 / 4 = the same pitch + the same dribble, taylor 9 / 10 the same map, oprah 4 / 11 / 15 the same acts in
+    other rooms - every camera / zone lever of live_far_levers moved a few pixels, the ACT is the lever that changes the picture): copies of shot i whose act is another action that answers its line, not the act of
+    the shots it looks like (`partner_acts`), not the acts its neighbours play, one its zone allows (a desk never on a pitch). Acts that give the best fit first (the line's own verbs, then the hero's sport / field).
+    A cut that keeps its act (nothing else answers) gets another ACT TIME (t0) instead: a different pose of the same work. `accept(candidate)` = the caller's plan-rule filter. Returns up to k copies."""
+    s = shots[i]
+    a = s.get("act") if isinstance(s.get("act"), dict) else {}
+    kind = a.get("kind")
+    if s.get("cam") or a.get("pins") or not kind or kind == "open_door":
+        return []
+    line = str(s.get("_txt") or s.get("text") or s.get("line") or "")
+    room = bool(s.get("build"))
+    zs = [s["zi"]] if room and s.get("zi") is not None else []
+    near = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots) and isinstance(shots[j].get("act"), dict)}
+    if room:
+        asked = [act for rx, act in LIVE_LINE_ACTS if act not in ("SPORT", "OWN") and re.search(rx, line, re.I)]
+        pool = [c for c in asked + live_alt_pool(field, sport)]
+    else:
+        pool = [c for c in live_sport_acts(sport) if c not in INDOOR_ACTS]
+    pool = [c for c in dict.fromkeys(pool) if c != kind and c not in partner_acts and c not in near and c in LIVE_ACTION_ACTS and (not line or live_act_fits_line(c, line)) and (not zones or all(live_zone_allows(c, zones[z]) for z in zs))]
+    out: list = []
+    for c in pool:
+        tmp = list(shots)
+        tmp[i] = copy.deepcopy(s)
+        live_swap_act(tmp, i, c, single=True)
+        cand = tmp[i]
+        cand["t0"] = 0
+        cand.pop("hit", None)
+        if accept is None or accept(cand):
+            out.append(cand)
+        if len(out) >= k:
+            return out
+    if not out and kind in partner_acts:      # (nothing else answers: the same act at another time of its loop)
+        n = int(s.get("n") or 48)
+        for t in (int(n * 0.5), int(n * 0.9), int(n * 0.25)):
+            if abs(t - int(s.get("t0") or 0)) < 12:
+                continue
+            cand = copy.deepcopy(s)
+            cand["t0"] = t
+            cand.pop("hit", None)
+            if accept is None or accept(cand):
+                out.append(cand)
+            if len(out) >= k:
+                break
+    return out
+
+
 def live_type_vary(shots: list, zones: list) -> int:
     """plan pass for act_type_repeat: the later cut of every alike pair becomes another shot type (live_type_candidates) when that breaks no other plan rule and does not look more like an earlier shot
     (toon.look_deficit); else the EARLIER cut of the pair is tried. Returns how many cuts changed."""

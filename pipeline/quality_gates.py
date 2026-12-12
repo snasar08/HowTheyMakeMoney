@@ -1415,10 +1415,26 @@ def _unstash_round(prefix: str, d: Path) -> None:
 
 
 VERIFY_K = 3                  # Dec 12 (L26, ported from HANDS H18 verify_repeat_fixes): candidates a repeated shot tries after the autofix's own change
+VERIFY_ACTS = 3               # Dec 12 (L30, BUILD B20 port): and this many candidates that play ANOTHER ACT (toon.live_act_candidates) - the far levers are one picture for two shots on the same pitch / the same map
+VERIFY_RULES = ("repeated_shot",)      # the rules verify re-solves on a real render
+_GOOD: dict = {}              # shot -> the probes of the candidate verified clean (run_loop writes them into probe.json; its frames are copied under the gate's own frame numbers: the sheet shows the shot that ships)
 VERIFY_SEC = 420.0            # one round's budget for these renders (cloud job: the autofix of the LAST round is never re-rendered by the loop, this is its only real check)
 
 
-def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict) -> tuple:
+def _shot_rules(allp: list, tp: str, shots: list, i: int) -> set:
+    """Dec 12 (L30, BUILD B20 _probe_rules_of): EVERY per-shot rule run_loop runs (occlusion, face_hidden, idle, jersey_colour, face_dark, head_grey, framing, build, product, blob ...) that shot i fails on the probes `allp` (pictures under `tp`)"""
+    out: set = set()
+    last = [dict(p) for p in allp]
+    for fn in (lambda: check(last)["fails"], lambda: check_colour(allp, tp, shots), lambda: check_face_dark(allp, tp, shots), lambda: check_head_grey(allp, tp, shots), lambda: check_framing(allp, shots), lambda: check_build(allp, shots),
+               lambda: check_product_pixels(allp, tp), lambda: check_blob_frame(allp, tp)):
+        try:
+            out |= {f["rule"] for f in fn() if f.get("shot") == i}
+        except Exception:  # noqa: BLE001  (a rule that cannot read the candidate judges nothing)
+            continue
+    return out
+
+
+def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, allow: frozenset = frozenset()) -> tuple:
     """Dec 12 (L26; HANDS H18 _judge_candidate for LIVE): render shot i's gate frames of the candidate plan `shots` and judge them with the gate's OWN repeat check (check_repeated_shots) against the stills of every other shot
     (their stills / probes of the round just rendered). -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad)"""
     import shutil
@@ -1444,8 +1460,15 @@ def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, t
         fails = check_repeated_shots(allp, tp, shots)
         bad = {x["shot"] for x in fails}
         mine = [x["rule"] for x in fails if x["shot"] == i]
-        other = [x["rule"] for x in check([dict(p) for p in got])["fails"]]      # (the per-shot gate rules of the candidate's own frames: a repeat cured by a head cut off by the frame is no cure)
-        return (i not in bad and not (bad - base_bad)), mine + other, time.time() - t0
+        other = sorted(_shot_rules(allp, tp, shots, i) - set(allow))      # (Dec 12 L30: every per-shot rule of the gate on the candidate's frames - a repeat cured by a head cut off by the frame / a hidden face / an idle hero is no cure - except what shot i failed before for another reason)
+        ok = i not in bad and not (bad - base_bad) and not other
+        if ok:      # the clean candidate's frames REPLACE the old ones under the gate's own frame numbers: the next shots are judged against what ships, and the sheet / probe.json show it
+            for p in got:
+                src = Path(f"{tp}{p.get('f')}.jpg")
+                if src.exists():
+                    shutil.copy2(src, f"{prefix}{p.get('f')}.jpg")
+            _GOOD[i] = got
+        return ok, mine + other, time.time() - t0
     finally:
         for f in Path(tp).parent.glob(Path(tp).name + "*"):
             try:
@@ -1466,26 +1489,43 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     plan = props.get("plan") or {}
     zones = plan.get("live_zones") or []
     notes: list = []
-    ids = sorted({x["shot"] for x in verdict["fails"] if x["rule"] == "repeated_shot" and isinstance(x.get("shot"), int) and 0 <= x["shot"] < len(shots)})
+    rules_of: dict = {}
+    for x in verdict["fails"]:
+        if isinstance(x.get("shot"), int):
+            rules_of.setdefault(x["shot"], set()).add(x["rule"])
+    ids = sorted(i for i, rs in rules_of.items() if 0 <= i < len(shots) and rs & set(VERIFY_RULES))
     if not ids or os.environ.get("QG_VERIFY", "1") == "0" or not plan.get("live"):
         return notes
     base_bad = {x["shot"] for x in check_repeated_shots(probes, prefix, pre)}
     base_plan = plan_keys(pre, plan)
     t_end = time.time() + float(os.environ.get("QG_VERIFY_SEC", VERIFY_SEC))
     spent: list = []
+    fixed: list = []
+    _GOOD.clear()
     for i in ids:
         if shots[i].get("cam") or (shots[i].get("act") or {}).get("pins"):      # (a hand insert has its own repeat repair)
             continue
-        cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
-        if cands[0] == pre[i]:
-            cands = []
+        allow = frozenset(r for r in rules_of.get(i, set()) if r not in VERIFY_RULES)      # (what shot i fails for other reasons stays the autofix's business: a candidate is not refused for it)
+        own = copy.deepcopy(shots[i])
+        changed = own != pre[i]
+        cands = [copy.deepcopy(own)] if changed else []      # the autofix's own change first (a shot it could not move is verified too: Dec 12 L30, BUILD B20)
+        partners = sorted({int(m) for x in verdict["fails"] if x.get("shot") == i for m in re.findall(r"shot (\d+)", str(x.get("detail") or ""))})
+        partner_acts = tuple({(pre[j].get("act") or {}).get("kind") for j in partners if 0 <= j < len(pre)} - {None})
+        ok_plan = lambda c, i=i: not (plan_keys(shots[:i] + [c] + shots[i + 1:], plan) - base_plan)      # noqa: E731
         try:
-            extra = _t.live_far_levers(shots, i, zones, VERIFY_K, 0, None, lambda c, i=i: not (plan_keys(shots[:i] + [c] + shots[i + 1:], plan) - base_plan))
+            extra = _t.live_far_levers(shots, i, zones, VERIFY_K, 0, None, ok_plan)
         except Exception as e:  # noqa: BLE001
             extra = []
             notes.append(f"shot {i}: far levers stopped ({type(e).__name__})")
-        cands += extra[:VERIFY_K]
+        try:
+            acts = _t.live_act_candidates(shots, i, zones, str(plan.get("live_field") or ""), plan.get("live_sport"), VERIFY_ACTS, partner_acts, ok_plan)
+        except Exception as e:  # noqa: BLE001
+            acts = []
+            notes.append(f"shot {i}: act candidates stopped ({type(e).__name__})")
+        same_act = (own.get("act") or {}).get("kind") in partner_acts      # (it plays the act of the shot it looks like: another act first; else the lenses first)
+        cands += (acts + extra[:VERIFY_K]) if same_act else (extra[:VERIFY_K] + acts)
         best = None
+        n_done = 0
         for k, c in enumerate(cands):
             shots[i] = copy.deepcopy(c)
             if plan_keys(shots, plan) - base_plan:
@@ -1495,8 +1535,9 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
             if time.time() + est > t_end:
                 notes.append(f"shot {i}: no time to verify more candidates")
                 break
-            ok, why, sec = _verify_judge(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env)
+            ok, why, sec = _verify_judge(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env, allow)
             spent.append(sec)
+            n_done += 1
             score = (0 if ok else 1, len(why), k)
             print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
             if "not_rendered" not in why and (best is None or score < best[0]):
@@ -1505,10 +1546,36 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 break
         if best is not None:
             shots[i] = best[1]
-            notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: the best of ' + str(len(cands))})")
+            if best[0][0] == 0:
+                fixed.append(i)
+            notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats / fails: the best of ' + str(n_done)})")
         else:
-            shots[i] = copy.deepcopy(pre[i]) if not cands else copy.deepcopy(cands[0])
+            shots[i] = own if changed else copy.deepcopy(pre[i])
+    verdict["verified_fixed"] = fixed
     return notes
+
+
+def _rejudge_verified(verdict: dict, probes: list, prefix: str) -> None:
+    """Dec 12 (L30, BUILD B20 _rejudge_verified; cloud 48961989574: the verdict is written BEFORE the autofix + verify of a round, and the last round of a cloud job is never rendered again, so a repair verify proved on a real render
+    ("shot 12 candidate 0: clean") stayed in gates.json as a fail while the props shipped the clean shot). The shots verify found a clean candidate for leave the verdict's repeat fails (judged by the gate's own checks, no other shot got a new
+    repeat); the list before stays in "fails_before_verify", the shots in "verified_fixed", and probe.json gets the clean candidate's probes (its frames already replaced the old ones, so the sheet shows what ships)."""
+    fixed = [i for i in (verdict.get("verified_fixed") or []) if i in _GOOD]
+    if not fixed:
+        return
+    verdict["fails_before_verify"] = list(verdict["fails"])
+    verdict["fails"] = [x for x in verdict["fails"] if not (x.get("shot") in fixed and x.get("rule") in VERIFY_RULES)]
+    verdict["ok"] = not verdict["fails"]
+    verdict["verified_fixed"] = fixed
+    try:
+        pj = Path(f"{prefix}probe.json")
+        cur = [p for p in json.loads(pj.read_text(encoding="utf-8")) if p.get("shot") not in fixed]
+        for i in fixed:
+            cur += _GOOD[i]
+        pj.write_text(json.dumps(sorted(cur, key=lambda q: q.get("f", 0))), encoding="utf-8")
+    except Exception as e:  # noqa: BLE001
+        print(f"[gates] probe.json not updated: {type(e).__name__}: {e}", flush=True)
+    Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
+    print(f"[gates] verify re-judged the verdict: shots {fixed} verified clean on a real render; {len(verdict['fails'])} fails left", flush=True)
 
 
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
@@ -1563,6 +1630,8 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
                 print(f"[gates] verify_repeat_fixes skipped: {type(e).__name__}: {e}", flush=True)
         hist.append({"round": r, "fails": {k: sorted({x["shot"] for x in verdict["fails"] if x["rule"] == k}) for k in sorted({x["rule"] for x in verdict["fails"]})}, "autofix": verdict["autofix"]})      # Dec 11 (L19): what each round found and what the autofix did (the final verdict used to hide the round-0 fails the autofix then changed)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
+        if r == rounds - 1:      # the LAST round is never rendered again: the repairs verify proved on a real render are the verdict's (Dec 12 L30)
+            _rejudge_verified(verdict, probes, prefix)
     if best is not None and best["round"] != verdict.get("round") and best["score"] < fail_score(verdict):      # the last round is worse than an earlier one: keep the earlier one (props, verdict, stills)
         worse = fail_score(verdict)
         Path(props_path).write_text(best["props"], encoding="utf-8")
