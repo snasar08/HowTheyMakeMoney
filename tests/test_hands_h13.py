@@ -25,7 +25,7 @@ def test_object_buried_fails_a_note_sunk_into_its_tray():
 
 def test_note_rests_on_top_of_a_tray_or_board():
     src = (ROOT / "toon/src/videos/afterhour/acts/hands.ts").read_text(encoding="utf-8")
-    assert 'const TYW = TY + (th.surf === "tray" || th.surf === "board" ? 0.016 : 0);' in src
+    assert "LIFT" in src and "c.lift" in src      # H22: make() lifts the whole step onto the tray / board (objects + hands), not just the note
     assert "buried" in (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
 
 

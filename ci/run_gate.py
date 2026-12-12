@@ -111,7 +111,10 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         print(f"bad job file {job_file}: {e}")
         return 2
-    budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
+    bm = job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32
+    if job.get("budget_scale"):      # Dec 12 (H22, paperplane226: 30 shots, plan_pix 802 s + search 1190 s, the autofix round needing 823 s never ran under budget_min 50): budget_min is the FLOOR, the wall time grows with the shot count (plan_pix ~11 s + search ~13 s + confirm ~13 s a shot: 28 + 0.75 min a shot), capped at 53 min (the workflow's job limit is 60: setup + collect ~6 min)
+        bm = min(53.0, max(float(bm), 28.0 + 0.75 * len(shots)))
+    budget = float(bm) * 60
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)

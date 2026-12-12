@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import re
 
-KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook", "serve")
+KINDS = ("pour", "stack", "tap", "press", "hide", "open", "write", "fold", "throw", "cook", "serve", "blend")
 ACT_PREFIX = "hand_"
 CYCLE = (2, 3, 2)          # close-ups between two mid-shot results: 2, 3, 2, 2, 3 ...
 
 # step verb -> act (first match wins; the object tag decides when the verb is generic)
-_VERB = [("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("serve", r"serve|present|offer|enjoy|sip"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|mix|stir"),
+_VERB = [("blend", r"blend|puree|whizz|whiz|pulse|liquefy"), ("throw", r"throw|toss|launch|fly|glide|hurl|test fly"), ("cook", r"cook|grill|toast|fry|flip|sizzle|melt|brown|bake|heat"), ("fold", r"fold|crease|bend|origami|flatten|unfold"), ("serve", r"serve|present|offer|enjoy|sip"), ("pour", r"pour|fill|drip|spill|brew|splash|refill|mix|stir"),
          ("tap", r"tap|swipe|pay|scan|insert|check ?out|touch|charge|buy|purchase"),
          ("press", r"press|push|click|dial|type|enter|order|call|choose|select|text|scroll|play|subscribe|log|sign in|punch|key"),
          ("hide", r"hide|pocket|slip|stash|sneak|tuck|keep|pocketing|conceal|bury|skim"),
@@ -29,7 +29,7 @@ _OBJ = [("pour", r"cup|glass|bottle|coffee|milk|water|juice|soda|tea|drink|jug|m
         ("stack", r"coin|cash|money|penny|pennies|dollar|stack|chip|book|ticket")]
 ITEM_RX = [("coin", r"coin|penny|pennies|cent|chip|token"), ("cash", r"cash|bill|money|dollar|note"), ("card", r"card|ticket|pass"),
            ("bread", r"bread|toast|bun"), ("cheese", r"cheese|slice"), ("paper", r"paper|sheet|page|plane"), ("book", r"book"), ("box", r"box|gift|package|crate|snack|popcorn")]
-LIQUID = [("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("lemon", "#f2e04a"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
+LIQUID = [("smoothie", "#e0607e"), ("milkshake", "#f3c9d6"), ("shake", "#f3c9d6"), ("chocolate", "#5a2e17"), ("cocoa", "#5a2e17"), ("honey", "#e8b923"), ("syrup", "#5a2e17"), ("milk", "#f4f1ea"), ("lemon", "#f2e04a"), ("water", "#7fd0ff"), ("juice", "#ff9f1c"), ("orange", "#ff9f1c"), ("soda", "#7a1e2d"), ("cola", "#4a2018"), ("tea", "#c98a2b"),
           ("coffee", "#6b3f1d"), ("oil", "#e8c23a")]
 DECO = {"coffee": "mug", "mug": "mug", "cup": "cup", "plant": "plant", "coins": "jar", "coin": "jar", "jar": "jar", "cash": "jar", "book": "books", "books": "books", "popcorn": "bucket",
         "bucket": "bucket", "lamp": "lamp", "headphones": "headphones", "ticket": "ticket", "phone": "phone", "card": "phone", "snack": "bucket"}
@@ -233,11 +233,11 @@ def item_of(obj: str, theme_item: str = "coin") -> str:
 
 
 # ---- NO generic fallback: every (step, object) must have its own act AND its own object model (acts/hands.ts), else the plan / lint fails and lists the missing parts
-MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juice|soda|tea|butter|oil|cola|lemonade|cup|glass|bottle|mug|jug|honey|syrup|chocolate|cocoa",
+MODELS = {"tap": r"card|phone|terminal|reader", "pour": r"coffee|milk|water|juice|soda|tea|butter|oil|cola|lemonade|cup|glass|bottle|mug|jug|honey|syrup|chocolate|cocoa|smoothie|shake|milkshake",
           "stack": r"coin|cash|money|bill|card|book|paper|sheet|bread|cheese|slice|toast", "press": r"keypad|button|key|pin|phone|screen|atm",
           "hide": r"cash|coin|card|money|bill", "open": r"box|gift|parcel|package|crate|envelope|bag|case",
           "write": r"paper|receipt|form|note|list|bill|check|contract|notebook|page|sheet", "fold": r"paper|sheet|plane|corner|wing|flap|edge",
-          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|butter", "serve": r"cup|mug|tea|coffee"}
+          "throw": r"plane|airplane|glider", "cook": r"sandwich|bread|cheese|toast|butter", "serve": r"cup|mug|glass|tea|coffee|smoothie|shake|milkshake|lemonade|juice|cocoa|chocolate", "blend": r"blender|smoothie|shake|milkshake|puree|fruit|jar|mixture|ingredients"}
 
 
 def hands_missing(step: str | None, obj: str | None) -> str | None:
@@ -249,7 +249,7 @@ def hands_missing(step: str | None, obj: str | None) -> str | None:
     if kind not in MODELS:
         return None
     if not re.search(r"\b(?:" + MODELS[kind] + r")", ob):
-        return f"act hand_{kind} has no model for the object {obj!r}: build it in acts/hands.ts (item / body) and add it to hands.MODELS"
+        return f"act hand_{kind} has no model for the object {obj!r} (nothing is drawn for it): name one of {MODELS[kind].replace('|', ', ')} in the script's hands tag, or build the model in acts/hands.ts (item / body) and add it to hands.MODELS"
     return None
 
 
@@ -313,7 +313,7 @@ def act_for(sc: dict, theme: dict) -> dict:
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 
 
-KIT = {"throw": "range", "cook": "bar", "serve": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
+KIT = {"throw": "range", "cook": "bar", "serve": "bar", "blend": "bar", "fold": "desk", "tap": "checkout", "pour": "bar", "press": "desk", "write": "desk", "stack": "parcel", "open": "parcel", "hide": "parcel"}   # the place that fits the step (acts/hands.ts stage)
 CLOSE_VIEWS = ["acthIf", "acthIg", "acthIi", "acthIj", "acthIk", "acthIx", "acthIz", "acthIA", "acthID", "acthIE", "acthIF", "acthIG", "acthIH"]   # INSERT RIG cameras, all 25-45 degrees above the table (Dec 4, how Zack D. Films cuts): a tabletop insert, no head / ceiling / shoulders, two forearms enter from the bottom or a side edge of the frame
 CLOSE_FALLBACK = ["acthIh", "acthIl", "acthIm", "acthIn", "acthIo", "acthIp", "acthIq", "acthIr", "acthIs", "acthIt", "acthIu", "acthIv"]   # steeper (45-73 deg) inserts: ONLY for an object no 25-45 degree camera can frame at >= 15% (a small flat thing such as a folded note)
 CLOSE_LOW = ["acthLa", "acthLb", "acthLc", "acthLd"]   # Dec 10 (tea12: every insert from the same 30-45 degree top view): side-on inserts 13-17 degrees above the table, the camera at table height (the room behind the work). Only when the object can be framed (close_ok) from them
@@ -325,8 +325,8 @@ HERO_X = -0.4                                                                # t
 INS_ELEV = (25.0, 45.0)                                                      # an insert looks down at the object from 25-45 degrees above the table (a grazing low camera sees the front of everything; a steep one is a floor plan)
 INS_AZ_APART = 25.0                                                          # consecutive inserts differ by >= 25 degrees of azimuth
 INSERT_MIN = 0.15                                                            # the step object covers >= 15% of an insert frame (aim 25-45%: insert_scale)
-FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25), "serve": (0.28, 0.28)}
-HGT = {"open": 0.32, "cook": 0.1, "serve": 0.3}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
+FOOT = {"tap": (0.3, 0.18), "pour": (0.22, 0.17), "stack": (0.3, 0.1), "press": (0.2, 0.18), "hide": (0.27, 0.21), "open": (0.2, 0.18), "write": (0.26, 0.2), "fold": (0.13, 0.11), "throw": (0.16, 0.15), "cook": (0.4, 0.25), "serve": (0.28, 0.28), "blend": (0.26, 0.26)}
+HGT = {"open": 0.32, "cook": 0.1, "serve": 0.3, "blend": 0.46}                                          # how far the object rises above the table (the opened lid + gem): the footprint box's top
 def _vw(view: str, dolly: float = 1.0):
     """(from, to, look) of a named camera pulled back (dolly > 1) or pushed in (< 1) along its line to the look point (Ah.tsx zoomV does the same with act.zoom)."""
     from . import facemap
@@ -598,7 +598,7 @@ def close_ok(view: str) -> bool:
             q = _proj(p, lk, e)
             if q is not None and abs(q[0]) < 1.05 and abs(q[1]) < 1.05:
                 return False
-    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open", "serve")) >= (2 if view in CLOSE_LOW else 3)   # a camera that frames at least three kinds of object cleanly (a side-on one: two, and _views_for offers it only for an object it frames)
+    return sum(insert_ok(view, k) for k in ("write", "pour", "cook", "throw", "stack", "fold", "open", "serve", "blend")) >= (2 if view in CLOSE_LOW else 3)   # a camera that frames at least three kinds of object cleanly (a side-on one: two, and _views_for offers it only for an object it frames)
 
 
 def view_ok(view: str) -> bool:
@@ -749,6 +749,7 @@ def ins_spread(v: str, hist: list) -> float:
 
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
+INS_PHASE = {"blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.6, 4), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
 SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
 SUB_NEEDS = {("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
@@ -1361,6 +1362,10 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                     a["off"] = INS_OFF[base[len(ACT_PREFIX):]]
                 if (base[len(ACT_PREFIX):], a["arg"].get("sub")) in INS_OFF_SUB:
                     a["off"] = INS_OFF_SUB[(base[len(ACT_PREFIX):], a["arg"].get("sub"))]
+                if base[len(ACT_PREFIX):] in INS_PHASE:      # Dec 12 (H22): the same object shown again starts at another phase of the act
+                    ph_step, ph_n = INS_PHASE[base[len(ACT_PREFIX):]]
+                    off0_ = float(a.get("off") or 0)
+                    a["off"] = round(min(off0_ + ph_step * (sum(1 for q in ins_objs[:-1] if q == a["arg"].get("obj")) % ph_n), max(off0_, 2.9 - s["n"] / 30)), 3)      # (never past the act's end: the last seconds are the finished object held still)
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
                 a["arg"]["t0"] = float(a.get("off") or 0)
                 a["arg"]["size"] = "tight" if n_ins % 2 == 0 else "wide"             # size class alternates: tight (28-45% of the frame) / wide (20-42%)
@@ -1429,6 +1434,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 break
     if composition_repeats(shots):      # Dec 11: what the greedy walk could not place, the backtracking pass over all mids at once may
         framing_slots.assign_global(shots)
+    framing_slots.assign_throw_slots(shots)      # Dec 12 (H22): a throw's near-wide result takes its own head slot too (hero_far / same_framing / repeated_shot of the wide results)
 
 
 def composition_repeats(shots: list) -> list:
@@ -1480,14 +1486,17 @@ def object_clashes(shots: list) -> list:
             continue
         arg = a.get("arg") or {}
         bk = k[len(ACT_PREFIX):]
+        if bk in INS_PHASE and float(arg.get("t0") or 0) > 0.05:      # Dec 12 (H22): an insert started at another PHASE of the act shows another pose / extent of the object than the table's cell (measured at the act's start): unmeasured = never a predicted clash; the gate measures it
+            continue
         sg = hands_obj.sig(bk, str(arg.get("sub") or ""), str(arg.get("pkg") or ""), sig_target(bk, arg))
         if not sg:
             continue
+        bk2 = (bk, str(arg.get("obj") or "")) if bk in INS_PHASE else bk      # Dec 12 (H22): a bread stack and a cheese stack are two objects (the table's cell is per act, not per item)
         for j, kk, q in seen:
-            if kk == bk and hands_obj.clash(sg, q):
+            if kk == bk2 and hands_obj.clash(sg, q):
                 out.append((i, j))
                 break
-        seen.append((i, bk, sg))
+        seen.append((i, bk2, sg))
     return out
 
 

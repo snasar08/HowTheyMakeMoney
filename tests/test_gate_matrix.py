@@ -48,9 +48,9 @@ def test_cli_matrix_and_bad_job(tmp_path):
 def test_hands_job_plans_searches_and_lists_the_three_current_scripts():
     job = json.loads((ROOT / "ci" / "gate_job.json").read_text(encoding="utf-8"))
     r = run_gate.reels(job)
-    assert [x["name"] for x in r] == ["tea228", "lemonade229", "cocoa230"]
+    assert [x["name"] for x in r] == ["grilledcheese227", "paperplane226", "smoothie231"]
     for x in r:
-        assert x["plan"] and x["search"] and 0 < x["budget_min"] <= 46 and (ROOT / x["script"]).is_file() and (ROOT / x["props"]).is_file()
+        assert x["plan"] and x["search"] and 0 < x["budget_min"] <= 50 and (ROOT / x["script"]).is_file() and (ROOT / x["props"]).is_file()
         pj = json.loads((ROOT / x["props"]).read_text(encoding="utf-8"))
         assert pj["plan"].get("hands") and pj["ah"]["shots"]
 

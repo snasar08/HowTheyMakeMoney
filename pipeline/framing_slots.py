@@ -28,7 +28,13 @@ Y_TOP = 0.80
 PRED_TOL = (0.06, 0.06, 0.04)  # check_predicted: how far the probe's measured head may sit from the prediction
 
 
-def slot_grid(hs: int) -> list:
+THROW_X = (0.14, 0.40)         # Dec 12 (H22): a throw's result is a NEAR wide (the flight beside him): his head sits at these |x| (the flight runs to the right of him), at these heights, and in the same two size tiers (hero_far floor)
+THROW_Y = (0.05, 0.32)
+
+
+def slot_grid(hs: int, kind: str | None = None) -> list:
+    if kind == "throw":
+        return [(hs * x, y, r) for r in R_TIERS for x in THROW_X for y in THROW_Y]
     return [(hs * x, y, r) for r in R_TIERS for x in X_MAG for y in Y_TIERS]
 
 
@@ -88,11 +94,11 @@ def _face_ok(view: str, hs: int, sol: dict) -> bool:
     return hands.face_reads(view, hs, sol["dolly"], sol["pan"]) and hands.table_far(view, hs, sol["dolly"], sol["pan"])      # Dec 11 (H8): and not nearer than 1.4 m to the table's slab (its front edge is a near_intrusion band)
 
 
-def reach(view: str, hs: int) -> list:
+def reach(view: str, hs: int, kind: str | None = None) -> list:
     """every slot this camera + side can be driven to: [(slot, solution)]"""
-    key = (view, hs)
+    key = (view, hs, kind)
     if key not in _CACHE:
-        _CACHE[key] = [(s, sol) for s in slot_grid(hs) for sol in [solve(view, hs, s)] if sol and _face_ok(view, hs, sol)]
+        _CACHE[key] = [(s, sol) for s in slot_grid(hs, kind) for sol in [solve(view, hs, s)] if sol and _face_ok(view, hs, sol)]
     return _CACHE[key]
 
 
@@ -130,14 +136,14 @@ def _type_ok(view: str, hs: int, sol: dict, prev_t: tuple | None) -> bool:
     return prev_t is None or hands.types_apart(prev_t, hands.type_of(view, hs, sol["dolly"], sol["pan"], sol["box"][2]))
 
 
-def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None, cls: str | None = None, earlier_c: list | None = None, prev_t: tuple | None = None) -> dict | None:
+def choose(views: list, hs: int, earlier: list, after: list | None = None, used: dict | None = None, avoid: set | None = None, cls: str | None = None, earlier_c: list | None = None, prev_t: tuple | None = None, kind: str | None = None) -> dict | None:
     """The best (view, slot) for a mid on side hs. views = cameras in the planner's order (the first that clears the margin on every compared neighbour wins); earlier = the head boxes of the mids before it (in order);
     after = the boxes of the 3 mids that FOLLOW it (already planned: the gate compares those against this one too). -> {"view", "slot", "dolly", "pan", "box"}"""
     from . import hands
     near = list(earlier[-LOOKBACK:]) + list(after or [])
     best, best_s = None, None
     for v in views:
-        for slot, sol in reach(v, hs):
+        for slot, sol in reach(v, hs, kind):
             if avoid and (v, slot) in avoid:
                 continue
             el = hands.cam_elev_at(v, hs, sol["dolly"], sol["pan"]) if cls else 0.0      # H18: the height the gate measures (dolly + pan move the camera), not the nominal one
@@ -198,6 +204,43 @@ def mids_of(shots: list) -> list:
         if k.startswith("hand_") and k.endswith("_mid") and not k.startswith("hand_throw") and arg.get("hs") is not None and arg.get("view"):
             out.append(i)
     return out
+
+
+def throws_of(shots: list) -> list:
+    """the shots that show a throw's result (hand_throw_mid: the near wide with the flight)"""
+    return [i for i, s in enumerate(shots) if str((s.get("act") or {}).get("kind") or "") == "hand_throw_mid" and (s["act"].get("arg") is not None)]
+
+
+def assign_throw_slots(shots: list) -> list:
+    """Dec 12 (H22, paperplane226: hero_far 18, same_framing 6, repeated_shot 7 on the 11 wide results of a throw): a throw's result is a NEAR wide (hands.WIDE_VIEWS, he is >= 27% of the frame, the flight's first 2 m beside him) and,
+    like every mid, it takes its OWN head slot: the allocator walks the throws in order and gives each the (camera, slot) farthest from the hero shots before it (every mid and throw, the gate's same_framing rows) and the 3 that follow it, driven by arg.dolly / arg.pan.
+    Run after the mids are placed. Returns [(shot, old view, new view)]."""
+    from . import hands
+    rows = [i for i, s in enumerate(shots) if str((s.get("act") or {}).get("kind") or "").startswith(hands.ACT_PREFIX) and str(s["act"]["kind"]).endswith("_mid") and (s["act"].get("arg") or {}).get("view")]
+    def box(j: int) -> tuple:
+        a = shots[j]["act"]["arg"]
+        return tuple(a["slot"]) if a.get("slot") else hands.head_box(a["view"], int(a.get("hs", -1)), a.get("dolly") or 1.0, a.get("pan"))
+    def comp(j: int) -> tuple:      # the gate's composition row of a hero shot (head box, camera height, table class, camera): a throw's table class is "wide" (the range has one table look)
+        a = shots[j]["act"]["arg"]
+        b = box(j)
+        return (*b, hands.cam_elev_at(a["view"], int(a.get("hs", -1)), a.get("dolly") or 1.0, a.get("pan")), "wide" if str(shots[j]["act"]["kind"]) == "hand_throw_mid" else _table_class(a), a["view"])
+    changed, used = [], {}
+    for i in throws_of(shots):
+        if i not in rows:
+            continue
+        n = rows.index(i)
+        arg = shots[i]["act"]["arg"]
+        view0 = arg["view"]
+        pool = [view0] + [v for v in hands.WIDE_VIEWS if v != view0]
+        pool = [v for v in pool if v in hands.WIDE_VIEWS]
+        ch = choose(pool, -1, [box(j) for j in rows[:n]], [box(j) for j in rows[n + 1:n + 1 + LOOKBACK]], used=used, kind="throw", cls="wide", earlier_c=[comp(j) for j in rows[:n]])
+        if ch is None:
+            continue
+        if ch["view"] != view0:
+            changed.append((i, view0, ch["view"]))
+        apply(shots[i], ch)
+        used[ch["slot"]] = used.get(ch["slot"], 0) + 1
+    return changed
 
 
 def _table_class(arg: dict) -> str:

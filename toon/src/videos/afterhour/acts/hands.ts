@@ -60,7 +60,7 @@ const cy = (p: THREE.Object3D, r: number, h: number, col: string | THREE.Materia
 const grp = (c: ActCtx) => { const g = new THREE.Group(); g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 const KS = 2.2, KS_MID = 2.0;   // step objects are drawn 2.2x so they fill the frame from a camera that also shows the hero's shoulders (pipeline/hands.py WORK_K)
 const P0 = new Vec(0, 0.86, 0.6);
-const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1, dx = (c as unknown as { dx?: number }).dx ?? 0, dz = (c as unknown as { dz?: number }).dz ?? 0; return new Vec(c.heroAt[0] + P0.x + dx + k * (x - P0.x), c.heroAt[1] + P0.y + k * (y - P0.y), c.heroAt[2] + P0.z + dz + k * (z - P0.z)); };
+const W = (c: ActCtx, x: number, y: number, z: number) => { const k = (c as unknown as { ks?: number }).ks ?? 1, dx = (c as unknown as { dx?: number }).dx ?? 0, dz = (c as unknown as { dz?: number }).dz ?? 0, up = (c as unknown as { lift?: number }).lift ?? 0; return new Vec(c.heroAt[0] + P0.x + dx + k * (x - P0.x), c.heroAt[1] + P0.y + up + k * (y - P0.y), c.heroAt[2] + P0.z + dz + k * (z - P0.z)); };
 const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 
 // ---------------------------------------------------------------- brand theme (pipeline/hands.py hands_theme): the brand's own workspace
@@ -258,8 +258,13 @@ function deco(G: THREE.Object3D, kind: string, x: number, y: number, z: number, 
 
 const HE: [number, Expr][] = [[0, "neutral"], [0.9, "smile"], [1.8, "grin"]];
 const expr = (t: number): Expr => { let e = HE[0][1]; for (const [a, x] of HE) if (t >= a) e = x; return e; };
-const MID_T = 2.0; const MIDT: Record<string, number> = { throw: 1.15, cook: 2.3, serve: 1.0, pour: 1.3, open: 1.4, write: 1.1 };   // Dec 9: a tea-step mid shows the hero DOING the step (stream falling, lid up, pen moving), not a finished still   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
+const MID_T = 2.0; const MIDT: Record<string, number> = { blend: 1.2, throw: 1.15, cook: 2.3, serve: 1.0, pour: 1.3, open: 1.4, write: 1.1 };   // Dec 9: a tea-step mid shows the hero DOING the step (stream falling, lid up, pen moving), not a finished still   // the _mid twin starts here: the action is done and the RESULT holds (the plane in flight / landed, the sandwich golden)
 const HERO_X0 = -0.4;   // the recurring person stands left of the work area (pipeline/hands.py HERO_X): a top-down camera sees him from behind   // the _mid twin starts here: the action is done and the result holds
+
+/** Dec 12 (H22): printed brand paper (stripes / diagonals in the brand's pale colour, never one flat white face): a sheet, a plane's wing */
+const sheetMat = (th: Required<HTheme>, i = 0) => pmat(((th.seed >> 1) + i) % 2 === 0 ? 0 : 3, "#fbf9f1", mixc(th.accent, "#ffffff", 0.5));
+/** the brand badge lying flat on a surface (top of a slice / sheet) */
+const flatBadge = (p: THREE.Object3D, th: Required<HTheme>, w: number, y: number, x: number, z: number) => { const b = badge(th, w, false); b.rotation.x = -PI / 2; b.position.set(x, y, z); b.castShadow = false; p.add(b); return b; };
 
 /** the item on the table: coin / cash / card / box / book, in brand colours */
 function item(th: Required<HTheme>, i = 0): THREE.Object3D {
@@ -268,9 +273,10 @@ function item(th: Required<HTheme>, i = 0): THREE.Object3D {
   else if (k === "cash") { bx(g, 0.22, 0.02, 0.1, "#58b36b", 0, 0, 0, 0.006); bx(g, 0.05, 0.022, 0.102, "#e9f5e3", 0, 0, 0, 0); }
   else if (k === "card") { bx(g, 0.2, 0.012, 0.125, i % 2 ? th.accent : th.accent2, 0, 0, 0, 0.005); bx(g, 0.2, 0.013, 0.025, "#22252e", 0, 0, -0.03, 0); }
   else if (k === "book") { bx(g, 0.22, 0.04, 0.16, i % 2 ? th.accent : th.accent2, 0, 0, 0, 0.006); bx(g, 0.2, 0.03, 0.14, "#f4f1ea", 0.01, 0, 0, 0); }
-  else if (k === "paper") { bx(g, 0.2, 0.005, 0.14, "#fbf9f1", 0, 0, 0, 0.005); }
-  else if (k === "bread") { bx(g, 0.2, 0.03, 0.2, "#d9a55a", 0, 0, 0, 0.007); bx(g, 0.17, 0.034, 0.17, "#f3dcae", 0, 0, 0, 0); }
-  else if (k === "cheese") { bx(g, 0.2, 0.012, 0.2, "#ffc933", 0, 0, 0, 0.005); cy(g, 0.02, 0.014, "#e0a41a", 0.04, 0, 0.03, 0); }
+  else if (k === "paper") { bx(g, 0.2, 0.005, 0.14, sheetMat(th, i), 0, 0, 0, 0.005); flatBadge(g, th, 0.06, 0.0034, -0.05, 0.03); }
+  // Dec 12 (H22, grilledcheese227 product_generic 4 + obj_small): a slice of bread / cheese is a recognisable, brand-marked thing: toast bars, the brand badge stamped on it, a wrapper band in the brand colour on the cheese (>= 3 colours, no colour over half the face)
+  else if (k === "bread") { bx(g, 0.2, 0.03, 0.2, "#d9a55a", 0, 0, 0, 0.007); bx(g, 0.17, 0.034, 0.17, "#f3dcae", 0, 0, 0, 0); for (const z of [-0.07, 0.07]) bx(g, 0.15, 0.002, 0.018, "#a8651f", 0, 0.0175, z, 0); flatBadge(g, th, 0.1, 0.0185, 0, 0); }
+  else if (k === "cheese") { bx(g, 0.2, 0.012, 0.2, "#ffc933", 0, 0, 0, 0.005); bx(g, 0.2, 0.0135, 0.11, th.accent2, 0, 0, 0.045, 0); bx(g, 0.2, 0.0138, 0.014, "#ffffff", 0, 0, -0.02, 0); for (const [hx, hz] of [[0.04, -0.06], [-0.06, -0.05], [-0.02, -0.085]]) cy(g, 0.016, 0.014, "#e0a41a", hx, 0, hz, 0); flatBadge(g, th, 0.07, 0.0075, 0.0, 0.045); }
   else { bx(g, 0.15, 0.1, 0.15, [th.accent, th.accent2, "#e76f51", "#4ea8de"][i % 4], 0, 0, 0, 0.008); }   // "box": only for an object that IS a box (pipeline/hands.py hands_missing fails every other unknown thing)
   return g;
 }
@@ -518,19 +524,21 @@ const serve: Body = (c, th, G, hero) => {
 
 /** stack: one hand moves items from a pile, the other steadies the growing stack */
 const stack: Body = (c, th, G, hero) => {
-  const N = 7, h = itemH(th), pile = new Vec(0.34, TY + 0.02, 0.6), at = new Vec(-0.12, TY + 0.012, 0.58);
+  const N = 7, h = itemH(th), pile = new Vec(0.2, TY + 0.012, 0.6), at = new Vec(-0.1, TY + 0.012, 0.58);
+  // Dec 12 (H22, grilledcheese227 obj_small 7.6 / 4.4 / 3.7%: the object's box grew from the 4-slice pile to pile + stack while the shot ran, so no distance fitted both): the pile AND the stacking spot sit on ONE serving board in the brand's colours; the box is the board from the first frame (the fit judges one constant frame, the board is a brand-coloured thing) and the pieces rest on it (unsupported: a slice 1.3 cm over the table was 4 cm up once scaled)
+  { const bd = bx(G, 0.58, 0.012, 0.36, th.accent, 0.05, TY + 0.006, 0.6, 0.006); bd.name = "board"; const bi = bx(G, 0.52, 0.0125, 0.3, pmat(((th.seed >> 3) % 2) ? 0 : 3, mixc(th.accent, "#ffffff", 0.6), "#fbf9f1"), 0.05, TY + 0.006, 0.6, 0); bi.name = "board"; }
   const pcs: THREE.Object3D[] = [], starts: number[] = [];
   for (let i = 0; i < N; i++) { const it = item(th, i); G.add(it); pcs.push(it); starts.push(0.2 + i * 0.27); }
-  for (let i = 0; i < 4; i++) { const it = item(th, i + 3); it.position.set(pile.x + (i % 2) * 0.01, TY + 0.02 + h * i, pile.z); G.add(it); }
-  const spk = sparks(G, new Vec(-0.12, TY + 0.2, 0.58), 9, c.seed);
+  for (let i = 0; i < 4; i++) { const it = item(th, i + 3); it.position.set(pile.x + (i % 2) * 0.01, pile.y + h / 2 + h * i, pile.z); G.add(it); }
+  const spk = sparks(G, new Vec(at.x, TY + 0.2, 0.58), 9, c.seed);
   return (t) => {
-    let hand = new Vec(0.34, TY + 0.2, 0.7);
+    let hand = new Vec(pile.x, TY + 0.2, 0.7);
     pcs.forEach((p, i) => { const u = (t - starts[i]) / 0.27, y = at.y + h * i + h / 2 + (i % 2 ? 0.004 : 0);
       if (u <= 0) { p.position.set(pile.x, TY + 0.02 + h * 3 + 0.02, pile.z); p.visible = false; return; }
       p.visible = true; const k = sm(u), arc = Math.sin(cl(u) * PI) * 0.16;
       p.position.set(mix(pile.x, at.x + (i % 3 - 1) * 0.004, k), mix(TY + 0.07, y, k) + arc, mix(pile.z, at.z, k)); p.rotation.y = (1 - k) * 0.7 + (i % 3 - 1) * 0.04;
       if (u > 0 && u < 1.6) hand = new Vec(p.position.x, p.position.y + 0.08, p.position.z + 0.06); });
-    const done = t > starts[N - 1] + 0.3; if (done) hand = new Vec(0.3, TY + 0.2, 0.75);
+    const done = t > starts[N - 1] + 0.3; if (done) hand = new Vec(pile.x - 0.04, TY + 0.2, 0.75);
     const topY = at.y + h * Math.min(N, Math.max(0, Math.floor((t - 0.2) / 0.27) + 1));
     if (!done) hand.y = Math.max(hand.y, topY + 0.1);
     twoHands(hero, W(c, at.x - 0.17, TY + 0.1 + Math.min(0.2, topY - at.y) * 0.5, 0.6), W(c, hand.x, hand.y, hand.z));
@@ -566,26 +574,26 @@ const tap: Body = (c, th, G, hero) => {
 /** a folded paper plane: keel + two swept wings (white, one accent stripe); nose along +z */
 const paperPlane = (th: Required<HTheme>): THREE.Group => {
   const g = new THREE.Group();
-  for (const sx of [-1, 1]) { const w = bx(g, 0.13, 0.004, 0.26, "#fbf9f1", sx * 0.065, 0.012, 0, 0.004); w.rotation.z = sx * -0.28; const st = bx(g, 0.03, 0.005, 0.2, th.accent, sx * 0.13, 0.03, 0, 0); st.rotation.z = sx * -0.28; }
-  bx(g, 0.012, 0.045, 0.26, "#e9e5d6", 0, -0.008, 0, 0.003);
-  const nose = bx(g, 0.03, 0.012, 0.05, "#fbf9f1", 0, 0.012, 0.15, 0); nose.rotation.y = 0.0;
+  for (const sx of [-1, 1]) { const w = bx(g, 0.13, 0.004, 0.26, sheetMat(th, 1), sx * 0.065, 0.012, 0, 0.004); w.rotation.z = sx * -0.28; const st = bx(g, 0.03, 0.005, 0.2, th.accent, sx * 0.13, 0.03, 0, 0); st.rotation.z = sx * -0.28; }   // Dec 12 (H22): printed wings (paperplane226 product_generic 8: white wings were 60% of the object)
+  bx(g, 0.012, 0.045, 0.26, th.accent2, 0, -0.008, 0, 0.003);
+  const nose = bx(g, 0.03, 0.012, 0.05, th.accent, 0, 0.012, 0.15, 0); nose.rotation.y = 0.0;
   return g;
 };
 
 /** fold: a sheet is folded in half, the top corners fold in, a finger presses the edges flat, the sheet becomes a paper plane that the hand lifts */
 const fold: Body = (c, th, G, hero) => {
   const P = new Vec(0.0, TY, 0.6), HW = 0.17;
-  const base = bx(G, HW, 0.006, 0.3, "#f7f4ea", P.x - HW / 2, TY + 0.006, P.z, 0.006);
-  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, HW, 0.006, 0.3, "#fbf9f1", HW / 2, 0, 0, 0.006);
+  const base = bx(G, HW, 0.006, 0.3, sheetMat(th, 0), P.x - HW / 2, TY + 0.006, P.z, 0.006);
+  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, HW, 0.006, 0.3, sheetMat(th, 1), HW / 2, 0, 0, 0.006); flatBadge(hinge, th, 0.07, 0.0034, HW / 2, 0.08);
   const crease = bx(G, 0.006, 0.004, 0.3, th.accent, P.x, TY + 0.013, P.z, 0); crease.visible = false;
-  const flaps = [-1, 1].map((sx) => { const f = new THREE.Group(); f.position.set(P.x + sx * 0.045, TY + 0.016, P.z - 0.15); G.add(f); const b = bx(f, 0.085, 0.004, 0.11, "#eef2f7", 0, 0, 0.055, 0.004); b.rotation.y = sx * 0.4; return f; });
+  const flaps = [-1, 1].map((sx) => { const f = new THREE.Group(); f.position.set(P.x + sx * 0.045, TY + 0.016, P.z - 0.15); G.add(f); const b = bx(f, 0.085, 0.004, 0.11, sheetMat(th, 1), 0, 0, 0.055, 0.004); b.rotation.y = sx * 0.4; return f; });
   const plane = paperPlane(th); G.add(plane); plane.visible = false;
   return (t) => {
     const a = PI * 0.98 * seg(t, 0.2, 0.8);
     hinge.rotation.z = a; hinge.position.y = TY + 0.009 + 0.004 * Math.sin(a);
     crease.visible = t > 0.8 && t < 2.3;
     flaps.forEach((f, i) => { f.rotation.x = -PI * 0.97 * seg(t, 0.95 + i * 0.12, 1.4 + i * 0.12); });
-    const form = seg(t, 2.1, 2.5), lift = seg(t, 2.7, 3.2);
+    const form = seg(t, 2.1, 2.5), lift = seg(t, 2.7, 3.2) * (RIGS.has(hero) ? 0.3 : 1);   // H22: an insert lifts the finished plane a hand's width (the object's box stays compact: obj_small on the fold inserts)
     base.visible = hinge.visible = flaps[0].visible = flaps[1].visible = t < 2.3; for (const f of flaps) f.visible = t < 2.3;
     plane.visible = t >= 2.3; plane.scale.setScalar(0.6 + 0.4 * form); plane.position.set(P.x - 0.02, TY + 0.03 + 0.2 * lift, P.z - 0.02 * (1 - lift)); plane.rotation.set(-0.5 * lift, 0.0, 0);
     const press = seg(t, 1.5, 2.0);
@@ -594,10 +602,14 @@ const fold: Body = (c, th, G, hero) => {
   };
 };
 
-const FLY0 = new Vec(0.15, TY + 0.36, 0.5), LAND = new Vec(3.3, 0.04, 1.1), T_REL = 1.0, T_LAND = 2.7;
-const flightAt = (u: number): THREE.Vector3 => new Vec(mix(FLY0.x, LAND.x, u), mix(FLY0.y, LAND.y, Math.pow(u, 1.7)) + 0.45 * Math.sin(u * PI) * (1 - u * 0.5), mix(FLY0.z, LAND.z, u) + 0.08 * Math.sin(u * 9) * (1 - u));
+const FLY0 = new Vec(0.15, TY + 0.36, 0.5), LAND_FAR = new Vec(3.3, 0.04, 1.1), LAND_NEAR = new Vec(1.15, 0.05, 0.62), T_REL = 1.0, T_LAND_FAR = 2.7;
+// Dec 12 (H22, paperplane226: the near-wide result shows him at >= 25% of the frame, so the picture holds only ~1 m of flight beside him; the old 3.3 m flight left the frame and result_invisible / unsupported fired): a RESULT shot flies the plane a short arc to a landing beside him, paced over the seconds the shot really shows (arg.dur); the old long flight stays for an insert's looped wind-up
+const flightPath = (land: THREE.Vector3) => (u: number): THREE.Vector3 => new Vec(mix(FLY0.x, land.x, u), mix(FLY0.y, land.y, Math.pow(u, 1.7)) + 0.45 * Math.sin(u * PI) * (1 - u * 0.5), mix(FLY0.z, land.z, u) + 0.08 * Math.sin(u * 9) * (1 - u));
 /** throw: the hand picks the folded plane, winds up and releases it; the plane flies across the room along a trail and lands far away beside a tape measure */
 const thr: Body = (c, th, G, hero) => {
+  const ins = RIGS.has(hero);   // an insert only ever shows the pick-up and wind-up (looped); the release and flight are the wide result shot's
+  const LAND = ins ? LAND_FAR : LAND_NEAR, flightAt = flightPath(LAND), shotDur = Number((c.arg as { dur?: number } | undefined)?.dur) || 1.0;
+  const T_LAND = ins ? T_LAND_FAR : T_REL + Math.min(2.4, Math.max(1.1, shotDur + 0.35));
   const plane = paperPlane(th); G.add(plane);
   const trail = Array.from({ length: 18 }, () => { const m = mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: th.accent2, toneMapped: false }), 0, 0, 0); m.castShadow = false; m.visible = false; G.add(m); return m; });
   const tape = new THREE.Group(); G.add(tape); const tl = LAND.x - HERO_X0;
@@ -606,20 +618,49 @@ const thr: Body = (c, th, G, hero) => {
   const flag = th.num ? label(th.num, 0.5, 0.22, th.accent2, "#10131c", 150) : label("FAR", 0.4, 0.2, th.accent2, "#10131c", 150); flag.position.set(LAND.x, 0.35, LAND.z); G.add(flag); flag.visible = false;
   [tape, flag, ...trail].forEach((o) => o.traverse((q) => { q.userData.noBox = true; }));   // the flight trail, tape measure and flag are the RESULT shot's business: the insert's size/visibility rule is about the plane in the hand
   const wind = new Vec(0.0, 0, 0);
-  const ins = RIGS.has(hero);   // an insert only ever shows the pick-up and wind-up (looped); the release and flight are the wide result shot's
   return (t0) => {
     const t = ins ? (t0 % 1.0) : t0;
     const u = cl((t - T_REL) / (T_LAND - T_REL)), held = t < T_REL, tr = seg(t, T_LAND, T_LAND + 0.5);
     const pickU = seg(t, 0.0, 0.5), wind0 = seg(t, 0.5, 0.95);
     let hand = held ? lerpV(lerpV(new Vec(0.0, TY + 0.03, 0.6), new Vec(0.05, TY + 0.28, 0.45), pickU), new Vec(-0.2, TY + 0.4, 0.3), wind0) : lerpV(new Vec(0.15, TY + 0.36, 0.5), new Vec(0.35, TY + 0.4, 0.55), seg(t, T_REL, T_REL + 0.25));
-    if (ins) hand.y = TY + (hand.y - TY) * 0.3;   // the insert keeps the wind-up low, over the table, so the plane stays in frame
+    if (ins) { const b0 = new Vec(0.0, TY + 0.03, 0.6); hand = b0.clone().add(hand.clone().sub(b0).multiplyScalar(0.3)); hand.y = Math.max(hand.y, TY + 0.03); }   // the insert keeps the wind-up small and low, over the table (H22, paperplane226 obj_small 6-10% on every throw insert: a 0.4 m wind-up path made the fit frame 0.7 m for a 0.26 m plane)
     const pos = held ? hand.clone().add(new Vec(0, 0.03, 0.02)) : flightAt(u);
-    const ahead = flightAt(Math.min(1, u + 0.03)); plane.position.copy(pos);
+    const ahead = flightAt(Math.min(1, u + 0.03)); plane.position.copy(pos); plane.userData.noSupport = !held && u < 0.995;   // a plane in flight is held by nothing: probe.ts unsupported skips it until it lands (it is held in the hand before the release and rests on the floor after)
     plane.rotation.set(held ? -0.2 : Math.atan2(pos.y - ahead.y, 0.3) * 0.6, held ? 0 : Math.atan2(ahead.x - pos.x, ahead.z - pos.z) * 0.0 + PI / 2 - 0.0, 0);
     trail.forEach((m, i) => { const ui = u - (i + 1) * 0.045; m.visible = !held && ui > 0; if (m.visible) { m.position.copy(flightAt(ui)); m.scale.setScalar(Math.max(0.2, 1 - i / trail.length)); } });
     tape.scale.x = Math.max(0.001, tl * tr); tape.visible = t > T_LAND; flag.visible = t > T_LAND + 0.4; flag.scale.setScalar(Math.max(0.01, seg(t, T_LAND + 0.4, T_LAND + 0.8)));
     twoHands(hero, W(c, -0.25, TY + 0.06, 0.45), W(c, hand.x + 0.05, hand.y + 0.05, hand.z + 0.04));
     void wind;
+  };
+};
+
+/** blend (Dec 12, H22: a smoothie is blended, not poured): a blender with the brand's badge on its base, a clear jar of fruit and liquid, a lid. One hand holds the lid down, the other presses the power button; the fruit swirls and the jar fills with the smooth drink */
+const blender = (th: Required<HTheme>): { g: THREE.Group; jar: THREE.Group; lid: THREE.Group; liq: THREE.Mesh; fruit: THREE.Mesh[]; btn: THREE.Mesh } => {
+  const g = new THREE.Group(), BASE = "#2b2d38";
+  cy(g, 0.13, 0.12, BASE, 0, 0.06, 0, 0.01, 0.115);                                                  // the motor base: wider at the bottom
+  cy(g, 0.133, 0.03, th.accent, 0, 0.06, 0, 0, 0.1185);                                              // a brand-colour ring round it
+  for (const sz of [-1, 1]) { const b = badge(th, 0.07, false); b.position.set(0, 0.07, sz * 0.127); b.rotation.y = sz > 0 ? 0 : PI; b.castShadow = false; g.add(b); }
+  const btn = bx(g, 0.04, 0.02, 0.02, th.accent2, 0.05, 0.1, 0.108, 0.004);                          // the power button, on the front of the base
+  bx(g, 0.03, 0.014, 0.018, "#cdd1de", -0.015, 0.1, 0.112, 0.003);
+  const jar = new THREE.Group(); jar.position.y = 0.12; g.add(jar);
+  const glass = mesh(new THREE.CylinderGeometry(0.1, 0.075, 0.3, 20, 1, true), new THREE.MeshToonMaterial({ color: "#d8f0f8", transparent: true, opacity: 0.35, side: THREE.DoubleSide }), 0, 0.15, 0); jar.add(glass);
+  cy(jar, 0.075, 0.015, "#cfe7ee", 0, 0.0075, 0, 0);
+  const liq = cy(jar, 0.0795, 0.2, th.liquid, 0, 0.1, 0, 0.004, 0.0925); liq.name = "liquid";           // the drink inside the jar (clear glass: the liquid, fruit and lid are the object's colours)
+  const fruit: THREE.Mesh[] = [th.accent2, "#ffd23f", "#7ac74f", "#e0607e", "#ffffff"].map((col, i) => { const m = mesh(new THREE.SphereGeometry(0.026, 10, 8), toonMat(col), 0, 0.1, 0); m.userData.fruit = i; jar.add(m); return m; });
+  const lid = new THREE.Group(); jar.add(lid); lid.position.y = 0.3; cy(lid, 0.1, 0.035, th.accent, 0, 0.0175, 0, 0.006, 0.104); cy(lid, 0.032, 0.035, th.mat, 0, 0.05, 0, 0.004);
+  return { g, jar, lid, liq, fruit, btn };
+};
+const blend: Body = (c, th, G, hero) => {
+  const B = new Vec(0.0, TY, 0.6), bl = blender(th); bl.g.position.copy(B); G.add(bl.g);
+  const smooth = new THREE.Color(th.liquid), chunky = new THREE.Color(mixc(th.liquid, "#ffffff", 0.35));
+  return (t) => {
+    const lidUp = 0.26 * (1 - seg(t, 0.15, 0.55)), press = Math.sin(cl((t - 0.6) / 0.35) * PI), sw = Math.max(0, t - 0.7);
+    bl.lid.position.y = 0.3 + lidUp; bl.btn.position.y = 0.1 - 0.012 * (t > 0.6 && t < 0.95 ? press : 0);
+    const mixd = seg(t, 0.8, 2.6);      // the fruit is chopped smaller and smaller, the drink goes smooth
+    bl.fruit.forEach((f, i) => { const a = sw * (9 + i * 1.3) + i * 1.26, r = 0.072 + 0.012 * (i % 2); f.position.set(Math.cos(a) * r, 0.07 + 0.07 * ((i * 0.37 + sw * 0.4) % 1), Math.sin(a) * r); f.scale.setScalar(Math.max(0.12, 1 - 0.88 * mixd)); });
+    (bl.liq.material as THREE.MeshToonMaterial).color.copy(chunky).lerp(smooth, mixd); bl.liq.scale.y = 0.85 + 0.15 * seg(t, 0.0, 0.5);
+    const lidHand = new Vec(B.x - 0.01, TY + 0.12 + 0.3 + lidUp + 0.045, B.z), btnHand = new Vec(B.x + 0.05, TY + 0.1 + (t < 0.95 ? 0.07 * (1 - press) : 0), B.z + 0.115);   // one hand inside the lid's box (pressing it down), the other ON the button and staying there while it runs
+    twoHands(hero, W(c, lidHand.x, lidHand.y, lidHand.z), W(c, btnHand.x, btnHand.y, btnHand.z));
   };
 };
 
@@ -720,7 +761,7 @@ const open: Body = (c, th, G, hero) => {
 
 /** write: the pen travels along lines on a sheet (ink lines appear behind it), the other hand holds the paper; a tick at the end */
 const write: Body = (c, th, G, hero) => {   // Dec 11 (H12, tea228 shot 16: a 1.4 cm note sheet INSIDE a 2 cm tray slab, so the picture showed an empty tray and a pen): on a tray / cutting board the whole note (sheet, pen, timer) rests on the surface's top, 1.6 cm up (TYW)
-  const TYW = TY + (th.surf === "tray" || th.surf === "board" ? 0.016 : 0);
+  const TYW = TY;      // H22: make() lifts the whole step (objects + hands) onto a tray / board surface now (c.lift), for every act
   const M = 0.68, P = new Vec(-0.02, TYW, 0.6), sub  /* Dec 9: a real note pad, not a poster: a smaller sheet lets the camera sit nearer, so the hands are big in the frame (forearm_long) */ = subOf(c, "write");
   const timeSub = sub === "time";
   const parts: THREE.Object3D[] = [];   // the note's own pieces: hidden in the timer insert (Dec 10, tea17 shot 18: a white sheet on a cream tray was invisible but still counted in the object's box, so a 4% timer passed obj_small and no hand touched it)
@@ -753,7 +794,7 @@ const write: Body = (c, th, G, hero) => {   // Dec 11 (H12, tea228 shot 16: a 1.
   };
 };
 
-const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
+const BODY: Record<string, { body: Body; view: string }> = { fold: { body: fold, view: "acthI" }, throw: { body: thr, view: "acthI" }, cook: { body: cook, view: "acthI" }, pour: { body: pour, view: "acthI" }, blend: { body: blend, view: "acthI" }, stack: { body: stack, view: "acthI" }, tap: { body: tap, view: "acthI" },
   press: { body: press, view: "acthI" }, hide: { body: hide, view: "acthI" }, open: { body: open, view: "acthI" }, write: { body: write, view: "acthI" }, serve: { body: serve, view: "acthI" } };
 
 /** Round 3: nothing between the camera and the hands / object may cover more than ~3% of the frame (the sum stays under 8%): scenery in front of the hero is hidden for this shot's camera (arg.cam = [from, to, look], hero-relative). Returns how many were hidden. */
@@ -891,7 +932,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     RIGS.set(hero, ir);
   }
   // the step's objects live in G2, drawn ks times bigger about the work point (the hands' targets use the same scale: W), and slide INTO the frame where the hands already are
-  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.position.z += DZ; G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
+  // Dec 12 (H22, paperplane226 object_buried 100% / 82%: a sheet 6 mm thick INSIDE a 2 cm tray slab): on a tray / cutting board EVERY act's objects and hands rest on the surface's top (1.6 cm up), not only the write act's note
+  const LIFT = th.surf === "tray" || th.surf === "board" ? 0.016 : 0; (c as unknown as { lift: number }).lift = LIFT;
+  const G2 = new THREE.Group(); G2.scale.setScalar(ks); G2.position.copy(P0).multiplyScalar(1 - ks); G2.position.z += DZ; G2.position.y += LIFT; G2.userData.stepObj = true; G2.userData.tableY = c.heroAt[1] + TY; parent.add(G2); (c as unknown as { G2: THREE.Object3D }).G2 = G2;
   const run = BODY[name].body(c, th, G2, hero), numS = G.userData.num as THREE.Object3D | undefined; let base = G2.position.clone();
   const entry = G2;
   if (!insert || (c.arg as { room?: boolean } | undefined)?.room !== false) cull(c, G, entry);
