@@ -1,0 +1,276 @@
+{
+ "id": "250",
+ "slug": "live-osaka",
+ "company": "Naomi Osaka",
+ "format": "live",
+ "story_mode": "live",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "clean_navy",
+ "status": "draft",
+ "length_test": "long",
+ "score": 86,
+ "title": "You're Naomi Osaka: $37.4 Million in One Year",
+ "name_card": "You are Naomi Osaka",
+ "name_sub": "Tennis player",
+ "description": "In this Live It Short you are Naomi Osaka. Wikipedia credits Forbes data that she earned 37.4 million dollars in 2020, including 34 million dollars from endorsements, the most any woman athlete had earned in a single year. She beat her idol Serena Williams in the 2018 US Open final for her first Grand Slam title, became world number one on January 28, 2019, and won four Grand Slam singles titles in all (US Open 2018 and 2020, Australian Open 2019 and 2021). Not financial advice.\n\nSources:\n- Wikipedia: Naomi Osaka: https://en.wikipedia.org/wiki/Naomi_Osaka\n- Forbes: highest-paid female athletes: https://www.forbes.com/sites/kurtbadenhausen/\n\n#shorts #howtheymakemoney",
+ "tags": [
+  "naomi osaka",
+  "tennis",
+  "live-it",
+  "you-are",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HER LOCKER ROOM",
+ "loop": "So next time you pick up a racket, remember:",
+ "cta": "Trophies or deals? Pick one.",
+ "cta_question": "Trophies or deals?",
+ "first_comment": "Deals for me: 34 of her 37.4 million dollars in 2020 came from endorsements. Which one for you?",
+ "sources": [
+  {
+   "title": "Wikipedia: Naomi Osaka",
+   "url": "https://en.wikipedia.org/wiki/Naomi_Osaka"
+  },
+  {
+   "title": "Forbes: highest-paid female athletes",
+   "url": "https://www.forbes.com/sites/kurtbadenhausen/"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "brand": {
+  "name": "OSAKA",
+  "colors": [
+   "#e8262e",
+   "#1a2a5a",
+   "#ffffff"
+  ],
+  "props": [
+   "tennisracket"
+  ],
+  "wall_text": [
+   "OSAKA"
+  ],
+  "hq": "locker_room",
+  "centerpiece": "trophy",
+  "hq_details": [
+   "k_arena_banner"
+  ],
+  "symbol": "ball"
+ },
+ "hero": {
+  "skin": "b07850",
+  "hair": "ponytail",
+  "hair_color": "1a1210",
+  "outfit": "hoodie",
+  "shirt": "e8262e",
+  "pants": "1a2a5a",
+  "trim": "ffffff",
+  "shoes": "ffffff",
+  "height": 1.0
+ },
+ "scenes": [
+  {
+   "narration": "You're Naomi Osaka, and you earn 37.4 million dollars in one year.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "count_cash",
+     "card": {
+      "text": "$37.4 MILLION",
+      "kind": "screen",
+      "sub": "2020, FORBES"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 2018 you face your idol, Serena Williams, in the US Open final.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "tennis_forehand",
+     "card": {
+      "text": "2018",
+      "kind": "flip",
+      "sub": "US OPEN FINAL"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "You beat her, and you lift your first Grand Slam trophy.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "raise_trophy"
+    }
+   ]
+  },
+  {
+   "narration": "In 2019 you win the Australian Open and become world number one.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "tennis_serve",
+     "card": {
+      "text": "WORLD NO. 1",
+      "kind": "sign",
+      "sub": "JANUARY 2019"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "You add the 2020 US Open and the 2021 Australian Open, four majors in all.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "tennis_backhand",
+     "card": {
+      "text": "4 MAJORS",
+      "kind": "screen",
+      "sub": "GRAND SLAM TITLES"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "But 34 million dollars of your 37.4 million comes from endorsement deals.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "b07850",
+     "hair": "ponytail",
+     "hair_color": "1a1210",
+     "outfit": "hoodie",
+     "shirt": "e8262e",
+     "pants": "1a2a5a",
+     "trim": "ffffff",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "sign_contract",
+     "card": {
+      "text": "$34 MILLION",
+      "kind": "sign",
+      "sub": "FROM ENDORSEMENTS"
+     }
+    }
+   ]
+  }
+ ]
+}

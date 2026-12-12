@@ -40,5 +40,23 @@
     "brand": "HARPO",
     "kit": "film",
     "variant": 0
+  },
+  {
+    "script_id": "250",
+    "brand": "OSAKA",
+    "kit": "locker",
+    "variant": 4
+  },
+  {
+    "script_id": "251",
+    "brand": "PARTON",
+    "kit": "music",
+    "variant": 1
+  },
+  {
+    "script_id": "252",
+    "brand": "NASA",
+    "kit": "tech",
+    "variant": 1
   }
 ]

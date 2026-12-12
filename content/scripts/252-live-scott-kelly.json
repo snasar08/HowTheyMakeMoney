@@ -1,0 +1,276 @@
+{
+ "id": "252",
+ "slug": "live-scott-kelly",
+ "company": "Scott Kelly",
+ "format": "live",
+ "story_mode": "live",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "clean_navy",
+ "status": "draft",
+ "length_test": "long",
+ "score": 86,
+ "title": "You're Scott Kelly: 340 Days in Space",
+ "name_card": "You are Scott Kelly",
+ "name_sub": "NASA astronaut",
+ "description": "In this Live It Short you are NASA astronaut Scott Kelly. He launched on March 27, 2015 and landed on March 1, 2016: 340 days in a row aboard the International Space Station with cosmonaut Mikhail Kornienko, a record for an American astronaut. The crew ran almost 400 investigations, and his identical twin brother Mark Kelly stayed on Earth as a comparison subject in the NASA Twins Study. Across four flights he spent 520 days in space, the most of any American astronaut. Not financial advice.\n\nSources:\n- Wikipedia: Scott Kelly: https://en.wikipedia.org/wiki/Scott_Kelly_(astronaut)\n- Space.com: Scott Kelly biography: https://www.space.com/32907-scott-kelly-astronaut-biography.html\n- Christian Science Monitor: 340 days in space: https://m.csmonitor.com/Science/2016/0302/After-a-record-340-days-in-space-Scott-Kelly-returns-to-Earth\n\n#shorts #howtheymakemoney",
+ "tags": [
+  "scott kelly",
+  "astronaut",
+  "space",
+  "live-it",
+  "you-are",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HIS MISSION CONTROL",
+ "loop": "So next time you look up at the night sky, remember:",
+ "cta": "Space or Earth? Pick one.",
+ "cta_question": "Space or Earth?",
+ "first_comment": "Space for me: 340 days in a row while his twin brother stayed on Earth. Would you go?",
+ "sources": [
+  {
+   "title": "Wikipedia: Scott Kelly",
+   "url": "https://en.wikipedia.org/wiki/Scott_Kelly_(astronaut)"
+  },
+  {
+   "title": "Space.com: Scott Kelly biography",
+   "url": "https://www.space.com/32907-scott-kelly-astronaut-biography.html"
+  },
+  {
+   "title": "Christian Science Monitor: 340 days in space",
+   "url": "https://m.csmonitor.com/Science/2016/0302/After-a-record-340-days-in-space-Scott-Kelly-returns-to-Earth"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "brand": {
+  "name": "NASA",
+  "colors": [
+   "#1a3a8a",
+   "#e8262e",
+   "#ffffff"
+  ],
+  "props": [
+   "laptop"
+  ],
+  "wall_text": [
+   "NASA"
+  ],
+  "hq": "tech_office",
+  "centerpiece": "globe",
+  "hq_details": [
+   "k_arena_banner"
+  ],
+  "symbol": "chip"
+ },
+ "hero": {
+  "skin": "e8b48a",
+  "hair": "buzz",
+  "hair_color": "d8d8d8",
+  "outfit": "tee",
+  "shirt": "1a3a8a",
+  "pants": "1a3a8a",
+  "trim": "e8262e",
+  "shoes": "ffffff",
+  "height": 1.0
+ },
+ "scenes": [
+  {
+   "narration": "You're Scott Kelly, and you spend 340 days in space in a row.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "code_screens",
+     "card": {
+      "text": "340 DAYS",
+      "kind": "screen",
+      "sub": "IN A ROW"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 2015 you fly up to the International Space Station.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "point_map",
+     "card": {
+      "text": "2015",
+      "kind": "flip",
+      "sub": "LAUNCH"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "You share the station with cosmonaut Mikhail Kornienko the whole time.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "happy",
+     "act": "handshake_deal"
+    }
+   ]
+  },
+  {
+   "narration": "Your crew runs almost 400 experiments, and you are one of them.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "type_code",
+     "card": {
+      "text": "ALMOST 400",
+      "kind": "screen",
+      "sub": "EXPERIMENTS"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Your identical twin, Mark, stays on Earth so scientists can compare your bodies.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "sign_contract"
+    }
+   ]
+  },
+  {
+   "narration": "In 2016 you land, and across four flights you have spent 520 days in space.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "e8b48a",
+     "hair": "buzz",
+     "hair_color": "d8d8d8",
+     "outfit": "tee",
+     "shirt": "1a3a8a",
+     "pants": "1a3a8a",
+     "trim": "e8262e",
+     "shoes": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "raise_trophy",
+     "card": {
+      "text": "520 DAYS",
+      "kind": "screen",
+      "sub": "IN SPACE, ALL FLIGHTS"
+     }
+    }
+   ]
+  }
+ ]
+}

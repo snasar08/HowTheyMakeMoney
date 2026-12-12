@@ -1,0 +1,277 @@
+{
+ "id": "251",
+ "slug": "live-dolly",
+ "company": "Dolly Parton",
+ "format": "live",
+ "story_mode": "live",
+ "visual_style": "lowpoly",
+ "hook_style": "surprise",
+ "title_style": "number",
+ "theme": "clean_navy",
+ "status": "draft",
+ "length_test": "long",
+ "score": 86,
+ "title": "You're Dolly Parton: Why Say No to Elvis?",
+ "name_card": "You are Dolly Parton",
+ "name_sub": "Singer and songwriter",
+ "description": "In this Live It Short you are Dolly Parton. In 1974 she wrote I Will Always Love You and it reached number one on the country chart. Elvis Presley wanted to record it, but his manager asked her to sign over half the publishing rights. She refused, and Wikipedia credits that decision with earning her many millions in royalties when Whitney Houston's version on The Bodyguard soundtrack became a giant hit in 1992. Not financial advice.\n\nSources:\n- Wikipedia: Dolly Parton: https://en.wikipedia.org/wiki/Dolly_Parton\n- Wikipedia: I Will Always Love You: https://en.wikipedia.org/wiki/I_Will_Always_Love_You\n\n#shorts #howtheymakemoney",
+ "tags": [
+  "dolly parton",
+  "music",
+  "live-it",
+  "you-are",
+  "famous",
+  "shorts"
+ ],
+ "images": {},
+ "hud_label": "HER STUDIO",
+ "loop": "So next time someone asks for half of your idea, remember:",
+ "cta": "Say no or say yes? Pick one.",
+ "cta_question": "Say no or say yes?",
+ "first_comment": "Say no for me: Elvis wanted half of the rights and she kept all of them. Would you?",
+ "sources": [
+  {
+   "title": "Wikipedia: Dolly Parton",
+   "url": "https://en.wikipedia.org/wiki/Dolly_Parton"
+  },
+  {
+   "title": "Wikipedia: I Will Always Love You",
+   "url": "https://en.wikipedia.org/wiki/I_Will_Always_Love_You"
+  }
+ ],
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "brand": {
+  "name": "PARTON",
+  "colors": [
+   "#f06aa8",
+   "#5a2a7a",
+   "#f4d58a"
+  ],
+  "props": [
+   "guitar"
+  ],
+  "wall_text": [
+   "PARTON"
+  ],
+  "hq": "studio",
+  "centerpiece": "trophy",
+  "hq_details": [
+   "k_arena_banner"
+  ],
+  "symbol": "note"
+ },
+ "hero": {
+  "skin": "f0c8a0",
+  "hair": "long",
+  "hair_color": "e8d090",
+  "outfit": "dress",
+  "shirt": "f06aa8",
+  "pants": "5a2a7a",
+  "trim": "f4d58a",
+  "shoes": "f4d58a",
+  "height": 0.95
+ },
+ "scenes": [
+  {
+   "narration": "You're Dolly Parton, and Elvis Presley wants half of your song.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "handshake_deal",
+     "card": {
+      "text": "HALF",
+      "kind": "sign",
+      "sub": "OF THE PUBLISHING"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 1974 you write I Will Always Love You, and it hits number one on the country chart.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "guitar",
+     "card": {
+      "text": "1974",
+      "kind": "flip",
+      "sub": "NUMBER ONE"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Elvis wants to sing it, but his manager asks for half of the publishing.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "shock",
+     "act": "sign_contract",
+     "view": "face"
+    }
+   ]
+  },
+  {
+   "narration": "You say no, and the whole song stays yours.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "raise_trophy",
+     "card": {
+      "text": "100%",
+      "kind": "sign",
+      "sub": "YOURS"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "In 1992 Whitney Houston sings it for The Bodyguard, and it becomes a giant hit.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "laugh",
+     "act": "sing_stage",
+     "card": {
+      "text": "1992",
+      "kind": "flip",
+      "sub": "THE BODYGUARD"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Because you said no, the song pays you many millions in royalties.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "studio",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "f0c8a0",
+     "hair": "long",
+     "hair_color": "e8d090",
+     "outfit": "dress",
+     "shirt": "f06aa8",
+     "pants": "5a2a7a",
+     "trim": "f4d58a",
+     "shoes": "f4d58a",
+     "height": 0.95
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "beat": "walk",
+     "mood": "proud",
+     "act": "count_cash",
+     "card": {
+      "text": "MILLIONS",
+      "kind": "screen",
+      "sub": "IN ROYALTIES"
+     }
+    }
+   ]
+  }
+ ]
+}
