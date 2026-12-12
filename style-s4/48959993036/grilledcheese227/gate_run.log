@@ -1,0 +1,331 @@
+[toon] director: script, 7 sentences
+[plan] content/scripts/227-hands-grilled-cheese.json: planned with the current planner (22 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 6 s of 3000 s
+planpix 12 frames: bundle 26.2s, page+frames 88.2s
+planpix 16 frames: bundle 38.1s, page+frames 111.0s
+planpix 16 frames: bundle 42.0s, page+frames 110.4s
+[plan_pix] 22 of 22 shots drawn in 153.0 s: plan-time fails [(2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'repeated_shot'), (4, 'arm_floating'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_buried'), (4, 'object_cut'), (5, 'object_buried'), (6, 'idle_hands'), (6, 'object_cut'), (6, 'product_generic'), (8, 'repeated_object'), (9, 'hands_unlevel'), (9, 'object_buried'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'repeated_shot'), (11, 'hands_unlevel'), (12, 'idle_hands'), (12, 'near_intrusion'), (12, 'obj_occluded'), (12, 'obj_small'), (12, 'object_cut'), (13, 'hands_unlevel'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'obj_occluded'), (14, 'object_cut'), (15, 'hands_empty'), (15, 'obj_occluded'), (15, 'obj_small'), (15, 'object_cut'), (15, 'product_generic'), (15, 'repeated_shot'), (17, 'idle_hands'), (17, 'near_intrusion'), (17, 'obj_occluded'), (17, 'object_cut'), (17, 'repeated_object'), (19, 'arm_floating'), (19, 'forearm_long'), (19, 'idle_hands'), (19, 'obj_occluded'), (19, 'obj_small'), (19, 'object_cut'), (19, 'product_generic'), (19, 'repeated_object'), (20, 'hand_giant'), (20, 'hands_empty'), (20, 'obj_small'), (20, 'object_cut'), (20, 'product_generic'), (20, 'repeated_object'), (21, 'repeated_shot'), (21, 'result_invisible')]
+planpix 36 frames: bundle 0.8s, page+frames 251.9s
+planpix 36 frames: bundle 0.9s, page+frames 279.5s
+planpix 36 frames: bundle 0.8s, page+frames 283.0s
+planpix 36 frames: bundle 1.0s, page+frames 244.6s
+planpix 36 frames: bundle 0.9s, page+frames 242.9s
+planpix 36 frames: bundle 1.3s, page+frames 255.3s
+planpix 36 frames: bundle 0.9s, page+frames 180.1s
+planpix 32 frames: bundle 1.3s, page+frames 153.8s
+[plan_pix] repair pass 0: targets [2, 4, 5, 8, 9, 10, 12, 14, 15, 17, 19, 20, 21, 0, 3, 1, 6, 7, 11] (13 failing), 142 candidates asked, 142 drawn, plan fails 17 (8 a shot, est 1071 s of 1236 s)
+[plan_pix] pass 0: repaired [0, 6, 10, 17, 20]; plan fails now [(4, 'near_intrusion'), (4, 'object_buried'), (5, 'object_buried'), (9, 'object_buried'), (12, 'near_intrusion'), (14, 'near_intrusion'), (17, 'repeated_object'), (19, 'forearm_long'), (19, 'repeated_object'), (20, 'repeated_object'), (21, 'repeated_shot')]
+planpix 36 frames: bundle 0.8s, page+frames 254.2s
+planpix 36 frames: bundle 0.8s, page+frames 263.6s
+planpix 36 frames: bundle 0.8s, page+frames 267.3s
+[plan_pix] repair pass 1: targets [4, 5, 9, 12, 14, 17, 19, 20, 21, 2, 0, 3, 1, 7, 10] (9 failing), 54 candidates asked, 54 drawn, plan fails 11 (3 a shot, est 357 s of 515 s)
+[plan_pix] pass 1: repaired [0, 6, 10, 17, 20]; plan fails now [(4, 'near_intrusion'), (4, 'object_buried'), (5, 'object_buried'), (9, 'object_buried'), (12, 'near_intrusion'), (14, 'near_intrusion'), (17, 'repeated_object'), (19, 'forearm_long'), (19, 'repeated_object'), (20, 'repeated_object'), (21, 'repeated_shot')]
+[budget] plan_pix done: 1152 s of 3000 s
+bundle 5.0s
+bundle 5.2s
+bundle 5.3s
+still 17 17.1s
+still 13 20.3s
+still 30 20.0s
+still 42 17.8s
+still 79 19.4s
+still 34 19.7s
+still 69 19.8s
+still 123 19.5s
+still 57 21.1s
+still 94 19.7s
+still 164 20.5s
+still 81 20.6s
+still 126 23.2s
+still 205 21.2s
+still 104 21.8s
+still 164 20.2s
+still 253 18.7s
+still 126 18.7s
+bundle 4.7s
+still 30 8.2s
+still 75 8.3s
+still 116 8.6s
+still 156 7.6s
+bundle 5.4s
+bundle 5.7s
+bundle 5.7s
+still 24 20.8s
+still 31 21.6s
+still 14 23.2s
+still 83 19.5s
+still 65 21.4s
+still 38 22.3s
+still 106 19.7s
+still 135 20.5s
+still 62 23.5s
+still 147 19.8s
+still 187 20.7s
+still 86 21.3s
+still 188 19.2s
+still 239 18.4s
+still 110 19.1s
+still 229 19.2s
+still 291 20.4s
+bundle 6.3s
+still 134 18.2s
+bundle 6.4s
+still 24 14.5s
+still 24 13.6s
+still 64 12.8s
+still 65 13.1s
+still 106 12.5s
+still 104 14.9s
+still 147 11.4s
+still 144 16.6s
+still 188 13.9s
+still 184 10.9s
+still 224 7.9s
+bundle 5.6s
+bundle 5.7s
+bundle 5.7s
+still 24 16.5s
+still 14 21.5s
+still 31 23.0s
+still 65 19.3s
+still 83 20.0s
+still 38 23.4s
+still 106 20.2s
+still 62 20.0s
+still 135 22.2s
+still 147 20.1s
+still 187 20.9s
+still 86 22.1s
+still 188 20.4s
+still 239 18.6s
+still 110 20.9s
+still 229 20.3s
+still 291 18.4s
+bundle 7.2s
+still 134 18.9s
+bundle 5.1s
+still 24 13.8s
+still 24 12.7s
+still 64 12.7s
+still 65 12.8s
+still 104 13.8s
+still 106 13.4s
+still 144 13.0s
+still 147 13.2s
+still 184 11.7s
+still 188 13.3s
+still 224 9.6s
+bundle 5.2s
+bundle 5.5s
+bundle 5.5s
+still 31 17.9s
+still 24 19.2s
+still 24 20.5s
+still 83 20.1s
+still 65 19.3s
+still 65 19.6s
+still 135 19.3s
+still 106 19.1s
+still 106 19.0s
+still 147 17.2s
+still 187 24.4s
+still 147 24.2s
+still 188 19.4s
+still 239 19.1s
+still 188 19.5s
+still 229 18.7s
+still 291 20.0s
+still 229 17.8s
+bundle 7.6s
+bundle 4.4s
+still 24 12.6s
+still 24 12.4s
+still 64 12.9s
+still 65 12.3s
+still 104 15.0s
+still 106 13.8s
+still 144 12.9s
+still 147 13.0s
+still 184 12.9s
+still 188 12.7s
+still 224 8.8s
+bundle 5.4s
+bundle 5.5s
+bundle 5.6s
+still 13 19.6s
+still 14 21.5s
+still 14 22.4s
+still 36 20.5s
+still 46 21.1s
+still 38 20.8s
+still 59 19.7s
+still 84 20.3s
+still 62 21.1s
+still 82 18.4s
+still 122 18.1s
+still 86 19.1s
+still 160 14.8s
+still 110 13.4s
+bundle 3.0s
+still 22 8.0s
+still 62 7.6s
+[shot_search] round 0: 22 candidates (22 rendered, 0 cached, 0 failed), unresolved [4, 17, 19, 20, 21]
+[shot_search] round 1: 29 candidates (51 rendered, 0 cached, 0 failed), unresolved [4, 17, 19, 20, 21]
+[shot_search] round 2: 29 candidates (80 rendered, 0 cached, 0 failed), unresolved [15, 17, 19, 20, 21]
+[shot_search] round 3: 29 candidates (109 rendered, 0 cached, 0 failed), unresolved [15, 17, 19, 20, 21]
+[shot_search] joint: partner 4 -> candidate 1: unresolved [17, 19, 20, 21]
+[shot_search] replan 0: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [17, 19, 20, 21] -> [4, 17, 19, 20, 21] (score (4, 4, 5) -> (5, 4, 6))
+[shot_search] replan 1: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [17, 19, 20, 21] -> [4, 17, 19, 20, 21] (score (4, 4, 5) -> (5, 4, 6))
+[shot_search] replan 2: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [17, 19, 20, 21] -> [4, 17, 19, 20, 21] (score (4, 4, 5) -> (5, 4, 6))
+[shot_search] {"changed": [], "unresolved": [17, 19, 20, 21], "rounds": 4, "renders": 125, "cached": 0, "failed": 0, "seconds": 919.0, "per_still": 18.8}
+[budget] search done: 2071 s of 3000 s
+bundle 3.0s
+still 5 8.5s
+still 13 8.5s
+still 27 8.2s
+still 34 7.8s
+still 48 8.1s
+still 57 8.4s
+still 73 7.9s
+still 81 8.0s
+still 96 8.5s
+still 104 8.6s
+still 119 7.8s
+still 126 7.9s
+still 141 7.7s
+still 151 7.6s
+still 168 7.7s
+still 176 7.7s
+still 193 8.2s
+still 203 8.1s
+still 220 7.7s
+still 228 7.6s
+still 247 8.8s
+still 260 8.9s
+still 285 7.7s
+still 298 7.7s
+still 326 8.0s
+still 344 8.2s
+still 376 7.9s
+still 393 8.0s
+still 423 7.6s
+still 437 7.5s
+still 464 8.4s
+still 478 8.5s
+still 505 7.5s
+still 519 7.4s
+still 549 7.4s
+still 567 7.6s
+still 600 7.9s
+still 618 7.6s
+still 649 7.5s
+still 663 7.7s
+still 690 7.9s
+still 704 7.9s
+still 730 7.2s
+still 744 7.0s
+[gates] round 0: fails [('object_buried', 4), ('object_buried', 15), ('forearm_long', 19), ('product_generic', 20), ('repeated_shot', 21), ('repeated_shot', 17), ('repeated_shot', 19), ('repeated_shot', 20)] -> autofix ['shot 4: camera -> acthIf', 'shot 15: camera -> acthIf', 'shot 17: work surface -> mat + place -> table, table layout rect (a repeated insert: the surround changes, not only the camera)', 'shot 19: work surface -> cloth + backdrop -> #7a4b22 + place -> shelf, table layout L (a repeated insert: the surround changes, not only the camera)', 'shot 20: work surface -> wood + backdrop -> #f2a900 + place -> counter, table layout L (a repeated insert: the surround changes, not only the camera)', 'shot 21: table layout -> round (same place + table look + side as another mid)', 'shot 17: candidate 0 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', "shot 17: candidate 1 refused (a plan rule breaks: [('insert acthIF is within # deg azimuth of the previous insert acthIf', 17), ('repeated_composition', 21)])", "shot 17: candidate 2 refused (a plan rule breaks: [('insert acthIF is within # deg azimuth of the previous insert acthIf', 17), ('repeated_composition', 21)])", 'shot 17: candidate 3 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 19: candidate 0 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 19: candidate 1 refused (a plan rule breaks: [("insert backdrop #f#a# repeats the previous insert\'s", 20), (\'insert on mat from a three-quarter angle, the same surface + angle as \', 19)])', 'shot 19: candidate 2 refused (a plan rule breaks: [("insert backdrop #f#a# repeats the previous insert\'s", 20), (\'insert on mat from a three-quarter angle, the same surface + angle as \', 19)])', 'shot 19: candidate 3 refused (a plan rule breaks: [("insert backdrop #f#a# repeats the previous insert\'s", 20), (\'insert on mat from a three-quarter angle, the same surface + angle as \', 19)])', 'shot 20: candidate 0 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', "shot 20: candidate 1 refused (a plan rule breaks: [('insert on mat from a three-quarter angle, the same surface + angle as ', 20), ('repeated_composition', 21)])", "shot 20: candidate 2 refused (a plan rule breaks: [('insert on mat from a three-quarter angle, the same surface + angle as ', 20), ('repeated_composition', 21)])", "shot 20: candidate 3 refused (a plan rule breaks: [('insert on mat from a three-quarter angle, the same surface + angle as ', 20), ('repeated_composition', 21)])", 'shot 21: candidate 0 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 21: candidate 1 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 21: candidate 2 refused (a plan rule breaks: [("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 21: candidate 3 refused (a plan rule breaks: [("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])']
+bundle 2.9s
+still 5 8.2s
+still 13 8.2s
+still 27 7.7s
+still 34 7.8s
+still 48 8.1s
+still 57 8.1s
+still 73 7.7s
+still 81 7.6s
+still 96 8.7s
+still 104 8.8s
+still 119 7.3s
+still 126 7.4s
+still 141 7.3s
+still 151 7.3s
+still 168 7.2s
+still 176 7.2s
+still 193 7.7s
+still 203 7.8s
+still 220 7.2s
+still 228 7.3s
+still 247 8.4s
+still 260 8.5s
+still 285 7.2s
+still 298 7.3s
+still 326 7.7s
+still 344 7.6s
+still 376 7.5s
+still 393 7.6s
+still 423 7.2s
+still 437 7.1s
+still 464 9.0s
+still 478 9.5s
+still 505 7.3s
+still 519 7.1s
+still 549 7.2s
+still 567 7.1s
+still 600 7.2s
+still 618 7.3s
+still 649 7.4s
+still 663 7.6s
+still 690 7.3s
+still 704 7.2s
+still 730 7.0s
+still 744 6.9s
+[budget] gate done: 2763 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "object_buried",
+   "shot": 15,
+   "frame": 464,
+   "detail": "57% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 19,
+   "frame": 649,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (14% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 549,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 649,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 730,
+   "detail": "same composition as shot 5 (looks like shot 5): his head box (0.4, 0.34, 0.21) vs (-0.14, 0.34, 0.24) mirror-folded, camera 8 vs 9 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 6,
+  "jersey_colour_warnings": 0
+ }
+}

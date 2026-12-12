@@ -1,0 +1,58 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "object_buried",
+   "shot": 15,
+   "frame": 464,
+   "detail": "57% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 19,
+   "frame": 649,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (14% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 549,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 649,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.388 / 0.388 m, width 0.69 / 0.69 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 15 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 730,
+   "detail": "same composition as shot 5 (looks like shot 5): his head box (0.4, 0.34, 0.21) vs (-0.14, 0.34, 0.24) mirror-folded, camera 8 vs 9 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 6,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
