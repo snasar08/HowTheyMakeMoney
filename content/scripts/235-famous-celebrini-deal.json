@@ -1,0 +1,341 @@
+{
+  "id": "235",
+  "slug": "famous-celebrini-deal",
+  "company": "Macklin Celebrini",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "statement",
+  "theme": "clean_navy",
+  "status": "ready",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "score": 88,
+  "length_test": "long",
+  "title": "The Richest NHL Deal Pays Nothing Yet",
+  "name_card": "Macklin Celebrini",
+  "name_sub": "Sharks captain",
+  "angle": "The richest per-year contract in NHL history has not paid him a cent yet: it starts in 2027-28, so this season he still plays on his rookie deal, a calendar gap most money channels skip.",
+  "motif": {
+    "thing": "clock",
+    "plant": 1
+  },
+  "description": "POV-free fact check: the Sharks gave Macklin Celebrini the NHL's highest per-year contract, but it does not start until 2027-28.\n\nSources:\n- NHL.com: Celebrini signs 5-year contract worth NHL-high $18.8 million annually with Sharks: https://www.nhl.com/news/macklin-celebrini-signs-five-year-94-million-contract-with-san-jose-sharks\n- TSN: Celebrini, Sharks agree to five-year, $94M extension at record $18.8M AAV: https://www.tsn.ca/nhl/article/celebrini-sharks-agree-to-five-year-94m-extension/\n- Wikipedia: Macklin Celebrini: https://en.wikipedia.org/wiki/Macklin_Celebrini\n\nFrom the cited pages: Celebrini signed a five-year, 94 million dollar contract with the San Jose Sharks (signed July 29, 2026 per Wikipedia), an average of 18.8 million dollars a year, the highest per season in the NHL (he is 20 years old), passing Leo Carlsson's 18 million dollars a year. NHL.com says he is entering the final season of the entry-level contract he signed July 6, 2024, and could have become a restricted free agent; TSN says the new contract begins with the 2027-28 season. He set the Sharks' single-season record with 115 points (45 goals, 70 assists) in 82 games in 2025-26 and was the first overall pick in 2024.\nOur math: 94 million / 5 years = 18.8 million dollars a year. His entry-level salary figure was not found on a page we could open, so the Short gives none. Not financial advice.\n\n#shorts #celebrini #sharks #nhl #howtheymakemoney",
+  "tags": [
+    "macklin celebrini",
+    "sharks",
+    "nhl",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "$18.8M A YEAR",
+  "loop": "So next time a huge deal lands, remember:",
+  "cta": "Sign early or wait? Comment your pick.",
+  "cta_question": "Sign early or wait?",
+  "first_comment": "Sign early for me: 94 million dollars locked in beats waiting a year. Sign early or wait? 👇",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "5a3b22",
+    "beard": "none",
+    "outfit": "kit",
+    "shirt": "006d75",
+    "pants": "006d75",
+    "trim": "111111",
+    "socks": "006d75",
+    "shoes": "111111",
+    "height": 1.05
+  },
+  "scenes": [
+    {
+      "narration": "Hockey's richest contract is signed, yet nothing changed. Then the Sharks gave a 20-year-old 94 million dollars. That is 18.8 million dollars a year, the NHL's highest.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "5a3b22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "006d75",
+          "pants": "006d75",
+          "trim": "111111",
+          "socks": "006d75",
+          "shoes": "111111",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "calm",
+          "things": [
+            "puck"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$94 MILLION",
+            "kind": "screen",
+            "sub": "5 YEARS, SHARKS"
+          },
+          "beat": "money",
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "proud",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "$18.8M A YEAR",
+            "kind": "screen",
+            "sub": "NHL HIGHEST"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Macklin Celebrini scored 115 points last season. But he was still on his rookie contract. The Sharks drafted him first overall in 2024.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "5a3b22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "006d75",
+          "pants": "006d75",
+          "trim": "111111",
+          "socks": "006d75",
+          "shoes": "111111",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "excited",
+          "action": "shoot",
+          "things": [
+            "puck"
+          ],
+          "card": {
+            "text": "115 POINTS",
+            "kind": "screen",
+            "sub": "LAST SEASON"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "office",
+          "mood": "stern",
+          "things": [
+            "letter"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "stage",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "2024",
+            "kind": "flip",
+            "sub": "FIRST OVERALL"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "He could have waited and become a restricted free agent. Yet he signed early, and the Sharks locked him in. The old record was 18 million dollars, from Leo Carlsson.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "5a3b22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "006d75",
+          "pants": "006d75",
+          "trim": "111111",
+          "socks": "006d75",
+          "shoes": "111111",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "scheme",
+          "things": [
+            "clock"
+          ],
+          "view": "wide"
+        },
+        {
+          "place": "boardroom",
+          "mood": "happy",
+          "things": [
+            "letter"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$18M",
+            "kind": "screen",
+            "sub": "OLD RECORD"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But the new deal starts in the 2027-28 season. So this year, it pays him nothing. He plays out the last year of his rookie deal.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "5a3b22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "006d75",
+          "pants": "006d75",
+          "trim": "111111",
+          "socks": "006d75",
+          "shoes": "111111",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "card": {
+            "text": "2027-28",
+            "kind": "sign",
+            "sub": "WHEN IT STARTS"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "rink",
+          "mood": "dazed",
+          "things": [
+            "coins"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "garage",
+          "mood": "sad",
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "The record paycheck is a year away. So the biggest contract in hockey has not paid him once.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c9a5",
+          "hair": "short",
+          "hair_color": "5a3b22",
+          "beard": "none",
+          "outfit": "kit",
+          "shirt": "006d75",
+          "pants": "006d75",
+          "trim": "111111",
+          "socks": "006d75",
+          "shoes": "111111",
+          "height": 1.05
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "laugh",
+          "things": [
+            "clock"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "rink",
+          "mood": "relief",
+          "things": [
+            "puck"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "NHL.com: Celebrini signs 5-year contract worth NHL-high $18.8 million annually",
+      "url": "https://www.nhl.com/news/macklin-celebrini-signs-five-year-94-million-contract-with-san-jose-sharks"
+    },
+    {
+      "title": "TSN: Celebrini, Sharks agree to five-year, $94M extension",
+      "url": "https://www.tsn.ca/nhl/article/celebrini-sharks-agree-to-five-year-94m-extension/"
+    },
+    {
+      "title": "Wikipedia: Macklin Celebrini",
+      "url": "https://en.wikipedia.org/wiki/Macklin_Celebrini"
+    }
+  ],
+  "outlier": {
+    "url": "https://www.nhl.com/news/macklin-celebrini-signs-five-year-94-million-contract-with-san-jose-sharks",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}

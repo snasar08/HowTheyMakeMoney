@@ -1,0 +1,288 @@
+{
+  "id": "234",
+  "slug": "whatif-teddy-toss",
+  "company": "Teddy Bear Toss",
+  "format": "whatif",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Why 102,343 Free Bears Fill One Rink",
+  "name_card": "Teddy Bear Toss",
+  "name_sub": "hockey tradition",
+  "angle": "Shows that a hockey goal turns into the biggest toy drive on ice: fans buy bears just to throw them, and a whatif on one real record (102,343 bears) shows how huge the gift pile is.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "description": "At a Teddy Bear Toss, fans throw stuffed animals onto the ice after the home team's first goal, and every toy goes to charity (Inquirer, 2025). On January 5, 2025, the Hershey Bears collected a world-record 102,343 teddy bears and stuffed animals in one game; they go to more than 35 charities, and a donor gave 102,343 dollars, one dollar for each bear (Inquirer). Toss season is on now: a 2026-27 tracker lists 87 Teddy Bear Toss games (oursportscentral). Our math: 102,343 bears at one a minute is 102,343 minutes, divided by 1,440 minutes a day, about 71 days. This is a what-if, not a real kid or a real event. Not financial advice.\n\nSources:\n- Philadelphia Inquirer: https://inquirer.com/flyers/hershey-teddy-bear-toss-record-20250109.html\n- Wikipedia: Teddy bear toss: https://en.wikipedia.org/wiki/Teddy_bear_toss\n- Our Sports Central tracker: https://www.oursportscentral.com/guides/teddy-bear-toss/\n\n#shorts #teddybeartoss #hockey #howtheymakemoney",
+  "tags": [
+    "teddy bear toss",
+    "hershey bears",
+    "hockey",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you see a teddy bear, remember:",
+  "cta": "Bears to charity: worth it, yes or no?",
+  "cta_question": "Bears to charity: worth it, yes or no?",
+  "first_comment": "Yes for me: 102,343 bears went to charities. Worth it, yes or no? \ud83d\udc47",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "c8102e",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "teddybear",
+    "plant": 0
+  },
+  "scenes": [
+    {
+      "narration": "Fans bury the ice in toys, yet nobody's angry.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 60,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "c8102e",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "shock",
+          "things": [
+            "teddybear"
+          ],
+          "crowd": 60,
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "But they wait for the home team's first goal. Then they throw teddy bears.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 200,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "c8102e",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "excited",
+          "things": [
+            "puck"
+          ],
+          "crowd": 60,
+          "view": "face"
+        },
+        {
+          "place": "rink",
+          "mood": "laugh",
+          "things": [
+            "teddybear"
+          ],
+          "action": "throw",
+          "crowd": 200,
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "In January 2025, Hershey fans threw 102,343 bears onto one rink.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 300,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "c8102e",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "rink",
+          "mood": "shock",
+          "things": [
+            "teddybear"
+          ],
+          "card": {
+            "text": "102,343 BEARS",
+            "kind": "screen",
+            "sub": "HERSHEY, JAN 2025"
+          },
+          "crowd": 300,
+          "view": "low"
+        }
+      ]
+    },
+    {
+      "narration": "Imagine one kid opening them all, one bear a minute. That takes about 71 days.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "c8102e",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "excited",
+          "things": [
+            "box",
+            "clock"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "card": {
+            "text": "71 DAYS",
+            "kind": "flip",
+            "sub": "NONSTOP"
+          },
+          "view": "ms",
+          "things": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "But no kid opens them alone. The bears go to charities. And a donor pays one dollar per bear.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "rink",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "c8102e",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "happy",
+          "things": [
+            "box",
+            "heart"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "proud",
+          "things": [
+            "house",
+            "heart"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "laugh",
+          "things": [
+            "cashstack",
+            "teddybear"
+          ],
+          "card": {
+            "text": "$1 PER BEAR",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "Philadelphia Inquirer: Hershey Teddy Bear Toss record",
+      "url": "https://inquirer.com/flyers/hershey-teddy-bear-toss-record-20250109.html"
+    },
+    {
+      "title": "Wikipedia: Teddy bear toss",
+      "url": "https://en.wikipedia.org/wiki/Teddy_bear_toss"
+    },
+    {
+      "title": "Our Sports Central: Teddy Bear Toss 2026 tracker",
+      "url": "https://www.oursportscentral.com/guides/teddy-bear-toss/"
+    }
+  ],
+  "outlier": {
+    "url": "https://www.oursportscentral.com/guides/teddy-bear-toss/",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}
