@@ -2633,6 +2633,38 @@ def swap_partner_act(shots: list, s: dict) -> bool:
     return False
 
 
+def act_swap_candidates(shots: list, i: int, forbid_acts=(), limit: int = 2) -> list:
+    """Dec 12 (B17, ported from HANDS H21's plan-level re-solve): a repeat the preview MEASURED between shot i and an earlier shot that no lens cures (ikea230 13 vs 11, 22 vs 21: one room, one desk, two acts that look alike) is cured by ANOTHER ACT, not another camera.
+    The acts a line may take are the ones the planner already allows (ACT_SUBS for a product / model line, PARTNER_FREE_SUBS for a partner act; a FIGURE-only act needs a figure card), never an act of the 2 shots either side, never one of `forbid_acts` (the acts of the shots it was measured
+    to look like), never past ACT_CAP uses, hands-on acts first (HANDS_ON_SUBS), and only where the boxes of the act fit a lens that keeps his face (act_text_ok / lens_keeping_partner / _face_safe_lens). -> up to `limit` copies of shot i with the swapped act"""
+    from . import framing as fr
+    o = shots[i]
+    a = o.get("act") or {}
+    kind = a.get("kind")
+    if not (o.get("build") and not o.get("cam") and not a.get("pins") and kind and kind not in CAP_FIXED and kind not in DOOR_ACTS and o.get("chars")):
+        return []
+    figure = any(c.get("kind") == "screen" for c in o.get("cards") or [])
+    around = {(shots[j].get("act") or {}).get("kind") for j in range(max(0, i - 2), min(len(shots), i + 3)) if j != i} | set(forbid_acts)
+    used: dict = {}
+    for q in shots:
+        k = (q.get("act") or {}).get("kind")
+        if q.get("build") and k and not (q.get("act") or {}).get("pins"):
+            used[k] = used.get(k, 0) + 1
+    pool = [x for x in dict.fromkeys(tuple(ACT_SUBS.get(kind, ())) + tuple(PARTNER_FREE_SUBS.get(kind, ()))) if x != kind and x not in around and used.get(x, 0) < ACT_CAP and (x not in FIGURE_SUBS or x in ("cash_cart", "push_button") or figure)]
+    order = list(pool)
+    pool = sorted(pool, key=lambda x: (x not in HANDS_ON_SUBS, used.get(x, 0), order.index(x)))
+    out = []
+    for sub in pool:
+        t = copy.deepcopy(o)
+        set_build_act(t, sub, keep=False)
+        t.pop("t0", None)
+        if (fr.act_text_ok(t) or fr.lens_keeping_partner(t)) and _face_safe_lens(t):
+            out.append(t)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def ah_shots(plan: dict, search: bool | None = None) -> list:
     hero, shots, views = plan.get("hero") or {}, [], ["ms", "face", "cu", "ms", "low", "face"]
     prev_pose = None

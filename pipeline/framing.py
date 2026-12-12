@@ -230,9 +230,19 @@ def _card_share(nd: list) -> float:
     return w * h / area if w > 0 and h > 0 else 0.0
 
 
+HERO_PCT_PER_R = 297.0      # measured on the cloud probes (ikea230 / spotify231 / nintendo229, 118 frames): the gate's hero height % = 297 x head radius r (NDC), +-1.5%
+HERO_MIN_R = 0.139         # r the planner keeps: 41.3% against the gate's MIN_HERO 40 (quality_gates.hero_small)
+
+
+def hero_big(s: dict) -> bool:
+    """Dec 12 (B17, ikea230 shot 13: 'he is tiny far back', hero_small 39.1%): the planner-side hero_small. The head box the gate will measure (head_box) must be at least HERO_MIN_R; shots the model does not cover (door acts, inserts, explicit cameras) pass"""
+    h = shot_head(s)
+    return h is None or (s.get("act") or {}).get("kind") in DOOR_HEAD or h[2] >= HERO_MIN_R
+
+
 def face_ok(s: dict) -> bool:
-    """his face stays within FACE_LIMIT of the camera over the gate's frames (planner-side face_hidden); + a carry_in shot stays framed big enough to show what he carries"""
-    if not carry_framed(s) or not act_text_ok(s):
+    """his face stays within FACE_LIMIT of the camera over the gate's frames (planner-side face_hidden); + a carry_in shot stays framed big enough to show what he carries; + he is not smaller than the gate's hero_small allows (hero_big)"""
+    if not carry_framed(s) or not act_text_ok(s) or not hero_big(s):
         return False
     return all((a := face_angle(s, f)) is None or a <= FACE_LIMIT for f in PROBE_AT)
 

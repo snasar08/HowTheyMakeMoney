@@ -806,6 +806,7 @@ def build_variants_fn(plan: dict):
             return insert_variants(shots, i, k)
         if not eligible(s):
             return []
+        acts_ = list(toon.act_swap_candidates(shots, i, getattr(variants, "forbid", {}).get(i, ()))) if getattr(variants, "acts", False) else []      # Dec 12 (B17): the plan-level re-solve's candidates (another act), appended after the lens ones
         dump = lambda al: json.dumps(al, sort_keys=True)
         seen = tried.setdefault(i, {dump(s["alt"])})
         hard = lambda al: framing.act_text_ok(dict(s, alt=al)) and framing.carry_framed(dict(s, alt=al))
@@ -867,12 +868,15 @@ def build_variants_fn(plan: dict):
                     else:
                         out.append(c)
                     break
+        out += acts_
         return out
 
     variants.wants_current = True
     variants.heads = {}
     variants.spread = False
     variants.inserts = False      # (B12: the PLAN REPAIR turns it on: inserts get table-tone / composition candidates)
+    variants.acts = False         # (B17: the PLAN REPAIR turns it on: a shot whose measured repeat no lens cures also gets another ACT, toon.act_swap_candidates)
+    variants.forbid = {}          # (B17: shot -> the acts of the earlier shots the preview measured it to look like; the re-solve never picks one of them)
     return variants
 
 
@@ -923,6 +927,7 @@ def _px_summary(rep: dict) -> dict:
 
 VARIANTS_S = float(os.environ.get("PLAN_PIX_VARIANTS_S", "5"))
 _COST_SCALE = [1.0]      # Dec 12 (B16): measured seconds of the first preview page / plan_pix.est_seconds for it (cloud ikea230: 240 s measured against ~41 s estimated, so repair pass 0 overran its deadline by 446 s): the repair's clock uses it
+REPLAN_PAIRS = 3           # B17 (from HANDS H21): earlier shots a measured repeat is forbidden to look like (the acts of the most alike ones are barred from the act re-solve)
 PX_RULES = ("repeated_shot", "same_framing", "same_zone")
 PX_WINDOW = 8      # shots either side of a changed shot the repeat rules can reach (repeated_shot 2 shots, same_framing 3 hero shots, same_zone 4 hero shots; inserts between them)
 
@@ -973,6 +978,7 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
     variants = build_variants_fn(plan)
     variants.spread = True
     variants.inserts = True
+    variants.acts = True
     base_rules = _plan_rules(orig, plan)
     repaired, rlog = [], []
     for ps in range(passes):
@@ -993,12 +999,13 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
                     like = list(gate.partners(b, pp.record(b, shots[b], rep["pv"][b]), [pp.record(j, shots[j], rep["pv"][j]) for j in sorted(rep["pv"]) if j < b and rep["pv"].get(j)]))
                 except Exception:  # noqa: BLE001
                     like = []
+            variants.forbid[b] = {(shots[j].get("act") or {}).get("kind") for j in like[:REPLAN_PAIRS] if 0 <= j < len(shots)} - {None}      # (B17: the measured pairs are forbidden to the act re-solve)
             for j in like[:2] + list(range(b - 1, max(-1, b - 3), -1)):
                 if 0 <= j < len(shots) and j not in bad and j not in partners and len(partners) < 8:
                     partners.append(j)
         targets = bad + partners
         left = None if dl is None else dl - time.time() - 8.0
-        cost = lambda n_t, k_: pp.est_seconds(n_t * k_, slots) * _COST_SCALE[0] + VARIANTS_S * n_t      # noqa: E731  (the lens list of a shot costs ~5 s of framing maths, the previews the rest)
+        cost = lambda n_t, k_: pp.est_seconds(n_t * (k_ + 2), slots) * _COST_SCALE[0] + VARIANTS_S * n_t      # noqa: E731  (the lens list of a shot costs ~5 s of framing maths, the previews the rest)
         k = 12
         while k > 3 and left is not None and cost(len(targets), k) > left:
             k -= 1

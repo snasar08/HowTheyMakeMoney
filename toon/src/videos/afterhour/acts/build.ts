@@ -397,7 +397,7 @@ const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   } };
 } };
 
-/** push_button: a counter with a huge red button; the hero slams it again and again, the bar on the pre-order board fills and a bell flashes */
+/** push_button: a counter with a huge red button; the hero slams it again and again (his other hand stacks parcels beside it), the bar on the pre-order board fills and a bell flashes */
 const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   hero.root.position.set(c.heroAt[0] - 0.35, c.heroAt[1], c.heroAt[2] + 0.2); hero.root.rotation.y = 0.55;
@@ -413,14 +413,23 @@ const push_button: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     g2.fillStyle = "#06121c"; g2.fillRect(0, 0, 512, 256); g2.fillStyle = "#cfe8d8"; ftext(g2, (ACT_BRAND.label ?? "COUNT").toUpperCase(), 256, 60, 440, 70, 800);
     g2.fillStyle = "#1f3b66"; g2.fillRect(40, 130, 432, 70); g2.fillStyle = lit ? "#ffd84a" : "#3ee07a"; g2.fillRect(40, 130, 432 * fill, 70); tex.needsUpdate = true; };
   const star = sparks(G, new Vec(0.5, 1.7, 0.1), 10, c.seed + 8), coin = sparks(G, new Vec(0.5, 1.4, 0.2), 8, c.seed + 9, "coin");
+  // Dec 12 (B17, ikea230 shots 15 / 20: 'he stands pointing at a counter'): the free hand WORKS too: with every order he takes a parcel from beside his hip, carries it over and stacks it beside the button (3 high, then a new stack)
+  const mkp = (col: string) => { const g = new THREE.Group(); bx(g, 0.26, 0.17, 0.22, col, 0, 0, 0, 0.012); bx(g, 0.28, 0.03, 0.06, "#e9d7a9", 0, 0.095, 0, 0.006); G.add(g); return g; };
+  const stack = ["#c89a5e", "#d9b27a", "#b8864a"].map(mkp), held = mkp("#c89a5e"), SX = 0.3, SZ = 0.0, FEED = new Vec(-0.15, 1.1, 0.4);
+  stack.forEach((g, i) => { g.position.set(SX, 1.01 + 0.085 + 0.17 * i, SZ); g.visible = false; });
   const HE: EL = [[0, "focus"], [1.2, "grin"], [2.4, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
+    const PP = 0.9, pn = Math.floor(Math.max(0, t - 0.3) / PP), pph = (Math.max(0, t - 0.3) % PP) / PP, carrying = t >= 0.3 && pph < 0.5, placed = t < 0.3 ? 0 : (pn + (pph >= 0.5 ? 1 : 0));
+    stack.forEach((g, i) => { g.visible = placed > 0 && i < ((placed - 1) % 3) + 1; });
+    const topY = 1.01 + 0.17 * (placed > 0 ? ((placed - 1) % 3) + (pph < 0.5 ? 1 : 0) : 0) + 0.12, hT = new Vec(SX, topY, SZ + 0.05);
+    const handL = t < 0.3 ? FEED : carrying ? lerpV(FEED, hT, seg(pph, 0, 0.5)).add(new Vec(0, 0.18 * Math.sin(PI * Math.min(1, pph / 0.5)), 0)) : lerpV(hT, FEED, seg(pph, 0.5, 1));
+    held.visible = carrying; held.position.copy(handL).add(new Vec(0, -0.06, 0.02));
     const per = 0.45, n = Math.floor(t / per), ph = (t % per) / per, press = t < 0.3 ? 0 : Math.sin(Math.min(1, ph * 2) * PI) * (ph < 0.5 ? 1 : 0);
     btn.position.y = 1.01 - 0.07 * press;
     const reach = world(c, new Vec(0.45, 1.2 + 0.22 * (1 - press) * (t < 0.3 ? 0 : 1) + (t < 0.3 ? -0.1 : 0), 0.0));
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), reach, seg(t, 0.0, 0.3)), [1, -0.6, -0.1]);
-    armW(hero, "l", rest(hero, "l", -0.3, 0.2), [-1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, handL), seg(t, 0.0, 0.3)), [-1, -0.6, -0.1]);
     const fill = cl(Math.max(0, n - 1) / 5 + (t > 0.3 ? ph * 0.2 : 0)); draw(fill, ph < 0.3 && n > 0);
     star(t - 1.2); coin(t - 1.6);
     return { pose: "stand", t, expr: he };
