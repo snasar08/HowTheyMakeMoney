@@ -95,7 +95,18 @@ def lint_hands(s: dict) -> list[str]:
             num = re.search(r"\d[\d.,]*", str((t.get("card") or {}).get("text") or ""))
             if num and not re.search(r"(?<![\d])" + re.escape(num.group(0).strip(".,").replace(",", "")) + r"(?![\d])", flat):
                 err.append(f"{w}: card number {t['card']['text']!r} is not in the script's cited source text (the part of the description before 'Our math'): drop it")
+    if int(re.sub(r"\D", "", str(s.get("id") or "0")) or 0) >= 232:      # Dec 12 (H23, paperplane226 / grilledcheese227: 7-8 tagged sentences of ONE object = 28-30 shots, 15 repeated pictures the planner cannot cure: a reel only has so many distinct pictures of one object)
+        steps = [str(t.get("step") or "").strip().lower() for sc in s.get("scenes", []) for t in (sc.get("toon") or []) if isinstance(t, dict)]
+        if len(steps) > HANDS_MAX_LINES:
+            err.append(f"hands reel has {len(steps)} tagged sentences (max {HANDS_MAX_LINES}): every sentence is 3-4 shots, and a reel about ONE object has only so many distinct pictures; cut lines or split the topic")
+        for st, cap in HANDS_STEP_CAP.items():
+            if steps.count(st) > cap:
+                err.append(f"hands reel has {steps.count(st)} sentences with step {st!r} (max {cap}): the same act over and over repeats its pictures (a throw is one wind-up + wides of the same flight)")
     return err
+
+
+HANDS_MAX_LINES = 6
+HANDS_STEP_CAP = {"throw": 2, "fold": 3, "cook": 3}
 
 
 def lint_pov(s: dict) -> list[str]:

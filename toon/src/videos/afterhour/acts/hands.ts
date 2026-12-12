@@ -584,9 +584,11 @@ const paperPlane = (th: Required<HTheme>): THREE.Group => {
 const fold: Body = (c, th, G, hero) => {
   const P = new Vec(0.0, TY, 0.6), HW = 0.17;
   const base = bx(G, HW, 0.006, 0.3, sheetMat(th, 0), P.x - HW / 2, TY + 0.006, P.z, 0.006);
-  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, HW, 0.006, 0.3, sheetMat(th, 1), HW / 2, 0, 0, 0.006); flatBadge(hinge, th, 0.07, 0.0034, HW / 2, 0.08);
+  // Dec 12 (H23, paperplane226 product_generic 3: a cream sheet on a cream / stripe table read as 2 colours, one flat face > 50%): origami paper is two-sided: the folded-over half and the corner flaps are the brand's colour side, the lower half carries a printed header band and a margin stripe (>= 3 colours, no colour over half the sheet at any step of the fold)
+  bx(G, HW * 0.92, 0.0012, 0.045, th.accent, P.x - HW / 2, TY + 0.0096, P.z - 0.115, 0.002); bx(G, 0.012, 0.0012, 0.2, th.accent2, P.x - HW + 0.02, TY + 0.0096, P.z + 0.02, 0.002);
+  const hinge = new THREE.Group(); hinge.position.set(P.x, TY + 0.009, P.z); G.add(hinge); bx(hinge, HW, 0.006, 0.3, mixc(th.accent2, "#ffffff", 0.35), HW / 2, 0, 0, 0.006); flatBadge(hinge, th, 0.07, 0.0034, HW / 2, 0.08);
   const crease = bx(G, 0.006, 0.004, 0.3, th.accent, P.x, TY + 0.013, P.z, 0); crease.visible = false;
-  const flaps = [-1, 1].map((sx) => { const f = new THREE.Group(); f.position.set(P.x + sx * 0.045, TY + 0.016, P.z - 0.15); G.add(f); const b = bx(f, 0.085, 0.004, 0.11, sheetMat(th, 1), 0, 0, 0.055, 0.004); b.rotation.y = sx * 0.4; return f; });
+  const flaps = [-1, 1].map((sx) => { const f = new THREE.Group(); f.position.set(P.x + sx * 0.045, TY + 0.016, P.z - 0.15); G.add(f); const b = bx(f, 0.085, 0.004, 0.11, th.accent, 0, 0, 0.055, 0.004); b.rotation.y = sx * 0.4; return f; });
   const plane = paperPlane(th); G.add(plane); plane.visible = false;
   return (t) => {
     const a = PI * 0.98 * seg(t, 0.2, 0.8);
@@ -618,7 +620,18 @@ const thr: Body = (c, th, G, hero) => {
   const flag = th.num ? label(th.num, 0.5, 0.22, th.accent2, "#10131c", 150) : label("FAR", 0.4, 0.2, th.accent2, "#10131c", 150); flag.position.set(LAND.x, 0.35, LAND.z); G.add(flag); flag.visible = false;
   [tape, flag, ...trail].forEach((o) => o.traverse((q) => { q.userData.noBox = true; }));   // the flight trail, tape measure and flag are the RESULT shot's business: the insert's size/visibility rule is about the plane in the hand
   const wind = new Vec(0.0, 0, 0);
+  const glide = ins && (c.arg as { sub?: string } | undefined)?.sub === "glide";   // Dec 12 (H23): a second kind of throw insert, the plane ALONE in motion: released from the fingers it glides a short arc over the table and settles (the wind-up insert only loops the pick-up; the wide result shows the long flight)
   return (t0) => {
+    if (glide) {
+      const tg = t0 % 1.8, rel = seg(tg, 0.35, 1.35), p0 = new Vec(0.0, TY + 0.09, 0.6);
+      const gv = Math.round(Number((c.arg as { yaw?: number } | undefined)?.yaw || 0) / 2.1) % 3, pg = new Vec(p0.x + (0.12 + 0.05 * gv) * rel, TY + 0.012 + 0.12 * (1 - rel) + (0.10 + 0.045 * gv) * Math.sin(rel * PI), p0.z - 0.06 * rel);      // (gv: the 2nd / 3rd glide of a reel travels farther and arcs higher: another extent, no repeated object)   // a short HIGH arc (H23: a long low glide was a 7-10% sliver, obj_small): the plane stays compact and above the fingers
+      const pos = tg < 0.35 ? p0.clone().add(new Vec(0, 0.03, 0.02)) : pg;
+      plane.position.copy(pos); plane.scale.setScalar(1.5); plane.rotation.set(-0.15 * (1 - rel), PI / 2, 0); plane.userData.noSupport = tg >= 0.35 && rel < 0.98;
+      trail.forEach((m) => { m.visible = false; }); tape.visible = false; flag.visible = false;
+      const hg = tg < 0.35 ? p0 : pg.clone().add(new Vec(-0.08, -0.05, 0.05));
+      twoHands(hero, W(c, -0.25, TY + 0.06, 0.45), W(c, hg.x + 0.05, hg.y + 0.05, hg.z + 0.04));
+      return;
+    }
     const t = ins ? (t0 % 1.0) : t0;
     const u = cl((t - T_REL) / (T_LAND - T_REL)), held = t < T_REL, tr = seg(t, T_LAND, T_LAND + 0.5);
     const pickU = seg(t, 0.0, 0.5), wind0 = seg(t, 0.5, 0.95);

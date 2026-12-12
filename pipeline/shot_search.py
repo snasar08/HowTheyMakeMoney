@@ -471,6 +471,7 @@ def _replan(shots, gate, n, pool, keys, cache, fracs, plan, render, scale, slots
     for rnd in range(REPLAN_ROUNDS):
         base = _score(unresolved, info)
         if not base[1]:
+            log(f"[shot_search] replan {rnd} skipped: no repeat fail is left among the unresolved shots {sorted(unresolved)}")
             break      # no repeat is left: a re-plan cannot cure the rest
         cur = [copy.deepcopy(pool[i][pick.get(i, 0)]) for i in range(n)]
         mids = fsl.mids_of(cur)
@@ -484,6 +485,9 @@ def _replan(shots, gate, n, pool, keys, cache, fracs, plan, render, scale, slots
                 like = []
             forbid += [(j, u) for j in like[:REPLAN_PAIRS] if j in mids and (j, u) not in forbid]
         if not forbid:
+            why = "no repeated MID to forbid: the unresolved shots are " + ", ".join(f"{u} ({(info['recs'].get(u) or {}).get('kind', '?')}/{str((cur[u].get('act') or {}).get('kind') or '')[len('hand_'):]})" for u in sorted(unresolved)[:12])      # H23 (paperplane226: no replan line at all, the 18 unresolved shots were throw wides + inserts, not mids): say why the re-plan did not run
+            rep["replan"] = {"round": rnd, "result": why}
+            log(f"[shot_search] replan {rnd} skipped: {why}")
             break
         pos = {i: k_ for k_, i in enumerate(mids)}
         seeds = {x for p in forbid for x in p}
@@ -662,8 +666,10 @@ def hands_variants_fn(plan: dict):
         s = shots[i]
         a = s.get("act") or {}
         kind = str(a.get("kind") or "")
-        if not kind.startswith(hands.ACT_PREFIX) or kind.startswith("hand_throw") or not a.get("arg"):
+        if not kind.startswith(hands.ACT_PREFIX) or not a.get("arg"):
             return []
+        if kind == "hand_throw_mid":      # H23 (paperplane226: 14 of 30 shots were throws and NONE had a lever, so 15 repeats stayed): a throw's wide result moves to another camera + head slot (the allocator's own rows: every mid and throw), and in a later round it may become a glide close-up
+            return wide_variants(shots, i, k, rnd)
         mid = kind.endswith("_mid")
         base = (kind[:-4] if mid else kind)[len(hands.ACT_PREFIX):]
         rng = random.Random(f"{i}:{rnd}:{kind}:{hashlib.sha1(json.dumps(a.get('arg', {}).get('line', '')).encode()).hexdigest()[:6]}")
@@ -739,6 +745,12 @@ def hands_variants_fn(plan: dict):
                     arg["bg"] = bg
                 else:
                     arg.pop("bg", None)
+            if base in hands.INS_PHASE and sub != "glide" and n >= 1:      # H23: the same object at another PHASE of the act (another pose = another crop and extent: repeated_shot / repeated_object of a run of inserts of one object)
+                ph_step, ph_n = hands.INS_PHASE[base]
+                off0_ = sub_off(base, sub)
+                cur_ph = round(float(a.get("off") or 0) / ph_step) % ph_n
+                ca["off"] = round(min(off0_ + ph_step * ((cur_ph + n) % ph_n), max(off0_, 2.9 - s["n"] / 30)), 3)
+                arg["t0"] = float(ca["off"])
             out.append(c)
         if rnd >= 1 and base != "throw":      # every hand step of this piece shows an object an earlier insert showed: the piece is a result shot (the hero at the counter doing the act)
             prev = [j for j in mids if j < i]
@@ -755,6 +767,47 @@ def hands_variants_fn(plan: dict):
                 ca["arg"]["noextra"] = 1
                 fsl.apply(c, ch)
                 room(c, rng, ch["view"], spots)
+                out.append(c)
+        return out
+
+    def wide_variants(shots: list, i: int, k: int, rnd: int) -> list:
+        s = shots[i]
+        a = s["act"]
+        rng = random.Random(f"w{i}:{rnd}:{hashlib.sha1(json.dumps(a.get('arg', {}).get('line', '')).encode()).hexdigest()[:6]}")
+        rows = sorted(set(fsl.mids_of(shots)) | set(fsl.throws_of(shots)))
+
+        def box(j):
+            ar = shots[j]["act"]["arg"]
+            return tuple(ar["slot"]) if ar.get("slot") else hands.head_box(ar["view"], int(ar.get("hs", -1)), ar.get("dolly") or 1.0, ar.get("pan"))
+
+        views = list(hands.WIDE_VIEWS)
+        rng.shuffle(views)
+        av = tried.setdefault(i, {(a["arg"].get("view"), tuple(a["arg"].get("slot") or ()))})
+        own = tuple(a["arg"].get("slot") or ())
+        chs = [ch for ch in fsl.candidates(views, -1, [box(j) for j in rows if j < i], k + 2, [box(j) for j in rows if j > i][:fsl.LOOKBACK], av, kind="throw") if tuple(ch["slot"]) != own]
+        out = []
+        for ch in chs[:k]:
+            av.add((ch["view"], tuple(ch["slot"])))
+            c = copy.deepcopy(s)
+            fsl.apply(c, ch)
+            out.append(c)
+        nxt = shots[i + 1]["act"].get("arg") if i + 1 < len(shots) and (shots[i + 1].get("act") or {}).get("arg") else None
+        if rnd >= 1 and nxt is not None and nxt.get("line") == a["arg"].get("line"):      # not the sentence's last piece: it may be the plane gliding alone (a close-up) instead of one more wide of the same flight
+            vs = [v for v in hands._views_for("hand_throw", False, "") if hands.view_ok(v) and hands.insert_ok(v, "throw")]
+            rng.shuffle(vs)
+            for v in vs[:1]:
+                c = copy.deepcopy(s)
+                ca = c["act"]
+                ca["kind"] = "hand_throw"
+                ca["off"] = 0
+                for q in ("slot", "dolly", "pan", "hs", "noextra"):
+                    ca["arg"].pop(q, None)
+                ca["arg"].update(view=v, cam=[list(p) for p in _facemap().VIEWS[v]], ks=hands.insert_setup(v, "throw")[0], sub="glide", t0=0.0, dur=round(s["n"] / 30, 3), size="wide")
+                c["view"] = v
+                if look.ok:
+                    ins_room(c, shots, i, v, "throw", rng, list(hands.STEP_SPOTS.get("throw") or hands.SPOT_AT))
+                else:
+                    room(c, rng, v, list(hands.STEP_SPOTS.get("throw") or hands.SPOT_AT))
                 out.append(c)
         return out
 

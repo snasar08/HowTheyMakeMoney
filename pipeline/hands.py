@@ -1259,7 +1259,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
             for q in ("zoom", "side"):
                 a.pop(q, None)                                                         # the views below ARE the variety
             base = k[:-4] if k.endswith("_mid") else k
-            result = j == len(g) - 1 or (j > 0 and j % 3 == 0) or (base == "hand_throw" and j > 0)   # the sentence's last piece shows its result; a mid beat after 3 close-ups; a THROW has one close-up (the wind-up), the rest is the flight
+            result = j == len(g) - 1 or (j > 0 and j % 3 == 0 and base != "hand_throw") or (base == "hand_throw" and j > 0 and j % 2 == 0)   # the sentence's last piece shows its result; a mid beat after 3 close-ups; a THROW: the wind-up close-up, then (Dec 12, H23) the pieces alternate a GLIDE close-up (the plane alone in motion) and a wide of the flight, so a throw line is never a run of wides (paperplane226: 10 wides of one flight, 15 repeats)
             later_lasts = sum(1 for x in lasts if x > idx)
             is_last = j == len(g) - 1
             capped = bool(result and cap is not None and base != "hand_throw" and (cap - n_mid <= (0 if is_last else later_lasts)))      # Dec 11: more hero mids than distinct composition slots: the excess shows the line as an insert of the hands on the work instead. The slots go to the sentence-last pieces first (a sentence ends on its result), then to mid beats / converted inserts
@@ -1317,6 +1317,8 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
             a["arg"] = dict(a.get("arg") or {}, view=s["view"], cam=[list(p) for p in facemap.VIEWS[s["view"]]])
             lk_ = str((a.get("arg") or {}).get("line") or "")      # the pieces of one sentence may sit in several groups: count its inserts by the line's text
             ig = line_ig.get(lk_, 0)
+            if base == "hand_throw" and not result and j > 0:
+                a["arg"]["sub"] = "glide"      # H23: the throw close-up after the wind-up shows the plane gliding alone (acts/hands.ts thr)
             if subs[0]:
                 if not result:      # a step shows each of its hand steps once, and prefers one no other line of the reel has shown (two pours into the same cup = the same picture)
                     mine = line_subs.setdefault(lk_, [])
@@ -1362,7 +1364,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                     a["off"] = INS_OFF[base[len(ACT_PREFIX):]]
                 if (base[len(ACT_PREFIX):], a["arg"].get("sub")) in INS_OFF_SUB:
                     a["off"] = INS_OFF_SUB[(base[len(ACT_PREFIX):], a["arg"].get("sub"))]
-                if base[len(ACT_PREFIX):] in INS_PHASE:      # Dec 12 (H22): the same object shown again starts at another phase of the act
+                if base[len(ACT_PREFIX):] in INS_PHASE and a["arg"].get("sub") != "glide":      # Dec 12 (H22): the same object shown again starts at another phase of the act (a glide insert has its own loop from 0)
                     ph_step, ph_n = INS_PHASE[base[len(ACT_PREFIX):]]
                     off0_ = float(a.get("off") or 0)
                     a["off"] = round(min(off0_ + ph_step * (sum(1 for q in ins_objs[:-1] if q == a["arg"].get("obj")) % ph_n), max(off0_, 2.9 - s["n"] / 30)), 3)      # (never past the act's end: the last seconds are the finished object held still)

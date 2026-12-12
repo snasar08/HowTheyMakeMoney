@@ -157,12 +157,12 @@ def choose(views: list, hs: int, earlier: list, after: list | None = None, used:
     return best
 
 
-def candidates(views: list, hs: int, earlier: list, k: int, after: list | None = None, avoid: set | None = None, used: dict | None = None) -> list:
+def candidates(views: list, hs: int, earlier: list, k: int, after: list | None = None, avoid: set | None = None, used: dict | None = None, kind: str | None = None) -> list:
     """up to k feasible choices that span DIFFERENT slots (best first, each slot once, cameras varied)"""
     near = list(earlier[-LOOKBACK:]) + list(after or [])
     pool = []
     for v in views:
-        for slot, sol in reach(v, hs):
+        for slot, sol in reach(v, hs, kind):
             if avoid and (v, slot) in avoid:
                 continue
             pool.append((score(sol["box"], near, earlier, used, slot, sol), v, slot, sol))
