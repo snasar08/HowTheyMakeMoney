@@ -1,0 +1,390 @@
+planpix 3 frames: bundle 31.8s, page+frames 59.0s
+planpix 8 frames: bundle 31.7s, page+frames 87.1s
+planpix 8 frames: bundle 31.9s, page+frames 90.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.5s
+bundle 27.7s
+bundle 27.6s
+still 13 27.4s
+still 10 27.5s
+still 12 28.4s
+still 32 25.4s
+still 25 26.3s
+still 28 27.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 54 25.2s
+still 67 29.0s
+still 58 26.6s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 70 25.4s
+still 73 25.3s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 85 28.3s
+still 102 23.4s
+still 100 28.0s
+still 120 26.2s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 118 25.7s
+still 139 25.1s
+still 115 28.0s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 148 20.8s
+still 171 20.3s
+still 142 21.3s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 163 20.0s
+still 185 21.8s
+still 157 21.6s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 192 20.8s
+still 210 25.9s
+still 185 24.1s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 208 22.9s
+still 200 25.0s
+still 221 28.3s
+still 240 21.5s
+still 257 22.8s
+still 230 27.6s
+still 238 29.2s
+still 249 22.4s
+still 242 24.5s
+bundle 32.9s
+still 9 10.4s
+still 21 10.5s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed, 0 skipped by the clock; 490 s, 27.4 s a still), unresolved [1, 3, 5, 6, 10, 14, 15, 16]
+[shot_search]   why: {"1": ["idle", "repeated_shot"], "3": ["idle"], "5": ["forearm_long"], "6": ["repeated_shot"], "10": ["repeated_shot"], "14": ["repeated_shot"], "15": ["face_hidden", "back_view", "repeated_shot"], "16": ["repeated_shot"]}
+planpix 36 frames: bundle 0.9s, page+frames 49.6s
+planpix 36 frames: bundle 0.9s, page+frames 50.2s
+planpix 36 frames: bundle 0.9s, page+frames 51.1s
+planpix 26 frames: bundle 0.7s, page+frames 21.6s
+bundle 5.2s
+bundle 5.9s
+bundle 6.0s
+still 12 28.2s
+still 12 29.6s
+still 12 31.0s
+still 28 28.6s
+still 28 29.4s
+still 28 29.1s
+still 60 25.7s
+still 60 27.3s
+still 60 30.7s
+still 76 25.4s
+still 76 27.5s
+still 76 29.2s
+still 108 29.2s
+still 108 30.5s
+still 108 28.9s
+still 124 28.3s
+still 124 27.8s
+still 124 30.0s
+still 156 27.0s
+still 156 28.7s
+still 156 29.2s
+still 172 25.5s
+still 172 28.5s
+still 172 30.9s
+still 204 29.9s
+still 204 28.6s
+still 204 27.4s
+still 220 28.6s
+still 220 28.5s
+still 220 27.2s
+still 252 30.7s
+still 252 28.7s
+still 252 28.5s
+still 268 29.2s
+still 268 26.0s
+still 268 26.2s
+bundle 8.5s
+still 12 13.0s
+still 28 12.8s
+still 60 11.6s
+still 76 11.7s
+still 108 12.9s
+still 124 12.6s
+still 156 11.0s
+still 172 11.0s
+still 204 11.2s
+still 220 10.9s
+still 252 11.9s
+still 268 12.0s
+[shot_search] round 1: 24 candidates (43 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1063 s, 26.1 s a still), unresolved [3, 5, 7, 10, 13, 14, 15, 16]
+[shot_search]   why: {"3": ["idle"], "5": ["forearm_long"], "7": ["repeated_shot"], "10": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["face_hidden", "back_view", "repeated_shot"], "16": ["repeated_shot"]}
+planpix 9 frames: bundle 0.9s, page+frames 27.8s
+planpix 9 frames: bundle 0.9s, page+frames 35.8s
+planpix 9 frames: bundle 0.9s, page+frames 36.5s
+bundle 5.8s
+bundle 5.9s
+bundle 6.0s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 13 22.9s
+still 10 28.1s
+still 13 28.8s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 31 20.8s
+still 25 24.9s
+still 31 26.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 55 14.3s
+still 63 16.9s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 73 14.0s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 78 16.2s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 105 17.8s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 105 16.9s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 120 16.5s
+still 120 14.2s
+[shot_search] round 2: 7 candidates (50 rendered, 0 cached, 0 failed, 0 skipped by the clock; 1230 s, 25.4 s a still), unresolved [3, 5, 10, 14, 15, 16, 17]
+[shot_search]   why: {"3": ["idle"], "5": ["forearm_long"], "10": ["repeated_shot"], "14": ["repeated_shot"], "15": ["face_hidden", "back_view", "repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [1, 6, 7, 13], "unresolved": [3, 5, 10, 14, 15, 16, 17], "rounds": 3, "stopped": "round 2 resolved nothing", "failing": [3, 5, 10, 14, 15, 16, 17], "renders": 50, "cached": 0, "failed": 0, "seconds": 1230.0, "per_still": 25.4}
+[budget] search done: 1230 s of 1920 s
+[plan_pix] 19 previews of 19 shots in 0.0 s (2.83 s a frame): repeated_shot at plan time [10, 14, 15, 16, 17], near [(15, 10, 34.04)]
+planpix 20 frames: bundle 0.9s, page+frames 45.0s
+planpix 20 frames: bundle 0.9s, page+frames 48.3s
+planpix 20 frames: bundle 0.9s, page+frames 48.8s
+[plan_pix] pass 0: candidates [(10, 15, 9, 35.0, 0), (14, 15, 9, 39.8, 2), (15, 15, 9, 22.3, 0), (16, 15, 9, 33.9, 0), (17, 15, 9, 48.8, 15)] (shot, tried, far, best distance, >= 35), partners []
+planpix 31 frames: bundle 0.9s, page+frames 49.9s
+planpix 31 frames: bundle 0.9s, page+frames 51.4s
+planpix 30 frames: bundle 0.9s, page+frames 53.4s
+[plan_pix] pass 1: candidates [(0, 17, 11, 35.4, 17), (4, 17, 11, 37.6, 14), (9, 17, 11, 32.0, 0), (10, 17, 11, 35.2, 11), (15, 17, 11, 31.7, 0), (16, 17, 11, 31.8, 0)] (shot, tried, far, best distance, >= 35), partners [0, 4, 9]
+[plan_pix] pass 1: partner move of [0, 4] cured nothing, undone
+planpix 36 frames: bundle 0.9s, page+frames 47.1s
+planpix 36 frames: bundle 0.9s, page+frames 49.1s
+planpix 36 frames: bundle 0.9s, page+frames 53.9s
+planpix 25 frames: bundle 1.0s, page+frames 22.2s
+[plan_pix] pass 2: candidates [(0, 27, 21, 35.2, 7), (4, 27, 21, 39.3, 11), (9, 27, 21, 32.8, 0), (10, 27, 21, 36.5, 18), (15, 27, 21, 34.0, 0), (16, 25, 21, 35.2, 23)] (shot, tried, far, best distance, >= 35), partners [0, 4, 9]
+[plan_pix] pass 2: partner move of [0, 4] cured nothing, undone
+[plan_pix] repaired [14, 17, 10, 10, 16]; repeated_shot at plan time now [15, 16]
+[budget] plan check done: 1447 s of 1920 s
+bundle 5.7s
+bundle 5.8s
+bundle 5.8s
+still 2 23.8s
+still 402 24.7s
+still 202 26.9s
+still 602 22.3s
+still 1002 22.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 802 23.5s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 1602 26.4s
+still 1202 28.0s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 1402 25.9s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 1802 23.2s
+still 2002 25.9s
+still 2202 29.4s
+still 2402 25.5s
+still 2602 23.6s
+still 2802 26.2s
+still 3002 17.7s
+still 3202 16.9s
+bundle 3.4s
+still 2 8.6s
+still 202 8.7s
+[scan_fix] shot 3: candidate None 1 has no clean start
+[scan_fix] shot 3: candidate None 3 has no clean start
+[scan_fix] {"scanned": 17, "moved": [5], "camera": [], "unresolved": [3], "renders": 19}
+[budget] scan fix done: 1619 s of 1920 s
+bundle 6.0s
+bundle 6.0s
+bundle 6.1s
+still 10 26.0s
+still 25 26.7s
+still 54 27.6s
+still 102 25.9s
+still 118 26.1s
+still 70 28.4s
+still 163 21.4s
+still 148 21.4s
+still 192 23.5s
+still 240 23.3s
+still 257 22.2s
+still 208 24.4s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 305 28.9s
+still 335 28.0s
+still 289 28.4s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 377 28.0s
+still 392 28.6s
+still 350 28.2s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 434 23.2s
+still 419 23.0s
+still 462 24.7s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 507 28.8s
+still 477 26.9s
+still 526 27.9s
+still 615 27.1s
+still 580 29.6s
+still 561 29.9s
+still 687 26.3s
+still 633 25.4s
+still 668 26.5s
+still 719 22.1s
+still 733 25.1s
+still 758 25.9s
+still 769 27.4s
+still 790 32.6s
+still 786 33.6s
+still 804 21.4s
+still 816 16.0s
+bundle 3.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 419 9.0s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 434 9.3s
+[verify] shot 9 candidate 0: clean (23 s)
+bundle 3.4s
+still 719 10.0s
+still 733 10.3s
+[verify] shot 15 candidate 0: clean (25 s)
+bundle 3.4s
+still 758 13.1s
+still 769 13.2s
+[verify] shot 16 candidate 0: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.6s
+still 758 13.1s
+still 769 13.1s
+[verify] shot 16 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.5s
+still 758 13.1s
+still 769 13.2s
+[verify] shot 16 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+bundle 5.9s
+bundle 6.4s
+bundle 6.4s
+still 54 26.0s
+still 25 26.5s
+still 10 26.9s
+still 102 26.1s
+still 118 27.2s
+still 70 27.3s
+still 163 22.3s
+still 192 23.1s
+still 148 21.6s
+still 240 23.5s
+still 257 22.6s
+still 208 23.4s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 335 27.9s
+still 289 29.2s
+still 305 30.2s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 392 27.9s
+still 377 28.0s
+still 350 28.6s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 419 21.5s
+still 462 25.4s
+still 434 23.4s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 477 25.9s
+still 507 28.5s
+still 526 28.8s
+still 561 28.9s
+still 580 26.2s
+still 615 27.9s
+still 633 24.1s
+still 668 26.7s
+still 687 25.6s
+still 719 23.4s
+still 733 24.4s
+still 758 29.6s
+still 769 30.6s
+still 786 32.8s
+still 790 33.7s
+still 804 23.0s
+still 816 18.8s
+bundle 3.5s
+still 758 12.0s
+still 769 12.1s
+[verify] shot 16 candidate 0: repeats / fails ['repeated_shot'] (29 s)
+bundle 3.5s
+still 758 13.1s
+still 769 13.2s
+[verify] shot 16 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.6s
+still 758 13.1s
+still 769 13.3s
+[verify] shot 16 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+bundle 3.5s
+still 758 13.1s
+still 769 13.4s
+[verify] shot 16 candidate 3: repeats / fails ['repeated_shot'] (31 s)
+[budget] gate done: 2585 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 163,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 91 deg off the camera"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 91 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 55.3,
+  "hero_pct_median": 70.15,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ }
+}

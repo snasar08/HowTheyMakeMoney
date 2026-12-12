@@ -1,0 +1,94 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 163,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 91 deg off the camera"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 91 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 769,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 29.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 55.3,
+  "hero_pct_median": 70.15,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     9,
+     15,
+     16
+    ]
+   },
+   "autofix": [
+    "shot 15: face hidden, camera yaw 0.0",
+    "shot 9: repeated picture - moved to the zone 'stage' of his world",
+    "shot 15: repeated picture - moved to the zone 'studio' of his world",
+    "shot 16: repeated picture - moved to the zone 'stage' of his world",
+    "shot 3: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 9: the fix is undone - it would break plan rule 'act_type_repeat' at shot 9",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 9: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     16
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
