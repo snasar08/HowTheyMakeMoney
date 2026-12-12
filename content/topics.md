@@ -223,6 +223,9 @@ Monopoly / Lizzie Magie (story history), Mason Miller (famous), Bobby Bonilla (f
 ## Used (Dec 5 2026, part 3)
 Tarik Skubal Mets deferral (famous), Caitlin Clark league pay vs shoe pay (famous), Frisbee / Frisbie Pie Company (story history)
 
+## Used (Dec 12 2026, part 1)
+Tarik Skubal lockout-proof signing bonus (famous)
+
 ## World-look candidates (Dec 2)
 Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`
 (re-run it on your own wording). No figures are stated here on purpose: the writer finds and sources every number, date and
