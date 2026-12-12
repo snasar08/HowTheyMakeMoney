@@ -1,0 +1,24 @@
+{
+ "baseline": {
+  "head_edge": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  2
+ ],
+ "rounds": 1,
+ "scale": "0.4",
+ "final": {
+  "head_edge": 1
+ },
+ "why": {
+  "2": [
+   "head_edge"
+  ]
+ },
+ "renders": 6,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 338.5,
+ "per_still": 26.9
+}
