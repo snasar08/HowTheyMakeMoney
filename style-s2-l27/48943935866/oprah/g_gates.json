@@ -1,0 +1,126 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 10,
+   "detail": "motion 0.035 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "motion 0.037 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 705,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.02 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 801,
+   "detail": "his head box [-1.174, -0.109, 0.734, 0.877] is only 91% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 566,
+   "detail": "shot 11 looks like shot 6: blurred-picture difference 33.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 775,
+   "detail": "shot 15 looks like shot 13: blurred-picture difference 27.3 (< 34.0)"
+  },
+  {
+   "rule": "blob_frame",
+   "shot": 0,
+   "frame": 10,
+   "detail": "one flat object covers 71% of the frame with 2 colour(s): no readable picture"
+  },
+  {
+   "rule": "blob_frame",
+   "shot": 0,
+   "frame": 25,
+   "detail": "one flat object covers 65% of the frame with 2 colour(s): no readable picture"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 64.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 3,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "blob_frame": [
+     0
+    ],
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     0,
+     13,
+     14
+    ],
+    "repeated_shot": [
+     7,
+     11,
+     15
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'edit' of his world",
+    "shot 11: repeated picture - moved to the zone 'edit' of his world",
+    "shot 15: repeated picture - moved to the zone 'edit' of his world",
+    "shot 0: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 13: IDLE - not in the act_motion table: the take moved on to 7.5 s",
+    "shot 14: IDLE - not in the act_motion table: the take moved on to 3.2 s",
+    "shot 11: the fix is undone - it would break plan rule 'look_repeat' at shot 11",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 13: IDLE - the act changes to 'stamp_papers' (the start could not cure it without breaking a plan rule)",
+    "shot 7: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 11: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 15: verified on a real render, candidate 0 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "blob_frame": [
+     0
+    ],
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     0,
+     14
+    ],
+    "repeated_shot": [
+     11,
+     15
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
