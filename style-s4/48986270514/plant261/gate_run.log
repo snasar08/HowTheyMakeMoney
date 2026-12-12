@@ -1,0 +1,347 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/261-hands-plant-seed.json: planned with the current planner (19 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 8 s of 3000 s
+planpix 10 frames: bundle 28.1s, page+frames 79.2s
+planpix 14 frames: bundle 28.1s, page+frames 106.7s
+planpix 14 frames: bundle 28.3s, page+frames 108.4s
+[plan_pix] 19 of 19 shots drawn in 137.2 s: plan-time fails [(1, 'hands_unlevel'), (1, 'object_buried'), (2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (4, 'idle_hands'), (4, 'obj_small'), (4, 'object_cut'), (4, 'product_generic'), (5, 'hands_unlevel'), (6, 'idle_hands'), (6, 'obj_small'), (6, 'object_cut'), (6, 'product_generic'), (6, 'repeated_object'), (6, 'unsupported'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'object_buried'), (10, 'object_cut'), (10, 'repeated_object'), (10, 'unsupported'), (11, 'hand_giant'), (11, 'hands_empty'), (11, 'obj_small'), (11, 'object_cut'), (11, 'product_generic'), (11, 'repeated_object'), (12, 'hands_unlevel'), (13, 'idle_hands'), (13, 'obj_small'), (13, 'object_cut'), (13, 'product_generic'), (13, 'repeated_object'), (13, 'repeated_setup'), (13, 'repeated_shot'), (14, 'repeated_object'), (14, 'repeated_setup'), (15, 'hands_unlevel'), (16, 'arm_floating'), (16, 'idle_hands'), (16, 'obj_small'), (16, 'object_cut'), (16, 'product_generic'), (16, 'repeated_object'), (17, 'hand_giant'), (17, 'hands_empty'), (17, 'obj_small'), (17, 'object_cut'), (17, 'product_generic'), (17, 'repeated_object'), (17, 'repeated_shot'), (18, 'hands_unlevel'), (18, 'near_intrusion'), (18, 'result_invisible')]
+planpix 36 frames: bundle 0.7s, page+frames 263.7s
+planpix 36 frames: bundle 0.8s, page+frames 270.1s
+planpix 36 frames: bundle 0.8s, page+frames 283.3s
+planpix 36 frames: bundle 1.2s, page+frames 269.9s
+planpix 36 frames: bundle 0.9s, page+frames 279.1s
+planpix 36 frames: bundle 1.3s, page+frames 278.5s
+planpix 26 frames: bundle 0.8s, page+frames 86.1s
+[plan_pix] repair pass 0: targets [1, 6, 8, 10, 11, 13, 14, 16, 17, 18, 4, 2, 0, 15, 12] (10 failing), 121 candidates asked, 121 drawn, plan fails 18 (8 a shot, est 1071 s of 1250 s)
+[plan_pix] pass 0: repaired [10, 11, 13]; plan fails now [(1, 'object_buried'), (6, 'repeated_object'), (8, 'near_intrusion'), (10, 'repeated_object'), (11, 'forearm_long'), (11, 'repeated_object'), (13, 'hand_giant'), (13, 'repeated_object'), (14, 'repeated_object'), (14, 'repeated_shot'), (16, 'repeated_object'), (17, 'hand_giant'), (17, 'repeated_object'), (18, 'near_intrusion')]
+planpix 36 frames: bundle 0.8s, page+frames 272.9s
+planpix 36 frames: bundle 0.8s, page+frames 277.5s
+planpix 36 frames: bundle 0.8s, page+frames 279.2s
+planpix 4 frames: bundle 0.9s, page+frames 19.4s
+[plan_pix] repair pass 1: targets [1, 6, 8, 10, 11, 13, 14, 16, 17, 18, 4, 2, 0, 15, 12] (10 failing), 56 candidates asked, 56 drawn, plan fails 14 (3 a shot, est 714 s of 604 s)
+[plan_pix] pass 1: repaired [2, 10, 11, 13]; plan fails now [(1, 'object_buried'), (6, 'repeated_object'), (8, 'near_intrusion'), (11, 'forearm_long'), (11, 'repeated_object'), (13, 'hand_giant'), (13, 'repeated_object'), (14, 'repeated_object'), (14, 'repeated_shot'), (16, 'repeated_object'), (17, 'hand_giant'), (17, 'repeated_object'), (18, 'near_intrusion')]
+[budget] plan_pix done: 1092 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.3s
+bundle 27.5s
+bundle 27.4s
+still 14 18.6s
+still 13 19.7s
+still 24 21.4s
+still 36 20.8s
+still 34 21.5s
+still 63 21.6s
+still 64 18.8s
+still 100 18.8s
+still 59 25.3s
+still 98 19.8s
+still 137 21.4s
+still 81 20.4s
+still 126 22.2s
+still 180 20.9s
+still 113 21.8s
+still 148 20.9s
+still 229 20.8s
+still 154 19.5s
+bundle 15.4s
+still 28 8.9s
+bundle 4.8s
+bundle 5.4s
+bundle 5.5s
+still 14 20.6s
+still 12 20.8s
+still 24 22.6s
+still 32 21.6s
+still 64 20.8s
+still 38 25.5s
+still 52 20.8s
+still 104 21.5s
+still 62 21.1s
+still 84 19.1s
+still 142 22.9s
+still 86 23.2s
+still 124 21.6s
+still 179 21.0s
+still 110 20.8s
+still 164 21.7s
+still 216 23.8s
+still 134 22.4s
+bundle 7.8s
+bundle 5.0s
+bundle 4.9s
+still 22 19.5s
+still 28 20.4s
+still 22 21.7s
+still 59 18.9s
+still 76 17.9s
+still 59 22.3s
+still 96 20.5s
+still 124 20.7s
+still 96 20.7s
+still 133 22.6s
+still 173 22.3s
+still 139 19.7s
+still 170 21.4s
+still 222 19.8s
+still 187 20.4s
+still 271 18.4s
+still 207 22.3s
+still 235 19.2s
+bundle 4.9s
+still 29 7.8s
+still 78 8.2s
+still 127 8.2s
+bundle 5.2s
+bundle 5.4s
+bundle 5.6s
+still 12 19.4s
+still 24 21.5s
+still 15 23.1s
+still 32 19.9s
+still 64 19.3s
+still 40 19.9s
+still 52 19.5s
+still 104 21.2s
+still 65 20.5s
+still 84 17.3s
+still 90 17.9s
+still 142 24.1s
+still 124 18.7s
+still 115 22.3s
+still 179 20.2s
+still 164 20.8s
+still 140 18.2s
+bundle 7.3s
+still 216 18.4s
+bundle 5.3s
+bundle 4.5s
+still 22 22.0s
+still 22 17.9s
+still 28 19.8s
+still 59 20.2s
+still 76 19.0s
+still 59 25.2s
+still 96 19.2s
+still 124 21.6s
+still 96 21.3s
+still 139 17.1s
+still 173 17.7s
+still 133 22.3s
+still 187 22.9s
+still 222 22.0s
+still 170 22.0s
+still 235 21.2s
+still 271 22.2s
+bundle 7.1s
+still 207 20.6s
+still 29 9.8s
+still 78 9.1s
+still 127 8.6s
+bundle 5.4s
+bundle 5.4s
+bundle 5.6s
+still 12 21.2s
+still 24 23.1s
+still 15 24.4s
+still 32 19.5s
+still 40 19.7s
+still 64 24.2s
+still 52 21.0s
+still 65 21.7s
+still 104 22.8s
+still 84 19.8s
+still 90 21.5s
+still 142 21.1s
+still 124 19.8s
+still 115 19.5s
+still 179 24.6s
+still 140 20.5s
+still 164 26.5s
+bundle 6.3s
+still 216 18.4s
+bundle 5.9s
+bundle 5.4s
+still 22 16.7s
+still 22 20.1s
+still 28 20.3s
+still 59 18.1s
+still 76 17.2s
+still 59 25.5s
+still 96 21.1s
+still 124 20.4s
+still 96 20.5s
+still 133 20.0s
+still 173 23.2s
+still 139 22.4s
+still 170 22.3s
+still 222 18.1s
+still 187 19.5s
+still 207 24.8s
+still 271 19.1s
+still 235 17.9s
+bundle 4.1s
+still 29 8.1s
+still 78 8.6s
+still 127 8.2s
+bundle 5.4s
+bundle 5.5s
+bundle 5.5s
+still 11 19.2s
+still 11 21.1s
+still 18 21.5s
+still 30 18.2s
+still 49 19.2s
+still 37 20.2s
+still 49 13.9s
+still 68 13.0s
+still 68 13.3s
+still 99 12.2s
+bundle 2.9s
+still 11 7.9s
+still 37 8.0s
+still 62 8.1s
+[shot_search] round 0: 19 candidates (19 rendered, 0 cached, 0 failed), unresolved [6, 9, 11, 13, 14, 16, 17]
+[shot_search] round 1: 39 candidates (58 rendered, 0 cached, 0 failed), unresolved [8, 9, 11, 13, 14, 16, 17]
+[shot_search] round 2: 39 candidates (97 rendered, 0 cached, 0 failed), unresolved [8, 9, 11, 13, 14, 16, 17]
+[shot_search] round 3: 39 candidates (136 rendered, 0 cached, 0 failed), unresolved [8, 9, 11, 13, 14]
+[shot_search] replan 0: forbidden pairs [(1, 9), (3, 9)], shots moved [1, 3, 9]: unresolved [8, 9, 11, 13, 14] -> [8, 11, 12, 13, 14] (score (5, 5, 7) -> (5, 5, 7))
+[shot_search] replan 1: forbidden pairs [(1, 9), (3, 9)], shots moved [1, 3, 9]: unresolved [8, 9, 11, 13, 14] -> [8, 11, 12, 13, 14] (score (5, 5, 7) -> (5, 5, 7))
+[shot_search] replan 2: forbidden pairs [(1, 9), (3, 9)], shots moved [1, 3, 9]: unresolved [8, 9, 11, 13, 14] -> [8, 11, 12, 13, 14] (score (5, 5, 7) -> (5, 5, 7))
+[shot_search] {"changed": [6, 11, 14, 16, 17], "unresolved": [8, 9, 11, 13, 14], "rounds": 4, "renders": 149, "cached": 0, "failed": 0, "seconds": 1161.1, "per_still": 21.4}
+[budget] search done: 2253 s of 3000 s
+bundle 2.8s
+still 5 7.6s
+still 13 8.0s
+still 27 8.2s
+still 34 8.2s
+still 51 8.3s
+still 64 8.2s
+still 87 8.0s
+still 98 8.1s
+still 117 9.6s
+still 126 9.2s
+still 141 8.2s
+still 148 8.0s
+still 162 8.0s
+still 170 8.1s
+still 185 8.3s
+still 192 8.2s
+still 206 10.7s
+still 215 10.8s
+still 230 8.7s
+still 237 8.5s
+still 255 8.7s
+still 269 8.5s
+still 296 7.9s
+still 310 8.0s
+still 336 8.5s
+still 350 8.9s
+still 376 9.0s
+still 389 9.0s
+still 413 9.4s
+still 426 9.2s
+still 450 7.9s
+still 463 8.0s
+still 490 7.8s
+still 506 7.7s
+still 538 7.9s
+still 555 8.2s
+still 587 8.0s
+still 603 8.2s
+[gates] deadline before autofix round 1 (362 s left, a round takes 325 s)
+[budget] gate done: 2578 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 38,
+ "fails": [
+  {
+   "rule": "unsupported",
+   "shot": 4,
+   "frame": 117,
+   "detail": "floating in mid-air, neither held nor resting: part#1 base 0.05 m over the table, nearest hand 13 cm"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 6,
+   "frame": 162,
+   "detail": "94% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 14,
+   "frame": 426,
+   "detail": "a forearm shows 1.8 x the hand's size on screen (33% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 14,
+   "frame": 426,
+   "detail": "77% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 17,
+   "frame": 538,
+   "detail": "step object covers 14.7% of the frame (< 15%)"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 18,
+   "frame": 587,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.081
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 206,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.152 / 0.145 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 296,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.216 / 0.220 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "insert shows the same object as the earlier insert of shot 10 (height 0.125 / 0.125 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 413,
+   "detail": "insert shows the same object as the earlier insert of shot 10 (height 0.125 / 0.125 m, width 0.40 / 0.40 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 10,
+  "jersey_colour_warnings": 0
+ }
+}

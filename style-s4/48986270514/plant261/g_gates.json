@@ -1,0 +1,96 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "unsupported",
+   "shot": 4,
+   "frame": 117,
+   "detail": "floating in mid-air, neither held nor resting: part#1 base 0.05 m over the table, nearest hand 13 cm"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 6,
+   "frame": 162,
+   "detail": "94% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "forearm_long",
+   "shot": 14,
+   "frame": 426,
+   "detail": "a forearm shows 1.8 x the hand's size on screen (33% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 14,
+   "frame": 426,
+   "detail": "77% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 17,
+   "frame": 538,
+   "detail": "step object covers 14.7% of the frame (< 15%)"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 18,
+   "frame": 587,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.152
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.081
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 206,
+   "detail": "insert shows the same object as the earlier insert of shot 6 (height 0.152 / 0.145 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 296,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.216 / 0.220 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 376,
+   "detail": "insert shows the same object as the earlier insert of shot 10 (height 0.125 / 0.125 m, width 0.40 / 0.40 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 413,
+   "detail": "insert shows the same object as the earlier insert of shot 10 (height 0.125 / 0.125 m, width 0.40 / 0.40 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 10,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (362 s left, a round takes 325 s)"
+}
