@@ -1,0 +1,155 @@
+[toon] director: script, 7 sentences
+[plan] content/scripts/227-hands-grilled-cheese.json: planned with the current planner (21 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 15 s of 3000 s
+planpix 14 frames: bundle 30.8s, page+frames 162.9s
+planpix 14 frames: bundle 30.7s, page+frames 166.6s
+planpix 14 frames: bundle 30.7s, page+frames 170.2s
+[plan_pix] 21 of 21 shots drawn in 201.5 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'object_cut'), (2, 'product_generic'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'object_cut'), (4, 'product_generic'), (6, 'idle_hands'), (6, 'obj_occluded'), (6, 'obj_small'), (6, 'object_cut'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'object_cut'), (8, 'repeated_object'), (9, 'result_invisible'), (10, 'idle_hands'), (10, 'object_cut'), (10, 'product_generic'), (11, 'hands_unlevel'), (11, 'near_intrusion'), (12, 'idle_hands'), (12, 'near_intrusion'), (12, 'obj_occluded'), (12, 'object_cut'), (12, 'product_generic'), (13, 'object_buried'), (13, 'result_invisible'), (15, 'hands_empty'), (15, 'obj_small'), (15, 'object_cut'), (15, 'product_generic'), (17, 'idle_hands'), (17, 'near_intrusion'), (17, 'obj_occluded'), (17, 'object_cut'), (17, 'product_generic'), (17, 'repeated_object'), (19, 'idle_hands'), (20, 'face_covered'), (20, 'idle_hands')]
+planpix 36 frames: bundle 1.0s, page+frames 411.0s
+planpix 36 frames: bundle 0.9s, page+frames 411.5s
+planpix 36 frames: bundle 0.9s, page+frames 417.3s
+planpix 8 frames: bundle 0.9s, page+frames 107.1s
+planpix 36 frames: bundle 1.5s, page+frames 293.7s
+planpix 36 frames: bundle 1.6s, page+frames 315.0s
+[plan_pix] repair pass 0: targets [1, 4, 8, 11, 12, 13, 17, 2, 0, 6, 5, 9, 10] (7 failing), 94 candidates asked, 94 drawn, plan fails 9 (8 a shot, est 714 s of 1178 s)
+[plan_pix] pass 0: repaired [4, 8, 17]; plan fails now [(1, 'object_buried'), (8, 'repeated_object'), (11, 'near_intrusion'), (12, 'near_intrusion'), (13, 'object_buried')]
+planpix 32 frames: bundle 0.8s, page+frames 358.6s
+planpix 34 frames: bundle 0.9s, page+frames 374.6s
+planpix 34 frames: bundle 0.9s, page+frames 376.2s
+[plan_pix] repair pass 1: targets [1, 8, 11, 12, 13, 6, 4, 5, 9, 10, 2] (5 failing), 50 candidates asked, 50 drawn, plan fails 5 (4 a shot, est 348 s of 431 s)
+[plan_pix] pass 1: repaired [4, 8, 17]; plan fails now [(1, 'object_buried'), (8, 'repeated_object'), (11, 'near_intrusion'), (12, 'near_intrusion'), (13, 'object_buried')]
+[budget] plan_pix done: 1344 s of 3000 s
+bundle 5.5s
+bundle 5.6s
+bundle 6.1s
+still 13 27.1s
+still 30 28.2s
+still 17 29.0s
+still 34 25.7s
+still 79 26.2s
+still 42 26.6s
+still 57 26.0s
+still 123 27.6s
+still 69 30.8s
+still 81 27.6s
+still 164 26.0s
+still 94 26.0s
+still 104 29.4s
+still 205 27.8s
+still 126 25.0s
+still 126 25.7s
+still 164 25.9s
+still 253 29.4s
+bundle 5.2s
+still 30 10.9s
+still 99 10.3s
+still 156 10.8s
+bundle 4.2s
+bundle 4.3s
+still 17 18.6s
+still 17 19.2s
+still 46 18.0s
+still 46 19.0s
+still 75 18.9s
+still 75 19.9s
+bundle 5.4s
+bundle 5.7s
+bundle 5.8s
+still 17 24.4s
+still 24 25.8s
+still 17 27.5s
+still 46 26.1s
+still 65 28.2s
+still 46 28.1s
+still 82 26.1s
+still 106 23.2s
+still 75 25.2s
+still 147 24.9s
+still 123 30.0s
+still 104 25.2s
+bundle 6.1s
+bundle 6.2s
+bundle 6.2s
+still 17 26.3s
+still 24 26.6s
+still 17 27.5s
+still 46 24.1s
+still 65 25.7s
+still 46 26.9s
+still 75 25.4s
+still 106 27.2s
+still 82 26.9s
+still 104 25.6s
+still 147 25.2s
+still 123 24.6s
+[shot_search] round 0: 21 candidates (21 rendered, 0 cached, 0 failed), unresolved [8]
+[shot_search] round 1: 6 candidates (27 rendered, 0 cached, 0 failed), unresolved [8, 14]
+[shot_search] round 2: 12 candidates (39 rendered, 0 cached, 0 failed), unresolved [8, 15]
+[shot_search] round 3: 12 candidates (51 rendered, 0 cached, 0 failed), unresolved []
+[shot_search] {"changed": [8], "unresolved": [], "rounds": 4, "renders": 51, "cached": 0, "failed": 0, "seconds": 496.9, "per_still": 26.4}
+[budget] search done: 1841 s of 3000 s
+bundle 3.5s
+still 5 11.2s
+still 13 11.3s
+still 27 10.9s
+still 34 10.9s
+still 48 10.7s
+still 57 10.7s
+still 73 10.9s
+still 81 10.8s
+still 96 12.0s
+still 104 12.0s
+still 119 10.9s
+still 126 10.8s
+still 141 10.8s
+still 151 10.8s
+still 168 10.8s
+still 176 10.6s
+still 193 10.3s
+still 203 10.2s
+still 220 10.7s
+still 228 10.9s
+still 247 9.6s
+still 260 9.7s
+still 285 11.1s
+still 298 11.1s
+still 326 10.7s
+still 344 11.0s
+still 376 10.7s
+still 393 10.7s
+still 423 11.6s
+still 437 11.5s
+still 464 10.7s
+still 478 10.6s
+still 505 10.6s
+still 519 10.7s
+still 549 13.0s
+still 567 13.0s
+still 600 11.0s
+still 618 11.0s
+still 659 10.4s
+still 687 10.4s
+still 730 10.9s
+still 744 10.9s
+[budget] gate done: 2304 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 42,
+ "fails": [],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}
