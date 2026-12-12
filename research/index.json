@@ -1,0 +1,65 @@
+{
+  "https://earlygame.com/news/influencers/a-british-comedian-ends-mrbeasts-six-year-run-atop-youtubes-us-creator-chart": {
+    "file": "pages/7dfda413012e.txt",
+    "fetched_at": "2026-12-12T16:20:13.261436+00:00",
+    "ok": true,
+    "chars": 4963,
+    "status": 200,
+    "final_url": "https://earlygame.com/news/influencers/a-british-comedian-ends-mrbeasts-six-year-run-atop-youtubes-us-creator-chart",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://ppc.land/mrbeast-loses-no-1-on-youtubes-us-creator-list-after-six-years/": {
+    "file": "pages/da643d346bca.txt",
+    "fetched_at": "2026-12-12T16:20:13.723121+00:00",
+    "ok": true,
+    "chars": 27218,
+    "status": 200,
+    "final_url": "https://ppc.land/mrbeast-loses-no-1-on-youtubes-us-creator-list-after-six-years/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.gizbot.com/apps/mrbeast-loses-youtube-top-creator-spot-2026-full-list-top-creators-songs-trends-130053.html": {
+    "file": "pages/a240d05fa763.txt",
+    "fetched_at": "2026-12-12T16:20:14.299763+00:00",
+    "ok": true,
+    "chars": 7952,
+    "status": 200,
+    "final_url": "https://www.gizbot.com/apps/mrbeast-loses-youtube-top-creator-spot-2026-full-list-top-creators-songs-trends-130053.html",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://streamer.guide/blog/youtube-2026-top-creators-us": {
+    "file": "pages/309e3e197ba4.txt",
+    "fetched_at": "2026-12-12T16:20:14.754753+00:00",
+    "ok": true,
+    "chars": 5617,
+    "status": 200,
+    "final_url": "https://streamer.guide/blog/youtube-2026-top-creators-us",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/MrBeast": {
+    "file": "pages/c6fa0a398c78.txt",
+    "fetched_at": "2026-12-12T16:20:15.192199+00:00",
+    "ok": true,
+    "chars": 92166,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/MrBeast",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://vidanalyze.com/channel/itslouisayy/about": {
+    "file": "pages/9b2a922d0112.txt",
+    "fetched_at": "2026-12-12T16:20:15.697367+00:00",
+    "ok": true,
+    "chars": 4161,
+    "status": 200,
+    "final_url": "https://vidanalyze.com/channel/itslouisayy/about",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://socialblade.com/youtube/handle/itslouisayy": {
+    "file": "pages/d5bc5c61d13d.txt",
+    "fetched_at": "2026-12-12T16:20:16.956605+00:00",
+    "ok": true,
+    "chars": 2695,
+    "status": 200,
+    "final_url": "https://socialblade.com/youtube/handle/itslouisayy",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
