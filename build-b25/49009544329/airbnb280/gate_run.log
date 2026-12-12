@@ -1,0 +1,374 @@
+[toon] director: script, 9 sentences
+[plan] content/scripts/280-build-airbnb.json: planned with the current planner (21 shots)
+[toon] director: script, 9 sentences
+bundle 13.0s
+still 26 7.0s
+still 70 7.8s
+still 114 7.6s
+still 158 7.1s
+still 202 7.5s
+still 246 7.1s
+still 290 7.2s
+still 334 7.0s
+still 378 6.9s
+still 422 7.0s
+still 466 7.0s
+still 510 7.0s
+still 554 7.3s
+still 598 7.1s
+still 642 7.1s
+still 686 7.1s
+still 730 7.3s
+still 774 7.3s
+still 818 7.1s
+still 862 7.1s
+still 906 7.0s
+still 950 7.0s
+still 994 7.0s
+still 1038 6.9s
+still 1082 7.2s
+still 1126 7.3s
+still 1170 7.3s
+still 1214 7.2s
+still 1258 7.2s
+still 1302 7.2s
+still 1346 7.0s
+still 1390 7.2s
+still 1434 7.2s
+still 1478 7.0s
+still 1522 7.0s
+still 1566 7.0s
+still 1610 7.5s
+still 1654 7.5s
+still 1698 7.4s
+still 1742 7.4s
+still 1786 7.4s
+still 1830 7.5s
+still 1874 7.3s
+still 1918 7.3s
+still 1962 7.3s
+still 2006 7.3s
+still 2050 7.3s
+still 2094 7.4s
+bundle 2.7s
+still 70 7.2s
+[verify] shot 1 candidate 0 (staff_in fr 0.58 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 114 7.0s
+[verify] shot 2 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 26 7.1s
+[verify] shot 0 candidate 0 (staff_in fr 0.42 yaw 0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['shot 2 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 26 7.0s
+[verify] shot 0 candidate 1 (staff_in fr 0.42 yaw 0.25 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['shot 2 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 26 7.1s
+[verify] shot 0 candidate 2 (staff_in fr 0.42 yaw 0.25 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['shot 2 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 26 7.3s
+[verify] shot 0 candidate 3 (staff_in fr 0.42 yaw -0.25 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 26 6.9s
+[verify] shot 0 candidate 4 (staff_in fr 0.46 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 26 7.3s
+[verify] shot 0 candidate 5 (staff_in fr 0.42 yaw 0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 158 7.2s
+[verify] shot 3 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 202 7.0s
+[verify] shot 4 candidate 0 (staff_in fr 0.58 yaw -0.4 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 246 7.0s
+[verify] shot 5 candidate 0 (staff_in fr 0.46 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 7.1s
+[verify] shot 3 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 158 7.3s
+[verify] shot 3 candidate 1 (staff_in fr 0.42 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 158 6.9s
+[verify] shot 3 candidate 2 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 7.0s
+[verify] shot 3 candidate 3 (staff_in fr 0.46 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 6.9s
+[verify] shot 3 candidate 4 (staff_in fr 0.42 yaw -0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 7.0s
+[verify] shot 3 candidate 5 (staff_in fr 0.46 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 290 7.3s
+[verify] shot 6 candidate 0 (staff_in fr 0.42 yaw 0.25 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot', 'faces_lens'] (11 s)
+bundle 2.7s
+still 158 7.2s
+[verify] shot 3 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 158 7.2s
+[verify] shot 3 candidate 1 (staff_in fr 0.42 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 158 6.9s
+[verify] shot 3 candidate 2 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 7.0s
+[verify] shot 3 candidate 3 (staff_in fr 0.46 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 6.9s
+[verify] shot 3 candidate 4 (staff_in fr 0.42 yaw -0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 158 6.9s
+[verify] shot 3 candidate 5 (staff_in fr 0.46 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 334 7.1s
+[verify] shot 7 candidate 0 (staff_in fr 0.58 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 378 7.0s
+[verify] shot 8 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 290 7.3s
+[verify] shot 6 candidate 0 (staff_in fr 0.42 yaw 0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 290 7.3s
+[verify] shot 6 candidate 1 (staff_in fr 0.42 yaw 0.6 dx 0.0 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 290 7.4s
+[verify] shot 6 candidate 2 (staff_in fr 0.42 yaw -0.25 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 290 7.0s
+[verify] shot 6 candidate 3 (staff_in fr 0.46 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 290 7.5s
+[verify] shot 6 candidate 4 (staff_in fr 0.42 yaw 0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 290 7.0s
+[verify] shot 6 candidate 5 (staff_in fr 0.46 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 466 7.0s
+[verify] shot 10 candidate 0 (staff_in fr 0.58 yaw -0.4 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['shot 12 again'] (11 s)
+bundle 2.7s
+still 598 7.0s
+[verify] shot 13 candidate 0 (staff_in fr 0.58 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 686 6.9s
+[verify] shot 15 candidate 0 (staff_in fr 0.3 yaw -0.25 dx -0.5 k 1.4 t0 48 off 1.6): repeats / fails ['same_zone'] (11 s)
+bundle 2.7s
+still 730 7.2s
+[verify] shot 16 candidate 0 (staff_in fr 0.58 yaw -0.4 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 818 6.9s
+[verify] shot 18 candidate 0 (staff_in fr 0.3 yaw -0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 862 7.0s
+[verify] shot 19 candidate 0 (staff_in fr 0.58 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 906 7.0s
+[verify] shot 20 candidate 0 (staff_in fr 0.3 yaw 0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 994 7.0s
+[verify] shot 22 candidate 0 (staff_in fr 0.3 yaw -0.25 dx -0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1082 7.3s
+[verify] shot 24 candidate 0 (staff_in fr 0.42 yaw 0.6 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1126 6.9s
+[verify] shot 25 candidate 0 (staff_in fr 0.3 yaw -0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1170 7.4s
+[verify] shot 26 candidate 0 (staff_in fr 0.42 yaw -0.25 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 1082 7.5s
+[verify] shot 24 candidate 0 (staff_in fr 0.42 yaw 0.25 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1214 7.1s
+[verify] shot 27 candidate 0 (staff_in fr 0.42 yaw -0.25 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1258 6.9s
+[verify] shot 28 candidate 0 (staff_in fr 0.3 yaw -0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1302 7.3s
+[verify] shot 29 candidate 0 (staff_in fr 0.42 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1346 7.0s
+[verify] shot 30 candidate 0 (staff_in fr 0.3 yaw 0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1390 7.5s
+[verify] shot 31 candidate 0 (staff_in fr 0.42 yaw 0.25 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1434 7.2s
+[verify] shot 32 candidate 0 (staff_in fr 0.42 yaw 0.25 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.7s
+still 1346 6.8s
+[verify] shot 30 candidate 0 (staff_in fr 0.38 yaw -0.25 dx 0.5 k 1.2 t0 48 off 1.6): repeats / fails ['repeated_shot'] (10 s)
+bundle 2.8s
+still 1346 7.0s
+[verify] shot 30 candidate 1 (staff_in fr 0.3 yaw 0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1478 7.2s
+[verify] shot 33 candidate 0 (staff_in fr 0.3 yaw 0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1522 7.0s
+[verify] shot 34 candidate 0 (staff_in fr 0.42 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): repeats / fails ['repeated_shot'] (11 s)
+bundle 2.8s
+still 1478 7.2s
+[verify] shot 33 candidate 0 (staff_in fr 0.3 yaw 0.6 dx 0.0 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 1478 7.1s
+[verify] shot 33 candidate 1 (staff_in fr 0.3 yaw 0.6 dx -0.5 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.8s
+still 1478 7.0s
+[verify] shot 33 candidate 2 (staff_in fr 0.3 yaw -0.25 dx 0.5 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.8s
+still 1478 7.0s
+[verify] shot 33 candidate 3 (staff_in fr 0.3 yaw -0.6 dx 0.5 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.7s
+still 1478 7.0s
+[verify] shot 33 candidate 4 (staff_in fr 0.3 yaw -0.25 dx 0.0 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.8s
+still 1478 7.0s
+[verify] shot 33 candidate 5 (staff_in fr 0.3 yaw -0.6 dx 0.0 k 1.4 t0 48 off 1.6): repeats / fails ['shot 34 again', 'framing/zone elsewhere'] (11 s)
+bundle 2.8s
+still 1566 7.0s
+[verify] shot 35 candidate 0 (staff_in fr 0.3 yaw -0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.8s
+still 1654 7.0s
+[verify] shot 37 candidate 0 (staff_in fr 0.5 yaw -0.6 dx 0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 1698 6.9s
+[verify] shot 38 candidate 0 (staff_in fr 0.3 yaw -0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.8s
+still 1786 7.1s
+[verify] shot 40 candidate 0 (staff_in fr 0.58 yaw -0.6 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.8s
+still 1830 7.1s
+[verify] shot 41 candidate 0 (staff_in fr 0.3 yaw -0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.8s
+still 1918 7.2s
+[verify] shot 43 candidate 0 (staff_in fr 0.58 yaw 0.25 dx -0.5 k 1.0 t0 48 off 1.6): repeats / fails ['faces_lens'] (11 s)
+bundle 2.8s
+still 1962 7.0s
+[verify] shot 44 candidate 0 (staff_in fr 0.3 yaw 0.25 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 2050 7.4s
+[verify] shot 46 candidate 0 (staff_in fr 0.58 yaw 0.6 dx -0.5 k 1.0 t0 48 off 1.6): clean (11 s)
+bundle 2.7s
+still 2094 7.2s
+[verify] shot 47 candidate 0 (staff_in fr 0.3 yaw 0.6 dx 0.5 k 1.4 t0 48 off 1.6): clean (11 s)
+[gates] verify re-judged the verdict: shots [1, 3, 4, 7, 18, 20, 22, 24, 25, 24, 27, 28, 29, 30, 31, 30, 33, 35, 37, 38, 40, 41, 44, 46, 47] verified clean on a real render; 57 fails left
+[room_fit] airbnb66551o: 48 of 48 slots measured
+[calibrate] {"ran": true, "rooms": ["airbnb66551o"], "inserts": [], "skipped": [], "seconds": 1125}
+[toon] director: script, 9 sentences
+[plan] content/scripts/280-build-airbnb.json: planned again after the calibration with the current planner (21 shots)
+[budget] calibration done: 1146 s of 3000 s
+[plan] 0 plan-rule fails
+[budget] plan done: 1146 s of 3000 s
+planpix 14 frames: bundle 5.7s, page+frames 91.6s
+planpix 14 frames: bundle 5.5s, page+frames 94.2s
+planpix 14 frames: bundle 5.0s, page+frames 98.0s
+[plan_pix] 21 previews of 21 shots in 103.3 s (6.76 s a frame): gate rules at plan time [('repeated_shot', 10), ('repeated_shot', 18), ('same_framing', 13), ('same_framing', 14), ('same_framing', 17)]
+planpix 48 frames: bundle 0.7s, page+frames 272.6s
+planpix 48 frames: bundle 0.7s, page+frames 274.8s
+planpix 48 frames: bundle 0.8s, page+frames 280.8s
+planpix 48 frames: bundle 1.0s, page+frames 274.1s
+planpix 48 frames: bundle 0.9s, page+frames 269.6s
+planpix 48 frames: bundle 0.9s, page+frames 275.7s
+planpix 48 frames: bundle 0.8s, page+frames 270.5s
+planpix 48 frames: bundle 0.8s, page+frames 274.2s
+planpix 48 frames: bundle 1.2s, page+frames 278.4s
+planpix 10 frames: bundle 0.8s, page+frames 28.6s
+[plan_pix] repair pass 0 shot 3 (fails ['sit_no_seat']): 15 candidates, 15 drawn, 5 cut the window's fails, 0 no gain, 8 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.25, 'dy': 0.0, 'dx': -0.5, 'fr': 0.42, 'camY': 0.35}, 't0': None}
+[plan_pix] repair pass 0 shot 4 (fails ['hero_small']): 15 candidates, 15 drawn, 1 cut the window's fails, 5 no gain, 7 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.2, 'dx': -0.5, 'fr': 0.58}, 't0': 37}
+[plan_pix] repair pass 0 shot 6 (fails ['town_missing']): 16 candidates, 16 drawn, 2 cut the window's fails, 5 no gain, 9 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.25, 'dy': 0.1, 'dx': 0.5, 'fr': 0.42}, 't0': 30}
+[plan_pix] repair pass 0 shot 10 (fails ['occlusion', 'repeated_shot']): 15 candidates, 15 drawn, 13 cut the window's fails, 1 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.0, 'dx': 0.0, 'fr': 0.42, 'camY': 0.35}, 't0': 97}
+[plan_pix] repair pass 0 shot 13 (fails ['same_framing']): 14 candidates, 14 drawn, 6 cut the window's fails, 3 no gain, 2 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 14 (fails ['same_framing']): 15 candidates, 15 drawn, 7 cut the window's fails, 6 no gain, 0 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': -0.25, 'dy': 0.12, 'dx': 0.0, 'fr': 0.46}, 't0': None}
+[plan_pix] repair pass 0 shot 17 (fails ['same_framing']): 14 candidates, 14 drawn, 1 cut the window's fails, 4 no gain, 8 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 18 (fails ['repeated_shot']): 14 candidates, 14 drawn, 2 cut the window's fails, 5 no gain, 3 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.0, 'yaw': 0.25, 'dy': 0.12, 'dx': 0.0, 'fr': 0.46}, 't0': 180}
+[plan_pix] repair pass 0 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 1 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 3 no gain, 9 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 2 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 3 no gain, 10 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 0 (partner []): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 5 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 11 no gain, 3 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 9 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 4 no gain, 8 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 8 (partner []): 15 candidates, 15 drawn, 0 cut the window's fails, 5 no gain, 10 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 12 (partner []): 14 candidates, 14 drawn, 0 cut the window's fails, 5 no gain, 9 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 0 shot 11 (partner []): 14 candidates, 14 drawn, 0 cut the window's fails, 7 no gain, 7 worse, 0 rejected for new probe rules []; taken None
+planpix 26 frames: bundle 0.7s, page+frames 153.9s
+planpix 28 frames: bundle 0.7s, page+frames 162.7s
+planpix 28 frames: bundle 0.7s, page+frames 164.1s
+[plan_pix] repair pass 1 shot 15 (fails ['same_framing']): 8 candidates, 8 drawn, 1 cut the window's fails, 4 no gain, 2 worse, 0 rejected for new probe rules []; taken {'alt': {'k': 1.2, 'yaw': -0.25, 'dy': 0.05, 'dx': -0.5, 'fr': 0.38}, 't0': 44}
+[plan_pix] repair pass 1 shot 20 (fails ['face_cut']): 0 candidates, 0 drawn, 0 cut the window's fails, 0 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 11 (partner []): 7 candidates, 7 drawn, 0 cut the window's fails, 0 no gain, 7 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 14 (partner []): 8 candidates, 8 drawn, 0 cut the window's fails, 2 no gain, 5 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 13 (partner []): 7 candidates, 7 drawn, 0 cut the window's fails, 6 no gain, 0 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 19 (partner []): 6 candidates, 6 drawn, 0 cut the window's fails, 2 no gain, 2 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 1 shot 18 (partner []): 7 candidates, 7 drawn, 0 cut the window's fails, 0 no gain, 7 worse, 0 rejected for new probe rules []; taken None
+[plan_pix] repair pass 2: no time: 59 s left, a preview page of 1 shots x 3 candidates needs 92 s
+[plan_pix] repaired [10, 14, 3, 4, 6, 18, 15]; gate rules at plan time now []
+[budget] plan check done: 2297 s of 3000 s
+bundle 2.7s
+still 10 8.9s
+still 25 8.9s
+still 62 7.3s
+still 90 7.3s
+still 137 7.3s
+still 157 7.4s
+still 198 7.8s
+still 202 7.8s
+still 235 7.8s
+still 239 7.8s
+still 272 7.5s
+still 276 7.5s
+still 309 7.5s
+still 317 7.4s
+still 353 8.0s
+still 361 8.0s
+still 397 7.5s
+still 407 7.5s
+still 445 7.6s
+still 456 7.6s
+still 494 7.8s
+still 504 7.9s
+still 542 7.9s
+still 546 7.9s
+still 579 7.6s
+still 583 7.7s
+still 616 7.6s
+still 620 7.6s
+still 653 7.7s
+still 661 7.8s
+still 697 7.7s
+still 705 7.7s
+still 741 7.6s
+still 747 7.7s
+still 782 7.7s
+still 788 7.6s
+still 822 7.7s
+still 828 7.6s
+still 853 7.5s
+still 864 7.6s
+still 886 8.7s
+still 897 8.4s
+[budget] gate done: 2626 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 42,
+ "fails": [],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 52.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ }
+}
