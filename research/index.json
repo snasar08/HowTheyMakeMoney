@@ -1,0 +1,50 @@
+{
+  "https://www.mlb.com/news/mlb-free-agents-2026-2027": {
+    "file": "pages/1d2a10e9fed6.txt",
+    "fetched_at": "2026-12-12T16:34:39.021460+00:00",
+    "ok": true,
+    "chars": 14531,
+    "status": 200,
+    "final_url": "https://www.mlb.com/news/mlb-free-agents-2026-2027",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027": {
+    "file": "pages/0ff35f5e6379.txt",
+    "fetched_at": "2026-12-12T16:34:39.450383+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.espn.com/mlb/story/_/id/50328768/free-agency-tracker-offseason-trades-moves-2026-2027",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlbtraderumors.com/": {
+    "file": "pages/bc31f712c43d.txt",
+    "fetched_at": "2026-12-12T16:34:39.812150+00:00",
+    "ok": true,
+    "chars": 36102,
+    "status": 200,
+    "final_url": "https://www.mlbtraderumors.com/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlbtraderumors.com/2026/12": {
+    "file": "pages/79a172274170.txt",
+    "fetched_at": "2026-12-12T16:34:40.298555+00:00",
+    "ok": true,
+    "chars": 36124,
+    "status": 200,
+    "final_url": "https://www.mlbtraderumors.com/2026/12",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlb.com/news/mlb-free-agent-signings-2026-2027": {
+    "file": "pages/c2d297598821.txt",
+    "fetched_at": "2026-12-12T16:34:40.976234+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.cbssports.com/mlb/news/mlb-free-agency-tracker/": {
+    "file": "pages/8e4367becdb6.txt",
+    "fetched_at": "2026-12-12T16:34:41.928035+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
