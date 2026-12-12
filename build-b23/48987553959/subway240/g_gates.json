@@ -1,0 +1,350 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 2,
+   "frame": 146,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.1,
+    "dist": 5.78,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @3.1,0.9,-0.7"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 2,
+   "frame": 146,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.1,
+    "dist": 5.78,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @3.1,0.9,-0.7"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 2,
+   "frame": 146,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.1,
+    "dist": 5.78,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @3.1,0.9,-0.7"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 2,
+   "frame": 146,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.1,
+    "dist": 5.78,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @3.1,0.9,-0.7"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 187,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 197,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 235,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 246,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 284,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 5,
+   "frame": 294,
+   "detail": "motion 0.01 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 2,
+   "frame": 146,
+   "detail": "80% of his head is hidden behind BufferGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "100% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 4,
+   "frame": 246,
+   "detail": "80% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 5,
+   "frame": 294,
+   "detail": "80% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 235,
+   "vis": 0.03,
+   "detail": "product piece covers 0.030 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 246,
+   "vis": 0.039,
+   "detail": "product piece covers 0.039 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 235,
+   "detail": "looks like shot 2: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 454,
+   "detail": "looks like shot 8: SSIM 0.66 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 650,
+   "detail": "looks like shot 12: SSIM 0.75 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 41.2,
+  "hero_pct_median": 50.85,
+  "small_shots": [],
+  "occlusions": 8,
+  "sit_no_seat": 0,
+  "idle_frames": 8,
+  "text_off": 0,
+  "min_motion": 0.01,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.103,
+   0.239,
+   0.186
+  ],
+  "2": [
+   0.237,
+   0.065,
+   0.16
+  ],
+  "3": [
+   -0.451,
+   0.126,
+   0.186
+  ],
+  "4": [
+   -0.371,
+   -0.044,
+   0.144
+  ],
+  "5": [
+   -0.378,
+   0.264,
+   0.224
+  ],
+  "6": [
+   0.0,
+   0.048,
+   0.166
+  ],
+  "7": [
+   -0.237,
+   0.147,
+   0.198
+  ],
+  "8": [
+   -0.254,
+   -0.041,
+   0.145
+  ],
+  "9": [
+   -0.472,
+   -0.046,
+   0.143
+  ],
+  "10": [
+   -0.44,
+   0.085,
+   0.176
+  ],
+  "11": [
+   -0.025,
+   0.285,
+   0.239
+  ],
+  "12": [
+   -0.23,
+   -0.041,
+   0.145
+  ],
+  "13": [
+   -0.492,
+   -0.048,
+   0.143
+  ],
+  "14": [
+   -0.134,
+   0.095,
+   0.178
+  ],
+  "15": [
+   -0.287,
+   0.329,
+   0.253
+  ],
+  "16": [
+   -0.007,
+   -0.038,
+   0.146
+  ],
+  "17": [
+   -0.473,
+   0.078,
+   0.179
+  ],
+  "18": [
+   -0.48,
+   -0.047,
+   0.143
+  ],
+  "19": [
+   -0.356,
+   0.327,
+   0.252
+  ],
+  "20": [
+   0.207,
+   0.092,
+   0.178
+  ],
+  "21": [
+   -0.018,
+   -0.038,
+   0.146
+  ],
+  "22": [
+   -0.394,
+   0.097,
+   0.176
+  ],
+  "23": [
+   -0.358,
+   0.338,
+   0.253
+  ],
+  "24": [
+   -0.477,
+   -0.041,
+   0.143
+  ],
+  "25": [
+   -0.221,
+   -0.032,
+   0.145
+  ],
+  "26": [
+   0.237,
+   0.23,
+   0.209
+  ]
+ }
+}

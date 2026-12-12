@@ -1,0 +1,34 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": [
+   "eat_bite",
+   "hang_sign",
+   "point_map"
+  ]
+ },
+ "rooms": [],
+ "inserts": [],
+ "acts": [
+  "eat_bite",
+  "hang_sign",
+  "point_map"
+ ],
+ "skipped": [],
+ "seconds": 115,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": []
+ }
+}
