@@ -8,41 +8,41 @@
   "look": "afterhour",
   "story_mode": "build",
   "format": "build",
-  "id": "234",
-  "slug": "build-tesla",
-  "company": "Tesla",
+  "id": "240",
+  "slug": "build-subway",
+  "company": "Subway",
   "status": "draft",
-  "title": "You Build Tesla: 134,785 Workers",
-  "name_card": "You are Tesla",
-  "name_sub": "build the biggest electric car company",
-  "description": "You're Tesla, and you build the biggest electric car company one model at a time. A made-up build story with real facts from Wikipedia (Tesla, Inc.): incorporated 1 July 2003 in San Carlos, California; Roadster production began in 2008; Model S deliveries began in June 2012; Model 3 deliveries began in July 2017; more than 7,000 Supercharger stations (the article gives 7,791 and 9,007 in different places); revenue of 94.83 billion dollars (2025); 134,785 employees (2025).",
+  "title": "You Build Subway: 37,000 Shops",
+  "name_card": "You are Subway",
+  "name_sub": "build the biggest sandwich chain",
+  "description": "You're Subway, and you build the biggest restaurant chain one shop at a time. A made-up build story with real facts from Wikipedia (Subway restaurant): founded 28 August 1965 in Bridgeport, Connecticut, with a 1,000 dollar loan; named Subway in 1972; first shop outside North America in Bahrain in December 1984; the largest fast food chain in the world at the end of 2010 with 33,749 restaurants; over 37,000 locations in more than 102 countries and territories (September 2023); about 410,000 employees including franchises (2022).",
   "tags": [
-    "tesla",
-    "cars",
-    "tech",
+    "subway",
+    "food",
+    "restaurant",
     "build",
     "shorts"
   ],
-  "loop": "So next time you see an electric car, remember:",
-  "cta": "Tesla or another electric car brand? Comment your pick.",
-  "cta_question": "Tesla or another electric car brand?",
-  "first_comment": "Tesla for me: it started in 2003 in San Carlos. Tesla or another electric car brand?",
+  "loop": "So next time you order a sandwich, remember:",
+  "cta": "Subway or another sub shop? Comment your pick.",
+  "cta_question": "Subway or another sub shop?",
+  "first_comment": "Subway for me: it began with a loan of just 1,000 dollars. Subway or another sub shop?",
   "hero": {
-    "skin": "5c3a21",
+    "skin": "8d5524",
     "hair": "short",
     "hair_color": "1a1a1a",
     "beard": "none",
     "outfit": "tee",
-    "shirt": "e31937",
+    "shirt": "009743",
     "pants": "2b2f3a",
     "shoes": "f4f4f4",
-    "chest": "TESLA",
-    "trim": "f4f4f4",
+    "chest": "SUBWAY",
+    "trim": "ffc20e",
     "height": 1.0
   },
   "scenes": [
     {
-      "narration": "You're Tesla: build the biggest electric car company ever. First, carry in a robot arm.",
+      "narration": "You're Subway: build the biggest restaurant chain ever. First, carry in a counter.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -50,16 +50,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -75,7 +75,7 @@
           "mood": "happy",
           "add": [
             {
-              "name": "k_fac_robot_arm_a",
+              "name": "kitchencounter",
               "at": "p1"
             }
           ],
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "narration": "In 2003, you start Tesla in San Carlos, California.",
+      "narration": "In 1965, you open a tiny sandwich shop in Bridgeport, Connecticut.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -93,16 +93,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -112,22 +112,22 @@
           "mood": "happy",
           "add": [
             {
-              "name": "desk",
+              "name": "sandwich",
               "at": "p2"
             }
           ],
-          "act": "type_code",
+          "act": "eat_bite",
           "view": "ms",
           "card": {
-            "text": "2003",
+            "text": "1965",
             "kind": "flip",
-            "sub": "SAN CARLOS"
+            "sub": "FOUNDED"
           }
         }
       ]
     },
     {
-      "narration": "In 2008, you build your first car, the Roadster.",
+      "narration": "You start with a loan of just 1,000 dollars.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -135,16 +135,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -154,22 +154,22 @@
           "mood": "happy",
           "add": [
             {
-              "name": "prod_car",
+              "name": "k_shop_shopping_cart",
               "at": "p3"
             }
           ],
-          "act": "show_product",
+          "act": "cash_cart",
           "view": "ms",
           "card": {
-            "text": "2008",
+            "text": "$1,000",
             "kind": "flip",
-            "sub": "ROADSTER"
+            "sub": "LOAN"
           }
         }
       ]
     },
     {
-      "narration": "In 2012, you launch the Model S.",
+      "narration": "In 1972, you name the shop Subway.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -177,16 +177,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -196,64 +196,22 @@
           "mood": "happy",
           "add": [
             {
-              "name": "k_fac_robot_arm_a",
-              "at": "p4"
-            }
-          ],
-          "act": "push_button",
-          "view": "ms",
-          "card": {
-            "text": "2012",
-            "kind": "flip",
-            "sub": "MODEL S"
-          }
-        }
-      ]
-    },
-    {
-      "narration": "In 2017, you start delivering the Model 3.",
-      "visual": {
-        "type": "lowpoly",
-        "set": "office",
-        "action": "idle",
-        "crowd": 0,
-        "props": [],
-        "hero": {
-          "skin": "5c3a21",
-          "hair": "short",
-          "hair_color": "1a1a1a",
-          "beard": "none",
-          "outfit": "tee",
-          "shirt": "e31937",
-          "pants": "2b2f3a",
-          "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
-          "height": 1.0
-        }
-      },
-      "toon": [
-        {
-          "place": "buildroom",
-          "mood": "happy",
-          "add": [
-            {
-              "name": "k_fac_box_large",
+              "name": "name_sign",
               "at": "wall1"
             }
           ],
-          "act": "carry_box",
+          "act": "hang_sign",
           "view": "ms",
           "card": {
-            "text": "2017",
+            "text": "1972",
             "kind": "flip",
-            "sub": "MODEL 3"
+            "sub": "NAMED"
           }
         }
       ]
     },
     {
-      "narration": "Your drivers charge at more than 7,000 Supercharger stations.",
+      "narration": "In 1984, you open a shop outside North America, in Bahrain.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -261,16 +219,142 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall2"
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "1984",
+            "kind": "flip",
+            "sub": "BAHRAIN"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "By 2010, you run 33,749 restaurants, the most of any fast food chain.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p4"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "33,749",
+            "kind": "screen",
+            "sub": "IN 2010"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you run more than 37,000 restaurants.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p5"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "37,000+",
+            "kind": "screen",
+            "sub": "TODAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "They stand in more than 100 countries.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -287,15 +371,15 @@
           "act": "place_model",
           "view": "ms",
           "card": {
-            "text": "7,000+",
+            "text": "100+",
             "kind": "screen",
-            "sub": "SUPERCHARGERS"
+            "sub": "COUNTRIES"
           }
         }
       ]
     },
     {
-      "narration": "You earn about 94.8 billion dollars in a year.",
+      "narration": "About 410,000 people work for you, counting franchise shops.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -303,58 +387,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
-          "height": 1.0
-        }
-      },
-      "toon": [
-        {
-          "place": "buildroom",
-          "mood": "laugh",
-          "add": [
-            {
-              "name": "k_shop_shopping_cart",
-              "at": "p5"
-            }
-          ],
-          "act": "cash_cart",
-          "view": "ms",
-          "card": {
-            "text": "$94.8B",
-            "kind": "screen",
-            "sub": "A YEAR"
-          }
-        }
-      ]
-    },
-    {
-      "narration": "About 134,785 people work for you.",
-      "visual": {
-        "type": "lowpoly",
-        "set": "office",
-        "action": "idle",
-        "crowd": 0,
-        "props": [],
-        "hero": {
-          "skin": "5c3a21",
-          "hair": "short",
-          "hair_color": "1a1a1a",
-          "beard": "none",
-          "outfit": "tee",
-          "shirt": "e31937",
-          "pants": "2b2f3a",
-          "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -371,7 +413,7 @@
           "act": "staff_in",
           "view": "ms",
           "card": {
-            "text": "134,785",
+            "text": "410,000",
             "kind": "screen",
             "sub": "PEOPLE"
           }
@@ -379,7 +421,7 @@
       ]
     },
     {
-      "narration": "Congratulations, you've built Tesla.",
+      "narration": "Congratulations, you've built Subway.",
       "visual": {
         "type": "lowpoly",
         "set": "office",
@@ -387,16 +429,16 @@
         "crowd": 0,
         "props": [],
         "hero": {
-          "skin": "5c3a21",
+          "skin": "8d5524",
           "hair": "short",
           "hair_color": "1a1a1a",
           "beard": "none",
           "outfit": "tee",
-          "shirt": "e31937",
+          "shirt": "009743",
           "pants": "2b2f3a",
           "shoes": "f4f4f4",
-          "chest": "TESLA",
-          "trim": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
           "height": 1.0
         }
       },
@@ -411,26 +453,26 @@
     }
   ],
   "brand": {
-    "name": "Tesla",
+    "name": "Subway",
     "colors": [
-      "#E31937",
-      "#1A1A1A"
+      "#009743",
+      "#FFC20E"
     ],
     "props": [
       "round tables"
     ],
-    "wall_text": "TESLA",
-    "hq": "clean modern car factory with robot arms",
+    "wall_text": "SUBWAY",
+    "hq": "sandwich shop with a long counter",
     "centerpiece": "none",
-    "badge": "lightning bolt",
+    "badge": "sandwich",
     "hq_details": [
       "banners"
     ]
   },
   "sources": [
     {
-      "title": "Wikipedia: Tesla, Inc.",
-      "url": "https://en.wikipedia.org/wiki/Tesla,_Inc."
+      "title": "Wikipedia: Subway (restaurant)",
+      "url": "https://en.wikipedia.org/wiki/Subway_(restaurant)"
     }
   ],
   "length_test": "short"
