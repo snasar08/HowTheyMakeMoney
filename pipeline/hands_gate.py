@@ -140,10 +140,23 @@ KIT_RULES = frozenset({"floating_prop", "obj_occluded"})      # the rules a plac
 def swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()) -> str:
     """swap one failed shot (see _swap); an insert whose camera changed is then re-looked with the calibrated table (the look depends on the camera's band + side)"""
     v0 = shots[i]["view"]
+    import copy
+    snap = copy.deepcopy(shots[i])
     r = _swap(shots, i, tried, rules)
-    if shots[i]["view"] != v0 and str(shots[i]["act"]["kind"]).endswith("_mid") and shots[i]["act"].get("arg", {}).get("hs") is not None:      # Dec 10: a swapped camera gets its own head slot (the old camera's dolly / pan must not ride along)
+    if shots[i]["view"] != v0 and str(shots[i]["act"]["kind"]).endswith("_mid") and shots[i]["act"].get("arg", {}).get("hs") is not None:      # Dec 12 (H28, cupcake260 shot 12 -> actmidZ, fortune232 shot 13 -> actmidZr: no head slot reachable from the new camera, so the old dolly / pan were dropped and he stood in that camera's default frame = the same picture as an earlier mid): a swapped mid camera must reach a slot, the next camera tries when it cannot
         from . import framing_slots
-        framing_slots.reslot(shots, i, [shots[i]["view"]])
+        for _try in range(8):
+            ch_ = framing_slots.reslot(shots, i, [shots[i]["view"]])
+            if ch_:
+                break
+            keep = tried
+            shots[i] = copy.deepcopy(snap)
+            r = _swap(shots, i, keep, rules)
+            if shots[i]["view"] == v0:
+                break
+        else:
+            shots[i] = copy.deepcopy(snap)
+            return "no camera reaches a head slot for this mid (kept: " + v0 + ")"
     if shots[i]["view"] != v0 and not str(shots[i]["act"]["kind"]).endswith("_mid"):
         r2 = _relook(shots, i, tried, only_if_over=True)
         if r2:

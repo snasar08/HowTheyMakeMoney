@@ -284,7 +284,7 @@ const itemH = (th: Required<HTheme>) => ({ coin: 0.024, cash: 0.022, card: 0.014
 
 const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, col = "#fff3a6") => {
   const rnd = seeded(seed * 53 + 5), geo = new THREE.OctahedronGeometry(0.035), mat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
-  const items = Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, mat); m.visible = false; m.userData.noBox = true; parent.add(m); const a = rnd() * PI * 2;
+  const items = Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, mat); m.visible = false; m.userData.noBox = true; m.userData.spark = true; parent.add(m); const a = rnd() * PI * 2;
     return { m, v: new Vec(Math.cos(a) * 0.5, 0.8 + rnd() * 0.5, Math.sin(a) * 0.3), d: rnd() * 0.1 }; });
   return (a: number) => { for (const it of items) { const q = a - it.d; if (q < 0 || q > 0.8) { it.m.visible = false; continue; }
     it.m.visible = true; it.m.position.set(o.x + it.v.x * q, o.y + it.v.y * q - 2.4 * q * q, o.z + it.v.z * q); it.m.rotation.set(q * 6, q * 8, 0); it.m.scale.setScalar(1 - 0.8 * (q / 0.8) ** 2); } };
@@ -1094,8 +1094,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
     if (insert) entry.position.set(base.x, base.y + 0.1 * sl, base.z);   // an insert is framed on its object: it settles onto the table from just above (never arrives from outside the frame)
     else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));
+    const ttr = !insert && name === "write" && tt > 2.4 ? 0.1 + ((tt - 0.1) % 2.3) : tt;   // Dec 12 (H28, fortune232 shot 13 pen_still: the 4.6 s mid ran past the 2.3 s writing, so the pen sat on the tick at both gate frames, 0.7 cm apart): a write mid keeps writing, the page is written again every 2.3 s (the pen never rests while he is shown writing)
     const work = !insert && name !== "throw";
-    hero.set(tt, "stand", insert ? expr(tt) : work ? (glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "lookdown") : "neutral"); if (work) workPose(hero, HX0, tt, t0, th.seed); run(tt); if (work) follow(hero, () => run(tt));
+    hero.set(tt, "stand", insert ? expr(tt) : work ? (glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "lookdown") : "neutral"); if (work) workPose(hero, HX0, tt, t0, th.seed); run(ttr); if (work) follow(hero, () => run(ttr));
     (G.userData.extras as Char[]).forEach((e, i) => { e.set(tt + i * 0.4, "phone", "neutral"); if (th.noextra) e.root.visible = false; });      // the queue behind: waiting, on their phones (arg.noextra: autofix hid the people a frame edge cuts)
     return { pose: "stand" as const, t: tt, expr: insert ? expr(tt) : work ? (glanceAt(tt, t0, th.seed) > 0.5 ? "smile" : "lookdown") as Expr : "neutral" as Expr };
   };

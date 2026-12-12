@@ -442,7 +442,13 @@ def reslot(shots: list, i: int, views: list, avoid: set | None = None) -> dict |
     box = lambda j: tuple(shots[j]["act"]["arg"]["slot"]) if shots[j]["act"]["arg"].get("slot") else None
     earlier = [b for j in mids if j < i for b in [box(j)] if b]
     after = [b for j in mids if j > i for b in [box(j)] if b][:LOOKBACK]
-    ch = choose(views, int(arg["hs"]), earlier, after, avoid=avoid)
+    from . import hands
+    comps = []      # Dec 12 (H28, cupcake260 shot 12 vs 2, shot 14 vs 11): the swapped shot also clears EVERY other mid's composition (the gate's mirror-folded comp_dist: head box, camera height, table class), not only the 3 mids each side
+    for j in mids:
+        if j != i and shots[j]["act"]["arg"].get("slot"):
+            a_ = shots[j]["act"]["arg"]
+            comps.append((*a_["slot"][:3], hands.cam_elev_at(a_["view"], int(a_["hs"]), a_.get("dolly") or 1.0, a_.get("pan")), _table_class(a_), a_["view"]))
+    ch = choose(views, int(arg["hs"]), earlier, after, avoid=avoid, cls=_table_class(arg), earlier_c=comps)
     if ch is None:
         for q in ("dolly", "pan", "slot"):
             arg.pop(q, None)

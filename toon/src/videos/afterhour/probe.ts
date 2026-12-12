@@ -120,8 +120,9 @@ export function probeFrame(p: ProbeIn) {
     if (objs.length) {
       let rigOn = false; scene.traverse((o) => { if (o.userData.insertRig) rigOn = true; });
       const ob = new THREE.Box3(), tb = new THREE.Box3(); const objSet = new Set<THREE.Object3D>();
+      // Dec 12 (H28, plant261 shot 16 obj_occluded at the sprout's sparks: a mid's object box took the celebration sparks flying 1.4 m wide, so the counter front "covered" the pot): the sparks (userData.spark) are decoration, never part of the named object
       const pbs: THREE.Box3[] = [];   // the object's MESH boxes: a hand touches / sinks into a part, not only the union box
-      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn)) return; tb.setFromObject(m); if (!tb.isEmpty()) { ob.union(tb); pbs.push(tb.clone()); } });
+      for (const g of objs) g.traverse((o) => { objSet.add(o); const m = o as THREE.Mesh; if (!m.isMesh || !visibleChain(o) || (o.userData.noBox && rigOn) || o.userData.spark) return; tb.setFromObject(m); if (!tb.isEmpty()) { ob.union(tb); pbs.push(tb.clone()); } });
       const nb = ndcBox(ob, cam), w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0));
       const objDist = cam.position.distanceTo(ob.getCenter(new THREE.Vector3())), oc: { name: string; area: number }[] = [];
       // Dec 11 (H12, tea228 shot 16: a note on a tea TRAY: the tray slab was 2 cm thick, the sheet 1.4 cm, so the picture showed an empty tray and a pen): buried = the share (screen area) of the object's parts that the lens reaches only THROUGH a work surface (a ray from the camera to the part's top first hits a noOcc surface whose top is at or over the part's top); a cup standing on a tray is fine, a sheet inside its slab is gone
