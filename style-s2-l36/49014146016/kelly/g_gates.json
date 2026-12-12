@@ -1,0 +1,52 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 1,
+   "frame": 42,
+   "detail": "shot 1 repeats act 'code_screens' within 3 cuts of shot 0 with the same camera side (-1): change the shot type (face / insert / wide / other place) AND the camera side"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 33.3,
+  "hero_pct_median": 57.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     1
+    ],
+    "repeated_shot": [
+     17
+    ]
+   },
+   "autofix": [
+    "shot 17: repeated picture - moved to the zone 'station' of his world",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 17: verified on a real render, candidate 3 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     1
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
