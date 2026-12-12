@@ -1,0 +1,86 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 1,
+   "frame": 42,
+   "detail": "shot 1 repeats act 'code_screens' within 3 cuts of shot 0 with the same camera side (-1): change the shot type (face / insert / wide / other place) AND the camera side"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 46.7,
+  "hero_pct_median": 63.6,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     1,
+     16
+    ],
+    "repeated_shot": [
+     5,
+     14,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 5: repeated picture - moved to the zone 'station' of his world",
+    "shot 14: repeated picture - moved to the zone 'lab' of his world",
+    "shot 17: repeated picture - moved to the zone 'station' of his world",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 5",
+    "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 5: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 17: verified on a real render, candidate 3 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     1
+    ],
+    "repeated_shot": [
+     14
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 14: repeated picture - moved to the zone 'lab' of his world",
+  "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+  "shot 14: verified on a real render, candidate 2 kept (repeats nothing)"
+ ],
+ "verified_fixed": [
+  14
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 1,
+   "frame": 42,
+   "detail": "shot 1 repeats act 'code_screens' within 3 cuts of shot 0 with the same camera side (-1): change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 672,
+   "detail": "shot 14 looks like shot 12: blurred-picture difference 32.5 (< 34.0)"
+  }
+ ]
+}
