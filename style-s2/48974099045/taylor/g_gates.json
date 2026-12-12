@@ -1,0 +1,42 @@
+{
+ "ok": true,
+ "fails": [],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 51.6,
+  "hero_pct_median": 67.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.22,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "repeated_shot": [
+     10,
+     16
+    ]
+   },
+   "autofix": [
+    "shot 10: repeated picture - moved to the zone 'stage' of his world",
+    "shot 16: repeated picture - moved to the zone 'studio' of his world",
+    "shot 10: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 10: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 0 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {}
+  }
+ ],
+ "quick": false
+}
