@@ -715,7 +715,11 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         rules = _repeat_rules(verdict, i)
         cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
         best = None
-        for k in range(VERIFY_K):
+        fallback = None      # H29 (cupcake260 shot 14): the refused candidate with the fewest NEW plan-rule fails; refused candidates cost no render, so they do not use up the VERIFY_K rendered tries
+        rendered = 0
+        for k in range(VERIFY_K * 3):
+            if rendered >= VERIFY_K:
+                break
             if k:
                 shots[i] = copy.deepcopy(pre[i])
                 try:
@@ -726,9 +730,13 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 cands.append(copy.deepcopy(shots[i]))
             else:
                 shots[i] = copy.deepcopy(cands[0])
-            if hands.plan_rule_fails(shots) - base_plan:
-                notes.append(f"shot {i}: candidate {k} refused (a plan rule breaks: {sorted(hands.plan_rule_fails(shots) - base_plan)[:2]})")
+            new_fails = hands.plan_rule_fails(shots) - base_plan
+            if new_fails:
+                notes.append(f"shot {i}: candidate {k} refused (a plan rule breaks: {sorted(new_fails)[:2]})")
+                if fallback is None or len(new_fails) < fallback[0]:
+                    fallback = (len(new_fails), copy.deepcopy(shots[i]), k)
                 continue
+            rendered += 1
             est = (sum(spent) / len(spent)) if spent else 40.0
             if deadline is not None and time.time() + est + 60 > deadline:
                 notes.append(f"shot {i}: no time to verify more candidates")
@@ -744,6 +752,9 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         if best is not None:
             shots[i] = best[1]
             notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: best of ' + str(len(cands))})")
+        elif fallback is not None:      # every candidate broke a plan rule: keep the one that breaks the fewest (the first, which broke the most, is no longer kept by default)
+            shots[i] = fallback[1]
+            notes.append(f"shot {i}: every candidate broke a plan rule; candidate {fallback[2]} kept (fewest: {fallback[0]})")
         else:
             shots[i] = copy.deepcopy(cands[0])
     return notes
