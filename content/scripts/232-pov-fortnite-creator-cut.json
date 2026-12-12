@@ -1,0 +1,459 @@
+{
+  "id": "232",
+  "slug": "pov-fortnite-creator-cut",
+  "company": "Fortnite (Epic Games)",
+  "format": "pov",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "question",
+  "theme": "bold_bright",
+  "status": "ready",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "score": 88,
+  "length_test": "long",
+  "title": "Why Fortnite Creators Lose Half in February",
+  "pov": "POV: you buy an item in an island",
+  "name_card": "POV: you buy an item in an island",
+  "name_sub": "where your V-Bucks go",
+  "angle": "Follows one 10 dollar buy from the V-Bucks store fee to the island creator, showing the creator's pay is a share of money left after store fees and that the share halves on Feb 1, 2027.",
+  "motif": {
+    "thing": "coins",
+    "plant": 0
+  },
+  "description": "POV: you buy a 10 dollar power-up inside a Fortnite creator's island, and we follow your money to the creator. The 10 dollars is a made-up example, not a real item.\n\nSources:\n- Epic Games: In-Island Transactions Overview (Creator documentation): https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite\n- Epic Games: In-Island Transactions: https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-in-fortnite\n- PocketGamer.biz: Epic Games is previewing in-island transaction tools for Fortnite creators: https://www.pocketgamer.biz/epic-games-is-previewing-in-island-transaction-tools-for-fortnite-creators/\n\nFrom the cited pages: Epic says developers ordinarily earn 50% of the V-Bucks value from sales in their islands, but from January 9, 2026 through January 31, 2027 the rate is 100%. Epic works out V-Bucks value by taking all real-money V-Bucks spending, subtracting platform and store fees (from 12% on Epic Games Store to 30% on current consoles, currently averaging 26%), and dividing by the V-Bucks spent. Epic says 100% of V-Bucks value is about 74% of retail spending and 50% is about 37%. (An older news report said the full rate runs through 2026; Epic's own page, which we follow, says January 31, 2027.)\nOur math: 10 dollars x 26% = 2.60 dollars store cut; 10 - 2.60 = 7.40 dollars (the 74%). Until Jan 31, 2027 the creator gets 100% of 7.40 = 7.40 dollars. From Feb 1, 2027: 50% of 7.40 = 3.70 dollars (about 37%). 7.40 dollars and 3.70 dollars are the two payouts in the script (7 dollars and 40 cents, 3 dollars and 70 cents). The loss is 3.70 dollars per sale, so 1,000 sales = 3,700 dollars. The 10 dollar price is made up; real V-Bucks value changes month to month. Not financial advice.\n\n#shorts #fortnite #creators #howtheymakemoney",
+  "tags": [
+    "fortnite",
+    "v-bucks",
+    "creators",
+    "pov",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "CREATOR CUT",
+  "loop": "So next time you buy a power-up, remember:",
+  "cta": "Full pay or half pay?",
+  "cta_question": "Full pay or half pay?",
+  "first_comment": "Full pay for me: 7 dollars and 40 cents beats 3 dollars and 70 cents. Full pay or half pay? 👇",
+  "hero": {
+    "skin": "8d5524",
+    "hair": "curly",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "6b46c1",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Your 10 dollars never reaches the creator whole. Now say you spend 10 dollars on a Fortnite power-up.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "stern",
+          "things": [
+            "coins"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "excited",
+          "brand": {
+            "name": "FORTNITE",
+            "bg": "#1f3b8f",
+            "fg": "#ffffff"
+          },
+          "beat": "sign",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "$10 POWER-UP",
+            "kind": "screen",
+            "sub": "MADE-UP EXAMPLE"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "$10",
+              "label": "your power-up buy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "First, it turns into V-Bucks, the game's coins. Game stores take about 26 percent, on average. Just 7 dollars and 40 cents is left.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "happy",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "V-BUCKS",
+            "kind": "white"
+          },
+          "view": "ms",
+          "journey": "coins from your wallet to the console store"
+        },
+        {
+          "place": "office",
+          "mood": "nervous",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "26% CUT",
+            "kind": "screen",
+            "sub": "AVERAGE STORE FEE"
+          },
+          "view": "wide",
+          "math": [
+            {
+              "op": "−",
+              "value": "$2.60",
+              "label": "store cut (26%)"
+            }
+          ]
+        },
+        {
+          "place": "boardroom",
+          "mood": "calm",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": ".40 LEFT",
+            "kind": "screen",
+            "sub": "REAL MONEY"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "=",
+              "value": "$7.40",
+              "label": "real money left",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Today, the creator gets all of it. That is 100 percent of the V-Bucks value.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "proud",
+          "things": [
+            "cashstack"
+          ],
+          "beat": "money",
+          "view": "ms",
+          "math": [],
+          "journey": "coins from the store to the island creator"
+        },
+        {
+          "place": "mansion",
+          "mood": "proud",
+          "things": [
+            "goldbar"
+          ],
+          "card": {
+            "text": "100%",
+            "kind": "screen",
+            "sub": "UNTIL JAN 31, 2027"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But from February 1, 2027, the creator gets only 50 percent. Same 10 dollars, yet just 3 dollars and 70 cents.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "shock",
+          "card": {
+            "text": "FEB 1, 2027",
+            "kind": "flip",
+            "sub": "DATE"
+          },
+          "view": "face",
+          "math": [
+            {
+              "op": "",
+              "value": "$7.40",
+              "label": "left after fees"
+            },
+            {
+              "op": "×",
+              "value": "50%",
+              "label": "creator's new share"
+            },
+            {
+              "op": "=",
+              "value": "$3.70",
+              "label": "creator's pay",
+              "result": true
+            }
+          ]
+        },
+        {
+          "place": "garage",
+          "mood": "sad",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$3.70",
+            "kind": "screen",
+            "sub": "CREATOR GETS"
+          },
+          "view": "ms"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "That is half the pay for the same sale. Epic says it is about 37 percent of what you paid. Across 1,000 sales, that is 3,700 dollars less.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "showroom",
+          "mood": "stern",
+          "things": [
+            "box",
+            "coins"
+          ],
+          "view": "wide",
+          "math": []
+        },
+        {
+          "place": "lab",
+          "mood": "calm",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "ABOUT 37%",
+            "kind": "screen",
+            "sub": "OF WHAT YOU PAID"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "street",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "-$3,700",
+            "kind": "screen",
+            "sub": "PER 1,000 SALES"
+          },
+          "view": "ms",
+          "units": {
+            "thing": "coin",
+            "count": 10,
+            "label": "3,700 dollars less"
+          },
+          "math": [
+            {
+              "op": "",
+              "value": "$3.70",
+              "label": "lost per sale"
+            },
+            {
+              "op": "×",
+              "value": "1,000",
+              "label": "power-ups sold"
+            },
+            {
+              "op": "=",
+              "value": "$3,700",
+              "label": "creator loses",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "Same power-up, same fun, smaller paycheck. In February, even less of your 10 dollars reaches them.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "curly",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "6b46c1",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "laugh",
+          "things": [
+            "trophy"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "laugh",
+          "things": [
+            "coins"
+          ],
+          "brand": {
+            "name": "FORTNITE",
+            "bg": "#1f3b8f",
+            "fg": "#ffffff"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Epic Games: In-Island Transactions Overview",
+      "url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite"
+    },
+    {
+      "title": "Epic Games: In-Island Transactions",
+      "url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-in-fortnite"
+    },
+    {
+      "title": "PocketGamer.biz: Epic previewing in-island transaction tools",
+      "url": "https://www.pocketgamer.biz/epic-games-is-previewing-in-island-transaction-tools-for-fortnite-creators/"
+    }
+  ],
+  "outlier": {
+    "url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}
