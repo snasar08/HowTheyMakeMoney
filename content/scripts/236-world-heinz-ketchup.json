@@ -188,14 +188,14 @@
       "#f5c518"
     ],
     "props": [
-      "box"
+      "bottle"
     ],
     "wall_text": [
       "HEINZ",
       "KETCHUP"
     ],
     "hq": "factory",
-    "centerpiece": "box",
+    "centerpiece": "bottle",
     "hq_details": [
       "conveyor",
       "sorter",

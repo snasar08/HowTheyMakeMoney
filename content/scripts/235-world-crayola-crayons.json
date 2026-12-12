@@ -202,14 +202,14 @@
       "#8e24aa"
     ],
     "props": [
-      "box"
+      "crayon"
     ],
     "wall_text": [
       "CRAYOLA",
       "12 MILLION A DAY"
     ],
     "hq": "factory",
-    "centerpiece": "box",
+    "centerpiece": "crayon",
     "hq_details": [
       "conveyor",
       "sorter",

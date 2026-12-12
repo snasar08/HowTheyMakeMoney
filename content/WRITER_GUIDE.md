@@ -143,6 +143,19 @@ The picture is a real little 3D world and the camera travels through it. Write s
   scene, written letter by letter on their word; numbers count up on the board. There is no top title, no name banner and no label
   card after frame 0, so do not rely on them: say the name and the number in the sentence. Captions are 1-3 big white words.
 
+
+## 2c. WORLD format (`"format": "world"`, what-if Shorts; `python -m pipeline.lint` = lint_world is the judge)
+- One sentence = one toon entry with `"picture"` (what the shot literally shows) + `"move"` (push / orbit / pullout / fly). No picture twice: every sentence needs a DIFFERENT picture.
+- Picture word -> piece: ring/lap/orbit = a ring round the Earth; globe/earth/planet/tape = the Earth; pile/mountain/heap/billion = a pile of the story prop; row/line/road/queue = a row;
+  stack/tower/tall = a tower; or one library THING (rocket, moon, mountain, clock, factory, truck, plane, tv, trophy ...). Name the story prop in the word ("row of crayons").
+  A question line ("what if ...") shows a pile. Unknown word = FAIL "MISSING library parts" (it lists the nearest parts: pick one or build it, ROUTINE 6b).
+- Props: `brand.props` / `centerpiece` must be library props (can, donut, brick, candy, cookie, coin, card, box, gpu, crayon, bottle, or a thing). Colours + plain text only, never a logo.
+- The label is the number the sentence SAYS (verbatim, <= 22 chars, "1,100 KM"), and the picture must show what it counts: distance -> row / tower / Earth / ring / Moon / rocket / plane / mountain;
+  money -> pile / chart / goldbar; count (million, billion) -> pile / row / tower / factory. A distance after another distance needs a picture that can draw both in proportion (row / tower / Earth / mountain).
+- A distance >= 100 km is drawn from orbit (the Earth with your row on it): lint WARNS what it replaced and what it shows. Move `fly` / `orbit` etc. are free; moon / rocket lines are always `push`.
+- `first_comment` must pick a side: "Going with Coke. Coke or Pepsi? 👇" (or "<A> for me: <fact from the script>.").
+- Good (Crayola): `{"picture": "row of crayons stretching away", "move": "fly"}` on "End to end, one day of crayons is about 1,100 kilometers." (label 1,100 KM, row of the real crayons on the globe).
+
 ## 3. How to WRITE a story Short (the moves)
 - Second person, present tense, the whole way: "You are X, the [role], and you are the king of [world]." Identity and
   status in the first 2 sentences. No setup before it.
