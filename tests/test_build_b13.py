@@ -26,7 +26,7 @@ def test_high_five_far_lens_keeps_partner_whole_near_lens_does_not():
 
 def test_carry_armful_is_capped_under_the_occlusion_area():
     src = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
-    assert "sc = Math.min(1, 0.85 / W, 0.45 / H)" in src       # ikea230 shot 2: 1.05 m was 9.5% of the frame (limit 8%)
+    assert "sc = Math.min(1, 0.7 / W, 0.38 / H)" in src       # ikea230 shot 2: 1.05 m was 9.5% of the frame (limit 8%)
 
 
 def test_mate_walks_the_distance_the_planner_models():

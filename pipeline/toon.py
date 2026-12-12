@@ -2675,6 +2675,10 @@ def ah_build(shots: list) -> None:
     vary_room_mediums(shots)      # Dec 7/8: every room act shot takes a new (size class, side, zone, position); he faces his work, never the lens
     vary_similar_shots(shots)      # Dec 7 (Sam: no picture twice): consecutive shots differ by angle >= 25 deg OR size class OR one is an insert, checked against the previous TWO shots
     assign_insert_comps(shots)      # Dec 10: every insert's composition + camera distance from its product's measured window (pipeline/insert_fit.py)
+    for _i, s in enumerate(shots):      # Dec 12 (B24, ikea230 shots 18 / 21: a lax fallback tier left a hand_disc / cash_cart lens 73 deg off his face): a room act shot whose lens fails the planner's own face fit takes the nearest lens that passes it
+        _a = s.get("act") or {}
+        if s.get("build") and not s.get("cam") and not s.get("aisle") and s.get("alt") and not _a.get("pins") and _a.get("kind") and _a.get("kind") not in DOOR_ACTS:
+            framing.lens_keeping_face(s, lambda al, m=framing.CLASH_MARGIN, _i=_i: framing.clearance(shots, _i, al) >= m and not framing.near_close(shots, _i, al), (framing.THIN_MARGIN,))      # (a lens that clears its neighbours' head boxes first)
     repair_framing(shots)      # Dec 9: the head boxes the gate will measure (same_framing) are checked HERE, before any render
     repair_door_similar(shots)
     for s in shots:      # Dec 10: a later pass (vary_similar_shots) may have nudged an alt: the shot's slot list always starts with the slot IN USE (the autofix walks the list from it)

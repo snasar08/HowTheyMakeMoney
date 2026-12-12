@@ -111,6 +111,7 @@ def clearance(shots: list, i: int, alt: dict, heads: dict | None = None, before_
     return min(ds) if ds else 9.0
 
 
+FACE_TOUCH = 69.0      # Dec 12 (B24): lens_keeping_face only touches a shot whose modelled face angle is past this (the gate fails above MAX_FACE_ANGLE 70)
 FACE_LIMIT = 62.0      # the gate fails a face more than MAX_FACE_ANGLE (70) off the camera; the model below is within ~4 deg of the probe (cloud tt54, 18 of 18 standing frames), so 8 deg of air
 FACE_ACTS = ("show_product", "play_game", "carry_in", *facemap.ACT_FACE)      # acts where he stands: his facing is fixed by the act (a walking / door act turns during the shot, the gate exempts a walker)
 
@@ -241,10 +242,42 @@ def lens_keeping_partner(s: dict) -> bool:
         alt = {**a0, "k": k, "yaw": yaw, "dx": dx}
         if "fr" in a0 or fr != f0:
             alt["fr"] = fr
-        if act_text_ok({**s, "alt": alt}):
+        t = {**s, "alt": alt}
+        if act_text_ok(t) and all((fa := face_angle(t, f)) is None or fa <= FACE_LIMIT for f in PROBE_AT):      # Dec 12 (B24, ikea230 shot 21: face_hidden 74 / 76 deg + back_only, B23's wider search (fr) put the partner lens at yaw -0.6 / dx -0.5 and the hand_disc turned his back to it): the partner lens must also keep his face within the gate's limit
             s["alt"] = alt
             s["slots"], s["slot"], s["tried"] = [dict(alt)] + [x for x in (s.get("slots") or []) if x != alt], 0, []
             return True
+    return False
+
+
+def lens_keeping_face(s: dict, ok=None, relax: tuple = ()) -> bool:
+    """Dec 12 (B24, ikea230 shot 21 hand_disc / shot 18 cash_cart, face_hidden 73-76 deg + back_only on cloud 48987553959): the planner's lax fallback tiers (vary_room_mediums) can leave a shot on a lens that turns his face away (> FACE_LIMIT) when the strict pool has no clean slot.
+    The nearest lens of the whole grid (k, yaw, dx, fr) to the shot's own that passes the planner's whole fit (face_ok: act text / partner boxes, carried piece, hero size, face angle) replaces it (alt + slots). -> True when the shot passes afterwards (or already did), False = no lens does (shot untouched). `ok(alt)` = an extra test of the caller (head-box clearance to the neighbours): lenses that pass it are taken first"""
+    a0 = dict(s.get("alt") or {})
+    if not a0 or all((fa := face_angle(s, f)) is None or fa <= FACE_TOUCH for f in PROBE_AT):      # only a shot whose FACE is turned away is touched (a lens that fails another planner fit but shows his face has passed the gate before; FACE_LIMIT carries 8 deg of air, the cloud failed 73-76 deg and passed the 62-68 ones)
+        return bool(a0)
+    f0 = float(a0.get("fr", 0.42))
+    cands = []
+    for k in (1.0, 1.2, 1.4, 1.7, 2.0):
+        for yaw in (-0.6, -0.4, -0.25, 0.25, 0.4, 0.5, 0.6):
+            for dx in (-0.5, -0.25, 0.0, 0.25, 0.5):
+                for fr in dict.fromkeys((f0, 0.58, 0.5, 0.46, 0.42, 0.34, 0.3)):
+                    for dy in dict.fromkeys((float(a0.get("dy", 0.0)), 0.0, 0.1, 0.2)):
+                        d = abs(k - float(a0.get("k", 1.0))) * 1.5 + abs(yaw - float(a0.get("yaw", 0.0))) + abs(dx - float(a0.get("dx", 0.0))) * 0.5 + abs(fr - f0) * 2.0 + abs(dy - float(a0.get("dy", 0.0))) * 2.0
+                        cands.append((d, k, yaw, dx, fr, dy))
+    tiers = [ok] if ok else []
+    for m in relax:      # (looser margins: the same test with `m` as its 4th default argument)
+        if ok:
+            tiers.append(lambda al, _m=m: ok(al, _m))
+    for need in tiers + [None]:
+        for _d, k, yaw, dx, fr, dy in sorted(cands):
+            alt = {**a0, "k": k, "yaw": yaw, "dx": dx, "dy": dy}
+            if "fr" in a0 or fr != f0:
+                alt["fr"] = fr
+            if face_ok({**s, "alt": alt}) and (need is None or need(alt)):
+                s["alt"] = alt
+                s["slots"], s["slot"], s["tried"] = [dict(alt)] + [x for x in (s.get("slots") or []) if x != alt], 0, []
+                return True
     return False
 
 

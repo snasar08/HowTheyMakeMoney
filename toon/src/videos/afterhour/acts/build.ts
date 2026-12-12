@@ -298,7 +298,7 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
   const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
   const homeRot = cp ? cp.g.rotation.y : 0;
-  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 0.85 / W, 0.45 / H);      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about 0.85 m wide and 0.45 m high (Dec 11, ikea230 shot 2: the carried armchair at 1.05 m covered 9.5% of the frame in front of his legs = 4 occlusion fails, the gate stays at 8%: it is a smaller armful)
+  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 0.7 / W, 0.38 / H);      // Dec 12 (B24, subway240 shot 1: occlusion 0.092 on the walk frame, the armful of B23 covered > 8% of a close lens): 0.7 x 0.38 m      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about 0.85 m wide and 0.45 m high (Dec 11, ikea230 shot 2: the carried armchair at 1.05 m covered 9.5% of the frame in front of his legs = 4 occlusion fails, the gate stays at 8%: it is a smaller armful)
   // Dec 10 (eye check: the carried desk / board read as a thin sliver): the piece is turned so its LONG side faces the lens while he walks past in profile (its long axis runs along his heading), and held far enough ahead that his body does not hide it
   const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.62 + 0.3 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
   if (cp) cp.carried = true;
@@ -323,9 +323,9 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
     const clapDx = 0.04 + 0.27 * (0.5 + 0.5 * Math.sin((tt - T_S - 0.2) * 13));      // Dec 10: a real clap at the chest (each hand ~0.3 m a stroke) + a bounce: later cuts of the line show him celebrating the piece, never standing with his hands down
     if (cp && tt < T_S) {
       const u = seg(tt, T_W, T_S), hold = pos.clone().addScaledVector(fw, ahead); hold.y += BASE_Y;
-      const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.3;
+      const at = hold.clone().lerp(home, u); at.y += Math.sin(u * PI) * 0.08;      // Dec 12 (B24, subway240 shot 2: 80% of his head hidden at the set-down frame): the piece is lifted only 0.08 m on its way down (was 0.3) and grows back to full size late (u^3), so in the middle of the set-down it is still an armful at belt height, not a full-size block at head height between the lens and him
       cp.g.position.copy(at); cp.g.rotation.order = "YXZ"; { const ry = (yaw + turn) + (homeRot - yaw - turn) * u, tl = 0.55 * (1 - u), nz = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(tl, ry, 0, "YXZ")).z; cp.g.rotation.set(nz >= 0 ? tl : -tl, ry, 0); }   // Dec 11 (nintendo229 shot 1: the carried desk top seen EDGE-ON at lens height = one flat bar across the frame): the piece is rolled about its long axis (0.55 rad) so its top face turns toward the lens, and settles flat as it is set down
-      cp.g.scale.setScalar(sc + (1 - sc) * u + 0.06 * Math.sin(u * PI));
+      cp.g.scale.setScalar(sc + (1 - sc) * u * u * u);
       cp.g.userData.down = false; cp.g.visible = true;
       const half = Math.max(0.24, Math.min(0.6, SIDE * sc / 2 + 0.08));
       for (const s of ["l", "r"] as const) {
@@ -515,17 +515,19 @@ const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const stand = foodStand(kind); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
   const it = foodItem(kind); it.root.userData.product = true; G.add(it.root);   // the product in his hand is cartoon-big (probe gate: >= 8% of the frame)
   // Dec 12 (B22, subway240 shots 3 / 4 / 5: product_small 6, the sandwich covers 1-6% of the frame): a FLAT food (sandwich, taco, pizza: a small frontal area) is scaled up until its front covers about the same area as a hot dog / burger does at 2.0
-  const fb = new THREE.Box3().setFromObject(it.root), fs = fb.getSize(new THREE.Vector3()), fa = Math.max(0.03, Math.max(fs.x, fs.z) * fs.y); it.root.scale.setScalar(Math.max(2.0, Math.min(3.2, 2.0 * Math.sqrt(0.1 / fa))));
+  const fb = new THREE.Box3().setFromObject(it.root), fs = fb.getSize(new THREE.Vector3()), fa = Math.max(0.03, Math.max(fs.x, fs.z) * fs.y); it.root.scale.setScalar(Math.max(2.2, Math.min(3.6, 2.2 * Math.sqrt(0.13 / fa))));      // Dec 12 (B24, subway240 shot 3 / 4 / 5 still product_small 0.035-0.075 with the 3.2 cap): a little bigger, and held lower (BITE_UP) so the face rays stay clear
   const BASE = new Vec(-0.45, 0, 0.3), RY = 0.6, f = new Vec(Math.sin(RY), 0, Math.cos(RY)), axis = new Vec(Math.cos(RY), 0, -Math.sin(RY));
   const mouth = new Vec(BASE.x, hero.headY - 0.1, BASE.z).addScaledVector(f, 0.3);
   const crumbs = sparks(G, mouth.clone().add(new Vec(0, -0.05, 0)), 8, c.seed + 41, "coin");
-  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 1.25, BITE = 1.6, END = 12, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [4.5, "grin"]];      // Dec 12 (B22, subway240 eat_bite idle 0.009 m): he keeps eating (bite after bite) the whole cut, the quiet tail (food lowered, hands still) is gone
+  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 0.85, BITE = 1.0, END = 12, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [4.5, "grin"]];      // Dec 12 (B22, subway240 eat_bite idle 0.009 m): he keeps eating (bite after bite) the whole cut, the quiet tail (food lowered, hands still) is gone
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const chew = t > BITE && t < END ? Math.sin((t - BITE) * 13) : 0;
     hero.root.position.set(c.heroAt[0] + BASE.x, c.heroAt[1] + Math.abs(chew) * 0.02, c.heroAt[2] + BASE.z); hero.root.rotation.y = RY;
-    const nibble = t > BITE && t < END ? (Math.sin((t - BITE) * 9) * 0.5 + 0.5) * 0.14 : 0;   // he keeps eating: the food goes to his mouth and away with every chew
-    const hold = mouth.clone().addScaledVector(axis, -0.17 - nibble).add(new Vec(0, -0.01, 0));
+    // Dec 12 (B24, subway240 shots 3 / 4 / 5 on cloud 48987553959: face_covered 3 (the food at his mouth hid 80-100% of his head) + idle 0.01 m (a bite along the line of sight moves nothing the lens sees)): a bite is a lift. The food rises from the belly to just under his chin (never in front of the 5 face rays of the probe) and sinks again, one bite every 1.1 s, 0.4 m a stroke, sideways to the lens; the hand counts for the idle gate only while it is outside the head disc (0.42 m round his head), so the stroke lives below it
+    const BITE_UP = 0.33, STROKE = 0.5, PER = 1.0;      // (MOUTH 1.25 -> 0.85 and BITE 1.6 -> 1.0: a later cut of the line starts 0.2 s into the act and lasts 1.6 s, the bites must already run in it)
+    const lift = t > BITE && t < END ? 0.5 + 0.5 * Math.cos((t - BITE) * 2 * PI / PER) : 1;
+    const hold = mouth.clone().addScaledVector(axis, -0.17).add(new Vec(0, -BITE_UP - (1 - lift) * STROKE, 0));
     const lower = new Vec(0.1, mouth.y - 0.3, BASE.z + 0.45).addScaledVector(f, 0.0);
     let p = lerpV(plate, hold, seg(t, GRAB, MOUTH));
     if (t > END) p = lerpV(hold, lower, seg(t, END, END + 0.5));
