@@ -149,7 +149,7 @@ def _vessel_of(script: dict) -> str:
     return ""
 
 # Dec 11 (hands2h: tea boxes with a badge on the shelf behind a LEMONADE stand): the room's shelf / counter stock comes from the recipe's drink / food, never one fixed "tea shop" look
-STOCK_RX = [(r"lemonade|lemon|squash|punch|iced", ["lemon", "pitcher", "sugar"]),
+STOCK_RX = [(r"lemonade|\blemon(?!\s*(?:slice|wedge|juice))|squash|\bpunch\b", ["lemon", "pitcher", "sugar"]),      # H30: no bare "iced" here (iced coffee / iced tea are COFFEE / TEA stock): the drink the text names picks the stock
             (r"hot chocolate|cocoa", ["cocoa", "marshmallow", "mugs"]),
             (r"coffee|latte|espresso|mocha", ["coffee", "mugs", "sugar"]),
             (r"\btea\b|matcha|chai", ["teabox", "tin", "cups"]),
@@ -270,7 +270,7 @@ def object_named(obj: str | None, text: str | None) -> bool:
 
 
 # Dec 10 (hands2b / hands3b, repeated_shot "same object"): every ingredient is poured from ITS OWN package (acts/hands.ts pkgOf, same order): hot water kettle, milk carton, lemon juice squeeze bottle, water jug, honey bottle, syrup bottle, cocoa / sugar tin, lemonade glass pitcher
-PKG_RX = [("pitcher", r"lemonade|squash|punch|iced"), ("kettle", r"hot water|kettle|boil|\btea\b|coffee"), ("carton", r"milk|cream"), ("lemon", r"lemon|lime|orange juice|\bjuice\b"), ("syrup", r"syrup|sauce|chocolate|caramel|ketchup"), ("honey", r"honey|maple|sirup"),
+PKG_RX = [("pitcher", r"lemonade|squash|punch|\biced\b|\bcold (?:coffee|brew|tea)"), ("kettle", r"hot water|kettle|boil|\btea\b|coffee"), ("carton", r"milk|cream"), ("lemon", r"lemon|lime|orange juice|\bjuice\b"), ("syrup", r"syrup|sauce|chocolate|caramel|ketchup"), ("honey", r"honey|maple|sirup"),
           ("tin", r"cocoa|sugar|flour|salt|powder|spice|cinnamon"), ("jug", r"water|jug|pour")]
 CAL_OBJ = {"kettle": "hot water", "jug": "water", "carton": "milk", "pitcher": "lemonade", "lemon": "lemon juice", "honey": "honey", "syrup": "chocolate syrup", "tin": "cocoa", "bottle": "oil"}
 
@@ -310,7 +310,10 @@ def act_for(sc: dict, theme: dict) -> dict:
     line = re.sub(r"\s+", " ", str(sc.get("text") or sc.get("line") or sc.get("narration") or "")).strip()[:140]
     arg.update(line=line, **({"reveal": "teabag"} if kind == "open" and re.search(r"tea ?bag", line, re.I) else {}))        # the sentence: the room keeps only props it names; a box that "takes out a tea bag" shows the bag coming out
     if kind == "pour":
-        arg.update(pkg=pkg_of(obj), target=target_of(line, theme))
+        pk = pkg_of(obj)
+        if pk == "kettle" and re.search(r"\b(?:cold|iced|chilled)\b", str(theme.get("topic") or "") + " " + line.lower()):      # H30 (cold262: pour coffee / pour cold coffee = the same hot kettle twice, repeated_shot "same object"): a COLD recipe never pours from the steaming kettle; its coffee comes from the water jug, the finished drink from the glass pitcher
+            pk = "jug"
+        arg.update(pkg=pk, target=target_of(line, theme))
     arg.update(skin="#" + str((theme.get("hero") or {}).get("skin") or "c68642").lstrip("#"), kit=KIT.get(kind, "parcel"), obj=obj[:24], step=str(sc.get("step") or "")[:20], item=item_of(obj, "cash" if theme.get("style") == "counter" else "coin"), liquid=liquid_of(obj), **({"num": num} if num else {}))
     return {"kind": ACT_PREFIX + kind, "arg": arg}
 

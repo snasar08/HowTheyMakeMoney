@@ -715,6 +715,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         rules = _repeat_rules(verdict, i)
         cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
         best = None
+        refused = []      # H30: (new fails, candidate, k) of every refused candidate
         fallback = None      # H29 (cupcake260 shot 14): the refused candidate with the fewest NEW plan-rule fails; refused candidates cost no render, so they do not use up the VERIFY_K rendered tries
         rendered = 0
         for k in range(VERIFY_K * 3):
@@ -733,6 +734,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
             new_fails = hands.plan_rule_fails(shots) - base_plan
             if new_fails:
                 notes.append(f"shot {i}: candidate {k} refused (a plan rule breaks: {sorted(new_fails)[:2]})")
+                refused.append((len(new_fails), copy.deepcopy(shots[i]), k))
                 if fallback is None or len(new_fails) < fallback[0]:
                     fallback = (len(new_fails), copy.deepcopy(shots[i]), k)
                 continue
@@ -749,6 +751,21 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                 best = (score, copy.deepcopy(shots[i]), k)
             if ok:
                 break
+        if (best is None or best[0][0]) and refused and os.environ.get("QG_VERIFY_REFUSED", "1") != "0":
+            # H30 (cupcake260 shot 11: every candidate broke a plan rule, the one kept by "fewest fails" was never rendered and still repeated shot 3): a repeat is a gate fail, a plan rule is a hint, so the least-bad refused candidates are rendered too (2 tries) and one that repeats nothing wins
+            for nf, cand, k in sorted(refused, key=lambda r: (r[0], r[2]))[:2]:
+                est = (sum(spent) / len(spent)) if spent else 40.0
+                if deadline is not None and time.time() + est + 60 > deadline:
+                    break
+                shots[i] = copy.deepcopy(cand)
+                ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_r{k}", scale, base_bad, tooldir, env)
+                spent.append(sec)
+                print(f"[verify] shot {i} refused candidate {k} (+{nf} plan fails): {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
+                score = (0 if ok else 1, len(why), 100 + k)
+                if best is None or score < best[0]:
+                    best = (score, copy.deepcopy(cand), k)
+                if ok:
+                    break
         if best is not None:
             shots[i] = best[1]
             notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: best of ' + str(len(cands))})")
