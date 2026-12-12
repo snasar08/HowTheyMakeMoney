@@ -1,0 +1,65 @@
+{
+ "baseline": {
+  "repeated_shot": 3,
+  "detail_occluded": 1
+ },
+ "accepted": [
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -1.1
+   },
+   "fails": "4->3",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "low",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "3->2",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  7
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "final": {
+  "detail_occluded": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "7": [
+   "detail_occluded"
+  ],
+  "6": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 38,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 655.4,
+ "per_still": 14.6
+}
