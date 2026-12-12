@@ -1,0 +1,302 @@
+[toon] director: script, 7 sentences
+[plan] content/scripts/227-hands-grilled-cheese.json: planned with the current planner (22 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 6 s of 3000 s
+planpix 12 frames: bundle 29.6s, page+frames 97.5s
+planpix 16 frames: bundle 29.6s, page+frames 115.7s
+planpix 16 frames: bundle 29.5s, page+frames 116.8s
+[plan_pix] 22 of 22 shots drawn in 146.8 s: plan-time fails [(2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'repeated_shot'), (4, 'arm_floating'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_buried'), (4, 'object_cut'), (5, 'object_buried'), (6, 'idle_hands'), (6, 'object_cut'), (6, 'product_generic'), (8, 'repeated_object'), (9, 'hands_unlevel'), (9, 'object_buried'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'repeated_shot'), (11, 'hands_unlevel'), (12, 'idle_hands'), (12, 'near_intrusion'), (12, 'obj_occluded'), (12, 'obj_small'), (12, 'object_cut'), (13, 'hands_unlevel'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'obj_occluded'), (14, 'object_cut'), (15, 'hands_empty'), (15, 'obj_occluded'), (15, 'obj_small'), (15, 'object_cut'), (15, 'product_generic'), (15, 'repeated_shot'), (17, 'idle_hands'), (17, 'near_intrusion'), (17, 'obj_occluded'), (17, 'object_cut'), (17, 'repeated_object'), (19, 'arm_floating'), (19, 'forearm_long'), (19, 'idle_hands'), (19, 'obj_occluded'), (19, 'obj_small'), (19, 'object_cut'), (19, 'product_generic'), (19, 'repeated_object'), (20, 'hand_giant'), (20, 'hands_empty'), (20, 'obj_small'), (20, 'object_cut'), (20, 'product_generic'), (20, 'repeated_object'), (21, 'repeated_shot'), (21, 'result_invisible')]
+planpix 36 frames: bundle 0.8s, page+frames 247.9s
+planpix 36 frames: bundle 0.9s, page+frames 265.7s
+planpix 36 frames: bundle 0.8s, page+frames 269.9s
+planpix 36 frames: bundle 0.9s, page+frames 260.0s
+planpix 36 frames: bundle 1.2s, page+frames 254.6s
+planpix 36 frames: bundle 1.1s, page+frames 260.6s
+planpix 32 frames: bundle 1.3s, page+frames 148.3s
+planpix 36 frames: bundle 1.2s, page+frames 175.8s
+[plan_pix] repair pass 0: targets [2, 4, 5, 8, 9, 10, 12, 14, 15, 17, 19, 20, 21, 0, 3, 1, 6, 7, 11] (13 failing), 142 candidates asked, 142 drawn, plan fails 17 (8 a shot, est 1071 s of 1242 s)
+[plan_pix] pass 0: repaired [0, 6, 10, 12, 20]; plan fails now [(4, 'near_intrusion'), (4, 'object_buried'), (5, 'object_buried'), (9, 'object_buried'), (14, 'near_intrusion'), (15, 'repeated_object'), (17, 'near_intrusion'), (17, 'repeated_object'), (19, 'forearm_long'), (21, 'repeated_shot')]
+planpix 32 frames: bundle 0.8s, page+frames 226.1s
+planpix 34 frames: bundle 0.9s, page+frames 235.1s
+planpix 34 frames: bundle 0.9s, page+frames 239.2s
+[plan_pix] repair pass 1: targets [4, 5, 9, 14, 15, 17, 19, 21, 2, 0, 3, 1, 7, 12] (8 failing), 50 candidates asked, 50 drawn, plan fails 10 (3 a shot, est 348 s of 516 s)
+[plan_pix] pass 1: repaired [0, 6, 10, 12, 20]; plan fails now [(4, 'near_intrusion'), (4, 'object_buried'), (5, 'object_buried'), (9, 'object_buried'), (14, 'near_intrusion'), (15, 'repeated_object'), (17, 'near_intrusion'), (17, 'repeated_object'), (19, 'forearm_long'), (21, 'repeated_shot')]
+[budget] plan_pix done: 1122 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 24.0s
+bundle 24.0s
+bundle 25.6s
+still 17 17.2s
+still 13 19.5s
+still 30 23.9s
+still 42 17.2s
+still 34 20.6s
+still 79 19.6s
+still 69 18.7s
+still 57 20.6s
+still 123 19.1s
+still 94 19.5s
+still 81 19.7s
+still 164 20.3s
+still 126 20.6s
+still 205 19.2s
+still 104 20.6s
+still 164 19.1s
+still 253 17.6s
+still 126 17.8s
+bundle 7.3s
+still 30 7.5s
+still 75 7.7s
+still 116 8.1s
+still 156 7.1s
+bundle 4.4s
+bundle 4.7s
+bundle 5.0s
+still 24 20.5s
+still 31 20.2s
+still 14 21.3s
+still 83 18.3s
+still 65 19.5s
+still 38 20.7s
+still 106 18.8s
+still 135 20.5s
+still 62 18.7s
+still 187 16.9s
+still 147 20.7s
+still 86 20.6s
+still 239 17.7s
+still 188 19.0s
+still 110 18.9s
+still 291 18.7s
+still 229 17.5s
+still 134 18.3s
+bundle 6.6s
+bundle 4.5s
+still 24 13.2s
+still 24 12.4s
+still 65 12.2s
+still 65 13.0s
+still 106 12.9s
+still 106 12.7s
+still 147 13.2s
+still 147 12.5s
+still 188 12.7s
+still 188 12.9s
+still 229 8.0s
+bundle 4.2s
+bundle 5.1s
+bundle 5.1s
+still 24 17.5s
+still 14 19.4s
+still 24 18.4s
+still 65 16.7s
+still 65 17.9s
+still 38 20.7s
+still 106 19.0s
+still 106 18.6s
+still 62 19.3s
+still 147 18.8s
+still 147 19.1s
+still 86 20.3s
+still 188 17.9s
+still 188 17.4s
+still 110 21.0s
+still 229 18.5s
+still 229 18.0s
+bundle 5.4s
+still 134 15.3s
+still 24 7.0s
+still 65 7.2s
+still 106 7.5s
+still 147 7.6s
+still 188 7.5s
+bundle 4.4s
+bundle 5.2s
+bundle 5.3s
+still 24 18.5s
+still 14 19.9s
+still 24 19.4s
+still 65 19.3s
+still 38 20.1s
+still 65 21.5s
+still 106 19.1s
+still 62 18.9s
+still 106 18.6s
+still 147 15.7s
+still 86 20.4s
+still 147 24.8s
+still 188 18.2s
+still 110 21.2s
+still 188 17.8s
+still 229 18.8s
+bundle 7.1s
+still 134 18.2s
+still 229 17.1s
+still 24 7.6s
+still 65 7.5s
+still 106 7.7s
+still 147 7.6s
+still 188 7.4s
+bundle 4.8s
+bundle 5.4s
+bundle 5.5s
+still 24 17.4s
+still 22 18.4s
+still 13 19.7s
+still 65 18.4s
+still 60 18.8s
+still 36 18.4s
+still 106 18.5s
+still 59 17.3s
+still 98 19.2s
+still 93 12.4s
+still 136 13.5s
+still 134 12.3s
+still 165 12.1s
+bundle 2.8s
+still 22 7.9s
+still 62 7.1s
+[shot_search] round 0: 22 candidates (22 rendered, 0 cached, 0 failed), unresolved [4, 15, 17, 19, 21]
+[shot_search] round 1: 29 candidates (51 rendered, 0 cached, 0 failed), unresolved [4, 15, 19, 21]
+[shot_search] round 2: 23 candidates (74 rendered, 0 cached, 0 failed), unresolved [4, 15, 19, 21]
+[shot_search] round 3: 23 candidates (97 rendered, 0 cached, 0 failed), unresolved [4, 15, 20, 21]
+[shot_search] replan 0: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [4, 15, 20, 21] -> [4, 15, 20, 21] (score (4, 3, 4) -> (4, 3, 4))
+[shot_search] replan 1: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [4, 15, 20, 21] -> [4, 15, 20, 21] (score (4, 3, 4) -> (4, 3, 4))
+[shot_search] replan 2: forbidden pairs [(11, 21), (9, 21), (16, 21)], shots moved [11, 21]: unresolved [4, 15, 20, 21] -> [4, 15, 20, 21] (score (4, 3, 4) -> (4, 3, 4))
+[shot_search] {"changed": [17, 19], "unresolved": [4, 15, 20, 21], "rounds": 4, "renders": 112, "cached": 0, "failed": 0, "seconds": 810.7, "per_still": 18.3}
+[budget] search done: 1933 s of 3000 s
+bundle 2.9s
+still 5 7.9s
+still 13 8.2s
+still 27 7.8s
+still 34 7.8s
+still 48 8.0s
+still 57 8.2s
+still 73 7.6s
+still 81 7.8s
+still 96 8.6s
+still 104 8.6s
+still 119 7.7s
+still 126 7.6s
+still 141 7.7s
+still 151 7.7s
+still 168 7.6s
+still 176 7.5s
+still 193 8.1s
+still 203 8.1s
+still 220 7.6s
+still 228 7.5s
+still 247 8.2s
+still 260 8.2s
+still 285 7.6s
+still 298 7.7s
+still 326 10.0s
+still 344 10.2s
+still 376 8.0s
+still 393 8.1s
+still 423 7.5s
+still 437 7.6s
+still 464 8.6s
+still 478 8.5s
+still 505 7.4s
+still 519 7.5s
+still 549 8.3s
+still 567 8.4s
+still 600 7.6s
+still 618 7.7s
+still 649 7.5s
+still 663 7.6s
+still 690 8.4s
+still 704 8.2s
+still 730 7.2s
+still 744 7.1s
+bundle 2.9s
+still 730 7.4s
+still 744 7.5s
+[verify] shot 21 candidate 2: clean (19 s)
+[gates] round 0: fails [('object_buried', 4), ('object_buried', 12), ('object_buried', 15), ('object_buried', 20), ('repeated_shot', 21), ('repeated_shot', 15), ('repeated_shot', 20)] -> autofix ['shot 4: camera -> acthIf', 'shot 12: camera -> acthIg', 'shot 15: work surface -> mat + backdrop -> #f2a900 + place -> counter, table layout round (a repeated insert: the surround changes, not only the camera)', 'shot 20: work surface -> mat + backdrop -> #f2a900 + place -> shelf, table layout L (a repeated insert: the surround changes, not only the camera)', 'shot 21: table layout -> round (same place + table look + side as another mid)', "shot 15: candidate 0 refused (a plan rule breaks: [('repeated_composition', 21)])", 'shot 15: candidate 1 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', 'shot 15: candidate 2 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'shelf\', \'rect\', #) as the ", 15)])', "shot 15: candidate 3 refused (a plan rule breaks: [('repeated_composition', 21)])", "shot 20: candidate 0 refused (a plan rule breaks: [('repeated_composition', 21)])", "shot 20: candidate 1 refused (a plan rule breaks: [('repeated_composition', 21)])", "shot 20: candidate 2 refused (a plan rule breaks: [('repeated_composition', 21)])", 'shot 20: candidate 3 refused (a plan rule breaks: [(\'repeated_composition\', 21), ("the same place + table look + camera side (\'window\', \'round\', -#) as t", 20)])', "shot 21: candidate 0 refused (a plan rule breaks: [('repeated_composition', 21)])", "shot 21: candidate 1 refused (a plan rule breaks: [('repeated_composition', 21)])", 'shot 21: verified on a real render, candidate 2 kept (repeats nothing)']
+bundle 3.0s
+still 5 8.2s
+still 13 8.3s
+still 27 7.9s
+still 34 7.8s
+still 48 8.0s
+still 57 8.1s
+still 73 7.8s
+still 81 7.8s
+still 96 9.4s
+still 104 9.0s
+still 119 7.7s
+still 126 7.6s
+still 141 7.9s
+still 151 7.7s
+still 168 7.4s
+still 176 7.4s
+still 193 8.1s
+still 203 8.3s
+still 220 7.5s
+still 228 7.6s
+still 247 8.0s
+still 260 8.1s
+still 285 7.6s
+still 298 7.7s
+still 326 8.0s
+still 344 8.0s
+still 376 7.8s
+still 393 8.1s
+still 423 7.5s
+still 437 7.6s
+still 464 7.7s
+still 478 7.6s
+still 505 7.4s
+still 519 7.5s
+still 549 7.8s
+still 567 8.2s
+still 600 7.4s
+still 618 7.6s
+still 649 7.4s
+still 663 7.5s
+still 690 7.6s
+still 704 7.4s
+still 730 7.3s
+still 744 7.2s
+[budget] gate done: 2653 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "object_buried",
+   "shot": 20,
+   "frame": 690,
+   "detail": "85% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 464,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 19 (height 0.296 / 0.296 m, width 0.63 / 0.63 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ }
+}
