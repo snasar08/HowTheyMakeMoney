@@ -1,0 +1,101 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 14 s of 3000 s
+planpix 10 frames: bundle 32.9s, page+frames 127.6s
+planpix 12 frames: bundle 32.8s, page+frames 143.6s
+planpix 12 frames: bundle 32.0s, page+frames 146.7s
+[plan_pix] 17 of 17 shots drawn in 179.2 s: plan-time fails [(1, 'object_buried'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (8, 'face_covered'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (11, 'hands_unlevel'), (11, 'result_invisible'), (13, 'face_covered'), (13, 'idle_hands'), (14, 'idle_hands'), (14, 'obj_small'), (14, 'object_cut'), (14, 'product_generic'), (15, 'forearm_long'), (15, 'obj_small'), (15, 'object_cut'), (15, 'repeated_setup'), (16, 'hands_unlevel')]
+planpix 36 frames: bundle 1.1s, page+frames 397.8s
+planpix 36 frames: bundle 1.0s, page+frames 399.0s
+planpix 36 frames: bundle 1.0s, page+frames 400.1s
+planpix 4 frames: bundle 1.1s, page+frames 42.3s
+planpix 36 frames: bundle 1.1s, page+frames 163.5s
+[plan_pix] repair pass 0: targets [1, 5, 8, 9, 10, 15, 4, 3, 7, 6, 2, 14] (6 failing), 74 candidates asked, 74 drawn, plan fails 7 (8 a shot, est 714 s of 1202 s)
+[plan_pix] pass 0: repaired [10, 15]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (15, 'forearm_long')]
+planpix 28 frames: bundle 1.0s, page+frames 301.9s
+planpix 26 frames: bundle 1.0s, page+frames 303.7s
+planpix 28 frames: bundle 0.9s, page+frames 307.2s
+[plan_pix] repair pass 1: targets [1, 5, 8, 9, 15, 4, 3, 7, 14, 10] (5 failing), 41 candidates asked, 41 drawn, plan fails 5 (5 a shot, est 321 s of 629 s)
+[plan_pix] pass 1: repaired [10, 15]; plan fails now [(1, 'object_buried'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (15, 'forearm_long')]
+[budget] plan_pix done: 1077 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.5s
+bundle 29.8s
+bundle 30.0s
+still 13 26.2s
+still 28 28.8s
+still 44 30.6s
+still 34 29.1s
+still 76 31.0s
+still 96 30.2s
+still 57 33.0s
+still 133 29.3s
+still 124 31.9s
+still 81 27.4s
+still 170 27.5s
+still 172 30.0s
+still 105 28.4s
+still 207 28.5s
+still 218 28.0s
+still 147 20.8s
+still 262 18.4s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved []
+[shot_search] {"changed": [], "unresolved": [], "rounds": 1, "renders": 17, "cached": 0, "failed": 0, "seconds": 199.3, "per_still": 33.7}
+[budget] search done: 1276 s of 3000 s
+bundle 18.0s
+still 5 10.1s
+still 13 10.2s
+still 27 12.1s
+still 34 12.1s
+still 48 12.8s
+still 57 12.9s
+still 73 11.8s
+still 81 11.8s
+still 96 11.2s
+still 105 11.2s
+still 129 11.9s
+still 147 12.2s
+still 181 11.9s
+still 197 12.1s
+still 229 12.3s
+still 245 12.3s
+still 277 11.9s
+still 293 11.8s
+still 325 11.6s
+still 341 11.4s
+still 372 11.2s
+still 387 11.7s
+still 416 11.3s
+still 431 11.4s
+still 467 12.0s
+still 493 12.1s
+still 532 12.0s
+still 545 12.1s
+still 569 11.8s
+still 582 11.9s
+still 606 10.8s
+still 619 11.1s
+still 643 11.8s
+still 656 11.8s
+[budget] gate done: 1694 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 34,
+ "fails": [],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}
