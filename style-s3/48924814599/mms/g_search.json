@@ -1,0 +1,100 @@
+{
+ "baseline": {
+  "repeated_shot": 5,
+  "ending_presenting": 1,
+  "hero_idle": 1
+ },
+ "accepted": [
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "near"
+    },
+    "off": 0.0
+   },
+   "fails": "7->6",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 9,
+   "part": 9,
+   "pick": {
+    "off": 0.8
+   },
+   "fails": "6->5",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails": "5->4",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 7,
+   "part": 7,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "high",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.0
+   },
+   "fails": "4->3",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  11,
+  13,
+  14
+ ],
+ "rounds": 8,
+ "scale": "0.4",
+ "stopped": "deadline in round 7",
+ "final": {
+  "ending_presenting": 1,
+  "hero_idle": 1,
+  "repeated_shot": 1
+ },
+ "why": {
+  "13": [
+   "ending_presenting"
+  ],
+  "14": [
+   "hero_idle"
+  ],
+  "11": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 55,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 2195.1,
+ "per_still": 24.8
+}
