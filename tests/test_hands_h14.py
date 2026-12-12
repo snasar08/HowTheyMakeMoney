@@ -23,8 +23,8 @@ def test_near_guard_runs_the_probes_own_test_for_every_shot_kind():
 
 
 def test_insert_fit_tries_a_nearer_camera_when_the_forearm_stays_long():
-    assert "const DSETS = [[1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76], [0.88, 0.76, 0.66, 0.58, 0.5]]" in HANDS_TS
-    assert "if (fitted && foEnd <= 1.4) break;" in HANDS_TS
+    assert "const DSETS = [[1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76], [0.88, 0.76, 0.66, 0.58, 0.5]," in HANDS_TS      # (H15 appends finer / farther sets)
+    assert "if (fitted && foEnd <= 1.4 && hzEnd <= HAND_FIT_MAX) break;" in HANDS_TS      # (H15: and the hands stay a sane size)
     from pipeline import quality_gates as qg
     assert qg.FOREARM_MAX == 1.6      # (the gate is untouched)
 

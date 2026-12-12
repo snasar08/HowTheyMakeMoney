@@ -809,6 +809,23 @@ function nearGuard(top: THREE.Object3D, heroRoot: THREE.Object3D, from: THREE.Ve
   return hid;
 }
 
+/** H15 (cocoa230 shots 5 + 16, floating_prop: a tray / cup that rested on a counter or shelf the near-lens cull had just hidden hung 0.85 m up): the probe's floating_prop test (probe.ts, Dec 10: every visible userData.dress mesh must stand on the floor, be wall-fixed, or rest on ANY visible mesh below it, chained) run here after the culls;
+ *  a dress piece that lost its support goes with it (hidden for this shot), until nothing floats. The supports stay hidden (the lens must stay clear); only the things on them follow. Returns how many pieces went. */
+function dropFloaters(top: THREE.Object3D): number {
+  top.updateMatrixWorld(true); let gone = 0;
+  const vis = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  for (let rep = 0; rep < 4; rep++) {
+    type It = { m: THREE.Mesh; bb: THREE.Box3; sz: THREE.Vector3 }; const it: It[] = [], others: It[] = [];
+    top.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !vis(o)) return; const mt = m.material as THREE.MeshBasicMaterial | undefined; if (mt && (mt.side === THREE.BackSide || (mt.transparent && mt.opacity < 0.5))) return;
+      const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) return; const e = { m, bb, sz: bb.getSize(new THREE.Vector3()) }; if (o.userData.dress) it.push(e); else others.push(e); });
+    const ok = it.map((q) => q.m.userData.wall === true || q.bb.min.y <= 0.1 || Math.max(q.sz.x, q.sz.y) > 3 || q.sz.z < 0.06 || (q.sz.y < 0.004 && q.bb.min.y < 1.2));
+    const sup = (a: It, b: It) => b !== a && b.sz.z >= 0.06 && b.bb.min.y < a.bb.min.y - 0.005 && b.bb.max.y >= a.bb.min.y - 0.03 && b.bb.min.x < a.bb.max.x + 0.03 && b.bb.max.x > a.bb.min.x - 0.03 && b.bb.min.z < a.bb.max.z + 0.03 && b.bb.max.z > a.bb.min.z - 0.03;
+    for (let r = 0; r < 8; r++) { let ch = false; it.forEach((a, i) => { if (ok[i]) return; if (it.some((b, j) => ok[j] && sup(a, b)) || others.some((b) => sup(a, b))) { ok[i] = true; ch = true; } }); if (!ch) break; }
+    let n = 0; it.forEach((a, i) => { if (!ok[i]) { a.m.visible = false; n++; } }); gone += n; if (!n) break;
+  }
+  return gone;
+}
+
 const MID_TURN = 0.45;   // Dec 11 (tea228 / lemonade229 / cocoa230: the side of a bald head): a mid turns him 45% of the way from the lens to his work point, so a camera on his side sees a three-quarter face (same constant as pipeline/hands.py MID_TURN)
 // Dec 11 (H6, Sam's eye on lemonade229: a mid stared into the lens with a flat face and straight rod arms): a mid's person WORKS. (1) he leans over the table from the feet (MID_LEAN) so the shoulders move toward the work and the elbows bend (the arms used to be at full reach and fell short of the object); the head is moved back to where it stood (the gates and the planner's head box stay true) and
 // (2) looks DOWN at his hands (head pitch MID_PITCH; the face still reads: the camera elevation is limited by head_top, the yaw of his face is the body's); (3) he glances up to the lens once, with a smile, at the result moment (glanceAt), never a stare.
@@ -925,16 +942,16 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       const basePoses = poses.map((p) => p.clone()), dollied = (d: number) => basePoses.map((p) => LK.clone().add(p.clone().sub(LK).multiplyScalar(d)));
       const dr = (c as unknown as { dollyRef?: { v: number; pan: THREE.Vector3 } }).dollyRef;
       const SZ = arg.size === "wide" ? { lo: 0.2, hi: 0.42 } : { lo: 0.3, hi: 0.5 };   // size class: tight (28-45% of the frame) / wide (20-42%); the gate's 15% minimum is never lowered
-      let best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }, k = 1, fitted = false, foEnd = 0;
+      let best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }, k = 1, fitted = false, foEnd = 0, hzEnd = 0;   // H15: hzEnd = the biggest hand's diameter (frame heights) of the attempt; HAND_FIT_MAX 0.26 (the gate's hand_giant is 0.30)
       // the camera AIMS at the object: a fixed look point (the table) leaves a tall object (a glass + the stream above it) off-centre, so its extent hits the frame edge long before its smallest state is big enough.
       // pan = the union box of the object over the shot window, centred on the optical axis (a sideways / vertical slide of the whole camera: the view direction and the distance stay, only the aim moves; <= 0.5 m).
       const panFor = (ps: THREE.Vector3[], bbs: THREE.Box3[]) => {
         const u = new THREE.Box3(); bbs.forEach((q) => u.union(q)); const ctr = u.getCenter(new THREE.Vector3()).sub(LK), dir = LK.clone().sub(ps[0]).normalize();
         ctr.addScaledVector(dir, -ctr.dot(dir)); return ctr.length() > 0.5 ? ctr.setLength(0.5) : ctr; };
       // pass 1 keeps the size class (hi cap) and leaves room for the hands (0.72); pass 2 only when the smallest state is still under 17% (an object that grows a lot during the shot, e.g. a lid that opens): the cap rises to 60% / 0.8, the gate's 15% minimum is never lowered
-      const DSETS = [[1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76], [0.88, 0.76, 0.66, 0.58, 0.5]]; let keepA: { best: typeof best; fitted: boolean; fo: number } | null = null;
+      const DSETS = [[1, 1.12, 1.25, 1.4, 1.6, 1.85, 2.2, 0.88, 0.76], [0.88, 0.76, 0.66, 0.58, 0.5], [0.82], [0.76], [0.71], [0.67], [0.63], [1.4, 1.7, 2.1, 2.6]]; let keepA: { best: typeof best; fitted: boolean; fo: number; hz: number } | null = null; const HAND_FIT_MAX = 0.26;   // H15: the third DSETS set (a camera FARTHER than planned) runs only when the hands are still bigger than HAND_FIT_MAX
       for (const dset of DSETS) {
-      best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }; fitted = false; foEnd = 0;
+      best = { d: 1, k: 0.4, lo: -1, pan: new THREE.Vector3() }; fitted = false; foEnd = 0; hzEnd = 0;
       for (const pass of [0, 1]) {
         if (pass === 1 && best.lo >= 0.17) break;
         const hiCap = pass ? 0.6 : SZ.hi, wCap = pass ? 0.8 : 0.72;
@@ -959,14 +976,14 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       setKs(Math.max(0.4, best.k));
       // Dec 9 (tea10 shot 16, forearm_long: the write insert centres the sheet, so the hand sits mid-frame and its fixed-length arm shows 2.1 x the hand): for EVERY insert, slide the camera sideways / up a little (the pan) so the work moves toward the
       // side its arm comes in from; the hand then sits within the short forearm's reach. The score is the gate's own measure (rig.fore, over the seconds the shot shows); the object must still fit (<= 0.85 of the frame at every moment of the shot).
-      const rg = RIGS.get(hero) as { fore?: () => number } | undefined;
+      const rg = RIGS.get(hero) as { fore?: () => number; handSz?: () => number } | undefined;
       if (dr && rg?.fore) {
         const ps = dollied(best.d), dirv = LK.clone().sub(ps[0]).normalize(), rgt = new THREE.Vector3().crossVectors(dirv, new THREE.Vector3(0, 1, 0)).normalize(), upv = new THREE.Vector3().crossVectors(rgt, dirv).normalize();
-        const evalPan = (pn: THREE.Vector3) => { dr.pan.copy(pn); FITTING = false; let fo = 0, worst = 0, hi = 0;
-          for (const t of times) { tickAt(t); fo = Math.max(fo, rg.fore!()); const w = worldBox(), wf = worldBox(false, true); if (wf) for (const p of ps) { const b = projBox(wf, p, pn); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); } if (w) for (const p of ps) { const b = projBox(w, p, pn);
+        const evalPan = (pn: THREE.Vector3) => { dr.pan.copy(pn); FITTING = false; let fo = 0, worst = 0, hi = 0, hz = 0;
+          for (const t of times) { tickAt(t); fo = Math.max(fo, rg.fore!()); hz = Math.max(hz, rg.handSz ? rg.handSz() : 0); const w = worldBox(), wf = worldBox(false, true); if (wf) for (const p of ps) { const b = projBox(wf, p, pn); worst = Math.max(worst, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), b.front ? 0 : 9); } if (w) for (const p of ps) { const b = projBox(w, p, pn);
             hi = Math.max(hi, Math.max(0, Math.min(1, b.x1) - Math.max(-1, b.x0)) * Math.max(0, Math.min(1, b.y1) - Math.max(-1, b.y0)) / 4); } }
-          FITTING = true; return { fo, worst, hi }; };
-        const base0 = evalPan(best.pan.clone()); foEnd = base0.fo;
+          FITTING = true; return { fo, worst, hi, hz }; };
+        const base0 = evalPan(best.pan.clone()); foEnd = base0.fo; hzEnd = base0.hz;
         if (base0.fo > 1.4) {
           // slide first (a hand flanking the object sits nearer its edge when the object is off-centre), then make the object a little bigger too (its hands flank it further out: both stay inside the +-0.9 frame (the gate cuts at 0.97) and a 60% share)
           let pick = { fo: base0.fo, pn: best.pan.clone(), k: best.k, cost: 0 }, done = false;
@@ -976,10 +993,10 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
               if (done) break;
               const pn = best.pan.clone().addScaledVector(rgt, dx).addScaledVector(upv, dy); if (pn.length() > 0.7) pn.setLength(0.7);
               const r = evalPan(pn), cost = Math.hypot(dx, dy, mult - 1);
-              if (r.worst > 0.9 || r.hi > 0.6) continue;
+              if (r.worst > 0.9 || r.hi > 0.6 || (r.hz > HAND_FIT_MAX && r.hz > base0.hz)) continue;   // H15: a slide / growth that makes a hand bigger than the cap (and bigger than it is now) is never taken
               if (r.fo < pick.fo - 0.05 || (Math.abs(r.fo - pick.fo) <= 0.05 && cost < pick.cost)) pick = { fo: r.fo, pn, k: best.k * mult, cost };
               if (r.fo <= 1.4) { done = true; break; } } }
-          best.pan.copy(pick.pn); best.k = pick.k; (arg as { pan?: number[] }).pan = best.pan.toArray(); foEnd = pick.fo;
+          best.pan.copy(pick.pn); best.k = pick.k; (arg as { pan?: number[] }).pan = best.pan.toArray(); foEnd = pick.fo; if (rg.handSz) { setKs(Math.max(0.4, best.k)); hzEnd = evalPan(best.pan.clone()).hz; }
         }
         setKs(Math.max(0.4, best.k));
         dr.pan.copy(best.pan);
@@ -988,8 +1005,9 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
       // H14 (tea228 shot 0, 2.0 x; the Dec 9 / 10 slide + grow search below could not bring it under 1.6): the CAMERA DISTANCE is the rig geometry's last lever. The visible forearm is the part from the hand to the frame edge it comes in through; its ratio to the hand (a fixed 8.5 cm sphere) is (that length in metres) / 0.17,
       // so at a frame 1.6 m high (a far camera and a big scaled object) every hand beside the object is 0.3+ m from an edge and no slide helps. When the best attempt still reads above 1.4, the fit is run again with the camera NEARER (0.88 .. 0.5 of the planned distance: the frame shrinks, the object scale falls with it, the share stays)
       // and the attempt with the shortest forearm (a fitted one) is kept. The gate's 1.6 is untouched.
-      if (!keepA || (fitted && (!keepA.fitted || foEnd < keepA.fo - 0.05))) keepA = { best: { ...best, pan: best.pan.clone() }, fitted, fo: foEnd };
-      if (fitted && foEnd <= 1.4) break;
+      const hzOk = hzEnd <= HAND_FIT_MAX, better = !keepA || (hzOk !== (keepA.hz <= HAND_FIT_MAX) ? hzOk : (fitted && (!keepA.fitted || foEnd < keepA.fo - 0.05)) || (!hzOk && hzEnd < keepA.hz - 0.01));
+      if (better) keepA = { best: { ...best, pan: best.pan.clone() }, fitted, fo: foEnd, hz: hzEnd };   // H15: an attempt whose biggest hand is within the cap beats one that is not (tea228 shot 6: the nearer camera cut the forearm but put a fist across 40% of the frame); among equals the Dec 11 rule
+      if (fitted && foEnd <= 1.4 && hzEnd <= HAND_FIT_MAX) break;
       }
       if (keepA && keepA.best.d !== best.d || (keepA && keepA.best.k !== best.k)) { best = keepA.best; fitted = keepA.fitted; (arg as { dolly?: number; pan?: number[] }).dolly = best.d; (arg as { pan?: number[] }).pan = best.pan.toArray(); if (dr) { dr.v = best.d; dr.pan.copy(best.pan); } k = best.k; setKs(Math.max(0.4, k)); }
     } else {
@@ -1037,6 +1055,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
         if (pts.some((p) => bb.distanceToPoint(p) < NEAR_CULL)) m.visible = false; });
     }
     nearGuard(top1, hero.root, [cp2[0], cp2[1], cp2[0].clone().add(cp2[1]).multiplyScalar(0.5)], L2.clone().add(pn2));   // H14: the last word, for EVERY shot kind: the probe's own near-plane test, run for the shot's cameras, hides what it would flag
+    dropFloaters(top1);   // H15: whatever stood on a mesh the culls hid goes with it (the probe's floating_prop test)
     const mc = new THREE.PerspectiveCamera(62, 9 / 16, 0.05, 60); mc.position.copy(cp2[0]).add(cp2[1]).multiplyScalar(0.5); mc.lookAt(L2.clone().add(pn2)); mc.updateMatrixWorld(true);
     flipText(top1, mc);
   }

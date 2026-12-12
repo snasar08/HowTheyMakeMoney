@@ -7,7 +7,7 @@ import type { Char } from "./char";
 import type { ActCtx } from "./acts/types";
 import { placeHands, THUMB_OFF } from "./handplace";
 
-export type InsertRig = { group: THREE.Group; /** a = left-hand target, b = right-hand target, world coordinates; returns the shift the caller applies to the PRODUCT so both hands still reach it (the arm never stretches: the product moves, not the arm) */ set: (a: THREE.Vector3, b: THREE.Vector3) => THREE.Vector3; /** Dec 9: the longest visible forearm / hand size on screen right now (the probe's forearm_long measure; 0 without a slanted camera): the act uses it to slide its camera toward the arms' side */ fore?: () => number };
+export type InsertRig = { group: THREE.Group; /** a = left-hand target, b = right-hand target, world coordinates; returns the shift the caller applies to the PRODUCT so both hands still reach it (the arm never stretches: the product moves, not the arm) */ set: (a: THREE.Vector3, b: THREE.Vector3) => THREE.Vector3; /** Dec 9: the longest visible forearm / hand size on screen right now (the probe's forearm_long measure; 0 without a slanted camera): the act uses it to slide its camera toward the arms' side */ fore?: () => number; handSz?: () => number };
 const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 // flat = the exact colour (the outfit is unlit: a lit sleeve read pale pink)
 const part = (g: THREE.Object3D, geo: THREE.BufferGeometry, col: string, ink = 0, flat = false) => { const m = new THREE.Mesh(geo, flat ? new THREE.MeshBasicMaterial({ color: col, toneMapped: false }) : toonMat(col)); m.castShadow = true; m.receiveShadow = true; if (ink) outline(m, ink); g.add(m); return m; };
@@ -49,7 +49,12 @@ function rigArms(IR: THREE.Group, o: { sleeve: string; skin: string; look: THREE
   // both forearms come up from the BOTTOM edge, mirrored (~12 deg out of vertical, a little toward the camera), a FIXED length each; a hand can only be as high as its forearm reaches from just below the frame edge
   const dirs = o.dirs ?? [-1, 1].map((sg) => new THREE.Vector3(sg * 0.2, -1, 0.3).normalize()) as [THREE.Vector3, THREE.Vector3];
   const yMax = (i: number) => o.look.y - 0.52 * Hn() + 0.46 * Hn() * Math.abs(dirs[i].y);
-  return { group: IR, fore() {
+  return { group: IR, handSz() {   // H15: the probe's handSz (the biggest rig hand's diameter in frame heights), so the camera fit can keep both hands a sane size
+    const cm = o.cam?.(); if (!cm) return 0; cm.updateMatrixWorld(true); let worst = 0;
+    arms.forEach((A) => { const h = A.hand.getWorldPosition(new THREE.Vector3()), rad = (A.hand.geometry as THREE.SphereGeometry).parameters.radius * A.hand.getWorldScale(new THREE.Vector3()).x, p0 = h.clone().project(cm);
+      if (p0.z > 1 || h.distanceTo(cm.position) < 0.4) { worst = 1; return; } if (Math.abs(p0.x) > 1.3 || Math.abs(p0.y) > 1.3) return;
+      worst = Math.max(worst, Math.abs(h.clone().addScaledVector(new THREE.Vector3().setFromMatrixColumn(cm.matrixWorld, 1), rad).project(cm).y - p0.y)); });
+    return worst; }, fore() {
     const cm = o.cam?.(); if (!cm) return 0; cm.updateMatrixWorld(true); let worst = 0;
     arms.forEach((A) => { const h = A.hand.getWorldPosition(new THREE.Vector3()), rad = (A.hand.geometry as THREE.SphereGeometry).parameters.radius * A.hand.getWorldScale(new THREE.Vector3()).x;
       A.sl.updateWorldMatrix(true, false); const ea = A.sl.localToWorld(new THREE.Vector3(0, 0.5, 0)), eb = A.sl.localToWorld(new THREE.Vector3(0, -0.5, 0)), far = ea.distanceTo(h) > eb.distanceTo(h) ? ea : eb;
