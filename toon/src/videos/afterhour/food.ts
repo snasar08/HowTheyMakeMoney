@@ -50,8 +50,9 @@ export const foodItem = (kind: Food): { root: THREE.Group; chunk: THREE.Group } 
   } else if (kind === "cake") {
     cyl(root, 0.16, 0.16, 0.08, "#f6d7a8", 0, -0.04, 0); cyl(root, 0.165, 0.165, 0.03, "#ff7fb5", 0, 0.02, 0); ball(root, 0.03, "#e5233b", 0, 0.07, 0); chunk.position.set(0.12, 0, 0); box(chunk, 0.1, 0.1, 0.12, "#ff7fb5", 0, 0, 0);
   } else if (kind === "sandwich") {
-    box(root, 0.3, 0.04, 0.16, "#e0a85c", 0, -0.05, 0); box(root, 0.3, 0.025, 0.17, "#5fbf4a", 0, -0.02, 0); box(root, 0.28, 0.03, 0.15, "#d9694a", 0, 0.01, 0); box(root, 0.3, 0.04, 0.16, "#e0a85c", 0, 0.05, 0);
-    chunk.position.set(0.17, 0, 0); box(chunk, 0.08, 0.14, 0.15, "#e0a85c", 0, 0, 0);
+    // Dec 12 (B25, subway240 shot 4: edge_on_slab 44%, the layers of the scaled-up sandwich are flat bars from the side): every layer is thicker than 30% of its depth (the probe calls a box a slab under 25%)
+    box(root, 0.3, 0.05, 0.16, "#e0a85c", 0, -0.055, 0); box(root, 0.3, 0.05, 0.17, "#5fbf4a", 0, -0.005, 0); box(root, 0.28, 0.05, 0.15, "#d9694a", 0, 0.035, 0); box(root, 0.3, 0.05, 0.16, "#e0a85c", 0, 0.075, 0);
+    chunk.position.set(0.17, 0.01, 0); box(chunk, 0.08, 0.18, 0.15, "#e0a85c", 0, 0, 0);
   } else if (kind === "cookie") {
     cyl(root, 0.12, 0.12, 0.04, "#c98a4a", 0, 0, 0); for (const [x, z] of [[-0.04, 0.03], [0.05, -0.02], [0.0, -0.06], [0.06, 0.05]]) ball(root, 0.017, "#4a2a18", x, 0.025, z); chunk.position.set(0.12, 0, 0); ball(chunk, 0.05, "#c98a4a", 0, 0, 0);
   } else if (kind === "taco") {

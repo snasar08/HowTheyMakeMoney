@@ -47,7 +47,7 @@ export const miniTownModels = (accent = "#ffd500", dark = "#d01012", kind = "sto
   const mk = (c: Cfg) => {
     const g = new THREE.Group(), { w, h, d } = c, fz = d / 2;
     tint(box(g, w, h, d, accent, 0, h / 2, 0));                                              // brand-coloured walls (accent: they pop from the dark room walls)
-    if (c.gable) { const r = part(g, new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, h * 0.45, 4), dark, 0, h + h * 0.22, 0); r.rotation.y = Math.PI / 4; tint(r); } else tint(box(g, w + 0.04, 0.05, d + 0.04, dark, 0, h + 0.02, 0));   // roof in the dark brand colour
+    if (c.gable) { const r = part(g, new THREE.ConeGeometry(Math.hypot(w, d) * 0.56, h * 0.45, 4), dark, 0, h + h * 0.22, 0); r.rotation.y = Math.PI / 4; tint(r); } else { const rt = Math.max(0.05, 0.3 * Math.min(w, d)); tint(box(g, w + 0.04, rt, d + 0.04, dark, 0, h - 0.005 + rt / 2, 0)); }   // roof in the dark brand colour; Dec 12 (B25, ikea230 shot 14: edge_on_slab 53%, the roof of a model seen from table height): a roof is a slab to the probe when thinner than 25% of its depth, so it is 30% of the smaller footprint side (a chunky cartoon roof)
     const dw = c.roll ? w * 0.5 : w * 0.22; box(g, dw, c.roll ? h * 0.6 : h * 0.55, 0.02, c.roll ? accent : "#e8d9b0", c.roll ? 0 : (c.windows ? w * 0.28 : 0), (c.roll ? h * 0.6 : h * 0.55) / 2, fz + 0.011, 0.006);      // entrance / roll-up door
     if (c.windows) box(g, w * 0.42, h * 0.32, 0.02, "#bfe3f2", -w * 0.2, h * 0.45, fz + 0.011, 0.006);      // a big shop window
     if (c.awning) { for (let k = 0; k < 6; k++) tint(box(g, w / 6, 0.035, 0.13, k % 2 ? "#f6f1e6" : dark, -w / 2 + w / 12 + k * (w / 6), h * 0.66, fz + 0.07, 0.004)); }   // striped awning over the entrance

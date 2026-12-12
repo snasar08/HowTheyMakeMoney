@@ -300,7 +300,7 @@ export function probeFrame(p: ProbeIn) {
       const nb = ndcBox(bx, cam); if (!nb.front) return;
       const inFront = cam.position.distanceTo(bx.getCenter(new THREE.Vector3())) < heroDist - 0.3 && nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0; if (!carried && !inFront) return;
       const w = (Math.min(1, nb.x1) - Math.max(-1, nb.x0)) / 2, h = (Math.min(1, nb.y1) - Math.max(-1, nb.y0)) / 2;
-      if (w > best && h < 0.1) { best = w; bh = h; who = (m.name || m.parent?.name || "slab").toString().slice(0, 24); } });
+      if (w > best && h < 0.1) { best = w; bh = h; { const nm: string[] = []; for (let q: THREE.Object3D | null = o; q && nm.length < 4; q = q.parent) { const u = q.userData as Record<string, unknown>; const n = (q.name || (typeof u.piece === "string" ? u.piece : "") || (typeof u.food === "string" ? u.food : "") || (typeof u.tag === "string" ? u.tag : "")).toString(); if (n) nm.push(n); } const wp = c0.clone(), col = ((mt as unknown as { color?: THREE.Color })?.color?.getHexString?.() ?? "?"); who = ("slab:" + (nm.join("<") || "unnamed") + ":" + dim.map((v) => v.toFixed(2)).join("x") + "@" + [wp.x, wp.y, wp.z].map((v) => v.toFixed(2)).join(",") + "#" + col + "^" + (o.parent?.children.length ?? 0)).slice(0, 120); } } });
     out.slab = { w: +best.toFixed(2), h: +bh.toFixed(2), name: who }; }
   console.log("AHPROBE " + JSON.stringify(out));
 }
