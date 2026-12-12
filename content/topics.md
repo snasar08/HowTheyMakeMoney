@@ -230,7 +230,7 @@ Tarik Skubal lockout-proof signing bonus (famous), Hershey buys Built Brands (st
 Scottie Barnes 54 points, same paycheck (famous), Teddy Bear Toss record (whatif), Celebrini deal starts 2027-28 (famous), MrBeast Feastables pays for the videos (famous), Fortnite creator cut halves in February (pov), Roblox DevEx creator cash-out (pov), Fred VanVleet undrafted on purpose (story history), Rudolph / Robert L. May (story history, draft)
 
 ## Used (Dec 12 2026, part 3)
-Christmas tree price planted years ago (whatif), NBA jock tax: CJ McCollum keeps under half (famous)
+Christmas tree price planted years ago (whatif), NBA jock tax: CJ McCollum keeps under half (famous), Scheffler's caddy Ted Scott out-earns most pros (story history)
 
 ## World-look candidates (Dec 2)
 Made for the world look (WRITER_GUIDE 2a + 2b). Every title is 8 words or fewer and scores 45+ on `python -m pipeline.idea_score`

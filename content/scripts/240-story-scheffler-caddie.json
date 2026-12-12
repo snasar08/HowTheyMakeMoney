@@ -1,0 +1,512 @@
+{
+  "id": "240",
+  "slug": "story-scheffler-caddie",
+  "company": "Scottie Scheffler's caddie",
+  "format": "story",
+  "story_mode": "history",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "statement",
+  "theme": "clean_navy",
+  "status": "ready",
+  "score": 88,
+  "title": "Why Scheffler's Caddy Out-Earned Most Golf Pros",
+  "name_card": "You are Ted Scott",
+  "name_sub": "a true story",
+  "description": "You're Ted Scott, the caddie who carries Scottie Scheffler's bag, and your pay rides on his prize money. The pay figures are estimates, not a disclosed contract.\n\nSources:\n- Golf Monthly: The Staggering Amount Of Money Scottie Scheffler's Caddie Could Have Made In 2026\n- Golf Monthly: How much did the average PGA Tour pro make in 2026\n- Golf Monthly: The Highest Prize Money Earners In Men's Golf In 2026\n- Golf Channel: Scottie Scheffler passes Tiger Woods on PGA Tour's career money list\n- Wikipedia: Ted Scott (caddie)\n\nFrom the cited pages: Golf Monthly says it is commonly accepted that caddies earn about 10% of a win, and 7-8% for a top 10, and each deal differs, so no one knows Scott's exact pay; using that rule it estimates Scott could have made about $5.9 million ($5.88 million) in 2026, which would place 25th on the PGA Tour's official money list (224 players listed). Scheffler earned about $30.9 million ($30,937,525) in official prize money in 2026 and passed Tiger Woods' career money mark on Aug. 30, 2026 ($130,390,661 vs $120,999,166). Scott won an amateur world foosball doubles title in 1994, failed to qualify for a 1999 tournament and began caddying that week, caddied for Bubba Watson's 2012 and 2014 Masters wins, and began working for Scheffler in November 2021. Not financial advice.\n\n#shorts #scottiescheffler #golf #howtheymakemoney",
+  "tags": [
+    "scottie scheffler",
+    "ted scott",
+    "caddie",
+    "golf",
+    "story",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you carry someone's bag, remember:",
+  "cta": "Caddy or pro? Comment your pick.",
+  "cta_question": "Caddy or pro?",
+  "first_comment": "Caddy for me: a 10 percent cut of a win is wild. Caddy or pro? 👇",
+  "motif": {
+    "thing": "golfclub",
+    "plant": 0
+  },
+  "angle": "The overlooked person beside the record-setting star: a caddie's pay is a percentage of the player's prize money, so the bag carrier rides Scheffler's record year and, by one estimate, out-earns most of the pros hitting the shots.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "long",
+  "outlier": {
+    "url": "https://www.golfmonthly.com/news/how-much-money-scottie-scheffler-caddie-made-2026",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "3a2a1c",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "f4f4f4",
+    "pants": "2b5d34",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "extras": [
+      "cap"
+    ],
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You carry the bag, but the bag pays you. Now you're Ted Scott, and Scottie Scheffler is your boss.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "golf",
+          "mood": "calm",
+          "things": [
+            "golfclub"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "golf",
+          "mood": "proud",
+          "who": {
+            "jacket": "#1c3d7a",
+            "pants": "#e8e8e8",
+            "boots": "#ffffff",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#6b4a2b",
+            "skin": "#e0b48c"
+          },
+          "card": {
+            "text": "SCOTTIE SCHEFFLER",
+            "kind": "white",
+            "sub": "YOUR BOSS"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But golf was never your plan. In 1994 you win a foosball world title.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "dazed",
+          "things": [
+            "box"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "classroom",
+          "mood": "excited",
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "1994",
+            "kind": "flip",
+            "sub": "FOOSBALL WORLD TITLE"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1999 you fail to qualify, so you carry a pro's bag. Years later Bubba Watson hires you, and you win two Masters.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "golf",
+          "mood": "sad",
+          "card": {
+            "text": "1999",
+            "kind": "flip",
+            "sub": "DID NOT QUALIFY"
+          },
+          "view": "wide"
+        },
+        {
+          "place": "office",
+          "mood": "happy",
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But in 2021 you and Bubba part ways. That November, Scheffler hires you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "nervous",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "2021",
+            "kind": "flip"
+          },
+          "view": "face"
+        },
+        {
+          "place": "boardroom",
+          "mood": "happy",
+          "who": {
+            "jacket": "#1c3d7a",
+            "pants": "#e8e8e8",
+            "boots": "#ffffff",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#6b4a2b",
+            "skin": "#e0b48c"
+          },
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Now comes the catch. A win pays the caddy about 10 percent.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "scheme",
+          "things": [
+            "cashstack"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "calm",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "ABOUT 10% OF A WIN",
+            "kind": "screen",
+            "sub": "CADDY SHARE"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "Then in 2026 Scheffler earns 30.9 million dollars. He even passes Tiger's career money record.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "golf",
+          "mood": "shock",
+          "who": {
+            "jacket": "#1c3d7a",
+            "pants": "#e8e8e8",
+            "boots": "#ffffff",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#6b4a2b",
+            "skin": "#e0b48c"
+          },
+          "card": {
+            "text": "$30.9 MILLION",
+            "kind": "screen",
+            "sub": "2026 PRIZE MONEY"
+          },
+          "beat": "money",
+          "view": "wide"
+        },
+        {
+          "place": "golf",
+          "mood": "excited",
+          "who": {
+            "jacket": "#1c3d7a",
+            "pants": "#e8e8e8",
+            "boots": "#ffffff",
+            "hat": "hair",
+            "style": "short",
+            "hair": "#6b4a2b",
+            "skin": "#e0b48c"
+          },
+          "things": [
+            "trophy"
+          ],
+          "card": {
+            "text": "PASSES TIGER",
+            "kind": "paper",
+            "sub": "CAREER MONEY"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "So by one estimate, you could have made 5.9 million dollars. That beats most pros who swing the club.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "shock",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$5.9 MILLION",
+            "kind": "screen",
+            "sub": "ESTIMATE"
+          },
+          "beat": "money",
+          "view": "ms"
+        },
+        {
+          "place": "stage",
+          "mood": "proud",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "25TH OF 224",
+            "kind": "sign",
+            "sub": "PGA TOUR MONEY LIST"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "You started with a foosball trophy. And the bag on your shoulder still pays you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "golf",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "3a2a1c",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "f4f4f4",
+          "pants": "2b5d34",
+          "shoes": "f4f4f4",
+          "chest": "",
+          "trim": "ffffff",
+          "extras": [
+            "cap"
+          ],
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "proud",
+          "things": [
+            "trophy"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "golf",
+          "mood": "proud",
+          "things": [
+            "golfclub"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Golf Monthly: The Staggering Amount Of Money Scottie Scheffler's Caddie Could Have Made In 2026",
+      "url": "https://www.golfmonthly.com/news/how-much-money-scottie-scheffler-caddie-made-2026"
+    },
+    {
+      "title": "Golf Monthly: How much did the average PGA Tour pro make in 2026",
+      "url": "https://www.golfmonthly.com/news/how-much-did-the-average-pga-tour-pro-make-in-2026"
+    },
+    {
+      "title": "Golf Monthly: The Highest Prize Money Earners In Men's Golf In 2026",
+      "url": "https://www.golfmonthly.com/news/the-highest-prize-money-earners-in-mens-golf-in-2026"
+    },
+    {
+      "title": "Golf Channel: Scottie Scheffler passes Tiger Woods on PGA Tour's career money list",
+      "url": "https://www.golfchannel.com/pga-tour/news/scottie-scheffler-tiger-woods-pga-tour-career-money-list"
+    },
+    {
+      "title": "Wikipedia: Ted Scott (caddie)",
+      "url": "https://en.wikipedia.org/wiki/Ted_Scott_(caddie)"
+    }
+  ]
+}
