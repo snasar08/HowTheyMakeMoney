@@ -1,0 +1,516 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "233",
+  "slug": "build-pixar",
+  "company": "Pixar",
+  "status": "draft",
+  "title": "You Build Pixar: 23 Oscars",
+  "name_card": "You are Pixar",
+  "name_sub": "build the biggest animation studio",
+  "description": "You're Pixar, and you build the biggest animation studio one film at a time. A made-up build story with real facts from Wikipedia (Pixar): founded 3 February 1986 in Richmond, California, as a spin-off of the Lucasfilm graphics group; Toy Story (1995) was the first fully computer-animated feature film and earned nearly 362 million dollars worldwide; Disney completed its purchase on 5 May 2006 for about 7.4 billion dollars; 31 feature films; 23 Academy Awards; 1,233 employees (2020), based in Emeryville, California.",
+  "tags": [
+    "pixar",
+    "animation",
+    "movies",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you watch a cartoon, remember:",
+  "cta": "Toy Story or Finding Nemo? Comment your pick.",
+  "cta_question": "Toy Story or Finding Nemo?",
+  "first_comment": "Toy Story for me: it changed cartoons in 1995. Toy Story or Finding Nemo?",
+  "hero": {
+    "skin": "f1c27d",
+    "hair": "short",
+    "hair_color": "6b3e1e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "1f6fb2",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "PIXAR",
+    "trim": "f2c200",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Pixar: build the biggest animation studio ever. First, carry in a desk.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_in",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1986, you start Pixar in Richmond, California.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms",
+          "card": {
+            "text": "1986",
+            "kind": "flip",
+            "sub": "FOUNDED"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You begin as a small group of computer artists from Lucasfilm.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "pcmonitor",
+              "at": "p3"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1995, you release Toy Story, the first fully computer-animated feature film.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "flatscreen",
+              "at": "wall1"
+            }
+          ],
+          "act": "watch_counter",
+          "view": "ms",
+          "card": {
+            "text": "1995",
+            "kind": "flip",
+            "sub": "TOY STORY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "The movie earns nearly 362 million dollars around the world.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p4"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "$362M",
+            "kind": "screen",
+            "sub": "TOY STORY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2006, Disney buys you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "kitchencounter",
+              "at": "p5"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "2006",
+            "kind": "flip",
+            "sub": "DISNEY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "It pays about 7.4 billion dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p3"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "$7.4B",
+            "kind": "screen",
+            "sub": "PAYS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You have made 31 feature films.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mould_machine",
+              "at": "p1"
+            }
+          ],
+          "act": "mould_bricks",
+          "view": "ms",
+          "card": {
+            "text": "31",
+            "kind": "screen",
+            "sub": "FILMS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Your films have won 23 Academy Awards.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "proud",
+          "add": [
+            {
+              "name": "trophy",
+              "at": "p6"
+            }
+          ],
+          "act": "hand_disc",
+          "view": "ms",
+          "card": {
+            "text": "23",
+            "kind": "screen",
+            "sub": "ACADEMY AWARDS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 1,233 people work at your studio in Emeryville.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "1,233",
+            "kind": "screen",
+            "sub": "PEOPLE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Pixar.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "f1c27d",
+          "hair": "short",
+          "hair_color": "6b3e1e",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "1f6fb2",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "PIXAR",
+          "trim": "f2c200",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Pixar",
+    "colors": [
+      "#1F6FB2",
+      "#F2C200"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "PIXAR",
+    "hq": "bright animation studio with big screens",
+    "centerpiece": "none",
+    "badge": "film camera",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Pixar",
+      "url": "https://en.wikipedia.org/wiki/Pixar"
+    }
+  ],
+  "length_test": "short"
+}

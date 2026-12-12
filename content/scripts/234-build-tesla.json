@@ -1,0 +1,437 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "234",
+  "slug": "build-tesla",
+  "company": "Tesla",
+  "status": "draft",
+  "title": "You Build Tesla: 134,785 Workers",
+  "name_card": "You are Tesla",
+  "name_sub": "build the biggest electric car company",
+  "description": "You're Tesla, and you build the biggest electric car company one model at a time. A made-up build story with real facts from Wikipedia (Tesla, Inc.): incorporated 1 July 2003 in San Carlos, California; Roadster production began in 2008; Model S deliveries began in June 2012; Model 3 deliveries began in July 2017; more than 7,000 Supercharger stations (the article gives 7,791 and 9,007 in different places); revenue of 94.83 billion dollars (2025); 134,785 employees (2025).",
+  "tags": [
+    "tesla",
+    "cars",
+    "tech",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you see an electric car, remember:",
+  "cta": "Tesla or another electric car brand? Comment your pick.",
+  "cta_question": "Tesla or another electric car brand?",
+  "first_comment": "Tesla for me: it started in 2003 in San Carlos. Tesla or another electric car brand?",
+  "hero": {
+    "skin": "5c3a21",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "e31937",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "TESLA",
+    "trim": "f4f4f4",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Tesla: build the biggest electric car company ever. First, carry in a robot arm.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_fac_robot_arm_a",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_in",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 2003, you start Tesla in San Carlos, California.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p2"
+            }
+          ],
+          "act": "type_code",
+          "view": "ms",
+          "card": {
+            "text": "2003",
+            "kind": "flip",
+            "sub": "SAN CARLOS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2008, you build your first car, the Roadster.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "prod_car",
+              "at": "p3"
+            }
+          ],
+          "act": "show_product",
+          "view": "ms",
+          "card": {
+            "text": "2008",
+            "kind": "flip",
+            "sub": "ROADSTER"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2012, you launch the Model S.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_fac_robot_arm_a",
+              "at": "p4"
+            }
+          ],
+          "act": "push_button",
+          "view": "ms",
+          "card": {
+            "text": "2012",
+            "kind": "flip",
+            "sub": "MODEL S"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 2017, you start delivering the Model 3.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_fac_box_large",
+              "at": "wall1"
+            }
+          ],
+          "act": "carry_box",
+          "view": "ms",
+          "card": {
+            "text": "2017",
+            "kind": "flip",
+            "sub": "MODEL 3"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Your drivers charge at more than 7,000 Supercharger stations.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p2"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "7,000+",
+            "kind": "screen",
+            "sub": "SUPERCHARGERS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You earn about 94.8 billion dollars in a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "laugh",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p5"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "$94.8B",
+            "kind": "screen",
+            "sub": "A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 134,785 people work for you.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p6"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "134,785",
+            "kind": "screen",
+            "sub": "PEOPLE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Tesla.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "5c3a21",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "e31937",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "TESLA",
+          "trim": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Tesla",
+    "colors": [
+      "#E31937",
+      "#1A1A1A"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "TESLA",
+    "hq": "clean modern car factory with robot arms",
+    "centerpiece": "none",
+    "badge": "lightning bolt",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Tesla, Inc.",
+      "url": "https://en.wikipedia.org/wiki/Tesla,_Inc."
+    }
+  ],
+  "length_test": "short"
+}

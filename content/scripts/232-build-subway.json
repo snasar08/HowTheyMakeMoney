@@ -1,0 +1,479 @@
+{
+  "visual_style": "lowpoly",
+  "hook_style": "number",
+  "title_style": "number",
+  "theme": "dark_neon",
+  "score": 85,
+  "images": {},
+  "look": "afterhour",
+  "story_mode": "build",
+  "format": "build",
+  "id": "232",
+  "slug": "build-subway",
+  "company": "Subway",
+  "status": "draft",
+  "title": "You Build Subway: 37,000 Shops",
+  "name_card": "You are Subway",
+  "name_sub": "build the biggest sandwich chain",
+  "description": "You're Subway, and you build the biggest restaurant chain one shop at a time. A made-up build story with real facts from Wikipedia (Subway restaurant): founded 28 August 1965 in Bridgeport, Connecticut, with a 1,000 dollar loan; named Subway in 1972; first shop outside North America in Bahrain in December 1984; the largest fast food chain in the world at the end of 2010 with 33,749 restaurants; over 37,000 locations in more than 102 countries and territories (September 2023); about 410,000 employees including franchises (2022).",
+  "tags": [
+    "subway",
+    "food",
+    "restaurant",
+    "build",
+    "shorts"
+  ],
+  "loop": "So next time you order a sandwich, remember:",
+  "cta": "Subway or another sub shop? Comment your pick.",
+  "cta_question": "Subway or another sub shop?",
+  "first_comment": "Subway for me: it began with a loan of just 1,000 dollars. Subway or another sub shop?",
+  "hero": {
+    "skin": "8d5524",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "009743",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "SUBWAY",
+    "trim": "ffc20e",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "You're Subway: build the biggest restaurant chain ever. First, carry in a counter.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "proud",
+          "act": "open_door",
+          "view": "wide"
+        },
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "kitchencounter",
+              "at": "p1"
+            }
+          ],
+          "act": "carry_in",
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "In 1965, you open a tiny sandwich shop in Bridgeport, Connecticut.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "sandwich",
+              "at": "p2"
+            }
+          ],
+          "act": "eat_bite",
+          "view": "ms",
+          "card": {
+            "text": "1965",
+            "kind": "flip",
+            "sub": "FOUNDED"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "You start with a loan of just 1,000 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "k_shop_shopping_cart",
+              "at": "p3"
+            }
+          ],
+          "act": "cash_cart",
+          "view": "ms",
+          "card": {
+            "text": "$1,000",
+            "kind": "flip",
+            "sub": "LOAN"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1972, you name the shop Subway.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "name_sign",
+              "at": "wall1"
+            }
+          ],
+          "act": "hang_sign",
+          "view": "ms",
+          "card": {
+            "text": "1972",
+            "kind": "flip",
+            "sub": "NAMED"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In 1984, you open a shop outside North America, in Bahrain.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "chart",
+              "at": "wall2"
+            }
+          ],
+          "act": "point_map",
+          "view": "ms",
+          "card": {
+            "text": "1984",
+            "kind": "flip",
+            "sub": "BAHRAIN"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "By 2010, you run 33,749 restaurants, the most of any fast food chain.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p4"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "33,749",
+            "kind": "screen",
+            "sub": "IN 2010"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Today you run more than 37,000 restaurants.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p5"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "37,000+",
+            "kind": "screen",
+            "sub": "TODAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "They stand in more than 100 countries.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "mini_town",
+              "at": "p2"
+            }
+          ],
+          "act": "place_model",
+          "view": "ms",
+          "card": {
+            "text": "100+",
+            "kind": "screen",
+            "sub": "COUNTRIES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "About 410,000 people work for you, counting franchise shops.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "add": [
+            {
+              "name": "desk",
+              "at": "p6"
+            }
+          ],
+          "act": "staff_in",
+          "view": "ms",
+          "card": {
+            "text": "410,000",
+            "kind": "screen",
+            "sub": "PEOPLE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Congratulations, you've built Subway.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "none",
+          "outfit": "tee",
+          "shirt": "009743",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "chest": "SUBWAY",
+          "trim": "ffc20e",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "buildroom",
+          "mood": "happy",
+          "act": "high_five",
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "name": "Subway",
+    "colors": [
+      "#009743",
+      "#FFC20E"
+    ],
+    "props": [
+      "round tables"
+    ],
+    "wall_text": "SUBWAY",
+    "hq": "sandwich shop with a long counter",
+    "centerpiece": "none",
+    "badge": "sandwich",
+    "hq_details": [
+      "banners"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Subway (restaurant)",
+      "url": "https://en.wikipedia.org/wiki/Subway_(restaurant)"
+    }
+  ],
+  "length_test": "short"
+}
