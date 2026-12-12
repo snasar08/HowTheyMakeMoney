@@ -30,7 +30,7 @@ def test_slap_card_travels_from_the_slap_on():
 
 
 def test_trophy_rises_beside_the_head_and_guitar_neck_stays_low():
-    assert "p.x += 0.62 * Math.sin(PI * seg(u, 0, 0.9))" in _t("acts/live.ts")
+    assert "up = new Vec(hx + 0.95, 1.7, 0.4)" in _t("acts/live.ts")      # L28: it rises beside the head (0.95 m to the side), never through the face / above the frame
     c = _t("acts/creator.ts")
     assert "mount.rotation.z = 0.16;" in c and "mount.rotation.z = 0.16 + 0.03 * st;" in c
 

@@ -663,7 +663,7 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                 log(f"[plan_pix] pass {ps}: candidates {[(x['shot'], x['tried'], x['far'], x['best'], x['over_min']) for x in out['cand_stats'] if x['pass'] == ps]} (shot, tried, far, best distance, >= {PX_REPAIR_MIN:.0f}), partners {partners}")
                 rep = pp.check(plan, shots, slots=slots, deadline=dl)
                 moved = [j for j in partners if shots[j] != snap[j]]
-                if moved and len({f["shot"] for f in rep["fails"]}) >= pre[0]:      # a partner move that cured no repeat goes back (its picture was judged on a preview only)
+                if moved and (len({f["shot"] for f in rep["fails"]}) >= pre[0] or len(rep.get("near") or []) > pre[1]):      # a partner move that cured no repeat goes back (its picture was judged on a preview only); Dec 12 (L28, repeated_shot 7 -> 9 after L27's partner solve): so does one that moved the partner into NEW near collisions (a preview distance 34 - 36 is a coin flip in the real render: oprah / jokic had 5 - 8 such pairs)
                     for j in moved:
                         shots[j].clear()
                         shots[j].update(snap[j])

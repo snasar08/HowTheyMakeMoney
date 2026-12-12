@@ -192,15 +192,21 @@ const JERSEY = (body: string, text: string, trim = "#ffffff"): Look => ({ body, 
 const dribble: ActDef = { pose: "dribble", view: "actm", build(c: ActCtx): ActRun {
   const { root, hero } = c; clearBall(c); hero.root.rotation.y = 0.55;
   const r = 0.2, ball = basketball(r), sh = blob(root); root.add(ball.g);
-  const high = (() => { hero.set(0, "dribble", "smile"); return wp(hero.hand("r")); })();
+  const high0 = (() => { hero.set(0, "dribble", "smile"); return wp(hero.hand("r")); })();
   const CT = 0.34, FL = 0.62;   // contact ends / floor hit, as fractions of the 0.5 s bounce
-  const hc = (() => { hero.set(0.5 * CT, "dribble", "smile"); return wp(hero.hand("r")); })();
+  const hc0 = (() => { hero.set(0.5 * CT, "dribble", "smile"); return wp(hero.hand("r")); })();
+  // Dec 12 (L28, honest probe: the baked dribble pose moves the hand 0.12 - 0.14 m per 0.6 s = idle at every camera): the hand is DRIVEN, it pushes the ball down and rides it back up through 0.25 m + (the ball's path follows the hand)
+  const high = high0.clone().add(new Vec(0, 0.14, 0)), hc = hc0.clone().add(new Vec(0, -0.12, 0));
   const off = r + 0.06;
   return { tick(t) {
-    const s = (t / 0.5) % 1, p = new Vec();
-    if (s < CT) { p.copy(wp(hero.hand("r"))); p.y -= off; }
-    else if (s < FL) { const q = (s - CT) / (FL - CT); p.set(mix(hc.x, high.x, (s - CT) / (1 - CT)), r + (hc.y - off - r) * (1 - q ** 1.5), mix(hc.z, high.z, (s - CT) / (1 - CT))); }
-    else { const q = (s - FL) / (1 - FL); p.set(mix(hc.x, high.x, (s - CT) / (1 - CT)), r + (high.y - off - r) * (1 - (1 - q) ** 2), mix(hc.z, high.z, (s - CT) / (1 - CT))); }
+    const s = (t / 0.5) % 1, p = new Vec(), hp = new Vec();
+    if (s < CT) { hp.lerpVectors(high, hc, s / CT); p.copy(hp); p.y -= off; }
+    else {
+      hp.lerpVectors(hc, high, ((s - CT) / (1 - CT)) ** 1.5);
+      if (s < FL) { const q = (s - CT) / (FL - CT); p.set(mix(hc.x, high.x, (s - CT) / (1 - CT)), r + (hc.y - off - r) * (1 - q ** 1.5), mix(hc.z, high.z, (s - CT) / (1 - CT))); }
+      else { const q = (s - FL) / (1 - FL); p.set(mix(hc.x, high.x, (s - CT) / (1 - CT)), r + (high.y - off - r) * (1 - (1 - q) ** 2), mix(hc.z, high.z, (s - CT) / (1 - CT))); }
+    }
+    armW(hero, "r", hp, [1.2, -0.7, -0.3]);
     ball.g.position.copy(p); ball.spin.rotation.x = -t * 7;
     ball.g.scale.set(1, 1, 1); if (p.y < r + 0.03) ball.g.scale.set(1.12, 0.84, 1.12);
     dropShadow(sh, p, r);
@@ -293,7 +299,8 @@ const rimMove = (mode: "dunk" | "layup"): ActDef => ({ pose: "run", view: "actd"
   const Tf = 0.5, G = 13.5, vy = (rim.y - ball0.y + 0.5 * G * Tf * Tf) / Tf, vT = vy - G * Tf;
   const tRel = RUN + tR - T0;   // shot time of the release
   const pop = popText(root, mode === "dunk" ? "SLAM!" : "+2", [rim.x + 0.5, rim.y + 1.0, rim.z + 0.3], 1.2, "#ffffff", mode === "dunk" ? "#d3202f" : "#d3202f");
-  const LOOP = tRel + (mode === "dunk" ? 1.55 : 1.8);   // Nov 24: a long shot repeats the whole run-jump-slam (it used to stand at the hoop after one dunk)
+  const LOOP = RUN - T0 + 1.085 + 0.2;   // Dec 12 (L28, honest probe: layup stood idle 37% of its time, the baked jump pose ends at 1.085 and the old loop waited another 1.3 s at the hoop): the whole run - jump - score restarts 0.2 s after the pose ends; was: tRel + (mode === "dunk" ? 1.55 : 1.8)
+  void tRel;   // Nov 24: a long shot repeats the whole run-jump-slam (it used to stand at the hoop after one dunk)
   return { tick(t0) {
     const t = t0 < LOOP ? t0 : t0 % LOOP;
     pop(mode === "dunk" ? tRel : tRel + Tf - 0.05, t);

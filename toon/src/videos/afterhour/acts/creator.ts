@@ -376,7 +376,7 @@ function singInsert(c: ActCtx, kind: "guitar" | "sing_stage"): ActRun {
  *  the forearms come up from the bottom edge to the pivot at the bottom of the fan, the fan rises free above them */
 export function cashInsert(c: ActCtx): ActRun {
   const { root, hero, heroAt: H } = c, Hh = ACT_BRAND.pinsH ?? 2, look = new Vec(H[0] + 0.5, H[1] + 1.2, H[2] + 0.65), grn = "#1f7a45";
-  const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: grn, top: mixc(grn, "#ffffff", 0.7), look, tableY: look.y - 0.55 * Hh, H: Hh, dirs: [new Vec(-0.12, -1, 0.3).normalize(), new Vec(0.12, -1, 0.3).normalize()] as [THREE.Vector3, THREE.Vector3] });
+  const rig = makeInsertRig(c, hero, { sleeve: ACT_BRAND.body ?? "#7a4ab0", skin: ACT_BRAND.skin ?? "#c68642", mat: "#26365a", top: mixc("#26365a", "#ffffff", 0.75), look, tableY: look.y - 0.55 * Hh, H: Hh, dirs: [new Vec(-0.12, -1, 0.3).normalize(), new Vec(0.12, -1, 0.3).normalize()] as [THREE.Vector3, THREE.Vector3] });
   const G = group(root, look.x, look.y, look.z); G.userData.insertKeep = true; G.name = "hand_insert";
   const L = new THREE.PointLight("#fff1d6", 20, 9, 2); L.position.set(0.2, 1.4, 1.8); G.add(L);
   const P = group(G, 0, 0, 0); P.userData.product = true; P.name = "cash_fan";
@@ -384,11 +384,17 @@ export function cashInsert(c: ActCtx): ActRun {
   for (let i = 0; i < NB; i++) { const pv = new THREE.Group(), b = fatBill(W); b.scale.z = 0.5; b.position.x = W * 0.42; b.rotation.x = PI / 2; pv.add(b); pv.position.z = i * 0.006; P.add(pv); notes.push(pv); }
   const piv = new Vec(0, -0.3 * Hh, 0);
   bx(P, 0.15 * Hh, 0.07 * Hh, 0.05, "#f0c36a", 0, piv.y + 0.07 * Hh, 0.05, 0.008); bx(P, 0.15 * Hh, 0.012 * Hh, 0.052, "#7a4ab0", 0, piv.y + 0.07 * Hh, 0.052, 0.002);      // Dec 9: a paper band round the notes (a second colour, a real banknote fan)
+  // Dec 12 (L28, oprah 0: the honest probe measured 0.035 m of wrist path, the notes only fanned): the right hand PEELS one note off the top of the fan every 0.5 s (reach up to its corner, pull it out, FLICK it away to the right where it flies off and falls) and comes back for the next; the left hand fans the rest side to side
+  const flyer = fatBill(W); flyer.scale.z = 0.5; G.add(flyer); flyer.visible = false;
   return { tick(t) {
-    const open = 0.5 + 0.5 * Math.sin(t * PI * 2 / 1.0), spread = 0.16 + 0.1 * open, wob = 0.08 * Math.sin(t * 3.1);
-    notes.forEach((pv, i) => { const f = i / (NB - 1) - 0.5; pv.position.x = piv.x; pv.position.y = piv.y; pv.rotation.z = PI / 2 - f * 2 * spread + wob; });
+    const PER = 0.5, kk = Math.floor(t / PER), u = (t % PER) / PER, open = 0.5 + 0.5 * Math.sin(t * PI * 2 / 1.0), spread = 0.16 + 0.1 * open, wob = 0.08 * Math.sin(t * 3.1);
+    const gone = kk % NB;
+    notes.forEach((pv, i) => { const f = i / (NB - 1) - 0.5; pv.position.x = piv.x; pv.position.y = piv.y; pv.rotation.z = PI / 2 - f * 2 * spread + wob; pv.visible = !(i === NB - 1 - gone && u > 0.4); });
     P.position.set(0, 0, 0); G.updateMatrixWorld(true);
-    const lh = G.localToWorld(new Vec(-0.075 * Hh, piv.y - 0.03 * Hh, 0.04)), rh = G.localToWorld(new Vec(0.075 * Hh, piv.y - 0.03 * Hh + 0.025 * Hh * Math.sin(t * PI * 2 / 1.0 + 1.0), 0.05));
+    const rest = new Vec(0.1 * Hh, piv.y + 0.05 * Hh, 0.05 * Hh), grab = new Vec(0.17 * Hh, piv.y + 0.3 * Hh, 0.05 * Hh), away = new Vec(0.36 * Hh, piv.y + 0.2 * Hh, 0.05 * Hh);
+    const rl = u < 0.4 ? rest.clone().lerp(grab, seg(u, 0, 0.4)) : u < 0.6 ? grab.clone().lerp(away, seg(u, 0.4, 0.6)) : away.clone().lerp(rest, seg(u, 0.6, 1));
+    const lh = G.localToWorld(new Vec((-0.075 + 0.035 * Math.sin(t * 5)) * Hh, piv.y - 0.03 * Hh + 0.02 * Hh * Math.sin(t * 7), 0.04)), rh = G.localToWorld(new Vec(rl.x, rl.y - 0.03 * Hh, rl.z));
+    flyer.visible = u > 0.45; if (flyer.visible) { const k = (u - 0.45) / 0.55; flyer.position.set(grab.x + (0.5 * Hh) * k * 0.8, grab.y - 0.1 * Hh - 0.45 * Hh * k * k, 0.12 * Hh); flyer.rotation.set(PI / 2 + 1.5 * k, 0.4 * k, 3 * k); }
     const sh = rig.set(lh, rh); P.position.add(sh);
     armW(hero, "l", lh, [-1.2, -0.7, -0.3]); armW(hero, "r", rh, [1.2, -0.3, -0.5]);
     return { pose: "stand", t, expr: "grin" as Expr };

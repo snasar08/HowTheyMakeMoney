@@ -242,31 +242,36 @@ const raise_trophy: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   for (const x of [1.5, 2.3]) { const m = makeThing("trophy"); m.root.scale.setScalar(0.7); m.root.position.set(x, 1.19, -0.1); G.add(m.root); }
   const cloth = bx(G, 0.2, 0.05, 0.16, "#fff4d6", 0, 0, 0, 0.01);                          // the polishing cloth in his right hand
   const conf = sparks(G, new Vec(0.2, 2.5, 0.2), 22, c.seed), shine = sparks(G, new Vec(0.5, 1.5, 0.4), 8, c.seed + 5);
-  const A = 0.6, CY = 3.2;      // take it off the stand; then every cycle: lift 0 - 0.9, pump 0.9 - 1.7, lower 1.7 - 2.2, polish 2.2 - 3.2
+  const A = 0.6, CY = 3.2;      // take it off the stand; then every cycle: lift 0 - 0.8, shake 0.8 - 2.0, lower 2.0 - 2.5, polish 2.5 - 3.2
+  // Dec 12 (L28, honest probe: raise_trophy read idle for 90% of its time): the old path went through his FACE (a hand inside the face ellipse is skin on skin = unseen) and above y 2.0 (OUT of every act / picture frame, head top = 2.0): hands that nobody sees are not work.
+  // Now the work happens where a lens sees it: the trophy goes up BESIDE his head (0.9 m to the side, never above y 1.8), is shaken there (0.25 m at 10 rad/s), the free hand pumps a fist on the other side, then it comes down in front of the chest and is polished
   return { tick(t) {
-    const he: Expr = t < A ? "focus" : ((t - A) % CY) < 2.1 ? "shout" : "grin";
+    const he: Expr = t < A ? "focus" : ((t - A) % CY) < 2.0 ? "shout" : "grin";
     hero.root.position.set(c.heroAt[0] - 0.1, c.heroAt[1], c.heroAt[2] + 0.3); hero.root.rotation.y = 0.3;
     hero.set(t, "stand", he);
     const hx = hero.root.position.x - c.heroAt[0];
     const u = t < A ? -1 : (t - A) % CY, cyc = t < A ? 0 : Math.floor((t - A) / CY);
-    const chest = new Vec(hx + 0.05, 1.2, 0.35), top = new Vec(hx + 0.05, 2.55, 0.3), side = new Vec(hx + 0.5, 1.3, 0.4);
+    const low = new Vec(hx + 0.4, 1.0, 0.55), up = new Vec(hx + 0.95, 1.7, 0.4), pol = new Vec(hx + 0.2, 1.05, 0.55);
     const p = new Vec(0.2, 0.75, 0.2);
-    let polish = 0;
-    if (u < 0) p.lerp(chest, seg(t, 0, A));
-    else if (u < 0.9) { p.copy(cyc === 0 ? chest : side).lerp(top, seg(u, 0, 0.9)); p.x += 0.62 * Math.sin(PI * seg(u, 0, 0.9)); }      // rises BESIDE the head (never between the lens and the face)
-    else if (u < 1.7) { p.copy(top); p.y += Math.sin((u - 0.9) * 9) * 0.14; }      // pumped up and down above his head (0.14 m at 9 rad/s)
-    else if (u < 2.2) { p.copy(top).lerp(side, seg(u, 1.7, 2.2)); p.x += 0.5 * Math.sin(PI * seg(u, 1.7, 2.2)); }
-    else { p.copy(side); polish = 1; }
+    let polish = 0, fistY = 1.3;
+    const fistAt = (tt: number) => 1.45 + 0.3 * Math.sin(tt * 10 + 1);
+    if (u < 0) p.lerp(low, seg(t, 0, A));
+    else if (u < 0.8) { p.copy(cyc === 0 ? low : pol).lerp(up, seg(u, 0, 0.8)); }
+    else if (u < 2.0) { p.copy(up); p.y = 1.55 + 0.25 * Math.sin((u - 0.8) * 10); p.x += 0.06 * Math.sin((u - 0.8) * 14); }      // shaken up and down beside his head
+    else if (u < 2.5) { p.copy(up).lerp(pol, seg(u, 2.0, 2.5)); }
+    else { p.copy(pol); polish = 1; }
     th.root.position.copy(p); th.root.rotation.y = polish ? 0.3 : Math.sin(t * 2.2) * 0.35 + 0.2;
-    if (polish) {      // the right hand buffs the cup in circles (0.12 m radius at 8 rad/s = 0.5 m of hand travel per 0.6 s), the left hand steadies the base
-      const w = (u - 2.2) * 8, hp = p.clone().add(new Vec(0.1 + 0.12 * Math.cos(w), 0.12 + 0.1 * Math.sin(w), 0.16));
-      armW(hero, "r", world(c, hp), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.25, 0.05))), [-1, -0.6, -0.3]);
+    fistY = fistAt(t);
+    if (polish) {      // the left hand buffs the cup in circles (0.12 m radius at 8 rad/s = 0.5 m of hand travel per 0.6 s), the right hand holds it up from below
+      const w = (u - 2.5) * 8, hp = p.clone().add(new Vec(-0.05 + 0.12 * Math.cos(w), 0.05 + 0.12 * Math.sin(w), 0.14));
+      armW(hero, "r", world(c, p.clone().add(new Vec(0.12, -0.28, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, hp), [-1, -0.6, -0.3]);
       cloth.visible = true; cloth.position.copy(hp).add(new Vec(0.03, 0, 0.03)); cloth.rotation.set(0.3, w * 0.3, 0.2);
     } else {
       cloth.visible = false;
-      armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]); armW(hero, "l", world(c, p.clone().add(new Vec(-0.14, -0.22, 0.05))), [-1, -0.6, -0.3]);
+      armW(hero, "r", world(c, p.clone().add(new Vec(0.14, -0.22, 0.05))), [1, -0.6, -0.3]);
+      armW(hero, "l", world(c, new Vec(hx - 0.85, fistY, 0.35)), [-1, -0.6, -0.3]);      // the free fist pumps on the other side of his head
     }
-    conf(u < 0 ? -1 : u - 0.9); shine(u < 0 ? -1 : u - 2.3);
+    conf(u < 0 ? -1 : u - 0.8); shine(u < 0 ? -1 : u - 2.5);
     return { pose: "stand", t, expr: he };
   } };
 } };

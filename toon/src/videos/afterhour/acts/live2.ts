@@ -15,6 +15,7 @@ import { cl, seg, mix, lerpV, armW, bx, grp, world, sparks } from "./live";
 const Vec = THREE.Vector3;
 const PI = Math.PI;
 const TOP = 0.84;      // work table top height (m)
+const TOPL = 0.62;      // Dec 12 (L28, honest probe): stack_boxes / sort_records / build_model were idle 66-100% of the time: their hands worked at 1.04 - 1.14 m = inside the face ellipse (skin on skin, unseen) while the table top was 0.84. A table top at 0.62 puts the work at 0.8 - 0.95 m, under the chin; face / mid pictures are banned for them (framing_rules PIC_NO_FACE / PIC_NO_MID: a hand under 0.95 m does not count there)
 const ZW = 0.54;       // depth (in front of him) of everything his hands work on
 
 /** the hero's place behind the table, turned a little toward the lens side so the number on his chest stays readable */
@@ -33,7 +34,7 @@ const arc = (a: THREE.Vector3, b: THREE.Vector3, k: number, h: number) => lerpV(
 /** stack_boxes: a product from the pile on his right goes into the open branded box in front of him, both hands fold the lid shut, and the sealed box is lifted onto the stack on his left (one 2.2 s cycle, then the next empty box slides in) */
 const stack_boxes: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = tint(c), hx = stand(c);
-  table(G, col, hx);
+  table(G, col, hx, 1.1, 0.68, 0.5, TOPL);
   const CY = 2.2, NP = 5, GS = 2;      // NP products on the pile, one stack of GS boxes (a full stack is shipped away when the next box needs its place)
   const cardboard = toonMat("#c89a62"), tape = toonMat(col);
   const mkBox = () => { const b = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.17, 0.22), cardboard); outline(body, 0.012); b.add(body);
@@ -44,8 +45,8 @@ const stack_boxes: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const cur = mkBox(), done = Array.from({ length: 2 * GS }, () => mkBox());
   const prods = Array.from({ length: NP }, (_, i) => { const m = new THREE.Mesh(i % 2 ? new THREE.BoxGeometry(0.1, 0.12, 0.09) : new THREE.CylinderGeometry(0.05, 0.05, 0.13, 14), toonMat(["#fff4d6", col, "#f0b81c", "#d62f3a", "#2f8a4e"][i % 5])); outline(m, 0.01); G.add(m); return m; });
   const inHand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.09), toonMat("#fff4d6")); outline(inHand, 0.01); G.add(inHand);
-  const PILE = new Vec(hx + 0.33, TOP + 0.07, ZW), BOX = new Vec(hx + 0.0, TOP + 0.085, ZW + 0.04);
-  const slot = (n: number) => new Vec(hx - 0.33, TOP + 0.085 + (n % GS) * 0.175, ZW);
+  const PILE = new Vec(hx + 0.33, TOPL + 0.07, ZW), BOX = new Vec(hx + 0.0, TOPL + 0.085, ZW + 0.04);
+  const slot = (n: number) => new Vec(hx - 0.33, TOPL + 0.085 + (n % GS) * 0.175, ZW);
   return { tick(t) {
     const k = Math.floor(t / CY), u = t % CY, he: Expr = u < 1.4 ? "focus" : "grin";
     hero.set(t, "stand", he);
@@ -62,11 +63,11 @@ const stack_boxes: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     // hands: right = pile -> box (0.1 - 0.95), both fold the lids (1.0 - 1.45), both lift the box to the stack (1.55 - 2.15), then the right hand returns to the pile
     const pile = new Vec(prods[prodK].position.x, PILE.y + 0.1, prods[prodK].position.z);
     let rh: THREE.Vector3, lh: THREE.Vector3;
-    if (u < 0.5) { rh = lerpV(new Vec(BOX.x + 0.15, TOP + 0.2, BOX.z), pile, seg(u, 0.05, 0.5)); lh = new Vec(BOX.x - 0.17, TOP + 0.18 + 0.05 * Math.sin(t * 8), BOX.z); }
-    else if (u < 1.0) { rh = arc(pile, BOX.clone().add(new Vec(0, 0.14, 0)), seg(u, 0.5, 0.95), 0.14); lh = new Vec(BOX.x - 0.17, TOP + 0.2 + 0.06 * Math.sin(seg(u, 0.5, 0.95) * PI), BOX.z); }
-    else if (u < 1.5) { const f = seg(u, 1.0, 1.45); rh = new Vec(BOX.x + 0.17 - 0.17 * f, TOP + 0.24 - 0.03 * Math.sin(f * 14), BOX.z); lh = new Vec(BOX.x - 0.17 + 0.17 * f, TOP + 0.24 + 0.03 * Math.sin(f * 14), BOX.z); }
+    if (u < 0.5) { rh = lerpV(new Vec(BOX.x + 0.15, TOPL + 0.2, BOX.z), pile, seg(u, 0.05, 0.5)); lh = new Vec(BOX.x - 0.17, TOPL + 0.18 + 0.05 * Math.sin(t * 8), BOX.z); }
+    else if (u < 1.0) { rh = arc(pile, BOX.clone().add(new Vec(0, 0.14, 0)), seg(u, 0.5, 0.95), 0.14); lh = new Vec(BOX.x - 0.17, TOPL + 0.2 + 0.06 * Math.sin(seg(u, 0.5, 0.95) * PI), BOX.z); }
+    else if (u < 1.5) { const f = seg(u, 1.0, 1.45); rh = new Vec(BOX.x + 0.17 - 0.17 * f, TOPL + 0.24 - 0.03 * Math.sin(f * 14), BOX.z); lh = new Vec(BOX.x - 0.17 + 0.17 * f, TOPL + 0.24 + 0.03 * Math.sin(f * 14), BOX.z); }
     else if (u < 2.15) { const bp = cur.b.position; rh = bp.clone().add(new Vec(0.15, 0.05, 0)); lh = bp.clone().add(new Vec(-0.15, 0.05, 0)); }
-    else { rh = lerpV(slot(k).add(new Vec(0.15, 0.1, 0)), new Vec(BOX.x + 0.15, TOP + 0.2, BOX.z), seg(u, 2.15, 2.2)); lh = slot(k).add(new Vec(-0.15, 0.1, 0)); }
+    else { rh = lerpV(slot(k).add(new Vec(0.15, 0.1, 0)), new Vec(BOX.x + 0.15, TOPL + 0.2, BOX.z), seg(u, 2.15, 2.2)); lh = slot(k).add(new Vec(-0.15, 0.1, 0)); }
     inHand.visible = u >= 0.35 && u < 0.97; inHand.position.copy(rh).add(new Vec(0, -0.03, 0.03));
     rarm(c, rh); larm(c, lh);
     return { pose: "stand", t, expr: he };
@@ -194,9 +195,9 @@ const stamp_papers: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** sort_records: a crate of record sleeves in front of him: the right hand flicks through them nonstop (each sleeve tips forward as the hand passes), every 3 s the left hand pulls one out, tilts it toward the lens and slides it back (3 s cycle) */
 const sort_records: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = tint(c), hx = stand(c);
-  table(G, col, hx);
+  table(G, col, hx, 1.1, 0.68, 0.5, TOPL);
   const N = 11, X0 = hx - 0.17, SPAN = 0.34;
-  bx(G, 0.5, 0.2, 0.03, "#8a5a36", hx, TOP + 0.1, ZW + 0.17, 0.012); bx(G, 0.5, 0.2, 0.03, "#8a5a36", hx, TOP + 0.1, ZW - 0.12, 0.012); for (const s of [-1, 1]) bx(G, 0.03, 0.2, 0.3, "#8a5a36", hx + s * 0.25, TOP + 0.1, ZW, 0.012);
+  bx(G, 0.5, 0.2, 0.03, "#8a5a36", hx, TOPL + 0.1, ZW + 0.17, 0.012); bx(G, 0.5, 0.2, 0.03, "#8a5a36", hx, TOPL + 0.1, ZW - 0.12, 0.012); for (const s of [-1, 1]) bx(G, 0.03, 0.2, 0.3, "#8a5a36", hx + s * 0.25, TOPL + 0.1, ZW, 0.012);
   const PAL = [col, "#f0b81c", "#d62f3a", "#2f8a4e", "#fff4d6", "#14203a", "#e07b39"];
   const coverTex = (i: number) => canvasTex(128, 128, (g) => { g.fillStyle = PAL[i % PAL.length]; g.fillRect(0, 0, 128, 128); g.fillStyle = i % PAL.length === 4 ? "#14203a" : "#fff4d6"; g.beginPath(); g.arc(64, 64, 34, 0, PI * 2); g.fill(); g.fillStyle = PAL[(i + 2) % PAL.length]; g.beginPath(); g.arc(64, 64, 12, 0, PI * 2); g.fill(); });
   const covers = Array.from({ length: N }, (_, i) => new THREE.MeshBasicMaterial({ map: coverTex(i), toneMapped: false }));
@@ -208,11 +209,11 @@ const sort_records: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     // the right hand flicks through the sleeves NONSTOP (back and forth across the crate every 1.3 s, 0.2 m each way); every 3 s the left hand pulls one sleeve out, tilts it side to side toward the lens, and slides it back in
     const hxs = hx + 0.17 * Math.sin(t * OM) + 0.05;
     const pull = seg(u, 0.2, 1.0), back = seg(u, 2.3, 2.9), lift = pull * (1 - back), pi = (k * 4 + 5) % N;
-    sl.forEach((g, i) => { const x = X0 + i * (SPAN / (N - 1)); g.position.set(x, TOP, ZW); g.rotation.set(-0.42 * Math.max(0, 1 - Math.abs(x - hxs) / 0.09), 0, 0); });
-    const g = sl[pi], pxy = new Vec(hx - 0.3 + 0.07 * Math.sin(t * 4) * lift, TOP + 0.3, ZW + 0.2);
-    g.position.set(mix(X0 + pi * (SPAN / (N - 1)), pxy.x, lift), TOP + lift * 0.3, ZW + lift * 0.2); g.rotation.set(-0.1 * lift, lift * (0.35 + 0.3 * Math.sin(t * 4)), 0);
-    rarm(c, new Vec(hxs, TOP + 0.3 + 0.04 * Math.abs(Math.sin(t * OM * 2)), ZW));
-    larm(c, lerpV(new Vec(hx - 0.3, TOP + 0.24, ZW - 0.05), new Vec(pxy.x, pxy.y + 0.02, pxy.z), lift));
+    sl.forEach((g, i) => { const x = X0 + i * (SPAN / (N - 1)); g.position.set(x, TOPL, ZW); g.rotation.set(-0.42 * Math.max(0, 1 - Math.abs(x - hxs) / 0.09), 0, 0); });
+    const g = sl[pi], pxy = new Vec(hx - 0.3 + 0.07 * Math.sin(t * 4) * lift, TOPL + 0.3, ZW + 0.2);
+    g.position.set(mix(X0 + pi * (SPAN / (N - 1)), pxy.x, lift), TOPL + lift * 0.3, ZW + lift * 0.2); g.rotation.set(-0.1 * lift, lift * (0.35 + 0.3 * Math.sin(t * 4)), 0);
+    rarm(c, new Vec(hxs, TOPL + 0.3 + 0.04 * Math.abs(Math.sin(t * OM * 2)), ZW));
+    larm(c, lerpV(new Vec(hx - 0.3, TOPL + 0.24, ZW - 0.05), new Vec(pxy.x, pxy.y + 0.02, pxy.z), lift));
     return { pose: "stand", t, expr: he };
   } };
 } };
@@ -220,17 +221,17 @@ const sort_records: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** build_model: a scale model (a stadium of coloured blocks on a turntable) grows tier by tier: he takes a block from the tray on his right, carries it over in an arc, presses it onto the model with two taps, and the other hand turns the model (1.6 s per block) */
 const build_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = tint(c), hx = stand(c);
-  table(G, col, hx);
+  table(G, col, hx, 1.1, 0.68, 0.5, TOPL);
   const MX = hx - 0.05, MZ = ZW, PAL = [col, "#f0b81c", "#fff4d6", "#d62f3a", "#2f8a4e"];
-  const turn = new THREE.Group(); turn.position.set(MX, TOP + 0.03, MZ); G.add(turn);
+  const turn = new THREE.Group(); turn.position.set(MX, TOPL + 0.03, MZ); G.add(turn);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 22), toonMat("#c9ced8")); disc.position.y = -0.01; outline(disc, 0.012); turn.add(disc);
   const NB = 18, bw = 0.1, bh = 0.065, ring = [8, 6, 4];
   const slots: THREE.Vector3[] = []; let lvl = 0; for (const n of ring) { for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, r = 0.1 + (2 - lvl) * 0.025 + 0.04 * (3 - ring.indexOf(n)); slots.push(new Vec(Math.cos(a) * r, 0.04 + lvl * bh, Math.sin(a) * r)); } lvl++; }
   const blocks = Array.from({ length: NB }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), toonMat(PAL[(i + Math.floor(i / 8)) % PAL.length])); outline(m, 0.01); turn.add(m); m.visible = false; return m; });
-  const TRAY = new Vec(hx + 0.34, TOP + 0.08, ZW); bx(G, 0.24, 0.05, 0.24, "#8a5a36", TRAY.x, TOP + 0.03, TRAY.z, 0.012);
-  for (let i = 0; i < 4; i++) bx(G, bw, bh, bw, PAL[i % PAL.length], TRAY.x + (i % 2 - 0.5) * 0.1, TOP + 0.085 + Math.floor(i / 2) * 0.07, TRAY.z + (i % 2 - 0.5) * 0.06, 0.01);
+  const TRAY = new Vec(hx + 0.34, TOPL + 0.08, ZW); bx(G, 0.24, 0.05, 0.24, "#8a5a36", TRAY.x, TOPL + 0.03, TRAY.z, 0.012);
+  for (let i = 0; i < 4; i++) bx(G, bw, bh, bw, PAL[i % PAL.length], TRAY.x + (i % 2 - 0.5) * 0.1, TOPL + 0.085 + Math.floor(i / 2) * 0.07, TRAY.z + (i % 2 - 0.5) * 0.06, 0.01);
   const carried = bx(G, bw, bh, bw, col, 0, 0, 0, 0.01);
-  const CY = 1.6, puff = sparks(G, new Vec(MX, TOP + 0.35, MZ), 6, c.seed + 6);
+  const CY = 1.6, puff = sparks(G, new Vec(MX, TOPL + 0.35, MZ), 6, c.seed + 6);
   return { tick(t) {
     const k = Math.floor(t / CY), u = t % CY, he: Expr = u < 1.2 ? "focus" : "grin";
     hero.set(t, "stand", he);
@@ -249,7 +250,7 @@ const build_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     if (u >= 1.0 && u < 1.45) carried.position.copy(tgtW).add(new Vec(0, 0.07 * Math.max(0, 1 - seg(u, 1.0, 1.1)), 0));
     if (u >= 1.12) blocks[nDone].visible = true;
     rarm(c, rh);
-    larm(c, new Vec(MX - 0.27 + 0.04 * Math.sin(t * 5), TOP + 0.2 + 0.08 * seg(u, 1.1, 1.6) * Math.sin((u - 1.1) * 7), MZ - 0.02 + 0.08 * Math.cos(t * 3)));      // the other hand turns the model on its disc
+    larm(c, new Vec(MX - 0.27 + 0.04 * Math.sin(t * 5), TOPL + 0.2 + 0.08 * seg(u, 1.1, 1.6) * Math.sin((u - 1.1) * 7), MZ - 0.02 + 0.08 * Math.cos(t * 3)));      // the other hand turns the model on its disc
     puff(u - 1.1);
     return { pose: "stand", t, expr: he };
   } };
