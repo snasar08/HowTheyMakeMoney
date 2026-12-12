@@ -1,0 +1,1985 @@
+{
+ "fails": [],
+ "px_pairs": [
+  {
+   "i": 2,
+   "j": 0,
+   "ssim": 0.413,
+   "frame": 1.009,
+   "zone": 0.009,
+   "dr": 0.101,
+   "dang": 39.5
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "ssim": 0.269,
+   "frame": 3.108,
+   "zone": 0.405,
+   "dr": 0.311,
+   "dang": 1.0
+  },
+  {
+   "i": 3,
+   "j": 1,
+   "ssim": 0.317,
+   "frame": 1.948,
+   "zone": 0.619,
+   "dr": 0.104,
+   "dang": 0.5
+  },
+  {
+   "i": 4,
+   "j": 0,
+   "frame": 1.898,
+   "zone": 0.059,
+   "dr": 0.19,
+   "dang": 12.5
+  },
+  {
+   "i": 4,
+   "j": 1,
+   "frame": 2.352,
+   "zone": 0.594,
+   "dr": 0.235,
+   "dang": 28.0
+  },
+  {
+   "i": 4,
+   "j": 2,
+   "ssim": 0.169,
+   "frame": 1.625,
+   "zone": 0.368,
+   "dr": 0.099,
+   "dang": 27.0
+  },
+  {
+   "i": 4,
+   "j": 3,
+   "ssim": 0.298,
+   "frame": 1.461,
+   "zone": 0.663,
+   "dr": 0.146,
+   "dang": 27.5
+  },
+  {
+   "i": 5,
+   "j": 1,
+   "frame": 0.298,
+   "zone": 0.552,
+   "dr": 0.03,
+   "dang": 29.5
+  },
+  {
+   "i": 5,
+   "j": 3,
+   "ssim": 0.414,
+   "frame": 1.768,
+   "zone": 0.668,
+   "dr": 0.131,
+   "dang": 29.0
+  },
+  {
+   "i": 5,
+   "j": 4,
+   "ssim": 0.319,
+   "frame": 2.579,
+   "zone": 0.535,
+   "dr": 0.258,
+   "dang": 1.5
+  },
+  {
+   "i": 6,
+   "j": 2,
+   "frame": 2.997,
+   "zone": 0.682,
+   "dr": 0.074,
+   "dang": 26.0
+  },
+  {
+   "i": 6,
+   "j": 3,
+   "frame": 1.689,
+   "zone": 0.393,
+   "dr": 0.169,
+   "dang": 26.5
+  },
+  {
+   "i": 6,
+   "j": 4,
+   "ssim": 0.055,
+   "frame": 1.372,
+   "zone": 0.458,
+   "dr": 0.027,
+   "dang": 1.0
+  },
+  {
+   "i": 7,
+   "j": 3,
+   "frame": 0.251,
+   "zone": 0.193,
+   "dr": 0.025,
+   "dang": 3.0
+  },
+  {
+   "i": 7,
+   "j": 4,
+   "frame": 1.241,
+   "zone": 0.187,
+   "dr": 0.124,
+   "dang": 24.5
+  },
+  {
+   "i": 7,
+   "j": 5,
+   "ssim": -0.088,
+   "frame": 1.595,
+   "zone": 0.025,
+   "dr": 0.153,
+   "dang": 26.0
+  },
+  {
+   "i": 7,
+   "j": 6,
+   "ssim": 0.089,
+   "frame": 1.475,
+   "zone": 0.381,
+   "dr": 0.148,
+   "dang": 23.5
+  },
+  {
+   "i": 8,
+   "j": 4,
+   "frame": 2.176,
+   "zone": 0.622,
+   "dr": 0.218,
+   "dang": 8.0
+  },
+  {
+   "i": 8,
+   "j": 5,
+   "frame": 1.585,
+   "zone": 0.607,
+   "dr": 0.052,
+   "dang": 9.5
+  },
+  {
+   "i": 8,
+   "j": 6,
+   "ssim": 0.192,
+   "frame": 2.385,
+   "zone": 0.577,
+   "dr": 0.238,
+   "dang": 7.0
+  },
+  {
+   "i": 8,
+   "j": 7,
+   "ssim": -0.074,
+   "frame": 1.067,
+   "zone": 0.248,
+   "dr": 0.107,
+   "dang": 16.5
+  },
+  {
+   "i": 9,
+   "j": 6,
+   "frame": 2.033,
+   "zone": 0.6,
+   "dr": 0.203,
+   "dang": 5.0
+  },
+  {
+   "i": 9,
+   "j": 7,
+   "ssim": 0.323,
+   "frame": 3.208,
+   "zone": 0.463,
+   "dr": 0.321,
+   "dang": 28.5
+  },
+  {
+   "i": 10,
+   "j": 6,
+   "frame": 0.71,
+   "zone": 0.156,
+   "dr": 0.019,
+   "dang": 12.5
+  },
+  {
+   "i": 10,
+   "j": 7,
+   "frame": 1.639,
+   "zone": 0.221,
+   "dr": 0.164,
+   "dang": 11.0
+  },
+  {
+   "i": 10,
+   "j": 9,
+   "ssim": 0.317,
+   "frame": 1.877,
+   "zone": 0.213,
+   "dr": 0.188,
+   "dang": 17.5
+  },
+  {
+   "i": 11,
+   "j": 7,
+   "frame": 0.682,
+   "zone": 0.067,
+   "dr": 0.068,
+   "dang": 9.0
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "frame": 1.674,
+   "zone": 0.515,
+   "dr": 0.167,
+   "dang": 7.5
+  },
+  {
+   "i": 11,
+   "j": 9,
+   "ssim": 0.24,
+   "frame": 2.714,
+   "zone": 0.263,
+   "dr": 0.271,
+   "dang": 19.5
+  },
+  {
+   "i": 11,
+   "j": 10,
+   "ssim": 0.058,
+   "frame": 1.03,
+   "zone": 0.051,
+   "dr": 0.103,
+   "dang": 2.0
+  },
+  {
+   "i": 12,
+   "j": 8,
+   "frame": 0.882,
+   "zone": 0.649,
+   "dr": 0.029,
+   "dang": 41.0
+  },
+  {
+   "i": 12,
+   "j": 11,
+   "ssim": 0.433,
+   "frame": 1.422,
+   "zone": 0.515,
+   "dr": 0.142,
+   "dang": 33.5
+  },
+  {
+   "i": 13,
+   "j": 9,
+   "frame": 0.617,
+   "zone": 0.577,
+   "dr": 0.0,
+   "dang": 51.5
+  },
+  {
+   "i": 13,
+   "j": 10,
+   "frame": 1.877,
+   "zone": 0.164,
+   "dr": 0.188,
+   "dang": 34.0
+  },
+  {
+   "i": 13,
+   "j": 11,
+   "ssim": 0.236,
+   "frame": 2.714,
+   "zone": 0.533,
+   "dr": 0.271,
+   "dang": 32.0
+  },
+  {
+   "i": 13,
+   "j": 12,
+   "ssim": 0.22,
+   "frame": 3.75,
+   "zone": 0.271,
+   "dr": 0.375,
+   "dang": 1.5
+  },
+  {
+   "i": 14,
+   "j": 10,
+   "frame": 0.868,
+   "zone": 0.163,
+   "dr": 0.087,
+   "dang": 9.5
+  },
+  {
+   "i": 14,
+   "j": 11,
+   "frame": 1.809,
+   "zone": 0.68,
+   "dr": 0.181,
+   "dang": 11.5
+  },
+  {
+   "i": 14,
+   "j": 12,
+   "ssim": 0.213,
+   "frame": 2.974,
+   "zone": 0.305,
+   "dr": 0.297,
+   "dang": 45.0
+  },
+  {
+   "i": 14,
+   "j": 13,
+   "ssim": 0.345,
+   "frame": 1.104,
+   "zone": 0.759,
+   "dr": 0.11,
+   "dang": 43.5
+  },
+  {
+   "i": 15,
+   "j": 11,
+   "frame": 1.156,
+   "zone": 0.036,
+   "dr": 0.116,
+   "dang": 11.0
+  },
+  {
+   "i": 15,
+   "j": 13,
+   "ssim": 0.02,
+   "frame": 1.761,
+   "zone": 0.263,
+   "dr": 0.176,
+   "dang": 43.0
+  },
+  {
+   "i": 15,
+   "j": 14,
+   "ssim": 0.103,
+   "frame": 1.297,
+   "zone": 0.173,
+   "dr": 0.074,
+   "dang": 0.5
+  },
+  {
+   "i": 16,
+   "j": 13,
+   "frame": 1.685,
+   "zone": 0.523,
+   "dr": 0.014,
+   "dang": 27.0
+  },
+  {
+   "i": 16,
+   "j": 14,
+   "ssim": 0.363,
+   "frame": 1.393,
+   "zone": 0.53,
+   "dr": 0.123,
+   "dang": 16.5
+  },
+  {
+   "i": 16,
+   "j": 15,
+   "ssim": 0.425,
+   "frame": 1.875,
+   "zone": 0.239,
+   "dr": 0.188,
+   "dang": 16.0
+  },
+  {
+   "i": 17,
+   "j": 14,
+   "frame": 2.944,
+   "zone": 0.64,
+   "dr": 0.294,
+   "dang": 3.5
+  },
+  {
+   "i": 18,
+   "j": 14,
+   "frame": 1.104,
+   "zone": 0.738,
+   "dr": 0.11,
+   "dang": 51.5
+  },
+  {
+   "i": 18,
+   "j": 15,
+   "frame": 1.761,
+   "zone": 0.261,
+   "dr": 0.176,
+   "dang": 51.0
+  },
+  {
+   "i": 18,
+   "j": 16,
+   "ssim": 0.184,
+   "frame": 1.193,
+   "zone": 0.531,
+   "dr": 0.014,
+   "dang": 35.0
+  },
+  {
+   "i": 19,
+   "j": 15,
+   "frame": 1.465,
+   "zone": 0.005,
+   "dr": 0.116,
+   "dang": 7.5
+  },
+  {
+   "i": 19,
+   "j": 17,
+   "ssim": 0.401,
+   "frame": 1.385,
+   "zone": 0.757,
+   "dr": 0.139,
+   "dang": 10.5
+  },
+  {
+   "i": 19,
+   "j": 18,
+   "ssim": 0.382,
+   "frame": 2.714,
+   "zone": 0.5,
+   "dr": 0.271,
+   "dang": 58.5
+  },
+  {
+   "i": 20,
+   "j": 17,
+   "frame": 1.861,
+   "zone": 0.004,
+   "dr": 0.186,
+   "dang": 14.5
+  },
+  {
+   "i": 20,
+   "j": 19,
+   "ssim": -0.008,
+   "frame": 1.067,
+   "zone": 0.004,
+   "dr": 0.055,
+   "dang": 25.0
+  },
+  {
+   "i": 21,
+   "j": 18,
+   "frame": 1.104,
+   "zone": 0.761,
+   "dr": 0.11,
+   "dang": 56.0
+  },
+  {
+   "i": 21,
+   "j": 19,
+   "ssim": 0.393,
+   "frame": 1.809,
+   "zone": 0.457,
+   "dr": 0.181,
+   "dang": 2.5
+  },
+  {
+   "i": 21,
+   "j": 20,
+   "ssim": 0.228,
+   "frame": 1.33,
+   "zone": 0.156,
+   "dr": 0.133,
+   "dang": 22.5
+  },
+  {
+   "i": 22,
+   "j": 18,
+   "frame": 0.492,
+   "zone": 0.57,
+   "dr": 0.021,
+   "dang": 31.0
+  },
+  {
+   "i": 22,
+   "j": 20,
+   "ssim": 0.328,
+   "frame": 2.447,
+   "zone": 0.224,
+   "dr": 0.245,
+   "dang": 2.5
+  },
+  {
+   "i": 22,
+   "j": 21,
+   "ssim": 0.437,
+   "frame": 1.288,
+   "zone": 0.56,
+   "dr": 0.129,
+   "dang": 25.0
+  },
+  {
+   "i": 23,
+   "j": 19,
+   "frame": 1.459,
+   "zone": 0.498,
+   "dr": 0.146,
+   "dang": 49.0
+  },
+  {
+   "i": 23,
+   "j": 20,
+   "frame": 1.931,
+   "zone": 0.004,
+   "dr": 0.193,
+   "dang": 24.0
+  },
+  {
+   "i": 24,
+   "j": 23,
+   "ssim": 0.356,
+   "frame": 1.802,
+   "zone": 0.737,
+   "dr": 0.06,
+   "dang": 31.5
+  },
+  {
+   "i": 25,
+   "j": 21,
+   "frame": 0.843,
+   "zone": 0.146,
+   "dr": 0.084,
+   "dang": 6.0
+  },
+  {
+   "i": 26,
+   "j": 22,
+   "frame": 0.795,
+   "zone": 0.538,
+   "dr": 0.01,
+   "dang": 13.5
+  },
+  {
+   "i": 26,
+   "j": 25,
+   "ssim": 0.448,
+   "frame": 1.938,
+   "zone": 0.143,
+   "dr": 0.194,
+   "dang": 5.5
+  },
+  {
+   "i": 27,
+   "j": 23,
+   "frame": 1.185,
+   "zone": 0.001,
+   "dr": 0.101,
+   "dang": 7.0
+  },
+  {
+   "i": 27,
+   "j": 25,
+   "ssim": 0.369,
+   "frame": 2.528,
+   "zone": 0.066,
+   "dr": 0.15,
+   "dang": 47.5
+  }
+ ],
+ "px_fails": [],
+ "px_repaired": [
+  {
+   "shot": 23,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.6,
+     "dy": 0.2,
+     "dx": 0.5,
+     "fr": 0.58
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.09,
+   "fails_after": 9
+  },
+  {
+   "shot": 4,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": 0.25,
+     "dy": 0.0,
+     "dx": 0.0,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.1,
+     "dx": -0.5,
+     "fr": 0.42
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.169,
+   "fails_after": 2
+  },
+  {
+   "shot": 9,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": 0.6,
+     "dy": 0.0,
+     "dx": 0.0,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.0,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.278,
+   "fails_after": 6
+  },
+  {
+   "shot": 24,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.1,
+     "dx": 0.5,
+     "fr": 0.42
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.2,
+     "dx": 0.0,
+     "fr": 0.58
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.356,
+   "fails_after": 8
+  },
+  {
+   "shot": 21,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.2,
+     "dx": 0.5,
+     "fr": 0.42
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.2,
+     "yaw": -0.6,
+     "dy": 0.05,
+     "dx": 0.0,
+     "fr": 0.38
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.375,
+   "fails_after": 8
+  },
+  {
+   "shot": 14,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.12,
+     "dx": 0.0,
+     "fr": 0.46
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.2,
+     "yaw": -0.25,
+     "dy": 0.05,
+     "dx": -0.5,
+     "fr": 0.38
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.391,
+   "fails_after": 5
+  },
+  {
+   "shot": 1,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.2,
+     "dx": -0.5,
+     "fr": 0.58
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.2,
+     "dx": -0.5,
+     "fr": 0.58
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.166,
+   "fails_after": 1
+  },
+  {
+   "shot": 13,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": 0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.4,
+     "yaw": 0.6,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.22,
+   "fails_after": 3
+  },
+  {
+   "shot": 3,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.0,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.1,
+     "dx": 0.5,
+     "fr": 0.42
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 9.0,
+   "fails_after": 1
+  },
+  {
+   "shot": 11,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.4,
+     "dy": 0.12,
+     "dx": -0.5,
+     "fr": 0.46
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.12,
+     "dx": -0.5,
+     "fr": 0.46
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 9.0,
+   "fails_after": 2
+  },
+  {
+   "shot": 7,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.089,
+   "fails_after": 0
+  },
+  {
+   "shot": 16,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.425,
+   "fails_after": 2
+  },
+  {
+   "shot": 25,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 0.0,
+   "fails_after": 2
+  },
+  {
+   "shot": 19,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.12,
+     "dx": -0.5,
+     "fr": 0.46
+    },
+    "act": null
+   },
+   "tight": true,
+   "likeness": 9.0,
+   "fails_after": 2
+  },
+  {
+   "shot": 20,
+   "from": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.12,
+     "dx": 0.0,
+     "fr": 0.46
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.051,
+   "fails_after": 1
+  },
+  {
+   "shot": 22,
+   "from": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "to": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "act": null
+   },
+   "tight": false,
+   "likeness": 0.437,
+   "fails_after": 0
+  }
+ ],
+ "px_repair_log": [
+  {
+   "pass": 0,
+   "shot": 2,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 3,
+   "no_gain": 11,
+   "worse": 1,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 3,
+   "role": "fails",
+   "fails": [
+    "sit_no_seat"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 9,
+   "no_gain": 5,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.1,
+     "dx": 0.5,
+     "fr": 0.42
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 4,
+   "role": "fails",
+   "fails": [
+    "hero_small",
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 8,
+   "no_gain": 3,
+   "worse": 3,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.1,
+     "dx": -0.5,
+     "fr": 0.42
+    },
+    "t0": 37
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 8,
+   "role": "fails",
+   "fails": [
+    "same_framing"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 5,
+   "worse": 6,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 9,
+   "role": "fails",
+   "fails": [
+    "edge_on_slab"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 12,
+   "no_gain": 3,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.0,
+     "fr": 0.3
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 11,
+   "role": "fails",
+   "fails": [
+    "occlusion"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 6,
+   "no_gain": 4,
+   "worse": 4,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.12,
+     "dx": -0.5,
+     "fr": 0.46
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 13,
+   "role": "fails",
+   "fails": [
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 14,
+   "drawn": 14,
+   "cures": 5,
+   "no_gain": 7,
+   "worse": 1,
+   "taken": {
+    "alt": {
+     "k": 1.4,
+     "yaw": 0.6,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.3
+    },
+    "t0": 180
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 14,
+   "role": "fails",
+   "fails": [
+    "repeated_shot",
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 14,
+   "drawn": 14,
+   "cures": 6,
+   "no_gain": 3,
+   "worse": 3,
+   "taken": {
+    "alt": {
+     "k": 1.2,
+     "yaw": -0.25,
+     "dy": 0.05,
+     "dx": -0.5,
+     "fr": 0.38
+    },
+    "t0": 89
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 16,
+   "role": "fails",
+   "fails": [
+    "repeated_shot",
+    "same_framing"
+   ],
+   "asked": 12,
+   "made": 3,
+   "drawn": 3,
+   "cures": 1,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 19,
+   "role": "fails",
+   "fails": [
+    "edge_on_slab"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 2,
+   "no_gain": 7,
+   "worse": 5,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 21,
+   "role": "fails",
+   "fails": [
+    "repeated_shot",
+    "same_framing",
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 6,
+   "drawn": 6,
+   "cures": 5,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.2,
+     "yaw": -0.6,
+     "dy": 0.05,
+     "dx": 0.0,
+     "fr": 0.38
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 22,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 4,
+   "drawn": 4,
+   "cures": 0,
+   "no_gain": 1,
+   "worse": 1,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 23,
+   "role": "fails",
+   "fails": [
+    "face_cut",
+    "same_framing"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 11,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.6,
+     "dy": 0.2,
+     "dx": 0.5,
+     "fr": 0.58
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 24,
+   "role": "fails",
+   "fails": [
+    "occlusion",
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 15,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.2,
+     "dx": 0.0,
+     "fr": 0.58
+    },
+    "t0": 41
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 25,
+   "role": "fails",
+   "fails": [
+    "repeated_shot",
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 13,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 26,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 6,
+   "drawn": 6,
+   "cures": 0,
+   "no_gain": 1,
+   "worse": 3,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 27,
+   "role": "fails",
+   "fails": [
+    "face_cut"
+   ],
+   "asked": 12,
+   "made": 0,
+   "drawn": 0,
+   "cures": 0,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 1,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 1,
+   "no_gain": 5,
+   "worse": 7,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": 0.25,
+     "dy": 0.2,
+     "dx": -0.5,
+     "fr": 0.58
+    },
+    "t0": 78
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 0,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 0,
+   "drawn": 0,
+   "cures": 0,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 5,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 4,
+   "worse": 7,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 7,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 3,
+   "no_gain": 8,
+   "worse": 4,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "t0": 48
+   }
+  },
+  {
+   "pass": 0,
+   "shot": 6,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 8,
+   "worse": 7,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 10,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 10,
+   "drawn": 10,
+   "cures": 0,
+   "no_gain": 5,
+   "worse": 3,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 12,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 14,
+   "drawn": 14,
+   "cures": 5,
+   "no_gain": 1,
+   "worse": 4,
+   "taken": null
+  },
+  {
+   "pass": 0,
+   "shot": 15,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 7,
+   "drawn": 7,
+   "cures": 0,
+   "no_gain": 3,
+   "worse": 4,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 19,
+   "role": "fails",
+   "fails": [
+    "edge_on_slab"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 1,
+   "no_gain": 4,
+   "worse": 9,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.12,
+     "dx": -0.5,
+     "fr": 0.46
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 1,
+   "shot": 21,
+   "role": "fails",
+   "fails": [
+    "same_framing"
+   ],
+   "asked": 12,
+   "made": 5,
+   "drawn": 5,
+   "cures": 0,
+   "no_gain": 2,
+   "worse": 3,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 22,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 2,
+   "drawn": 2,
+   "cures": 0,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 25,
+   "role": "fails",
+   "fails": [
+    "same_zone"
+   ],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 10,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": -0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "t0": 81
+   }
+  },
+  {
+   "pass": 1,
+   "shot": 26,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 12,
+   "made": 3,
+   "drawn": 3,
+   "cures": 0,
+   "no_gain": 1,
+   "worse": 1,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 27,
+   "role": "fails",
+   "fails": [
+    "face_cut"
+   ],
+   "asked": 12,
+   "made": 0,
+   "drawn": 0,
+   "cures": 0,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 15,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 2,
+   "drawn": 2,
+   "cures": 0,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 16,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 6,
+   "worse": 7,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 18,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 14,
+   "drawn": 14,
+   "cures": 0,
+   "no_gain": 4,
+   "worse": 9,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 17,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 14,
+   "drawn": 14,
+   "cures": 0,
+   "no_gain": 11,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 20,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 5,
+   "worse": 4,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 24,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 3,
+   "worse": 8,
+   "taken": null
+  },
+  {
+   "pass": 1,
+   "shot": 23,
+   "role": "partner",
+   "fails": [],
+   "asked": 12,
+   "made": 15,
+   "drawn": 15,
+   "cures": 0,
+   "no_gain": 2,
+   "worse": 13,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 20,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 5,
+   "made": 8,
+   "drawn": 8,
+   "cures": 1,
+   "no_gain": 5,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.0,
+     "yaw": -0.6,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.42,
+     "camY": 0.35
+    },
+    "t0": 66
+   }
+  },
+  {
+   "pass": 2,
+   "shot": 22,
+   "role": "fails",
+   "fails": [
+    "repeated_shot"
+   ],
+   "asked": 5,
+   "made": 3,
+   "drawn": 3,
+   "cures": 1,
+   "no_gain": 2,
+   "worse": 0,
+   "taken": {
+    "alt": {
+     "k": 1.4,
+     "yaw": -0.25,
+     "dy": 0.0,
+     "dx": 0.5,
+     "fr": 0.3
+    },
+    "t0": null
+   }
+  },
+  {
+   "pass": 2,
+   "shot": 27,
+   "role": "fails",
+   "fails": [
+    "face_cut"
+   ],
+   "asked": 5,
+   "made": 0,
+   "drawn": 0,
+   "cures": 0,
+   "no_gain": 0,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 19,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 8,
+   "drawn": 8,
+   "cures": 0,
+   "no_gain": 2,
+   "worse": 6,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 17,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 7,
+   "drawn": 7,
+   "cures": 0,
+   "no_gain": 6,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 18,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 7,
+   "drawn": 7,
+   "cures": 0,
+   "no_gain": 1,
+   "worse": 6,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 21,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 3,
+   "drawn": 3,
+   "cures": 0,
+   "no_gain": 3,
+   "worse": 0,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 25,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 8,
+   "drawn": 8,
+   "cures": 0,
+   "no_gain": 5,
+   "worse": 2,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 23,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 8,
+   "drawn": 8,
+   "cures": 0,
+   "no_gain": 3,
+   "worse": 3,
+   "taken": null
+  },
+  {
+   "pass": 2,
+   "shot": 26,
+   "role": "partner",
+   "fails": [],
+   "asked": 5,
+   "made": 7,
+   "drawn": 7,
+   "cures": 0,
+   "no_gain": 3,
+   "worse": 3,
+   "taken": null
+  }
+ ],
+ "px_stats": {
+  "enabled": true,
+  "before": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 2,
+     "frame": 134,
+     "detail": "looks like shot 1: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 4,
+     "frame": 224,
+     "detail": "looks like shot 2: SSIM 0.57 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 14,
+     "frame": 689,
+     "detail": "looks like shot 12: SSIM 0.49 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 16,
+     "frame": 772,
+     "detail": "looks like shot 15: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 21,
+     "frame": 986,
+     "detail": "looks like shot 20: SSIM 0.45 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 22,
+     "frame": 1036,
+     "detail": "looks like shot 21: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 25,
+     "frame": 1166,
+     "detail": "looks like shot 23: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 26,
+     "frame": 1197,
+     "detail": "looks like shot 25: SSIM 0.70 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 13,
+     "frame": 645,
+     "detail": "same background zone, size class and facing as shot 9: background palette 0.79 > 0.62, head size 0.14 vs 0.14, facing 10.5 vs 6.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 14,
+     "frame": 689,
+     "detail": "same background zone, size class and facing as shot 11: background palette 0.73 > 0.62, head size 0.20 vs 0.20, facing 50.0 vs 52.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 21,
+     "frame": 986,
+     "detail": "same background zone, size class and facing as shot 20: background palette 0.73 > 0.62, head size 0.18 vs 0.20, facing 53.5 vs 41.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 24,
+     "frame": 1126,
+     "detail": "same background zone, size class and facing as shot 20: background palette 0.88 > 0.62, head size 0.20 vs 0.20, facing 38.0 vs 41.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 25,
+     "frame": 1166,
+     "detail": "same background zone, size class and facing as shot 22: background palette 0.68 > 0.62, head size 0.14 vs 0.14, facing 55.0 vs 42.5 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 8,
+     "frame": 389,
+     "detail": "his head sits where it did in shot 7 (centre -0.36,0.36 vs -0.36,0.20; size 0.24 vs 0.22): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 16,
+     "frame": 772,
+     "detail": "his head sits where it did in shot 13 (centre -0.44,-0.04 vs -0.27,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 21,
+     "frame": 986,
+     "detail": "his head sits where it did in shot 19 (centre -0.47,0.08 vs -0.28,0.09; size 0.18 vs 0.18): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 23,
+     "frame": 1085,
+     "detail": "his head sits where it did in shot 21 (centre -0.31,0.10 vs -0.47,0.08; size 0.18 vs 0.18): within 10% position and 10% size"
+    }
+   ],
+   "frames": 28,
+   "of": 28,
+   "seconds": 138.9,
+   "per_frame": 5.73,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "after": {
+   "fails": [],
+   "frames": 28,
+   "of": 28,
+   "seconds": 0.0,
+   "per_frame": 5.07,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "seconds": 1780.8,
+  "stats": {
+   "frames": 958,
+   "sec": 4853.000000000001,
+   "pages": 23,
+   "cached": 108
+  },
+  "error": null,
+  "reverted": []
+ }
+}
