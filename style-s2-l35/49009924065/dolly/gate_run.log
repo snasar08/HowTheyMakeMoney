@@ -1,0 +1,258 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 6 frames: bundle 26.2s, page+frames 69.3s
+planpix 8 frames: bundle 27.2s, page+frames 81.9s
+planpix 8 frames: bundle 27.3s, page+frames 83.7s
+[plan_pix] 22 previews of 22 shots in 111.4 s (10.68 s a frame): repeated_shot at plan time [9, 11, 12, 13, 14, 15, 16, 17], near [(6, 4, 34.24), (17, 9, 34.63), (17, 4, 35.12), (9, 0, 35.51)]
+planpix 21 frames: bundle 0.7s, page+frames 40.1s
+planpix 22 frames: bundle 0.8s, page+frames 43.1s
+planpix 22 frames: bundle 0.7s, page+frames 51.3s
+[plan_pix] pass 0: candidates [(9, 11, 6, 29.7, 0), (11, 8, 6, 30.3, 0), (12, 12, 6, 30.7, 0), (13, 12, 6, 32.5, 0), (14, 12, 6, 30.2, 0), (15, 10, 6, 26.1, 0)] (shot, tried, far, best distance, >= 35), partners []
+planpix 31 frames: bundle 0.8s, page+frames 53.2s
+planpix 31 frames: bundle 0.7s, page+frames 56.3s
+planpix 31 frames: bundle 0.7s, page+frames 58.9s
+[plan_pix] pass 1: candidates [(0, 9, 6, 30.7, 0), (1, 9, 6, 32.4, 0), (3, 9, 6, 28.8, 0), (9, 11, 6, 44.0, 5), (11, 11, 6, 35.6, 9), (12, 12, 6, 30.7, 0), (13, 12, 6, 39.1, 6), (14, 12, 6, 55.1, 2), (15, 8, 6, 26.1, 0), (16, 10, 6, 36.2, 10), (17, 10, 6, 27.0, 0)] (shot, tried, far, best distance, >= 35), partners [0, 1, 3]
+planpix 36 frames: bundle 0.7s, page+frames 50.4s
+planpix 36 frames: bundle 0.8s, page+frames 50.9s
+planpix 36 frames: bundle 0.7s, page+frames 93.5s
+planpix 36 frames: bundle 0.7s, page+frames 44.7s
+planpix 36 frames: bundle 0.7s, page+frames 59.3s
+planpix 31 frames: bundle 0.7s, page+frames 23.8s
+[plan_pix] pass 2: candidates [(3, 33, 28, 31.3, 0), (7, 34, 28, 26.6, 0), (8, 34, 28, 44.6, 27), (12, 33, 28, 39.8, 28), (14, 34, 28, 41.2, 11), (15, 30, 28, 40.8, 5), (17, 32, 28, 28.3, 0)] (shot, tried, far, best distance, >= 35), partners [3, 7, 8]
+[plan_pix] repaired [9, 11, 13, 16, 8, 12, 14, 15]; repeated_shot at plan time now [17]
+[budget] plan check done: 387 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 24.2s
+bundle 24.5s
+bundle 24.6s
+still 602 17.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 302 20.0s
+still 2 21.1s
+still 1202 19.4s
+still 1502 22.8s
+still 902 21.6s
+still 2402 36.0s
+still 2102 42.9s
+still 1802 46.4s
+still 3302 23.2s
+still 3002 19.9s
+still 4202 20.9s
+still 3902 22.1s
+still 2702 38.7s
+still 5102 16.9s
+still 4802 19.2s
+still 3602 15.9s
+still 4502 9.4s
+still 5402 8.9s
+[scan_fix] {"scanned": 19, "moved": [2, 6, 12], "camera": [], "unresolved": [], "renders": 19}
+[budget] scan fix done: 574 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 23.0s
+bundle 23.0s
+bundle 25.3s
+still 10 20.6s
+still 25 22.6s
+still 54 21.4s
+still 103 18.2s
+still 70 21.0s
+still 123 18.2s
+still 178 19.2s
+still 215 20.5s
+still 159 22.4s
+still 272 18.9s
+still 292 17.9s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 21.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 23.3s
+still 329 25.6s
+still 382 31.9s
+still 427 26.0s
+still 443 25.6s
+still 398 27.8s
+still 488 21.9s
+still 517 19.4s
+still 472 21.8s
+still 561 22.0s
+still 575 21.4s
+still 533 20.1s
+still 616 25.8s
+still 642 21.8s
+still 602 24.2s
+still 685 24.4s
+still 701 23.4s
+still 656 20.6s
+still 749 23.7s
+still 781 23.5s
+still 733 23.1s
+still 829 21.9s
+still 845 23.8s
+still 797 24.0s
+still 930 17.9s
+still 896 21.8s
+still 878 20.4s
+still 979 22.2s
+still 974 22.6s
+still 948 19.6s
+still 1007 14.2s
+still 995 14.3s
+bundle 4.3s
+bundle 4.6s
+bundle 4.7s
+still 602 21.6s
+still 602 23.2s
+still 602 24.4s
+still 616 20.6s
+still 616 20.9s
+still 616 23.0s
+[verify] shot 12 candidate 0: repeats / fails ['face_dark'] (55 s, batch of 3)
+[verify] shot 12 candidate 1: clean (53 s, batch of 3)
+[verify] shot 12 candidate 2: clean (54 s, batch of 3)
+bundle 4.4s
+bundle 4.6s
+bundle 4.8s
+still 829 23.9s
+still 829 24.0s
+still 829 24.4s
+still 845 22.9s
+still 845 23.3s
+still 845 24.5s
+[verify] shot 17 candidate 0: repeats / fails ['repeated_shot'] (58 s, batch of 3)
+[verify] shot 17 candidate 1: repeats / fails ['repeated_shot'] (58 s, batch of 3)
+[verify] shot 17 candidate 2: repeats / fails ['repeated_shot'] (57 s, batch of 3)
+bundle 4.3s
+bundle 4.8s
+bundle 4.9s
+still 829 23.2s
+still 829 24.2s
+still 829 24.6s
+still 845 23.6s
+still 845 24.0s
+still 845 24.6s
+[verify] shot 17 candidate 3: clean (57 s, batch of 3)
+[verify] shot 17 candidate 4: clean (58 s, batch of 3)
+[verify] shot 17 candidate 5: clean (58 s, batch of 3)
+bundle 4.6s
+bundle 4.8s
+bundle 4.7s
+still 54 21.3s
+still 10 22.8s
+still 25 23.2s
+still 123 17.8s
+still 103 17.0s
+still 70 21.1s
+still 215 20.4s
+still 178 20.2s
+still 159 21.5s
+still 292 19.3s
+still 272 19.1s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 22.1s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 23.6s
+still 382 28.5s
+still 329 24.7s
+still 427 25.3s
+still 443 23.8s
+still 398 29.3s
+still 517 20.1s
+still 488 23.7s
+still 472 24.2s
+still 575 21.7s
+still 561 21.5s
+still 533 19.6s
+still 642 20.4s
+still 616 20.4s
+still 602 20.2s
+still 701 24.5s
+still 685 24.0s
+still 656 20.2s
+still 749 23.2s
+still 781 24.3s
+still 733 22.2s
+still 829 23.7s
+still 845 24.2s
+still 797 23.4s
+still 930 18.1s
+still 896 21.8s
+still 878 20.2s
+still 979 22.0s
+still 974 22.2s
+still 948 18.1s
+still 1007 13.9s
+still 995 13.6s
+[budget] gate done: 1435 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "face cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "face cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "back_view",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face 64 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 14,
+   "frame": 685,
+   "detail": "in this wide picture he is 36% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 56.2,
+  "hero_pct_median": 69.80000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 4,
+  "text_off": 0,
+  "min_motion": 0.085,
+  "jersey_colour_fails": 0
+ }
+}
