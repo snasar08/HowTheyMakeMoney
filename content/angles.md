@@ -221,3 +221,4 @@ TAP TEST Dec 12 p2: 233 Rudolph retitled for accuracy ("Made One Man Rich" overs
 TAP TEST Dec 12 p2: teddy bear origin / Morris Michtom (story history) "Why a President's Refusal Made a Toy Fortune" (idea_score 47) not picked -> no rewrite reached idea_score 45 (best 32) -> DROPPED before research.
 TAP TEST Dec 12 p2: 236 retitled to the sourced math ("Your $10 Robux..." had no fetchable Robux price) -> "Your 1,000 Robux Pays Creators $2.66" picked 1st.
 236 | Roblox DevEx (pov, short) | POV: a made-up 1,000-Robux game pass: the creator generally earns 70% (700 Robux), DevEx pays 0.0038 dollars per Robux = 2.66 dollars, and only after 30,000 earned Robux (114 dollars); mechanism+twist+place | 70%, $0.0038, $2.66, 30,000, $114 (0.0054 for some US 18+ Robux)
+TAP TEST Dec 12 p2 (round 3): picked 1st try: 237 "Why 0 Teams Drafted a 54-Point Scorer" (1st), 238 "Why Caitlin Clark's $140 Shoe Has No Logo" (1st)
