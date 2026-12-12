@@ -1253,7 +1253,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         if 0 <= i < len(shots) and shots[i].get("cards"):
             pcts = [float(m) for x in verdict["fails"] if x.get("rule") == "card_small" and x.get("shot") == i for m in re.findall(r"is ([\d.]+)%", str(x.get("detail") or ""))]
             grow = min(1.5, max(1.15, (MIN_CARD_TEXT * 100 * 1.1) / max(1.0, min(pcts)))) if pcts else 1.2      # Dec 12 (L35, osaka 10 / 17: +20% a round left 6.0 / 5.8 / 5.9%, round 1 is the last): the plate grows by what the gate MEASURED needs (6.6% target), at least 15%
-            shots[i]["cards"] = [{**c, "w": round(min(2.1, float(c.get("w") or 1.6) * grow), 2)} for c in shots[i]["cards"]]
+            shots[i]["cards"] = [{**c, "w": round(min(2.1, float(c.get("w") or 1.6) * grow), 2), "xl": True} for c in shots[i]["cards"]]      # Dec 12 (L36): the BUILD overlay plate ignores w (it is sized by the frame share), so L34 / L35 growth never changed a letter: xl = bigger main lines + the plate may take 97% of the frame width
             done.append(f"shot {i}: card_small - the card plate grows to w {shots[i]['cards'][0]['w']}")
     from . import framing_rules
     done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair

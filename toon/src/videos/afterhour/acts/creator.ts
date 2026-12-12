@@ -447,13 +447,15 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     // singer: arm up to the mouth, passionate lean, left arm sweeping
     const SY = shY(hero), HY = hero.headY;
     const mouth = mouthOf(hero), f = fwdOf(hero), right = new Vec(f.z, 0, -f.x);
-    const handT = mouth.clone().addScaledVector(right, 0.2).addScaledVector(f, 0.1).add(new Vec(0, -0.3, 0))   /* Nov 18: mic held below + beside the mouth, so the singing mouth reads */.add(new Vec(0.012 * Math.sin(t * 12), 0.014 * Math.sin(t * 9), 0));
+    const handT = mouth.clone().addScaledVector(right, 0.2).addScaledVector(f, 0.1).add(new Vec(0, -0.3, 0))   /* Nov 18: mic held below + beside the mouth, so the singing mouth reads */.add(new Vec(0.012 * Math.sin(t * 12), 0.014 * Math.sin(t * 9) + 0.04 * Math.sin(t * 7), 0));      // (Dec 12 L36: + a 4 cm beat bob)
     // Dec 11 (L21, taylor 0 / 2: 0.07 - 0.16 m of arm travel per 0.6 s = a singer standing): every 2 s the mic is held OUT to the crowd (0.5 m to the side and down, 0.5 s) and comes back to the mouth, and the free arm sweeps the whole crowd in wide arcs (0.3 m each way)
     const ex = Math.sin(PI * seg(t % 1.3, 0.15, 1.1)) ** 2;      // Dec 11 (L24: picture cameras measured idle 1.3 s of every 2.1 s: the mic hand sat at the mouth = over his own face, the free arm swung over / behind his head): the mic is swept out to the crowd every 1.3 s for most of the beat
     handT.addScaledVector(right, 0.5 * ex).add(new Vec(0, -0.2 * ex, 0));
     armW(hero, "r", handT, [1.2, -0.3, -0.5]);
     const sw = Math.sin(t * 3.2);
-    arm(hero, "l", 0.72 + 0.28 * sw, SY + 0.5 + 0.3 * Math.sin(t * 4.8 + 1.0), 0.12, [-0.4, -0.3, -1]);
+    // Dec 12 (L36, dolly 0 / 8 / 12 idle: the free hand swept out beside / behind his head, so the gate never SAW it (hidden by his body or outside the head-and-shoulders picture): only the mic hand counted, 0.09 - 0.17 m of travel): the free hand conducts a circle in FRONT of the chest, below the head disc, about 0.2 m wide (0.7 m of hand travel per 0.6 s, seen from the front, the side, a face / mid / wide picture)
+    const ph = t * 6.5;
+    arm(hero, "l", 0.42 + 0.2 * Math.cos(ph), SY + 0.02 + 0.22 * Math.sin(ph), 0.38 + 0.08 * Math.sin(ph * 0.5), [-1.0, -0.6, 0.1]);
     rig.rotation.x = -0.1 + 0.05 * Math.sin(t * 4.5); rig.rotation.z = -0.06 + 0.07 * sw;
     const hp = wp(hero.hand("r"));
     dirT.copy(mouth).addScaledVector(f, 0.02).sub(hp); placeAlong(mic, hp.clone().addScaledVector(dirT.clone().normalize(), -0.02), dirT);

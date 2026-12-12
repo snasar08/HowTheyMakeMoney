@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { canvasTex } from "./common";
 
-export type CardSpec = { text: string; kind?: "sign" | "screen" | "paper" | "flip" | "tomb" | "white"; sub?: string; bg?: string; fg?: string; shown?: number /* Dec 1: sign writes itself, this many letters so far (layout uses the full text) */ };
+export type CardSpec = { text: string; kind?: "sign" | "screen" | "paper" | "flip" | "tomb" | "white"; sub?: string; bg?: string; fg?: string; xl?: boolean /* Dec 12 (L36): the card_small autofix: the main text goes on two lines and gets most of the plate height */; shown?: number /* Dec 1: sign writes itself, this many letters so far (layout uses the full text) */ };
 const CACHE = new Map<string, THREE.Texture>();
 export const CARD_TEXT_MIN = 0.0605;      // the card's biggest text is at least this share of the frame height (the card_small gate fails below 0.06)
 const CAPS = new Map<string, number>();
@@ -36,19 +36,27 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       rr(34, 34, W - 34, H - 34, 26); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5; g.stroke();
       g.fillStyle = "rgba(255,255,255,0.35)"; for (const [bx, by] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill(); }
       const sgn = lines.length === 1 && !C.sub ? splitNum(lines[0]) : null; if (sgn) { lines.length = 0; lines.push(sgn[0], sgn[1]); }
-      if (C.sub && lines.length === 1) {      // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
+      // Dec 12 (L36, osaka 10 / 17, kelly 10: the overlay plate never gets wider than 92-98% of the frame, so growing the plate (card.w) changed nothing; the letters are fixed by the characters of the MAIN line): a long main line with a label breaks into two short lines that get the plate height, the label stays one small line
+      let mainN = lines.length;
+      if (C.sub && lines.length === 1) {
+        const sn0 = splitNum(lines[0]), ws0 = lines[0].split(" ");
+        if (sn0) { lines.length = 0; lines.push(sn0[0], sn0[1]); mainN = 2; }
+        else if (ws0.length > 1 && lines[0].length >= 7) {
+          let bi0 = -1, bm0 = 1e9; for (let i = 1; i < ws0.length; i++) { const m = Math.max(ws0.slice(0, i).join(" ").length, ws0.slice(i).join(" ").length); if (m < bm0) { bm0 = m; bi0 = i; } }
+          lines.splice(0, 1, ws0.slice(0, bi0).join(" "), ws0.slice(bi0).join(" ")); mainN = 2;
+        } else mainN = 1;
         const sw = C.sub.split(" ");      // Dec 12 (L34, osaka 10 / 17: a 12-17 character sub line is width-limited to 5.3-6.0% of the frame height (< 6%, card_small)): a long sub breaks into two balanced short lines (letters ~40% taller), the figure line keeps its size
-        let bi = -1, bm = 1e9; if (C.sub.length >= 10) for (let i = 1; i < sw.length; i++) { const m = Math.max(sw.slice(0, i).join(" ").length, sw.slice(i).join(" ").length); if (m < bm) { bm = m; bi = i; } }
+        let bi = -1, bm = 1e9; if (C.sub.length >= 10 && mainN === 1) for (let i = 1; i < sw.length; i++) { const m = Math.max(sw.slice(0, i).join(" ").length, sw.slice(i).join(" ").length); if (m < bm) { bm = m; bi = i; } }
         if (bi > 0) lines.push(sw.slice(0, bi).join(" "), sw.slice(bi).join(" ")); else lines.push(C.sub);
       }
-      const sz = (H - 140) / lines.length;
-      let left = C.shown === undefined ? 1e9 : C.shown;
+      const wts = lines.map((_, i) => (i < mainN ? (mainN === 1 ? 1.7 : 1.3) * (C.xl ? 1.15 : 1) : 0.7)), wsum = wts.reduce((a, b) => a + b, 0), avail = H - 140;
+      let left = C.shown === undefined ? 1e9 : C.shown, yy = 70;
       lines.forEach((ln, i) => {
-        const fs = fit(ln, W - 120, sz * (lines.length > 1 && i > 0 ? 0.62 : 0.82)), full = g.measureText(ln).width, x0 = W / 2 - full / 2;
+        const slot = (avail * wts[i]) / wsum, fs = fit(ln, W - 120, slot * (i < mainN ? 0.84 : 0.8)), full = g.measureText(ln).width, x0 = W / 2 - full / 2, cy = yy + slot / 2; yy += slot;
         const part = ln.slice(0, Math.max(0, Math.min(ln.length, Math.floor(left)))); left -= ln.length + 1;
         g.fillStyle = C.fg ?? "#b8f12a"; g.shadowColor = C.fg ?? "#b8f12a"; g.shadowBlur = 18; g.textAlign = "left";
-        g.fillText(part, x0, 70 + sz * (i + 0.5));
-        if (C.shown !== undefined && part.length > 0 && part.length < ln.length) g.fillRect(x0 + g.measureText(part).width + 6, 70 + sz * (i + 0.5) - fs * 0.4, 9, fs * 0.8);   // pen caret while it writes
+        g.fillText(part, x0, cy);
+        if (C.shown !== undefined && part.length > 0 && part.length < ln.length) g.fillRect(x0 + g.measureText(part).width + 6, cy - fs * 0.4, 9, fs * 0.8);   // pen caret while it writes
         g.textAlign = "center"; g.shadowBlur = 0;
       });
     } else if (kind === "screen") {
@@ -61,8 +69,13 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
         fit(sn[0], W - 220, hN * 0.9); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(sn[0], W / 2, y0 + hN / 2);
         fit(sn[1], W - 220, hW * 0.8); g.fillText(sn[1], W / 2, y0 + hN + hW / 2);
       } else {
-      const sz = (H - (C.sub ? 300 : 220)) / lines.length;
-      lines.forEach((ln, i) => { fit(ln, W - 220, sz * 0.8); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(ln, W / 2, (C.sub ? 230 : 110) + sz * (i + 0.5)); }); }
+      // Dec 12 (L36, kelly 10 "ALMOST 400" + label = 5.3%): a long single main line with a label breaks into two short lines (each ~40% taller)
+      if (C.sub && lines.length === 1 && lines[0].includes(" ") && lines[0].length >= 7) {
+        const ws0 = lines[0].split(" "); let bi0 = -1, bm0 = 1e9; for (let i = 1; i < ws0.length; i++) { const m = Math.max(ws0.slice(0, i).join(" ").length, ws0.slice(i).join(" ").length); if (m < bm0) { bm0 = m; bi0 = i; } }
+        if (bi0 > 0) lines.splice(0, 1, ws0.slice(0, bi0).join(" "), ws0.slice(bi0).join(" "));
+      }
+      const sz = (H - (C.sub ? 280 : 220)) / lines.length;
+      lines.forEach((ln, i) => { fit(ln, W - 200, sz * (lines.length > 1 && C.sub ? 0.88 : 0.8)); g.fillStyle = C.fg ?? "#3ee07a"; g.fillText(ln, W / 2, (C.sub ? 220 : 110) + sz * (i + 0.5)); }); }
     } else if (kind === "flip") {
       rr(14, 14, W - 14, H - 14, 30); g.fillStyle = "#ffffff"; g.fill(); ink(16);
       g.save(); rr(14, 14, W - 14, 200, 30); g.clip(); g.fillStyle = C.bg ?? "#e0343a"; g.fillRect(0, 0, W, 200); g.restore();

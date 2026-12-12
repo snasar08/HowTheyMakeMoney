@@ -1043,7 +1043,7 @@ const Inner: React.FC = () => {
     const hit = (a: number[], r: number[]) => Math.max(0, Math.min(a[2], r[2]) - Math.max(a[0], r[0])) * Math.max(0, Math.min(a[3], r[3]) - Math.max(a[1], r[1]));
     let top = 0.9;
     b.cardMs.forEach((m) => {
-      const { c: c9, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, ratio = Hh / W, wfMin = Math.min(0.92, CARD_TEXT_MIN / (ratio * asp * cardTextFrac(c9, W, Hh))), wf = Math.max(ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, wfMin);   // Dec 7 (Sam, Taylor: tiny cards): the number text is >= 6.2% of the frame height, so the plate is as wide as that needs
+      const { c: c9, W, Hh } = m.userData.card as { c: AhCard; W: number; Hh: number }, ratio = Hh / W, wfMin = Math.min(c9.xl ? 0.97 : 0.94, CARD_TEXT_MIN / (ratio * asp * cardTextFrac(c9, W, Hh))), wf = Math.max(ratio > 1 ? 0.42 : n > 1 ? 0.5 : 0.62, wfMin);   // Dec 7 (Sam, Taylor: tiny cards): the number text is >= 6.2% of the frame height, so the plate is as wide as that needs
       const fcx = fb ? (fb[0] + fb[2]) / 2 : 0, away = fcx > 0 ? -1 : 1;       // the side away from the face
       const slots: [number, number, number][] = [];       // [centre x, centre y, half-width]
       { const hc = wf * ratio * asp; slots.push([0, Math.min(0.66, top - hc), wf], [0, 0.92 - hc, wf], [0, 0.97 - hc, wf]); }
