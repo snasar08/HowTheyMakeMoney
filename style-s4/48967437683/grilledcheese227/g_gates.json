@@ -1,0 +1,40 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "object_buried",
+   "shot": 20,
+   "frame": 690,
+   "detail": "85% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 464,
+   "detail": "insert shows the same object as the earlier insert of shot 12 (height 0.238 / 0.238 m, width 0.63 / 0.63 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 690,
+   "detail": "insert shows the same object as the earlier insert of shot 19 (height 0.296 / 0.296 m, width 0.63 / 0.63 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
