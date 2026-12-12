@@ -1,0 +1,776 @@
+{
+ "fails": [],
+ "px_pairs": [
+  {
+   "i": 2,
+   "j": 0,
+   "ssim": 0.387,
+   "frame": 1.218,
+   "zone": 0.035,
+   "dr": 0.053,
+   "dang": 40.5
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "ssim": 0.463,
+   "frame": 1.667,
+   "zone": 0.595,
+   "dr": 0.167,
+   "dang": 21.5
+  },
+  {
+   "i": 3,
+   "j": 1,
+   "ssim": 0.265,
+   "frame": 1.985,
+   "zone": 0.438,
+   "dr": 0.131,
+   "dang": 1.5
+  },
+  {
+   "i": 4,
+   "j": 3,
+   "ssim": 0.395,
+   "frame": 0.85,
+   "zone": 0.466,
+   "dr": 0.083,
+   "dang": 25.0
+  },
+  {
+   "i": 5,
+   "j": 1,
+   "frame": 1.777,
+   "zone": 0.298,
+   "dr": 0.178,
+   "dang": 48.5
+  },
+  {
+   "i": 5,
+   "j": 3,
+   "ssim": 0.305,
+   "frame": 1.667,
+   "zone": 0.525,
+   "dr": 0.054,
+   "dang": 47.0
+  },
+  {
+   "i": 5,
+   "j": 4,
+   "ssim": 0.384,
+   "frame": 1.282,
+   "zone": 0.801,
+   "dr": 0.031,
+   "dang": 22.0
+  },
+  {
+   "i": 6,
+   "j": 2,
+   "frame": 1.198,
+   "zone": 0.328,
+   "dr": 0.106,
+   "dang": 22.5
+  },
+  {
+   "i": 6,
+   "j": 3,
+   "frame": 1.9,
+   "zone": 0.207,
+   "dr": 0.19,
+   "dang": 2.5
+  },
+  {
+   "i": 7,
+   "j": 6,
+   "ssim": 0.345,
+   "frame": 1.67,
+   "zone": 0.432,
+   "dr": 0.084,
+   "dang": 22.0
+  },
+  {
+   "i": 8,
+   "j": 4,
+   "frame": 0.474,
+   "zone": 0.538,
+   "dr": 0.047,
+   "dang": 34.5
+  },
+  {
+   "i": 8,
+   "j": 5,
+   "frame": 1.412,
+   "zone": 0.653,
+   "dr": 0.077,
+   "dang": 56.5
+  },
+  {
+   "i": 9,
+   "j": 6,
+   "frame": 1.899,
+   "zone": 0.285,
+   "dr": 0.19,
+   "dang": 0.5
+  },
+  {
+   "i": 9,
+   "j": 7,
+   "ssim": 0.5,
+   "frame": 1.159,
+   "zone": 0.604,
+   "dr": 0.116,
+   "dang": 21.5
+  },
+  {
+   "i": 10,
+   "j": 6,
+   "frame": 0.397,
+   "zone": 0.212,
+   "dr": 0.025,
+   "dang": 2.0
+  },
+  {
+   "i": 10,
+   "j": 7,
+   "frame": 1.272,
+   "zone": 0.478,
+   "dr": 0.106,
+   "dang": 20.0
+  },
+  {
+   "i": 10,
+   "j": 8,
+   "ssim": 0.127,
+   "frame": 2.747,
+   "zone": 0.566,
+   "dr": 0.275,
+   "dang": 9.0
+  },
+  {
+   "i": 10,
+   "j": 9,
+   "ssim": 0.328,
+   "frame": 2.098,
+   "zone": 0.59,
+   "dr": 0.21,
+   "dang": 1.5
+  },
+  {
+   "i": 11,
+   "j": 8,
+   "frame": 1.601,
+   "zone": 0.557,
+   "dr": 0.16,
+   "dang": 53.5
+  },
+  {
+   "i": 11,
+   "j": 9,
+   "ssim": 0.166,
+   "frame": 3.176,
+   "zone": 0.51,
+   "dr": 0.318,
+   "dang": 46.0
+  },
+  {
+   "i": 11,
+   "j": 10,
+   "ssim": 0.251,
+   "frame": 1.603,
+   "zone": 0.874,
+   "dr": 0.136,
+   "dang": 44.5
+  },
+  {
+   "i": 12,
+   "j": 9,
+   "frame": 0.602,
+   "zone": 0.641,
+   "dr": 0.0,
+   "dang": 8.0
+  },
+  {
+   "i": 12,
+   "j": 10,
+   "ssim": 0.397,
+   "frame": 2.098,
+   "zone": 0.5,
+   "dr": 0.21,
+   "dang": 6.5
+  },
+  {
+   "i": 12,
+   "j": 11,
+   "ssim": 0.397,
+   "frame": 3.176,
+   "zone": 0.446,
+   "dr": 0.318,
+   "dang": 38.0
+  },
+  {
+   "i": 13,
+   "j": 9,
+   "frame": 0.145,
+   "zone": 0.629,
+   "dr": 0.014,
+   "dang": 28.0
+  },
+  {
+   "i": 13,
+   "j": 10,
+   "frame": 2.207,
+   "zone": 0.65,
+   "dr": 0.221,
+   "dang": 29.5
+  },
+  {
+   "i": 13,
+   "j": 11,
+   "ssim": 0.481,
+   "frame": 3.271,
+   "zone": 0.579,
+   "dr": 0.327,
+   "dang": 74.0
+  },
+  {
+   "i": 13,
+   "j": 12,
+   "ssim": 0.57,
+   "frame": 0.748,
+   "zone": 0.741,
+   "dr": 0.014,
+   "dang": 36.0
+  },
+  {
+   "i": 14,
+   "j": 10,
+   "frame": 2.191,
+   "zone": 0.674,
+   "dr": 0.219,
+   "dang": 6.0
+  },
+  {
+   "i": 14,
+   "j": 11,
+   "frame": 1.958,
+   "zone": 0.657,
+   "dr": 0.096,
+   "dang": 50.5
+  },
+  {
+   "i": 15,
+   "j": 11,
+   "frame": 1.624,
+   "zone": 0.587,
+   "dr": 0.162,
+   "dang": 47.5
+  },
+  {
+   "i": 15,
+   "j": 12,
+   "frame": 1.854,
+   "zone": 0.645,
+   "dr": 0.185,
+   "dang": 9.5
+  },
+  {
+   "i": 15,
+   "j": 13,
+   "ssim": 0.323,
+   "frame": 1.966,
+   "zone": 0.731,
+   "dr": 0.197,
+   "dang": 26.5
+  },
+  {
+   "i": 16,
+   "j": 12,
+   "frame": 0.995,
+   "zone": 0.852,
+   "dr": 0.014,
+   "dang": 2.5
+  },
+  {
+   "i": 16,
+   "j": 13,
+   "frame": 0.247,
+   "zone": 0.778,
+   "dr": 0.0,
+   "dang": 38.5
+  },
+  {
+   "i": 16,
+   "j": 15,
+   "ssim": 0.377,
+   "frame": 1.966,
+   "zone": 0.664,
+   "dr": 0.197,
+   "dang": 12.0
+  },
+  {
+   "i": 17,
+   "j": 14,
+   "frame": 1.85,
+   "zone": 0.821,
+   "dr": 0.021,
+   "dang": 44.0
+  },
+  {
+   "i": 18,
+   "j": 15,
+   "frame": 1.966,
+   "zone": 0.652,
+   "dr": 0.197,
+   "dang": 52.5
+  },
+  {
+   "i": 18,
+   "j": 16,
+   "ssim": 0.562,
+   "frame": 0.25,
+   "zone": 0.693,
+   "dr": 0.0,
+   "dang": 40.5
+  },
+  {
+   "i": 18,
+   "j": 17,
+   "ssim": 0.225,
+   "frame": 4.042,
+   "zone": 0.39,
+   "dr": 0.404,
+   "dang": 11.5
+  },
+  {
+   "i": 19,
+   "j": 15,
+   "frame": 0.515,
+   "zone": 0.172,
+   "dr": 0.011,
+   "dang": 0.5
+  },
+  {
+   "i": 19,
+   "j": 16,
+   "frame": 1.875,
+   "zone": 0.276,
+   "dr": 0.188,
+   "dang": 11.5
+  },
+  {
+   "i": 19,
+   "j": 18,
+   "ssim": 0.17,
+   "frame": 1.875,
+   "zone": 0.241,
+   "dr": 0.188,
+   "dang": 52.0
+  },
+  {
+   "i": 20,
+   "j": 16,
+   "frame": 0.257,
+   "zone": 0.632,
+   "dr": 0.007,
+   "dang": 0.0
+  },
+  {
+   "i": 20,
+   "j": 18,
+   "ssim": 0.269,
+   "frame": 0.069,
+   "zone": 0.612,
+   "dr": 0.007,
+   "dang": 40.5
+  },
+  {
+   "i": 20,
+   "j": 19,
+   "ssim": 0.425,
+   "frame": 1.818,
+   "zone": 0.469,
+   "dr": 0.182,
+   "dang": 11.5
+  },
+  {
+   "i": 21,
+   "j": 17,
+   "frame": 0.438,
+   "zone": 0.271,
+   "dr": 0.044,
+   "dang": 55.5
+  },
+  {
+   "i": 21,
+   "j": 18,
+   "frame": 4.303,
+   "zone": 0.542,
+   "dr": 0.43,
+   "dang": 67.0
+  },
+  {
+   "i": 22,
+   "j": 18,
+   "frame": 0.25,
+   "zone": 0.429,
+   "dr": 0.003,
+   "dang": 46.0
+  },
+  {
+   "i": 22,
+   "j": 19,
+   "frame": 1.847,
+   "zone": 0.452,
+   "dr": 0.185,
+   "dang": 6.0
+  },
+  {
+   "i": 22,
+   "j": 20,
+   "ssim": 0.634,
+   "frame": 0.242,
+   "zone": 0.654,
+   "dr": 0.003,
+   "dang": 5.5
+  },
+  {
+   "i": 23,
+   "j": 22,
+   "ssim": 0.259,
+   "frame": 3.592,
+   "zone": 0.089,
+   "dr": 0.092,
+   "dang": 42.0
+  }
+ ],
+ "px_fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 437,
+   "detail": "looks like shot 7: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 638,
+   "detail": "looks like shot 11: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 837,
+   "detail": "looks like shot 16: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 22,
+   "frame": 986,
+   "detail": "looks like shot 20: SSIM 0.63 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 12,
+   "frame": 588,
+   "detail": "same background zone, size class and facing as shot 9: background palette 0.64 > 0.62, head size 0.14 vs 0.14, facing 44.5 vs 52.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 16,
+   "frame": 763,
+   "detail": "same background zone, size class and facing as shot 12: background palette 0.85 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 44.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 20,
+   "frame": 907,
+   "detail": "same background zone, size class and facing as shot 16: background palette 0.63 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 42.0 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 22,
+   "frame": 986,
+   "detail": "same background zone, size class and facing as shot 20: background palette 0.65 > 0.62, head size 0.14 vs 0.14, facing 47.5 vs 42.0 deg"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 4,
+   "frame": 232,
+   "detail": "his head sits where it did in shot 3 (centre -0.26,0.36 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 12,
+   "frame": 588,
+   "detail": "his head sits where it did in shot 9 (centre -0.19,-0.04 vs -0.31,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 13,
+   "frame": 638,
+   "detail": "his head sits where it did in shot 12 (centre -0.34,-0.05 vs -0.19,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 16,
+   "frame": 763,
+   "detail": "his head sits where it did in shot 13 (centre -0.39,-0.05 vs -0.34,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 18,
+   "frame": 837,
+   "detail": "his head sits where it did in shot 16 (centre -0.43,-0.05 vs -0.39,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 20,
+   "frame": 907,
+   "detail": "his head sits where it did in shot 18 (centre -0.44,-0.04 vs -0.43,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 22,
+   "frame": 986,
+   "detail": "his head sits where it did in shot 20 (centre -0.48,-0.04 vs -0.44,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+  }
+ ],
+ "px_repaired": [],
+ "px_repair_log": [
+  {
+   "pass": 0,
+   "shot": null,
+   "status": "no time: 483 s left, a preview page of 13 shots x 3 candidates needs 549 s"
+  }
+ ],
+ "px_stats": {
+  "enabled": true,
+  "before": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 2,
+     "frame": 127,
+     "detail": "looks like shot 1: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 9,
+     "frame": 437,
+     "detail": "looks like shot 7: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 13,
+     "frame": 638,
+     "detail": "looks like shot 11: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 18,
+     "frame": 837,
+     "detail": "looks like shot 16: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 22,
+     "frame": 986,
+     "detail": "looks like shot 20: SSIM 0.63 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 12,
+     "frame": 588,
+     "detail": "same background zone, size class and facing as shot 9: background palette 0.64 > 0.62, head size 0.14 vs 0.14, facing 44.5 vs 52.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 16,
+     "frame": 763,
+     "detail": "same background zone, size class and facing as shot 12: background palette 0.85 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 44.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 20,
+     "frame": 907,
+     "detail": "same background zone, size class and facing as shot 16: background palette 0.63 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 42.0 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 22,
+     "frame": 986,
+     "detail": "same background zone, size class and facing as shot 20: background palette 0.65 > 0.62, head size 0.14 vs 0.14, facing 47.5 vs 42.0 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 4,
+     "frame": 232,
+     "detail": "his head sits where it did in shot 3 (centre -0.26,0.36 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 12,
+     "frame": 588,
+     "detail": "his head sits where it did in shot 9 (centre -0.19,-0.04 vs -0.31,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 13,
+     "frame": 638,
+     "detail": "his head sits where it did in shot 12 (centre -0.34,-0.05 vs -0.19,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 16,
+     "frame": 763,
+     "detail": "his head sits where it did in shot 13 (centre -0.39,-0.05 vs -0.34,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 18,
+     "frame": 837,
+     "detail": "his head sits where it did in shot 16 (centre -0.43,-0.05 vs -0.39,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 20,
+     "frame": 907,
+     "detail": "his head sits where it did in shot 18 (centre -0.44,-0.04 vs -0.43,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 22,
+     "frame": 986,
+     "detail": "his head sits where it did in shot 20 (centre -0.48,-0.04 vs -0.44,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    }
+   ],
+   "frames": 24,
+   "of": 24,
+   "seconds": 239.2,
+   "per_frame": 12.18,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "after": {
+   "fails": [
+    {
+     "rule": "repeated_shot",
+     "shot": 2,
+     "frame": 127,
+     "detail": "looks like shot 1: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 9,
+     "frame": 437,
+     "detail": "looks like shot 7: SSIM 0.50 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 13,
+     "frame": 638,
+     "detail": "looks like shot 11: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 18,
+     "frame": 837,
+     "detail": "looks like shot 16: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "repeated_shot",
+     "shot": 22,
+     "frame": 986,
+     "detail": "looks like shot 20: SSIM 0.63 > 0.45 (32x57 grayscale middle frames)"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 12,
+     "frame": 588,
+     "detail": "same background zone, size class and facing as shot 9: background palette 0.64 > 0.62, head size 0.14 vs 0.14, facing 44.5 vs 52.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 16,
+     "frame": 763,
+     "detail": "same background zone, size class and facing as shot 12: background palette 0.85 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 44.5 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 20,
+     "frame": 907,
+     "detail": "same background zone, size class and facing as shot 16: background palette 0.63 > 0.62, head size 0.14 vs 0.14, facing 42.0 vs 42.0 deg"
+    },
+    {
+     "rule": "same_zone",
+     "shot": 22,
+     "frame": 986,
+     "detail": "same background zone, size class and facing as shot 20: background palette 0.65 > 0.62, head size 0.14 vs 0.14, facing 47.5 vs 42.0 deg"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 4,
+     "frame": 232,
+     "detail": "his head sits where it did in shot 3 (centre -0.26,0.36 vs -0.33,0.19; size 0.24 vs 0.22): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 12,
+     "frame": 588,
+     "detail": "his head sits where it did in shot 9 (centre -0.19,-0.04 vs -0.31,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 13,
+     "frame": 638,
+     "detail": "his head sits where it did in shot 12 (centre -0.34,-0.05 vs -0.19,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 16,
+     "frame": 763,
+     "detail": "his head sits where it did in shot 13 (centre -0.39,-0.05 vs -0.34,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 18,
+     "frame": 837,
+     "detail": "his head sits where it did in shot 16 (centre -0.43,-0.05 vs -0.39,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 20,
+     "frame": 907,
+     "detail": "his head sits where it did in shot 18 (centre -0.44,-0.04 vs -0.43,-0.05; size 0.14 vs 0.14): within 10% position and 10% size"
+    },
+    {
+     "rule": "same_framing",
+     "shot": 22,
+     "frame": 986,
+     "detail": "his head sits where it did in shot 20 (centre -0.48,-0.04 vs -0.44,-0.04; size 0.14 vs 0.14): within 10% position and 10% size"
+    }
+   ],
+   "frames": 24,
+   "of": 24,
+   "seconds": 239.2,
+   "per_frame": 12.18,
+   "scale": "0.1",
+   "skipped": null
+  },
+  "seconds": 239.4,
+  "stats": {
+   "frames": 48,
+   "sec": 584.8,
+   "pages": 3,
+   "cached": 0
+  },
+  "error": null,
+  "reverted": []
+ }
+}
