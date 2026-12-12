@@ -1,0 +1,353 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 6 frames: bundle 33.2s, page+frames 119.7s
+planpix 8 frames: bundle 39.5s, page+frames 137.2s
+planpix 8 frames: bundle 36.7s, page+frames 145.3s
+bundle 6.8s
+bundle 7.0s
+bundle 7.1s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 10 37.1s
+still 14 37.1s
+still 10 37.5s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 33 36.6s
+still 25 37.7s
+still 24 37.6s
+still 50 30.1s
+still 54 34.4s
+still 67 36.6s
+still 64 28.6s
+still 70 35.3s
+still 83 40.1s
+still 93 37.9s
+still 103 29.8s
+still 112 43.6s
+still 123 30.3s
+still 109 36.7s
+still 128 38.9s
+still 159 34.0s
+still 141 37.7s
+still 178 32.4s
+still 157 38.0s
+still 157 34.6s
+still 215 37.7s
+still 173 38.8s
+still 189 34.2s
+still 235 39.5s
+still 205 35.4s
+still 202 41.8s
+still 272 28.3s
+still 237 37.8s
+still 218 41.1s
+still 292 28.6s
+bundle 13.6s
+still 253 34.9s
+still 246 31.6s
+still 13 26.8s
+still 260 24.9s
+still 31 16.4s
+still 65 15.5s
+still 83 15.7s
+still 109 17.0s
+still 114 16.8s
+still 130 13.7s
+still 142 13.7s
+[shot_search] round 0: 22 candidates (22 rendered, 0 cached, 0 failed, 0 skipped by the clock; 750 s, 33.1 s a still), unresolved [0, 2, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+[shot_search]   why: {"0": ["card_small", "card_small"], "2": ["object_cut"], "6": ["idle", "idle", "repeated_shot"], "7": ["idle"], "8": ["idle", "idle", "repeated_shot"], "9": ["idle"], "10": ["wall_text_partial", "repeated_shot"], "12": ["idle", "idle"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"], "18": ["card_small", "card_small"], "19": ["repeated_shot"], "20": ["repeated_shot"]}
+planpix 3 frames: bundle 0.7s, page+frames 13.2s
+bundle 6.7s
+bundle 6.9s
+bundle 7.6s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 10 36.4s
+still 14 36.2s
+still 12 37.1s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 28 34.0s
+still 33 34.6s
+still 24 39.6s
+still 60 36.3s
+still 66 36.7s
+still 53 37.2s
+still 76 37.3s
+still 81 36.7s
+still 71 39.0s
+still 108 35.4s
+still 108 41.6s
+still 102 37.2s
+still 124 37.7s
+still 116 39.2s
+still 122 42.1s
+still 148 29.8s
+still 151 33.1s
+still 145 36.6s
+still 153 29.9s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 169 32.5s
+still 161 39.5s
+still 174 40.5s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 200 28.7s
+still 193 27.6s
+still 214 28.1s
+still 193 38.4s
+still 209 29.1s
+still 243 40.3s
+still 241 37.9s
+still 226 43.6s
+still 259 38.4s
+still 257 37.1s
+still 241 37.5s
+[shot_search] round 1: 21 candidates (40 rendered, 0 cached, 0 failed, 3 skipped by the clock; 1216 s, 34.8 s a still), unresolved [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+[shot_search]   why: {"2": ["object_cut"], "6": ["idle", "idle"], "7": ["idle"], "8": ["idle", "idle", "repeated_shot"], "9": ["idle"], "10": ["wall_text_partial"], "11": ["repeated_shot"], "12": ["idle", "idle"], "13": ["repeated_shot"], "14": ["repeated_shot"], "15": ["repeated_shot"], "16": ["repeated_shot"], "17": ["repeated_shot"], "18": ["card_small", "card_small", "repeated_shot"], "19": ["repeated_shot"]}
+[shot_search] {"changed": [0, 6, 12, 13, 14, 15, 20], "unresolved": [2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "rounds": 2, "stopped": "deadline in round 1: 21 of 98 candidates affordable (worst shots first)", "failing": [2, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18], "renders": 40, "cached": 0, "failed": 0, "skipped": 3, "seconds": 1215.7, "per_still": 34.8}
+[budget] search done: 1216 s of 1920 s
+planpix 6 frames: bundle 0.7s, page+frames 48.7s
+[plan_pix] 22 previews of 22 shots in 49.8 s (14.97 s a frame): repeated_shot at plan time [3, 8, 13, 14, 15, 16, 17], near [(13, 3, 34.73), (16, 13, 34.94), (13, 2, 35.15), (19, 5, 35.51)]
+[plan_pix] repaired []; repeated_shot at plan time now [3, 8, 13, 14, 15, 16, 17]
+[budget] plan check done: 1266 s of 1920 s
+bundle 6.7s
+bundle 7.4s
+bundle 7.5s
+still 602 29.2s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 302 36.9s
+still 2 38.3s
+still 1502 40.1s
+still 1202 34.4s
+still 902 37.3s
+still 2402 28.6s
+still 1802 36.6s
+still 2102 40.6s
+still 3302 35.7s
+still 3002 37.2s
+still 2702 39.8s
+still 4202 37.1s
+still 3902 33.8s
+still 3602 32.5s
+still 4502 12.2s
+[scan_fix] {"scanned": 16, "moved": [2, 6, 12, 13], "camera": [], "unresolved": [], "renders": 16}
+[budget] scan fix done: 1471 s of 1920 s
+bundle 6.6s
+bundle 7.2s
+bundle 7.6s
+still 54 37.8s
+still 10 40.1s
+still 25 40.5s
+still 123 31.8s
+still 103 32.3s
+still 70 37.8s
+still 215 37.1s
+still 178 36.0s
+still 159 37.4s
+still 292 34.0s
+still 272 33.5s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 39.8s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 39.9s
+still 382 43.1s
+still 329 38.9s
+still 427 44.1s
+still 443 43.5s
+still 398 43.4s
+still 488 40.8s
+still 517 41.8s
+still 472 40.0s
+still 561 35.7s
+still 575 38.8s
+still 533 42.5s
+still 642 33.6s
+still 616 42.9s
+still 602 43.6s
+still 701 41.8s
+still 685 40.4s
+still 656 32.5s
+still 781 33.2s
+still 749 37.5s
+still 733 38.5s
+still 845 37.6s
+still 829 39.2s
+still 797 36.8s
+still 930 35.0s
+still 896 40.9s
+still 878 37.0s
+still 979 31.7s
+still 974 27.8s
+still 948 30.5s
+still 1007 23.8s
+still 995 21.6s
+[gates] round 1 not started: 571 s a round, 718 s left on the job clock
+bundle 4.1s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 159 13.9s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 178 13.9s
+[verify] shot 3 candidate 0: clean (35 s)
+bundle 4.1s
+still 642 15.4s
+still 656 16.4s
+[verify] shot 13 candidate 0: repeats / fails ['repeated_shot'] (39 s)
+bundle 4.2s
+still 642 12.8s
+still 656 13.0s
+[verify] shot 13 candidate 1: clean (33 s)
+bundle 4.2s
+still 685 16.4s
+still 701 16.3s
+[verify] shot 14 candidate 0: repeats / fails ['repeated_shot'] (40 s)
+bundle 4.1s
+still 685 16.4s
+still 701 15.8s
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (40 s)
+bundle 4.1s
+still 685 16.1s
+still 701 16.5s
+[verify] shot 14 candidate 2: repeats / fails ['repeated_shot'] (40 s)
+bundle 4.2s
+still 685 17.4s
+still 701 16.7s
+[verify] shot 14 candidate 3: repeats / fails [] (42 s)
+bundle 4.2s
+still 685 15.4s
+still 701 15.7s
+[verify] shot 14 candidate 4: repeats / fails ['repeated_shot'] (39 s)
+bundle 4.1s
+still 733 14.4s
+still 749 15.0s
+[verify] shot 15 candidate 0: repeats / fails ['repeated_shot'] (37 s)
+bundle 4.1s
+still 733 14.7s
+still 749 15.2s
+[verify] shot 15 candidate 1: repeats / fails ['repeated_shot'] (38 s)
+[gates] verify re-judged the verdict: shots [3, 13] verified clean on a real render; 16 fails left
+[budget] gate done: 2448 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 25,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 398,
+   "detail": "motion 0.128 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0.02 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 472,
+   "detail": "motion 0.165 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "face cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "face cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 10,
+   "frame": 533,
+   "detail": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "partial": 1
+   }
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 11,
+   "frame": 551,
+   "detail": "shot 11 plays act 'sing_stage' right after shot 10 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 443,
+   "detail": "shot 8 looks like shot 7: blurred-picture difference 22.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 10: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 749,
+   "detail": "shot 15 looks like shot 10: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 1: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 34.6,
+  "hero_pct_median": 57.349999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.07,
+  "jersey_colour_fails": 0
+ }
+}

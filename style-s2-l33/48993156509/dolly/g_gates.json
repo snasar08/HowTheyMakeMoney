@@ -1,0 +1,299 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 25,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 398,
+   "detail": "motion 0.128 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0.02 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 472,
+   "detail": "motion 0.165 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "face cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "face cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 10,
+   "frame": 533,
+   "detail": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "partial": 1
+   }
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 11,
+   "frame": 551,
+   "detail": "shot 11 plays act 'sing_stage' right after shot 10 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 443,
+   "detail": "shot 8 looks like shot 7: blurred-picture difference 22.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 10: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 749,
+   "detail": "shot 15 looks like shot 10: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 1: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 34.6,
+  "hero_pct_median": 57.349999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0.07,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_adjacent": [
+     11
+    ],
+    "card_small": [
+     0
+    ],
+    "idle": [
+     7,
+     8,
+     9,
+     12
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     3,
+     8,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "wall_text_partial": [
+     10
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 10: wall text half visible, hidden for this shot",
+  "shot 2: insert object cut by the frame - camera variant 3",
+  "shot 3: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 8: repeated picture - moved to the zone 'bus' of his world",
+  "shot 13: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 14: repeated picture - moved to the zone 'bus' of his world",
+  "shot 15: repeated picture - moved to the zone 'studio' of his world",
+  "shot 16: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 17: repeated picture - moved to the zone 'bus' of his world",
+  "shot 7: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 8: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 9: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 12: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 3: the fix is undone - it would break plan rule 'look_repeat' at shot 3",
+  "shot 13: the fix is undone - it would break plan rule 'act_run_look' at shot 13",
+  "shot 14: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+  "shot 3: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 13: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 14: verified on a real render, candidate 3 kept (still repeats / fails: the best of 5)",
+  "shot 15: no time to verify more candidates",
+  "shot 15: verified on a real render, candidate 0 kept (still repeats / fails: the best of 2)",
+  "shot 16: no time to verify more candidates",
+  "shot 17: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  3,
+  13
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 10,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 0,
+   "frame": 25,
+   "detail": "card text is 0.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 7,
+   "frame": 398,
+   "detail": "motion 0.128 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "motion 0.07 m / 0.6 s, body 0 m, hands 0.02 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 472,
+   "detail": "motion 0.165 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "face cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "face cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wall_text_partial",
+   "shot": 10,
+   "frame": 533,
+   "detail": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "partial": 1
+   }
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 11,
+   "frame": 551,
+   "detail": "shot 11 plays act 'sing_stage' right after shot 10 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 3,
+   "frame": 178,
+   "detail": "shot 3 looks like shot 0: blurred-picture difference 33.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 443,
+   "detail": "shot 8 looks like shot 7: blurred-picture difference 22.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 656,
+   "detail": "shot 13 looks like shot 0: blurred-picture difference 27.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 10: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 749,
+   "detail": "shot 15 looks like shot 10: blurred-picture difference 27.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 33.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 1: blurred-picture difference 30.7 (< 34.0)"
+  }
+ ]
+}
