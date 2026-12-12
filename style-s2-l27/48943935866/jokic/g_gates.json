@@ -1,0 +1,179 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 217,
+   "detail": "motion 0.142 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 235,
+   "detail": "motion 0.108 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 402,
+   "detail": "face cut: arms 0.774 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 418,
+   "detail": "face cut: arms 0.125 m / 0.6 s (body-relative), body 0 m, hands 0.63 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 536,
+   "detail": "motion 0 m / 0.6 s, body 0.51 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 552,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.06 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 552,
+   "detail": "a popup covers 50% of his face (card [-0.157, 0.249, 0.862, 0.651], face [-0.412, 0.136, 0.368, 0.575])"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 813,
+   "detail": "motion 0.03 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 17,
+   "frame": 818,
+   "detail": "motion 0.04 m / 0.6 s"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 235,
+   "detail": "shot 4 looks like shot 0: blurred-picture difference 32.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 33.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 463,
+   "detail": "shot 9 looks like shot 0: blurred-picture difference 22.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 32.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 29,
+  "hero_pct_median": 64.69999999999999,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 8,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     4,
+     8,
+     9,
+     11,
+     17
+    ],
+    "repeated_shot": [
+     3,
+     5,
+     12,
+     15
+    ],
+    "sit_idle": [
+     13
+    ],
+    "text_off_screen": [
+     9
+    ]
+   },
+   "autofix": [
+    "shot 9: pull back for the text panel (k 1.15)",
+    "shot 13: seated act, camera nearer and square on the paper (k 0.576)",
+    "shot 3: repeated picture - moved to the zone 'gym' of his world",
+    "shot 5: repeated picture - moved to the zone 'field' of his world",
+    "shot 12: repeated picture - moved to the zone 'gym' of his world",
+    "shot 15: repeated picture - moved to the zone 'gym' of his world",
+    "shot 4: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 11: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 17: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 11: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 8: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 3: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 9: IDLE - the act changes to 'stamp_papers' (the start could not cure it without breaking a plan rule)",
+    "shot 11: IDLE - the act changes to 'layup' (the start could not cure it without breaking a plan rule)",
+    "shot 3: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 5: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 12: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 15: verified on a real render, candidate 2 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_covered": [
+     11
+    ],
+    "idle": [
+     4,
+     8,
+     11,
+     17
+    ],
+    "repeated_shot": [
+     4,
+     5,
+     9,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
