@@ -1,0 +1,241 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 602,
+   "detail": "his face reads luma 39 (< 42) on a background of 123: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 616,
+   "detail": "his face reads luma 34 (< 42) on a background of 122: too dark to read in this zone's light"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 781,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 797,
+   "detail": "in this wide picture he is 37% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 103,
+   "detail": "the product touches or leaves the frame edge [-1.019, -0.693, 0.47, 0.64]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-1.097, -0.729, 0.449, 0.669]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 30.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 2: blurred-picture difference 31.0 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 55.9,
+  "hero_pct_median": 70.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.171,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     1
+    ],
+    "face_dark": [
+     12
+    ],
+    "hero_tiny": [
+     16
+    ],
+    "idle": [
+     1,
+     8
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     9,
+     16,
+     17
+    ],
+    "wide_repeat": [
+     11
+    ]
+   },
+   "autofix": [
+    "shot 1: back view, camera yaw 0.0",
+    "shot 16: wide picture camera nearer / straighter (k 0.8, a -0.252) - tiny hero or filmed from behind",
+    "shot 2: insert object cut by the frame - camera variant 3",
+    "shot 9: repeated picture - moved to the zone 'studio' of his world",
+    "shot 16: repeated picture - moved to the zone 'bus' of his world",
+    "shot 17: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 12: face too dark in the zone light - moved to the zone 'stage'",
+    "shot 11: repeated wide - the next unused camera variant {'a': 0.42, 'k': 1.0, 'h': 1.0, 'sx': 0.0}",
+    "shot 1: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+    "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 8: the fix is undone - it would break plan rule 'act_type_repeat' at shot 8",
+    "shot 11: the fix is undone - it would break plan rule 'pic_framing' at shot 11",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 18",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)",
+    "shot 17: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_dark": [
+     12
+    ],
+    "hero_tiny": [
+     16
+    ],
+    "idle": [
+     8
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     9,
+     16,
+     17
+    ],
+    "wide_repeat": [
+     11
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 16: wide picture camera nearer / straighter (k 0.822, a -0.252) - tiny hero or filmed from behind",
+  "shot 2: insert object cut by the frame - camera variant 1",
+  "shot 9: repeated picture - moved to the zone 'studio' of his world",
+  "shot 16: repeated picture - moved to the zone 'bus' of his world",
+  "shot 17: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 12: face too dark in the zone light - moved to the zone 'stage'",
+  "shot 11: repeated wide - the next unused camera variant {'a': 0.42, 'k': 1.0, 'h': 1.0, 'sx': 0.0}",
+  "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 8: the fix is undone - it would break plan rule 'act_type_repeat' at shot 8",
+  "shot 11: the fix is undone - it would break plan rule 'pic_framing' at shot 11",
+  "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 18",
+  "shot 9: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 16: verified on a real render, candidate 0 kept (still repeats / fails: the best of 5)",
+  "shot 17: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)"
+ ],
+ "verified_fixed": [
+  9
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 602,
+   "detail": "his face reads luma 39 (< 42) on a background of 123: too dark to read in this zone's light"
+  },
+  {
+   "rule": "face_dark",
+   "shot": 12,
+   "frame": 616,
+   "detail": "his face reads luma 34 (< 42) on a background of 122: too dark to read in this zone's light"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 781,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 797,
+   "detail": "in this wide picture he is 37% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 103,
+   "detail": "the product touches or leaves the frame edge [-1.019, -0.693, 0.47, 0.64]"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-1.097, -0.729, 0.449, 0.669]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 488,
+   "detail": "shot 9 looks like shot 0: blurred-picture difference 30.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 30.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 2: blurred-picture difference 31.0 (< 34.0)"
+  }
+ ]
+}
