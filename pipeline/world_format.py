@@ -58,6 +58,7 @@ COMPANIES = [
     (r"oreo|mondelez", dict(text="OREO", cols=["#0b3c8f", "#ffffff", "#2a1a14"], prop="cookie", hq="factory", sky=["#3a6fd0", "#e0ecff"], tod="day", stars=False, sun="#fff7e0")),
     (r"nba|basketball", dict(text="NBA TEAM", cols=["#1d428a", "#c8102e", "#ffffff"], prop="coin", hq="office", sky=["#10205a", "#ff9f6a"], tod="dusk", stars=False, sun="#ffe0b0")),
 ]
+HQ_DETAILS = {"jars", "sorter", "conveyor", "screens", "racks", "helipad", "flag", "antenna", "trophy"}      # worldpic.ts hqDetail cases (anything else must be a library prop)
 HQ_KINDS = ("office", "factory", "studio", "lab", "store")
 DEFAULT_THEME = dict(sky=["#10264f", "#9fc7ff"], pad="#3b6a8a", rim="#ffd23f", acc=["#ffd23f", "#ff6b6b", "#4dd2ff", "#8affb0"], tod="day", stars=False,
                      deco=["trees", "clouds", "crystals"], prop="box", sun="#fff4dc", land=["house"])
@@ -66,7 +67,8 @@ LANDMARKS = [(r"\bearth|planet|globe\b", "globe"), (r"\brocket|space station|orb
              (r"\bsatellites?\b", "satellite"), (r"\brollercoaster|theme park\b", "rollercoaster")]
 PROP_WORDS = [(r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
               (r"m&m|\bcandy|candies\b", "candy"), (r"\bcards?\b", "card"), (r"\bcoins?|dollars?|bills?\b", "coin"), (r"\bswitch(?:es)?|consoles?\b", "console"),
-              (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle")]
+              (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle"),
+              (r"\bsneakers?|shoes?|kicks|chucks?\b", "sneaker"), (r"hot wheels|toy cars?|matchbox", "toycar")]
 
 
 def _hash(s: str) -> int:
@@ -215,7 +217,7 @@ def r0(ho: float) -> float:
 
 
 # props a brand block may name (worldpic.ts PROPS + the things library): anything else is a missing part
-PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu", "crayon", "bottle"} | set(PART_ACTS)
+PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu", "crayon", "bottle", "sneaker", "toycar"} | set(PART_ACTS)
 ALIASES = {"space station": "satellite", "nintendo switch": "handheld", "switch": "handheld", "hybrid console": "handheld", "handheld console": "handheld", "tablet console": "handheld"}
 PIC_RULES = [(r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
              (r"pile|mountain|heap|sold|bake|billion|million|made|factory output", "pile"), (r"line|row|road|queue|stretch|path|chain", "line"),
@@ -480,7 +482,7 @@ def scale_class(qv: float) -> str:
 # round 7 (Sam's eye check of lego6: empty forearms floating beside a tower / truck / mountain / rocket): a forearm insert shows the hero HANDLING a small object, so the planner may cut an insert only
 # for an object smaller than INSERT_MAX_CM; every big payoff (tower, truck, mountain, rocket, factory) gets a wide / medium shot with the hero acting beside it
 INSERT_MAX_CM = 40.0
-PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0, "crayon": 9.0, "bottle": 20.0}      # real size of one story prop
+PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0, "crayon": 9.0, "bottle": 20.0, "sneaker": 30.0, "toycar": 7.5}      # real size of one story prop
 SMALL_PICS = {"line"}      # pictures whose insert is ONE item of the row held in both hands (worldpic.ts Piece.grip)
 
 
@@ -572,6 +574,9 @@ def lint_world(script: dict) -> list:
     text = " ".join(str(e.get("text", "")) for e in sc)
     seen = set()
     miss = missing_parts(script) + missing_parts(lines)
+    bad_det = [str(d).lower() for d in ((script.get("brand") or {}).get("hq_details") or []) if isinstance(d, str) and str(d).lower() not in HQ_DETAILS | PROP_NAMES]      # Dec 12 (w39, converse270: hq_details "shelves" threw "missing library part" at the first still, lint passed it): a detail is one of the HQ pieces or a library prop
+    if bad_det:
+        errs.append("world: unknown brand.hq_details (no such HQ piece or library prop): " + ", ".join(sorted(set(bad_det))) + " -> use one of " + ", ".join(sorted(HQ_DETAILS)))
     if miss:
         errs.append("world: MISSING library parts (no generic prop or act is used): " + ", ".join(sorted(set(miss))) + " -> build each as a procedural part + act in worldpic.ts (PART_ACTS here) and test it with stills + the probe; nearest existing parts: " + "; ".join(f"{m} ~ {', '.join(nearest_parts(m))}" for m in sorted(set(miss))))
     for i, ln in enumerate(lines):

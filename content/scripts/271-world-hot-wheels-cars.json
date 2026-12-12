@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "271",
+  "slug": "world-hot-wheels-cars",
+  "company": "Mattel",
+  "title": "Hot Wheels Makes 22 Toy Cars Every Second",
+  "name_card": "What if you counted every Hot Wheels car",
+  "name_sub": "Mattel, Hot Wheels per second",
+  "description": "What if you counted every Hot Wheels car Mattel makes? Mattel's Hot Wheels head Roberto Stanichi said the company makes and sells 22.5 Hot Wheels toys per second, about 709 million cars a year (Philadelphia Inquirer, Dec 2024). Our math: 22.5 x 60 = 1,350 a minute. 709,000,000 x 7.5 cm (an assumed length for one car) = 53,175,000 m = about 53,000 km, a bit more than once around the Earth (40,075 km). A made-up way to picture a yearly number.\n\nSources:\n- Philadelphia Inquirer: Hot Wheels (22.5 per second, about 709 million a year): https://www.inquirer.com/business/hot-wheels-collectors-nostagia-toys-mattel-20241227.html\n\n#shorts #hotwheels #mattel #whatif #howtheymakemoney",
+  "tags": [
+    "hotwheels",
+    "mattel",
+    "toys",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you roll a toy car, remember:",
+  "cta": "Red car or blue car? Pick one.",
+  "cta_question": "Red car or blue car?",
+  "first_comment": "My vote: red. Red car or blue car? 👇",
+  "hud_label": "HOT WHEELS PER YEAR",
+  "hero": {
+    "skin": "f1c27d",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "0057b8",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Mattel makes about 22 Hot Wheels cars every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "giant clock",
+          "move": "push",
+          "card": {
+            "text": "22.5 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is about 1,350 toy cars in one minute.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "garage",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "garage",
+          "mood": "nervous",
+          "things": [],
+          "view": "ms",
+          "picture": "tower of toy cars",
+          "move": "pullout",
+          "card": {
+            "text": "1,350 A MINUTE",
+            "kind": "screen",
+            "sub": "EVERY MINUTE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 709 million toy cars in one year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "dazed",
+          "things": [],
+          "view": "cu",
+          "picture": "pile of toy cars",
+          "move": "push",
+          "card": {
+            "text": "709 MILLION",
+            "kind": "screen",
+            "sub": "CARS A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Park them nose to tail, and the line is 53,000 kilometers long.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "row of toy cars stretching away",
+          "move": "fly",
+          "card": {
+            "text": "53,000 KM",
+            "kind": "screen",
+            "sub": "NOSE TO TAIL"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is farther than all the way around the Earth.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of toy cars round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "1.3 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Philadelphia Inquirer: Hot Wheels (22.5 per second, about 709 million a year)",
+      "url": "https://www.inquirer.com/business/hot-wheels-collectors-nostagia-toys-mattel-20241227.html"
+    }
+  ],
+  "brand": {
+    "name": "Hot Wheels",
+    "colors": [
+      "#e4002b",
+      "#ffd100",
+      "#0057b8",
+      "#ffffff"
+    ],
+    "props": [
+      "toycar"
+    ],
+    "wall_text": [
+      "HOT WHEELS",
+      "MATTEL"
+    ],
+    "hq": "factory",
+    "centerpiece": "toycar",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

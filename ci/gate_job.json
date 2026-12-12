@@ -1,14 +1,6 @@
 {
  "reels": [
   {
-   "name": "redbull",
-   "props": "ci/gate_props/redbull.json"
-  },
-  {
-   "name": "switch",
-   "props": "ci/gate_props/switch.json"
-  },
-  {
    "name": "mms",
    "props": "ci/gate_props/mms.json"
   },
@@ -17,12 +9,20 @@
    "props": "ci/gate_props/hersheys.json"
   },
   {
+   "name": "heinz",
+   "props": "ci/gate_props/heinz.json"
+  },
+  {
    "name": "crayola",
    "props": "ci/gate_props/crayola.json"
   },
   {
-   "name": "heinz",
-   "props": "ci/gate_props/heinz.json"
+   "name": "converse",
+   "props": "ci/gate_props/converse.json"
+  },
+  {
+   "name": "hotwheels",
+   "props": "ci/gate_props/hotwheels.json"
   }
  ],
  "prefix": "gate_out/g_",

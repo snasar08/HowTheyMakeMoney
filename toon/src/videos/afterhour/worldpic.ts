@@ -95,6 +95,15 @@ const PROPS: Record<string, PropFn> = {
   bottle: (c, k) => { const g = new THREE.Group(), body = c[k % c.length] === "#ffffff" ? c[0] : c[k % c.length], pale = c.find((x) => x !== body && lum(x) > 0.7) ?? "#f4f0e6", acc = c.find((x) => x !== body && x !== pale && lum(x) <= 0.7) ?? "#2e7d32";
     cy(g, 0.3, 0.3, 0.72, T(body), 0, 0.36, 0, 12); cy(g, 0.308, 0.308, 0.3, T(pale), 0, 0.36, 0, 12); cy(g, 0.12, 0.12, 0.02, T(acc), 0, 0.36, 0.31, 12).rotation.x = PI / 2;
     cy(g, 0.13, 0.3, 0.26, T(body), 0, 0.85, 0, 12); cy(g, 0.13, 0.13, 0.12, T(body), 0, 1.04, 0, 10); cy(g, 0.17, 0.17, 0.14, T(acc), 0, 1.17, 0, 10); return g; },
+  // Dec 12 w39: a low-poly SNEAKER (white rubber sole + toe cap, brand colour upper, tongue, laces, heel tab), toe toward +x, ~1.0 long: shape + colours only, no logo
+  sneaker: (c, k) => { const g = new THREE.Group(), cs = c.filter((x) => x.toLowerCase() !== "#ffffff"), col = (cs.length ? cs : ["#d62828"])[k % (cs.length || 1)], acc = (cs.length > 1 ? cs[(k + 1) % cs.length] : "#1d2026");
+    bx(g, 1.0, 0.12, 0.38, T("#f4f0e6"), 0, 0.06, 0); bx(g, 0.34, 0.2, 0.4, T("#f4f0e6"), 0.33, 0.16, 0); bx(g, 0.62, 0.3, 0.34, T(col), -0.12, 0.27, 0); bx(g, 0.34, 0.22, 0.34, T(col), 0.3, 0.23, 0);
+    bx(g, 0.2, 0.44, 0.3, T(col), -0.36, 0.34, 0); bx(g, 0.2, 0.3, 0.26, T(acc), 0.02, 0.5, 0); bx(g, 0.26, 0.04, 0.3, T("#ffffff"), 0.12, 0.44, 0); bx(g, 0.04, 0.2, 0.2, T(acc), -0.47, 0.34, 0); return g; },
+  // Dec 12 w39: a chunky low-poly TOY CAR (brand colour body, glass cabin, 4 wheels with hubs), nose toward +x, ~1.0 long
+  toycar: (c, k) => { const g = new THREE.Group(), cs = c.filter((x) => x.toLowerCase() !== "#ffffff"), col = (cs.length ? cs : ["#e63946"])[k % (cs.length || 1)];
+    bx(g, 1.0, 0.22, 0.46, T(col), 0, 0.26, 0); bx(g, 0.52, 0.2, 0.4, glowMat("#bfe6ff", 0.5), -0.06, 0.46, 0); bx(g, 0.5, 0.05, 0.42, T(dim(col, 0.8)), 0.1, 0.38, 0);
+    for (const x of [-0.3, 0.3]) for (const z of [-0.25, 0.25]) { cy(g, 0.13, 0.13, 0.1, T("#1d2026"), x, 0.14, z, 10).rotation.x = PI / 2; cy(g, 0.06, 0.06, 0.12, T("#c9ced6"), x, 0.14, z, 8).rotation.x = PI / 2; }
+    return g; },
   handheld: (c, k) => { const g = new THREE.Group(), a = c[k % c.length], b = c[(k + 1) % c.length], br = (x: string) => (lum(x) < 0.18 ? "#e8e8f0" : x); bx(g, 1.15, 0.7, 0.12, T("#1d2026"), 0, 0.5, 0); bx(g, 1.0, 0.56, 0.02, glowMat("#9fdcff", 0.8), 0, 0.5, 0.07); bx(g, 0.26, 0.7, 0.12, T(br(a)), -0.7, 0.5, 0); bx(g, 0.26, 0.7, 0.12, T(br(b)), 0.7, 0.5, 0); return g; },
   gpu: (c) => { const g = new THREE.Group(); bx(g, 1.5, 0.12, 0.7, T("#14161a"), 0, 0.35, 0); bx(g, 1.3, 0.3, 0.6, T("#23262c"), 0, 0.55, 0); for (const x of [-0.35, 0.35]) cy(g, 0.22, 0.22, 0.08, glowMat(c[0], 1.6), x, 0.72, 0, 16); return g; },
 };
@@ -297,7 +306,7 @@ const workRowAt = (g: THREE.Group, th: WTheme, phi: number, A: V3, B: V3) => {
   let last = carryCycle(0, A, B, phi);
   return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return withReach(last, 0, mh); }, tick: () => { near.forEach((p) => { p.visible = last.placed; }); }, tools: [heap, ...near] as THREE.Object3D[] };
 };
-const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8, crayon: 1.0, bottle: 1.24 };
+const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8, crayon: 1.0, bottle: 1.24, sneaker: 0.55, toycar: 0.5 };
 /** Dec 11 w18: the layer height of a STACKED copy (scale 1): the table value, else the measured height of the flat copy (a console is ~0.6, not 1.0: no gaps / overlaps in a column) */
 const _phc: Record<string, number> = {};
 const propH = (pr: string, cols: string[]): number => { if (PROP_H[pr] !== undefined) return PROP_H[pr]; if (_phc[pr] === undefined) { const bb = new THREE.Box3().setFromObject(unit(pr, cols, 0, 1.2, true)); _phc[pr] = Math.max(0.15, bb.max.y - bb.min.y); } return _phc[pr]; };

@@ -462,7 +462,10 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                         with reel.trial(i, d, probes):
                             vj = reel.verdict()
                         tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
-                        if _new_fail_keys(vj, v):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
+                        nk = _new_fail_keys(vj, v)
+                        if len(rep.setdefault("rejected", [])) < 60:      # Dec 12 (w39): WHY a candidate was not taken (the w38 logs showed only the accepted ones: 8 shots stayed open with no trace of what was tried)
+                            rep["rejected"].append({"shot": i, "round": rnd, "cand": cands[i][j], "fails_now": sorted(set(fails_of(vj).get(i, []))), "new": sorted(f"{a}:{b}" for a, b in nk), "total": tot})
+                        if nk:      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
                             continue
                         score = (tot, mine)
                         if best is None or score < best[0]:
@@ -480,7 +483,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
                     break
             if rep.get("stopped"):
                 break
-            if not took and not any(by[i] and "repeated_shot" in by[i] for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
+            if not took and rnd >= 2 and deadline is None:      # Dec 12 (w39, cloud 48981487337: redbull / hersheys / heinz ended after 630-720 s of a 3000 s job because ONE round of a similar_shot / head_edge shot took nothing; 1700 s were never used and 5 shots stayed open): under a deadline the TIME ends the search (every round draws fresh candidates until the pool is empty); without one, three empty rounds
                 break
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
@@ -491,7 +494,7 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             props.update(reel.props)
         rep.update({kk: vv for kk, vv in stats.items() if kk in ("renders", "cached", "failed")}, seconds=round(time.time() - t0, 1), per_still=round(per_frame(stats), 1))
         log(f"[shot_search] done: {rep['baseline']} -> {rep['final']}; accepted {[a['shot'] for a in rep['accepted']]}; unresolved {rep['unresolved']} ({stats['renders']} rendered, {stats['cached']} cached, {stats['failed']} failed, {rep['seconds']} s{', ' + rep['stopped'] if rep.get('stopped') else ''})")
-        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse")}
+        props["shot_search"] = {k2: v2 for k2, v2 in rep.items() if k2 not in ("why", "_reuse", "rejected")}
         stale = reel.stale_frames()
         rep["_reuse"] = {"dir": str(reel.view), "frames": list(reel.frames), "stale": stale, "probes": reel.probes(), "scale": scale}
         log(f"[shot_search] confirm: {len(stale)} of {len(reel.frames)} gate frames changed since they were rendered")

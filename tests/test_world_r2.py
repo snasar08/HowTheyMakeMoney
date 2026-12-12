@@ -66,8 +66,8 @@ def test_a_line_that_fails_no_work_rule_does_not_move_its_act_phase():
         for c in cs:
             shot = pr["ah"]["shots"][c["shot"]]
             for n, fq in enumerate(c["fracs"]):
-                p = {"f": shot["a"] + int(shot["n"] * fq), "shot": c["shot"], "cand": c["id"], "world": True, "line": full["parts"][c["part"]]["line"], "kind": full["parts"][c["part"]]["kind"], "pose": "carry", "act": "load_truck", "yaw": 1.0,
-                     "tl": 1.0, "facing": 0.6, "limb": 1.0, "motion": 1.0, "hero": {"box": [-0.2, -0.3, 0.2, 0.3], "hPct": 45, "fullH": 45, "inFrame": True}, "face": [0, 0.2, 0.05, 1], "pres": 0.0, "headHidden": 0.0}
+                p = {"f": shot["a"] + int(shot["n"] * fq), "shot": c["shot"], "cand": c["id"], "world": True, "line": full["parts"][c["part"]]["line"], "kind": full["parts"][c["part"]]["kind"], "pose": "carry", "act": "load_truck", "yaw": 1.3 * c["part"],
+                     "tl": 1.0, "facing": 0.6, "limb": 1.0, "motion": 1.0, "hero": {"box": [-0.2 + 0.3 * (c["part"] % 3), -0.3, 0.2 + 0.3 * (c["part"] % 3), 0.3], "hPct": 45, "fullH": 45, "inFrame": True}, "face": [0, 0.2, 0.05, 1], "pres": 0.0, "headHidden": 0.0}
                 if p["kind"] == "wide":
                     p["payoff"] = [-0.1, -0.1, 0.1, 0.1] if c["shot"] == si else [-0.5, -0.6, 0.5, 0.6]
                 out.append(p)

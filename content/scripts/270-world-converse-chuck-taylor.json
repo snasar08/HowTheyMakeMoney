@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "images": {},
+  "look": "afterhour",
+  "id": "270",
+  "slug": "world-converse-chuck-taylor",
+  "company": "Converse",
+  "title": "1 Billion Pairs of Chuck Taylors Sold",
+  "name_card": "What if you lined up every pair of Chuck Taylors",
+  "name_sub": "Converse, a billion pairs",
+  "description": "What if you lined up every Chuck Taylor All Star ever sold, the high-tops and the low-tops? Fortune (2019) reports the sneaker has sold more than a billion pairs worldwide since its 1917 launch. Our math, a made-up way to picture it: 1917 to 2019 is about 102 years, so 1,000,000,000 / 102 = about 9.8 million pairs a year (about 10 million), and 1,000,000,000 / (102 x 365) = about 27,000 pairs a day. Lined up toe to heel, 2 billion shoes at an assumed 30 cm each = 600,000,000 m = about 600,000 km, about 15 trips around the Earth (40,075 km each). Sales since 2019 are not counted.\n\nSources:\n- Fortune, Reinventing Converse (2019): https://fortune.com/2019/07/30/reinventing-converse-original-chuck-taylors-versus-vans-for-streetwear/\n\n#shorts #converse #sneakers #whatif #howtheymakemoney",
+  "tags": [
+    "converse",
+    "chucktaylor",
+    "sneakers",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you see a pair of Chucks, remember:",
+  "cta": "High-tops or low-tops? Pick one.",
+  "cta_question": "High-tops or low-tops?",
+  "first_comment": "Going with high-tops. High-tops or low-tops? 👇",
+  "hud_label": "PAIRS SOLD SINCE 1917",
+  "hero": {
+    "skin": "c68642",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "1d3557",
+    "pants": "2b2f3a",
+    "shoes": "d62828",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "A billion pairs of Chuck Taylors have been sold.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "store",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "store",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of sneakers",
+          "move": "push",
+          "card": {
+            "text": "1 BILLION PAIRS",
+            "kind": "screen",
+            "sub": "SINCE 1917"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That works out to about 10 million pairs every year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "gym",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "gym",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "tower of sneakers",
+          "move": "pullout",
+          "card": {
+            "text": "10 MILLION A YEAR",
+            "kind": "screen",
+            "sub": "EVERY YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And about 27,000 pairs every single day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "27,000 A DAY",
+            "kind": "screen",
+            "sub": "EVERY DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Lay them toe to heel, and the line is 600,000 kilometers long.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "row of sneakers stretching away",
+          "move": "fly",
+          "card": {
+            "text": "600,000 KM",
+            "kind": "screen",
+            "sub": "TOE TO HEEL"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That wraps around the Earth about 15 times.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "ring of sneakers round the Earth",
+          "move": "orbit",
+          "card": {
+            "text": "15 LAPS",
+            "kind": "screen",
+            "sub": "AROUND EARTH"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Fortune: Reinventing Converse (more than a billion pairs since 1917)",
+      "url": "https://fortune.com/2019/07/30/reinventing-converse-original-chuck-taylors-versus-vans-for-streetwear/"
+    }
+  ],
+  "brand": {
+    "name": "Converse",
+    "colors": [
+      "#d62828",
+      "#1d3557",
+      "#111111",
+      "#ffffff"
+    ],
+    "props": [
+      "sneaker"
+    ],
+    "wall_text": [
+      "CONVERSE",
+      "ALL STAR"
+    ],
+    "hq": "store",
+    "centerpiece": "sneaker",
+    "hq_details": [
+      "screens",
+      "flag",
+      "conveyor"
+    ]
+  }
+}
