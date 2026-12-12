@@ -230,13 +230,17 @@ def lens_keeping_partner(s: dict) -> bool:
     if not a0:
         return False
     cands = []
+    f0 = float(a0.get("fr", 0.42))
     for k in (1.0, 1.2, 1.4, 1.7, 2.0):
         for yaw in (-0.6, -0.4, -0.25, 0.25, 0.4, 0.5, 0.6):
             for dx in (-0.5, 0.0, 0.5):
-                d = abs(k - float(a0.get("k", 1.0))) * 1.5 + abs(yaw - float(a0.get("yaw", 0.0))) + abs(dx - float(a0.get("dx", 0.0))) * 0.5
-                cands.append((d, k, yaw, dx))
-    for _d, k, yaw, dx in sorted(cands):
+                for fr in dict.fromkeys((f0, 0.46, 0.42, 0.34, 0.3)):      # Dec 12 (B23, spotify231 shot 9: face_cut 1 on the third hand_disc cut, the 12 lenses of the pool that keep the clerk whole all have fr <= 0.34 and the shot's own fr was 0.58): the hero fraction is part of the lens too
+                    d = abs(k - float(a0.get("k", 1.0))) * 1.5 + abs(yaw - float(a0.get("yaw", 0.0))) + abs(dx - float(a0.get("dx", 0.0))) * 0.5 + abs(fr - f0) * 2.0
+                    cands.append((d, k, yaw, dx, fr))
+    for _d, k, yaw, dx, fr in sorted(cands):
         alt = {**a0, "k": k, "yaw": yaw, "dx": dx}
+        if "fr" in a0 or fr != f0:
+            alt["fr"] = fr
         if act_text_ok({**s, "alt": alt}):
             s["alt"] = alt
             s["slots"], s["slot"], s["tried"] = [dict(alt)] + [x for x in (s.get("slots") or []) if x != alt], 0, []

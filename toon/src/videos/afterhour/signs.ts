@@ -65,8 +65,9 @@ export const miniTownModels = (accent = "#ffd500", dark = "#d01012", kind = "sto
   return (sets[kind] ?? sets.store).map(mk);
 };
 export const themeParkStand = (accent?: string, dark?: string, town = false, kind?: string, name?: string): THREE.Group => {
-  const g = new THREE.Group(); box(g, 1.7, 0.07, 0.8, "#f4efe6", 0, 0.9, 0, 0.02); for (const x of [-0.75, 0.75]) for (const z of [-0.3, 0.3]) box(g, 0.07, 0.88, 0.07, "#6b7280", x, 0.44, z, 0.012);
-  box(g, 1.62, 0.02, 0.72, "#5fbf4a", 0, 0.945, 0, 0);   // a patch of grass
+  const g = new THREE.Group(); box(g, 1.7, 0.22, 0.8, "#f4efe6", 0, 0.825, 0, 0.02);      // Dec 12 (B23, ikea230 shot 14 / subway240 shot 19: edge_on_slab 53% / 37% on place_model): a 0.07 m top is a "thin slab" to the probe (thickness < 25% of its depth) and a flat bar from a low lens; 0.22 m is a table top, the surface stays at 0.935
+   for (const x of [-0.75, 0.75]) for (const z of [-0.3, 0.3]) box(g, 0.07, 0.88, 0.07, "#6b7280", x, 0.44, z, 0.012);
+  box(g, 1.62, 0.02, 0.72, "#5fbf4a", 0, 0.945, 0, 0).userData.noOcc = true;   // a patch of grass (a paper-thin patch ON the table top is no slab either: probe skips noOcc)
   (town ? miniTownModels(accent, dark, kind, name) : parkModels(accent, dark)).forEach((m, i) => { if (town) m.scale.setScalar(1.3); m.position.set(-0.6 + i * 0.6, 0.95, 0); g.add(m); });
   return g;
 };

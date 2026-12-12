@@ -621,7 +621,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(sd > 0 ? 0.75 : -1.45, 0, 0.05); stand.rotation.y = -0.25 * sd; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
   const SC = ins ? ({ prod_cartridge: 2.7, prod_tablet: 2.05, prod_fleet: 1.9, prod_console: 2.0 } as Record<string, number>)[kind] ?? 2.6 : 2.1, port = false, it = productItem(kind, A, D); it.userData.ins = ins; it.scale.set(SC, SC * TALL, SC); if (ins && kind === "prod_console") it.userData.padDrop = 0.03;   // Dec 7 insert: the console is seen above, the two wired pads (cords) are held in the hands below it
-  const TILT = ins && kind === "prod_console" ? 0.42 : kind === "prod_console" ? 0.36 : ins && kind === "prod_fleet" ? 0.12 : 0.1;      // Dec 11 (B13, nintendo229 shot 7, edge_on_slab 46%): the console held in the ACT shot at 0.1 rad is a flat bar to a chest-level lens (the gate wants its face turned > 10 deg): 0.36 rad (21 deg) leans its top toward the lens
+  const TILT = ins && kind === "prod_car" ? 0.9 : ins && kind === "prod_console" ? 0.42 : kind === "prod_console" ? 0.36 : ins && kind === "prod_fleet" ? 0.12 : 0.1;      // Dec 12 (B23, tesla242 shot 6 object_cut: the 2.6:1 car side view has NO camera distance where it is both inside the frame and >= 15% of it, every composition of insert_fit.json was a closed window): the insert car leans its roof toward the lens (0.9 rad) so the picture is a car seen from above-the-side, about 1.7:1
+      // Dec 11 (B13, nintendo229 shot 7, edge_on_slab 46%): the console held in the ACT shot at 0.1 rad is a flat bar to a chest-level lens (the gate wants its face turned > 10 deg): 0.36 rad (21 deg) leans its top toward the lens
   it.userData.product = true; G.add(it);
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;
@@ -753,12 +754,14 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const snip = t < 0.5 ? 0.5 + 0.5 * Math.sin(t * 16) * 0.6 : t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.6), tip = world(c, new Vec(0.55, 1.2, -0.05));
     scis.position.copy(tip).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); bl1.rotation.z = 0.15 + snip * 0.35; bl2.rotation.z = -0.15 - snip * 0.35;
     // Dec 11: the scissors hand works the whole time: it snips (about 0.05 m a stroke at the blades) until the cut and swings the scissors overhead in triumph after it, never rests on the ribbon
-    const tipW = tip.clone(); if (t >= 0.9 && t < TC + 0.2) tipW.y += Math.sin((t - 0.9) * 14) * 0.05; else if (t >= TC + 0.2) { tipW.y += 0.25 + Math.sin((t - TC) * 9) * 0.22; tipW.x += Math.sin((t - TC) * 4.5) * 0.12; }
+    //Dec 12 (B23, ikea230 shot 7 idle 0 m on both gate frames: the hands worked ABOVE his head, behind the year card of the wide shot, where the probe counts no hand): the fist and the scissors pump at shoulder height beside him
+    const tipW = tip.clone(); if (t >= 0.9 && t < TC + 0.2) tipW.y += Math.sin((t - 0.9) * 14) * 0.05; else if (t >= TC + 0.2) { tipW.y += 0.15 + Math.sin((t - TC) * 9) * 0.25; tipW.x += Math.sin((t - TC) * 4.5) * 0.2; }
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), tipW, seg(t, 0.2, 0.8)), [1, -0.6, -0.1]);
     // Dec 10 (cloud 48588032593: idle after ~1.6 s, every later cut of the line): once the ribbon is cut his free fist PUMPS (about 0.2 m a stroke, 1.6 Hz) with the cheering crowd, he never stands
-    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.45, 1.95 + Math.sin((t - TC) * 10) * 0.22, 0.25)), seg(t, TC + 0.2, TC + 0.5)), [-1, -0.6, -0.1]);
+    armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.6, 1.5 + Math.sin((t - TC) * 10) * 0.25, 0.25)), seg(t, TC + 0.2, TC + 0.5)), [-1, -0.6, -0.1]);
     const cut = seg(t, TC, TC + 0.9);
-    rA.position.set(0.35 - cut * 0.5, 1.2 - cut * 0.9, -0.3); rA.rotation.z = cut * 1.1 + 0.12 * Math.sin(t * 9 + 1) * cut;   // the halves flutter as they fall rB.position.set(1.45 + cut * 0.5, 1.2 - cut * 0.9, -0.3); rB.rotation.z = -cut * 1.1 - 0.12 * Math.sin(t * 9) * cut;
+    rA.position.set(0.35 - cut * 0.5, 1.2 - cut * 0.9, -0.3); rA.rotation.z = cut * 1.1 + 0.12 * Math.sin(t * 9 + 1) * cut;   // the halves flutter as they fall
+    rB.position.set(1.45 + cut * 0.5, 1.2 - cut * 0.9, -0.3); rB.rotation.z = -cut * 1.1 - 0.12 * Math.sin(t * 9) * cut;
     fans.forEach((f, i) => { f.set(t + i * 0.3, "cheer", t > TC ? "laugh" : "smile"); });
     star(t - TC); conf(t - TC - 0.1);
     return { pose: "stand", t, expr: he };
@@ -794,7 +797,7 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
 
 const RAW_BUILD: Record<string, ActDef> = { type_code, point_map, mocap_suit, watch_counter, carry_box, carry_in, hand_disc, high_five, push_button, cut_ribbon, cash_cart, sand_wood, mould_bricks, staff_in, eat_bite, hang_sign, place_model, show_product, play_game };
 /** Dec 4 (idle gate, no faking): an act that ends in a hold repeats its real action (he hands the next one over, claps again, places the next model) instead of freezing */
-const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0, eat_bite: 3.3 };
+const LOOP: Record<string, number> = { hand_disc: 1.7, high_five: 1.5, place_model: 4.0 };      // Dec 12 (B23, subway240 shots 3 / 4 / 5: product_small 5 on the cloud, still-frames showed the food back ON THE PLATE and his arm reaching for it): eat_bite is NOT looped any more. B22 made it a take that runs bite after bite for 12 s, but the 3.3 s loop here restarted it (t % 3.3) at the gate frames (act clock 3.6 s = 0.3 s: the food on the plate, he is grabbing it)
 const loopAct = (d: ActDef, L: number): ActDef => ({ ...d, build(c: ActCtx): ActRun { const r = d.build(c); return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } });
 export const BUILD: Record<string, ActDef> = Object.fromEntries(Object.entries(RAW_BUILD).map(([k, d]) => [k, LOOP[k] ? { ...d, build(c: ActCtx): ActRun { const r = d.build(c), L = LOOP[k]; return { tick: (t: number) => r.tick(t >= L ? t % L : t) }; } } : d]));
 BUILD.open_door = { ...EVERYDAY.open_door, build(c: ActCtx): ActRun {   // Dec 4: never a man standing in the doorway: he walks up, pushes the door and WALKS THROUGH it into the lit room, then it loops

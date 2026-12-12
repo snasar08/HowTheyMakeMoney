@@ -99,9 +99,9 @@ def ensure(script_path: str, shots: list, deadline: float | None = None, out_pre
                     outd = Path(f"{out_prefix}act_motion_out" if out_prefix else "act_motion_out")
                     outd.mkdir(parents=True, exist_ok=True)
                     pj = outd / "template.json"
-                    pj.write_text(json.dumps({"plan": plan, "ah": {"shots": base}}), encoding="utf-8")
                     with contextlib.redirect_stdout(sys.stderr):
                         for row in need["acts"]:
+                            pj.write_text(json.dumps({"plan": plan, "ah": {"shots": base}}), encoding="utf-8")      # Dec 12 (B23): act_motion.calibrate OVERWRITES the file with its scan shots, so row 2 (hang_sign, point_map) found no example shot in it: B22 measured eat_bite only. The template is rewritten for every row
                             act_motion.calibrate([str(pj)], props_dir=str(outd), only=row)
                     act_motion._cache.clear()
                     rep["acts"] = need["acts"]
