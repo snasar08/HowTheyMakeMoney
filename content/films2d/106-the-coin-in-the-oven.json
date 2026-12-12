@@ -223,7 +223,7 @@
      "t": "He wanted the ball in the shop.",
      "delay": 1.0,
      "until": 4.8,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -354,7 +354,7 @@
      "t": "Rae the baker needed a new oven.",
      "delay": 1.0,
      "until": 4.8,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -495,7 +495,7 @@
      "t": "Leave them here. They will grow.",
      "delay": 1.2,
      "until": 5.0,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -676,7 +676,7 @@
      "t": "Where does the extra come from?",
      "delay": 1.0,
      "until": 4.8,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -718,15 +718,22 @@
    "things": [
     {
      "name": "jar",
-     "x": 800,
+     "x": 660,
      "y": 520,
      "s": 1.2,
      "v": 0.35
     },
     {
      "name": "coin",
-     "hand": 1,
-     "s": 1.0
+     "x": 780,
+     "y": 500,
+     "s": 1.9
+    },
+    {
+     "name": "coin",
+     "x": 850,
+     "y": 500,
+     "s": 1.9
     }
    ],
    "sfx": [
@@ -888,15 +895,28 @@
    "things": [
     {
      "name": "jar",
-     "x": 800,
+     "x": 660,
      "y": 520,
      "s": 1.2,
      "v": 0.55
     },
     {
      "name": "coin",
-     "hand": 1,
-     "s": 1.0
+     "x": 770,
+     "y": 500,
+     "s": 1.9
+    },
+    {
+     "name": "coin",
+     "x": 830,
+     "y": 500,
+     "s": 1.9
+    },
+    {
+     "name": "coin",
+     "x": 890,
+     "y": 500,
+     "s": 1.9
     }
    ],
    "sfx": [
@@ -969,7 +989,7 @@
      "t": "The extra was Rae's thank you.",
      "delay": 1.2,
      "until": 5.0,
-     "at": "top",
+     "at": "low",
      "bold": true,
      "size": 40
     }
@@ -1066,8 +1086,8 @@
     {
      "name": "coin",
      "x": 640,
-     "y": 380,
-     "s": 1.4
+     "y": 250,
+     "s": 1.7
     }
    ],
    "say": [
