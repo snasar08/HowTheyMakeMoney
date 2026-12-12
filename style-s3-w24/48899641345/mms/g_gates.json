@@ -1,0 +1,188 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "presenting",
+   "shot": 3,
+   "frame": 156,
+   "detail": "faces the lens with his hands 0.27 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act ride, pose place)"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 4,
+   "frame": 184,
+   "detail": "head circle at 0.71,0.19 radius 0.23 x / 0.13 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 4,
+   "frame": 184,
+   "detail": "faces the lens with his hands 0.68 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act ride, pose place)"
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 7,
+   "frame": 338,
+   "detail": "limb 0 / travel 0.471: no action"
+  },
+  {
+   "rule": "presenting",
+   "shot": 7,
+   "frame": 338,
+   "detail": "faces the lens with his hands on nothing for 50% of the last 1.4 s (> 40%): he presents instead of working (act walk_row, pose place)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 582,
+   "detail": "faces the lens with his hands 0.34 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act tour, pose place)"
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 13,
+   "frame": 599,
+   "detail": "limb 0 / travel 0.604: no action"
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 599,
+   "detail": "faces the lens with his hands on nothing for 88% of the last 1.4 s (> 40%): he presents instead of working (act tour, pose place)"
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 14,
+   "frame": 649,
+   "detail": "ending: faces the lens (facing 0.864) with his hands still on the object (limb 0.031, pose carry): present, not work (place the last piece, plant, measure)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 364,
+   "detail": "looks like shot 6: SSIM 0.63 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 447,
+   "detail": "looks like shot 7: SSIM 0.48 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 491,
+   "detail": "looks like shot 6: SSIM 0.69 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 536,
+   "detail": "looks like shot 6: SSIM 0.53 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 38.0,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 2,
+  "presenting": 5,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 1,
+  "min_motion": 0.471,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   -0.0,
+   0
+  ],
+  "2": [
+   0.03,
+   1
+  ],
+  "3": [
+   -0.02,
+   2
+  ],
+  "4": [
+   0.4,
+   3
+  ],
+  "5": [
+   0.29,
+   0
+  ],
+  "6": [
+   0.35,
+   2
+  ],
+  "7": [
+   0.42,
+   1
+  ],
+  "8": [
+   0.63,
+   6
+  ],
+  "9": [
+   0.27,
+   0
+  ],
+  "10": [
+   0.48,
+   7
+  ],
+  "11": [
+   0.69,
+   6
+  ],
+  "12": [
+   0.55,
+   11
+  ],
+  "13": [
+   0.2,
+   3
+  ],
+  "14": [
+   0.42,
+   13
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 30,
+ "rendered": 0
+}

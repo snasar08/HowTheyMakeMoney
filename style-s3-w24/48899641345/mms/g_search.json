@@ -1,0 +1,68 @@
+{
+ "baseline": {
+  "presenting": 5,
+  "repeated_shot": 4,
+  "hero_idle": 2,
+  "head_edge": 1,
+  "ending_presenting": 1
+ },
+ "accepted": [],
+ "unresolved": [
+  3,
+  4,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "rounds": 4,
+ "scale": "0.4",
+ "stopped": "deadline in round 3",
+ "final": {
+  "presenting": 5,
+  "repeated_shot": 4,
+  "hero_idle": 2,
+  "head_edge": 1,
+  "ending_presenting": 1
+ },
+ "why": {
+  "3": [
+   "presenting"
+  ],
+  "4": [
+   "head_edge",
+   "presenting"
+  ],
+  "7": [
+   "hero_idle",
+   "presenting"
+  ],
+  "13": [
+   "hero_idle",
+   "presenting"
+  ],
+  "14": [
+   "ending_presenting"
+  ],
+  "8": [
+   "repeated_shot"
+  ],
+  "10": [
+   "repeated_shot"
+  ],
+  "11": [
+   "repeated_shot"
+  ],
+  "12": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 34,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1815.6,
+ "per_still": 22.0
+}

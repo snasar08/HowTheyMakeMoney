@@ -1,0 +1,259 @@
+{
+ "unsolvable": [
+  {
+   "part": 3,
+   "shot": 3,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "presenting"
+   ],
+   "tried": 112
+  },
+  {
+   "part": 4,
+   "shot": 4,
+   "kind": "act",
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "head_edge",
+    "presenting"
+   ],
+   "tried": 94
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "kind": "act",
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "hero_idle",
+    "presenting"
+   ],
+   "tried": 106
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 69
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_idle",
+    "presenting"
+   ],
+   "tried": 96
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "kind": "act",
+   "line": 5,
+   "pic": "thing:factory",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 84
+  }
+ ],
+ "phase": {
+  "0": 2.4,
+  "1": 0.6,
+  "2": 3.6,
+  "3": 0.0,
+  "4": 3.0,
+  "5": 3.0
+ },
+ "demoted": [
+  {
+   "part": 3,
+   "shot": 3,
+   "line": 1,
+   "pic": "thing:truck",
+   "rules": [
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 7,
+   "shot": 7,
+   "line": 3,
+   "pic": "line",
+   "rules": [
+    "back_view",
+    "payoff_cropped",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 10,
+   "shot": 10,
+   "line": 4,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 13,
+   "shot": 13,
+   "line": 5,
+   "pic": "thing:factory",
+   "rules": [
+    "hero_idle",
+    "presenting"
+   ]
+  }
+ ],
+ "final_fails": [
+  {
+   "rule": "presenting",
+   "shot": 3,
+   "frame": 156
+  },
+  {
+   "rule": "presenting",
+   "shot": 3,
+   "frame": 156
+  },
+  {
+   "rule": "head_edge",
+   "shot": 4,
+   "frame": 184
+  },
+  {
+   "rule": "presenting",
+   "shot": 4,
+   "frame": 184
+  },
+  {
+   "rule": "head_edge",
+   "shot": 4,
+   "frame": 184
+  },
+  {
+   "rule": "presenting",
+   "shot": 4,
+   "frame": 184
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "presenting",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "presenting",
+   "shot": 7,
+   "frame": 338
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 582
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 13,
+   "frame": 599
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 599
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 582
+  },
+  {
+   "rule": "hero_idle",
+   "shot": 13,
+   "frame": 599
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 599
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 14,
+   "frame": 649
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 14,
+   "frame": 649
+  }
+ ],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.0,
+   null
+  ],
+  "2": [
+   0.15,
+   0
+  ],
+  "5": [
+   0.26,
+   0
+  ],
+  "6": [
+   0.16,
+   1
+  ],
+  "8": [
+   0.08,
+   3
+  ],
+  "10": [
+   0.43,
+   1
+  ],
+  "11": [
+   0.24,
+   6
+  ]
+ },
+ "repeat_risk": {
+  "10": [
+   0.43,
+   1
+  ]
+ },
+ "inserts": "left to the render gate",
+ "runs": 34,
+ "ok": false
+}
