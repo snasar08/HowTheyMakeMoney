@@ -588,7 +588,8 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(sd > 0 ? 0.75 : -1.45, 0, 0.05); stand.rotation.y = -0.25 * sd; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
   const SC = ins ? ({ prod_cartridge: 2.7, prod_tablet: 2.05, prod_fleet: 1.9, prod_console: 2.0 } as Record<string, number>)[kind] ?? 2.6 : 2.1, port = false, it = productItem(kind, A, D); it.userData.ins = ins; it.scale.set(SC, SC * TALL, SC); if (ins && kind === "prod_console") it.userData.padDrop = 0.03;   // Dec 7 insert: the console is seen above, the two wired pads (cords) are held in the hands below it
-  const TILT = ins && kind === "prod_console" ? 0.42 : kind === "prod_console" ? 0.36 : ins && kind === "prod_fleet" ? 0.12 : 0.1;      // Dec 11 (B13, nintendo229 shot 7, edge_on_slab 46%): the console held in the ACT shot at 0.1 rad is a flat bar to a chest-level lens (the gate wants its face turned > 10 deg): 0.36 rad (21 deg) leans its top toward the lens it.userData.product = true; G.add(it);
+  const TILT = ins && kind === "prod_console" ? 0.42 : kind === "prod_console" ? 0.36 : ins && kind === "prod_fleet" ? 0.12 : 0.1;      // Dec 11 (B13, nintendo229 shot 7, edge_on_slab 46%): the console held in the ACT shot at 0.1 rad is a flat bar to a chest-level lens (the gate wants its face turned > 10 deg): 0.36 rad (21 deg) leans its top toward the lens
+  it.userData.product = true; G.add(it);
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;
   return { tick(t) {

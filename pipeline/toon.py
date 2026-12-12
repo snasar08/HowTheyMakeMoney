@@ -2553,6 +2553,8 @@ def ah_build(shots: list) -> None:
     from . import framing as _fr
     for s in shots:      # Dec 11 (B12, spotify231 shot 9: three hand_disc cuts in a row, the lenses that keep the clerk's whole head zone in frame are 4 and the head boxes of 3 cuts cannot all differ): a cut with no lens that shows its partner whole leaves the partner out
         if s.get("build") and not s.get("cam") and (s.get("act") or {}).get("kind") in _fr.ACT_PEOPLE and not _fr.act_text_ok(s):      # (instead of a face cut at the frame edge)
+            if _fr.lens_keeping_partner(s):      # Dec 11 (B14, spotify231 shot 19: he high-fived NOBODY, the partner hidden although far lenses show him whole): the nearest lens that keeps the partner's whole box in frame first
+                continue
             s["noBystanders"] = s["hidePartner"] = True
 
 

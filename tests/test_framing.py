@@ -81,7 +81,7 @@ def test_the_act_partner_is_in_the_scene_and_not_hidden_as_a_bystander():
     ts = (ROOT / "toon/src/videos/afterhour/acts/build.ts").read_text(encoding="utf-8")
     assert "mate.root.rotation.y = -1.2; c.root.add(mate.root);" in ts
     ah = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
-    assert "!o.userData.actPartner && !cast.has(o)" in ah and "actCast" not in ah
+    assert "(!o.userData.actPartner || s.hidePartner) && !cast.has(o)" in ah and "actCast" not in ah      # Dec 11 (B14): B12 added hidePartner (a cut with no lens that shows its partner whole leaves him out); the partner is still never hidden as a plain bystander
     assert "clerk.root.userData.actPartner = true" in ts and "mate.root.userData.actPartner = true" in ts      # Dec 11 (B12): only the PARTNER the planner frames stays; cut_ribbon's fans / staff_in's designers are hidden like every bystander
 
 

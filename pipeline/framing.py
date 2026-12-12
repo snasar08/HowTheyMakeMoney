@@ -148,7 +148,9 @@ ACT_PEOPLE = {"hand_disc": [(0.95, 2.0, 1.4, 2.3, -0.45)],
 # Dec 11 (B13, ikea230 shot 22 + spotify231 shot 19: face_cut 1 on every high_five although the mate's HEAD sat at NDC 0.5): the gate takes the TOP 30% of the person's whole AABB (probe.faceCutChars) and that box spans the person's full width
 # (both arms: measured 0.58 m either side of his root, z -1.05..+0.15 around heroAt), not just the head. The mate WALKS in from x 1.8 to 0.95 in 0.5 s (acts/build.ts high_five), so the box depends on the act time of each gate frame:
 # t = (int(n * frac) + t0) / 30 + act.off, exactly the renderer's clock (Ah.tsx tl). Measured: root x 1.04 -> bb x 0.45..1.62, y 1.47..2.11 (NDC x1 1.03 > 0.82 = cut).
-ACT_PEOPLE_AABB = {"high_five": {"x": lambda t: 1.25 - 0.45 * min(1.0, max(0.0, t) / 0.5), "half": 0.6, "y": (1.45, 2.2), "z": (-1.05, 0.15)}}
+# Dec 11 (B14, nintendo229 shot 12 + ikea230 shot 19: face_cut 1 at [1.3, -0.55] = the hand_disc CLERK; the head zone above is one z plane, the gate's box is the whole person: top 30% of his AABB, the raised right arm (x 1.9, y 2.2) included, z -0.9..-0.1 around heroAt): static box, he stands at x 1.3
+HAND_DISC_AABB = {"x": lambda t: 1.45, "half": 0.55, "y": (1.3, 2.3), "z": (-0.9, -0.1)}
+ACT_PEOPLE_AABB = {"hand_disc": HAND_DISC_AABB, "high_five": {"x": lambda t: 1.25 - 0.45 * min(1.0, max(0.0, t) / 0.5), "half": 0.6, "y": (1.45, 2.2), "z": (-1.05, 0.15)}}
 FACE_X = 0.80      # NDC sideways limit of a partner's head zone (probe.FACE_MARGIN 0.82 less a hair); the top / bottom limit is the frame (0.96)
 
 
@@ -191,6 +193,27 @@ def act_text_ok(s: dict) -> bool:
                         if zz <= 0 or abs(x) > FACE_X or abs(y) > 0.96:
                             return False
     return True
+
+
+def lens_keeping_partner(s: dict) -> bool:
+    """Dec 11 (B14): the act partner is the point of hand_disc / high_five (a high five with nobody is a bad picture): look for the lens NEAREST the shot's own (k, yaw, dx, dy) that keeps the partner's boxes whole at every gate frame
+    (act_text_ok) and, if there is one, set it on the shot (alt + slots). -> True when the shot now passes, False = no lens does (the caller leaves the partner out)"""
+    a0 = dict(s.get("alt") or {})
+    if not a0:
+        return False
+    cands = []
+    for k in (1.0, 1.2, 1.4, 1.7, 2.0):
+        for yaw in (-0.6, -0.4, -0.25, 0.25, 0.4, 0.5, 0.6):
+            for dx in (-0.5, 0.0, 0.5):
+                d = abs(k - float(a0.get("k", 1.0))) * 1.5 + abs(yaw - float(a0.get("yaw", 0.0))) + abs(dx - float(a0.get("dx", 0.0))) * 0.5
+                cands.append((d, k, yaw, dx))
+    for _d, k, yaw, dx in sorted(cands):
+        alt = {**a0, "k": k, "yaw": yaw, "dx": dx}
+        if act_text_ok({**s, "alt": alt}):
+            s["alt"] = alt
+            s["slots"], s["slot"], s["tried"] = [dict(alt)] + [x for x in (s.get("slots") or []) if x != alt], 0, []
+            return True
+    return False
 
 
 # Dec 11 (B11, spotify231 shot 11, card_over_sign: the '100M+' card [-0.36, 0.642, 0.36, 0.9] over 7% of the in-room counter board [-0.66, 0.21, 0.67, 0.71]): an act board (a SIGN the gate reads) never sits under the figure card at the top of the frame. The planner keeps the board's projected
