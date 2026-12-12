@@ -10,7 +10,7 @@ import type { ActCtx, ActDef, ActRun } from "./types";
 import { nameSign, themeParkStand } from "../signs";
 import { foodStand, foodItem, isFood, type Food } from "../food";
 import { EVERYDAY } from "./everyday";
-import { isProduct, productItem, productStand, useProduct, type Product } from "../products";
+import { isProduct, productItem, productStand, useProduct, type Product } from "../productsAll";
 import { makeInsertRig, type InsertRig, type InsertComp } from "../insertrig";
 
 type V3 = [number, number, number];
@@ -743,9 +743,9 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const TC = 1.5, HE: EL = [[0, "focus"], [TC, "laugh"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
-    const walkK = seg(t, 0, 0.9), sx = mix(-0.5, 0.0, walkK);
+    const walkK = seg(t, 0, 0.9), sx = mix(-0.5, 0.0, walkK) + 0.7 * seg(t, TC + 0.6, TC + 1.6);      // Dec 12 (B21): after the cut he STEPS THROUGH the opening (0.7 m), he does not stand at the ribbon
     hero.root.position.x = c.heroAt[0] + sx;
-    const snip = t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.2), tip = world(c, new Vec(0.55, 1.2, -0.05));
+    const snip = t < 0.5 ? 0.5 + 0.5 * Math.sin(t * 16) * 0.6 : t < 0.9 ? 0.5 : 0.5 + 0.5 * Math.sin((t - 0.9) * 14) * (t < TC + 0.2 ? 1 : 0.6), tip = world(c, new Vec(0.55, 1.2, -0.05));
     scis.position.copy(tip).sub(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2])); bl1.rotation.z = 0.15 + snip * 0.35; bl2.rotation.z = -0.15 - snip * 0.35;
     // Dec 11: the scissors hand works the whole time: it snips (about 0.05 m a stroke at the blades) until the cut and swings the scissors overhead in triumph after it, never rests on the ribbon
     const tipW = tip.clone(); if (t >= 0.9 && t < TC + 0.2) tipW.y += Math.sin((t - 0.9) * 14) * 0.05; else if (t >= TC + 0.2) { tipW.y += 0.25 + Math.sin((t - TC) * 9) * 0.22; tipW.x += Math.sin((t - TC) * 4.5) * 0.12; }
@@ -753,7 +753,7 @@ const cut_ribbon: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     // Dec 10 (cloud 48588032593: idle after ~1.6 s, every later cut of the line): once the ribbon is cut his free fist PUMPS (about 0.2 m a stroke, 1.6 Hz) with the cheering crowd, he never stands
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.45, 1.95 + Math.sin((t - TC) * 10) * 0.22, 0.25)), seg(t, TC + 0.2, TC + 0.5)), [-1, -0.6, -0.1]);
     const cut = seg(t, TC, TC + 0.9);
-    rA.position.set(0.35 - cut * 0.5, 1.2 - cut * 0.9, -0.3); rA.rotation.z = cut * 1.1; rB.position.set(1.45 + cut * 0.5, 1.2 - cut * 0.9, -0.3); rB.rotation.z = -cut * 1.1;
+    rA.position.set(0.35 - cut * 0.5, 1.2 - cut * 0.9, -0.3); rA.rotation.z = cut * 1.1 + 0.12 * Math.sin(t * 9 + 1) * cut;   // the halves flutter as they fall rB.position.set(1.45 + cut * 0.5, 1.2 - cut * 0.9, -0.3); rB.rotation.z = -cut * 1.1 - 0.12 * Math.sin(t * 9) * cut;
     fans.forEach((f, i) => { f.set(t + i * 0.3, "cheer", t > TC ? "laugh" : "smile"); });
     star(t - TC); conf(t - TC - 0.1);
     return { pose: "stand", t, expr: he };

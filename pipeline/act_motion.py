@@ -114,6 +114,8 @@ def pick_start(shot: dict, around: float | None = None, avoid: tuple = ()) -> fl
     if w:      # Dec 11 (B10): a retry stays inside the act's SHOW window (never the tail) when any start there is left
         inside = [c for c in cands if c + 0.6 * int(shot["n"]) / FPS <= w[1] + 0.05]
         cands = inside or cands
+    last = _offsets(shot)[-1] / FPS
+    cands = [c for c in cands if c + last > JUDGE_AFTER] or cands      # Dec 12 (B21, tesla242 final cut_ribbon: the 33-frame cut's start 0.13 had a quiet last window, the pick fell back to 0.0 = both gate frames in the first 0.65 s, never judged): a start must leave the LATER gate frame judged
     for c in cands:
         v = span(kind, shot, c)
         if v >= MOTION_OK:

@@ -2689,6 +2689,7 @@ def ah_build(shots: list) -> None:
             if _fr.lens_keeping_partner(s):      # Dec 11 (B14, spotify231 shot 19: he high-fived NOBODY, the partner hidden although far lenses show him whole): the nearest lens that keeps the partner's whole box in frame first
                 continue
             swap_partner_act(shots, s)      # Dec 11 (B15, ikea230 row 6: hand_disc with the clerk hidden = he hands a disc to nobody): a partner act is NEVER drawn without its partner; no lens keeps him whole -> the line takes another fitting act
+    act_motion.plan(shots)      # Dec 12 (B21, tesla242 final cut_ribbon: an act swap above pops t0, the shot's two gate frames sat in the act's first 0.65 s = hero_idle_act): every swapped-in act starts where it is measurably judged
 
 
 def _face_safe_lens(t: dict) -> bool:
