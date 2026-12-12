@@ -1,4 +1,407 @@
 {
+ "plan": {
+  "slug": "218-pov-amazon-100",
+  "fps": 30,
+  "total": 1462,
+  "scenes": [
+   {
+    "si": 0,
+    "a": 0,
+    "n": 102,
+    "frLo": 0,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "money",
+    "mood": "shock",
+    "place": "suburb",
+    "card": {
+     "text": "$15.6B",
+     "kind": "screen",
+     "sub": "CYBER MONDAY, ONLINE"
+    },
+    "view": "wide",
+    "things": [
+     "globe"
+    ],
+    "line": "Cyber Monday hit 15.6 billion dollars online.",
+    "text": "Cyber Monday hit 15.6 billion dollars online."
+   },
+   {
+    "si": 0,
+    "a": 102,
+    "n": 78,
+    "frLo": 102,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "scheme",
+    "place": "office",
+    "view": "face",
+    "things": [
+     "cashstack"
+    ],
+    "line": "But look where your 100 dollars goes.",
+    "text": "But look where your 100 dollars goes."
+   },
+   {
+    "si": 1,
+    "a": 180,
+    "n": 145,
+    "frLo": 0,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "happy",
+    "place": "suburb",
+    "card": {
+     "text": "$100",
+     "kind": "screen",
+     "sub": "ONE BACKPACK"
+    },
+    "view": "ms",
+    "math": [
+     {
+      "op": "",
+      "value": "$100",
+      "label": "example: backpack"
+     }
+    ],
+    "things": [
+     "backpack"
+    ],
+    "line": "Say you buy a 100 dollar backpack from a seller on Amazon.",
+    "text": "Say you buy a 100 dollar backpack from a seller on Amazon."
+   },
+   {
+    "si": 1,
+    "a": 325,
+    "n": 126,
+    "frLo": 145,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "stern",
+    "place": "store",
+    "card": {
+     "text": "15%",
+     "kind": "screen",
+     "sub": "REFERRAL FEE"
+    },
+    "view": "ms",
+    "math": [
+     {
+      "op": "\u00d7",
+      "value": "15%",
+      "label": "referral fee"
+     }
+    ],
+    "things": [
+     "box"
+    ],
+    "line": "Then the seller pays Amazon a 15 percent referral fee.",
+    "text": "Then the seller pays Amazon a 15 percent referral fee."
+   },
+   {
+    "si": 1,
+    "a": 451,
+    "n": 59,
+    "frLo": 271,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "nervous",
+    "place": "boardroom",
+    "view": "face",
+    "math": [
+     {
+      "op": "=",
+      "value": "$15",
+      "label": "to Amazon",
+      "result": true
+     }
+    ],
+    "things": [
+     "coins"
+    ],
+    "line": "So 15 dollars is gone.",
+    "text": "So 15 dollars is gone."
+   },
+   {
+    "si": 2,
+    "a": 510,
+    "n": 40,
+    "frLo": 0,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "scheme",
+    "place": "factory",
+    "view": "face",
+    "things": [
+     "crate"
+    ],
+    "line": "But it gets worse.",
+    "text": "But it gets worse."
+   },
+   {
+    "si": 2,
+    "a": 550,
+    "n": 152,
+    "frLo": 40,
+    "light": "day",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "stern",
+    "place": "port",
+    "view": "wide",
+    "things": [
+     "truck"
+    ],
+    "line": "The seller also pays to have the box packed and shipped.",
+    "text": "The seller also pays to have the box packed and shipped."
+   },
+   {
+    "si": 3,
+    "a": 702,
+    "n": 219,
+    "frLo": 0,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "dazed",
+    "place": "station",
+    "card": {
+     "text": "OCT 15",
+     "kind": "flip",
+     "sub": "PEAK FEES START"
+    },
+    "view": "ms",
+    "things": [
+     "cart"
+    ],
+    "line": "Then from October 15 to January 14 a peak fee adds about 32 cents a box.",
+    "text": "Then from October 15 to January 14 a peak fee adds about 32 cents a box."
+   },
+   {
+    "si": 3,
+    "a": 921,
+    "n": 30,
+    "frLo": 219,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "money",
+    "mood": "shock",
+    "place": "lab",
+    "card": {
+     "text": "32\u00a2",
+     "kind": "screen",
+     "sub": "PEAK ADD-ON, ABOUT"
+    },
+    "view": "ms",
+    "things": [
+     "coins",
+     "idea"
+    ],
+    "line": "Still not enough?",
+    "text": "Still not enough?"
+   },
+   {
+    "si": 3,
+    "a": 951,
+    "n": 58,
+    "frLo": 249,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "excited",
+    "place": "stage",
+    "view": "face",
+    "things": [
+     "monitor"
+    ],
+    "line": "Sellers can also pay for ads.",
+    "text": "Sellers can also pay for ads."
+   },
+   {
+    "si": 4,
+    "a": 1009,
+    "n": 113,
+    "frLo": 0,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "calm",
+    "place": "boardroom",
+    "card": {
+     "text": "$85",
+     "kind": "sign",
+     "sub": "AT MOST, SELLER KEEPS"
+    },
+    "view": "ms",
+    "math": [],
+    "things": [
+     "cashstack"
+    ],
+    "line": "So the seller keeps at most 85 dollars.",
+    "text": "So the seller keeps at most 85 dollars."
+   },
+   {
+    "si": 4,
+    "a": 1122,
+    "n": 79,
+    "frLo": 113,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "relief",
+    "place": "diner",
+    "view": "face",
+    "math": [
+     {
+      "op": "",
+      "value": "$100",
+      "label": "example: backpack"
+     },
+     {
+      "op": "\u2212",
+      "value": "$15",
+      "label": "referral fee"
+     },
+     {
+      "op": "=",
+      "value": "$85",
+      "label": "seller, at most",
+      "result": true
+     }
+    ],
+    "things": [
+     "cash"
+    ],
+    "line": "And that is before shipping and ads.",
+    "text": "And that is before shipping and ads."
+   },
+   {
+    "si": 5,
+    "a": 1201,
+    "n": 73,
+    "frLo": 0,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "stern",
+    "place": "factory",
+    "view": "low",
+    "things": [
+     "box"
+    ],
+    "line": "Amazon never made the backpack.",
+    "text": "Amazon never made the backpack."
+   },
+   {
+    "si": 5,
+    "a": 1274,
+    "n": 82,
+    "frLo": 73,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "money",
+    "mood": "scheme",
+    "place": "boardroom",
+    "card": {
+     "text": "$15",
+     "kind": "screen",
+     "sub": "TAKEN FIRST"
+    },
+    "view": "ms",
+    "things": [
+     "coins"
+    ],
+    "line": "It still took 15 dollars first.",
+    "text": "It still took 15 dollars first."
+   },
+   {
+    "si": 5,
+    "a": 1356,
+    "n": 106,
+    "frLo": 155,
+    "light": "golden",
+    "set": "street",
+    "action": "stand",
+    "crowd": 0,
+    "props": [],
+    "beat": "walk",
+    "mood": "laugh",
+    "place": "suburb",
+    "view": "face",
+    "things": [
+     "mailbox"
+    ],
+    "line": "And sellers pay a fee like it on every sale.",
+    "text": "And sellers pay a fee like it on every sale."
+   }
+  ],
+  "brand": {
+   "name": "Amazon",
+   "bg": "#232f3e",
+   "fg": "#ff9900"
+  },
+  "hero": {
+   "jacket": "#e76f51",
+   "pants": "#2b2f3a",
+   "boots": "#f4f4f4",
+   "skin": "#c68642",
+   "hat": "hair",
+   "hair": "#1a1a1a",
+   "style": "short",
+   "kit": "hoodie",
+   "trim": "#ffffff",
+   "height": 1.0
+  },
+  "seed": 218,
+  "pov": "POV: you spend 100 dollars on Amazon"
+ },
  "ah": {
   "shots": [
    {
@@ -8,105 +411,325 @@
     "cam": {
      "from": [
       0,
-      1.6,
-      7.2
+      1.3,
+      5.2
      ],
      "to": [
       0,
-      1.6,
-      7.0
+      1.3,
+      5.0
      ],
      "look": [
       0,
-      1.25,
+      0.9,
       0
      ]
     },
     "chars": [],
     "things": [
      {
-      "name": "shoe",
+      "name": "backpack",
       "at": [
-       -0.85,
-       2.1,
-       1.5
+       0,
+       0.2,
+       0
       ],
-      "fit": 0.5
-     },
-     {
-      "name": "car",
-      "at": [
-       0.0,
-       2.1,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "burger",
-      "at": [
-       0.85,
-       2.1,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "trophy",
-      "at": [
-       -0.85,
-       1.3,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "taxi",
-      "at": [
-       0.0,
-       1.3,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "donut",
-      "at": [
-       0.85,
-       1.3,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "zzz_not_a_thing",
-      "at": [
-       -0.85,
-       0.5,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "stock market",
-      "at": [
-       0.0,
-       0.5,
-       1.5
-      ],
-      "fit": 0.5
-     },
-     {
-      "name": "fire_truck",
-      "at": [
-       0.85,
-       0.5,
-       1.5
-      ],
-      "fit": 0.5
+      "fit": 1.0
      }
     ]
+   },
+   {
+    "a": 30,
+    "n": 30,
+    "set": "space",
+    "cam": {
+     "from": [
+      0,
+      1.8,
+      9.5
+     ],
+     "to": [
+      0,
+      1.8,
+      9.3
+     ],
+     "look": [
+      0,
+      1.7,
+      0
+     ]
+    },
+    "chars": [],
+    "things": [
+     {
+      "name": "rocketshoes",
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "fit": 3.4
+     }
+    ]
+   },
+   {
+    "a": 60,
+    "n": 43,
+    "set": "factory",
+    "view": "ms",
+    "chars": [
+     {
+      "look": {
+       "body": "#e76f51",
+       "legs": "#2b2f3a",
+       "hat": "hair",
+       "hair": "#1a1a1a",
+       "skin": "#c68642"
+      },
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "pose": "talk",
+      "expr": "angry"
+     }
+    ],
+    "cards": [],
+    "things": [
+     {
+      "name": "backpack",
+      "at": [
+       0.55,
+       0.85,
+       0.55
+      ],
+      "fit": 0.42,
+      "pop": false
+     }
+    ],
+    "hud": {
+     "shift": 0.14,
+     "ndc": 0.266
+    },
+    "alt": {
+     "k": 1.35,
+     "yaw": 0.0,
+     "dy": 0.0,
+     "dx": 0.0
+    }
+   },
+   {
+    "a": 103,
+    "n": 37,
+    "set": "factory",
+    "view": "ms",
+    "chars": [
+     {
+      "look": {
+       "body": "#e76f51",
+       "legs": "#2b2f3a",
+       "hat": "hair",
+       "hair": "#1a1a1a",
+       "skin": "#c68642"
+      },
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "pose": "talk",
+      "expr": "angry"
+     }
+    ],
+    "cards": [],
+    "things": [
+     {
+      "name": "backpack",
+      "at": [
+       0.55,
+       0.85,
+       0.55
+      ],
+      "fit": 0.42,
+      "pop": false
+     }
+    ],
+    "hud": {
+     "shift": 0.14,
+     "ndc": 0.266
+    },
+    "alt": {
+     "k": 1.35,
+     "yaw": 0.0,
+     "dy": 0.0,
+     "dx": 0.0
+    }
+   },
+   {
+    "a": 140,
+    "n": 43,
+    "set": "space",
+    "view": "thirdR",
+    "chars": [
+     {
+      "look": {
+       "body": "#0c2340",
+       "legs": "#0c2340",
+       "hat": "hair",
+       "hair": "#111111",
+       "skin": "#8d5a3b",
+       "text": "5",
+       "outfit": "jersey",
+       "trim": "#78be20"
+      },
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "pose": "cheer",
+      "expr": "grin"
+     }
+    ],
+    "cards": [],
+    "things": [
+     {
+      "name": "rocketshoes",
+      "at": [
+       -1.9,
+       0,
+       -1.6
+      ],
+      "fit": 1.6
+     }
+    ],
+    "arr": true,
+    "alt": {
+     "k": 1.25,
+     "yaw": 0.24,
+     "dy": 0.1,
+     "dx": 0.6
+    }
+   },
+   {
+    "a": 183,
+    "n": 43,
+    "set": "space",
+    "view": "thirdL",
+    "chars": [
+     {
+      "look": {
+       "body": "#0c2340",
+       "legs": "#0c2340",
+       "hat": "hair",
+       "hair": "#111111",
+       "skin": "#8d5a3b",
+       "text": "5",
+       "outfit": "jersey",
+       "trim": "#78be20"
+      },
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "pose": "cheer",
+      "expr": "grin"
+     }
+    ],
+    "cards": [],
+    "things": [
+     {
+      "name": "rocketshoes",
+      "at": [
+       -1.9,
+       0,
+       -1.6
+      ],
+      "fit": 1.6,
+      "pop": false
+     }
+    ],
+    "cam": {
+     "from": [
+      2.449,
+      0.91,
+      6.361
+     ],
+     "to": [
+      1.983,
+      0.813,
+      5.508
+     ],
+     "look": [
+      -1.9,
+      0.0,
+      -1.6
+     ]
+    },
+    "insert": true
    }
-  ]
+  ],
+  "pov": {
+   "pill": {
+    "text": "POV: you spend 100 dollars on Amazon",
+    "a": 0,
+    "n": 105
+   },
+   "stacks": [
+    {
+     "a": 180,
+     "b": 550,
+     "cards": [
+      {
+       "op": "",
+       "value": "$100",
+       "label": "example: backpack",
+       "at": 183
+      },
+      {
+       "op": "\u00d7",
+       "value": "15%",
+       "label": "referral fee",
+       "at": 328
+      },
+      {
+       "op": "=",
+       "value": "$15",
+       "label": "to Amazon",
+       "result": true,
+       "at": 454
+      }
+     ],
+     "collapse": 514
+    },
+    {
+     "a": 1122,
+     "b": 1246,
+     "cards": [
+      {
+       "op": "",
+       "value": "$100",
+       "label": "example: backpack",
+       "at": 1125
+      },
+      {
+       "op": "\u2212",
+       "value": "$15",
+       "label": "referral fee",
+       "at": 1149
+      },
+      {
+       "op": "=",
+       "value": "$85",
+       "label": "seller, at most",
+       "result": true,
+       "at": 1174
+      }
+     ]
+    }
+   ]
+  }
  }
 }
