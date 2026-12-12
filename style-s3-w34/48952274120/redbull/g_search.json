@@ -1,0 +1,97 @@
+{
+ "baseline": {
+  "forearm_short": 8,
+  "repeated_shot": 6,
+  "hands_empty": 2,
+  "insert_arms": 2
+ },
+ "accepted": [
+  {
+   "shot": 8,
+   "part": 8,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": 0.55
+   },
+   "fails": "18->17",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "low",
+     "pos": "L",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "17->16",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "C",
+     "size": "far"
+    },
+    "off": 0.55
+   },
+   "fails": "16->15",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  9,
+  10,
+  13
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "final": {
+  "forearm_short": 8,
+  "repeated_shot": 3,
+  "hands_empty": 2,
+  "insert_arms": 2
+ },
+ "why": {
+  "6": [
+   "forearm_short"
+  ],
+  "9": [
+   "forearm_short",
+   "hands_empty",
+   "insert_arms",
+   "repeated_shot"
+  ],
+  "10": [
+   "repeated_shot"
+  ],
+  "13": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 49,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1414.7,
+ "per_still": 19.7
+}
