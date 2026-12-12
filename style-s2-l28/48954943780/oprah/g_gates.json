@@ -1,0 +1,86 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 653,
+   "detail": "motion 0.092 m / 0.6 s, body 0.08 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 16,
+   "frame": 801,
+   "detail": "his head box [-1.174, -0.109, 0.734, 0.877] is only 91% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 9: blurred-picture difference 27.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 67.85,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.092,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     13
+    ],
+    "repeated_shot": [
+     7,
+     9,
+     11,
+     13
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'edit' of his world",
+    "shot 9: repeated picture - moved to the zone 'set' of his world",
+    "shot 11: repeated picture - moved to the zone 'edit' of his world",
+    "shot 13: repeated picture - moved to the zone 'edit_corner' of his world",
+    "shot 13: IDLE - not in the act_motion table: the take moved on to 7.5 s",
+    "shot 11: the fix is undone - it would break plan rule 'look_repeat' at shot 11",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 7: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 11: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_cut": [
+     16
+    ],
+    "idle": [
+     13
+    ],
+    "repeated_shot": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
