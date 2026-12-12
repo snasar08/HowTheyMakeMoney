@@ -1,0 +1,220 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_hidden",
+   "shot": 8,
+   "frame": 402,
+   "detail": "face 73 deg off the camera"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "text_off_screen",
+   "shot": 9,
+   "frame": 447,
+   "detail": {
+    "n": 1,
+    "off": 1,
+    "offBox": [
+     {
+      "popup": "Mesh",
+      "box": [
+       -1.388,
+       1.919,
+       0.414,
+       2.962,
+       true
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 4,
+   "frame": 204,
+   "detail": "face picture of 'dribble': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 8,
+   "frame": 402,
+   "detail": "face 73 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 8,
+   "frame": 402,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.085,
+    "at": [
+     2,
+     1.9,
+     -1.3
+    ],
+    "size": [
+     0.31,
+     3.87,
+     0.31
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,-1.17,-1.8x1#8f97a6",
+     "Group@0.85,3.08,0.12x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "unnamed_big_object",
+   "shot": 8,
+   "frame": 402,
+   "detail": {
+    "geo": "CylinderGeometry",
+    "area": 0.085,
+    "at": [
+     2,
+     1.9,
+     -1.3
+    ],
+    "size": [
+     0.31,
+     3.87,
+     0.31
+    ],
+    "chain": [
+     "Mesh:CylinderGeometry@0,0,0x1#151018",
+     "Mesh:CylinderGeometry@0,-1.17,-1.8x1#8f97a6",
+     "Group@0.85,3.08,0.12x1",
+     "Group@0,0,0x1",
+     "Scene@0,0,0x1"
+    ]
+   }
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 0: blurred-picture difference 31.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 29,
+  "hero_pct_median": 56.75,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 1,
+  "min_motion": 0.12,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     8
+    ],
+    "face_hidden": [
+     8
+    ],
+    "idle": [
+     9
+    ],
+    "pic_framing": [
+     4
+    ],
+    "repeated_shot": [
+     3,
+     5,
+     7,
+     16
+    ],
+    "sit_idle": [
+     13
+    ],
+    "text_off_screen": [
+     9
+    ],
+    "unnamed_big_object": [
+     8
+    ]
+   },
+   "autofix": [
+    "shot 8: face hidden, camera yaw 0.0",
+    "shot 9: pull back for the text panel (k 1.15)",
+    "shot 13: seated act, camera nearer and square on the paper (k 0.576)",
+    "shot 3: repeated picture - moved to the zone 'gym' of his world",
+    "shot 5: repeated picture - moved to the zone 'field' of his world",
+    "shot 7: repeated picture - moved to the zone 'gym' of his world",
+    "shot 16: repeated picture - moved to the zone 'press' of his world",
+    "shot 4: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 4: the fix is undone - it would break plan rule 'act_idle_plan' at shot 4",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 8: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 3: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 3: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 5: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 7: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 0 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     8
+    ],
+    "face_hidden": [
+     8
+    ],
+    "idle": [
+     9
+    ],
+    "pic_framing": [
+     4
+    ],
+    "repeated_shot": [
+     5
+    ],
+    "sit_idle": [
+     13
+    ],
+    "text_off_screen": [
+     9
+    ],
+    "unnamed_big_object": [
+     8
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
