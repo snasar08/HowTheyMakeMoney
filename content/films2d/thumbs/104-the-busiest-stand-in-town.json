@@ -1,0 +1,255 @@
+{
+ "film": "104-the-busiest-stand-in-town",
+ "passed": true,
+ "picked": 0,
+ "picked_words": "BUSIEST?",
+ "candidates": [
+  {
+   "words": "BUSIEST?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 5.35,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.5,
+     "cx": 0.218,
+     "visible": 0.85,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 185
+    },
+    "expr": "gasp",
+    "objects": 1,
+    "obj": {
+     "long_px": 372,
+     "long_px_small": 48.8,
+     "area_px": 29224,
+     "box": [
+      731,
+      132,
+      1004,
+      504
+     ],
+     "de": 121.5
+    },
+    "ground": {
+     "skin": [
+      185,
+      121,
+      83
+     ],
+     "near": [
+      186,
+      136,
+      203
+     ],
+     "far": [
+      47,
+      90,
+      167
+     ],
+     "de_near": 59.5,
+     "de_far": 79.3,
+     "hue_dist": 163.9
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 145.5,
+     "ground": [
+      31,
+      68,
+      143
+     ]
+    },
+    "luma_mean": 0.355,
+    "luma_range": 0.73,
+    "jpeg_bytes": 110555,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb-b.jpg",
+     "dist": 0.113
+    },
+    "nearest_cover": {
+     "name": "119-plan-nike.jpg",
+     "dist": 0.152
+    },
+    "sibling_min": 0.069
+   },
+   "fails": [],
+   "index": 0,
+   "frame": 0,
+   "score": 107.7,
+   "passed": true,
+   "saved_as": "104-the-busiest-stand-in-town-thumb.jpg",
+   "sha1": "c5786997a45bef85af1a0fbd83205a5bee55d287"
+  },
+  {
+   "words": "WHY?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 6.96,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.5,
+     "cx": 0.218,
+     "visible": 0.83,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 438
+    },
+    "expr": "wow",
+    "objects": 1,
+    "obj": {
+     "long_px": 357,
+     "long_px_small": 46.9,
+     "area_px": 90436,
+     "box": [
+      669,
+      211,
+      994,
+      568
+     ],
+     "de": 99.8
+    },
+    "ground": {
+     "skin": [
+      185,
+      121,
+      83
+     ],
+     "near": [
+      204,
+      113,
+      194
+     ],
+     "far": [
+      100,
+      54,
+      160
+     ],
+     "de_near": 63.7,
+     "de_far": 87.0,
+     "hue_dist": 116.3
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 157.1,
+     "ground": [
+      61,
+      28,
+      123
+     ]
+    },
+    "luma_mean": 0.323,
+    "luma_range": 0.851,
+    "jpeg_bytes": 109275,
+    "nearest_film": {
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.105
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.156
+    },
+    "sibling_min": 0.069
+   },
+   "fails": [
+    "face_clear"
+   ],
+   "index": 2,
+   "frame": 60,
+   "score": 108.7,
+   "passed": false,
+   "saved_as": "104-the-busiest-stand-in-town-thumb-b.jpg",
+   "sha1": "1b9f78227624e77464bb768d5cfff0250cd1ceba"
+  },
+  {
+   "words": "WHERE?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 4.35,
+    "face": {
+     "diam_px": 249,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.83,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 268
+    },
+    "expr": "despair",
+    "objects": 1,
+    "obj": {
+     "long_px": 234,
+     "long_px_small": 30.7,
+     "area_px": 39113,
+     "box": [
+      432,
+      331,
+      638,
+      565
+     ],
+     "de": 59.4
+    },
+    "ground": {
+     "skin": [
+      185,
+      121,
+      83
+     ],
+     "near": [
+      200,
+      155,
+      147
+     ],
+     "far": [
+      34,
+      117,
+      111
+     ],
+     "de_near": 23.8,
+     "de_far": 59.5,
+     "hue_dist": 153.3
+    },
+    "skin_de": 1.1,
+    "hl": {
+     "de": 102.3,
+     "ground": [
+      21,
+      108,
+      99
+     ]
+    },
+    "luma_mean": 0.393,
+    "luma_range": 0.671,
+    "jpeg_bytes": 114510,
+    "nearest_film": {
+     "name": "103-where-the-bread-coin-went-thumb-b.jpg",
+     "dist": 0.037
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.147
+    },
+    "sibling_min": 0.179
+   },
+   "fails": [
+    "dup_film",
+    "face_clear",
+    "fig_ground"
+   ],
+   "index": 1,
+   "frame": 30,
+   "score": 104.0,
+   "passed": false,
+   "saved_as": "104-the-busiest-stand-in-town-thumb-c.jpg",
+   "sha1": "2f80b4aa2bfd430f88d3b8cc802f728aa15addeb"
+  }
+ ],
+ "sha1": "c5786997a45bef85af1a0fbd83205a5bee55d287"
+}
