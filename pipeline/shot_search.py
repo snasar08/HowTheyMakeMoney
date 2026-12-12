@@ -304,6 +304,9 @@ def spread(ranked: list, avoid: list, k: int) -> list:
     bad = {(a["h"], a["pos"]) for a in avoid}
     bgs = {a["bg"] for a in avoid}      # Dec 11 (w22, switch w21 shot 2 vs 0: both stood in front of the same red tower, 33 renders never left that backdrop): a repeat takes ANOTHER backdrop first (the 32x57 grayscale SSIM is mostly the backdrop's light / dark layout)
     pool = [c for c in ranked if (c["h"], c["pos"]) not in bad and c["bg"] not in bgs] or [c for c in ranked if (c["h"], c["pos"]) not in bad] or list(ranked)
+    if avoid:      # Dec 11 (w28, from HANDS H17): the camera HEIGHT separates look-alikes (>= 12 degrees apart never repeated, < 9 did); every one of the 5 w27 repeats stood 0.3-7 degrees from its twin. Cameras 12+ degrees from ALL the shots it looks like come first
+        apart = [c for c in pool if all(wf.el_apart(c, a) for a in avoid)]
+        pool = apart + [c for c in pool if c not in apart]
     out, seen = [], set()
     for c in pool:
         cell = (c["h"], c["pos"])

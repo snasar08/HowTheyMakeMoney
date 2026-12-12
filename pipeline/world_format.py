@@ -573,6 +573,21 @@ COMP_POS = ["L", "C", "R"]
 COMP_SIZE = ["near", "mid", "far"]
 
 
+EL_DY = {"low": -0.05, "eye": 0.08, "high": 0.34}      # worldpic.ts cdy: the camera's height above the hero as a share of its distance, by composition height ("sky" looks up from -0.12)
+EL_APART = 12.0      # Dec 11 (w28, from HANDS H17: 70 same-cell pairs on 21 cloud sheets, camera HEIGHT separated the look-alikes: < 9 deg apart SSIM 0.36-0.59, >= 12 deg apart <= 0.36 against the 0.45 limit; WORLD w27 run 48920354141: all 5 repeated / similar pairs stood 0.3-7 deg apart in height)
+
+
+def el_deg(c: dict) -> float:
+    """the elevation (degrees) of the camera of a composition above the hero (worldpic.ts: low -2.9, eye 4.6, high 19.9, sky -6.9)"""
+    import math
+    return math.degrees(math.asin(-0.12 if c.get("bg") == "sky" else EL_DY.get(c.get("h"), 0.08)))
+
+
+def el_apart(a: dict, b: dict) -> bool:
+    """two compositions whose cameras are at least EL_APART degrees apart in height (never the same picture to the SSIM gate)"""
+    return abs(el_deg(a) - el_deg(b)) >= EL_APART
+
+
 def comp_rank(used: list, k: int, meta: list | None = None, pic: str = "", kind: str = "act") -> list:
     """the unused composition least like the ones used so far (the previous 3 weigh most; the previous one differs in background, height AND position).
     round 11 (repeated_shot): `meta` = (pic, kind) of every used composition. The SAME kind of picture (a tower line after a tower line) must not repeat the background + height + size of an earlier shot of that picture however far back

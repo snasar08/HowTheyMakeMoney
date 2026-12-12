@@ -927,8 +927,8 @@ function buildChar(look: Look, cheap: boolean): Char {
         rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
         legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
         legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.65 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.65 + 0.05;
-        // Dec 11 w27 (cloud 48914348481: ending_presenting, a carry's hands were steady on his chest, limb 0.05-0.11 < 0.15): what he carries bobs with his steps (up and down once a stride, a little forward and back), as a real carried crate does
-        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5 + 0.09 * sw, 0.42 + 0.05 * Math.cos(ph), 1, -0.6, -0.4);
+        // Dec 11 w27 (cloud 48914348481: ending_presenting, a carry's hands were steady on his chest, limb 0.05-0.11 < 0.15): what he carries bobs with his steps (up and down once a stride, a little forward and back), as a real carried crate does. Dec 11 w28: 0.09 -> 0.11 (the gate's 5 samples over 0.6 s see >= 1.7 x the amplitude whatever the phase: 0.19 >= 0.15)
+        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5 + 0.11 * sw, 0.42 + 0.05 * Math.cos(ph), 1, -0.6, -0.4);
         rig.rotation.x = 0.06; rig.rotation.y = sw * 0.05; head.rotation.y += Math.sin(t * 1.5) * 0.05;
         break;
       }
@@ -967,7 +967,7 @@ function buildChar(look: Look, cheap: boolean): Char {
         // Dec 11 w25 (mms w24 shots 3 / 4 / 7 / 13: hands 0.27-0.68 hero units from the tower, "presenting" + hero_idle at every phase): the hands rode at shoulder height + 0.1..0.3 whatever the tower, so a one- or two-copy tower
         // (top ~1.2 m) was 2 m below them. The caller (worldpic) may give the hand height (hero units above the floor) of the tower's top: he bends the knees and leans to it, the hands push down onto it
         if (ry === undefined) {
-          const wb0 = 0.05 * Math.sin(t * 7);
+          const wb0 = 0.11 * Math.sin(t * 7);      // Dec 11 w28 (cloud 48920354141, mms ending_presenting limb 0.042 / hero_idle 0.093 at a place window): the gate's 5 samples over 0.6 s see only 1.7 x the tamp's amplitude at the worst phase, 0.05 gave 0.09; 0.11 gives >= 0.19 (>= 0.15) at every phase
           hand(armR, 0.2, SHOULDER_Y + 0.1 + 0.2 * u + wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, SHOULDER_Y + 0.1 + 0.2 * u - wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4);
           legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
           rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
@@ -975,7 +975,7 @@ function buildChar(look: Look, cheap: boolean): Char {
           const want = ry + 0.04 * u, b = Math.max(0, Math.min(1, (PLACE_B0 - want) / PLACE_BR)), d = legs2(0.1 + 0.6 * b, 0.1 + 1.0 * b, 0.07);
           rig.position.y += -d; rig.rotation.x = 0.1 + 0.1 * u + PLACE_LEAN * b;
           // Dec 11 w26 (redbull w25 shot 13: idle at the end of a place, idleEnd 0: the two hands pushed down together, so the pair-relative path was ~0): the hands tamp the piece in turn (right down while the left lifts, +-5 cm, one 0.9 s beat)
-          const wb = 0.05 * Math.sin(t * 7);
+          const wb = 0.11 * Math.sin(t * 7);      // Dec 11 w28: 0.05 -> 0.11, see the tamp above (the hands stay within 0.2 of the tower's top)
           hand(armR, 0.2, want + d + 0.06 + 0.25 * b + wb, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, want + d + 0.06 + 0.25 * b - wb, 0.42 + 0.1 * u, 1, -0.6, -0.4);
           head.rotation.x += -0.08 - 0.45 * b;      // the head counter-pitches with the bend like the pickup (the face stays on the lens)
         }

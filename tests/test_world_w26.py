@@ -19,7 +19,7 @@ def test_last_line_ends_on_the_set_down():
 
 
 def test_hands_work_in_turn_so_the_pair_relative_path_is_not_zero():
-    assert "const wb = 0.05 * Math.sin(t * 7)" in CHAR and "liftL" in CHAR
+    assert "const wb = 0.11 * Math.sin(t * 7)" in CHAR and "liftL" in CHAR
 
 
 def test_repeat_partners_ported_from_hands():
@@ -27,5 +27,5 @@ def test_repeat_partners_ported_from_hands():
 
 
 def test_w27_every_judged_frame_of_the_last_line_is_off_the_empty_walk_and_the_carry_bobs():
-    assert "const tg: number[] = [];" in SRC and "Math.min(u - 0.8, 2.85 - u)" in SRC      # the phase search over the judged gate frames
-    assert "0.09 * sw" in CHAR and "0.05 * Math.cos(ph)" in CHAR      # the carried piece bobs with his steps: limb >= 0.15
+    assert "const tg: number[] = [], te: number[] = [];" in SRC and "Math.min(u - 0.8, 2.85 - u)" in SRC      # the phase search over the judged gate frames
+    assert "0.11 * sw" in CHAR and "0.05 * Math.cos(ph)" in CHAR      # the carried piece bobs with his steps: limb >= 0.15
