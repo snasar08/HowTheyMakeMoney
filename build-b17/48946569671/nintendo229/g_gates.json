@@ -1,0 +1,99 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_zone",
+   "shot": 18,
+   "frame": 873,
+   "detail": "same background zone, size class and facing as shot 14: background palette 0.74 > 0.7, head size 0.18 vs 0.18, facing 43.0 vs 54.0 deg"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 50.2,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.325,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.066,
+   0.213,
+   0.192
+  ],
+  "2": [
+   0.237,
+   0.075,
+   0.172
+  ],
+  "4": [
+   -0.458,
+   -0.043,
+   0.144
+  ],
+  "5": [
+   -0.213,
+   -0.036,
+   0.145
+  ],
+  "7": [
+   -0.159,
+   0.326,
+   0.244
+  ],
+  "9": [
+   -0.088,
+   0.028,
+   0.163
+  ],
+  "10": [
+   -0.189,
+   0.241,
+   0.188
+  ],
+  "12": [
+   -0.439,
+   -0.045,
+   0.144
+  ],
+  "14": [
+   -0.447,
+   0.086,
+   0.176
+  ],
+  "16": [
+   -0.188,
+   0.268,
+   0.233
+  ],
+  "18": [
+   -0.205,
+   0.093,
+   0.178
+  ],
+  "19": [
+   -0.353,
+   -0.035,
+   0.144
+  ],
+  "20": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
