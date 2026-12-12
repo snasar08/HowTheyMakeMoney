@@ -927,7 +927,8 @@ function buildChar(look: Look, cheap: boolean): Char {
         rig.position.y += Math.abs(Math.cos(ph)) * 0.035;
         legR.hip.rotation.x = sw * amp; legL.hip.rotation.x = -sw * amp;
         legR.knee.rotation.x = Math.max(0, -Math.cos(ph)) * 0.65 + 0.05; legL.knee.rotation.x = Math.max(0, Math.cos(ph)) * 0.65 + 0.05;
-        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5, 0.42, 1, -0.6, -0.4);
+        // Dec 11 w27 (cloud 48914348481: ending_presenting, a carry's hands were steady on his chest, limb 0.05-0.11 < 0.15): what he carries bobs with his steps (up and down once a stride, a little forward and back), as a real carried crate does
+        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y - 0.5 + 0.09 * sw, 0.42 + 0.05 * Math.cos(ph), 1, -0.6, -0.4);
         rig.rotation.x = 0.06; rig.rotation.y = sw * 0.05; head.rotation.y += Math.sin(t * 1.5) * 0.05;
         break;
       }

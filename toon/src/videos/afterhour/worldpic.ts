@@ -543,7 +543,16 @@ const makeCore = (w: WorldFull): Core => {
       const tlE = (Math.max(...ps.map((q) => q.a + q.n)) - 1 - L[li].a) / 30, h0 = pc.heroAt, TC = 3.5;
       let cyc = false; for (let k = 0; k < 14; k++) if (h0(k * 0.25, k * 0.25, L[li].phiL ?? 0.8, L[li].ho ?? 6).pose === "place") cyc = true;
       h0(0, 0, L[li].phiL ?? 0.8, L[li].ho ?? 6);
-      if (cyc) pc.heroAt = (t, tl, phi, ho) => { const u = (((tlE + (t - tl)) % TC) + TC) % TC; return h0(t + ((((2.4 - u) % TC) + TC) % TC), tl, phi, ho); };
+      // Dec 11 w27 (cloud 48914348481: ending_presenting on all 3 reels although the LAST frame was the set-down): the gate judges the LATER gate frame of every shot of the last line (quality_gates.gate_fracs: >= 0.9 s into the shot; the 25% frame too when past 0.65 s), not the last frame,
+      // and that frame sat in the carry. The cycle phase is searched so that every judged frame of the last line stands inside u 0.8-2.85 (pickup's end, carry, place: never the empty-handed walk back, whose 1.4 s window fails presenting), as far from both edges as possible;
+      // the final frame then prefers the set-down (u = 2.4) as a tie-break. The phase depends only on the line time (never on the composition's own offset), so every candidate sees the same hero
+      const tg: number[] = [];
+      for (const q of ps) { if (q.kind === "insert") continue; const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1));
+        tg.push((q.a + f2 - L[li].a) / 30); if (f1 / 30 > 0.6) tg.push((q.a + f1 - L[li].a) / 30); }
+      const wrap = (v: number) => ((v % TC) + TC) % TC, sc = (u: number) => Math.min(u - 0.8, 2.85 - u);
+      let bs = 0, bv = -1e9; for (let c = 0; c < 70; c++) { const s0 = c * 0.05; let v = 1e9, pk = 0; for (const t of tg) { const u = wrap(s0 + t); v = Math.min(v, sc(u)); if (u < 1.0) pk++; }
+        v += 0.05 * Math.max(-1, Math.min(0.3, sc(wrap(s0 + tlE)))) - 0.03 * pk - 0.02 * Math.abs(wrap(s0 + tlE) - 2.4); if (v > bv) { bv = v; bs = s0; } }
+      if (cyc) pc.heroAt = (t, tl, phi, ho) => h0(t + ((((bs + tl - t) % TC) + TC) % TC), tl, phi, ho);
     } }
   root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });

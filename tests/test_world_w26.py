@@ -14,7 +14,7 @@ def test_lens_trucks_with_the_leaning_head():
 
 
 def test_last_line_ends_on_the_set_down():
-    assert "(2.4 - u)" in SRC and "pc.heroAt = " in SRC
+    assert "pc.heroAt = " in SRC and "sc(wrap(s0 + tlE))" in SRC
     assert "phases_of = lambda ln_i: (0.0,) if ln_i == last_ln else PHASES" in WP
 
 
@@ -24,3 +24,8 @@ def test_hands_work_in_turn_so_the_pair_relative_path_is_not_zero():
 
 def test_repeat_partners_ported_from_hands():
     assert "def partners(reel: Reel" in SS and "partners(reel, v, i)" in SS
+
+
+def test_w27_every_judged_frame_of_the_last_line_is_off_the_empty_walk_and_the_carry_bobs():
+    assert "const tg: number[] = [];" in SRC and "Math.min(u - 0.8, 2.85 - u)" in SRC      # the phase search over the judged gate frames
+    assert "0.09 * sw" in CHAR and "0.05 * Math.cos(ph)" in CHAR      # the carried piece bobs with his steps: limb >= 0.15
