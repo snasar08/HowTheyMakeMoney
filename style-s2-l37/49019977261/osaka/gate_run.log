@@ -1,0 +1,173 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 5 frames: bundle 29.7s, page+frames 56.8s
+planpix 8 frames: bundle 24.3s, page+frames 68.5s
+planpix 8 frames: bundle 30.3s, page+frames 67.0s
+[plan_pix] 21 previews of 21 shots in 97.7 s (9.16 s a frame): repeated_shot at plan time [6, 13, 15, 16, 17, 18, 19], near [(9, 8, 35.45)]
+planpix 20 frames: bundle 0.8s, page+frames 37.4s
+planpix 18 frames: bundle 0.9s, page+frames 50.6s
+planpix 20 frames: bundle 0.8s, page+frames 51.0s
+[plan_pix] pass 0: candidates [(6, 8, 6, 32.4, 0), (13, 7, 6, 38.3, 7), (15, 6, 6, 37.6, 5), (16, 6, 6, 40.6, 6), (17, 7, 6, 30.0, 0), (18, 12, 6, 35.2, 6), (19, 12, 6, 38.9, 12)] (shot, tried, far, best distance, >= 35), partners []
+planpix 29 frames: bundle 0.9s, page+frames 32.7s
+planpix 29 frames: bundle 0.8s, page+frames 33.0s
+planpix 29 frames: bundle 0.8s, page+frames 53.8s
+[plan_pix] pass 1: candidates [(0, 25, 20, 32.9, 0), (6, 21, 19, 43.7, 19), (10, 25, 19, 61.3, 25), (17, 22, 19, 43.1, 22)] (shot, tried, far, best distance, >= 35), partners [0, 10]
+[plan_pix] repaired [13, 15, 16, 18, 19, 6, 10, 17]; repeated_shot at plan time now []
+[budget] plan check done: 215 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 23.4s
+bundle 23.7s
+bundle 23.7s
+still 302 18.9s
+still 2 23.4s
+still 602 25.5s
+still 1202 22.3s
+still 902 21.1s
+still 1502 24.2s
+still 2102 15.4s
+still 1802 20.0s
+still 2402 19.1s
+still 3002 21.9s
+still 3302 24.8s
+still 3902 19.7s
+still 2702 37.4s
+still 4802 17.4s
+still 4202 22.5s
+still 3602 18.5s
+still 5750 19.8s
+still 4502 28.8s
+still 5102 36.2s
+still 5402 15.5s
+[scan_fix] {"scanned": 20, "moved": [3, 11], "camera": [], "unresolved": [], "renders": 20}
+[budget] scan fix done: 404 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 25.2s
+bundle 25.1s
+bundle 27.5s
+still 54 20.5s
+still 25 22.0s
+still 10 23.3s
+still 130 25.8s
+still 70 22.7s
+still 106 26.5s
+still 209 21.6s
+still 167 23.1s
+still 182 23.6s
+still 224 21.8s
+still 266 25.6s
+still 251 24.3s
+still 338 15.6s
+still 294 20.7s
+still 309 19.0s
+still 403 18.9s
+still 354 18.4s
+still 386 21.1s
+still 484 23.4s
+still 435 22.2s
+still 451 22.2s
+still 554 22.4s
+still 502 21.2s
+still 536 22.9s
+still 640 17.2s
+still 589 18.2s
+still 607 18.3s
+still 656 19.2s
+still 704 22.0s
+still 688 22.4s
+still 784 19.0s
+still 736 22.8s
+still 752 21.7s
+still 800 18.6s
+still 851 25.4s
+still 833 25.7s
+still 885 23.7s
+still 929 22.6s
+still 903 22.5s
+still 934 21.6s
+still 962 20.5s
+still 950 13.4s
+bundle 4.6s
+bundle 4.8s
+bundle 4.9s
+still 54 21.5s
+still 25 22.6s
+still 10 23.4s
+still 130 24.4s
+still 70 22.3s
+still 106 23.8s
+still 209 22.1s
+still 182 22.9s
+still 167 23.7s
+still 224 21.7s
+still 266 24.3s
+still 251 23.6s
+still 338 15.9s
+still 294 18.1s
+still 309 17.1s
+still 403 18.3s
+still 354 18.3s
+still 386 18.6s
+still 484 21.4s
+still 435 22.1s
+still 451 21.8s
+still 554 21.0s
+still 502 21.0s
+still 536 21.4s
+still 640 17.3s
+still 589 16.4s
+still 607 17.2s
+still 656 17.8s
+still 704 22.2s
+still 688 23.3s
+still 784 18.9s
+still 736 22.8s
+still 752 20.4s
+still 800 18.8s
+still 851 26.3s
+still 833 26.1s
+still 885 22.3s
+still 929 23.6s
+still 903 23.6s
+still 934 21.8s
+still 962 17.7s
+still 950 15.0s
+[budget] gate done: 1043 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 42,
+ "fails": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 31.3,
+  "hero_pct_median": 60.400000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.195,
+  "jersey_colour_fails": 0
+ }
+}
