@@ -74,8 +74,9 @@ LINE_NOUNS = [
 ]
 # Dec 3 (Costco round): FOOD / PRODUCT nouns. A line that names a food shows a real piece (a stand with a tray, the food and a drink) and the hero takes a bite (act eat_bite).
 # FOOD_PARTS = the library (toon/src/videos/afterhour/food.ts FOODS; a test keeps them equal). A noun in PRODUCT_NOUNS whose part is NOT in FOOD_PARTS fails lint and the message names the missing part to build.
-PRODUCT_PARTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet"]     # toon/src/videos/afterhour/products.ts PRODUCTS (a test keeps them equal)
+PRODUCT_PARTS = ["prod_deck", "prod_console", "prod_handheld", "prod_tablet", "prod_cartridge", "prod_fleet", "prod_car", "prod_phone", "prod_shoe"]     # toon/src/videos/afterhour/products.ts PRODUCTS + products2.ts PRODUCTS2 (a test keeps them equal)
 # non-food products a line may name: strict (new scripts) = the line shows the piece and he shows it (show_product); a part not built yet is named in the error
+COMPANY_AFTER = re.compile(r"\s+(compan(y|ies)|makers?|brands?|business(es)?|industry|empire|giants?|manufacturers?|firms?|market)(?!\w)", re.I)
 PRODUCT_NOUNS2 = [
     (r"\b(playing cards?|decks? of cards)\b", "prod_deck"), (r"\b(consoles?|famicom|nes|entertainment system)\b", "prod_console"), (r"\b(game ?boys?|handhelds?)\b", "prod_handheld"),
     (r"\b(the switch|switch 2|nintendo switch|tablets?)\b", "prod_tablet"), (r"\b(games|cartridges?)\b", "prod_cartridge"),
@@ -121,7 +122,7 @@ def product_noun_errors(sentence: str, adds: list, act: str | None = None, stric
     if strict:      # Dec 4 (Nintendo: nothing the brand makes was on screen): EVERY product noun gets a piece he holds and shows
         for rx, part in PRODUCT_NOUNS2:
             m = re.search(rx, sentence, re.I)
-            if not m:
+            if not m or COMPANY_AFTER.match(sentence[m.end():]):      # Dec 12 (B21, "the biggest electric car company ever"): a noun that only describes the COMPANY (car company, phone maker, shoe brand) is not a product the line shows
                 continue
             if part not in PRODUCT_PARTS:
                 out.append(f"the line names {m.group(0)!r} but the library has no {part!r} piece: build it (toon/src/videos/afterhour/products.ts PRODUCTS + room_kits.PRODUCT_PARTS) before this line can be planned")

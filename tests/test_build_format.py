@@ -520,12 +520,13 @@ def test_every_product_noun_needs_a_piece_he_shows_and_the_library_matches_produ
     import pathlib, re
     from pipeline import room_kits
     ts = pathlib.Path("toon/src/videos/afterhour/products.ts").read_text(encoding="utf-8")
-    parts = re.findall(r'"(prod_[a-z]+)"', re.search(r"PRODUCTS = \[(.*?)\]", ts, re.S).group(1))
+    ts2 = pathlib.Path("toon/src/videos/afterhour/products2.ts").read_text(encoding="utf-8")      # (Dec 12: car / phone / shoe live in products2.ts so products.ts + the insert_fit hash stay put)
+    parts = re.findall(r'"(prod_[a-z]+)"', re.search(r"PRODUCTS = \[(.*?)\]", ts, re.S).group(1)) + re.findall(r'"(prod_[a-z]+)"', re.search(r"PRODUCTS2 = \[(.*?)\]", ts2, re.S).group(1))
     assert parts == room_kits.PRODUCT_PARTS
     line = "In 1989, you release the Game Boy."
     assert room_kits.line_noun_errors(line, [], "point_map", strict=True)                      # nothing shown: error names the piece
     assert not room_kits.line_noun_errors(line, [{"name": "prod_handheld", "at": "p1"}], "show_product", strict=True)
-    assert any("no 'prod_phone' piece" in e for e in room_kits.line_noun_errors("You sell a phone.", [], "type_code", strict=True))   # a missing part is named
+    assert any("no 'sushi' piece" in e for e in room_kits.line_noun_errors("You sell sushi.", [], "type_code", strict=True))   # a missing part is named
     assert not room_kits.line_noun_errors(line, [], "point_map", strict=False)                  # old scripts keep their lint
 
 

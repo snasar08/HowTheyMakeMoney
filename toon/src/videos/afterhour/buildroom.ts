@@ -8,7 +8,7 @@ import type { Char } from "./char";
 import { lookFor } from "./crowd";
 import { Hq, badgePlane } from "./hq";
 import { foodStand, isFood } from "./food";
-import { isProduct, productStand, productItem } from "./products";
+import { isProduct, productStand, productItem } from "./productsAll";
 import { nameSign, themeParkStand } from "./signs";
 
 type V3 = [number, number, number];

@@ -20,7 +20,7 @@ import { DRESS_MODELS, DRESSED_SETS } from "./world";   // Dec 1 world look roun
 import { KIT_MODELS, KIT_OUTDOOR } from "./kits";
 import { ACT_BRAND } from "./acts/build";
 import { isFood } from "./food";
-import { isProduct } from "./products";
+import { isProduct } from "./productsAll";
 import { COMP_CAM, type InsertComp } from "./insertrig";
 import { AhBuild, BuildPiece, BuildSol, buildPieces, tickPieces, buildCam, frameFix, ACT_FR } from "./buildroom";   // Dec 3 BUILD format: the room that keeps getting built
 export type { AhBuildPiece } from "./buildroom";   // Dec 2: Kenney kit pieces, loaded only for the sets a shot uses
@@ -100,7 +100,7 @@ const PIX_J = { j: -1 };      // the physical frame of the plan-pixel render (pr
 /** Dec 4 (Nintendo v5): a product insert (act.pins) films the hands + the product from a tight explicit camera (the product >= 15% of the frame); the act places him at BASE and he holds it at HOLD */
 const INS_HID: THREE.Object3D[] = [];
 let LATE_HIDE: (() => void) | null = null;
-export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, prod_fleet: 3.0, tv: 4.2 };
+export const INS_DIST: Record<string, number> = { prod_deck: 2.5, prod_console: 3.1, prod_handheld: 2.3, prod_tablet: 2.4, prod_cartridge: 2.8, prod_fleet: 3.0, prod_car: 2.8, prod_phone: 2.2, prod_shoe: 2.6, tv: 4.2 };
 for (const s of ALL_SHOTS_) {
   if (!s.act?.pins || s.cam) continue;
   const at: V3 = s.act.at ?? (s.chars[s.subject ?? 0]?.at as V3 | undefined) ?? [0, 0, 0], v = s.act.pins, sg = v === 2 ? -1 : 1;

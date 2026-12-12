@@ -4,7 +4,7 @@
 // by a hash of the brand name, so two companies never share a layout. Called from sets.ts buildroom(hq).
 import * as THREE from "three";
 import SLOTS from "./wallslots.json";
-import { productItem, isProduct } from "./products";
+import { productItem, isProduct } from "./productsAll";
 import { foodItem, isFood } from "./food";
 import { makeThing } from "./things3d";
 import { toonMat, paintMat, glowMat, canvasTex, outline, seeded } from "./common";
