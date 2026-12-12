@@ -125,6 +125,8 @@ def check(probes: list[dict]) -> dict:
             fails.append({"rule": "sit_no_seat", "shot": sh, "frame": f, "detail": "sitting with no seat mesh under him"})
         if p.get("idle"):
             fails.append({"rule": "idle", "shot": sh, "frame": f, "detail": f"motion {p.get('motion')} m / 0.6 s"})
+        if p.get("workGap") is not None and float(p["workGap"]) > WORK_GAP_MAX:      # Dec 12 (B26, ported from WORLD presenting): his hands never touch what the act works (cash bundles ...) in the last 0.6 s: he gestures beside it
+            fails.append({"rule": "hero_presenting", "shot": sh, "frame": f, "detail": f"hands {float(p['workGap']):.2f} hero units from the thing he works (> {WORK_GAP_MAX}): he presents / gestures instead of working it"})
         t = p.get("text") or {}
         if t.get("off"):
             fails.append({"rule": "text_off_screen", "shot": sh, "frame": f, "detail": t})
@@ -511,6 +513,14 @@ def scene_of(scenes: list[dict], shot: dict) -> dict:
     return next((c for c in scenes if int(c.get("a", 0)) <= a < int(c.get("a", 0)) + int(c.get("n", 0))), {})
 
 
+WORK_GAP_MAX = 0.25      # hero units: a hand within this of a userData.work mesh at some sample of the last 0.6 s (probe.ts workGap)
+
+
+def framing_ACT_PEOPLE() -> dict:
+    from . import framing
+    return framing.ACT_PEOPLE
+
+
 def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list[dict]:
     """Dec 10 (Nintendo cloud run 48565912586 passed with 0 fails, the eye check failed it: "First, carry in a desk." showed the hero standing beside a desk that was already there). PLAN rules for a BUILD reel, BLOCKING:
     (1) hero_idle_act: every hero shot (not a hand insert) plays a real ACTION act of the build format (toon.BUILD_PLAN_ACTS: room acts + the door acts): no act, a stand / idle / emote act, or an unknown act fails.
@@ -533,6 +543,10 @@ def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list
             from . import framing
             if not framing.carry_framed(s):
                 fails.append({"rule": "carry_far", "shot": i, "frame": s.get("a"), "detail": f"{kind} framed too far / low (alt fr {(s.get('alt') or {}).get('fr')}, camY {(s.get('alt') or {}).get('camY')}): the piece he carries must read (hero >= {framing.CARRY_MIN_FR:.0%} of the frame)"})
+        if kind in framing_ACT_PEOPLE() and not s.get("cam") and s.get("build"):
+            from . import framing as _fp
+            if not _fp.act_text_ok(s):      # Dec 12 (B26, airbnb280 eye check: "8,200 people" / "2M a night" = he waved a sketch at EMPTY desks, the designers were hidden): an act that IS people (designers / clerk / mate) shows them: every gate frame keeps their whole head zone in the picture
+                fails.append({"rule": "act_people_hidden", "shot": i, "frame": s.get("a"), "detail": f"{kind} is about people but they are out of frame / hidden at a gate frame (alt {s.get('alt')}): he would gesture at nobody; a lens that keeps them whole, or an act that works the line"})
         if scenes and s.get("build"):
             sc = scene_of(scenes, s)
             b = sc.get("build") or {}
@@ -731,6 +745,14 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             done.append(f"shot {i}: pull back for the text panel")
     for i in sorted(by.get("face_cut", set())):      # Dec 7: a bystander's face cut by the frame: decided per SHOT, the set's people are left out of the whole shot (never popping in and out)
         if 0 <= i < len(shots):
+            if (shots[i].get("act") or {}).get("kind") in framing.ACT_PEOPLE and not shots[i].get("cam"):      # Dec 12 (B26): an act's own people (designers, clerk, mate) are drawn whatever noBystanders says, so the cut is fixed by the LENS (or another act), never by hiding them
+                if framing.lens_keeping_partner(shots[i]):
+                    done.append(f"shot {i}: lens that keeps the act's people whole (a face was cut by the frame edge)")
+                    continue
+                from . import toon as _tp
+                if _tp.swap_partner_act(shots, shots[i]):
+                    done.append(f"shot {i}: act swapped (its people fit no lens, a face was cut by the frame edge)")
+                    continue
             shots[i]["noBystanders"] = True
             done.append(f"shot {i}: bystanders left out of the whole shot (a face was cut by the frame edge)")
     for i in sorted(by.get("repeated_shot", set())):      # Dec 7: the same picture twice: swing that shot's camera to the other side and change its size (a repeated INSERT is the planner's: another product / view)
@@ -850,6 +872,12 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             if x.get("build") and sc and scene_of([sc], x) and not (x.get("act") or {}).get("pins") and (x.get("act") or {}).get("kind") != "carry_in":
                 _t.set_build_act(x, "carry_in", keep=False)
                 done.append(f"shot {j}: the line carries / sets up its piece - act carry_in")
+    for i in sorted(by.get("act_people_hidden", set())):      # Dec 12 (B26): the people an act brings stay in the picture: the nearest lens that keeps them whole, else the line's partner-free act
+        if 0 <= i < len(shots) and not framing.act_text_ok(shots[i]):
+            if framing.lens_keeping_partner(shots[i]):
+                done.append(f"shot {i}: lens that keeps the act's people whole")
+            elif _t.swap_partner_act(shots, shots[i]):
+                done.append(f"shot {i}: act swapped, its people fit no lens")
     for i in sorted(by.get("hero_idle_act", set())):      # Dec 10: nobody is ever idle: the act that USES the newest piece of the room
         if 0 <= i < len(shots) and not (shots[i].get("act") or {}).get("pins") and (shots[i].get("act") or {}).get("kind") not in _t.BUILD_PLAN_ACTS:
             pcs = (shots[i].get("build") or {}).get("pieces") or [None]

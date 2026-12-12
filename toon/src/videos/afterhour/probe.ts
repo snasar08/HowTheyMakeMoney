@@ -184,6 +184,19 @@ export function probeFrame(p: ProbeIn) {
   }                                   // the first 0.65 s of a shot are not judged (motion 9)
   out.motion = +motion.toFixed(3);
   out.idle = motion < IDLE_MIN;
+  // Dec 12 (B26, airbnb280 / pixar241 eye check: he STOOD beside a cash cart / desk with an arm out = presenting, not working; ported from WORLD's presenting gate): an act marks the things its hands WORK with (userData.work: the cash bundles, ...). In the last 0.6 s (4 samples) at least one hand must come within 0.25 hero units of one of them
+  if (p.tl > 0.65 && !p.pins) {
+    const wk: THREE.Mesh[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && o.userData.work && visibleChain(o)) wk.push(m); });
+    if (wk.length) {
+      let g = 9; const sc1 = Math.max(0.5, hero.root.scale.y);
+      for (const dt of [0.6, 0.4, 0.2, 0]) {
+        p.poseAt(p.tl - dt); hero.root.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+        const hs = (["l", "r"] as const).map((hn) => { const v = new THREE.Vector3(); hero.hand(hn).getWorldPosition(v); return v; });
+        for (const o of wk) { if (!visibleChain(o)) continue; const bb = new THREE.Box3().setFromObject(o); if (bb.isEmpty()) continue; for (const h of hs) g = Math.min(g, bb.distanceToPoint(h) / sc1); }
+      }
+      p.poseAt(p.tl); hero.root.updateMatrixWorld(true); out.workGap = +g.toFixed(2);
+    }
+  }
   if (p.scan) {      // act time scan (pipeline/act_motion.py calibrate): the gate's own idle measure at every 0.1 s of act time, from ONE still
     const sc: { t: number; m: number }[] = [];
     const all = () => trk();      // Dec 11 (B11): the table is the gate's STRICT measure (B10: a hand counts only while SEEN from this still's camera; the old scan counted every hand, so plan time said "moves" where the gate said 0: ikea230 shot 11 sand_wood). pipeline/act_motion.py calibrate renders each act from a camera on each side and keeps the lower value

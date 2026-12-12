@@ -176,7 +176,8 @@ TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of 
 # Dec 11 (B12, cloud 48878163238: face_cut 34 on all 3 reels): the people an ACT brings are drawn since B11 (noBystanders spared them) but nothing kept them in frame. The gate (probe.ts faceCutChars) takes the TOP 30% of a person's bounding box (his raised arm
 # included) and wants it inside +-FACE_X (0.82) sideways and fully in the frame. These boxes are the partner's head zone relative to heroAt (x0, x1, y0, y1, z) over the whole act: hand_disc's clerk (x 1.3, right arm up to x 1.9 / y 2.2 for the cheer), high_five's mate
 # (walks in from x 1.8 to 0.95, hand up at x 0.2 / y 2.15). Only acts whose partner IS the point are here: the other act people (cut_ribbon's fans, staff_in's designers) stay hidden by noBystanders.
-ACT_PEOPLE = {"hand_disc": [(0.95, 2.0, 1.4, 2.3, -0.45)],
+ACT_PEOPLE = {"staff_in": [(0.1, 2.1, 1.0, 2.0, 0.0)],      # Dec 12 (B26, airbnb280): the designers ARE the line ("8,200 people", "2M guests"): drawn (actPartner) and kept in frame, never hidden behind noBystanders
+              "hand_disc": [(0.95, 2.0, 1.4, 2.3, -0.45)],
               "high_five": [(0.5, 1.3, 1.45, 2.2, -0.45)]}
 # Dec 11 (B13, ikea230 shot 22 + spotify231 shot 19: face_cut 1 on every high_five although the mate's HEAD sat at NDC 0.5): the gate takes the TOP 30% of the person's whole AABB (probe.faceCutChars) and that box spans the person's full width
 # (both arms: measured 0.58 m either side of his root, z -1.05..+0.15 around heroAt), not just the head. The mate WALKS in from x 1.8 to 0.95 in 0.5 s (acts/build.ts high_five), so the box depends on the act time of each gate frame:

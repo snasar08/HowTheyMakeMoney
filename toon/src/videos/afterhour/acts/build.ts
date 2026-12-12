@@ -706,14 +706,14 @@ const play_game: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** staff_in: designers walk in through the door, each sits at a desk, and the hero hands the first one a sketch */
 const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  hero.root.position.set(c.heroAt[0] - 0.7, c.heroAt[1], c.heroAt[2] + 0.5); hero.root.rotation.y = 0.6;
+  hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.5); hero.root.rotation.y = 0.6;
   const A = ACT_BRAND.accent ?? "#ffd500", D = ACT_BRAND.dark ?? "#d01012";
-  const X = [0.5, 1.5, 2.5], arrive = [0.9, 1.3, 1.7], start = [0.0, 0.2, 0.4];   // Dec 4: they are already walking in at the first cut (the 100,000 employees line showed an empty chair)
-  bx(G, 0.12, 2.3, 0.2, "#6a4a30", 4.0, 1.15, -0.4, 0.015); bx(G, 0.12, 2.3, 0.2, "#6a4a30", 5.0, 1.15, -0.4, 0.015); bx(G, 1.2, 0.12, 0.2, "#6a4a30", 4.5, 2.35, -0.4, 0.015);   // the door they come through
+  const X = [0.45, 1.1], arrive = [0.8, 1.2], start = [0.0, 0.3], X0 = 1.9;   // Dec 12 (B26, airbnb280 "8,200 people" / "2M a night": the designers were hidden by noBystanders (they stood 2.5 m off the lens) and he waved a sketch at EMPTY desks): two designers in a compact row, walking in from 1.9 m (framing.ACT_PEOPLE keeps head zone x 0.1..2.1 in frame), actPartner = drawn   // Dec 4: they are already walking in at the first cut (the 100,000 employees line showed an empty chair)
+  bx(G, 0.1, 2.3, 0.2, "#6a4a30", 1.75, 1.15, -0.4, 0.015); bx(G, 0.1, 2.3, 0.2, "#6a4a30", 2.45, 1.15, -0.4, 0.015); bx(G, 0.8, 0.1, 0.2, "#6a4a30", 2.1, 2.35, -0.4, 0.015);   // the door they come through
   const folks = X.map((x, i) => {
-    bx(G, 1.0, 0.06, 0.6, i % 2 ? D : A, x, 0.78, -0.55, 0.02); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x - 0.45, 0.39, -0.55, 0.012); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x + 0.45, 0.39, -0.55, 0.012);   // desks
-    bx(G, 0.5, 0.06, 0.5, "#2b2f3a", x, 0.5, 0.0, 0.012); bx(G, 0.5, 0.55, 0.06, "#2b2f3a", x, 0.82, 0.25, 0.012);                                                                  // chairs
-    const f = makeExtra(partnerLook(c.seed + 40 + i, i % 2 ? A : D)); f.root.position.set(c.heroAt[0] + 3.6, c.heroAt[1], c.heroAt[2] + 0.1); c.root.add(f.root); return f;
+    bx(G, 0.62, 0.06, 0.6, i % 2 ? D : A, x, 0.78, -0.55, 0.02); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x - 0.27, 0.39, -0.55, 0.012); bx(G, 0.06, 0.78, 0.55, "#2b2f3a", x + 0.27, 0.39, -0.55, 0.012);   // desks
+    bx(G, 0.4, 0.06, 0.4, "#2b2f3a", x, 0.5, 0.0, 0.012); bx(G, 0.4, 0.55, 0.06, "#2b2f3a", x, 0.82, 0.2, 0.012);                                                                  // chairs
+    const f = makeExtra(partnerLook(c.seed + 40 + i, i % 2 ? A : D)); f.root.position.set(c.heroAt[0] + X0, c.heroAt[1], c.heroAt[2] + 0.1); f.root.userData.actPartner = true; c.root.add(f.root); return f;
   });
   const sketch = new THREE.Group(); G.add(sketch); bx(sketch, 0.5, 0.012, 0.38, "#ffffff", 0, 0, 0, 0.008); bx(sketch, 0.3, 0.014, 0.03, "#2a7de0", 0, 0.008, 0, 0); bx(sketch, 0.2, 0.014, 0.03, "#e5233b", 0, 0.008, 0.08, 0); sketch.visible = false;
   const star = sparks(G, new Vec(0.5, 1.5, 0.1), 8, c.seed + 41);
@@ -722,7 +722,7 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const he = ex(t, HE); hero.set(t, "stand", he);
     folks.forEach((f, i) => {
       const k = seg(t, start[i], arrive[i]), sitting = t >= arrive[i] + 0.25, sit = seg(t, arrive[i], arrive[i] + 0.35);
-      const x = mix(3.6, X[i], k);
+      const x = mix(X0, X[i], k);
       f.root.position.set(c.heroAt[0] + x, c.heroAt[1] - (sitting ? 0.12 : 0) * sit, c.heroAt[2] + (sitting ? 0 : 0.1));
       f.root.rotation.y = sitting ? PI : -PI / 2;
       f.set(t + i * 0.3, sitting ? "sit" : "walk", t > arrive[i] + 0.6 ? "grin" : "smile");
@@ -731,7 +731,7 @@ const staff_in: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     sketch.visible = t > 0.1 && t < HAND + 1.6; sketch.position.copy(sk);
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, sk), seg(t, 0.0, 0.5)), [1, -0.6, -0.1]);
     armW(hero, "l", rest(hero, "l", -0.3 + 0.12 * Math.sin(t * 6), 0.2 + 0.12 * Math.cos(t * 6)), [-1, -0.6, -0.1]);      // (his free hand waves the designers to their desks)
-    const bob = Math.sin(t * 9); hero.root.position.y = c.heroAt[1] + Math.abs(bob) * 0.03; hero.root.position.x = c.heroAt[0] - 0.7 + bob * 0.08;
+    const bob = Math.sin(t * 9); hero.root.position.y = c.heroAt[1] + Math.abs(bob) * 0.03; hero.root.position.x = c.heroAt[0] - 0.45 + bob * 0.08;
     star(t - HAND);
     return { pose: "stand", t, expr: he };
   } };
@@ -785,13 +785,26 @@ const cash_cart: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), new THREE.MeshBasicMaterial({ color: "#f6c21f", toneMapped: false })); m.position.set(0.2 + (i % 4) * 0.1 - 0.05, 0.8 + (i >> 2) * 0.03, (i % 3) * 0.1 - 0.1); cart.add(m); }
   const CZ = -0.45;      // Dec 10 (cloud occlusion 12.5%: the cart beside him was nearer the lens than he was): the cart rolls 0.45 m BEHIND his line (never a mesh in front of him), he steers it from the lens side
   const bills = sparks(G, new Vec(0.3, 1.0, 0.1 + CZ), 16, c.seed + 2, "coin");
+  const carried = bx(G, 0.2, 0.07, 0.12, "#4fbf6a", 0, 1, 0, 0.008); bx(carried, 0.04, 0.075, 0.125, "#f2f2e8", 0, 0, 0, 0.004);      // the bundle in his hand (a paper band round it)
+  const bundles = [0, 1, 2, 3, 4, 5].map((i) => bx(G, 0.2, 0.07, 0.12, "#3aa05a", 0, 0.9, CZ, 0.008));      // the pile he stacks in the cart
+  const heap = bx(G, 0.3, 0.12, 0.2, "#3aa05a", 0, 0.7, CZ + 0.3, 0.01);      // the loose cash he takes the bundles from
+  [carried, ...bundles, heap].forEach((m) => { m.userData.work = true; });      // probe.ts workGap: his hands must reach the money (gate hero_presenting)
   const TS = 1.3, HE: EL = [[0, "focus"], [TS, "grin"], [TS + 0.5, "laugh"]];
   return { tick(t) {
-    const he = ex(t, HE), k = seg(t, 0, TS), x = t < TS ? mix(-1.5, 0.15, k) : 0.15 + 0.35 * Math.sin((t - TS) * 2.5), pose = "walk";   // he keeps rolling the cart back and forth (never stands)
+    const he = ex(t, HE), k = seg(t, 0, TS), x = t < TS ? mix(-1.5, 0.15, k) : 0.15 + 0.12 * Math.sin((t - TS) * 2.5), pose = "walk";   // he keeps the cart rolling a little (never stands)
     hero.set(t, pose, he); hero.root.position.set(c.heroAt[0] + x - 0.75, c.heroAt[1], c.heroAt[2]); hero.root.rotation.y = 0.75 - 0.15 * k;      // (cloud back_only 84 deg: a camera on the far side saw his back: he steers three-quarter to the lens, never in profile)
     cart.position.set(x, 0, CZ); cart.rotation.y = 0;
     const hs = world(c, new Vec(x - 0.5, 1.15, 0.2 + CZ)), hs2 = world(c, new Vec(x - 0.5, 1.15, -0.2 + CZ));
-    armW(hero, "r", hs, [1, -0.6, -0.2]); armW(hero, "l", hs2, [-1, -0.6, -0.2]);
+    armW(hero, "l", hs2, [-1, -0.6, -0.2]);
+    // Dec 12 (B26, airbnb280 "$3.5B IPO" / "$12.2B a year", pixar241: he stood beside the cart with both hands on its handle = presenting): once the cart is in he WORKS the money, his right hand takes a bundle from the loose heap beside the cart, lifts it and lays it on the pile in the cart (the pile grows by one bundle a stroke, 1.1 s a stroke)
+    const per = 1.1, tw = Math.max(0, t - TS), cyc = Math.floor(tw / per), ph = (tw % per) / per, N = bundles.length;
+    const pick = new Vec(x - 0.62, 0.78, 0.0 + CZ + 0.3), top = new Vec(x - 0.05 + 0.08 * (cyc % 3), 0.98 + 0.07 * (cyc % 3), CZ + 0.05), up = new Vec((pick.x + top.x) / 2, 1.3, CZ + 0.2);
+    heap.position.set(x - 0.62, 0.7, CZ + 0.3);
+    let hp: Vec; if (ph < 0.3) hp = pick.clone().lerp(up, seg(ph, 0.0, 0.3)).add(new Vec(0, 0, 0)); else if (ph < 0.7) hp = up.clone().lerp(top, seg(ph, 0.3, 0.7)); else hp = top.clone().lerp(new Vec(x - 0.3, 1.1, CZ + 0.3), seg(ph, 0.7, 1.0)).lerp(pick, 0.0);
+    if (t < TS) hp = hs;    // (arriving: both hands on the handle)
+    armW(hero, "r", t < TS ? hs : world(c, hp), [1, -0.6, -0.2]);
+    carried.visible = t >= TS && ph < 0.7; carried.position.copy(hp).add(new Vec(0, 0.06, 0));
+    bundles.forEach((b, i) => { const shown = t >= TS && (cyc + (ph >= 0.7 ? 1 : 0)) > i; b.visible = shown || t < TS; b.position.set(x - 0.05 + 0.08 * (i % 3), 0.82 + 0.07 * (i % 3) + 0.05 * Math.floor(i / 3), CZ + 0.05); });
     bills(t - TS);
     return { pose, t, expr: he };
   } };

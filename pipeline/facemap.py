@@ -281,7 +281,7 @@ ACT_FR = {"mocap_suit": 0.4, "type_code": 0.42, "point_map": 0.42, "carry_box": 
 # where each build-room act puts the hero's root relative to heroAt (x, y, z), from the first hero.root.position.set of each act in acts/build.ts (a walking act: where it ends)
 ACT_ROOT = {"type_code": (-0.55, -0.1, 0.0), "point_map": (-0.5, 0.0, 0.1), "watch_counter": (-0.6, 0.0, 0.2), "hand_disc": (-0.35, 0.0, 0.3), "high_five": (-0.55, 0.0, 0.0), "push_button": (-0.35, 0.0, 0.2), "sand_wood": (-0.35, 0.0, 0.35),
             "mould_bricks": (-0.4, 0.0, 0.35), "show_product": (-0.35, 0.0, 0.35), "play_game": (-0.35, 0.0, 0.45),
-            "hang_sign": (-0.45, 0.0, 0.15), "place_model": (-0.45, 0.0, 0.35), "cut_ribbon": (0.0, 0.0, 0.5), "staff_in": (-0.7, 0.0, 0.5), "cash_cart": (-0.5, 0.0, 0.0)}      # Dec 10 (IKEA cloud: same_framing on 4 pairs of place_model / cash_cart / sand_wood shots, the planner placed them at heroAt): acts/build.ts hero.root.position of the rest
+            "hang_sign": (-0.45, 0.0, 0.15), "place_model": (-0.45, 0.0, 0.35), "cut_ribbon": (0.0, 0.0, 0.5), "staff_in": (-0.45, 0.0, 0.5), "cash_cart": (-0.5, 0.0, 0.0)}      # Dec 10 (IKEA cloud: same_framing on 4 pairs of place_model / cash_cart / sand_wood shots, the planner placed them at heroAt): acts/build.ts hero.root.position of the rest
 
 
 def root_of(s: dict, sp) -> tuple[float, float]:

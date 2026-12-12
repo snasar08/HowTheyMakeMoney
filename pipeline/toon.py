@@ -2711,7 +2711,7 @@ def _face_safe_lens(t: dict) -> bool:
     return False
 
 
-PARTNER_FREE_SUBS = {"hand_disc": ("cash_cart", "push_button", "watch_counter"), "high_five": ("cut_ribbon", "push_button", "cash_cart", "watch_counter")}      # Dec 11 (B15): acts with nobody else in them that still say "he hands over / sells / celebrates" (a cart of cash, the order button, the sales board)
+PARTNER_FREE_SUBS = {"staff_in": ("watch_counter",), "hand_disc": ("cash_cart", "push_button", "watch_counter"), "high_five": ("cut_ribbon", "push_button", "cash_cart", "watch_counter")}      # Dec 11 (B15): acts with nobody else in them that still say "he hands over / sells / celebrates" (a cart of cash, the order button, the sales board)
 
 
 def swap_partner_act(shots: list, s: dict) -> bool:
