@@ -1,0 +1,78 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_dark",
+   "shot": 4,
+   "frame": 217,
+   "detail": "his face (luma 55) is lost on a dark background (43 < 45)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 5: blurred-picture difference 32.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 723,
+   "detail": "shot 14 looks like shot 5: blurred-picture difference 28.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 58.849999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.207,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_dark": [
+     4
+    ],
+    "idle": [
+     13
+    ],
+    "repeated_shot": [
+     7,
+     14
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'edit' of his world",
+    "shot 14: repeated picture - moved to the zone 'edit' of his world",
+    "shot 4: face too dark in the zone light - moved to the zone 'set'",
+    "shot 13: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 4: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 7: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_dark": [
+     4
+    ],
+    "repeated_shot": [
+     13,
+     14
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
