@@ -1,0 +1,31 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [
+   "tesla45037f"
+  ],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [
+    "prod_car"
+   ],
+   "noflat": []
+  }
+ },
+ "rooms": [
+  "tesla45037f"
+ ],
+ "inserts": [
+  "prod_car"
+ ],
+ "skipped": [],
+ "seconds": 1503,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  }
+ }
+}
