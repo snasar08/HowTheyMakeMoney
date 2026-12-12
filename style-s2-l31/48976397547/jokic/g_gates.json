@@ -1,0 +1,155 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 2,
+   "frame": 112,
+   "detail": "his head box [-0.275, -0.295, 1.383, 0.5] is only 77% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 447,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 11,
+   "frame": 536,
+   "detail": "a popup covers 36% of his face (card [-0.099, 0.3, 0.875, 0.682], face [-0.399, 0.132, 0.355, 0.556])"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 9,
+   "frame": 436,
+   "detail": "act 'shoot' measures idle at act time [5.97, 6.5, 7.07] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 283,
+   "detail": "shot 5 looks like shot 1: blurred-picture difference 29.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 418,
+   "detail": "shot 8 looks like shot 6: blurred-picture difference 28.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 552,
+   "detail": "shot 11 looks like shot 6: blurred-picture difference 33.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 33.0 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 29,
+  "hero_pct_median": 57.2,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.12,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_idle_plan": [
+     9
+    ],
+    "idle": [
+     7,
+     9,
+     10
+    ],
+    "repeated_shot": [
+     2,
+     5,
+     8,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 13: seated act, camera nearer and square on the paper (k 0.576)",
+    "shot 2: repeated picture - moved to the zone 'gym' of his world",
+    "shot 5: repeated picture - moved to the zone 'field' of his world",
+    "shot 8: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'gym' of his world",
+    "shot 7: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 10: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 5: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 8: the fix is undone - it would break plan rule 'look_repeat' at shot 8",
+    "shot 10: the fix is undone - it would break plan rule 'act_run_look' at shot 10",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 2: the fix is undone - it would break plan rule 'look_repeat' at shot 10",
+    "shot 7: IDLE - the act changes to 'dribble' (the start could not cure it without breaking a plan rule)",
+    "shot 10: IDLE - the act changes to 'layup' (the start could not cure it without breaking a plan rule)",
+    "shot 2: verified on a real render, candidate 2 kept (still repeats / fails: the best of 3)",
+    "shot 5: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 8: no time to verify",
+    "shot 12: no time to verify",
+    "shot 7: the autofix's change verified on a real render - ['idle'] cured",
+    "shot 10: the autofix's change verified on a real render - ['idle'] cured",
+    "shot 13: the autofix without the plan-rule guard still fails on a real render ['sit_idle']"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_idle_plan": [
+     9
+    ],
+    "face_covered": [
+     11
+    ],
+    "face_cut": [
+     2
+    ],
+    "idle": [
+     9
+    ],
+    "repeated_shot": [
+     5,
+     8,
+     11,
+     12
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
