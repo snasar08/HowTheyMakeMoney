@@ -1,0 +1,200 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "same_zone",
+   "shot": 12,
+   "frame": 593,
+   "detail": "same background zone, size class and facing as shot 9: background palette 0.78 > 0.7, head size 0.20 vs 0.18, facing 58.0 vs 46.5 deg"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 18,
+   "frame": 873,
+   "detail": "same background zone, size class and facing as shot 10: background palette 0.76 > 0.7, head size 0.18 vs 0.18, facing 43.0 vs 40.0 deg"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 187,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 196,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 6,
+   "frame": 321,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 6,
+   "frame": 329,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 11,
+   "frame": 543,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 11,
+   "frame": 555,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 593,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 12,
+   "frame": 604,
+   "detail": "1 face(s) cut by the frame edge at [[1.3, -0.55]]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 13,
+   "frame": 642,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 13,
+   "frame": 650,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 15,
+   "frame": 730,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 15,
+   "frame": 742,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 17,
+   "frame": 829,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 17,
+   "frame": 837,
+   "vis": 0,
+   "detail": "product piece covers 0.000 of the frame (< 0.15); the hands in front of it cover ?"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 53.9,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.325,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.066,
+   0.213,
+   0.192
+  ],
+  "2": [
+   0.237,
+   0.075,
+   0.172
+  ],
+  "4": [
+   -0.384,
+   0.136,
+   0.194
+  ],
+  "5": [
+   -0.271,
+   0.073,
+   0.144
+  ],
+  "7": [
+   -0.159,
+   0.326,
+   0.244
+  ],
+  "9": [
+   -0.099,
+   0.09,
+   0.181
+  ],
+  "10": [
+   -0.439,
+   0.091,
+   0.176
+  ],
+  "12": [
+   -0.328,
+   0.144,
+   0.198
+  ],
+  "14": [
+   -0.461,
+   -0.046,
+   0.144
+  ],
+  "16": [
+   -0.193,
+   0.292,
+   0.24
+  ],
+  "18": [
+   -0.205,
+   0.093,
+   0.178
+  ],
+  "19": [
+   -0.221,
+   -0.032,
+   0.145
+  ],
+  "20": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ }
+}
