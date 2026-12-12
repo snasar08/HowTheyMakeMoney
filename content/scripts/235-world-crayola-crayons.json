@@ -1,0 +1,219 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "score": 88,
+  "images": {},
+  "look": "afterhour",
+  "id": "235",
+  "slug": "world-crayola-crayons",
+  "company": "Crayola",
+  "title": "A Year of Crayola Crayons Goes Around the Earth",
+  "name_card": "What if you laid a year of Crayola crayons end to end",
+  "name_sub": "Crayola, one year of crayons",
+  "description": "What if you laid every Crayola crayon from one year end to end? Crayola says it makes nearly 3 billion crayons a year, an average of twelve million a day. Our math: a standard Crayola crayon is about 3 5/8 inches, 92 mm, long (Wikipedia). 12,000,000 x 92 mm = about 1,100 km in a day. 3,000,000,000 x 92 mm = about 276,000 km in a year (using 'nearly 3 billion' as 3 billion, so the true number is a bit lower). The Earth is about 40,075 km around, so that is almost 7 laps; the Moon is about 384,400 km away. Made-up scenario for fun, not a Crayola claim.\n\nSources:\n- Crayola FAQ: how many crayons do you manufacture per year: https://www.crayola.com/faqs/how-many-crayons-do-you-manufacture-per-year-faq\n- Wikipedia: Crayola (crayon size): https://en.wikipedia.org/wiki/Crayola\n- Wikipedia: Earth: https://en.wikipedia.org/wiki/Earth\n- Wikipedia: Moon: https://en.wikipedia.org/wiki/Moon\n\n#shorts #crayola #crayons #whatif #howtheymakemoney",
+  "tags": [
+    "crayola",
+    "crayons",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you pick up a crayon, remember:",
+  "cta": "Crayola or markers? Pick one.",
+  "cta_question": "Crayola or markers?",
+  "first_comment": "My vote: Crayola. Crayola or markers? 👇",
+  "hud_label": "KM OF CRAYONS PER YEAR",
+  "hero": {
+    "skin": "f1c9a5",
+    "hair": "short",
+    "hair_color": "8a5a2b",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "2e9be6",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "fdd835",
+    "height": 0.9,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Crayola makes about 12 million crayons every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of crayons",
+          "move": "push",
+          "card": {
+            "text": "12 MILLION",
+            "kind": "screen",
+            "sub": "CRAYONS A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "A crayon is about 9 centimeters long, shorter than a pencil.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "one crayon standing tall",
+          "move": "orbit",
+          "card": {
+            "text": "9 CM",
+            "kind": "screen",
+            "sub": "ONE CRAYON"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "End to end, one day of crayons is about 1,100 kilometers.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "street",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "street",
+          "mood": "dazed",
+          "things": [],
+          "view": "ms",
+          "picture": "row of crayons stretching away",
+          "move": "fly",
+          "card": {
+            "text": "1,100 KM",
+            "kind": "screen",
+            "sub": "ONE DAY, END TO END"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "A year is 276,000 kilometers, nearly seven laps around the Earth.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "track",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "track",
+          "mood": "shock",
+          "things": [],
+          "view": "ms",
+          "picture": "globe wrapped in crayons",
+          "move": "pullout",
+          "card": {
+            "text": "276,000 KM",
+            "kind": "screen",
+            "sub": "ONE YEAR OF CRAYONS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is most of the way to the Moon, 384,400 kilometers away.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "space",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "space",
+          "mood": "dazed",
+          "things": [],
+          "view": "ms",
+          "picture": "the moon",
+          "move": "push",
+          "card": {
+            "text": "384,400 KM",
+            "kind": "screen",
+            "sub": "THE MOON"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Crayola FAQ: how many crayons do you manufacture per year",
+      "url": "https://www.crayola.com/faqs/how-many-crayons-do-you-manufacture-per-year-faq"
+    },
+    {
+      "title": "Wikipedia: Crayola",
+      "url": "https://en.wikipedia.org/wiki/Crayola"
+    },
+    {
+      "title": "Wikipedia: Earth",
+      "url": "https://en.wikipedia.org/wiki/Earth"
+    },
+    {
+      "title": "Wikipedia: Moon",
+      "url": "https://en.wikipedia.org/wiki/Moon"
+    }
+  ],
+  "brand": {
+    "name": "Crayola",
+    "colors": [
+      "#fdd835",
+      "#e53935",
+      "#1e88e5",
+      "#43a047",
+      "#fb8c00",
+      "#8e24aa"
+    ],
+    "props": [
+      "box"
+    ],
+    "wall_text": [
+      "CRAYOLA",
+      "12 MILLION A DAY"
+    ],
+    "hq": "factory",
+    "centerpiece": "box",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "score": 88,
+  "images": {},
+  "look": "afterhour",
+  "id": "234",
+  "slug": "world-hersheys-kisses",
+  "company": "Hershey's",
+  "title": "80 Million Kisses a Day. Could You Eat Them?",
+  "name_card": "What if you ate a day of Hershey's Kisses",
+  "name_sub": "Hershey's Kisses, one day",
+  "description": "What if you had to eat every Hershey's Kiss made in one day, one a second? Hershey says it makes more than 80 million HERSHEY'S KISSES Chocolates every day. Our math: one Kiss a second is 86,400 Kisses in a day (24 x 60 x 60). 80,000,000 / 86,400 = about 926 days, a little over two and a half years (a made-up scenario with no sleep and no breaks, and 80 million is a floor: Hershey says more than 80 million). Not financial advice.\n\nSources:\n- Hershey's (Hersheyland): About HERSHEY'S KISSES Chocolates: https://www.hersheyland.com/brands/kisses/about.html\n\n#shorts #hersheys #candy #whatif #howtheymakemoney",
+  "tags": [
+    "hersheys",
+    "kisses",
+    "candy",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you unwrap a Kiss, remember:",
+  "cta": "Hershey's or Reese's? Pick one.",
+  "cta_question": "Hershey's or Reese's?",
+  "first_comment": "My vote: Hershey's. Hershey's or Reese's? 👇",
+  "hud_label": "DAYS TO EAT ONE DAY",
+  "hero": {
+    "skin": "c68a5e",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "c9ced6",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "5c2e1a",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Hershey makes more than 80 million Kisses every day.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of kisses",
+          "move": "push",
+          "card": {
+            "text": "80 MILLION",
+            "kind": "screen",
+            "sub": "KISSES A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Say you eat one Kiss every second.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "1 PER SECOND",
+            "kind": "screen",
+            "sub": "YOUR SPEED"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "That is 86,400 Kisses in one day, with no sleep.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "line of kisses stretching away",
+          "move": "fly",
+          "card": {
+            "text": "86,400",
+            "kind": "screen",
+            "sub": "KISSES IN 24 HOURS"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "But one day of Kisses takes you about 926 days.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "tower of days",
+          "move": "pullout",
+          "card": {
+            "text": "926 DAYS",
+            "kind": "screen",
+            "sub": "FOR ONE DAY OF KISSES"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Then tomorrow, Hershey makes 80 million more.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "factory making more",
+          "move": "orbit",
+          "card": {
+            "text": "80 MILLION MORE",
+            "kind": "screen",
+            "sub": "TOMORROW"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Hershey's (Hersheyland): About HERSHEY'S KISSES Chocolates",
+      "url": "https://www.hersheyland.com/brands/kisses/about.html"
+    }
+  ],
+  "brand": {
+    "name": "Hershey's",
+    "colors": [
+      "#5c2e1a",
+      "#c9ced6",
+      "#e4e4e4",
+      "#8b5a2b"
+    ],
+    "props": [
+      "candy",
+      "candy"
+    ],
+    "wall_text": [
+      "HERSHEY'S",
+      "KISSES"
+    ],
+    "hq": "factory",
+    "centerpiece": "candy",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}

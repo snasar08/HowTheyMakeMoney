@@ -1,0 +1,205 @@
+{
+  "format": "world",
+  "visual_style": "lowpoly",
+  "hook_style": "whatif",
+  "title_style": "whatif",
+  "theme": "bold_bright",
+  "status": "draft",
+  "hook_rules": "nov23",
+  "score": 88,
+  "images": {},
+  "look": "afterhour",
+  "id": "236",
+  "slug": "world-heinz-ketchup",
+  "company": "Heinz",
+  "title": "Heinz Sells 20 Ketchup Bottles Every Second",
+  "name_card": "What if you counted every bottle of Heinz ketchup",
+  "name_sub": "Heinz, bottles per second",
+  "description": "What if you counted every bottle of Heinz ketchup sold in a year? Kraft Heinz says HEINZ sells 650 million bottles of ketchup annually (its 150th anniversary press release, 2019). Our math: a year has 365 x 24 x 60 x 60 = 31,536,000 seconds. 650,000,000 / 31,536,000 = about 20.6 bottles a second, about 1,240 a minute, about 1.8 million a day (650,000,000 / 365 = 1,780,000). A made-up way to picture a yearly number, using the 650 million figure as it was stated in 2019.\n\nSources:\n- Kraft Heinz: HEINZ Relishes 150 Years (650 million bottles sold annually): https://news.kraftheinzcompany.com/press-releases-details/2019/HEINZ-Relishes-150-Years/default.aspx\n\n#shorts #heinz #ketchup #whatif #howtheymakemoney",
+  "tags": [
+    "heinz",
+    "ketchup",
+    "whatif",
+    "shorts"
+  ],
+  "loop": "So next time you squeeze the ketchup, remember:",
+  "cta": "Ketchup or mustard? Pick one.",
+  "cta_question": "Ketchup or mustard?",
+  "first_comment": "My vote: ketchup. Ketchup or mustard? 👇",
+  "hud_label": "BOTTLES SOLD PER YEAR",
+  "hero": {
+    "skin": "8d5a3b",
+    "hair": "short",
+    "hair_color": "1d140e",
+    "beard": "none",
+    "outfit": "tee",
+    "shirt": "d71920",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "chest": "",
+    "trim": "ffffff",
+    "height": 1.0,
+    "extras": []
+  },
+  "scenes": [
+    {
+      "narration": "Heinz sells about 650 million bottles of ketchup a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "excited",
+          "things": [],
+          "view": "wide",
+          "picture": "pile of bottles",
+          "move": "push",
+          "card": {
+            "text": "650 MILLION",
+            "kind": "screen",
+            "sub": "BOTTLES A YEAR"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "Every second, about 20 bottles are sold.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "diner",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "diner",
+          "mood": "calm",
+          "things": [],
+          "view": "ms",
+          "picture": "giant clock",
+          "move": "orbit",
+          "card": {
+            "text": "20 A SECOND",
+            "kind": "screen",
+            "sub": "EVERY SECOND"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In one minute, that is more than 1,200 bottles.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "nervous",
+          "things": [],
+          "view": "cu",
+          "picture": "line of bottles stretching away",
+          "move": "fly",
+          "card": {
+            "text": "1,200",
+            "kind": "screen",
+            "sub": "BOTTLES A MINUTE"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "In one day, that is about 1.8 million bottles.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "classroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "classroom",
+          "mood": "dazed",
+          "things": [],
+          "view": "face",
+          "picture": "tower of bottles",
+          "move": "pullout",
+          "card": {
+            "text": "1.8 MILLION",
+            "kind": "screen",
+            "sub": "BOTTLES A DAY"
+          }
+        }
+      ]
+    },
+    {
+      "narration": "And tomorrow, the factory does it all again.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "factory",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "stat": null
+      },
+      "toon": [
+        {
+          "place": "factory",
+          "mood": "shock",
+          "things": [],
+          "view": "face",
+          "picture": "factory making more",
+          "move": "orbit",
+          "card": {
+            "text": "1.8 MILLION MORE",
+            "kind": "screen",
+            "sub": "TOMORROW"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kraft Heinz: HEINZ Relishes 150 Years",
+      "url": "https://news.kraftheinzcompany.com/press-releases-details/2019/HEINZ-Relishes-150-Years/default.aspx"
+    }
+  ],
+  "brand": {
+    "name": "Heinz",
+    "colors": [
+      "#d71920",
+      "#ffffff",
+      "#2e7d32",
+      "#f5c518"
+    ],
+    "props": [
+      "box"
+    ],
+    "wall_text": [
+      "HEINZ",
+      "KETCHUP"
+    ],
+    "hq": "factory",
+    "centerpiece": "box",
+    "hq_details": [
+      "conveyor",
+      "sorter",
+      "jars"
+    ]
+  }
+}
