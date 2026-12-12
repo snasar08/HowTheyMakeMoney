@@ -1,0 +1,88 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "product_generic",
+   "shot": 5,
+   "frame": 240,
+   "detail": "11 colour(s), one plain face covers 53% of the product"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 8.4% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 5,
+   "frame": 257,
+   "detail": "11 colour(s), one plain face covers 54% of the product"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.543, -0.973, 0.515, 0.733]"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 257,
+   "detail": "only 8.5% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 57.6,
+  "hero_pct_median": 68.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.192,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     14
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     14
+    ]
+   },
+   "autofix": [
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 14: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 14: IDLE - not in the act_motion table: the take moved on to 11.2 s"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "object_cut": [
+     5
+    ],
+    "product_generic": [
+     5
+    ],
+    "product_small": [
+     5
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
