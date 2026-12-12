@@ -2071,8 +2071,8 @@ def ah_shots(plan: dict) -> list:
             seen.add(t3)
             big = t3 in AH_BIG
             land = t3 in AH_LANDMARK   # Dec 2 (r13 201 Trevi): "one fountain" was a knee-high bowl beside the hero; a landmark stands big BEHIND him
-            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-0.5, 0, -4.6] if land else [-1.9, 0, -1.6]) if big else ([0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
-                           "fit": (3.8 if t3 == "giantshovel" else 4.4 if land else 1.6) if big else (0.7 if t3 == "tradingcard" else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
+            things.append({"name": t3, "at": ([-0.9, 0, -0.4] if t3 == "giantshovel" else [-0.5, 0, -4.6] if land else [-1.25, 0, -0.9] if t3 == "rocketshoes" else [-1.9, 0, -1.6]) if big else ([0.6, 0.6, 0.55] if t3 == "backpack" else [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55]),
+                           "fit": (3.8 if t3 == "giantshovel" else 4.4 if land else 1.7 if t3 == "rocketshoes" else 1.6) if big else (0.7 if t3 in ("tradingcard", "backpack") else 0.42 if not things else 0.34), **({"bg": True} if land else {})})   # held at hand height, in frame (a trading card must be big enough to read)
         for t3 in ([] if (outro or default_set) else ah_words_to_models(line_txt)):   # then library models the sentence's words name
             if len(things) >= 2:
                 break
@@ -2081,7 +2081,7 @@ def ah_shots(plan: dict) -> list:
             if any(t3 in q or q in t3 for q in seen):               # "burger" + "cheeseburger": one is enough
                 continue
             seen.add(t3)
-            things.append({"name": t3, "at": [0.55, 0.85, 0.55] if not things else [-0.55, 0.85, 0.55], "fit": 0.42 if not things else 0.34})
+            things.append({"name": t3, "at": ([0.6, 0.6, 0.55] if t3 == "backpack" else [0.55, 0.85, 0.55]) if not things else [-0.55, 0.85, 0.55], "fit": (0.7 if t3 == "backpack" else 0.42) if not things else 0.34})
         if outro:
             things = []
         pops = [] if outro else ah_pops(line_txt, sc["a"], sc["n"], ctx, [t["name"] for t in things] + [str(x) for x in thing_names], [c.get("text", "") for c in cards] + [c.get("sub", "") for c in cards] + [str((sc.get("brand") or {}).get("name") or "")] + sorted(pop_seen), own, first=(k == 0))   # Nov 29 mention pops

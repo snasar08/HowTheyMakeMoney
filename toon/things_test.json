@@ -405,7 +405,6 @@
  "ah": {
   "shots": [
    {
-    "a": 0,
     "n": 30,
     "set": "office",
     "cam": {
@@ -436,10 +435,10 @@
       ],
       "fit": 1.0
      }
-    ]
+    ],
+    "a": 0
    },
    {
-    "a": 30,
     "n": 30,
     "set": "space",
     "cam": {
@@ -470,13 +469,66 @@
       ],
       "fit": 3.4
      }
-    ]
+    ],
+    "a": 30
    },
    {
     "a": 60,
-    "n": 43,
-    "set": "factory",
+    "n": 48,
+    "set": "store",
     "view": "ms",
+    "chars": [
+     {
+      "look": {
+       "body": "#e76f51",
+       "legs": "#2b2f3a",
+       "hat": "hair",
+       "hair": "#1a1a1a",
+       "skin": "#c68642"
+      },
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "pose": "stand",
+      "expr": "smile"
+     }
+    ],
+    "cards": [],
+    "things": [
+     {
+      "name": "backpack",
+      "at": [
+       0.6,
+       0.6,
+       0.55
+      ],
+      "fit": 0.7
+     }
+    ],
+    "pops": [
+     {
+      "kind": "sign",
+      "text": "AMAZON",
+      "bg": "#232f3e",
+      "fg": "#ff9900",
+      "f": 304
+     }
+    ],
+    "act": {
+     "kind": "pay_counter"
+    },
+    "hud": {
+     "shift": 0.08,
+     "ndc": 0.557
+    }
+   },
+   {
+    "a": 108,
+    "n": 36,
+    "set": "factory",
+    "view": "low",
     "chars": [
      {
       "look": {
@@ -500,74 +552,20 @@
      {
       "name": "backpack",
       "at": [
-       0.55,
-       0.85,
+       0.6,
+       0.6,
        0.55
       ],
-      "fit": 0.42,
-      "pop": false
+      "fit": 0.7
      }
     ],
     "hud": {
      "shift": 0.14,
      "ndc": 0.266
-    },
-    "alt": {
-     "k": 1.35,
-     "yaw": 0.0,
-     "dy": 0.0,
-     "dx": 0.0
     }
    },
    {
-    "a": 103,
-    "n": 37,
-    "set": "factory",
-    "view": "ms",
-    "chars": [
-     {
-      "look": {
-       "body": "#e76f51",
-       "legs": "#2b2f3a",
-       "hat": "hair",
-       "hair": "#1a1a1a",
-       "skin": "#c68642"
-      },
-      "at": [
-       0,
-       0,
-       0
-      ],
-      "pose": "talk",
-      "expr": "angry"
-     }
-    ],
-    "cards": [],
-    "things": [
-     {
-      "name": "backpack",
-      "at": [
-       0.55,
-       0.85,
-       0.55
-      ],
-      "fit": 0.42,
-      "pop": false
-     }
-    ],
-    "hud": {
-     "shift": 0.14,
-     "ndc": 0.266
-    },
-    "alt": {
-     "k": 1.35,
-     "yaw": 0.0,
-     "dy": 0.0,
-     "dx": 0.0
-    }
-   },
-   {
-    "a": 140,
+    "a": 144,
     "n": 43,
     "set": "space",
     "view": "thirdR",
@@ -597,11 +595,11 @@
      {
       "name": "rocketshoes",
       "at": [
-       -1.9,
+       -1.25,
        0,
-       -1.6
+       -0.9
       ],
-      "fit": 1.6
+      "fit": 1.7
      }
     ],
     "arr": true,
@@ -613,7 +611,7 @@
     }
    },
    {
-    "a": 183,
+    "a": 187,
     "n": 43,
     "set": "space",
     "view": "thirdL",
@@ -643,29 +641,29 @@
      {
       "name": "rocketshoes",
       "at": [
-       -1.9,
+       -1.25,
        0,
-       -1.6
+       -0.9
       ],
-      "fit": 1.6,
+      "fit": 1.7,
       "pop": false
      }
     ],
     "cam": {
      "from": [
-      2.449,
-      0.91,
-      6.361
+      -5.871,
+      0.967,
+      7.559
      ],
      "to": [
-      1.983,
-      0.813,
-      5.508
+      -5.376,
+      0.864,
+      6.653
      ],
      "look": [
-      -1.9,
+      -1.25,
       0.0,
-      -1.6
+      -0.9
      ]
     },
     "insert": true
