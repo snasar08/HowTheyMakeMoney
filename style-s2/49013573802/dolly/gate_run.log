@@ -1,0 +1,291 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 8 frames: bundle 26.9s, page+frames 80.8s
+planpix 6 frames: bundle 45.0s, page+frames 63.5s
+planpix 8 frames: bundle 41.5s, page+frames 75.5s
+[plan_pix] 22 previews of 22 shots in 117.6 s (9.99 s a frame): repeated_shot at plan time [9, 11, 12, 13, 14, 15, 16, 17], near [(6, 4, 34.24), (17, 9, 34.63), (17, 4, 35.12), (9, 0, 35.51)]
+planpix 25 frames: bundle 1.0s, page+frames 43.3s
+planpix 25 frames: bundle 0.9s, page+frames 45.0s
+planpix 25 frames: bundle 1.0s, page+frames 52.5s
+[plan_pix] pass 0: candidates [(9, 11, 6, 29.7, 0), (11, 8, 6, 30.3, 0), (12, 12, 6, 44.3, 6), (13, 12, 6, 32.5, 0), (14, 12, 6, 30.9, 0), (15, 10, 6, 26.1, 0), (16, 10, 6, 36.2, 10)] (shot, tried, far, best distance, >= 35), partners []
+planpix 36 frames: bundle 0.9s, page+frames 53.5s
+planpix 36 frames: bundle 0.9s, page+frames 63.3s
+planpix 36 frames: bundle 0.9s, page+frames 70.4s
+planpix 13 frames: bundle 1.3s, page+frames 20.6s
+[plan_pix] pass 1: candidates [(1, 13, 9, 35.1, 13), (3, 15, 9, 28.8, 0), (4, 15, 9, 37.4, 7), (9, 15, 9, 30.5, 0), (11, 15, 9, 32.8, 0), (13, 15, 9, 32.5, 0), (14, 15, 9, 30.2, 0), (15, 14, 9, 34.2, 0), (17, 15, 9, 27.0, 0)] (shot, tried, far, best distance, >= 35), partners [1, 3, 4]
+planpix 36 frames: bundle 0.9s, page+frames 44.8s
+planpix 36 frames: bundle 0.9s, page+frames 45.9s
+planpix 36 frames: bundle 0.9s, page+frames 77.9s
+planpix 36 frames: bundle 1.0s, page+frames 50.5s
+planpix 36 frames: bundle 0.8s, page+frames 61.8s
+planpix 36 frames: bundle 0.7s, page+frames 35.1s
+planpix 12 frames: bundle 1.0s, page+frames 17.6s
+[plan_pix] pass 2: candidates [(3, 33, 27, 28.8, 0), (7, 33, 27, 28.3, 0), (8, 33, 27, 42.9, 26), (9, 30, 27, 33.4, 0), (13, 33, 27, 42.7, 24), (14, 33, 27, 30.2, 0), (15, 29, 27, 39.7, 25), (17, 33, 27, 43.2, 12)] (shot, tried, far, best distance, >= 35), partners [3, 7, 8]
+[plan_pix] repaired [12, 16, 1, 4, 8, 13, 15, 17]; repeated_shot at plan time now [9, 14]
+[budget] plan check done: 407 s of 1920 s
+bundle 4.4s
+bundle 5.0s
+bundle 5.1s
+still 602 15.6s
+still 2 22.6s
+still 302 23.7s
+still 1502 16.1s
+still 1202 19.7s
+still 902 20.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 1802 20.0s
+still 2402 39.3s
+still 2102 39.0s
+still 3302 17.8s
+still 4202 17.1s
+still 2702 42.9s
+still 3002 32.5s
+still 5102 16.7s
+still 3602 19.7s
+still 3902 16.0s
+still 4502 15.0s
+still 4802 16.2s
+still 5402 10.8s
+[scan_fix] {"scanned": 19, "moved": [2, 6], "camera": [], "unresolved": [], "renders": 19}
+[budget] scan fix done: 565 s of 1920 s
+bundle 4.6s
+bundle 5.6s
+bundle 5.7s
+still 25 22.3s
+still 10 23.1s
+still 54 25.0s
+still 103 17.2s
+still 123 17.4s
+still 70 23.6s
+still 178 20.6s
+still 215 20.4s
+still 159 20.1s
+still 272 18.5s
+still 292 18.4s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 20.2s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 22.0s
+still 382 27.6s
+still 329 23.3s
+still 427 27.5s
+still 443 21.5s
+still 398 26.7s
+still 488 18.8s
+still 517 19.4s
+still 472 20.5s
+still 561 20.3s
+still 575 20.4s
+still 533 18.7s
+still 616 20.1s
+still 642 21.5s
+still 602 20.2s
+still 685 18.9s
+still 701 19.8s
+still 656 20.7s
+still 749 20.0s
+still 781 23.0s
+still 733 20.8s
+still 829 21.0s
+still 845 23.8s
+still 797 24.2s
+still 896 21.4s
+still 930 18.6s
+still 878 23.8s
+still 974 20.2s
+still 979 21.3s
+still 948 15.7s
+still 1007 16.4s
+still 995 9.3s
+bundle 5.5s
+bundle 5.7s
+bundle 5.8s
+still 472 21.8s
+still 472 22.1s
+still 472 22.1s
+still 488 20.9s
+still 488 20.7s
+still 488 21.1s
+[verify] shot 9 candidate 0: repeats / fails ['repeated_shot'] (53 s, batch of 3)
+[verify] shot 9 candidate 1: repeats / fails ['repeated_shot'] (54 s, batch of 3)
+[verify] shot 9 candidate 2: repeats / fails ['repeated_shot'] (54 s, batch of 3)
+bundle 5.2s
+bundle 5.3s
+bundle 5.4s
+still 472 22.4s
+still 472 22.4s
+still 472 23.2s
+still 488 21.8s
+still 488 21.7s
+still 488 22.6s
+[verify] shot 9 candidate 3: repeats / fails ['repeated_shot'] (55 s, batch of 3)
+[verify] shot 9 candidate 4: repeats / fails ['repeated_shot'] (55 s, batch of 3)
+[verify] shot 9 candidate 5: repeats / fails ['repeated_shot'] (55 s, batch of 3)
+bundle 4.5s
+bundle 5.4s
+bundle 5.4s
+still 685 15.8s
+still 685 17.4s
+still 685 17.6s
+still 701 17.8s
+still 701 17.4s
+still 701 17.7s
+[verify] shot 14 candidate 0: repeats / fails ['repeated_shot'] (45 s, batch of 3)
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (45 s, batch of 3)
+[verify] shot 14 candidate 2: repeats / fails ['repeated_shot'] (43 s, batch of 3)
+bundle 5.0s
+bundle 5.4s
+bundle 5.4s
+still 685 14.8s
+still 685 15.9s
+still 685 17.9s
+still 701 15.6s
+still 701 18.3s
+still 701 16.8s
+[verify] shot 14 candidate 3: repeats / fails ['repeated_shot'] (44 s, batch of 3)
+[verify] shot 14 candidate 4: repeats / fails ['repeated_shot'] (41 s, batch of 3)
+[verify] shot 14 candidate 5: repeats / fails ['repeated_shot'] (44 s, batch of 3)
+bundle 5.4s
+bundle 5.5s
+bundle 5.6s
+still 10 22.1s
+still 25 22.4s
+still 54 23.4s
+still 103 15.5s
+still 123 17.4s
+still 70 23.7s
+still 178 19.3s
+still 215 19.5s
+still 159 22.4s
+still 272 17.8s
+still 292 16.9s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 20.7s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 22.8s
+still 382 26.2s
+still 329 23.0s
+still 427 23.9s
+still 443 22.7s
+still 398 27.4s
+still 488 21.2s
+still 517 21.1s
+still 472 23.8s
+still 561 20.5s
+still 575 19.5s
+still 533 20.0s
+still 616 19.6s
+still 642 21.4s
+still 685 19.2s
+still 602 20.8s
+still 701 18.9s
+still 749 20.1s
+still 656 21.4s
+still 781 21.8s
+still 733 20.0s
+still 829 23.0s
+still 845 23.2s
+still 797 20.8s
+still 896 21.8s
+still 930 16.7s
+still 974 20.3s
+still 878 22.6s
+still 979 21.3s
+still 948 12.3s
+still 1007 13.7s
+still 995 7.9s
+bundle 5.0s
+bundle 5.4s
+bundle 5.5s
+still 472 21.4s
+still 472 21.4s
+still 472 21.8s
+still 488 21.5s
+still 488 22.2s
+still 488 21.5s
+[verify] shot 9 candidate 0: repeats / fails ['repeated_shot'] (54 s, batch of 3)
+[verify] shot 9 candidate 1: clean (54 s, batch of 3)
+[verify] shot 9 candidate 2: clean (54 s, batch of 3)
+bundle 5.7s
+bundle 5.9s
+bundle 5.9s
+still 685 17.4s
+still 685 17.5s
+still 685 18.5s
+still 701 18.3s
+still 701 19.0s
+still 701 19.5s
+[verify] shot 14 candidate 0: repeats / fails ['repeated_shot'] (48 s, batch of 3)
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (48 s, batch of 3)
+[verify] shot 14 candidate 2: repeats / fails ['repeated_shot'] (48 s, batch of 3)
+bundle 4.1s
+bundle 4.1s
+still 685 10.1s
+still 685 12.9s
+still 701 11.9s
+still 701 12.2s
+[verify] shot 14 candidate 3: repeats / fails ['repeated_shot'] (30 s, batch of 2)
+[verify] shot 14 candidate 4: repeats / fails ['repeated_shot'] (32 s, batch of 2)
+[gates] verify re-judged the verdict: shots [9] verified clean on a real render; 6 fails left
+[budget] gate done: 1541 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "card_small",
+   "shot": 1,
+   "frame": 54,
+   "detail": "card text is 5.4% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 7: blurred-picture difference 22.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 63.9,
+  "hero_pct_median": 69.80000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.085,
+  "jersey_colour_fails": 0
+ }
+}

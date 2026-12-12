@@ -1,0 +1,179 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "card_small",
+   "shot": 1,
+   "frame": 54,
+   "detail": "card text is 5.4% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 7: blurred-picture difference 22.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 63.9,
+  "hero_pct_median": 69.80000000000001,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.085,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "card_small": [
+     1
+    ],
+    "idle": [
+     0,
+     8
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     9,
+     14
+    ],
+    "wide_repeat": [
+     11
+    ]
+   },
+   "autofix": [
+    "shot 2: insert object cut by the frame - camera variant 3",
+    "shot 9: repeated picture - moved to the zone 'backstage_corner' of his world",
+    "shot 14: repeated picture - moved to the zone 'bus' of his world",
+    "shot 11: repeated wide - the next unused camera variant {'a': 0.42, 'k': 1.0, 'h': 1.0, 'sx': 0.0}",
+    "shot 1: card_small - the card plate grows to w 1.71",
+    "shot 0: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+    "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 0: the fix is undone - it would break plan rule 'act_idle_plan' at shot 0",
+    "shot 8: the fix is undone - it would break plan rule 'act_type_repeat' at shot 8",
+    "shot 11: the fix is undone - it would break plan rule 'pic_framing' at shot 11",
+    "shot 14: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)",
+    "shot 14: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "card_small": [
+     1
+    ],
+    "idle": [
+     0,
+     8
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     9,
+     14
+    ],
+    "wide_repeat": [
+     11
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 2: insert object cut by the frame - camera variant 3",
+  "shot 9: repeated picture - moved to the zone 'backstage_corner' of his world",
+  "shot 14: repeated picture - moved to the zone 'bus' of his world",
+  "shot 11: repeated wide - the next unused camera variant {'a': 0.42, 'k': 1.0, 'h': 1.0, 'sx': 0.0}",
+  "shot 1: card_small - the card plate grows to w 1.71",
+  "shot 0: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+  "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 0: the fix is undone - it would break plan rule 'act_idle_plan' at shot 0",
+  "shot 8: the fix is undone - it would break plan rule 'act_type_repeat' at shot 8",
+  "shot 11: the fix is undone - it would break plan rule 'pic_framing' at shot 11",
+  "shot 14: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+  "shot 9: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 14: verified on a real render, candidate 0 kept (still repeats / fails: the best of 5)"
+ ],
+ "verified_fixed": [
+  9
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "card_small",
+   "shot": 1,
+   "frame": 54,
+   "detail": "card text is 5.4% of the frame height (< 6%)"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "mid cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "wide_repeat",
+   "shot": 11,
+   "frame": 551,
+   "detail": "wide (-1, 0.75, 0, -1) already used in shot 9: a wide must be a new (side, size, zone, hero position) combination"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 488,
+   "detail": "shot 9 looks like shot 3: blurred-picture difference 28.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 701,
+   "detail": "shot 14 looks like shot 7: blurred-picture difference 22.1 (< 34.0)"
+  }
+ ]
+}
