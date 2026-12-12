@@ -1,0 +1,193 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 751,
+   "detail": "motion 0.035 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 25.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 1: blurred-picture difference 24.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 768,
+   "detail": "shot 15 looks like shot 5: blurred-picture difference 32.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 1: blurred-picture difference 25.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 31.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.8,
+  "hero_pct_median": 54.4,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.035,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     15
+    ],
+    "repeated_shot": [
+     4,
+     6,
+     11,
+     12,
+     13,
+     15,
+     16,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 6: repeated picture - moved to the zone 'field' of his world",
+    "shot 11: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'gym' of his world",
+    "shot 13: repeated picture - moved to the zone 'locker' of his world",
+    "shot 15: repeated picture - moved to the zone 'gym' of his world",
+    "shot 16: repeated picture - moved to the zone 'field' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 17: repeated picture - swing camera to the other side",
+    "shot 15: IDLE - not in the act_motion table: the take moved on to 3.5 s",
+    "shot 12: the fix is undone - it would break plan rule 'act_type_repeat' at shot 12",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 17: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 4: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 6: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)",
+    "shot 6: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 11: no time to verify more candidates",
+    "shot 11: verified on a real render, candidate 0 kept (still repeats / fails: the best of 1)",
+    "shot 12: no time to verify more candidates",
+    "shot 13: no time to verify more candidates",
+    "shot 15: no time to verify more candidates",
+    "shot 16: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     15
+    ],
+    "repeated_shot": [
+     4,
+     11,
+     12,
+     13,
+     15,
+     16,
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 11: repeated picture - moved to the zone 'gym' of his world",
+  "shot 12: repeated picture - moved to the zone 'gym' of his world",
+  "shot 13: repeated picture - moved to the zone 'locker' of his world",
+  "shot 15: repeated picture - moved to the zone 'gym' of his world",
+  "shot 16: repeated picture - moved to the zone 'field' of his world",
+  "shot 4: repeated picture - swing camera to the other side",
+  "shot 17: repeated picture - swing camera to the other side",
+  "shot 15: IDLE - not in the act_motion table: the take moved on to 3.5 s",
+  "shot 12: the fix is undone - it would break plan rule 'act_type_repeat' at shot 12",
+  "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+  "shot 15: the fix is undone - it would break plan rule 'act_type_repeat' at shot 15",
+  "shot 4: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 11: verified on a real render, candidate 2 kept (repeats nothing)",
+  "shot 12: verified on a real render, candidate 0 kept (still repeats / fails: the best of 5)",
+  "shot 13: no time to verify more candidates",
+  "shot 13: verified on a real render, candidate 0 kept (still repeats / fails: the best of 2)",
+  "shot 15: no time to verify more candidates",
+  "shot 16: no time to verify more candidates",
+  "shot 17: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  4,
+  11
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 751,
+   "detail": "motion 0.035 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 18.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 574,
+   "detail": "shot 11 looks like shot 1: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 25.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 1: blurred-picture difference 24.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 768,
+   "detail": "shot 15 looks like shot 5: blurred-picture difference 32.2 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 1: blurred-picture difference 25.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 31.5 (< 34.0)"
+  }
+ ]
+}
