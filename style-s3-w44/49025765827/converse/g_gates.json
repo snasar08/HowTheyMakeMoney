@@ -1,0 +1,124 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hands_empty",
+   "shot": 10,
+   "frame": 502,
+   "detail": "a hand is 8.1 cm from the held object (>= 3 cm): it holds nothing"
+  },
+  {
+   "rule": "hands_empty",
+   "shot": 10,
+   "frame": 502,
+   "detail": "a hand is 5.0 cm from the held object (>= 3 cm): it holds nothing"
+  },
+  {
+   "rule": "hands_empty",
+   "shot": 10,
+   "frame": 525,
+   "detail": "a hand is 5.2 cm from the held object (>= 3 cm): it holds nothing"
+  }
+ ],
+ "summary": {
+  "frames": 28,
+  "shots": 14,
+  "hero_pct_min": 26.4,
+  "hero_pct_median": 45.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 3,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.924,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.26,
+   0
+  ],
+  "2": [
+   0.13,
+   0
+  ],
+  "3": [
+   -0.03,
+   0
+  ],
+  "4": [
+   0.34,
+   2
+  ],
+  "5": [
+   0.29,
+   3
+  ],
+  "6": [
+   0.34,
+   1
+  ],
+  "7": [
+   0.2,
+   2
+  ],
+  "8": [
+   0.37,
+   7
+  ],
+  "9": [
+   0.27,
+   7
+  ],
+  "10": [
+   0.36,
+   0
+  ],
+  "11": [
+   0.31,
+   5
+  ],
+  "12": [
+   0.42,
+   0
+  ],
+  "13": [
+   0.35,
+   10
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 22,
+ "rendered": 6
+}

@@ -1,0 +1,124 @@
+{
+ "baseline": {
+  "hands_empty": 3,
+  "forearm_short": 2
+ },
+ "accepted": [
+  {
+   "shot": 10,
+   "part": 10,
+   "pick": {
+    "off": 0.4
+   },
+   "fails": "5->3",
+   "was": [
+    "hands_empty",
+    "forearm_short",
+    "forearm_short",
+    "hands_empty",
+    "hands_empty"
+   ]
+  }
+ ],
+ "unresolved": [
+  10
+ ],
+ "rounds": 3,
+ "scale": "0.4",
+ "rejected": [
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 0.8
+   },
+   "fails_now": [
+    "forearm_short",
+    "hands_empty"
+   ],
+   "new": [],
+   "total": 6
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 0.4
+   },
+   "fails_now": [
+    "hands_empty"
+   ],
+   "new": [],
+   "total": 3
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": -0.4
+   },
+   "fails_now": [
+    "forearm_short",
+    "hands_empty"
+   ],
+   "new": [],
+   "total": 6
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": 1.2
+   },
+   "fails_now": [
+    "forearm_short",
+    "hands_empty"
+   ],
+   "new": [],
+   "total": 6
+  },
+  {
+   "shot": 10,
+   "round": 0,
+   "cand": {
+    "off": -1.2
+   },
+   "fails_now": [
+    "hands_empty",
+    "repeated_shot"
+   ],
+   "new": [
+    "10:repeated_shot"
+   ],
+   "total": 5
+  },
+  {
+   "shot": 10,
+   "round": 1,
+   "cand": {
+    "off": -0.8
+   },
+   "fails_now": [
+    "forearm_short",
+    "hands_empty"
+   ],
+   "new": [
+    "10:forearm_short"
+   ],
+   "total": 5
+  }
+ ],
+ "final": {
+  "hands_empty": 3
+ },
+ "why": {
+  "10": [
+   "hands_empty"
+  ]
+ },
+ "renders": 7,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 324.6,
+ "per_still": 22.1
+}
