@@ -1,0 +1,217 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.299, -0.3, 1.371, 0.487] is only 78% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face cut: arms 0.113 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.296, -0.31, 1.415, 0.508] is only 76% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "face cut: arms 0.08 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 461,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 479,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 46.7,
+  "hero_pct_median": 66.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.08,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ],
+    "idle": [
+     1
+    ],
+    "repeated_shot": [
+     8,
+     9,
+     13,
+     14,
+     17,
+     18,
+     19
+    ]
+   },
+   "autofix": [
+    "shot 8: repeated picture - moved to the zone 'station' of his world",
+    "shot 9: repeated picture - moved to the zone 'station' of his world",
+    "shot 13: repeated picture - moved to the zone 'station' of his world",
+    "shot 14: repeated picture - moved to the zone 'lab' of his world",
+    "shot 17: repeated picture - moved to the zone 'station' of his world",
+    "shot 18: repeated picture - moved to the zone 'station' of his world",
+    "shot 19: repeated picture - moved to the zone 'station_corner' of his world",
+    "shot 10: card_small - the card plate grows to w 1.68",
+    "shot 1: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 1: the fix is undone - it would break plan rule 'act_type_repeat' at shot 3",
+    "shot 8: the fix is undone - it would break plan rule 'look_repeat' at shot 8",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 9",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 19: the fix is undone - it would break plan rule 'look_repeat' at shot 19",
+    "shot 8: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 9: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 17: no time to verify more candidates",
+    "shot 17: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 18: no time to verify more candidates",
+    "shot 19: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ],
+    "idle": [
+     1
+    ],
+    "repeated_shot": [
+     17,
+     18,
+     19
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 17: repeated picture - moved to the zone 'station' of his world",
+  "shot 18: repeated picture - moved to the zone 'station' of his world",
+  "shot 19: repeated picture - moved to the zone 'station_corner' of his world",
+  "shot 10: card_small - the card plate grows to w 2.02",
+  "shot 1: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 1: the fix is undone - it would break plan rule 'act_type_repeat' at shot 3",
+  "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+  "shot 19: the fix is undone - it would break plan rule 'look_repeat' at shot 20",
+  "shot 17: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 18: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 19: verified on a real render, candidate 3 kept (repeats nothing)"
+ ],
+ "verified_fixed": [
+  17,
+  18,
+  19
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.299, -0.3, 1.371, 0.487] is only 78% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face cut: arms 0.113 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.296, -0.31, 1.415, 0.508] is only 76% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "face cut: arms 0.08 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 461,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 479,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 802,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 32.3 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 850,
+   "detail": "shot 18 looks like shot 12: blurred-picture difference 31.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 898,
+   "detail": "shot 19 looks like shot 12: blurred-picture difference 31.6 (< 34.0)"
+  }
+ ]
+}
