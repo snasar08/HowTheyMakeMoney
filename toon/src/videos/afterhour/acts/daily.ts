@@ -391,8 +391,8 @@ const DAILY_DEFS: Record<string, ActDef> = {
     const tex = new THREE.CanvasTexture(ink); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, color: "#f2f2ee" })); paper.rotation.x = -Math.PI / 2; paper.position.y = 0.024; board.add(paper);
     const sig = (s: number): [number, number] => {
-      const amp = 20 * (1 - 0.35 * s) + 34 * Math.exp(-(((s - 0.07) / 0.09) ** 2)), w = Math.PI * 2 * 5.2;
-      return [118 + 300 * s - amp * Math.sin(w * s), 430 - amp * 0.9 * Math.cos(w * s)];
+      const amp = 30 * (1 - 0.35 * s) + 46 * Math.exp(-(((s - 0.07) / 0.09) ** 2)), w = Math.PI * 2 * 3.8;      // Dec 12 (L33): a BIG flourishing signature (0.4 m wide, loops 0.1 m tall): the gate counts the pen hand's path over 0.6 s windows, the old 0.36 m x 0.03 m scrawl was < 0.18 m = idle ALL the time
+      return [100 + 340 * s - amp * Math.sin(w * s), 430 - amp * 0.9 * Math.cos(w * s)];
     };
     const sw = (r: number): [number, number] => [452 - 350 * r, 458 + 26 * Math.sin(r * Math.PI) - 10 * r];
     const NS = 220;
@@ -424,26 +424,29 @@ const DAILY_DEFS: Record<string, ActDef> = {
     }), SR * 1.5, SR * 1.5);
     stx.rotation.x = -Math.PI / 2; stx.position.y = 0.045; seal.add(stx); seal.visible = false;
     const stars: THREE.Group[] = []; for (let i = 0; i < 4; i++) { const s = star(0.08); G.add(s); stars.push(s); }
-    const TS2 = 2.1;
+    const TS2 = 1.3, TC = 2.0;      // Dec 12 (L33): a 2.6 s cycle with NO hold: sign (0.2 - 1.35), underline, flick + seal (the left hand presses it), the pen travels back to the next page (the gate saw the old 3.4 s cycle idle: 1.1 s grin + a scrawl)
     return { tick(t0) {
-      const t = t0 < 3.4 ? t0 : t0 % 3.4;   // Nov 26: a long shot signs again on a fresh page instead of freezing on the grin for 2 s (same picture too long)
-      const e: Expr = t < 1.9 ? "focus" : t < 2.55 ? "smug" : "grin";
+      const t = t0 < TC ? t0 : t0 % TC;   // Nov 26: a long shot signs again on a fresh page instead of freezing on the grin for 2 s (same picture too long)
+      const e: Expr = t < 1.0 ? "focus" : t < 1.5 ? "smug" : "grin";
       setPose(ctx, t, "count", e);
       const hero = ctx.hero, M = mouthRoot(ctx, head);
-      const writing = sm(seg(t, 0.18, 0.5)) * (1 - sm(seg(t, 1.95, 2.15)));
+      const writing = sm(seg(t, 0.08, 0.3)) * (1 - sm(seg(t, 1.1, 1.3)));
       if (head) { head.rotation.x += 0.12 * writing + 0.03 * Math.sin(t * 9) * writing; head.rotation.z += -0.05 * writing; head.rotation.y += 0.12 * writing; }
       const sealPop = seg(t, TS2, TS2 + 0.22), sealIn = t > TS2;
-      board.position.set(M.x - 0.03, M.y - 0.62, M.z + 0.36); board.updateMatrixWorld(true);
-      const p = sm(seg(t, 0.3, 1.65)), r = sm(seg(t, 1.65, 1.95)); drawInk(p, r);
+      board.position.set(M.x - 0.03, M.y - 0.74, M.z + 0.4);      // (lower + nearer: the pen hand has to clear the probe's FACE_R disc around his big head to count as seen) board.updateMatrixWorld(true);
+      const p = sm(seg(t, 0.03, 0.9)), r = sm(seg(t, 0.9, 1.15)); drawInk(p, r);      // (0.41 m of signature in 0.8 s = 0.3 m of hand path in every 0.6 s window)
       // pen tip: follows the signature, then the underline swoosh, then lifts with a flick
       let [cx, cy] = r > 0 ? sw(r) : sig(p);
-      const lift = 0.22 * (1 - sm(seg(t, 0.0, 0.3))) + 0.2 * sm(seg(t, 1.95, 2.2)) + 0.03 * Math.abs(Math.sin(t * 22)) * (t > 0.3 && t < 1.95 ? 1 : 0);
+      const lift = 0.22 * (1 - sm(seg(t, 0.0, 0.12))) + 0.2 * sm(seg(t, 1.15, 1.4)) + 0.03 * Math.abs(Math.sin(t * 22)) * (t > 0.12 && t < 1.15 ? 1 : 0);
       const tip = board.localToWorld(toL(cx, cy, 0.03 + lift));
-      const flick = sm(seg(t, 1.95, 2.25)); tip.x += 0.12 * flick; tip.y += 0.1 * flick;
+      const flick = sm(seg(t, 1.15, 1.4)); tip.x += 0.12 * flick; tip.y += 0.1 * flick;
+      const back = seg(t, 1.4, TC);      // (linear: an eased return stood still at the seam = an idle 0.6 s window) if (back > 0) { const [sx, sy] = sig(0); tip.lerp(board.localToWorld(toL(sx, sy, 0.25)), back); }      // the pen travels back to where the next signature starts
       const d = new V3(0.5, 0.78, 0.2 + 0.3 * flick).normalize();
       pen.position.copy(tip); pen.quaternion.setFromUnitVectors(new V3(0, 1, 0), d);
       armW(hero, "r", tip.clone().addScaledVector(d, 0.3), [0.9, -0.8, -0.3]);
-      armW(hero, "l", board.localToWorld(new V3(-PW / 2 - 0.08, 0.0, 0.1)), [-0.9, -0.8, -0.3]);
+      const lEdge = board.localToWorld(new V3(-PW / 2 - 0.08, 0.0, 0.1)), lSeal = board.localToWorld(toL(412, 520, 0.1));      // the left hand steadies the board, then presses the seal down and returns
+      const lgo = sm(seg(t, 0.95, 1.25)) * (1 - sm(seg(t, 1.55, 1.95)));
+      armW(hero, "l", lEdge.lerp(lSeal, lgo), [-0.9, -0.8, -0.3]);
       // the seal slams down onto the page
       seal.visible = sealIn;
       if (sealIn) {

@@ -272,7 +272,8 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
     props, prefix = tmp / "props.json", str(tmp / "c_")
     props.write_text(json.dumps(pj), encoding="utf-8")
     env = {**os.environ, "GL": os.environ.get("GL", "angle")}
-    subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, ",".join(map(str, frames)), scale, str(props)], cwd=ROOT / "toon", env=env, check=False)
+    from . import quality_gates as _qg      # Dec 12 (L33): the stills run over RENDER_SLOTS processes (the cloud job's ensure took 686 s for 4 acts on ONE process, a third of the job budget)
+    _qg.stills_par(ROOT / "toon", env, prefix, ",".join(map(str, frames)), scale, str(props))
     probes = json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
     probes = probes if isinstance(probes, list) else probes.get("probes", [])
     return absorb(probes, owner, okey)
@@ -317,7 +318,7 @@ def absorb(probes: list, owner: list, okey: list) -> dict:
     return table
 
 
-CAL_S_PER_ACT = 8 * 14.0      # ensure(): ~3 act cameras + 2 variants of each picture kind = 8 stills an act, ~14 s a still on the cloud runner
+CAL_S_PER_ACT = 9 * 15.0 / max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))      # ensure(): 3 act cameras + 2 variants of each of 3 picture kinds = 9 stills an act, ~15 s a still (cloud, measured 170 s an act on ONE process, run 48982310001), RENDER_SLOTS stills at once
 
 
 def hero_kinds(shots: list) -> list:

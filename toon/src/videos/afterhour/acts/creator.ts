@@ -703,24 +703,26 @@ const code_screens: ActDef = { pose: "sit", view: "actcode", build(c: ActCtx): A
   ["#35ff8a", "#ffffff", "#5affc8", "#b6ff6a", "#ffd23a"].forEach((cc, i) => cs.forEach((_, k) => { if (k % 5 === i) conf.setColorAt(k, new THREE.Color(cc)); }));
   conf.frustumCulled = false; G.add(conf);
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p4 = new Vec(), s4 = new Vec(1, 1, 1);
-  const SLAM = 1.18;
-  return { tick(t) {
+  const SLAM = 1.18, CYC = 3.4;      // Dec 12 (L33): a 3.4 s cycle (type, slam DEPLOY, fist pump, back to typing): the old act typed with 0.03 m bobs and then held the slam pose = idle for the whole cut (measured, cloud 48982310001)
+  return { tick(t0) {
+    const t = t0 % CYC;
     tL.offset.y = -(t * 0.35) % 1; tR.offset.y = -(t * 0.45) % 1; mid.upd(t);
     const SY = shY(hero), ty = (o: number) => 0.03 * Math.max(0, Math.sin(t * 25 + o));
     const bob = (o: number) => ty(o);
     // left hand always types; right hand types, then lifts and slams the button
-    arm(hero, "l", 0.13, SY - 0.33 + bob(0), 0.47, [-1.2, -0.5, -0.3]);
+    arm(hero, "l", 0.13 + 0.14 * Math.sin(t * 5.5 + 2.0), SY - 0.33 + bob(0), 0.47, [-1.2, -0.5, -0.3]);
     const up = seg(t, 0.75, SLAM - 0.1), down = seg(t, SLAM - 0.1, SLAM), rel = seg(t, SLAM + 0.15, SLAM + 0.45);
-    const typeP = new Vec(0.15 + 0.03 * Math.sin(t * 9), SY - 0.33 + bob(1.7), 0.47), rg = rigOf(hero);
+    const typeP = new Vec(0.15 + 0.15 * Math.sin(t * 5.5), SY - 0.33 + bob(1.7), 0.47), rg = rigOf(hero);
     c.hero.root.updateMatrixWorld(true);
     const btnW = new Vec(H[0] + BTN.x, H[1] + 0.97, H[2] + BTN.z + 0.0), btnR = rg.worldToLocal(btnW.clone());
     const hi = btnR.clone().add(new Vec(0.0, 0.42, -0.1));
     let tgt = typeP.clone();
-    if (t >= 0.75) { tgt.lerp(hi, up); if (t > SLAM - 0.1) tgt.lerp(btnR, down); if (t > SLAM + 0.15) tgt.lerp(hi.clone().add(new Vec(0.1, 0.1, 0)), rel); }
+    if (t >= 0.75) { tgt.lerp(hi, up); if (t > SLAM - 0.1) tgt.lerp(btnR, down); void rel; if (t > SLAM + 0.15) tgt.lerp(typeP, seg(t, SLAM + 0.15, SLAM + 0.7)); }      // (straight back to the keys: the raised hand sat inside the probe's FACE_R disc = a hand nobody sees = idle for 0.5 s)
     ik(hero, "r", tgt, [1.2, -0.5, -0.3]);
-    if (t > SLAM) {   // the free hand pumps a fist while the button is slammed
-      const pu = seg(t, SLAM, SLAM + 0.2);
-      ik(hero, "l", new Vec(0.28 + 0.03 * Math.sin(t * 14), SY + 0.1 + 0.28 * pu, 0.24), [-1.2, -0.3, -0.3]);
+    if (t > SLAM) {   // the free hand pumps a fist while the button is slammed (a real pump, up and down), then goes back to the keys
+      const pu = seg(t, SLAM, SLAM + 0.2) * (1 - seg(t, 2.9, 3.3));
+      const typeL = new Vec(0.13 + 0.14 * Math.sin(t * 5.5 + 2.0), SY - 0.33 + bob(0), 0.47), pumpL = new Vec(0.32, SY - 0.22 + 0.3 * (0.5 + 0.5 * Math.sin(t * 9)), 0.24);
+      ik(hero, "l", typeL.lerp(pumpL, pu), [-1.2, -0.3, -0.3]);
     }
     const pressed = t > SLAM && t < SLAM + 0.4;
     dome.position.y = pressed ? 0.075 : 0.1; lamp.color.set(t > SLAM ? "#6aff9a" : (Math.sin(t * 12) > 0 && t > 0.8 ? "#ffd0d0" : "#ff4040")); lampM.position.y = pressed ? 0.115 : 0.14;

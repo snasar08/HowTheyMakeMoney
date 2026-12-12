@@ -80,12 +80,14 @@ def main() -> int:
         return 2
     budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 46) * 60      # Dec 12 (L33, run 48982310001: osaka CANCELLED at the runner's 60 min limit, no verdict): the gate loop (rounds + verify renders) must be DONE this many minutes after the job started (runner setup ~5 + collect ~1 more)
+    os.environ["QG_DEADLINE"] = str(T0 + hard)
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     if job.get("calibrate", True):      # Dec 12 (L32, ported from BUILD B21 calibrate_auto): the hero acts of this reel that act_motion never measured are measured FIRST, with the same renderer (the tables are the job output <prefix>act_motion*.json), so the planner never plans a new person's acts blind
         try:
             from pipeline import act_motion as am
-            rep = am.ensure(props, deadline=T0 + budget * 0.3, out_prefix=prefix)
+            rep = am.ensure(props, deadline=T0 + budget * 0.2, out_prefix=prefix)
             print("[act_motion]", json.dumps(rep), flush=True)
         except Exception as e:  # noqa: BLE001
             print(f"[act_motion] ensure skipped: {type(e).__name__}: {e}", flush=True)

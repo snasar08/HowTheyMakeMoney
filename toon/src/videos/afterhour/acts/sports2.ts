@@ -521,18 +521,18 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
   const popA = popText(root, "ACE!", [base.x + 0.1, 3.5, base.z - 0.6], 1.3);
   hero.root.rotation.y = ry;
   const body = (t: number) => {
-    hero.root.rotation.y = ry + kf(t, [[0, 0], [0.7, -0.18], [TC, 0.1], [1.3, 0.5], [1.7, 0.5]])[0];
-    const rig = rigOf(hero), lean = kf(t, [[0, 0.04], [0.65, -0.18], [0.9, -0.05], [TC, -0.08], [1.25, 0.35], [1.7, 0.2]])[0];
+    hero.root.rotation.y = ry + kf(t, [[0, 0], [0.7, -0.18], [TC, 0.1], [1.3, 0.5], [1.7, 0.5], [2.3, 0]])[0];
+    const rig = rigOf(hero), lean = kf(t, [[0, 0.04], [0.65, -0.18], [0.9, -0.05], [TC, -0.08], [1.25, 0.35], [1.7, 0.2], [2.3, 0.04]])[0];
     rig.rotation.set(lean, 0, 0);
-    const bend = kf(t, [[0, 0.1, 0.2], [0.62, 0.45, 0.9], [0.82, 0.55, 0.9], [0.98, 0.05, 0.05], [1.35, 0.15, 0.3]]);
+    const bend = kf(t, [[0, 0.1, 0.2], [0.62, 0.45, 0.9], [0.82, 0.55, 0.9], [0.98, 0.05, 0.05], [1.35, 0.15, 0.3], [2.3, 0.1, 0.2]]);
     stance(hero, bend[0], bend[1], bend[0] * 0.5, bend[1] * 0.8, lean, 0.16);
     const air = seg(t, 0.86, 0.98) * (1 - seg(t, 1.05, 1.28));
     plant(hero, base.x, base.z);
     hero.root.position.y += 0.2 * air;
   };
-  const handR = (t: number) => kf(t, [[0, 0.3, SY - 0.4, 0.28], [0.5, 0.3, SY - 0.3, 0.3], [0.72, 0.32, HY + 0.12, -0.08], [0.86, 0.15, HY - 0.15, -0.32], [TC, 0.1, HY + 0.78, 0.18], [1.26, -0.22, SY - 0.1, 0.5], [1.6, -0.3, SY - 0.45, 0.35]]);
+  const handR = (t: number) => kf(t, [[0, 0.3, SY - 0.4, 0.28], [0.5, 0.3, SY - 0.3, 0.3], [0.72, 0.32, HY + 0.12, -0.08], [0.86, 0.15, HY - 0.15, -0.32], [TC, 0.1, HY + 0.78, 0.18], [1.26, -0.22, SY - 0.1, 0.5], [1.6, -0.3, SY - 0.45, 0.35], [2.3, 0.3, SY - 0.4, 0.28]]);
   const RD = (t: number) => {   // racket direction as (forward S, up, lateral Pp) components
-    const k = kf(t, [[0, 0.5, -0.5, 0.2], [0.5, 0.3, 0.7, 0.2], [0.72, -0.2, 1.0, 0.0], [0.86, -0.1, -0.5, 0.7], [TC, 0.35, 0.93, 0.1], [1.26, 0.8, -0.3, -0.5], [1.6, 0.2, -0.9, -0.4]]);
+    const k = kf(t, [[0, 0.5, -0.5, 0.2], [0.5, 0.3, 0.7, 0.2], [0.72, -0.2, 1.0, 0.0], [0.86, -0.1, -0.5, 0.7], [TC, 0.35, 0.93, 0.1], [1.26, 0.8, -0.3, -0.5], [1.6, 0.2, -0.9, -0.4], [2.3, 0.5, -0.5, 0.2]]);
     return S.clone().multiplyScalar(k[0]).add(new Vec(0, k[1], 0)).addScaledVector(Pp, k[2]).normalize();
   };
   hero.set(TC, "stand", "grin"); body(TC);
@@ -559,7 +559,7 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
     rk.position.copy(hw).addScaledVector(d, -0.1); aimY(rk, d);
     armW(hero, "r", hw, [1.3, 0.2, -0.7]);
     // tossing arm: lifts the ball straight up, then points at it
-    const up = kf(t, [[0, -0.3, SY - 0.4, 0.3], [0.4, -0.2, SY - 0.1, 0.32], [TT, -0.18, SY + 0.35, 0.2], [0.8, -0.2, SY + 0.7, 0.2], [1.1, -0.3, SY - 0.1, 0.15], [1.5, -0.3, SY - 0.4, 0.2]]);
+    const up = kf(t, [[0, -0.3, SY - 0.4, 0.3], [0.4, -0.2, SY - 0.1, 0.32], [TT, -0.18, SY + 0.35, 0.2], [0.8, -0.2, SY + 0.7, 0.2], [1.1, -0.3, SY - 0.1, 0.15], [1.5, -0.3, SY - 0.4, 0.2], [2.3, -0.3, SY - 0.4, 0.3]]);
     armRig(hero, "l", new Vec(up[0], up[1], up[2]), [-1, 0, -0.4]);
     const p = ballPos(t) ?? RW(hero, -0.16, SY - 0.36 + 0.0, 0.3).add(new Vec(0, 0.14, 0));
     bl.position.copy(p); bl.rotation.set(t * 5, 0, t * 3); dropShadow(sh, p, 0.1);

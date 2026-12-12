@@ -27,6 +27,7 @@ import re
 import statistics
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 MIN_HERO = 30.0            # % of the frame height
@@ -1477,7 +1478,7 @@ def _verify_judge(props: dict, shots: list, i: int, probes: list, prefix: str, t
                 pass
 
 
-def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale: str, verdict: dict, tooldir: Path, env: dict) -> list:
+def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale: str, verdict: dict, tooldir: Path, env: dict, deadline: float | None = None) -> list:
     """Dec 12 (L26, ported from HANDS H18, cloud 48927339625: 8 repeated_shot fails stayed after the autofix, whose camera / zone swap had been chosen BLIND): after the autofix, every shot that failed repeated_shot is checked on a REAL render
     of its gate frames (the gate's own check_repeated_shots against the other shots' stills of this round) before the round ends: the autofix's own change first, then up to VERIFY_K more candidates of the planner's far levers
     (zone x tone x framing, toon.live_far_levers: ranked by the calibrated look prediction); a candidate that adds a plan-rule fail is refused WITHOUT a render. The first candidate that repeats nothing and fails no per-shot rule is kept,
@@ -1499,6 +1500,8 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     base_bad = {x["shot"] for x in check_repeated_shots(probes, prefix, pre)}
     base_plan = plan_keys(pre, plan)
     t_end = time.time() + float(os.environ.get("QG_VERIFY_SEC", VERIFY_SEC))
+    if deadline is not None:      # Dec 12 (L33, cloud 48982310001: osaka was CANCELLED at the 60 min job limit inside round 1): the job clock bounds the verify renders too
+        t_end = min(t_end, deadline)
     spent: list = []
     fixed: list = []
     _GOOD.clear()
@@ -1591,6 +1594,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         fl = quick_frames(fl, json.loads(Path(props_path).read_text(encoding="utf-8"))["ah"]["shots"])
         print(f"[quality_gates] QUICK MODE: scale {scale}, {len(fl)} frame(s): a fix-loop check, NOT the confirmation (run without QG_QUICK)", flush=True)
     frames = ",".join(str(x) for x in fl)
+    hard = float(os.environ.get("QG_DEADLINE") or 0) or None      # Dec 12 (L33): epoch s by which the loop must be DONE (ci/run_gate.py: the job's own clock, before the runner's 60 min limit kills it and loses the result); a round that cannot be rendered + judged before it is not started
     best: dict | None = None      # Dec 11 (L20, L19 cloud: round 1 was WORSE than round 0 on 3 of 4 reels): the result is never worse than the best round - its props, verdict and stills come back
     for r in range(rounds):
         props_text = Path(props_path).read_text(encoding="utf-8")
@@ -1598,6 +1602,7 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
 
         assert_shot_frames(cur)
         Path(f"{prefix}gates.json").unlink(missing_ok=True)
+        t_round = time.time()
         rc = stills_par(tooldir, env, prefix, frames, scale, props_path)
         try:
             probes = load(f"{prefix}probe.json")
@@ -1623,15 +1628,21 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         _rk_mod.refresh_zone_faces(props.get("plan"), props["ah"]["shots"])
         pre_fix = json.loads(json.dumps(props["ah"]["shots"]))
         verdict["autofix"] = autofix_guarded(props["ah"]["shots"], verdict, props.get("plan"))
+        round_s = time.time() - t_round
+        more = r < rounds - 1 and (hard is None or time.time() + round_s * 1.2 + 60 < hard)      # (a next round = one more full render + its checks)
+        if not more and r < rounds - 1:
+            print(f"[gates] round {r + 1} not started: {round_s:.0f} s a round, {max(0.0, (hard or 0) - time.time()):.0f} s left on the job clock", flush=True)
+        v_dl = None if hard is None else hard - 45 - (round_s * 1.2 + 15 if more else 0)
         if plan_live and probes and any(x["rule"] == "repeated_shot" for x in verdict["fails"]):      # Dec 12 (L26): the repeated shots' fixes are checked on real renders before the round ends (HANDS H18)
             try:
-                verdict["autofix"] += verify_repeat_fixes(props, pre_fix, probes, prefix, scale, verdict, tooldir, env)
+                verdict["autofix"] += verify_repeat_fixes(props, pre_fix, probes, prefix, scale, verdict, tooldir, env, v_dl)
             except Exception as e:  # noqa: BLE001
                 print(f"[gates] verify_repeat_fixes skipped: {type(e).__name__}: {e}", flush=True)
         hist.append({"round": r, "fails": {k: sorted({x["shot"] for x in verdict["fails"] if x["rule"] == k}) for k in sorted({x["rule"] for x in verdict["fails"]})}, "autofix": verdict["autofix"]})      # Dec 11 (L19): what each round found and what the autofix did (the final verdict used to hide the round-0 fails the autofix then changed)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
-        if r == rounds - 1:      # the LAST round is never rendered again: the repairs verify proved on a real render are the verdict's (Dec 12 L30)
+        if not more:      # the LAST round is never rendered again: the repairs verify proved on a real render are the verdict's (Dec 12 L30)
             _rejudge_verified(verdict, probes, prefix)
+            break
     if best is not None and best["round"] != verdict.get("round") and best["score"] < fail_score(verdict):      # the last round is worse than an earlier one: keep the earlier one (props, verdict, stills)
         worse = fail_score(verdict)
         Path(props_path).write_text(best["props"], encoding="utf-8")
