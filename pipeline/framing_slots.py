@@ -246,6 +246,7 @@ def assign_mid_slots(shots: list) -> list:
 
 
 CELL_WIDE = (7, 6, 5)          # Dec 11 (H14, lemonade229 11 vs 3 / 12 vs 1, SSIM 0.48 / 0.59: the same framing cell 6-8 mids apart; 8 cells for 11 mids): the allocator first asks for NO shared cell within 7 mids (every window of 8 mids uses all 8 cells), then 6, then 5; the plan rule stays at CELL_LOOK
+CELL_EL = 12.0                 # Dec 11 (H17): 11 mids over 8 head cells force some shared cell. Measured on 21 cloud reel sheets (H10-H16, 70 same-cell mid pairs, the gate's own 32x57 SSIM): station, table class, lens side and camera did NOT separate them (spot same / different: mean 0.28 / 0.24, max 0.58 / 0.59; mirrored side: max 0.58) but the camera's HEIGHT did: same cell + camera heights < 9 deg apart = 0.36-0.59 (3 of 3 shared-cell failures of H16: 5 vs 16 cocoa -4/-4, lemonade 1 vs 12 -4/3, 4 vs 16 -4/3), >= 12 deg apart = 0.0-0.36 (the current cameras V -4, K 3, Y 8, U 12, F 19: 27 pairs, none above 0.36 of the 0.45 limit; 8 vs 19 = 11 deg read 0.48). So a shared head cell is allowed at ANY distance only between cameras >= CELL_EL deg apart (the repeat key is (cell, camera height tier), not the cell alone)
 NODE_LIMIT = 4000              # assign_global: search nodes (each filters every later mid's options: forward checking + smallest-domain-first) before it gives up (the greedy pass stays)
 
 
@@ -274,11 +275,12 @@ def _options(shots: list, i: int) -> list:
     return out
 
 
-def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None) -> bool:
+def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = None, cell_el: float | None = CELL_EL) -> bool:
     """Dec 11 (cocoa230: the greedy allocator found 8 mids with no repeated composition, the library has ~10 for that reel): a constraint search over ALL mids at once (forward checking, smallest options first). Every mid takes a (camera, head slot, table class) such that
     against EVERY other mid the gate's composition rule holds (comp_dist + the margin; the same camera ignores the table class), against the 3 around it the same_framing windows hold, and no two mids share (place, table class, side). Returns True when every mid was placed
     (the shots are edited), False when the node limit was hit or no assignment exists (nothing is changed).
-    cell_look (H14): how many mids apart two mids may NOT share a framing cell (default CELL_LOOK); CELL_WIDE asks for the widest the 8 cells allow."""
+    cell_look (H14): how many mids apart two mids may NOT share a framing cell (default CELL_LOOK); CELL_WIDE asks for the widest the 8 cells allow.
+    cell_el (H17): two mids of ANY distance apart may share a framing cell only when their cameras are at least this many degrees apart in height (CELL_EL); None = the H14 rule alone."""
     cell_look = CELL_LOOK if cell_look is None else cell_look
     from .repeat_check import comp_dist
     mids = mids_of(shots)
@@ -308,6 +310,8 @@ def assign_global(shots: list, limit: int = NODE_LIMIT, cell_look: int | None = 
         if comp_dist(ca, cb) <= MARGIN:
             return False
         if abs(na - nb) <= LOOKBACK and dist(oa[3]["box"], ob[3]["box"]) <= MARGIN:
+            return False
+        if cell_el is not None and abs(oa[6] - ob[6]) < cell_el and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H17: a shared cell needs cameras of another height tier, at any distance
             return False
         if abs(na - nb) <= cell_look and cell(oa[3]["box"]) == cell(ob[3]["box"]):      # H13: the same framing cell within CELL_LOOK mids is one pixel picture, whatever the table
             return False

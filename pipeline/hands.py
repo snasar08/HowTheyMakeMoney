@@ -1439,6 +1439,9 @@ def composition_repeats(shots: list) -> list:
     for n, (i, _c) in enumerate(rows):      # Dec 11 (H13): the same framing cell (|x|, y, r; table class ignored) as one of the CELL_LOOK mids before it
         if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) for m in range(max(0, n - framing_slots.CELL_LOOK), n)):
             bad.add(i)
+    for n, (i, c) in enumerate(rows):      # Dec 11 (H17: cloud 48914362867, cocoa 16 vs 5 SSIM 0.58, lemonade 12 vs 1 0.51): the same framing cell at ANY distance needs cameras CELL_EL deg apart in height (framing_slots.CELL_EL, measured on 70 same-cell pairs)
+        if any(framing_slots.cell(boxes[n]) == framing_slots.cell(boxes[m]) and abs(c[3] - rows[m][1][3]) < framing_slots.CELL_EL for m in range(n)):
+            bad.add(i)
     for n, (i, c) in enumerate(rows):      # Dec 11 (lemonade229 shot 18 vs 13, SSIM 0.52): the same camera + head slot on another table class is still the same picture
         if i not in bad and any(views[m] == views[n] and comp_dist(c, (*c2[:4], c[4])) <= 1.0 for m, (_j, c2) in enumerate(rows[:n])):
             bad.add(i)
