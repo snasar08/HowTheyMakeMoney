@@ -1,0 +1,224 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/260-hands-decorate-cupcake.json: planned with the current planner (15 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 24 s of 3000 s
+planpix 6 frames: bundle 38.6s, page+frames 95.3s
+planpix 12 frames: bundle 45.4s, page+frames 158.3s
+planpix 12 frames: bundle 51.0s, page+frames 154.2s
+[plan_pix] 15 of 15 shots drawn in 205.9 s: plan-time fails [(1, 'idle_hands'), (1, 'result_invisible'), (1, 'unsupported'), (2, 'idle_hands'), (2, 'unsupported'), (2, 'work_hidden'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (5, 'hands_unlevel'), (5, 'near_intrusion'), (5, 'obj_occluded'), (6, 'near_intrusion'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_small'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'floating_prop'), (9, 'hands_unlevel'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (10, 'unsupported'), (11, 'hands_unlevel'), (12, 'obj_occluded'), (12, 'repeated_shot'), (13, 'face_covered'), (13, 'idle_hands'), (13, 'near_intrusion'), (13, 'repeated_shot'), (13, 'unsupported'), (14, 'idle_hands'), (14, 'repeated_shot'), (14, 'unsupported')]
+planpix 36 frames: bundle 1.1s, page+frames 499.9s
+planpix 36 frames: bundle 1.1s, page+frames 506.0s
+planpix 36 frames: bundle 1.3s, page+frames 510.8s
+planpix 10 frames: bundle 1.6s, page+frames 101.8s
+planpix 36 frames: bundle 2.0s, page+frames 226.6s
+[plan_pix] repair pass 0: targets [2, 4, 5, 6, 8, 12, 13, 14, 1, 0, 3, 11, 9, 7] (8 failing), 77 candidates asked, 77 drawn, plan fails 9 (8 a shot, est 714 s of 1166 s)
+[plan_pix] pass 0: repaired [4]; plan fails now [(2, 'work_hidden'), (5, 'near_intrusion'), (6, 'near_intrusion'), (8, 'near_intrusion'), (12, 'repeated_shot'), (13, 'near_intrusion'), (13, 'repeated_shot'), (14, 'repeated_shot')]
+[plan_pix] repair pass 1: skipped, pass 0 fixed 1 of 8 failing shots; the render search takes the time
+[budget] plan_pix done: 969 s of 3000 s
+bundle 7.1s
+bundle 7.3s
+bundle 8.3s
+still 30 32.3s
+still 13 33.6s
+still 13 35.8s
+still 79 33.7s
+still 34 35.7s
+still 40 34.8s
+still 129 34.0s
+still 60 34.2s
+still 66 36.1s
+still 208 36.4s
+still 88 34.9s
+still 93 35.7s
+still 277 38.2s
+still 116 38.7s
+still 118 34.0s
+bundle 7.1s
+bundle 7.8s
+bundle 7.7s
+still 59 32.2s
+still 30 36.8s
+still 30 36.9s
+still 158 33.2s
+still 80 34.8s
+still 109 34.9s
+still 208 24.1s
+still 130 24.8s
+still 307 22.6s
+still 180 23.5s
+bundle 7.7s
+bundle 8.0s
+bundle 8.0s
+still 30 38.0s
+still 30 37.9s
+still 59 38.3s
+still 109 34.5s
+still 158 36.3s
+still 80 37.1s
+still 208 22.7s
+still 130 23.1s
+still 307 21.4s
+still 180 21.7s
+bundle 7.2s
+bundle 7.7s
+bundle 8.0s
+still 30 34.5s
+still 59 37.1s
+still 30 37.4s
+still 158 35.2s
+still 80 38.6s
+still 109 35.6s
+still 208 22.9s
+still 130 23.9s
+still 307 25.5s
+still 180 25.6s
+bundle 7.0s
+bundle 7.8s
+bundle 8.0s
+still 11 35.8s
+still 15 38.0s
+still 13 38.0s
+still 30 33.2s
+still 41 37.1s
+still 36 35.9s
+still 49 32.5s
+still 59 37.6s
+still 67 38.0s
+still 68 26.9s
+still 82 22.7s
+still 87 21.4s
+still 105 20.7s
+bundle 5.5s
+bundle 5.5s
+still 13 23.0s
+still 30 24.6s
+still 34 13.8s
+still 57 13.3s
+bundle 4.5s
+still 14 13.5s
+still 54 13.5s
+[shot_search] round 0: 15 candidates (15 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 1: 10 candidates (25 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 2: 10 candidates (35 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] round 3: 10 candidates (45 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] replan 0: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13)], shots moved [0, 1, 3, 12]: unresolved [12, 13] -> [11] (score (2, 2, 2) -> (1, 1, 1))
+[shot_search] replan 1: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13), (3, 11), (7, 11)], shots moved [7, 12]: unresolved [11] -> [11] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] replan 2: forbidden pairs [(0, 12), (3, 12), (1, 13), (3, 13), (12, 13), (3, 11), (7, 11)], shots moved [7, 12]: unresolved [11] -> [11] (score (1, 1, 1) -> (1, 1, 1))
+[shot_search] {"changed": [0, 1, 3, 12], "unresolved": [11], "rounds": 4, "renders": 64, "cached": 0, "failed": 0, "seconds": 833.3, "per_still": 33.5}
+[budget] search done: 1802 s of 3000 s
+bundle 4.5s
+still 5 13.1s
+still 13 13.6s
+still 27 12.9s
+still 34 12.9s
+still 49 13.7s
+still 60 13.7s
+still 79 13.3s
+still 88 13.2s
+still 106 15.2s
+still 116 15.2s
+still 133 14.2s
+still 141 14.1s
+still 158 13.9s
+still 168 13.9s
+still 186 13.7s
+still 194 13.5s
+still 211 13.7s
+still 221 13.6s
+still 238 13.2s
+still 246 13.6s
+still 268 12.1s
+still 286 12.2s
+still 318 13.4s
+still 335 13.3s
+still 367 13.4s
+still 385 13.5s
+still 429 13.9s
+still 464 14.0s
+still 516 14.1s
+still 533 13.6s
+[gates] round 0: fails [('obj_occluded', 12), ('near_intrusion', 6), ('repeated_shot', 11)] -> autofix ['shot 6: camera -> acthIf', 'shot 11: table layout -> round (same place + table look + side as another mid)', 'shot 12: camera -> actmidZ', "shot 11: candidate 0 refused (a plan rule breaks: [('repeated_composition', 12), ('repeated_composition', 14)])", 'shot 11: candidate 1 refused (a plan rule breaks: [(\'repeated_composition\', 12), ("the same place + table look + camera side (\'shelf\', \'L\', #) as the ins", 6)])', 'shot 11: candidate 2 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'side\') as t", 11), (\'repeated_composition\', 11)])', 'shot 11: candidate 3 refused (a plan rule breaks: [("mid_type_repeat: the mid is the same type (\'high\', \'mid\', \'side\') as t", 11), (\'repeated_composition\', 11)])']
+bundle 4.4s
+still 5 13.0s
+still 13 13.0s
+still 27 13.0s
+still 34 12.7s
+still 49 13.5s
+still 60 13.6s
+still 79 13.4s
+still 88 13.2s
+still 106 15.1s
+still 116 15.2s
+still 133 14.0s
+still 141 14.1s
+still 158 12.4s
+still 168 12.4s
+still 186 13.4s
+still 194 13.9s
+still 211 13.7s
+still 221 13.6s
+still 238 13.2s
+still 246 13.3s
+still 268 12.3s
+still 286 12.3s
+still 318 13.2s
+still 335 13.2s
+still 367 13.4s
+still 385 13.4s
+still 429 13.9s
+still 464 14.0s
+still 516 13.7s
+still 533 14.1s
+[budget] gate done: 2624 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 30,
+ "fails": [
+  {
+   "rule": "obj_occluded",
+   "shot": 12,
+   "frame": 367,
+   "detail": [
+    {
+     "name": "BoxGeometry",
+     "area": 0.098
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.098
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.373
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 367,
+   "detail": "same composition as shot 2 (looks like shot 2): his head box (-0.5, 0.18, 0.22) vs (-0.4, 0.08, 0.24) mirror-folded, camera 2 vs 3 deg up, the same rect table: another size, height, side or table"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 516,
+   "detail": "same composition as shot 11 (looks like shot 11): his head box (-0.14, 0.34, 0.21) vs (0.4, 0.34, 0.24) mirror-folded, camera -7 vs -6 deg up, the same round table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 3,
+  "jersey_colour_warnings": 0
+ }
+}
