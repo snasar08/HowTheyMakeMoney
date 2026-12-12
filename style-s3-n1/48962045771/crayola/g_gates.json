@@ -1,0 +1,295 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "presenting",
+   "shot": 11,
+   "frame": 559,
+   "detail": "faces the lens with his hands 9.00 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act hop, pose jump)"
+  },
+  {
+   "rule": "caption_over_hero",
+   "shot": 11,
+   "frame": 577,
+   "detail": {
+    "label": [
+     -0.666,
+     0.468,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.831,
+     -0.284,
+     1.021,
+     0.915
+    ]
+   }
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 11,
+   "frame": 577,
+   "detail": "ending: faces the lens (facing 1) with his hands still on the object (limb 0, pose jump): present, not work (place the last piece, plant, measure)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 11,
+   "frame": 577,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act hop, pose jump)"
+  },
+  {
+   "rule": "caption_over_hero",
+   "shot": 12,
+   "frame": 611,
+   "detail": {
+    "label": [
+     -0.666,
+     0.468,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.701,
+     -0.356,
+     0.995,
+     0.942
+    ]
+   }
+  },
+  {
+   "rule": "presenting",
+   "shot": 12,
+   "frame": 611,
+   "detail": "faces the lens with his hands 3.83 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act hop, pose jump)"
+  },
+  {
+   "rule": "hero_big",
+   "shot": 12,
+   "frame": 611,
+   "detail": "64.9% of the frame"
+  },
+  {
+   "rule": "caption_over_hero",
+   "shot": 12,
+   "frame": 629,
+   "detail": {
+    "label": [
+     -0.666,
+     0.468,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.68,
+     -0.363,
+     0.731,
+     0.876
+    ]
+   }
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 12,
+   "frame": 629,
+   "detail": "ending: faces the lens (facing 0.86) with his hands still on the object (limb 0, pose jump): present, not work (place the last piece, plant, measure)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 12,
+   "frame": 629,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act hop, pose jump)"
+  },
+  {
+   "rule": "caption_over_hero",
+   "shot": 13,
+   "frame": 664,
+   "detail": {
+    "label": [
+     -0.666,
+     0.468,
+     0.666,
+     0.927
+    ],
+    "hero": [
+     -0.724,
+     -0.016,
+     1.04,
+     1.302
+    ]
+   }
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 664,
+   "detail": "face circle at 0.34,0.94 radius 0.31 x / 0.17 y reaches the frame edge"
+  },
+  {
+   "rule": "head_edge",
+   "shot": 13,
+   "frame": 664,
+   "detail": "head circle at 0.34,0.86 radius 0.43 x / 0.24 y reaches past +-0.9 (5% safe margin)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 664,
+   "detail": "faces the lens with his hands 7.21 hero units from the tool (> 0.25) at the start of the shot: he stands beside the work, he does not do it (act hop, pose jump)"
+  },
+  {
+   "rule": "hero_big",
+   "shot": 13,
+   "frame": 664,
+   "detail": "65.9% of the frame"
+  },
+  {
+   "rule": "hero_off_frame",
+   "shot": 13,
+   "frame": 664,
+   "detail": [
+    -0.724,
+    -0.016,
+    1.04,
+    1.302
+   ]
+  },
+  {
+   "rule": "ending_presenting",
+   "shot": 13,
+   "frame": 682,
+   "detail": "ending: faces the lens (facing 0.97) with his hands still on the object (limb 0, pose jump): present, not work (place the last piece, plant, measure)"
+  },
+  {
+   "rule": "presenting",
+   "shot": 13,
+   "frame": 682,
+   "detail": "faces the lens with his hands on nothing for 100% of the last 1.4 s (> 40%): he presents instead of working (act hop, pose jump)"
+  },
+  {
+   "rule": "similar_shot",
+   "shot": 13,
+   "frame": 664,
+   "detail": "looks like shot 12: same size class, camera angle 5 deg apart (< 25) and neither is an insert"
+  },
+  {
+   "rule": "vignette",
+   "shot": 11,
+   "frame": 559,
+   "detail": "corners 83 vs centre 121"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 268,
+   "detail": "looks like shot 2: SSIM 0.63 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 461,
+   "detail": "looks like shot 4: SSIM 0.51 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 28,
+  "shots": 14,
+  "hero_pct_min": 33.4,
+  "hero_pct_median": 44.95,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 4,
+  "sign_covered": 0,
+  "hero_big": 2,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 1,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 1,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 6,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 1,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 3,
+  "min_motion": 0.648,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.12,
+   0
+  ],
+  "2": [
+   -0.0,
+   1
+  ],
+  "3": [
+   0.2,
+   0
+  ],
+  "4": [
+   0.23,
+   3
+  ],
+  "5": [
+   0.63,
+   2
+  ],
+  "6": [
+   0.21,
+   4
+  ],
+  "7": [
+   0.3,
+   4
+  ],
+  "8": [
+   0.27,
+   0
+  ],
+  "9": [
+   0.51,
+   4
+  ],
+  "10": [
+   0.38,
+   9
+  ],
+  "11": [
+   0.33,
+   6
+  ],
+  "12": [
+   0.29,
+   8
+  ],
+  "13": [
+   0.34,
+   5
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 20,
+ "rendered": 8
+}

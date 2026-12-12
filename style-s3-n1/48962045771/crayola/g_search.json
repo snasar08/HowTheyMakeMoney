@@ -1,0 +1,144 @@
+{
+ "baseline": {
+  "presenting": 6,
+  "caption_over_hero": 5,
+  "ending_presenting": 3,
+  "repeated_shot": 3,
+  "back_view": 2,
+  "hero_big": 2,
+  "hero_off_frame": 2,
+  "similar_shot": 2,
+  "face_cut": 1,
+  "head_edge": 1,
+  "vignette": 1
+ },
+ "accepted": [
+  {
+   "shot": 9,
+   "part": 9,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "eye",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -1.1
+   },
+   "fails": "28->25",
+   "was": [
+    "caption_over_hero",
+    "back_view",
+    "back_view",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 12,
+   "part": 12,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -1.1
+   },
+   "fails": "25->23",
+   "was": [
+    "caption_over_hero",
+    "presenting",
+    "hero_big",
+    "caption_over_hero",
+    "ending_presenting",
+    "presenting",
+    "similar_shot",
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 13,
+   "part": 13,
+   "pick": {
+    "comp": {
+     "bg": "sky",
+     "h": "low",
+     "pos": "R",
+     "size": "near"
+    },
+    "off": -0.55
+   },
+   "fails": "23->22",
+   "was": [
+    "caption_over_hero",
+    "hero_off_frame",
+    "face_cut",
+    "head_edge",
+    "presenting",
+    "hero_big",
+    "hero_off_frame",
+    "ending_presenting",
+    "presenting",
+    "similar_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  5,
+  9,
+  11,
+  12,
+  13
+ ],
+ "rounds": 4,
+ "scale": "0.4",
+ "stopped": "deadline in round 3",
+ "final": {
+  "presenting": 6,
+  "caption_over_hero": 4,
+  "ending_presenting": 3,
+  "hero_big": 2,
+  "repeated_shot": 2,
+  "face_cut": 1,
+  "head_edge": 1,
+  "hero_off_frame": 1,
+  "similar_shot": 1,
+  "vignette": 1
+ },
+ "why": {
+  "11": [
+   "caption_over_hero",
+   "ending_presenting",
+   "presenting",
+   "vignette"
+  ],
+  "12": [
+   "caption_over_hero",
+   "ending_presenting",
+   "hero_big",
+   "presenting"
+  ],
+  "13": [
+   "caption_over_hero",
+   "ending_presenting",
+   "face_cut",
+   "head_edge",
+   "hero_big",
+   "hero_off_frame",
+   "presenting",
+   "similar_shot"
+  ],
+  "5": [
+   "repeated_shot"
+  ],
+  "9": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 34,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1207.0,
+ "per_still": 24.4
+}
