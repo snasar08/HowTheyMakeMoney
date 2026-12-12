@@ -1375,9 +1375,19 @@ def autofix_guarded(shots: list[dict], verdict: dict, plan: dict | None = None) 
     from . import toon as _t
     if not (plan or {}).get("live"):
         return autofix(shots, verdict, plan)
+    from . import act_motion
+    done = []
+    if any(x["rule"] == "act_type_repeat" for x in verdict["fails"]):      # Dec 12 (L37, kelly 1 / osaka 5: the gate reported act_type_repeat but no autofix ever re-typed the cut): the planner's shot-type pass (live_type_vary), kept only when it adds no plan fail and no idle cut
+        pre = copy.deepcopy(shots)
+        b0, i0 = plan_keys(shots, plan), {q for q in range(len(shots)) if act_motion.bad(shots[q])}
+        _t.live_type_vary(shots, (plan or {}).get("live_zones") or [])
+        if (plan_keys(shots, plan) - b0) or ({q for q in range(len(shots)) if act_motion.bad(shots[q])} - i0):
+            shots[:] = pre
+        else:
+            done += [f"shot {q}: act_type_repeat - another shot type (live_type_vary)" for q in range(len(shots)) if shots[q] != pre[q]]
     before = copy.deepcopy(shots)
     base = plan_keys(shots, plan)
-    done = autofix(shots, verdict, plan)
+    done += autofix(shots, verdict, plan)
     for _ in range(len(shots) * 3):
         new = plan_keys(shots, plan) - base
         ch = [q for q in range(len(shots)) if shots[q] != before[q]]

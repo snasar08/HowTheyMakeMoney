@@ -2386,9 +2386,30 @@ def live_travel_once(shots: list, field: str, sport: str | None) -> int:
             if cand:
                 s["act"] = {kk: v for kk, v in a.items() if kk not in ("kind", "obj", "sway")} | {"kind": cand[0]}
                 s["t0"] = 0; s.pop("hit", None); n += 1
-            elif int(s.get("t0") or 0) > 0:
-                s["t0"] = 0; s.pop("hit", None); n += 1
+            else:
+                n += live_travel_mid(shots, i, k)      # Dec 12 (L37, messi 4: the only act of the sport = two near-identical dribble cuts, repeated_shot 29.6): the 2nd cut becomes a MID picture from the side the hero faces
+                if not s.get("pic") and int(s.get("t0") or 0) > 0:
+                    s["t0"] = 0; s.pop("hit", None); n += 1
     return n
+
+
+def live_travel_mid(shots: list, i: int, kind: str) -> int:
+    """a travel act's repeated cut with no other act to play: a mid picture (an unused MID_VARIANTS camera on the side the hero faces) in place of the act camera. 1 when changed"""
+    s = shots[i]
+    side = LIVE_FACE_SIDE.get(kind) or 0
+    if s.get("pic") or s.get("cam") or framing_rules.pic_banned("mid", kind) or any(shots[q].get("pic") in HERO_TYPES for q in (i - 1, i + 1) if 0 <= q < len(shots)):
+        return 0
+    if sum(1 for x in shots if x.get("pic") == "mid") >= LIVE_MID_MAX:
+        return 0
+    used = [x.get("wr") for x in shots if x.get("wr")]
+    for v in MID_VARIANTS:
+        if (side and v["a"] * side <= 0) or v in used:
+            continue
+        s["pic"], s["insert"] = "mid", True
+        s["wr"] = dict(v); s["pk"] = sum(1 for x in shots if x.get("pic") == "mid") - 1
+        s.pop("alt", None); s.pop("cam", None); s["t0"] = 0; s.pop("hit", None)
+        return 1
+    return 0
 
 
 def live_zone_hits(zones: list, text: str) -> list[int]:
