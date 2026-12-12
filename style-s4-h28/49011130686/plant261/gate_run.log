@@ -1,0 +1,197 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/261-hands-plant-seed.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 26 s of 3000 s
+planpix 10 frames: bundle 34.3s, page+frames 137.6s
+planpix 12 frames: bundle 34.2s, page+frames 152.1s
+planpix 12 frames: bundle 34.4s, page+frames 153.6s
+[plan_pix] 17 of 17 shots drawn in 188.5 s: plan-time fails [(1, 'face_covered'), (1, 'idle_hands'), (1, 'unsupported'), (2, 'idle_hands'), (2, 'unsupported'), (2, 'work_hidden'), (3, 'obj_occluded'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'obj_occluded'), (4, 'object_cut'), (5, 'hands_unlevel'), (5, 'near_intrusion'), (5, 'obj_occluded'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_small'), (8, 'object_cut'), (8, 'product_generic'), (8, 'unsupported'), (9, 'repeated_shot'), (10, 'idle_hands'), (10, 'obj_small'), (10, 'object_cut'), (10, 'product_generic'), (11, 'hands_unlevel'), (12, 'repeated_shot'), (13, 'idle_hands'), (13, 'near_intrusion'), (13, 'obj_occluded'), (13, 'object_cut'), (14, 'hand_giant'), (14, 'hands_empty'), (14, 'obj_small'), (14, 'object_cut'), (14, 'product_generic'), (14, 'repeated_setup'), (16, 'idle_hands'), (16, 'repeated_shot'), (16, 'result_invisible'), (16, 'unsupported')]
+planpix 36 frames: bundle 1.0s, page+frames 410.4s
+planpix 36 frames: bundle 1.0s, page+frames 418.3s
+planpix 36 frames: bundle 1.0s, page+frames 435.9s
+planpix 34 frames: bundle 2.2s, page+frames 275.8s
+planpix 36 frames: bundle 1.8s, page+frames 286.2s
+[plan_pix] repair pass 0: targets [2, 4, 5, 8, 9, 12, 13, 14, 16, 1, 0, 3, 6, 7, 11] (9 failing), 89 candidates asked, 89 drawn, plan fails 10 (8 a shot, est 714 s of 1181 s)
+[plan_pix] pass 0: repaired [4]; plan fails now [(2, 'work_hidden'), (5, 'near_intrusion'), (8, 'near_intrusion'), (9, 'repeated_shot'), (12, 'repeated_shot'), (13, 'near_intrusion'), (14, 'hand_giant'), (14, 'repeated_setup'), (16, 'repeated_shot')]
+[plan_pix] repair pass 1: skipped, pass 0 fixed 1 of 9 failing shots; the render search takes the time
+[budget] plan_pix done: 925 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.2s
+bundle 31.0s
+bundle 31.0s
+still 13 29.1s
+still 24 30.2s
+still 14 33.0s
+still 34 29.0s
+still 63 29.8s
+still 36 30.4s
+still 100 29.6s
+still 64 33.1s
+still 59 32.4s
+still 195 32.5s
+still 98 32.0s
+still 81 29.8s
+still 126 27.5s
+still 277 30.5s
+still 113 29.5s
+still 148 21.2s
+still 154 19.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 32.0s
+bundle 32.5s
+bundle 32.6s
+still 22 29.5s
+still 12 32.7s
+still 24 31.7s
+still 59 31.0s
+still 65 31.7s
+still 32 31.8s
+still 102 29.7s
+still 104 29.6s
+still 52 33.0s
+still 150 31.0s
+still 141 32.2s
+still 84 31.7s
+still 198 29.9s
+still 178 29.9s
+still 125 32.1s
+still 246 33.7s
+still 215 33.0s
+still 166 31.3s
+bundle 22.4s
+still 28 12.3s
+bundle 7.3s
+bundle 7.3s
+bundle 7.4s
+still 22 30.6s
+still 12 32.5s
+still 24 32.4s
+still 59 29.8s
+still 32 29.3s
+still 65 32.7s
+still 102 32.4s
+still 52 32.6s
+still 104 30.7s
+still 150 31.5s
+still 84 30.5s
+still 141 32.5s
+still 125 30.4s
+still 198 34.0s
+still 178 31.6s
+still 166 31.3s
+still 215 28.5s
+still 246 31.1s
+bundle 4.9s
+still 28 12.5s
+bundle 7.3s
+bundle 7.6s
+bundle 7.7s
+still 24 32.0s
+still 12 33.5s
+still 22 33.4s
+still 65 29.8s
+still 32 31.6s
+still 59 31.8s
+still 104 27.8s
+still 52 30.6s
+still 102 31.8s
+still 141 27.5s
+still 150 29.4s
+still 84 31.7s
+still 178 28.4s
+still 198 31.1s
+still 125 31.3s
+still 215 27.7s
+bundle 10.1s
+still 166 26.9s
+still 246 28.6s
+still 28 12.3s
+bundle 5.9s
+bundle 7.0s
+bundle 7.2s
+still 22 30.4s
+still 13 31.5s
+still 18 31.7s
+still 60 30.1s
+still 36 31.2s
+still 49 31.5s
+still 88 30.4s
+still 59 31.0s
+still 80 31.4s
+still 108 31.1s
+still 115 30.6s
+still 82 31.5s
+still 128 32.9s
+still 153 30.5s
+still 105 30.2s
+bundle 5.3s
+bundle 5.4s
+still 28 20.5s
+still 13 20.9s
+still 35 11.6s
+still 67 12.2s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved [9, 12, 14, 16]
+[shot_search] round 1: 19 candidates (36 rendered, 0 cached, 0 failed), unresolved [9, 12, 14, 16]
+[shot_search] round 2: 19 candidates (55 rendered, 0 cached, 0 failed), unresolved [9, 12, 14, 16]
+[shot_search] round 3: 19 candidates (74 rendered, 0 cached, 0 failed), unresolved [9, 12, 16]
+[shot_search] replan 0: forbidden pairs [(0, 9), (2, 9), (5, 9), (0, 12), (3, 12), (9, 16), (3, 16), (2, 16)], shots moved [0, 2, 9, 12, 16]: unresolved [9, 12, 16] -> [] (score (3, 3, 3) -> (0, 0, 0))
+[shot_search] {"changed": [0, 2, 9, 12, 14, 16], "unresolved": [], "rounds": 4, "renders": 93, "cached": 0, "failed": 0, "seconds": 1100.3, "per_still": 33.1}
+[budget] search done: 2026 s of 3000 s
+bundle 3.9s
+still 5 12.3s
+still 13 12.4s
+still 27 12.0s
+still 34 11.9s
+still 51 12.3s
+still 64 12.4s
+still 87 12.4s
+still 98 12.5s
+still 117 11.4s
+still 126 11.3s
+still 141 12.1s
+still 148 12.2s
+still 162 12.5s
+still 170 12.7s
+still 185 12.1s
+still 192 12.0s
+still 206 12.7s
+still 215 12.6s
+still 230 11.7s
+still 237 11.6s
+still 255 11.5s
+still 269 11.5s
+still 296 12.2s
+still 310 12.2s
+still 336 12.2s
+still 350 12.3s
+still 376 11.4s
+still 389 11.6s
+still 413 11.0s
+still 426 11.2s
+still 474 12.3s
+still 521 12.3s
+still 587 11.5s
+still 603 11.8s
+[budget] gate done: 2439 s of 3000 s
+{
+ "ok": true,
+ "quick": false,
+ "stills": 34,
+ "fails": [],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 0,
+  "jersey_colour_warnings": 0
+ }
+}
