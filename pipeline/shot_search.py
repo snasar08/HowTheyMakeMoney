@@ -1091,6 +1091,9 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
         for i in targets:
             log(f"[plan_pix] repair pass {ps} shot {i} ({rows[i]['role']} {rows[i]['fails']}): {rows[i]['made']} candidates, {rows[i]['drawn']} drawn, {rows[i]['cures']} cut the window's fails, {rows[i]['no_gain']} no gain, {rows[i]['worse']} worse, {rows[i].get('probe_rejected', 0)} rejected for new probe rules {rows[i].get('probe_rules', [])}; taken {rows[i]['taken']}")
         rlog += list(rows.values())
+        if not any(r.get("taken") for r in rows.values()):      # Dec 12 (B25, cloud 49000056149: subway pass 1 + 2 took NOTHING in ~1100 s, pixar / spotify / tesla the same): a pass that changed no shot ends the repair; the seconds go to the full render's verify step (real renders, which can also move the EARLIER shot of a pair)
+            log(f"[plan_pix] repair pass {ps} took nothing: the repair ends here (the clock is kept for the verify step)")
+            break
         rep = pp.check(plan, shots, slots=slots, deadline=dl)      # (only the changed slots are drawn again: the rest is cached)
         if rep.get("skipped"):
             break

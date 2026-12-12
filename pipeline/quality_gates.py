@@ -529,10 +529,10 @@ def check_hero_acts(shots: list[dict], scenes: list[dict] | None = None) -> list
         from . import act_motion
         if act_motion.unjudged(s):      # plan rule (no render): the two gate frames both sit in the act's first 0.65 s, where the probe measures no motion
             fails.append({"rule": "hero_idle_act", "shot": i, "frame": s.get("a"), "detail": f"act {kind!r} is under 0.65 s old at both gate frames (n {s.get('n')}, t0 {s.get('t0', 0)}): no motion is ever measured, he may just stand there: start it later (t0)"})
-        if kind == "carry_in":
+        if kind in ("carry_in", "eat_bite"):
             from . import framing
             if not framing.carry_framed(s):
-                fails.append({"rule": "carry_far", "shot": i, "frame": s.get("a"), "detail": f"carry_in framed too far / low (alt fr {(s.get('alt') or {}).get('fr')}, camY {(s.get('alt') or {}).get('camY')}): the piece he carries must read (hero >= {framing.CARRY_MIN_FR:.0%} of the frame)"})
+                fails.append({"rule": "carry_far", "shot": i, "frame": s.get("a"), "detail": f"{kind} framed too far / low (alt fr {(s.get('alt') or {}).get('fr')}, camY {(s.get('alt') or {}).get('camY')}): the piece he carries must read (hero >= {framing.CARRY_MIN_FR:.0%} of the frame)"})
         if scenes and s.get("build"):
             sc = scene_of(scenes, s)
             b = sc.get("build") or {}
@@ -787,6 +787,9 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     for i in sorted(by.get("same_framing", set()) | by.get("same_zone", set())):      # Dec 9: move to the NEXT unused slot of the planner's list (never a random / least-used pick): the first whose head box (the planner's model) clears the neighbours' MEASURED boxes
         if 0 <= i < len(shots) and not shots[i].get("cam") and shots[i].get("build") and not ((shots[i].get("alt") or {}).get("dy") == -0.35 and abs((shots[i].get("alt") or {}).get("yaw", 0)) >= 0.5):      # (the warehouse's down-the-aisle camera stays)
             retake(i, None, "same framing as an earlier shot")
+    for i in sorted(by.get("product_small", set())):      # Dec 12 (B25, subway240 shot 4: eat_bite on a wide lens, product_small 0.056): a hero act's product too small = the next planner slot that is a medium or closer (face_ok keeps eat_bite / carry_in at fr >= 0.42 now); inserts are handled below
+        if 0 <= i < len(shots) and not shots[i].get("cam") and not (shots[i].get("act") or {}).get("pins") and slotted(i):
+            retake(i, framing.want_closer, "the product he holds is too small")
     looked: set = set()
     for x in verdict["fails"]:      # Dec 8: an insert whose product is too small (VISIBLE pixels < 15%): the camera comes in by the square root of the missing area (area goes with 1 / distance^2); one that does not read: flip the table tone
         i = x["shot"]
@@ -874,7 +877,8 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
 
 
 VERIFY_K = 3               # candidates tried per failing shot from the planner's slot list (the autofix's own, then the next slots)
-VERIFY_WIDE = 4            # Dec 12 (B20): and this many more from the WHOLE lens pool / another act (the plan repair's candidate maker, shot_search.build_variants_fn), judged on a real render too
+VERIFY_PARTNER = 4         # Dec 12 (B25): and this many candidates for the EARLIER shot of the pair it repeats, when none of shot i's own cures it (the repair may move either shot of a pair)
+VERIFY_WIDE = 5            # Dec 12 (B20): and this many more from the WHOLE lens pool / another act (the plan repair's candidate maker, shot_search.build_variants_fn), judged on a real render too
 VERIFY_BUDGET = 900.0      # seconds of re-rendering one gate round may spend on verifying repeat repairs
 VERIFY_RULES = ("repeated_shot", "same_framing", "same_zone")      # the rules the verify step re-solves on a real render
 _GOOD: dict = {}           # shot -> the probes of the candidate verified clean (run_loop writes them into probe.json; its frames are copied under the gate's own frame numbers)
@@ -891,7 +895,7 @@ def _probe_rules_of(allp: list, tp: str, shots: list, i: int) -> set:
     return out
 
 
-def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, base_fz: set | None = None, allow: frozenset = frozenset()) -> tuple:
+def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict, base_fz: set | None = None, allow: frozenset = frozenset(), must: frozenset = frozenset()) -> tuple:
     """Dec 11 (B15, ported from HANDS H18 77c51fa8): a repeated shot's repair was never looked at before the next round (ikea230 / spotify231 repeats came back after the autofix). Render shot i's gate frames of the candidate `shots` and judge them with the gate's OWN
     checks (check_repeat against the stills of every other shot, check_framing, check_near) -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad).
     Dec 12 (B20): + same_framing / same_zone (base_fz = the (rule, shot) pairs the round's own render already had: the candidate adds none, and shot i fails none) and every per-shot probe rule (_probe_rules_of) except the ones shot i already failed (`allow`).
@@ -922,10 +926,12 @@ def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str
         if base_fz is not None:
             fz = {(x["rule"], x["shot"]) for x in check_framing(allp) + check_zone(allp, tp, shots) if x["rule"] in ("same_framing", "same_zone")}
             mine += [r for r, s in fz if s == i]
-            fz_bad = bool(fz - base_fz)
+            fz_bad = bool(fz - base_fz) or bool({s for _r, s in fz} & set(must))      # (B25: `must` = the shots whose repeat / framing fail THIS candidate (a change of their partner) has to cure)
             mine += sorted(_probe_rules_of(allp, tp, shots, i) - set(allow))
         mine = [r for r in mine if r not in allow]
-        ok = i not in bad and not (bad - base_bad) and not mine and not fz_bad
+        ok = i not in bad and not (bad - base_bad) and not mine and not fz_bad and not (bad & set(must))
+        if not ok and not mine:
+            mine = [f"shot {s} again" for s in sorted((bad - base_bad) | (bad & set(must)))] + (["framing/zone elsewhere"] if fz_bad else [])      # (B25: say WHY a candidate with no fail of its own was refused)
         if ok:
             for p in got:
                 src = Path(f"{tp}{p.get('f')}.jpg")
@@ -978,9 +984,69 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
     plan = props.get("plan")
     fixed: list = []
     base_plan = None
+    cleared: list = []
+
+    def desc(o: dict) -> str:
+        al, ac = o.get("alt") or {}, o.get("act") or {}
+        return f"{ac.get('kind')} fr {al.get('fr')} yaw {al.get('yaw')} dx {al.get('dx')} k {al.get('k')} t0 {o.get('t0')} off {ac.get('off')}"
+
+    def timeup() -> bool:
+        return time.time() - t_start > budget or (hard_end is not None and time.time() + last_cost > hard_end)
+
+    def wide(i: int, s0: dict, forbid: set, seen: set, limit: int):
+        """candidates from the WHOLE lens pool / another act / another start of the act (the plan repair's maker), for shot i as it stands in `shots`"""
+        from . import shot_search as ss
+        key = lambda o: json.dumps([o.get("alt"), (o.get("act") or {}).get("kind"), (o.get("act") or {}).get("startTried"), o.get("t0")], sort_keys=True, default=str)      # noqa: E731
+        shots[i] = copy.deepcopy(s0)
+        try:
+            variants = ss.build_variants_fn(plan)
+            variants.spread, variants.acts, variants.heads = True, True, heads
+            variants.forbid[i] = forbid
+            cs = list(variants(shots, i, limit + 2, 2))
+        except Exception as e:  # noqa: BLE001
+            print(f"[verify] shot {i}: no wide candidates ({type(e).__name__}: {e})", flush=True)
+            cs = []
+        acts_first = len(s0.get("slots") or []) <= 2
+        cs.sort(key=lambda c: ((c.get("act") or {}).get("kind") == (s0.get("act") or {}).get("kind")) == acts_first)      # (a one-lens shot: the other acts first; a shot with lenses to spare: the lenses first)
+        n_wide = 0
+        for c in cs:
+            if n_wide >= limit or key(c) in seen:
+                continue
+            if framing.face_ok(c) is False:
+                continue
+            try:
+                sh2 = shots[:i] + [c] + shots[i + 1:]
+                if {r for r, _s in ss._plan_rules(sh2, plan) - ss._plan_rules(pre, plan)}:      # (a PLAN rule the planner's own shot kept: never rendered)
+                    continue
+            except Exception:  # noqa: BLE001
+                pass
+            seen.add(key(c))
+            n_wide += 1
+            yield copy.deepcopy(c)
+
+    def try_shot(i: int, cands, must: frozenset, allow: frozenset, tagp: str) -> tuple:
+        """render + judge the candidates of shot i in turn (shots[i] is set to each): -> (best (score, shot, k) or None, n judged). Stops at the first clean one, or when the clock does."""
+        nonlocal last_cost
+        best, n_done = None, 0
+        for k, c in enumerate(cands):
+            if timeup():
+                notes.append(f"shot {i}: no time to verify more candidates")
+                break
+            shots[i] = copy.deepcopy(c)
+            ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"{tagp}{i}_{k}", scale, base_bad, tooldir, env, base_fz, allow, must)
+            n_done += 1
+            last_cost = max(last_cost * 0.5, sec)
+            print(f"[verify] shot {i} candidate {k} ({desc(c)}): {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
+            score = (0 if ok else 1, len(why), k)
+            if best is None or score < best[0]:
+                best = (score, copy.deepcopy(shots[i]), k)
+            if ok:
+                break
+        return best, n_done
+
     for i in ids:
         s0 = pre[i]
-        allow = frozenset(r for r in rules_of.get(i, set()) if r not in VERIFY_RULES)      # (what shot i fails for other reasons stays its autofix's business: a candidate is not refused for it)
+        allow = frozenset(r for r in rules_of.get(i, set()) if r not in VERIFY_RULES and r != "idle")      # (what shot i fails for other reasons stays its autofix's business: a candidate is not refused for it; B25: but a candidate that is still IDLE is refused, the autofix's new act start is what the render must prove)
         slotted = bool(s0.get("build")) and not s0.get("cam") and not s0.get("insert") and not (s0.get("act") or {}).get("pins") and bool(s0.get("slots"))
         changed = shots[i] != pre[i]
         partners = sorted({int(m) for x in verdict["fails"] if x.get("shot") == i for m in re.findall(r"shot (\d+)", str(x.get("detail") or ""))})
@@ -1001,51 +1067,40 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
                     yield copy.deepcopy(shots[i])
             if not plan or not room_hero(s0):
                 return
-            from . import shot_search as ss
-            shots[i] = copy.deepcopy(s0)
-            try:
-                variants = ss.build_variants_fn(plan)
-                variants.spread, variants.acts, variants.heads = True, True, heads
-                variants.forbid[i] = {(pre[j].get("act") or {}).get("kind") for j in partners if 0 <= j < len(pre)} - {None}
-                cs = list(variants(shots, i, VERIFY_WIDE + 2, 2))
-            except Exception as e:  # noqa: BLE001
-                print(f"[verify] shot {i}: no wide candidates ({type(e).__name__}: {e})", flush=True)
-                cs = []
-            acts_first = len(s0.get("slots") or []) <= 2
-            cs.sort(key=lambda c: ((c.get("act") or {}).get("kind") == (s0.get("act") or {}).get("kind")) == acts_first)      # (a one-lens shot: the other acts first; a shot with lenses to spare: the lenses first)
-            n_wide = 0
-            for c in cs:
-                if n_wide >= VERIFY_WIDE or key(c) in seen:
-                    continue
-                if framing.face_ok(c) is False:
-                    continue
-                try:
-                    sh2 = shots[:i] + [c] + shots[i + 1:]
-                    if {r for r, _s in ss._plan_rules(sh2, plan) - ss._plan_rules(pre, plan)}:      # (a PLAN rule the planner's own shot kept: never rendered)
-                        continue
-                except Exception:  # noqa: BLE001
-                    pass
-                seen.add(key(c))
-                n_wide += 1
-                yield copy.deepcopy(c)
+            yield from wide(i, s0, {(pre[j].get("act") or {}).get("kind") for j in partners if 0 <= j < len(pre)} - {None}, seen, VERIFY_WIDE)
 
-        best = None
-        n_done = 0
         own = copy.deepcopy(shots[i]) if changed else copy.deepcopy(pre[i])      # (nothing judged: the autofix's own change stays, as before; a shot it could not move stays as it was)
-        for k, c in enumerate(gen()):
-            if time.time() - t_start > budget or (hard_end is not None and time.time() + last_cost > hard_end):
-                notes.append(f"shot {i}: no time to verify more candidates")
-                break
-            shots[i] = copy.deepcopy(c)
-            ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env, base_fz, allow)
-            n_done += 1
-            last_cost = max(last_cost * 0.5, sec)
-            print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
-            score = (0 if ok else 1, len(why), k)
-            if best is None or score < best[0]:
-                best = (score, copy.deepcopy(shots[i]), k)
-            if ok:
-                break
+        best, n_done = try_shot(i, gen(), frozenset(), allow, "vfy")
+        if best is not None and best[0][0] != 0 and plan and not timeup():
+            # Dec 12 (B25, cloud 49000056149: pixar 22 / subway 13 / spotify 9 failed every candidate of the LATER shot of a pair that looks alike): the repair may move the EARLIER shot instead (it has to keep its own neighbours clean and cure shot i)
+            prev = [j for j in partners if 0 <= j < i and room_hero(shots[j]) and room_hero(pre[j])]
+            if prev:
+                j = max(prev)
+                shots[i] = copy.deepcopy(own)
+                s_j = copy.deepcopy(shots[j])
+                allow_j = frozenset(r for r in rules_of.get(j, set()) if r not in VERIFY_RULES and r != "idle")
+
+                def gen_j(j=j, s_j=s_j):
+                    seen_j: set = set()
+                    if s_j.get("slots"):
+                        for _k in range(2):
+                            want = lambda cur, c, _j=j: framing.want_new_picture(cur, c) and framing.face_ok(dict(shots[_j], alt=c)) is not False      # noqa: E731
+                            if not framing.retake(shots, j, want, heads):
+                                break
+                            seen_j.add(json.dumps([shots[j].get("alt"), (shots[j].get("act") or {}).get("kind"), (shots[j].get("act") or {}).get("startTried"), shots[j].get("t0")], sort_keys=True, default=str))
+                            yield copy.deepcopy(shots[j])
+                    yield from wide(j, s_j, set(), seen_j, VERIFY_PARTNER)
+
+                bj, nj = try_shot(j, gen_j(), frozenset({i}), allow_j, "vfp")
+                if bj is not None and bj[0][0] == 0:
+                    shots[j] = bj[1]
+                    shots[i] = own
+                    fixed.append(j)
+                    cleared.append(i)
+                    notes.append(f"shot {i}: its partner shot {j} moved instead (verified on a real render, candidate {bj[2]} repeats nothing and cures shot {i})")
+                    continue
+                shots[j] = s_j
+                notes.append(f"shot {j}: partner of shot {i}: no clean candidate in {nj} (shot {j} stays)")
         if best is not None:
             shots[i] = best[1]
             if best[0][0] == 0:
@@ -1054,6 +1109,7 @@ def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale
         else:
             shots[i] = own
     verdict["verified_fixed"] = fixed
+    verdict["verified_cleared"] = cleared
     return notes
 
 
@@ -1064,8 +1120,9 @@ def _rejudge_verified(verdict: dict, probes: list, prefix: str) -> None:
     fixed = [i for i in (verdict.get("verified_fixed") or []) if i in _GOOD]
     if not fixed:
         return
+    cleared = set(fixed) | set(verdict.get("verified_cleared") or [])      # (B25: a shot whose PARTNER was moved is cleared too; its own frames stay)
     verdict["fails_before_verify"] = list(verdict["fails"])
-    verdict["fails"] = [x for x in verdict["fails"] if not (x.get("shot") in fixed and x.get("rule") in VERIFY_RULES)]
+    verdict["fails"] = [x for x in verdict["fails"] if not (x.get("shot") in cleared and (x.get("rule") in VERIFY_RULES or (x.get("shot") in fixed and x.get("rule") == "idle")))]
     verdict["ok"] = not verdict["fails"]
     verdict["verified_fixed"] = fixed
     try:
