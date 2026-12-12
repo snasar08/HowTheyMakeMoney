@@ -38,7 +38,7 @@ def test_sit_work_window_has_no_standing_end():
 
 def test_calibration_frame_is_configurable_for_walk_in_acts():
     s = Path(act_motion.__file__).read_text(encoding="utf-8")
-    assert 'CAL_AT = int(os.environ.get("CAL_AT", "2"))' in s and "i * 200 + CAL_AT" in s
+    assert 'CAL_AT = int(os.environ.get("CAL_AT", "2"))' in s and "i * 200 + at" in s and "CAL_AT_KIND.get(kind, CAL_AT)" in s
 
 
 def test_worked_acts_have_a_moving_window_in_the_table():

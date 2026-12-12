@@ -20,8 +20,16 @@ STEP = 0.1
 SHOWS_HERO = ("wide", "mid", "face")
 CAMS_TABLE = Path(__file__).with_name("act_motion_cams.json")
 CAM_NEAR = 0.45      # a shot's act camera counts as a calibrated one when its (2 k, yaw, dx, dy) L1 distance is under this; farther = the OR of every calibrated camera of the act
+PICS_TABLE = Path(__file__).with_name("act_motion_pics.json")
+PIC_KINDS = ("wide", "mid", "face")
+# Dec 11 (L23, L22 finding: mid-picture idles although the table said "moves"): the table was measured on ACT cameras only, but a wide / mid / face PICTURE cut is filmed by the picture camera (Ah.tsx picRig: nearer, tracked on his head, a face frame that is chest-up),
+# so a hand the act camera sees can be outside the picture. The picture cameras are measured too: per act x picture kind, 2 real camera variants (the ones the planner uses most), the row is the OR of the variants, each time step = the gate's exact idle (probe.ts scan `ip`).
+PIC_TEMPLATES = {"wide": [{"wr": {"a": -0.42, "k": 0.872, "h": 1.0, "sx": 0.0}, "pk": 0}, {"wr": {"a": 0.9, "k": 0.85, "h": 1.0, "sx": -0.5}, "pk": 1}],
+                 "mid": [{"wr": {"a": 0.0, "k": 0.4, "h": 0.25, "sx": 0.0}, "pk": 0}, {"wr": {"a": 0.8, "k": 0.5, "h": 0.5, "sx": 1.0}, "pk": 1}],
+                 "face": [{"fr": {"an": 0.3, "dk": 1.0, "sx": 0.0}, "pk": 0}, {"fr": {"an": -0.6, "dk": 1.3, "sx": 0.6}, "pk": 1}]}
 _cache: dict = {}
 _cams: dict = {}
+_pics: dict = {}
 
 
 def load() -> dict:
@@ -45,6 +53,15 @@ def cams() -> dict:
     return _cams
 
 
+def pics() -> dict:
+    if not _pics:
+        try:
+            _pics.update(json.loads(PICS_TABLE.read_text(encoding="utf-8")))
+        except Exception:
+            _pics.update({})
+    return _pics
+
+
 def cam_key(shot: dict) -> list:
     a = shot.get("alt") or {}
     return [round(float(a.get("k", 1.0)), 2), round(float(a.get("yaw") or 0.0), 2), round(float(a.get("dx") or 0.0), 2), round(float(a.get("dy") or 0.0), 2)]
@@ -53,6 +70,9 @@ def cam_key(shot: dict) -> list:
 def row_for(kind: str, shot: dict | None) -> dict | None:
     """the measured row of this act seen from THIS shot's act camera (the nearest calibrated one: a hand overhead is out of a tight camera's picture = idle there, in a wide one it is seen); the OR row when no camera is near"""
     rows = cams().get(kind) or []
+    pr = (pics().get(kind) or {}).get(str((shot or {}).get("pic") or ""))
+    if pr:      # Dec 11 (L23): this picture kind was measured with its own camera
+        return pr
     if shot is not None and rows and shot.get("pic"):      # a picture cut (wide / mid / face) is filmed by the picture's own camera, not the act's: a time is idle when most of the act's calibrated cameras see it idle (bit by bit)
         out: dict = {}
         for t in rows[0]["row"]:
@@ -141,6 +161,8 @@ def errors(shots: list) -> list:
 
 # ---------------------------------------------------------------- calibrate (renders)
 
+CAL_AT_KIND = {"sign_at_desk": 50, "slap_card": 50}      # Dec 11 (L23): the acts whose hero walks in from far away are scanned at frame 50 (L21: at frame 2 the picture camera is 1.4 m off him); every other act at CAL_AT
+SEED_ARGS = {"laptop_chart": {"text": "$264M", "text2": "MONEY"}, "paint_banner": {"text": "41st", "text2": "NO. 1"}, "stamp_papers": {"text2": "SIGNED"}}
 CAL_AT = int(os.environ.get("CAL_AT", "2"))      # Dec 11 (L21): the frame the scan is rendered at: the picture camera is framed on the hero AT THAT FRAME, so an act whose hero walks in from far away (sign_at_desk, slap_card) is measured with the camera 1.4 m off him at frame 2 (every hand outside the picture = idle all through). CAL_AT=50 for those
 YAWS = (-0.45, -0.25, 0.0, 0.25, 0.45)
 CAL_CAMS = 6      # Dec 11 (L19): up to this many DIFFERENT act cameras per act are scanned and OR-ed (a hand seen from one side is behind his torso from the other: the gate's idle test counts only SEEN hands, so the table is idle when ANY camera the planner uses sees him idle)
@@ -169,18 +191,57 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
             if all(abs(cam_key(c[2])[1] - yaw) > 0.12 or abs(cam_key(c[2])[0] - cam_key(s1)[0]) > 0.1 for c in cl):
                 cl.append((None, pf0, s1))
     import copy
+    mode = os.environ.get("CAL_PICS", "also")      # also (act cameras + picture cameras) | only (picture cameras, the act-camera rows stay) | off
+    seeds = [k for k in ("stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model") if k not in kinds and (not only or k in only)]
+    if seeds and base:      # Dec 11 (L23): an act no gate props use yet is scanned from the cameras the other acts use (distinct act cameras of the props)
+        s_base = next(s for s in base["ah"]["shots"] if s.get("chars") and (s.get("act") or {}).get("kind") and not (s.get("act") or {}).get("pins") and not s.get("cam") and not s.get("pic") and not s.get("insert"))
+        alts, seen_k = [], set()
+        for pf in props_files:
+            for s in json.loads(Path(pf).read_text(encoding="utf-8"))["ah"]["shots"]:
+                if s.get("alt") and not s.get("pic") and not s.get("insert") and not s.get("cam"):
+                    kk = (round(float(s["alt"].get("k", 1.0)), 1), round(float(s["alt"].get("yaw", 0.0)), 1))
+                    if kk not in seen_k and len(alts) < CAL_CAMS:
+                        seen_k.add(kk)
+                        alts.append(s["alt"])
+        for kind in seeds:
+            cl = []
+            for al in alts or [{"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0}]:
+                s1 = copy.deepcopy(s_base)
+                s1["act"] = {"kind": kind, "color": (s_base.get("act") or {}).get("color", "#2a6fd6"), **SEED_ARGS.get(kind, {})}
+                s1["alt"] = dict(al)
+                cl.append((None, props_files[0], s1))
+            kinds[kind] = cl
     pj = copy.deepcopy(base)
+    from . import framing_rules as _fr
     shots, frames, owner, okey = [], [], [], []
     for kind, cl in sorted(kinds.items()):
-        for _key, pf, s in cl:
-            c = copy.deepcopy(s)
-            i = len(shots)
-            c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
-            c["act"] = {x: y for x, y in c["act"].items() if x != "off"}
-            shots.append(c)
-            frames.append(i * 200 + CAL_AT)
-            owner.append(kind)
-            okey.append(cam_key(s))
+        at = CAL_AT_KIND.get(kind, CAL_AT)
+        if mode != "only":
+            for _key, pf, s in cl:
+                c = copy.deepcopy(s)
+                i = len(shots)
+                c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
+                c["act"] = {x: y for x, y in c["act"].items() if x != "off"}
+                shots.append(c)
+                frames.append(i * 200 + at)
+                owner.append((kind, None))
+                okey.append(cam_key(s))
+        if mode == "off":
+            continue
+        for pic in PIC_KINDS:      # the picture cameras (L23): a face picture of an act that never gets one (PIC_NO_FACE) is not measured
+            if _fr.pic_banned(pic, kind):
+                continue
+            for tpl in PIC_TEMPLATES[pic]:
+                c = copy.deepcopy(cl[0][2])
+                i = len(shots)
+                c.pop("alt", None)
+                c.update({"pic": pic, "insert": True, "hit": True, **copy.deepcopy(tpl)})
+                c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
+                c["act"] = {x: y for x, y in c["act"].items() if x not in ("off", "zoom", "side", "dim", "zoned")}
+                shots.append(c)
+                frames.append(i * 200 + at)
+                owner.append((kind, pic))
+                okey.append(None)
     pj["ah"]["shots"] = shots
     pj["plan"]["total"] = len(shots) * 200
     tmp = ROOT / "act_motion_calib"
@@ -191,26 +252,45 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
     subprocess.run(["node", "scripts/stills.mjs", "AhShort", prefix, ",".join(map(str, frames)), scale, str(props)], cwd=ROOT / "toon", env=env, check=False)
     probes = json.loads(Path(f"{prefix}probe.json").read_text(encoding="utf-8"))
     probes = probes if isinstance(probes, list) else probes.get("probes", [])
+    return absorb(probes, owner, okey)
+
+
+def absorb(probes: list, owner: list, okey: list) -> dict:
+    """read the scans of one calibration run into act_motion.json (act cameras: bit 1 = wide / act-camera idle, bit 2 = tracked idle), act_motion_cams.json (per camera) and act_motion_pics.json (per picture kind: the OR of the variants' exact idle)"""
     table = load()
     fresh: dict = {}
     per_cam: dict = {}
+    per_pic: dict = {}
     for p in probes:
         sc = p.get("scan")
-        if sc:
-            kind = owner[p["shot"]]
-            row = fresh.setdefault(kind, {})
-            one: dict = {}
+        if not sc:
+            continue
+        kind, pic = owner[p["shot"]]
+        if pic:
+            row = per_pic.setdefault(kind, {}).setdefault(pic, {})
             for r in sc:
                 k = f"{r['t']:.1f}"
-                v = (1 if int(r["i"]) else 0) | (2 if int(r.get("it", r["i"])) else 0)
-                row[k] = row.get(k, 0) | v
-                one[k] = v
-            per_cam.setdefault(kind, []).append({"cam": okey[p["shot"]], "row": one})
-    table.update(fresh)
-    TABLE.write_text(json.dumps(table, indent=1, sort_keys=True), encoding="utf-8")
-    ct = cams()
-    ct.update(per_cam)
-    CAMS_TABLE.write_text(json.dumps(ct, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+                row[k] = row.get(k, 0) | (3 if int(r.get("ip", r["i"])) else 0)
+            continue
+        row = fresh.setdefault(kind, {})
+        one: dict = {}
+        for r in sc:
+            k = f"{r['t']:.1f}"
+            v = (1 if int(r["i"]) else 0) | (2 if int(r.get("it", r["i"])) else 0)
+            row[k] = row.get(k, 0) | v
+            one[k] = v
+        per_cam.setdefault(kind, []).append({"cam": okey[p["shot"]], "row": one})
+    if fresh:
+        table.update(fresh)
+        TABLE.write_text(json.dumps(table, indent=1, sort_keys=True), encoding="utf-8")
+        ct = cams()
+        ct.update(per_cam)
+        CAMS_TABLE.write_text(json.dumps(ct, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    if per_pic:
+        pt = pics()
+        for kind, d in per_pic.items():
+            pt.setdefault(kind, {}).update(d)
+        PICS_TABLE.write_text(json.dumps(pt, sort_keys=True, separators=(",", ":")), encoding="utf-8")
     return table
 
 

@@ -556,7 +556,7 @@ LIVE_NEEDS = [(r"\b(ocean|oceans|sea|seas|trash|plastic|beach)\b", "ocean_cleanu
               (r"\b(food bank|meal|meals|feed|feeding)\b", "food_bank"), (r"\b(house|houses|home)\b", "house_build")]
 LIVE_BOXY = r"\b(box|boxes|crate|crates|package|packages|parcel|deliver|delivers|delivered|ship|ships|shipping|warehouse)\b"
 LIVE_MOVING_ACTS = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
-                    "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "dribble", "shoot", "layup", "dunk",
+                    "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model", "dribble", "shoot", "layup", "dunk",
                     "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
                     "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")
 
@@ -570,16 +570,17 @@ LIVE_PASSIVE_ACTS = ("bump_screen", "watch_counter")
 LIVE_EMOTE_ACTS = ("home_cheer",)
 LIVE_ACTION_ACTS = tuple(a for a in LIVE_MOVING_ACTS if a not in LIVE_PASSIVE_ACTS) + (
     "trophy_lift", "goal_celebrate", "tennis_serve", "golf_swing", "sprint_finish", "punch", "swim", "gym_flip", "hockey_skate", "touchdown", "bat_swing", "pitch", "throw_cash")
-INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map")
+INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model")
 OUTDOOR_ZONE_KINDS = ("field",)
 LIVE_REPEAT_WINDOW = 12      # two non-insert hero shots within this many shots never share (act, zone) unless they are cuts of ONE line (a run of the same act)
 OUTDOOR_SETS = ("pitch", "court", "gridiron", "diamond", "tennis", "golf", "rink", "track", "pool", "quay", "farm", "beach", "town", "street", "oldtown")
 # the acts that can stand in for another one on a different line / in a different room: his own work first (performance), then behind-the-scenes acts
-LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "count_cash", "raise_trophy", "sign_at_desk"),
-                 "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "gaming"),
-                 "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "code_screens"),
-                 "film": ("post_video", "sign_at_desk", "count_cash", "raise_trophy"),
-                 "default": ("sign_at_desk", "count_cash", "raise_trophy", "carry_box", "slap_card")}
+LIVE_NEW_POOL = ("laptop_chart", "paint_banner", "stamp_papers")      # Dec 11 (L23): the six hands-on work acts (acts/live2.ts) are in every field's pool, after its own work; live_act_fits_line says which lines each answers
+LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "count_cash", "raise_trophy", "sign_at_desk") + LIVE_NEW_POOL,
+                 "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "gaming") + LIVE_NEW_POOL,
+                 "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "code_screens") + LIVE_NEW_POOL,
+                 "film": ("post_video", "sign_at_desk", "count_cash", "raise_trophy") + LIVE_NEW_POOL,
+                 "default": ("sign_at_desk", "count_cash", "raise_trophy", "carry_box", "slap_card") + LIVE_NEW_POOL}
 # what a line says -> the act (first match wins); "SPORT" = the hero's own sport act, "OWN" = his field's own work act
 LIVE_LINE_ACTS = [(r"\b(sign\w*|contract|deal|agree\w*|join\w*|offer\w*|draft\w*)\b", "sign_at_desk"),
                   (r"\b(trophy|trophies|won|wins?|winning|champion\w*|titles?|cups?|awards?|medals?|mvp|crown\w*|grammys?|oscars?|records?)\b", "raise_trophy"),

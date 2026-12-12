@@ -2378,7 +2378,7 @@ def live_travel_once(shots: list, field: str, sport: str | None) -> int:
 
 def live_zone_hits(zones: list, text: str) -> list[int]:
     """how many words of each zone the line says"""
-    return [len(re.findall(z.get("rx") or r"$^", text or "", re.I)) for z in zones]
+    return [len(re.findall(z.get("rx") or r"\b$^", text or "", re.I)) for z in zones]
 
 
 def live_zone_pick(hits: list, used: dict, run: list, n: int, zones: list | None = None, act: str | None = None) -> int:
@@ -2596,6 +2596,15 @@ LIVE_GEO_RX = re.compile(r"\b(cit(?:y|ies)|countr(?:y|ies)|continents?|states|na
 LIVE_RANK_RX = re.compile(r"\b(rated|ranked?|rankings?|#1|number one|last[- ]place|top[- ]ranked)\b", re.I)
 LIVE_PICK_RX = re.compile(r"\b(?:picks?|drafts?|drafted|\d+(?:st|nd|rd|th))\b", re.I)
 LIVE_DEAL_RX = re.compile(r"\b(deals?|agree\w*|join\w*|sign\w*|offers?|offered|buys?|bought|sells?|sold|acqui\w+|partner\w*|merg\w+|found\w*|start(?:s|ed)?|launch\w*|hire\w*|hiring|contracts?|negotiat\w*|takes? over|took over)\b", re.I)
+# Dec 11 (L23): six hands-on work acts (acts/live2.ts) that fit many lines. Each answers its own kind of line, never every line: the hands pack a product (a sale / a business / money), type a chart (a number that grows),
+# roll a figure onto a banner (a figure / a first / a title), stamp a paper (a deal / an approval / an official step), flip a record crate (a collection / a catalogue / a career / early life), snap a model together (a build / a start / a place that grows).
+LIVE_NEW_ACTS = ("laptop_chart", "paint_banner", "stamp_papers")
+LIVE_BOX_RX = re.compile(r"\b(sell\w*|sold|sales?|ship\w*|orders?|customers?|buyers?|products?|stores?|shops?|merch\w*|brands?|compan(?:y|ies)|business\w*|firms?|factory|warehouse|retail\w*|launch\w*|million|billion|thousand|copies|pairs|units|earn\w*|paid|pays?|money|cash|revenue|profit\w*|worth|salary|fortune|richest|dollars?|euros?|buy|buys|bought|endorse\w*|sponsor\w*)\b|[$€£]\s?\d", re.I)
+LIVE_CHART_RX = re.compile(r"\b(grew|grow\w*|rose|rising|climb\w*|jump\w*|doubl\w*|tripl\w*|followers?|subscri\w+|views?|viewers?|users?|streams?|listeners?|ratings?|rated|sales|revenue|profit\w*|worth|percent|income|salary|earn\w*|market|stocks?|online|app|website|data|ads?|advert\w*|billion\w*|million\w*|richest|highest|grossing|records?)\b|[%$€£]", re.I)
+LIVE_BANNER_RX = re.compile(r"\b(records?|champion\w*|titles?|number one|#1|mvp|highest|biggest|best|history|first ever|ever|famous|fame|brand\w*|banner|poster|billboard|campaign|announce\w*|sold out|streak|lowest|richest)\b|[%$€£]|\b\d[\d,]*(?:\.\d+)?\s?(?:st|nd|rd|th|million|billion|thousand|percent|points?|goals?|shows?|wins?|games?)\b", re.I)
+LIVE_STAMP_RX = re.compile(r"\b(contracts?|sign\w*|deals?|agree\w*|approv\w*|official\w*|licen[cs]\w*|laws?|rules?|rights?|offers?|offered|draft\w*|join\w*|hire\w*|hiring|found\w*|named|picks?|papers?|paperwork|buy|buys|bought|sell|sells|sold|invest\w*|launch\w*|announce\w*|releas\w*|certified|platinum|trades?|traded|transfers?|acqui\w+|partner\w*|merg\w+|takes? over|took over|extension)\b", re.I)
+LIVE_SORT_RX = re.compile(r"\b(albums?|songs?|hits?|records?|collect\w*|catalog\w*|career|tours?|shows?|trophies|awards?|seasons?|titles?|stats?|cards?|charts?|kid|child\w*|grew up|born|teenager|school|started|began|memor\w*|photos?|past|history|every (?:song|album|show|game|title|award|season))\b", re.I)
+LIVE_MODEL_RX = re.compile(r"\b(buil[dt]\w*|found\w*|start(?:s|ed)?|began|begin\w*|launch\w*|grow\w*|grew|expand\w*|open\w*|empire|stadiums?|arena|clubs?|compan(?:y|ies)|school|academy|home|house|nothing|early|kid|child\w*|born|teenager|dream\w*|foundation|charity|business|brand|city|cities|continents?|countries|tour begins)\b", re.I)
 LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("post_video",)}      # (Dec 11 L16: a film / TV hero films himself; the mocap suit only on a line about acting / animation / scenes, room_kits.LIVE_LINE_ACTS)
 
 
@@ -2617,9 +2626,28 @@ def live_act_fits_line(act: str, line: str) -> bool:
         return bool(LIVE_RANK_RX.search(line or "") or LIVE_PICK_RX.search(line or ""))
     if act == "handshake_deal":      # a handshake closes a deal / a hire / a founding (messi 2: "win the club's first trophy" was a handshake)
         return bool(LIVE_DEAL_RX.search(line or ""))
+    if act in LIVE_NEW_ACTS:      # Dec 11 (L23): each new hands-on act answers its own kind of line (a line with no such word takes none of them)
+        rx = {"stack_boxes": LIVE_BOX_RX, "laptop_chart": LIVE_CHART_RX, "paint_banner": LIVE_BANNER_RX, "stamp_papers": LIVE_STAMP_RX, "sort_records": LIVE_SORT_RX, "build_model": LIVE_MODEL_RX}[act]
+        return bool(rx.search(line or "")) if (line or "").strip() else True
     if act in LIVE_EMOTE_ACTS:      # a cheer is never the answer to a line
         return False
     return True
+
+
+LIVE_CHART_LABELS = [(r"\b(followers?|subscri\w+)\b", "FOLLOWERS"), (r"\b(views?|viewers?|streams?|listeners?)\b", "VIEWS"), (r"\b(sales?|sold|revenue|profit\w*|worth|earn\w*|paid|salary|income|dollars?|million|billion)\b", "MONEY"), (r"\b(points?|goals?|scor\w*|stats?|records?)\b", "RECORD")]
+LIVE_STAMP_WORDS = [(r"\b(sign\w*|contracts?|extension|deals?|agree\w*)\b", "SIGNED"), (r"\b(named|picks?|draft\w*|join\w*|hire\w*)\b", "OFFICIAL"), (r"\b(licen[cs]\w*|certified|platinum|approv\w*)\b", "APPROVED")]
+
+
+def live_new_args(kind: str, line: str) -> dict:
+    """Dec 11 (L23): the words the new hands-on acts (acts/live2.ts) show, taken from the LINE: the chart's figure + label, the banner's figure, the stamp's word"""
+    fig = live_figure(line)
+    if kind == "laptop_chart":
+        return {**({"text": fig} if fig else {}), "text2": next((w for rx, w in LIVE_CHART_LABELS if re.search(rx, line or "", re.I)), "GROWTH")}
+    if kind == "paint_banner":
+        return {**({"text": fig} if fig else {}), **({"text2": "RECORD"} if re.search(r"\brecords?\b", line or "", re.I) else {"text2": "NO. 1"} if re.search(r"\b(first|best|champion\w*|titles?|mvp|ever)\b", line or "", re.I) and fig else {})}
+    if kind == "stamp_papers":
+        return {"text2": next((w for rx, w in LIVE_STAMP_WORDS if re.search(rx, line or "", re.I)), "APPROVED")}
+    return {}
 
 
 def live_own_act(field: str, prev: str | None = None) -> str | None:
@@ -2654,7 +2682,7 @@ def live_alt_pool(field: str, sport: str | None) -> list[str]:
     """Dec 10: the acts a hero shot may play, best first: an athlete's own sport acts, then his field's work acts / behind-the-scenes acts (room_kits.LIVE_ALT_ACTS), then the generic action acts"""
     base = list(room_kits_mod().LIVE_ALT_ACTS.get(field) or room_kits_mod().LIVE_ALT_ACTS["default"])
     if field == "locker":
-        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash"]
+        base = live_sport_acts(sport) + ["raise_trophy", "sign_at_desk", "count_cash"] + list(room_kits_mod().LIVE_NEW_POOL)
     out: list = []
     for a in base:
         if a not in out and a in LIVE_ACTION_ACTS:
@@ -2712,7 +2740,7 @@ def live_hero_act(line: str, cur: str | None, field: str, sport: str | None, pre
     return reuse[0] if reuse else own      # (the zone then differs, live_act_zone_unique)
 
 
-LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming",
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 
@@ -3525,6 +3553,8 @@ def live_swap_act(shots: list, i: int, kind: str, single: bool = False, line_onl
         a["kind"] = kind
         if kind in ("count_cash", "raise_trophy", "guitar", "sing_stage"):
             a["sway"] = 0.32
+        if kind in LIVE_NEW_ACTS:
+            a.update(live_new_args(kind, str(shots[q].get("_txt") or shots[q].get("text") or shots[q].get("line") or "")))
         shots[q]["act"] = a
         done.append(q)
     return done
@@ -3556,7 +3586,7 @@ def act_adjacent_errors(shots: list) -> list[dict]:
 ACT_CAP = 2      # Dec 11 (L22, oprah: post_video in 6 of 21 shots, messi raise_trophy 8, taylor sing_stage 7): one act plays at most this many hero cuts per reel
 LIVE_CAP_FREE = ("open_door", "home_cheer")
 LIVE_WIDE_ACTS = {"music": ("sing_stage", "guitar"), "creator": ("post_video", "gaming"), "film": ("post_video", "mocap_suit"), "tech": ("type_code",)}      # + the generic work acts below, each still gated by live_act_fits_line (a line is never answered by an act it does not belong to)
-LIVE_WIDE_GENERIC = ("sign_at_desk", "count_cash", "raise_trophy", "slap_card", "point_map", "handshake_deal")
+LIVE_WIDE_GENERIC = ("sign_at_desk", "count_cash", "raise_trophy", "slap_card", "point_map", "handshake_deal") + LIVE_NEW_ACTS
 
 
 def act_cap_errors(shots: list) -> list[dict]:
@@ -3575,7 +3605,10 @@ def act_cap_errors(shots: list) -> list[dict]:
     return fails
 
 
-def live_cap_pool(shots: list, i: int, field: str, sport: str | None, zones: list | None, counts: dict) -> list[str]:
+CAP_POOL_MIN = 7      # Dec 11 (L23): a cut whose line has at least this many acts that answer it (its own act + CAP_POOL_MIN - 1 others) (measured, in a zone that allows them) has no excuse: act_cap is a HARD rule there (the planner never stamps `_capok`)
+
+
+def live_cap_pool(shots: list, i: int, field: str, sport: str | None, zones: list | None, counts: dict, loose: bool = False) -> list[str]:
     """acts shot i may take under the cap: what its line asks for, his own work, the sport acts, then the generic work acts - all measured (act_motion table), fitting the line, in a zone that allows them,
     under the cap, and not the act of the cut before / after (a line alternates)"""
     from . import act_motion
@@ -3592,7 +3625,7 @@ def live_cap_pool(shots: list, i: int, field: str, sport: str | None, zones: lis
     near = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots) and shots[j].get("build") and not (shots[j].get("act") or {}).get("pins")}
     zi = s.get("zi")
     zs = zones or []
-    return [a for a in pool if a != kind and a in LIVE_ACTION_ACTS and a in meas and counts.get(a, 0) < ACT_CAP and live_act_fits_line(a, line) and a not in LIVE_PARTNER_ACTS and a not in near
+    return [a for a in pool if a != kind and a in LIVE_ACTION_ACTS and a in meas and (loose or counts.get(a, 0) < ACT_CAP) and live_act_fits_line(a, line) and a not in LIVE_PARTNER_ACTS and (loose or a not in near)
             and (not zs or zi is None or live_zone_allows(a, zs[zi]))]
 
 
@@ -3634,6 +3667,8 @@ def live_cap_acts(shots: list, zones: list, plan: dict | None = None) -> int:
                 break
             if done:
                 break
+            if len(live_cap_pool(shots, i, str(p.get("live_field") or ""), p.get("live_sport"), zones, counts, loose=True)) >= CAP_POOL_MIN - 1:
+                continue      # Dec 11 (L23): the line has enough acts that answer it: no excuse, the cut stays a plan-rule fail (hard cap)
             shots[i]["_capok"] = (shots[i].get("act") or {}).get("kind")
         if not done:
             break
@@ -3821,6 +3856,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
                 s["act"] = {**s["act"], "text": str((s["build"].get("theme") or {}).get("name") or "ME"), "text2": pick.group(1) if pick else ("40" if re.search(r"\b(lowest|last[- ]place|worst)\b", line, re.I) else "1" if LIVE_RANK_RX.search(line) else "33")}      # (Dec 11 L16: a ranking line = slot 1 / the last slot, not the draft's 33)
             elif fig:
                 s["act"] = {**s["act"], "text": fig, **({"text2": "CONTRACT"} if kind == "sign_at_desk" else {})}
+        if live and s.get("build") and kind in LIVE_NEW_ACTS:
+            s["act"] = {**s["act"], **live_new_args(kind, line)}
     if live:
         live_hover_things(shots)
         # his room: the hero is BIG (medium / close, never a wide that shrinks him behind a board); trips out: a line's cuts are different pictures

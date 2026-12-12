@@ -270,7 +270,7 @@ export function probeFrame(p: ProbeIn) {
   out.idle = motion < 0.18 || (rootMove < 0.3 && handNear > 0.5);
   if (p.scan) {      // act time scan: the gate's own idle measure (motion over 0.6 s, root move, hands near a prop) at every 0.1 s
     const props: THREE.Mesh[] = []; scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || (m.material as THREE.Material | undefined)?.transparent) return; props.push(m); });      // Dec 11 (L11): every candidate prop, whether or not it is visible at the shot's own frame: an act's second ball / pieces appear later in the act, so each time step filters on ITS visibility like the real per-frame measure
-    const sc: { t: number; m: number; r: number; h: number; i: number; it: number; v: number; a: number }[] = [];      // Dec 11 (L19): i = idle in a WIDE / act-camera cut (hands counted only while seen, like the gate), it = idle in a tracked FACE / MID picture (only hands above chest height count, no body credit unless he walks / runs / jumps)
+    const sc: { t: number; m: number; r: number; h: number; i: number; it: number; ip: number; v: number; a: number }[] = [];      // Dec 11 (L23): ip = the gate's exact idle in THIS shot's own picture camera (a pic shot scanned with its real face / mid / wide camera); Dec 11 (L19): i = idle in a WIDE / act-camera cut (hands counted only while seen, like the gate), it = idle in a tracked FACE / MID picture (only hands above chest height count, no body credit unless he walks / runs / jumps)
     const movingPose = ["walk", "run", "dribble", "jump", "dunk"].includes(String(p.heroPose));
     for (let tt = 0.7; tt <= 6.5; tt += 0.1) {
       const wm = windowMotion(tt); const mo = Math.max(wm.armM, wm.bodyM), moT = Math.max(wm.armHi, movingPose ? wm.bodyM : 0);
@@ -278,7 +278,7 @@ export function probeFrame(p: ProbeIn) {
       for (const dt of [0.6, 0.3, 0]) { p.poseAt(tt - dt); scene.updateMatrixWorld(true); { const q1 = hero.root.position.clone(); q1.x -= (hero.root.userData.swayAdd as number) ?? 0; rp.push(q1); } const hl = new THREE.Vector3(), hr2 = new THREE.Vector3(); hero.hand("l").getWorldPosition(hl); hero.hand("r").getWorldPosition(hr2);
         for (const m of props) { if (!visibleChain(m)) continue; const bb = new THREE.Box3().setFromObject(m); if (bb.isEmpty()) continue; const sz = bb.getSize(new THREE.Vector3()); if (Math.max(sz.x, sz.y, sz.z) > 2.6 || bb.max.y < 0.15 || sz.y < 0.04 && Math.max(sz.x, sz.z) > 1.5) continue; hn = Math.min(hn, bb.distanceToPoint(hl), bb.distanceToPoint(hr2)); } }
       const rm = rp[0].distanceTo(rp[1]) + rp[1].distanceTo(rp[2]);
-      sc.push({ t: +tt.toFixed(1), m: +mo.toFixed(3), r: +rm.toFixed(2), h: +hn.toFixed(2), i: mo < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0, it: moT < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0, v: (hv[0] ? 1 : 0) + (hv[1] ? 2 : 0), a: +wm.armM.toFixed(3) });
+      sc.push({ t: +tt.toFixed(1), m: +mo.toFixed(3), r: +rm.toFixed(2), h: +hn.toFixed(2), i: mo < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0, it: moT < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0, ip: (tracked ? wm.armM : Math.max(wm.armM, wm.bodyM)) < 0.18 || (rm < 0.3 && hn > 0.5) ? 1 : 0, v: (hv[0] ? 1 : 0) + (hv[1] ? 2 : 0), a: +wm.armM.toFixed(3) });
     }
     p.poseAt(p.tl); hero.root.updateMatrixWorld(true); (out as Record<string, unknown>).scan = sc;
   }

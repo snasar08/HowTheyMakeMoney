@@ -725,7 +725,7 @@ def check_plan(shots: list[dict], live: bool, zones: int = 0) -> list[dict]:
 FACE_KEYS_IGNORED = ("flat", "text")
 
 
-LINE_GATED_ACTS = ("count_cash", "raise_trophy", "sign_at_desk", "watch_counter", "point_map", "slap_card", "handshake_deal")      # acts that need words in their line (toon.live_act_fits_line)
+LINE_GATED_ACTS = ("count_cash", "raise_trophy", "sign_at_desk", "watch_counter", "point_map", "slap_card", "handshake_deal", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model")      # acts that need words in their line (toon.live_act_fits_line)
 LIVE_TRIP_ACTS = ("clean_ocean", "pump_well", "plant_tree")      # trip acts (toon.LIVE_SOUVENIR)
 
 

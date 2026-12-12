@@ -13,12 +13,12 @@ import { makeThing } from "../things3d";
 type V3 = [number, number, number];
 const Vec = THREE.Vector3;
 const PI = Math.PI;
-const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
-const seg = (t: number, a: number, b: number) => sm((t - a) / (b - a));
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
+export const seg = (t: number, a: number, b: number) => sm((t - a) / (b - a));
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const back = (u: number) => { u = cl(u); return u <= 0 ? 0.001 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; };
-const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
+export const lerpV = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 const rigOf = (c: Char) => c.root.children[0] as THREE.Group;
 
 // ---------------------------------------------------------------- arm IK (same as everyday.ts)
@@ -37,27 +37,27 @@ function ik(c: Char, side: "l" | "r", tgt: THREE.Vector3, pole: V3) {
   el.quaternion.copy(_q.multiply(_q2));
 }
 const shY = (c: Char) => c.hand("r").parent!.parent!.position.y;
-const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
+export const armW = (c: Char, side: "l" | "r", p: THREE.Vector3, pole?: V3) => {
   const rig = rigOf(c); c.root.updateMatrixWorld(true);
   const s = side === "r" ? 1 : -1;
   ik(c, side, rig.worldToLocal(p.clone()), pole ?? [s * 1.2, -0.8, -0.3]);
 };
-const rest = (c: Char, side: "l" | "r", dy = -0.55, z = 0.1) => rigOf(c).localToWorld(new Vec(side === "r" ? 0.22 : -0.22, shY(c) + dy, z));
+export const rest = (c: Char, side: "l" | "r", dy = -0.55, z = 0.1) => rigOf(c).localToWorld(new Vec(side === "r" ? 0.22 : -0.22, shY(c) + dy, z));
 
 // ---------------------------------------------------------------- building blocks
-const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
+export const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => {
   const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o;
 };
-const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.02) => {
+export const bx = (parent: THREE.Object3D, w: number, h: number, d: number, col: string | THREE.Material, x: number, y: number, z: number, ink = 0.02) => {
   const m = mesh(new THREE.BoxGeometry(w, h, d), typeof col === "string" ? toonMat(col) : col, x, y, z);
   if (ink) outline(m, ink);
   parent.add(m); return m;
 };
-const grp = (c: ActCtx) => { const g = new THREE.Group(); g.name = "live_act"; g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
+export const grp = (c: ActCtx) => { const g = new THREE.Group(); g.name = "live_act"; g.position.set(c.heroAt[0], c.heroAt[1], c.heroAt[2]); c.root.add(g); return g; };
 type EL = [number, Expr][];
 const ex = (t: number, l: EL): Expr => { let e = l[0][1]; for (const [a, x] of l) if (t >= a) e = x; return e; };
-const world = (c: ActCtx, v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
-const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, kind: "star" | "coin" = "star") => {
+export const world = (c: ActCtx, v: THREE.Vector3) => v.clone().add(new Vec(c.heroAt[0], c.heroAt[1], c.heroAt[2]));
+export const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: number, kind: "star" | "coin" = "star") => {
   const rnd = seeded(seed * 53 + 5), sp = 1.5, up = 1.9, gr = 6, life = 0.85;
   const geo = kind === "star" ? new THREE.OctahedronGeometry(0.07) : new THREE.CylinderGeometry(0.07, 0.07, 0.016, 12);
   const mat = new THREE.MeshBasicMaterial({ color: kind === "star" ? "#fff3a6" : "#f6c21f", toneMapped: false });
@@ -74,7 +74,7 @@ const sparks = (parent: THREE.Object3D, o: THREE.Vector3, n: number, seed: numbe
 const SKINS = ["#c68642", "#f1c27d", "#8d5524", "#e0ac69", "#a9743f"];
 const partnerLook = (seed: number, body: string, legs = "#2a2f45"): Look =>
   ({ body, legs, skin: SKINS[seed % SKINS.length], hat: "hair", hair: ["#2a1d16", "#1a1410", "#5a3a1a", "#161616"][seed % 4] });
-const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(w, h, draw) });
+export const textMat = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(w, h, draw) });
 
 // ================================================================= acts
 const paperTex = (title: string, amount: string, p: number) => canvasTex(256, 330, (g) => {

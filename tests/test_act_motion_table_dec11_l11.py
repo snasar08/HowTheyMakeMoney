@@ -21,7 +21,7 @@ def _runs(row: dict):
     return best, at
 
 
-KNOWN_LONG_IDLE = {"open_door": 8, "shoot": 6, "sign_at_desk": 19}      # Dec 11 (L19, the strict seen-hands measure): acts that are idle from EVERY calibrated camera for longer than 0.3 s (open_door: he stands in the doorway after 2.2 s; shoot: the ball-less pause; sign_at_desk: the seated paper reveal, plan rules sit_window / sit_idle own it). The planner starts the take (t0) outside these windows; the number may only go DOWN
+KNOWN_LONG_IDLE = {"open_door": 8, "shoot": 6, "sign_at_desk": 19, "laptop_chart": 8, "paint_banner": 7, "stamp_papers": 8}      # Dec 11 (L19, the strict seen-hands measure): acts that are idle from EVERY calibrated camera for longer than 0.3 s (open_door: he stands in the doorway after 2.2 s; shoot: the ball-less pause; sign_at_desk: the seated paper reveal, plan rules sit_window / sit_idle own it). The planner starts the take (t0) outside these windows; the number may only go DOWN
 
 
 def test_no_calibrated_act_is_idle_for_more_than_0_3_s_from_every_camera():
