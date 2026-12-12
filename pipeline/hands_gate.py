@@ -301,7 +301,16 @@ def _swap(shots: list, i: int, tried: dict, rules: set | frozenset = frozenset()
             ks, dl, _ok = hands.insert_setup(v, str(a["kind"])[len(hands.ACT_PREFIX):])
             a["arg"]["ks"] = ks
             a.pop("zoom", None)
-        return f"camera -> {v}"
+        extra_ = ""
+        if mid and v in taken:      # H27 (cupcake260 shot 13: the swap had to take shot 2's camera AND stayed on shot 2's place, SSIM 0.89): a mid camera another mid already uses stands at a place no mid shows it in
+            used_sp = {str((sh2["act"].get("arg") or {}).get("spot") or "") for j, sh2 in enumerate(shots) if j != i and sh2["view"] == v and str(sh2["act"]["kind"]).endswith("_mid")}
+            free_sp = [x for x in (hands.STEP_SPOTS.get(str(a["kind"])[len(hands.ACT_PREFIX):].replace("_mid", "")) or list(hands.SPOT_AT)) + list(hands.SPOT_AT) if x not in used_sp and hands.spot_ok(x, v)]
+            if free_sp and str(a["arg"].get("spot") or "") in used_sp:
+                a["arg"]["spot"] = free_sp[0]
+                a["at"] = list(hands.SPOT_AT[free_sp[0]])
+                a["arg"]["lay"] = (hands.LAYS.get(free_sp[0]) or [1])[0]
+                extra_ = f" + place -> {free_sp[0]} (a camera another mid uses: the picture changes with the place)"
+        return f"camera -> {v}{extra_}"
     if rules and not rules & KIT_RULES:      # Dec 10: a lever unrelated to the failing rule is never pulled (hands3e: person_cut_edge cycled the kit; hands2e: work_hidden cycled three kits)
         return "no lever left for " + ", ".join(sorted(rules)) + " (the kit is not the cause)"
     k = KIT_SWAP.get(a["arg"].get("kit", "desk"), "desk")

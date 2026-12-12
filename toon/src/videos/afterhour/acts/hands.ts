@@ -819,7 +819,7 @@ const plant: Body = (c, th, G, hero) => {
       if (u > 0.42 && u < 0.6 && n < 3) crumb.forEach((m, i) => { const w = cl((u - 0.42 - i * 0.01) / 0.14); m.visible = w > 0 && w < 1; m.position.set(P.x + 0.03 + (i - 2.5) * 0.008, TY + 0.15 - w * (0.15 - lvl - 0.01), P.z + (i % 2 - 0.5) * 0.015); });
       hp = new Vec(pos.x + 0.02, pos.y + 0.07, pos.z + 0.1 * sgn);
     } else if (sub === "pot") {      // H26: both hands lift the pot a hand's width and tip its mouth toward the lens to show the soil (a taller box than the upright pot)
-      const rs = 0.07 * seg(t, 0.15, 0.9); pot.position.set(P.x, TY + rs, P.z); pot.rotation.x = -sgn * 0.7 * seg(t, 0.3, 1.2); lp = new Vec(P.x - 0.1, TY + rs + 0.06, P.z + 0.01); hp = new Vec(P.x + 0.1, TY + rs + 0.06, P.z + 0.01);
+      const rs = 0.02 * seg(t, 0.15, 0.9); pot.position.set(P.x, TY + rs, P.z); pot.rotation.x = -sgn * 0.7 * seg(t, 0.3, 1.2); lp = new Vec(P.x - 0.1, TY + rs + 0.06, P.z + 0.01); hp = new Vec(P.x + 0.1, TY + rs + 0.06, P.z + 0.01);
     } else if (sub === "press") {      // H26: a tamper presses the soil flat (down, up, down), the other hand steadies the pot
       const pt = (t - 0.3) / 0.7, k = pt > 0 && pt < 3 ? Math.abs(Math.sin(pt * PI)) : 0; lvl = FULL - 0.012 * k; seed.visible = false; tamp.visible = true; const ty = TY + 0.012 + lvl + 0.007 + 0.07 * (1 - k); tamp.position.set(P.x, ty, P.z); hp = new Vec(P.x, ty + 0.21, P.z + 0.02 * sgn);
     } else if (sub === "seed") {

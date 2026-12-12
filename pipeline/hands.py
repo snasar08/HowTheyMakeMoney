@@ -759,6 +759,7 @@ def ins_spread(v: str, hist: list) -> float:
 
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
+PHASE_BY_ACT = ("fold",)      # H27 (fortune232 H26: 8 fold inserts in 3 lines, 3 phases PER LINE-OBJECT = 9 allowed; phases 0 / 0.9 / 1.8 repeated in every line and each line's first insert started on the same flat sheet: 5 repeated_shot among them): the folded sheet is ONE thing whatever a line calls it (paper / corners / flaps), so its phase budget is the whole reel's, not the line's: the 4th fold insert is a result shot
 INS_PHASE = {"decorate": (0.6, 3), "plant": (0.6, 3), "blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.9, 3), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # H26 (fortune232 shot 9 vs 5, object-crop SSIM 0.66: the 3 corner-fold inserts at 0 / 0.6 / 1.2 s all show a half-folded sheet): fold phases are 0.9 s apart (0 / 0.9 / 1.8). # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
 SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"], "decorate": ["frost", "ring", "peak", "sprinkle", "top"], "plant": ["soil", "fill", "pot", "seed", "press", "pat", "sprout"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
@@ -1212,6 +1213,11 @@ def named_subs(shots: list) -> set:
     return out
 
 
+def phase_key(bk: str, obj) -> tuple:
+    """H27: what shares one INS_PHASE budget: an act whose object is the same thing under every line's name (PHASE_BY_ACT) counts per act, the others per named object"""
+    return (bk, "") if bk in PHASE_BY_ACT else (bk, str(obj or "").lower())
+
+
 def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list, phase_used: dict | None = None, named: set | None = None):
     """The hand step of an insert piece (Dec 10, hands2b / hands3b): the steps of the line not shown yet first, then those no other line showed; of those, the ones whose OBJECT (hands_obj.sig, measured: height + width) no earlier insert of this act showed
     (the gate's repeated_objects: the same height within 5% and about the same width = the same object). Returns the step, None when nothing is measured (the old order applies) or False when every step would repeat an object: the piece then becomes a
@@ -1227,7 +1233,7 @@ def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_s
     if not subs[0]:
         # Dec 12 (H24, smoothie231 shot 12 / grilledcheese227 shots 15 + 20: "same object" with no hand step to change): an act without hand steps shows its object in INS_PHASE distinct states (pose = measured extent); a further insert of the same object can only repeat one of them,
         # so it is the hero at the counter (a result shot) or joins the shot before it, never the same object again
-        if phase_used is not None and bk in INS_PHASE and phase_used.get((bk, str(arg.get("obj") or "").lower()), 0) >= INS_PHASE[bk][1]:
+        if phase_used is not None and bk in INS_PHASE and phase_used.get(phase_key(bk, arg.get("obj")), 0) >= INS_PHASE[bk][1]:
             return False
         return None
     mine = line_subs.get(str(arg.get("line") or ""), [])
@@ -1382,7 +1388,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                         mid_subs[base].append(sub_i)
                 a["arg"]["sub"] = MID_SUB.get(sub_i, sub_i) if result else sub_i
             elif not result and base[len(ACT_PREFIX):] in INS_PHASE and base != "hand_throw":
-                k_ph = (base[len(ACT_PREFIX):], str((a.get("arg") or {}).get("obj") or "").lower())
+                k_ph = phase_key(base[len(ACT_PREFIX):], (a.get("arg") or {}).get("obj"))
                 phase_used[k_ph] = phase_used.get(k_ph, 0) + 1
             if result and not a["kind"].startswith("hand_throw"):
                 a["arg"]["hs"] = hs
@@ -1415,7 +1421,8 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 if base[len(ACT_PREFIX):] in INS_PHASE and a["arg"].get("sub") != "glide":      # Dec 12 (H22): the same object shown again starts at another phase of the act (a glide insert has its own loop from 0)
                     ph_step, ph_n = INS_PHASE[base[len(ACT_PREFIX):]]
                     off0_ = float(a.get("off") or 0)
-                    a["off"] = round(min(off0_ + ph_step * (sum(1 for q in ins_objs[:-1] if q == a["arg"].get("obj")) % ph_n), max(off0_, 2.9 - s["n"] / 30)), 3)      # (never past the act's end: the last seconds are the finished object held still)
+                    n_ph = (phase_used.get(phase_key(base[len(ACT_PREFIX):], a["arg"].get("obj")), 1) - 1) if base[len(ACT_PREFIX):] in PHASE_BY_ACT else sum(1 for q in ins_objs[:-1] if q == a["arg"].get("obj"))
+                    a["off"] = round(min(off0_ + ph_step * (n_ph % ph_n), max(off0_, 2.9 - s["n"] / 30)), 3)      # (never past the act's end: the last seconds are the finished object held still)
                 a["arg"]["dur"] = round(s["n"] / 30, 3)                                  # the seconds of the act this insert really shows: the object is fitted over that window
                 a["arg"]["t0"] = float(a.get("off") or 0)
                 a["arg"]["size"] = "tight" if n_ins % 2 == 0 else "wide"             # size class alternates: tight (28-45% of the frame) / wide (20-42%)
