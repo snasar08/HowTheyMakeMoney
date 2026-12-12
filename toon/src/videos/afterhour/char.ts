@@ -24,6 +24,7 @@ export type Char = { root: THREE.Group; /** head centre height above the root wh
 
 const INK = "#14101a";
 const HEAD_R = 0.42;
+const PLACE_B0 = 1.25, PLACE_BR = 0.7, PLACE_LEAN = 0.45;   // place with a given hand height: the bend starts below a hand height of PLACE_B0 and is full PLACE_BR lower
 const BASE_L = 0.3;   // upper arm length, elbow -> hand centre length (scaled by height)
 
 // ---------------------------------------------------------------- faces
@@ -959,10 +960,19 @@ function buildChar(look: Look, cheap: boolean): Char {
         break;
       }
       case "place": {   // reaching forward and up to set the thing down on top of a stack (a push every 0.9 s)
-        const u = 0.5 - 0.5 * Math.cos(t * 7);
-        for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y + 0.1 + 0.2 * u, 0.42 + 0.1 * u, 1, -0.6, -0.4);
-        legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
-        rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
+        const u = 0.5 - 0.5 * Math.cos(t * 7), ry = root.userData.reachY as number | undefined;
+        // Dec 11 w25 (mms w24 shots 3 / 4 / 7 / 13: hands 0.27-0.68 hero units from the tower, "presenting" + hero_idle at every phase): the hands rode at shoulder height + 0.1..0.3 whatever the tower, so a one- or two-copy tower
+        // (top ~1.2 m) was 2 m below them. The caller (worldpic) may give the hand height (hero units above the floor) of the tower's top: he bends the knees and leans to it, the hands push down onto it
+        if (ry === undefined) {
+          for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y + 0.1 + 0.2 * u, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
+          rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
+        } else {
+          const want = ry + 0.04 * u, b = Math.max(0, Math.min(1, (PLACE_B0 - want) / PLACE_BR)), d = legs2(0.1 + 0.6 * b, 0.1 + 1.0 * b, 0.07);
+          rig.position.y += -d; rig.rotation.x = 0.1 + 0.1 * u + PLACE_LEAN * b;
+          for (const a of [armR, armL]) hand(a, 0.2, want + d + 0.06 + 0.25 * b, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          head.rotation.x += -0.08 - 0.45 * b;      // the head counter-pitches with the bend like the pickup (the face stays on the lens)
+        }
         break;
       }
       case "run": {
