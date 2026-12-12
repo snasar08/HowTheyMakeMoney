@@ -1,0 +1,310 @@
+{
+  "id": "239",
+  "slug": "famous-nba-jock-tax",
+  "company": "Atlanta Hawks (CJ McCollum)",
+  "format": "famous",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "statement",
+  "theme": "dark_neon",
+  "status": "ready",
+  "score": 88,
+  "title": "Why NBA Millionaires Keep Less Than Half",
+  "name_card": "CJ McCollum",
+  "name_sub": "Hawks, 2026",
+  "description": "CJ McCollum says a 2 million dollar NBA salary ends up around 950,000 dollars after taxes, before his agent's cut. Here is where it goes.\n\nSources:\n- Front Office Sports: Why Pro Athletes Are Saying Their Big Contracts Weren't So Big\n- ClutchPoints: Hawks' CJ McCollum fires back at critics of his take on NBA earnings\n- Kiplinger: What is the jock tax\n- NBC Sports: escrow explainer\n- Wikipedia: CJ McCollum\n\nFrom the cited pages: a CJ McCollum clip went viral in July 2026 in which the Hawks guard says a 2 million dollar NBA salary ends up less than 1 million dollars (\"after taxes, let's call it 950, 970\"), with 4 percent agency fees on top (Front Office Sports; ClutchPoints, July 16, 2026); on June 22, 2026 he signed a one-year, 21 million dollar extension with the Hawks and wears No. 3 (Wikipedia); the jock tax is an income tax on athletes earning money outside their home states, and the combined effect of federal, state and local taxes plus fees and agent commissions can cut a top athlete's take-home pay to around 40 to 50 percent (Kiplinger); each year 10 percent of NBA player paychecks is held back in escrow, and in most years players get that back (NBC Sports). The 4 percent figure is McCollum's own example, and agent fees vary. Escrow is often returned, so it is a delay, not always a loss.\n\nOur math: 2 million dollars paid, under 1 million dollars kept, so he keeps less than 1 / 2 = less than half. This is his example, not his exact paycheck. Not financial advice.\n\n#shorts #cjmccollum #hawks #nba #howtheymakemoney",
+  "tags": [
+    "cj mccollum",
+    "hawks",
+    "nba",
+    "jock tax",
+    "nba salary",
+    "famous",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you see a paycheck, remember:",
+  "cta": "Paycheck or account? Comment your pick.",
+  "cta_question": "Paycheck or account?",
+  "first_comment": "Account for me: the paycheck is only the start. Paycheck or account? 👇",
+  "motif": {
+    "thing": "letter",
+    "plant": 0
+  },
+  "angle": "Follows one NBA salary through the hidden bills (a jock tax for every away arena, agent cut, escrow) to show why the number on the paycheck is not the money in the bank.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "look": "afterhour",
+  "length_test": "short",
+  "outlier": {
+    "url": "https://frontofficesports.com/why-pro-athletes-are-saying-their-big-contracts-werent-so-big/",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "hero": {
+    "skin": "8d5524",
+    "hair": "short",
+    "hair_color": "1a1a1a",
+    "beard": "stubble",
+    "outfit": "kit",
+    "shirt": "e03a3e",
+    "pants": "111111",
+    "shoes": "f4f4f4",
+    "chest": "HAWKS",
+    "trim": "c1d32f",
+    "number": "3",
+    "height": 1.1
+  },
+  "scenes": [
+    {
+      "narration": "The paycheck says millions, yet your account says otherwise. Now you're CJ McCollum, and your salary is 2 million dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "e03a3e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "HAWKS",
+          "trim": "c1d32f",
+          "number": "3",
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "letter"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "boardroom",
+          "mood": "proud",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$2 MILLION",
+            "kind": "screen",
+            "sub": "SALARY"
+          },
+          "view": "ms"
+        }
+      ]
+    },
+    {
+      "narration": "But every away arena sends you a jock tax bill.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "court",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "e03a3e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "HAWKS",
+          "trim": "c1d32f",
+          "number": "3",
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "court",
+          "mood": "nervous",
+          "things": [
+            "stadium",
+            "letter"
+          ],
+          "crowd": 120,
+          "card": {
+            "text": "JOCK TAX",
+            "kind": "sign"
+          },
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Your agent takes four percent. The league holds back ten percent in escrow.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "e03a3e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "HAWKS",
+          "trim": "c1d32f",
+          "number": "3",
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "stern",
+          "things": [
+            "briefcase"
+          ],
+          "card": {
+            "text": "4% AGENT",
+            "kind": "white"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "stall",
+          "mood": "scheme",
+          "things": [
+            "lock",
+            "cash"
+          ],
+          "card": {
+            "text": "10% ESCROW",
+            "kind": "white"
+          },
+          "view": "cu"
+        }
+      ]
+    },
+    {
+      "narration": "Yet after taxes, your 2 million dollars is about 950,000.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "e03a3e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "HAWKS",
+          "trim": "c1d32f",
+          "number": "3",
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "things": [
+            "cash"
+          ],
+          "card": {
+            "text": "$950,000",
+            "kind": "screen",
+            "sub": "AFTER TAXES"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "Now the Hawks pay you 21 million. The same bills come for that paycheck.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "8d5524",
+          "hair": "short",
+          "hair_color": "1a1a1a",
+          "beard": "stubble",
+          "outfit": "kit",
+          "shirt": "e03a3e",
+          "pants": "111111",
+          "shoes": "f4f4f4",
+          "chest": "HAWKS",
+          "trim": "c1d32f",
+          "number": "3",
+          "height": 1.1
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "sad",
+          "things": [
+            "letter",
+            "cashstack"
+          ],
+          "card": {
+            "text": "$21 MILLION",
+            "kind": "screen",
+            "sub": "HAWKS DEAL"
+          },
+          "view": "ms"
+        },
+        {
+          "place": "court",
+          "mood": "shock",
+          "things": [
+            "letter"
+          ],
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Front Office Sports: Why Pro Athletes Are Saying Their Big Contracts Weren't So Big",
+      "url": "https://frontofficesports.com/why-pro-athletes-are-saying-their-big-contracts-werent-so-big/"
+    },
+    {
+      "title": "ClutchPoints: Hawks' CJ McCollum fires back at critics of his take on NBA earnings",
+      "url": "https://clutchpoints.com/nba/atlanta-hawks/hawks-news-cj-mccollum-fires-back-critics-his-take-nba-earnings"
+    },
+    {
+      "title": "Kiplinger: What is the jock tax",
+      "url": "https://www.kiplinger.com/taxes/what-is-the-jock-tax"
+    },
+    {
+      "title": "NBC Sports: Did owners give players a sweetheart deal on paycheck escrow",
+      "url": "https://www.nbcsports.com/nba/news/did-owners-give-players-sweetheart-deal-on-paycheck-escrow"
+    },
+    {
+      "title": "Wikipedia: CJ McCollum",
+      "url": "https://en.wikipedia.org/wiki/CJ_McCollum"
+    }
+  ]
+}
