@@ -1,0 +1,277 @@
+{
+ "check": {
+  "frames": 17,
+  "of": 17,
+  "per_frame": 7.91,
+  "scale": "0.1",
+  "by_shot": {
+   "2": [
+    "idle_hands",
+    "object_cut",
+    "unsupported"
+   ],
+   "3": [
+    "hands_unlevel"
+   ],
+   "4": [
+    "idle_hands",
+    "result_invisible"
+   ],
+   "5": [
+    "idle_hands",
+    "unsupported",
+    "work_hidden"
+   ],
+   "6": [
+    "repeated_shot"
+   ],
+   "8": [
+    "hands_unlevel"
+   ],
+   "9": [
+    "idle_hands",
+    "near_intrusion",
+    "object_cut",
+    "unsupported"
+   ],
+   "10": [
+    "hands_unlevel"
+   ],
+   "11": [
+    "idle_hands",
+    "near_intrusion",
+    "obj_occluded",
+    "object_cut"
+   ],
+   "12": [
+    "repeated_object",
+    "repeated_shot"
+   ],
+   "13": [
+    "floating_prop",
+    "hands_unlevel",
+    "repeated_shot"
+   ],
+   "14": [
+    "idle_hands"
+   ],
+   "15": [
+    "idle_hands",
+    "result_invisible",
+    "unsupported"
+   ],
+   "16": [
+    "repeated_shot"
+   ]
+  },
+  "fails": [
+   {
+    "rule": "idle_hands",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 2,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 3,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 4,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 5,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 5,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "work_hidden",
+    "shot": 5,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 6,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 8,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "near_intrusion",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 9,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 10,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "near_intrusion",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "obj_occluded",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "object_cut",
+    "shot": 11,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_object",
+    "shot": 12,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 12,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "floating_prop",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "hands_unlevel",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 13,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 14,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "idle_hands",
+    "shot": 15,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "result_invisible",
+    "shot": 15,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "unsupported",
+    "shot": 15,
+    "frame": null,
+    "detail": "plan-time preview"
+   },
+   {
+    "rule": "repeated_shot",
+    "shot": 16,
+    "frame": null,
+    "detail": "plan-time preview"
+   }
+  ],
+  "seconds": 123.9
+ },
+ "repaired": [
+  {
+   "shot": 11,
+   "view": [
+    "acthIF",
+    "acthIH"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 0,
+   "view": [
+    "acthIz",
+    "acthID"
+   ],
+   "delta": -1
+  },
+  {
+   "shot": 9,
+   "view": [
+    "acthIk",
+    "acthIj"
+   ],
+   "delta": -1
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/231-hands-fruit-smoothie.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 7 s of 3000 s
+planpix 10 frames: bundle 29.1s, page+frames 83.1s
+planpix 12 frames: bundle 29.2s, page+frames 91.7s
+planpix 12 frames: bundle 29.1s, page+frames 94.2s
+[plan_pix] 17 of 17 shots drawn in 123.9 s: plan-time fails [(2, 'idle_hands'), (2, 'object_cut'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (6, 'repeated_shot'), (8, 'hands_unlevel'), (9, 'idle_hands'), (9, 'near_intrusion'), (9, 'object_cut'), (9, 'unsupported'), (10, 'hands_unlevel'), (11, 'idle_hands'), (11, 'near_intrusion'), (11, 'obj_occluded'), (11, 'object_cut'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'floating_prop'), (13, 'hands_unlevel'), (13, 'repeated_shot'), (14, 'idle_hands'), (15, 'idle_hands'), (15, 'result_invisible'), (15, 'unsupported'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 0.9s, page+frames 259.5s
+planpix 36 frames: bundle 0.8s, page+frames 267.3s
+planpix 36 frames: bundle 0.9s, page+frames 269.1s
+planpix 32 frames: bundle 1.2s, page+frames 156.6s
+planpix 36 frames: bundle 1.3s, page+frames 170.4s
+[plan_pix] repair pass 0: targets [5, 6, 9, 11, 12, 13, 16, 4, 3, 0, 2, 7, 8] (7 failing), 88 candidates asked, 88 drawn, plan fails 8 (8 a shot, est 714 s of 1264 s)
+[plan_pix] pass 0: repaired [0, 11]; plan fails now [(5, 'work_hidden'), (9, 'near_intrusion'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'repeated_shot'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 0.8s, page+frames 252.9s
+planpix 36 frames: bundle 0.7s, page+frames 256.4s
+planpix 36 frames: bundle 0.8s, page+frames 267.5s
+planpix 4 frames: bundle 1.1s, page+frames 34.1s
+planpix 36 frames: bundle 1.2s, page+frames 119.9s
+[plan_pix] repair pass 1: targets [5, 9, 12, 13, 16, 4, 3, 7, 6, 2, 11] (5 failing), 74 candidates asked, 74 drawn, plan fails 6 (8 a shot, est 714 s of 824 s)
+[plan_pix] pass 1: repaired [0, 9, 11]; plan fails now [(5, 'work_hidden'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'repeated_shot'), (16, 'repeated_shot')]
+[budget] plan_pix done: 952 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.4s
+bundle 26.4s
+bundle 28.8s
+still 24 20.2s
+still 13 20.8s
+still 29 20.4s
+still 34 19.6s
+still 65 21.9s
+still 77 22.3s
+still 57 20.8s
+still 105 21.5s
+still 121 19.7s
+still 81 21.1s
+still 144 21.1s
+still 162 21.1s
+still 112 21.5s
+still 182 21.1s
+still 202 20.2s
+still 145 16.6s
+still 226 15.0s
+bundle 5.2s
+bundle 5.5s
+bundle 5.6s
+still 29 20.9s
+still 24 21.1s
+still 29 22.8s
+still 78 19.4s
+still 65 20.4s
+still 77 21.7s
+still 127 18.6s
+still 106 21.7s
+still 125 21.0s
+still 176 21.2s
+still 147 19.6s
+still 173 20.0s
+still 225 14.8s
+still 217 12.4s
+bundle 4.8s
+bundle 5.3s
+bundle 5.4s
+still 29 19.7s
+still 24 19.8s
+still 29 21.9s
+still 78 20.4s
+still 65 19.8s
+still 77 20.9s
+still 127 18.5s
+still 106 20.5s
+still 125 22.4s
+still 176 18.4s
+still 147 19.3s
+still 173 18.9s
+still 225 14.7s
+still 217 10.8s
+bundle 5.0s
+bundle 5.1s
+bundle 5.1s
+still 29 19.8s
+still 24 20.5s
+still 29 20.7s
+still 78 18.2s
+still 65 19.1s
+still 78 20.3s
+still 127 19.1s
+still 106 19.8s
+still 126 20.0s
+still 176 15.3s
+still 174 13.2s
+bundle 3.7s
+bundle 3.7s
+still 18 12.8s
+still 24 13.5s
+still 48 12.6s
+still 65 13.1s
+still 78 12.7s
+still 106 12.7s
+[shot_search] round 0: 17 candidates (17 rendered, 0 cached, 0 failed), unresolved [12, 13, 16]
+[shot_search] round 1: 14 candidates (31 rendered, 0 cached, 0 failed), unresolved [12, 13, 16]
+[shot_search] round 2: 14 candidates (45 rendered, 0 cached, 0 failed), unresolved [12, 13, 16]
+[shot_search] round 3: 11 candidates (56 rendered, 0 cached, 0 failed), unresolved [12, 13]
+[shot_search] joint: partner 8 -> candidate 1: unresolved [12]
+[shot_search] replan 0 skipped: no repeated MID to forbid: the unresolved shots are 12 (insert/blend)
+[shot_search] {"changed": [12, 16], "unresolved": [12], "rounds": 4, "renders": 62, "cached": 0, "failed": 0, "seconds": 480.6, "per_still": 21.4}
+[budget] search done: 1433 s of 3000 s
+bundle 3.0s
+still 5 8.1s
+still 13 8.1s
+still 27 7.8s
+still 34 7.9s
+still 48 8.0s
+still 57 7.8s
+still 73 7.8s
+still 81 8.1s
+still 99 7.9s
+still 112 8.0s
+still 134 8.0s
+still 145 8.1s
+still 167 8.4s
+still 181 8.4s
+still 208 8.6s
+still 222 8.4s
+still 248 7.8s
+still 262 8.1s
+still 288 8.2s
+still 301 8.1s
+still 326 7.7s
+still 339 7.7s
+still 367 8.7s
+still 383 8.6s
+still 415 8.0s
+still 432 7.7s
+still 464 8.4s
+still 480 8.3s
+still 510 7.5s
+still 524 7.5s
+still 551 8.0s
+still 565 8.0s
+still 591 8.1s
+still 605 8.0s
+bundle 2.9s
+still 415 7.7s
+still 432 7.6s
+[verify] shot 12 candidate 0: repeats / fails ['repeated_shot'] (19 s)
+bundle 2.9s
+still 415 7.6s
+still 432 7.5s
+[verify] shot 12 candidate 1: repeats / fails ['repeated_shot'] (19 s)
+bundle 2.9s
+still 415 7.8s
+still 432 7.4s
+[verify] shot 12 candidate 2: repeats / fails ['repeated_shot'] (19 s)
+bundle 2.9s
+still 415 7.8s
+still 432 7.7s
+[verify] shot 12 candidate 3: repeats / fails ['repeated_shot'] (19 s)
+[gates] round 0: fails [('repeated_shot', 12)] -> autofix ['shot 12: work surface -> mat + backdrop -> #fff4e0 + place -> counter, table layout round (a repeated insert: the surround changes, not only the camera)', 'shot 12: verified on a real render, candidate 0 kept (still repeats: best of 4)']
+bundle 2.9s
+still 5 7.9s
+still 13 7.9s
+still 27 7.7s
+still 34 7.9s
+still 48 7.9s
+still 57 8.0s
+still 73 7.8s
+still 81 7.8s
+still 99 8.0s
+still 112 7.9s
+still 134 8.0s
+still 145 7.9s
+still 167 8.0s
+still 181 8.3s
+still 208 8.4s
+still 222 8.2s
+still 248 7.5s
+still 262 7.7s
+still 288 8.1s
+still 301 8.0s
+still 326 7.7s
+still 339 7.7s
+still 367 8.5s
+still 383 8.5s
+still 415 7.7s
+still 432 7.8s
+still 464 8.3s
+still 480 8.3s
+still 510 7.5s
+still 524 7.5s
+still 551 8.8s
+still 565 8.1s
+still 591 8.2s
+still 605 8.3s
+[budget] gate done: 2063 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 415,
+   "detail": "insert shows the same object as the earlier insert of shot 11 (height 0.494 / 0.494 m, width 0.28 / 0.28 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
