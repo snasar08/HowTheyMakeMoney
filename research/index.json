@@ -1,0 +1,65 @@
+{
+  "https://frontofficesports.com/why-pro-athletes-are-saying-their-big-contracts-werent-so-big/": {
+    "file": "pages/88f2e229b609.txt",
+    "fetched_at": "2026-12-12T21:20:16.723248+00:00",
+    "ok": true,
+    "chars": 10679,
+    "status": 200,
+    "final_url": "https://frontofficesports.com/article/why-pro-athletes-are-saying-their-big-contracts-werent-so-big/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://clutchpoints.com/nba/atlanta-hawks/hawks-news-cj-mccollum-fires-back-critics-his-take-nba-earnings": {
+    "file": "pages/55125642cfdb.txt",
+    "fetched_at": "2026-12-12T21:20:17.490103+00:00",
+    "ok": true,
+    "chars": 6992,
+    "status": 200,
+    "final_url": "https://clutchpoints.com/nba/atlanta-hawks/hawks-news-cj-mccollum-fires-back-critics-his-take-nba-earnings",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.kiplinger.com/taxes/what-is-the-jock-tax": {
+    "file": "pages/267ccc9d77e9.txt",
+    "fetched_at": "2026-12-12T21:20:17.988120+00:00",
+    "ok": true,
+    "chars": 12375,
+    "status": 200,
+    "final_url": "https://www.kiplinger.com/taxes/what-is-the-jock-tax",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://africa.espn.com/nba/story/_/id/20715128/nba-player-salaries-take-home-pay": {
+    "file": "pages/10f8183cc188.txt",
+    "fetched_at": "2026-12-12T21:20:18.454930+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://africa.espn.com/nba/story/_/id/20715128/nba-player-salaries-take-home-pay",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.nbcsports.com/nba/news/did-owners-give-players-sweetheart-deal-on-paycheck-escrow": {
+    "file": "pages/1d00dea56588.txt",
+    "fetched_at": "2026-12-12T21:20:18.814676+00:00",
+    "ok": true,
+    "chars": 9715,
+    "status": 200,
+    "final_url": "https://www.nbcsports.com/nba/news/did-owners-give-players-sweetheart-deal-on-paycheck-escrow",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/CJ_McCollum": {
+    "file": "pages/1a4eb5bee7b3.txt",
+    "fetched_at": "2026-12-12T21:20:19.812194+00:00",
+    "ok": true,
+    "chars": 47939,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/CJ_McCollum",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://fadeawayworld.net/nba/atlanta-hawks/cj-mccollum-who-made-280-million-in-nba-feared-going-broke-lived-off-12k-energy-drink-deal": {
+    "file": "pages/f26867010ec2.txt",
+    "fetched_at": "2026-12-12T21:20:20.403085+00:00",
+    "ok": true,
+    "chars": 9425,
+    "status": 200,
+    "final_url": "https://fadeawayworld.net/nba/atlanta-hawks/cj-mccollum-who-made-280-million-in-nba-feared-going-broke-lived-off-12k-energy-drink-deal",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
