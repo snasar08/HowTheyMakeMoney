@@ -342,7 +342,7 @@ def make_plan(script: dict, recorded: dict | None = None) -> dict:
 # ---- afterhour look (Nov 16): the same per-sentence plan as real-3D shots for the AhShort composition ----
 AH_SET = {"throne": "throne", "office": "office", "servers": "lab", "garage": "garage", "stall": "stall", "mine": "field",
           "court": "court", "pitch": "pitch", "diamond": "diamond", "gridiron": "gridiron", "tennis": "tennis", "golf": "golf", "pool": "pool", "gym": "gym", "studio": "studio", "farm": "farm", "store": "store", "stage": "stage", "space": "space", "street": "street", "bridge": "street",
-          "quay": "beach", "road": "track",
+          "quay": "beach", "road": "track", "forest": "forest", "woods": "forest", "treefarm": "forest",
           # Dec 2: kit-built places (kits.ts) and their aliases
           "port": "port", "harbor": "port", "harbour": "port", "dock": "port", "station": "station", "train": "station", "railway": "station",
           "arcade": "arcade", "themepark": "themepark", "theme_park": "themepark", "coaster": "themepark", "suburb": "suburb", "suburbs": "suburb", "oldtown": "oldtown", "old_town": "oldtown", "piazza": "oldtown", "castle": "throne", "palace": "throne"}
@@ -560,6 +560,10 @@ AH_FACTORY_RX = re.compile(r"\b(?:factor(?:y|ies)|assembly lines?|conveyor belts
 AH_KITCHEN_RX = re.compile(r"\b(?:kitchens?|chefs?|cook(?:s|ed|ing)?|cooks'?|michelin|line cooks?|sous[- ]chefs?|frying pans?|stoves?|restaurant kitchens?)\b", re.I)
 AH_MOUNTAIN_RX = re.compile(r"\b(?:mountains?|(?:gold|coal|silver|copper|salt|diamond) mines?|the mines?|mine (?:shafts?|carts?|entrances?)|mining|(?<!bitcoin )(?<!crypto )(?<!coin )miners?|gold rush|gold veins?)\b", re.I)
 
+# Dec 12: Christmas tree farm / forest set (241 tree age): forest, woods, tree farm / lot, Christmas / pine / fir / evergreen trees, planted trees
+AH_FOREST_RX = re.compile(r"\b(?:forests?|woods|woodlands?|rainforests?|tree (?:farms?|lots?)|(?:christmas|xmas|holiday|real|fake|artificial|pine|fir|spruce|evergreen|cut|baby|young) trees?|evergreens?|pines?|firs?|lumberjacks?|"
+                         r"(?<!family )(?<!decision )(?<!phone )(?<!money )(?<!search )(?<!binary )(?<!shade )(?<!palm )(?<!apple )(?<!fruit )trees|plant(?:s|ed|ing)? (?:\w+ ){0,2}trees?)\b", re.I)
+
 
 # Nov 21: ice hockey lines stand on the rink set
 AH_RINK_RX = re.compile(r"\b(?:hockey|nhl|rinks?|pucks?|stanley cups?|oilers|goalies?|slap ?shots?|on the ice|ice rinks?|power plays?|hat tricks?)\b", re.I)
@@ -573,6 +577,8 @@ def ah_scene_set(txt: str) -> str | None:
         return "factory"
     if AH_KITCHEN_RX.search(txt):
         return "kitchen"
+    if AH_FOREST_RX.search(txt):
+        return "forest"
     if AH_MOUNTAIN_RX.search(txt):
         return "mountain"
     return None
@@ -996,7 +1002,7 @@ def ah_dedupe(shots: list, ctx: dict) -> list:
 AH_PLACE_WORDS = {"court": r"court|arena|hardwood|gym\b|garden", "pitch": r"pitch|stadium|field|grass|turf", "stage": r"stage|podium|ceremony|draft|award|concert|spotlight|trophy|champion",
                   "ring": r"ring|wrestl|boxing|fight", "track": r"track|race|sprint", "throne": r"throne|king|crown", "space": r"space|moon|rocket|orbit|mars",
                   "beach": r"beach|sea|ocean|island|yacht", "street": r"street|city|town|road|from [A-Z]", "diner": r"diner|burger|restaurant|food",
-                  "field": r"field|mine|farm", "graveyard": r"grave|dead|died"}
+                  "forest": r"forest|wood|tree|evergreen|pine", "field": r"field|mine|farm", "graveyard": r"grave|dead|died"}
 AH_SPORT_BOUND = {"basketball", "hoop", "soccerball", "football", "goal", "ball", "net", "whistle", "helmet", "boxing", "gloves", "bat", "baseball"}
 AH_ALT_SETS = ["showroom", "office", "boardroom", "mansion", "stall", "stage", "lab"]
 # Nov 18 (085: "The crowd loved him" went to the mansion, "A world record" to a market stall): a repeat moves only to a room
@@ -1033,7 +1039,7 @@ def ah_spread(shots: list, ctx: dict) -> list:
                      or (st == "diamond" and AH_BASEBALL_RX.search(txt))   # a baseball line stays on the field
                      or (st in ("gym", "studio") and ah_room_set(txt) == st)
                      or (st in ("gridiron", "tennis", "golf", "pool") and ah_sport_set(txt, ctx) == st)
-                     or (st in ("rink", "factory", "mountain", "kitchen") and ah_scene_set(txt) == st)
+                     or (st in ("rink", "factory", "mountain", "kitchen", "forest") and ah_scene_set(txt) == st)
                      or (st in ("port", "station", "arcade", "themepark", "suburb", "oldtown") and ah_kit_place(txt) == st)
                      or (st == "store" and (AH_STORE_RX.search(txt) or (AH_SHOP_RX.search(txt) and not AH_SHOP_NEG_RX.search(txt)))) or (st == "farm" and AH_FARM_STRONG_RX.search(txt)))   # a football / tennis line stays on its field (Nov 29 everyday acts: shop lines keep the store set)
         named = bool(re.search(AH_PLACE_WORDS.get(st, r"\b" + re.escape(st) + r"\b"), txt, re.I)) if st in AH_PLACE_WORDS else bool(re.search(r"\b" + re.escape(st) + r"\b", txt, re.I))
@@ -1090,7 +1096,7 @@ AH_FRAME_FAR = ["wide", "wideLow", "ws", "wideR", "wideL"]           # a card si
 AH_FRAME_PLAIN = ["thirdL", "worm", "hi2", "thirdR", "ms", "wideLow", "ots"]
 AH_FRAME_PROPS = ["thirdR", "thirdL", "hi2", "ms", "wide"]
 AH_FRAME_OTS_RX = re.compile(r"\b(laugh\w*|doubt\w*|everyone|everybody|people|friends?|they|nobody|no one|crowd|stare\w*|mock\w*|told|said|asked|think|thought|judge\w*|family|mom|dad|teacher|coach|neighbou?rs?)\b", re.I)
-AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
+AH_TOP_SETS = {"port", "station", "themepark", "suburb", "oldtown", "street", "town", "beach", "stall", "pitch", "diamond", "gridiron", "tennis", "golf", "pool", "farm", "mountain", "forest", "rink", "graveyard", "space", "field", "track"}   # open sky: no ceiling between the lens and the floor
 AH_TOP_RX = re.compile(r"(table|desk|count\w*|deal\w*|stack\w*|pile\w*|cards?|coins?|cash|bills?|pay|paid|spread|sort\w*|shuffl\w*|pack\w*|open\w*)", re.I)
 AH_BYSTANDER = {"laugh": ("laugh", "talk"), "sad": ("smug", "talk"), "shock": ("smile", "stand"), "dazed": ("smug", "stand"), "nervous": ("smug", "talk")}
 
@@ -1184,7 +1190,7 @@ def ah_default_blocked(line: str, thing_names: list, want: str | None, sc: dict,
         return "deal / company / purchase / place the line names"
     if sc.get("brand") and sc.get("beat") in ("logo", "sign"):
         return "brand sign"
-    if ah_scene_set(low) in ("factory", "kitchen", "mountain") or ah_place_set(low) or ah_room_set(low) == "studio":
+    if ah_scene_set(low) in ("factory", "kitchen", "mountain", "forest") or ah_place_set(low) or ah_room_set(low) == "studio":
         return "place the line names"
     if any(str(t) not in AH_DEFAULT_SPORT_THINGS for t in thing_names):
         return "thing the line shows"
