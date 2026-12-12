@@ -1,0 +1,223 @@
+{
+ "id": "262",
+ "slug": "hands-cold-coffee",
+ "company": "Home kitchen",
+ "hook_style": "number",
+ "title_style": "statement",
+ "theme": "clean_navy",
+ "score": 85,
+ "title": "How To Make Cold Coffee At Home",
+ "name_card": "Hands-on: cold coffee",
+ "name_sub": "four steps",
+ "description": "A step-by-step glass of cold coffee: pour strong cooled coffee into a glass, add cold milk, sweeten it with a little honey, and pour it over. No statistics are claimed; this is a method.\n\nSources:\n- Wikipedia: Cold brew coffee https://en.wikipedia.org/wiki/Cold_brew_coffee (general method; no figures used)\n\nOur math: none.\n#shorts #coffee #howtheymakemoney",
+ "tags": [
+  "coffee",
+  "cooking",
+  "how to",
+  "shorts"
+ ],
+ "loop": "So next time you want a cold pick-me-up, remember:",
+ "cta": "Milk or honey? Pick one.",
+ "cta_question": "Milk or honey?",
+ "first_comment": "Milk for me: it makes it smooth. Which team are you?",
+ "hero": {
+  "skin": "8d5524",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "hoodie",
+  "shirt": "2f5d8a",
+  "pants": "2b2f3a",
+  "shoes": "f4f4f4",
+  "chest": "",
+  "trim": "ffffff",
+  "height": 1.0
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Cold brew coffee (general method; no figures used)",
+   "url": "https://en.wikipedia.org/wiki/Cold_brew_coffee"
+  }
+ ],
+ "scenes": [
+  {
+   "narration": "Here is how to make cold coffee, in four easy steps.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f5d8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "serve",
+     "hands": "glass of cold coffee"
+    }
+   ]
+  },
+  {
+   "narration": "Start by pouring strong coffee, cooled down, into a tall glass.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f5d8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "coffee"
+    }
+   ]
+  },
+  {
+   "narration": "Add a splash of cold milk.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f5d8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "milk"
+    }
+   ]
+  },
+  {
+   "narration": "Sweeten it with a little honey.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f5d8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "honey"
+    }
+   ]
+  },
+  {
+   "narration": "Pour the cold coffee into your glass and enjoy.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "kitchen",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "8d5524",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "hoodie",
+     "shirt": "2f5d8a",
+     "pants": "2b2f3a",
+     "shoes": "f4f4f4",
+     "chest": "",
+     "trim": "ffffff",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "mood": "happy",
+     "step": "pour",
+     "hands": "cold coffee"
+    }
+   ]
+  }
+ ],
+ "images": {},
+ "look": "afterhour",
+ "hook_rules": "nov23",
+ "status": "draft",
+ "format": "hands",
+ "visual_style": "lowpoly",
+ "brand": {
+  "name": "COLD BREW CO",
+  "colors": [
+   "#6b4423",
+   "#e8d5b0",
+   "#2f5d8a"
+  ],
+  "props": [
+   "coffee",
+   "books"
+  ],
+  "wall_text": [
+   "COLD BREW CO",
+   "CHILL"
+  ],
+  "hq": "cafe",
+  "centerpiece": "coffee",
+  "hq_details": [
+   "shelves",
+   "window",
+   "posters"
+  ]
+ }
+}
