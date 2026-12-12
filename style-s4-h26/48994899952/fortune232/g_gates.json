@@ -1,0 +1,76 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 5,
+   "frame": 128,
+   "detail": "a forearm shows 1.9 x the hand's size on screen (32% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 5,
+   "frame": 128,
+   "detail": "76% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 12,
+   "frame": 319,
+   "detail": "59% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 176,
+   "detail": "insert looks like the earlier insert of shot 2: object-crop SSIM 0.69 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 11,
+   "frame": 277,
+   "detail": "insert looks like the earlier insert of shot 2: object-crop SSIM 0.48 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 319,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.48 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 361,
+   "detail": "insert looks like the earlier insert of shot 5: object-crop SSIM 0.65 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 225,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.008 / 0.008 m, width 0.27 / 0.27 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 681,
+   "detail": "same composition as shot 10 (looks like shot 10): his head box (-0.14, 0.34, 0.24) vs (0.14, 0.34, 0.21) mirror-folded, camera 6 vs 5 deg up, the same rect table: another size, height, side or table"
+  }
+ ],
+ "summary": {
+  "frames": 40,
+  "shots": 20,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "hands_fails": 9,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 1,
+ "quick": false
+}
