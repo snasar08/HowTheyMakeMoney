@@ -1134,7 +1134,7 @@ const Inner: React.FC = () => {
     }
   }
   if (PROPS().probe && !s.hud && !b.pov3 && f % Math.max(1, (PROPS() as { probeEvery?: number }).probeEvery ?? 1) === 0) {   // Dec 4 render probe: measured on the real scene + final camera of this frame
-    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, tEnd: tl + Math.max(0, s.a + s.n - 1 - f) / 30, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan, scanTo: (s as { scan_to?: number }).scan_to });
+    probeFrame({ frame: f, shot: k, scene, cam: cam as THREE.PerspectiveCamera, hero: b.chars[hi], heroPose: heroPoseNow, tEnd: tl + Math.max(0, s.a + s.n - 1 - f) / 30, poseAt: (tt: number) => { poseAt(tt); if (s.pic && s.pic !== "wide" && s.pic !== "crowd") scene.traverse((o) => { if (o.userData.popup) o.visible = false; }); }, tl, cards: (b.cardMs ?? []) as THREE.Object3D[], insert: !!s.insert, pic: !!s.pic, picKind: s.pic, crowd: !!s.crowd, pins: !!s.act?.pins, scan: !!(s as { scan?: boolean }).scan, trace: !!(s as { trace?: boolean }).trace, scanTo: (s as { scan_to?: number }).scan_to });
   }
   return <><primitive object={b.root} dispose={null} /><primitive object={rig.g} dispose={null} /></>;
 };

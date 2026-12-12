@@ -62,6 +62,18 @@ def pics() -> dict:
     return _pics
 
 
+PIC_DEAD_CLEAN = 0.4      # a picture kind whose measured row is clean (not idle) at less than this share of the act's time steps cannot hold a gate-clean cut: banned for the act
+
+
+def pic_dead(kind: str, pic: str) -> bool:
+    """Dec 12 (L32): the measured picture row of this act x picture kind says idle at most act times (both calibrated variants of the picture camera, OR-ed): a cut of that picture is an idle fail whatever its start (new-topic test 48974605009: tennis / code_screens faces)"""
+    row = (pics().get(kind) or {}).get(pic)
+    if not row:
+        return False
+    ks = [k for k in row if 0.7 - 1e-6 <= float(k) <= 6.5 + 1e-6]
+    return bool(ks) and sum(1 for k in ks if not int(row[k]) & 1) / len(ks) < PIC_DEAD_CLEAN
+
+
 def cam_key(shot: dict) -> list:
     a = shot.get("alt") or {}
     return [round(float(a.get("k", 1.0)), 2), round(float(a.get("yaw") or 0.0), 2), round(float(a.get("dx") or 0.0), 2), round(float(a.get("dy") or 0.0), 2)]
@@ -168,8 +180,8 @@ def errors(shots: list) -> list:
 CAL_AT_KIND = {"sign_at_desk": 50, "slap_card": 50}      # Dec 11 (L23): the acts whose hero walks in from far away are scanned at frame 50 (L21: at frame 2 the picture camera is 1.4 m off him); every other act at CAL_AT
 SEED_ARGS = {"laptop_chart": {"text": "$264M", "text2": "MONEY"}, "paint_banner": {"text": "41st", "text2": "NO. 1"}, "stamp_papers": {"text2": "SIGNED"}}
 CAL_AT = int(os.environ.get("CAL_AT", "2"))      # Dec 11 (L21): the frame the scan is rendered at: the picture camera is framed on the hero AT THAT FRAME, so an act whose hero walks in from far away (sign_at_desk, slap_card) is measured with the camera 1.4 m off him at frame 2 (every hand outside the picture = idle all through). CAL_AT=50 for those
-YAWS = (-0.45, -0.25, 0.0, 0.25, 0.45)
-CAL_CAMS = 6      # Dec 11 (L19): up to this many DIFFERENT act cameras per act are scanned and OR-ed (a hand seen from one side is behind his torso from the other: the gate's idle test counts only SEEN hands, so the table is idle when ANY camera the planner uses sees him idle)
+YAWS = (-0.45, -0.25, 0.0, 0.25, 0.45) if os.environ.get("CAL_YAWS", "on") != "off" else ()
+CAL_CAMS = int(os.environ.get("CAL_CAMS", "6"))      # Dec 11 (L19): up to this many DIFFERENT act cameras per act are scanned and OR-ed (a hand seen from one side is behind his torso from the other: the gate's idle test counts only SEEN hands, so the table is idle when ANY camera the planner uses sees him idle)
 
 
 def calibrate(props_files: list, scale: str = "0.2") -> dict:
@@ -197,6 +209,7 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
     import copy
     mode = os.environ.get("CAL_PICS", "also")      # also (act cameras + picture cameras) | only (picture cameras, the act-camera rows stay) | off
     seeds = [k for k in ("stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model") if k not in kinds and (not only or k in only)]
+    seeds += [k for k in sorted(only) if k not in kinds and k not in seeds]      # Dec 12 (L32): ANY requested act no props use is scanned from the cameras the other acts use (the whole approved library, not only the 4 tuned reels)
     if seeds and base:      # Dec 11 (L23): an act no gate props use yet is scanned from the cameras the other acts use (distinct act cameras of the props)
         s_base = next(s for s in base["ah"]["shots"] if s.get("chars") and (s.get("act") or {}).get("kind") and not (s.get("act") or {}).get("pins") and not s.get("cam") and not s.get("pic") and not s.get("insert"))
         alts, seen_k = [], set()
@@ -225,6 +238,9 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
                 c = copy.deepcopy(s)
                 i = len(shots)
                 c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
+                c["scan_to"] = float(os.environ.get("CAL_SCAN_TO", "6.5"))      # Dec 12 (L32)
+                if os.environ.get("CAL_TRACE"):
+                    c["trace"] = True
                 c["act"] = {x: y for x, y in c["act"].items() if x != "off"}
                 shots.append(c)
                 frames.append(i * 200 + at)
@@ -233,7 +249,7 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
         if mode == "off":
             continue
         for pic in PIC_KINDS:      # the picture cameras (L23): a face picture of an act that never gets one (PIC_NO_FACE) is not measured
-            if _fr.pic_banned(pic, kind):
+            if _fr.pic_banned(pic, kind, static=True):
                 continue
             for tpl in PIC_TEMPLATES[pic]:
                 c = copy.deepcopy(cl[0][2])
@@ -241,6 +257,9 @@ def calibrate(props_files: list, scale: str = "0.2") -> dict:
                 c.pop("alt", None)
                 c.update({"pic": pic, "insert": True, "hit": True, **copy.deepcopy(tpl)})
                 c["a"], c["n"], c["t0"], c["cards"], c["scan"] = i * 200, 200, 0, [], True
+                c["scan_to"] = float(os.environ.get("CAL_SCAN_TO", "6.5"))      # Dec 12 (L32)
+                if os.environ.get("CAL_TRACE"):
+                    c["trace"] = True
                 c["act"] = {x: y for x, y in c["act"].items() if x not in ("off", "zoom", "side", "dim", "zoned")}
                 shots.append(c)
                 frames.append(i * 200 + at)
@@ -298,8 +317,75 @@ def absorb(probes: list, owner: list, okey: list) -> dict:
     return table
 
 
+CAL_S_PER_ACT = 8 * 14.0      # ensure(): ~3 act cameras + 2 variants of each picture kind = 8 stills an act, ~14 s a still on the cloud runner
+
+
+def hero_kinds(shots: list) -> list:
+    """the hero act kinds of a reel's shots (what the idle rule is judged on)"""
+    return sorted({(s.get("act") or {}).get("kind") for s in shots if s.get("chars") and (s.get("act") or {}).get("kind") and not (s.get("act") or {}).get("pins")} - {None})
+
+
+def missing(shots: list) -> list:
+    """Dec 12 (L32, new-topic test 48974605009: osaka / dolly / kelly = 61 idle frames, 38 of them on tennis / sign_contract / code_screens, acts act_motion had never measured): the hero acts of this reel with NO row in the table or no
+    picture rows (a table without them has no opinion = the planner cannot avoid an idle window of a new person's act)"""
+    t, pc = load(), pics()
+    return [k for k in hero_kinds(shots) if k not in t or k not in pc]
+
+
+def clear_caches() -> None:
+    _cache.clear()
+    _cams.clear()
+    _pics.clear()
+
+
+def ensure(props_file: str, deadline: float | None = None, out_prefix: str | None = None, cams_n: int = 3) -> dict:
+    """measure the hero acts of this reel the tables lack, with the real renderer (the cloud gate job calls it first, like BUILD B21's calibrate_auto: a new person's acts are measured, never planned blind).
+    An act that does not fit before `deadline` (epoch s) is skipped and reported; the tables are reloaded afterwards. Returns {"need": [...], "done": [...], "skipped": [...], "seconds": s}"""
+    import time
+    t0 = time.time()
+    pj = json.loads(Path(props_file).read_text(encoding="utf-8"))
+    need = missing(pj["ah"]["shots"])
+    rep: dict = {"need": need, "done": [], "skipped": [], "seconds": 0}
+    if not need:
+        return rep
+    take = []
+    for k in need:
+        if deadline is not None and t0 + CAL_S_PER_ACT * (len(take) + 1) > deadline:
+            rep["skipped"].append(k)
+        else:
+            take.append(k)
+    if take:
+        saved = {k: os.environ.get(k) for k in ("ACT_KINDS", "CAL_CAMS", "CAL_YAWS", "CAL_PICS")}
+        os.environ.update({"ACT_KINDS": ",".join(take), "CAL_CAMS": str(cams_n), "CAL_YAWS": "off", "CAL_PICS": "also"})
+        try:
+            calibrate([props_file])
+            rep["done"] = take
+        except BaseException as e:  # noqa: BLE001  (a failed render must not stop the gate: the act stays unmeasured)
+            rep["skipped"] += take
+            rep["error"] = f"{type(e).__name__}: {str(e)[:200]}"
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        clear_caches()
+    rep["seconds"] = round(time.time() - t0)
+    if out_prefix:      # the job output: the measured tables (commit them to the branch and the next run starts calibrated)
+        import shutil
+        for f in (TABLE, CAMS_TABLE, PICS_TABLE):
+            try:
+                shutil.copyfile(f, f"{out_prefix}{f.name}")
+            except OSError:
+                pass
+        Path(f"{out_prefix}act_calib.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    return rep
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "calibrate":
+    if len(sys.argv) > 2 and sys.argv[1] == "ensure":
+        print(json.dumps(ensure(sys.argv[2]), indent=1))
+    elif len(sys.argv) > 2 and sys.argv[1] == "calibrate":
         t = calibrate(sys.argv[2:])
         print({k: "".join(str(v[x]) for x in sorted(v, key=float)) for k, v in t.items()})
     else:

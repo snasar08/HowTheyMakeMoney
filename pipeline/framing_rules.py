@@ -169,9 +169,14 @@ def pic_cam_bad(s: dict) -> bool:
 PIC_NO_MID = ("stack_boxes", "sort_records", "build_model", "sign_at_desk", "count_cash", "paint_banner", "raise_trophy", "slap_card")      # Dec 11 (L25, exact camera sweep of oprah 6 over all 6 mid cameras x both mirror sides: slap_card mid is clean only 23 - 30% of the act time, the board stands 0.9 m beside him and a tight mid frame holds him or the board, never his slapping hand; wide 61 - 91%); Dec 11 (L24, picture-camera calibration: count_cash mid = idle ALL 5.9 s, the bill-counting hands sit at desk level under the chin / over the big face line; raise_trophy mid = idle 1.1 s runs, the pump is overhead above the tracked frame (re-measured with the pump lowered to 2.0 m: still idle, so the mid stays banned; the wide picture measures clean); paint_banner mid: its banner stands 0.6 - 1.4 m to his side, outside a tracked mid frame); Dec 11 (L16: a pin map / a ranking board stands 0.9 m beside him, a mid close-up holds him OR the board, and its fit snapped every mid variant to one camera = act_type_repeat taylor 10; the wide + face pictures stay). Dec 11 (L15, cloud 48784326267 jokic 13 no_person): a SEATED work act (the paper lies on the desk beside him, 1 m or more off his centre) has no mid close-up: a k 0.45 mid (about 1 m of the scene across the frame) holds him OR the paper, trucking to the paper slid him out of the frame, and keeping him in leaves sit_idle. Its wide holds both (messi 1), its face picture shows him faced to the lens
 
 
-def pic_banned(ptype, kind) -> bool:
+def pic_banned(ptype, kind, static: bool = False) -> bool:
     """a picture type the act must never get: a face picture of PIC_NO_FACE acts, a wide / mid / face / crowd picture of PIC_NO_PIC acts, ANY prop picture (Dec 12 L26, oprah 15 / jokic 6 / messi 6, 16: a close-up of a trophy on its cabinet with nobody in the frame: every LIVE cut shows him), a MID picture of a pair act (Dec 11 L15, oprah 13 hero_tiny 39 < 55: a pair picture keeps k >= PAIR_K_MIN so both bodies fit, a mid close-up needs the hero at >= 55% of the frame - the two cannot both hold; the pair is filmed by its wide / its own camera)"""
-    return ptype == "prop" or (ptype == "face" and kind in PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in PIC_NO_PIC) or (ptype == "mid" and (kind in PAIR_ACTS or kind in PIC_NO_MID))
+    if ptype == "prop" or (ptype == "face" and kind in PIC_NO_FACE) or (ptype in ("wide", "mid", "face", "crowd") and kind in PIC_NO_PIC) or (ptype == "mid" and (kind in PAIR_ACTS or kind in PIC_NO_MID)):
+        return True
+    if static or ptype not in ("wide", "mid", "face"):
+        return False
+    from . import act_motion      # Dec 12 (L32): a picture the act's MEASURED motion table calls idle for most of the act (a chest-up face frame hides the swing, a mid frame loses the hand) is never planned for ANY act: no hand-kept PIC_NO_* list to forget for a new person's act
+    return act_motion.pic_dead(kind, ptype)
 
 
 ACT_SIDE_TOLD = ("raise_trophy",)      # Dec 12 (L26): acts whose own-camera cuts from OPPOSITE sides of him count as two different shot types (they have no other type to alternate with)

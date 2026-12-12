@@ -4,6 +4,7 @@ Stills only: no voice / TTS (the props carry the shot timings), no upload, no po
 Exit code is always 0 when the job RAN (the verdict is in <prefix>gates.json); 2 only when the job file is bad.
 Several reels (Dec 10, parallel cloud gates): {"reels": [{"name": "a", "props": "...", "frames": "auto", ...}, ...], "prefix": "gate_out/g_", "frames": "auto", "rounds": 1, "quick": false}
   top-level keys are the defaults of every reel; a reel may override props / prefix / frames / rounds / quick; "name" defaults to the props file name. The single-reel format above is one reel.
+Dec 12 (L32): {"calibrate": false} turns the automatic act_motion calibration of a reel's unmeasured hero acts off (default on; pipeline/act_motion.ensure, 30% of the job budget at most).
 Dec 11 (L25): {"scan_fix": false} turns the exact act-time scan + repair (pipeline/scan_fix.py) off (default on).
 Job time (Dec 11, LIVE): {"plan_pix": false} turns the plan-time pixel check off (default on: pipeline/shot_search.px_check -> <prefix>plan.json). {"budget_min": 32} - the render search (run_live) stops when its next chunk of candidates plus the confirm render would pass the budget (the worst shots are served first, the best plan so far stays), RENDER_SLOTS (set by the workflow, 3) = parallel
   stills.mjs processes for the search AND the confirm render. The log prints [budget] lines with the time each phase took.
@@ -81,6 +82,14 @@ def main() -> int:
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
+    if job.get("calibrate", True):      # Dec 12 (L32, ported from BUILD B21 calibrate_auto): the hero acts of this reel that act_motion never measured are measured FIRST, with the same renderer (the tables are the job output <prefix>act_motion*.json), so the planner never plans a new person's acts blind
+        try:
+            from pipeline import act_motion as am
+            rep = am.ensure(props, deadline=T0 + budget * 0.3, out_prefix=prefix)
+            print("[act_motion]", json.dumps(rep), flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"[act_motion] ensure skipped: {type(e).__name__}: {e}", flush=True)
+        tick("act calibration done")
     if job.get("search"):      # Dec 10 (LIVE IT): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
         from pipeline import shot_search as ss
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
