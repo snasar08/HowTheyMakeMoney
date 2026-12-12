@@ -144,7 +144,11 @@ TEXT_EDGE = 0.94      # NDC: the gate's text box must be inside +-1; keep 6% of 
 # included) and wants it inside +-FACE_X (0.82) sideways and fully in the frame. These boxes are the partner's head zone relative to heroAt (x0, x1, y0, y1, z) over the whole act: hand_disc's clerk (x 1.3, right arm up to x 1.9 / y 2.2 for the cheer), high_five's mate
 # (walks in from x 1.8 to 0.95, hand up at x 0.2 / y 2.15). Only acts whose partner IS the point are here: the other act people (cut_ribbon's fans, staff_in's designers) stay hidden by noBystanders.
 ACT_PEOPLE = {"hand_disc": [(0.95, 2.0, 1.4, 2.3, -0.45)],
-              "high_five": [(0.15, 1.45, 1.45, 2.2, -0.45)]}
+              "high_five": [(0.5, 1.3, 1.45, 2.2, -0.45)]}
+# Dec 11 (B13, ikea230 shot 22 + spotify231 shot 19: face_cut 1 on every high_five although the mate's HEAD sat at NDC 0.5): the gate takes the TOP 30% of the person's whole AABB (probe.faceCutChars) and that box spans the person's full width
+# (both arms: measured 0.58 m either side of his root, z -1.05..+0.15 around heroAt), not just the head. The mate WALKS in from x 1.8 to 0.95 in 0.5 s (acts/build.ts high_five), so the box depends on the act time of each gate frame:
+# t = (int(n * frac) + t0) / 30 + act.off, exactly the renderer's clock (Ah.tsx tl). Measured: root x 1.04 -> bb x 0.45..1.62, y 1.47..2.11 (NDC x1 1.03 > 0.82 = cut).
+ACT_PEOPLE_AABB = {"high_five": {"x": lambda t: 1.25 - 0.45 * min(1.0, max(0.0, t) / 0.5), "half": 0.6, "y": (1.45, 2.2), "z": (-1.05, 0.15)}}
 FACE_X = 0.80      # NDC sideways limit of a partner's head zone (probe.FACE_MARGIN 0.82 less a hair); the top / bottom limit is the frame (0.96)
 
 
@@ -176,6 +180,16 @@ def act_text_ok(s: dict) -> bool:
                     x, y, zz = facemap._ndc(pos, look, fov, (at[0] + px, at[1] + py, at[2] + z))
                     if zz <= 0 or abs(x) > FACE_X or abs(y) > 0.96:
                         return False
+        bb = ACT_PEOPLE_AABB.get(kind)
+        if bb:      # the gate's person box (see ACT_PEOPLE_AABB): the act time of THIS gate frame decides where the walking partner is
+            t = (int(int(s.get("n") or 0) * f) + int(s.get("t0") or 0)) / 30.0 + float((s.get("act") or {}).get("off") or 0.0)
+            cx = bb["x"](t)
+            for px in (cx - bb["half"], cx + bb["half"]):
+                for py in bb["y"]:
+                    for pz in bb["z"]:
+                        x, y, zz = facemap._ndc(pos, look, fov, (at[0] + px, at[1] + py, at[2] + pz))
+                        if zz <= 0 or abs(x) > FACE_X or abs(y) > 0.96:
+                            return False
     return True
 
 

@@ -292,7 +292,7 @@ const carry_in: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   const CAP = 0.95, capY = (y: number) => Math.max(-CAP, Math.min(CAP, y));      // face gate: his face never turns more than ~55 deg from the lens (a sideways shuffle with the piece, not a walk away)
   const yawW = capY(sgn * CAP), yawR = capY(Math.atan2(F.x - D.x, F.z - D.z));
   const homeRot = cp ? cp.g.rotation.y : 0;
-  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 1.05 / W, 0.55 / H);      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about a metre wide and half a metre high
+  const EX = cp ? cp.x1 - cp.x0 : 1, EZ = cp ? cp.z1 - cp.z0 : 1, W = Math.max(0.2, EX, EZ), H = cp ? Math.max(0.2, cp.y1) : 1, sc = Math.min(1, 0.85 / W, 0.45 / H);      // Dec 11 (nintendo229 / ikea230 shot 1: the carried top / sofa was a big white shape across his body, 10.9% of the frame): an armful, about 0.85 m wide and 0.45 m high (Dec 11, ikea230 shot 2: the carried armchair at 1.05 m covered 9.5% of the frame in front of his legs = 4 occlusion fails, the gate stays at 8%: it is a smaller armful)
   // Dec 10 (eye check: the carried desk / board read as a thin sliver): the piece is turned so its LONG side faces the lens while he walks past in profile (its long axis runs along his heading), and held far enough ahead that his body does not hide it
   const turn = EX >= EZ ? -PI / 2 : 0, ahead = 0.62 + 0.3 * W * sc, SIDE = Math.max(0.2, Math.min(EX, EZ));
   if (cp) cp.carried = true;
@@ -379,15 +379,15 @@ const high_five: ActDef = { pose: "walk", view: "actm", build(c): ActRun {
   return { tick(t) {
     const he = ex(t, HE), k = seg(t, 0, TW), pose = t < TW ? "walk" : "stand";
     hero.set(t, pose, he); mate.set(t + 0.4, "stand", ex(t, [[0, "smile"], [TH, "laugh"]]));
-    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.9, k) - 0.2;
-    mate.root.position.x = c.heroAt[0] + mix(1.8, 0.95, k);
+    hero.root.position.set(c.heroAt[0] + mix(-1.6, -0.55, k), c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9)) * 0.08 : 0), c.heroAt[2]); hero.root.rotation.y = mix(PI / 2, 0.5, k) - 0.2;      // (Dec 11, B13: ends 0.3 rad (was 0.7) off the lens: the lenses that keep the mate's whole box in frame (framing.ACT_PEOPLE_AABB) are the far ones, his face must still read from them)
+    mate.root.position.x = c.heroAt[0] + mix(1.25, 0.8, k);      // Dec 11 (B13): he walks in from 1.25 to 0.8 (was 1.8 to 0.95): the gate's person box (both arms, 0.6 m either side of his root) then fits a normal lens at the gate frames (framing.ACT_PEOPLE_AABB)
     const up = seg(t, TW - 0.3, TH), hit = t > TH ? Math.sin((t - TH) * 16) * 0.05 * Math.max(0, 1 - (t - TH) * 1.5) : 0;
     // Dec 11 (hand measure in his body frame: 0.13 m / 0.6 s at the dips of this act): after the slap the raised hand keeps waving with the cheer (about 0.12 m a stroke) and his free fist pumps at the chest, never a held pose
     const cheer = t > TH + 0.4 ? Math.sin((t - TH) * 9) : 0;
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(-0.04 + hit, 0.12 * cheer, 0.1 * cheer))), up), [1, -0.6, -0.2]);
     armW(hero, "l", lerpV(rest(hero, "l", -0.3, 0.2), world(c, new Vec(-0.3, 1.35 + 0.22 * Math.sin((t - TH) * 9 + 1.6), 0.4)), seg(t, TH, TH + 0.4)), [-1, -0.6, -0.1]);
     armW(mate, "l", lerpV(rest(mate, "l", -0.35, 0.2), world(c, HIGH.clone().add(new Vec(0.04 - hit, 0, 0))), up), [-1, -0.6, -0.2]);
-    armW(mate, "r", world(c, new Vec(1.45, 0.95, -0.2)), [1, -0.6, 0]);
+    armW(mate, "r", world(c, new Vec(mate.root.position.x - c.heroAt[0] + 0.45, 0.95, -0.2)), [1, -0.6, 0]);      // (his free hand rests 0.45 m beside him, on the desk top: it travels with him, never past the box the gate measures)
     mate.root.position.y = c.heroAt[1] + (t > TH ? Math.abs(Math.sin((t - TH) * 9 + 1)) * 0.08 : 0);
     star(t - TH); star2(t - TH - 0.25);
     return { pose, t, expr: he };
@@ -588,7 +588,7 @@ const show_product: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   if (!ins) { const stand = productStand(kind, A, D); stand.position.set(sd > 0 ? 0.75 : -1.45, 0, 0.05); stand.rotation.y = -0.25 * sd; G.add(stand); }
   // insert: a lone cartridge is drawn big; the wide tablet is held upright to use the tall frame
   const SC = ins ? ({ prod_cartridge: 2.7, prod_tablet: 2.05, prod_fleet: 1.9, prod_console: 2.0 } as Record<string, number>)[kind] ?? 2.6 : 2.1, port = false, it = productItem(kind, A, D); it.userData.ins = ins; it.scale.set(SC, SC * TALL, SC); if (ins && kind === "prod_console") it.userData.padDrop = 0.03;   // Dec 7 insert: the console is seen above, the two wired pads (cords) are held in the hands below it
-  const TILT = ins && kind === "prod_console" ? 0.42 : ins && kind === "prod_fleet" ? 0.12 : 0.1; it.userData.product = true; G.add(it);
+  const TILT = ins && kind === "prod_console" ? 0.42 : kind === "prod_console" ? 0.36 : ins && kind === "prod_fleet" ? 0.12 : 0.1;      // Dec 11 (B13, nintendo229 shot 7, edge_on_slab 46%): the console held in the ACT shot at 0.1 rad is a flat bar to a chest-level lens (the gate wants its face turned > 10 deg): 0.36 rad (21 deg) leans its top toward the lens it.userData.product = true; G.add(it);
   const shelfTick = ins ? (_t: number) => {} : actShelf(G, A, D);
   let cen: THREE.Vector3 | undefined;
   return { tick(t) {

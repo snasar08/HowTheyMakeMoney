@@ -291,7 +291,7 @@ def root_of(s: dict, sp) -> tuple[float, float]:
 
 
 # the hero's facing (root.rotation.y, rad) in each build-room act (acts/build.ts); show_product turns him 0.45 rad TOWARD the product's side = away from the camera: -0.45 for a camera on his right (alt.yaw >= 0), +0.45 on his left
-ACT_FACE = {"type_code": 0.5, "point_map": 0.55, "watch_counter": 0.5, "hand_disc": 0.5, "push_button": 0.55, "sand_wood": 0.5, "mould_bricks": 0.5, "eat_bite": 0.6, "hang_sign": 0.5, "place_model": 0.55, "staff_in": 0.6, "cut_ribbon": 0.35, "play_game": 0.3, "cash_cart": 0.65, "high_five": 0.95}      # Dec 10 (cloud 48588032593: back_only on cash_cart / high_five shots, the planner had no model for them): cash_cart faces 0.75 -> 0.6 rad (Dec 10: steering the cart three-quarter to the lens, was PI / 2 - 0.6 .. -0.2 = a back to the far side), high_five PI / 2 - 0.2 -> 0.7 rad; the probed frames sit at its middle
+ACT_FACE = {"type_code": 0.5, "point_map": 0.55, "watch_counter": 0.5, "hand_disc": 0.5, "push_button": 0.55, "sand_wood": 0.5, "mould_bricks": 0.5, "eat_bite": 0.6, "hang_sign": 0.5, "place_model": 0.55, "staff_in": 0.6, "cut_ribbon": 0.35, "play_game": 0.3, "cash_cart": 0.65, "high_five": 0.5}      # Dec 10 (cloud 48588032593: back_only on cash_cart / high_five shots, the planner had no model for them): cash_cart faces 0.75 -> 0.6 rad (Dec 10: steering the cart three-quarter to the lens, was PI / 2 - 0.6 .. -0.2 = a back to the far side), high_five PI / 2 - 0.2 -> 0.7 rad; the probed frames sit at its middle
 MOUTH_FWD = 0.4      # how far in front of his root (along his facing) hero.mouth() sits: fitted on the Nintendo tt52 / tt53 probes (tests/test_framing.py)
 
 

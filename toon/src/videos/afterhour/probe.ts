@@ -123,7 +123,8 @@ export function probeFrame(p: ProbeIn) {
     out.face = { ang: +(Math.acos(Math.max(-1, Math.min(1, f.dot(c2)))) * 180 / Math.PI).toFixed(0), fl: +fl.toFixed(3) }; }
   // ---- occluders: any visible mesh nearer than the hero whose screen box covers > 8% of the frame and overlaps the hero box
   const heroSet = new Set<THREE.Object3D>(); hero.root.traverse((o) => heroSet.add(o));
-  const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number }[] = [];
+  const heroDist = cam.position.distanceTo(heroBox.getCenter(new THREE.Vector3())), occ: { name: string; area: number; dist: number; path?: string }[] = [];
+  const ancestry = (o: THREE.Object3D) => { const a: string[] = []; for (let q: THREE.Object3D | null = o; q && a.length < 8; q = q.parent) a.push(q.name || q.type); const w = o.getWorldPosition(new THREE.Vector3()); return (a.join(" < ") + " @" + [w.x, w.y, w.z].map((v) => v.toFixed(1)).join(",")).slice(0, 160); };
   const cardSet = new Set<THREE.Object3D>(p.cards);
   scene.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || heroSet.has(o) || !visibleChain(o) || cardSet.has(o)) return;
@@ -138,7 +139,7 @@ export function probeFrame(p: ProbeIn) {
     const nb = ndcBox(bb, cam); if (!nb.front) return;
     const w = Math.max(0, Math.min(1, nb.x1) - Math.max(-1, nb.x0)), h = Math.max(0, Math.min(1, nb.y1) - Math.max(-1, nb.y0)), area = (w * h) / 4;
     if (area < 0.08) return;
-    if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2) });
+    if (nb.x0 < hb.x1 && nb.x1 > hb.x0 && nb.y0 < hb.y1 && nb.y1 > hb.y0) occ.push({ name: (m.name || m.parent?.name || m.geometry?.type || "mesh").toString().slice(0, 24), area: +area.toFixed(3), dist: +near.toFixed(2), path: ancestry(o) });      // (path: the named ancestors, so a gate line says WHICH piece covers him)
   });
   out.occluders = occ.sort((a, b) => b.area - a.area).slice(0, 4);
   // ---- sit with no seat: a sitting hero needs a mesh whose top is near his hip, right under him

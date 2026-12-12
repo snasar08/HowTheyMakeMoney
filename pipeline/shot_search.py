@@ -668,6 +668,38 @@ class BuildGate:
         return fails, worst
 
 
+def _partners(self, i: int, rec: dict, earlier: list, margin: float = 0.05) -> list:
+    """Dec 11 (B13, ported from HANDS H14 HandsGate.partners; ikea230 14 vs 13 = 0.66, spotify231 10 vs 8 = 0.61, nintendo229 14 vs 12 = 0.49 stayed after the repair): the earlier shots this preview REALLY looks like, not only the 2 nearest ones. The gate compares a shot with the previous 2
+    (repeated_shot), the previous 4 hero shots (same_zone) and the previous 3 mids (same_framing): of the earlier previews within 4 shots those whose middle frame scores within `margin` of the target (the gate's own SSIM, card masked), the most alike first; then the mids whose head box is
+    within 1.5 x the gate's same_framing window of this one. -> shot indices, nearest the problem first"""
+    from . import quality_gates as qg
+    from . import repeat_check as rc
+    rec, earlier = self.view(rec), [self.view(e) for e in earlier if 0 < i - e["i"] <= rc.ZONE_LOOKBACK]
+    out: list = []
+    try:
+        items, _z = self._items(earlier + [rec])
+        a = rc._gray(items[-1][1], items[-1][2])
+        for it in items[:-1]:
+            if it[3] is None or items[-1][3] is None:
+                b = rc._gray(it[1], it[2])
+                out.append((rc.ssim(a[0], b[0], ~(a[1] | b[1])), it[0]))
+        got = [j for s_, j in sorted(out, reverse=True) if s_ >= self.target - margin]
+        if rec["kind"] == "mid":
+            h = qg.shot_heads([dict(p, shot=0) for p in rec["probes"]]).get(0)
+            for e in earlier:
+                if e["kind"] != "mid" or e["i"] in got:
+                    continue
+                h2 = qg.shot_heads([dict(p, shot=0) for p in e["probes"]]).get(0)
+                if h and h2 and qg.framing_distance(h, h2) <= FRAMING_MARGIN * 1.5:
+                    got.append(e["i"])
+        return got
+    except Exception:  # noqa: BLE001
+        return []
+
+
+BuildGate.partners = _partners
+
+
 def _joint_fails(self, rec: dict, later: list) -> list:
     """Dec 11 (the joint check, ported from LIVE f0f121fe): the rules a candidate for shot i breaks together with the planner's picks of the shots AFTER it (measured in round 0), as (rule, later shot) pairs:
     same_framing against the next 3 hero shots (the gate compares every shot with the 3 before it; the tight windows) and repeated_shot against the next 2 shots' middle frames (inserts included)"""
@@ -941,9 +973,15 @@ def _px_repair(shots: list, plan: dict, rep: dict, orig: list, slots: int, dl, p
         if not bad:
             break
         partners = []
-        for b in bad:      # (the shots a failing shot is compared with: the 2 before it, nearest first, at most 8: a partner costs ~5 s of lens maths and 24 preview frames)
-            for j in range(b - 1, max(-1, b - 3), -1):
-                if j not in bad and j not in partners and len(partners) < 8:
+        for b in bad:      # (the shots a failing shot is compared with, at most 8: a partner costs ~5 s of lens maths and 24 preview frames)
+            like: list = []
+            if hasattr(gate, "partners") and b in rep["pv"]:      # Dec 11 (B13, from HANDS H14): the earlier shots its preview REALLY looks like come first (the gate's SSIM within 0.05 of the target, same_framing's near heads), then the 2 nearest
+                try:
+                    like = list(gate.partners(b, pp.record(b, shots[b], rep["pv"][b]), [pp.record(j, shots[j], rep["pv"][j]) for j in sorted(rep["pv"]) if j < b and rep["pv"].get(j)]))
+                except Exception:  # noqa: BLE001
+                    like = []
+            for j in like[:2] + list(range(b - 1, max(-1, b - 3), -1)):
+                if 0 <= j < len(shots) and j not in bad and j not in partners and len(partners) < 8:
                     partners.append(j)
         targets = bad + partners
         left = None if dl is None else dl - time.time() - 8.0
