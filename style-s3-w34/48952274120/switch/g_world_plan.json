@@ -1,0 +1,135 @@
+{
+ "unsolvable": [
+  {
+   "part": 11,
+   "shot": 11,
+   "kind": "act",
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 104
+  },
+  {
+   "part": 12,
+   "shot": 12,
+   "kind": "act",
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "ending_presenting"
+   ],
+   "tried": 82
+  }
+ ],
+ "phase": {
+  "0": 0.6,
+  "1": 1.8,
+  "2": 0.0,
+  "3": 0.0,
+  "4": 0.0,
+  "5": 2.4,
+  "6": 0.0,
+  "7": 0.0
+ },
+ "demoted": [
+  {
+   "part": 5,
+   "shot": 5,
+   "line": 2,
+   "pic": "thing:satellite",
+   "rules": [
+    "body_covered",
+    "face_covered",
+    "payoff_small",
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 11,
+   "shot": 11,
+   "line": 5,
+   "pic": "earth",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 0,
+   "shot": 0,
+   "line": 0,
+   "pic": "stack",
+   "rules": [
+    "wide_unreadable"
+   ]
+  },
+  {
+   "part": 14,
+   "shot": 14,
+   "line": 7,
+   "pic": "pile",
+   "rules": [
+    "back_view"
+   ]
+  }
+ ],
+ "inserted": [
+  {
+   "part": 15,
+   "shot": 15,
+   "line": 7
+  }
+ ],
+ "final_fails": [],
+ "px_scores": {
+  "0": [
+   0.0,
+   null
+  ],
+  "1": [
+   0.24,
+   0
+  ],
+  "3": [
+   0.0,
+   null
+  ],
+  "4": [
+   0.27,
+   1
+  ],
+  "5": [
+   0.26,
+   1
+  ],
+  "6": [
+   0.1,
+   5
+  ],
+  "8": [
+   0.16,
+   0
+  ],
+  "9": [
+   0.16,
+   0
+  ],
+  "10": [
+   0.27,
+   5
+  ],
+  "13": [
+   0.26,
+   1
+  ],
+  "14": [
+   0.27,
+   1
+  ]
+ },
+ "repeat_risk": {},
+ "inserts": "left to the render gate",
+ "runs": 36,
+ "ok": false
+}
