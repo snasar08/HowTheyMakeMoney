@@ -1,0 +1,277 @@
+{
+  "id": "241",
+  "slug": "whatif-christmas-tree-age",
+  "company": "Christmas Tree Farms",
+  "format": "whatif",
+  "length_test": "short",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "score": 88,
+  "title": "Why Your Christmas Tree Is 7 Years Old",
+  "name_card": "Christmas Trees",
+  "name_sub": "farm to living room",
+  "angle": "Shows that a Christmas tree's price was set by what farmers planted years earlier: a whatif on planting your own tree today (ready in 2033) reveals the long lag behind the 2008 recession and today's tree lot.",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "description": "A real Christmas tree is a crop with a long wait: producing a marketable tree can take seven to 10 years (Penn State, 2025), and on average it takes seven years to grow one (Fox Business, citing the National Christmas Tree Association). Between 25 and 30 million real trees are sold in the United States every year (Fox Business, citing NCTA). When the Great Recession hit in 2008 and 2009, growers planted fewer trees, and a decade later supply was tighter (CNN, 2019). Our math: 2026 plus 7 years of growing = 2033, if you planted a tree today. This is a what-if about planting one tree; the farm story is simplified. This year's real tree supply has stayed steady and growers expect prices to hold (ABC News, 2026).\n\nSources:\n- CNN: Why are fewer Christmas trees growing in the US? Blame the Great Recession\n- Fox Business: Christmas trees by the numbers\n- Penn State: Choosing a real Christmas tree\n- ABC News: Real Christmas tree prices expected to stay steady\n\nNot financial advice.\n\n#shorts #christmastree #whatif #howtheymakemoney",
+  "tags": [
+    "christmas tree",
+    "tree farm",
+    "whatif",
+    "shorts"
+  ],
+  "images": {},
+  "loop": "So next time you pick a tree, remember:",
+  "cta": "Real tree or fake tree?",
+  "cta_question": "Real tree or fake tree?",
+  "first_comment": "Real tree for me: it took about 7 years to grow. Real tree or fake tree? 👇",
+  "hero": {
+    "skin": "d9a577",
+    "hair": "short",
+    "hair_color": "2a1d14",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "2e7d32",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "trim": "ffffff",
+    "height": 1.0
+  },
+  "motif": {
+    "thing": "shovel",
+    "plant": 1
+  },
+  "scenes": [
+    {
+      "narration": "A tree's price is never set in December. But a farmer planted it, about seven years ago.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "farm",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2e7d32",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "farm",
+          "mood": "shock",
+          "things": [
+            "tree"
+          ],
+          "view": "face"
+        },
+        {
+          "place": "farm",
+          "mood": "calm",
+          "things": [
+            "shovel"
+          ],
+          "action": "dig",
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "Now Americans buy 25 to 30 million real trees a year.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 30,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2e7d32",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "excited",
+          "things": [
+            "tree"
+          ],
+          "crowd": 120,
+          "card": {
+            "text": "25-30 MILLION",
+            "kind": "screen",
+            "sub": "REAL TREES A YEAR"
+          },
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "But in 2008, farmers planted fewer trees. So supply got tight years later.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2e7d32",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "sad",
+          "card": {
+            "text": "2008",
+            "kind": "flip",
+            "sub": "YEAR"
+          },
+          "things": [
+            "arrowdown"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "farm",
+          "mood": "nervous",
+          "things": [
+            "tree",
+            "chart"
+          ],
+          "view": "face"
+        }
+      ]
+    },
+    {
+      "narration": "Yet what if you planted one today? You'd decorate it in 2033.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "mansion",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2e7d32",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "mansion",
+          "mood": "excited",
+          "things": [
+            "tree",
+            "shovel"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "card": {
+            "text": "2033",
+            "kind": "flip",
+            "sub": "YEAR"
+          },
+          "view": "face"
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "So tonight's price was set years ago, by a farmer's shovel.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "farm",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "d9a577",
+          "hair": "short",
+          "hair_color": "2a1d14",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "2e7d32",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "trim": "ffffff",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "farm",
+          "mood": "proud",
+          "things": [
+            "shovel",
+            "tree"
+          ],
+          "view": "wide"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "CNN: Why are fewer Christmas trees growing in the US? Blame the Great Recession",
+      "url": "https://www.cnn.com/2019/12/02/us/christmas-tree-shortage-demand-supply-trnd"
+    },
+    {
+      "title": "Fox Business: Christmas trees by the numbers",
+      "url": "https://www.foxbusiness.com/lifestyle/25-30-million-christmas-trees-cut-down-annually-displayed-homes-businesses-across-us"
+    },
+    {
+      "title": "Penn State: Choosing a real Christmas tree",
+      "url": "https://www.psu.edu/news/agricultural-sciences/story/choosing-real-christmas-tree-extension-expert-gives-tips-selection-care"
+    },
+    {
+      "title": "ABC News: Real Christmas tree prices expected to stay steady",
+      "url": "https://abcnews.com/GMA/Living/prices-real-christmas-trees-expected-stay-steady-holiday/story?id=138386931"
+    }
+  ],
+  "outlier": {
+    "url": "https://www.foxbusiness.com/lifestyle/25-30-million-christmas-trees-cut-down-annually-displayed-homes-businesses-across-us",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour"
+}
