@@ -1,6 +1,18 @@
 {
  "reels": [
   {
+   "name": "redbull",
+   "props": "ci/gate_props/redbull.json"
+  },
+  {
+   "name": "switch",
+   "props": "ci/gate_props/switch.json"
+  },
+  {
+   "name": "mms",
+   "props": "ci/gate_props/mms.json"
+  },
+  {
    "name": "hersheys",
    "props": "ci/gate_props/hersheys.json"
   },

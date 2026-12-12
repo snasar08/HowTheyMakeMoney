@@ -196,11 +196,11 @@ def world_theme(script: dict) -> dict:
 PART_ACTS = {"rocket": "ride", "plane": "ride", "yacht": "ride", "car": "ride", "truck": "ride", "bus": "ride", "satellite": "tour", "factory": "tour", "stadium": "tour", "house": "tour",
              "eiffeltower": "tour", "rollercoaster": "tour", "fountain": "tour", "horse": "tour", "tv": "use", "robot": "use", "chart": "use", "console": "use", "controller": "use",
              "phone": "use", "laptop": "use", "clock": "use", "chip": "use", "gpu": "use", "pizza": "eat", "burger": "eat", "trophy": "show", "crown": "show", "goldbar": "show",
-             "handheld": "play", "moon": "hop", "mountain": "tour"}
+             "handheld": "play", "moon": "stack", "mountain": "tour"}
 PROCEDURAL = {"handheld", "moon", "mountain"}
 SKIN_TONES = ["#f1c9a5", "#e0ac84", "#c68a5e", "#a86b45", "#8d5a3b", "#6f4428", "#563420", "#f6d7b9"]
 THING_NAMES = set(PART_ACTS)
-ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "hop": "bound across it"}
+ACT_VERB = {"ride": "ride it", "tour": "walk past it", "use": "use it", "eat": "eat it", "show": "hold it up", "play": "play it", "stack": "stack it up toward it"}
 PART_CAM = {"moon": (8.5, 14.0), "rocket": (8.0, 12.0), "mountain": (8.0, 9.0)}      # (R, focus height): the camera TILTS UP for the sky Moon / the rocket line (focus above the hero, who stays in the lower frame)
 PIECE_HO = {"earth": 7.0, "ringearth": 8.5, "pile": 6.5, "line": 4.5, "stack": 5.0, "thing": 5.0, "moon": 7.0}   # how far the hero stands from the pad centre, on the CAMERA side (worldpic.ts)
 DH = {"push": (20.0, 13.5), "orbit": (16.0, 16.0), "pullout": (13.5, 20.0), "fly": (16.0, 16.0)}   # camera-to-HERO distance (m) at the start / end of each move: the hero is 30-45% of the frame in EVERY act shot (no wides)
@@ -282,7 +282,7 @@ def _label(entry: dict, text: str) -> str:
 
 
 # ---- piece table: camera radius R, focus height ch (the TS set-pieces in worldpic.ts are built to these sizes) and the hero's verb on it
-PIECES = {"earth": (8.0, 7.5, "unroll the tape"), "ringearth": (9.0, 7.5, "run the ring"), "pile": (10.0, 4.0, "climb the pile"), "line": (9.0, 4.5, "run along the row"),
+PIECES = {"earth": (8.0, 7.5, "lay them end to end"), "ringearth": (9.0, 7.5, "run the ring"), "pile": (10.0, 4.0, "climb the pile"), "line": (9.0, 4.5, "run along the row"),
           "stack": (9.0, 8.0, "climb the tower"), "thing": (8.0, 4.0, "")}
 SPACING, HERO_H, FOV = 44.0, 4.9, 44.0
 LABEL_MAX = 22

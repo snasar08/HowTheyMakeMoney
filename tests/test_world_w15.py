@@ -28,5 +28,5 @@ def test_w18_work_shown_at_the_start_reel_in_both_hands_wide_floor_and_head_fit(
     PR = (ROOT / "toon/src/videos/afterhour/probe.ts").read_text(encoding="utf-8")
     QG = (ROOT / "pipeline/quality_gates.py").read_text(encoding="utf-8")
     assert "out.gapNow" in PR and 'p.get("gapNow")' in QG and "WIDE_HERO_FLOOR = 24.0" in QG
-    assert "hv.lerp(dv, 0.5)" in SRC and "reel.scale.setScalar(1.5)" in SRC      # measuring: the reel is held in both hands
+    assert "workRowAt(" in SRC and "reel.scale.setScalar" not in SRC      # w37: a distance line is LAID OUT in the story prop (the reel / tape stroll is gone)
     assert "for (const sx of [-1.5, 1.5])" in SRC and "workSpots(A, B, phi)" in SRC      # w25: the crate / tower stand where his hands land (was: supply crate 1.4 from the pickup stand)

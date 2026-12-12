@@ -212,8 +212,8 @@ const truckIn = (g: THREE.Group, x1: number, z: number) => { const t = makeThing
   g.add(o); return { o, x1, th: t }; };
 
 // ---- the PARTS registry (round 3): every named thing has a part AND a matching act (python PART_ACTS mirrors this table; a test keeps both equal).
-const PART_ACTS: Record<string, string> = {"rocket":"ride","plane":"ride","yacht":"ride","car":"ride","truck":"ride","bus":"ride","satellite":"tour","factory":"tour","stadium":"tour","house":"tour","eiffeltower":"tour","rollercoaster":"tour","fountain":"tour","horse":"tour","tv":"use","robot":"use","chart":"use","console":"use","controller":"use","phone":"use","laptop":"use","clock":"use","chip":"use","gpu":"use","pizza":"eat","burger":"eat","trophy":"show","crown":"show","goldbar":"show","handheld":"play","moon":"hop","mountain":"tour"};
-const ACT_POSE: Record<string, string> = { ride: "walk_up", tour: "walk_up", use: "type", eat: "eat", show: "walk_up", play: "type", hop: "jump" };   // round 6: never the arm-out "presenting" pose (gate pose_idle / arms_out): he walks toward the thing looking UP at it
+const PART_ACTS: Record<string, string> = {"rocket":"ride","plane":"ride","yacht":"ride","car":"ride","truck":"ride","bus":"ride","satellite":"tour","factory":"tour","stadium":"tour","house":"tour","eiffeltower":"tour","rollercoaster":"tour","fountain":"tour","horse":"tour","tv":"use","robot":"use","chart":"use","console":"use","controller":"use","phone":"use","laptop":"use","clock":"use","chip":"use","gpu":"use","pizza":"eat","burger":"eat","trophy":"show","crown":"show","goldbar":"show","handheld":"play","moon":"stack","mountain":"tour"};
+const ACT_POSE: Record<string, string> = { ride: "walk_up", tour: "walk_up", use: "type", eat: "eat", show: "walk_up", play: "type", stack: "walk_up" };   // round 6: never the arm-out "presenting" pose (gate pose_idle / arms_out): he walks toward the thing looking UP at it
 /** walks to and fro along the screen-lateral axis in front of the piece, pointing at it with the arm on the piece's side (never stands, never arms spread) */
 const patrol = (phi: number, ho: number, A: number, t: number, w = 0.55): Hero => {
   const u = A * Math.sin(w * t), dk = Math.max(-1, Math.min(1, Math.cos(w * t) * 3));
@@ -283,6 +283,19 @@ const workStackAt = (g: THREE.Group, th: WTheme, phi: number, A: V3, B: V3) => {
   let last = carryCycle(0, A, B, phi);
   return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return withReach(last, Math.min(maxN, 1 + (last.c % 3)), mh); }, tick: () => { const n = Math.min(maxN, 1 + (last.c % 3) + (last.placed ? 1 : 0)); minis.forEach((p, k) => { p.visible = k < n; }); }, tools: [heap, ...minis] as THREE.Object3D[] };
 };
+/** Dec 12 w37 (crayola w36 sheet, the distance lines: he stood holding a reel / a box with a tape, then jumped arms-out): a DISTANCE is laid out in the story's own prop, end to end. He picks a copy off the supply crate, carries it and lays it at the START of a row that runs along the ground
+ *  to the pad's edge (the copies already laid lie lengthwise, touching); the copy in his hands goes down at that end (it shows from the moment it is set down). The row is the line's picture (it runs off to the side of the frame), his hands are on a copy at every phase (pickup / carry / place) like every other work piece */
+const workRowAt = (g: THREE.Group, th: WTheme, phi: number, A: V3, B: V3) => {
+  const { S, K } = workSpots(A, B, phi), heap = new THREE.Group(), near: THREE.Group[] = [], mh = propH(th.prop, th.cols) * HELD_K, pitch = mh * 1.06, U = F(phi, 1, 0), NEAR = 1;
+  heap.position.set(S[0], 0, S[2]); g.add(heap); heapAt(th.prop, th, 2, 1.3).children.slice().forEach((c) => heap.add(c));
+  const lie = (p: THREE.Group, x: number, z: number) => { p.scale.setScalar(HELD_K); p.rotation.set(0, phi, PI / 2); p.position.set(0, 0, 0); p.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(p), c = bb.getCenter(new THREE.Vector3()); p.position.set(x - c.x, 0.05 - bb.min.y, z - c.z); g.add(p); };
+  for (let k = 0; k < 14; k++) {
+    const x = K[0] + U[0] * k * pitch, z = K[2] + U[2] * k * pitch; if (Math.hypot(x, z) > PAD_R - 1.2) break;      // the row ends at the pad's edge (nothing hangs in the air)
+    const p = unit(th.prop, th.cols, k + 5, 1.2, true); lie(p, x, z); if (k < NEAR) near.push(p);
+  }
+  let last = carryCycle(0, A, B, phi);
+  return { heroAt: (t: number): Hero => { last = carryCycle(t, A, B, phi); return withReach(last, 0, mh); }, tick: () => { near.forEach((p) => { p.visible = last.placed; }); }, tools: [heap, ...near] as THREE.Object3D[] };
+};
 const PROP_H: Record<string, number> = { brick: 0.6, can: 1.3, donut: 0.62, candy: 0.27, cookie: 0.5, coin: 1.0, card: 1.25, box: 0.84, gpu: 0.8, crayon: 1.0, bottle: 1.24 };
 /** Dec 11 w18: the layer height of a STACKED copy (scale 1): the table value, else the measured height of the flat copy (a console is ~0.6, not 1.0: no gaps / overlaps in a column) */
 const _phc: Record<string, number> = {};
@@ -328,11 +341,15 @@ const handheld: Proc = (th) => {
 };
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
 /** the Moon: a grey cratered ball; the hero bounds across the foreground in low gravity while the delivery (the story's prop) drifts down onto it */
-const moonPart: Proc = (th) => {
+const moonPart: Proc = (th, _i, ln) => {
   const g = new THREE.Group(), pr = th.prop, fl: THREE.Group[] = []; for (let k = 0; k < 4; k++) { const p = unit(pr, th.cols, 0, 1.2); p.scale.setScalar(1.6); g.add(p); fl.push(p); }
   const bx0 = -Math.sin(MOON_BEARING), bz0 = -Math.cos(MOON_BEARING);   // the delivery streams up toward the Moon in the SKY (worldpic: skyBody), the camera tilts up to it
-  return { g, act: "hop", main: [g], wide: { c: [0, 14, -6], hw: 22, hh: 26 }, detail: { c: [0, 3, 0], d: 12 }, heroAt: (t, tl, phi, ho) => { const a = phi + Math.sin(t * 0.5) * 0.35; return { pos: at(a, ho, Math.abs(Math.sin(t * 2.4)) * 3.2), face: a + 0.4, pose: "jump" }; },
-    tick: (t, tl) => fl.forEach((p, k) => { const u = (tl * 0.35 + k / 4) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 14 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }) };
+  // Dec 12 w37 (crayola w36 sheet, "384,400 KM to the Moon": he jumped arms-out, head under the caption, the Moon a smudge): the distance is a TOWER of the story's prop climbing from the pad toward the Moon (leaning that way, the camera tilts up to it) and he BUILDS it:
+  // picks a copy off the supply crate, carries it and sets it on the tower's foot (workStack), never a jump / bound. Finishing act (last line of the Short): the tower is complete and he sets the last copy on it
+  const tw = towerOf(th, 46, true); tw.g.position.set(-2.5, 0, -3); g.add(tw.g);
+  const ws = workStack(g, th, ln.phiL ?? 0.8, -3.4, 0.8, clamp(ln.ho ?? 6, 5.2, 7));
+  return { g, act: "stack", main: [g], wide: { c: [0, 14, -6], hw: 22, hh: 26 }, detail: { c: [0, 3, 0], d: 12 }, heroAt: (t) => ws.heroAt(t), tools: ws.tools,
+    tick: (t, tl) => { ws.tick(); fl.forEach((p, k) => { const u = (tl * 0.35 + k / 4) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 14 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }); } };
 };
 /** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
 /** a snow-capped mountain (26 m, whole peak visible, flag on the summit) with a tower of the story's own prop beside it, taller than the peak: the level line from the summit shows who wins */
@@ -387,24 +404,15 @@ const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
       const wc = F(phi, Ht / 2, 3, cyH + 0.5);
       wide = { c: [wc[0], wc[1], wc[2]] as V3, hw: Re + Ht / 2 + 3.2, hh: Re + 1.2 }; omain = [e, tl]; if (ln.label) omain.push(refLabel(g, ln.label, U[0] * (Re + Ht * 0.5 * cT), cyH + Ht * 0.5 * sT + 2.4, U[2] * (Re + Ht * 0.5 * cT), 1.5)); oq = { obj: tl, h: Ht, w: 0.2, at: [0, 0, 0], ref: dp, lab };
     }
-    if (base === "earth") {   // the hero walks round the planet unrolling a yellow measuring tape: a tape runs from his hand to the equator, a ring grows behind him
-      const tapeMat = glowMat("#ffd23f", 1.3), ring = ms(g, new THREE.TorusGeometry(Re * 1.03, 0.16, 8, 72, PI * 2), tapeMat, 0, cyH, 0); ring.rotation.x = PI / 2;
-      // round 10 (unsupported): the tape no longer hangs from his hand up to the globe (a rope in mid-air). He carries the REEL in his hands (it follows his real hand) and the tape lies on the ground, pegged at the globe's foot: both ends are held / resting.
-      const line = cy(g, 0.12, 0.12, 1, new THREE.MeshToonMaterial({ color: "#ff7a1a" }), 0, 0, 0, 6); line.userData.rope = true; line.name = "tape";
-      const reel = new THREE.Group(); bx(reel, 0.7, 0.7, 0.45, T("#ffd23f"), 0, 0, 0); cy(reel, 0.26, 0.26, 0.5, T("#2b2f37"), 0, 0, 0, 10).rotation.x = PI / 2; reel.userData.tool = true; g.add(reel);
-      const peg = cy(g, 0.12, 0.3, 0.5, T("#ff7a1a"), 0, 0.25, 0, 6); peg.name = "peg";
-      const hv = new THREE.Vector3(), pv = new THREE.Vector3(), dv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-      return { g, act: "measure_tape", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: [reel], heroAt: (t, tl, ph, ho) => measureWalk(phi, ho, 0.6, t),
-        post: (hero, grp) => { hero.root.updateMatrixWorld(true); hero.hand("r").getWorldPosition(hv); hero.hand("l").getWorldPosition(dv); hv.lerp(dv, 0.5); { const rs = hero.root.getWorldScale(dv).y; hv.y += 0.02 * rs; } grp.worldToLocal(hv); reel.position.copy(hv); reel.scale.setScalar(1.5);      // Dec 11 w18 (switch w17 shot 12: the reel hung small at his side, hands down = no work visible): he holds it in BOTH hands in front of the chest, 1.5x, like a carried brick (below the chin)      // Dec 11 w16 (redbull orbit mid: the reel sat in front of his face): held low at his side (0.22 hero units down, 0.12 out to his right: still within the presenting gate's 0.25 reach), never between the lens and his face
-           reel.rotation.y = hero.root.rotation.y;
-          const a = Math.atan2(hv.x, hv.z); peg.position.set(Math.sin(a) * 2.4, 0.25, Math.cos(a) * 2.4); pv.copy(peg.position); pv.y = 0.3; dv.copy(hv).sub(pv); const L = Math.max(0.01, dv.length());
-          line.position.copy(pv).addScaledVector(dv, 0.5); line.scale.y = L; line.quaternion.setFromUnitVectors(up, dv.normalize()); } };
+    if (orb) {   // Dec 12 w37 (crayola w36: he stood holding a reel with a tape): the orbit view's tower line IS the distance; he lays the story's prop end to end along the ground (workRowAt) toward it, hands on a copy at every phase
+      const wsO = workRowAt(g, th, phi, F(phi, -3.2, clamp(ln.ho ?? 6, 5.2, 7)), F(phi, 0.6, clamp(ln.ho ?? 6, 5.2, 7)));
+      return { g, act: "lay_row", main: omain, q: oq ?? { obj: e, h: 2 * Re, w: Re, at: [0, 0, 0] }, wide, detail, tools: wsO.tools, heroAt: (t) => wsO.heroAt(t), tick: () => wsO.tick() };
     }
     const nr = ln.variant >= 4 ? 2 : 1, rings: THREE.Group[] = [], tilts: number[] = [];
     for (let r = 0; r < nr; r++) { const tl = nr === 1 ? 0.3 : (r - 1.5) * 0.5 + 0.3, rr = ringOf(pr, th, Re * (1.5 + r * 0.2), 26 + r * 4, 1.25, r); rr.g.rotation.x = tl; rr.g.position.y = cyH; g.add(rr.g); rings.push(rr.pr); tilts.push(tl); }
     // Dec 11 (w8, cloud 48752237604: redbull ringearth lines presenting + back_view + head_edge at every act phase, 6 work-rule fails a phase, the planner burnt its 30% time budget on them): the arc stroll (walk_up pose, hands on nothing, face
     // swinging with the arc) is no work. He works the ring's story prop like every other piece: picks a can off a heap beside the planet, carries it and stacks it (workStack: pickup / carry / place), a short 3.8 m path so the wide frames it
-    const ws = workStack(g, th, phi, -3.2, 0.6, clamp(ln.ho ?? 6, 5.2, 7));
+    const ws = base === "earth" ? workRowAt(g, th, phi, F(phi, -3.2, clamp(ln.ho ?? 6, 5.2, 7)), F(phi, 0.6, clamp(ln.ho ?? 6, 5.2, 7))) : workStack(g, th, phi, -3.2, 0.6, clamp(ln.ho ?? 6, 5.2, 7));      // Dec 12 w37: a globe line = he lays the prop end to end (the ring of copies round the globe is that row grown); the ring line keeps the stack
     return { g, act: "walk_ring", main: [e], wide, detail, heroAt: (t) => ws.heroAt(t), tools: ws.tools,
       tick: (t) => { ws.tick(); rings.forEach((p, k) => { p.rotation.y = t * 0.25 * (k % 2 ? -1 : 1) + k; }); } };
   }
@@ -691,7 +699,7 @@ const makeCore = (w: WorldFull): Core => {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8, hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); return hq.pose === "pickup" || (hq.pose === "place" && (hq.reach ?? 9) < 1.0); }),
         dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
       const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
-      from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0) + clookUp * d, H[2] + sz];
+      from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.2 * d : 0) + clookUp * d, H[2] + sz];
       // Dec 11 w26 (mms w25 shots 8 / 12, switch 0: the head sat at x 0.49 carrying and 0.78-0.87 bending to place / pick up, face_cut + head_edge): the lens trucks sideways with the HEAD's lean (smoothed over +-0.45 s so it glides, never a jump at the pose change), the head stays where it was
       { let lat = 0; for (let k = -3; k <= 3; k++) { const tk = Math.max(0, tl + 0.15 * k), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); lat += (leanFwd(hq) - 0.3) * (Math.sin(hq.face) * Math.cos(ph) - Math.cos(hq.face) * Math.sin(ph)) / 7; }
         const tx = 0.9 * lat * Math.cos(ph), tz = -0.9 * lat * Math.sin(ph); from = [from[0] + tx, from[1], from[2] + tz]; look = [look[0] + tx, look[1], look[2] + tz]; }
