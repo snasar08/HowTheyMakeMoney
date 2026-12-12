@@ -1,0 +1,47 @@
+{
+  "https://www.ncaa.com/news/football/article/2026-12-07/2026-heisman-trophy-finalists-dampier-lopez-mensah-smith-named-top-four": {
+    "file": "pages/fe0a650aefc5.txt",
+    "fetched_at": "2026-12-12T16:24:05.036344+00:00",
+    "ok": true,
+    "chars": 8896,
+    "status": 200,
+    "final_url": "https://www.ncaa.com/news/football/article/2026-12-07/2026-heisman-trophy-finalists-dampier-lopez-mensah-smith-named-top-four",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Heisman_Trophy": {
+    "file": "pages/db4694e65472.txt",
+    "fetched_at": "2026-12-12T16:24:05.567368+00:00",
+    "ok": true,
+    "chars": 38296,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Heisman_Trophy",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Name,_image,_and_likeness": {
+    "file": "pages/34db74817cf8.txt",
+    "fetched_at": "2026-12-12T16:24:05.966668+00:00",
+    "ok": true,
+    "chars": 34980,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Name,_image,_and_likeness",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Jeremiah_Smith_(American_football)": {
+    "file": "pages/1c7bfe05c505.txt",
+    "fetched_at": "2026-12-12T16:24:06.369025+00:00",
+    "ok": true,
+    "chars": 32611,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Jeremiah_Smith_(American_football)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.on3.com/nil/rankings/player/nil-100/": {
+    "file": "pages/20d6f15af144.txt",
+    "fetched_at": "2026-12-12T16:24:06.731424+00:00",
+    "ok": true,
+    "chars": 11675,
+    "status": 200,
+    "final_url": "https://www.on3.com/nil/rankings/player/nil-valuations/",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
