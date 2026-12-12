@@ -1,0 +1,116 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hero_idle",
+   "shot": 14,
+   "frame": 726,
+   "detail": "limb 0 / travel 0.916: no action"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 24.3,
+  "hero_pct_median": 36.9,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 0,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 1,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 0,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 0,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.893,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "ssim_best": {
+  "1": [
+   0.08,
+   0
+  ],
+  "2": [
+   0.17,
+   0
+  ],
+  "3": [
+   0.12,
+   0
+  ],
+  "4": [
+   0.13,
+   3
+  ],
+  "5": [
+   0.3,
+   2
+  ],
+  "6": [
+   0.23,
+   5
+  ],
+  "7": [
+   0.36,
+   1
+  ],
+  "8": [
+   0.26,
+   0
+  ],
+  "9": [
+   0.35,
+   8
+  ],
+  "10": [
+   0.34,
+   7
+  ],
+  "11": [
+   0.23,
+   2
+  ],
+  "12": [
+   0.29,
+   10
+  ],
+  "13": [
+   0.33,
+   9
+  ],
+  "14": [
+   0.21,
+   6
+  ]
+ },
+ "round": 0,
+ "quick": false,
+ "reused": 22,
+ "rendered": 8
+}
