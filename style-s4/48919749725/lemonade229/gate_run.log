@@ -1,0 +1,226 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/229-hands-lemonade.json: planned with the current planner (17 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 9 s of 3000 s
+planpix 10 frames: bundle 29.2s, page+frames 103.8s
+planpix 12 frames: bundle 30.0s, page+frames 111.9s
+planpix 12 frames: bundle 30.0s, page+frames 113.0s
+[plan_pix] 17 of 17 shots drawn in 143.5 s: plan-time fails [(2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'near_intrusion'), (4, 'result_invisible'), (5, 'idle_hands'), (5, 'unsupported'), (5, 'work_hidden'), (7, 'hands_unlevel'), (8, 'face_covered'), (8, 'idle_hands'), (8, 'near_intrusion'), (9, 'idle_hands'), (9, 'work_hidden'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'obj_occluded'), (10, 'object_cut'), (11, 'hands_unlevel'), (11, 'result_invisible'), (12, 'repeated_shot'), (13, 'face_covered'), (13, 'idle_hands'), (14, 'idle_hands'), (14, 'obj_small'), (14, 'object_cut'), (14, 'product_generic'), (15, 'forearm_long'), (15, 'obj_small'), (15, 'object_cut'), (15, 'repeated_setup'), (16, 'hands_unlevel'), (16, 'repeated_shot')]
+planpix 36 frames: bundle 0.9s, page+frames 305.6s
+planpix 36 frames: bundle 0.9s, page+frames 311.3s
+planpix 36 frames: bundle 0.9s, page+frames 313.2s
+planpix 36 frames: bundle 1.3s, page+frames 120.8s
+[plan_pix] repair pass 0: targets [4, 5, 8, 9, 10, 12, 15, 16, 3, 1, 7, 6, 2, 11] (8 failing), 72 candidates asked, 72 drawn, plan fails 8 (8 a shot, est 714 s of 1242 s)
+[plan_pix] pass 0: repaired [10, 15]; plan fails now [(4, 'near_intrusion'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (12, 'repeated_shot'), (16, 'repeated_shot')]
+planpix 20 frames: bundle 0.9s, page+frames 183.5s
+planpix 24 frames: bundle 0.9s, page+frames 207.7s
+planpix 24 frames: bundle 0.9s, page+frames 208.9s
+[plan_pix] repair pass 1: targets [4, 5, 8, 9, 12, 16, 3, 1, 7, 11, 13] (6 failing), 34 candidates asked, 34 drawn, plan fails 6 (8 a shot, est 303 s of 805 s)
+[plan_pix] pass 1: repaired [10, 15]; plan fails now [(4, 'near_intrusion'), (5, 'work_hidden'), (8, 'near_intrusion'), (9, 'work_hidden'), (12, 'repeated_shot'), (16, 'repeated_shot')]
+[budget] plan_pix done: 802 s of 3000 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 27.5s
+bundle 27.8s
+bundle 27.9s
+still 13 21.3s
+still 11 25.1s
+still 15 25.8s
+still 36 22.9s
+still 30 23.7s
+still 41 23.4s
+still 59 26.6s
+still 67 24.1s
+still 49 25.4s
+still 82 22.1s
+still 91 25.6s
+still 68 25.2s
+still 105 27.5s
+still 91 26.8s
+still 113 27.1s
+still 126 28.4s
+still 117 25.1s
+still 135 24.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 29.2s
+bundle 30.1s
+bundle 30.2s
+still 13 24.0s
+still 28 24.1s
+still 15 25.5s
+still 76 20.6s
+still 35 26.2s
+still 57 25.3s
+still 124 23.7s
+still 59 24.4s
+still 110 23.9s
+still 172 22.8s
+still 85 26.2s
+still 163 26.1s
+still 220 28.2s
+still 111 25.8s
+still 216 28.3s
+still 268 27.1s
+still 137 25.9s
+still 266 25.8s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 30.9s
+bundle 34.4s
+bundle 27.0s
+still 26 23.7s
+still 28 24.9s
+still 28 27.1s
+still 76 22.6s
+still 70 28.5s
+still 76 26.9s
+still 124 26.3s
+still 114 24.5s
+still 124 24.8s
+still 172 24.7s
+still 158 23.0s
+still 172 24.4s
+still 220 25.0s
+still 202 25.5s
+still 218 23.9s
+still 246 24.2s
+still 268 26.0s
+still 262 26.3s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 26.1s
+bundle 30.6s
+bundle 30.3s
+still 26 23.7s
+still 22 25.4s
+still 22 25.5s
+still 59 23.1s
+still 88 25.6s
+still 59 25.6s
+still 96 23.1s
+still 162 25.6s
+still 96 26.3s
+still 133 24.2s
+still 236 26.4s
+still 133 25.9s
+still 170 26.4s
+still 170 24.2s
+still 310 27.2s
+still 207 24.1s
+still 207 27.1s
+still 362 26.2s
+bundle 22.0s
+still 22 9.8s
+still 59 10.2s
+still 96 10.8s
+still 133 10.3s
+still 170 10.6s
+still 207 10.9s
+bundle 4.1s
+bundle 4.2s
+still 22 17.5s
+still 44 17.6s
+still 118 10.0s
+still 170 9.9s
+[shot_search] round 0: 78 candidates (78 rendered, 0 cached, 0 failed), unresolved [12, 16]
+[shot_search] round 1: 4 candidates (82 rendered, 0 cached, 0 failed), unresolved [12, 16]
+[shot_search] {"changed": [], "unresolved": [12, 16], "rounds": 2, "renders": 82, "cached": 0, "failed": 0, "seconds": 852.0, "per_still": 28.5}
+[budget] search done: 1654 s of 3000 s
+bundle 3.4s
+still 5 9.0s
+still 13 9.1s
+still 27 10.6s
+still 34 10.5s
+still 48 11.0s
+still 57 11.0s
+still 73 9.9s
+still 81 10.0s
+still 96 10.0s
+still 105 10.1s
+still 129 10.7s
+still 147 10.3s
+still 181 11.0s
+still 197 10.7s
+still 229 10.6s
+still 245 10.6s
+still 277 10.2s
+still 293 10.3s
+still 325 9.9s
+still 341 10.1s
+still 372 9.9s
+still 387 9.7s
+still 416 9.5s
+still 431 9.6s
+still 467 10.1s
+still 493 10.3s
+still 532 10.3s
+still 545 10.3s
+still 569 10.1s
+still 582 10.2s
+still 606 9.7s
+still 619 10.1s
+still 643 11.0s
+still 656 10.9s
+[gates] round 0: fails [('repeated_shot', 12)] -> autofix ['shot 12: table layout -> rect (same place + table look + side as another mid)']
+bundle 3.5s
+still 5 9.1s
+still 13 9.2s
+still 27 10.9s
+still 34 10.7s
+still 48 11.3s
+still 57 11.2s
+still 73 10.5s
+still 81 10.5s
+still 96 10.3s
+still 105 9.9s
+still 129 10.2s
+still 147 10.5s
+still 181 10.4s
+still 197 10.6s
+still 229 10.7s
+still 245 10.5s
+still 277 10.3s
+still 293 10.5s
+still 325 10.2s
+still 341 9.9s
+still 372 9.6s
+still 387 9.8s
+still 416 9.7s
+still 431 9.8s
+still 467 10.2s
+still 493 9.9s
+still 532 10.2s
+still 545 10.6s
+still 569 10.4s
+still 582 10.3s
+still 606 9.8s
+still 619 9.6s
+still 643 10.6s
+still 656 10.0s
+[budget] gate done: 2358 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 34,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 467,
+   "detail": "looks like shot 1: SSIM 0.50 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  }
+ ],
+ "summary": {
+  "frames": 34,
+  "shots": 17,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 1,
+  "jersey_colour_warnings": 0
+ }
+}
