@@ -37,31 +37,31 @@
   },
   "https://www.mlb.com/news/mlb-free-agent-signings-2026-2027": {
     "file": "pages/c2d297598821.txt",
-    "fetched_at": "2026-12-12T16:35:44.659144+00:00",
+    "fetched_at": "2026-12-12T16:37:20.027766+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.cbssports.com/mlb/news/mlb-free-agency-tracker/": {
     "file": "pages/8e4367becdb6.txt",
-    "fetched_at": "2026-12-12T16:35:45.468845+00:00",
+    "fetched_at": "2026-12-12T16:37:20.794347+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.mlbtraderumors.com/2026/12/mlbpa-sets-lockout-stipends-for-players.html": {
     "file": "pages/21866db15bcb.txt",
-    "fetched_at": "2026-12-12T16:35:45.885977+00:00",
+    "fetched_at": "2026-12-12T16:37:21.146446+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.mlbtraderumors.com/2026/12/twins-sign-taj-bradley-to-five-year-extension.html": {
     "file": "pages/f615d090ef7f.txt",
-    "fetched_at": "2026-12-12T16:35:46.356344+00:00",
+    "fetched_at": "2026-12-12T16:37:21.675245+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.mlbtraderumors.com/2026/11/mets-sign-tarik-skubal.html": {
     "file": "pages/5be0d1aed7b6.txt",
-    "fetched_at": "2026-12-12T16:35:46.842321+00:00",
+    "fetched_at": "2026-12-12T16:37:22.189383+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -94,7 +94,7 @@
   },
   "https://en.wikipedia.org/wiki/2026%E2%80%9327_Major_League_Baseball_lockout": {
     "file": "pages/2baecada3ff9.txt",
-    "fetched_at": "2026-12-12T16:35:49.288345+00:00",
+    "fetched_at": "2026-12-12T16:37:22.747583+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
@@ -132,6 +132,105 @@
     "chars": 8311,
     "status": 200,
     "final_url": "https://www.mlb.com/mets/news/tarik-skubal-mets-contract",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.foxsports.com/articles/mlb/mlb-lockout-could-cost-scherzer-$232k-daily-cole-$193k": {
+    "file": "pages/2e58fb7b3a98.txt",
+    "fetched_at": "2026-12-12T16:37:23.250139+00:00",
+    "ok": true,
+    "chars": 7082,
+    "status": 200,
+    "final_url": "https://www.foxsports.com/articles/mlb/mlb-lockout-could-cost-scherzer-$232k-daily-cole-$193k",
+    "content_type": "text/html;charset=utf-8"
+  },
+  "https://tsn.ca/mlb/article/report-mlbpa-to-start-stipend-payments-amid-lockout-n1-50682472/": {
+    "file": "pages/f00a6a4b77ff.txt",
+    "fetched_at": "2026-12-12T16:37:24.322685+00:00",
+    "ok": true,
+    "chars": 7960,
+    "status": 200,
+    "final_url": "https://www.tsn.ca:443/mlb/article/report-mlbpa-to-start-stipend-payments-amid-lockout-n1-50682472/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://dodgerblue.com/mlb-players-association-stipends-from-war-chest-can-last-through-2028/2026/12/04/": {
+    "file": "pages/74715a0f199f.txt",
+    "fetched_at": "2026-12-12T16:37:27.432564+00:00",
+    "ok": true,
+    "chars": 7114,
+    "status": 200,
+    "final_url": "https://dodgerblue.com/mlb-players-association-stipends-from-war-chest-can-last-through-2028/2026/12/04/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://rg.org/news/baseball/update-mlbpa-lockout-stipends-225000-war-chest-2028": {
+    "file": "pages/4e28e2a65f51.txt",
+    "fetched_at": "2026-12-12T16:37:28.866077+00:00",
+    "ok": true,
+    "chars": 12490,
+    "status": 200,
+    "final_url": "https://rg.org/news/baseball/update-mlbpa-lockout-stipends-225000-war-chest-2028",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://fieldlevelmedia.com/mlb/reports-mlbpa-sets-lockout-pay-at-up-to-225k-per-player/": {
+    "file": "pages/31c1d6a46e64.txt",
+    "fetched_at": "2026-12-12T16:37:29.821288+00:00",
+    "ok": true,
+    "chars": 4869,
+    "status": 200,
+    "final_url": "https://fieldlevelmedia.com/mlb/reports-mlbpa-sets-lockout-pay-at-up-to-225k-per-player/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://abc30.com/post/padres-pay-deferred-payments-seiya-suzuki-2050/20119447/": {
+    "file": "pages/d1d7a7fb538c.txt",
+    "fetched_at": "2026-12-12T16:37:30.518182+00:00",
+    "ok": true,
+    "chars": 3532,
+    "status": 200,
+    "final_url": "https://abc30.com/post/padres-pay-deferred-payments-seiya-suzuki-2050/20119447/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Seiya_Suzuki": {
+    "file": "pages/5e5798eec9bf.txt",
+    "fetched_at": "2026-12-12T16:37:31.027767+00:00",
+    "ok": true,
+    "chars": 33183,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Seiya_Suzuki",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Max_Scherzer": {
+    "file": "pages/e33f1d35912e.txt",
+    "fetched_at": "2026-12-12T16:37:31.501630+00:00",
+    "ok": true,
+    "chars": 117351,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Max_Scherzer",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Gerrit_Cole": {
+    "file": "pages/128a48d1f0a5.txt",
+    "fetched_at": "2026-12-12T16:37:31.914492+00:00",
+    "ok": true,
+    "chars": 63812,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Gerrit_Cole",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://dodgerblue.com/many-players-will-not-opt-into-mlbpa-stipend-program-during-lockout/2026/12/05/": {
+    "file": "pages/ec3ff418b433.txt",
+    "fetched_at": "2026-12-12T16:37:32.296605+00:00",
+    "ok": true,
+    "chars": 6934,
+    "status": 200,
+    "final_url": "https://dodgerblue.com/many-players-will-not-opt-into-mlbpa-stipend-program-during-lockout/2026/12/05/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.essentiallysports.com/mlb-baseball-news-mlbpa-offers-players-six-figure-incentive-to-survive-lockout-even-through-twenty-twenty-eight-season/": {
+    "file": "pages/6a160b50cf3d.txt",
+    "fetched_at": "2026-12-12T16:37:34.080990+00:00",
+    "ok": true,
+    "chars": 8394,
+    "status": 200,
+    "final_url": "https://www.essentiallysports.com/mlb-baseball-news-mlbpa-offers-players-six-figure-incentive-to-survive-lockout-even-through-twenty-twenty-eight-season/",
     "content_type": "text/html; charset=utf-8"
   }
 }
