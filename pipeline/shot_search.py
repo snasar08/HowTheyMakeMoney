@@ -240,6 +240,28 @@ def looks_like(v: dict) -> dict:
     return out
 
 
+def partners(reel: Reel, v: dict, i: int, margin: float = 0.05) -> list:
+    """Dec 11 (w26, ported from HANDS H14 HandsGate.partners): the earlier shots shot i's middle frame REALLY looks like. The gate names only the FIRST earlier shot over the threshold ("looks like shot N"); a candidate that leaves that
+    one but lands on another earlier shot (mms shot 8 vs 1 then 6, switch 7 vs 6 then 3) stays a repeat. Every earlier shot within `margin` of the gate's SSIM threshold (the gate's own _gray + ssim, caption masks as the gate), the most alike first"""
+    from . import repeat_check as rc
+    out: list = []
+    try:
+        mid, pr = {}, reel.probes()
+        for sh in range(len(reel.of)):
+            ps = sorted((p for p in pr if reel.shot_of.get(p.get("f")) == sh and p.get("world")), key=lambda q: q.get("f", 0))
+            if ps:
+                m = ps[len(ps) // 2]
+                mid[sh] = rc._gray(f"{reel.prefix}{m.get('f')}.jpg", (m.get("label") or {}).get("rect"))
+        if i in mid:
+            a, ma = mid[i]
+            for j, (b, mb) in mid.items():
+                if j < i:
+                    out.append((rc.ssim(a, b, ~(ma | mb)), j))
+    except Exception:  # noqa: BLE001
+        return []
+    return [j for s_, j in sorted(out, reverse=True) if s_ >= rc.SSIM_MAX - margin]
+
+
 def _new_fail_keys(vj: dict, v: dict) -> set:
     """(shot, rule) pairs the trial verdict `vj` fails that the current verdict `v` does not"""
     return {(x["shot"], x["rule"]) for x in vj["fails"]} - {(x["shot"], x["rule"]) for x in v["fails"]}
@@ -405,6 +427,9 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             rep["rounds"] = rnd + 1
             kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
             like = looks_like(v)
+            for i in todo:      # Dec 11 (w26): + every earlier shot the middle frame is within 0.05 SSIM of (H14 partners), not only the first one the gate names
+                if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
+                    like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
             cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, []))) for i in todo}
             todo = [i for i in todo if cands[i]]
             if not todo:

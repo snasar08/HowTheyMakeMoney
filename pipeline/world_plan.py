@@ -190,8 +190,10 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     # ---- 1. the act phase of every line: fewest work-rule fails over the line's parts (a phase of 0 wins ties)
     phase = {}
     pc = []
+    last_ln = len(lines) - 1      # Dec 11 (w26): the renderer times the LAST line's work cycle so the reel's final frame is the set-down (worldpic.ts), whatever the phase: one phase is enough there
+    phases_of = lambda ln_i: (0.0,) if ln_i == last_ln else PHASES
     for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
-        for ph in PHASES:
+        for ph in phases_of(ln_i):
             for pi, q, si in comp_ps:
                 if q["line"] == ln_i:
                     c = cand(pi, q, si, q["comp"], ph=ph)
@@ -210,7 +212,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     order: dict = {}      # line -> the phases best first: a line whose parts no composition can solve at its best phase moves on to the next one (lego13: the wide of the pile line passed payoff_small at 1.8 s only)
     pidx: dict = {}
     for ln_i in sorted({q["line"] for _, q, _ in comp_ps}):
-        order[ln_i] = sorted(PHASES, key=lambda ph: (score.get((ln_i, ph), 99), geo.get((ln_i, ph), 0), ph))
+        order[ln_i] = sorted(phases_of(ln_i), key=lambda ph: (score.get((ln_i, ph), 99), geo.get((ln_i, ph), 0), ph))
         pidx[ln_i] = 0
         best = order[ln_i][0]
         phase[ln_i] = best

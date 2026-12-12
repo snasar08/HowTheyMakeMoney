@@ -251,6 +251,9 @@ const carryCycle = (t: number, A: V3, B: V3, phi: number, T = 3.5) => {
 const SPOT_PLACE = 2.1, SPOT_PICK = 1.8;
 const workSpots = (A: V3, B: V3, phi: number): { S: V3; K: V3 } => { const fp = carryCycle(2.2, A, B, phi).hero.face, fk = carryCycle(0.4, A, B, phi).hero.face;
   return { S: [A[0] + Math.sin(fk) * SPOT_PICK, 0, A[2] + Math.cos(fk) * SPOT_PICK], K: [B[0] + Math.sin(fp) * SPOT_PLACE, 0, B[2] + Math.cos(fp) * SPOT_PLACE] }; };
+/** Dec 11 w26 (mms w25 shots 8 / 12 + switch 0: face_cut + head_edge at the place / pickup frame, head circle at x 0.78-0.87 +-0.28: the lens followed his ROOT, but a bent hero's head leans out of it): how far (world units, along his facing) the HEAD is in front of his root
+ *  in each pose. Measured with a node harness on the real rig (headFrame): upright carry 0.3, pickup 1.8-2.6, place 2.2-2.7 with a low tower (reach <= 0.6), 1.4-1.8 at reach 0.9, 0.6-0.9 at 1.2+ */
+const leanFwd = (h: Hero): number => (h.pose === "pickup" ? 2.2 : h.pose === "place" ? (h.reach === undefined ? 0.7 : 0.5 + 2.2 * clamp((1.25 - h.reach) / 0.7, 0, 1)) : 0.3);
 /** the hero of a cycle moment with the hand height of the tower's top while he places (n copies stand on it BEFORE his own is set down) */
 const withReach = (cy: ReturnType<typeof carryCycle>, nTower: number, mh: number): Hero => (cy.hero.pose === "place" ? { ...cy.hero, reach: (0.05 + nTower * mh + 0.15) / HERO_K } : cy.hero);
 /** round 10 (Sam's eye check of lego9: a hero who stands / patrols with free hands is a presenter): he WORKS on the story's prop: picks a brick off a heap, carries it, sets it on a growing stack, walks back.
@@ -533,6 +536,15 @@ const makeCore = (w: WorldFull): Core => {
     const carry = unit(th.prop, th.cols, 0, 1.2); carry.scale.setScalar(HELD_K); carry.visible = false; grp.add(carry);
     stations.push({ grp, piece, hero, t0: ln.a - 44, carry });
   });
+  // Dec 11 w26 (mms w25 shot 13 / redbull shot 15: ending_presenting, the reel's last frame was a carry with the hands still on the piece, facing the lens): the LAST line's work cycle is timed so that its final frame is the moment the piece is set down (cycle 3.5 s: place 1.9-2.9, the set-down at 2.5; u = 2.4), whatever
+  // the plan's act phase: a hero who ends a reel works (hands on the tower), he never ends it walking with the piece. Only for pieces that run the pickup / carry / place cycle
+  { const li = L.length - 1, ps = w.parts.filter((q) => q.line === li), pc = stations[li]?.piece;
+    if (pc && ps.length) {
+      const tlE = (Math.max(...ps.map((q) => q.a + q.n)) - 1 - L[li].a) / 30, h0 = pc.heroAt, TC = 3.5;
+      let cyc = false; for (let k = 0; k < 14; k++) if (h0(k * 0.25, k * 0.25, L[li].phiL ?? 0.8, L[li].ho ?? 6).pose === "place") cyc = true;
+      h0(0, 0, L[li].phiL ?? 0.8, L[li].ho ?? 6);
+      if (cyc) pc.heroAt = (t, tl, phi, ho) => { const u = (((tlE + (t - tl)) % TC) + TC) % TC; return h0(t + ((((2.4 - u) % TC) + TC) % TC), tl, phi, ho); };
+    } }
   root.traverse((o) => { if (o.userData.bill) bills.push(o); });
   th.land.slice(0, 3).forEach((nm, k) => { try { const t = makeThing(nm), s = (55 + rnd() * 20) / t.size; t.root.scale.setScalar(s); t.root.position.set((k % 2 ? 1 : -1) * (220 + rnd() * 40), -4, -SPACING * (k * 1.6 + 1.2)); root.add(t.root); } catch { /* unknown name: skip */ } });
   for (let k = 0; k < 16; k++) { const c = sp(root, 4 + rnd() * 4, new THREE.MeshBasicMaterial({ color: night ? dim(hor, 0.9) : "#ffffff", transparent: true, opacity: night ? 0.25 : 0.85, fog: false }), (rnd() - 0.5) * 340, 20 + rnd() * 40, -rnd() * SPACING * (L.length + 1) - 30); c.scale.set(2.2, 0.7, 1.2); c.userData.gsky = true; }
@@ -639,7 +651,7 @@ const makeCore = (w: WorldFull): Core => {
         if (!hasRef) { const tw0 = (part.a - ln.a) / 30; for (let k = 0; k <= 6; k++) { const tk = tw0 + (part.n / 30) * k / 6, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); for (const dy of [0, 5.0]) hps.push(new THREE.Vector3(c.x + hh.pos[0], c.y + hh.pos[1] + dy, c.z + hh.pos[2]));
           /* Dec 11 (mms clock wide, switch pile wide: head_edge): the HEAD is 1.2 wide and a bent / reaching hero leans ~3 out of his root: the head's two sides and the lean point are inside the fitted frame too */
           for (const sx of [-1.3, 1.3]) hps.push(new THREE.Vector3(c.x + hh.pos[0] + Math.cos(ph) * sx, c.y + hh.pos[1] + 4.5, c.z + hh.pos[2] - Math.sin(ph) * sx));
-          if (hh.pose === "pickup" || hh.pose === "place") hps.push(new THREE.Vector3(c.x + hh.pos[0] + Math.sin(hh.face) * 3.0, c.y + hh.pos[1] + 3.2, c.z + hh.pos[2] + Math.cos(hh.face) * 3.0)); } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
+          if (hh.pose === "pickup" || hh.pose === "place") { const lf = Math.max(3.0, leanFwd(hh) + 0.4), LX = c.x + hh.pos[0] + Math.sin(hh.face) * lf, LZ = c.z + hh.pos[2] + Math.cos(hh.face) * lf; hps.push(new THREE.Vector3(LX, c.y + hh.pos[1] + 3.2, LZ)); for (const sx of [-1.3, 1.3]) hps.push(new THREE.Vector3(LX + Math.cos(ph) * sx, c.y + hh.pos[1] + 3.4, LZ - Math.sin(ph) * sx)); } } }      // round 11 (hero_off_frame): the hero stands in the wide shot too: his whole path over the shot is inside the fitted frame
         const lim = hasRef ? 0.9 : 0.96, rx = Math.cos(ph), rz = -Math.sin(ph);      // a union with a reference object / label: 10% margin; the rest: only never cropped
         for (let it = 0; it < 8; it++) {
           cam.position.set(P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D); cam.lookAt(P[0] + rx * wsd * D, P[1] + D * 0.03, P[2] + rz * wsd * D); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
@@ -657,6 +669,9 @@ const makeCore = (w: WorldFull): Core => {
         dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
       const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.15 * d : 0) + clookUp * d, H[2] + sz];
+      // Dec 11 w26 (mms w25 shots 8 / 12, switch 0: the head sat at x 0.49 carrying and 0.78-0.87 bending to place / pick up, face_cut + head_edge): the lens trucks sideways with the HEAD's lean (smoothed over +-0.45 s so it glides, never a jump at the pose change), the head stays where it was
+      { let lat = 0; for (let k = -3; k <= 3; k++) { const tk = Math.max(0, tl + 0.15 * k), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); lat += (leanFwd(hq) - 0.3) * (Math.sin(hq.face) * Math.cos(ph) - Math.cos(hq.face) * Math.sin(ph)) / 7; }
+        const tx = 0.9 * lat * Math.cos(ph), tz = -0.9 * lat * Math.sin(ph); from = [from[0] + tx, from[1], from[2] + tz]; look = [look[0] + tx, look[1], look[2] + tz]; }
       // round 11 (hero_off_frame / face_cut): a bent / reaching hero's head leans ~3 units out of his root and the thing he works on stands beside him: fit the camera to the UNION of the hero's whole path over this act window, his lean and the objects within his reach (10% margin),
       // from the same side and height; the framing is kept as is when it already holds all of that (and then keeps following him)
       let fitted = false, fitWorst: (fr: V3, lk: V3) => number = () => 0;      // Dec 11 (w10): the fit's own margin check, kept for the swing below (a swung / nearer lens must still hold the head inside the frame)
@@ -664,7 +679,8 @@ const makeCore = (w: WorldFull): Core => {
         for (let k = 0; k <= 8; k++) { const tk = tl0 + (part.n / 30) * k / 8, hh = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), X = c.x + hh.pos[0], Y = c.y + hh.pos[1], Z = c.z + hh.pos[2];
           pts.push(new THREE.Vector3(X, Y, Z), new THREE.Vector3(X, Y + 5.5, Z));      // Dec 11 w18 (redbull w17 shot 8 head_edge: head circle edge at 0.94): the head circle is R = 0.42 x 2.9 = 1.22 round a centre ~4.3 up, so the top is at 5.5 and the sides at +-1.5 (lean included), not 5.0 / +-1.1
           for (const sx of [-1.5, 1.5]) pts.push(new THREE.Vector3(X + Math.cos(ph) * sx, Y + 4.6, Z - Math.sin(ph) * sx));      // Dec 11 (w8, switch shot 7 head_edge: the fit kept the head CENTRE inside 0.88, the gate wants the whole head circle + 5%): the head's two sides are inside the fitted frame too
-          if (hh.pose === "pickup" || hh.pose === "place") pts.push(new THREE.Vector3(X + Math.sin(hh.face) * 3.0, Y + 3.2, Z + Math.cos(hh.face) * 3.0)); }
+          if (hh.pose === "pickup" || hh.pose === "place") { const lf = Math.max(3.0, leanFwd(hh) + 0.4), LX = X + Math.sin(hh.face) * lf, LZ = Z + Math.cos(hh.face) * lf;      // Dec 11 w26: the bent head is a whole circle (centre, both sides, top), not one point
+            pts.push(new THREE.Vector3(LX, Y + 3.2, LZ), new THREE.Vector3(LX, Y + 4.8, LZ)); for (const sx of [-1.5, 1.5]) pts.push(new THREE.Vector3(LX + Math.cos(ph) * sx, Y + 3.4, LZ - Math.sin(ph) * sx)); } }
         const hbb = new THREE.Box3().setFromPoints(pts);
         const cam = new THREE.PerspectiveCamera(44, 1080 / 1920, 0.1, 1e6), pt = new THREE.Vector3(), worst = (fr: V3, lk: V3) => { cam.position.set(...fr); cam.lookAt(...lk); cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); let mx = 0, my = 0; for (const q of pts) { pt.copy(q).project(cam); mx = Math.max(mx, Math.abs(pt.x)); my = Math.max(my, Math.abs(pt.y)); } return Math.max(mx / 0.88, my / 0.92); };
         fitWorst = worst;

@@ -955,7 +955,9 @@ function buildChar(look: Look, cheap: boolean): Char {
         const lift = 0.5 - 0.5 * Math.cos(t * 4.2), bend = 1 - lift;
         const d = legs2(0.55 + 0.25 * bend, 0.9 + 0.45 * bend, 0.08);      // Dec 11 w19 (switch w18 sheet: he bent at the tower base and the owner saw the top of his head): the dip comes from the KNEES (more knee, less hip hinge), the head stays up
         rig.position.y += -d; rig.rotation.x = 0.3 + 0.3 * bend;
-        for (const a of [armR, armL]) hand(a, 0.2, HIP_Y - 0.4 + 0.62 * lift, 0.46 + 0.1 * bend, 1, -0.6, -0.4);
+        // Dec 11 w26 (redbull w25 shot 14: idle at the end of a pickup, idleEnd 0.07 < 0.18: both hands rose and fell TOGETHER, so the pair-relative hand path the gate measures was ~0): one hand leads (the right takes hold first, the left follows 0.19 s later) and the grip settles by a few cm
+        const liftL = 0.5 - 0.5 * Math.cos(t * 4.2 - 0.8), gw = 0.1 * Math.sin(t * 7);
+        hand(armR, 0.2, HIP_Y - 0.4 + 0.62 * lift + gw, 0.46 + 0.1 * bend, 1, -0.6, -0.4); hand(armL, 0.2, HIP_Y - 0.4 + 0.62 * liftL - gw, 0.46 + 0.1 * (1 - liftL), 1, -0.6, -0.4);
         head.rotation.x += -0.3 - 0.5 * bend;      // w19: net head pitch is ~11 degrees UP at the deepest point (the face reads from a lens above him)    //      // Dec 11 back_view (mms sheet: he bent over and the lens saw the top of his head): the head counter-pitches with the bend, so at the deepest point it is ~10 degrees down, not 31 (the face stays on the lens)
         break;
       }
@@ -964,13 +966,16 @@ function buildChar(look: Look, cheap: boolean): Char {
         // Dec 11 w25 (mms w24 shots 3 / 4 / 7 / 13: hands 0.27-0.68 hero units from the tower, "presenting" + hero_idle at every phase): the hands rode at shoulder height + 0.1..0.3 whatever the tower, so a one- or two-copy tower
         // (top ~1.2 m) was 2 m below them. The caller (worldpic) may give the hand height (hero units above the floor) of the tower's top: he bends the knees and leans to it, the hands push down onto it
         if (ry === undefined) {
-          for (const a of [armR, armL]) hand(a, 0.2, SHOULDER_Y + 0.1 + 0.2 * u, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          const wb0 = 0.05 * Math.sin(t * 7);
+          hand(armR, 0.2, SHOULDER_Y + 0.1 + 0.2 * u + wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, SHOULDER_Y + 0.1 + 0.2 * u - wb0, 0.42 + 0.1 * u, 1, -0.6, -0.4);
           legR.hip.rotation.x = 0.15; legL.hip.rotation.x = -0.1; legR.knee.rotation.x = 0.1;
           rig.rotation.x = 0.1 + 0.1 * u; head.rotation.x += -0.08;      // Dec 11 back_view: the head looks up at the stack, it no longer nods down onto it (was +0.12: 20 degrees of crown towards the lens)
         } else {
           const want = ry + 0.04 * u, b = Math.max(0, Math.min(1, (PLACE_B0 - want) / PLACE_BR)), d = legs2(0.1 + 0.6 * b, 0.1 + 1.0 * b, 0.07);
           rig.position.y += -d; rig.rotation.x = 0.1 + 0.1 * u + PLACE_LEAN * b;
-          for (const a of [armR, armL]) hand(a, 0.2, want + d + 0.06 + 0.25 * b, 0.42 + 0.1 * u, 1, -0.6, -0.4);
+          // Dec 11 w26 (redbull w25 shot 13: idle at the end of a place, idleEnd 0: the two hands pushed down together, so the pair-relative path was ~0): the hands tamp the piece in turn (right down while the left lifts, +-5 cm, one 0.9 s beat)
+          const wb = 0.05 * Math.sin(t * 7);
+          hand(armR, 0.2, want + d + 0.06 + 0.25 * b + wb, 0.42 + 0.1 * u, 1, -0.6, -0.4); hand(armL, 0.2, want + d + 0.06 + 0.25 * b - wb, 0.42 + 0.1 * u, 1, -0.6, -0.4);
           head.rotation.x += -0.08 - 0.45 * b;      // the head counter-pitches with the bend like the pickup (the face stays on the lens)
         }
         break;
