@@ -1,0 +1,29 @@
+{
+  "https://www.fortnite.com/news/fortnite-developers-will-soon-be-able-to-sell-in-game-items": {
+    "file": "pages/fedac2d4260b.txt",
+    "fetched_at": "2026-12-12T18:51:12.939267+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-in-fortnite": {
+    "file": "pages/6708d866570b.txt",
+    "fetched_at": "2026-12-12T18:51:13.432620+00:00",
+    "ok": true,
+    "chars": 2298,
+    "status": 200,
+    "final_url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-in-fortnite",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.fortnite.com/news": {
+    "file": "pages/ccdc2c8fa114.txt",
+    "fetched_at": "2026-12-12T18:51:14.302918+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.pocketgamer.biz/epic-games-fortnite-creator-revenue-share/": {
+    "file": "pages/d621d50f00d6.txt",
+    "fetched_at": "2026-12-12T18:51:14.687358+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  }
+}
