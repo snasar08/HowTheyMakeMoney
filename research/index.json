@@ -19,7 +19,7 @@
   },
   "https://www.fooddive.com/news/hershey-buy-protein-bar-maker-built-for-28b-snacking/876247/": {
     "file": "pages/018c0990319d.txt",
-    "fetched_at": "2026-12-12T16:19:21.875136+00:00",
+    "fetched_at": "2026-12-12T16:20:12.439758+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -43,8 +43,53 @@
   },
   "https://www.benzinga.com/m-a/26/12/63827750/hershey-wants-bigger-bite-of-americas-protein-bar-market": {
     "file": "pages/c05a6d200869.txt",
-    "fetched_at": "2026-12-12T16:19:23.357083+00:00",
+    "fetched_at": "2026-12-12T16:20:12.921636+00:00",
     "ok": false,
     "error": "HTTP 403"
+  },
+  "https://www.heraldextra.com/news/2026/dec/10/raising-the-bar-hershey-to-aquire-built-brands-for-2-8-billion/": {
+    "file": "pages/b552f57e69c6.txt",
+    "fetched_at": "2026-12-12T16:20:13.336993+00:00",
+    "ok": true,
+    "chars": 3194,
+    "status": 200,
+    "final_url": "https://www.heraldextra.com/news/2026/dec/10/raising-the-bar-hershey-to-aquire-built-brands-for-2-8-billion/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.deseret.com/business/2026/12/03/hershey-company-acquire-built-brands-proteint-bars-utah-company-byu-football/": {
+    "file": "pages/bb2d991258e0.txt",
+    "fetched_at": "2026-12-12T16:20:13.719780+00:00",
+    "ok": true,
+    "chars": 7086,
+    "status": 200,
+    "final_url": "https://www.deseret.com/business/2026/12/03/hershey-company-acquire-built-brands-proteint-bars-utah-company-byu-football/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.wgal.com/article/hershey-to-acquire-built-brands-protein-bars-pa/74601750": {
+    "file": "pages/3ae81d29c780.txt",
+    "fetched_at": "2026-12-12T16:20:14.578037+00:00",
+    "ok": true,
+    "chars": 3111,
+    "status": 200,
+    "final_url": "https://www.wgal.com/article/hershey-to-acquire-built-brands-protein-bars-pa/74601750",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.sec.gov/Archives/edgar/data/0000047111/000162828026076897/exhibit991-wonkapressrelea.htm": {
+    "file": "pages/7cad86111669.txt",
+    "fetched_at": "2026-12-12T16:20:15.450006+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.thehersheycompany.com/en_us/home/newsroom/press-releases.html": {
+    "file": "pages/8f43f3182845.txt",
+    "fetched_at": "2026-12-12T16:20:15.846340+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.just-food.com/analysis/hersheys-protein-bar-track-record-overshadows-hefty-built-brands-deal/": {
+    "file": "pages/90ace4643958.txt",
+    "fetched_at": "2026-12-12T16:20:16.697239+00:00",
+    "ok": false,
+    "error": "HTTP 404"
   }
 }
