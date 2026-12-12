@@ -8,7 +8,7 @@
   "hook_style": "surprise",
   "title_style": "statement",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "delivered",
   "score": 94,
   "title": "Dallas Traded You. Now Make Them Regret It.",
   "name_card": "Luka Doncic",
@@ -367,5 +367,136 @@
     }
   ],
   "hook_rules": "nov23",
-  "fixed": "Dec 5 part 4: guard repeat fixed in toon.ah_distinct (a picture must differ from every earlier shot of the same place); toon-test runs 47585611405 + 47590868124: guard_frames clean"
+  "fixed": "Dec 5 part 4: guard repeat fixed in toon.ah_distinct (a picture must differ from every earlier shot of the same place); toon-test runs 47585611405 + 47590868124: guard_frames clean",
+  "delivered": {
+    "mode": "youtube",
+    "video_id": "11hWvYiSrcc",
+    "url": "https://youtube.com/shorts/11hWvYiSrcc",
+    "post_at": "2026-12-13T19:15:00-05:00",
+    "thumbnail": true,
+    "rendered_at": "2026-12-12T17:42:53.019586+00:00",
+    "seconds": 30.87,
+    "eyes": {
+      "score": 7,
+      "problems": [
+        "The character is standing still during the 'dribble' and 'block' segments, failing to perform the scripted actions.",
+        "The basketball is missing from the character's hands during several segments where it should be present.",
+        "The scoreboard numbers are inconsistent and do not reflect a real game flow.",
+        "The transition at frame 421 is a jarring, blurry jump cut."
+      ],
+      "best_fix": "Animate the character to actively dribble and block during the designated segments and ensure the basketball prop is consistently attached to the character's hand when required.",
+      "model": "gemini-3.1-flash-lite",
+      "acts": [
+        {
+          "kind": "dribble",
+          "frames": "0-40",
+          "clear": false,
+          "why": "The character is standing still without a basketball."
+        },
+        {
+          "kind": "shoot",
+          "frames": "41-95",
+          "clear": true,
+          "why": "The character is in a shooting pose at the hoop."
+        },
+        {
+          "kind": "dunk",
+          "frames": "96-177",
+          "clear": true,
+          "why": "The character is performing a dunking motion."
+        },
+        {
+          "kind": "layup",
+          "frames": "178-226",
+          "clear": true,
+          "why": "The character is performing a layup motion."
+        },
+        {
+          "kind": "block",
+          "frames": "227-268",
+          "clear": false,
+          "why": "The character is standing still and not performing a block."
+        },
+        {
+          "kind": "dribble",
+          "frames": "269-372",
+          "clear": false,
+          "why": "The character is standing still without a basketball."
+        },
+        {
+          "kind": "shoot",
+          "frames": "373-421",
+          "clear": true,
+          "why": "The character is in a shooting pose."
+        },
+        {
+          "kind": "dunk",
+          "frames": "422-489",
+          "clear": true,
+          "why": "The character is performing a dunking motion."
+        },
+        {
+          "kind": "layup",
+          "frames": "490-542",
+          "clear": true,
+          "why": "The character is performing a layup motion."
+        },
+        {
+          "kind": "block",
+          "frames": "596-621",
+          "clear": false,
+          "why": "The character is standing still and not performing a block."
+        },
+        {
+          "kind": "dribble",
+          "frames": "622-756",
+          "clear": false,
+          "why": "The character is standing still without a basketball."
+        },
+        {
+          "kind": "point_up_sign",
+          "frames": "757-833",
+          "clear": true,
+          "why": "The character is pointing up."
+        }
+      ]
+    },
+    "scene_scan": [
+      "shot 1 @42: only 3 frames (flash cut?)",
+      "shot 2 @46: jump inside shot (24) - something teleports?",
+      "shot 3 @132: jump inside shot (19) - something teleports?",
+      "shot 3 @139: jump inside shot (27) - something teleports?",
+      "shot 4 @142: jump inside shot (27) - something teleports?",
+      "shot 6 @261: jump inside shot (22) - something teleports?",
+      "shot 7 @271: jump inside shot (19) - something teleports?",
+      "shot 7 @313: jump inside shot (19) - something teleports?",
+      "shot 7 @314: jump inside shot (28) - something teleports?",
+      "shot 7 @315: jump inside shot (24) - something teleports?",
+      "shot 7 @316: jump inside shot (22) - something teleports?",
+      "shot 7 @317: jump inside shot (23) - something teleports?",
+      "shot 7 @318: jump inside shot (27) - something teleports?",
+      "shot 7 @319: jump inside shot (17) - something teleports?",
+      "shot 7 @320: jump inside shot (25) - something teleports?",
+      "shot 8 @322: jump inside shot (28) - something teleports?",
+      "shot 8 @323: jump inside shot (17) - something teleports?",
+      "shot 9 @412: jump inside shot (17) - something teleports?",
+      "shot 9 @413: jump inside shot (24) - something teleports?",
+      "shot 9 @414: jump inside shot (21) - something teleports?",
+      "shot 9 @415: jump inside shot (23) - something teleports?",
+      "shot 9 @416: jump inside shot (26) - something teleports?",
+      "shot 14 @587: only 4 frames (flash cut?)",
+      "shot 15 @592: jump inside shot (27) - something teleports?",
+      "shot 15 @608: jump inside shot (28) - something teleports?",
+      "shot 15 @611: jump inside shot (28) - something teleports?",
+      "shot 16 @618: jump inside shot (22) - something teleports?",
+      "shot 16 @653: jump inside shot (21) - something teleports?",
+      "shot 17 @658: only 4 frames (flash cut?)",
+      "shot 18 @663: jump inside shot (25) - something teleports?",
+      "shot 19 @744: jump inside shot (18) - something teleports?",
+      "shot 19 @745: jump inside shot (17) - something teleports?",
+      "shot 21 @789: jump inside shot (24) - something teleports?",
+      "shot 21 @818: jump inside shot (24) - something teleports?",
+      "shot 21 @821: jump inside shot (28) - something teleports?"
+    ]
+  }
 }

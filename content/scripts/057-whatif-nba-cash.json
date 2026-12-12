@@ -7,7 +7,7 @@
   "hook_style": "question",
   "title_style": "number",
   "theme": "bold_bright",
-  "status": "ready",
+  "status": "needs_fix",
   "score": 88,
   "title": "A $1-Bill NBA Salary Cap Weighs 155 Tonnes",
   "description": "One NBA team's salary cap: about 154.6 million dollars. Now pay it in ones. Rounded: about 500 km high (507 km).\n\nSources:\n- Wikipedia: NBA salary cap: https://en.wikipedia.org/wiki/NBA_salary_cap\n- Wikipedia: United States one-dollar bill: https://en.wikipedia.org/wiki/United_States_one-dollar_bill\n\n2025-26 NBA salary cap: $154.647 million (NBA.com, cited on Wikipedia). A $1 bill weighs about 1 gram and is 0.0043 inches thick. Our math: 154.647 million grams = about 155 tonnes; counting one bill a second = about 4.9 years; 30 teams x $154.647 million = about 4.64 billion bills, a stack about 507 km high. Not financial advice.\n\n#shorts #nba #whatif #howtheymakemoney",
@@ -282,5 +282,8 @@
   ],
   "hook_rules": "nov23",
   "angle": "Pays an NBA salary cap in one dollar bills and measures it in weight, counting time and height, an everyday-scale view instead of the dollar figure.",
-  "story_rules": "dec10"
+  "story_rules": "dec10",
+  "needs_fix": [
+    "clarity 90% < 90%: 'does' at 0.2s, 'team's' at 0.7s, 'weigh' at 2.0s, 'ones?' at 2.8s, 'team's' at 3.9s, 'tonnes.' at 14.7s"
+  ]
 }
