@@ -1,0 +1,77 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 235,
+   "detail": "shot 4 looks like shot 1: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 671,
+   "detail": "shot 13 looks like shot 11: blurred-picture difference 31.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 775,
+   "detail": "shot 15 looks like shot 4: blurred-picture difference 32.8 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.5,
+  "hero_pct_median": 57.8,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.205,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "repeated_shot": [
+     4,
+     13,
+     15
+    ]
+   },
+   "autofix": [
+    "shot 4: repeated picture - moved to the zone 'premiere' of his world",
+    "shot 13: repeated picture - moved to the zone 'edit' of his world",
+    "shot 15: repeated picture - moved to the zone 'set' of his world",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 4: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 0 kept (still repeats: the best of 3)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_dark": [
+     13
+    ],
+    "head_grey": [
+     13
+    ],
+    "repeated_shot": [
+     15,
+     16
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (4 fails) than round 0 (3): the props, verdict and stills of round 0 are kept"
+}
