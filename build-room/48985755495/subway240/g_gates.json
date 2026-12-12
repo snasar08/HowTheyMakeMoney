@@ -1,0 +1,471 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 466,
+   "detail": "motion 0.007 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 504,
+   "detail": "motion 0.125 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 515,
+   "detail": "motion 0.144 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 284,
+   "detail": "his head sits where it did in shot 3 (centre -0.37,0.26 vs -0.33,0.31; size 0.22 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 19,
+   "frame": 917,
+   "detail": "'slab' is seen edge-on and spans 37% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 187,
+   "vis": 0.06,
+   "detail": "product piece covers 0.060 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 235,
+   "vis": 0.022,
+   "detail": "product piece covers 0.022 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 246,
+   "vis": 0.027,
+   "detail": "product piece covers 0.027 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 284,
+   "vis": 0.056,
+   "detail": "product piece covers 0.056 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 454,
+   "detail": "looks like shot 8: SSIM 0.65 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 650,
+   "detail": "looks like shot 12: SSIM 0.75 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1177,
+   "detail": "looks like shot 24: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 41.2,
+  "hero_pct_median": 51.599999999999994,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0.007,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.103,
+   0.239,
+   0.186
+  ],
+  "2": [
+   -0.284,
+   0.087,
+   0.168
+  ],
+  "3": [
+   -0.333,
+   0.308,
+   0.235
+  ],
+  "4": [
+   -0.371,
+   -0.044,
+   0.144
+  ],
+  "5": [
+   -0.37,
+   0.264,
+   0.224
+  ],
+  "6": [
+   -0.445,
+   0.06,
+   0.174
+  ],
+  "7": [
+   -0.22,
+   0.085,
+   0.18
+  ],
+  "8": [
+   -0.254,
+   -0.041,
+   0.145
+  ],
+  "9": [
+   -0.472,
+   -0.046,
+   0.143
+  ],
+  "10": [
+   -0.44,
+   0.085,
+   0.176
+  ],
+  "11": [
+   -0.188,
+   0.271,
+   0.229
+  ],
+  "12": [
+   -0.23,
+   -0.041,
+   0.145
+  ],
+  "13": [
+   -0.492,
+   -0.048,
+   0.143
+  ],
+  "14": [
+   -0.134,
+   0.095,
+   0.178
+  ],
+  "15": [
+   -0.287,
+   0.329,
+   0.253
+  ],
+  "16": [
+   -0.007,
+   -0.038,
+   0.146
+  ],
+  "17": [
+   -0.473,
+   0.078,
+   0.179
+  ],
+  "18": [
+   -0.48,
+   -0.047,
+   0.143
+  ],
+  "19": [
+   -0.348,
+   0.266,
+   0.234
+  ],
+  "20": [
+   0.207,
+   0.092,
+   0.178
+  ],
+  "21": [
+   -0.018,
+   -0.038,
+   0.146
+  ],
+  "22": [
+   -0.394,
+   0.097,
+   0.176
+  ],
+  "23": [
+   -0.358,
+   0.338,
+   0.253
+  ],
+  "24": [
+   -0.468,
+   -0.041,
+   0.143
+  ],
+  "25": [
+   -0.221,
+   -0.032,
+   0.145
+  ],
+  "26": [
+   0.237,
+   0.23,
+   0.209
+  ]
+ },
+ "autofix": [
+  "shot 1: something in front of him, planner slot 1: size fr 0.58 low None yaw 0.25 dx -0.5",
+  "shot 2: repeated picture, planner slot 0: size fr 0.42 low None yaw 0.6 dx 0.5",
+  "shot 6: repeated picture, planner slot 0: size fr 0.42 low None yaw -0.4 dx 0.0",
+  "shot 7: repeated picture, planner slot 1: size fr 0.42 low 0.35 yaw 0.6 dx -0.5",
+  "shot 13: repeated picture, planner slot 2: size fr 0.46 low None yaw -0.4 dx 0.0",
+  "shot 19: a slab seen edge-on, planner slot 1: size fr 0.58 low None yaw -0.25 dx 0.0",
+  "shot 5: same framing as an earlier shot, planner slot 1: size fr 0.58 low None yaw -0.25 dx -0.5",
+  "shot 9: IDLE (needs a real continuous action in its act, not a swap)",
+  "shot 10: IDLE (needs a real continuous action in its act, not a swap)",
+  "shot 13: IDLE (needs a real continuous action in its act, not a swap)",
+  "shot 2: verified on a real render, candidate 3 kept (still fails: best of 7)",
+  "shot 5: verified on a real render, candidate 0 kept (still fails: best of 7)",
+  "shot 6: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 7: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 9: verified on a real render, candidate 0 kept (still fails: best of 5)",
+  "shot 13: verified on a real render, candidate 0 kept (still fails: best of 7)",
+  "shot 25: verified on a real render, candidate 1 kept (still fails: best of 4)"
+ ],
+ "verified_fixed": [
+  6,
+  7
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.092,
+    "dist": 4.39,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @2.1,0.5,-0.4"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 466,
+   "detail": "motion 0.007 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 504,
+   "detail": "motion 0.125 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 515,
+   "detail": "motion 0.144 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 284,
+   "detail": "his head sits where it did in shot 3 (centre -0.37,0.26 vs -0.33,0.31; size 0.22 vs 0.23): within 10% position and 10% size"
+  },
+  {
+   "rule": "edge_on_slab",
+   "shot": 19,
+   "frame": 917,
+   "detail": "'slab' is seen edge-on and spans 37% of the frame width as a flat bar: tilt / turn it so its face reads, or change the camera"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 187,
+   "vis": 0.06,
+   "detail": "product piece covers 0.060 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 235,
+   "vis": 0.022,
+   "detail": "product piece covers 0.022 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 246,
+   "vis": 0.027,
+   "detail": "product piece covers 0.027 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 284,
+   "vis": 0.056,
+   "detail": "product piece covers 0.056 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 2,
+   "frame": 127,
+   "detail": "looks like shot 1: SSIM 0.52 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 332,
+   "detail": "looks like shot 5: SSIM 0.45 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 373,
+   "detail": "looks like shot 5: SSIM 0.56 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 454,
+   "detail": "looks like shot 8: SSIM 0.65 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 650,
+   "detail": "looks like shot 12: SSIM 0.75 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1177,
+   "detail": "looks like shot 24: SSIM 0.47 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}
