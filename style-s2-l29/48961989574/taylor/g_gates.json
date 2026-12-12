@@ -1,0 +1,65 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 163,
+   "detail": "motion 0.138 m / 0.6 s"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 9: blurred-picture difference 33.9 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 51.6,
+  "hero_pct_median": 67.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.138,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     9,
+     14
+    ]
+   },
+   "autofix": [
+    "shot 9: repeated picture - moved to the zone 'stage' of his world",
+    "shot 14: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 3: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 9: the fix is undone - it would break plan rule 'act_type_repeat' at shot 9",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 14: verified on a real render, candidate 1 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     3
+    ],
+    "repeated_shot": [
+     10
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
