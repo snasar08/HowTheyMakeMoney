@@ -537,7 +537,7 @@ function buildroom(hq?: Hq): SetObj {
   for (const z of [-4.5, 0.5, 5.5]) for (const x of [-3.2, 3.2]) glow(g, 2.2, 0.06, 0.8, "#fffbe6", x, H - 0.05, z, 1.7);
   // ---- Dec 3 LIVE: the person's OWN kit (not a recolour): "locker" = his team's locker room, "tech" = a company floor with racks and light bars.
   // th.variant (0..4, chosen by pipeline/room_kits.py from the kit ledger) changes the REAL layout: locker arrangement, bench / stools, floor pattern, ceiling, centrepiece side.
-  if (!ZONED && (th.kit === "locker" || th.kit === "tech" || th.kit === "music")) {
+  if (!ZONED && (th.kit === "locker" || th.kit === "tech" || th.kit === "music" || th.kit === "space")) {
     const main = th.main ?? "#1f5fae", acc = th.accent ?? "#f58426", V = th.variant ?? 0, txt = (str: string, w: number, h: number, bg: string | null, fg: string, size: number) => basic(canvasTex(w, h, (c) => { if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); } c.fillStyle = fg; c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(str, w / 2, h / 2 + 4); }), 1.05, false);
     if (th.team) { { const q = LIVE_SLOT, nm = th.team.toUpperCase().split(" "), two = th.team.length > 9 && nm.length > 1, mid = two ? Math.ceil(nm.length / 2) : nm.length, lines = two ? [nm.slice(0, mid).join(" "), nm.slice(mid).join(" ")] : [th.team];
       const wt = vplane(g, q.w, q.h, basic(canvasTex(1024, Math.round(1024 * q.h / q.w), (c) => { c.fillStyle = acc; c.textAlign = "center"; c.textBaseline = "middle"; const H = Math.round(1024 * q.h / q.w); let size = Math.floor(H / lines.length * 0.86); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; const tw = Math.max(...lines.map((l) => c.measureText(l).width)); if (tw > 1024 * 0.94) { size = Math.floor(size * 1024 * 0.94 / tw); c.font = `900 ${size}px "Arial Black", Arial, sans-serif`; } lines.forEach((l, i) => c.fillText(l, 512, H * (i + 0.5) / lines.length + 3)); }), 1.05, false), q.u, q.v, -6.95); wt.userData.walltext = true; } { const nmT = th.kit === "locker" ? (th.name ?? "") : "", npx = Math.min(1024, Math.max(160, nmT.length * 100 + 60)); vplane(g, 5.6 * npx / 1024, 0.7, txt(nmT, npx, 130, null, "#ffffff", 110), V % 2 ? -4.8 : 4.8, 3.0, -6.95); } }      // Dec 11 (L8, jokic 0: "JOK" cut at the frame's left edge behind his head): the plate is as wide as its letters (it was a fixed 5.6 m, the gate saw a "wall-sized" plane), and a plate whose letters leave the frame is hidden whole (probe.hideClippedWallText + textNdc)   // Dec 4: name text at 3.9 / 3.0 m: fully inside the hero cameras (it was at 5.1 and cut off at the top)
@@ -604,6 +604,11 @@ function buildroom(hq?: Hq): SetObj {
       }
       for (const x of V % 2 ? [-4, 0, 4] : [-3, 3]) glow(g, 0.12, 0.06, 15, acc, x, H - 0.1, 3, 2.0);
       bx(g, 0.1, 3.0, 8.0, T("#0c1a12"), V % 5 === 1 ? -7.6 : 7.6, 1.5, 0.5).castShadow = false;
+      if (th.kit === "space") {      // Dec 12 (L32): a space station module: a round hatch on the back wall, yellow handrails along both side walls, a window row on deep space (the racks, light bars and two crew are the tech kit's)
+        { const ht = new THREE.Group(); ht.name = "station_hatch"; ht.position.set(V % 2 ? 4.8 : -4.8, 1.6, -6.9); g.add(ht); cy(ht, 1.0, 1.0, 0.12, T("#c9ced8"), 0, 0, 0.05, 0.02).rotation.x = PI / 2; cy(ht, 0.78, 0.78, 0.14, T("#6e7686"), 0, 0, 0.06, 0.02).rotation.x = PI / 2; bx(ht, 0.9, 0.08, 0.1, T(acc), 0, 0, 0.14, 0.01); }
+        for (const sx of [-1, 1]) { const hr = cy(g, 0.04, 0.04, 14, T("#ffc928"), sx * 7.4, 1.2, 1.0, 0.012); hr.rotation.x = PI / 2; hr.name = "handrail"; }
+        for (let i = 0; i < 6; i++) bx(g, 0.18, 0.5, 0.18, T("#1b1b24"), (i - 2.5) * 1.1, 6.2, -6.9).name = "station_light";
+      }
       figure(-1 * (sides[0] ?? -1) * 5.4, -3.6, "#1a1d22", "#15181c", SKIN[V % 5], false, 0.6); figure((sides[0] ?? -1) * 5.6, 1.0, "#22262c", acc, SKIN[(V + 1) % 5], false, -0.6);   // workers in his colours
     }
   }
@@ -614,7 +619,7 @@ function buildroom(hq?: Hq): SetObj {
   bx(g, 6.4, 0.5, 0.06, T(STRIPE), -4.8, 1.0, -6.97).castShadow = false; bx(g, 6.4, 0.5, 0.06, T(STRIPE), 4.8, 1.0, -6.97).castShadow = false;
   for (const sx of [-1, 1]) bx(g, 0.06, 0.5, 22, T(STRIPE), sx * 7.97, 1.0, 3.0).castShadow = false;
   // windows: frame + sky glass + sill (side walls, and two tall ones on the back wall beside the door)
-  const sky = basic(gradTex([[0, "#bfe4ff"], [0.6, "#e6f5ff"], [1, "#fff0c8"]], 8, 128), 1.1, false);
+  const sky = th.kit === "space" ? basic(gradTex([[0, "#02030c"], [0.6, "#0b1030"], [1, "#25357f"]], 8, 128), 1.1, false) : basic(gradTex([[0, "#bfe4ff"], [0.6, "#e6f5ff"], [1, "#fff0c8"]], 8, 128), 1.1, false);
   const win = (x: number, y: number, z: number, ry: number, w: number, h: number) => {
     const wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = ry; g.add(wg);
     vplane(wg, w, h, sky, 0, 0, 0.02);

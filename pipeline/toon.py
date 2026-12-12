@@ -2601,13 +2601,19 @@ LIVE_DEAL_RX = re.compile(r"\b(deals?|agree\w*|join\w*|sign\w*|offers?|offered|b
 # Dec 11 (L23): six hands-on work acts (acts/live2.ts) that fit many lines. Each answers its own kind of line, never every line: the hands pack a product (a sale / a business / money), type a chart (a number that grows),
 # roll a figure onto a banner (a figure / a first / a title), stamp a paper (a deal / an approval / an official step), flip a record crate (a collection / a catalogue / a career / early life), snap a model together (a build / a start / a place that grows).
 LIVE_NEW_ACTS = ("laptop_chart", "paint_banner", "stamp_papers")
+# Dec 12 (L32): the space station's four hands-on acts (acts/live3.ts), each answering its own kind of line: a launch, weightless life aboard, an experiment on the crew, work outside the hull
+LIVE_LAUNCH_RX = re.compile(r"\b(rockets?|launch\w*|lift ?off|blast\w*|spaceships?|shuttles?|satellites?|capsules?|fl(?:y|ew|ies|ight|ights)|takes? off|took off|orbit\w*|liftoff)\b", re.I)
+LIVE_FLOAT_RX = re.compile(r"\b(float\w*|weightless\w*|zero[- ]g\w*|gravity|orbit\w*|in space|space station|stations?|aboard|crew|cosmonauts?|astronauts?|days?|months?|year|stay\w*|share\w*|live[sd]?|slee\w+|eats?|ate)\b", re.I)
+LIVE_EXPERIMENT_RX = re.compile(r"\b(experiments?|stud(?:y|ies|ied)|science|scientists?|research\w*|bod(?:y|ies)|twins?|compar\w*|test\w*|samples?|blood|bones?|muscles?|dna|plants?|measure\w*|data|health|lab)\b", re.I)
+LIVE_WALK_RX = re.compile(r"\b(spacewalks?|space ?walked|outside|repair\w*|fix\w*|solar|panels?|hull|tools?|wrench\w*|install\w*|mission\w*|land\w*|return\w*|back)\b", re.I)
+LIVE_SPACE_RX = {"launch_rocket": LIVE_LAUNCH_RX, "space_float": LIVE_FLOAT_RX, "space_experiment": LIVE_EXPERIMENT_RX, "spacewalk": LIVE_WALK_RX}
 LIVE_BOX_RX = re.compile(r"\b(sell\w*|sold|sales?|ship\w*|orders?|customers?|buyers?|products?|stores?|shops?|merch\w*|brands?|compan(?:y|ies)|business\w*|firms?|factory|warehouse|retail\w*|launch\w*|million|billion|thousand|copies|pairs|units|earn\w*|paid|pays?|money|cash|revenue|profit\w*|worth|salary|fortune|richest|dollars?|euros?|buy|buys|bought|endorse\w*|sponsor\w*)\b|[$€£]\s?\d", re.I)
 LIVE_CHART_RX = re.compile(r"\b(grew|grow\w*|rose|rising|climb\w*|jump\w*|doubl\w*|tripl\w*|followers?|subscri\w+|views?|viewers?|users?|streams?|listeners?|ratings?|rated|sales|revenue|profit\w*|worth|percent|income|salary|earn\w*|market|stocks?|online|app|website|data|ads?|advert\w*|billion\w*|million\w*|richest|highest|grossing|records?)\b|[%$€£]", re.I)
 LIVE_BANNER_RX = re.compile(r"\b(records?|champion\w*|titles?|number one|#1|mvp|highest|biggest|best|history|first ever|ever|famous|fame|brand\w*|banner|poster|billboard|campaign|announce\w*|sold out|streak|lowest|richest)\b|[%$€£]|\b\d[\d,]*(?:\.\d+)?\s?(?:st|nd|rd|th|million|billion|thousand|percent|points?|goals?|shows?|wins?|games?)\b", re.I)
 LIVE_STAMP_RX = re.compile(r"\b(contracts?|sign\w*|deals?|agree\w*|approv\w*|official\w*|licen[cs]\w*|laws?|rules?|rights?|offers?|offered|draft\w*|join\w*|hire\w*|hiring|found\w*|named|picks?|papers?|paperwork|buy|buys|bought|sell|sells|sold|invest\w*|launch\w*|announce\w*|releas\w*|certified|platinum|trades?|traded|transfers?|acqui\w+|partner\w*|merg\w+|takes? over|took over|extension)\b", re.I)
 LIVE_SORT_RX = re.compile(r"\b(albums?|songs?|hits?|records?|collect\w*|catalog\w*|career|tours?|shows?|trophies|awards?|seasons?|titles?|stats?|cards?|charts?|kid|child\w*|grew up|born|teenager|school|started|began|memor\w*|photos?|past|history|every (?:song|album|show|game|title|award|season))\b", re.I)
 LIVE_MODEL_RX = re.compile(r"\b(buil[dt]\w*|found\w*|start(?:s|ed)?|began|begin\w*|launch\w*|grow\w*|grew|expand\w*|open\w*|empire|stadiums?|arena|clubs?|compan(?:y|ies)|school|academy|home|house|nothing|early|kid|child\w*|born|teenager|dream\w*|foundation|charity|business|brand|city|cities|continents?|countries|tour begins)\b", re.I)
-LIVE_OWN_WORK = {"music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("post_video",)}      # (Dec 11 L16: a film / TV hero films himself; the mocap suit only on a line about acting / animation / scenes, room_kits.LIVE_LINE_ACTS)
+LIVE_OWN_WORK = {"space": ("space_experiment", "space_float"), "music": ("sing_stage", "guitar"), "creator": ("post_video",), "tech": ("type_code",), "film": ("post_video",)}      # (Dec 11 L16: a film / TV hero films himself; the mocap suit only on a line about acting / animation / scenes, room_kits.LIVE_LINE_ACTS)
 
 
 LIVE_MOCAP_RX = re.compile(r"\b(mo(?:tion)?[- ]?cap(?:ture)?|mocap|acts?|actors?|actress\w*|acting|acted|movies?|films?|filmed|filming|roles?|cast|casting|scenes?|stunts?|animat\w*|cartoons?|directors?|directed|screen(?:play|writer)?|blockbusters?|sequels?|studios?|oscars?|hollywood|performance capture)\b", re.I)      # Dec 11 (L25, oprah 10 / 16: a polka-dot mocap jumpsuit jumped on "highest-rated talk show" and "first Black woman billionaire"): the mocap suit answers a line about acting / movies / animation, nothing else
@@ -2636,6 +2642,8 @@ def live_act_fits_line(act: str, line: str) -> bool:
     if act in LIVE_NEW_ACTS:      # Dec 11 (L23): each new hands-on act answers its own kind of line (a line with no such word takes none of them)
         rx = {"stack_boxes": LIVE_BOX_RX, "laptop_chart": LIVE_CHART_RX, "paint_banner": LIVE_BANNER_RX, "stamp_papers": LIVE_STAMP_RX, "sort_records": LIVE_SORT_RX, "build_model": LIVE_MODEL_RX}[act]
         return bool(rx.search(line or "")) if (line or "").strip() else True
+    if act in LIVE_SPACE_RX:      # Dec 12 (L32): each space act answers its own kind of line
+        return bool(LIVE_SPACE_RX[act].search(line or "")) if (line or "").strip() else True
     if act in LIVE_EMOTE_ACTS:      # a cheer is never the answer to a line
         return False
     return True
@@ -2747,7 +2755,7 @@ def live_hero_act(line: str, cur: str | None, field: str, sport: str | None, pre
     return reuse[0] if reuse else own      # (the zone then differs, live_act_zone_unique)
 
 
-LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model",
+LIVE_ROOM_ACTS = BUILD_USE_ACTS + ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "sign_contract", "trophy_lift", "count_cash", "handshake_deal", "hand_over", "pay_counter", "point_up_sign", "gaming", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model", "launch_rocket", "space_float", "space_experiment", "spacewalk",
                                    "code_screens", "guitar", "sing_stage", "post_video", "dribble", "shoot", "layup", "tennis_forehand", "soccer_dribble", "lift_weights",
                                    "football_catch", "qb_throw", "golf_putt", "hockey_shot", "boxing_combo")
 

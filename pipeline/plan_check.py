@@ -37,12 +37,22 @@ def _approved_acts() -> set:
         return set()
 
 
+def _live_acts() -> set:
+    """Dec 12 (L32): the ONE LIVE act list (room_kits.live_usable_acts: approved + live_approved + the build room acts)"""
+    try:
+        from . import room_kits
+        return set(room_kits.live_usable_acts())
+    except Exception:  # noqa: BLE001
+        return set()
+
+
 def _defined_acts() -> set:
     """every act the renderer has code for (acts/*.ts: `const name: ActDef`)"""
     out: set = set()
     for f in (Path(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts").glob("*.ts"):
         with contextlib.suppress(OSError):
-            out |= set(re.findall(r"const (\w+): ActDef", f.read_text(encoding="utf-8")))
+            t = f.read_text(encoding="utf-8")
+            out |= set(re.findall(r"const (\w+): ActDef", t)) | set(re.findall(r"^\s*(\w+):\s*\{\s*(?:pose|view|build|models)\s*:", t, re.M))      # Dec 12 (L32): the object-literal acts of daily.ts / sports*.ts too (and the word-boundary char was a backspace: no act counted as coded)
     return out
 
 
@@ -87,7 +97,7 @@ def check_script(script: dict, plan: dict, shots: list, style: str) -> dict:
     from . import toon
     sets, things, prods = set(toon.AH_ALL_SETS), set(toon.AH_ALL_THINGS), _products() | _pieces()
     defined = _defined_acts()
-    acts = _approved_acts() | set(getattr(toon, "BUILD_USE_ACTS", ()))      # usable: approved (acts/approved.json) or a build-format act
+    acts = _approved_acts() | set(getattr(toon, "BUILD_USE_ACTS", ())) | (_live_acts() if style == "live" else set())      # usable: approved (acts/approved.json) or a build-format act
     place_ok = sets | set(getattr(toon, "AH_SET", {}) or {}) | set(getattr(toon, "PLACE_NAMES", ()) or ())
     thing_ok = things | prods | set(getattr(toon, "AH_THING", {}) or {})
     miss, notes, lines = [], [], []

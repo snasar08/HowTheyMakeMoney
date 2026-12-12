@@ -4,7 +4,9 @@ The writer says "desk" or "soda machine"; resolve(word, kit) returns {"name", "a
 exist in toon/src/videos/afterhour (things3d / world / kits). Unknown words never raise: closest word, else the kit's default.
 """
 import difflib
+import json as _json0
 import re
+from pathlib import Path as _Path0
 
 BUILD_ACTS = ["type_code", "point_map", "mocap_suit", "watch_counter", "carry_box", "hand_disc", "high_five", "push_button", "cut_ribbon", "cash_cart", "sand_wood", "mould_bricks", "staff_in", "eat_bite", "hang_sign", "place_model", "show_product", "play_game"]
 EVERYDAY = ["hand_over", "pay_counter", "toss_drawer", "phone_scroll", "open_door", "empty_pockets", "shop_browse"]
@@ -198,6 +200,7 @@ def mix(a: str, b: str, t: float) -> str:
 
 
 LIVE_FIELDS = [   # field, regex over name_sub + tags + title
+    ("space", r"astronauts?|cosmonauts?|nasa|spacex|spaceflight|space station|space travel|space shuttle"),      # Dec 12 (L32): a space hero gets a space-station room, not a tech office (Scott Kelly: type_code on 5 of 6 lines)
     ("locker", r"player|athlete|basketball|nba|soccer|football|nfl|tennis|golf|hockey|baseball|mlb|quarterback|champion|sprinter|boxer|gymnast|driver|f1"),
     ("music", r"singer|rapper|music|songwriter|artist|band|dj|album|tour"),
     ("tech", r"founder|ceo|tech|chip|ai\b|software|engineer|inventor|nvidia|apple|startup"),
@@ -214,6 +217,7 @@ FIELD_LOOK = {
     "film": ("#4a3a30", "#3a2d25", 6, "#6b5646", ("#1a1f3a", "#4a3a62", "#e0975a")),
     "creator": ("#2b2f3d", "#222633", 7, "#2d3250", ("#1b1f45", "#4a3ad0", "#ff6bd6")),
     "default": ("#e2b878", "#d3a565", 6, "#f6e7d0", ("#ffb27a", "#ffe0a8", "#fff6dc")),
+    "space": ("#d6dbe4", "#c2c8d3", 8, "#e8ecf3", ("#03050d", "#0a1030", "#1a2a62")),      # Dec 12 (L32): a space station: pale panel floor + walls, windows onto a dark starfield
 }
 
 
@@ -240,7 +244,7 @@ def live_org(script: dict):
     b = script.get("brand")
     if isinstance(b, dict) and b.get("name"):
         cols = [c for c in (b.get("colors") or []) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(c))]
-        hq = {"tech_office": "tech", "locker_room": "locker", "studio": "music", "film_studio": "film", "creator_room": "creator"}.get(str(b.get("hq")), str(b.get("hq") or ""))
+        hq = {"tech_office": "tech", "locker_room": "locker", "studio": "music", "film_studio": "film", "creator_room": "creator", "space_station": "space"}.get(str(b.get("hq")), str(b.get("hq") or ""))
         props = [{"name": str(n), "at": f"p{3 + 2 * i}"} for i, n in enumerate((b.get("props") or [])[:3])]
         # his centrepiece (big, mid-room) + 2-3 real HQ details on the walls; the seed (his name) decides the side of the room
         left = sum(map(ord, str(b["name"]))) % 2
@@ -256,7 +260,7 @@ def live_org(script: dict):
 
 # Dec 7 (Sam, Taylor Swift: a basketball symbol on a singer's badge): the room badge's generic symbol comes from the SUBJECT's category (field), never a default ball.
 # field -> the symbols sets.ts draws for it (first = the default). lint_live fails a script whose brand.symbol is not in its field's list.
-BADGE_SYMBOLS = {"locker": ("ball",), "music": ("note", "mic"), "tech": ("chip",), "film": ("camera",), "creator": ("play",), "default": ("star",)}
+BADGE_SYMBOLS = {"locker": ("ball",), "music": ("note", "mic"), "tech": ("chip",), "space": ("star",), "film": ("camera",), "creator": ("play",), "default": ("star",)}
 
 
 def badge_symbol(field: str, wanted: str | None = None) -> str:
@@ -299,7 +303,7 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
              "stripe": acc, "floorA": fa, "floorB": fb, "planks": planks, "rug": main, "rug2": mix(main, "#ffffff", 0.3),
              "ceil": mix("#ffffff", main, 0.08) if not dark else mix("#20202a", main, 0.2), "sky": list(sky), "plant2": acc}
     num = (script.get("hero") or {}).get("number")
-    kit_name = field if field in ("locker", "tech", "music") else ""      # a singer's home base uses the company-floor layout (amp racks, light bars) in HER colours
+    kit_name = field if field in ("locker", "tech", "music", "space") else ""      # a singer's home base uses the company-floor layout (amp racks, light bars) in HER colours
     bname = str(row[0] if row else script.get("company") or "")
     variant = pick_variant(field, bname, script.get("id", 0), ledger)
     rep = brand_repeat(field, bname, script.get("id", 0), ledger)
@@ -312,10 +316,11 @@ def live_home(script: dict, ledger: list | None = None) -> dict:
     base = {"locker": [{"name": "k_arena_banner", "at": "wall3", "text": name}, {"name": ball, "at": "p4"}],
             "music": [{"name": "guitar", "at": "p4"}, {"name": "mic", "at": "p3"}, {"name": "k_arena_banner", "at": "wall3", "text": name}],
             "tech": [{"name": "chip", "at": "p4"}, {"name": "chart", "at": "wall3"}],
+            "space": [{"name": "satellite", "at": "p4"}, {"name": "globe", "at": "p3"}],
             "film": [{"name": "camera", "at": "p4"}, {"name": "tv", "at": "wall3"}],
             "creator": [{"name": "controller", "at": "p4"}, {"name": "monitor", "at": "p3"}],
             "default": [{"name": "globe", "at": "p4"}, {"name": "books", "at": "p3"}]}[field]
-    if row and field in ("tech", "film", "creator", "music") and not any(b["name"] == "k_arena_banner" for b in base):
+    if row and field in ("tech", "film", "creator", "music", "space") and not any(b["name"] == "k_arena_banner" for b in base):
         base = [{"name": "k_arena_banner", "at": "wall3", "text": name}] + base     # the company name as a plain text banner
     base = base + (list(row[4]) if row else [])
     if variant % 2:                                   # the centrepiece / base props change side with the variant: a different room, not a recolour
@@ -347,6 +352,9 @@ LIVE_ZONES = {
                 ("edit", "edit", r"\b(edit\w*|film\w*|record\w*|thumbnails?|cut|shoot\w*|hours)\b"),
                 ("studio", "studio", r"\b(podcasts?|talk\w*|interviews?|voice|mic|sing\w*|music)\b"),
                 ("boardroom", "board", r"\b(billions?|millions?|dollars?|brand\w*|deals?|earn\w*|business|sold|sales)\b")],
+    "space": [("station", "", r"\b(station|space|orbit\w*|crew|float\w*|weightless\w*|fly|flew|flight|launch\w*|rocket\w*|days?|stay\w*)\b"),
+              ("lab", "lab", r"\b(experiments?|stud(?:y|ies|ied)|science|scientists?|research\w*|bod(?:y|ies)|twins?|compar\w*|test\w*|samples?|bones?|data|health)\b"),
+              ("boardroom", "board", r"\b(billions?|millions?|dollars?|mission\w*|record\w*|land\w*|return\w*|earth|honou?rs?|medals?)\b")],
     "default": [("home", "", r"\b(home|family|house|life|story|began|born)\b"),
                 ("boardroom", "board", r"\b(billions?|millions?|dollars?|deals?|business|company|worth|earn\w*)\b"),
                 ("press", "press", r"\b(award\w*|famous|fans?|media|interviews?|won|record\w*)\b")],
@@ -532,7 +540,7 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
         if kind in have or kind not in kind_rx or len(set(m.lower() for m in re.findall(kind_rx[kind], words, re.I))) < LIVE_SPARE_HITS or (skin and zone_face_luma(skin, kind) < FACE_ZONE_MIN):
             continue
         have.add(kind)
-        row = {"id": "alt_" + kind, "kind": kind, "rx": r"$^", "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "", "variant": (v0 + len(out)) % VARIANTS}, "spare": True}
+        row = {"id": "alt_" + kind, "kind": kind, "rx": r"\b$^", "theme": {**theme, **zone_palette(kind, main, acc, sport), "zone": kind, "kit": "", "variant": (v0 + len(out)) % VARIANTS}, "spare": True}
         if skin:
             row["face"] = round(zone_face_luma(skin, kind), 1)
         out.append(row)
@@ -542,7 +550,7 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
         k += 1
         if src.get("spare") and src.get("corner"):
             continue
-        row = {**src, "id": src["id"] + "_corner", "rx": r"$^", "spare": True, "corner": src["id"], "theme": {**src["theme"], "corner": True, "variant": (int(src["theme"].get("variant") or 0) + 1 + k // base_n) % VARIANTS}}
+        row = {**src, "id": src["id"] + "_corner", "rx": r"\b$^", "spare": True, "corner": src["id"], "theme": {**src["theme"], "corner": True, "variant": (int(src["theme"].get("variant") or 0) + 1 + k // base_n) % VARIANTS}}
         out.append(row)
     return out
 
@@ -550,15 +558,37 @@ def live_zones(script: dict, field: str, theme: dict, skin: str | None = None, s
 # Dec 3 LIVE round 2: acts that really MOVE the hero with his room's piece; anything else (stand / emotes) fails lint and is replaced by the planner
 # Dec 4: parts the LIBRARY has for things a line names. A line that names one of these WITHOUT its part is a lint FAIL that lists the missing part (never a generic box):
 # the routine then adds the part as a procedural piece + act (content/ROUTINE.md "missing parts"). part -> the act that uses it
-LIVE_PARTS = {"ocean_cleanup": "clean_ocean", "water_well": "pump_well", "tree_planting": "plant_tree"}
+LIVE_PARTS = {"ocean_cleanup": "clean_ocean", "water_well": "pump_well", "tree_planting": "plant_tree", "rocket_launch": "launch_rocket"}      # Dec 12 (L32): the rocket part exists (acts/live3.ts launch_rocket: a launch console with a rocket that lifts off)
 LIVE_NEEDS = [(r"\b(ocean|oceans|sea|seas|trash|plastic|beach)\b", "ocean_cleanup"), (r"\b(water|well|wells)\b", "water_well"), (r"\btrees?\b|\bforest", "tree_planting"),
               (r"\b(rocket|spaceship|satellite)\b", "rocket_launch"), (r"\b(school|classroom|teacher)\b", "school_room"), (r"\b(hospital|doctor|surgery)\b", "hospital_room"),
               (r"\b(food bank|meal|meals|feed|feeding)\b", "food_bank"), (r"\b(house|houses|home)\b", "house_build")]
 LIVE_BOXY = r"\b(box|boxes|crate|crates|package|packages|parcel|deliver|delivers|delivered|ship|ships|shipping|warehouse)\b"
-LIVE_MOVING_ACTS = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
-                    "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model", "dribble", "shoot", "layup", "dunk",
-                    "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
-                    "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door")
+# Dec 12 (L32): ONE act list for LIVE. A candidate act is usable when it is APPROVED (toon/src/videos/afterhour/acts/approved.json "approved", or "live_approved" = the LIVE-room hands-on acts of acts/live2.ts, measured moving)
+# or a build-format room act (LIVE_CORE, the BUILD registry). lint (script acts), plan_check (act_not_approved), the planner pools (toon.live_*) and the gate rule hero_idle_act all read LIVE_ACTION_ACTS, and the one line of WRITER_GUIDE section 12 is
+# generated from it (tests/test_live_l32.py): no act is lint-legal but unapproved, none approved but called non-moving.
+LIVE_CORE = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "carry_box", "watch_counter", "point_map", "type_code", "mocap_suit", "hand_disc", "open_door")
+LIVE_CANDIDATE_ACTS = ("clean_ocean", "pump_well", "plant_tree", "bump_screen", "sign_at_desk", "slap_card", "raise_trophy", "count_cash", "sign_contract", "handshake_deal", "carry_box", "watch_counter", "point_map",
+                       "type_code", "code_screens", "gaming", "guitar", "sing_stage", "post_video", "mocap_suit", "hand_disc", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model", "dribble", "shoot", "layup", "dunk",
+                       "tennis_forehand", "tennis_backhand", "tennis_serve", "soccer_dribble", "kick", "header", "football_catch", "qb_throw", "golf_putt", "golf_swing",
+                       "hockey_shot", "boxing_combo", "sprint", "lift_weights", "build_tools", "open_door",
+                       "trophy_lift", "sprint_finish", "punch", "swim", "gym_flip", "hockey_skate", "touchdown", "bat_swing", "pitch", "throw_cash",
+                       "launch_rocket", "space_float", "space_experiment", "spacewalk")
+
+
+def _approved_json() -> dict:
+    try:
+        return _json0.loads((_Path0(__file__).resolve().parent.parent / "toon/src/videos/afterhour/acts/approved.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def live_usable_acts() -> frozenset:
+    """approved (acts/approved.json) + live_approved (the LIVE-room acts) + the build-format room acts"""
+    d = _approved_json()
+    return frozenset(d.get("approved", [])) | frozenset(d.get("live_approved", [])) | frozenset(LIVE_CORE)
+
+
+LIVE_MOVING_ACTS = tuple(a for a in dict.fromkeys(LIVE_CANDIDATE_ACTS) if a in live_usable_acts())
 
 
 # Dec 10 (Sam, Messi sheet): nobody is ever idle, and a desk never stands on a pitch.
@@ -568,15 +598,16 @@ LIVE_PASSIVE_ACTS = ("bump_screen", "watch_counter")
 # Dec 11 (L16, Sam, taylor 8 / oprah 8-10 / messi 4: a big head with both arms up = a random emote): an EMOTE is never a hero act for a line. home_cheer is only the closing shot back home after a trip
 # (toon.ah_build puts it there; quality_gates.check_hero_acts lets it stand only after a trip shot)
 LIVE_EMOTE_ACTS = ("home_cheer",)
-LIVE_ACTION_ACTS = tuple(a for a in LIVE_MOVING_ACTS if a not in LIVE_PASSIVE_ACTS) + (
-    "trophy_lift", "goal_celebrate", "tennis_serve", "golf_swing", "sprint_finish", "punch", "swim", "gym_flip", "hockey_skate", "touchdown", "bat_swing", "pitch", "throw_cash")
-INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model")
+LIVE_ACTION_ACTS = tuple(a for a in LIVE_MOVING_ACTS if a not in LIVE_PASSIVE_ACTS)      # (Dec 12 L32: trophy_lift (lifts a trophy = an object interaction) is in the one list; goal_celebrate is an emote with no object and is not)
+INDOOR_ACTS = ("sign_at_desk", "sign_contract", "type_code", "code_screens", "slap_card", "handshake_deal", "hand_over", "pay_counter", "post_video", "gaming", "mocap_suit", "hand_disc", "point_map", "stack_boxes", "laptop_chart", "paint_banner", "stamp_papers", "sort_records", "build_model", "launch_rocket", "space_float", "space_experiment", "spacewalk")
 OUTDOOR_ZONE_KINDS = ("field",)
 LIVE_REPEAT_WINDOW = 12      # two non-insert hero shots within this many shots never share (act, zone) unless they are cuts of ONE line (a run of the same act)
 OUTDOOR_SETS = ("pitch", "court", "gridiron", "diamond", "tennis", "golf", "rink", "track", "pool", "quay", "farm", "beach", "town", "street", "oldtown")
 # the acts that can stand in for another one on a different line / in a different room: his own work first (performance), then behind-the-scenes acts
 LIVE_NEW_POOL = ("laptop_chart", "paint_banner", "stamp_papers")      # Dec 11 (L23): the six hands-on work acts (acts/live2.ts) are in every field's pool, after its own work; live_act_fits_line says which lines each answers
-LIVE_ALT_ACTS = {"music": ("sing_stage", "guitar", "count_cash", "raise_trophy", "sign_at_desk") + LIVE_NEW_POOL,
+LIVE_SPACE_ACTS = ("space_experiment", "space_float", "spacewalk", "launch_rocket")      # Dec 12 (L32): the space station's own hands-on acts (acts/live3.ts); toon.live_act_fits_line says which lines each answers
+LIVE_ALT_ACTS = {"space": LIVE_SPACE_ACTS + ("type_code", "sign_at_desk", "count_cash", "raise_trophy") + LIVE_NEW_POOL,
+                 "music": ("sing_stage", "guitar", "count_cash", "raise_trophy", "sign_at_desk") + LIVE_NEW_POOL,
                  "creator": ("post_video", "sign_at_desk", "count_cash", "raise_trophy", "gaming") + LIVE_NEW_POOL,
                  "tech": ("type_code", "sign_at_desk", "count_cash", "raise_trophy", "code_screens") + LIVE_NEW_POOL,
                  "film": ("post_video", "sign_at_desk", "count_cash", "raise_trophy") + LIVE_NEW_POOL,

@@ -57,6 +57,16 @@
     "arms_wide_big",
     "shrug_small"
   ],
+  "live_approved": [
+    "laptop_chart",
+    "launch_rocket",
+    "paint_banner",
+    "space_experiment",
+    "space_float",
+    "spacewalk",
+    "stamp_papers"
+  ],
+  "live_approved_note": "Dec 12 (L32): the three hands-on LIVE-room work acts of acts/live2.ts that are in the planner pool (toon.LIVE_NEW_ACTS; L23, calibrated in act_motion, drawn on the messi / jokic / taylor / oprah cloud sheets); stack_boxes / sort_records / build_model stay out until their motion is reworked. LIVE only: ah_actions.pick_act (the other formats) still reads \"approved\".",
   "off_until_fixed": {
     "film_camera": "camera hides the face"
   },

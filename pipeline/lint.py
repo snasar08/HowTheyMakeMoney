@@ -307,9 +307,9 @@ def lint_live(s: dict) -> list[str]:
                 err.append(f"live scene {i + 1} direction {j + 1} has no act: he must DO the line's verb")
             if not t.get("place"):
                 err.append(f"live scene {i + 1} direction {j + 1} has no place")
-            from .room_kits import LIVE_MOVING_ACTS
-            if t.get("act") and t.get("act") != "none" and t["act"] not in LIVE_MOVING_ACTS:
-                err.append(f"live scene {i + 1} direction {j + 1}: act {t['act']!r} is a stand / emote, use a moving act ({', '.join(LIVE_MOVING_ACTS[:8])} ...)")
+            from .room_kits import LIVE_ACTION_ACTS, LIVE_MOVING_ACTS
+            if t.get("act") and t.get("act") != "none" and t["act"] not in LIVE_MOVING_ACTS:      # Dec 12 (L32): the ONE act list (approved + moving, room_kits.live_usable_acts; the planner picks LIVE_ACTION_ACTS = the same list without the passive board acts)
+                err.append(f"live scene {i + 1} direction {j + 1}: act {t['act']!r} is a stand / emote / unapproved act, use an act of the live list ({', '.join(LIVE_ACTION_ACTS)})")
     from . import room_kits
     for i, sc in enumerate(s.get("scenes", [])):       # Dec 4: never fall back to a generic box; name the missing library part
         txt = str(sc.get("narration") or "")

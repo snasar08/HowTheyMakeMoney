@@ -148,9 +148,9 @@ def test_round3_trophy_celebration_and_whips():
     from pathlib import Path as P
     ts = (ROOT / "toon/src/videos/afterhour/acts/live.ts").read_text(encoding="utf-8")
     assert "raise_trophy" in ts and "LIFTS it beside his head" in ts and "POLISHES it" in ts            # lift overhead, pump, polish, repeat
-    assert "trophy_lift" not in room_kits.LIVE_MOVING_ACTS and "raise_trophy" in room_kits.LIVE_MOVING_ACTS
+    assert "trophy_lift" in room_kits.LIVE_ACTION_ACTS and "raise_trophy" in room_kits.LIVE_MOVING_ACTS      # Dec 12 (L32): ONE list: trophy_lift is approved and lifts a trophy (lint accepts it); the celebrate emotes are no hero act
     s = json.loads(json.dumps(SCRIPT))
-    for act in ("trophy_lift", "goal_celebrate", "arms_wide_big"):
+    for act in ("goal_celebrate", "arms_wide_big"):
         s["scenes"][4]["toon"][0]["act"] = act
         assert any("stand / emote" in e for e in lint.lint_live(s)), act       # a celebrate / cheer without an object interaction fails lint
     ah = (ROOT / "toon/src/videos/afterhour/Ah.tsx").read_text(encoding="utf-8")
