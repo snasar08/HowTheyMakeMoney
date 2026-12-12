@@ -37,7 +37,7 @@
   },
   "https://www.axios.com/2026/12/02/spotify-wrapped-2026-bad-bunny": {
     "file": "pages/2d7ce590fb5a.txt",
-    "fetched_at": "2026-12-12T16:33:16.745844+00:00",
+    "fetched_at": "2026-12-12T16:34:20.805350+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -52,8 +52,44 @@
   },
   "https://hollywoodlife.com/feature/spotify-wrapped-2026-top-artists-songs-albums-5587799/": {
     "file": "pages/47ccf2d6e23d.txt",
-    "fetched_at": "2026-12-12T16:33:17.541576+00:00",
+    "fetched_at": "2026-12-12T16:34:21.226809+00:00",
     "ok": false,
     "error": "HTTP 403"
+  },
+  "https://en.wikipedia.org/wiki/Katseye": {
+    "file": "pages/0e3ffff644f9.txt",
+    "fetched_at": "2026-12-12T16:34:21.636001+00:00",
+    "ok": true,
+    "chars": 74211,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Katseye",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Gabriela_(song)": {
+    "file": "pages/21cb6bc6eaba.txt",
+    "fetched_at": "2026-12-12T16:34:22.130405+00:00",
+    "ok": true,
+    "chars": 38594,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Gabriela_(song)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Gnarly_(song)": {
+    "file": "pages/1e86b27f301a.txt",
+    "fetched_at": "2026-12-12T16:34:22.895231+00:00",
+    "ok": true,
+    "chars": 21550,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Gnarly_(song)",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Internet_Girl_(song)": {
+    "file": "pages/78f540038817.txt",
+    "fetched_at": "2026-12-12T16:34:23.506625+00:00",
+    "ok": true,
+    "chars": 13253,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Internet_Girl_(song)",
+    "content_type": "text/html; charset=UTF-8"
   }
 }
