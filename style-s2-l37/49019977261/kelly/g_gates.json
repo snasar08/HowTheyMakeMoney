@@ -1,0 +1,102 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'mid': change the shot type (face / insert / wide / other place) AND the camera side"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 46.7,
+  "hero_pct_median": 61.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     1,
+     16
+    ],
+    "repeated_shot": [
+     13,
+     14,
+     17,
+     18
+    ]
+   },
+   "autofix": [
+    "shot 1: act_type_repeat - another shot type (live_type_vary)",
+    "shot 16: act_type_repeat - another shot type (live_type_vary)",
+    "shot 13: repeated picture - moved to the zone 'station' of his world",
+    "shot 14: repeated picture - moved to the zone 'lab' of his world",
+    "shot 17: repeated picture - moved to the zone 'station' of his world",
+    "shot 18: repeated picture - moved to the zone 'station' of his world",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 13: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 17: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 18: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "repeated_shot": [
+     14,
+     18
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 16: act_type_repeat - another shot type (live_type_vary)",
+  "shot 14: repeated picture - moved to the zone 'lab' of his world",
+  "shot 18: repeated picture - moved to the zone 'station' of his world",
+  "shot 14: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+  "shot 18: the fix is undone - it would break plan rule 'look_repeat' at shot 18",
+  "shot 14: verified on a real render, candidate 2 kept (repeats nothing)",
+  "shot 18: verified on a real render, candidate 1 kept (repeats nothing)"
+ ],
+ "verified_fixed": [
+  14,
+  18
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'mid': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 672,
+   "detail": "shot 14 looks like shot 12: blurred-picture difference 32.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 850,
+   "detail": "shot 18 looks like shot 12: blurred-picture difference 31.5 (< 34.0)"
+  }
+ ]
+}
