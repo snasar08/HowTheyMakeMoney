@@ -234,7 +234,19 @@ class HandsGate:
                             out.append((rc.ssim(a, rc._crop_gray(e["img"], eb)), e["i"]))
         except Exception:  # noqa: BLE001
             return []
-        return [j for s_, j in sorted(out, reverse=True) if s_ >= self.target - margin]
+        like = [j for s_, j in sorted(out, reverse=True) if s_ >= self.target - margin]
+        if rec["kind"] == "mid":      # H20 (cocoa230 15 / 16: repeated_composition refused every candidate): the earlier mids whose composition (head box + camera height + table class) is within reach of this one's, nearest first
+            from .repeat_check import comp_dist
+            a_ = rec.get("comp") or self.composition(rec["shot"], rec["probes"])
+            near = []
+            for e in earlier:
+                b_ = e.get("comp") if e["kind"] == "mid" else None
+                if a_ and b_:
+                    d = comp_dist(tuple(a_[:5]), (*b_[:4], a_[4]) if a_[5] == b_[5] else tuple(b_[:5]))
+                    if d <= self.COMP_MARGIN + 0.5:
+                        near.append((d, e["i"]))
+            like += [j for _d, j in sorted(near) if j not in like]
+        return like
 
     def repeat(self, i: int, rec: dict, earlier: list) -> tuple:
         """-> (fails [rule strings], worst SSIM against the earlier shots of its kind)"""
@@ -366,6 +378,8 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
             if stats.get("skipped") and not rep.get("stopped"):
                 rep["stopped"] = f"deadline in round {rnd}"
             break
+    if unresolved and hasattr(gate, "partners"):
+        pick, unresolved, info = _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, scale, slots, stats, k, rounds, rep, pick, unresolved, info, afford, reserve, deadline, log)
     for i, c in pick.items():
         if c != 0:
             rep["changed"].append(i)
@@ -376,6 +390,68 @@ def search(shots: list, plan: dict, variants, gate=None, *, k: int | None = None
     return rep
 
 
+JOINT_PARTNERS = 3         # earlier shots a still-repeated shot may drag into the joint solve (nearest picture first)
+
+
+def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, scale, slots, stats, k, rounds, rep, pick, unresolved, info, afford, reserve, deadline, log):
+    """H20 (cocoa230, cloud 48933304400: shots 15 + 16 looked like shot 5 in every candidate, the search never moved shot 5 because the walk keeps an earlier shot's pick once it passes ALONE; the gate's autofix refused all 8 candidates of 15 / 16 by plan rules; 900 s of the budget stayed unused).
+    A repeat is a PAIR: when shots stay unresolved, the earlier shots they repeat (HandsGate.partners: picture SSIM / composition) get candidates of their own, rendered with the time left, and the walk is re-run with a partner FORCED to each of its candidates (the rest picks as before, so every later shot is re-judged against the changed partner,
+    joint_ok = no plan rule breaks). A forced candidate stays when it leaves fewer shots unresolved (then fewer repeat fails); partners are tried one after another, each on top of the ones kept. Generic: any kind of shot, any reel. -> (pick, unresolved, info)"""
+    def score(bad: set, inf: dict) -> tuple:
+        return (len(bad), sum(_repeats(inf["fails"].get(x, [])) for x in bad), sum(len(inf["fails"].get(x, [])) for x in bad))
+
+    base = score(unresolved, info)
+    if not base[1]:
+        return pick, unresolved, info      # what is left is no repeat: a partner cannot cure it
+    part: list = []
+    for u in sorted(unresolved):
+        rec = info["recs"].get(u)
+        if rec is None:
+            continue
+        try:
+            like = gate.partners(u, rec, [info["recs"][j] for j in sorted(info["recs"]) if j < u])
+        except Exception:  # noqa: BLE001
+            like = []
+        part += [j for j in like if j not in unresolved and j not in part]
+    part = part[:JOINT_PARTNERS]
+    if not part:
+        return pick, unresolved, info
+    batch = []
+    for p in part:
+        for v in list(variants(shots, p, k, rounds + 1))[:k + 1]:
+            key = cand_key(v, scale, fracs)
+            if key not in keys[p]:
+                pool[p].append(v)
+                keys[p].append(key)
+                batch.append((key, v))
+    if deadline is not None and batch:
+        room = afford() // max(1, len(fracs))
+        if room < 2:
+            rep["joint"] = f"partners {part}: no time ({max(0, deadline - time.time()):.0f} s left)"
+            return pick, unresolved, info
+        batch = batch[:room]
+    render_missing(plan, batch, cache, render, scale, fracs, slots, stats, deadline, reserve())
+    force: dict = {}
+    best = (base, pick, unresolved, info)
+    for p in part:
+        tried = None
+        for c in range(len(pool[p])):
+            if c == pick.get(p, 0) or not cache.has(keys[p][c], fracs):
+                continue
+            pk, bd, inf = _greedy(n, pool, keys, cache, gate, fracs, {**force, p: c})
+            sc = score(bd, inf)
+            if sc < best[0] and (tried is None or sc < tried[0]):
+                tried = (sc, c, pk, bd, inf)
+        if tried:
+            force[p] = tried[1]
+            best = (tried[0], tried[2], tried[3], tried[4])
+            log(f"[shot_search] joint: partner {p} -> candidate {tried[1]}: unresolved {sorted(tried[3])}")
+            if not tried[3]:
+                break
+    rep["joint"] = {"partners": part, "moved": sorted(force), "unresolved": sorted(best[2])}
+    return best[1], best[2], best[3]
+
+
 REPEAT_RULES = ("repeated_shot", "same_framing", "repeated_composition", "repeated_object", "repeated_setup", "repeated_crop")
 
 
@@ -384,18 +460,21 @@ def _repeats(fails: list) -> int:
     return sum(1 for f in fails if f in REPEAT_RULES)
 
 
-def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
+def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple, force: dict | None = None):
     """walk the shots in order; every shot takes its best candidate judged against the shots already taken. -> ({shot: candidate index}, {shots left with no passing candidate}, {"fails": {shot: [rules of its pick]}, "pred": {shot: the slot prediction check}})"""
     from . import framing_slots
     earlier: list = []
     pick, bad = {}, set()
-    info: dict = {"fails": {}, "pred": {}}
+    info: dict = {"fails": {}, "pred": {}, "recs": {}}      # recs: the picked candidate's record per shot (partners() reads them)
+    force = force or {}      # H20: shot -> candidate index the walk MUST take there (the joint solve of a repeated shot and the earlier shot it repeats)
     cur = [copy.deepcopy(pool[x][0]) if pool.get(x) else {} for x in range(n)]      # Dec 11 (ported from LIVE f0f121fe): the plan as the walk has it so far = the picks taken + the planner's own pick of every shot still to come
     joint_ok = getattr(gate, "joint_ok", None)
     for i in range(n):
         evs = []
         for c, key in enumerate(keys[i]):
             if not cache.has(key, fracs):
+                continue
+            if i in force and c != force[i] and cache.has(keys[i][force[i]], fracs):
                 continue
             if c and joint_ok is not None and not joint_ok(cur, i, pool[i][c]):      # a candidate that is fine ALONE can break a PLAN rule together with the other picks (cocoa230: mids 12 / 15 / 16 repeated compositions of mids 5 / 1, inserts repeated objects): refused here, never picked and reverted later
                 continue
@@ -418,6 +497,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple):
         cur[i] = pool[i][best[0]]
         earlier.append(best[4])
         info["fails"][i] = best[4]["fails"]
+        info["recs"][i] = best[4]
         pc = framing_slots.check_predicted(best[4]["shot"], best[4]["probes"])
         if pc:
             info["pred"][i] = pc
