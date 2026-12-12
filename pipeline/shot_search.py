@@ -413,6 +413,27 @@ def _lines_groups(todo: list, reel: Reel) -> list:
     return groups
 
 
+JOINT_PARTNERS = 3         # w31 (from HANDS H20): earlier shots a still-repeated shot may drag into the partner round (the most alike picture first)
+JOINT_K = 3                # candidates rendered per partner
+JOINT_ROUNDS = 3           # rounds of the second search after a partner moved
+JOINT_MIN_ROUNDS = 4       # rounds of the first search before the partner round may claim its share of the time
+JOINT_FRAC = 0.30          # share of the search window kept for the partner round while a repeat is open
+
+
+def _plan_ok(reel: Reel, pi: int, c: dict) -> bool:
+    """a partner candidate keeps the plan rules the plan met before: the height gap (wf.EL_APART) to the same-line same-kind parts next to it (2 before, 2 after) it was apart from, and the repeat keys no other part uses"""
+    parts = reel.full["parts"]
+    q = parts[pi]
+    if not q.get("comp") or not c.get("comp"):
+        return True
+    same = [j for j, x in enumerate(parts) if j != pi and x.get("comp") and x.get("line") == q.get("line") and x.get("kind") == q.get("kind")]
+    near = [j for j in same if j < pi][-2:] + [j for j in same if j > pi][:2]
+    if any(wf.el_apart(q["comp"], parts[j]["comp"]) and not wf.el_apart(c["comp"], parts[j]["comp"]) for j in near):
+        return False
+    kq = {wp.repeat_key(x["comp"], x) for j, x in enumerate(parts) if j != pi and x.get("comp")}
+    return wp.repeat_key(c["comp"], dict(q, **{k2: c[k2] for k2 in ("side",) if k2 in c})) not in kq
+
+
 def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, render=None, cache_dir=None, scale: str | None = None, slots: int | None = None, deadline: float | None = None, log=print) -> dict:
     """search the WORLD props in place; never raises (a failure leaves the plan as it was). Returns the report.
     deadline = time.time() by which the search AND the confirm render of the stale frames must be done (SHOT_SEARCH_BUDGET seconds from now when not given); None = no limit. rep["_reuse"] (not JSON: the caller pops it) feeds confirm_reuse."""
@@ -451,71 +472,139 @@ def run_world(props: dict, *, k: int | None = None, rounds: int | None = None, r
             """a render of `frames` (one slot) and then the confirm still end before the deadline"""
             return deadline is None or time.time() + 4.0 + per_frame(stats) * len(frames) + confirm_cost(frames) <= deadline
 
-        for rnd in range(rounds):
+        def joint_stage() -> bool:
+            """w31 (ported from HANDS H20 _joint): a repeat is a PAIR. The rounds above only ever move the LATER shot of a pair; when its twin (an earlier shot) pins every candidate down, the twin gets candidates of its own.
+            -> True when a partner moved (the shots still repeated get a short second search against the new picture)"""
+            nonlocal v
             by = fails_of(v)
-            todo = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and reel.part(i) is not None and not set(by[i]) <= SKIP_RULES]
-            if not todo:
-                break
-            if not fits(reel.of[todo[0]]):
-                rep["stopped"] = f"deadline before round {rnd}"
-                break
-            rep["rounds"] = rnd + 1
-            kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
+            rep_shots = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and any(r in by[i] for r in REPEAT_RULES)]
+            if not rep_shots or rep.get("stopped"):
+                return False
             like = looks_like(v)
-            for i in todo:      # Dec 11 (w26): + every earlier shot the middle frame is within 0.05 SSIM of (H14 partners), not only the first one the gate names
-                if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
-                    like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
-            els, tier_el = measured_els(reel)      # w29 (H18): the lens height as the gate measures it, after the move's dolly + pan
+            part: list = []
+            for i in rep_shots:
+                for j in dict.fromkeys(like.get(i, []) + partners(reel, v, i)):
+                    if j < i and j not in part and reel.part(j) is not None:
+                        part.append(j)
+            part = part[:JOINT_PARTNERS]
+            els, tier_el = measured_els(reel)
             part_el = {reel.part(j): e for j, e in els.items() if reel.part(j) is not None}
-            cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), part_el, tier_el) for i in todo}
-            todo = [i for i in todo if cands[i]]
-            if not todo:
-                break
-            took = 0
-            for g in _lines_groups(todo, reel):
-                nb = max(len(cands[i]) for i in g)
-                batches = [{reel.part(i): cands[i][j] for i in g if j < len(cands[i])} for j in range(nb)]
-                owners = [[i for i in g if j < len(cands[i])] for j in range(nb)]
+            moved = []
+            for p_ in part:
+                twins = [i for i in rep_shots if p_ in dict.fromkeys(like.get(i, []) + partners(reel, v, i))]
+                if not twins or not fits(reel.of[p_]):
+                    continue
+                pi = reel.part(p_)
+                avoid = [reel.part(i) for i in twins] + [reel.part(j) for j in like.get(p_, []) if reel.part(j) is not None]
+                cs = [c for c in variants(reel, pi, JOINT_K + 3, tried.setdefault(("p", p_), set()), avoid, set(fails_of(v).get(p_, [])), part_el, tier_el) if _plan_ok(reel, pi, c)][:JOINT_K]
+                if not cs:
+                    continue
                 cur = reel.props
 
-                def one(j, cur=cur, batches=batches, owners=owners):
-                    fr = sorted({f for i in owners[j] for f in reel.of[i]})
-                    if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
-                        rep["stopped"] = f"deadline in round {rnd}"
+                def one(c, cur=cur, fr=sorted(reel.of[p_]), pi=pi):
+                    if not fits(fr):
+                        rep["stopped"] = f"deadline in the partner round (shot {p_})"
                         return None, []
-                    return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
+                    return render_cached(apply(cur, {pi: c}), fr, cache, render, scale, src, stats)
 
                 with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
-                    res = list(ex.map(one, range(nb)))
-                for i in g:
-                    cur_total, cur_i, cur_rep = len(v["fails"]), len(by.get(i, [])), _repeats(v["fails"])
-                    best = None
-                    for j, (d, probes) in enumerate(res):
-                        if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
-                            continue
-                        with reel.trial(i, d, probes):
-                            vj = reel.verdict()
-                        tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
-                        if _new_fail_keys(vj, v):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
-                            continue
-                        score = (_repeats(vj["fails"]), tot, mine)      # w29 (H18 _greedy): fewest REPEAT rules first, then fewest fails
-                        if best is None or score < best[0]:
-                            best = (score, j, d, probes, cands[i][j])
-                    if best and (best[0][0] < cur_rep or (best[0][0] == cur_rep and (best[0][1] < cur_total or (best[0][1] == cur_total and best[0][2] < cur_i)))):
-                        _, j, d, probes, c = best
-                        reel.props = apply(reel.props, {reel.part(i): c})
-                        reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
-                        reel.put(d, probes, reel.of[i])
-                        v = reel.verdict()
-                        took += 1
-                        rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
-                        log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
+                    res = list(ex.map(one, cs))
+                cur_total, cur_rep, cur_p = len(v["fails"]), _repeats(v["fails"]), len(fails_of(v).get(p_, []))
+                best = None
+                for c, (d, probes) in zip(cs, res):
+                    if d is None or not all(any(q.get("f") == f for q in probes) for f in reel.of[p_]):
+                        continue
+                    with reel.trial(p_, d, probes):
+                        vj = reel.verdict()
+                    if _new_fail_keys(vj, v):      # a partner that adds ANY fail (a rule, or a shot that passed before) is rejected
+                        continue
+                    score = (_repeats(vj["fails"]), len(vj["fails"]), len(fails_of(vj).get(p_, [])))
+                    if best is None or score < best[0]:
+                        best = (score, d, probes, c)
+                if best and (best[0][0] < cur_rep or (best[0][0] == cur_rep and best[0][1] < cur_total)):
+                    _, d, probes, c = best
+                    reel.props = apply(reel.props, {pi: c})
+                    reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
+                    was = fails_of(v).get(p_, [])
+                    reel.put(d, probes, reel.of[p_])
+                    v = reel.verdict()
+                    moved.append(p_)
+                    rep["accepted"].append({"shot": p_, "part": pi, "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": was, "partner_of": twins})
+                    log(f"[shot_search] partner: shot {p_} (twin of {twins}) takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
+            rep["partners"] = {"tried": part, "moved": moved}
+            return bool(moved) and not rep.get("stopped")
+
+        for stage in (0, 1):      # w31 (from HANDS H20): stage 1 = the partner round (a repeat is a PAIR), then a short second search of the shots still repeated
+            if stage == 1:
+                if not joint_stage():
+                    break
+            for rnd in (range(rounds) if stage == 0 else range(rounds, rounds + JOINT_ROUNDS)):
+                by = fails_of(v)
+                todo = [i for i in sorted(by) if i is not None and 0 <= i < len(reel.shots) and reel.part(i) is not None and not set(by[i]) <= SKIP_RULES]
+                if not todo:
+                    break
+                if stage == 0 and rnd >= JOINT_MIN_ROUNDS and deadline is not None and any(r in REPEAT_RULES for i in todo for r in by.get(i, [])) and deadline - time.time() < JOINT_FRAC * (deadline - t0):      # w31: the last share of the time is the partner round's (redbull w30: 10 rounds took nothing after round 1, then no time was left)
+                    break
+                if not fits(reel.of[todo[0]]):
+                    rep["stopped"] = f"deadline before round {rnd}"
+                    break
+                rep["rounds"] = rnd + 1
+                kr = k if rnd == 0 else min(k, k_late)      # later rounds: fewer candidates per shot (the best-ranked ones are spent)
+                like = looks_like(v)
+                for i in todo:      # Dec 11 (w26): + every earlier shot the middle frame is within 0.05 SSIM of (H14 partners), not only the first one the gate names
+                    if any(r in by.get(i, []) for r in ("repeated_shot", "similar_shot")):
+                        like[i] = list(dict.fromkeys(like.get(i, []) + partners(reel, v, i)))
+                els, tier_el = measured_els(reel)      # w29 (H18): the lens height as the gate measures it, after the move's dolly + pan
+                part_el = {reel.part(j): e for j, e in els.items() if reel.part(j) is not None}
+                cands = {i: variants(reel, reel.part(i), kr, tried.setdefault(i, set()), [reel.part(j) for j in like.get(i, []) if reel.part(j) is not None], set(by.get(i, [])), part_el, tier_el) for i in todo}
+                todo = [i for i in todo if cands[i]]
+                if not todo:
+                    break
+                took = 0
+                for g in _lines_groups(todo, reel):
+                    nb = max(len(cands[i]) for i in g)
+                    batches = [{reel.part(i): cands[i][j] for i in g if j < len(cands[i])} for j in range(nb)]
+                    owners = [[i for i in g if j < len(cands[i])] for j in range(nb)]
+                    cur = reel.props
+
+                    def one(j, cur=cur, batches=batches, owners=owners):
+                        fr = sorted({f for i in owners[j] for f in reel.of[i]})
+                        if not fits(fr):      # not enough time left for this candidate AND the confirm render: skip it, the best plan so far stays
+                            rep["stopped"] = f"deadline in round {rnd}"
+                            return None, []
+                        return render_cached(apply(cur, batches[j]), fr, cache, render, scale, src, stats)
+
+                    with ThreadPoolExecutor(max_workers=max(1, slots)) as ex:
+                        res = list(ex.map(one, range(nb)))
+                    for i in g:
+                        cur_total, cur_i, cur_rep = len(v["fails"]), len(by.get(i, [])), _repeats(v["fails"])
+                        best = None
+                        for j, (d, probes) in enumerate(res):
+                            if d is None or i not in owners[j] or not all(any(p.get("f") == f for p in probes) for f in reel.of[i]):
+                                continue
+                            with reel.trial(i, d, probes):
+                                vj = reel.verdict()
+                            tot, mine = len(vj["fails"]), len(fails_of(vj).get(i, []))
+                            if _new_fail_keys(vj, v):      # Dec 11 (w20, from BUILD B9): a candidate that adds ANY fail (a rule or a shot that passed before) is rejected, whatever its total (w19 redbull shot 13 took '5 -> 5': one repeat traded for another)
+                                continue
+                            score = (_repeats(vj["fails"]), tot, mine)      # w29 (H18 _greedy): fewest REPEAT rules first, then fewest fails
+                            if best is None or score < best[0]:
+                                best = (score, j, d, probes, cands[i][j])
+                        if best and (best[0][0] < cur_rep or (best[0][0] == cur_rep and (best[0][1] < cur_total or (best[0][1] == cur_total and best[0][2] < cur_i)))):
+                            _, j, d, probes, c = best
+                            reel.props = apply(reel.props, {reel.part(i): c})
+                            reel.full, reel.shots = wp.share(reel.props), reel.props["ah"]["shots"]
+                            reel.put(d, probes, reel.of[i])
+                            v = reel.verdict()
+                            took += 1
+                            rep["accepted"].append({"shot": i, "part": reel.part(i), "pick": c, "fails": f"{cur_total}->{len(v['fails'])}", "was": by.get(i, [])})
+                            log(f"[shot_search] round {rnd}: shot {i} takes {json.dumps(c)} ({cur_total} -> {len(v['fails'])} fails)")
+                    if rep.get("stopped"):
+                        break
                 if rep.get("stopped"):
                     break
-            if rep.get("stopped"):
-                break
-            if not took and not any(by[i] and any(r in by[i] for r in REPEAT_RULES) for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
-                break
+                if not took and not any(by[i] and any(r in by[i] for r in REPEAT_RULES) for i in todo if i in by):      # a whole round took nothing: another round of the next-ranked candidates rarely pays, except for a repeat (Dec 11: mms round 0 took nothing, 3 repeats stayed; the next candidates span other cells)
+                    break
         final = fails_of(v)
         rep["unresolved"] = sorted(i for i in final if i is not None)
         rep["final"] = _count(v)
