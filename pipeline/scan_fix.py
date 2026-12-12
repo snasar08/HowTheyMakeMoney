@@ -182,9 +182,11 @@ def candidates(shots: list, i: int, skip: int = 0, plan: dict | None = None, bas
                 add(c)
     elif not s.get("insert"):
         al = dict(s.get("alt") or {"k": 0.85, "yaw": 0.0, "dy": 0.1, "dx": 0.0})
-        for yaw in (0.25, -0.25, 0.45, -0.45, 0.1, -0.1):
+        k0, y0 = float(al.get("k", 0.85) or 0.85), float(al.get("yaw") or 0.0)
+        # Dec 12 (L31, jokic 9: the shoot act raises his hands out of a close frame (k 0.6): both hands unseen = idle for 0.5 s of every 2.1 s loop, and no yaw of that camera ever showed them): a camera that BACKS OFF 35 / 70% shows the whole arm work, so it goes first
+        for kk, yaw in ((k0 * 1.35, y0), (k0 * 1.35, 0.25), (k0 * 1.35, -0.25), (k0 * 1.7, y0), (k0, 0.25), (k0, -0.25), (k0 * 1.7, 0.25), (k0 * 1.7, -0.25), (k0, 0.45), (k0, -0.45), (k0, 0.1), (k0, -0.1)):
             c = copy.deepcopy(s)
-            c["alt"] = {**al, "yaw": yaw}
+            c["alt"] = {**al, "k": round(min(1.5, kk), 3), "yaw": yaw}
             add(c)
     return out[skip:skip + CANDS_PER_ROUND]
 

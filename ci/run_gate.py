@@ -79,6 +79,9 @@ def main() -> int:
         return 2
     budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
+    hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 50) * 60      # Dec 12 (L31, cloud 48969033530: jokic ran 3111 s of a 3600 s job and its scan was skipped for time): the job's HARD deadline - the gate loop (verify / confirm / the second round) reads it from GATE_DEADLINE and shrinks to fit
+    os.environ["GATE_DEADLINE"] = str(T0 + hard)
+    rounds_n = max(1, int(job.get("rounds", 1)))
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     if job.get("search"):      # Dec 10 (LIVE IT): the plan-time render search (pipeline/shot_search.py) runs on the props first, exactly as the planner does at plan time; the searched props are kept as <prefix>props_searched.json
@@ -86,7 +89,9 @@ def main() -> int:
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(s["a"] + int(s["n"] * k)) for s in sh0 for k in (0.25, 0.6)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-        rep = ss.run_live(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        gate_round = n_conf * 22.0 / slots + 45.0      # (a full gate render: measured 22 s a still in the cloud)
+        reserve = 150.0 + 250.0 + (rounds_n - 1) * gate_round + rounds_n * 300.0      # plan check + exact scan + the later gate rounds + each round's verify / confirm
+        rep = ss.run_live(sh0, pj["plan"], deadline=min(T0 + budget - 60, T0 + hard - reserve), confirm_frames=n_conf, slots=slots)      # (Dec 12 L31: the search leaves the scan, the gate rounds and verify their time)      # 60 s left for the verdict, the sheet and the collect step
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("changed", "unresolved", "failing", "reverted", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still")}), flush=True)
@@ -103,7 +108,9 @@ def main() -> int:
             shots = pj["ah"]["shots"]
         Path(f"{prefix}plan.json").write_text(json.dumps(px, indent=1, default=str), encoding="utf-8")
         tick("plan check done")
-    if job.get("scan_fix", True) and time.time() - T0 < budget - 420:      # Dec 11 (L25): the EXACT act-time scan of every hero cut in its own camera (pipeline/scan_fix.py): the take starts where both gate frames are clean (idle / insert product rules), a cut with no clean start takes another camera; never fatal
+    n_gate = len(qg.parse_frames(",".join(str(s["a"] + int(s["n"] * k)) for s in shots for k in (0.25, 0.6)))) if str(job.get("frames", "auto")) == "auto" else len(qg.parse_frames(str(job["frames"])))
+    gate_need = rounds_n * (n_gate * 22.0 / slots + 45.0) + rounds_n * 200.0      # what the gate loop needs after the scan
+    if job.get("scan_fix", True) and time.time() < T0 + hard - gate_need - 150.0:      # (Dec 12 L31: the scan is judged against the HARD deadline, not the search budget: jokic's was skipped at 1567 s with 1300 s of the job to spare)      # Dec 11 (L25): the EXACT act-time scan of every hero cut in its own camera (pipeline/scan_fix.py): the take starts where both gate frames are clean (idle / insert product rules), a cut with no clean start takes another camera; never fatal
         try:
             from pipeline import scan_fix as sf
             pj = json.loads(Path(props).read_text(encoding="utf-8"))
