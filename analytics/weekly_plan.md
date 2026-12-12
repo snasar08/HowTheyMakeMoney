@@ -1,4 +1,4 @@
-# This week's mix (2026-12-11)
+# This week's mix (2026-12-12)
 
 Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.json (Shorts posted in the last 21 days, at least 48 h old). Saturday parts follow the **counts per part** below instead of a fixed mix.
 
@@ -6,11 +6,11 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 
 | lane | Shorts | median views 48 h | median watched | |
 |---|---|---|---|---|
-| famous-athlete | 8 | 1033.0 | 72% |  |
-| famous-other | 7 | 1064 | 74% |  |
-| story-plan | 9 | 1010 | 64% |  |
-| story-history | 1 | 256 | 57% | EXPERIMENT |
-| whatif | 5 | 1107 | 75% | FOCUS |
+| famous-athlete | 9 | 1005 | 72% |  |
+| famous-other | 6 | 1060.5 | 74% |  |
+| story-plan | 9 | 1010 | 63% |  |
+| story-history | 1 | 256 | – | EXPERIMENT |
+| whatif | 6 | 1100.5 | 75% | FOCUS |
 | pov | 4 | 1158.0 | 68% |  |
 | how | 0 | – | – | paused |
 | careers | 0 | – | – | paused |
@@ -26,14 +26,14 @@ Made by `python -m pipeline.weekly_mix` from analytics/stats.json + retention.js
 ## Not working (bottom 5)
 
 - 6 views, story-plan: Nike's Plan: Own Every Dunk, Even on the Moon — "Nike wants to own every dunk, even on the Moon. So step one: sign the best young athletes "
+- 70 views, whatif: One Viewer Watching 95 Billion Hours of Netflix — "Netflix streamed over 95 billion hours in six months. Now picture one viewer."
 - 256 views, story-history: From Selling Japan's Shoes to $46.3 Billion — "You are Nike, and you make 46.3 billion dollars a year. But it's 1964, and you don't make "
 - 479 views, story-plan: 52 Points, Zero Turnovers: Cade's Perfect Plan — "You're Cade Cunningham: 52 points, zero turnovers. But before November 12, 2026, no NBA pl"
 - 492 views, story-plan: Quit After 33 Years. Now He Wants to Beat Nvidia. — "You're Jensen Huang. After 33 years, you resign from the company you built. It all started"
-- 750 views, famous-athlete: The Kelce Brothers' $100 Million Podcast — "Travis and Jason Kelce get over 100 million dollars for talking."
 
-Look: old 0 Shorts (median None), 3D 34 Shorts (median 1046.5).
+Look: old 0 Shorts (median None), 3D 35 Shorts (median 1027).
 
-Length test: short 5 Shorts (median 1010 views, 68% watched), long 1 Shorts (median 479 views, 66% watched) — too few yet to call.
+Length test: short 5 Shorts (median 1010 views, 82% watched), long 1 Shorts (median 479 views, 63% watched) — too few yet to call.
 
 ## Plan for each Saturday part (10 scripts)
 
