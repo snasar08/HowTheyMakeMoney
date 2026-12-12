@@ -1,0 +1,346 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.01,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @3.2,0.8,-0.6"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.01,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @3.2,0.8,-0.6"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.01,
+    "path": "Mesh < Group < Group < Group < Group < Group < Scene @3.2,0.8,-0.6"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 1,
+   "frame": 59,
+   "detail": {
+    "name": "BufferGeometry",
+    "area": 0.117,
+    "dist": 4.01,
+    "path": "Mesh < Mesh < Group < Group < Group < Group < Group < Scene @3.2,0.8,-0.6"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 197,
+   "detail": "motion 0.009 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 235,
+   "detail": "motion 0.009 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 4,
+   "frame": 246,
+   "detail": "motion 0.009 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 466,
+   "detail": "motion 0.007 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 504,
+   "detail": "motion 0.032 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 10,
+   "frame": 515,
+   "detail": "motion 0.043 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 11,
+   "frame": 563,
+   "detail": "motion 0.004 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "uncalibrated",
+   "shot": -1,
+   "frame": -1,
+   "detail": "room subway53400s: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 5,
+   "frame": 284,
+   "detail": "his head sits where it did in shot 3 (centre -0.22,0.21 vs -0.28,0.20; size 0.22 vs 0.21): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 698,
+   "detail": "his head sits where it did in shot 11 (centre -0.23,0.08 vs -0.39,0.09; size 0.16 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 17,
+   "frame": 825,
+   "detail": "his head sits where it did in shot 14 (centre -0.10,-0.04 vs -0.23,0.08; size 0.15 vs 0.16): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 10,
+   "frame": 504,
+   "detail": "same background zone, size class and facing as shot 8: background palette 0.82 > 0.7, head size 0.14 vs 0.14, facing 31.5 vs 25.5 deg"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 187,
+   "vis": 0.035,
+   "detail": "product piece covers 0.035 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 3,
+   "frame": 197,
+   "vis": 0.057,
+   "detail": "product piece covers 0.057 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 235,
+   "vis": 0.014,
+   "detail": "product piece covers 0.014 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 4,
+   "frame": 246,
+   "vis": 0.02,
+   "detail": "product piece covers 0.020 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 284,
+   "vis": 0.028,
+   "detail": "product piece covers 0.028 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 294,
+   "vis": 0.042,
+   "detail": "product piece covers 0.042 of the frame (< 0.08); the hands in front of it cover ?"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.64 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 1106,
+   "detail": "looks like shot 22: SSIM 0.61 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 454,
+   "detail": "shot 9 frames 454 and 466 show the same picture twice, frozen (SSIM 0.93 > 0.45) and the hero did not move (nothing happens: push the camera or give him an action)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 41.7,
+  "hero_pct_median": 55.1,
+  "small_shots": [],
+  "occlusions": 4,
+  "sit_no_seat": 0,
+  "idle_frames": 9,
+  "text_off": 0,
+  "min_motion": 0.004,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.132,
+   0.285,
+   0.237
+  ],
+  "2": [
+   -0.288,
+   0.095,
+   0.168
+  ],
+  "3": [
+   -0.278,
+   0.202,
+   0.206
+  ],
+  "4": [
+   -0.333,
+   -0.033,
+   0.147
+  ],
+  "5": [
+   -0.224,
+   0.208,
+   0.217
+  ],
+  "6": [
+   -0.445,
+   0.06,
+   0.174
+  ],
+  "7": [
+   -0.217,
+   0.092,
+   0.178
+  ],
+  "8": [
+   -0.176,
+   -0.04,
+   0.145
+  ],
+  "9": [
+   -0.378,
+   0.308,
+   0.246
+  ],
+  "10": [
+   -0.496,
+   -0.047,
+   0.143
+  ],
+  "11": [
+   -0.385,
+   0.089,
+   0.177
+  ],
+  "12": [
+   0.0,
+   0.28,
+   0.238
+  ],
+  "13": [
+   -0.223,
+   -0.04,
+   0.145
+  ],
+  "14": [
+   -0.227,
+   0.08,
+   0.16
+  ],
+  "15": [
+   -0.287,
+   0.329,
+   0.253
+  ],
+  "16": [
+   -0.432,
+   0.084,
+   0.176
+  ],
+  "17": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "18": [
+   -0.205,
+   0.147,
+   0.199
+  ],
+  "19": [
+   -0.356,
+   0.327,
+   0.252
+  ],
+  "20": [
+   -0.337,
+   0.089,
+   0.177
+  ],
+  "21": [
+   -0.042,
+   -0.038,
+   0.146
+  ],
+  "22": [
+   0.0,
+   0.267,
+   0.229
+  ],
+  "23": [
+   -0.332,
+   0.151,
+   0.198
+  ],
+  "24": [
+   -0.402,
+   0.1,
+   0.177
+  ],
+  "25": [
+   -0.388,
+   -0.036,
+   0.144
+  ],
+  "26": [
+   0.237,
+   0.23,
+   0.209
+  ]
+ }
+}
