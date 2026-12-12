@@ -1,0 +1,395 @@
+{
+ "visual_style": "lowpoly",
+ "hook_style": "number",
+ "title_style": "number",
+ "theme": "dark_neon",
+ "score": 85,
+ "images": {},
+ "look": "afterhour",
+ "story_mode": "build",
+ "format": "build",
+ "id": "280",
+ "slug": "build-airbnb",
+ "company": "Airbnb",
+ "status": "draft",
+ "title": "You Build Airbnb: 2,000,000 Beds a Night",
+ "name_card": "You are Airbnb",
+ "name_sub": "build the biggest home-sharing company",
+ "description": "You're Airbnb, and you build the biggest home-sharing company one listing at a time. A made-up build story with real facts from Wikipedia (Airbnb): founded August 2008 in San Francisco as AirBed & Breakfast; 2,500 listings by March 2009; 2 million people staying each night by October 2019; IPO on 10 December 2020 raising 3.5 billion dollars on Nasdaq; revenue of 12.2 billion dollars (2025); 8,200 employees (2025).",
+ "tags": [
+  "airbnb",
+  "travel",
+  "tech",
+  "build",
+  "shorts"
+ ],
+ "loop": "So next time you book a stay, remember:",
+ "cta": "Airbnb or a hotel? Comment your pick.",
+ "cta_question": "Airbnb or a hotel?",
+ "first_comment": "Airbnb for me: it started with an air mattress in 2008. Airbnb or a hotel?",
+ "hero": {
+  "skin": "a8754f",
+  "hair": "short",
+  "hair_color": "2b1b10",
+  "beard": "none",
+  "outfit": "tee",
+  "shirt": "ff5a5f",
+  "pants": "484848",
+  "shoes": "f4f4f4",
+  "chest": "AIRBNB",
+  "trim": "f4f4f4",
+  "height": 1.0
+ },
+ "scenes": [
+  {
+   "narration": "You're Airbnb: build the biggest home-sharing company ever. First, carry in a bunk bed.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "street",
+     "mood": "proud",
+     "act": "open_door",
+     "view": "wide"
+    },
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "carry_in",
+     "view": "ms",
+     "add": [
+      {
+       "name": "bunkbed",
+       "at": "p1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "narration": "In August 2008, you launch in San Francisco.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "type_code",
+     "view": "ms",
+     "add": [
+      {
+       "name": "desk",
+       "at": "p2"
+      }
+     ],
+     "card": {
+      "text": "2008",
+      "kind": "flip",
+      "sub": "SAN FRANCISCO"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Within months, you list 2,500 homes.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "place_model",
+     "view": "ms",
+     "add": [
+      {
+       "name": "mini_town",
+       "at": "p3"
+      }
+     ],
+     "card": {
+      "text": "2,500",
+      "kind": "screen",
+      "sub": "LISTINGS"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Years later, 2 million people stay in your homes each night.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "staff_in",
+     "view": "ms",
+     "add": [
+      {
+       "name": "desk",
+       "at": "p4"
+      }
+     ],
+     "card": {
+      "text": "2M",
+      "kind": "screen",
+      "sub": "A NIGHT"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "You go public and raise 3.5 billion dollars.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "laugh",
+     "act": "cash_cart",
+     "view": "ms",
+     "add": [
+      {
+       "name": "k_shop_shopping_cart",
+       "at": "p5"
+      }
+     ],
+     "card": {
+      "text": "$3.5B",
+      "kind": "screen",
+      "sub": "IPO"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "About 8,200 people work for you.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "staff_in",
+     "view": "ms",
+     "add": [
+      {
+       "name": "desk",
+       "at": "p6"
+      }
+     ],
+     "card": {
+      "text": "8,200",
+      "kind": "screen",
+      "sub": "PEOPLE"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Today you earn about 12.2 billion dollars a year.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "laugh",
+     "act": "cash_cart",
+     "view": "ms",
+     "add": [
+      {
+       "name": "k_shop_shopping_cart",
+       "at": "p7"
+      }
+     ],
+     "card": {
+      "text": "$12.2B",
+      "kind": "screen",
+      "sub": "A YEAR"
+     }
+    }
+   ]
+  },
+  {
+   "narration": "Congratulations, you've built Airbnb.",
+   "visual": {
+    "type": "lowpoly",
+    "set": "office",
+    "action": "idle",
+    "crowd": 0,
+    "props": [],
+    "hero": {
+     "skin": "a8754f",
+     "hair": "short",
+     "hair_color": "2b1b10",
+     "beard": "none",
+     "outfit": "tee",
+     "shirt": "ff5a5f",
+     "pants": "484848",
+     "shoes": "f4f4f4",
+     "chest": "AIRBNB",
+     "trim": "f4f4f4",
+     "height": 1.0
+    }
+   },
+   "toon": [
+    {
+     "place": "buildroom",
+     "mood": "happy",
+     "act": "high_five",
+     "view": "wide"
+    }
+   ]
+  }
+ ],
+ "brand": {
+  "name": "Airbnb",
+  "colors": [
+   "#FF5A5F",
+   "#484848"
+  ],
+  "props": [
+   "slab desks"
+  ],
+  "wall_text": "AIRBNB",
+  "hq": "bright open office with a big map wall and long desks",
+  "centerpiece": "none",
+  "badge": "house",
+  "hq_details": [
+   "banners"
+  ]
+ },
+ "sources": [
+  {
+   "title": "Wikipedia: Airbnb",
+   "url": "https://en.wikipedia.org/wiki/Airbnb"
+  }
+ ],
+ "length_test": "short"
+}

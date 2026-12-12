@@ -48,7 +48,7 @@ def test_cli_matrix_and_bad_job(tmp_path):
 def test_build_job_plans_searches_and_lists_the_three_current_scripts():
     job = json.loads((ROOT / "ci" / "gate_job.json").read_text(encoding="utf-8"))
     r = run_gate.reels(job)
-    assert [x["name"] for x in r] == ["subway240", "pixar241", "tesla242"]
+    assert [x["name"] for x in r] == ["subway240", "pixar241", "tesla242", "airbnb280", "nintendo229"]
     for x in r:
         assert x["plan"] and "search" in x and 0 < x["budget_min"] <= 50 and (ROOT / x["script"]).is_file() and (ROOT / x["props"]).is_file()
         pj = json.loads((ROOT / x["props"]).read_text(encoding="utf-8"))
