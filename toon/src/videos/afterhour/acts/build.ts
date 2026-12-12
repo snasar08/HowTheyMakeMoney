@@ -550,24 +550,40 @@ const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   } };
 } };
 
-/** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in) */
+/** place_model: the line is about theme parks: a table, and he places a ride, a castle and a coaster onto it one by one (each pops in).
+ *  Dec 12 (B20, ikea230 rows 3-4: "one arm stretched out toward the table, reads as pointing"): the models stand in a tight cluster at the NEAR end of the table, he steps in toward it and works with BOTH hands on the piece he is building: each beat the new model is lifted
+ *  (hands under it, it settles with a bounce) and set down, then he turns / nudges the pieces one after another (both hands travel round the model he has hold of). */
 const place_model: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   // Dec 11 (ikea230 shot 13: the table stood on the lens side, nearer the lens than he was, and its top read as one flat edge-on bar across the frame): like show_product the table stands on the side AWAY from the camera (sd), he turns to it, his hands mirror
   const sd = (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1, mx = (x: number) => (sd > 0 ? x : -0.9 - x), hs = (s: "l" | "r"): "l" | "r" => (sd > 0 ? s : s === "r" ? "l" : "r"), ax1 = (s: "l" | "r") => (s === "r" ? 1 : -1);
-  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(mx(0.75), 0, 0.0);
-  const models = table.children.slice(-3) as THREE.Object3D[], base = models.map((m) => m.position.clone()), bsc = models.map((m) => m.scale.x);
+  const TZ = 0.0, TX = 0.5;   // the table's centre (x in the mirrored frame): its near end is right beside him
+  const table = themeParkStand(ACT_BRAND.accent, ACT_BRAND.dark, ACT_BRAND.town, ACT_BRAND.kind, ACT_BRAND.name); G.add(table); table.position.set(mx(TX), 0, TZ);
+  const models = table.children.slice(-3) as THREE.Object3D[], bsc = models.map((m) => m.scale.x * 0.72);
+  const LX = [-0.28, 0, 0.28];   // (mirrored frame) the cluster: 0.28 m apart, within his reach once he has stepped in
+  models.forEach((m, i) => m.position.x = sd * LX[i]);
+  const base = models.map((m) => m.position.clone());
   const T = [0.35, 0.85, 1.35], HE: EL = [[0, "focus"], [T[2], "grin"]];
+  // the piece he works on is HELD in both hands in front of his chest (toward the lens: the probe sees both hands the whole time), lifted from its spot, turned and nudged, then set back down as the next one pops in; after the third he lifts each one in turn
+  const wins: [number, number, number][] = [[0, T[0], T[1]], [1, T[1], T[2]], [2, T[2], T[2] + 0.55]];
+  for (let m = 0; m < 12; m++) wins.push([m % 3, T[2] + 0.55 + 0.75 * m, T[2] + 0.55 + 0.75 * (m + 1)]);
+  const heldness = (i: number, t: number) => Math.max(0, ...wins.filter((w) => w[0] === i).map((w) => seg(t, w[1], w[1] + 0.25) * (1 - seg(t, w[2] - 0.25, w[2]))));
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
-    models.forEach((m, i) => { const a = t - T[i]; m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3)); m.position.set(base[i].x, base[i].y + Math.max(0, 0.25 * (1 - a / 0.3)), base[i].z); m.rotation.y = a * 0.8; });
-    hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.35); hero.root.rotation.y = 0.55 * sd;
-    const n = T.filter((x) => t >= x - 0.3).length, k = Math.max(0, Math.min(2, n - 1)), put = Math.max(...T.map((x) => Math.sin(PI * cl((t - x + 0.4) / 0.6))));
-    const arr = t > T[2] + 0.3 ? 1 : 0, ax = 0.3 + (Math.sin((t - T[2]) * 6.5) * 0.5 + 0.5) * 1.1, ay = 1.12 + Math.max(0, Math.sin((t - T[2]) * 13)) * 0.2;   // Dec 11 (hands in his body frame: 0.12-0.2 m / 0.6 s at the turn of each sweep): a quicker sweep (6.5 rad/s) with a nudge on every pass   // then he ARRANGES them: the hand moves along the table, nudging each model
-    const tgt = world(c, arr ? new Vec(mx(ax), ay, 0.15) : new Vec(mx(0.75 - 0.55 + k * 0.55 + 0.1 + 0.1 * Math.sin(t * 11)), 1.15 + put * 0.18 + 0.08 * Math.sin(t * 9), 0.15));   // Dec 11: while he sets the models out his hand keeps working along the table (0.1 m strokes)
-    armW(hero, hs("r"), lerpV(rest(hero, hs("r"), -0.35, 0.3), tgt, seg(t, 0.1, 0.5)), [ax1(hs("r")), -0.6, -0.1]);
-    // Dec 10 (cloud 48588032593: place_model hovered at 0.07-0.25 m / 0.6 s): arranging uses BOTH hands, the left one sweeps the other way along the table
-    armW(hero, hs("l"), arr ? lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(1.2 - (ax - 0.3) * 0.7), ay - 0.05, 0.2)), seg(t, T[2] + 0.3, T[2] + 0.6)) : lerpV(rest(hero, hs("l"), -0.4, 0.2), world(c, new Vec(mx(0.25), 1.25 + 0.14 * Math.sin(t * 9 + 1.5), 0.3)), seg(t, 0.2, 0.6)), [ax1(hs("l")), -0.6, -0.1]);   // (before the arranging his free hand steadies the table, patting each model as it lands)
+    const step = seg(t, 0, 1.4), hx = mx(-0.45 + 0.5 * step), hz = 0.35;   // he steps in toward the table (his x in the mirrored frame: -0.45 -> 0.05)
+    hero.root.position.set(c.heroAt[0] + hx, c.heroAt[1], c.heroAt[2] + hz); hero.root.rotation.y = 0.55 * sd;
+    const hold = new Vec(hx - sd * 0.2, hero.headY * 0.6 + 0.04 * Math.sin(t * 7), hz + 0.5);   // (act frame) a little toward the table side of his chest, 0.5 m out toward the lens
+    let hmax = 0, hp = hold;
+    models.forEach((m, i) => {
+      const a = t - T[i], h = a > 0 ? heldness(i, t) : 0, rest0 = new Vec(table.position.x + base[i].x, base[i].y + (a < 0.3 ? Math.max(0, 0.25 * (1 - a / 0.3)) : 0), TZ + base[i].z);
+      const at = a > 0 ? lerpV(rest0, hold.clone().setY(hold.y - 0.17), h) : rest0;   // (the model's origin is its base: 0.17 m under its middle)
+      m.visible = a > 0; m.scale.setScalar(bsc[i] * back(a / 0.3));
+      m.position.set(at.x - table.position.x, at.y, at.z - TZ); m.rotation.y = a * 0.8 + h * Math.sin(t * 5) * 0.5;
+      if (h > hmax) { hmax = h; hp = at.clone().setY(at.y + 0.17); }
+    });
+    const w = 0.15 + 0.03 * Math.sin(t * 9), tgtR = world(c, new Vec(hp.x - sd * w, hp.y + 0.03 * Math.sin(t * 9 + 1), hp.z + 0.06)), tgtL = world(c, new Vec(hp.x + sd * w, hp.y - 0.03 * Math.sin(t * 9 + 1), hp.z + 0.06));   // both hands one each side of the piece, working it
+    const reach = (s: "l" | "r", tg: THREE.Vector3) => armW(hero, s, lerpV(rest(hero, s, s === "r" ? -0.35 : -0.4, 0.3), tg, Math.min(seg(t, 0.15, 0.5), 0.15 + 0.85 * hmax)), [ax1(s), -0.6, -0.1]);
+    reach(hs("r"), tgtR); reach(hs("l"), tgtL);
     return { pose: "stand", t, expr: he };
   } };
 } };

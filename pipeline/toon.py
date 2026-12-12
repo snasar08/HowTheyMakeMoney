@@ -2247,6 +2247,67 @@ def repair_door_similar(shots: list) -> int:
     return n
 
 
+def clash_acts(shots: list) -> int:
+    """Dec 12 (B20, tests/test_framing.py: ikea230 shots 18 / 20, head box -0.50 / -0.44 at the same size; spotify231 8 / 9 / 10 and nintendo229 12 / 14 are three hand_disc cuts whose lenses keep the clerk whole = 1-3 lenses each): when no lens of the slot lists clears the
+    3 shots before it, the later shot (then the earlier one) takes ANOTHER ACT (act_swap_candidates: the planner's own fit, hands-on first, never an act of the 2 shots either side) whose head box clears every earlier hero shot. Returns how many changed."""
+    from . import framing
+    n = 0
+    for _ in range(4):
+        cl = framing.clashes(shots)
+        if not cl:
+            break
+        done = False
+        for i, j in cl:
+            for k in (i, j):
+                for t in act_swap_candidates(shots, k, (), 3):
+                    sh = shots[:k] + [t] + shots[k + 1:]
+                    if not any(k in pair for pair in framing.clashes(sh)):
+                        shots[k].clear()
+                        shots[k].update(t)
+                        n += 1
+                        done = True
+                        break
+                if done:
+                    break
+            if done:
+                break
+        if not done:
+            break
+    return n
+
+
+def balance_aisle(shots: list, want: int = 3) -> int:
+    """Dec 12 (B20, tests/test_framing.py::test_the_aisle_lens_has_its_own_size_classes, ikea230: the 4 aisle shots ended on 2 size classes after next_slot / rescue_unfit took the widest head-box clearance every time = one head box again every 4th shot): after the
+    later passes the aisle shots must show at least `want` (or all, when fewer) different size classes. A shot whose class another aisle shot already has takes the lens of the aisle pool with a class NOT in use that keeps every HARD fit (act_text_ok, carry_framed, hero_big,
+    face_ok), is not a look-alike of the shots 2 either side (_similar) and clears the neighbours (clearance > THIN_MARGIN, a full CLASH_MARGIN first). Returns how many changed."""
+    from . import framing
+    idx = [i for i, o in enumerate(shots) if o.get("aisle") and o.get("slots") and o.get("build") and not o.get("cam") and isinstance(o.get("alt"), dict)]
+    n = 0
+    cls = lambda o: o["alt"].get("fr")      # noqa: E731
+    for i in reversed(idx):      # (the later shot of a same-class pair moves, the earlier one is settled)
+        used = [cls(shots[j]) for j in idx if j != i]
+        if len({cls(shots[j]) for j in idx}) >= min(want, len(idx)) or used.count(cls(shots[i])) == 0:
+            continue
+        o = shots[i]
+        best = None
+        for al in aisle_pool():
+            if al.get("fr") in used:
+                continue
+            t = dict(o, alt=al)
+            if not (framing.act_text_ok(t) and framing.carry_framed(t) and framing.hero_big(t) and framing.face_ok(t)):
+                continue
+            if any(_similar(t, shots[j]) for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)):
+                continue
+            d = framing.clearance(shots, i, al, None)
+            if d > framing.THIN_MARGIN and (best is None or (d >= framing.CLASH_MARGIN, d) > best[0]):
+                best = ((d >= framing.CLASH_MARGIN, d), al)
+        if best:
+            al = best[1]
+            o["alt"], o["slots"], o["slot"], o["tried"] = al, [dict(al)] + [a for a in o["slots"] if a != al], 0, []
+            n += 1
+    return n
+
+
 def repair_framing(shots: list) -> int:
     """Dec 9: after every later planner pass (vary_similar_shots may have nudged an alt): a shot whose head box still clashes with one of the 3 before it takes the next slot of its list. Returns how many changed."""
     from . import framing
@@ -2280,6 +2341,8 @@ def repair_framing(shots: list) -> int:
                     shots[j]["alt"], shots[j]["slots"], shots[j]["slot"], shots[j]["tried"] = pj["alt"], [pj["alt"]] + [a for a in pj["slots"] if a != pj["alt"]], 0, []
                     n += 1
     n += rescue_unfit(shots)      # Dec 12 (B18): a shot left with a lens that breaks a HARD fit (text / card over a board / partner / carried piece / hero size) takes the best lens that keeps it
+    n += clash_acts(shots)      # Dec 12 (B20): a head-box clash no lens of the slot lists cures (hand_disc keeps its clerk in frame: 1-3 lenses) is cured by another act
+    n += balance_aisle(shots)      # Dec 12 (B20): the later passes (next_slot / rescue_unfit) walk every aisle shot to the widest-clearance class: the down-the-aisle shots end on 2 size classes
     n += framing.balance_faces(shots)      # Dec 10 (IKEA cloud: faces_lens 14 of 24 shots): a reel never plans more than 46% of its hero shots facing the lens
     return n
 
@@ -2687,7 +2750,31 @@ def _fits_plan(shots: list, i: int, t: dict) -> bool:
     return not any(_similar(t, shots[j]) for j in (i - 2, i - 1, i + 1, i + 2) if 0 <= j < len(shots)) and fr.clearance(sh, i, alt, None) > fr.THIN_MARGIN
 
 
-def act_swap_candidates(shots: list, i: int, forbid_acts=(), limit: int = 2) -> list:
+def _lens_for_act(shots: list, i: int, t: dict) -> bool:
+    """Dec 12 (B20, ikea230 20 / 18, spotify231 9, nintendo229 14: hand_disc keeps its clerk whole on 1 lens of ~100): shot t (shot i with another act swapped in) takes the lens of the whole pool (aisle pool for an aisle shot) that keeps every HARD fit (act_text_ok or the partner kept,
+    carry_framed, face_ok) and passes the planner's own fit (_fits_plan: no close-up beside a close-up, no same background, not the look / head box of a neighbour), the widest head-box clearance first. -> True and t["alt"] / t["slots"] set; False and t untouched"""
+    from . import framing as fr
+    if not isinstance(t.get("alt"), dict) or t.get("cam"):
+        return False
+    pool = aisle_pool() if t.get("aisle") else [slot_alt(c) for c in (framing_pool() + fine_pool())]
+    best = None
+    for al in pool:
+        c = dict(t, alt=al)
+        if not (fr.act_text_ok(c) and fr.carry_framed(c) and fr.face_ok(c)):
+            continue
+        if not _fits_plan(shots, i, c):
+            continue
+        d = fr.clearance(shots[:i] + [c] + shots[i + 1:], i, al, None)
+        if best is None or d > best[0]:
+            best = (d, al)
+    if best is None:
+        return False
+    t["alt"] = dict(best[1])
+    t["slots"], t["slot"], t["tried"] = [dict(best[1])], 0, []
+    return True
+
+
+def act_swap_candidates(shots: list, i: int, forbid_acts=(), limit: int = 2, wide_lens: bool = True) -> list:
     """Dec 12 (B17, ported from HANDS H21's plan-level re-solve): a repeat the preview MEASURED between shot i and an earlier shot that no lens cures (ikea230 13 vs 11, 22 vs 21: one room, one desk, two acts that look alike) is cured by ANOTHER ACT, not another camera.
     The acts a line may take are the ones the planner already allows (ACT_SUBS for a product / model line, PARTNER_FREE_SUBS for a partner act; a FIGURE-only act needs a figure card), never an act of the 2 shots either side, never one of `forbid_acts` (the acts of the shots it was measured
     to look like), never past ACT_CAP uses, hands-on acts first (HANDS_ON_SUBS), and only where the boxes of the act fit a lens that keeps his face (act_text_ok / lens_keeping_partner / _face_safe_lens). -> up to `limit` copies of shot i with the swapped act"""
@@ -2713,6 +2800,8 @@ def act_swap_candidates(shots: list, i: int, forbid_acts=(), limit: int = 2) -> 
         set_build_act(t, sub, keep=False)
         t.pop("t0", None)
         if (fr.act_text_ok(t) or fr.lens_keeping_partner(t)) and _face_safe_lens(t) and _fits_plan(shots, i, t):
+            out.append(t)
+        elif wide_lens and _lens_for_act(shots, i, t):      # Dec 12 (B20): the swapped-in act has no fit on the shot's own lens or slot list: the whole lens pool is searched for one
             out.append(t)
         if len(out) >= limit:
             break
