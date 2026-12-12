@@ -1,0 +1,30 @@
+{
+ "ran": true,
+ "need": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": [
+   "mould_bricks"
+  ]
+ },
+ "rooms": [],
+ "inserts": [],
+ "acts": [
+  "mould_bricks"
+ ],
+ "skipped": [],
+ "seconds": 56,
+ "left": {
+  "rooms": [],
+  "inserts": {
+   "stale": false,
+   "unmeasured": [],
+   "noflat": []
+  },
+  "acts": []
+ }
+}
