@@ -1,0 +1,56 @@
+{
+  "https://africa.espn.com/nba/story/_/id/46647094/kevin-durant-getting-120m-rockets-extension-30m-max": {
+    "file": "pages/bfad6a622531.txt",
+    "fetched_at": "2026-12-12T16:22:32.732354+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://africa.espn.com/nba/story/_/id/46647094/kevin-durant-getting-120m-rockets-extension-30m-max",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/Kevin_Durant": {
+    "file": "pages/8e5b9695a3f1.txt",
+    "fetched_at": "2026-12-12T16:22:33.165040+00:00",
+    "ok": true,
+    "chars": 163757,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Kevin_Durant",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.spotrac.com/nba/player/_/id/15081/kevin-durant": {
+    "file": "pages/700479a5856e.txt",
+    "fetched_at": "2026-12-12T16:22:33.689837+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.spotrac.com/nba/player/_/id/15081/kevin-durant",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.spotrac.com/nba/rankings/player/_/year/2026/sort/cash_total": {
+    "file": "pages/db6d6f65056c.txt",
+    "fetched_at": "2026-12-12T16:22:34.125665+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.spotrac.com/nba/rankings/player/_/year/2026/sort/cash_total",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.basketball-reference.com/players/d/duranke01.html": {
+    "file": "pages/01e7c86b2a7d.txt",
+    "fetched_at": "2026-12-12T16:22:34.533744+00:00",
+    "ok": true,
+    "chars": 68255,
+    "status": 200,
+    "final_url": "https://www.basketball-reference.com/players/d/duranke01.html",
+    "content_type": "text/html"
+  },
+  "https://www.spotrac.com/nba/houston-rockets/kevin-durant-15081/": {
+    "file": "pages/ce7af87ade9e.txt",
+    "fetched_at": "2026-12-12T16:22:35.071247+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.spotrac.com/nba/houston-rockets/kevin-durant-15081/",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
