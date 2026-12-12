@@ -1,0 +1,438 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "obj_small",
+   "shot": 5,
+   "frame": 126,
+   "detail": "step object covers 9.5% of the frame (< 15%)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 6,
+   "frame": 152,
+   "detail": "floating in mid-air, neither held nor resting: part#0 base 0.97 m over the table, nearest hand 90 cm"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 7,
+   "frame": 177,
+   "detail": "step object covers 6.0% of the frame (< 15%)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 8,
+   "frame": 203,
+   "detail": "floating in mid-air, neither held nor resting: part#0 base 0.97 m over the table, nearest hand 83 cm"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 9,
+   "frame": 228,
+   "detail": "step object covers 10.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 10,
+   "frame": 254,
+   "detail": "floating in mid-air, neither held nor resting: part#0 base 0.63 m over the table, nearest hand 29 cm"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 10,
+   "frame": 254,
+   "detail": "the step object covers 34% of his face box"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 11,
+   "frame": 281,
+   "detail": "step object covers 14.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 14,
+   "frame": 404,
+   "detail": "floating in mid-air, neither held nor resting: part#0 base 0.44 m over the table, nearest hand 42 cm"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 14,
+   "frame": 421,
+   "detail": "the step object covers 43% of his face box"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 15,
+   "frame": 451,
+   "detail": [
+    {
+     "name": "PlaneGeometry",
+     "area": 0.526
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.515
+    },
+    {
+     "name": "BoxGeometry",
+     "area": 0.503
+    }
+   ]
+  },
+  {
+   "rule": "peek_head",
+   "shot": 15,
+   "frame": 451,
+   "detail": "a bystander's head shows over the furniture (head 67% seen, body 0% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "peek_head",
+   "shot": 16,
+   "frame": 498,
+   "detail": "a bystander's head shows over the furniture (head 56% seen, body 11% seen): a floating head; seat him in view or keep him out of the shot"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 17,
+   "frame": 562,
+   "detail": "step object covers 13.5% of the frame (< 15%)"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 18,
+   "frame": 612,
+   "detail": "step object covers 13.5% of the frame (< 15%)"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 20,
+   "frame": 710,
+   "detail": "100% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "object_buried",
+   "shot": 21,
+   "frame": 742,
+   "detail": "82% of the step object (by screen area) is sunk under its work surface (> 50%): the table shows empty"
+  },
+  {
+   "rule": "obj_small",
+   "shot": 23,
+   "frame": 850,
+   "detail": "step object covers 14.4% of the frame (< 15%)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 27,
+   "frame": 999,
+   "detail": "floating in mid-air, neither held nor resting: part#0 base 0.52 m over the table, nearest hand 67 cm"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 8,
+   "frame": 203,
+   "detail": "his head sits where it did in shot 6 (centre -0.64,0.17 vs -0.64,0.27; size 0.12 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 10,
+   "frame": 254,
+   "detail": "his head sits where it did in shot 6 (centre -0.65,0.29 vs -0.64,0.27; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 14,
+   "frame": 404,
+   "detail": "his head sits where it did in shot 10 (centre -0.64,0.34 vs -0.65,0.29; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 16,
+   "frame": 498,
+   "detail": "his head sits where it did in shot 14 (centre -0.62,0.24 vs -0.64,0.34; size 0.13 vs 0.13): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 28,
+   "frame": 1047,
+   "detail": "his head sits where it did in shot 27 (centre -0.62,0.26 vs -0.68,0.18; size 0.12 vs 0.12): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 29,
+   "frame": 1095,
+   "detail": "his head sits where it did in shot 27 (centre -0.64,0.17 vs -0.68,0.18; size 0.12 vs 0.12): within 10% position and 10% size"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 6,
+   "frame": 152,
+   "detail": "he covers 17% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 6,
+   "frame": 160,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 8,
+   "frame": 203,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 8,
+   "frame": 211,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 10,
+   "frame": 254,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 10,
+   "frame": 262,
+   "detail": "he covers 17% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 14,
+   "frame": 404,
+   "detail": "he covers 17% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 14,
+   "frame": 421,
+   "detail": "he covers 18% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 15,
+   "frame": 451,
+   "detail": "he covers 20% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 15,
+   "frame": 468,
+   "detail": "he covers 21% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 16,
+   "frame": 498,
+   "detail": "he covers 18% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 16,
+   "frame": 514,
+   "detail": "he covers 17% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 27,
+   "frame": 999,
+   "detail": "he covers 15% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 27,
+   "frame": 1015,
+   "detail": "he covers 15% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 28,
+   "frame": 1047,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 28,
+   "frame": 1063,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 29,
+   "frame": 1095,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "hero_far",
+   "shot": 29,
+   "frame": 1111,
+   "detail": "he covers 16% of the frame height (head top to table top, < 25%): too far away"
+  },
+  {
+   "rule": "near_intrusion",
+   "shot": 14,
+   "frame": 404,
+   "detail": "'BoxGeometry<Group<Group<Group<Scene' sits 0.23 m from the lens and covers 8% of the frame (corner block 83%): something between the camera and the scene"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 0,
+   "frame": 5,
+   "detail": "one flat colour covers 63% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 7,
+   "frame": 177,
+   "detail": "one flat colour covers 59% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 7,
+   "frame": 186,
+   "detail": "one flat colour covers 54% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 21,
+   "frame": 759,
+   "detail": "one flat colour covers 67% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 23,
+   "frame": 837,
+   "detail": "one flat colour covers 56% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 23,
+   "frame": 850,
+   "detail": "one flat colour covers 51% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 24,
+   "frame": 874,
+   "detail": "one flat colour covers 65% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "product_generic",
+   "shot": 24,
+   "frame": 887,
+   "detail": "one flat colour covers 63% of the object (> 50%): a blank face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 203,
+   "detail": "looks like shot 4: SSIM 0.62 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 254,
+   "detail": "looks like shot 6: SSIM 0.55 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 404,
+   "detail": "looks like shot 8: SSIM 0.61 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 498,
+   "detail": "looks like shot 4: SSIM 0.49 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 27,
+   "frame": 999,
+   "detail": "looks like shot 4: SSIM 0.80 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 28,
+   "frame": 1047,
+   "detail": "looks like shot 6: SSIM 0.92 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 29,
+   "frame": 1095,
+   "detail": "looks like shot 4: SSIM 0.64 > 0.45 (32x57 grayscale middle frames, compared with every earlier shot)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 7,
+   "frame": 177,
+   "detail": "insert looks like the earlier insert of shot 0: object-crop SSIM 0.54 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 228,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.67 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 13,
+   "frame": 358,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.58 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 693,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.55 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 837,
+   "detail": "insert looks like the earlier insert of shot 7: object-crop SSIM 0.50 > 0.45"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 126,
+   "detail": "insert shows the same object as the earlier insert of shot 3 (height 0.115 / 0.115 m, width 0.31 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 21,
+   "frame": 742,
+   "detail": "insert shows the same object as the earlier insert of shot 18 (height 0.068 / 0.068 m, width 0.31 / 0.31 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 26,
+   "frame": 951,
+   "detail": "insert shows the same object as the earlier insert of shot 3 (height 0.115 / 0.115 m, width 0.31 / 0.31 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 60,
+  "shots": 30,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.008,
+  "hands_fails": 67,
+  "jersey_colour_warnings": 0
+ },
+ "warnings": [],
+ "round": 0,
+ "quick": false,
+ "stopped": "deadline before autofix round 1 (127 s left, a round takes 823 s)"
+}
