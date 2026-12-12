@@ -1,0 +1,347 @@
+{
+  "id": "236",
+  "slug": "pov-robux-creator",
+  "company": "Roblox",
+  "format": "pov",
+  "visual_style": "lowpoly",
+  "hook_style": "surprise",
+  "title_style": "number",
+  "theme": "bold_bright",
+  "status": "ready",
+  "story_rules": "dec10",
+  "hook_rules": "nov23",
+  "score": 88,
+  "length_test": "short",
+  "title": "Your 1,000 Robux Pays Creators $2.66",
+  "pov": "POV: you buy a game pass in Roblox",
+  "name_card": "POV: you buy a game pass in Roblox",
+  "name_sub": "where your Robux go",
+  "angle": "Follows 1,000 Robux from your game pass to the creator's cash-out, showing that the creator earns 70 percent in Robux and then cashes out at under half a cent per Robux.",
+  "motif": {
+    "thing": "coins",
+    "plant": 0
+  },
+  "description": "POV: you spend Robux on a game pass in a creator's Roblox game, and we follow the money.\n\nThe 1,000 Robux price is a made-up example; the percentages and rate are Roblox's own.\n\nSources:\n- Roblox Creator Docs: Monetize\n- Roblox Creator Docs: Developer Exchange (DevEx)\n- Wikipedia: Roblox\n\nFrom the cited pages: creators generally earn 70% of anything they sell in Robux in their game; the standard DevEx exchange rate is 0.0038 dollars per Earned Robux, which comes out to $114 for 30,000 Earned Robux; cashing out needs a minimum of 30,000 Earned Robux. A higher rate of 0.0054 applies to certain Earned Robux from US players who are verified 18 or older.\n\nOur math: 0.0038 dollars = 0.38 cents per Robux; 1,000 Robux x 70% = 700 Earned Robux; 700 x $0.0038 = $2.66 (2 dollars and 66 cents) at the standard rate (at the 0.0054 rate it would be $3.78). Not financial advice.\n\n#shorts #roblox #robux #howtheymakemoney",
+  "tags": [
+    "roblox",
+    "robux",
+    "devex",
+    "creators",
+    "pov",
+    "shorts"
+  ],
+  "images": {},
+  "hud_label": "CREATOR CASH",
+  "loop": "So next time you buy a game pass, remember:",
+  "cta": "Robux or real cash? Comment your pick.",
+  "cta_question": "Robux or real cash?",
+  "first_comment": "Real cash for me: 700 Robux turns into 2 dollars and 66 cents. Robux or real cash? 👇",
+  "outlier": {
+    "url": "https://create.roblox.com/docs/production/monetization/developer-exchange",
+    "views": null,
+    "subs": null,
+    "seen": "2026-12-12",
+    "note": "unverified"
+  },
+  "look": "afterhour",
+  "hero": {
+    "skin": "e8b896",
+    "hair": "short",
+    "hair_color": "4a3022",
+    "beard": "none",
+    "outfit": "hoodie",
+    "shirt": "3b82f6",
+    "pants": "2b2f3a",
+    "shoes": "f4f4f4",
+    "height": 1.0
+  },
+  "scenes": [
+    {
+      "narration": "Your coins never reach the creator whole. Now say you spend 1,000 Robux on a game pass.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "3b82f6",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "stern",
+          "things": [
+            "coins"
+          ],
+          "view": "ms"
+        },
+        {
+          "place": "showroom",
+          "mood": "excited",
+          "brand": {
+            "name": "ROBLOX",
+            "bg": "e2231a",
+            "fg": "ffffff"
+          },
+          "beat": "sign",
+          "things": [
+            "box"
+          ],
+          "card": {
+            "text": "1,000 ROBUX",
+            "kind": "screen",
+            "sub": "MADE-UP EXAMPLE"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "",
+              "value": "1,000",
+              "label": "your game pass"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "The creator generally earns 70 percent of it. That leaves 700 earned Robux.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "office",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "3b82f6",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "office",
+          "mood": "calm",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "70%",
+            "kind": "screen",
+            "sub": "CREATOR SHARE"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "×",
+              "value": "70%",
+              "label": "creator share"
+            }
+          ]
+        },
+        {
+          "place": "garage",
+          "mood": "happy",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "700 ROBUX",
+            "kind": "screen",
+            "sub": "EARNED"
+          },
+          "view": "ms",
+          "math": [
+            {
+              "op": "=",
+              "value": "700",
+              "label": "earned Robux",
+              "result": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "narration": "But a creator cashes out at 0.38 cents per Robux. So your 1,000 Robux pays them 2 dollars and 66 cents.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "boardroom",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "3b82f6",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "boardroom",
+          "mood": "nervous",
+          "things": [
+            "lock"
+          ],
+          "card": {
+            "text": "0.38 CENTS",
+            "kind": "screen",
+            "sub": "PER ROBUX"
+          },
+          "view": "wide",
+          "math": [
+            {
+              "op": "×",
+              "value": "$0.0038",
+              "label": "cash-out rate"
+            }
+          ]
+        },
+        {
+          "place": "mansion",
+          "mood": "shock",
+          "things": [
+            "coins"
+          ],
+          "card": {
+            "text": "$2.66",
+            "kind": "screen",
+            "sub": "CREATOR GETS"
+          },
+          "view": "face",
+          "math": [
+            {
+              "op": "=",
+              "value": "$2.66",
+              "label": "creator's cash",
+              "result": true
+            }
+          ]
+        }
+      ],
+      "twist": true
+    },
+    {
+      "narration": "They cannot cash out until they earn 30,000 Robux. That cash-out is 114 dollars.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "lab",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "3b82f6",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "lab",
+          "mood": "sad",
+          "things": [
+            "chart"
+          ],
+          "card": {
+            "text": "30,000 ROBUX",
+            "kind": "screen",
+            "sub": "MINIMUM TO CASH OUT"
+          },
+          "view": "ms",
+          "math": []
+        },
+        {
+          "place": "street",
+          "mood": "relief",
+          "things": [
+            "cashstack"
+          ],
+          "card": {
+            "text": "$114",
+            "kind": "screen",
+            "sub": "FOR 30,000 ROBUX"
+          },
+          "beat": "money",
+          "view": "wide"
+        }
+      ]
+    },
+    {
+      "narration": "So the coins went in whole, and the creator's share stayed small.",
+      "visual": {
+        "type": "lowpoly",
+        "set": "stall",
+        "action": "idle",
+        "crowd": 0,
+        "props": [],
+        "hero": {
+          "skin": "e8b896",
+          "hair": "short",
+          "hair_color": "4a3022",
+          "beard": "none",
+          "outfit": "hoodie",
+          "shirt": "3b82f6",
+          "pants": "2b2f3a",
+          "shoes": "f4f4f4",
+          "height": 1.0
+        }
+      },
+      "toon": [
+        {
+          "place": "stall",
+          "mood": "laugh",
+          "things": [
+            "coins"
+          ],
+          "brand": {
+            "name": "ROBLOX",
+            "bg": "e2231a",
+            "fg": "ffffff"
+          },
+          "view": "face"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Roblox Creator Docs: Monetize",
+      "url": "https://create.roblox.com/docs/production/monetization/economics"
+    },
+    {
+      "title": "Roblox Creator Docs: Developer Exchange (DevEx)",
+      "url": "https://create.roblox.com/docs/production/monetization/developer-exchange"
+    },
+    {
+      "title": "Wikipedia: Roblox",
+      "url": "https://en.wikipedia.org/wiki/Roblox"
+    }
+  ]
+}
