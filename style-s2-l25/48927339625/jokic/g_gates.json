@@ -1,0 +1,136 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_covered",
+   "shot": 9,
+   "frame": 447,
+   "detail": "a popup covers 12% of his face (card [-0.71, 0.392, 0.254, 0.776], face [0.024, 0.153, 0.684, 0.524])"
+  },
+  {
+   "rule": "idle",
+   "shot": 9,
+   "frame": 463,
+   "detail": "motion 0.12 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 9,
+   "frame": 447,
+   "detail": "torso hue 128 sat 0.73 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "jersey_colour",
+   "shot": 15,
+   "frame": 735,
+   "detail": "torso hue 13 sat 0.13 vs kit #0e2240 hue 216"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 15,
+   "frame": 717,
+   "detail": "his head reads blue-grey (hue 200 deg, saturation 0.27): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "sit_idle",
+   "shot": 13,
+   "frame": 626,
+   "detail": "he sits at the desk but the work of the act is not visible: the paper covers 0.0% of the frame (< 1.2%) and faces the lens at 0.00 (< 0.3): a seated hero with nothing seen being done is idle"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 597,
+   "detail": "shot 12 looks like shot 1: blurred-picture difference 31.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 787,
+   "detail": "shot 16 looks like shot 7: blurred-picture difference 29.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 50.1,
+  "hero_pct_median": 59.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.12,
+  "jersey_colour_fails": 2
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "face_covered": [
+     9
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     9
+    ],
+    "jersey_colour": [
+     9,
+     15
+    ],
+    "repeated_shot": [
+     12,
+     16
+    ],
+    "sit_idle": [
+     13
+    ]
+   },
+   "autofix": [
+    "shot 13: seated act, camera nearer and square on the paper (k 0.576)",
+    "shot 15: his head read grey / violet in this zone - moved to the zone 'locker'",
+    "shot 12: repeated picture - moved to the zone 'press' of his world",
+    "shot 16: repeated picture - moved to the zone 'gym' of his world",
+    "shot 9: kit colour lost in the zone light - moved to the zone 'gym'",
+    "shot 15: kit colour lost in the zone light - moved to the zone 'gym'",
+    "shot 9: framing - camera pulled back (k 0.85)",
+    "shot 9: IDLE - not in the act_motion table: the take moved on to 6.0 s",
+    "shot 9: the fix is undone - it would break plan rule 'look_repeat' at shot 9",
+    "shot 13: the fix is undone - it would break plan rule 'act_idle_plan' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15",
+    "shot 9: IDLE - the act changes to 'dribble' (the start could not cure it without breaking a plan rule)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     10
+    ],
+    "head_grey": [
+     15
+    ],
+    "idle": [
+     9,
+     10
+    ],
+    "jersey_colour": [
+     15
+    ],
+    "repeated_shot": [
+     12,
+     16
+    ],
+    "sit_idle": [
+     13
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (8 fails) than round 0 (8): the props, verdict and stills of round 0 are kept"
+}
