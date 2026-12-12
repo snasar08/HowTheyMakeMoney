@@ -1,0 +1,452 @@
+planprobe 288 measurements 16.5s
+planprobe 384 measurements 17.9s
+planprobe 448 measurements 14.7s
+planprobe 240 measurements 10.3s
+planprobe 400 measurements 11.6s
+planprobe 192 measurements 11.9s
+planprobe 268 measurements 24.0s
+planprobe 268 measurements 23.8s
+planprobe 264 measurements 24.0s
+planprobe 160 measurements 11.1s
+planprobe 224 measurements 12.6s
+planprobe 256 measurements 11.2s
+planprobe 128 measurements 9.2s
+planprobe 60 measurements 8.1s
+planprobe 64 measurements 9.5s
+planprobe 96 measurements 8.7s
+planprobe 160 measurements 10.2s
+planprobe 32 measurements 7.9s
+planprobe 64 measurements 8.5s
+planprobe 128 measurements 9.5s
+planprobe 160 measurements 11.6s
+planprobe 84 measurements 8.6s
+planprobe 64 measurements 9.7s
+planprobe 96 measurements 9.7s
+planprobe 160 measurements 10.4s
+planprobe 32 measurements 7.8s
+planprobe 64 measurements 8.2s
+planprobe 128 measurements 9.4s
+planprobe 128 measurements 9.0s
+planprobe 84 measurements 8.6s
+planprobe 64 measurements 10.2s
+planprobe 160 measurements 10.0s
+planprobe 128 measurements 10.9s
+planprobe 40 measurements 9.9s
+[world_plan] run 1: measuring 72 candidate(s)
+[world_plan] act phase per line {0: 2.4, 1: 3.0, 2: 3.6, 3: 0.0, 4: 0.0, 5: 0.0} (work-rule fails {line, phase}: {(0, 2.4): 0, (1, 3.0): 0, (2, 3.6): 0, (3, 0.0): 0, (4, 0.0): 0, (5, 0.0): 0})
+[world_plan] run 2: measuring 96 candidate(s)
+[world_plan] run 3: measuring 112 candidate(s)
+[world_plan] run 4: measuring 60 candidate(s)
+[world_plan] shot 4 (line 1): a second medium shot of the same set piece becomes a hands insert (scale variety)
+[world_plan] shot 3 (line 1, thing:truck): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 1: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 8), (0.95, 0, 8), (0.98, 0, 8), (1.0, 0, 8), (1.03, 0, 8), (1.06, 0, 8), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 5: measuring 100 candidate(s)
+[world_plan] shot 6 (line 2): a second medium shot of the same set piece becomes a hands insert (scale variety)
+[world_plan] shot 5 (line 2, thing:clock): no camera frames the wide (payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 2: camera distance ladder [(0.5, 0, 4), (0.57, 0, 4), (0.65, 0, 4), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 4)] -> x1.0
+[world_plan] shot 8 (line 3): the line has its insert already: no second one
+[world_plan] shot 7 (line 3, line): no camera frames the wide (payoff_cropped,payoff_small,wide_unreadable): it becomes an act shot
+[world_plan] line 3: camera distance ladder [(0.5, 0, 8), (0.57, 0, 8), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 8), (0.8, 0, 8), (0.84, 0, 8), (0.88, 0, 8), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 0, 4), (1.45, 0, 4), (1.6, 0, 8)] -> x1.0
+[world_plan] run 6: measuring 48 candidate(s)
+[world_plan] run 7: measuring 200 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 27), (0.57, 0, 26), (0.65, 0, 14), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] line 5: camera distance ladder [(0.5, 1, 0), (0.57, 1, 0), (0.65, 0, 8), (0.72, 0, 8), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 4), (1.14, 0, 4), (1.22, 0, 4), (1.32, 2, 0), (1.45, 0, 4), (1.6, 0, 8)] -> x0.57
+[world_plan] run 8: measuring 40 candidate(s)
+[world_plan] run 9: measuring 56 candidate(s)
+[world_plan] run 10: measuring 64 candidate(s)
+[world_plan] run 11: measuring 32 candidate(s)
+[world_plan] run 12: measuring 15 candidate(s)
+[world_plan] line 4: no composition passes at the best act phase, trying 1.2
+[world_plan] run 13: measuring 16 candidate(s)
+[world_plan] run 14: measuring 24 candidate(s)
+[world_plan] run 15: measuring 40 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 25), (0.57, 0, 24), (0.65, 0, 12), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 16: measuring 8 candidate(s)
+[world_plan] run 17: measuring 16 candidate(s)
+[world_plan] run 18: measuring 32 candidate(s)
+[world_plan] run 19: measuring 40 candidate(s)
+[world_plan] run 20: measuring 21 candidate(s)
+[world_plan] line 4: no composition passes at the best act phase, trying 1.8
+[world_plan] run 21: measuring 16 candidate(s)
+[world_plan] run 22: measuring 24 candidate(s)
+[world_plan] run 23: measuring 40 candidate(s)
+[world_plan] line 4: camera distance ladder [(0.5, 0, 27), (0.57, 0, 24), (0.65, 0, 14), (0.72, 0, 4), (0.76, 0, 4), (0.8, 0, 4), (0.84, 0, 4), (0.88, 0, 4), (0.92, 0, 4), (0.95, 0, 4), (0.98, 0, 4), (1.0, 0, 4), (1.03, 0, 4), (1.06, 0, 4), (1.1, 0, 8), (1.14, 0, 8), (1.22, 0, 8), (1.32, 0, 8), (1.45, 0, 8), (1.6, 0, 8)] -> x1.0
+[world_plan] run 24: measuring 8 candidate(s)
+[world_plan] run 25: measuring 16 candidate(s)
+[world_plan] run 26: measuring 32 candidate(s)
+[world_plan] run 27: measuring 32 candidate(s)
+[world_plan] run 28: measuring 21 candidate(s)
+[world_plan] shot 11 (line 4): the line has its insert already: no second one
+[world_plan] shot 10 (line 4, stack): no camera frames the wide (wide_unreadable): it becomes an act shot
+[world_plan] run 29: measuring 16 candidate(s)
+[world_plan] run 30: measuring 40 candidate(s)
+[world_plan] run 31: measuring 32 candidate(s)
+[world_plan] run 32: measuring 10 candidate(s)
+[world_plan] {"ok": true, "runs": 32, "unsolvable": [], "phase": {"0": 2.4, "1": 3.0, "2": 3.6, "3": 0.0, "4": 1.8, "5": 0.0}}
+[budget] plan done: 519 s of 3000 s
+bundle 6.1s
+bundle 6.2s
+bundle 6.4s
+still 12 16.1s
+still 30 16.9s
+still 62 17.3s
+still 80 18.8s
+still 112 18.5s
+still 130 18.5s
+still 172 16.2s
+still 156 16.9s
+still 184 17.5s
+still 227 16.8s
+still 198 17.5s
+still 244 17.0s
+still 294 15.4s
+still 276 15.4s
+still 324 17.3s
+still 364 14.4s
+still 378 15.1s
+still 338 17.9s
+still 419 17.8s
+still 405 14.9s
+still 447 15.6s
+still 462 19.0s
+still 491 21.4s
+still 507 21.1s
+still 536 16.9s
+still 552 16.2s
+still 582 15.1s
+still 599 15.1s
+still 631 17.6s
+still 649 17.4s
+bundle 5.2s
+bundle 6.1s
+bundle 6.2s
+still 112 16.1s
+still 112 17.9s
+still 112 18.1s
+still 130 16.5s
+still 130 18.1s
+still 130 18.2s
+still 156 16.6s
+still 156 16.2s
+still 156 16.3s
+still 172 16.9s
+still 172 17.0s
+still 172 17.9s
+still 276 15.2s
+still 276 15.4s
+still 276 14.6s
+still 294 14.5s
+still 294 14.9s
+still 294 15.5s
+still 405 16.3s
+still 405 14.2s
+still 405 16.1s
+still 419 16.3s
+still 419 15.2s
+still 419 15.3s
+still 491 16.9s
+still 491 17.9s
+still 491 18.6s
+still 507 18.6s
+still 507 18.2s
+still 507 17.7s
+bundle 6.4s
+bundle 5.0s
+still 112 11.3s
+still 112 12.0s
+still 130 12.1s
+still 130 12.0s
+still 156 12.7s
+still 156 11.6s
+still 172 12.6s
+still 172 13.7s
+still 276 10.5s
+still 276 10.7s
+still 294 10.4s
+still 294 10.4s
+still 405 10.7s
+still 405 10.8s
+still 419 10.7s
+still 419 10.6s
+still 491 12.9s
+still 491 13.3s
+still 507 13.2s
+still 507 13.1s
+bundle 6.2s
+bundle 6.5s
+bundle 6.5s
+still 184 16.9s
+still 184 17.4s
+still 184 17.9s
+still 198 17.2s
+still 198 18.0s
+still 198 16.9s
+still 536 16.5s
+still 536 16.9s
+still 536 17.5s
+still 552 16.8s
+still 552 16.7s
+still 552 16.5s
+bundle 4.6s
+bundle 4.7s
+still 184 11.6s
+still 184 12.3s
+still 198 11.5s
+still 198 11.7s
+still 536 11.3s
+still 536 11.1s
+still 552 11.2s
+still 552 11.0s
+bundle 6.2s
+bundle 6.4s
+bundle 6.5s
+still 491 18.1s
+still 491 18.5s
+still 491 19.3s
+still 507 18.9s
+still 507 18.6s
+still 507 18.4s
+bundle 7.6s
+bundle 7.7s
+bundle 7.7s
+still 491 17.6s
+still 491 19.4s
+still 491 19.5s
+still 507 16.8s
+still 507 18.7s
+still 507 19.0s
+[shot_search] baseline: 30 fails {'forearm_short': 20, 'insert_arms': 6, 'detail_occluded': 2, 'repeated_shot': 2} (179 s, 17.9 s a still)
+[shot_search] round 0: shot 3 takes {"comp": {"bg": "mountain", "h": "high", "pos": "R", "size": "mid"}, "off": 0.0} (30 -> 29 fails)
+[shot_search] round 2: shot 11 takes {"comp": {"bg": "field", "h": "high", "pos": "C", "size": "mid"}, "off": -0.55} (29 -> 28 fails)
+[shot_search] done: {'forearm_short': 20, 'insert_arms': 6, 'detail_occluded': 2, 'repeated_shot': 2} -> {'forearm_short': 20, 'insert_arms': 6, 'detail_occluded': 2}; accepted [3, 11]; unresolved [2, 4, 6, 9, 12] (17 rendered, 0 cached, 0 failed, 710.0 s)
+[shot_search] confirm: 6 of 30 gate frames changed since they were rendered
+[shot_search] {"baseline": {"forearm_short": 20, "insert_arms": 6, "detail_occluded": 2, "repeated_shot": 2}, "accepted": [{"shot": 3, "part": 3, "pick": {"comp": {"bg": "mountain", "h": "high", "pos": "R", "size": "mid"}, "off": 0.0}, "fails": "30->29", "was": ["repeated_shot"]}, {"shot": 11, "part": 11, "pick": {"comp": {"bg": "field", "h": "high", "pos": "C", "size": "mid"}, "off": -0.55}, "fails": "29->28", "was": ["repeated_shot"]}], "unresolved": [2, 4, 6, 9, 12], "rounds": 4, "final": {"forearm_short": 20, "insert_arms": 6, "detail_occluded": 2}, "why": {"2": ["forearm_short", "insert_arms"], "4": ["detail_occluded", "forearm_short", "insert_arms"], "6": ["forearm_short"], "9": ["forearm_short", "insert_arms"], "12": ["forearm_short", "insert_arms"]}, "renders": 17, "cached": 0, "failed": 0, "seconds": 710.0, "per_still": 17.1}
+[budget] search done: 1229 s of 3000 s
+bundle 5.3s
+bundle 5.6s
+still 198 11.4s
+still 184 11.7s
+still 462 11.2s
+still 447 11.2s
+still 552 11.2s
+still 536 11.2s
+[shot_search] confirm render: 6 stale frame(s) in 41 s (24 reused)
+[shot_search] confirm: 24 stills reused, 6 rendered
+[budget] gate done: 1270 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 30,
+ "fails": [
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 112,
+   "detail": "forearm shows 25% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 112,
+   "detail": "forearm shows 25% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 130,
+   "detail": "forearm shows 22% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 2,
+   "frame": 130,
+   "detail": "forearm shows 22% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 2,
+   "frame": 130,
+   "detail": "a hand at -0.62,-0.24 is not on the held item (screen box -0.40,-0.39 to 0.40,-0.07, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  },
+  {
+   "rule": "detail_occluded",
+   "shot": 4,
+   "frame": 184,
+   "detail": "named object 29% visible (< 70%), covered by {'BoxGeometry': 5}"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 4,
+   "frame": 184,
+   "detail": "forearm shows 7% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 4,
+   "frame": 184,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 4,
+   "frame": 184,
+   "detail": "a hand at -0.84,-0.30 is not on the held item (screen box -0.49,-0.38 to 0.20,-0.15, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  },
+  {
+   "rule": "detail_occluded",
+   "shot": 4,
+   "frame": 198,
+   "detail": "named object 0% visible (< 70%), covered by {'BoxGeometry': 10}"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 4,
+   "frame": 198,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 4,
+   "frame": 198,
+   "detail": "forearm shows 13% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 4,
+   "frame": 198,
+   "detail": "a hand at -0.51,-0.30 is not on the held item (screen box -0.25,-0.40 to 0.49,-0.15, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 6,
+   "frame": 276,
+   "detail": "forearm shows 33% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 6,
+   "frame": 276,
+   "detail": "forearm shows 33% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 6,
+   "frame": 294,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 6,
+   "frame": 294,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 405,
+   "detail": "forearm shows 19% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 405,
+   "detail": "forearm shows 19% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 9,
+   "frame": 405,
+   "detail": "a hand at -0.66,-0.26 is not on the held item (screen box -0.38,-0.42 to 0.38,-0.09, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 419,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 9,
+   "frame": 419,
+   "detail": "forearm shows 30% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 12,
+   "frame": 536,
+   "detail": "forearm shows 20% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 12,
+   "frame": 536,
+   "detail": "forearm shows 20% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 12,
+   "frame": 536,
+   "detail": "a hand at -0.65,-0.17 is not on the held item (screen box -0.37,-0.34 to 0.37,-0.00, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 12,
+   "frame": 552,
+   "detail": "forearm shows 19% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "forearm_short",
+   "shot": 12,
+   "frame": 552,
+   "detail": "forearm shows 19% of the frame height (< 20%) / bottom edge touched: False: a stub, not an arm"
+  },
+  {
+   "rule": "insert_arms",
+   "shot": 12,
+   "frame": 552,
+   "detail": "a hand at -0.67,-0.28 is not on the held item (screen box -0.36,-0.43 to 0.37,-0.10, margin x 0.22 / below 0.15 / above 0.05): the arms hold nothing, they hang beside the picture"
+  }
+ ],
+ "summary": {
+  "frames": 30,
+  "shots": 15,
+  "hero_pct_min": 24.3,
+  "hero_pct_median": 42.6,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "label_over_sign": 0,
+  "caption_over_hero": 0,
+  "sign_covered": 0,
+  "hero_big": 0,
+  "text_off": 0,
+  "caption_small": 0,
+  "caption_occluded": 0,
+  "payoff_cropped": 0,
+  "similar_shot": 0,
+  "detail_occluded": 2,
+  "payoff_small": 0,
+  "face_cut": 0,
+  "back_only": 0,
+  "pose_idle": 0,
+  "presenting": 0,
+  "face_covered": 0,
+  "back_view": 0,
+  "insert_arms": 6,
+  "unsupported": 0,
+  "label_overlap": 0,
+  "label_cropped": 0,
+  "forearm_short": 20,
+  "scale_order": 0,
+  "hands_empty": 0,
+  "reference_visible": 0,
+  "head_edge": 0,
+  "body_covered": 0,
+  "wide_unreadable": 0,
+  "ending_presenting": 0,
+  "min_motion": 0.545,
+  "face_dark": 0,
+  "jersey_colour_warnings": 0
+ }
+}

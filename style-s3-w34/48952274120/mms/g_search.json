@@ -1,0 +1,85 @@
+{
+ "baseline": {
+  "forearm_short": 20,
+  "insert_arms": 6,
+  "detail_occluded": 2,
+  "repeated_shot": 2
+ },
+ "accepted": [
+  {
+   "shot": 3,
+   "part": 3,
+   "pick": {
+    "comp": {
+     "bg": "mountain",
+     "h": "high",
+     "pos": "R",
+     "size": "mid"
+    },
+    "off": 0.0
+   },
+   "fails": "30->29",
+   "was": [
+    "repeated_shot"
+   ]
+  },
+  {
+   "shot": 11,
+   "part": 11,
+   "pick": {
+    "comp": {
+     "bg": "field",
+     "h": "high",
+     "pos": "C",
+     "size": "mid"
+    },
+    "off": -0.55
+   },
+   "fails": "29->28",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  4,
+  6,
+  9,
+  12
+ ],
+ "rounds": 4,
+ "scale": "0.4",
+ "final": {
+  "forearm_short": 20,
+  "insert_arms": 6,
+  "detail_occluded": 2
+ },
+ "why": {
+  "2": [
+   "forearm_short",
+   "insert_arms"
+  ],
+  "4": [
+   "detail_occluded",
+   "forearm_short",
+   "insert_arms"
+  ],
+  "6": [
+   "forearm_short"
+  ],
+  "9": [
+   "forearm_short",
+   "insert_arms"
+  ],
+  "12": [
+   "forearm_short",
+   "insert_arms"
+  ]
+ },
+ "renders": 17,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 710.0,
+ "per_still": 17.1
+}
