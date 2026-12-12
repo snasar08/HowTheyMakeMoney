@@ -35,7 +35,7 @@ def test_idle_at_reads_the_bit_of_the_picture_kind(monkeypatch):
 
 
 def test_the_round_after_a_fix_never_adds_a_plan_fail(monkeypatch):
-    d = _props("messi")
+    d = next(x for x in (_props(r) for r in ("messi", "taylor", "jokic", "oprah")) if any(s.get("pic") == "mid" and s.get("act") for s in x["ah"]["shots"]))      # (L24: the first reel that still holds a mid picture of a hero act: count_cash / raise_trophy / paint_banner have none now)
     shots, plan = d["ah"]["shots"], d["plan"]
     assert not qg.plan_keys(shots, plan)
     base = copy.deepcopy(shots)

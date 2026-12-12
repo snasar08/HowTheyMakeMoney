@@ -199,9 +199,9 @@ const mocap_suit: ActDef = { pose: "stand", view: "actm", hideHat: true, build(c
   const MV = 1.2, SYr = shY(hero);
   const RG = (x: number, y: number, z: number) => { hero.root.updateMatrixWorld(true); return rigOf(hero).localToWorld(new Vec(x, y, z)); };
   const armsOf = (m: number, t: number, side: 1 | -1): V3 => {      // rig-space hand targets (+x = his right) of move m
-    if (m === 0) return side === 1 ? [0.3 + 0.12 * Math.sin(t * 14), SYr + 0.55, 0.15] : [-0.5, SYr - 0.1 + 0.22 * Math.sin(t * 7), 0.15];      // wave: right hand up waving, left arm swinging out
+    if (m === 0) return side === 1 ? [0.5 + 0.14 * Math.sin(t * 14), SYr + 0.5, 0.15] : [-0.5, SYr - 0.1 + 0.22 * Math.sin(t * 7), 0.15];      // wave: right hand up waving, left arm swinging out
     if (m === 1) return [side * 0.55, SYr + 0.05 + 0.28 * Math.sin(t * 8 + (side === 1 ? 0 : PI)), 0.1 + 0.22 * Math.cos(t * 8 + (side === 1 ? 0 : PI))];      // sweep: arms out, circling opposite ways
-    return [side * 0.3, SYr + 0.7 + 0.1 * Math.sin(t * 12 + side), 0.1];      // jump: both arms up
+    return [side * 0.58, SYr + 0.3 + 0.2 * Math.sin(t * 12 + side), 0.1];      // jump: both arms out and flapping (Dec 11 L24: straight overhead beside the head left every face / mid picture with no hand in it = 2 s idle in a picture camera)
   };
   return { tick(t) {
     const he = ex(t, HE);

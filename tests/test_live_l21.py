@@ -21,7 +21,7 @@ def test_no_live_act_ends_in_a_cheer_or_fist_pump():
     assert "CY = 3.2" in live and "polish" in live      # raise_trophy: lift / pump / lower / polish, repeated
     assert "const T1 = 1.0, PG = 2.2, WR = 1.4;" in live      # sign_at_desk: page after page, seated
     assert "PER = 2.6" in cr and "ce = seg(t, TAP + 0.7" not in cr      # post_video: tap POST, heart, swipe, repeat
-    assert "const ex = Math.sin(PI * seg(t % 2.0, 1.2, 1.7)) ** 2;" in cr      # sing_stage: the mic goes out to the crowd every 2 s
+    assert "const ex = Math.sin(PI * seg(t % 1.3, 0.15, 1.1)) ** 2;" in cr      # sing_stage: the mic goes out to the crowd every 1.3 s (L24: was every 2 s, 0.5 s long)
 
 
 def test_count_cash_and_point_map_never_run_out_of_work():

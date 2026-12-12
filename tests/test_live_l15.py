@@ -28,10 +28,16 @@ def test_seated_work_act_has_no_mid_close_up():
 
 def test_bent_over_count_cash_mid_keeps_its_distance():
     s = _mid("count_cash", k=0.4)      # messi 16: head box 2.17 wide, face_cut 82 - 84% inside
-    assert framing_rules.mid_close(s) and framing_rules.errors([s])
-    assert framing_rules.fix_shot(s) and s["wr"]["k"] >= 0.55 - 1e-6 and not framing_rules.errors([s])
+    assert framing_rules.pic_banned("mid", "count_cash")      # (Dec 11 L24: the bent-over bill counter has no mid picture at all now, its hands measure idle in it for the whole act: the picture goes back to the act's own camera)
+    assert framing_rules.fix_shot(s) and not s.get("pic") and "wr" not in s
+    g = _mid("guitar", k=0.4)      # (the close-mid distance rule itself is still there for any act in MID_K_MIN)
+    framing_rules.MID_K_MIN["guitar"] = 0.55
+    try:
+        assert framing_rules.mid_close(g) and framing_rules.fix_shot(g) and g["wr"]["k"] >= 0.55 - 1e-6 and not framing_rules.errors([g])
+    finally:
+        framing_rules.MID_K_MIN.pop("guitar")
     assert not framing_rules.mid_close(_mid("raise_trophy", k=0.4))      # (a standing hero's close mid is fine)
-    assert framing_rules.pic_hero_pct(s) >= framing_rules.PIC_PRED_MIN["mid"]      # (and still reads as a mid: not tiny)
+    assert framing_rules.pic_hero_pct(g) >= framing_rules.PIC_PRED_MIN["mid"]      # (and still reads as a mid: not tiny)
 
 
 def test_pair_act_second_wide_is_not_alike_when_not_adjacent():

@@ -443,11 +443,11 @@ const sing_stage: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     const mouth = mouthOf(hero), f = fwdOf(hero), right = new Vec(f.z, 0, -f.x);
     const handT = mouth.clone().addScaledVector(right, 0.2).addScaledVector(f, 0.1).add(new Vec(0, -0.3, 0))   /* Nov 18: mic held below + beside the mouth, so the singing mouth reads */.add(new Vec(0.012 * Math.sin(t * 12), 0.014 * Math.sin(t * 9), 0));
     // Dec 11 (L21, taylor 0 / 2: 0.07 - 0.16 m of arm travel per 0.6 s = a singer standing): every 2 s the mic is held OUT to the crowd (0.5 m to the side and down, 0.5 s) and comes back to the mouth, and the free arm sweeps the whole crowd in wide arcs (0.3 m each way)
-    const ex = Math.sin(PI * seg(t % 2.0, 1.2, 1.7)) ** 2;
+    const ex = Math.sin(PI * seg(t % 1.3, 0.15, 1.1)) ** 2;      // Dec 11 (L24: picture cameras measured idle 1.3 s of every 2.1 s: the mic hand sat at the mouth = over his own face, the free arm swung over / behind his head): the mic is swept out to the crowd every 1.3 s for most of the beat
     handT.addScaledVector(right, 0.5 * ex).add(new Vec(0, -0.2 * ex, 0));
     armW(hero, "r", handT, [1.2, -0.3, -0.5]);
     const sw = Math.sin(t * 3.2);
-    arm(hero, "l", 0.5 + 0.3 * sw, SY + 0.5 + 0.3 * Math.sin(t * 4.8 + 1.0), 0.12, [-0.4, -0.3, -1]);
+    arm(hero, "l", 0.72 + 0.28 * sw, SY + 0.5 + 0.3 * Math.sin(t * 4.8 + 1.0), 0.12, [-0.4, -0.3, -1]);
     rig.rotation.x = -0.1 + 0.05 * Math.sin(t * 4.5); rig.rotation.z = -0.06 + 0.07 * sw;
     const hp = wp(hero.hand("r"));
     dirT.copy(mouth).addScaledVector(f, 0.02).sub(hp); placeAlong(mic, hp.clone().addScaledVector(dirT.clone().normalize(), -0.02), dirT);
@@ -844,7 +844,7 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
     else { const hv = 0.17 * (1 - Math.max(pulse(tc, TAP + 0.75), pulse(tc, TAP + 1.05))); r = fng(btn[0], btn[1], 0.17).lerp(fng(heart[0], heart[1], hv), onHeart); }
     if (tc >= 1.5 || tc < TAP - 0.12) {      // aiming: the fingertip circles over the glass (0.07 m at 11 rad/s = 0.46 m of travel per 0.6 s) while it comes back to the button: no still hover between the heart taps and the next POST
       const w = t * 11, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
-      r.addScaledVector(ax, 0.07 * Math.cos(w)).addScaledVector(ay, 0.07 * Math.sin(w));
+      r.addScaledVector(ax, 0.13 * Math.cos(w)).addScaledVector(ay, 0.13 * Math.sin(w));      // Dec 11 (L24: oprah 4 mid, measured 0.13 - 0.28 m of seen arm travel per 0.6 s against the 0.18 gate): the swirl is 0.13 m wide
     }
     armW(hero, "r", r, [1.2, -0.3, -0.5]);
     // left hand: the swipe-up that throws the posted video away (drag from the lower left to the middle, 0.7 m of glass in 0.45 s), then back
@@ -852,7 +852,7 @@ const post_video: ActDef = { pose: "stand", view: "actm", build(c: ActCtx): ActR
     const lh = tc < 1.5 ? (t < PER ? lrest.clone() : lEnd.clone()).lerp(lStart, seg(tc, 0, 1.5)) : tc < 1.95 ? fng(-0.3, -0.3 + 0.85 * sw, 0.02) : lEnd.clone();
     if (tc < 1.5 || tc >= 1.95) {      // the left fingertip circles over the glass too (opposite phase) whenever it is not swiping: one of the two hands is always travelling in the picture, whichever side the lens is on
       const w = t * 11 + PI, ax = new Vec(1, 0, 0).transformDirection(ph.matrixWorld), ay = new Vec(0, 1, 0).transformDirection(ph.matrixWorld);
-      lh.addScaledVector(ax, 0.07 * Math.cos(w)).addScaledVector(ay, 0.07 * Math.sin(w));
+      lh.addScaledVector(ax, 0.13 * Math.cos(w)).addScaledVector(ay, 0.13 * Math.sin(w));
     }
     armW(hero, "l", lh, [-1.2, -0.7, -0.3]);
     const pa = tc - TAP - 0.08; play.visible = pa > 0 && pa < 1.0; const ps = pa < 0.3 ? 1 + 2.2 * (pa / 0.3 - 1) ** 3 + 1.2 * (pa / 0.3 - 1) ** 2 : 1; play.position.copy(ph.localToWorld(new Vec(0, 0.28, 0.12))); play.scale.setScalar(Math.max(0.01, ps));

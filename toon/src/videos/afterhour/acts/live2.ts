@@ -21,9 +21,9 @@ const ZW = 0.54;       // depth (in front of him) of everything his hands work o
 const stand = (c: Parameters<ActDef["build"]>[0], x = -0.15, z = 0.2) => { const h = c.hero; h.root.position.set(c.heroAt[0] + x, c.heroAt[1], c.heroAt[2] + z); h.root.rotation.y = 0.2; return x; };
 const tint = (c: Parameters<ActDef["build"]>[0], d = "#2a6fd6") => String(c.arg?.color ?? d);
 /** the work table: a cream top, the brand colour on the front apron, two legs */
-const table = (G: THREE.Group, col: string, x0: number, w = 1.1, z = 0.68, d = 0.5) => {
-  bx(G, w, 0.06, d, "#efe6d2", x0, TOP - 0.03, z, 0.02); bx(G, w - 0.08, 0.22, 0.05, col, x0, TOP - 0.17, z + d / 2 - 0.04, 0.02);
-  for (const s of [-1, 1]) bx(G, 0.06, TOP - 0.06, 0.06, "#3a3f4d", x0 + s * (w / 2 - 0.07), (TOP - 0.06) / 2, z - d / 2 + 0.06, 0.01);
+const table = (G: THREE.Group, col: string, x0: number, w = 1.1, z = 0.68, d = 0.5, top = TOP) => {
+  bx(G, w, 0.06, d, "#efe6d2", x0, top - 0.03, z, 0.02); bx(G, w - 0.08, 0.22, 0.05, col, x0, top - 0.17, z + d / 2 - 0.04, 0.02);
+  for (const s of [-1, 1]) bx(G, 0.06, top - 0.06, 0.06, "#3a3f4d", x0 + s * (w / 2 - 0.07), (top - 0.06) / 2, z - d / 2 + 0.06, 0.01);
 };
 const ARM: [number, number, number] = [1, -0.6, -0.3], ARMl: [number, number, number] = [-1, -0.6, -0.3];
 const rarm = (c: Parameters<ActDef["build"]>[0], p: THREE.Vector3) => armW(c.hero, "r", world(c, p), ARM);
@@ -77,7 +77,7 @@ const stack_boxes: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const laptop_chart: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = tint(c), hx = stand(c), fig = String(c.arg?.text ?? ""), lab = String(c.arg?.text2 ?? "GROWTH").slice(0, 10);
   table(G, col, hx);
-  const L = new THREE.Group(); G.add(L); L.position.set(hx + 0.08, TOP, ZW + 0.12); L.scale.setScalar(1.05);
+  const L = new THREE.Group(); G.add(L); L.position.set(hx + 0.3, TOP, ZW + 0.12);      // Dec 11 (L24): the laptop sits to his right of his own face line: a hand reaching to a screen in front of the big head is 'skin on skin' for the gate's seen-hands test = idle in every camera L.scale.setScalar(1.05);
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.32), toonMat("#cfd3dc")); outline(base, 0.012); L.add(base);
   const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.2), new THREE.MeshBasicMaterial({ color: "#3b4050", toneMapped: false })); keys.rotation.x = -PI / 2; keys.position.set(0, 0.012, 0.04); L.add(keys);
   const lid = new THREE.Group(); lid.position.set(0, 0.01, -0.16); lid.rotation.x = 0.28; L.add(lid);      // the lid leans back 0.28 rad past upright
@@ -98,11 +98,12 @@ const laptop_chart: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     const showP = cl((u - 2.3) / 1.1) * (1 - turnB);
     const pq = Math.round(showP * 24); if (pq !== lastP) { lastP = pq; draw(showP); }
     const kx = L.position.x, kz = ZW + 0.1;
+    const showL = (w: number) => new Vec(kx - 0.12 + 0.34 * (0.5 - 0.5 * Math.cos(w * 7)), TOP + 0.22 + 0.15 * (0.5 - 0.5 * Math.cos(w * 7)) + 0.04 * Math.sin(w * 8), kz + 0.14);
     let rh: THREE.Vector3, lh: THREE.Vector3;
-    if (u < 1.8 || u >= 4.1) { const w = (t * 7.5); rh = new Vec(kx + 0.1 + 0.12 * Math.sin(w), TOP + 0.1 + 0.03 * Math.abs(Math.sin(w * 2)), kz + 0.03 * Math.cos(w)); lh = new Vec(kx - 0.1 + 0.12 * Math.sin(w + 2.1), TOP + 0.1 + 0.03 * Math.abs(Math.sin(w * 2 + 1)), kz + 0.03 * Math.cos(w + 1)); }
+    if (u < 1.8 || u >= 4.1) { const w = (t * 7.5); rh = new Vec(kx + 0.1 + 0.17 * Math.sin(w), TOP + 0.1 + 0.05 * Math.abs(Math.sin(w * 2)), kz + 0.04 * Math.cos(w)); lh = new Vec(kx - 0.1 + 0.17 * Math.sin(w + 2.1), TOP + 0.1 + 0.03 * Math.abs(Math.sin(w * 2 + 1)), kz + 0.03 * Math.cos(w + 1)); }
     else if (u < 2.4) { rh = lerpV(new Vec(kx + 0.1, TOP + 0.12, kz), new Vec(kx + 0.3, TOP + 0.2, kz + 0.1), turnA); lh = new Vec(kx - 0.1 + 0.1 * Math.sin(t * 7), TOP + 0.12, kz); }
-    else if (u < 3.6) { const w = (u - 2.4); rh = new Vec(kx + 0.3 + 0.03 * Math.sin(w * 6), TOP + 0.2 + 0.04 * Math.sin(w * 7), kz + 0.1); lh = new Vec(kx - 0.28 + 0.34 * seg(w, 0, 1.0) + 0.03 * Math.sin(w * 10), TOP + 0.22 + 0.15 * seg(w, 0, 1.0) + 0.04 * Math.sin(w * 8), kz + 0.14); }      // the left hand traces the climbing bars
-    else { rh = lerpV(new Vec(kx + 0.3, TOP + 0.2, kz + 0.1), new Vec(kx + 0.1, TOP + 0.12, kz), turnB); lh = lerpV(new Vec(kx + 0.06, TOP + 0.37, kz + 0.14), new Vec(kx - 0.1, TOP + 0.12, kz), turnB); }
+    else if (u < 3.6) { const w = (u - 2.4); rh = new Vec(kx + 0.3 + 0.03 * Math.sin(w * 6), TOP + 0.2 + 0.1 * Math.sin(w * 5.5), kz + 0.1 + 0.07 * Math.sin(w * 5.5 + 1.2)); lh = showL(w); }      // Dec 11 (L24): both hands keep working the whole show: the left traces the bars back and forth (0.34 m every 0.45 s, was one pass then still = 0.7 s idle), the right steadies the lid and rises and falls with it
+    else { rh = lerpV(new Vec(kx + 0.3, TOP + 0.2, kz + 0.1), new Vec(kx + 0.1, TOP + 0.12, kz), turnB); lh = lerpV(showL(1.2), new Vec(kx - 0.1, TOP + 0.12, kz), turnB); }
     rarm(c, rh); larm(c, lh);
     return { pose: "stand", t, expr: he };
   } };
@@ -111,12 +112,12 @@ const laptop_chart: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 /** paint_banner: he rolls paint onto a big banner beside him: the roller goes up and down in strokes while the figure (arg.text) appears in his brand colour; he dips the roller in the tray between coats; the other hand lifts the can (3.4 s cycle) */
 const paint_banner: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), col = tint(c), hx = stand(c, -0.5, 0.2), fig = String(c.arg?.text ?? ""), lab = String(c.arg?.text2 ?? "").slice(0, 12);
-  const BX = hx + 0.85, BY = 1.28, BW = 1.1, BH = 0.95, BZ = 0.2;
+  const BX = hx + 1.05, BY = 1.08, BW = 0.85, BH = 0.95, BZ = 0.2;
   for (const s of [-1, 1]) bx(G, 0.07, 1.5, 0.07, "#6b4a2a", BX + s * (BW / 2 + 0.04), 0.75, BZ - 0.03, 0.015);      // the banner frame
   bx(G, BW + 0.2, 0.07, 0.07, "#6b4a2a", BX, BY + BH / 2 + 0.05, BZ - 0.03, 0.015);
   const cv = document.createElement("canvas"); cv.width = 400; cv.height = 300; const g = cv.getContext("2d")!;
   const tex = new THREE.CanvasTexture(cv), ban = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); ban.position.set(BX, BY, BZ); G.add(ban);
-  const TX = hx + 0.3; table(G, col, TX, 0.6, 0.55, 0.4); bx(G, 0.3, 0.05, 0.2, col, TX, TOP + 0.03, 0.55, 0.015);      // the paint tray on a small table at his side
+  const TX = hx + 0.7; table(G, col, TX, 0.6, 0.55, 0.4); bx(G, 0.3, 0.05, 0.2, col, TX, TOP + 0.03, 0.55, 0.015);      // the paint tray on a small table at his side
   const roller = new THREE.Group(); G.add(roller); const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 14), toonMat(col)); drum.rotation.z = PI / 2; outline(drum, 0.012); roller.add(drum);
   bx(roller, 0.025, 0.2, 0.025, "#c9ced8", 0.0, -0.12, 0.0, 0.01);
   const CY = 3.4, drips = sparks(G, new Vec(BX, BY, BZ + 0.1), 6, c.seed + 9, "star");
@@ -131,15 +132,15 @@ const paint_banner: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   return { tick(t) {
     const k = Math.floor(t / CY), u = t % CY, he: Expr = u < 2.9 ? "focus" : "grin";
     hero.set(t, "stand", he);
-    const dip = u < 0.7, p = dip ? 0 : cl(seg(u, 0.7, 2.9));
+    const dip = u < 0.7, p = dip ? 0 : cl(seg(u, 0.7, 3.1));
     const pq = k * 100 + Math.round(p * 30) + (u < 0.7 ? -1 : 0); if (pq !== lastP) { lastP = pq; render(k, p); }
     let rh: THREE.Vector3;
     const rx = BX - BW / 2 + 0.12 + (BW - 0.24) * p;      // the roller sweeps along the banner while it goes up and down
     if (dip) rh = arc(new Vec(BX - 0.2, BY - 0.1, BZ + 0.3), new Vec(TX, TOP + 0.16, 0.55), seg(u, 0, 0.7), 0.1).add(new Vec(0, 0.04 * Math.sin(t * 16), 0));
-    else rh = new Vec(rx - 0.3 * (1 - seg(u, 0.7, 0.95)), BY - 0.1 + 0.32 * Math.sin((u - 0.7) * 5.2), BZ + 0.3);
+    else rh = new Vec(rx - 0.3 * (1 - seg(u, 0.7, 0.95)), 0.95 + 0.25 * Math.sin((u - 0.7) * 5.2), BZ + 0.3);      // Dec 11 (L24): the stroke stays low (0.75 - 1.15 m, below the face circle): at 1.5 m the roller hand covered his own face = an unseen hand = idle in every camera
     roller.position.copy(rh).add(new Vec(0.0, 0.1, 0.02));
     rarm(c, rh);
-    larm(c, new Vec(TX - 0.04 + 0.05 * Math.sin(t * 3), TOP + 0.14 + 0.12 * (0.5 - 0.5 * Math.cos(t * 5.5)), 0.5));      // the other hand lifts the paint can up and down beside the tray
+    larm(c, new Vec(TX - 0.04 + 0.1 * Math.sin(t * 3), TOP + 0.14 + 0.24 * (0.5 - 0.5 * Math.cos(t * 6)), 0.5));      // the other hand lifts the paint can up and down beside the tray
     drips(((u - 2.9) > 0 ? u - 2.9 : -1));
     return { pose: "stand", t, expr: he };
   } };
@@ -147,9 +148,9 @@ const paint_banner: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 
 /** stamp_papers: contracts arrive from the pile on his right one at a time, the stamp (brand colour) is inked, lifted and slammed on the paper (a flash, a mark), and the paper is slid onto the done pile on his left (1.8 s cycle) */
 const stamp_papers: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
-  const { hero } = c, G = grp(c), col = tint(c), hx = stand(c), word = String(c.arg?.text2 ?? "APPROVED").slice(0, 9).toUpperCase();
-  table(G, col, hx);
-  const CY = 1.8, IN = new Vec(hx + 0.34, TOP + 0.03, ZW), MID = new Vec(hx, TOP + 0.02, ZW + 0.02), OUT = new Vec(hx - 0.34, TOP + 0.03, ZW), PAD = new Vec(hx + 0.28, TOP + 0.03, ZW + 0.2);
+  const { hero } = c, G = grp(c), col = tint(c), hx = stand(c), TOP = 0.66, word = String(c.arg?.text2 ?? "APPROVED").slice(0, 9).toUpperCase();
+  table(G, col, hx + 0.3, 1.5, 0.68, 0.5, TOP);
+  const CY = 1.8, IN = new Vec(hx + 0.75, TOP + 0.03, ZW), MID = new Vec(hx + 0.3, TOP + 0.02, ZW + 0.02), OUT = new Vec(hx - 0.15, TOP + 0.03, ZW), PAD = new Vec(hx + 0.62, TOP + 0.03, ZW + 0.2);      // Dec 11 (L24): the stamp hand works to the right of his face line (the probe's FACE circle is 0.48 m round his mouth: the stamp hovered at x = 0 / 0.3, y 1.26 = inside it = an unseen hand, idle 0.8 s of every 1.8 s; hands now work 0.5 - 1.0 m to his right)
   const sheetTex = canvasTex(160, 200, (g) => { g.fillStyle = "#fffdf4"; g.fillRect(0, 0, 160, 200); g.fillStyle = "#c9ced8"; for (let i = 0; i < 7; i++) g.fillRect(16, 24 + i * 18, i % 3 === 2 ? 80 : 128, 7); });
   const stamped = canvasTex(160, 200, (g) => { g.fillStyle = "#fffdf4"; g.fillRect(0, 0, 160, 200); g.fillStyle = "#c9ced8"; for (let i = 0; i < 7; i++) g.fillRect(16, 24 + i * 18, i % 3 === 2 ? 80 : 128, 7);
     g.save(); g.translate(80, 150); g.rotate(-0.2); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 5; g.strokeRect(-62, -17, 124, 34); g.font = '900 ' + (word.length > 7 ? 19 : 24) + 'px "Arial Black", Arial'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(word, 0, 1); g.restore(); });
@@ -170,21 +171,20 @@ const stamp_papers: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
     inbox.forEach((s, i) => { s.visible = true; s.position.set(IN.x, IN.y + 0.01 + i * 0.012, IN.z); });
     outs.forEach((s, i) => { const n = k - 1 - i; s.visible = n >= 0; s.position.set(OUT.x + 0.02 * (i % 2), OUT.y + 0.01 + (3 - i) * 0.012, OUT.z); s.rotation.z = (i % 2 ? 0.05 : -0.04); });
     // the stamp: inked at the pad (0 - 0.2, 1.4 - 1.8), lifted and slammed on the paper at 0.78
-    const lift = seg(u, 0.2, 0.55), down = seg(u, 0.6, 0.78), up = seg(u, 0.8, 1.05), back = seg(u, 1.4, 1.8);
-    const padTop = new Vec(PAD.x, TOP + 0.13, PAD.z), over = new Vec(MID.x, TOP + 0.3, MID.z), hit = new Vec(MID.x, TOP + 0.16, MID.z);
+    const lift = seg(u, 0.2, 0.55), down = seg(u, 0.6, 0.78), up = seg(u, 0.8, 1.05);
+    const padTop = new Vec(PAD.x, TOP + 0.13, PAD.z), over = new Vec(MID.x, TOP + 0.26, MID.z), hit = new Vec(MID.x, TOP + 0.14, MID.z);
     let sp: THREE.Vector3;
     if (u < 0.2) sp = padTop.clone().add(new Vec(0, 0.1 * (1 - u / 0.2), 0));
     else if (u < 0.6) sp = lerpV(padTop.clone().add(new Vec(0, 0.1, 0)), over, lift);
     else if (u < 0.8) sp = lerpV(over, hit, down);
     else if (u < 1.05) sp = lerpV(hit, over, up);
-    else if (u < 1.4) sp = over.clone();
-    else sp = lerpV(over, padTop.clone().add(new Vec(0, 0.1, 0)), back);
+    else sp = lerpV(over, padTop.clone().add(new Vec(0, 0.1, 0)), seg(u, 1.05, 1.8));      // (L24: no hold over the paper: the stamp travels back to the pad all the way, so the hand never stands still)
     stampG.position.copy(sp);
     const fa = u - 0.78; (flash.material as THREE.MeshBasicMaterial).opacity = fa > 0 && fa < 0.2 ? 0.8 * (1 - fa / 0.2) : 0; flash.position.copy(MID).add(new Vec(0, 0.03, 0)); flash.scale.setScalar(1 + Math.max(0, fa) * 4);
     rarm(c, sp.clone().add(new Vec(0.02, 0.12, 0.02)));
-    // the other hand pulls the paper in, holds it still under the stamp, then pushes it out to the done pile
-    const hMid = MID.clone().add(new Vec(-0.17, 0.12, 0.1)), hOut = OUT.clone().add(new Vec(-0.08, 0.12, 0.1));
-    const lh = u < 0.4 ? lerpV(new Vec(hx - 0.1, TOP + 0.14, ZW + 0.1), hMid, slideIn) : u < 1.0 ? hMid.clone().add(new Vec(0, 0.02 * Math.sin(t * 9), 0)) : u < 1.45 ? lerpV(hMid, hOut, slideOut) : lerpV(hOut, new Vec(hx - 0.1, TOP + 0.14, ZW + 0.1), seg(u, 1.45, 1.8));
+    // the other hand pulls the paper in, smooths it flat under the stamp (0.14 m strokes: Dec 11 L24, a hand held still there left the cut idle when the stamp hand is behind his body), then pushes it out to the done pile
+    const hMid = MID.clone().add(new Vec(-0.08, 0.12, 0.1)), hOut = OUT.clone().add(new Vec(-0.08, 0.12, 0.1));
+    const lh = u < 0.4 ? lerpV(new Vec(hx - 0.1, TOP + 0.14, ZW + 0.1), hMid, slideIn) : u < 1.0 ? hMid.clone().add(new Vec(0.14 * Math.sin(t * 5), 0.02 * Math.sin(t * 9), 0.04 * Math.cos(t * 5))) : u < 1.45 ? lerpV(hMid, hOut, slideOut) : lerpV(hOut, new Vec(hx - 0.1, TOP + 0.14, ZW + 0.1), seg(u, 1.45, 1.8));
     larm(c, lh);
     star(fa);
     return { pose: "stand", t, expr: he };

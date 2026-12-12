@@ -3492,6 +3492,88 @@ def live_look_slots(shots: list, zones: list) -> int:
     return n
 
 
+def _repair_cut(shots: list, zones: list, i: int, rule: str, acts: list) -> bool:
+    """Dec 11 (L24): one cut that still breaks the plan rule `rule` tries every (act of `acts` (its own first), zone the act allows, layout visit, tone) until the rule is gone at that cut, NO plan rule fails that did not fail before and no cut is idle (a repair that only moves a fail elsewhere is never taken). True when the cut changed."""
+    import copy as _copy
+    from . import quality_gates as qg
+    nz = len(zones)
+    home = dict(zones[0].get("theme") or {})
+    base = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)}
+    own = (shots[i].get("act") or {}).get("kind") if isinstance(shots[i].get("act"), dict) else None
+    best = None
+    for kind in acts:
+        for z in range(nz):
+            if not live_zone_allows(kind, zones[z]):
+                continue
+            for visit in range(5):
+                for tone in range(LIVE_TONES):
+                    if kind == own and tone == 0:
+                        continue
+                    old = shots[i]
+                    c = _copy.deepcopy(old)
+                    if kind != own:
+                        snap = _copy.deepcopy(shots)
+                        live_swap_act(shots, i, kind, single=True)
+                        c = shots[i]
+                        shots[:] = snap
+                        old = shots[i]
+                    live_set_zone(c, zones[z], home, visit, tone or None)
+                    c["zi"] = z
+                    shots[i] = c
+                    now = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)}
+                    ok = (rule, i) not in now and not (now - base) and not any(act_motion.bad(x) for x in shots)
+                    shots[i] = old
+                    if ok and (best is None or len(now - base) < best[0]):
+                        best = (len(now - base), c)
+                    if best is not None and best[0] == 0:
+                        break
+                if best is not None and best[0] == 0:
+                    break
+            if best is not None and best[0] == 0:
+                break
+        if best is not None and best[0] == 0:
+            break
+    if best is None:
+        return False
+    shots[i] = best[1]
+    return True
+
+
+def live_look_repair(shots: list, zones: list, field: str = "", sport: str | None = None) -> int:
+    """Dec 11 (L24, messi 13 on the re-measured picture rows): the slot allocator moves a shot only to a zone with a free tone AND layout and keeps the rest of the plan, so one look_repeat could survive every pass. Last resort: the failing cut tries every (zone, layout visit, tone)
+    of its own act, then of the acts that answer its line (live_cap_pool): see _repair_cut. Returns how many cuts changed."""
+    if len(zones) < 2:
+        return 0
+    from . import quality_gates as qg
+    n = 0
+    for f0 in [x for x in qg.check_plan(shots, True, len(zones)) if x["rule"] == "look_repeat"]:
+        i = f0["shot"]
+        if not any(x["rule"] == "look_repeat" and x["shot"] == i for x in qg.check_plan(shots, True, len(zones))):
+            continue
+        own = (shots[i].get("act") or {}).get("kind") if isinstance(shots[i].get("act"), dict) else None
+        pool = live_cap_pool(shots, i, field, sport, zones, {}, loose=True) if own else []
+        n += int(_repair_cut(shots, zones, i, "look_repeat", [own] + [a for a in pool if a != own]))
+    return n
+
+
+def live_type_repair(shots: list, zones: list, field: str = "", sport: str | None = None) -> int:
+    """Dec 11 (L24, jokic 8: a 4-cut line of raise_trophy has only 3 legal shot types once its mid / face pictures are banned - act, wide, prop - so the 4th cut repeats one): the later cut of an act_type_repeat that live_type_vary cannot re-type becomes ANOTHER act
+    that answers the line, or one of the hands-on acts, in a room that allows it (see _repair_cut). Returns how many cuts changed."""
+    if len(zones) < 2:
+        return 0
+    from . import quality_gates as qg
+    n = 0
+    for f0 in [x for x in qg.check_plan(shots, True, len(zones)) if x["rule"] == "act_type_repeat"]:
+        i = f0["shot"]
+        if not any(x["rule"] == "act_type_repeat" and x["shot"] == i for x in qg.check_plan(shots, True, len(zones))):
+            continue
+        own = (shots[i].get("act") or {}).get("kind") if isinstance(shots[i].get("act"), dict) else None
+        pool = live_cap_pool(shots, i, field, sport, zones, {}, loose=True) if own else []
+        acts = [a for a in pool if a != own] + [a for a in LIVE_NEW_ACTS + ("sign_at_desk", "slap_card", "count_cash", "post_video", "point_map") if a != own and a not in pool]
+        n += int(_repair_cut(shots, zones, i, "act_type_repeat", acts))
+    return n
+
+
 def live_variety(shots: list, zones: list) -> int:
     """Dec 10 round 2 (the variety budget): in order, every shot whose look is not told apart from the shots before it (look_deficit > 0) takes the candidate lever set with the smallest deficit, never one that breaks a plan rule
     (zone run, act / zone repeat, act run look ...). Two passes. Returns how many shots changed."""
@@ -4067,6 +4149,8 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_look_slots(shots, zones or [])      # Dec 11 (L3): whatever the later passes moved, every room shot of a zone is still on its own tone + layout
         live_type_vary(shots, zones or [])      # Dec 11 (L6): consecutive cuts of one act differ in SHOT TYPE and camera side (plan rule act_type_repeat; every candidate keeps the framing + look rules)
         live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): the later passes moved cameras / starts: an act cut that lost its moving window plays another act (guarded; no camera swing)
+        live_type_repair(shots, zones or [], field, sport)      # Dec 11 (L24): an act_type_repeat no shot type can cure (a banned picture left too few types) takes another hands-on act in a room that allows it
+        live_look_repair(shots, zones or [], field, sport)      # Dec 11 (L24): a look_repeat no allocator pass could cure is repaired by the exhaustive (zone, layout, tone) search
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:
