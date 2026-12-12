@@ -37,14 +37,101 @@
   },
   "https://www.mlb.com/news/mlb-free-agent-signings-2026-2027": {
     "file": "pages/c2d297598821.txt",
-    "fetched_at": "2026-12-12T16:34:40.976234+00:00",
+    "fetched_at": "2026-12-12T16:35:44.659144+00:00",
     "ok": false,
     "error": "HTTP 404"
   },
   "https://www.cbssports.com/mlb/news/mlb-free-agency-tracker/": {
     "file": "pages/8e4367becdb6.txt",
-    "fetched_at": "2026-12-12T16:34:41.928035+00:00",
+    "fetched_at": "2026-12-12T16:35:45.468845+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://www.mlbtraderumors.com/2026/12/mlbpa-sets-lockout-stipends-for-players.html": {
+    "file": "pages/21866db15bcb.txt",
+    "fetched_at": "2026-12-12T16:35:45.885977+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.mlbtraderumors.com/2026/12/twins-sign-taj-bradley-to-five-year-extension.html": {
+    "file": "pages/f615d090ef7f.txt",
+    "fetched_at": "2026-12-12T16:35:46.356344+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.mlbtraderumors.com/2026/11/mets-sign-tarik-skubal.html": {
+    "file": "pages/5be0d1aed7b6.txt",
+    "fetched_at": "2026-12-12T16:35:46.842321+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.nbcsports.com/mlb/news/tarik-skubal-and-new-york-mets-finalize-450-million-9-year-contract-record-for-a-pitcher": {
+    "file": "pages/2af4edd0d487.txt",
+    "fetched_at": "2026-12-12T16:35:47.356555+00:00",
+    "ok": true,
+    "chars": 11996,
+    "status": 200,
+    "final_url": "https://www.nbcsports.com/mlb/news/tarik-skubal-and-new-york-mets-finalize-450-million-9-year-contract-record-for-a-pitcher",
+    "content_type": "text/html;charset=UTF-8"
+  },
+  "https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher": {
+    "file": "pages/34dd8a306fee.txt",
+    "fetched_at": "2026-12-12T16:35:48.401307+00:00",
+    "ok": true,
+    "chars": 6439,
+    "status": 200,
+    "final_url": "https://www.foxsports.com/articles/mlb/tarik-skubal-and-new-york-mets-finalize-450-million-9year-contract-record-for-a-pitcher",
+    "content_type": "text/html;charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Tarik_Skubal": {
+    "file": "pages/65f1e2c6159a.txt",
+    "fetched_at": "2026-12-12T16:35:48.824282+00:00",
+    "ok": true,
+    "chars": 41674,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Tarik_Skubal",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://en.wikipedia.org/wiki/2026%E2%80%9327_Major_League_Baseball_lockout": {
+    "file": "pages/2baecada3ff9.txt",
+    "fetched_at": "2026-12-12T16:35:49.288345+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://en.wikipedia.org/wiki/2026_Major_League_Baseball_lockout": {
+    "file": "pages/9ea25f28fa0d.txt",
+    "fetched_at": "2026-12-12T16:35:49.792220+00:00",
+    "ok": true,
+    "chars": 17437,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/2026_Major_League_Baseball_lockout",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.mlb.com/news/tarik-skubal-mets-contract": {
+    "file": "pages/723e1e098566.txt",
+    "fetched_at": "2026-12-12T16:35:50.169845+00:00",
+    "ok": true,
+    "chars": 7503,
+    "status": 200,
+    "final_url": "https://www.mlb.com/news/tarik-skubal-mets-contract",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://rg.org/news/baseball/update-tarik-skubal-mets-contract-no-trade-no-opt-outs-deferred": {
+    "file": "pages/cfe0d27aeb41.txt",
+    "fetched_at": "2026-12-12T16:35:51.000957+00:00",
+    "ok": true,
+    "chars": 11089,
+    "status": 200,
+    "final_url": "https://rg.org/news/baseball/update-tarik-skubal-mets-contract-no-trade-no-opt-outs-deferred",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.mlb.com/mets/news/tarik-skubal-mets-contract": {
+    "file": "pages/66c23ba962c5.txt",
+    "fetched_at": "2026-12-12T16:35:51.977479+00:00",
+    "ok": true,
+    "chars": 8311,
+    "status": 200,
+    "final_url": "https://www.mlb.com/mets/news/tarik-skubal-mets-contract",
+    "content_type": "text/html; charset=utf-8"
   }
 }
