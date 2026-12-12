@@ -1,0 +1,53 @@
+{
+  "https://www.nhl.com/news/macklin-celebrini-signs-five-year-94-million-contract-with-san-jose-sharks": {
+    "file": "pages/229956c87732.txt",
+    "fetched_at": "2026-12-12T18:55:02.217237+00:00",
+    "ok": true,
+    "chars": 9535,
+    "status": 200,
+    "final_url": "https://www.nhl.com/news/macklin-celebrini-signs-five-year-94-million-contract-with-san-jose-sharks",
+    "content_type": "text/html"
+  },
+  "https://www.tsn.ca/nhl/article/celebrini-sharks-agree-to-five-year-94m-extension/": {
+    "file": "pages/e97a20f6900c.txt",
+    "fetched_at": "2026-12-12T18:55:02.768555+00:00",
+    "ok": true,
+    "chars": 8416,
+    "status": 200,
+    "final_url": "https://www.tsn.ca/nhl/article/celebrini-sharks-agree-to-five-year-94m-extension/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.wikipedia.org/wiki/Macklin_Celebrini": {
+    "file": "pages/814b42d2b17a.txt",
+    "fetched_at": "2026-12-12T18:55:04.120049+00:00",
+    "ok": true,
+    "chars": 40404,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Macklin_Celebrini",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.spotrac.com/nhl/player/_/id/88006/macklin-celebrini": {
+    "file": "pages/82e5f5652d22.txt",
+    "fetched_at": "2026-12-12T18:55:04.588955+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://www.spotrac.com/nhl/player/_/id/88006/macklin-celebrini",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://puckpedia.com/player/macklin-celebrini": {
+    "file": "pages/4f2a75e96e8f.txt",
+    "fetched_at": "2026-12-12T18:55:05.087310+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.capwages.com/players/macklin-celebrini": {
+    "file": "pages/67853feafa0f.txt",
+    "fetched_at": "2026-12-12T18:55:05.471855+00:00",
+    "ok": true,
+    "chars": 0,
+    "status": 202,
+    "final_url": "https://capwages.com/players/macklin-celebrini",
+    "content_type": "text/html; charset=UTF-8"
+  }
+}
