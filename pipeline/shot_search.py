@@ -397,6 +397,7 @@ def _score(bad: set, inf: dict) -> tuple:
     return (len(bad), sum(_repeats(inf["fails"].get(x, [])) for x in bad), sum(len(inf["fails"].get(x, [])) for x in bad))
 
 
+JOINT_PARTNERS_MAX = 6     # H25: with more unresolved shots the joint solve may pay for up to this many partners (the clock still limits it: afford())
 JOINT_PARTNERS = 3         # earlier shots a still-repeated shot may drag into the joint solve (nearest picture first)
 
 
@@ -408,7 +409,7 @@ def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, sca
     base = score(unresolved, info)
     if not base[1]:
         return pick, unresolved, info      # what is left is no repeat: a partner cannot cure it
-    part: list = []
+    lists: list = []
     for u in sorted(unresolved):
         rec = info["recs"].get(u)
         if rec is None:
@@ -417,8 +418,13 @@ def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, sca
             like = gate.partners(u, rec, [info["recs"][j] for j in sorted(info["recs"]) if j < u])
         except Exception:  # noqa: BLE001
             like = []
-        part += [j for j in like if j not in unresolved and j not in part]
-    part = part[:JOINT_PARTNERS]
+        lists.append([j for j in like if j not in unresolved])
+    part: list = []
+    for rank in range(max((len(x) for x in lists), default=0)):      # H25 (fortune232: shots 9 / 11 / 13 took all 3 partner places with their partners 0 / 5 / 3, shot 19's partners 8 / 14 never got candidates): the most alike partner of EVERY unresolved shot first, then the second most alike...
+        for x in lists:
+            if rank < len(x) and x[rank] not in part:
+                part.append(x[rank])
+    part = part[:max(JOINT_PARTNERS, min(JOINT_PARTNERS_MAX, len(lists) + 1))]
     if not part:
         return pick, unresolved, info
     batch = []
@@ -443,6 +449,11 @@ def _joint(shots, variants, gate, n, pool, keys, cache, fracs, plan, render, sca
         for c in range(len(pool[p])):
             if c == pick.get(p, 0) or not cache.has(keys[p][c], fracs):
                 continue
+            jok = getattr(gate, "joint_ok", None)
+            if jok is not None:      # H25 (fortune232, cloud 48971653059: the joint solve "moved" shots 0 / 3 / 5 and reported 9 / 11 / 13 resolved, but the walk REFUSED the forced candidates by a plan rule, dropped the shots, compared the later ones with nothing, and the final props kept the planner's own shot 0: changed [] and the gate saw 9 and 11 repeat shot 0 at 0.53 / 0.57): a partner candidate that breaks a plan rule in the running plan is not a move
+                run = [copy.deepcopy(pool[x][force.get(x, pick.get(x, 0))]) if pool.get(x) else {} for x in range(n)]
+                if not jok(run, p, pool[p][c]):
+                    continue
             pk, bd, inf = _greedy(n, pool, keys, cache, gate, fracs, {**force, p: c})
             sc = score(bd, inf)
             if sc < best[0] and (tried is None or sc < tried[0]):
@@ -563,7 +574,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, fracs: tuple, fo
                 continue
             if i in force and c != force[i] and cache.has(keys[i][force[i]], fracs):
                 continue
-            if c and joint_ok is not None and not joint_ok(cur, i, pool[i][c]):      # a candidate that is fine ALONE can break a PLAN rule together with the other picks (cocoa230: mids 12 / 15 / 16 repeated compositions of mids 5 / 1, inserts repeated objects): refused here, never picked and reverted later
+            if c and joint_ok is not None and i not in force and not joint_ok(cur, i, pool[i][c]):      # (H25: a FORCED shot is checked by the caller; refusing it here dropped the shot from the walk and the later shots were never compared with it) a candidate that is fine ALONE can break a PLAN rule together with the other picks (cocoa230: mids 12 / 15 / 16 repeated compositions of mids 5 / 1, inserts repeated objects): refused here, never picked and reverted later
                 continue
             probes = cache.probes(key)
             sh = pool[i][c]
