@@ -1,0 +1,55 @@
+{
+ "baseline": {
+  "similar_shot": 2,
+  "repeated_shot": 2,
+  "hero_small": 1
+ },
+ "accepted": [
+  {
+   "shot": 3,
+   "part": 3,
+   "pick": {
+    "comp": {
+     "bg": "factory",
+     "h": "eye",
+     "pos": "L",
+     "size": "near"
+    },
+    "off": 1.1
+   },
+   "fails": "5->4",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  2,
+  3,
+  9
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "final": {
+  "repeated_shot": 2,
+  "similar_shot": 1,
+  "hero_small": 1
+ },
+ "why": {
+  "9": [
+   "repeated_shot",
+   "similar_shot"
+  ],
+  "2": [
+   "hero_small"
+  ],
+  "3": [
+   "repeated_shot"
+  ]
+ },
+ "renders": 82,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1618.1,
+ "per_still": 18.3
+}
