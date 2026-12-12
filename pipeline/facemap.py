@@ -300,6 +300,8 @@ def facing_of(s: dict) -> float:
     kind = (s.get("act") or {}).get("kind")
     if kind == "place_model":      # Dec 12 (B17, ikea230 shot 13: modelled head x -0.49, measured -0.34 = r 0.142 vs 0.130 = hero_small): acts/build.ts place_model turns him 0.55 rad towards the table, which stands on the side AWAY from the camera (sd = -1 for yaw >= 0), like show_product
         return 0.55 * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
+    if kind == "type_code":      # Dec 12 (B22): acts/build.ts type_code seats desk + monitor on the side AWAY from the camera (sd = -1 for yaw >= 0), he turns 0.5 rad to it
+        return 0.5 * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
     if kind in ("show_product", "play_game"):      # (play_game: RY = 0.3 * sd in acts/build.ts, the same side rule; a constant +0.3 put him 0.6 rad off for a camera on his right)
         return (0.45 if kind == "show_product" else 0.3) * (-1 if float((s.get("alt") or {}).get("yaw") or 0.0) >= 0 else 1)
     if kind == "carry_in":      # acts/build.ts carry_in: while he carries the piece in (first cut of its line) he shuffles sideways towards its side, turned 0.95 rad (CAP) to the lens; a later cut (the piece is already there) has him facing the lens

@@ -257,7 +257,7 @@ def calibrate(props_files: list | None = None, props_dir: str = "act_motion_out"
         for s in d["ah"]["shots"]:
             a = s.get("act") or {}
             k, kk = a.get("kind"), key(s)
-            if s.get("build") and (a.get("pins") or not s.get("cam")) and s.get("chars") and k and kk not in seen and kk not in pick and k not in ("open_door", "door_wave") and (not only or kk == only or k == only):
+            if s.get("build") and (a.get("pins") or not s.get("cam")) and s.get("chars") and k and kk not in seen and kk not in pick and k not in ("open_door", "door_wave") and (not only or kk == only or k == only or (isinstance(only, (set, list, tuple)) and (kk in only or k in only))):
                 pick[kk] = s
         if not pick:
             continue

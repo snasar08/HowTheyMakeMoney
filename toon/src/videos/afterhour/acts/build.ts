@@ -96,21 +96,24 @@ export const ftext = (g: CanvasRenderingContext2D, txt: string, cx: number, cy: 
 /** type_code: the hero sits at a desk, both hands tap the keyboard, a monitor facing the camera scrolls green code and ends on a check */
 const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
-  hero.root.position.set(c.heroAt[0] - 0.55, c.heroAt[1] - 0.1, c.heroAt[2]); hero.root.rotation.y = 0.5;   // Dec 4: turned ~29 deg to the monitor, not 54: the camera sees his face (probe face_hidden)
-  bx(G, 0.5, 0.05, 0.5, "#23252f", -0.55, 0.5, 0, 0.012); bx(G, 0.5, 0.6, 0.06, "#23252f", -0.9, 0.85, -0.05, 0.012);   // chair
-  bx(G, 0.9, 0.06, 1.5, ACT_BRAND.dark ?? "#c79a62", 0.3, 0.78, 0, 0.02); bx(G, 0.06, 0.78, 1.4, ACT_BRAND.accent ?? "#8a6a4a", 0.3, 0.39, 0, 0.02);
-  bx(G, 0.26, 0.025, 0.55, "#d7dbe6", 0.1, 0.82, 0.05, 0.008);   // keyboard
+  // Dec 12 (B22, pixar241 shots 3 / 7: occlusion 16 + edge_on_slab 2): the desk, its panel and the monitor stood at his +x, so a camera swung to his right (alt.yaw >= 0) saw them NEARER than him and covering him. Like place_model / show_product they now sit on the side AWAY from the camera: mirrored about his own seat (x = -0.55)
+  const sd = (ACT_BRAND.camYaw ?? 0) >= 0 ? -1 : 1, mx = (x: number) => (sd > 0 ? x : -1.1 - x);
+  hero.root.position.set(c.heroAt[0] - 0.55, c.heroAt[1] - 0.1, c.heroAt[2]); hero.root.rotation.y = 0.5 * sd;   // Dec 4: turned ~29 deg to the monitor, not 54: the camera sees his face (probe face_hidden)
+  bx(G, 0.5, 0.05, 0.5, "#23252f", -0.55, 0.5, 0, 0.012); bx(G, 0.5, 0.6, 0.06, "#23252f", mx(-0.9) , 0.85, -0.05, 0.012);   // chair
+  bx(G, 0.7, 0.2, 1.5, ACT_BRAND.dark ?? "#c79a62", mx(0.3), 0.7, 0, 0.02);      // (a thick top: a thin one seen edge-on is one flat bar, edge_on_slab) on four legs, never a solid side panel (a panel is a wall between the lens and him)
+  for (const lx of [-0.27, 0.27]) for (const lz of [-0.62, 0.62]) bx(G, 0.08, 0.6, 0.08, ACT_BRAND.accent ?? "#8a6a4a", mx(0.3 + lx), 0.3, lz, 0.012);
+  bx(G, 0.26, 0.025, 0.55, "#d7dbe6", mx(0.1), 0.82, 0.05, 0.008);   // keyboard
   const rnd = seeded(c.seed * 13 + 4), cols = ["#35e08a", "#5aff9a", "#b6ff6a", "#7affd8", "#e8fff0"];
   const tex = canvasTex(256, 512, (g) => { g.fillStyle = "#07120c"; g.fillRect(0, 0, 256, 512);
     for (let i = 0; i < 28; i++) { const ind = Math.floor(rnd() * 3) * 22, len = 40 + rnd() * 140; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(14 + ind, 8 + i * 18, len, 9); } });
   tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 0.4);
-  const mon = new THREE.Group(); mon.position.set(0.55, 0.81, -0.05); mon.rotation.y = -0.15; G.add(mon);
+  const mon = new THREE.Group(); mon.position.set(mx(0.55), 0.81, -0.05); mon.rotation.y = -0.15 * sd; G.add(mon);
   bx(mon, 1.0, 0.64, 0.06, "#1c1c24", 0, 0.52, 0, 0.015); bx(mon, 0.08, 0.2, 0.08, "#1c1c24", 0, 0.1, 0, 0.01);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.54), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.set(0, 0.52, 0.034); mon.add(scr);
   const ok = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.54), textMat(256, 150, (g) => { g.fillStyle = "#0a2a14"; g.fillRect(0, 0, 256, 150); g.fillStyle = "#35ff8a"; g.beginPath(); g.arc(128, 62, 40, 0, PI * 2); g.fill();
     g.strokeStyle = "#07120c"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(108, 62); g.lineTo(124, 80); g.lineTo(152, 44); g.stroke(); g.fillStyle = "#35ff8a"; ftext(g, "RUNS!", 128, 130, 220, 28); }));
   ok.position.set(0, 0.52, 0.036); ok.visible = false; mon.add(ok);
-  const star = sparks(G, new Vec(0.55, 1.5, 0.3), 10, c.seed);
+  const star = sparks(G, new Vec(mx(0.55), 1.5, 0.3), 10, c.seed);
   const TD = 2.2, HE: EL = [[0, "focus"], [TD, "grin"]];
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "sit", he);
@@ -118,7 +121,7 @@ const type_code: ActDef = { pose: "sit", view: "actm", build(c): ActRun {
     // two hands hop over the keys in turn (fast)
     for (const s of ["l", "r"] as const) {
       const ph = t * 14 + (s === "l" ? 0 : PI), hop = Math.max(0, Math.sin(ph)) * 0.12;
-      armW(hero, s, world(c, new Vec(0.1 + (s === "l" ? -0.04 : 0.04), 0.88 + hop, 0.05 + (s === "l" ? -0.12 : 0.14) + Math.sin(t * 3 + (s === "l" ? 0 : 2)) * 0.05)), [s === "r" ? 1 : -1, -0.5, -0.3]);
+      armW(hero, s, world(c, new Vec(mx(0.1 + (s === "l" ? -0.04 : 0.04)), 0.88 + hop, 0.05 + (s === "l" ? -0.12 : 0.14) + Math.sin(t * 3 + (s === "l" ? 0 : 2)) * 0.05)), [s === "r" ? 1 : -1, -0.5, -0.3]);
     }
     star(t - TD);
     return { pose: "sit", t, expr: he };
@@ -510,11 +513,13 @@ const mould_bricks: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c), kind: Food = isFood(ACT_BRAND.food ?? "") ? (ACT_BRAND.food as Food) : "hot_dog";
   const stand = foodStand(kind); stand.position.set(0.75, 0, 0.05); stand.rotation.y = -0.25; G.add(stand);
-  const it = foodItem(kind); it.root.scale.setScalar(2.0); it.root.userData.product = true; G.add(it.root);   // the product in his hand is cartoon-big (probe gate: >= 8% of the frame)
+  const it = foodItem(kind); it.root.userData.product = true; G.add(it.root);   // the product in his hand is cartoon-big (probe gate: >= 8% of the frame)
+  // Dec 12 (B22, subway240 shots 3 / 4 / 5: product_small 6, the sandwich covers 1-6% of the frame): a FLAT food (sandwich, taco, pizza: a small frontal area) is scaled up until its front covers about the same area as a hot dog / burger does at 2.0
+  const fb = new THREE.Box3().setFromObject(it.root), fs = fb.getSize(new THREE.Vector3()), fa = Math.max(0.03, Math.max(fs.x, fs.z) * fs.y); it.root.scale.setScalar(Math.max(2.0, Math.min(3.2, 2.0 * Math.sqrt(0.1 / fa))));
   const BASE = new Vec(-0.45, 0, 0.3), RY = 0.6, f = new Vec(Math.sin(RY), 0, Math.cos(RY)), axis = new Vec(Math.cos(RY), 0, -Math.sin(RY));
   const mouth = new Vec(BASE.x, hero.headY - 0.1, BASE.z).addScaledVector(f, 0.3);
   const crumbs = sparks(G, mouth.clone().add(new Vec(0, -0.05, 0)), 8, c.seed + 41, "coin");
-  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 1.25, BITE = 1.6, END = 3.2, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [END, "grin"]];
+  const plate = new Vec(0.62, 1.08, 0.07), GRAB = 0.3, MOUTH = 1.25, BITE = 1.6, END = 12, HE: EL = [[0, "focus"], [MOUTH, "grin"], [BITE, "laugh"], [4.5, "grin"]];      // Dec 12 (B22, subway240 eat_bite idle 0.009 m): he keeps eating (bite after bite) the whole cut, the quiet tail (food lowered, hands still) is gone
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const chew = t > BITE && t < END ? Math.sin((t - BITE) * 13) : 0;
@@ -537,13 +542,13 @@ const eat_bite: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
 const hang_sign: ActDef = { pose: "stand", view: "actm", build(c): ActRun {
   const { hero } = c, G = grp(c);
   const sign = nameSign(ACT_BRAND.sign ?? ACT_BRAND.name ?? ACT_BRAND.label ?? "NAME", ACT_BRAND.dark, ACT_BRAND.accent); sign.position.set(0.85, 3.4, -0.3); G.add(sign);
-  const TAP = [1.5, 2.1, 2.7], HE: EL = [[0, "focus"], [1.3, "grin"]];
+  const TAP = Array.from({ length: 16 }, (_, i) => 1.5 + 0.6 * i), HE: EL = [[0, "focus"], [1.3, "grin"]];      // Dec 12 (B22, subway240 hang_sign idle 0.007 m): he keeps tapping and underlining the sign for the whole cut, not just the first three taps
   return { tick(t) {
     const he = ex(t, HE); hero.set(t, "stand", he);
     const d = seg(t, 0.2, 0.9), bounce = t > 0.9 ? Math.exp(-(t - 0.9) * 5) * Math.sin((t - 0.9) * 14) * 0.08 : 0;
     sign.position.y = mix(3.4, 1.75, d) + bounce; sign.rotation.z = (1 - d) * 0.15;
     hero.root.position.set(c.heroAt[0] - 0.45, c.heroAt[1], c.heroAt[2] + 0.15); hero.root.rotation.y = 0.5;
-    const hit = Math.max(...TAP.map((x) => Math.sin(PI * cl((t - x) / 0.35)))), tgt = new Vec(0.45 + Math.sin(t * 2) * 0.05, 1.55 + hit * 0.1 + Math.sin(t * 4) * 0.03, -0.12 + 0.1 * (1 - hit));
+    const hit = Math.max(...TAP.map((x) => Math.sin(PI * cl((t - x) / 0.35)))), tgt = new Vec(0.7 + Math.sin(t * 2.2) * 0.3, 1.55 + hit * 0.1 + Math.sin(t * 4) * 0.05, -0.12 + 0.1 * (1 - hit));      // (his hand underlines the sign left to right between the taps)
     armW(hero, "r", lerpV(rest(hero, "r", -0.35, 0.3), world(c, tgt), seg(t, 1.0, 1.4)), [1, -0.6, -0.3]);
     armW(hero, "l", rest(hero, "l", -0.4, 0.2));
     return { pose: "stand", t, expr: he };

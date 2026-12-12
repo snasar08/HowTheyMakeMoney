@@ -22,13 +22,23 @@ def test_a_calibrated_brand_needs_nothing_and_renders_nothing():
 
 def test_a_new_brand_is_listed_and_a_phase_without_time_is_skipped_never_passed(monkeypatch):
     _d, sh = _shots("242-build-tesla")
+    _real = insert_fit.load      # (Dec 12 B22: tesla is calibrated now: the test takes its measured room and prod_car window away)
+    monkeypatch.setattr(room_fit, "load", lambda: {"rooms": {}})
+    monkeypatch.setattr(insert_fit, "load", lambda: {**_real(), "combos": {k: v for k, v in _real().get("combos", {}).items() if not k.startswith("prod_car|")}})
     need = calibrate_auto.needed(sh)
     assert need["rooms"] and "prod_car" in need["inserts"]["unmeasured"]
     monkeypatch.setattr(room_fit, "calibrate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not render without time")))
     monkeypatch.setattr(insert_fit, "calibrate", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not render without time")))
     rep = calibrate_auto.ensure("content/scripts/242-build-tesla.json", sh, deadline=time.time() + 5)
-    assert not rep["ran"] and len(rep["skipped"]) == 2
+    assert not rep["ran"] and len(rep["skipped"]) >= 2
     assert room_fit.missing(sh) and insert_fit.missing(sh)      # the `uncalibrated` check still fails: nothing was faked
+
+
+def test_an_unmeasured_act_row_is_listed_and_the_planner_skips_nothing_blind():
+    _d, sh = _shots("240-build-subway")
+    from pipeline import act_motion
+    assert set(calibrate_auto.missing_acts(sh)) <= {k for k in (act_motion.key(s) for s in sh) if k}
+    assert all(k not in act_motion.load() for k in calibrate_auto.missing_acts(sh))
 
 
 def test_the_new_product_pieces_are_registered_everywhere():
