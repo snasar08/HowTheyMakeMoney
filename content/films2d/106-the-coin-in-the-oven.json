@@ -35,8 +35,7 @@
    "band": "#7a4aa8"
   },
   "hero": {
-   "skin": "#c98b5e",
-   "band": "#2a8a6a"
+   "skin": "#c98b5e"
   }
  },
  "grid": 0.833333,
@@ -156,8 +155,10 @@
  "spoilers": {
   "things": [],
   "words": [
-   "EXTRA",
-   "THANK YOU"
+   "OVEN",
+   "THANK YOU",
+   "LENT",
+   "BORROW"
   ]
  },
  "beats": [
@@ -1109,6 +1110,137 @@
      }
     ]
    ]
+  }
+ ],
+ "thumbs": [
+  {
+   "words": "ASLEEP?",
+   "red": [
+    "ASLEEP?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "gasp",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "jarglass",
+      "hand": 0,
+      "dx": -96,
+      "dy": 14,
+      "s": 0.8,
+      "v": 0.3
+     }
+    ]
+   },
+   "back": [
+    "#3a4ad8",
+    "#10145a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e4e8ff"
+  },
+  {
+   "words": "HOW GROW?",
+   "red": [
+    "GROW?"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      400,
+      3.3
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "reach",
+      "expr": "despair"
+     }
+    ],
+    "things": [
+     {
+      "name": "coinbig",
+      "hand": 0,
+      "dx": 74,
+      "dy": -6,
+      "s": 1.9
+     }
+    ]
+   },
+   "back": [
+    "#c0409a",
+    "#4a0f3c"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#ffe8f6"
+  },
+  {
+   "words": "EXTRA?",
+   "red": [
+    "EXTRA?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "wow",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "cashbig",
+      "hand": 0,
+      "dx": -74,
+      "dy": -6,
+      "s": 0.62
+     }
+    ]
+   },
+   "back": [
+    "#25b8e0",
+    "#06395a"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e6faff"
   }
  ]
 }
