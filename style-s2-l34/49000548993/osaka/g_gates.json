@@ -1,0 +1,227 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 502,
+   "detail": "card text is 6.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 833,
+   "detail": "card text is 5.8% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 851,
+   "detail": "card text is 5.9% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 903,
+   "detail": "shot 18 looks like shot 7: blurred-picture difference 28.7 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 42,
+  "shots": 21,
+  "hero_pct_min": 44.4,
+  "hero_pct_median": 60.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.195,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     5
+    ],
+    "back_view": [
+     10
+    ],
+    "card_small": [
+     10,
+     17
+    ],
+    "head_grey": [
+     12
+    ],
+    "repeated_shot": [
+     6,
+     13,
+     15,
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "autofix": [
+    "shot 10: wide picture camera nearer / straighter (k 0.595, a -0.06) - tiny hero or filmed from behind",
+    "shot 12: his head read grey / violet in this zone - moved to the zone 'locker'",
+    "shot 6: repeated picture - moved to the zone 'field' of his world",
+    "shot 13: repeated picture - moved to the zone 'gym' of his world",
+    "shot 15: repeated picture - moved to the zone 'gym' of his world",
+    "shot 16: repeated picture - moved to the zone 'locker' of his world",
+    "shot 17: repeated picture - moved to the zone 'press' of his world",
+    "shot 18: repeated picture - moved to the zone 'locker' of his world",
+    "shot 19: repeated picture - moved to the zone 'press' of his world",
+    "shot 10: card_small - the card plate grows to w 1.68",
+    "shot 17: card_small - the card plate grows to w 1.68",
+    "shot 6: the fix is undone - it would break plan rule 'look_repeat' at shot 6",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 17: the fix is undone - it would break plan rule 'look_repeat' at shot 17",
+    "shot 19: the fix is undone - it would break plan rule 'look_repeat' at shot 19",
+    "shot 6: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 15: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 16: no time to verify more candidates",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats / fails: the best of 2)",
+    "shot 17: no time to verify more candidates",
+    "shot 18: no time to verify more candidates",
+    "shot 19: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     5
+    ],
+    "back_view": [
+     10
+    ],
+    "card_small": [
+     10,
+     17
+    ],
+    "head_grey": [
+     12
+    ],
+    "repeated_shot": [
+     16,
+     17,
+     18,
+     19
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 10: wide picture camera nearer / straighter (k 0.595, a -0.06) - tiny hero or filmed from behind",
+  "shot 12: his head read grey / violet in this zone - moved to the zone 'locker'",
+  "shot 16: repeated picture - moved to the zone 'locker' of his world",
+  "shot 17: repeated picture - moved to the zone 'press' of his world",
+  "shot 18: repeated picture - moved to the zone 'locker' of his world",
+  "shot 19: repeated picture - moved to the zone 'press' of his world",
+  "shot 10: card_small - the card plate grows to w 1.68",
+  "shot 17: card_small - the card plate grows to w 1.68",
+  "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 14",
+  "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+  "shot 18: the fix is undone - it would break plan rule 'look_repeat' at shot 18",
+  "shot 16: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 17: verified on a real render, candidate 1 kept (repeats nothing)",
+  "shot 18: verified on a real render, candidate 0 kept (still repeats / fails: the best of 4)",
+  "shot 19: verified on a real render, candidate 2 kept (repeats nothing)"
+ ],
+ "verified_fixed": [
+  16,
+  17,
+  19
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 502,
+   "detail": "card text is 6.0% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 833,
+   "detail": "card text is 5.8% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 17,
+   "frame": 851,
+   "detail": "card text is 5.9% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 5,
+   "frame": 241,
+   "detail": "shot 5 repeats act 'tennis_forehand' within 3 cuts of shot 4 with the same shot type 'face': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "head_grey",
+   "shot": 12,
+   "frame": 607,
+   "detail": "his head reads blue-grey (hue 164 deg, saturation 0.50): skin is warm (hue 0-65), the zone's light turned it"
+  },
+  {
+   "rule": "back_view",
+   "shot": 10,
+   "frame": 502,
+   "detail": "top-down: the lens is 23 deg above his head and his head is bent 15 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 800,
+   "detail": "shot 16 looks like shot 3: blurred-picture difference 30.9 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 851,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 32.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 903,
+   "detail": "shot 18 looks like shot 7: blurred-picture difference 28.7 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 934,
+   "detail": "shot 19 looks like shot 7: blurred-picture difference 31.9 (< 34.0)"
+  }
+ ]
+}
