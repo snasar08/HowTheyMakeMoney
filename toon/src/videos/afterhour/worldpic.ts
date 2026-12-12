@@ -26,7 +26,8 @@ const pop = (x: number) => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3
 const T = toonMat;
 const HERO_K = 2.9;                  // the hero is small next to the piece but readable
 const SPACING = 44, PAD_R = 13;
-const MOON_BEARING = 0.68, SKY_R = 690;   // the sky Moon / sun sit at this camera heading (radians from -z toward -x; tilt lines push with yaw 0.8 -> 0.56) and 25 degrees up
+let skyMoon: THREE.Object3D | undefined;      // the sky dome's Moon mesh (set by makeWorld's sky): the Moon line's payoff box includes it
+const MOON_BEARING = 0.68, SKY_R = 690, MOON_ELEV = Math.atan(0.47);   // MOON_ELEV: elevation (rad, 25 degrees) of the Moon's centre above the horizon (sky placement ey = 0.47 SKY_R) and the lean of the tower beam that climbs to it   // the sky Moon / sun sit at this camera heading (radians from -z toward -x; tilt lines push with yaw 0.8 -> 0.56) and 25 degrees up
 
 const ms = (p: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
 const bx = (p: THREE.Object3D, w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => ms(p, new THREE.BoxGeometry(w, h, d), m, x, y, z);
@@ -181,7 +182,7 @@ const hqBuild = (kind: string, th: WTheme, i: number, rnd: () => number): THREE.
 // ------------------------------------------------------------------ set-pieces (local origin = pad centre, y up). Camera + hero frame of every line: phiL.
 // ---- Dec 7: every piece has a WIDE box (the whole compared thing + the hero), an INSERT detail point and an ACT the hero really performs
 type Hero = { pos: V3; face: number; pose: string; expr?: string; /** he holds the story's prop in both hands (scale 0..1) */ held?: number; /** Dec 11 w25: the hand height (hero units above the floor) of the work he is doing: the place pose reaches down / up to it (char.ts) */ reach?: number };
-type Piece = { /** round 10: objects the hands work with (the gate's presenting / hand contact) */ tools?: THREE.Object3D[]; /** round 10: runs after the hero is posed this frame (a reel / a tape follows his real hand) */ post?: (hero: Char, grp: THREE.Group) => void; /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D; /** round 7: the small text label next to the earlier quantity (gate reference_visible) */ lab?: THREE.Object3D }; /** round 7 (hands_empty): the SMALL object the hands hold in the line's insert shot (visible only then); the insert frames it and the forearms grip its sides */ grip?: THREE.Group; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
+type Piece = { /** Dec 12 w38: the Moon line aims its tower beam at the sky Moon, whose heading (rad) the camera of every Moon shot sets (the sky dome travels with the camera and turns with it) */ aimTo?: (heading: number) => void; /** round 10: objects the hands work with (the gate's presenting / hand contact) */ tools?: THREE.Object3D[]; /** round 10: runs after the hero is posed this frame (a reel / a tape follows his real hand) */ post?: (hero: Char, grp: THREE.Group) => void; /** round 6 scale_order: the object that IS this line's distance (h = its height in scene units, w = half width, at = pad-local base, ref = the earlier quantity drawn beside it in proportion) */ q?: { obj: THREE.Object3D; h: number; w: number; at: V3; ref?: THREE.Object3D; /** round 7: the small text label next to the earlier quantity (gate reference_visible) */ lab?: THREE.Object3D }; /** round 7 (hands_empty): the SMALL object the hands hold in the line's insert shot (visible only then); the insert frames it and the forearms grip its sides */ grip?: THREE.Group; g: THREE.Group; heroAt: (t: number, tl: number, phi: number, ho: number) => Hero; tick?: (t: number, tl: number, hp: V3, phi: number) => void;
   wide: { c: V3; hw: number; hh: number; /** camera elevation as a fraction of the distance (default 0.08): a landscape thing seen from higher up fills more of a portrait frame */ el?: number; /** frame the box of the named objects (piece.main) itself, not the hand-tuned c / hw / hh: the named thing fills the frame (gate payoff_small) */ fit?: boolean }; detail: { c: V3; d: number }; /** the objects that ARE the named thing (the probe's payoff box) */ main: THREE.Object3D[]; /** the objects the INSERT (detail) shot is about, when that is only a part of the named thing (the mini stack being built) */ dmain?: THREE.Object3D[]; act: string };
 const at = (a: number, r: number, y = 0): V3 => [Math.sin(a) * r, y, Math.cos(a) * r];
 const tri = (u: number) => { const q = u % 2; return q < 1 ? q : 2 - q; };
@@ -303,7 +304,8 @@ const propH = (pr: string, cols: string[]): number => { if (PROP_H[pr] !== undef
 /** Dec 11 w17 (switch w16 sheet: the console tower was a leaning zig-zag, every layer yawed k*0.5 and shifted): a NEAT straight column, all layers on one axis and one yaw (only the moon's tower leans, on purpose). A straight tower of the story's prop (touching layers), `Ht` metres high; returns the group + its real top */
 const towerOf = (th: WTheme, Ht: number, lean = false): { g: THREE.Group; top: number } => {
   const g = new THREE.Group(), sc = 2.0, step = propH(th.prop, th.cols) * sc, NS = Math.max(4, Math.round(Ht / step));
-  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2, true), q = k / NS; p.scale.setScalar(sc); p.position.set(lean ? -q * q * 16 : 0, 0.05 + k * step, lean ? -q * q * 6 : 0); p.rotation.set(0, 0, lean ? Math.sin(k * 1.3) * 0.06 + q * 0.18 : 0); g.add(p); }
+  // Dec 12 w38 (crayola w37 sheet, "384,400 KM": the leaning tower was a thin line leaving the top of the frame, nothing it climbed toward): a LEANING tower is ONE straight beam of the story's prop along the group's +Y axis; the piece aims the group at the sky Moon (moonPart.aim: the Moon is ONE world point, so every pad sees it at its own heading / elevation), so seen from the Moon's side it climbs to the Moon
+  for (let k = 0; k < NS; k++) { const p = unit(th.prop, th.cols, k, 1.2, true); p.scale.setScalar(sc); p.position.set(0, 0.05 + k * step, 0); p.rotation.set(0, lean ? (k % 3) * 0.4 : 0, 0); g.add(p); }
   return { g, top: NS * step };
 };
 /** a thin flag on a pole at (x, y, z): marks the top of a thing so two tops can be compared */
@@ -346,9 +348,14 @@ const moonPart: Proc = (th, _i, ln) => {
   const bx0 = -Math.sin(MOON_BEARING), bz0 = -Math.cos(MOON_BEARING);   // the delivery streams up toward the Moon in the SKY (worldpic: skyBody), the camera tilts up to it
   // Dec 12 w37 (crayola w36 sheet, "384,400 KM to the Moon": he jumped arms-out, head under the caption, the Moon a smudge): the distance is a TOWER of the story's prop climbing from the pad toward the Moon (leaning that way, the camera tilts up to it) and he BUILDS it:
   // picks a copy off the supply crate, carries it and sets it on the tower's foot (workStack), never a jump / bound. Finishing act (last line of the Short): the tower is complete and he sets the last copy on it
-  const tw = towerOf(th, 46, true); tw.g.position.set(-2.5, 0, -3); g.add(tw.g);
-  const ws = workStack(g, th, ln.phiL ?? 0.8, -3.4, 0.8, clamp(ln.ho ?? 6, 5.2, 7));
-  return { g, act: "stack", main: [g], wide: { c: [0, 14, -6], hw: 22, hh: 26 }, detail: { c: [0, 3, 0], d: 12 }, heroAt: (t) => ws.heroAt(t), tools: ws.tools,
+  // Dec 12 w38 (crayola w37 sheet: no readable Moon, a thin tower line): the tower's foot stands right behind his stack (away from the lens, along the Moon's heading) and the beam climbs at the Moon's elevation toward it (towerOf lean); the insert looks at his stack's foot
+  const phL = ln.phiL ?? 0.8, hoL = clamp(ln.ho ?? 6, 5.2, 7), A0 = F(phL, -3.4, hoL), B0 = F(phL, 0.8, hoL), { K } = workSpots(A0, B0, phL);
+  const tw = towerOf(th, 80, true); g.add(tw.g);
+  const aimTo = (hd: number) => { const dir = new THREE.Vector3(-Math.sin(hd) * Math.cos(MOON_ELEV), Math.sin(MOON_ELEV), -Math.cos(hd) * Math.cos(MOON_ELEV));
+    tw.g.position.set(K[0] - Math.sin(hd) * 1.8, 0, K[2] - Math.cos(hd) * 1.8); tw.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); tw.g.updateMatrixWorld(true); };
+  aimTo(MOON_BEARING);
+  const ws = workStackAt(g, th, phL, A0, B0);
+  return { g, aimTo, act: "stack", main: [tw.g, ...(skyMoon ? [skyMoon] : [])], wide: { c: [0, 14, -6], hw: 22, hh: 26 }, detail: { c: [K[0], 3, K[2]], d: 12 }, heroAt: (t) => ws.heroAt(t), tools: ws.tools,
     tick: (t, tl) => { ws.tick(); fl.forEach((p, k) => { const u = (tl * 0.35 + k / 4) % 1, d = u * 140; p.position.set(bx0 * d * 0.55, 14 + u * 95 + Math.sin(u * 6 + k) * 2, bz0 * d * 0.55); p.rotation.set(u * 9, u * 7, 0); p.scale.setScalar(1.6 * (1 - u * 0.5)); p.visible = tl > 0.2; }); } };
 };
 /** a snow-capped mountain (28 m) with the story's own prop stacked beside it, taller than the peak (the distance a line measures: "higher than Mount Everest") */
@@ -526,6 +533,7 @@ const makeCore = (w: WorldFull): Core => {
       for (let k = 0; k < pos.count; k++) { nv.set(pos.getX(k), pos.getY(k), pos.getZ(k)).normalize(); const x = nv.x * 105, y = nv.y * 105, z = nv.z * 105, n = 0.5 + 0.5 * Math.sin(x * 0.11 + 1) * Math.sin(y * 0.13 + 2) * Math.sin(z * 0.12 + 3), cr = Math.max(0, Math.sin(x * 0.31) * Math.sin(y * 0.29 + 1) * Math.sin(z * 0.33 + 2) - 0.55) * 1.6, sh = 0.32 + 0.68 * clamp(nv.dot(ld) * 0.6 + 0.55), c = lo.clone().lerp(hi, 0.3 + 0.7 * n).multiplyScalar(sh * (1 - cr * 0.5)); col.push(c.r, c.g, c.b); }
       geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
       const mo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); mo.position.set(ex, ey, ez); dome.add(mo);
+      { const pxy = new THREE.Mesh(new THREE.SphereGeometry(62, 8, 6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, fog: false })); pxy.position.copy(mo.position); dome.add(pxy); skyMoon = pxy; }      // Dec 12 w38: an invisible sphere the size of the Moon's disc: the Moon line's payoff box (a mesh's AABB, so the cratered icosphere's own box would be ~25% too wide)
       const halo = new THREE.Mesh(new THREE.SphereGeometry(128, 20, 14), new THREE.MeshBasicMaterial({ color: "#c9d6ff", transparent: true, opacity: 0.12, fog: false, depthWrite: false })); halo.position.copy(mo.position); dome.add(halo);
     } else if (th.body === "sun") {
       const sun = new THREE.Mesh(new THREE.SphereGeometry(48, 20, 14), new THREE.MeshBasicMaterial({ color: "#fff3b0", fog: false })); sun.position.set(ex, ey, ez); dome.add(sun);
@@ -533,7 +541,7 @@ const makeCore = (w: WorldFull): Core => {
     } }
   const night = th.tod === "night";
   // ---- a real lit world: a ground plane to the horizon, hazy hills in the distance (the sky dome, sun and clouds above), pads are plazas ON the ground
-  { const gcol = th.tod === "night" ? "#3b4a78" : th.tod === "dusk" ? "#b99a72" : "#86c466", gm = new THREE.MeshToonMaterial({ color: gcol });
+  { const gcol = th.tod === "night" ? "#5368a0" : th.tod === "dusk" ? "#b99a72" : "#86c466", gm = new THREE.MeshToonMaterial({ color: gcol });
     const gr = ms(root, new THREE.CircleGeometry(1400, 48), gm, 0, -0.62, -SPACING * 2); gr.rotation.x = -PI / 2; gr.userData.noOcc = true; gr.userData.gsky = true;
     const hz = new THREE.Color(hor), gc = new THREE.Color(gcol), hr = seeded(th.seed + 77);
     for (let k = 0; k < 26; k++) { const a = (k / 26) * PI * 2 + hr() * 0.2, r = 520 + hr() * 220, h = 40 + hr() * 90, col = "#" + gc.clone().lerp(hz, 0.45 + hr() * 0.2).multiplyScalar(0.9).getHexString();
@@ -604,8 +612,9 @@ const makeCore = (w: WorldFull): Core => {
   /** Dec 11 back_view (Sam: nobody shown from behind): the camera azimuth `want` is kept within `lim` radians of his facing AT THIS FRAME (the old clamp used his facing at the middle of the shot, so a hero who turns during the act showed his back at the sampled frames).
    *  The wrap is centred on the side of the part's offset, so the camera never flips sides across the back of him: it follows his turn from the side it is on. */
   const followFace = (want: number, face: number, side: number, lim = 0.95) => { const c0 = 0.4 * (side >= 0 ? 1 : -1); let d = want - face; d -= 2 * PI * Math.round((d - c0) / (2 * PI)); return face + clamp(d, -lim, lim); };
+  const pyawCache = new Map<string, number>();
   const shotAt = (f: number, best: number, noRef = false): { from: V3; look: V3; part: WPart; ph: number } => {
-    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30);
+    const ln = L[best], stn = stations[best], c = stn.grp.position, part = partAt(Math.max(f, ln.a), best), tl = Math.max(0, (f - ln.a) / 30), moonLn = !!ln.tilt && ln.pic === "thing:moon";      // Dec 12 w38: the Moon line's own cameras (the Moon big and clear in the upper frame, the tower beam climbing to it, the hero low in the frame)
     const tm = Math.max(0, (part.a + part.n / 2 - ln.a) / 30), hm = stn.piece.heroAt(tm + 0.8 + best * 0.3 + (ln.ph ?? 0), tm, ln.phiL ?? 0.8, ln.ho ?? 6);
     // Dec 7 round 5 (face_cut / back_only): an ACT shot's camera sits on the FRONT side of the hero (his facing at the middle of the shot, +/- the part's offset): his face is always seen, never his back
     let ph = (ln.phiL ?? 0.8) + part.off;
@@ -628,18 +637,29 @@ const makeCore = (w: WorldFull): Core => {
       if (T) ph = frontPh(Math.atan2(Hw[0] - T[0], Hw[1] - T[1]), hm.face);
       cdy = { low: -0.05, eye: 0.08, high: 0.34 }[cp.h] ?? 0.08; if (cp.bg === "sky") { cdy = -0.12; clookUp = 0.27; } else if (cp.h === "low") clookUp = 0.06;
       csd = { L: 0.07, C: 0, R: -0.07 }[cp.pos] ?? 0; ck = { near: 0.92, mid: 1, far: 1.25 }[cp.size] ?? 1;
-      if (!noRef) {      // similar_shot: against the previous act of this line the camera azimuth round the pad differs >= 28 degrees: step the azimuth (inside the front half) until it does
-        const pv = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-1)[0];
-        if (pv) {
-          const yw = (pp: number) => { const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy); return Math.atan2(hm.pos[0] + Math.sin(pp) * d0 * cs0, hm.pos[2] + Math.cos(pp) * d0 * cs0); };
-          const ps = shotAt(pv.a + pv.n / 2, best), py = Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z);
-          const gap = (pp: number) => Math.abs(wrapA(yw(pp) - py));
-          if (gap(ph) < 0.5) { let bp = ph, bg = gap(ph); for (const dd of [0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const q = frontPh(ph + dd, hm.face); if (gap(q) > bg) { bg = gap(q); bp = q; } } ph = bp; }
+      if (!noRef) {      // similar_shot: the gate compares a shot with the previous 2 of its line: the camera azimuth round the pad (judged at the shot's two gate frames, as the gate does) differs >= 35 degrees from the previous 2 acts of the line (the gate wants 25), inside his front half
+        // Dec 12 w38 (redbull / switch / mms w37: similar_shot 2 / 1 / 2, 94 compositions tried and none >= 25 deg: the old step judged the azimuth at the middle of the shot against ONE earlier act, with the hero where he stands mid-shot; the gate samples 25% / 60% of the shot and 2 earlier shots): the same two frames, the same two neighbours, and the follow clamp (followFace) the camera is really under
+        const pvs = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).slice(-2);
+        if (pvs.length) {
+          const gfr = (q: WPart): number[] => { const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1)); return [q.a + f1, q.a + f2]; };
+          const cmean = (ys: number[]) => Math.atan2(ys.reduce((a, y) => a + Math.sin(y), 0), ys.reduce((a, y) => a + Math.cos(y), 0));
+          const key = PARTS.filter((q) => q.line === best && q.kind === "act" && q.a < part.a).map((q) => q.a + JSON.stringify(q.comp)).join("|") + "|" + (ln.ph ?? 0) + "|" + (ln.wk ?? 1);
+          const pyaw = pvs.map((pv) => { const kk = key + "#" + pv.a; let v = pyawCache.get(kk); if (v === undefined) { v = cmean(gfr(pv).map((fx) => { const ps = shotAt(fx, best); return Math.atan2(ps.from[0] - c.x, ps.from[2] - c.z); })); pyawCache.set(kk, v); } return v; });
+          const d0 = DCAM * ck, cs0 = Math.sqrt(1 - cdy * cdy), own = gfr(part);
+          const yawOf = (pp: number) => cmean(own.map((fx) => { const tk = Math.max(0, (fx - ln.a) / 30), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6), pe = followFace(pp, hq.face, part.off, 0.6); return Math.atan2(c.x + hq.pos[0] + Math.sin(pe) * d0 * cs0 - c.x, c.z + hq.pos[2] + Math.cos(pe) * d0 * cs0 - c.z); }));
+          const gap = (pp: number) => { const y = yawOf(pp); return Math.min(...pyaw.map((q) => Math.abs(wrapA(y - q)))); };
+          const THR = 0.62;
+          if (gap(ph) < THR) { let bp = ph, bg = gap(ph), ok = false; for (const dd of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.8, -0.8, 1.0, -1.0]) { const q = frontPh(ph + dd, hm.face), g2 = gap(q); if (g2 >= THR) { bp = q; ok = true; break; } if (g2 > bg) { bg = g2; bp = q; } } ph = bp; void ok; }
         }
       }
     }
     if (part.kind === "act") ph = followFace(ph, h.face, part.off, 0.6);      // Dec 11 back_view: the act camera follows his turn within +-46 degrees of his facing at THIS frame (the head turns ~10 more: < 63 at the lens)
-    if (part.kind === "wide") {
+    if (part.kind === "wide" && moonLn) {
+      // Dec 12 w38 (crayola w37: the Moon wide never passed, every Moon line became two near-identical acts, the Moon a smudge): the establishing view of the Moon line is the same look pulled back (1.35 x the act distance, so he stays >= 24% of the frame) from the Moon's other side (+8 degrees): the whole beam climbing to the Moon above him
+      const D2 = DCAM * 1.25, hx = c.x + h.pos[0], hz = c.z + h.pos[2], hw2 = h.face + 0.4, sn = Math.sin(hw2), cs = Math.cos(hw2), fy = c.y + h.pos[1] + 1.4, bm = hw2 + 0.05;      // the lens 23 degrees round from where he faces; the Moon is turned to stand LEFT of the centre (+ 3 degrees: the disc is 16 degrees wide in a 25 degree frame, it must stay inside it), he stands right of it
+      from = [hx + sn * D2 - cs * 1.0, fy, hz + cs * D2 + sn * 1.0]; look = [from[0] - sn * D2, fy + D2 * Math.tan(MOON_ELEV - 0.19), from[2] - cs * D2];
+      dome.position.set(from[0], from[1], from[2]); dome.rotation.y = bm - MOON_BEARING; stn.piece.aimTo?.(bm);      // the dome (the Moon) turns with the camera: whichever way the lens looks, the Moon is there
+    } else if (part.kind === "wide") {
       const W = stn.piece.wide, qq = stn.piece.q, hasRef = !!(qq && (qq.ref || qq.lab)), fitMode = W.fit || hasRef, wc = !ln.tilt ? part.comp : undefined;
       let wel = W.el ?? 0.08, wsd = 0, wsx = 0, wsz = 0;
       if (wc) {      // round 8: the wide shots differ too: camera height, the named thing's place in the frame, and (when no reference object has to stand beside it) the background behind it
@@ -697,8 +717,8 @@ const makeCore = (w: WorldFull): Core => {
       from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8, hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); return hq.pose === "pickup" || (hq.pose === "place" && (hq.reach ?? 9) < 1.0); }),
-        dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
-      const sd = cp ? csd * d : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
+        dy = Math.min(cp ? cdy : moonLn ? -0.085 : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
+      const sd = cp ? csd * d : moonLn ? 0 : 1.24 * part.side * [1, 0.55, 1.35][best % 3], sx = Math.cos(ph) * sd, sz = -Math.sin(ph) * sd;   // the hero alternates sides of the frame between the act shots of a line
       from = [H[0] + Math.sin(ph) * d * cs, H[1] + dy * d, H[2] + Math.cos(ph) * d * cs]; look = [H[0] + sx, H[1] + (ln.tilt ? 0.2 * d : 0) + clookUp * d, H[2] + sz];
       // Dec 11 w26 (mms w25 shots 8 / 12, switch 0: the head sat at x 0.49 carrying and 0.78-0.87 bending to place / pick up, face_cut + head_edge): the lens trucks sideways with the HEAD's lean (smoothed over +-0.45 s so it glides, never a jump at the pose change), the head stays where it was
       { let lat = 0; for (let k = -3; k <= 3; k++) { const tk = Math.max(0, tl + 0.15 * k), hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); lat += (leanFwd(hq) - 0.3) * (Math.sin(hq.face) * Math.cos(ph) - Math.cos(hq.face) * Math.sin(ph)) / 7; }
@@ -718,7 +738,7 @@ const makeCore = (w: WorldFull): Core => {
         if (worst(from, look) > 1) {
           const ub = new THREE.Box3().setFromPoints(pts), uc = ub.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(from[0] - H[0], from[1] - H[1], from[2] - H[2]).normalize(), d0 = d;
           let dd = d0, fr: V3 = from, lk: V3 = look;
-          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.1, dd * clamp(m, 0.8, 1.6)); }
+          for (let it = 0; it < 10; it++) { lk = [uc.x, uc.y, uc.z]; fr = [uc.x + dir.x * dd, uc.y + dir.y * dd, uc.z + dir.z * dd]; const m = worst(fr, lk); if (m <= 1 && it > 0) break; dd = Math.min(d0 * 1.4, dd * clamp(m, 0.8, 1.6)); }      // Dec 12 w38 (crayola / heinz / hersheys w37: head_edge + face_cut at ALL 83-112 compositions, the fit stopped at +10% distance with the head still at 1.08): a walk that needs more room takes up to +40% (he stays >= 28% of the frame)
           from = fr; look = lk; fitted = true;
         } }
       // round 11 (face_covered): nothing may stand between the lens and his head. A rig object (the truck's box, a stack, a wall) on the ray hides the face; the CAMERA swings round the look point (smallest angle first, then a nearer lens) until the five head rays are clear.
@@ -746,6 +766,11 @@ const makeCore = (w: WorldFull): Core => {
             const hc = hitsOf(cand); if (hc < bestH) { best2 = cand; bestH = hc; } if (hc === 0) break swing; }      // no swing clears every moment: the one with the fewest blocked rays (never worse than the camera as it was)
           if (best2) from = best2; }
       }
+    }
+    if (moonLn && part.kind === "act") {      // Dec 12 w38: the Moon act is composed directly (the fit / swing above only protect a camera that follows him): the lens 2.4 m up, 15 degrees up, the Moon heading (+ 3 degrees) so the Moon stands upper right of the centre, he stands left of it (lateral 1.5 m) and the beam he builds climbs from beside him to the Moon
+      const hc = ph, bm = hc - 0.05, dm = DCAM * 0.95, sn = Math.sin(hc), cs = Math.cos(hc), Hx = c.x + h.pos[0], Hz = c.z + h.pos[2];      // the lens looks along his front (the follow above); the Moon is turned to stand RIGHT of the centre (- 5 degrees), he stands left of it
+      from = [Hx + sn * dm + cs * 1.3, c.y + h.pos[1] + 2.4, Hz + cs * dm - sn * 1.3]; look = [from[0] - sn * dm, from[1] + dm * Math.tan(MOON_ELEV - 0.19), from[2] - cs * dm];
+      dome.position.set(from[0], from[1], from[2]); dome.rotation.y = bm - MOON_BEARING; stn.piece.aimTo?.(bm);
     }
     return { from, look, part, ph };
   };
@@ -776,7 +801,7 @@ const makeCore = (w: WorldFull): Core => {
   let fitF = 0;
   const tickAt = (f: number, cam: THREE.Vector3) => {
     fitF = f;
-    const t = f / 30; dome.position.copy(cam);
+    const t = f / 30; dome.position.copy(cam); { const cl = L[curLine(f)]; if (!(cl && cl.tilt && cl.pic === "thing:moon")) dome.rotation.y = 0; }      // Dec 12 w38: only a Moon shot turns the sky (shotAt sets it for the frame)
     { let bl = curLine(f), bw = 0.5; L.forEach((ln, i) => { const T0 = Math.min(16, ln.n * 0.3), nx = i + 1 < L.length ? L[i + 1].a : 1e9, wv = sm((f - (ln.a - 30)) / 10) * (1 - sm((f - (nx - T0)) / (T0 * 0.6))); if (wv > bw) { bw = wv; bl = i; } });   // the line the camera is on (camAt's own weights)
       bds.forEach((b, i) => { if (b) b.visible = i === bl; }); const on = !!bds[bl]; gsky.forEach((o) => { o.visible = !on; }); }
     const cur = curLine(f), insPart = partAt(f, cur), isIns = insPart.kind === "insert" && f >= L[cur].a;

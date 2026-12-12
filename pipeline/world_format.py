@@ -121,7 +121,7 @@ def brand_block(b, th: dict) -> dict:
         main = dk[0] if dk else max(cols, key=sat_hex)               # else the most saturated colour (a black / white / grey brand keeps the topic's own sky)
         if dk or sat_hex(main) >= 0.3:
             if th.get("tod") == "night" or (dk and lum_hex(main) < 0.22):     # (Dec 7: a saturated RED / blue brand is a bright brand, not a dark one: LEGO went maroon) a night topic (moon / space) or a dark brand: a deep gradient of the main colour (+ stars, + the Moon)
-                out["sky"] = [mix_hex(main, "#000000", 0.86), mix_hex(main, "#0b1030", 0.55)]
+                out["sky"] = [mix_hex(main, "#000000", 0.6), mix_hex(main, "#0b1030", 0.3)]      # Dec 12 w38 (crayola w37 vignette: a camera that looks up at the Moon fills the top corners with the 0.86-black sky, corners 84 vs centre 181; w38 re-measured: 0.72 / 0.42 still gave corners 80-81): a deep gradient that still reads as a lit sky
                 out["tod"] = th.get("tod") if th.get("tod") == "night" else "dusk"
             else:                    # a bright brand: a clear blue-ish day sky tinted by its main colour, with the sun
                 out["sky"] = [mix_hex("#4aa8ff", main, 0.12), mix_hex(main, "#ffffff", 0.82)]
@@ -712,10 +712,15 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
 
         def last_len(k: int) -> int:
             return max(round(e["n"] / k), MIN_PART + tail) if k > 1 else e["n"]
+        moon = bool(lines and lines[i].get("tilt") and lines[i].get("pic") == "thing:moon")
+        if moon:
+            np_ = min(np_, 2)      # Dec 12 w38 (crayola w37: the Moon line's 3 cuts were wide demoted + 2 acts whose cameras both had to keep the Moon in the frame, 11-23 deg apart = similar_shot): one wide (the whole climb) + ONE act: at most one act per line, so no two Moon acts can look alike (an insert is not allowed on the Moon: lint)
         while np_ > 1 and (e["n"] - last_len(np_)) // (np_ - 1) < MIN_PART:      # Dec 10 idle_unjudged: a cut under ~0.8 s is never judged for his work (probe: 0.65 s): a short line is ONE cut (the opening line stays a wide)
             np_ -= 1
         ll = last_len(np_)
         kinds = KIND_CYCLE[np_] if (lines is None or insert_ok(lines[i], prop)) else KIND_CYCLE_BIG[np_]
+        if moon:
+            kinds = {1: ["act"], 2: ["wide", "act"]}[np_]
         if np_ == 1 and i == 0:
             kinds = ["wide"]
         acts = 0
