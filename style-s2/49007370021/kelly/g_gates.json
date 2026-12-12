@@ -1,0 +1,83 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.47, -0.3, 1.213, 0.502] is only 87% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.447, -0.311, 1.281, 0.524] is only 84% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 461,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "card_small",
+   "shot": 10,
+   "frame": 479,
+   "detail": "card text is 5.3% of the frame height (< 6%)"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 16,
+   "frame": 732,
+   "detail": "shot 16 repeats act 'sign_contract' within 3 cuts of shot 14 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 33.3,
+  "hero_pct_median": 63.7,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.188,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ]
+   },
+   "autofix": [
+    "shot 10: card_small - the card plate grows to w 1.68"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_type_repeat": [
+     16
+    ],
+    "card_small": [
+     10
+    ],
+    "face_cut": [
+     1
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
