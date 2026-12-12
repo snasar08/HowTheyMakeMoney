@@ -1,0 +1,79 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 751,
+   "detail": "motion 0.035 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 29.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 10: blurred-picture difference 31.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.8,
+  "hero_pct_median": 55.45,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.035,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     15
+    ],
+    "repeated_shot": [
+     4,
+     11,
+     16,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 11: repeated picture - moved to the zone 'gym' of his world",
+    "shot 16: repeated picture - moved to the zone 'field' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 17: repeated picture - swing camera to the other side",
+    "shot 15: IDLE - not in the act_motion table: the take moved on to 3.5 s",
+    "shot 11: the fix is undone - it would break plan rule 'act_type_repeat' at shot 12",
+    "shot 16: the fix is undone - it would break plan rule 'look_repeat' at shot 16",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats / fails: the best of 6)",
+    "shot 11: verified on a real render, candidate 3 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 5 kept (repeats nothing)",
+    "shot 17: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "idle": [
+     15
+    ],
+    "repeated_shot": [
+     4,
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
