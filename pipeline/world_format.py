@@ -558,6 +558,7 @@ def lint_world(script: dict) -> list:
     for q in world_parts(sc, lines, prop):      # round 7: a forearm insert only for an object smaller than INSERT_MAX_CM
         if q["kind"] == "insert" and not insert_ok(lines[q["line"]], prop):
             errs.append(f"world line {q['line']}: insert on a big object ({lines[q['line']]['pic']!r} is not under {INSERT_MAX_CM:.0f} cm): empty forearms beside it; use a wide / medium shot")
+    errs += insert_errs(world_parts(sc, lines, prop))
     if plan["total"]:
         errs += check_world(lines, camera_track(lines, plan["total"]))
     return errs
@@ -569,6 +570,47 @@ TAIL = 17      # frames: the camera flight to the next pad (quality_gates.TRANSI
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
 OFF = {"wide": 0.12, "insert": 0.8}
+
+# Dec 12 (w34, W33 switch sheet: the three inserts were ONE picture, two giant forearms round one box from one low front angle): every insert of the reel has its OWN verb / camera side / camera height / item variant.
+# The same table as worldpic.ts insVar (a test keeps both equal). k = the insert's ordinal in the reel.
+INS_VERBS = ["lift", "slide", "tap", "turn", "stack"]
+INS_CAM_H = [0.05, 0.2, 0.42]      # camera height as a fraction of the distance: table level, mid, high over the shoulder
+
+
+def ins_variant(k: int) -> dict:
+    return {"verb": INS_VERBS[k % 5], "side": 1 if k % 2 else -1, "h": INS_CAM_H[k % 3], "item": k % 4}
+
+
+def number_inserts(parts: list) -> None:
+    """the plan-time look of every insert (part["iv"] = its ordinal, its side sets the sign of off); called whenever the cuts change"""
+    k = 0
+    for q in sorted(parts, key=lambda x: x["a"]):
+        if q["kind"] == "insert":
+            q["iv"] = k
+            q["off"] = OFF["insert"] * ins_variant(k)["side"]
+            k += 1
+        else:
+            q.pop("iv", None)
+
+
+def insert_errs(parts: list) -> list:
+    """at most ONE insert per line, and every insert differs from EVERY earlier insert (the gate's repeat rule, judged on the plan: the same verb + side + height + item is the same picture twice; the previous insert must differ in verb, side and height too)"""
+    errs, seen, prev, per = [], [], None, {}
+    for q in sorted(parts, key=lambda x: x["a"]):
+        if q["kind"] != "insert":
+            continue
+        per[q["line"]] = per.get(q["line"], 0) + 1
+        if per[q["line"]] > 1:
+            errs.append(f"world line {q['line']}: a second insert (use the wide)")
+        v = ins_variant(q.get("iv", len(seen)))
+        key = (v["verb"], v["side"], v["h"], v["item"])
+        if key in seen:
+            errs.append(f"world line {q['line']}: the insert repeats an earlier insert {key}")
+        if prev and (prev["verb"] == v["verb"] or prev["side"] == v["side"] or prev["h"] == v["h"]):
+            errs.append(f"world line {q['line']}: the insert looks like the previous insert (same verb / side / height)")
+        seen.append(key)
+        prev = v
+    return errs
 
 
 # round 8 composition variety (Sam: different lines must LOOK different, not just differ in angle): every ACT and WIDE shot gets a composition = (background behind the hero, camera height, the hero's place in the frame,
@@ -672,6 +714,7 @@ def world_parts(sc: list, lines: list | None = None, prop: str = "brick") -> lis
                 q["comp"] = comp_pick(used, len(used), meta, str((lines[i] if lines else {}).get("pic", "")), kind)
                 used.append(q["comp"]); meta.append((str((lines[i] if lines else {}).get("pic", "")), kind))
             out.append(q)
+    number_inserts(out)
     return out
 
 
@@ -709,6 +752,11 @@ def recut(props: dict) -> bool:
         fresh = toon.ah_shots(props["plan"])
         kinds = lambda sh: [(s["a"], s["n"], s["world"]["kind"]) for s in sh if s.get("world")]
         stale = kinds(fresh) != kinds(shots)
+        if not stale:      # Dec 12 (w34): props cut before the insert variants carry no part["iv"]: numbered in place (the cuts and their solved framings stay)
+            for sh in shots:
+                if sh.get("world"):
+                    number_inserts(sh["world"]["full"]["parts"])
+                    break
     if not stale:
         return False
     props["ah"]["shots"] = fresh if fresh is not None else toon.ah_shots(props["plan"])

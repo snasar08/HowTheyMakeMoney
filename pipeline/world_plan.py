@@ -155,6 +155,7 @@ def insert_stub(shot: int, line: int) -> dict:
     return {"shot": shot, "f": 0, "world": True, "line": line, "kind": "insert", "insert": True, "yaw": 0.0}
 
 
+
 def verify(props: dict, measure=None) -> list:
     """ONE measuring run of the plan as it stands (every wide / act part at its own composition and act phase): the gate functions' fails, [] when the plan passes at plan time"""
     measure = measure or measure_par
@@ -309,13 +310,19 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     def to_insert(pi: int) -> None:
         """a part becomes a forearm INSERT (no composition to measure: the render gate judges it; its stub probe is the plan's neighbour)"""
         q, si = parts[pi], shot_of[parts[pi]["a"]]
-        q["kind"], q["off"], q["side"] = "insert", wf.OFF["insert"] * (1 if pi % 2 else -1), 0
+        if any(x["kind"] == "insert" and x["line"] == q["line"] for x in parts):      # Dec 12 (w34): at most ONE insert per line; a second one stays the wide / act
+            log(f"[world_plan] shot {si} (line {q['line']}): the line has its insert already: no second one")
+            return
+        q["kind"], q["off"], q["side"] = "insert", wf.OFF["insert"], 0
         q.pop("comp", None)
         shots[si]["world"]["kind"] = "insert"
         comp_ps[:] = [t for t in comp_ps if t[0] != pi]
         fixed_probes[si] = [insert_stub(si, q["line"])]
         for k in [k for k in M if k[0] == pi]:
             del M[k]
+        wf.number_inserts(parts)      # Dec 12 (w34): every insert has its own verb / side / height / item (the ordinals move when a cut turns into one)
+        for e in wf.insert_errs(parts):
+            log(f"[world_plan] {e}")
         report.setdefault("inserted", []).append({"part": pi, "shot": si, "line": q["line"]})
         log(f"[world_plan] shot {si} (line {q['line']}): a second medium shot of the same set piece becomes a hands insert (scale variety)")
 

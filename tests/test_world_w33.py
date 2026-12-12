@@ -38,6 +38,11 @@ def test_a_demoted_wide_turns_the_next_act_of_its_line_into_a_hands_insert():
     full = wp.share(props)
     pi = next(i for i, q in enumerate(full["parts"]) if q["kind"] == "wide")
     si = next(i for i, s in enumerate(props["ah"]["shots"]) if s["a"] == full["parts"][pi]["a"])
+    for qj in full["parts"]:      # w34: at most one insert per line, so the line starts with none
+        if qj["line"] == full["parts"][pi]["line"] and qj["kind"] == "insert":
+            qj["kind"] = "act"
+            qj.setdefault("comp", {"bg": "field", "h": "eye", "pos": "C", "size": "mid"})
+            props["ah"]["shots"][next(i for i, s_ in enumerate(props["ah"]["shots"]) if s_["a"] == qj["a"])]["world"]["kind"] = "act"
     full["parts"][pi + 1]["kind"] = "act"
     full["parts"][pi + 1].setdefault("comp", {"bg": "field", "h": "eye", "pos": "C", "size": "mid"})
     props["ah"]["shots"][si + 1]["world"]["kind"] = "act"

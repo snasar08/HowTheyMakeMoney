@@ -12,8 +12,8 @@ def test_insert_rig_has_the_live_it_parts():
     for part in ("forearm_sleeve", "forearm_cuff", "forearm_band", "forearm_hand", "forearm_thumb", "forearm_ink"):
         assert part in SRC
     assert "vertexColors: true" in SRC      # the sleeve is shaded in bands, never one flat colour
-    assert "new THREE.CylinderGeometry(0.19, 0.15, 1, 24)" in SRC      # a thick sleeve (the old 0.125 / 0.075 strips read as light beams)
-    assert "0.76 / Math.max(0.05, x1 - x0)" in SRC      # the held item is fitted to the gap between the hands, absolutely each frame
+    assert "new THREE.CylinderGeometry(0.105, 0.085, 1, 24)" in SRC      # a thick sleeve (the old 0.125 / 0.075 strips read as light beams)
+    assert "0.42 / Math.max(0.05, x1 - x0)" in SRC      # the held item is fitted to the gap between the hands, absolutely each frame
 
 
 def test_repeat_check_logs_the_best_ssim_of_every_shot(tmp_path):
@@ -79,5 +79,5 @@ def test_w9_arms_write_depth_and_taper_the_right_way():
     the sleeve is near-constant width (far end <= 1.3x the wrist end), never a funnel widening toward the bottom edge"""
     assert "depthTest: false, transparent: true" not in SRC
     assert SRC.count("depthFunc: THREE.AlwaysDepth") >= 3
-    assert "new THREE.CylinderGeometry(0.19, 0.15, 1, 24)" in SRC and 0.19 / 0.15 <= 1.3
+    assert "new THREE.CylinderGeometry(0.105, 0.085, 1, 24)" in SRC and 0.105 / 0.085 <= 1.3
     assert "forearm_finger" in SRC and "#14101a" not in SRC      # fists have finger knuckles and no near-black eye / mouth marks

@@ -14,13 +14,17 @@ import { makeBackdrop } from "./worldbd";
 
 type V3 = [number, number, number];
 export type WLine = { tilt?: boolean; /** plan-time act phase (s): added to the hero's act clock so the shots of the line cut onto his WORK, not onto the walk back (pipeline/world_plan.py) */ ph?: number; /** camera-side distance of the hero from the pad centre (python PIECE_HO) */ ho?: number; a: number; n: number; move: string; pic: string; label: string; word: string; R: number; ch: number; verb: string; variant: number; /** label height (unused: the caption is a 2D overlay now) */ ly?: number; /** the camera azimuth round the pad of this line's first shot: the hero's act and every shot of the line are framed from it */ phiL?: number; /** the line measures a distance: a thing gets a measuring tower beside it */ meas?: boolean; /** wide-shot distance factor (quality-gate autofix) */ wk?: number; /** round 6 scale_order: this line's distance divided by the previous distance line's (python world_lines); the piece shows the earlier quantity as a reference next to it, in proportion */ qratio?: number; /** round 7: this line's distance in metres, its camera scale class (hand / human / far / orbit), far = a tower of 1-100 km stands beside a labelled Everest; the earlier number's text label (+ its name: EVEREST) */ qv?: number; cls?: string; far?: boolean; qlabel?: string; qname?: string; /** round 9 scale ladder: this line's backdrop (python assign_backdrops: room / street / skyline / coast / fields / orbit, "" = the global sky) */ bd?: string };
-export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
+export type WPart = { a: number; n: number; line: number; kind: "wide" | "act" | "insert"; off: number; side: number; /** Dec 12 (w34): the reel-wide ordinal of an insert (python world_format.ins_variant): its verb / camera side / camera height / item variant */ iv?: number; /** round 8 composition of an act shot (python world_parts): background / camera height / hero position in the frame / size class */ comp?: { bg: string; h: string; pos: string; size: string } };
 export type WTheme = { /** sky body: the Moon, a sun or stars only */ body?: string; /** lighting lift added by the face-brightness gate autofix */ lift?: number; sky: string[]; pad: string; rim: string; cols: string[]; tod: string; stars: boolean; deco: string[]; prop: string; decor?: string[]; text: string; walls?: string[]; hq: string; shape?: number; center?: string; details?: string[]; extra?: string[]; land: string[]; sun: string; seed: number };
 export type WorldFull = { theme: WTheme; lines: WLine[]; look: Look; track: number[][]; step: number; parts: WPart[] };
 
 const PI = Math.PI;
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
+/** Dec 12 (w34, W33 switch sheet: three inserts were ONE picture, two giant forearms round one box from one low front angle): every insert of the reel has its OWN verb (what the hands do), camera side, camera height and item variant.
+ *  The same table as python world_format.ins_variant (the plan checks the inserts against each other with it). k = the insert's ordinal in the reel. */
+const INS_VERBS = ["lift", "slide", "tap", "turn", "stack"] as const, INS_CAM_H = [0.05, 0.2, 0.42];
+const insVar = (k: number) => ({ verb: INS_VERBS[k % 5], side: k % 2 ? 1 : -1, h: INS_CAM_H[k % 3], item: k % 4 });
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const pop = (x: number) => (x <= 0 ? 0.001 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
 const T = toonMat;
@@ -581,6 +585,7 @@ const makeCore = (w: WorldFull): Core => {
     const k = clamp(f / st, 0, tr.length - 1.001), i = Math.floor(k), a = tr[i], b = tr[i + 1] ?? a, q = k - i;
     return { from: [lerp(a[1], b[1], q), lerp(a[2], b[2], q), lerp(a[3], b[3], q)], look: [lerp(a[4], b[4], q), lerp(a[5], b[5], q), lerp(a[6], b[6], q)] };
   };
+  const insOrd = (q: WPart) => q.iv ?? PARTS.filter((x) => x.kind === "insert" && x.a < q.a).length;
   const partAt = (f: number, line: number): WPart => { let p = PARTS.find((q) => q.line === line) ?? PARTS[0]; for (const q of PARTS) if (q.line === line && f >= q.a) p = q; return p; };
   const curLine = (f: number) => { let cur = 0; while (cur + 1 < L.length && f >= L[cur + 1].a) cur++; return cur; };
   const DCAM = 4.9 / (2 * 0.333 * Math.tan((22 * PI) / 180)), TAN_V = Math.tan((22 * PI) / 180), TAN_H = TAN_V * (1080 / 1920);
@@ -680,7 +685,8 @@ const makeCore = (w: WorldFull): Core => {
       from = [P[0] + Math.sin(ph) * D, lowY + D * wel, P[2] + Math.cos(ph) * D]; look = [P[0] + wsx, P[1] + D * 0.03, P[2] + wsz];
     } else if (part.kind === "insert") {
       const Dt = stn.piece.detail, P: V3 = [c.x + Dt.c[0], c.y + Dt.c[1], c.z + Dt.c[2]];
-      from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * 0.15, P[2] + Math.cos(ph) * Dt.d]; look = P;
+      const ik = insOrd(part), iv = insVar(ik); ph = (ln.phiL ?? 0.8) + iv.side * (0.5 + 0.13 * (ik % 3));      // Dec 12 (w34): each insert is shot from its OWN side and height (low / table level, mid, high over the shoulder), so the set piece behind it differs
+      from = [P[0] + Math.sin(ph) * Dt.d, P[1] + Dt.d * iv.h, P[2] + Math.cos(ph) * Dt.d]; look = P;
     } else {
       const p = trackAt(f), H: V3 = [c.x + h.pos[0], c.y + h.pos[1] + 2.45, c.z + h.pos[2]], d = DCAM * (cp ? ck : part.side ? 0.94 : 1), vk = best * 2 + (part.side > 0 ? 0 : 1), bentShot = [0, 1, 2, 3, 4, 5, 6, 7, 8].some((k) => { const tk = (part.a - ln.a) / 30 + (part.n / 30) * k / 8, hq = stn.piece.heroAt(tk + 0.8 + best * 0.3 + (ln.ph ?? 0), tk, ln.phiL ?? 0.8, ln.ho ?? 6); return hq.pose === "pickup" || (hq.pose === "place" && (hq.reach ?? 9) < 1.0); }),
         dy = Math.min(cp ? cdy : ln.tilt ? 0.02 : [clamp((p.from[1] - H[1]) / d, -0.05, 0.26), 0.3, -0.02, 0.16][vk % 4], bentShot ? 0.1 : 9), cs = Math.sqrt(1 - dy * dy);      // Dec 11 w19 (switch w18 sheet: lens 16-21 deg above a bent pickup = the crown, no face): a shot that has him bend keeps the lens at his head height (<= 0.1 of the distance above his chest)
@@ -768,7 +774,16 @@ const makeCore = (w: WorldFull): Core => {
     const cur = curLine(f), insPart = partAt(f, cur), isIns = insPart.kind === "insert" && f >= L[cur].a;
     FA.visible = isIns;
     for (const b of bills) b.lookAt(cam);      // text labels face the camera
-    stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2), Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y, 0); } });
+    const ivNow = insVar(insOrd(insPart)), tp = Math.max(0, (f - insPart.a) / 30);
+    // Dec 12 (w34): what the hands DO differs per insert: lift it, slide it across, tap it, turn it over (unwrap), set it down onto the pile. faOff = the hands' offset in rig units (x, y, the right hand's extra dip, item yaw / pitch)
+    faOff.x = 0; faOff.y = 0; faOff.yR = 0; faOff.yaw = 0; faOff.pitch = 0;
+    if (ivNow.verb === "lift") faOff.y = 0.16 * (0.5 - 0.5 * Math.cos(PI * 2 * tp / 1.3));
+    else if (ivNow.verb === "slide") faOff.x = -0.14 + 0.28 * sm(tp / 1.2);
+    else if (ivNow.verb === "tap") faOff.yR = -0.05 * Math.max(0, Math.sin(PI * 2 * tp / 0.5));
+    else if (ivNow.verb === "turn") { faOff.y = 0.04 * Math.sin(PI * 2 * tp / 1.6); faOff.yaw = 0.9 * Math.sin(PI * 2 * tp / 1.6); faOff.pitch = 0.35 * Math.sin(PI * 2 * tp / 1.6 + 1); }
+    else faOff.y = 0.15 * (1 - sm(tp / 1.1));
+    faOff.item = ivNow.item;
+    stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2) + faOff.pitch, Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y + faOff.yaw, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position, Pi = new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), dm = stations[cur].piece.dmain ?? stations[cur].piece.main;
       placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm);
       const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm); } }
@@ -801,22 +816,23 @@ const makeCore = (w: WorldFull): Core => {
     // Dec 11 (w7, the LIVE IT look: insertrig.ts / the Taylor cash insert): a THICK sleeve in his outfit colour, toon-shaded in three bands (lit / mid / shade, so it never reads as a flat light beam), a wide white cuff with a dark band of the outfit colour, a big skin-tone fist
     // Dec 11 w9: the cylinder's +y end is the FAR (bottom-of-frame) end: radiusTop 0.19 / radiusBottom 0.15 = a sleeve of near-constant width, 1.27x wider away from the wrist (the w7 0.2 / 0.135 read as a funnel widening toward the bottom edge)
     const base = new THREE.Color(w.look.body ?? "#2f6fdd"); { const lu = 0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b; if (lu < 0.2) base.lerp(new THREE.Color("#ffffff"), (0.2 - lu) / (1 - lu)); }   // Dec 11 w9: a dark outfit (navy) gets a LIT sleeve (never a black column in the bottom corners: the world-lit / vignette gate reads the corners)
-    const sg0 = new THREE.CylinderGeometry(0.19, 0.15, 1, 24), nm = sg0.attributes.normal, cl: number[] = [];
+    const sg0 = new THREE.CylinderGeometry(0.105, 0.085, 1, 24), nm = sg0.attributes.normal, cl: number[] = [];
     for (let k = 0; k < nm.count; k++) { const nx = nm.getX(k), m = nx < -0.2 ? 1.0 : nx < 0.35 ? 0.82 : 0.62; cl.push(base.r * m, base.g * m, base.b * m); }
     sg0.setAttribute("color", new THREE.Float32BufferAttribute(cl, 3));
-    const sl = new THREE.Mesh(sg0, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, transparent: true })), cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.12, 24), flat("#f4f1ea"));
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.172, 0.172, 0.035, 24), flat("#" + base.clone().multiplyScalar(0.55).getHexString()));
+    const sl = new THREE.Mesh(sg0, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, transparent: true })), cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.08, 24), flat("#f4f1ea"));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.025, 24), flat("#" + base.clone().multiplyScalar(0.55).getHexString()));
     const skin = new THREE.Color(w.look.skin ?? "#c68642"), skinDk = "#" + skin.clone().multiplyScalar(0.72).getHexString(), skinLt = "#" + skin.clone().lerp(new THREE.Color("#ffffff"), 0.12).getHexString();
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), flat("#" + skin.getHexString())), thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.1, 4, 10), flat(skinLt));
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), flat("#" + skin.getHexString())), thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.08, 4, 10), flat(skinLt));
     sl.name = "forearm_sleeve"; cuff.name = "forearm_cuff"; band.name = "forearm_band"; hand.name = "forearm_hand"; thumb.name = "forearm_thumb"; [sl, cuff, band, hand, thumb].forEach((m) => { m.renderOrder = 980; m.userData.noOcc = true; });      /* Dec 11 w11: the sleeve, cuff and fist are drawn BEHIND the held item (renderOrder 990) so the item overlaps the fist's inner half; only the fingers (6000) curl over its face */
     // Dec 11 w9: the ink outline is a DARKER SHADE OF THE PART'S OWN COLOUR and thin (the w7 near-black shells round a sphere + thumb read as a little face: two dark eyes and a mouth on every fist); the fingers are four rounded knuckles in a row across the front of the fist, split by skin-dark gaps, never dots
     [[sl, 0.035, sl.material], [cuff, 0.03, null], [band, 0.015, null], [hand, 0.02, null], [thumb, 0.015, null]].forEach(([m, w_]) => { const mm = m as THREE.Mesh; mm.geometry.computeBoundingSphere(); const r = mm.geometry.boundingSphere?.radius || 1, col = m === cuff ? "#b9b2a4" : m === band ? "#" + base.clone().multiplyScalar(0.35).getHexString() : m === sl ? "#" + base.clone().multiplyScalar(0.4).getHexString() : skinDk, o = new THREE.Mesh(mm.geometry, new THREE.MeshBasicMaterial({ color: col, side: THREE.BackSide, toneMapped: false, depthTest: true, depthFunc: THREE.AlwaysDepth, transparent: true })); o.scale.setScalar(1 + (w_ as number) / r); o.renderOrder = 979; o.userData.noOcc = true; o.name = "forearm_ink"; mm.add(o); });
     // Dec 11 w11 (w9 still C:/tt25/w9_mms_insert.jpg: the fists sat in FRONT of / below the item with four knuckles pointing UP, palms to camera, holding nothing): a real hold. The fist sits on the item's SIDE (its inner half is hidden behind the item), the four fingers lie HORIZONTALLY across the item's front face
     // curling inward from the fist (stacked top to bottom, the lowest a little shorter), the thumb stays behind the item. fi 0 = left hand (inward = +x), 1 = right hand (inward = -x)
-    const inw = fi ? -1 : 1, fing = [0, 1, 2, 3].map((k) => { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.07 - 0.012 * (k === 3 ? 1 : 0), 4, 8), flat(k % 2 ? skinLt : "#" + skin.getHexString())); f.name = "forearm_finger"; f.renderOrder = 6000; f.userData.noOcc = true; f.rotation.z = PI / 2; f.position.set(inw * 0.11, (1.5 - k) * 0.058 + 0.01, 0.12); hand.add(f); return f; });
+    const inw = fi ? -1 : 1, fing = [0, 1, 2, 3].map((k) => { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.06 - 0.01 * (k === 3 ? 1 : 0), 4, 8), flat(k % 2 ? skinLt : "#" + skin.getHexString())); f.name = "forearm_finger"; f.renderOrder = 6000; f.userData.noOcc = true; f.rotation.z = PI / 2; f.position.set(inw * 0.09, (1.5 - k) * 0.046 + 0.008, 0.1); hand.add(f); return f; });
     void fing; void skinDk;
     g.renderOrder = 5999; FA.renderOrder = 5999; /* three sorts by the innermost GROUP's renderOrder first: a set / card group with order 18 drew its lines over the arms whatever the meshes' own order */ g.add(sl, cuff, band, hand, thumb); FA.add(g); return { sl, cuff, band, hand, thumb };
   });
+  const faOff = { x: 0, y: 0, yR: 0, yaw: 0, pitch: 0, item: 0 };
   const HOLD_Y = -0.3, faUp = new THREE.Vector3(0, 1, 0), faM = new THREE.Matrix4(), faB = new THREE.Box3(), faC = new THREE.Vector3(), faR = new THREE.Vector3();
   /** half width (in half-frame-height units at the detail point) of the object the hands grip: the named detail objects that lie inside the middle of the frame, projected on the camera's right axis */
   const gripHalf = (cam: THREE.Vector3, P: THREE.Vector3, d: number, objs: THREE.Object3D[]): number => {
@@ -827,9 +843,9 @@ const makeCore = (w: WorldFull): Core => {
   };
   const placeForearms = (cam: THREE.Vector3, P: THREE.Vector3, d: number, t: number, objs: THREE.Object3D[]) => {
     FA.position.copy(P); faM.lookAt(cam, P, faUp); FA.quaternion.setFromRotationMatrix(faM); FA.scale.setScalar(Math.tan(22 * PI / 180) * d);   // unit frame height 2 -> the real frame height 2 d tan(fov/2)
-    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 0.8, gh = gripHalf(cam, P, d, objs), gx = clamp(gh > 0 ? gh + 0.02 : 0.3, 0.2, 0.44);   // Dec 11 w11: the fists sit ON the item's sides (centre 0.02 outside its edge: the item overlaps their inner half, the fingers curl over its face); the forearms enter from the bottom corners, slanted in toward the object
+    const lift = 0.5 - 0.5 * Math.cos(PI * 2 * t / 1.4), LF = 1.0, gh = gripHalf(cam, P, d, objs), gx = clamp(gh > 0 ? gh + 0.02 : 0.3, 0.2, 0.44);   // Dec 11 w11: the fists sit ON the item's sides (centre 0.02 outside its edge: the item overlaps their inner half, the fingers curl over its face); the forearms enter from the bottom corners, slanted in toward the object
     faParts.forEach((A, i) => {
-      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.15, -1, 0.1).normalize(), h = new THREE.Vector3(sg * (gx - 0.03 * lift), HOLD_Y + 0.05 * lift, 0.1);   // the hand is as high as the (long enough to leave the frame) forearm needs
+      const sg = i ? 1 : -1, n = new THREE.Vector3(sg * 0.42, -1, 0.1).normalize(), h = new THREE.Vector3(faOff.x + sg * (gx - 0.03 * lift), HOLD_Y + 0.03 * lift + faOff.y + (i ? faOff.yR : 0), 0.1);      // Dec 12 (w34): the forearms slant in from the bottom CORNERS   // the hand is as high as the (long enough to leave the frame) forearm needs
       A.hand.position.copy(h); A.thumb.position.copy(h).add(new THREE.Vector3(-sg * 0.1, 0.05, 0.06));
       A.sl.position.copy(h).addScaledVector(n, LF * 0.5 + 0.08); A.sl.scale.y = LF; A.sl.quaternion.setFromUnitVectors(faUp, n);
       A.cuff.position.copy(h).addScaledVector(n, 0.12); A.cuff.quaternion.copy(A.sl.quaternion);
@@ -841,13 +857,16 @@ const makeCore = (w: WorldFull): Core => {
   const holdGrip = (gr: THREE.Object3D) => {
     if (!gr.userData.onTop) { gr.userData.onTop = true;      // the held item is drawn OVER the belt / pad like the arms (mms: the belt hid its lower half, so the hands seemed to hold nothing): its own copies of the materials, depth test off
       gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const mt = m.material as THREE.Material | THREE.Material[]; m.material = Array.isArray(mt) ? mt.map((x) => { const c = x.clone(); c.depthTest = true; c.depthFunc = THREE.AlwaysDepth; c.transparent = true; return c; }) : (() => { const c = mt.clone(); c.depthTest = true; c.depthFunc = THREE.AlwaysDepth; c.transparent = true; return c; })(); m.renderOrder = 990 + (m.material && (m.material as THREE.Material).side === THREE.BackSide ? -1 : 0); }); }
+    // Dec 12 (w34): the item the hands hold differs per insert (the story's prop in another colour / proportion: boxed, flat, tall, recoloured). Colours are the cloned copies above, always re-derived from the first colour seen
+    if (gr.userData.ivk !== faOff.item) { gr.userData.ivk = faOff.item; const gi0 = gr.children[0]; if (gi0) { if (!gi0.userData.sc0) gi0.userData.sc0 = gi0.scale.clone(); const SC = [[1, 1, 1], [1.25, 0.62, 1], [0.8, 1.3, 0.9], [1, 1, 1]][faOff.item], HS = [[0, 0, 0], [0, 0, 0.1], [0.06, 0.08, -0.05], [0.3, 0, -0.08]][faOff.item]; gi0.scale.set(gi0.userData.sc0.x * SC[0], gi0.userData.sc0.y * SC[1], gi0.userData.sc0.z * SC[2]);
+      gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; for (const mt of Array.isArray(m.material) ? m.material : [m.material]) { const mc = mt as THREE.MeshBasicMaterial; if (!mc.color) continue; if (!mc.userData.c0) mc.userData.c0 = mc.color.clone(); mc.color.copy(mc.userData.c0).offsetHSL(HS[0], HS[1], HS[2]); } }); } }
     if (gr.userData.s0 === undefined) gr.userData.s0 = gr.scale.x; gr.scale.setScalar(gr.userData.s0);      // Dec 11 (w7): the held item is fitted ABSOLUTELY every frame (reset, measure, scale, measure): a pure function of the frame
     FA.updateMatrixWorld(true); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const v = new THREE.Vector3();
     const meas = () => { x0 = 9; x1 = -9; y0 = 9; y1 = -9; gr.updateWorldMatrix(true, true); gr.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData.noOcc) return; for (let q: THREE.Object3D | null = o; q && q !== gr.parent; q = q.parent) if (!q.visible) return; const ps = m.geometry.attributes.position; if (!ps) return; m.updateWorldMatrix(true, false);
       for (let k = 0; k < ps.count; k++) { FA.worldToLocal(v.fromBufferAttribute(ps, k).applyMatrix4(m.matrixWorld)); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }); };
-    meas(); if (x0 <= x1) { gr.scale.multiplyScalar(clamp(0.76 / Math.max(0.05, x1 - x0), 0.3, 4)); meas(); }      // Dec 11 (w7): the item the hands hold is as wide as the gap between them (LIVE IT: the object fills the frame, the fists wrap its lower corners)
+    meas(); if (x0 <= x1) { gr.scale.multiplyScalar(clamp(0.42 / Math.max(0.05, x1 - x0), 0.15, 4)); meas(); }      // Dec 11 (w7): the item the hands hold is as wide as the gap between them (LIVE IT: the object fills the frame, the fists wrap its lower corners)
     if (x0 > x1 || !gr.parent) return;      // the drawn vertices in the rig's frame (an axis-aligned world box of a turned ball is ~1.4x too big)      // the drawn meshes only (a hidden helper must not stretch the box)
-    const yh = (y1 - y0) / 2, wantY = Math.max(HOLD_Y + 0.02, -0.93 + yh), dx = -(x0 + x1) / 2, dy = wantY - (y0 + y1) / 2, sc = FA.scale.x;
+    const yh = (y1 - y0) / 2, wantY = Math.max(HOLD_Y + 0.02, -0.93 + yh) + faOff.y, dx = faOff.x - (x0 + x1) / 2, dy = wantY - (y0 + y1) / 2, sc = FA.scale.x;
     const rt = new THREE.Vector3(1, 0, 0).applyQuaternion(FA.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(FA.quaternion), wp = gr.getWorldPosition(new THREE.Vector3());
     wp.addScaledVector(rt, dx * sc).addScaledVector(up, dy * sc); gr.position.copy(gr.parent.worldToLocal(wp));
   };
