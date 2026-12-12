@@ -2332,6 +2332,36 @@ def cap_act_uses(shots: list, cap: int = ACT_CAP) -> int:
     return n
 
 
+POINT_ONLY = ("watch_counter",)      # acts where he stands beside a board and points / taps it: the hands touch no item (the eye reads "arm out near furniture")
+HANDS_ON_SUBS = ("push_button", "cash_cart", "hand_disc")      # acts whose hands work an object the whole shot (slam the order button, push the cart, hand a disc over the counter)
+
+
+def hands_on_acts(shots: list, cap: int = ACT_CAP) -> int:
+    """Dec 11 (B15, ikea230 rows 3-4: 'arm out near furniture'): a room shot whose act is pointing-only (POINT_ONLY) takes the first HANDS_ON_SUBS act that is not its neighbours' act, is used less than the cap in the reel and whose boxes fit the shot's lens
+    (framing.act_text_ok / lens_keeping_partner). A hand_disc swap-in also needs its clerk framed, which act_text_ok checks. A shot with no free act keeps its own. Returns how many shots changed."""
+    from . import framing as fr
+    n = 0
+    for i, o in enumerate(shots):
+        a = o.get("act") or {}
+        if not (o.get("build") and not o.get("cam") and a.get("kind") in POINT_ONLY and not a.get("pins") and o.get("chars")):
+            continue
+        around = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots)}
+        used: dict = {}
+        for q in shots:
+            k = (q.get("act") or {}).get("kind")
+            if q.get("build") and k and not (q.get("act") or {}).get("pins"):
+                used[k] = used.get(k, 0) + 1
+        for sub in sorted((x for x in HANDS_ON_SUBS if x not in around and used.get(x, 0) < cap), key=lambda x: (used.get(x, 0), HANDS_ON_SUBS.index(x))):
+            t = copy.deepcopy(o)
+            set_build_act(t, sub, keep=False)
+            t.pop("t0", None)
+            if fr.act_text_ok(t) or fr.lens_keeping_partner(t):
+                o.clear(); o.update(t)
+                n += 1
+                break
+    return n
+
+
 def set_build_act(s: dict, kind: str, keep: bool = True) -> None:
     """give a shot an act and the hero the pose that act starts in (the gate's idle check reads both)"""
     s["act"] = {**(s.get("act") or {}), "kind": kind} if keep else {"kind": kind}
@@ -2480,6 +2510,7 @@ def ah_build(shots: list) -> None:
                 q["alt"] = {**q["alt"], "k": max(0.95, min(1.1, float(q["alt"].get("k", 1.0))))}
         i = j + 1
     cap_act_uses(shots)      # Dec 10: no act more than ACT_CAP times in one reel (the later cuts of a line take another act)
+    hands_on_acts(shots)      # Dec 11 (B15): an act that only POINTS at a board (ikea230 shot 15) gives way to an act whose hands work an item, where one is free
     # Dec 4 (Costco): in a warehouse / factory hall the camera looks DOWN AN AISLE (low, swung ~35 deg so the racks and the painted lines run away) in every 4th room shot
     n_room = 0
     n_aisle = 0
@@ -2555,7 +2586,36 @@ def ah_build(shots: list) -> None:
         if s.get("build") and not s.get("cam") and (s.get("act") or {}).get("kind") in _fr.ACT_PEOPLE and not _fr.act_text_ok(s):      # (instead of a face cut at the frame edge)
             if _fr.lens_keeping_partner(s):      # Dec 11 (B14, spotify231 shot 19: he high-fived NOBODY, the partner hidden although far lenses show him whole): the nearest lens that keeps the partner's whole box in frame first
                 continue
-            s["noBystanders"] = s["hidePartner"] = True
+            swap_partner_act(shots, s)      # Dec 11 (B15, ikea230 row 6: hand_disc with the clerk hidden = he hands a disc to nobody): a partner act is NEVER drawn without its partner; no lens keeps him whole -> the line takes another fitting act
+
+
+PARTNER_FREE_SUBS = {"hand_disc": ("cash_cart", "push_button", "watch_counter"), "high_five": ("cut_ribbon", "push_button", "cash_cart", "watch_counter")}      # Dec 11 (B15): acts with nobody else in them that still say "he hands over / sells / celebrates" (a cart of cash, the order button, the sales board)
+
+
+def swap_partner_act(shots: list, s: dict) -> bool:
+    """Dec 11 (B15, ikea230 "Your bestsellers have sold by the tens of millions": hand_disc played with hidePartner = he held a disc out to nobody). Coordinator rule: a partner act is never rendered without its partner. A shot of an act with a partner
+    (framing.ACT_PEOPLE) that no lens shows whole takes the first act of PARTNER_FREE_SUBS that is not its neighbours' act, is used least in the reel and has a lens whose text / board boxes fit (framing.lens_keeping_partner searches the nearest one).
+    -> True when swapped. Nothing fits: the shot keeps its act and a hidden-bystander flag only (hidePartner is never set any more)"""
+    from . import framing as fr
+    kind = (s.get("act") or {}).get("kind")
+    i = next((j for j, q in enumerate(shots) if q is s), -1)
+    around = {(shots[j].get("act") or {}).get("kind") for j in (i - 1, i + 1) if 0 <= j < len(shots)}
+    used: dict = {}
+    for q in shots:
+        k = (q.get("act") or {}).get("kind")
+        if q.get("build") and k and not (q.get("act") or {}).get("pins"):
+            used[k] = used.get(k, 0) + 1
+    figure = any(c.get("kind") == "screen" for c in s.get("cards") or [])
+    pool = [x for x in PARTNER_FREE_SUBS.get(kind, ()) if x not in around and used.get(x, 0) < ACT_CAP and (x != "watch_counter" or figure)]
+    for sub in sorted(pool, key=lambda x: (used.get(x, 0), pool.index(x))):
+        t = copy.deepcopy(s)
+        set_build_act(t, sub, keep=False)
+        t.pop("t0", None)
+        if fr.act_text_ok(t) or fr.lens_keeping_partner(t):
+            s.clear(); s.update(t)
+            return True
+    s["noBystanders"] = True
+    return False
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

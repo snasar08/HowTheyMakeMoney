@@ -27,6 +27,7 @@ import os
 import statistics
 import subprocess
 import sys
+import time
 from pathlib import Path
 from . import insert_fit
 
@@ -494,7 +495,7 @@ def check_build(probes: list[dict], shots: list[dict]) -> list[dict]:
             if a < need:
                 fails.append({"rule": "product_small", "shot": sh, "frame": f, "vis": a, "detail": f"product piece covers {a:.3f} of the frame (< {need}); the hands in front of it cover {pq3.get('hands', '?')}"})
             if pins and pq3.get("contrast") is not None and pq3["contrast"] < MIN_CONTRAST:
-                fails.append({"rule": "product_unreadable", "shot": sh, "frame": f, "detail": f"only {pq3['contrast'] * 100:.0f}% of the product's pixels differ from the backdrop around it (< {MIN_CONTRAST * 100:.0f}%): it does not read"})
+                fails.append({"rule": "product_unreadable", "shot": sh, "frame": f, "box": pq3.get("vbox") or pq3.get("box"), "detail": f"only {pq3['contrast'] * 100:.0f}% of the product's pixels differ from the backdrop around it (< {MIN_CONTRAST * 100:.0f}%): it does not read"})
         if kind == "place_model" and any(q.get("name") == "mini_town" for q in (s.get("build") or {}).get("pieces", [])) and not (p.get("town") or {}).get("n"):
             fails.append({"rule": "town_missing", "shot": sh, "frame": f, "detail": "a counted-places shot shows no brand mini buildings"})
     return fails
@@ -624,6 +625,33 @@ SIT_ACTS = ("sign_at_desk", "type_code")
 SWAP_ACT = {"idle": "point_map"}
 
 
+TONES = ("dark", "pale", "slate", "cream")      # the insert table tones (acts/build.ts tableTop): dark / pale are the brand colour darkened / lightened, slate / cream are neutral surfaces that never match a brand's product
+
+
+def next_tone(cur, tried=()) -> str:
+    """the next insert table tone that has not been tried (the default table is dark)"""
+    seen = {cur or "dark", *tried}
+    return next((t for t in TONES if t not in seen), "pale" if (cur or "dark") != "pale" else "dark")
+
+
+def pick_tone(img, box, cur, tried=()) -> str:
+    """Dec 11 (B15): the tone a product that does not read goes to: the NEUTRAL surface whose luminance is farthest from the product's own mean luminance (a light pink-white product -> slate, a dark one -> cream), measured on the failing still with the gate's own box;
+    a tone already tried never comes back. No readable still -> the next tone in the cycle."""
+    try:
+        from PIL import Image
+        im = Image.open(img).convert("L")
+        W, H = im.size
+        x0, y0, x1, y1 = box
+        c = im.crop((max(0, int((x0 + 1) / 2 * W)), max(0, int((1 - y1) / 2 * H)), min(W, int((x1 + 1) / 2 * W)), min(H, int((1 - y0) / 2 * H))))
+        px = list(c.getdata())
+        lum = sum(px) / len(px) / 255.0
+        want = ["slate", "cream"] if lum >= 0.5 else ["cream", "slate"]
+    except Exception:  # noqa: BLE001
+        want = ["slate", "cream"]
+    seen = {cur or "dark", *tried}
+    return next((t for t in want if t not in seen), next_tone(cur, tried))
+
+
 def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[str]:
     """Edit the plan's shots in place for what the probe found; returns what it did. Camera first (dolly in / swing), then the act."""
     from . import framing
@@ -711,7 +739,7 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
         if 0 <= i < len(shots) and (shots[i].get("act") or {}).get("pins"):      # Dec 10: a repeated INSERT (an insert has no room camera: the old yaw / k nudge changed nothing): the other table tone first, then another composition that fits (never within 5 shots of the same one)
             act = shots[i]["act"]
             if not act.get("toneTried"):
-                top = "dark" if act.get("pinsTop") == "pale" else "pale"
+                top = next_tone(act.get("pinsTop"), act.get("tonesTried") or ())
                 shots[i]["act"] = {**act, "pinsTop": top, "toneTried": True}
                 done.append(f"shot {i}: repeated insert, other table tone {top}")
                 switched.add(i)
@@ -768,9 +796,11 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
                 continue
             looked.add(i)
             act = shots[i]["act"]
-            if x["rule"] == "product_unreadable" and not act.get("toneTried"):      # first the other table tone; if it still does not read (or the product's face is blank from this angle) another composition
-                top = "dark" if act.get("pinsTop") == "pale" else "pale"      # (the default table is dark)
-                shots[i]["act"] = {**act, "pinsTop": top, "toneTried": True}
+            tt = [*(act.get("tonesTried") or []), act.get("pinsTop") or "dark"]
+            if x["rule"] == "product_unreadable" and len(set(tt)) < 3 and not act.get("toneTried"):      # first a NEUTRAL table (B15: the other brand-colour tone was pink on pale pink); if it still does not read (or the product's face is blank from this angle) another composition
+                f_ = x.get("frame")
+                top = pick_tone(f"{verdict.get('prefix', '')}{f_}.jpg", x["box"], act.get("pinsTop"), tt) if x.get("box") and verdict.get("prefix") is not None else next_tone(act.get("pinsTop"), tt)
+                shots[i]["act"] = {**act, "pinsTop": top, "tonesTried": tt, "toneTried": len(set(tt + [top])) >= 3}
                 done.append(f"shot {i}: insert table tone {top} (the product did not read)")
                 continue
             from . import toon
@@ -842,6 +872,89 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
     return done
 
 
+VERIFY_K = 3               # candidates tried per repeated shot (the autofix's own, then the next planner slots)
+VERIFY_BUDGET = 900.0      # seconds of re-rendering one gate round may spend on verifying repeat repairs
+
+
+def _judge_candidate(props: dict, shots: list, i: int, probes: list, prefix: str, tag: str, scale: str, base_bad: set, tooldir: Path, env: dict) -> tuple:
+    """Dec 11 (B15, ported from HANDS H18 77c51fa8): a repeated shot's repair was never looked at before the next round (ikea230 / spotify231 repeats came back after the autofix). Render shot i's gate frames of the candidate `shots` and judge them with the gate's OWN
+    checks (check_repeat against the stills of every other shot, check_framing, check_near) -> (ok, [rules of shot i], seconds): ok = shot i repeats nothing and no other shot repeats now that did not before (base_bad)."""
+    import shutil
+    t0 = time.time()
+    fr = sorted({int(p["f"]) for p in probes if p.get("shot") == i and p.get("f") is not None})
+    tp = f"{prefix}{tag}_"
+    cand = json.loads(json.dumps(props))
+    cand["ah"]["shots"] = shots
+    pp = f"{tp}props.json"
+    Path(pp).write_text(json.dumps(cand), encoding="utf-8")
+    try:
+        subprocess.run(["node", "scripts/stills.mjs", "AhShort", tp, ",".join(str(f) for f in fr), scale, pp], cwd=tooldir, env=env, check=False)
+        got = [p for p in load(f"{tp}probe.json") if p.get("shot") == i]
+        if len(got) != len(fr):
+            return False, ["not_rendered"], time.time() - t0
+        keep = [p for p in probes if p.get("shot") != i]
+        for p in keep:
+            src = Path(f"{prefix}{p.get('f')}.jpg")
+            if src.exists() and not Path(f"{tp}{p.get('f')}.jpg").exists():
+                shutil.copy2(src, f"{tp}{p.get('f')}.jpg")
+        allp = sorted(keep + got, key=lambda q: q.get("f", 0))
+        rep = check_repeat(allp, tp, shots)
+        bad = {x["shot"] for x in rep}
+        mine = [x["rule"] for x in rep if x["shot"] == i] + [x["rule"] for x in check_framing(allp) + check_near(allp) if x.get("shot") == i]
+        return (i not in bad and not (bad - base_bad) and not mine), mine, time.time() - t0
+    finally:
+        for f in Path(tp).parent.glob(Path(tp).name + "*"):
+            try:
+                f.unlink()
+            except OSError:
+                pass
+
+
+def verify_repeat_fixes(props: dict, pre: list, probes: list, prefix: str, scale: str, verdict: dict, tooldir: Path, env: dict) -> list:
+    """Dec 11 (B15, ported from HANDS H18): after the autofix, every shot that failed repeated_shot is checked on a REAL render of its gate frames before the round ends: the autofix's candidate first, then (a room hero shot) the next planner slots
+    (framing.retake from the shot as it was); the first candidate that repeats nothing is kept, else the one with the fewest fails. Edits props["ah"]["shots"]. -> notes for verdict["autofix"]. BUILD's repeat model is pixel SSIM (repeat_check), so the camera
+    elevation HANDS had to measure is not part of it: the judge is the render itself."""
+    import copy
+    from . import framing
+    shots = props["ah"]["shots"]
+    notes: list = []
+    ids = sorted({x["shot"] for x in verdict["fails"] if x["rule"] == "repeated_shot" and isinstance(x.get("shot"), int) and 0 <= x["shot"] < len(shots) and shots[x["shot"]] != pre[x["shot"]]})
+    if not ids or os.environ.get("QG_VERIFY", "1") == "0":
+        return notes
+    base_bad = {x["shot"] for x in check_repeat(probes, prefix, pre)}
+    heads = {int(k): tuple(v) for k, v in (verdict.get("heads") or {}).items()}
+    t_start = time.time()
+    budget = float(os.environ.get("QG_VERIFY_BUDGET", VERIFY_BUDGET))
+    for i in ids:
+        cands = [copy.deepcopy(shots[i])]      # the autofix's own change first
+        best = None
+        s0 = pre[i]
+        slotted = bool(s0.get("build")) and not s0.get("cam") and not s0.get("insert") and not (s0.get("act") or {}).get("pins") and bool(s0.get("slots"))
+        for k in range(VERIFY_K if slotted else 1):
+            if k:
+                if not framing.retake(shots, i, framing.want_new_picture, heads):
+                    break
+                cands.append(copy.deepcopy(shots[i]))
+            else:
+                shots[i] = copy.deepcopy(cands[0])
+            if time.time() - t_start > budget:
+                notes.append(f"shot {i}: no time to verify more candidates")
+                break
+            ok, why, sec = _judge_candidate(props, shots, i, probes, prefix, f"vfy{i}_{k}", scale, base_bad, tooldir, env)
+            print(f"[verify] shot {i} candidate {k}: {'clean' if ok else 'repeats / fails ' + str(why)} ({sec:.0f} s)", flush=True)
+            score = (0 if ok else 1, len(why), k)
+            if best is None or score < best[0]:
+                best = (score, copy.deepcopy(shots[i]), k)
+            if ok:
+                break
+        if best is not None:
+            shots[i] = best[1]
+            notes.append(f"shot {i}: verified on a real render, candidate {best[2]} kept ({'repeats nothing' if best[0][0] == 0 else 'still repeats: best of ' + str(len(cands))})")
+        else:
+            shots[i] = copy.deepcopy(cands[0])
+    return notes
+
+
 def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: str = "0.4") -> dict:
     """render stills with the probe, check, autofix the props file, re-render; returns the last verdict (also written to <prefix>gates.json)"""
     tooldir = Path(__file__).resolve().parent.parent / "toon"
@@ -874,13 +987,19 @@ def run_loop(props_path: str, prefix: str, frames: str, rounds: int = 4, scale: 
         verdict["ok"] = not verdict["fails"]
         verdict["summary"]["jersey_colour_fails"] = sum(1 for x in verdict["fails"] if x["rule"] == "jersey_colour")
         verdict["round"] = r
+        verdict["prefix"] = prefix
         verdict["quick"] = quick
         verdict["heads"] = {str(k): [round(x, 3) for x in v] for k, v in shot_heads(probes).items()}      # measured head boxes: the autofix picks its next framing slot against these
         Path(f"{prefix}gates.json").write_text(json.dumps(verdict, indent=1), encoding="utf-8")
         if verdict["ok"]:
             break
         props = json.loads(Path(props_path).read_text(encoding="utf-8"))
+        pre = json.loads(json.dumps(props["ah"]["shots"]))
         verdict["autofix"] = autofix(props["ah"]["shots"], verdict, props.get("plan"))
+        try:      # B15 (H18): the repeated shots' repairs are judged on a real render, not left to the next round
+            verdict["autofix"] += verify_repeat_fixes(props, pre, probes, prefix, scale, verdict, tooldir, env)
+        except Exception as e:  # noqa: BLE001
+            print(f"[gates] verify_repeat_fixes skipped: {type(e).__name__}: {e}", flush=True)
         Path(props_path).write_text(json.dumps(props), encoding="utf-8")
     return verdict
 

@@ -353,6 +353,14 @@ def _measured_heads(pick: dict, keys: dict, cache: Cache) -> dict:
     return out
 
 
+REPEAT_RULES = ("repeated_shot", "same_framing", "repeated_composition", "repeated_object", "repeated_setup", "repeated_crop")
+
+
+def _repeats(fails: list) -> int:
+    """how many of a candidate's failed rules are repeat rules (Dec 11, B15 from HANDS H18: a repeated picture is the one fault no later stage can mend blind)"""
+    return sum(1 for f in fails if f in REPEAT_RULES)
+
+
 def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base: list | None = None):
     """walk the shots in order; every shot takes its best candidate judged against the shots already taken. A candidate is GOOD when it passes with the margin (tight); a shot whose only candidates fail the margin but pass the gate's own
     thresholds keeps the best of them. -> ({shot: candidate index}, {shots left with no candidate that passes the margin: they get fresh candidates}, {shots that fail the gate's own thresholds})"""
@@ -394,6 +402,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
             rf_t, worst = gate.repeat(i, rec, earlier, True)
             rf_l, _w = gate.repeat(i, rec, earlier, False)
             tight, loose = sf + rf_t, sf + rf_l
+            rec["_fails"] = loose
             evs.append((c, not tight, len(loose), len(tight), round(worst, 3), rec))
             if os.environ.get("SHOT_SEARCH_DEBUG"):
                 a = sh.get("alt") or {}
@@ -403,7 +412,7 @@ def _greedy(n: int, pool: dict, keys: dict, cache: Cache, gate, frames_of, base:
         if not evs:
             continue
         good = [e for e in evs if e[1]]
-        best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (e[2], e[3], e[4], e[0]))
+        best = good[0] if good and good[0][0] == 0 else min(good, key=lambda e: (e[4], e[0])) if good else min(evs, key=lambda e: (_repeats(e[5].get("_fails") or []), e[2], e[3], e[4], e[0]))
         pick[i] = best[0]
         if reel is not None:
             reel[i] = best[5]["shot"]
@@ -769,8 +778,10 @@ def build_variants_fn(plan: dict):
         s = shots[i]
         a = s.get("act") or {}
         seen = tried.setdefault(("ins", i), {(a.get("comp"), a.get("pinsTop"))})
-        flip = lambda t: "dark" if t == "pale" else "pale"
-        combos, avoid = [(a.get("comp"), flip(a.get("pinsTop")))], [a.get("comp")]
+        from . import quality_gates as qg
+        flip = lambda t: qg.next_tone(t)
+        cur_t = a.get("pinsTop") or "dark"
+        combos, avoid = [(a.get("comp"), t) for t in ("slate", "cream", "pale", "dark") if t != cur_t], [a.get("comp")]      # Dec 11 (B15): the neutral surfaces first (a brand-colour table is the colour of the product that fails to read)
         for _ in range(6):
             nc = toon.next_insert_comp(shots, i, avoid=tuple(avoid))
             if nc in avoid:
