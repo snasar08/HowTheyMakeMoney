@@ -1,0 +1,259 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "face cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "face cut: arms 0.301 m / 0.6 s (body-relative), body 0 m, hands 0.01 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "mid cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "mid cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "back_view",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face 64 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 781,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 797,
+   "detail": "in this wide picture he is 37% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 948,
+   "detail": "shot 19 looks like shot 10: blurred-picture difference 32.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 56.2,
+  "hero_pct_median": 71.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     1
+    ],
+    "hero_tiny": [
+     16
+    ],
+    "idle": [
+     0,
+     8,
+     12
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     11,
+     14,
+     16,
+     17,
+     19
+    ]
+   },
+   "autofix": [
+    "shot 1: back view, camera yaw 0.0",
+    "shot 16: wide picture camera nearer / straighter (k 0.85, a -0.252) - tiny hero or filmed from behind",
+    "shot 2: insert object cut by the frame - camera variant 3",
+    "shot 11: repeated picture - moved to the zone 'bus' of his world",
+    "shot 14: repeated picture - moved to the zone 'bus' of his world",
+    "shot 16: repeated picture - moved to the zone 'bus' of his world",
+    "shot 17: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 19: repeated picture - moved to the zone 'backstage' of his world",
+    "shot 0: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+    "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 12: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 0: the fix is undone - it would break plan rule 'act_idle_plan' at shot 0",
+    "shot 8: the fix is undone - it would break plan rule 'act_run_look' at shot 8",
+    "shot 12: the fix is undone - it would break plan rule 'act_run_look' at shot 13",
+    "shot 14: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 14",
+    "shot 19: the fix is undone - it would break plan rule 'look_repeat' at shot 19",
+    "shot 11: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 5 kept (repeats nothing)",
+    "shot 16: no time to verify more candidates",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+    "shot 17: no time to verify more candidates",
+    "shot 19: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     1
+    ],
+    "hero_tiny": [
+     16
+    ],
+    "idle": [
+     0,
+     8,
+     12
+    ],
+    "object_cut": [
+     2
+    ],
+    "repeated_shot": [
+     16,
+     17,
+     19
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 1: back view, camera yaw 0.0",
+  "shot 16: wide picture camera nearer / straighter (k 0.85, a -0.252) - tiny hero or filmed from behind",
+  "shot 2: insert object cut by the frame - camera variant 3",
+  "shot 16: repeated picture - moved to the zone 'bus' of his world",
+  "shot 17: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 19: repeated picture - moved to the zone 'backstage' of his world",
+  "shot 0: IDLE - not in the act_motion table: the take moved on to 2.1 s",
+  "shot 8: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 12: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+  "shot 0: the fix is undone - it would break plan rule 'act_idle_plan' at shot 0",
+  "shot 8: the fix is undone - it would break plan rule 'act_run_look' at shot 8",
+  "shot 12: the fix is undone - it would break plan rule 'act_run_look' at shot 13",
+  "shot 16: the fix is undone - it would break plan rule 'wide_repeat' at shot 16",
+  "shot 19: the fix is undone - it would break plan rule 'act_type_repeat' at shot 19",
+  "shot 16: verified on a real render, candidate 0 kept (still repeats / fails: the best of 5)",
+  "shot 17: verified on a real render, candidate 4 kept (repeats nothing)",
+  "shot 19: no time to verify more candidates",
+  "shot 19: verified on a real render, candidate 0 kept (still repeats / fails: the best of 1)"
+ ],
+ "verified_fixed": [
+  17
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "face cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "face cut: arms 0.301 m / 0.6 s (body-relative), body 0 m, hands 0.01 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "mid cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "mid cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "back_view",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face 64 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 781,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 797,
+   "detail": "in this wide picture he is 37% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 845,
+   "detail": "shot 17 looks like shot 2: blurred-picture difference 31.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 948,
+   "detail": "shot 19 looks like shot 10: blurred-picture difference 32.6 (< 34.0)"
+  }
+ ]
+}

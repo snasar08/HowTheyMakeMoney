@@ -1,0 +1,367 @@
+[act_motion] {"need": [], "done": [], "skipped": [], "seconds": 0}
+[budget] act calibration done: 0 s of 1920 s
+planpix 6 frames: bundle 36.2s, page+frames 102.3s
+planpix 8 frames: bundle 35.1s, page+frames 119.7s
+planpix 8 frames: bundle 36.1s, page+frames 123.0s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 32.8s
+bundle 33.3s
+bundle 33.5s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 10 32.0s
+still 14 33.5s
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 10 39.2s
+still 25 33.3s
+still 33 34.0s
+still 24 35.9s
+still 54 28.7s
+still 50 29.9s
+still 67 40.1s
+still 70 28.1s
+still 64 30.6s
+still 103 25.0s
+still 83 41.2s
+still 93 28.2s
+still 123 22.5s
+still 112 32.7s
+still 109 28.5s
+still 159 30.1s
+still 128 31.6s
+still 141 29.3s
+still 178 28.6s
+still 157 32.5s
+still 157 30.1s
+still 215 29.4s
+still 173 33.5s
+still 189 29.9s
+still 235 30.3s
+still 202 36.6s
+still 272 27.3s
+still 205 33.8s
+still 292 24.2s
+still 237 31.2s
+still 218 33.0s
+still 246 21.2s
+still 253 23.0s
+still 260 12.3s
+[shot_search] round 0: 22 candidates (18 rendered, 0 cached, 0 failed, 4 skipped by the clock; 577 s, 33.2 s a still), unresolved [0, 1, 2, 6, 8, 9, 10, 11, 12, 13, 14, 16, 17]
+[shot_search]   why: {"0": ["idle"], "1": ["back_view"], "2": ["object_cut"], "6": ["idle", "idle", "repeated_shot"], "8": ["idle", "idle"], "9": ["repeated_shot"], "10": ["repeated_shot"], "11": ["repeated_shot"], "12": ["repeated_shot"], "13": ["repeated_shot"], "14": ["repeated_shot"], "16": ["hero_tiny", "hero_tiny", "repeated_shot"], "17": ["repeated_shot"]}
+[shot_search] {"changed": [], "unresolved": [0, 1, 2, 6, 8, 9, 10, 11, 12, 13, 14, 16, 17], "rounds": 1, "stopped": "deadline in round 0", "failing": [0, 1, 2, 6, 8, 11, 12, 13, 14, 16, 17], "renders": 18, "cached": 0, "failed": 0, "skipped": 4, "seconds": 577.1, "per_still": 33.2}
+[budget] search done: 577 s of 1920 s
+[plan_pix] 22 previews of 22 shots in 0.0 s (15.68 s a frame): repeated_shot at plan time [11, 12, 13, 14, 16, 17, 19], near [(6, 4, 34.24), (9, 7, 34.64), (17, 4, 35.12), (10, 3, 35.41)]
+[plan_pix] repaired []; repeated_shot at plan time now [11, 12, 13, 14, 16, 17, 19]
+[budget] plan check done: 577 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 33.1s
+bundle 33.7s
+bundle 33.8s
+still 602 22.9s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 302 31.3s
+still 2 32.7s
+still 1502 35.2s
+still 1202 26.9s
+still 902 32.2s
+still 2402 54.4s
+still 2102 63.2s
+still 1802 64.2s
+still 3302 32.4s
+still 3002 27.3s
+still 4202 27.9s
+still 3902 27.1s
+still 5102 30.2s
+still 4802 27.9s
+still 2702 75.0s
+still 5702 20.5s
+still 3602 20.5s
+still 4502 12.6s
+still 5402 10.1s
+[scan_fix] {"scanned": 20, "moved": [2, 6, 8, 12], "camera": [], "unresolved": [], "renders": 20}
+[budget] scan fix done: 860 s of 1920 s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack_' -> '/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/toon/node_modules/.cache/webpack/remotion-production-4.0.543/d928e1d3391f9ee5eb300aa94f361547/0.pack'
+bundle 32.9s
+bundle 33.1s
+bundle 33.0s
+still 54 32.4s
+still 25 33.0s
+still 10 34.3s
+still 123 25.0s
+still 103 25.9s
+still 70 30.7s
+still 215 30.5s
+still 178 30.4s
+still 159 30.1s
+still 292 28.2s
+still 272 27.8s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 31.5s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 35.9s
+still 382 43.5s
+still 329 35.4s
+still 427 38.7s
+still 443 35.4s
+still 398 42.6s
+still 488 35.2s
+still 517 35.4s
+still 472 33.5s
+still 561 32.1s
+still 575 31.5s
+still 533 35.3s
+still 642 30.5s
+still 616 39.2s
+still 602 38.1s
+still 701 28.7s
+still 685 28.7s
+still 656 31.8s
+still 781 34.1s
+still 749 30.2s
+still 733 29.3s
+still 829 34.7s
+still 845 37.0s
+still 797 33.1s
+still 930 26.1s
+still 896 31.1s
+still 878 32.5s
+still 979 34.5s
+still 974 31.2s
+still 948 23.4s
+still 1007 20.1s
+still 995 17.2s
+bundle 19.3s
+still 561 13.1s
+still 575 13.3s
+[verify] shot 11 candidate 0: repeats / fails ['repeated_shot'] (49 s)
+bundle 4.0s
+still 561 13.4s
+still 575 13.1s
+[verify] shot 11 candidate 1: repeats / fails ['repeated_shot'] (34 s)
+bundle 4.0s
+still 561 12.2s
+still 575 12.1s
+[verify] shot 11 candidate 2: clean (32 s)
+bundle 4.2s
+still 685 11.4s
+still 701 12.5s
+[verify] shot 14 candidate 0: repeats / fails ['repeated_shot'] (32 s)
+bundle 4.0s
+still 685 11.4s
+still 701 12.1s
+[verify] shot 14 candidate 1: repeats / fails ['repeated_shot'] (31 s)
+bundle 4.1s
+still 685 11.6s
+still 701 11.6s
+[verify] shot 14 candidate 2: repeats / fails ['repeated_shot'] (31 s)
+bundle 4.0s
+still 685 11.5s
+still 701 11.9s
+[verify] shot 14 candidate 3: repeats / fails ['repeated_shot'] (31 s)
+bundle 4.0s
+still 685 10.9s
+still 701 11.4s
+[verify] shot 14 candidate 4: repeats / fails ['repeated_shot'] (30 s)
+bundle 4.0s
+still 685 11.6s
+still 701 12.7s
+[verify] shot 14 candidate 5: clean (32 s)
+bundle 4.0s
+still 781 13.3s
+still 797 13.5s
+[verify] shot 16 candidate 0: repeats / fails ['repeated_shot'] (34 s)
+bundle 4.0s
+still 781 13.7s
+still 797 13.4s
+[verify] shot 16 candidate 1: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.1s
+still 781 13.7s
+still 797 13.1s
+[verify] shot 16 candidate 2: repeats / fails ['repeated_shot'] (34 s)
+bundle 6.8s
+bundle 7.0s
+bundle 7.1s
+still 54 31.1s
+still 25 33.7s
+still 10 33.9s
+still 123 25.9s
+still 103 25.1s
+still 70 31.0s
+still 215 31.2s
+still 178 29.9s
+still 159 30.1s
+still 292 28.0s
+still 272 28.3s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 235 30.8s
+[warning] THREE.Material: parameter 'color' has value of undefined.
+[40m Tab 0, node_modules/three/build/three.core.js:2014 [49m [33mTHREE.Material: parameter 'color' has value of undefined.[39m
+still 348 35.9s
+still 382 42.5s
+still 329 35.9s
+still 427 38.6s
+still 443 35.6s
+still 398 41.6s
+still 488 32.7s
+still 517 33.8s
+still 472 34.4s
+still 561 28.3s
+still 575 29.8s
+still 533 36.1s
+still 642 30.9s
+still 616 39.9s
+still 602 37.0s
+still 701 30.9s
+still 685 31.2s
+still 656 30.0s
+still 781 31.6s
+still 749 31.7s
+still 733 30.1s
+still 845 35.2s
+still 829 34.2s
+still 797 33.5s
+still 930 25.0s
+still 896 32.2s
+still 878 34.2s
+still 979 32.1s
+still 974 29.9s
+still 948 19.8s
+still 1007 20.0s
+still 995 17.8s
+bundle 4.1s
+still 781 13.7s
+still 797 13.4s
+[verify] shot 16 candidate 0: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.1s
+still 781 13.8s
+still 797 13.3s
+[verify] shot 16 candidate 1: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.1s
+still 781 13.7s
+still 797 14.2s
+[verify] shot 16 candidate 2: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.1s
+still 781 13.3s
+still 797 13.8s
+[verify] shot 16 candidate 3: repeats / fails ['repeated_shot', 'blob_frame'] (35 s)
+bundle 4.2s
+still 781 13.4s
+still 797 13.9s
+[verify] shot 16 candidate 4: repeats / fails ['repeated_shot', 'blob_frame'] (35 s)
+bundle 4.2s
+still 829 14.2s
+still 845 13.2s
+[verify] shot 17 candidate 0: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.2s
+still 829 13.8s
+still 845 14.2s
+[verify] shot 17 candidate 1: repeats / fails ['repeated_shot'] (36 s)
+bundle 4.2s
+still 829 13.8s
+still 845 13.9s
+[verify] shot 17 candidate 2: repeats / fails ['repeated_shot'] (35 s)
+bundle 4.2s
+still 829 13.9s
+still 845 14.2s
+[verify] shot 17 candidate 3: repeats / fails ['repeated_shot'] (36 s)
+bundle 4.1s
+still 829 13.9s
+still 845 14.3s
+[verify] shot 17 candidate 4: clean (36 s)
+bundle 4.1s
+still 930 11.1s
+still 948 10.6s
+[verify] shot 19 candidate 0: repeats / fails ['repeated_shot', 'occlusion', 'text_off_screen'] (29 s)
+[gates] verify re-judged the verdict: shots [17] verified clean on a real render; 11 fails left
+[budget] gate done: 2678 s of 1920 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 44,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "wide cut: arms 0.583 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 427,
+   "detail": "face cut: arms 0.284 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 8,
+   "frame": 443,
+   "detail": "face cut: arms 0.301 m / 0.6 s (body-relative), body 0 m, hands 0.01 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 602,
+   "detail": "mid cut: arms 0.404 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 12,
+   "frame": 616,
+   "detail": "mid cut: arms 0.312 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "back_view",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face 64 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 781,
+   "detail": "in this wide picture he is 38% of the frame height (< 38%)"
+  },
+  {
+   "rule": "hero_tiny",
+   "shot": 16,
+   "frame": 797,
+   "detail": "in this wide picture he is 37% of the frame height (< 38%)"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 2,
+   "frame": 123,
+   "detail": "the product touches or leaves the frame edge [-0.989, -0.733, 0.594, 0.677]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 797,
+   "detail": "shot 16 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 948,
+   "detail": "shot 19 looks like shot 10: blurred-picture difference 32.6 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 56.2,
+  "hero_pct_median": 71.1,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 5,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ }
+}
