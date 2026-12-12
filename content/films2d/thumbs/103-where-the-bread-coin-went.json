@@ -1,0 +1,251 @@
+{
+ "film": "103-where-the-bread-coin-went",
+ "passed": true,
+ "picked": 2,
+ "picked_words": "SO MUCH?",
+ "candidates": [
+  {
+   "words": "SO MUCH?",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 6.97,
+    "face": {
+     "diam_px": 227,
+     "diam_px_small": 29.8,
+     "cx": 0.33,
+     "visible": 0.95,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 51
+    },
+    "expr": "gasp",
+    "objects": 1,
+    "obj": {
+     "long_px": 384,
+     "long_px_small": 50.4,
+     "area_px": 38634,
+     "box": [
+      786,
+      199,
+      1068,
+      583
+     ],
+     "de": 102.4
+    },
+    "ground": {
+     "skin": [
+      168,
+      113,
+      74
+     ],
+     "near": [
+      193,
+      113,
+      167
+     ],
+     "far": [
+      153,
+      56,
+      126
+     ],
+     "de_near": 50.8,
+     "de_far": 59.9,
+     "hue_dist": 68.2
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 127.8,
+     "ground": [
+      123,
+      41,
+      100
+     ]
+    },
+    "luma_mean": 0.333,
+    "luma_range": 0.799,
+    "jpeg_bytes": 115186,
+    "nearest_film": {
+     "name": "102-the-blank-page-thumb-c.jpg",
+     "dist": 0.08
+    },
+    "nearest_cover": {
+     "name": "119-plan-nike.jpg",
+     "dist": 0.144
+    },
+    "sibling_min": 0.141
+   },
+   "fails": [],
+   "index": 2,
+   "frame": 60,
+   "score": 111.3,
+   "passed": true,
+   "saved_as": "103-where-the-bread-coin-went-thumb.jpg",
+   "sha1": "c6aba4ccdbbd38fb25a475ca469b5c30827e7f3e"
+  },
+  {
+   "words": "WHERE?",
+   "metrics": {
+    "words": 1,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 5.71,
+    "face": {
+     "diam_px": 248,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 268
+    },
+    "expr": "wow",
+    "objects": 1,
+    "obj": {
+     "long_px": 234,
+     "long_px_small": 30.7,
+     "area_px": 39113,
+     "box": [
+      432,
+      331,
+      638,
+      565
+     ],
+     "de": 93.3
+    },
+    "ground": {
+     "skin": [
+      168,
+      113,
+      74
+     ],
+     "near": [
+      126,
+      120,
+      186
+     ],
+     "far": [
+      63,
+      54,
+      139
+     ],
+     "de_near": 64.3,
+     "de_far": 81.1,
+     "hue_dist": 138.5
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 156.7,
+     "ground": [
+      56,
+      47,
+      143
+     ]
+    },
+    "luma_mean": 0.293,
+    "luma_range": 0.754,
+    "jpeg_bytes": 105483,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb-c.jpg",
+     "dist": 0.076
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.148
+    },
+    "sibling_min": 0.068
+   },
+   "fails": [],
+   "index": 0,
+   "frame": 0,
+   "score": 103.8,
+   "passed": true,
+   "saved_as": "103-where-the-bread-coin-went-thumb-b.jpg",
+   "sha1": "f93224e1ddb2ff15fe0441806bcdda2401d64520"
+  },
+  {
+   "words": "WHO GETS?",
+   "metrics": {
+    "words": 2,
+    "text_cap_px": 99,
+    "text_cap_px_small": 13.0,
+    "text_contrast": 5.21,
+    "face": {
+     "diam_px": 249,
+     "diam_px_small": 32.6,
+     "cx": 0.782,
+     "visible": 0.97,
+     "text_px": 0,
+     "cut": false,
+     "text_gap_px": 32
+    },
+    "expr": "despair",
+    "objects": 1,
+    "obj": {
+     "long_px": 283,
+     "long_px_small": 37.1,
+     "area_px": 40014,
+     "box": [
+      350,
+      341,
+      633,
+      513
+     ],
+     "de": 32.1
+    },
+    "ground": {
+     "skin": [
+      168,
+      113,
+      74
+     ],
+     "near": [
+      108,
+      161,
+      150
+     ],
+     "far": [
+      27,
+      109,
+      102
+     ],
+     "de_near": 49.1,
+     "de_far": 55.5,
+     "hue_dist": 150.0
+    },
+    "skin_de": 0.0,
+    "hl": {
+     "de": 102.7,
+     "ground": [
+      21,
+      108,
+      100
+     ]
+    },
+    "luma_mean": 0.391,
+    "luma_range": 0.774,
+    "jpeg_bytes": 112991,
+    "nearest_film": {
+     "name": "101-the-quiet-jar-thumb-c.jpg",
+     "dist": 0.054
+    },
+    "nearest_cover": {
+     "name": "055-famous-eras-tour.jpg",
+     "dist": 0.15
+    },
+    "sibling_min": 0.068
+   },
+   "fails": [
+    "dup_film"
+   ],
+   "index": 1,
+   "frame": 30,
+   "score": 102.9,
+   "passed": false,
+   "saved_as": "103-where-the-bread-coin-went-thumb-c.jpg",
+   "sha1": "d43f7239ed299a68081bd008482f5b96d9fe2dc7"
+  }
+ ],
+ "sha1": "c6aba4ccdbbd38fb25a475ca469b5c30827e7f3e"
+}

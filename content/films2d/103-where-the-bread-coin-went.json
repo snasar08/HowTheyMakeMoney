@@ -1,6 +1,6 @@
 {
  "id": "103-where-the-bread-coin-went",
- "status": "draft",
+ "status": "ready",
  "title": "Where The Bread Coin Went",
  "description": "Nova thinks the baker keeps every coin she pays. Then she follows one note through the bakery and finds out whose day it pays for.",
  "tags": [
@@ -36,6 +36,9 @@
   "land": {
    "skin": "#f0c9a0",
    "tie": "#8a2a3a"
+  },
+  "hero": {
+   "skin": "#a8714a"
   }
  },
  "grid": 0.6,
@@ -373,7 +376,10 @@
      "t": "A loaf. A note. Done.",
      "delay": 1.0,
      "until": 4.4,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -455,7 +461,10 @@
      "t": "So much, for bread.",
      "delay": 0.8,
      "until": 3.8,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -555,7 +564,10 @@
      "t": "At night the baker shared it out.",
      "delay": 0.8,
      "until": 4.3,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -692,7 +704,10 @@
      "t": "One coin bought the flour.",
      "delay": 1.0,
      "until": 4.3,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -962,7 +977,10 @@
      "t": "The flour coin became a wage.",
      "delay": 1.0,
      "until": 4.3,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -1222,7 +1240,10 @@
      "t": "Next time Nova waved.",
      "delay": 1.0,
      "until": 4.8,
-     "at": "top",
+     "at": [
+      640,
+      630
+     ],
      "bold": true,
      "size": 40
     }
@@ -1236,7 +1257,7 @@
    "card": {
     "big": "WHERE THE BREAD COIN WENT",
     "line": "A price is a lot of people's day.",
-    "fs": 96,
+    "fs": 68,
     "sy": 1.15,
     "tagAt": 2.2,
     "outAt": 5.6,
@@ -1251,6 +1272,136 @@
      }
     ]
    ]
+  }
+ ],
+ "thumbs": [
+  {
+   "words": "WHERE?",
+   "red": [
+    "WHERE?"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "wow",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "coinbig",
+      "hand": 0,
+      "dx": -62,
+      "dy": -4,
+      "s": 1.9
+     }
+    ]
+   },
+   "back": [
+    "#5a50d8",
+    "#1a1060"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#f2f0ff"
+  },
+  {
+   "words": "WHO GETS?",
+   "red": [
+    "GETS"
+   ],
+   "pos": "tl",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      397,
+      395,
+      3.6
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "point",
+      "expr": "despair",
+      "dir": -1
+     }
+    ],
+    "things": [
+     {
+      "name": "cashbig",
+      "hand": 0,
+      "dx": -74,
+      "dy": -6,
+      "s": 0.62
+     }
+    ]
+   },
+   "back": [
+    "#1fa89a",
+    "#07403c"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#e8fff6"
+  },
+  {
+   "words": "SO MUCH?",
+   "red": [
+    "MUCH?"
+   ],
+   "pos": "tr",
+   "beat": {
+    "set": "void",
+    "cam": {
+     "from": [
+      603,
+      400,
+      3.3
+     ]
+    },
+    "chars": [
+     {
+      "look": "hero",
+      "x": 500,
+      "pose": "reach",
+      "expr": "gasp"
+     }
+    ],
+    "things": [
+     {
+      "name": "jarglass",
+      "x": 690,
+      "y": 466,
+      "s": 0.9,
+      "v": 0.3
+     }
+    ]
+   },
+   "back": [
+    "#c0409a",
+    "#4a0f3c"
+   ],
+   "backO": 0.9,
+   "blur": 4,
+   "bright": 1.0,
+   "rim": "#ffe8f6"
   }
  ]
 }
