@@ -66,7 +66,7 @@ LANDMARKS = [(r"\bearth|planet|globe\b", "globe"), (r"\brocket|space station|orb
              (r"\bsatellites?\b", "satellite"), (r"\brollercoaster|theme park\b", "rollercoaster")]
 PROP_WORDS = [(r"\bcans?\b", "can"), (r"\bdoughnuts?|donuts?\b", "donut"), (r"\bbricks?|lego\b", "brick"), (r"\bpizzas?\b", "pizza"), (r"\bcookies?|oreos?\b", "cookie"),
               (r"m&m|\bcandy|candies\b", "candy"), (r"\bcards?\b", "card"), (r"\bcoins?|dollars?|bills?\b", "coin"), (r"\bswitch(?:es)?|consoles?\b", "console"),
-              (r"\bpackages?|boxes\b", "box")]
+              (r"\bpackages?|boxes\b", "box"), (r"\bcrayons?\b", "crayon"), (r"\bbottles?\b|ketchup", "bottle")]
 
 
 def _hash(s: str) -> int:
@@ -215,7 +215,7 @@ def r0(ho: float) -> float:
 
 
 # props a brand block may name (worldpic.ts PROPS + the things library): anything else is a missing part
-PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu"} | set(PART_ACTS)
+PROP_NAMES = {"can", "donut", "brick", "candy", "cookie", "coin", "card", "box", "gpu", "crayon", "bottle"} | set(PART_ACTS)
 ALIASES = {"space station": "satellite", "nintendo switch": "handheld", "switch": "handheld", "hybrid console": "handheld", "handheld console": "handheld", "tablet console": "handheld"}
 PIC_RULES = [(r"ring|lap|circle|orbit|around", "ringearth"), (r"globe|earth|planet|world|tape|measure", "earth"),
              (r"pile|mountain|heap|sold|bake|billion|million|made|factory output", "pile"), (r"line|row|road|queue|stretch|path|chain", "line"),
@@ -237,6 +237,22 @@ def pic_key(word: str) -> str:
     if not w or re.search(r"\b(how|why|what|if|question)\b|\?", w):
         return "pile"            # a what-if / question line shows the real thing (the story's prop pile), never a "?"
     return "missing:" + w
+
+
+def nearest_parts(name: str, n: int = 3) -> list:
+    """the library parts closest to a missing prop / picture word (spelling first, then a shared word), so the writer can pick a real one"""
+    import difflib
+    pool = sorted(PROP_NAMES)
+    w = re.sub(r"[^a-z ]", "", name.lower())
+    out = difflib.get_close_matches(w, pool, n=n, cutoff=0.5)
+    out += [p for p in pool if p not in out and any(len(t) > 2 and (t in p or p in t) for t in w.split())]
+    return out[:n] or [p for p in ("box", "can", "card") if p in PROP_NAMES][:n]
+
+
+def named_prop(word: str) -> str:
+    """the story prop a picture word names ("row of crayons" -> crayon), or "": the orbit view then draws its line as a row of THAT prop (every shot shows what the line says)"""
+    w = (word or "").lower()
+    return next((p for rx, p in PROP_WORDS if re.search(rx, w) and p in PROP_NAMES), "")
 
 
 def missing_parts(script_or_lines) -> list:
@@ -326,6 +342,38 @@ def _pose(i: int, t: float, lines: list) -> tuple:
     return fr, lk
 
 
+def view_off(fr, lk, i: int, lines: list) -> tuple:
+    """(degrees the view axis fr->lk is off the nearer of piece i / i+1, the allowed degrees): the ONE in-view test shared by camera_track (which plans to it) and check_world"""
+    import math
+    v = [b - a for a, b in zip(fr, lk)]
+    best, dmin = 999.0, 1e9
+    for j in (i, min(i + 1, len(lines) - 1)):
+        w = [b - a for a, b in zip(fr, _focus(j, lines))]
+        dot = sum(x * y for x, y in zip(v, w)) / ((math.hypot(*v) * math.hypot(*w)) or 1)
+        ang = math.degrees(math.acos(max(-1, min(1, dot))))
+        if ang < best:
+            best, dmin = ang, math.hypot(*w)
+    return best, 11 + math.degrees(math.atan(6.0 / max(dmin, 6.0)))       # the piece (radius ~6 m) must overlap the frame: its centre may sit a little outside the half-width
+
+
+def transit_look(fr, A_look, B_look, el: float, i: int, lines: list) -> list:
+    """Dec 12 w36 (camera check depended on line length): the look-at of a transit frame. The timed swing from the piece being left to the next one passes through
+    directions that see NEITHER piece when the camera is beside the old one (angle between the two pieces > the view cone): whether a sampled frame landed in that
+    1-3 frame window depended on the line's length. So the swing is only taken where it keeps a piece in view; otherwise the look stays on the old piece (el < .5)
+    or has already turned to the next one, and the switch is a single-frame cut of the view axis, never an in-between direction."""
+    def ok(lk):
+        a, lim = view_off(fr, lk, i, lines)
+        return a <= lim - 0.5      # 0.5 deg margin: the track is rounded to 0.01 m after planning
+    lk = [_lerp(a, b, el) for a, b in zip(A_look, B_look)]
+    if ok(lk):
+        return lk
+    first, second = (B_look, A_look) if el >= 0.5 else (A_look, B_look)
+    for cand in (first, second, list(_focus(i + 1, lines)) if el >= 0.5 else list(_focus(i, lines)), list(_focus(i, lines)) if el >= 0.5 else list(_focus(i + 1, lines))):
+        if ok(cand):
+            return list(cand)
+    return lk
+
+
 def camera_track(lines: list, total: int, step: int = 3) -> list:
     """The ONE continuous camera of the Short, sampled every `step` frames: [f, from xyz, look xyz]. Between two lines the camera flies FORWARD
     to the next piece (the route runs along the view axis, the next piece grows ahead), swinging out sideways so it never passes through a piece."""
@@ -344,10 +392,10 @@ def camera_track(lines: list, total: int, step: int = 3) -> list:
             fr = [_lerp(a, b, e) for a, b in zip(A[0], B[0])]
             lk = [_lerp(a, b, e) for a, b in zip(A[1], B[1])]
             el = _sm(min(1.0, tt * TR_LOOK))                       # the look-at turns toward the next piece early, so it is already ahead
-            lk = [_lerp(a, b, el) for a, b in zip(A[1], B[1])]
             sw = math.sin(math.pi * e)
             fr[1] += sw * (ln["R"] * TR_UP + 2)                    # the camera rises over the piece it leaves (never through it)
             fr[0] = _lerp(A[0][0], B[0][0], e) + TR_BUMP * sw       # swings out sideways while it passes the piece (never through it)
+            lk = transit_look(fr, A[1], B[1], el, i, lines)         # Dec 12 w36: the swing never rests on a direction that sees neither piece (whatever the line's length)
         else:
             fr, lk = list(_pose(i, t, lines)[0]), list(_pose(i, t, lines)[1])
         out.append([f] + [round(v, 2) for v in fr + lk])
@@ -389,19 +437,20 @@ def world_lines(plan: dict) -> list:
         mv = e.get("move") if e.get("move") in MOVES else order[(order.index(prev_move) + 1) % 4]
         w = e.get("world") or {}
         key = pic_key(w.get("picture", e.get("line", "")))
-        tilt = key in TILT_KEYS
+        tilt, was, named = key in TILT_KEYS, None, ""
         if tilt:
             mv = "push"          # the camera TILTS UP to the sky Moon: a push at yaw 0.8 -> 0.56 keeps the Moon (heading 0.68) in the frame while the hero stays in the lower frame
         prev_move = mv
         qv0, orbit_v = dist_metres(w.get("label", "")), None
         if qv0 and qv0 >= ORBIT_M and key in ORBIT_FROM and any(x["qv"] for x in lines) and not any(x.get("orbit") for x in lines):      # round 7 scale class "orbit": a distance past 100 km is seen from orbit (Earth's curve, the tower line, the earlier object as a labelled dot), never beside the hero
-            key, orbit_v, tilt = "earth", 6, False      # variant 6: a different picture signature than an earth line of the same script; the orbit view is NOT the tilted rocket-to-the-Moon camera (round 8: a leftover tilt hid the tower line)
+            was, key, orbit_v, tilt = key, "earth", 6, False      # variant 6: a different picture signature than an earth line of the same script; the orbit view is NOT the tilted rocket-to-the-Moon camera (round 8: a leftover tilt hid the tower line)
         R, ch, verb = piece_of(key)
         ho = PIECE_HO.get(key.split(":")[1] if key.startswith("thing:") and key.split(":")[1] in PIECE_HO else key.split(":")[0], 5.0)
         R = r0(ho)          # camera distance scales with where the hero stands: the lens is 13.5-20 m from him
         word = w.get("picture", "")[:40]
         variant = orbit_v or (4 if re.search(r"many|again|rings|laps", word.lower()) else 1)
-        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6})
+        lines.append({"qv": dist_metres(w.get("label", "")), "a": e["a"], "n": e["n"], "move": mv, "pic": key, "label": w.get("label", ""), "word": word, "R": R, "ch": ch, "ho": ho, "meas": key.startswith("thing:") and label_kind(w.get("label", "")) == "distance", **({"yaw0": 0.8, "tilt": True} if tilt else {}), "verb": verb, "variant": variant, "orbit": orbit_v == 6,
+                      **({"was": was, "named": named_prop(w.get("picture", ""))} if was else {})})
     prev, pl = None, None      # round 6 scale_order: this line's distance over the PREVIOUS distance line's (the renderer draws the earlier quantity beside it at that true ratio)
     for ln in lines:
         if ln["qv"]:
@@ -431,7 +480,7 @@ def scale_class(qv: float) -> str:
 # round 7 (Sam's eye check of lego6: empty forearms floating beside a tower / truck / mountain / rocket): a forearm insert shows the hero HANDLING a small object, so the planner may cut an insert only
 # for an object smaller than INSERT_MAX_CM; every big payoff (tower, truck, mountain, rocket, factory) gets a wide / medium shot with the hero acting beside it
 INSERT_MAX_CM = 40.0
-PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0}      # real size of one story prop
+PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0, "coin": 2.5, "card": 8.6, "box": 20.0, "gpu": 30.0, "crayon": 9.0, "bottle": 20.0}      # real size of one story prop
 SMALL_PICS = {"line"}      # pictures whose insert is ONE item of the row held in both hands (worldpic.ts Piece.grip)
 
 
@@ -524,7 +573,7 @@ def lint_world(script: dict) -> list:
     seen = set()
     miss = missing_parts(script) + missing_parts(lines)
     if miss:
-        errs.append("world: MISSING library parts (no generic prop or act is used): " + ", ".join(sorted(set(miss))) + " -> build each as a procedural part + act in worldpic.ts (PART_ACTS here) and test it with stills + the probe")
+        errs.append("world: MISSING library parts (no generic prop or act is used): " + ", ".join(sorted(set(miss))) + " -> build each as a procedural part + act in worldpic.ts (PART_ACTS here) and test it with stills + the probe; nearest existing parts: " + "; ".join(f"{m} ~ {', '.join(nearest_parts(m))}" for m in sorted(set(miss))))
     for i, ln in enumerate(lines):
         if not (sc[i].get("world") or {}).get("picture") or sc[i]["world"]["picture"] == sc[i].get("text"):
             errs.append(f"world line {i}: no picture tag")
@@ -555,6 +604,30 @@ def lint_world(script: dict) -> list:
     if plan["total"]:
         errs += check_world(lines, camera_track(lines, plan["total"]))
     return errs
+
+
+def world_warnings(script: dict) -> list:
+    """Dec 12 w36: WARNINGS (not errors) for every place world_format overrides what the writer tagged, saying what it chose and why (Sam: every shot shows what the line says)."""
+    from . import toon
+    try:
+        plan = toon.make_plan(script)
+    except Exception:      # pragma: no cover (lint_world reports it)
+        return []
+    lines, sc, out = world_lines(plan), plan["scenes"], []
+    for i, ln in enumerate(lines):
+        w = sc[i].get("world") or {}
+        word = str(w.get("picture", ""))
+        if ln.get("was"):
+            nm = ln.get("named")
+            shown = (f"a ROW OF {nm.upper()}S lying side by side on the globe's limb (the named thing)" if nm else f"a plain glowing tower line: the named thing {word!r} is NOT drawn")
+            out.append(f"world line {i}: picture word {word!r} ({ln['was']}) was replaced by the orbit view (earth with the line standing on it): {ln['label']!r} is >= {ORBIT_M / 1000:.0f} km. It shows {shown}"
+                       + ("" if nm else "; name the story prop in the picture word (e.g. 'row of crayons') or keep the distance under 100 km"))
+        mv = w.get("move")
+        if ln["pic"] in TILT_KEYS and mv in MOVES and mv != "push":
+            out.append(f"world line {i}: move {mv!r} was changed to 'push' (the camera tilts up to the sky for {ln['pic']})")
+        if ln["pic"] == "pile" and word and not any(re.search(r"\b(?:" + rx + r")", word.lower()) for rx, _k in PIC_RULES):
+            out.append(f"world line {i}: picture word {word!r} names no known picture, so a PILE of the story prop is shown (name a picture: pile / row / tower / globe / ring, or a library thing)")
+    return out
 
 
 KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}      # a line whose object is small (insert_ok)
