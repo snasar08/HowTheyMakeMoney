@@ -1,0 +1,415 @@
+URL: https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite
+FINAL_URL: https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite
+FETCHED: 2026-12-12T18:52:05.180297+00:00
+
+Table of Contents
+
+Developer
+
+In-Island Transactions Overview
+
+In-Island Transactions Overview
+
+ Learn how to monetize your island with in-island transactions. 
+
+ On this page
+
+In-island transactions provide a way for you to sell items, gameplay properties, or assets for V-Bucks. 
+
+ Entitlements in Verse (Items) and Offers 
+
+When creating items or assets to sell on your island, you define them as entitlements in Verse. 
+
+Entitlement refers specifically to the functions and tools (Verse and UEFN) used to create items or assets that can be offered to players. 
+
+ | | | 
+
+ | 
+Category
+ | 
+Description
+ | 
+Example
+
+ | 
+Durable
+ | 
+An item players can buy once, and that doesn't expire over time.
+ | 
+An upgraded shovel.
+
+ | 
+Consumable
+ | 
+An item that depletes when used in-game.
+ | 
+Seed packets.
+
+ | 
+Paid Area
+ | 
+An offer that provides access to an area behind a paywall.
+ | 
+A farmers market where a player can take the produce they grow and sell it.
+
+When an item is offered to players for a price, this is referred to as an entitlement offer in Verse. An entitlement offer is a single item available at a defined price. When more than one item is offered for a single price, this is a bundle offer in Verse. The exchange of an offer for V-Bucks is a transaction, and these transactions take place on your island. 
+
+The basic workflow is:
+
+Using Verse, create one or more items that you'll sell. These can be items (for example, seed packs or shovels for a farming island) or access to an area that sits behind a paywall.
+
+Determine how you want to sell your items. This can be as individual offers, or bundled offers.
+
+Configure the prices and relevant information for your offers.
+
+Sell your items on your island, either as individual items or through a storefront. You can use the default storefront UI or build custom UI.
+
+Review and manage items and offers in UEFN and the Creator Portal.
+
+To learn more, see Creating Items and Offers. 
+
+ Paid Random Items 
+
+A paid random item is a random reward players purchase or redeem in-game. The random item can be a single offer or a bundle offer.
+
+Parents can restrict whether their child can spend V-Bucks (or content purchased with V-Bucks) on paid random items.
+
+When creating a paid random item:
+
+You must indicate which items are paid random items.
+
+You must list the percentage chance for items. 
+
+To learn more about setting up paid random items, see Creating Items and Offers. 
+
+To learn more about restrictions and rules using paid random items, see In-Island Transactions Requirements. 
+
+Paid random items are blocked for players in certain regions. For more information, see In-Island Transactions Restrictions. 
+
+ Defining Items are Consequential to Gameplay 
+
+Items that give players meaningful advantages for gameplay are considered Consequential to Gameplay and must be defined in Verse. 
+
+Advantages to gameplay can be direct or indirect: 
+
+Direct: an item that increases a player’s gameplay progress rate, power, or capabilities
+
+Indirect: an item that grants access to gameplay where a player can acquire an item that meaningfully impacts how quickly they can progress
+
+To learn more about consequential to gameplay items, see Creating Items and Offers. 
+
+ Monetization and Payouts 
+
+Epic manages and distributes a share of the payouts. 
+
+To determine the V-Bucks value in US dollars in a given month, we take all customer real-money spending to purchase V-Bucks (converted to US dollars), subtract platform and store fees (ranging from 12% on Epic Games Store to 30% on current consoles, and currently averaging 26%), and divide it by the total V-Bucks spent by players. So, 50% of V-Bucks value translates to ~37% of retail spending, and 100% of V-Bucks value translates to ~74%.
+
+ Developer and Player Requirements 
+
+To publish your island with in-island transactions: 
+
+You must be at least 18 years old to include in-game transactions on your island.
+
+You must be enrolled in the Fortnite Developer Program.
+
+You must indicate that your island includes Digital Purchases in the IARC questionnaire. .
+
+If you are already enrolled in the Fortnite Developer Program, you are required to agree to the updated agreements. The Engagement Payout Program Terms have been updated to the Fortnite Developer Terms and includes provisions addressing In-Island Transactions. The IPPP program terms have also been updated to address In-Island Transactions and requires resigning.
+
+Players redeem V-Bucks for digital content. Reselling and trading content purchased with V-Bucks is not supported.
+
+ Entitlements and Offer Technical Requirements 
+
+An entitlement has statically defined and immutable attributes such as Name, description, and icon.
+
+In Verse, an entitlement is a sellable item, feature, or effect. An entitlement offer is a single item offered at a price. A bundle offer is two or more offers sold together for a single price.
+
+An entitlement offer can contain only one item.
+
+A bundle offer must contain two or more offers.
+
+Entitlements, entitlement offers, and bundle offers must each have their own clear titles and descriptions.
+
+Entitlement tags cannot exceed 100 words.
+
+The name of a product, offer, or bundle cannot exceed 50 characters.
+
+Description text cannot exceed 500 characters.
+
+Short description text cannot exceed 100 characters.
+
+Each entitlement or bundle offer is priced between 50 and 5000 V-Bucks. Pricing must be in increments of 50.
+
+To learn more, see Creating Items and Offers. 
+
+ Entitlement Catalog 
+
+Once the code is updated with the items you intend to sell, a Entitlement Catalog becomes available in the editor. This is a list of all items added to the In-Island Transactions device. 
+
+To learn more about building a marketplace for your island, see Creating Items and Offers.
+
+ Managing In-Island Transactions in the Creator Portal 
+
+Once your island is published, it becomes playable and searchable in Discover, and players can purchase your offers.
+
+ Publishing 
+
+When you publish your island, your island will be reviewed in the moderation process as usual. Additionally you will be able to review your items and offers during the publishing flow.
+
+In certain regions, you cannot directly prompt players under the age of 18 to purchase items in your island, which is outlined in the Fortnite Developer Rules and Restrictions documentation. Make sure to review all the rules and policies before submitting your island for moderation and publication. 
+
+ Creator Portal Project Management 
+
+The island’s Project page includes a list of the items, offers, and bundle offers available. Each entitlement and offer provides:
+
+A name, description, and price of offers and bundle offers.
+
+Technical errors or potential errors with the item or offer.
+
+Issues players have reported with your offers.
+
+To change the details for any item or offer, you need to go to UEFN and make the changes there, then resubmit for publication.
+
+ Analytics 
+
+Once an island goes live, all in-island transactions generate reports, analytics, and purchase data charts on a daily basis. You can view this data in the Creator Portal through Projects Analytics Integration.
+
+When players make purchases, this creates a new revenue stream in addition to Engagement Payouts. Reports for purchases and payouts are available in a metric called Account Level Monetization Reporting. These reports include:
+
+Purchases and payouts
+
+Revenue breakdown in a monthly earnings report
+
+Aggregate earnings, with accumulated net fees
+
+Team members can monitor the sales performance of purchases through the Creator Portal to see:
+
+Top selling items
+
+Lowest selling items
+
+Percentage change from prior release averages
+
+Total sales of the current release (Owner only)
+
+Average sales for prior releases (Owner only)
+
+ Your Island in Discover 
+
+Fortnite is transparent about islands that use in-island transactions — islands that offer digital purchase options are clearly marked:
+
+Islands featuring in-island transactions include a Contains in-game purchases description on the island details page.
+
+Islands that make use of in-island transactions are clearly marked in Discover so players are aware that certain islands have in-game purchases available before they play.
+
+ Frequently Asked Questions 
+
+Have more questions? Review the list of FAQs to get more information. 
+
+ Rules FAQs 
+
+ What are the rules for what developers can and cannot sell in their islands? 
+
+See the full Developer Rules (including section 4.4, ‘In-Island Transactions Rules’) and the In-Island Transactions Restrictions document for all the details.
+
+ Do the same rules and restrictions apply if a player makes a purchase, then redeems it for something else? 
+
+Yes. If a player can purchase content (for example. a pack of corn seeds) with V-bucks and then later redeem that content for another item, all of the same rules and restrictions apply to the later-redeemable item.
+
+For example, if you offer an entitlement for corn seeds, you are not allowed to offer an outfit in exchange for the purchased corn seeds as that violates the Fortnite Developer Rules (4.4.6).
+
+ Are there any regional restrictions for in-island transactions? 
+
+Yes, some regions—and platforms—have rules and restrictions about what in-island items you can offer and how you can offer them. To help you comply with the rules, we have APIs and guidelines for integrating transactions into your island. Check out the full Fortnite Developer Rules and the In-Island Transactions Restrictions document for more information. Ultimately, it is your responsibility as the developer to comply with all relevant regional rules and regulations. 
+
+ Are there updates to Parental Controls? 
+
+Yes, parents and guardians can use a new parental control to turn off their child’s ability to purchase paid random items. Parents will only see this setting if paid random items are available in their region. 
+
+ Island and Project Management FAQs 
+
+ Can all Fortnite developers add in-island transactions to islands? 
+
+Yes, all developers enrolled in the Fortnite Developer Program are able to add in-island transactions to eligible Islands.
+
+ Are islands published through the IP Partner Licensing Program eligible for in-island transactions? 
+
+Yes. In-island transactions can be added to some Islands published through the IP Partner Licensing Program. You can find a full list here. 
+
+ What is a durable item? 
+
+A durable item is an item that provides lasting access or functionality within the island it was purchased. For example, this could be a furniture item in a game that involves building a house. 
+
+ What is a consumable item? 
+
+A consumable item is something that can be used up or spent during gameplay. Examples might be an arrow or a potion, or a bundle offer with a stack of arrows.
+
+ What do I need to do before I permanently unpublish my island? 
+
+You must stop in-island transactions at least 20 days before you permanently unpublish your island. If you don’t, all V-Bucks from in-island transactions made during the 20-day period prior to the island being unpublished will be returned to players, and those transactions will be removed from your pending payout calculation.
+
+ What happens if I unpublish my island with in-island transactions and republish later? 
+
+You will have 14 days to republish your island. After 14 days of being down, all V-Bucks from in-island transactions made during the 20 day period prior to the island being unpublished will be returned to players, and those transactions will be removed from your pending payout calculation. While your island is unpublished, your payouts from in-island transactions will be paused. If an Island is unpublished due to an issue introduced by Epic, you’ll have 14 days from the time Epic fixes the impacting issue to re-publish your island.
+
+ Monetization and V-Bucks FAQs 
+
+ What is the minimum and maximum V-Bucks price developers can set for items? 
+
+All items or bundles of items available for players to purchase using in-island transactions must be between 50 - 5000 V-Bucks, in increments of 50 V-Bucks.
+
+ What revenue will developers earn from players purchasing items in my islands? 
+
+Developers will ordinarily earn 50% of the V-Bucks value from sales in their islands, but from January 9, 2026 through January 31, 2027, the rate will be 100%.
+
+ How does Epic calculate the value of V-Bucks? 
+
+To determine the V-Bucks value in US dollars in a given month, we take all customer real-money spending to purchase V-Bucks (converted to US dollars), subtract platform and store fees (ranging from 12% on Epic Games Store to 30% on current consoles, and currently averaging 26%), and divide it by the total V-Bucks spent by players. So, 50% of V-Bucks value translates to ~37% of retail spending, and 100% of V-Bucks value translates to ~74%. 
+
+ Why does the V-Bucks value fluctuate? 
+
+To determine the V-Bucks value in US dollars in a given month, we take all customer US dollar spending to purchase V-Bucks in dollars, subtract platform and store fees (ranging from 12% on Epic Games Store to 30% on current consoles), and divide it by the total V-Bucks spent by players. This value fluctuates over time based on a few factors including:
+
+Discounted or Earned V-Bucks: Players purchase and earn V-Bucks through things like Crew memberships and Battle Pass. This shifts the average value of V-Bucks in circulation.
+
+Purchase Mix: The cost of a V-Buck depends on which bundle a player buys.
+
+Foreign Exchange (“FX”) & Regional Pricing: Changes in FX and regional pricing may also cause fluctuations.
+
+ Will my monthly payout estimation take V-Bucks value fluctuation into account if I have an island with in-island transactions? 
+
+Yes, payout estimations displayed in Creator Portal consider fluctuations in V-Bucks value.
+
+ Does adding in-island transactions to an island impact engagement payouts? 
+
+No, the revenue you earn from in-island transactions does not impact engagement payouts. For more details on how engagement payouts work, including how the pool and your payout are calculated, see Engagement Payout.
+
+ How will developers receive their earnings from in-island transactions? 
+
+Payouts from earnings generated by in-island transactions are calculated monthly and will be paid alongside the existing monthly engagement payouts which start thirty days after the close of the monthly period. 
+
+ Purchases and Returns 
+
+ Can items purchased in an island with in-island transactions be used in other islands? 
+
+Items purchased using in-island transactions can only be used in the island where they were purchased. All purchased cosmetic items in the Fortnite Item Shop—for example, outfits, emotes, music, and cars—will continue to work in all islands just as they do today. Please note that purchased items will not be usable outside of the Fortnite Ecosystem.
+
+ When a player has purchased an item in an island, can I allow them to trade it or give it to another player? 
+
+Yes, this is allowed.
+
+ How are returns handled? 
+
+All in-island transactions are final sale. However, to help you manage any issues, you will be able to initiate bulk returns through the Creator Portal. You will need to specify which island, offer, and time window for the return, dating back up to 20 days. Epic will process these requests within five days. 
+
+ Can a player gift an item they have purchased using in-island transactions to another player? 
+
+No, gifting of items purchased using in-island transactions between players is not allowed.
+
+ Data and Analytics 
+
+ What data do developers receive about in-island transactions? 
+
+When publishing is available, new Creator Portal features will let you monitor the overall performance of your offers and the revenue from in-island transactions. New charts will offer insights such as total numbers of unique buyers, revenue reporting, and purchasing trends. 
+
+Monthly earnings reports will also include a new category for in-island transaction revenue, alongside engagement payouts.
+
+To preserve player privacy and ensure no player-specific data are revealed, these charts/reports will show aggregate insights. 
+
+ gameplay
+
+ analytics
+
+ creator portal
+
+ monetization
+
+ verse language
+
+ developer operations
+
+Ask questions and help your peers Developer Forums
+
+Write your own tutorials or read those from others Learning Library
+
+On this page
+
+ Entitlements in Verse (Items) and Offers 
+
+ Paid Random Items 
+
+ Defining Items are Consequential to Gameplay 
+
+ Monetization and Payouts 
+
+ Developer and Player Requirements 
+
+ Entitlements and Offer Technical Requirements 
+
+ Entitlement Catalog 
+
+ Managing In-Island Transactions in the Creator Portal 
+
+ Publishing 
+
+ Creator Portal Project Management 
+
+ Analytics 
+
+ Your Island in Discover 
+
+ Frequently Asked Questions 
+
+ Rules FAQs 
+
+ What are the rules for what developers can and cannot sell in their islands? 
+
+ Do the same rules and restrictions apply if a player makes a purchase, then redeems it for something else? 
+
+ Are there any regional restrictions for in-island transactions? 
+
+ Are there updates to Parental Controls? 
+
+ Island and Project Management FAQs 
+
+ Can all Fortnite developers add in-island transactions to islands? 
+
+ Are islands published through the IP Partner Licensing Program eligible for in-island transactions? 
+
+ What is a durable item? 
+
+ What is a consumable item? 
+
+ What do I need to do before I permanently unpublish my island? 
+
+ What happens if I unpublish my island with in-island transactions and republish later? 
+
+ Monetization and V-Bucks FAQs 
+
+ What is the minimum and maximum V-Bucks price developers can set for items? 
+
+ What revenue will developers earn from players purchasing items in my islands? 
+
+ How does Epic calculate the value of V-Bucks? 
+
+ Why does the V-Bucks value fluctuate? 
+
+ Will my monthly payout estimation take V-Bucks value fluctuation into account if I have an island with in-island transactions? 
+
+ Does adding in-island transactions to an island impact engagement payouts? 
+
+ How will developers receive their earnings from in-island transactions? 
+
+ Purchases and Returns 
+
+ Can items purchased in an island with in-island transactions be used in other islands? 
+
+ When a player has purchased an item in an island, can I allow them to trade it or give it to another player? 
+
+ How are returns handled? 
+
+ Can a player gift an item they have purchased using in-island transactions to another player? 
+
+ Data and Analytics 
+
+ What data do developers receive about in-island transactions?

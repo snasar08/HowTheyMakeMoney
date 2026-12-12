@@ -1,7 +1,7 @@
 {
   "https://www.fortnite.com/news/fortnite-developers-will-soon-be-able-to-sell-in-game-items": {
     "file": "pages/fedac2d4260b.txt",
-    "fetched_at": "2026-12-12T18:51:12.939267+00:00",
+    "fetched_at": "2026-12-12T18:52:03.015616+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
@@ -16,14 +16,86 @@
   },
   "https://www.fortnite.com/news": {
     "file": "pages/ccdc2c8fa114.txt",
-    "fetched_at": "2026-12-12T18:51:14.302918+00:00",
+    "fetched_at": "2026-12-12T18:52:03.468166+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://www.pocketgamer.biz/epic-games-fortnite-creator-revenue-share/": {
     "file": "pages/d621d50f00d6.txt",
-    "fetched_at": "2026-12-12T18:51:14.687358+00:00",
+    "fetched_at": "2026-12-12T18:52:03.829840+00:00",
     "ok": false,
     "error": "HTTP 404"
+  },
+  "https://www.fortnite.com/news/fortnite-developers-will-soon-be-able-to-sell-in-game-items?lang=en-US": {
+    "file": "pages/bc53d2e0e3ff.txt",
+    "fetched_at": "2026-12-12T18:52:04.472189+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://www.fortnite.com/news/fortnite-developers-will-soon-be-able-to-sell-in-game-items?lang=en": {
+    "file": "pages/a4efb2cce75e.txt",
+    "fetched_at": "2026-12-12T18:52:04.823979+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite": {
+    "file": "pages/b65fa9234b79.txt",
+    "fetched_at": "2026-12-12T18:52:05.180297+00:00",
+    "ok": true,
+    "chars": 18544,
+    "status": 200,
+    "final_url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview-in-fortnite",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview": {
+    "file": "pages/9cd242e279a1.txt",
+    "fetched_at": "2026-12-12T18:52:05.847432+00:00",
+    "ok": true,
+    "chars": 17,
+    "status": 200,
+    "final_url": "https://dev.epicgames.com/documentation/en-us/fortnite/in-island-transactions-overview",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.pocketgamer.biz/epic-games-is-previewing-in-island-transaction-tools-for-fortnite-creators/": {
+    "file": "pages/4feb70957441.txt",
+    "fetched_at": "2026-12-12T18:52:06.368069+00:00",
+    "ok": true,
+    "chars": 2619,
+    "status": 200,
+    "final_url": "https://www.pocketgamer.biz/epic-games-is-previewing-in-island-transaction-tools-for-fortnite-creators/",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://www.pcgamer.com/epic-will-share-40-of-item-shop-revenues-with-fortnite-island-creators-theres-no-need-to-design-cunning-monetization-loops-anymore": {
+    "file": "pages/b07a2d82aed5.txt",
+    "fetched_at": "2026-12-12T18:52:07.038499+00:00",
+    "ok": true,
+    "chars": 17052,
+    "status": 200,
+    "final_url": "https://www.pcgamer.com/epic-will-share-40-of-item-shop-revenues-with-fortnite-island-creators-theres-no-need-to-design-cunning-monetization-loops-anymore/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://dev.epicgames.com/documentation/en-us/fortnite/guidelines-for-in-island-monetization-in-fortnite": {
+    "file": "pages/c1d531ba9022.txt",
+    "fetched_at": "2026-12-12T18:52:07.739823+00:00",
+    "ok": true,
+    "chars": 10199,
+    "status": 200,
+    "final_url": "https://dev.epicgames.com/documentation/en-us/fortnite/guidelines-for-in-island-monetization-in-fortnite",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://create.fortnite.com/news": {
+    "file": "pages/74095e84967b.txt",
+    "fetched_at": "2026-12-12T18:52:08.277766+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://dev.epicgames.com/documentation/en-us/fortnite-creative/fortnite-creator-economy-faq": {
+    "file": "pages/fa0f4e1cfeb9.txt",
+    "fetched_at": "2026-12-12T18:52:08.847426+00:00",
+    "ok": true,
+    "chars": 17,
+    "status": 200,
+    "final_url": "https://dev.epicgames.com/documentation/fortnite/fortnite-creator-economy-faq?lang=en-US",
+    "content_type": "text/html; charset=utf-8"
   }
 }
