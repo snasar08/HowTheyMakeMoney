@@ -1,0 +1,135 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 668,
+   "detail": "face cut: arms 0.159 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_hidden",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera"
+  },
+  {
+   "rule": "back_view",
+   "shot": 15,
+   "frame": 733,
+   "detail": "face 85 deg off the camera (> 63): filmed from behind, no face in the picture; the camera goes to the face side"
+  },
+  {
+   "rule": "product_small",
+   "shot": 5,
+   "frame": 240,
+   "detail": "only 13.6% of the frame shows the insert object (< 15% visible area): hidden behind sleeves or too small"
+  },
+  {
+   "rule": "object_cut",
+   "shot": 5,
+   "frame": 257,
+   "detail": "the product touches or leaves the frame edge [-0.723, -0.973, 0.6, 0.744]"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 434,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 25.5 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 477,
+   "detail": "shot 10 looks like shot 0: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 733,
+   "detail": "shot 15 looks like shot 0: blurred-picture difference 32.4 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 38,
+  "shots": 19,
+  "hero_pct_min": 55.3,
+  "hero_pct_median": 68.65,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.159,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     14
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     9,
+     10,
+     15
+    ]
+   },
+   "autofix": [
+    "shot 15: face hidden, camera yaw 0.0",
+    "shot 5: insert object cut by the frame - camera variant 2",
+    "shot 9: repeated picture - moved to the zone 'stage' of his world",
+    "shot 10: repeated picture - moved to the zone 'studio' of his world",
+    "shot 15: repeated picture - moved to the zone 'studio' of his world",
+    "shot 14: IDLE on a face / mid picture - the hands are out of the picture: the act's own camera",
+    "shot 9: the fix is undone - it would break plan rule 'act_type_repeat' at shot 9",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 15"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "back_view": [
+     15
+    ],
+    "face_hidden": [
+     15
+    ],
+    "idle": [
+     14
+    ],
+    "object_cut": [
+     5
+    ],
+    "product_generic": [
+     5
+    ],
+    "product_small": [
+     5
+    ],
+    "repeated_shot": [
+     9,
+     10,
+     15
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (9 fails) than round 0 (8): the props, verdict and stills of round 0 are kept"
+}
