@@ -1,0 +1,53 @@
+{
+  "https://www.deseret.com/business/2026/11/25/holiday-shopping-records-sales-online-in-person-inflation-economy-consumer-sentiment-ai-assistance/": {
+    "file": "pages/ad71fb1129df.txt",
+    "fetched_at": "2026-12-12T16:23:29.671920+00:00",
+    "ok": true,
+    "chars": 11373,
+    "status": 200,
+    "final_url": "https://www.deseret.com/business/2026/11/25/holiday-shopping-records-sales-online-in-person-inflation-economy-consumer-sentiment-ai-assistance/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://nrf.com/media-center/press-releases": {
+    "file": "pages/878153648547.txt",
+    "fetched_at": "2026-12-12T16:23:30.247435+00:00",
+    "ok": true,
+    "chars": 2722,
+    "status": 200,
+    "final_url": "https://nrf.com/media-center/press-releases",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.uscurrency.gov/currency/security-features": {
+    "file": "pages/f96bf167d51f.txt",
+    "fetched_at": "2026-12-12T16:23:31.058493+00:00",
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  "https://www.federalreserve.gov/faqs/currency_12773.htm": {
+    "file": "pages/3d62ffd5023c.txt",
+    "fetched_at": "2026-12-12T16:23:31.687348+00:00",
+    "ok": true,
+    "chars": 9826,
+    "status": 200,
+    "final_url": "https://www.federalreserve.gov/faqs/currency_12773.htm",
+    "content_type": "text/html"
+  },
+  "https://www.uscurrency.gov/": {
+    "file": "pages/6e9ca1665724.txt",
+    "fetched_at": "2026-12-12T16:23:32.046661+00:00",
+    "ok": true,
+    "chars": 4709,
+    "status": 200,
+    "final_url": "https://www.uscurrency.gov/",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://www.bep.gov/currency/faqs": {
+    "file": "pages/33df89c1a0a4.txt",
+    "fetched_at": "2026-12-12T16:23:32.476654+00:00",
+    "ok": true,
+    "chars": 21921,
+    "status": 200,
+    "final_url": "https://www.bep.gov/currency/faqs",
+    "content_type": "text/html; charset=utf-8"
+  }
+}
