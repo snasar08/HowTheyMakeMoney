@@ -1,0 +1,148 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 323,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.64 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 6,
+   "frame": 338,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.19 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 7,
+   "frame": 383,
+   "detail": "his head box [-0.399, 0.028, 1.441, 0.89] is only 76% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 751,
+   "detail": "motion 0.074 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 768,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 795,
+   "detail": "wide cut: arms 0.105 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 10.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 16,
+   "frame": 795,
+   "detail": "shot 16 looks like shot 13: blurred-picture difference 29.8 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 17,
+   "frame": 821,
+   "detail": "shot 17 looks like shot 0: blurred-picture difference 30.1 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 35.2,
+  "hero_pct_median": 55.599999999999994,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 6,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     6,
+     15,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     7,
+     10,
+     11,
+     12,
+     13,
+     16,
+     17
+    ]
+   },
+   "autofix": [
+    "shot 7: repeated picture - moved to the zone 'press' of his world",
+    "shot 10: repeated picture - moved to the zone 'press' of his world",
+    "shot 11: repeated picture - moved to the zone 'gym' of his world",
+    "shot 12: repeated picture - moved to the zone 'gym' of his world",
+    "shot 13: repeated picture - moved to the zone 'locker' of his world",
+    "shot 16: repeated picture - moved to the zone 'field_corner' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 17: repeated picture - swing camera to the other side",
+    "shot 6: IDLE - not in the act_motion table: the take moved on to 1.9 s",
+    "shot 15: IDLE - not in the act_motion table: the take moved on to 3.7 s",
+    "shot 16: IDLE - not in the act_motion table: the take moved on to 6.9 s",
+    "shot 12: the fix is undone - it would break plan rule 'act_type_repeat' at shot 12",
+    "shot 10: the fix is undone - it would break plan rule 'look_repeat' at shot 11",
+    "shot 13: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 15: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 4: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 6: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 7: the fix is undone - it would break plan rule 'look_repeat' at shot 13",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 7: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 10: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 11: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 12: verified on a real render, candidate 1 kept (repeats nothing)",
+    "shot 13: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 16: verified on a real render, candidate 0 kept (still repeats: the best of 3)",
+    "shot 17: verified on a real render, candidate 0 kept (still repeats: the best of 1)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_cut": [
+     7
+    ],
+    "idle": [
+     6,
+     15,
+     16
+    ],
+    "repeated_shot": [
+     4,
+     16,
+     17
+    ]
+   }
+  }
+ ],
+ "quick": false
+}
