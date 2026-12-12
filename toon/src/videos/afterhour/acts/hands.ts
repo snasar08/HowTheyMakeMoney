@@ -767,20 +767,24 @@ const decorate: Body = (c, th, G, hero) => {
   const cher = new THREE.Group(); G.add(cher); const cb = mesh(new THREE.SphereGeometry(0.02, 14, 10), toonMat("#d81e3a"), 0, 0.02, 0); outline(cb, 0.003); cher.add(cb); const st = bx(cher, 0.003, 0.03, 0.003, "#3f7d2a", 0.006, 0.048, 0, 0); st.rotation.z = -0.3;
   const spk = sparks(G, new Vec(P.x, TY + 0.24, P.z), 9, c.seed, th.accent2);
   return (t) => {
-    const grow = sub === "frost" ? seg(t, 0.25, 2.3) : 1;
+    const grow = sub === "frost" ? seg(t, 0.25, 2.3) : sub === "ring" ? 0.3 : 1;      // ring: the first coil only (two low layers); peak: the finished swirl
     layers.forEach((m, i) => { const q = cl(grow * layers.length - i); m.visible = q > 0.02; m.scale.set(0.3 + 0.7 * q, Math.max(0.05, q), 0.3 + 0.7 * q); m.position.y = (i < 4 ? 0.098 + i * 0.022 : 0.184) - (1 - Math.max(0.05, q)) * 0.013; });
     let hp: THREE.Vector3, lp = new Vec(P.x - 0.095, TY + 0.055, P.z + 0.03);
-    bag.visible = sub === "frost"; shk.visible = sub === "sprinkle"; cher.visible = sub === "top";
+    bag.visible = sub === "frost" || sub === "ring" || sub === "peak"; bag.rotation.z = sub === "ring" ? -1.2 : -0.5; shk.visible = sub === "sprinkle"; cher.visible = sub === "top";
     if (sub === "frost") {
       const th_ = 1.0 + t * 7.5, tipP = new Vec(P.x + Math.cos(th_) * 0.03 * (1 - 0.6 * grow), TY + 0.11 + grow * 0.075, P.z + Math.sin(th_) * 0.03 * (1 - 0.6 * grow)), lift = seg(t, 2.3, 2.9);
       tipP.y += 0.06 * lift + 0.05 * (1 - seg(t, 0.0, 0.25)); bag.position.copy(tipP); hp = new Vec(tipP.x + 0.06, tipP.y + 0.1, tipP.z + 0.02);
+    } else if (sub === "ring") {      // H26: the bag lies low and circles the base, laying the first coil (a low, wide picture: the swirl is two layers high)
+      const a_ = 1.0 + t * 7.5, tipP = new Vec(P.x + Math.cos(a_) * 0.045, TY + 0.105 + 0.012 * Math.sin(t * 5), P.z + Math.sin(a_) * 0.045); bag.position.copy(tipP); hp = new Vec(tipP.x + 0.13, tipP.y + 0.05, tipP.z + 0.02);
+    } else if (sub === "peak") {      // H26: the swirl is finished; the bag lifts away and pulls the tip up to a peak (a tall picture)
+      const lf_ = seg(t, 0.2, 1.5), tipP = new Vec(P.x + 0.01 * Math.sin(t * 9) * (1 - lf_), TY + 0.186 + 0.09 * lf_, P.z); bag.position.copy(tipP); hp = new Vec(tipP.x + 0.06, tipP.y + 0.1, tipP.z + 0.02);
     } else if (sub === "sprinkle") {
       const sw = Math.sin(t * 14) * 0.012, tilt = seg(t, 0.1, 0.5);
       shk.position.set(P.x + 0.045 + sw, TY + 0.3, P.z); shk.rotation.z = 2.4 * tilt; hp = new Vec(P.x + 0.085 + sw, TY + 0.31, P.z);
       spr.forEach((s) => { const u = cl((t - s.t) / 0.45); s.m.visible = t > s.t - 0.05; s.m.position.set(mix(s.s[0], s.e[0], u), mix(s.s[1], s.e[1], u * u), mix(s.s[2], s.e[2], u)); s.m.rotation.y = u * 6; });
     } else {
-      const d = seg(t, 0.3, 1.6), ch = lerpV(new Vec(P.x + 0.16, TY + 0.3, P.z + 0.06), new Vec(P.x, TY + 0.222, P.z), d); ch.y += 0.05 * Math.sin(cl((t - 0.3) / 1.3) * PI) * (1 - d);
-      cher.position.copy(ch); hp = new Vec(ch.x + 0.03, ch.y + 0.07, ch.z + 0.02);
+      const d = seg(t, 0.3, 1.6), ch = lerpV(new Vec(P.x + 0.1, TY + 0.235, P.z + 0.04), new Vec(P.x, TY + 0.222, P.z), d); ch.y += 0.012 * Math.sin(cl((t - 0.3) / 1.3) * PI) * (1 - d);      // (H26: the cherry comes in low and level: the top step is a 29 cm picture at every frame, between the frosting (26 cm) and the sprinkles (33 cm), measured 31 / 34 / 38 cm when it dropped from 30 cm)
+      cher.position.copy(ch); hp = new Vec(ch.x + 0.022, ch.y + 0.05, ch.z + 0.01);      // (H26, cupcake260 shot 13 unsupported: the hand 4.04 cm from the cherry, the gate holds 4.00: the fingers close on the stem)
       if (t > 1.7) spk(t - 1.7);
     }
     if (sub !== "frost" && sub !== "top") { /* sprinkles are placed above */ } else { spr.forEach((s) => { s.m.visible = sub === "top"; s.m.position.set(s.e[0], s.e[1], s.e[2]); }); }
@@ -789,7 +793,9 @@ const decorate: Body = (c, th, G, hero) => {
 };
 
 /** plant (Dec 12, H25, a NEW topic: "plant a seed in a pot"; arg.sub): "soil" a trowel carries soil from an open sack into the pot (the soil level rises with every scoop), "seed" a fingertip pair drops one seed into a hole in the soil,
- *  "pat" a flat hand pats the soil down over the seed, "sprout" a green shoot with two leaves grows out of the soil while one hand holds the pot. The other hand steadies the pot by its rim. */
+ *  "pat" a flat hand pats the soil down over the seed, "sprout" a green shoot with two leaves grows out of the soil while one hand holds the pot. The other hand steadies the pot by its rim.
+ *  H26 (more distinct steps per line, each with its own object extent): "fill" the trowel tips its load into the pot from high above (no sack: a tall, narrow picture), "pot" both hands lift the pot and tip it toward the lens (a tilted, taller one), "press" a tamper on a handle presses the soil flat (a tall, thin one).
+ *  Only the "soil" step shows the sack (it is not part of the other steps' picture: the object box and the share of the frame are the pot's own). The work hand sits on the side of the pot AWAY from the lens, so it never covers the pot (probe: object_buried by a hand). */
 const plant: Body = (c, th, G, hero) => {
   const sub = subOf(c, "soil"), P = new Vec(0.0, TY, 0.6), pot = new THREE.Group(); pot.position.copy(P); G.add(pot);
   { const pm = toonMat("#a8431f"); pm.side = THREE.DoubleSide; const body = mesh(new THREE.CylinderGeometry(0.072, 0.052, 0.1, 28, 1, true), pm, 0, 0.05, 0); outline(body, 0.004); pot.add(body); } { const rim = mesh(new THREE.TorusGeometry(0.078, 0.01, 8, 28), toonMat("#bd5a30"), 0, 0.108, 0); rim.rotation.x = PI / 2; outline(rim, 0.003); pot.add(rim); } cy(pot, 0.05, 0.004, "#8a3515", 0, 0.004, 0, 0);
@@ -799,20 +805,28 @@ const plant: Body = (c, th, G, hero) => {
   const tw = new THREE.Group(); G.add(tw); bx(tw, 0.02, 0.02, 0.09, "#8a5a2b", 0, 0, 0.07, 0.003); const bl = bx(tw, 0.05, 0.008, 0.07, "#cfd4de", 0, 0.002, -0.01, 0.003); const load = bx(tw, 0.04, 0.012, 0.055, "#2a1a0f", 0, 0.012, -0.01, 0); const crumb = Array.from({ length: 6 }, (_, i) => { const m = bx(G, 0.008, 0.008, 0.008, "#2a1a0f", 0, 0, 0, 0); m.visible = false; m.userData.noBox = true; return m; });
   const spk = sparks(G, new Vec(P.x, TY + 0.25, P.z), 9, c.seed, th.accent2);
   const FULL = 0.088;
+  const tamp = new THREE.Group(); G.add(tamp); cy(tamp, 0.012, 0.24, "#8a5a2b", 0, 0.15, 0, 0.003); cy(tamp, 0.05, 0.014, "#cfd4de", 0, 0.012, 0, 0.003); tamp.visible = false;
+  const cp_ = (c.arg as { cam?: number[][] } | undefined)?.cam, sgn = cp_ && cp_[0] && cp_[0][2] > P.z + 0.05 ? -1 : 1;      // the lens stands in front of the pot (z beyond it): the hand works from behind it
+  sack.visible = sub === "soil";
   return (t) => {
-    let lvl = sub === "soil" ? 0.02 : FULL, hp: THREE.Vector3 = new Vec(P.x + 0.14, TY + 0.2, P.z), lp = new Vec(P.x - 0.1, TY + 0.07, P.z + 0.02);
-    tw.visible = sub === "soil"; seed.visible = sub === "seed" || sub === "pat"; hole.visible = sub === "seed"; stem.visible = lf[0].visible = lf[1].visible = sub === "sprout"; crumb.forEach((m) => (m.visible = false));
-    if (sub === "soil") {
-      const cyc = 0.85, n = Math.floor(t / cyc), u = (t % cyc) / cyc, scoops = Math.min(3, n + (u > 0.55 ? 1 : 0)); lvl = 0.03 + (FULL - 0.03) * (scoops / 3);
-      const sk = new Vec(sack.position.x - 0.02, TY + 0.125, sack.position.z), pp = new Vec(P.x + 0.03, TY + 0.17, P.z), q = u < 0.4 ? seg(u, 0.0, 0.4) : u < 0.55 ? 1 : 1 - seg(u, 0.55, 1.0), pos = lerpV(sk, pp, q);
-      pos.y += 0.04 * Math.sin(q * PI); tw.position.copy(pos); tw.rotation.z = 0; tw.rotation.x = u >= 0.4 && u < 0.6 ? -0.9 * Math.sin(cl((u - 0.4) / 0.2) * PI) : 0.12; tw.rotation.y = -0.3 * q; load.visible = u < 0.48 && n < 3;
+    let lvl = sub === "soil" || sub === "fill" ? 0.02 : sub === "pot" ? FULL * 0.5 : FULL, hp: THREE.Vector3 = new Vec(P.x + 0.14, TY + 0.2, P.z), lp = new Vec(P.x - 0.1, TY + 0.07, P.z + 0.02);
+    tw.visible = sub === "soil" || sub === "fill"; seed.visible = sub === "seed" || sub === "pat"; hole.visible = sub === "seed"; stem.visible = lf[0].visible = lf[1].visible = sub === "sprout"; crumb.forEach((m) => (m.visible = false));
+    pot.position.set(P.x, TY, P.z); pot.rotation.set(0, 0, 0);
+    if (sub === "soil" || sub === "fill") {
+      const hi = sub === "fill", cyc = 0.85, n = Math.floor(t / cyc), u = (t % cyc) / cyc, scoops = Math.min(3, n + (u > 0.55 ? 1 : 0)); lvl = 0.03 + (FULL - 0.03) * (scoops / 3);
+      const sk = hi ? new Vec(P.x + 0.14, TY + 0.2, P.z - 0.02) : new Vec(sack.position.x - 0.02, TY + 0.125, sack.position.z), pp = new Vec(P.x + 0.03, hi ? TY + 0.25 : TY + 0.17, P.z), q = u < 0.4 ? seg(u, 0.0, 0.4) : u < 0.55 ? 1 : 1 - seg(u, 0.55, 1.0), pos = lerpV(sk, pp, q);
+      pos.y += 0.04 * Math.sin(q * PI); tw.position.copy(pos); tw.rotation.z = 0; tw.rotation.x = u >= 0.4 && u < 0.6 ? -0.9 * Math.sin(cl((u - 0.4) / 0.2) * PI) : 0.12; tw.rotation.y = -0.3 * q + (sgn < 0 ? PI : 0); load.visible = u < 0.48 && n < 3;
       if (u > 0.42 && u < 0.6 && n < 3) crumb.forEach((m, i) => { const w = cl((u - 0.42 - i * 0.01) / 0.14); m.visible = w > 0 && w < 1; m.position.set(P.x + 0.03 + (i - 2.5) * 0.008, TY + 0.15 - w * (0.15 - lvl - 0.01), P.z + (i % 2 - 0.5) * 0.015); });
-      hp = new Vec(pos.x + 0.02, pos.y + 0.07, pos.z + 0.1);
+      hp = new Vec(pos.x + 0.02, pos.y + 0.07, pos.z + 0.1 * sgn);
+    } else if (sub === "pot") {      // H26: both hands lift the pot a hand's width and tip its mouth toward the lens to show the soil (a taller box than the upright pot)
+      const rs = 0.07 * seg(t, 0.15, 0.9); pot.position.set(P.x, TY + rs, P.z); pot.rotation.x = -sgn * 0.7 * seg(t, 0.3, 1.2); lp = new Vec(P.x - 0.1, TY + rs + 0.06, P.z + 0.01); hp = new Vec(P.x + 0.1, TY + rs + 0.06, P.z + 0.01);
+    } else if (sub === "press") {      // H26: a tamper presses the soil flat (down, up, down), the other hand steadies the pot
+      const pt = (t - 0.3) / 0.7, k = pt > 0 && pt < 3 ? Math.abs(Math.sin(pt * PI)) : 0; lvl = FULL - 0.012 * k; seed.visible = false; tamp.visible = true; const ty = TY + 0.012 + lvl + 0.007 + 0.07 * (1 - k); tamp.position.set(P.x, ty, P.z); hp = new Vec(P.x, ty + 0.21, P.z + 0.02 * sgn);
     } else if (sub === "seed") {
       const a = seg(t, 0.2, 0.9), d = seg(t, 1.1, 1.35), sx = mix(P.x + 0.15, P.x, a), sy = mix(TY + 0.24, TY + 0.2, a) - d * (0.2 - lvl - 0.012);
-      seed.position.set(sx - P.x, sy - TY, 0); seed.position.z = mix(0.04, 0, a); hp = new Vec(sx + 0.02, Math.max(sy, TY + lvl + 0.03) + 0.03, P.z + 0.02 + seed.position.z); if (t > 1.5) hp = lerpV(hp, new Vec(P.x + 0.17, TY + 0.25, P.z), seg(t, 1.5, 2.1)); if (t > 1.2) spk(t - 1.3);
+      seed.position.set(sx - P.x, sy - TY, 0); seed.position.z = mix(0.04, 0, a); hp = new Vec(sx + 0.02, Math.max(sy, TY + lvl + 0.03) + 0.03, P.z + 0.02 + seed.position.z); if (t > 1.5) hp = lerpV(hp, new Vec(P.x + 0.1, TY + 0.15, P.z), seg(t, 1.5, 2.1));      // (H26, plant261 idle_hands on the seed result: the hand left 10 cm from the pot; it stays at the rim) if (t > 1.2) spk(t - 1.3);
     } else if (sub === "pat") {
-      const pt = (t - 0.3) / 0.55, k = pt > 0 && pt < 3 ? Math.abs(Math.sin(pt * PI)) : 0; lvl = FULL - 0.012 * k; seed.visible = false; hp = new Vec(P.x + 0.01, TY + lvl + 0.03 + 0.1 * (1 - k), P.z + 0.01);
+      const pt = (t - 0.3) / 0.55, k = pt > 0 && pt < 3 ? Math.abs(Math.sin(pt * PI)) : 0; lvl = FULL - 0.012 * k; seed.visible = false; hp = new Vec(P.x + 0.01, TY + lvl + 0.03 + 0.1 * (1 - k), P.z + 0.07 * sgn);
     } else {
       const g = seg(t, 0.3, 2.2), h = 0.003 + 0.09 * g; stem.scale.y = h; stem.position.y = 0.1 + h / 2;
       lf.forEach((m) => { const s = m.userData.s as number, q = seg(t, 1.0, 2.3); m.visible = q > 0.02; m.scale.set(q, 0.18 * q, 0.55 * q); m.position.set(s * 0.028 * q, 0.1 + h - 0.004, 0); m.rotation.z = s * -0.35; }); if (t > 1.6) spk(t - 1.7);
@@ -1076,7 +1090,7 @@ const make = (name: string, mid: boolean): ActDef => ({ pose: "stand", view: mid
   if (th.noextra) { let top: THREE.Object3D = c.root; while (top.parent) top = top.parent; top.traverse((q) => { if (q.userData.extra) q.visible = false; }); }      // Dec 10 (hands2e shot 8 / hands3e shot 13: noextra only hid the checkout queue, a room person of the place stayed cut at the frame edge): arg.noextra hides EVERY background person of the scene, the room keeps its furniture
   const tickAt = (t: number) => {
     const tt = t + t0;
-    const sl = 1 - seg(tt, 0.0, 0.42);
+    const sl = 1 - seg(tt, 0.0, insert ? 0.18 : 0.42);   // Dec 12 (H26, plant261 shot 4 unsupported: the sack 5 cm up at the first gate frame, 0.2 s in): an insert has settled on the table by 0.18 s, before the earliest gate frame, so no loose part hangs over the table while another is in a hand
     if (insert) entry.position.set(base.x, base.y + 0.1 * sl, base.z);   // an insert is framed on its object: it settles onto the table from just above (never arrives from outside the frame)
     else entry.position.set(base.x + 0.9 * sl, base.y, base.z + 0.35 * sl);
     if (numS) numS.scale.setScalar(Math.max(0.001, seg(tt, 0.5, 0.8) * (1 + 0.15 * Math.sin(cl((tt - 0.8) * 3) * PI))));

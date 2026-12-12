@@ -75,10 +75,10 @@ def test_the_new_decorate_and_plant_acts_are_known_to_the_planner():
 
 
 def test_a_line_that_names_no_single_step_may_show_any_step():
-    assert hands.subs_for("decorate", "Decorate a cupcake in four easy steps.") == ["frost", "sprinkle", "top"]
+    assert hands.subs_for("decorate", "Decorate a cupcake in four easy steps.") == ["frost", "ring", "peak", "sprinkle", "top"]      # H26: three frosting steps
     assert hands.subs_for("decorate", "Now shake colourful sprinkles over the swirl.") == ["sprinkle"]
-    assert hands.subs_for("plant", "Then scoop soft soil into the pot with a trowel.") == ["soil"]  # (scoop)
-    assert hands.subs_for("plant", "Make a new plant in four easy steps.") == ["soil", "seed", "pat", "sprout"]
+    assert hands.subs_for("plant", "Then scoop soft soil into the pot with a trowel.") == ["soil", "fill", "pot"]  # (scoop: H26 three steps)
+    assert hands.subs_for("plant", "Make a new plant in four easy steps.") == ["soil", "fill", "pot", "seed", "press", "pat", "sprout"]
 
 
 def test_the_two_new_topics_plan_clean_and_show_every_step():

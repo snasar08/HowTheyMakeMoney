@@ -656,6 +656,7 @@ def hands_problems(shots: list) -> list[str]:
     last_type: tuple | None = None
     ins_full: dict = {}
     mid_poses: dict = {}
+    ins_steps: dict = {}
     for i, s in enumerate(shots):
         k = str((s.get("act") or {}).get("kind") or "")
         v = s.get("view")
@@ -679,6 +680,12 @@ def hands_problems(shots: list) -> list[str]:
         if pic in seen_pairs:
             out.append(f"shot {i}: the same picture ({k} / {v}) as shot {seen_pairs[pic]}")
         seen_pairs[pic] = i
+        if not k.endswith("_mid") and SUBS.get(k[len(ACT_PREFIX):]) and (s["act"].get("arg") or {}).get("sub"):      # H26: a line's insert count may not exceed its step's distinct hand steps (the gate's repeated_shot "same object": cupcake260 shots 4/6/8 showed ONE frost step three times)
+            ar_i = s["act"].get("arg") or {}
+            kk_ = (k, str(ar_i.get("sub")), "" if k[len(ACT_PREFIX):] in ONCE_PER_REEL else str(ar_i.get("line") or ""), str(ar_i.get("pkg") or ""), str(ar_i.get("vessel") or ""), str(ar_i.get("target") or ""))
+            if kk_ in ins_steps:
+                out.append(f"shot {i}: step_repeat: the insert shows the hand step {kk_[1]} of {k} again (shot {ins_steps[kk_]}): give the line more distinct hand steps (acts/hands.ts + SUBS) or fewer pieces")
+            ins_steps.setdefault(kk_, i)
         if v in MID_VIEWS and not k.startswith("hand_throw"):
             sp = str((s["act"].get("arg") or {}).get("spot") or "table")
             spots_run = (spots_run + [sp])[-(SPOT_RUN_MAX + 1):]
@@ -752,19 +759,19 @@ def ins_spread(v: str, hist: list) -> float:
 
 
 INS_OFF_SUB = {("open", "lid"): 0.9}                                                               # Dec 10 (tea14 shot 6, obj_small in EVERY round): the lid insert started on the CLOSED box (0.26 m tall) that grows to 0.73 m once the lid is up (acts/hands.ts open: lid 0.45-1.25 s), so the fit could not keep both states >= 15% inside the frame margin; it starts with the lid already lifting (the box then barely changes size)
-INS_PHASE = {"decorate": (0.6, 3), "plant": (0.6, 3), "blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.6, 4), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
+INS_PHASE = {"decorate": (0.6, 3), "plant": (0.6, 3), "blend": (0.6, 3), "throw": (0.5, 3), "fold": (0.9, 3), "stack": (0.55, 4), "cook": (0.6, 4), "hide": (0.5, 3), "tap": (0.4, 3), "press": (0.4, 3)}      # H26 (fortune232 shot 9 vs 5, object-crop SSIM 0.66: the 3 corner-fold inserts at 0 / 0.6 / 1.2 s all show a half-folded sheet): fold phases are 0.9 s apart (0 / 0.9 / 1.8). # Dec 12 (H22, paperplane226 / grilledcheese227: 3-7 inserts of one object showed the same (height, width) = repeated_shot "same object"): the 2nd, 3rd ... insert of the SAME object starts at another PHASE of the act (step seconds, phases before it wraps): another pose of the object, another extent. No step with its own hand steps (SUBS) needs it
 INS_OFF = {"pour": 0.6}                                                                             # seconds into the act an insert of this step starts (acts/hands.ts pour: tilt 0.15-1.1 s, stream from ~0.7 s)
-SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"], "decorate": ["frost", "sprinkle", "top"], "plant": ["soil", "seed", "pat", "sprout"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
-SUB_NEEDS = {("decorate", "frost"): r"frost|icing|pipe|spread", ("decorate", "sprinkle"): r"sprinkle|shake|candy|colourful|colorful", ("decorate", "top"): r"cherry|\btop\b|berry",
-             ("plant", "soil"): r"scoop|fill|trowel|dirt", ("plant", "seed"): r"poke|drop|hole", ("plant", "pat"): r"\bpat\b|cover|press|tuck", ("plant", "sprout"): r"grow|sprout|wait|watch|shoot",
+SUBS = {"serve": ["lift", "dunk", "stir", "sip", "hold", "straw", "wrap"], "open": ["lid", "bag"], "pour": ["tilt", "cup", "jug"], "write": ["write", "time"], "decorate": ["frost", "ring", "peak", "sprinkle", "top"], "plant": ["soil", "fill", "pot", "seed", "press", "pat", "sprout"]}      # Dec 9: each insert of one line shows a DIFFERENT hand step (acts/hands.ts arg.sub): lift the cup by its handle while the other hand holds the saucer / dunk the tea bag by its string / stir with a spoon; lid / bag out of the box; kettle tilt / the cup filling; write / set the timer
+SUB_NEEDS = {("decorate", "frost"): r"frost|icing|pipe|spread", ("decorate", "ring"): r"frost|icing|pipe|spread", ("decorate", "peak"): r"frost|icing|pipe|spread", ("decorate", "sprinkle"): r"sprinkle|shake|candy|colourful|colorful", ("decorate", "top"): r"cherry|\btop\b|berry",
+             ("plant", "soil"): r"scoop|fill|trowel|dirt", ("plant", "fill"): r"scoop|fill|trowel|dirt", ("plant", "pot"): r"scoop|fill|trowel|dirt", ("plant", "seed"): r"poke|drop|hole", ("plant", "pat"): r"\bpat\b|cover|press|tuck", ("plant", "press"): r"\bpat\b|cover|press|tuck", ("plant", "sprout"): r"grow|sprout|wait|watch|shoot",
              ("serve", "dunk"): r"\btea", ("open", "bag"): r"tea ?bag", ("write", "time"): r"\btimer|\bminutes?|steep|\btime\b"}   # Dec 10 (hands3 hot chocolate): a hand step belongs to ITS thing: the tea bag dunk only when the line is about tea, the timer only when it is about time (tea17: every serve line got a tea-bag dunk)
-ONCE_PER_REEL = ("serve",)
+ONCE_PER_REEL = ("serve", "decorate", "plant")      # H26 (cupcake260 / plant261: intro + closing lines name no step, so every hand step was shown again by them: 6 + 4 repeated_shot): a hand step is shown by ONE insert per reel; the next piece of a step with no unused hand step is a result shot (the hero at the counter), never the same object again
 SUB_VESSEL = {("serve", "straw"): ("glass",), ("serve", "wrap"): ("mug", "cup")}   # Dec 11 (hands2j / hands3j: three serve inserts on a glass / mug showed lift / lift / hold, the same object): a serve line always serves a drink, so stir + sip need no word of their own any more (the picture of the step is what varies); two new hand steps: a straw sip close-up (a glass: a straw has no place in a mug) and both hands wrapped round a steaming mug / cup (a glass has no steam)
 MID_SUB = {"time": "write", "cup": "tilt", "jug": "tilt"}                                                      # the wider result shot of a line shows the main step (pouring, writing), not the close detail
 MID_VERB = [("stir", r"stir|swirl|whisk|mix|blend"), ("sip", r"sip|drink|taste|gulp|enjoy|slurp"), ("dunk", r"dunk|dip|steep|brew"), ("straw", r"straw"), ("wrap", r"warm up your|cosy|cozy|cuddle|hug|wrap"), ("lift", r"lift|raise|pick up|carry|serve|hand over|present"), ("hold", r"hold|keep|rest")]      # Dec 11 (H11, cocoa230: six serve mids all "lift", him holding the same mug): the hand step a line's verb names
 MID_NEUTRAL = ("lift", "hold", "wrap")                                      # steps that fit any line (the verb-specific ones, stir / sip / dunk / straw, only where the line names them)
 LINE_MID_MAX = {"serve": 3, "open": 2}                                      # Dec 11 (H11): a line gets at most this many hero mids of an act whose mid pose changes with the step (a mid shows ONE step of the line; cocoa230: 4 + 6 serve mids of two lines, him holding the same mug); the other acts have one pose per mid, their variety is the camera
-MID_POSE_KINDS = ("serve", "open")                                          # the acts whose mid pose changes with arg.sub (a pour mid has one pose: its variety is the camera)
+MID_POSE_KINDS = ("serve", "open", "decorate", "plant")                                          # the acts whose mid pose changes with arg.sub (a pour mid has one pose: its variety is the camera)
 
 
 def mid_sub(subs: list, line: str, hist: list) -> str:
@@ -832,7 +839,9 @@ def pick_ins_slot(step: str, view: str, hist: list, seen: list, lay_hist: list) 
     side = cam_side(view)
     pool = STEP_SPOTS.get(step) or list(SPOT_AT)
     prev = hist[-1] if hist else None
+    from . import hands_obj
     slots = [(sp, lay) for sp in SPOT_AT for lay in [1, 2, 0, 3] if sp != prev or len(SPOT_AT) < 2]
+    slots = [sl for sl in slots if not hands_obj.near_bad(view, sl[0])] or slots      # H26 (cupcake260 shot 6: a new brand has no calibrated look, so this fallback picked acthIx + counter, which the table knows shows a box 1 m from the lens, near_intrusion): the measured near-lens places are skipped here too
     def cost(sl):
         sp, lay = sl
         cls = LAY_CLASS[lay]
@@ -1188,7 +1197,22 @@ def sig_target(bk: str, arg: dict) -> str:
     return str(arg.get("vessel") or "") if bk == "serve" else str(arg.get("target") or "")
 
 
-def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list, phase_used: dict | None = None):
+def named_subs(shots: list) -> set:
+    """H26: the (act, hand step) pairs that SOME line of the reel names (SUB_NEEDS matches its text): those steps belong to that line's inserts. A line that names no step (an intro / closing line) may not take them (cupcake260: the intro took frost + ring, so the frosting line, which can only show frost steps, had one left for three inserts)."""
+    out = set()
+    for sh in shots:
+        k = str((sh.get("act") or {}).get("kind") or "")
+        if not k.startswith(ACT_PREFIX):
+            continue
+        bk, arg = k[len(ACT_PREFIX):].replace("_mid", ""), (sh["act"].get("arg") or {})
+        txt = (str(arg.get("line") or "") + " " + str(arg.get("obj") or "")).lower()
+        for x in SUBS.get(bk) or []:
+            if SUB_NEEDS.get((bk, x)) and re.search(SUB_NEEDS[(bk, x)], txt):
+                out.add((bk, x))
+    return out
+
+
+def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_sigs: list, phase_used: dict | None = None, named: set | None = None):
     """The hand step of an insert piece (Dec 10, hands2b / hands3b): the steps of the line not shown yet first, then those no other line showed; of those, the ones whose OBJECT (hands_obj.sig, measured: height + width) no earlier insert of this act showed
     (the gate's repeated_objects: the same height within 5% and about the same width = the same object). Returns the step, None when nothing is measured (the old order applies) or False when every step would repeat an object: the piece then becomes a
     result shot (the hero does the act at the counter), another kind of picture, never the same object again."""
@@ -1196,6 +1220,10 @@ def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_s
     bk = base[len(ACT_PREFIX):]
     txt = (str(arg.get("line") or "") + " " + str(arg.get("obj") or "")).lower()
     subs = subs_for(bk, txt, str(arg.get("vessel") or ""))
+    if named and subs[0] and bk in ONCE_PER_REEL and not any(SUB_NEEDS.get((bk, x)) and re.search(SUB_NEEDS[(bk, x)], txt) for x in SUBS.get(bk) or []):
+        subs = [x for x in subs if (bk, x) not in named]      # H26: a line that names no step may only show steps no other line names
+        if not subs:
+            return False
     if not subs[0]:
         # Dec 12 (H24, smoothie231 shot 12 / grilledcheese227 shots 15 + 20: "same object" with no hand step to change): an act without hand steps shows its object in INS_PHASE distinct states (pose = measured extent); a further insert of the same object can only repeat one of them,
         # so it is the hero at the counter (a result shot) or joins the shot before it, never the same object again
@@ -1211,7 +1239,9 @@ def pick_insert_sub(base: str, arg: dict, line_subs: dict, reel_subs: set, ins_s
     pk, tg = str(arg.get("pkg") or ""), sig_target(bk, arg)
     sg = {x: hands_obj.sig(bk, x, pk, tg) for x in subs}
     if not any(sg.values()):
-        return order[0] if bk in ONCE_PER_REEL and order else None
+        if not order:      # H26 (cupcake260 shots 4/6/8: three inserts of one line, ONE hand step, 6 repeated_shot): nothing measured means no opinion on SIZES, but a hand step is never shown twice inside one line: every step of the line is used up, so the piece is a result shot (a line's insert count may not exceed its step's distinct hand steps)
+            return False
+        return order[0] if bk in ONCE_PER_REEL else None
     free = [x for x in order if not any(hands_obj.clash(sg[x], q) for kk, q in ins_sigs if kk == bk)]
     if free:
         return free[0]
@@ -1241,6 +1271,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
     lastv, used, count, seen_n, prev_mid, prev_ins, n_ins, mid_hist, ins_cams, ins_objs = [], set(), {}, [], None, None, 0, [], [], []
     mid_spots, ins_spots, lay_hist, surf_hist = [], [], [], []
     from . import hands_obj
+    named_ = named_subs(shots)
     phase_used: dict = {}      # H24: (act, object) -> inserts planned without a hand step (each takes one phase of the act, INS_PHASE)
     ins_sigs, mid_used = [], []                                                                     # Dec 10: (act, (height, width)) of every planned insert's object, the cameras of the mids so far
     ins_seen, ins_sp_surf, ins_sp_bg = [], [], []
@@ -1288,7 +1319,7 @@ def _ah_hands(shots: list, plan: dict, cap: int | None = None) -> None:
                 result = False
             sub_pre = None
             if not result and base != "hand_throw":      # Dec 10 (hands2b / hands3b, repeated_shot "same object"): pick this insert's hand step NOW, against the objects the earlier inserts showed (hands_obj.sig: measured by the real renderer)
-                sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs, phase_used)
+                sub_pre = pick_insert_sub(base, a.get("arg") or {}, line_subs, reel_subs, ins_sigs, phase_used, named_)
                 if sub_pre is False and capped:      # no mid slot left and no new hand step to show: the piece joins the shot before it (that shot runs on), never a repeated picture
                     drops.append(idx)
                     continue
