@@ -1,0 +1,233 @@
+[toon] director: script, 5 sentences
+[plan] content/scripts/260-hands-decorate-cupcake.json: planned with the current planner (16 shots)
+[plan] 0 plan-rule fails 
+[budget] plan done: 15 s of 3000 s
+planpix 8 frames: bundle 36.2s, page+frames 137.5s
+planpix 12 frames: bundle 33.8s, page+frames 162.5s
+planpix 12 frames: bundle 39.1s, page+frames 163.9s
+[plan_pix] 16 of 16 shots drawn in 203.8 s: plan-time fails [(1, 'hands_unlevel'), (2, 'arm_floating'), (2, 'idle_hands'), (2, 'obj_small'), (2, 'object_cut'), (2, 'product_generic'), (2, 'unsupported'), (3, 'hands_unlevel'), (4, 'idle_hands'), (4, 'obj_small'), (4, 'object_cut'), (4, 'product_generic'), (4, 'repeated_object'), (5, 'hands_unlevel'), (5, 'object_buried'), (6, 'repeated_shot'), (7, 'hands_unlevel'), (8, 'idle_hands'), (8, 'near_intrusion'), (8, 'obj_occluded'), (8, 'object_cut'), (8, 'repeated_object'), (8, 'unsupported'), (9, 'hands_unlevel'), (9, 'result_invisible'), (10, 'arm_floating'), (10, 'idle_hands'), (10, 'near_intrusion'), (10, 'object_cut'), (10, 'repeated_object'), (10, 'unsupported'), (11, 'hands_unlevel'), (11, 'result_invisible'), (12, 'repeated_object'), (12, 'repeated_shot'), (13, 'hands_unlevel'), (13, 'result_invisible'), (14, 'idle_hands'), (14, 'near_intrusion'), (14, 'repeated_object'), (14, 'repeated_shot'), (14, 'unsupported'), (15, 'hands_unlevel')]
+planpix 36 frames: bundle 1.1s, page+frames 493.0s
+planpix 36 frames: bundle 1.1s, page+frames 496.6s
+planpix 36 frames: bundle 1.1s, page+frames 519.3s
+planpix 32 frames: bundle 1.7s, page+frames 309.0s
+planpix 36 frames: bundle 1.7s, page+frames 324.0s
+[plan_pix] repair pass 0: targets [4, 5, 6, 8, 10, 12, 14, 2, 0, 3, 1] (7 failing), 88 candidates asked, 88 drawn, plan fails 12 (8 a shot, est 714 s of 1176 s)
+[plan_pix] pass 0: repaired [10, 14]; plan fails now [(4, 'repeated_object'), (5, 'object_buried'), (6, 'repeated_shot'), (8, 'near_intrusion'), (8, 'repeated_object'), (10, 'repeated_object'), (12, 'repeated_object'), (12, 'repeated_shot'), (14, 'repeated_object')]
+planpix 32 frames: bundle 1.1s, page+frames 430.8s
+planpix 36 frames: bundle 1.1s, page+frames 481.8s
+planpix 36 frames: bundle 1.1s, page+frames 483.8s
+[plan_pix] repair pass 1: targets [4, 5, 6, 8, 10, 12, 14, 2, 0, 3, 1] (7 failing), 52 candidates asked, 52 drawn, plan fails 9 (4 a shot, est 357 s of 342 s)
+[plan_pix] pass 1: repaired [10, 14]; plan fails now [(4, 'repeated_object'), (5, 'object_buried'), (6, 'repeated_shot'), (8, 'near_intrusion'), (8, 'repeated_object'), (10, 'repeated_object'), (12, 'repeated_object'), (12, 'repeated_shot'), (14, 'repeated_object')]
+[budget] plan_pix done: 1542 s of 3000 s
+bundle 6.8s
+bundle 7.1s
+bundle 8.0s
+still 17 29.6s
+still 13 29.8s
+still 30 34.3s
+still 43 31.3s
+still 34 34.9s
+still 79 34.9s
+still 70 32.3s
+still 60 36.4s
+still 129 33.9s
+still 95 32.8s
+still 88 31.6s
+still 178 34.1s
+still 135 26.1s
+still 116 27.6s
+still 184 24.0s
+still 141 20.8s
+bundle 7.3s
+bundle 7.3s
+bundle 7.4s
+still 17 32.5s
+still 17 34.8s
+still 17 35.9s
+still 46 33.8s
+still 46 33.8s
+still 46 36.0s
+still 75 33.9s
+still 75 33.9s
+still 75 35.4s
+still 104 30.7s
+still 104 32.2s
+still 104 35.0s
+still 133 33.2s
+still 133 32.4s
+still 133 32.9s
+still 162 33.9s
+still 162 35.1s
+still 162 32.7s
+bundle 9.9s
+bundle 7.5s
+bundle 8.4s
+still 30 31.2s
+still 30 32.4s
+still 30 37.4s
+still 80 33.5s
+still 80 32.3s
+still 80 39.7s
+still 130 36.3s
+still 130 31.5s
+still 130 35.2s
+still 180 36.0s
+still 180 34.6s
+still 180 36.1s
+still 230 30.7s
+still 230 32.2s
+still 230 32.2s
+still 280 33.0s
+still 280 34.7s
+still 280 24.9s
+bundle 7.3s
+bundle 7.6s
+bundle 7.9s
+still 17 32.3s
+still 17 36.6s
+still 17 38.0s
+still 46 31.1s
+still 46 38.3s
+still 46 40.4s
+still 75 30.5s
+still 75 35.8s
+still 75 35.1s
+still 104 32.5s
+still 104 35.6s
+still 104 37.1s
+still 133 34.0s
+still 133 38.0s
+still 133 36.8s
+still 162 34.5s
+bundle 10.6s
+still 162 31.4s
+still 162 31.9s
+still 30 20.4s
+still 80 13.9s
+bundle 4.2s
+still 18 12.7s
+[shot_search] round 0: 16 candidates (16 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 12, 14]
+[shot_search] round 1: 36 candidates (52 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 12, 14]
+[shot_search] round 2: 26 candidates (72 rendered, 0 cached, 0 failed), unresolved [4, 6, 8, 10, 12, 14]
+[shot_search] replan 0 skipped: no repeated MID to forbid: the unresolved shots are 4 (insert/decorate), 6 (insert/decorate), 8 (insert/decorate), 10 (insert/decorate), 12 (insert/decorate), 14 (insert/decorate)
+[shot_search] {"changed": [6], "unresolved": [4, 6, 8, 10, 12, 14], "rounds": 3, "stopped": "deadline in round 2: 26 of 36 candidates affordable", "renders": 73, "cached": 0, "failed": 0, "skipped": 9, "seconds": 890.8, "per_still": 34.5}
+[budget] search done: 2432 s of 3000 s
+bundle 4.2s
+still 5 11.6s
+still 13 11.7s
+still 27 13.0s
+still 34 12.9s
+still 49 13.7s
+still 60 13.8s
+still 79 12.8s
+still 88 12.6s
+still 106 15.0s
+still 116 14.9s
+still 133 13.9s
+still 141 14.3s
+still 158 13.0s
+still 168 13.1s
+still 186 12.4s
+still 194 12.8s
+still 211 12.1s
+still 221 12.1s
+still 238 13.1s
+still 246 13.2s
+still 268 12.5s
+still 286 12.3s
+still 318 13.3s
+still 335 13.3s
+still 367 13.8s
+still 385 14.1s
+still 417 13.7s
+still 434 13.5s
+still 466 12.7s
+still 484 13.0s
+still 516 12.9s
+still 533 13.0s
+[gates] deadline before autofix round 1 (82 s left, a round takes 425 s)
+[budget] gate done: 2858 s of 3000 s
+{
+ "ok": false,
+ "quick": false,
+ "stills": 32,
+ "fails": [
+  {
+   "rule": "forearm_long",
+   "shot": 4,
+   "frame": 106,
+   "detail": "a forearm shows 1.7 x the hand's size on screen (16% of the frame height; > 1.6)"
+  },
+  {
+   "rule": "unsupported",
+   "shot": 13,
+   "frame": 417,
+   "detail": "floating in mid-air, neither held nor resting: part#3 base 0.44 m over the table, nearest hand 4 cm"
+  },
+  {
+   "rule": "obj_occluded",
+   "shot": 13,
+   "frame": 417,
+   "detail": [
+    {
+     "name": "CylinderGeometry",
+     "area": 0.235
+    },
+    {
+     "name": "CylinderGeometry",
+     "area": 0.235
+    }
+   ]
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 106,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.258 / 0.254 m, width 0.18 / 0.15 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 6,
+   "frame": 158,
+   "detail": "insert shows the same object as the earlier insert of shot 0 (height 0.258 / 0.254 m, width 0.18 / 0.15 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 211,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.315 / 0.328 m, width 0.16 / 0.14 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 268,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.328 / 0.328 m, width 0.14 / 0.14 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 367,
+   "detail": "insert shows the same object as the earlier insert of shot 2 (height 0.344 / 0.328 m, width 0.17 / 0.14 m): show another object or another hand step"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 14,
+   "frame": 466,
+   "detail": "insert shows the same object as the earlier insert of shot 8 (height 0.307 / 0.315 m, width 0.18 / 0.16 m): show another object or another hand step"
+  }
+ ],
+ "summary": {
+  "frames": 32,
+  "shots": 16,
+  "hero_pct_min": null,
+  "hero_pct_median": null,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.012,
+  "hands_fails": 9,
+  "jersey_colour_warnings": 0
+ }
+}
