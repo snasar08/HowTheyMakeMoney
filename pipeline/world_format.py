@@ -435,9 +435,15 @@ PROP_CM = {"brick": 3.2, "can": 12.0, "donut": 10.0, "candy": 3.0, "cookie": 8.0
 SMALL_PICS = {"line"}      # pictures whose insert is ONE item of the row held in both hands (worldpic.ts Piece.grip)
 
 
+HANDS_PICS = {"pile", "stack"}      # Dec 12 (w33, SCALE VARIETY: W32 table, three medium shots of one man at ONE set piece cannot all differ enough): the set pieces whose work is the story's prop moving between his hands (cans / bricks / candy); a thing:* piece works it beside the named thing. Their insert is the hands LIFTING ONE item of that prop (worldpic.ts makePiece: a generic grip), a different shot TYPE (insert) from the wide and the act: the gate's similar_shot / repeated_shot never pair an insert with an act
+
+
 def insert_cm(ln: dict, prop: str):
-    """real size (cm) of the object an insert on this line would show in the hero's hands, or None (the object is big: no insert)"""
-    return PROP_CM.get(prop, 10.0) if ln.get("pic") in SMALL_PICS else None
+    """real size (cm) of the object an insert on this line would show in the hero's hands, or None (the line has no hand work: orbit / earth / a distance line)"""
+    pic = str(ln.get("pic", ""))
+    if pic in SMALL_PICS or pic in HANDS_PICS or (pic.startswith("thing:") and not ln.get("meas")):
+        return PROP_CM.get(prop, 10.0)
+    return None
 
 
 def insert_ok(ln: dict, prop: str) -> bool:
@@ -557,8 +563,8 @@ def lint_world(script: dict) -> list:
     return errs
 
 
-KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "act"]}      # a line whose object is small (insert_ok)
-KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"]}      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
+KIND_CYCLE = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "insert"], 4: ["wide", "act", "insert", "wide"]}      # a line with hand work (insert_ok). Dec 12 (w33): the 4th cut is the wide again (scale variety wide -> hands -> reaction/wide, never act, insert, act on one set piece: the two acts of a pile / tower line were the similar_shot fails)
+KIND_CYCLE_BIG = {1: ["act"], 2: ["wide", "act"], 3: ["wide", "act", "act"], 4: ["wide", "act", "act", "wide"]}      # lines with no hand work (earth, ringearth, a distance line): the hero acts beside it from two sides      # round 7: a big payoff object: no forearm insert, the hero acts beside it from two sides
 TAIL = 17      # frames: the camera flight to the next pad (quality_gates.TRANSIT 16 + 1) at the end of every line but the last
 MIN_PART = 24      # frames: the shortest cut that has a judged gate frame (quality_gates.gate_fracs: 0.73 s)
 ACT_OFF = [-0.55, 0.55]      # radians (31 deg) either side of the line's own camera azimuth: two act shots of a line are always >= 25 deg apart
@@ -694,8 +700,16 @@ def recut(props: dict) -> bool:
     The compositions go back to the planner's first picks (the plan-time framing solves them again). Returns True when it re-cut."""
     from . import quality_gates as qg
     shots = props.get("ah", {}).get("shots") or []
-    if not shots or not any(s.get("world") for s in shots) or not qg.unjudged_world_shots(shots):
+    if not shots or not any(s.get("world") for s in shots):
         return False
     from . import toon
-    props["ah"]["shots"] = toon.ah_shots(props["plan"])
+    stale = bool(qg.unjudged_world_shots(shots))
+    fresh = None
+    if not stale and props.get("plan"):      # Dec 12 (w33): props cut with an older shot-TYPE cycle (a pile / tower line cut wide + act + act, before the hands insert) are re-cut too: the kinds the current planner would give differ
+        fresh = toon.ah_shots(props["plan"])
+        kinds = lambda sh: [(s["a"], s["n"], s["world"]["kind"]) for s in sh if s.get("world")]
+        stale = kinds(fresh) != kinds(shots)
+    if not stale:
+        return False
+    props["ah"]["shots"] = fresh if fresh is not None else toon.ah_shots(props["plan"])
     return True

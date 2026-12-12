@@ -204,9 +204,9 @@ def test_round4_gates_caption_pose_payoff_similar_and_abbreviations():
 
 def test_round7_inserts_only_for_small_objects_and_scale_classes():
     assert [wf.scale_class(v) for v in (0.0096, 14400, 8800, 5256000)] == ["hand", "far", "far", "orbit"]
-    assert wf.insert_ok({"pic": "line"}, "brick") and not any(wf.insert_ok({"pic": k}, "brick") for k in ("stack", "pile", "earth", "thing:rocket", "thing:mountain", "thing:truck"))
+    assert all(wf.insert_ok({"pic": k}, "brick") for k in ("line", "stack", "pile", "thing:rocket", "thing:truck")) and not any(wf.insert_ok(ln, "brick") for ln in ({"pic": "earth"}, {"pic": "ringearth"}, {"pic": "thing:mountain", "meas": True}))      # Dec 12 (w33): a hands insert lifts ONE item of the story's prop on every line with hand work; earth / a distance line have none
     sc = [{"a": 0, "n": 150}, {"a": 150, "n": 150}]
-    parts = wf.world_parts(sc, [{"pic": "stack"}, {"pic": "line"}], "brick")
+    parts = wf.world_parts(sc, [{"pic": "earth"}, {"pic": "line"}], "brick")
     assert [x["kind"] for x in parts if x["line"] == 0] == ["wide", "act", "act"] and [x["kind"] for x in parts if x["line"] == 1] == ["wide", "act", "insert"]
     lines = wf.world_lines(toon.make_plan(_s3("233-world-lego-bricks")))
     assert [l.get("cls") for l in lines if l.get("cls")] == ["hand", "far", "far", "orbit"] and lines[3]["far"] and lines[5]["pic"] == "earth"
@@ -214,7 +214,7 @@ def test_round7_inserts_only_for_small_objects_and_scale_classes():
 
 def test_round8_act_compositions_never_repeat_over_the_reel():
     sc = [{"a": i * 150, "n": 150} for i in range(6)]
-    parts = wf.world_parts(sc, [{"pic": "stack"}] * 6, "brick")
+    parts = wf.world_parts(sc, [{"pic": "earth"}] * 6, "brick")      # Dec 12 (w33): earth has no hand work, so 3 comps a line (a stack line cuts a hands insert instead)
     comps = [p["comp"] for p in parts if p["kind"] != "insert"]
     assert len(comps) == 18 and all(comps.count(c) == 1 for c in comps)      # no (background, height, position, size) twice
     for a, b in zip(comps, comps[1:]):      # neighbours differ in background, camera height AND the hero's place in the frame

@@ -150,6 +150,11 @@ def repeat_ssim(shot: int, probes: list, done: dict) -> tuple[float, int | None]
     return best, like
 
 
+def insert_stub(shot: int, line: int) -> dict:
+    """the plan-time stand-in of a forearm insert (hands lifting the story's prop, a different shot TYPE): the gate's similar_shot never pairs it with an act / wide and repeated_shot has no hero box to compare. Carries no pixels, so the SSIM model skips it too"""
+    return {"shot": shot, "f": 0, "world": True, "line": line, "kind": "insert", "insert": True, "yaw": 0.0}
+
+
 def verify(props: dict, measure=None) -> list:
     """ONE measuring run of the plan as it stands (every wide / act part at its own composition and act phase): the gate functions' fails, [] when the plan passes at plan time"""
     measure = measure or measure_par
@@ -227,6 +232,9 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
     pxs: dict = {}      # Dec 11 (w7): shot -> (plan-time raw SSIM, that shot) of EVERY picked shot (the gate's graded SSIM is logged next to it: PX_MAX is calibrated from the pairs)
     risk: dict = {}      # shot -> (ssim, like shot) of the shots the planner could only give a picture that looks like an earlier one
     fixed_probes: dict = {}      # the forearm inserts have no composition to choose: the render gate judges them (their rig is placed by the real frame loop)
+    for pi, q, si in fixed_ps:      # Dec 12 (w33): ... but the plan-time similar_shot / repeated_shot model must SEE them as neighbours: the gate looks at the previous 2 shots, an insert among them is never "the same picture" as an act / wide (a stub probe, no pixels, no hero)
+        if q["kind"] == "insert":
+            fixed_probes[si] = [insert_stub(si, q["line"])]
     off0 = {pi: q.get("off", 0.0) for pi, q, _ in comp_ps}
 
     def prev_act(pi: int, q: dict, chosen: dict):
@@ -298,6 +306,19 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
             done[si] = M.get(mk, [])
         return chosen, need, unsolv
 
+    def to_insert(pi: int) -> None:
+        """a part becomes a forearm INSERT (no composition to measure: the render gate judges it; its stub probe is the plan's neighbour)"""
+        q, si = parts[pi], shot_of[parts[pi]["a"]]
+        q["kind"], q["off"], q["side"] = "insert", wf.OFF["insert"] * (1 if pi % 2 else -1), 0
+        q.pop("comp", None)
+        shots[si]["world"]["kind"] = "insert"
+        comp_ps[:] = [t for t in comp_ps if t[0] != pi]
+        fixed_probes[si] = [insert_stub(si, q["line"])]
+        for k in [k for k in M if k[0] == pi]:
+            del M[k]
+        report.setdefault("inserted", []).append({"part": pi, "shot": si, "line": q["line"]})
+        log(f"[world_plan] shot {si} (line {q['line']}): a second medium shot of the same set piece becomes a hands insert (scale variety)")
+
     def demote_part(pi: int, si: int, pic: str, rules: list, late: bool = False) -> None:
         """a wide becomes an ACT shot: the hero works at the thing, big (the act's own gates judge it); the line's acts stand at +-0.55 rad, 0 is 31 degrees from both"""
         q = parts[pi]
@@ -305,6 +326,14 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
         q["kind"], q["off"], q["side"] = "act", 0.0, (-side[0] if side else 1) or 1
         shots[si]["world"]["kind"] = "act"
         off0[pi] = 0.0
+        # Dec 12 (w33, W32 table: every unsolvable similar_shot was two / three medium shots of the SAME man at ONE set piece, and a demoted wide made the next act one more): the second medium shot of a line changes shot TYPE, never just its angle. The act after the demoted part (else the demoted part itself, when an act stands before it) is cut as a hands insert
+        # when the line has hand work (insert_ok): wide -> hands -> act, like a real edit. Shot count and frame windows are unchanged
+        if wf.insert_ok(lines[q["line"]], str(full["theme"].get("prop", "brick"))):
+            nxt = next((j for j in (pi + 1,) if j < len(parts) and parts[j]["line"] == q["line"] and parts[j]["kind"] == "act" and parts[j].get("comp") and parts[j]["a"] in shot_of), None)
+            prv = next((j for j in (pi - 1,) if j >= 0 and parts[j]["line"] == q["line"] and parts[j]["kind"] == "act"), None)
+            tgt = nxt if nxt is not None else (pi if prv is not None else None)
+            if tgt is not None:
+                to_insert(tgt)
         for k in [k for k in M if k[0] == pi]:
             del M[k]
         bad.difference_update({b for b in bad if b[0] == pi})
@@ -381,7 +410,7 @@ def solve(props: dict, measure=None, batch: int = BATCH, limit: int = LIMIT, max
                             new = min(by_wk, key=lambda w: (by_wk[w][1], abs(w - cur)))
                         zoom[ln_i]["done"] = True
                         if demote:      # Dec 11 (w24, cloud 48891598723: EVERY wide that was ever demoted had a ladder with no passing composition at any of the 20 distances, yet it was demoted only after 18-25 more runs (act-phase tries, the whole 117-composition ranking): the acts at the end of the reel ran out_of_time). A wide that no distance of the ladder frames, and whose fails are all demotable, is an act at once
-                            for pi, q, si in comp_ps:
+                            for pi, q, si in list(comp_ps):
                                 mks = [c["_mk"] for c in cs if c["_line"] == ln_i and c["part"] == pi]
                                 if q["line"] != ln_i or q["kind"] != "wide" or not mks:
                                     continue

@@ -33,7 +33,7 @@ def test_a_tight_plan_demotes_a_geometry_wide_instead_of_trying_more_act_phases(
 
 def test_the_wide_is_demoted_when_the_plan_ends_before_the_loop_reaches_it():
     props, full, pi, si = _props_wide()
-    rep = wp.solve(props, measure=_small(si), limit=6, max_runs=4, log=lambda *a: None)      # out of runs with the wide's geometry failing everywhere
+    rep = wp.solve(props, measure=_small(si), limit=6, max_runs=5, log=lambda *a: None)      # (Dec 12 w33: 5, one more measuring wave than before: a stack line's second act is a hands insert now, which changes what the walk measures first) out of runs with the wide's geometry failing everywhere
     assert [d["shot"] for d in rep["demoted"]] == [si]
     assert full["parts"][pi]["kind"] == "act" and props["ah"]["shots"][si]["world"]["kind"] == "act"
 

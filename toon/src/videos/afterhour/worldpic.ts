@@ -348,6 +348,13 @@ const makePiece = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
     r.position.set(p.q.at[0] + u[0], p.q.at[1], p.q.at[2] + u[2]); p.g.add(r); p.q.ref = r;
     if (ln.qlabel) p.q.lab = refLabel(p.g, ((ln.qname ? ln.qname + " " : "") + ln.qlabel).trim(), r.position.x, r.position.y + h + Math.max(1.6, p.q.h * 0.05), r.position.z, Math.max(1.4, p.q.h * 0.05));
   }
+  // Dec 12 (w33, SCALE VARIETY: three medium shots of one man at one set piece cannot all differ enough): EVERY piece with hand work can cut to an INSERT, a close-up of two forearms lifting ONE item of the story's prop (the same rig as the belt line's insert):
+  // the wide -> hands -> act rhythm of a real edit. The planner (world_format.insert_ok) cuts it only for the lines whose work is that prop (pile / stack / a thing worked with it)
+  if (!p.grip && !ln.meas && !/^(earth|ringearth|moon)/.test(key)) {
+    const grip = new THREE.Group(), gi = unit(th.prop, th.cols, 0, 1.2); grip.add(gi); grip.visible = false; p.g.add(grip);
+    const bb = new THREE.Box3().setFromObject(gi), w0 = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 0.01); gi.scale.setScalar(3.4 / w0); grip.position.set(0, 6 - 0.25 * Math.tan(22 * PI / 180) * 3.4 * 6.5, 3);
+    p.grip = grip; p.dmain = [grip]; p.detail = { c: [0, 6, 3], d: 3.4 * 6.5 };
+  }
   return p;
 };
 const makePiece0 = (key: string, th: WTheme, i: number, ln: WLine): Piece => {
