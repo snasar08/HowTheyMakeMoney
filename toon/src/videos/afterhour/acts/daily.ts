@@ -375,7 +375,7 @@ const DAILY_DEFS: Record<string, ActDef> = {
   sign_contract: { pose: "count", view: "cu", build(ctx) {
     const G = new THREE.Group(); ctx.root.add(G);
     const head = findHead(ctx.hero), TH = 0.95, PW = 0.62, PH = 0.74, CW = 512, CH = 610;
-    const board = new THREE.Group(); G.add(board); board.rotation.x = TH;
+    const board = new THREE.Group(); board.name = "contract clipboard"; G.add(board); board.rotation.x = TH;
     board.add(bx(PW + 0.1, 0.04, PH + 0.1, "#a9743f", 0, 0, 0, 0.02));
     board.add(bx(0.22, 0.05, 0.07, "#c9ced8", 0, 0.03, -PH / 2 - 0.02, 0.012));
     // the page: drawn once (base) and redrawn each frame with the ink so far
@@ -407,7 +407,7 @@ const DAILY_DEFS: Record<string, ActDef> = {
     drawInk(0, 0);
     const toL = (cx: number, cy: number, y = 0.03) => new V3((cx / CW - 0.5) * PW, y, (cy / CH - 0.5) * PH);
     // fat fancy pen: origin = the nib tip, body along +y
-    const pen = new THREE.Group(); G.add(pen);
+    const pen = new THREE.Group(); pen.name = "signing pen"; G.add(pen);
     const nib = new THREE.ConeGeometry(0.032, 0.1, 12); nib.rotateX(Math.PI); nib.translate(0, 0.05, 0); pen.add(mesh(nib, "#f2c230", 0, 0, 0, 0.008));
     pen.add(cyl(0.036, 0.46, "#1d2a8b", 0, 0.33, 0, 0.01, 14)); pen.add(cyl(0.039, 0.035, "#f2c230", 0, 0.12, 0, 0.006, 14)); pen.add(cyl(0.039, 0.03, "#f2c230", 0, 0.5, 0, 0.006, 14));
     pen.add(bx(0.014, 0.28, 0.02, "#f2c230", 0.045, 0.38, 0, 0.004)); pen.add(sph(0.036, "#f2c230", 0, 0.57, 0, 0.006));
@@ -424,6 +424,7 @@ const DAILY_DEFS: Record<string, ActDef> = {
     }), SR * 1.5, SR * 1.5);
     stx.rotation.x = -Math.PI / 2; stx.position.y = 0.045; seal.add(stx); seal.visible = false;
     const stars: THREE.Group[] = []; for (let i = 0; i < 4; i++) { const s = star(0.08); G.add(s); stars.push(s); }
+    G.traverse((o) => { o.userData.noOcc = true; });      // Dec 12 (L34, osaka 17 occlusion x6: the clipboard + page were 3 'blockers' of 16% each): the held contract board is the work object, held below his mouth - judged by the hands + face_covered, not as a set box in front of him
     const TS2 = 1.3, TC = 2.0;      // Dec 12 (L33): a 2.6 s cycle with NO hold: sign (0.2 - 1.35), underline, flick + seal (the left hand presses it), the pen travels back to the next page (the gate saw the old 3.4 s cycle idle: 1.1 s grin + a scrawl)
     return { tick(t0) {
       const t = t0 < TC ? t0 : t0 % TC;   // Nov 26: a long shot signs again on a fresh page instead of freezing on the grin for 2 s (same picture too long)
@@ -431,7 +432,8 @@ const DAILY_DEFS: Record<string, ActDef> = {
       setPose(ctx, t, "count", e);
       const hero = ctx.hero, M = mouthRoot(ctx, head);
       const writing = sm(seg(t, 0.08, 0.3)) * (1 - sm(seg(t, 1.1, 1.3)));
-      if (head) { head.rotation.x += 0.12 * writing + 0.03 * Math.sin(t * 9) * writing; head.rotation.z += -0.05 * writing; head.rotation.y += 0.12 * writing; }
+      if (head) { head.rotation.x += -0.2 * writing + 0.03 * Math.sin(t * 9) * writing;      // Dec 12 (L34, osaka 17 / kelly 13 back_view top-down: head bent 24-26 deg + a lens 15-23 deg above = the top of his head): he writes with his chin UP-ish (net bend ~ 7 deg), the board sits below his mouth so the pen hand is still in the frame
+      head.rotation.z += -0.05 * writing; head.rotation.y += 0.12 * writing; }
       const sealPop = seg(t, TS2, TS2 + 0.22), sealIn = t > TS2;
       board.position.set(M.x - 0.03, M.y - 0.74, M.z + 0.4);      // (lower + nearer: the pen hand has to clear the probe's FACE_R disc around his big head to count as seen) board.updateMatrixWorld(true);
       const p = sm(seg(t, 0.03, 0.9)), r = sm(seg(t, 0.9, 1.15)); drawInk(p, r);      // (0.41 m of signature in 0.8 s = 0.3 m of hand path in every 0.6 s window)

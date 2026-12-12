@@ -204,7 +204,7 @@ const tennisStroke = (back: boolean): ActDef => ({ pose: "stand", view: "act", b
   const base: [number, number] = [H[0] + 0.7, H[2] + 0.2];
   const bpt = new Vec(base[0], 0, base[1]);
   // net across, ~2.2 m out
-  const NETD = 2.3, NW = 4.6, net = new THREE.Group(); net.position.copy(bpt).addScaledVector(N, NETD); net.rotation.y = Math.atan2(-P.z, P.x); root.add(net);
+  const NETD = 2.3, NW = 4.6, net = new THREE.Group(); net.name = "tennis net"; net.position.copy(bpt).addScaledVector(N, NETD); net.rotation.y = Math.atan2(-P.z, P.x); root.add(net);
   for (const s of [-1, 1]) cyl(net, 0.05, 1.1, "#2a2a32", s * NW / 2, 0.55, 0, 0.015);
   const nt = canvasTex(128, 32, (x) => { x.clearRect(0, 0, 128, 32); x.strokeStyle = "#f2f2f2"; x.lineWidth = 2; for (let i = 0; i <= 32; i++) { x.beginPath(); x.moveTo(i * 4, 0); x.lineTo(i * 4, 32); x.stroke(); } for (let j = 0; j <= 8; j++) { x.beginPath(); x.moveTo(0, j * 4); x.lineTo(128, j * 4); x.stroke(); } });
   const nm = new THREE.Mesh(new THREE.PlaneGeometry(NW, 0.95), new THREE.MeshBasicMaterial({ map: nt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, toneMapped: false })); nm.position.y = 0.55; net.add(nm);

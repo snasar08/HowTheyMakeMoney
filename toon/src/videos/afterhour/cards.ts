@@ -36,7 +36,11 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
       rr(34, 34, W - 34, H - 34, 26); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5; g.stroke();
       g.fillStyle = "rgba(255,255,255,0.35)"; for (const [bx, by] of [[52, 52], [W - 52, 52], [52, H - 52], [W - 52, H - 52]]) { g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill(); }
       const sgn = lines.length === 1 && !C.sub ? splitNum(lines[0]) : null; if (sgn) { lines.length = 0; lines.push(sgn[0], sgn[1]); }
-      if (C.sub && lines.length === 1) lines.push(C.sub);   // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
+      if (C.sub && lines.length === 1) {      // Dec 1 R3: ONE plate per shot: the small second line (year, "NEW NAME, 1991") is on the same board
+        const sw = C.sub.split(" ");      // Dec 12 (L34, osaka 10 / 17: a 12-17 character sub line is width-limited to 5.3-6.0% of the frame height (< 6%, card_small)): a long sub breaks into two balanced short lines (letters ~40% taller), the figure line keeps its size
+        let bi = -1, bm = 1e9; if (C.sub.length >= 10) for (let i = 1; i < sw.length; i++) { const m = Math.max(sw.slice(0, i).join(" ").length, sw.slice(i).join(" ").length); if (m < bm) { bm = m; bi = i; } }
+        if (bi > 0) lines.push(sw.slice(0, bi).join(" "), sw.slice(bi).join(" ")); else lines.push(C.sub);
+      }
       const sz = (H - 140) / lines.length;
       let left = C.shown === undefined ? 1e9 : C.shown;
       lines.forEach((ln, i) => {
@@ -50,7 +54,7 @@ export const drawCard = (C: CardSpec, W: number, H: number) => {
     } else if (kind === "screen") {
       rr(14, 14, W - 14, H - 14, 50); g.fillStyle = "#d9d6cf"; g.fill(); ink(18);
       rr(70, 70, W - 70, H - 70, 24); g.fillStyle = C.bg ?? "#0c1a12"; g.fill(); ink(10);
-      if (C.sub) { fit(C.sub, W - 240, 64, '800 SIZEpx Arial, sans-serif'); g.fillStyle = "#cfe8d8"; g.fillText(C.sub, W / 2, 150); }
+      if (C.sub) { fit(C.sub, W - 240, 86, '800 SIZEpx Arial, sans-serif'); g.fillStyle = "#cfe8d8"; g.fillText(C.sub, W / 2, 150); }      // (Dec 12 L34, kelly 10 card_small 5.3%: the label line may be 86 px, was 64)
       const sn = lines.length === 1 ? splitNum(lines[0]) : null;
       if (sn) {      // number slot ~60% of the plate, the word under it
         const y0 = C.sub ? 190 : 100, hN = C.sub ? 290 : 340, hW = C.sub ? 130 : 170;

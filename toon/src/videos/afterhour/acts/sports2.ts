@@ -124,7 +124,7 @@ export const dropShadow = (b: THREE.Object3D, p: THREE.Vector3, r: number) => {
 const Z = new Vec(0, 0, 1), Y = new Vec(0, 1, 0);
 export const aimZ = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Z, d.clone().normalize()); };
 export const aimY = (o: THREE.Object3D, d: THREE.Vector3) => { o.quaternion.setFromUnitVectors(Y, d.clone().normalize()); };
-export const ball = (r: number, col: string, ink = 0.022) => { const m = mesh(new THREE.SphereGeometry(r, 22, 14), toonMat(col)); outline(m, ink); return m; };
+export const ball = (r: number, col: string, ink = 0.022) => { const m = mesh(new THREE.SphereGeometry(r, 22, 14), toonMat(col)); m.name = "ball"; outline(m, ink); return m; };
 export const fall = (y0: number, v0: number, t: number, r: number, g = 14, e = 0.5) => {
   let y = y0, v = v0, tt = 0;
   while (tt < t - 1e-9) {
@@ -484,7 +484,7 @@ const pitch: ActDef = { pose: "stand", view: "act", build(c: ActCtx): ActRun {
 
 // ================================================================ tennis
 export const racket = () => {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.name = "tennis racket";      // Dec 12 (L34, osaka 12 unnamed_big_object: the red frame torus): the whole racket is a NAMED thing
   bx(g, 0.05, 0.4, 0.05, "#2a2a32", 0, 0.2, 0, 0.012).geometry = new THREE.CylinderGeometry(0.026, 0.026, 0.4, 10);
   const head = new THREE.Group(); head.position.y = 0.66; head.scale.set(1, 1.28, 1); g.add(head);
   const fr = mesh(new THREE.TorusGeometry(0.19, 0.02, 8, 28), toonMat("#d8342c")); fr.add(new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 8, 28), INK)); head.add(fr);
@@ -506,7 +506,7 @@ const tennis_serve: ActDef = { pose: "stand", view: "act", build(c: ActCtx): Act
   const cg = new THREE.Group(); cg.position.copy(base); cg.rotation.y = Math.atan2(-S.z, S.x) * 0 + 0; root.add(cg);
   const toLocal = (v: THREE.Vector3) => v;
   void toLocal;
-  const net = new THREE.Group(); const nc = base.clone().addScaledVector(S, NETD); net.position.copy(nc); net.rotation.y = yawOf(Pp.x, Pp.z) - PI / 2 + PI / 2 * 0; root.add(net);
+  const net = new THREE.Group(); net.name = "tennis net"; const nc = base.clone().addScaledVector(S, NETD); net.position.copy(nc); net.rotation.y = yawOf(Pp.x, Pp.z) - PI / 2 + PI / 2 * 0; root.add(net);
   net.rotation.y = Math.atan2(Pp.x, Pp.z) + PI / 2;
   const NW = 4.4;
   for (const s of [-1, 1]) cyl(net, 0.05, 1.15, "#2a2a32", s * NW / 2, 0.57, 0, 0.015);

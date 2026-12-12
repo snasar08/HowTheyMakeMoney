@@ -1247,6 +1247,10 @@ def autofix(shots: list[dict], verdict: dict, plan: dict | None = None) -> list[
             a["yaw"] = -0.3 if a.get("yaw", 0) >= 0 else 0.3; a["dy"] = a.get("dy", 0.0) + 0.3      # (Dec 11 L20: +-0.5 turned messi 4 to 66 deg off the lens = back_view; the swing stays inside the 17 deg margin)
             shots[i]["alt"] = a
             done.append(f"shot {i}: repeated picture - swing camera to the other side")
+    for i in sorted(by.get("card_small", set())):      # Dec 12 (L34, osaka 10 6.0%, kelly 10 5.3%: a wide picture of a long card text sat just under the 6% letter height and nothing ever answered card_small): the plate grows 20% a round (the letters grow with it), never past 2.1 m
+        if 0 <= i < len(shots) and shots[i].get("cards"):
+            shots[i]["cards"] = [{**c, "w": round(min(2.1, float(c.get("w") or 1.6) * 1.2), 2)} for c in shots[i]["cards"]]
+            done.append(f"shot {i}: card_small - the card plate grows to w {shots[i]['cards'][0]['w']}")
     from . import framing_rules
     done += framing_rules.widen(shots, verdict_fails=verdict["fails"])      # Dec 10: card_hidden / face_cut / face_covered / bystander_big on an acted cut or a pair-act wide: the camera goes back / centres on the pair
     for i in sorted(by.get("idle", set())):

@@ -80,7 +80,7 @@ def main() -> int:
         return 2
     budget = float(job.get("budget_min") or os.environ.get("GATE_BUDGET_MIN") or 32) * 60
     slots = max(1, int(os.environ.get("RENDER_SLOTS", "1") or 1))
-    hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 46) * 60      # Dec 12 (L33, run 48982310001: osaka CANCELLED at the runner's 60 min limit, no verdict): the gate loop (rounds + verify renders) must be DONE this many minutes after the job started (runner setup ~5 + collect ~1 more)
+    hard = float(job.get("hard_min") or os.environ.get("GATE_HARD_MIN") or 49) * 60      # Dec 12 (L33, run 48982310001: osaka CANCELLED at the runner's 60 min limit, no verdict): the gate loop (rounds + verify renders) must be DONE this many minutes after the job started (runner setup ~5 + collect ~1 more)
     os.environ["QG_DEADLINE"] = str(T0 + hard)
     tick = lambda what: print(f"[budget] {what}: {time.time() - T0:.0f} s of {budget:.0f} s", flush=True)      # noqa: E731
     Path(prefix).parent.mkdir(parents=True, exist_ok=True)
@@ -97,7 +97,7 @@ def main() -> int:
         pj = json.loads(Path(props).read_text(encoding="utf-8"))
         sh0 = pj["ah"]["shots"]
         n_conf = len(qg.parse_frames(",".join(str(s["a"] + int(s["n"] * k)) for s in sh0 for k in (0.25, 0.6)))) if job.get("frames", "auto") == "auto" else len(qg.parse_frames(str(job["frames"])))
-        rep = ss.run_live(sh0, pj["plan"], deadline=T0 + budget - 60, confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
+        rep = ss.run_live(sh0, pj["plan"], deadline=T0 + min(budget - 60, budget * float(job.get("search_share") or 0.45)), confirm_frames=n_conf, slots=slots)      # 60 s left for the verdict, the sheet and the collect step
         Path(props).write_text(json.dumps(pj), encoding="utf-8")
         Path(f"{prefix}props_searched.json").write_text(json.dumps(pj), encoding="utf-8")
         print("[shot_search]", json.dumps({k: v for k, v in rep.items() if k in ("changed", "unresolved", "failing", "reverted", "renders", "cached", "failed", "seconds", "rounds", "skipped", "stopped", "per_still")}), flush=True)

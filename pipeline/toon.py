@@ -3412,6 +3412,7 @@ def live_type_vary(shots: list, zones: list) -> int:
                 best, bd = None, None
                 for c in live_type_candidates(shots, q, 24):
                     old = shots[q]
+                    act_motion.fix(c)      # Dec 12 (L34, osaka 5: the only legal type, a wide, was refused for act_idle_plan - the candidate kept the OLD picture's act time): the take starts where the NEW picture's measured row moves
                     shots[q] = c
                     try:
                         if any(type_alike(shots[x], c, abs(x - q)) for x in range(max(0, q - TYPE_WINDOW), min(len(shots), q + TYPE_WINDOW + 1)) if x != q and (shots[x].get("act") or {}).get("kind") == (c.get("act") or {}).get("kind")):
@@ -3563,6 +3564,7 @@ def _repair_cut(shots: list, zones: list, i: int, rule: str, acts: list) -> bool
     nz = len(zones)
     home = dict(zones[0].get("theme") or {})
     base = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)}
+    bad0 = {q for q, x in enumerate(shots) if act_motion.bad(x)}      # Dec 12 (L34, osaka 5 / 9 / 15: every repair candidate was refused because ANOTHER cut (11, a tennis_serve mid) was already idle at the plan: the repair must not ADD an idle cut, it is not answerable for an old one)
     own = (shots[i].get("act") or {}).get("kind") if isinstance(shots[i].get("act"), dict) else None
     best = None
     for kind in acts:
@@ -3585,7 +3587,7 @@ def _repair_cut(shots: list, zones: list, i: int, rule: str, acts: list) -> bool
                     c["zi"] = z
                     shots[i] = c
                     now = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)}
-                    ok = (rule, i) not in now and not (now - base) and not any(act_motion.bad(x) for x in shots)
+                    ok = (rule, i) not in now and not (now - base) and not ({q for q, x in enumerate(shots) if act_motion.bad(x)} - bad0)
                     shots[i] = old
                     if ok and (best is None or len(now - base) < best[0]):
                         best = (len(now - base), c)
@@ -3617,6 +3619,38 @@ def live_look_repair(shots: list, zones: list, field: str = "", sport: str | Non
         own = (shots[i].get("act") or {}).get("kind") if isinstance(shots[i].get("act"), dict) else None
         pool = live_cap_pool(shots, i, field, sport, zones, {}, loose=True) if own else []
         n += int(_repair_cut(shots, zones, i, "look_repeat", [own] + [a for a in pool if a != own]))
+    return n
+
+
+def live_idle_pics(shots: list, zones: list) -> int:
+    """Dec 12 (L34, osaka 11 tennis_serve mid, dolly 8 sign_contract face: act_idle_plan on the FINAL plan - the measured row of that picture kind has no start where both gate frames move, and live_idle_acts left the act as it is): the cut keeps its ACT and takes ANOTHER picture type (live_type_candidates, any type)
+    whose measured row has a clean start (act_motion.fix), when that adds no plan-rule fail and no idle cut elsewhere and is not alike with a same-act neighbour. Returns how many cuts changed."""
+    from . import quality_gates as qg
+    nz = len(zones or [])
+    n = 0
+    for i in range(len(shots)):
+        if not act_motion.bad(shots[i]) or (shots[i].get("act") or {}).get("pins"):
+            continue
+        base = {(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)}
+        bad0 = {q for q, x in enumerate(shots) if act_motion.bad(x)}
+        kind = (shots[i].get("act") or {}).get("kind")
+        for c in live_type_candidates(shots, i, 30, any_type=True):
+            if shot_type(c) == shot_type(shots[i]):
+                continue
+            act_motion.fix(c)
+            old = shots[i]
+            shots[i] = c
+            try:
+                ok = (not act_motion.bad(c)
+                      and not any(type_alike(shots[x], c, abs(x - i)) for x in range(max(0, i - TYPE_WINDOW), min(len(shots), i + TYPE_WINDOW + 1)) if x != i and (shots[x].get("act") or {}).get("kind") == kind)
+                      and not ({(x["rule"], x["shot"]) for x in qg.check_plan(shots, True, nz)} - base)
+                      and not ({q for q, x in enumerate(shots) if act_motion.bad(x)} - bad0))
+            finally:
+                shots[i] = old
+            if ok:
+                shots[i] = c
+                n += 1
+                break
     return n
 
 
@@ -4219,9 +4253,13 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_look_slots(shots, zones or [])      # Dec 11 (L3): whatever the later passes moved, every room shot of a zone is still on its own tone + layout
         live_type_vary(shots, zones or [])      # Dec 11 (L6): consecutive cuts of one act differ in SHOT TYPE and camera side (plan rule act_type_repeat; every candidate keeps the framing + look rules)
         live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): the later passes moved cameras / starts: an act cut that lost its moving window plays another act (guarded; no camera swing)
+        live_idle_pics(shots, zones or [])      # Dec 12 (L34): a cut whose picture type has no clean start for its act takes another picture type
         live_type_repair(shots, zones or [], field, sport)      # Dec 11 (L24): an act_type_repeat no shot type can cure (a banned picture left too few types) takes another hands-on act in a room that allows it
         live_look_repair(shots, zones or [], field, sport)      # Dec 11 (L24): a look_repeat no allocator pass could cure is repaired by the exhaustive (zone, layout, tone) search
         live_adjacent_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 12 (L27): the idle / type / look repairs above swap acts: a third cut of one act in a row they made is cured (or stamped `_runok` when no other act answers its line) here, last
+        if live_card_after_hook(shots):
+            framing_rules.fix(shots)      # (the card's new cut gets its framing band, k >= 1.0)
+        # Dec 12 (L34, dolly 0 card_small 0.0% at both gate frames: the first take's card could not move at the first pass - its next cut was still a picture / insert - and the later passes made that cut a plain one): once more on the FINAL plan
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:
@@ -4468,7 +4506,7 @@ def ah_shots(plan: dict, search: bool | None = None) -> list:
             shot["view"] = "wide"                                   # both of them fit in frame, big enough to read (Nov 17: the mom was a tiny dark ws)
             if shot["set"] in AH_DARK_SETS and shot["set"] != "buildroom" and not (sc.get("place") in ("space",) or sc.get("set") == "space"):
                 shot["set"] = "stall" if re.search(r"\b(?:shoes?|sneakers?|store|shop|sell\w*|buy\w*|price\w*|cost\w*|expensive)\b", line_txt, re.I) else "office"   # a lit room
-        if people and act and ah_actions.ACT_VIEW.get(act) != "wide":
+        if people and act and ah_actions.ACT_VIEW.get(act) != "wide" and not plan.get("live"):      # Dec 12 (L34, dolly 7-10: four cuts of one fixed pull-back camera = repeated_shot x3 + idle that act_motion / scan_fix never planned (they skip explicit cameras); the LIVE buildroom draws no partner, its cameras come from the framing slots)
             shot["cam"] = {"from": [0, 2.1, 7.6], "to": [0, 2.0, 6.9], "look": [0, 1.45, 0]}   # a close act: pull back so the named person is in frame
         parts = (1 if sc["n"] <= 80 else 2) if ("cam" not in shot and not act) else 1   # an act shot is one unbroken take; a still line over ~2.7 s gets a second angle (Nov 16 Nike review: 3 s static holds)
         order = {"ms": ["ms", "face"], "face": ["face", "ms"], "cu": ["cu", "ws"], "low": ["low", "face"],
