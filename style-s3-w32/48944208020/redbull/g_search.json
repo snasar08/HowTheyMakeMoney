@@ -1,0 +1,119 @@
+{
+ "baseline": {
+  "similar_shot": 2,
+  "repeated_shot": 2
+ },
+ "accepted": [
+  {
+   "shot": 15,
+   "part": 15,
+   "pick": {
+    "comp": {
+     "bg": "tower",
+     "h": "high",
+     "pos": "L",
+     "size": "far"
+    },
+    "off": 1.1
+   },
+   "fails": "4->3",
+   "was": [
+    "repeated_shot"
+   ]
+  }
+ ],
+ "unresolved": [
+  6,
+  10
+ ],
+ "rounds": 10,
+ "scale": "0.4",
+ "partners": {
+  "tried": [
+   5,
+   8,
+   1
+  ],
+  "moved": []
+ },
+ "replan": [
+  {
+   "round": 0,
+   "pairs": [
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     1,
+     10
+    ]
+   ],
+   "changed": [
+    6,
+    10
+   ],
+   "picks": {
+    "6": {
+     "bg": "field",
+     "h": "eye",
+     "pos": "R",
+     "size": "mid"
+    },
+    "10": {
+     "bg": "tower",
+     "h": "low",
+     "pos": "L",
+     "size": "far"
+    }
+   },
+   "fails": "3->3",
+   "repeats": "3->2",
+   "kept": false
+  },
+  {
+   "round": 1,
+   "pairs": [
+    [
+     5,
+     6
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "result": "no legal allocation"
+  }
+ ],
+ "final": {
+  "similar_shot": 2,
+  "repeated_shot": 1
+ },
+ "why": {
+  "6": [
+   "similar_shot"
+  ],
+  "10": [
+   "repeated_shot",
+   "similar_shot"
+  ]
+ },
+ "renders": 43,
+ "cached": 0,
+ "failed": 0,
+ "seconds": 1105.2,
+ "per_still": 16.4
+}
