@@ -541,6 +541,18 @@ def run_live(shots: list, plan: dict, **kw) -> dict:
         return {"skipped": str(e)}
 
 
+def partners_of(rep: dict, fails: list, limit: int = 3) -> list:
+    """Dec 12 (L27, HANDS H20 port): the EARLIER shots the failing shots of a plan-time check look like (rep["px_pairs"] closer than PX_REPAIR_MIN, the nearest picture first), shots that fail themselves excluded; at most `limit`"""
+    out: list = []
+    for i in fails:
+        near = sorted((x["d"], x["j"] if x["i"] == i else x["i"]) for x in rep.get("px_pairs", []) if i in (x["i"], x["j"]) and x["d"] < PX_REPAIR_MIN)
+        for _d, j in near:
+            if j not in fails and j not in out:
+                out.append(j)
+                break
+    return sorted(out)[:limit]
+
+
 def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_frames: int = 0, slots: int | None = None, repair: bool = True, passes: int = 3, log=print) -> dict:
     """Dec 11 (L12) PLAN CHECK, run by ci/run_gate.py after the search and BEFORE the full render: the gate's repeated_shot on the tiny in-slot previews of the plan as it stands (plan_pix.check), the table of every close pair (`px_pairs`) logged.
     repair: a shot that repeats an earlier one gets candidates (the search's levers), the previews decide (the farthest from EVERY other shot of the reel, earlier AND later, and >= the search's target 36) and the plan is edited in place;
@@ -610,10 +622,14 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                         break
                 return ["#%02x%02x%02x" % tuple(int(v) for v in c) for c in pick]
             for ps in range(passes):
-                bad = sorted({f["shot"] for f in rep["fails"]})
-                if not bad or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
+                fails_now = sorted({f["shot"] for f in rep["fails"]})
+                partners = partners_of(rep, fails_now) if ps >= 1 else []      # Dec 12 (L27, ported from HANDS H20 _joint): a repeat is a PAIR - a shot no candidate can pull away from the earlier shot it repeats (pass 0 found 27 - 35 of 36 for 5 / 12 / 16) is solved TOGETHER with that partner
+                bad = sorted(set(fails_now) | set(partners))
+                if not fails_now or (dl is not None and time.time() + 20 + pp.per_frame() * (12 * len(bad) + 4) > dl):
                     break
                 base_b = broken_now(shots)
+                snap = {j: copy.deepcopy(shots[j]) for j in partners}
+                pre = (len(fails_now), len(rep.get("near") or []))
                 holes = free_colours(set(bad))
                 if holes and holes != toon.FAR_PALETTE:
                     toon.FAR_PALETTE[:] = holes
@@ -640,12 +656,21 @@ def px_check(shots: list, plan: dict, deadline: float | None = None, confirm_fra
                             best = (d, c)
                     out["cand_stats"].append({"pass": ps, "shot": i, "tried": len(cands[i]), "drawn": len(ds), "far": sum(1 for c in cands[i] if id(c) in far_ids), "best": round(max(ds), 1) if ds else None, "over_min": sum(1 for d in ds if d >= PX_REPAIR_MIN)})
                     if best is not None:
-                        out["repaired"].append({"shot": i, "from": {"zi": shots[i].get("zi"), "view": shots[i].get("view"), "pic": shots[i].get("pic")}, "to": {"zi": best[1].get("zi"), "view": best[1].get("view"), "pic": best[1].get("pic")}, "min_distance": round(best[0], 1)})
+                        out["repaired"].append({"shot": i, **({"partner": ps} if i in partners else {}), "from": {"zi": shots[i].get("zi"), "view": shots[i].get("view"), "pic": shots[i].get("pic")}, "to": {"zi": best[1].get("zi"), "view": best[1].get("view"), "pic": best[1].get("pic")}, "min_distance": round(best[0], 1)})
                         shots[i].clear()
                         shots[i].update(copy.deepcopy(best[1]))
                         gate.pix[id(shots[i])] = gate.pix.get(id(best[1]))
-                log(f"[plan_pix] pass {ps}: candidates {[(x['shot'], x['tried'], x['far'], x['best'], x['over_min']) for x in out['cand_stats'] if x['pass'] == ps]} (shot, tried, far, best distance, >= {PX_REPAIR_MIN:.0f})")
+                log(f"[plan_pix] pass {ps}: candidates {[(x['shot'], x['tried'], x['far'], x['best'], x['over_min']) for x in out['cand_stats'] if x['pass'] == ps]} (shot, tried, far, best distance, >= {PX_REPAIR_MIN:.0f}), partners {partners}")
                 rep = pp.check(plan, shots, slots=slots, deadline=dl)
+                moved = [j for j in partners if shots[j] != snap[j]]
+                if moved and len({f["shot"] for f in rep["fails"]}) >= pre[0]:      # a partner move that cured no repeat goes back (its picture was judged on a preview only)
+                    for j in moved:
+                        shots[j].clear()
+                        shots[j].update(snap[j])
+                        gate.pix.pop(id(shots[j]), None)
+                    out["repaired"] = [r for r in out["repaired"] if not (r["shot"] in moved and r.get("partner") == ps)]
+                    log(f"[plan_pix] pass {ps}: partner move of {moved} cured nothing, undone")
+                    rep = pp.check(plan, shots, slots=slots, deadline=dl)
             toon.FAR_PALETTE[:] = palette0
             out["after"] = {k: rep.get(k) for k in ("fails", "near", "frames", "of", "seconds", "per_frame", "scale", "skipped")}
             out["px_pairs"], out["fails"] = rep.get("px_pairs", []), rep.get("fails", [])

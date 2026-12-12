@@ -635,6 +635,7 @@ const Inner: React.FC = () => {
   const hi = Math.min(s.subject ?? 0, s.chars.length - 1);
   let heroPoseNow: string | undefined;
   const poseAt = (tt: number) => {   // Dec 4: a function of the shot time, so the render probe can re-pose the hero at earlier times (idle detection) and then restore this frame
+    if (hi >= 0) { const hr1 = b.chars[hi].root; hr1.position.x -= (hr1.userData.swayAdd as number) ?? 0; hr1.userData.swayAdd = 0; }   // Dec 12 (L27, jokic 15 jersey_colour / head_grey x4 rounds: a still of frame 708 / 717 drew the FIRST pass of the frame, the probe logged the LAST pass, and the two had a different hero x - the sway was added once, then "add - old add" cancelled it on the 2nd pass while the act's tick had reset his x: the probe saw a lens 6 m from the one drawn, its chest / head points sat on the wall): the old sway is taken off BEFORE the act ticks, the new one added after: the pose is the same function of the frame on every pass
     const ap = b.run?.tick(tt);   // the act may take over the hero's pose (and its own clock)
     const apo: ActPose | undefined = ap ? (typeof ap === "string" ? { pose: ap } : ap) : undefined;
     s.chars.forEach((c, i) => {

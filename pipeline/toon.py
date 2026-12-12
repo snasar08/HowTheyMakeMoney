@@ -3651,6 +3651,7 @@ def live_swap_act(shots: list, i: int, kind: str, single: bool = False, line_onl
     return done
 
 
+ADJ_SOLO_RUN = 2      # Dec 12 (L27, Sam on oprah 14 / 15 / 16: three 'lift the trophy from the box' cuts in a row, 8 / 9 / 10 the laptop chart): ANY act plays at most this many cuts in a row (a cut whose line has no other act that answers it is stamped `_runok` = this act by live_adjacent_acts, like act_cap's `_capok`)
 ADJ_PAIR_RUN = 2      # Dec 11 (L18, oprah 11 / 12 / 13: three "DEAL!" handshakes in a row): a two-person act plays at most this many cuts in a row (the pair stands in the same arrangement, a third cut is the same picture)
 
 
@@ -3671,6 +3672,8 @@ def act_adjacent_errors(shots: list) -> list[dict]:
             fails.append({"rule": "act_adjacent", "shot": i, "frame": s.get("a"), "detail": f"shot {i} plays act {k!r} right after shot {i - 1} of ANOTHER line: the next line takes another act"})
         elif run > ADJ_PAIR_RUN and k in LIVE_PARTNER_ACTS:
             fails.append({"rule": "act_adjacent", "shot": i, "frame": s.get("a"), "detail": f"cut {run} in a row of the two-person act {k!r}: the same pair in the same arrangement (max {ADJ_PAIR_RUN})"})
+        elif run > ADJ_SOLO_RUN and s.get("_runok") != k:
+            fails.append({"rule": "act_adjacent", "shot": i, "frame": s.get("a"), "detail": f"cut {run} in a row of the act {k!r} (max {ADJ_SOLO_RUN}): the same act three cuts running reads samey, the third cut plays another act that answers its line"})
     return fails
 
 
@@ -3798,7 +3801,7 @@ def live_adjacent_acts(shots: list, zones: list, plan: dict | None = None) -> in
         done = False
         for e in errs:
             i = e["shot"]
-            single = "two-person" in e["detail"]
+            single = "two-person" in e["detail"] or "in a row of the act" in e["detail"]      # (a third cut of one solo act in a row: that cut only, like a third pair cut)
             base = {(f["rule"], f["shot"]) for f in qg.check_plan(shots, True, nz) if f["rule"] in rules}
             for loose in (False, True, None):
                 old = [dict(x) for x in shots]
@@ -3827,6 +3830,9 @@ def live_adjacent_acts(shots: list, zones: list, plan: dict | None = None) -> in
             if done:
                 break
         if not done:
+            for e in errs:      # Dec 12 (L27): a third cut of one act in a row that NO other act can replace (the line has no other act that answers it, or every swap breaks a plan rule): it stays, stamped like act_cap's `_capok`
+                if "in a row of the act" in e["detail"]:
+                    shots[e["shot"]]["_runok"] = (shots[e["shot"]].get("act") or {}).get("kind")
             break
     return n
 
@@ -4160,6 +4166,7 @@ def ah_build(shots: list, live: bool = False, plan_rep: int = 0, field: str = ""
         live_idle_acts(shots, zones or [], {"live": True, "live_field": field, "live_sport": sport, "live_zones": zones or []})      # Dec 11 (L19): the later passes moved cameras / starts: an act cut that lost its moving window plays another act (guarded; no camera swing)
         live_type_repair(shots, zones or [], field, sport)      # Dec 11 (L24): an act_type_repeat no shot type can cure (a banned picture left too few types) takes another hands-on act in a room that allows it
         live_look_repair(shots, zones or [], field, sport)      # Dec 11 (L24): a look_repeat no allocator pass could cure is repaired by the exhaustive (zone, layout, tone) search
+        live_adjacent_acts(shots, zones or [], {"live_field": field, "live_sport": sport})      # Dec 12 (L27): the idle / type / look repairs above swap acts: a third cut of one act in a row they made is cured (or stamped `_runok` when no other act answers its line) here, last
 
 
 def ah_shots(plan: dict, search: bool | None = None) -> list:

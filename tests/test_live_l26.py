@@ -99,9 +99,8 @@ def test_verify_is_off_with_qg_verify_0(monkeypatch, tmp_path):
 
 
 def test_a_raise_trophy_four_cut_line_alternates_by_side():
-    sh = _props("jokic")["ah"]["shots"]
-    i = next(q for q in range(1, len(sh)) if all((sh[q + k].get("act") or {}).get("kind") == "raise_trophy" for k in (-1, 0)) and toon.shot_type(sh[q]) == "act" == toon.shot_type(sh[q - 1]))
-    a, b = copy.deepcopy(sh[i - 1]), copy.deepcopy(sh[i])
+    sh = [s for r in REELS for s in _props(r)["ah"]["shots"] if (s.get("act") or {}).get("kind") == "raise_trophy" and not s.get("pic") and not s.get("insert")]      # (L27: no gate reel plays three trophy cuts in a row any more: the pair is two act-type trophy cuts of any reel)
+    a, b = copy.deepcopy(sh[0]), copy.deepcopy(sh[1])
     a["alt"] = {"k": 0.85, "yaw": 0.25, "dy": 0.1, "dx": 0.0}
     b["alt"] = {"k": 0.6, "yaw": -0.45, "dy": 0.3, "dx": 0.0}
     assert not toon.type_alike(a, b, 1)

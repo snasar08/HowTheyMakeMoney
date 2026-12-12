@@ -22,7 +22,7 @@ def test_pair_act_has_no_mid_picture():
 
 def test_seated_work_act_has_no_mid_close_up():
     assert framing_rules.pic_banned("mid", "sign_at_desk")      # jokic 13: the lens trucked to the paper, nobody in the frame
-    assert not framing_rules.pic_banned("wide", "sign_at_desk") and not framing_rules.pic_banned("face", "sign_at_desk")
+    assert not framing_rules.pic_banned("wide", "sign_at_desk") and framing_rules.pic_banned("face", "sign_at_desk")      # Dec 12 (L27): a seated chest-up face frame never holds the paper (sit_idle x4 rounds)
     assert not framing_rules.pic_banned("mid", "shoot")
 
 

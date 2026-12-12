@@ -473,7 +473,9 @@ const count_cash: ActDef = { pose: "stand", view: "actsing", build(c: ActCtx): A
     posture(hero, { yaw: RYc, lean: 0.12 + 0.05 * bob, legs: [0.1, 0.25, 0.1, 0.25], at: [H[0], H[2]], hy: 0, hp: 0.18 + 0.12 * bob });
     const S = shoulderMid(hero);
     // left hand holds the stack at chest height, tilted up to the camera
-    const lh = bodyPt(S, RYc, -0.2, -0.36, 0.42);
+    // Dec 12 (L27, jokic 15 / 16 idle once the sway bug was fixed: the right hand is behind the stack from the act camera, the stack hand moved 0.09 m / 0.6 s): the stack hand JOLTS with every bill (down 0.07 m on the peel, back up before the next) and fans the stack side to side: ~0.45 m of seen hand travel per 0.6 s, a counter's real rhythm
+    const jolt = Math.sin(2 * PI * (t - T0) / PER);
+    const lh = bodyPt(S, RYc, -0.2 + 0.05 * Math.cos(2 * PI * (t - T0) / (2 * PER)), -0.36 - 0.07 * (0.5 + 0.5 * jolt), 0.42);
     const nv = NB + 4 - nPulled;
     stk.position.copy(lh).add(new Vec(0.02, 0.06, 0.0)); stk.rotation.set(0.7, RYc + 0.15, 0.0);
     layers.forEach((m, i) => { m.visible = i < nv; });
