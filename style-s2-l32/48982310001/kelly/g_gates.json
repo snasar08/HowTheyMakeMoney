@@ -1,0 +1,748 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 10,
+   "detail": "mid cut: arms 0.137 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "mid cut: arms 0.051 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.47, -0.3, 1.213, 0.502] is only 87% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.36 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.447, -0.311, 1.281, 0.524] is only 84% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.42 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 102,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.43 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 118,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.42 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 145,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 156,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 615,
+   "detail": "his head box [-0.35, -0.054, 1.273, 0.828] is only 83% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 630,
+   "detail": "motion 0.021 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 657,
+   "detail": "wide cut: arms 0.015 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 672,
+   "detail": "wide cut: arms 0.047 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 699,
+   "detail": "mid cut: arms 0.05 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 714,
+   "detail": "mid cut: arms 0.019 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 742,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 757,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.43 m from any prop"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 0,
+   "frame": 0,
+   "detail": "act 'code_screens' measures idle at act time [0.67, 1.17, 1.7] s in a mid cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 1,
+   "frame": 42,
+   "detail": "act 'code_screens' measures idle at act time [2.13, 2.67, 3.3] s in a face cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 2,
+   "frame": 90,
+   "detail": "act 'code_screens' measures idle at act time [3.73, 4.27, 4.9] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 3,
+   "frame": 138,
+   "detail": "act 'code_screens' measures idle at act time [5.17, 5.53, 5.93] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 13,
+   "frame": 605,
+   "detail": "act 'sign_contract' measures idle at act time [0.33, 0.83, 1.37] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 14,
+   "frame": 647,
+   "detail": "act 'sign_contract' measures idle at act time [3.13, 3.63, 4.17] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 15,
+   "frame": 689,
+   "detail": "act 'sign_contract' measures idle at act time [3.83, 4.33, 4.9] s in a mid cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 16,
+   "frame": 732,
+   "detail": "act 'code_screens' measures idle at act time [8.8, 9.3, 9.83] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 0,
+   "frame": 0,
+   "detail": "mid picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 1,
+   "frame": 42,
+   "detail": "face picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 2,
+   "frame": 90,
+   "detail": "wide picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 14,
+   "frame": 647,
+   "detail": "wide picture of 'sign_contract': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 14,
+   "frame": 647,
+   "detail": "wide picture camera k 1.0 h 1.0: lens 28 deg above him (> 33), predicted hero 35% of the frame (floor 40), elevation + head pitch 20 (> 34): tiny hero / top of his head; keep k <= 1.0 and fit_pic()"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 15,
+   "frame": 689,
+   "detail": "mid picture of 'sign_contract': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 7,
+   "frame": 303,
+   "detail": "shot 7 plays act 'type_code' right after shot 6 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 10,
+   "frame": 448,
+   "detail": "shot 10 plays act 'type_code' right after shot 9 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 9,
+   "frame": 400,
+   "detail": "shot 9 repeats act 'type_code' within 3 cuts of shot 6 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 10,
+   "frame": 448,
+   "detail": "shot 10 repeats act 'type_code' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 11,
+   "frame": 500,
+   "detail": "shot 11 repeats act 'type_code' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 630,
+   "detail": "top-down: the lens is 10 deg above his head and his head is bent 25 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 672,
+   "detail": "top-down: the lens is 20 deg above his head and his head is bent 19 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 479,
+   "detail": "shot 10 looks like shot 5: blurred-picture difference 23.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 850,
+   "detail": "shot 18 looks like shot 11: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 898,
+   "detail": "shot 19 looks like shot 11: blurred-picture difference 13.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 925,
+   "detail": "shot 20 looks like shot 15: blurred-picture difference 29.2 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 44,
+  "shots": 22,
+  "hero_pct_min": 48.3,
+  "hero_pct_median": 54.25,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 15,
+  "text_off": 0,
+  "min_motion": 0,
+  "jersey_colour_fails": 0
+ },
+ "round": 1,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "act_adjacent": [
+     7,
+     10
+    ],
+    "act_idle_plan": [
+     0,
+     1,
+     2,
+     3,
+     13,
+     14,
+     15,
+     16
+    ],
+    "act_type_repeat": [
+     9,
+     10,
+     11
+    ],
+    "back_view": [
+     13,
+     14
+    ],
+    "face_cut": [
+     1,
+     13
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     13,
+     14,
+     15,
+     16
+    ],
+    "pic_framing": [
+     0,
+     1,
+     2,
+     14,
+     15
+    ],
+    "repeated_shot": [
+     9,
+     10,
+     12,
+     14,
+     15,
+     18,
+     19
+    ]
+   },
+   "autofix": [
+    "shot 13: a person is cut / too big - camera recentred and backed off (k 1.02, yaw -0.6)",
+    "shot 13: back view, camera yaw 0.0",
+    "shot 14: wide picture camera nearer / straighter (k 0.85, a 0.252) - tiny hero or filmed from behind",
+    "shot 9: repeated picture - moved to the zone 'lab' of his world",
+    "shot 10: repeated picture - moved to the zone 'lab' of his world",
+    "shot 12: repeated picture - moved to the zone 'lab' of his world",
+    "shot 14: repeated picture - moved to the zone 'floor' of his world",
+    "shot 15: repeated picture - moved to the zone 'floor' of his world",
+    "shot 18: repeated picture - moved to the zone 'floor' of his world",
+    "shot 19: repeated picture - moved to the zone 'floor' of his world",
+    "shot 0: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 1: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 2: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 14: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 15: framing rule - camera k >= 1.0, centred on the pair",
+    "shot 1: framing - camera pulled back (k 0.85)",
+    "shot 13: framing - camera pulled back (k 1.02)",
+    "shot 0: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 1: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 2: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 3: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 13: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 14: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 15: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 16: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+    "shot 1: the fix is undone - it would break plan rule 'act_type_repeat' at shot 1",
+    "shot 12: the fix is undone - it would break plan rule 'act_idle_plan' at shot 12",
+    "shot 14: the fix is undone - it would break plan rule 'act_type_repeat' at shot 14",
+    "shot 18: the fix is undone - it would break plan rule 'act_idle_plan' at shot 18",
+    "shot 9: verified on a real render, candidate 0 kept (still repeats / fails: the best of 4)",
+    "shot 10: verified on a real render, candidate 0 kept (still repeats / fails: the best of 4)",
+    "shot 12: verified on a real render, candidate 0 kept (repeats nothing)",
+    "shot 14: verified on a real render, candidate 2 kept (repeats nothing)",
+    "shot 15: no time to verify more candidates",
+    "shot 15: verified on a real render, candidate 0 kept (still repeats / fails: the best of 1)",
+    "shot 18: no time to verify more candidates",
+    "shot 19: no time to verify more candidates"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "act_adjacent": [
+     7,
+     10
+    ],
+    "act_idle_plan": [
+     0,
+     1,
+     2,
+     3,
+     13,
+     14,
+     15,
+     16
+    ],
+    "act_type_repeat": [
+     9,
+     10,
+     11
+    ],
+    "back_view": [
+     13,
+     14
+    ],
+    "face_cut": [
+     1,
+     13
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     13,
+     14,
+     15,
+     16
+    ],
+    "pic_framing": [
+     0,
+     1,
+     2,
+     14,
+     15
+    ],
+    "repeated_shot": [
+     9,
+     10,
+     15,
+     18,
+     19,
+     20
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "autofix": [
+  "shot 13: a person is cut / too big - camera recentred and backed off (k 1.02, yaw -0.6)",
+  "shot 13: back view, camera yaw 0.0",
+  "shot 14: wide picture camera nearer / straighter (k 0.85, a 0.252) - tiny hero or filmed from behind",
+  "shot 9: repeated picture - moved to the zone 'lab' of his world",
+  "shot 10: repeated picture - moved to the zone 'lab' of his world",
+  "shot 15: repeated picture - moved to the zone 'floor' of his world",
+  "shot 18: repeated picture - moved to the zone 'floor' of his world",
+  "shot 19: repeated picture - moved to the zone 'floor' of his world",
+  "shot 20: repeated picture - moved to the zone 'lab' of his world",
+  "shot 0: framing rule - camera k >= 1.0, centred on the pair",
+  "shot 1: framing rule - camera k >= 1.0, centred on the pair",
+  "shot 2: framing rule - camera k >= 1.0, centred on the pair",
+  "shot 14: framing rule - camera k >= 1.0, centred on the pair",
+  "shot 15: framing rule - camera k >= 1.0, centred on the pair",
+  "shot 1: framing - camera pulled back (k 0.85)",
+  "shot 13: framing - camera pulled back (k 1.02)",
+  "shot 0: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 1: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 2: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 3: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 13: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 14: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 15: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 16: IDLE - no generic swap (a box fallback was the MrBeast bug); the act itself needs a real continuous action: left as a hard fail",
+  "shot 1: the fix is undone - it would break plan rule 'act_type_repeat' at shot 1",
+  "shot 14: the fix is undone - it would break plan rule 'act_type_repeat' at shot 14",
+  "shot 18: the fix is undone - it would break plan rule 'act_idle_plan' at shot 18",
+  "shot 20: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 18",
+  "shot 9: the fix is undone - it would break plan rule 'act_zone_repeat' at shot 18",
+  "shot 9: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 10: verified on a real render, candidate 0 kept (still repeats / fails: the best of 3)",
+  "shot 15: verified on a real render, candidate 3 kept (repeats nothing)",
+  "shot 18: no time to verify more candidates",
+  "shot 18: verified on a real render, candidate 0 kept (still repeats / fails: the best of 2)",
+  "shot 19: no time to verify more candidates",
+  "shot 20: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  9,
+  15
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 10,
+   "detail": "mid cut: arms 0.137 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 0,
+   "frame": 25,
+   "detail": "mid cut: arms 0.051 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 54,
+   "detail": "his head box [-0.47, -0.3, 1.213, 0.502] is only 87% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 54,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.36 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 1,
+   "frame": 70,
+   "detail": "his head box [-0.447, -0.311, 1.281, 0.524] is only 84% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 1,
+   "frame": 70,
+   "detail": "face cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.42 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 102,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.43 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 2,
+   "frame": 118,
+   "detail": "wide cut: arms 0 m / 0.6 s (body-relative), body 0 m, hands 0.42 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 145,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 3,
+   "frame": 156,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "face_cut",
+   "shot": 13,
+   "frame": 615,
+   "detail": "his head box [-0.35, -0.054, 1.273, 0.828] is only 83% inside the frame: a head cut by the frame edge"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 630,
+   "detail": "motion 0.021 m / 0.6 s, body 0 m, hands 0 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 657,
+   "detail": "wide cut: arms 0.015 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 14,
+   "frame": 672,
+   "detail": "wide cut: arms 0.047 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 699,
+   "detail": "mid cut: arms 0.05 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 15,
+   "frame": 714,
+   "detail": "mid cut: arms 0.019 m / 0.6 s (body-relative), body 0 m, hands 0 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 742,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.42 m from any prop"
+  },
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 757,
+   "detail": "motion 0 m / 0.6 s, body 0 m, hands 0.43 m from any prop"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 0,
+   "frame": 0,
+   "detail": "act 'code_screens' measures idle at act time [0.67, 1.17, 1.7] s in a mid cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 1,
+   "frame": 42,
+   "detail": "act 'code_screens' measures idle at act time [2.13, 2.67, 3.3] s in a face cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 2,
+   "frame": 90,
+   "detail": "act 'code_screens' measures idle at act time [3.73, 4.27, 4.9] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 3,
+   "frame": 138,
+   "detail": "act 'code_screens' measures idle at act time [5.17, 5.53, 5.93] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 13,
+   "frame": 605,
+   "detail": "act 'sign_contract' measures idle at act time [0.33, 0.83, 1.37] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 14,
+   "frame": 647,
+   "detail": "act 'sign_contract' measures idle at act time [3.13, 3.63, 4.17] s in a wide cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 15,
+   "frame": 689,
+   "detail": "act 'sign_contract' measures idle at act time [3.83, 4.33, 4.9] s in a mid cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "act_idle_plan",
+   "shot": 16,
+   "frame": 732,
+   "detail": "act 'code_screens' measures idle at act time [8.8, 9.3, 9.83] s in a act-camera cut (the gate's idle test): start the take at another act time (act_motion.fix)"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 0,
+   "frame": 0,
+   "detail": "mid picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 1,
+   "frame": 42,
+   "detail": "face picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 2,
+   "frame": 90,
+   "detail": "wide picture of 'code_screens': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 14,
+   "frame": 647,
+   "detail": "wide picture of 'sign_contract': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 14,
+   "frame": 647,
+   "detail": "wide picture camera k 1.0 h 1.0: lens 28 deg above him (> 33), predicted hero 35% of the frame (floor 40), elevation + head pitch 20 (> 34): tiny hero / top of his head; keep k <= 1.0 and fit_pic()"
+  },
+  {
+   "rule": "pic_framing",
+   "shot": 15,
+   "frame": 689,
+   "detail": "mid picture of 'sign_contract': the prop / the partner / the paper is out of it or in front of his face (subject_occluded / bystander_big / sit_idle); the act's own camera frames it"
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 7,
+   "frame": 303,
+   "detail": "shot 7 plays act 'type_code' right after shot 6 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "act_adjacent",
+   "shot": 10,
+   "frame": 448,
+   "detail": "shot 10 plays act 'type_code' right after shot 9 of ANOTHER line: the next line takes another act"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 9,
+   "frame": 400,
+   "detail": "shot 9 repeats act 'type_code' within 3 cuts of shot 6 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 10,
+   "frame": 448,
+   "detail": "shot 10 repeats act 'type_code' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "act_type_repeat",
+   "shot": 11,
+   "frame": 500,
+   "detail": "shot 11 repeats act 'type_code' within 3 cuts of shot 9 with the same shot type 'act': change the shot type (face / insert / wide / other place) AND the camera side"
+  },
+  {
+   "rule": "back_view",
+   "shot": 13,
+   "frame": 630,
+   "detail": "top-down: the lens is 10 deg above his head and his head is bent 25 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "back_view",
+   "shot": 14,
+   "frame": 672,
+   "detail": "top-down: the lens is 20 deg above his head and his head is bent 19 deg down (sum > 34): we see the top of his head, not his face"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 9,
+   "frame": 428,
+   "detail": "shot 9 looks like shot 6: blurred-picture difference 25.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 479,
+   "detail": "shot 10 looks like shot 5: blurred-picture difference 23.0 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 15,
+   "frame": 714,
+   "detail": "shot 15 looks like shot 13: blurred-picture difference 33.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 18,
+   "frame": 850,
+   "detail": "shot 18 looks like shot 11: blurred-picture difference 29.4 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 19,
+   "frame": 898,
+   "detail": "shot 19 looks like shot 11: blurred-picture difference 13.1 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 925,
+   "detail": "shot 20 looks like shot 15: blurred-picture difference 29.2 (< 34.0)"
+  }
+ ]
+}

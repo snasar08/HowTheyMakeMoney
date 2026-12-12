@@ -1,0 +1,14 @@
+{
+ "need": [
+  "code_screens",
+  "sign_contract",
+  "type_code"
+ ],
+ "done": [
+  "code_screens",
+  "sign_contract",
+  "type_code"
+ ],
+ "skipped": [],
+ "seconds": 493
+}
