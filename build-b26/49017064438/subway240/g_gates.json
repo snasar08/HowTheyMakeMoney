@@ -1,0 +1,364 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "hero_presenting",
+   "shot": 7,
+   "frame": 373,
+   "detail": "hands 0.39 hero units from the thing he works (> 0.25): he presents / gestures instead of working it"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 601,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.153,
+    "dist": 6.47,
+    "path": "Mesh < Group < Group < Scene @0.9,1.5,-0.3"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 612,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.154,
+    "dist": 6.46,
+    "path": "Mesh < Group < Group < Scene @0.9,1.5,-0.3"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "40% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "his head sits where it did in shot 22 (centre -0.47,0.09 vs -0.45,0.09; size 0.18 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "same background zone, size class and facing as shot 22: background palette 0.80 > 0.7, head size 0.18 vs 0.18, facing 58.0 vs 62.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.59 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 966,
+   "detail": "looks like shot 18: SSIM 0.51 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 1106,
+   "detail": "looks like shot 22: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "looks like shot 22: SSIM 0.92 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1177,
+   "detail": "looks like shot 24: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 54,
+  "shots": 27,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 55.1,
+  "small_shots": [],
+  "occlusions": 2,
+  "sit_no_seat": 0,
+  "idle_frames": 2,
+  "text_off": 0,
+  "min_motion": 0.142,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.038,
+   0.246,
+   0.227
+  ],
+  "2": [
+   0.237,
+   0.065,
+   0.16
+  ],
+  "3": [
+   -0.372,
+   0.094,
+   0.178
+  ],
+  "4": [
+   -0.308,
+   0.336,
+   0.254
+  ],
+  "5": [
+   -0.392,
+   0.248,
+   0.227
+  ],
+  "6": [
+   -0.223,
+   -0.04,
+   0.145
+  ],
+  "7": [
+   -0.436,
+   0.085,
+   0.176
+  ],
+  "8": [
+   0.0,
+   0.284,
+   0.237
+  ],
+  "9": [
+   -0.498,
+   -0.047,
+   0.143
+  ],
+  "10": [
+   -0.257,
+   0.146,
+   0.199
+  ],
+  "11": [
+   -0.28,
+   0.091,
+   0.177
+  ],
+  "12": [
+   -0.176,
+   -0.04,
+   0.145
+  ],
+  "13": [
+   0.0,
+   0.272,
+   0.234
+  ],
+  "14": [
+   -0.428,
+   -0.045,
+   0.144
+  ],
+  "15": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "16": [
+   -0.258,
+   0.331,
+   0.253
+  ],
+  "17": [
+   -0.104,
+   -0.039,
+   0.146
+  ],
+  "18": [
+   -0.419,
+   0.079,
+   0.179
+  ],
+  "19": [
+   -0.414,
+   0.018,
+   0.161
+  ],
+  "20": [
+   0.115,
+   0.194,
+   0.202
+  ],
+  "21": [
+   -0.021,
+   0.095,
+   0.179
+  ],
+  "22": [
+   -0.45,
+   0.088,
+   0.179
+  ],
+  "23": [
+   -0.434,
+   -0.037,
+   0.144
+  ],
+  "24": [
+   -0.466,
+   0.087,
+   0.179
+  ],
+  "25": [
+   -0.24,
+   0.27,
+   0.234
+  ],
+  "26": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ },
+ "autofix": [
+  "shot 12: something in front of him, planner slot 2: size fr 0.3 low None yaw 0.25 dx -0.5",
+  "shot 5: repeated picture, planner slot 0: size fr 0.46 low None yaw 0.6 dx -0.5",
+  "shot 10: repeated picture, planner slot 1: size fr 0.46 low None yaw -0.4 dx -0.5",
+  "shot 20: repeated picture, planner slot 0: size fr 0.58 low None yaw -0.6 dx -0.5",
+  "shot 25: repeated picture, planner slot 1: size fr 0.5 low None yaw -0.6 dx 0.5",
+  "shot 3: face hidden (only his back / covered), planner slot 2: size fr 0.42 low 0.35 yaw -0.25 dx -0.5",
+  "shot 13: IDLE at act time 6.5 s, the act now starts at 2.1 s (measured motion)",
+  "shot 5: verified on a real render, candidate 0 kept (repeats nothing)",
+  "shot 8: partner of shot 10: no clean candidate in 6 (shot 8 stays)",
+  "shot 10: verified on a real render, candidate 0 kept (still fails: best of 7)",
+  "shot 18: no time to verify more candidates",
+  "shot 18: partner of shot 20: no clean candidate in 3 (shot 18 stays)",
+  "shot 20: verified on a real render, candidate 0 kept (still fails: best of 8)",
+  "shot 23: no time to verify more candidates",
+  "shot 24: no time to verify more candidates",
+  "shot 25: no time to verify more candidates"
+ ],
+ "verified_fixed": [
+  5
+ ],
+ "verified_cleared": [],
+ "fails_before_verify": [
+  {
+   "rule": "hero_presenting",
+   "shot": 7,
+   "frame": 373,
+   "detail": "hands 0.39 hero units from the thing he works (> 0.25): he presents / gestures instead of working it"
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 601,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.153,
+    "dist": 6.47,
+    "path": "Mesh < Group < Group < Scene @0.9,1.5,-0.3"
+   }
+  },
+  {
+   "rule": "occlusion",
+   "shot": 12,
+   "frame": 612,
+   "detail": {
+    "name": "PlaneGeometry",
+    "area": 0.154,
+    "dist": 6.46,
+    "path": "Mesh < Group < Group < Scene @0.9,1.5,-0.3"
+   }
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 650,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "idle",
+   "shot": 13,
+   "frame": 660,
+   "detail": "motion 0.142 m / 0.6 s"
+  },
+  {
+   "rule": "face_covered",
+   "shot": 3,
+   "frame": 197,
+   "detail": "40% of his head is hidden behind BoxGeometry"
+  },
+  {
+   "rule": "same_framing",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "his head sits where it did in shot 22 (centre -0.47,0.09 vs -0.45,0.09; size 0.18 vs 0.18): within 10% position and 10% size"
+  },
+  {
+   "rule": "same_zone",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "same background zone, size class and facing as shot 22: background palette 0.80 > 0.7, head size 0.18 vs 0.18, facing 58.0 vs 62.5 deg"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 284,
+   "detail": "looks like shot 4: SSIM 0.60 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 10,
+   "frame": 504,
+   "detail": "looks like shot 8: SSIM 0.59 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 20,
+   "frame": 966,
+   "detail": "looks like shot 18: SSIM 0.51 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 23,
+   "frame": 1106,
+   "detail": "looks like shot 22: SSIM 0.46 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 24,
+   "frame": 1146,
+   "detail": "looks like shot 22: SSIM 0.92 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 25,
+   "frame": 1177,
+   "detail": "looks like shot 24: SSIM 0.58 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}
