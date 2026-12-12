@@ -43,7 +43,7 @@ def test_plan_and_shots_continuous_world():
     full = shots[0]["world"]["full"]
     assert [l["pic"] for l in full["lines"]][:3] == ["ringearth", "thing:truck", "pile"]
     assert all(l["move"] in wf.MOVES for l in full["lines"])
-    assert full["lines"][0]["label"] == "23 TIMES"
+    assert full["lines"][0]["label"] == "ABOUT 23 TIMES"      # w42: the card says ABOUT, so does the caption
     assert full["track"][0][0] == 0 and full["track"][-1][0] == plan["total"]
     assert max(s["n"] for s in shots) <= 80          # a new view at least every ~2.5 s
 

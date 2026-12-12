@@ -281,6 +281,9 @@ def _label(entry: dict, text: str) -> str:
     t = re.sub(r"\s+", " ", m.group(0).strip().upper())
     for long_, short in LABEL_ABBR:      # Dec 7: the caption is >= 6% of the frame tall, so a long unit word would not fit the width: the standard abbreviation
         t = re.sub(r"\b" + long_ + r"\b", short, t)
+    card = entry.get("card") if isinstance(entry, dict) and isinstance(entry.get("card"), dict) else {}
+    if CARD_HEDGE_RX.search(" ".join(str(card.get(k, "")) for k in ("text", "sub"))) and not re.match(r"(?:ABOUT|~|≈)", t):      # Dec 12 (w42): the board caption IS this label, not the script card: an estimate card ('ABOUT 4,100 KM') must reach the screen as 'ABOUT 4,100 KM' (w41 oreo / crayola showed '4,100 KM')
+        return "ABOUT " + t[:LABEL_MAX - 6]
     return t[:LABEL_MAX]
 
 
