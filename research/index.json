@@ -28,20 +28,95 @@
   },
   "https://en.help.roblox.com/hc/en-us/articles/203313410-All-About-Robux": {
     "file": "pages/58aa56af5748.txt",
-    "fetched_at": "2026-12-12T18:57:15.490781+00:00",
+    "fetched_at": "2026-12-12T18:59:19.854881+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/115005566223-Developer-Exchange-Program": {
     "file": "pages/4cdc9187ae54.txt",
-    "fetched_at": "2026-12-12T18:57:15.935766+00:00",
+    "fetched_at": "2026-12-12T18:59:20.275631+00:00",
     "ok": false,
     "error": "HTTP 403"
   },
   "https://en.help.roblox.com/hc/en-us/articles/203314410-Roblox-Gift-Cards": {
     "file": "pages/10a1f5a0469d.txt",
-    "fetched_at": "2026-12-12T18:57:16.323229+00:00",
+    "fetched_at": "2026-12-12T18:59:20.617716+00:00",
     "ok": false,
     "error": "HTTP 403"
+  },
+  "https://www.roblox.com/upgrades/robux": {
+    "file": "pages/1d0525c4991c.txt",
+    "fetched_at": "2026-12-12T18:59:20.984513+00:00",
+    "ok": true,
+    "chars": 75,
+    "status": 200,
+    "final_url": "https://www.roblox.com/upgrades/robux",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.help.roblox.com/hc/en-us/articles/4412882558740": {
+    "file": "pages/9e707e8d510f.txt",
+    "fetched_at": "2026-12-12T18:59:21.404790+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://en.help.roblox.com/hc/en-us/articles/203313410": {
+    "file": "pages/4bae57fe898b.txt",
+    "fetched_at": "2026-12-12T18:59:21.744312+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://en.help.roblox.com/hc/en-us/articles/115001388806": {
+    "file": "pages/d745c428a0bf.txt",
+    "fetched_at": "2026-12-12T18:59:22.081723+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://create.roblox.com/docs/production/monetization": {
+    "file": "pages/2acb6c39590c.txt",
+    "fetched_at": "2026-12-12T18:59:22.420600+00:00",
+    "ok": true,
+    "chars": 11546,
+    "status": 200,
+    "final_url": "https://create.roblox.com/docs/production/monetization",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://create.roblox.com/docs/production/monetization/developer-products": {
+    "file": "pages/86fa9c86c24e.txt",
+    "fetched_at": "2026-12-12T18:59:22.848542+00:00",
+    "ok": true,
+    "chars": 16621,
+    "status": 200,
+    "final_url": "https://create.roblox.com/docs/production/monetization/developer-products",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://create.roblox.com/docs/production/monetization/passes": {
+    "file": "pages/0e9fd6062c29.txt",
+    "fetched_at": "2026-12-12T18:59:23.190888+00:00",
+    "ok": true,
+    "chars": 21327,
+    "status": 200,
+    "final_url": "https://create.roblox.com/docs/production/monetization/passes",
+    "content_type": "text/html; charset=utf-8"
+  },
+  "https://en.help.roblox.com/hc/en-us/articles/203314420": {
+    "file": "pages/1f20ff910541.txt",
+    "fetched_at": "2026-12-12T18:59:23.555417+00:00",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  "https://en.wikipedia.org/wiki/Robux": {
+    "file": "pages/d60909fbf404.txt",
+    "fetched_at": "2026-12-12T18:59:23.916625+00:00",
+    "ok": true,
+    "chars": 81106,
+    "status": 200,
+    "final_url": "https://en.wikipedia.org/wiki/Robux",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  "https://corp.roblox.com/newsroom/2025/09/new-devex-rate": {
+    "file": "pages/2b9f27261a09.txt",
+    "fetched_at": "2026-12-12T18:59:24.424500+00:00",
+    "ok": false,
+    "error": "HTTP 404"
   }
 }
