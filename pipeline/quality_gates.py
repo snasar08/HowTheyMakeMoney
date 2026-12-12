@@ -45,6 +45,7 @@ CAP_INK_MIN = 0.03         # share of the caption pill's pixels in the still tha
 WIDE_MIN_HERO = 5.0        # % of the frame height: in a wide payoff shot the hero is the known reference object and must be in the frame
 EDGE = 0.97                # NDC: the payoff object's box may not touch the frame edge in a wide shot
 IDLE_POSES = {"stand", "cheer", "wave", "shrug", "think", "talk", "point", "facepalm", "sleep"}   # a pose that is not an action (arms out / standing); the hero walks, carries, stacks, measures, points while walking
+HANG_MAX = 0.8      # Dec 12 w43 hands_down: share of the last 0.6 s with both arms hanging straight down (probe.ts hang) at which a frame is a standing hero
 LIMB_MIN, TRAVEL_MIN = 0.15, 0.35     # hands moving relative to his root (hero units over 0.6 s) OR the root travelling (hero metres)
 PRESENT_POSES = {"walk_point", "walk_pointl", "point"}      # round 6: an arm held out to PRESENT the thing is not an act; held > 0.5 s (a probed frame past 0.65 s into its shot) it fails pose_idle
 FOREARM_MIN = 0.20         # round 6 forearm_short (BUILD insertrig.ts): a visible forearm of an insert shows >= 20% of the frame height inside the frame ...
@@ -315,6 +316,8 @@ def check(probes: list[dict]) -> dict:
                 fails.append({"rule": "arms_out", "shot": sh, "frame": f, "detail": f"both arms spread (pose {p.get('pose')})"})
             if p.get("limb", 9) < LIMB_MIN and p.get("motion", 9) < TRAVEL_MIN * 2.9:
                 fails.append({"rule": "hero_idle", "shot": sh, "frame": f, "detail": f"limb {p.get('limb')} / travel {p.get('motion')}: no action"})
+            if p.get("hang") is not None and p.get("kind") != "insert" and p.get("pose") != "jump" and float(p["hang"]) >= HANG_MAX:      # Dec 12 w43: both arms hang straight down beside an upright body (>= 80% of the last 0.6 s): he STANDS (or walks with dead arms) beside the work, even when the root travels or a hand is near a tool at his feet
+                fails.append({"rule": "hero_idle", "shot": sh, "frame": f, "detail": f"both arms hang straight down for {float(p['hang']) * 100:.0f}% of the last 0.6 s (>= {HANG_MAX * 100:.0f}%): he stands beside the work, hands not on it (act {p.get('act')}, pose {p.get('pose')}, travel {p.get('motion')}, limb {p.get('limb')})"})
             hd_ = p.get("head")      # round 11 head_edge: the whole head circle + a 5% margin inside the frame
             if hd_ and hd_[4] and (abs(hd_[0]) + hd_[2] > HEAD_MARGIN or abs(hd_[1]) + hd_[3] > HEAD_MARGIN):
                 fails.append({"rule": "head_edge", "shot": sh, "frame": f, "detail": f"head circle at {hd_[0]:.2f},{hd_[1]:.2f} radius {hd_[2]:.2f} x / {hd_[3]:.2f} y reaches past +-{HEAD_MARGIN} (5% safe margin)"})

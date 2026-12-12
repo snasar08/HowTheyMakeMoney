@@ -603,7 +603,7 @@ const makeCore = (w: WorldFull): Core => {
       // the final frame then prefers the set-down (u = 2.4) as a tie-break. The phase depends only on the line time (never on the composition's own offset), so every candidate sees the same hero
       const tg: number[] = [], te: number[] = [];
       for (const q of ps) { if (q.kind === "insert") continue; const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1));
-        tg.push((q.a + f2 - L[li].a) / 30); if (f1 / 30 > 0.6) tg.push((q.a + f1 - L[li].a) / 30);
+        tg.push((q.a + f2 - L[li].a) / 30); tg.push((q.a + f1 - L[li].a) / 30);      // Dec 12 w43: the EARLY gate frame too (tl <= 0.6 is not limb-judged, but it is on the sheet: a walk back / pickup there is a standing hero)
         if ((n - 1) / 30 - f2 / 30 > 0.25) te.push((q.a + n - 1 - L[li].a) / 30); }      // Dec 11 w28: the probe judges the shot's END window too (limb / idle = the worse of the two): its end moment stands in work, never the walk back (u 0.4-2.95)
       // Dec 12 w41 (cloud 48999635472: converse 13 / hotwheels 14 hero_idle, oreo 11 ending_presenting): a last line of 3.7-5.2 s has judged moments 2.6-3.5 s apart, a 3.5 s cycle has 2.05 s of work: no phase fits them all (the best phase left a frame in the pickup or the walk back). The phase search first runs on the plain cycle (CYC_X 0, nothing changes for a line it solves);
       // a line it cannot solve (some judged moment outside the work part, bv < 0) lengthens the work part (CYC_X: squaring the piece on the tower before the set-down) by 0.25 s steps up to 2.5 s, the first that puts every judged moment inside it with a 0.15 s margin (else the best)
@@ -620,10 +620,13 @@ const makeCore = (w: WorldFull): Core => {
     h0(0, 0, L[li].phiL ?? 0.8, L[li].ho ?? 6); if (!cyc) continue;
     const tg: number[] = [], te: number[] = [];
     for (const q of ps) { const n = q.n, f2a = Math.max(Math.floor(n * 0.6), Math.ceil(0.73 * 30)), f2 = f2a > n - 1 ? Math.floor(n * 0.6) : f2a, f1 = Math.min(Math.floor(n * 0.25), Math.max(0, f2 - 1));
-      tg.push((q.a + f2 - L[li].a) / 30); if (f1 / 30 > 0.6) tg.push((q.a + f1 - L[li].a) / 30);
+      tg.push((q.a + f2 - L[li].a) / 30); tg.push((q.a + f1 - L[li].a) / 30);      // Dec 12 w43: the EARLY gate frame too (tl <= 0.6 is not limb-judged, but it is on the sheet: a walk back / pickup there is a standing hero)
       if ((n - 1) / 30 - f2 / 30 > 0.25) te.push((q.a + n - 1 - L[li].a) / 30); }
     const cache = new Map<number, number>();
-    pc.heroAt = (t, tl, phi, ho) => { const phx = L[li].ph ?? 0; if (phx < 10) return h0(t, tl, phi, ho);
+    // Dec 12 w43 (w42 oreo / hotwheels / krispykreme: a judged frame of a plain line stood in the pickup's start or the walk back, hero upright with arms hanging beside the row): EVERY cycle line aligns its phase so all its gate frames sit in the work part (X 0), when one phase solves them (margin >= 0.1 s);
+    // a line no plain phase solves keeps the planner's own phase (ph < 10) until it marks it for the stretched cycle (ph >= 10)
+    let plain: number | null | undefined;
+    pc.heroAt = (t, tl, phi, ho) => { const phx = L[li].ph ?? 0; if (phx < 10) { if (plain === undefined) { const r0 = alignCycle(tg, te, null, 0); plain = r0.bv >= 0.1 ? r0.bs : null; } if (plain === null) return h0(t, tl, phi, ho); CYC_X = 0; return h0(plain + tl, tl, phi, ho); }
       const X = Math.min(2.5, Math.max(0, phx - 10)); let bs = cache.get(X); if (bs === undefined) { bs = alignCycle(tg, te, null, X).bs; cache.set(X, bs); }
       CYC_X = X; try { return h0(bs + tl, tl, phi, ho); } finally { CYC_X = 0; } };
   }
@@ -852,8 +855,11 @@ const makeCore = (w: WorldFull): Core => {
     for (const b of bills) b.lookAt(cam);      // text labels face the camera
     stations.forEach((s, i) => { const gr = s.piece.grip; if (gr) { gr.visible = isIns && i === cur; const gp = gr.getWorldPosition(tmpA); gr.rotation.set(0.35 + 0.12 * Math.sin(t * 2.2), Math.atan2(cam.x - gp.x, cam.z - gp.z) - s.grp.rotation.y, 0); } });
     if (isIns) { const Dt = stations[cur].piece.detail, c0 = stations[cur].grp.position, Pi = new THREE.Vector3(c0.x + Dt.c[0], c0.y + Dt.c[1], c0.z + Dt.c[2]), dm = stations[cur].piece.dmain ?? stations[cur].piece.main;
-      placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm);
-      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, Dt.d, (f - L[cur].a) / 30, dm); } }
+      // Dec 12 w43 (w42 converse shot 10 frame 525 forearm_short: carry phase, forearm 29% of the frame height, bottom edge NOT touched, pickup phase 33% touching): the arms are sized for the camera's REAL distance to the detail point, not the nominal Dt.d the shot was planned at (the insert's lens has drifted ~15% by then, so
+      // the fixed-length forearms shrank on screen and ended above the bottom edge). The forearms' on-screen length is a fraction of the frame height in every frame of every insert
+      const dR = cam.distanceTo(Pi), dA = dR > 1 ? dR : Dt.d;
+      placeForearms(cam, Pi, dA, (f - L[cur].a) / 30, dm);
+      const gr0 = stations[cur].piece.grip; if (gr0) { holdGrip(gr0); placeForearms(cam, Pi, dA, (f - L[cur].a) / 30, dm); } }
     { const hp = stations[cur].hero.root.getWorldPosition(new THREE.Vector3()); key.target.position.set(hp.x, hp.y + 2.5, hp.z); key.position.set(cam.x + 5, cam.y + 7, cam.z + 3); }
     stations.forEach((s, i) => {
       s.grp.scale.setScalar(Math.max(0.001, pop((f - s.t0) / 14))); s.grp.visible = f >= s.t0 - 1 && i >= cur;       // a pad we have left is gone: the wide shots never fly through it
