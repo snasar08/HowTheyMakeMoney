@@ -1,0 +1,204 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle_unjudged",
+   "shot": 22,
+   "frame": 986,
+   "detail": "none of the 2 probed frame(s) is judged for motion (the act is under 0.65 s old at each): start the act later (t0) so its gate frames sit inside the action"
+  },
+  {
+   "rule": "uncalibrated",
+   "shot": -1,
+   "frame": -1,
+   "detail": "room tesla45037f: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script"
+  },
+  {
+   "rule": "hero_idle_act",
+   "shot": 22,
+   "frame": 978,
+   "detail": "act 'cut_ribbon' is under 0.65 s old at both gate frames (n 33, t0 0): no motion is ever measured, he may just stand there: start it later (t0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 291,
+   "detail": "looks like shot 4: SSIM 0.68 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ],
+ "summary": {
+  "frames": 48,
+  "shots": 24,
+  "hero_pct_min": 36.7,
+  "hero_pct_median": 51.900000000000006,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 0,
+  "text_off": 0,
+  "min_motion": 0.189,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "prefix": "/home/runner/work/HowTheyMakeMoney/HowTheyMakeMoney/gate_out/g_",
+ "quick": false,
+ "heads": {
+  "0": [
+   0.024,
+   0.151,
+   0.151
+  ],
+  "1": [
+   0.009,
+   0.248,
+   0.227
+  ],
+  "2": [
+   0.255,
+   0.068,
+   0.166
+  ],
+  "3": [
+   -0.452,
+   0.048,
+   0.18
+  ],
+  "4": [
+   -0.245,
+   0.365,
+   0.241
+  ],
+  "5": [
+   0.0,
+   0.217,
+   0.233
+  ],
+  "7": [
+   -0.154,
+   0.248,
+   0.186
+  ],
+  "8": [
+   -0.218,
+   0.068,
+   0.165
+  ],
+  "9": [
+   -0.387,
+   -0.043,
+   0.144
+  ],
+  "10": [
+   -0.386,
+   0.095,
+   0.184
+  ],
+  "11": [
+   0.132,
+   0.086,
+   0.181
+  ],
+  "12": [
+   -0.085,
+   -0.038,
+   0.145
+  ],
+  "13": [
+   -0.084,
+   0.087,
+   0.181
+  ],
+  "14": [
+   -0.413,
+   0.08,
+   0.18
+  ],
+  "15": [
+   -0.27,
+   0.213,
+   0.214
+  ],
+  "16": [
+   -0.007,
+   -0.038,
+   0.146
+  ],
+  "17": [
+   -0.384,
+   -0.05,
+   0.142
+  ],
+  "18": [
+   -0.018,
+   0.279,
+   0.236
+  ],
+  "19": [
+   -0.347,
+   0.133,
+   0.195
+  ],
+  "20": [
+   -0.242,
+   0.033,
+   0.163
+  ],
+  "21": [
+   -0.335,
+   -0.05,
+   0.141
+  ],
+  "22": [
+   -0.35,
+   0.316,
+   0.249
+  ],
+  "23": [
+   0.234,
+   0.174,
+   0.158
+  ]
+ },
+ "autofix": [
+  "shot 5: repeated picture, planner slot 0: size fr 0.42 low 0.35 yaw -0.25 dx -0.5",
+  "shot 8: repeated picture, planner slot 0: size fr 0.38 low None yaw 0.25 dx -0.5",
+  "shot 22: act started at 0.1 s so both gate frames are judged for motion",
+  "shot 5: verified on a real render, candidate 1 kept (still fails: best of 7)",
+  "shot 8: verified on a real render, candidate 1 kept (repeats nothing)"
+ ],
+ "verified_fixed": [
+  8
+ ],
+ "fails_before_verify": [
+  {
+   "rule": "idle_unjudged",
+   "shot": 22,
+   "frame": 986,
+   "detail": "none of the 2 probed frame(s) is judged for motion (the act is under 0.65 s old at each): start the act later (t0) so its gate frames sit inside the action"
+  },
+  {
+   "rule": "uncalibrated",
+   "shot": -1,
+   "frame": -1,
+   "detail": "room tesla45037f: no measured palette in pipeline/room_fit.json: run `python -m pipeline.room_fit calibrate <script stem>` for this brand's script"
+  },
+  {
+   "rule": "hero_idle_act",
+   "shot": 22,
+   "frame": 978,
+   "detail": "act 'cut_ribbon' is under 0.65 s old at both gate frames (n 33, t0 0): no motion is ever measured, he may just stand there: start it later (t0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 5,
+   "frame": 291,
+   "detail": "looks like shot 4: SSIM 0.68 > 0.45 (32x57 grayscale middle frames)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 8,
+   "frame": 413,
+   "detail": "looks like shot 7: SSIM 0.48 > 0.45 (32x57 grayscale middle frames)"
+  }
+ ]
+}
