@@ -1,0 +1,79 @@
+{
+ "ok": false,
+ "fails": [
+  {
+   "rule": "idle",
+   "shot": 16,
+   "frame": 791,
+   "detail": "wide cut: arms 0.693 m / 0.6 s (body-relative), body 0 m, hands 0.04 m from any prop: he is on screen doing nothing"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 4,
+   "frame": 242,
+   "detail": "shot 4 looks like shot 3: blurred-picture difference 17.6 (< 34.0)"
+  },
+  {
+   "rule": "repeated_shot",
+   "shot": 12,
+   "frame": 623,
+   "detail": "shot 12 looks like shot 0: blurred-picture difference 28.5 (< 34.0)"
+  }
+ ],
+ "summary": {
+  "frames": 36,
+  "shots": 18,
+  "hero_pct_min": 33.8,
+  "hero_pct_median": 55.55,
+  "small_shots": [],
+  "occlusions": 0,
+  "sit_no_seat": 0,
+  "idle_frames": 1,
+  "text_off": 0,
+  "min_motion": 0.108,
+  "jersey_colour_fails": 0
+ },
+ "round": 0,
+ "history": [
+  {
+   "round": 0,
+   "fails": {
+    "idle": [
+     16
+    ],
+    "repeated_shot": [
+     4,
+     12
+    ]
+   },
+   "autofix": [
+    "shot 12: repeated picture - moved to the zone 'gym' of his world",
+    "shot 4: repeated picture - swing camera to the other side",
+    "shot 16: IDLE - not in the act_motion table: the take moved on to 6.9 s",
+    "shot 12: the fix is undone - it would break plan rule 'look_repeat' at shot 12",
+    "shot 4: verified on a real render, candidate 0 kept (still repeats: the best of 4)",
+    "shot 12: verified on a real render, candidate 0 kept (repeats nothing)"
+   ]
+  },
+  {
+   "round": 1,
+   "fails": {
+    "face_dark": [
+     10
+    ],
+    "head_grey": [
+     10
+    ],
+    "idle": [
+     16
+    ],
+    "repeated_shot": [
+     4
+    ]
+   }
+  }
+ ],
+ "quick": false,
+ "kept_round": 0,
+ "guard": "round 1 was worse (4 fails) than round 0 (3): the props, verdict and stills of round 0 are kept"
+}
